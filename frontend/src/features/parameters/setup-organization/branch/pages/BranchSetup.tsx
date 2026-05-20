@@ -92,7 +92,7 @@ const BranchSetup = () => {
       width: "10%",
       render: (item: BranchItem) => item.province || "-",
     },
-        {
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -122,8 +122,8 @@ const BranchSetup = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="จัดการข้อมูลสาขา"
-        subtitle="จัดการข้อมูลสาขาและโครงสร้างองค์กรในระบบ"
+        title="จัดการสาขา"
+        subtitle="จัดการข้อมูลสาขาขององค์กรที่ใช้ในระบบ"
         icon={FaBuilding}
       />
 
@@ -145,7 +145,7 @@ const BranchSetup = () => {
             />
             <FormInput
               label="ชื่อสาขา"
-              placeholder="เช่น สาขาสำนักงานใหญ่"
+              placeholder="เช่น สำนักงานใหญ่"
               required
               value={formData.branch_name}
               onChange={(v: string | number | boolean) =>
@@ -187,7 +187,7 @@ const BranchSetup = () => {
             <div className="lg:col-span-2">
               <FormInput
                 label="ที่อยู่"
-                placeholder="ระบุที่อยู่สาขาแบบละเอียด"
+                placeholder="ระบุที่อยู่สาขา"
                 value={formData.address}
                 type="textarea"
                 rows={2}
@@ -231,7 +231,7 @@ const BranchSetup = () => {
 
       <DashboardMainTable<BranchItem>
         title="รายการสาขา"
-        subtitle="ข้อมูลโครงสร้างสาขาทั้งหมด"
+        subtitle="ข้อมูลสาขาทั้งหมด"
         icon={FaBuilding}
         columns={columns}
         data={pagination.pagedItems}
@@ -241,7 +241,7 @@ const BranchSetup = () => {
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
-              placeholder="ค้นหารหัส, ชื่อสาขา, จังหวัด..."
+              placeholder="ค้นหารหัสสาขา, ชื่อสาขา, จังหวัด..."
             />
             {!showForm && editingId === null && (
               <AddDataButton onClick={() => setShowForm(true)} />

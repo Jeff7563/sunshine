@@ -1,21 +1,20 @@
-import api, { USE_MOCK_DATA, mockDelay, type ApiResponse } from '../../services/stockApiBase';
+import api, { USE_UI_DATA, uiDelay, type ApiResponse } from '../../services/stockApiBase';
 import type { StockTransferItem, TransferStatus } from '../types';
-import { 
-  MOCK_TRANSFER_ITEMS as INITIAL_MOCK_DATA,
-  MOCK_BRANCHES,
-  MOCK_WAREHOUSES 
-} from '@/mocks';
 
-// 🧠 Persistence Helper: จัดการข้อมูล Mock ใน localStorage
+const INITIAL_UI_DATA: StockTransferItem[] = [];
+const UI_BRANCHES: Array<{ branch_id?: number; branch_name?: string }> = [];
+const UI_WAREHOUSES: Array<{ id?: number; warehouse_name?: string }> = [];
+
+// ?? Persistence Helper: ???????????? ui ?? localStorage
 const STORAGE_KEY = 'sunshine_stock_transfers_persistent_v1';
 
 const getPersistentMockData = (): StockTransferItem[] => {
-  if (typeof window === 'undefined') return INITIAL_MOCK_DATA;
+  if (typeof window === 'undefined') return INITIAL_UI_DATA;
   const saved = localStorage.getItem(STORAGE_KEY);
   if (saved) return JSON.parse(saved);
-  // ถ้ายังไม่มี ให้ตั้งต้นด้วยข้อมูล Initial และเซฟลงเครื่องเลย
-  localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_MOCK_DATA));
-  return INITIAL_MOCK_DATA;
+  // ??????????? ???????????????????? Initial ??????????????????
+  localStorage.setItem(STORAGE_KEY, JSON.stringify(INITIAL_UI_DATA));
+  return INITIAL_UI_DATA;
 };
 
 const savePersistentMockData = (data: StockTransferItem[]) => {
@@ -23,7 +22,7 @@ const savePersistentMockData = (data: StockTransferItem[]) => {
 };
 
 /**
- * Mapping Layer: แปลงข้อมูลจาก Backend ให้เป็นรูปแบบที่ Frontend ต้องการ
+ * Mapping Layer: ????????????? Backend ???????????????? Frontend ???????
  */
 const mapFromBackend = (item: any): StockTransferItem => ({
   id: item.id || item.TransferId,
@@ -46,21 +45,21 @@ const mapFromBackend = (item: any): StockTransferItem => ({
 });
 
 /**
- * 🏍️ STOCK TRANSFER API SERVICE
- * จัดการการโอนย้ายมอเตอร์ไซค์ทั้งหมด พร้อมระบบ Hybrid Mocking
+ * ??? STOCK TRANSFER API SERVICE
+ * ?????????????????????????????????? ????????? Hybrid uiing
  */
 export const stockTransferApi = {
   /**
-   * ดึงรายการโอนย้ายทั้งหมด
+   * ???????????????????????
    */
   getAll: async (status?: TransferStatus): Promise<StockTransferItem[]> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
-      const mockData = getPersistentMockData();
+    if (USE_UI_DATA) {
+      await uiDelay();
+      const uiData = getPersistentMockData();
       if (status) {
-        return mockData.filter(i => i.status === status);
+        return uiData.filter(i => i.status === status);
       }
-      return mockData;
+      return uiData;
     }
 
     const response = await api.get<ApiResponse<any[]>>('/stock/transfers', {
@@ -71,13 +70,13 @@ export const stockTransferApi = {
   },
 
   /**
-   * ดึงรายการที่รอการอนุมัติ (Pending Approvals)
+   * ???????????????????????? (Pending Approvals)
    */
   getPendingApprovals: async (): Promise<StockTransferItem[]> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
-      const mockData = getPersistentMockData();
-      return mockData.filter(i => i.status === 'pending');
+    if (USE_UI_DATA) {
+      await uiDelay();
+      const uiData = getPersistentMockData();
+      return uiData.filter(i => i.status === 'pending');
     }
 
     const response = await api.get<ApiResponse<any[]>>('/stock/transfers/pending-approvals');
@@ -86,75 +85,75 @@ export const stockTransferApi = {
   },
 
   /**
-   * สร้างใบโอนย้ายใหม่
+   * ??????????????????
    */
   create: async (data: Partial<StockTransferItem>): Promise<StockTransferItem> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
-      const mockData = getPersistentMockData();
+    if (USE_UI_DATA) {
+      await uiDelay();
+      const uiData = getPersistentMockData();
       
-      // 🏷️ Look up names from Parameters mocks to ensure consistency
-      const fromBranch = MOCK_BRANCHES.find(b => b.branch_id === data.from_branch_id);
-      const toBranch = MOCK_BRANCHES.find(b => b.branch_id === data.to_branch_id);
-      const fromWarehouse = MOCK_WAREHOUSES.find(w => w.id === data.from_warehouse_id);
-      const toWarehouse = MOCK_WAREHOUSES.find(w => w.id === data.to_warehouse_id);
+      // ??? Look up names from Parameters uis to ensure consistency
+      const fromBranch = UI_BRANCHES.find(b => b.branch_id === data.from_branch_id);
+      const toBranch = UI_BRANCHES.find(b => b.branch_id === data.to_branch_id);
+      const fromWarehouse = UI_WAREHOUSES.find(w => w.id === data.from_warehouse_id);
+      const toWarehouse = UI_WAREHOUSES.find(w => w.id === data.to_warehouse_id);
 
       const newItem: StockTransferItem = {
         ...data as StockTransferItem,
         id: Math.floor(Math.random() * 10000),
-        transfer_no: `TRF-${new Date().getFullYear()}-${String(mockData.length + 1).padStart(4, '0')}`,
-        from_branch_name: fromBranch?.branch_name || data.from_branch_name || 'ไม่ระบุ',
-        to_branch_name: toBranch?.branch_name || data.to_branch_name || 'ไม่ระบุ',
-        from_warehouse_name: fromWarehouse?.warehouse_name || data.from_warehouse_name || 'ไม่ระบุ',
-        to_warehouse_name: toWarehouse?.warehouse_name || data.to_warehouse_name || 'ไม่ระบุ',
+        transfer_no: `TRF-${new Date().getFullYear()}-${String(uiData.length + 1).padStart(4, '0')}`,
+        from_branch_name: fromBranch?.branch_name || data.from_branch_name || '???????',
+        to_branch_name: toBranch?.branch_name || data.to_branch_name || '???????',
+        from_warehouse_name: fromWarehouse?.warehouse_name || data.from_warehouse_name || '???????',
+        to_warehouse_name: toWarehouse?.warehouse_name || data.to_warehouse_name || '???????',
       };
       
-      const updatedData = [newItem, ...mockData];
+      const updatedData = [newItem, ...uiData];
       savePersistentMockData(updatedData);
       return newItem;
     }
 
     const response = await api.post<ApiResponse<any>>('/stock/transfers', data);
     const row = response.data?.data;
-    if (!row) throw new Error('ไม่สามารถสร้างใบโอนย้ายได้');
+    if (!row) throw new Error('??????????????????????????');
     return mapFromBackend(row);
   },
 
   /**
-   * อัปเดตข้อมูลใบโอนย้าย
+   * ?????????????????????
    */
   update: async (id: number, data: Partial<StockTransferItem>): Promise<StockTransferItem> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
-      const mockData = getPersistentMockData();
-      const index = mockData.findIndex(i => i.id === id);
-      if (index === -1) throw new Error('ไม่พบข้อมูลรายการ');
+    if (USE_UI_DATA) {
+      await uiDelay();
+      const uiData = getPersistentMockData();
+      const index = uiData.findIndex(i => i.id === id);
+      if (index === -1) throw new Error('?????????????????');
       
-      const updatedItem = { ...mockData[index], ...data } as StockTransferItem;
-      mockData[index] = updatedItem;
-      savePersistentMockData(mockData);
+      const updatedItem = { ...uiData[index], ...data } as StockTransferItem;
+      uiData[index] = updatedItem;
+      savePersistentMockData(uiData);
       return updatedItem;
     }
 
     const response = await api.put<ApiResponse<any>>(`/stock/transfers/${id}`, data);
     const row = response.data?.data;
-    if (!row) throw new Error('ไม่สามารถอัปเดตข้อมูลได้');
+    if (!row) throw new Error('????????????????????????');
     return mapFromBackend(row);
   },
 
   /**
-   * ยืนยันการอนุมัติใบโอนย้าย
+   * ?????????????????????????
    */
   approve: async (id: number, approvalData: { approved_by: string, vehicles: any[] }): Promise<any> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
-      const mockData = getPersistentMockData();
-      const index = mockData.findIndex(i => i.id === id);
-      const targetItem = mockData[index];
+    if (USE_UI_DATA) {
+      await uiDelay();
+      const uiData = getPersistentMockData();
+      const index = uiData.findIndex(i => i.id === id);
+      const targetItem = uiData[index];
       if (targetItem) {
         targetItem.status = 'approved';
         targetItem.vehicles = approvalData.vehicles;
-        savePersistentMockData(mockData);
+        savePersistentMockData(uiData);
       }
       return { success: true };
     }
@@ -164,18 +163,18 @@ export const stockTransferApi = {
   },
 
   /**
-   * ยืนยันการรับรถมอเตอร์ไซค์ (Receiving)
+   * ????????????????????????? (Receiving)
    */
   receive: async (id: number, receivingData: { receiver_staff_id: string, receive_date: string }): Promise<any> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
-      const mockData = getPersistentMockData();
-      const index = mockData.findIndex(i => i.id === id);
-      const targetItem = mockData[index];
+    if (USE_UI_DATA) {
+      await uiDelay();
+      const uiData = getPersistentMockData();
+      const index = uiData.findIndex(i => i.id === id);
+      const targetItem = uiData[index];
       if (targetItem) {
         targetItem.status = 'completed';
         targetItem.receive_date = receivingData.receive_date;
-        savePersistentMockData(mockData);
+        savePersistentMockData(uiData);
       }
       return { success: true };
     }
@@ -185,13 +184,13 @@ export const stockTransferApi = {
   },
 
   /**
-   * ยกเลิกใบโอนย้าย
+   * ???????????????
    */
   delete: async (id: number): Promise<void> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
-      const mockData = getPersistentMockData();
-      const updatedData = mockData.filter(i => i.id !== id);
+    if (USE_UI_DATA) {
+      await uiDelay();
+      const uiData = getPersistentMockData();
+      const updatedData = uiData.filter(i => i.id !== id);
       savePersistentMockData(updatedData);
       return;
     }

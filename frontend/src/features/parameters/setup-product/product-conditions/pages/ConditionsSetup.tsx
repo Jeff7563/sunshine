@@ -10,8 +10,8 @@ import AddDataButton from "@/features/parameters/shared/components/AddDataButton
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import type { ConditionItem, ConditionFormData } from '../types';
-import { MOCK_CONDITIONS, INITIAL_CONDITION_FORM } from '../../../../../mocks';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import { MOCK_CONDITIONS, INITIAL_CONDITION_FORM } from '@/mocks/parameters';
 
 const ConditionsSetup = () => {
   const {
@@ -32,7 +32,7 @@ const ConditionsSetup = () => {
     validate: (form) => (!form.cond_name ? 'กรุณากรอกชื่อสภาพพาหนะ' : null),
     idField: 'cond_id',
     deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบสภาพพาหนะนี้?',
-    entityLabel: 'สภาพพาหนะ',
+    entityLabel: 'สภาพ',
   });
 
   const columns: ColumnDefinition<ConditionItem>[] = [
@@ -45,7 +45,7 @@ const ConditionsSetup = () => {
       header: 'ชื่อสภาพพาหนะ',
       key: 'cond_name',
     },
-        {
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -74,10 +74,10 @@ const ConditionsSetup = () => {
       <SetupPageHeader title="สภาพพาหนะ" subtitle="จัดการข้อมูลสภาพพาหนะที่ใช้ในระบบ" icon={FaShieldHalved} />
 
       {(showForm || editingId !== null) && (
-        <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
+        <FormSection id="form-section" title={editingId !== null ? 'แก้ไขสภาพพาหนะ' : 'เพิ่มสภาพพาหนะใหม่'}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
-              label="ชื่อสภาพพาหนะ" placeholder="เช่น สภาพดีมาก" required
+              label="ชื่อสภาพพาหนะ" placeholder="เช่น สภาพดี" required
               value={formData.cond_name}
               onChange={(v) => updateField('cond_name', v as string)}
             />
@@ -90,8 +90,8 @@ const ConditionsSetup = () => {
       )}
 
       <DashboardMainTable<ConditionItem>
-        title="รายการข้อมูลที่บันทึกแล้ว"
-        subtitle="สภาพพาหนะ"
+        title="รายการสภาพพาหนะ"
+        subtitle="สภาพพาหนะทั้งหมด"
         icon={FaShieldHalved}
         columns={columns}
         data={pagination.pagedItems}

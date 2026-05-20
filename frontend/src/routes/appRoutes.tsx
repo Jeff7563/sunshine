@@ -30,6 +30,7 @@ import { MenuManagement } from '@/features/menu';
 import DepartmentSetup from '@/features/parameters/setup-organization/departments/pages/department';
 import EmployeePage from '@/features/parameters/setup-organization/employees/pages/EmployeePage';
 import CompanyLicensePage from '@/features/parameters/setup-organization/company-license';
+
 import {
   StockLayout,
   StockReceivePage,
@@ -102,10 +103,30 @@ import { SalesAgentPage } from '@/features/sales/sales-agent';
 import CustomerPage from '@/features/sales/customer/pages/Customerpage';
 import Mrr from '@/features/sales/components/mrr';
 import { SalesReport } from '@/features/sales/sales-report/pages/SalesReportPage';
+
 import BookingReservationReport from '@/features/sales/sales-report/pages/ReportBooking/BookingReservationReport';
 import BookingNoChassisReport from '@/features/sales/sales-report/pages/ReportBooking/BookingNoChassisReport';
 import BookingReservedReport from '@/features/sales/sales-report/pages/ReportBooking/BookingReservedReport';
 import BookingUnsoldReport from '@/features/sales/sales-report/pages/ReportBooking/BookingUnsoldReport';
+
+import CheckAgentReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckAgenReport';
+import CheckFinanceReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckFinanceReport';
+import CheckGuarantorReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckGuarantorReport';
+import CheckInstallmentReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckInstallmentReport';
+import CheckOrderReportRow from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport';
+import AuditAgentReport from '@/features/sales/sales-report/pages/ReportSaleAudit/AuditAgenReport';
+import AuditFinanceReport from '@/features/sales/sales-report/pages/ReportSaleAudit/AuditFunanceReport';
+import AuditInstallmentReport from '@/features/sales/sales-report/pages/ReportSaleAudit/AuditInstallmentReport';
+import AuditOrderReport from '@/features/sales/sales-report/pages/ReportSaleAudit/AuditOrderReport';
+import SumBankReport from '@/features/sales/sales-report/pages/ReportSummarize/SumBankReport';
+import SumIncomeReport from '@/features/sales/sales-report/pages/ReportSummarize/SumIncomeReport';
+import CustomerHistoryReport from '@/features/sales/sales-report/pages/ReportCustomer/CustomerHistoryReport';
+import CustomerPassReport from '@/features/sales/sales-report/pages/ReportCustomer/CustomerPassReport';
+import OtherApproveReport from '@/features/sales/sales-report/pages/ReportOther/OtherApproveReport';
+import OtherEquipmentReport from '@/features/sales/sales-report/pages/ReportOther/OtherEquipmentReport';
+import OtherLogoutReport from '@/features/sales/sales-report/pages/ReportOther/OtherLogoutReport';
+import OtherStatusReport from '@/features/sales/sales-report/pages/ReportOther/OtherStatusReport';
+
 import { FinanceLayout, FinancePaymentPage } from '@/features/finance';
 import { ProvincesPage } from '@/features/parameters/setup-system/setup-provinces';
 import DistrictPage from '@/features/parameters/setup-system/setup-district';
@@ -113,6 +134,7 @@ import SubDistrictPage from '@/features/parameters/setup-system/setup-sub-distri
 import SalesCalculatePage from '@/features/sales/components/salepricecalculator';
 import CheckOrderReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport';
 import SalesPromotionPage from '@/features/premiums/sales/SalesPromotionPage';
+import ProductSalesPage from '@/features/premiums/sales/ProductSalesPage';
 import GiftSpareStockPage from '@/features/premiums/gift-spare/pages/GiftSpareStock';
 import PremiumsLayout from '@/features/premiums/PremiumsLayout';
 import PremiumsReceivePage from '@/features/premiums/gift-spare/pages/PremiumsReceivePage';
@@ -161,9 +183,9 @@ const AppRoutes = () => {
         <Route
           path="dashboard"
           element={
-            <ProtectedModuleRoute>
-              <Dashboard />
-            </ProtectedModuleRoute>
+            // <ProtectedModuleRoute>
+            <Dashboard />
+            // </ProtectedModuleRoute>
           }
         />
 
@@ -336,7 +358,31 @@ const AppRoutes = () => {
           <Route path="sales-report/booking/no-chassis" element={<BookingNoChassisReport />} />
           <Route path="sales-report/booking/reserved" element={<BookingReservedReport />} />
           <Route path="sales-report/booking/unsold" element={<BookingUnsoldReport />} />
+
           <Route path="sales-report/sale-check" element={<CheckOrderReport />} />
+          <Route path="sales-report/sale-check/order" element={<CheckOrderReportRow />} />
+          <Route path="sales-report/sale-check/agent" element={<CheckAgentReport />} />
+          <Route path="sales-report/sale-check/finance" element={<CheckFinanceReport />} />
+          <Route path="sales-report/sale-check/guarantor" element={<CheckGuarantorReport />} />
+          <Route path="sales-report/sale-check/installment" element={<CheckInstallmentReport />} />
+
+          <Route path="sales-report/sale-account/agent" element={<AuditAgentReport />} />
+          <Route path="sales-report/sale-account/finance" element={<AuditFinanceReport />} />
+          <Route path="sales-report/sale-account/installment" element={<AuditInstallmentReport />} />
+          <Route path="sales-report/sale-account/cash-credit" element={<AuditOrderReport />} />
+
+          <Route path="sales-report/contract-summary/bank" element={<SumBankReport />} />
+          <Route path="sales-report/contract-summary/monthly-income" element={<SumIncomeReport />} />
+
+          <Route path="sales-report/customer-history" element={<CustomerHistoryReport />} />
+          <Route path="sales-report/customer-change-id" element={<CustomerPassReport />} />
+
+          <Route path="sales-report/sale-other/approve" element={<OtherApproveReport />} />
+          <Route path="sales-report/sale-other/equipment-gift" element={<OtherEquipmentReport />} />
+          <Route path="sales-report/sale-other/moved-out" element={<OtherLogoutReport />} />
+          <Route path="sales-report/sale-other/status-report" element={<OtherStatusReport />} />
+
+
         </Route>
 
         {/* Finance Management */}
@@ -388,6 +434,8 @@ const AppRoutes = () => {
         >
           <Route index element={<GiftSpareStockPage />} />
           <Route path="receive" element={<PremiumsReceivePage />} />
+          <Route path="sales" element={<ProductSalesPage />} />
+          <Route path="warehouse-status" element={<></>} />
           <Route path="transfer" element={<WarehouseTransferPage />} />
           <Route path="in-transit" element={<InTransitItemsPage />} />
           <Route path="return-exchange" element={<PremiumsReturnPage />} />
@@ -419,18 +467,18 @@ const AppRoutes = () => {
             <Route path="promotion-performance" element={<PromotionPerformanceReportPage />} />
           </Route>
         </Route>
-      </Route>
 
-      {/* RBAC Workspace Routes */}
-      <Route path="permissions" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-      <Route path="set-template" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-      <Route path="menu-management" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-      <Route path="rbac/menus" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-      <Route path="accounts" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-      <Route path="route-policies" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-      <Route path="system-operations" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-      <Route path="rbac" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-      <Route path="rbac/api-tools" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
+        {/* RBAC Workspace Routes */}
+        <Route path="permissions" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
+        <Route path="set-template" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
+        <Route path="menu-management" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
+        <Route path="rbac/menus" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
+        <Route path="accounts" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
+        <Route path="route-policies" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
+        <Route path="system-operations" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
+        <Route path="rbac" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
+        <Route path="rbac/api-tools" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
+      </Route>
 
       {/* 404 Route */}
       <Route path="*" element={<Navigate to="/dashboard" replace />} />

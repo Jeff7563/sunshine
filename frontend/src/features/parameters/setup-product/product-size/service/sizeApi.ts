@@ -1,15 +1,6 @@
 import type { SizeApiPayload, SizeApiResponse, SizeFormData, SizeItem } from '../types';
+import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
 import { MOCK_SIZES } from '@/mocks/parameters';
-
-const API_URL = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008').replace(/\/$/, '');
-
-const getHeaders = (): HeadersInit => {
-	const token = localStorage.getItem('token');
-	return {
-		'Content-Type': 'application/json',
-		...(token ? { Authorization: `Bearer ${token}` } : {}),
-	};
-};
 
 const mapSizeFromApi = (item: SizeApiResponse): SizeItem => ({
 	size_id: item.size_id,
@@ -21,18 +12,6 @@ const mapPayloadToApi = (form: SizeFormData): SizeApiPayload => ({
 	size_cc: form.size_cc,
 	remark: form.remark,
 });
-
-const parseError = async (res: Response, fallbackMessage: string) => {
-	try {
-		const body = await res.json();
-		if (typeof body?.error === 'string' && body.error.trim()) {
-			return body.error;
-		}
-	} catch {
-		// Ignore JSON parse errors and use fallback message.
-	}
-	return fallbackMessage;
-};
 
 export const sizeApi = {
 	getAll: async (): Promise<SizeItem[]> => {
@@ -102,3 +81,5 @@ export const sizeApi = {
 };
 
 export default sizeApi;
+
+

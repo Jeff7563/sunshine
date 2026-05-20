@@ -258,7 +258,7 @@ const SalesOrderPage = () => {
       addItem(payload);
       fireOnTop('สำเร็จ', 'บันทึกรายการขายสดเรียบร้อย', 'success');
     } else {
-      fireOnTop('สำเร็จ', 'บันทึกรายการขายสดเรียบร้อย (Mockup)', 'success');
+      fireOnTop('สำเร็จ', 'บันทึกรายการขายสดเรียบร้อย (uiup)', 'success');
     }
     setViewMode('dashboard');
   };

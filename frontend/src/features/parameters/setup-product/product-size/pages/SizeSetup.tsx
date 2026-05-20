@@ -10,8 +10,8 @@ import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import type { SizeItem, SizeFormData } from "../types";
-import { MOCK_SIZES, INITIAL_SIZE_FORM } from "../../../../../mocks";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import { MOCK_SIZES, INITIAL_SIZE_FORM } from "@/mocks/parameters";
 
 
 const SizeSetup = () => {
@@ -45,9 +45,9 @@ const SizeSetup = () => {
       remark: form.remark,
       is_active: form.is_active,
     }),
-    validate: (form) => (!form.size_cc ? "กรุณากรอกขนาด (ซีซี)" : null),
-    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบขนาดนี้?",
-    entityLabel: "ขนาดเครื่องยนต์",
+    validate: (form) => (!form.size_cc ? "กรุณากรอกขนาดกระบอกสูบ (ซีซี)" : null),
+    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบขนาดกระบอกสูบนี้?",
+    entityLabel: "ขนาดกระบอกสูบ",
   });
 
   const columns: ColumnDefinition<SizeItem>[] = [
@@ -65,7 +65,7 @@ const SizeSetup = () => {
       key: "remark",
       render: (item) => item.remark || "-",
     },
-        {
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -95,15 +95,15 @@ const SizeSetup = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="ขนาดเครื่องยนต์ (ซีซี)"
-        subtitle="จัดการข้อมูลขนาดเครื่องยนต์ที่ใช้ในระบบ"
+        title="ขนาดกระบอกสูบ (ซีซี)"
+        subtitle="จัดการข้อมูลขนาดกระบอกสูบรถจักรยานยนต์"
         icon={FaRulerCombined}
       />
 
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
-          title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
+          title={editingId !== null ? "แก้ไขขนาดกระบอกสูบ" : "เพิ่มขนาดกระบอกสูบใหม่"}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
@@ -116,7 +116,7 @@ const SizeSetup = () => {
             <div className="md:col-span-2">
               <FormInput
                 label="หมายเหตุ / รายละเอียดเพิ่มเติม"
-                placeholder="ระบุรายละเอียดเพิ่มเติม..."
+                placeholder="ระบุหมายเหตุหรือรายละเอียดเพิ่มเติม..."
                 value={formData.remark}
                 type="textarea"
                 rows={2}
@@ -139,8 +139,8 @@ const SizeSetup = () => {
       )}
 
       <DashboardMainTable<SizeItem>
-        title="รายการข้อมูลที่บันทึกแล้ว"
-        subtitle="ขนาดเครื่องยนต์ (ซีซี)"
+        title="รายการขนาดกระบอกสูบ"
+        subtitle="ขนาดกระบอกสูบทั้งหมด (ซีซี)"
         icon={FaRulerCombined}
         columns={columns}
         data={pagination.pagedItems}

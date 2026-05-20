@@ -63,14 +63,14 @@ const RepairCostPage = () => {
   const [partList, setPartList] = useState<Omit<RepairPartItem, 'id'>[]>([]);
 
   // === Real Data from Centralized Hooks ===
-  const mockVehicles = (vehicleMasterList || []).map(v => ({
+  const uiVehicles = (vehicleMasterList || []).map(v => ({
     ...v,
     brand: v.brand_name,
     model: v.model_name,
     sub_model: (v as any).model_desc || 'Standard'
   }));
-  const mockStaff = (employees || []).map(e => ({ emp_code: e.employee_code, name: `${e.first_name} ${e.last_name}` }));
-  const mockMechanics = mockStaff; // ถ้าในอนาคตมีฟิลด์ role ก็สามารถ filter ได้
+  const uiStaff = (employees || []).map(e => ({ emp_code: e.employee_code, name: `${e.first_name} ${e.last_name}` }));
+  const uiMechanics = uiStaff; // ถ้าในอนาคตมีฟิลด์ role ก็สามารถ filter ได้
 
   const filteredItems = useMemo(() => {
     return items.filter(i => 
@@ -383,9 +383,9 @@ const RepairCostPage = () => {
       )}
 
       <LookupModal open={branchModalOpen} title="เลือกสาขา" data={branches} columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: BranchItem) => { setFormData({...formData, branch_id: b.branch_id}); setBranchModalOpen(false); }} onClose={() => setBranchModalOpen(false)} />
-      <LookupModal open={chassisModalOpen} title="ค้นหารถ" data={mockVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง' }, { key: 'license_plate', label: 'ทะเบียน' }]} onSelect={(v: VehicleItem) => { setFormData({...formData, ...v}); setChassisModalOpen(false); }} onClose={() => setChassisModalOpen(false)} />
-      <LookupModal open={staffModalOpen} title="เลือกพนักงาน" data={mockStaff} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(s: StaffItem) => { setFormData({...formData, staff_id: s.emp_code}); setStaffModalOpen(false); }} onClose={() => setStaffModalOpen(false)} />
-      <LookupModal open={mechanicModalOpen} title="เลือกช่าง" data={mockMechanics} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(m: MechanicItem) => { setFormData({...formData, mechanic_id: m.emp_code}); setMechanicModalOpen(false); }} onClose={() => setMechanicModalOpen(false)} />
+      <LookupModal open={chassisModalOpen} title="ค้นหารถ" data={uiVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง' }, { key: 'license_plate', label: 'ทะเบียน' }]} onSelect={(v: VehicleItem) => { setFormData({...formData, ...v}); setChassisModalOpen(false); }} onClose={() => setChassisModalOpen(false)} />
+      <LookupModal open={staffModalOpen} title="เลือกพนักงาน" data={uiStaff} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(s: StaffItem) => { setFormData({...formData, staff_id: s.emp_code}); setStaffModalOpen(false); }} onClose={() => setStaffModalOpen(false)} />
+      <LookupModal open={mechanicModalOpen} title="เลือกช่าง" data={uiMechanics} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(m: MechanicItem) => { setFormData({...formData, mechanic_id: m.emp_code}); setMechanicModalOpen(false); }} onClose={() => setMechanicModalOpen(false)} />
       
       <ActionSpeedDial 
         actions={['export_excel', 'print_form']} 

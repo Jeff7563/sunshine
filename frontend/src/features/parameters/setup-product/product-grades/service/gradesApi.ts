@@ -1,19 +1,10 @@
-import type {
+﻿import type {
+import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
 	GradeApiPayload,
 	GradeApiResponse,
 	GradeFormData,
 	GradeItem,
 } from '../types';
-
-const API_URL = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008').replace(/\/$/, '');
-
-const getHeaders = (): HeadersInit => {
-	const token = localStorage.getItem('token');
-	return {
-		'Content-Type': 'application/json',
-		...(token ? { Authorization: `Bearer ${token}` } : {}),
-	};
-};
 
 const mapGradeFromApi = (item: GradeApiResponse): GradeItem => ({
 	grade_id: item.grade_id,
@@ -28,18 +19,6 @@ const mapPayloadToApi = (form: GradeFormData): GradeApiPayload => ({
 	grade_description: form.grade_description,
 	is_active: form.is_active,
 });
-
-const parseError = async (res: Response, fallbackMessage: string) => {
-	try {
-		const body = await res.json();
-		if (typeof body?.error === 'string' && body.error.trim()) {
-			return body.error;
-		}
-	} catch {
-		// Ignore JSON parse errors and use fallback message.
-	}
-	return fallbackMessage;
-};
 
 export const gradesApi = {
 	getAll: async (): Promise<GradeItem[]> => {
@@ -113,3 +92,5 @@ export const gradesApi = {
 };
 
 export default gradesApi;
+
+

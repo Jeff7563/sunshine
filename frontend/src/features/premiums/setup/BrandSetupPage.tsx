@@ -9,9 +9,10 @@ import {
 import Swal from 'sweetalert2';
 import { StickyFormHeader, ScrollToTop } from '@/components';
 
-// Import Mock Data & Components
-import { MOCK_PREMIUM_BRANDS, INITIAL_PREMIUM_BRAND_FORM } from '@/mocks';
+// Import ui Data & Components
 import type { Brand } from './types';
+const BRANDS_UI_ONLY: Brand[] = [];
+const INITIAL_BRAND_FORM: Brand = { id: '', name: '' };
 import BrandHistory from './components/BrandHistory';
 import BrandForm from './components/BrandForm';
 
@@ -21,8 +22,8 @@ const BrandSetupPage = () => {
     const [search, setSearch] = useState('');
 
     // Data State
-    const [brands] = useState<Brand[]>(MOCK_PREMIUM_BRANDS as any);
-    const [form, setForm] = useState<Brand>(INITIAL_PREMIUM_BRAND_FORM as any);
+    const [brands] = useState<Brand[]>(BRANDS_UI_ONLY);
+    const [form, setForm] = useState<Brand>(INITIAL_BRAND_FORM);
 
     const handleSave = () => {
         void Swal.fire({
@@ -54,7 +55,7 @@ const BrandSetupPage = () => {
                     search={search}
                     setSearch={setSearch}
                     onNew={() => {
-                        setForm(INITIAL_PREMIUM_BRAND_FORM as any);
+                        setForm(INITIAL_BRAND_FORM);
                         setView('entry');
                         window.scrollTo({ top: 0, behavior: 'smooth' });
                     }}
@@ -82,7 +83,7 @@ const BrandSetupPage = () => {
                 onBack={() => setView('list')}
                 onSave={handleSave}
                 onExit={() => setView('list')}
-                onNew={() => setForm(INITIAL_PREMIUM_BRAND_FORM as any)}
+                onNew={() => setForm(INITIAL_BRAND_FORM)}
                 onInquiry={() => setView('list')}
                 topOffset="top-[64px]"
             />

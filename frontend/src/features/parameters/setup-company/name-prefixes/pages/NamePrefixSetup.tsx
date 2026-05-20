@@ -8,19 +8,27 @@ import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import { filterItems } from "../../../shared/utils/filterUtils";
-import { INITIAL_NAME_PREFIX_FORM } from "@/mocks";
 import type { NamePrefix, NamePrefixFormData } from "../types";
 import DashboardMainTable from "../../../../../components/DashboardMainTable";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 import ActionButtons from "../../../shared/components/ActionButtons";
-import { namePrefixApi } from "../services/namePrefixApi";
+import { useCtmPrefix } from "@/regionAPI";
 import AddDataButton from "../../../shared/components/AddDataButton";
+
+const INITIAL_NAME_PREFIX_FORM = { code: "", name: "", remark: "", is_active: true };
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const NamePrefixSetup = () => {
-  const [items, setItems] = useState<NamePrefix[]>([]);
-  const [loading, setLoading] = useState(true);
+  const {
+    data: items,
+    loading,
+    error,
+    createPrefix,
+    updatePrefix,
+    deletePrefix,
+  } = useCtmPrefix();
+
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<NamePrefixFormData>(
     INITIAL_NAME_PREFIX_FORM as any,
@@ -30,22 +38,6 @@ const NamePrefixSetup = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const formSectionRef = useRef<HTMLDivElement>(null);
-
-  const fetchItems = async () => {
-    try {
-      setLoading(true);
-      const data = await namePrefixApi.getAll();
-      setItems(data);
-    } catch (error) {
-      await Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถดึงข้อมูลได้");
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    fetchItems();
-  }, []);
 
   const filteredItems = useMemo(
     () =>
@@ -116,13 +108,12 @@ const NamePrefixSetup = () => {
 
     try {
       if (editingId) {
-        await namePrefixApi.update(editingId, formData);
+        await updatePrefix(editingId, formData as any);
         await Alert.success("อัพเดตสำเร็จ", "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว");
       } else {
-        await namePrefixApi.create(formData);
+        await createPrefix(formData as any);
         await Alert.success("บันทึกสำเร็จ", "ข้อมูลถูกบันทึกเรียบร้อยแล้ว");
       }
-      await fetchItems();
       resetForm();
     } catch (error) {
       await Alert.error(
@@ -151,9 +142,8 @@ const NamePrefixSetup = () => {
     );
     if (!result.isConfirmed) return;
     try {
-      await namePrefixApi.delete(id);
+      await deletePrefix(id);
       await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
-      await fetchItems();
     } catch (error) {
       await Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถลบข้อมูลได้");
     }
@@ -241,7 +231,7 @@ const NamePrefixSetup = () => {
         </FormSection>
       )}
 
-      <DashboardMainTable
+      <DashboardMainTable<NamePrefix>
         title="รายการคำนำหน้าชื่อ"
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaUser}

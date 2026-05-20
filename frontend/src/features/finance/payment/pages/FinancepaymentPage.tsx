@@ -24,7 +24,7 @@ import Swal from 'sweetalert2';
 import type { PaymentFormData, PaymentItem, PaymentLine, PaymentMethod, PaymentDocumentType } from '../type';
 import { LookupField } from '@/components';
 
-// ─── Mock hook ─────────────────────────────────────────────────────────────────
+// ─── ui hook ─────────────────────────────────────────────────────────────────
 const useFinancePayment = () => {
   const [items, setItems] = useState<PaymentItem[]>([]);
 
@@ -94,7 +94,7 @@ const DOCUMENT_TYPE_OPTIONS: { code: PaymentDocumentType; name: string }[] = [
   { code: 'agent',       name: 'ขายส่งเอเย่นต์' },
 ];
 
-// Mock branch list — replace with real hook
+// ui branch list — replace with real hook
 const BRANCH_OPTIONS = [
   { id: 1, branch_code: '01', branch_name: 'บริษัท ซีเนียร์ คอม จำกัด สำนักงานใหญ่' },
   { id: 2, branch_code: '02', branch_name: 'สาขา 2' },

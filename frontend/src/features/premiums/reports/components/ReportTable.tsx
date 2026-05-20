@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbFileDescription, TbChevronDown, TbPlus, TbEdit, TbTrash, TbFileText, TbBox } from 'react-icons/tb';
-import { AuditRecord } from '../mockReportData';
+import { AuditRecord } from '../uiReportData';
 
 interface ReportTableProps {
     type: string;

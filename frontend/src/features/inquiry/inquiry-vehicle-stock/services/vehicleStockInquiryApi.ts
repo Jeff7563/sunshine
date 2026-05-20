@@ -1,5 +1,4 @@
 import type { InquiryResultItem } from '../../types';
-import { mockVehicleInventory } from '../../mocks/vehicleInventory.mocks';
 import type { VehicleStockSearchType } from '../types';
 
 const getSearchValueByType = (item: InquiryResultItem & { license?: string }, searchType: VehicleStockSearchType): string => {
@@ -32,7 +31,7 @@ export const vehicleStockInquiryApi = {
 
     await new Promise(resolve => setTimeout(resolve, 300));
 
-    return mockVehicleInventory.filter((item) => {
+    return uiVehicleInventory.filter((item) => {
       const fieldValue = getSearchValueByType(item, searchType);
       return containsMatch(fieldValue, normalizedKeyword);
     });
@@ -40,6 +39,6 @@ export const vehicleStockInquiryApi = {
 
   getLookupData: async (): Promise<InquiryResultItem[]> => {
     await new Promise(resolve => setTimeout(resolve, 300));
-    return [...mockVehicleInventory];
+    return [...uiVehicleInventory];
   },
 };

@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbSearch, TbX } from 'react-icons/tb';
-import { PromotionConfig, InquiryProduct } from '../mockPromotionData';
+import { PromotionConfig, InquiryProduct } from '../uiPromotionData';
 
 interface PromotionInquiryModalProps {
     show: boolean;
@@ -14,7 +14,7 @@ interface PromotionInquiryModalProps {
     inquirySearch: string;
     setInquirySearch: (val: string) => void;
     promotions: PromotionConfig[];
-    mockProducts: InquiryProduct[];
+    uiProducts: InquiryProduct[];
     getStatus: (start: string, end: string) => { label: string; color: string };
     onSelectPromotion: (p: PromotionConfig) => void;
     onSelectProduct: (p: InquiryProduct) => void;
@@ -28,7 +28,7 @@ const PromotionInquiryModal: React.FC<PromotionInquiryModalProps> = ({
     inquirySearch,
     setInquirySearch,
     promotions,
-    mockProducts,
+    uiProducts,
     getStatus,
     onSelectPromotion,
     onSelectProduct
@@ -144,7 +144,7 @@ const PromotionInquiryModal: React.FC<PromotionInquiryModalProps> = ({
                                         </tr>
                                     </thead>
                                     <tbody className="text-sm font-bold text-slate-700 divide-y divide-slate-50">
-                                        {mockProducts.filter(p => p.code.toLowerCase().includes(inquirySearch.toLowerCase()) || p.name.toLowerCase().includes(inquirySearch.toLowerCase())).map((p, index) => (
+                                        {uiProducts.filter(p => p.code.toLowerCase().includes(inquirySearch.toLowerCase()) || p.name.toLowerCase().includes(inquirySearch.toLowerCase())).map((p, index) => (
                                             <tr 
                                                 key={index} 
                                                 className="hover:bg-slate-50 transition-colors cursor-pointer group divide-x divide-slate-50" 
@@ -174,7 +174,7 @@ const PromotionInquiryModal: React.FC<PromotionInquiryModalProps> = ({
 
                     <div className="flex justify-between items-center px-10 py-6 border-t border-slate-100 bg-white">
                         <span className="text-[11px] font-bold text-slate-400 uppercase tracking-[0.1em]">
-                            {inquiryType === 'promotion' ? `${promotions.length} แคมเปญ` : `${mockProducts.length} รายการสินค้า`} — <span className="text-slate-500 italic">ดับเบิลคลิกเพื่อเลือก</span>
+                            {inquiryType === 'promotion' ? `${promotions.length} แคมเปญ` : `${uiProducts.length} รายการสินค้า`} — <span className="text-slate-500 italic">ดับเบิลคลิกเพื่อเลือก</span>
                         </span>
                         <div className="flex gap-4">
                             <button onClick={onClose} className="px-8 py-3 text-xs font-bold text-slate-400 hover:text-slate-600 transition-all uppercase tracking-widest">ยกเลิก</button>

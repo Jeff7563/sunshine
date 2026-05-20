@@ -1,60 +1,18 @@
-import { useState, useMemo, useEffect } from "react";
-import { TbX, TbBuildingStore } from "react-icons/tb";
-import { FaStore } from "react-icons/fa6";
-import { Alert } from "../../../../../utils/sweetalert";
-import SearchFilter from "../../../shared/components/SearchFilter";
-import { filterItems } from "../../../shared/utils/filterUtils";
-import type {
-  VendorCompany,
-  VendorCompanyFormData,
-  VendorType,
-  PaymentMethod,
-  OrgType,
-} from "../types";
-import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import FormSection from "../../../shared/components/FormSection";
-import FormInput from "../../../shared/components/FormInput";
-import DashboardMainTable from "../../../../../components/DashboardMainTable";
-import IsActive from "@/features/parameters/shared/components/IsActive";
-import ActionButtons from "../../../shared/components/ActionButtons";
-import LookupInput from "@/components/LookupInput";
-import { type LookupColumn } from "@/components/LookupModal";
-import { vendorCompanyApi } from "../services/vendorCompanyApi";
-import {
-  chartOfAccountsApi,
-  type ChartOfAccountLookupItem,
-} from "../services/chartOfAccountsApi";
-import {
-  customersApi,
-  type CustomerLookupItem,
-} from "../services/customersApi";
-import {
-  type VendorFormErrors,
-  sanitizeDigits,
-  sanitizePhoneInput,
-  validateVendorForm,
-} from "../../../../../utils/vendorFormValidation";
-import { FieldError } from "@/components";
-import AddDataButton from "../../../shared/components/AddDataButton";
-
-const ACCOUNT_COLUMNS: LookupColumn[] = [
-  { key: "account_code", label: "รหัสบัญชี", width: "150px" },
-  { key: "account_name_th", label: "ชื่อบัญชี (ไทย)" },
-  { key: "account_type", label: "ประเภทบัญชี", width: "120px" },
-];
-
-const CUSTOMER_COLUMNS: LookupColumn[] = [
-  { key: "customer_code", label: "รหัสลูกค้า", width: "150px" },
-  { key: "customer_name", label: "ชื่อลูกค้า" },
-  { key: "phone_no", label: "เบอร์โทร", width: "120px" },
-];
-
-const VENDOR_COLUMNS: LookupColumn[] = [
-  { key: "vendor_id", label: "รหัสเจ้าหนี้", width: "100px" },
-  { key: "vendor_name", label: "ชื่อเจ้าหนี้" },
-  { key: "vendor_type", label: "ประเภท", width: "120px" },
-];
+import { useState, useMemo, useEffect } from 'react';
+import { TbPlus, TbX, TbBuildingStore } from 'react-icons/tb';
+import { FaStore } from 'react-icons/fa6';
+import { Alert } from '../../../../../utils/sweetalert';
+import SearchFilter from '../../../shared/components/SearchFilter';
+import { filterItems } from '../../../shared/utils/filterUtils';
+import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import SetupPageHeader from '../../../shared/components/SetupPageHeader';
+import FormSection from '../../../shared/components/FormSection';
+import FormInput from '../../../shared/components/FormInput';
+import DashboardMainTable from '../../../../../components/DashboardMainTable';
+import IsActive from '@/features/parameters/shared/components/IsActive';
+import ActionButtons from '../../../shared/components/ActionButtons';
+import { useVendorCompany } from '@/regionAPI';
+import type { OgVendorCompanyRecord as VendorCompany, OgVendorCompanyUpsertPayload as VendorCompanyFormData } from '@/regionAPI';
 
 const VENDOR_TYPE_OPTIONS = [
   { value: "COMPANY", label: "นิติบุคคล" },
@@ -67,10 +25,10 @@ const ORG_TYPE_OPTIONS = [
 ] as const;
 
 const PAYMENT_METHOD_OPTIONS = [
-  { value: "CASH", label: "เงินสด" },
-  { value: "TRANSFER", label: "โอนเงิน" },
-  { value: "CHEQUE", label: "เช็ค" },
-  { value: "CREDIT", label: "เครดิต" },
+  { value: 'cash', label: 'เงินสด' },
+  { value: 'transfer', label: 'เงินโอน' },
+  { value: 'cheque', label: 'เช็ค' },
+  { value: 'credit', label: 'เครดิต' },
 ] as const;
 
 const defaultFormData: VendorCompanyFormData = {
@@ -100,7 +58,15 @@ type VendorLookupItem = Pick<
 >;
 
 const VendorPage = () => {
-  const [items, setItems] = useState<VendorCompany[]>([]);
+  const {
+    data: items,
+    loading,
+    error,
+    createVendorCompany,
+    updateVendorCompany,
+    deleteVendorCompany,
+  } = useVendorCompany();
+
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
     useState<VendorCompanyFormData>(defaultFormData);
@@ -108,7 +74,6 @@ const VendorPage = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [loading, setLoading] = useState(false);
   const [formErrors, setFormErrors] = useState<VendorFormErrors>({});
 
   // Lookup state
@@ -169,21 +134,7 @@ const VendorPage = () => {
     loadLookupData();
   }, []);
 
-  const loadVendors = async () => {
-    try {
-      setLoading(true);
-      const data = await vendorCompanyApi.getAll();
-      setItems(data);
-    } catch (error) {
-      await Alert.error("โหลดข้อมูลไม่สำเร็จ", "กรุณาลองใหม่ภายหลัง");
-    } finally {
-      setLoading(false);
-    }
-  };
 
-  useEffect(() => {
-    loadVendors();
-  }, []);
 
   const filteredItems = useMemo(
     () =>
@@ -218,10 +169,10 @@ const VendorPage = () => {
       render: (item: VendorCompany) => item.phone_no || "-",
     },
     {
-      header: "เลขประจำตัวภาษี",
-      key: "tax_id",
-      width: "15%",
-      render: (item: VendorCompany) => item.tax_id || "-",
+      header: 'เลขประจำตัวผู้เสียภาษี',
+      key: 'tax_id',
+      width: '15%',
+      render: (item: VendorCompany) => item.tax_id || '-',
     },
     {
       header: "ประเภท",
@@ -314,49 +265,49 @@ const VendorPage = () => {
       return;
     }
 
-    setFormErrors({});
+    if (formData.org_type === 'branch' && !formData.branch_no) {
+      await Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกรหัสสาขา');
+      return;
+    }
 
     try {
       if (editingId) {
-        await vendorCompanyApi.update(editingId, formData);
+        await updateVendorCompany(editingId, formData);
       } else {
-        await vendorCompanyApi.create(formData);
+        await createVendorCompany(formData);
       }
+
       await Alert.success(
-        editingId ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
-        editingId
-          ? "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว"
-          : "ข้อมูลถูกบันทึกเรียบร้อยแล้ว",
+        editingId ? 'แก้ไขข้อมูลสำเร็จ' : 'บันทึกข้อมูลสำเร็จ',
+        editingId ? 'ข้อมูลผู้ขายได้รับการอัปเดตเรียบร้อย' : 'เพิ่มข้อมูลผู้ขายใหม่เรียบร้อย',
       );
-      await loadVendors();
+
       resetForm();
-    } catch (error) {
-      await Alert.error(
-        editingId ? "อัพเดตไม่สำเร็จ" : "บันทึกไม่สำเร็จ",
-        "กรุณาลองใหม่ภายหลัง",
-      );
+    } catch (err) {
+      console.error('Submit error:', err);
+      await Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลผู้ขายได้');
     }
   };
 
   const handleEdit = (item: VendorCompany) => {
     setEditingId(item.vendor_id);
+    const { vendor_id, id, ...editable } = item;
+    // Ensure all fields have fallback string values
     setFormData({
-      vendor_id: item.vendor_id,
-      vendor_name: item.vendor_name,
-      address: item.address,
-      phone_no: item.phone_no,
-      email: item.email,
-      credit_term_days: item.credit_term_days,
-      vendor_type: item.vendor_type,
-      account_code: item.account_code,
-      customer_ref_id: item.customer_ref_id,
-      vendor_ref_id: item.vendor_ref_id,
-      tax_id: item.tax_id,
-      org_type: item.org_type,
-      branch_no: item.branch_no,
-      default_payment_method: item.default_payment_method,
-      remark: item.remark,
-      is_active: item.is_active,
+      vendor_name: editable.vendor_name || '',
+      address: editable.address || '',
+      phone_no: editable.phone_no || '',
+      email: editable.email || '',
+      credit_term_days: editable.credit_term_days || 0,
+      vendor_type: editable.vendor_type || 'goods',
+      account_code: editable.account_code || '',
+      customer_ref_id: editable.customer_ref_id || '',
+      tax_id: editable.tax_id || '',
+      org_type: editable.org_type || 'head-office',
+      branch_no: editable.branch_no || '',
+      default_payment_method: editable.default_payment_method || 'cash',
+      remark: editable.remark || '',
+      is_active: editable.is_active !== undefined ? editable.is_active : true,
     });
     setShowForm(true);
     document
@@ -365,17 +316,15 @@ const VendorPage = () => {
   };
 
   const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete(
-      "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
-      "ยืนยันการลบ",
-    );
+    const result = await Alert.confirmDelete('คุณแน่ใจว่าต้องการลบข้อมูลผู้ขายรายนี้?', 'ยืนยันการลบ');
     if (!result.isConfirmed) return;
+
     try {
-      await vendorCompanyApi.delete(id);
-      await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
-      await loadVendors();
-    } catch (error) {
-      await Alert.error("ลบไม่สำเร็จ", "กรุณาลองใหม่ภายหลัง");
+      await deleteVendorCompany(id);
+      await Alert.success('ลบสำเร็จ', 'ข้อมูลผู้ขายถูกลบเรียบร้อย');
+    } catch (err) {
+      console.error('Delete error:', err);
+      await Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถลบข้อมูลผู้ขายได้');
     }
   };
 
@@ -388,11 +337,20 @@ const VendorPage = () => {
 
   const headerActions = (
     <>
+      {!showForm && editingId === null && (
+        <button
+          onClick={() => setShowForm(true)}
+          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+        >
+          <TbPlus className="w-4 h-4" />
+          เพิ่มผู้ขาย
+        </button>
+      )}
       <div className="w-80">
         <SearchFilter
           value={searchTerm}
           onChange={setSearchTerm}
-          placeholder="ค้นหาชื่อเจ้าหนี้, เบอร์โทรศัพท์, เลขภาษี..."
+          placeholder="ค้นหาชื่อผู้ขาย, เบอร์โทรศัพท์, เลขประจำตัวผู้เสียภาษี..."
         />
       </div>
       {!showForm && editingId === null && (
@@ -403,11 +361,13 @@ const VendorPage = () => {
 
   return (
     <div className="space-y-6">
-      <SetupPageHeader
-        title="เจ้าหนี้"
-        subtitle="จัดการข้อมูลเจ้าหนี้"
-        icon={TbBuildingStore}
-      />
+      <SetupPageHeader title="ผู้ขาย" subtitle="Setup Vendor Companies - จัดการรายชื่อบริษัทผู้ขายคู่ค้า" icon={TbBuildingStore} />
+
+      {error && (
+        <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+          {error}
+        </div>
+      )}
 
       {(showForm || editingId !== null) && (
         <FormSection
@@ -416,86 +376,25 @@ const VendorPage = () => {
           className="transition-all"
         >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <LookupInput
-              label="รหัสเจ้าหนี้"
-              placeholder="คลิกเพื่อค้นหารหัสเจ้าหนี้..."
-              value={String(formData.vendor_id || "")}
-              displayValue={getVendorDisplay(String(formData.vendor_id || ""))}
-              onChange={(val) => {
-                clearFieldError("vendor_id");
-                const numericValue = Number(val);
-                setFormData({
-                  ...formData,
-                  vendor_id:
-                    val === "" || Number.isNaN(numericValue) ? 0 : numericValue,
-                });
-              }}
-              onSelect={(item) => {
-                clearFieldError("vendor_id");
-                setFormData({
-                  ...formData,
-                  vendor_id: Number(item.vendor_id ?? 0),
-                });
-              }}
-              lookupColumns={VENDOR_COLUMNS}
-              lookupData={vendorLookupData}
-              lookupTitle="ค้นหารหัสเจ้าหนี้"
+            <FormInput
+              label="ชื่อผู้ขาย"
+              placeholder="ระบุชื่อบริษัท / ผู้ขาย"
+              value={formData.vendor_name}
+              onChange={(value) => setFormData({ ...formData, vendor_name: String(value) })}
+              required
             />
-
-            <div>
-              <FormInput
-                label="ชื่อเจ้าหนี้ / บริษัท"
-                placeholder="ระบุชื่อเจ้าหนี้ / บริษัท"
-                value={formData.vendor_name}
-                onChange={(value) => {
-                  applyFormUpdate(
-                    (prev) => ({ ...prev, vendor_name: String(value) }),
-                    ["vendor_name"],
-                  );
-                }}
-                required
-              />
-              {formErrors.vendor_name && (
-                <FieldError message={formErrors.vendor_name} />
-              )}
-            </div>
-            <div>
-              <FormInput
-                label="เบอร์โทรศัพท์"
-                placeholder="เช่น 025551234"
-                type="tel"
-                value={formData.phone_no}
-                onChange={(value) => {
-                  const sanitizedPhone = sanitizePhoneInput(String(value));
-                  applyFormUpdate(
-                    (prev) => ({ ...prev, phone_no: sanitizedPhone }),
-                    ["phone_no"],
-                  );
-                }}
-              />
-              {formErrors.phone_no && (
-                <FieldError message={formErrors.phone_no} />
-              )}
-            </div>
-            <div>
-              <FormInput
-                label="E-mail"
-                placeholder="example@vendor.com"
-                type="email"
-                value={formData.email}
-                onChange={(value) => {
-                  applyFormUpdate(
-                    (prev) => ({ ...prev, email: String(value) }),
-                    ["email"],
-                  );
-                }}
-              />
-              {formErrors.email && <FieldError message={formErrors.email} />}
-            </div>
+            <FormInput
+              label="เบอร์โทรศัพท์"
+              placeholder="เช่น 02-555-1234"
+              type="tel"
+              value={formData.phone_no}
+              onChange={(value) => setFormData({ ...formData, phone_no: String(value) })}
+              required
+            />
             <div className="md:col-span-2">
               <FormInput
                 label="ที่อยู่"
-                placeholder="ที่อยู่"
+                placeholder="ระบุที่อยู่"
                 type="textarea"
                 rows={3}
                 value={formData.address}
@@ -504,29 +403,21 @@ const VendorPage = () => {
                 }
               />
             </div>
-
-            <div>
-              <FormInput
-                label="เครดิต (วัน)"
-                placeholder="ระบุจำนวน (วัน)"
-                type="number"
-                value={formData.credit_term_days || ""}
-                onChange={(value) => {
-                  const digits = sanitizeDigits(String(value), 3);
-                  applyFormUpdate(
-                    (prev) => ({
-                      ...prev,
-                      credit_term_days: digits === "" ? 0 : Number(digits),
-                    }),
-                    ["credit_term_days"],
-                  );
-                }}
-              />
-              {formErrors.credit_term_days && (
-                <FieldError message={formErrors.credit_term_days} />
-              )}
-            </div>
-            <LookupInput
+            <FormInput
+              label="E-mail"
+              placeholder="example@vendor.com"
+              type="email"
+              value={formData.email}
+              onChange={(value) => setFormData({ ...formData, email: String(value) })}
+            />
+            <FormInput
+              label="เครดิตเทอม (วัน)"
+              placeholder="กรอกเครดิตเทอม"
+              type="number"
+              value={formData.credit_term_days}
+              onChange={(value) => setFormData({ ...formData, credit_term_days: Number(value) })}
+            />
+            <FormInput
               label="รหัสบัญชี"
               placeholder="คลิกเพื่อค้นหาบัญชี..."
               value={formData.account_code}
@@ -549,111 +440,41 @@ const VendorPage = () => {
               label="รหัสด้านลูกหนี้"
               placeholder="คลิกเพื่อค้นหาลูกค้า..."
               value={formData.customer_ref_id}
-              displayValue={getCustomerDisplay(formData.customer_ref_id)}
-              onChange={(val) =>
-                setFormData({ ...formData, customer_ref_id: val })
-              }
-              onSelect={(item) =>
-                setFormData({
-                  ...formData,
-                  customer_ref_id: String(item.customer_code),
-                })
-              }
-              lookupColumns={CUSTOMER_COLUMNS}
-              lookupData={customerLookupData}
-              lookupTitle="ค้นหารหัสด้านลูกหนี้"
-              displayKey="customer_name"
+              onChange={(value) => setFormData({ ...formData, customer_ref_id: String(value) })}
             />
-            <div>
-              <FormInput
-                label="เลขประจำตัวผู้เสียภาษี"
-                placeholder="เลขประจำตัวผู้เสียภาษี"
-                value={formData.tax_id}
-                onChange={(value) => {
-                  const sanitizedTaxId = sanitizeDigits(String(value), 13);
-                  applyFormUpdate(
-                    (prev) => ({ ...prev, tax_id: sanitizedTaxId }),
-                    ["tax_id"],
-                  );
-                }}
-              />
-              {formErrors.tax_id && <FieldError message={formErrors.tax_id} />}
-            </div>
-            <div>
-              <FormInput
-                label="ประเภทสำนักงาน"
-                type="select"
-                value={formData.org_type}
-                onChange={(value) => {
-                  const nextOrgType = value as OrgType;
-                  if (nextOrgType === "HQ") {
-                    clearFieldError("branch_no");
-                  }
-                  applyFormUpdate(
-                    (prev) => ({
-                      ...prev,
-                      org_type: nextOrgType,
-                    }),
-                    ["branch_no"],
-                  );
-                }}
-                options={ORG_TYPE_OPTIONS.map((opt) => ({
-                  value: opt.value,
-                  label: opt.label,
-                }))}
-              />
-            </div>
-            <div>
-              <FormInput
-                label="หมายเลขสาขา"
-                placeholder="หมายเลขสาขา"
-                value={formData.branch_no}
-                onChange={(value) => {
-                  applyFormUpdate(
-                    (prev) => ({ ...prev, branch_no: String(value) }),
-                    ["branch_no"],
-                  );
-                }}
-                disabled={formData.org_type === "HQ"}
-              />
-              {formErrors.branch_no && (
-                <FieldError message={formErrors.branch_no} />
-              )}
-            </div>
-
+            <FormInput
+              label="เลขประจำตัวผู้เสียภาษี"
+              placeholder="ระบุเลขผู้เสียภาษี 13 หลัก"
+              value={formData.tax_id}
+              onChange={(value) => setFormData({ ...formData, tax_id: String(value) })}
+            />
             <div className="md:col-span-2 lg:col-span-3">
-              <FormInput
-                label="ประเภทนิติบุคคล"
-                type="select"
+              <span className="block text-sm font-medium text-gray-700">ประเภทนิติบุคคล</span>
+              <select
                 value={formData.vendor_type}
-                onChange={(value) =>
-                  setFormData({
-                    ...formData,
-                    vendor_type: value as VendorType,
-                  })
-                }
-                options={VENDOR_TYPE_OPTIONS.map((opt) => ({
-                  value: opt.value,
-                  label: opt.label,
-                }))}
-              />
+                onChange={(e) => setFormData({ ...formData, vendor_type: e.target.value as any })}
+                className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
+              >
+                {VENDOR_TYPE_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
             </div>
             <div className="md:col-span-2 lg:col-span-3">
-              <FormInput
-                label="วิธีชำระเงินหลัก"
-                type="select"
+              <span className="block text-sm font-medium text-gray-700">วิธีการชำระเงินหลัก</span>
+              <select
                 value={formData.default_payment_method}
-                onChange={(value) =>
-                  setFormData({
-                    ...formData,
-                    default_payment_method: value as PaymentMethod,
-                  })
-                }
-                options={PAYMENT_METHOD_OPTIONS.map((opt) => ({
-                  value: opt.value,
-                  label: opt.label,
-                }))}
-              />
+                onChange={(e) => setFormData({ ...formData, default_payment_method: e.target.value as any })}
+                className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
+              >
+                {PAYMENT_METHOD_OPTIONS.map((opt) => (
+                  <option key={opt.value} value={opt.value}>
+                    {opt.label}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div>
@@ -683,7 +504,7 @@ const VendorPage = () => {
       )}
 
       <DashboardMainTable
-        title="รายการเจ้าหนี้"
+        title="รายชื่อผู้ขาย"
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaStore}
         columns={columns}

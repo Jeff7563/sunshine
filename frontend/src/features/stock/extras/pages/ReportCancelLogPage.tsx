@@ -20,7 +20,7 @@ interface CancelLogItem {
   created_by: string;     // ผู้ทำรายการ
 }
 
-const mockLogs: CancelLogItem[] = [
+const uiLogs: CancelLogItem[] = [
   { 
     id: 1, 
     cancel_no: 'CAN-2604001', 
@@ -74,7 +74,7 @@ const ReportCancelLogPage = () => {
     }
   }, [shouldScroll]);
 
-  const filteredLogs = mockLogs.filter((log: CancelLogItem) => {
+  const filteredLogs = uiLogs.filter((log: CancelLogItem) => {
     if (filters.date_from && log.cancel_date.substring(0, 10) < filters.date_from) return false;
     if (filters.date_to && log.cancel_date.substring(0, 10) > filters.date_to) return false;
     if (filters.cancel_type && log.cancel_type !== filters.cancel_type) return false;

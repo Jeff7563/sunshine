@@ -10,8 +10,8 @@ import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import type { ColorItem, ColorFormData } from "../types";
-import { MOCK_COLORS, INITIAL_COLOR_FORM } from "@/mocks/parameters";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import { MOCK_COLORS, INITIAL_COLOR_FORM } from "@/mocks/parameters";
 
 const ColorSetup = () => {
   const {
@@ -47,7 +47,7 @@ const ColorSetup = () => {
     }),
     validate: (form) => (!form.color_name ? "กรุณากรอกชื่อสี" : null),
     deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบสีนี้?",
-    entityLabel: "สีสินค้า",
+    entityLabel: "สีรถ",
   });
 
   const columns: ColumnDefinition<ColorItem>[] = [
@@ -96,8 +96,8 @@ const ColorSetup = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <SetupPageHeader
-          title="สีสินค้า"
-          subtitle="จัดการข้อมูลสีสินค้าที่ใช้ในระบบ"
+          title="สีรถ"
+          subtitle="จัดการข้อมูลสีรถจักรยานยนต์ทั้งหมด"
           icon={FaPalette}
         />
       </div>
@@ -105,7 +105,7 @@ const ColorSetup = () => {
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
-          title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
+          title={editingId !== null ? "แก้ไขข้อมูลสีรถ" : "เพิ่มสีรถใหม่"}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
@@ -118,7 +118,7 @@ const ColorSetup = () => {
             <div className="md:col-span-2">
               <FormInput
                 label="หมายเหตุ / รายละเอียดเพิ่มเติม"
-                placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับสีนี้..."
+                placeholder="ระบุหมายเหตุหรือรายละเอียดเพิ่มเติม..."
                 value={formData.remark}
                 type="textarea"
                 rows={2}
@@ -141,12 +141,12 @@ const ColorSetup = () => {
       )}
 
       <DashboardMainTable<ColorItem>
-        title="รายการข้อมูลที่บันทึกแล้ว"
-        subtitle="สีสินค้า"
+        title="รายการข้อมูลสีรถ"
+        subtitle="สีรถทั้งหมด"
         icon={FaPalette}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
+        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูลสีรถ"}
         headerActions={
           <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
             <SearchFilter

@@ -25,14 +25,14 @@ import {
     EmployeeModal
 } from './ReceiveModals';
 
-// Constants & Mocks
+// Constants & uis
 import { 
-    MOCK_SUPPLIERS, 
-    MOCK_PRODUCTS, 
-    MOCK_WAREHOUSES, 
+    SUPPLIERS_UI_ONLY, 
+    PRODUCTS_UI_ONLY, 
+    WAREHOUSES_UI_ONLY, 
     INITIAL_FORM,
-    MOCK_BRANCHES,
-    MOCK_EMPLOYEES
+    BRANCHES_UI_ONLY,
+    EMPLOYEES_UI_ONLY
 } from './constants';
 
 const PremiumsReceivePage = () => {
@@ -71,13 +71,13 @@ const PremiumsReceivePage = () => {
     const [pendingLineProduct, setPendingLineProduct] = useState<{ productCode: string; productName: string } | null>(null);
 
     const clearPendingLineProduct = useCallback(() => setPendingLineProduct(null), []);
-    const filteredSuppliers = MOCK_SUPPLIERS.filter(s =>
+    const filteredSuppliers = SUPPLIERS_UI_ONLY.filter(s =>
         s.code.toLowerCase().includes(supplierSearch.toLowerCase()) ||
         s.name.toLowerCase().includes(supplierSearch.toLowerCase()) ||
         s.taxId.includes(supplierSearch)
     );
 
-    const filteredWarehouses = MOCK_WAREHOUSES.filter(w => 
+    const filteredWarehouses = WAREHOUSES_UI_ONLY.filter(w => 
         w.code.toLowerCase().includes(warehouseSearch.toLowerCase()) || 
         w.name.toLowerCase().includes(warehouseSearch.toLowerCase())
     );
@@ -340,7 +340,7 @@ const PremiumsReceivePage = () => {
                 onClose={() => setShowProductLookup(false)}
                 search={productSearch}
                 setSearch={setProductSearch}
-                products={MOCK_PRODUCTS}
+                products={PRODUCTS_UI_ONLY}
                 onSelect={(p) => {
                     if (editingItem) {
                         setEditingItem({ ...editingItem, productCode: p.code, productName: p.name });
@@ -380,7 +380,7 @@ const PremiumsReceivePage = () => {
                 onClose={() => setShowBranchModal(false)}
                 search={branchSearch}
                 setSearch={setBranchSearch}
-                branches={MOCK_BRANCHES}
+                branches={BRANCHES_UI_ONLY}
                 onSelect={(b) => {
                     setForm({ ...form, branch: b.code });
                     setShowBranchModal(false);
@@ -392,7 +392,7 @@ const PremiumsReceivePage = () => {
                 onClose={() => setShowEmployeeModal(false)}
                 search={employeeSearch}
                 setSearch={setEmployeeSearch}
-                employees={MOCK_EMPLOYEES}
+                employees={EMPLOYEES_UI_ONLY}
                 onSelect={(emp) => {
                     setForm({ ...form, employee: emp.code });
                     setShowEmployeeModal(false);

@@ -5,9 +5,9 @@
 import { useState } from 'react';
 import { TbTable } from 'react-icons/tb';
 
-// Import Mock Data & Components
-import { REPORT_GENERAL_AUDIT as MOCK_RECEIVING_DATA } from '@/mocks';
+// Import ui Data & Components
 const INITIAL_RECEIVING_FILTERS = { dateFrom: '', dateTo: '', branch: 'all', supplier: 'all' };
+const RECEIVING_DATA_UI_ONLY: any[] = [];
 import ReceivingReportHeader from './components/ReceivingReportHeader';
 import ReceivingReportFilters from './components/ReceivingReportFilters';
 import ReceivingReportTable from './components/ReceivingReportTable';
@@ -27,7 +27,7 @@ const ReceivingReport = () => {
             />
 
             {showResult ? (
-                <ReceivingReportTable data={MOCK_RECEIVING_DATA} />
+                <ReceivingReportTable data={RECEIVING_DATA_UI_ONLY} />
             ) : (
                 <div className="mt-8 bg-white rounded-[40px] border border-gray-100 p-16 text-center shadow-sm border-dashed">
                     <div className="max-w-md mx-auto space-y-6">

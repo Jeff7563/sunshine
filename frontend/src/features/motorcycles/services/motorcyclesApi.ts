@@ -1,4 +1,4 @@
-// Motorcycles Feature API Service
+﻿// Motorcycles Feature API Service
 import type {
   Motorcycle,
   MotorcycleModel,
@@ -7,7 +7,8 @@ import type {
   MotorcycleColer,
   MotorcycleFormData,
 } from '../types';
-import { clearStoredAuth, getStoredToken } from '../../../utils';
+import { clearStoredAuth } from '../../../utils';
+import { getHeaders } from '@/regionAPI/pd';
 
 // Get backend URL from environment variables
 const getBackendURL = (): string => {
@@ -16,20 +17,6 @@ const getBackendURL = (): string => {
     throw new Error('Missing VITE_BACKEND_URL in frontend .env');
   }
   return String(envURL).replace(/\/$/, '');
-};
-
-// Helper function to get headers
-const getHeaders = (): HeadersInit => {
-  const token = getStoredToken();
-  const headers: HeadersInit = {
-    'Content-Type': 'application/json',
-  };
-
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
-  return headers;
 };
 
 // Helper function for API requests
@@ -261,3 +248,4 @@ export const motorcyclesAPI = {
 };
 
 export default motorcyclesAPI;
+

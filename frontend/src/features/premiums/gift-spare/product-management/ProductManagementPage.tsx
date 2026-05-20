@@ -1,12 +1,9 @@
-/**
+﻿/**
  * หน้า "จัดการข้อมูลสินค้า" (Product Management Page)
  * ทำหน้าที่จัดการข้อมูลรายละเอียดสินค้าพรีเมียมและอะไหล่แบบครบวงจรในระบบสต็อก
  */
 import { useState, useMemo } from 'react';
 import Swal from 'sweetalert2';
-
-// Import Mock Data & Types
-import { MOCK_PREMIUM_PRODUCTS_EXTENDED as MOCK_PRODUCTS } from '@/mocks';
 
 interface Product {
     id: number;
@@ -25,6 +22,41 @@ interface Product {
     orderStatus: 'pending' | 'processing' | 'shipped' | 'none';
 }
 
+const INITIAL_PRODUCTS: Product[] = [
+    {
+        id: 1,
+        name: 'หมวกกันน็อกเต็มใบ Premium',
+        sku: 'GIFT-001',
+        category: 'ของแถม',
+        description: 'หมวกกันน็อกมาตรฐานเต็มใบ',
+        stock: 120,
+        retailPrice: 1200,
+        specialPrice: 999,
+        couponDiscount: 50,
+        isFlashSale: true,
+        bundlePromotion: 'ซื้อคู่ลด 10%',
+        color: 'Black',
+        size: 'L',
+        orderStatus: 'processing'
+    },
+    {
+        id: 2,
+        name: 'ถุงมือขี่รถกันลื่น',
+        sku: 'SPARE-021',
+        category: 'อะไหล่',
+        description: 'ถุงมือสำหรับขับขี่ทั่วไป',
+        stock: 45,
+        retailPrice: 450,
+        specialPrice: 390,
+        couponDiscount: 0,
+        isFlashSale: false,
+        bundlePromotion: '-',
+        color: 'Gray',
+        size: 'M',
+        orderStatus: 'pending'
+    }
+];
+
 // Import Modular Components
 import Header from './components/Header';
 import FilterBar from './components/FilterBar';
@@ -34,7 +66,7 @@ import ProductModal from './components/ProductModal';
 const ProductManagementPage = ({ onBack }: { onBack?: () => void }) => {
     // --- State Management ---
     const [role, setRole] = useState<'Admin' | 'Staff'>('Admin');
-    const [products, setProducts] = useState<Product[]>(MOCK_PRODUCTS);
+    const [products, setProducts] = useState<Product[]>(INITIAL_PRODUCTS);
     const [search, setSearch] = useState('');
     const [filterCategory, setFilterCategory] = useState('All');
     const [isModalOpen, setIsModalOpen] = useState(false);

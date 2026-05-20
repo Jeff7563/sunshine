@@ -5,13 +5,19 @@
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
 
-// นำเข้าข้อมูลจำลอง (Mockup Data)
-import { 
-    MOCK_BACKLOG_RECORDS, 
-    MOCK_INQUIRY_RECORDS, 
-    MOCK_EMPLOYEES, 
-    MOCK_BACKLOG_ITEMS 
-} from './components/mockData';
+const BACKLOG_RECORDS = [
+    { docNo: 'BL-26040042', date: '2026-04-24', customer: 'บริษัท แสงทอง จำกัด', chassis: 'MLH-2024-001', itemsCount: 2, status: 'สำเร็จ' },
+    { docNo: 'BL-26040043', date: '2026-04-25', customer: 'นายสมชาย ใจดี', chassis: 'MLH-2024-002', itemsCount: 1, status: 'รอดำเนินการ' }
+];
+
+const INQUIRY_RECORDS = [...BACKLOG_RECORDS];
+
+const EMPLOYEES = ['SP137 (แอดมิน)', 'SP102 (พนักงานขาย)', 'SP088 (เจ้าหน้าที่คลัง)'];
+
+const BACKLOG_ITEMS = [
+    { id: 1, code: 'GF-001', name: 'หมวกกันน็อก', isGift: 'Y', qty: 1, price: 0 },
+    { id: 2, code: 'GF-002', name: 'เสื้อกันฝน', isGift: 'Y', qty: 1, price: 0 }
+];
 
 // นำเข้าคอมโพเนนต์ย่อยที่แยกโฟลเดอร์ออกมา
 import { BacklogSummary } from './components/BacklogSummary';
@@ -25,20 +31,20 @@ const PremiumsBacklogPage: React.FC = () => {
     const [view, setView] = useState<'list' | 'entry'>('list');
     const [search, setSearch] = useState('');
     const [activeTab, setActiveTab] = useState<'info' | 'items'>('info');
-    
+
     // --- 2. สถานะการควบคุมหน้าต่าง Popup (Modals State) ---
     const [showEmployeeSelect, setShowEmployeeSelect] = useState(false);
     const [showInquiryModal, setShowInquiryModal] = useState(false);
     const [inquirySearch, setInquirySearch] = useState('');
     const [inquirySearchType, setInquirySearchType] = useState('docNo');
-    
+
     // สถานะสำหรับ Chassis Lookup
     const [showChassisModal, setShowChassisModal] = useState(false);
     const [chassisSearch, setChassisSearch] = useState('');
 
     // --- 3. ข้อมูลในฟอร์ม (Form State) ---
-    const [selectedEmployee, setSelectedEmployee] = useState<string>(MOCK_EMPLOYEES[0] || '');
-    const [items] = useState(MOCK_BACKLOG_ITEMS);
+    const [selectedEmployee, setSelectedEmployee] = useState<string>(EMPLOYEES[0] || '');
+    const [items] = useState(BACKLOG_ITEMS);
     const [form, setForm] = useState({
         docNo: 'BL-26040042',
         date: new Date().toISOString().split('T')[0],
@@ -107,15 +113,15 @@ const PremiumsBacklogPage: React.FC = () => {
         <>
             {/* สลับการแสดงผลระหว่าง หน้าประวัติ (Summary) และ หน้าบันทึกข้อมูล (Entry) */}
             {view === 'list' ? (
-                <BacklogSummary 
+                <BacklogSummary
                     onNew={handleNew}
                     onEdit={handleEdit}
-                    records={MOCK_BACKLOG_RECORDS}
+                    records={BACKLOG_RECORDS}
                     search={search}
                     setSearch={setSearch}
                 />
             ) : (
-                <BacklogEntry 
+                <BacklogEntry
                     onBack={() => setView('list')}
                     onSave={submitBacklog}
                     onInquiry={() => setShowInquiryModal(true)}
@@ -131,28 +137,28 @@ const PremiumsBacklogPage: React.FC = () => {
             )}
 
             {/* --- ส่วนของหน้าต่าง Popup (Modals) --- */}
-            
+
             {showInquiryModal && (
-                <InquiryModal 
+                <InquiryModal
                     onClose={() => setShowInquiryModal(false)}
                     inquirySearchType={inquirySearchType}
                     setInquirySearchType={setInquirySearchType}
                     inquirySearch={inquirySearch}
                     setInquirySearch={setInquirySearch}
-                    records={MOCK_INQUIRY_RECORDS}
+                    records={INQUIRY_RECORDS}
                 />
             )}
 
             {showEmployeeSelect && (
-                <EmployeeSelectModal 
+                <EmployeeSelectModal
                     onClose={() => setShowEmployeeSelect(false)}
                     selectedEmployee={selectedEmployee}
                     setSelectedEmployee={setSelectedEmployee}
-                    employees={MOCK_EMPLOYEES}
+                    employees={EMPLOYEES}
                 />
             )}
 
-            <GenericLookupModal 
+            <GenericLookupModal
                 show={showChassisModal}
                 onClose={() => setShowChassisModal(false)}
                 title="ค้นหาและเลือกเลขตัวถัง"

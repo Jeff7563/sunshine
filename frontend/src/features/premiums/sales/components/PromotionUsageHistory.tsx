@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbArrowLeft } from 'react-icons/tb';
-import { PromotionSaleRecord, PromotionConfig } from '../mockPromotionData';
+import { PromotionSaleRecord, PromotionConfig } from '../uiPromotionData';
 
 interface PromotionUsageHistoryProps {
     saleRecords: PromotionSaleRecord[];

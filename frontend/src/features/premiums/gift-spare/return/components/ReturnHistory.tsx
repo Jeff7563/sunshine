@@ -1,7 +1,20 @@
 import React from 'react';
 import { TbArrowBackUp, TbPlus, TbClock, TbTag, TbRefresh } from 'react-icons/tb';
 import { PageHeader, DashboardMainTable, SearchBar, SummaryCard } from '../../../../stock/components';
-import { ReturnRecord } from '../mockData';
+
+interface ReturnRecord {
+    id: number;
+    docNo: string;
+    date: string;
+    time: string;
+    itemCode: string;
+    itemName: string;
+    invoiceNo: string;
+    returnQty: number;
+    amount: number;
+    status: string;
+    customerName?: string;
+}
 
 interface ReturnHistoryProps {
     records: ReturnRecord[];

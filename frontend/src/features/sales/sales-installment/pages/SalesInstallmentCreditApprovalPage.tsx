@@ -10,12 +10,12 @@ import {
   inputCls, readonlyCls, searchBtn, primaryBtn, dangerBtn, tableActionBtn 
 } from '../../components/SalesUI';
 
-// ─── Table tokens ─────────────────────────────────────────────────────────────
+// --- Table tokens -------------------------------------------------------------
 const thCls =
   'py-3 px-5 text-left text-[11px] font-bold uppercase tracking-widest text-gray-400 border-b border-orange-100 bg-gray-50';
 const tdCls = 'py-2.5 px-5 text-sm text-gray-700 border-b border-gray-50';
 
-// ─── Types ────────────────────────────────────────────────────────────────────
+// --- Types --------------------------------------------------------------------
 type CreditStatus = 'W' | 'P' | 'C' | 'R' | 'U' | 'L' | 'WLP';
 
 interface CreditRequestRow {
@@ -32,31 +32,30 @@ interface CreditRequestRow {
 }
 
 const STATUS_CONFIG: Record<CreditStatus, { label: string; color: string }> = {
-  W: { label: 'รอพิจารณา',      color: 'bg-amber-50 text-amber-600 border-amber-200' },
-  P: { label: 'ผ่านอนุมัติ',    color: 'bg-emerald-50 text-emerald-600 border-emerald-200' },
-  C: { label: 'ทำสัญญาแล้ว',   color: 'bg-blue-50 text-blue-600 border-blue-200' },
+  W: { label: '?????????',      color: 'bg-amber-50 text-amber-600 border-amber-200' },
+  P: { label: '???????????',    color: 'bg-emerald-50 text-emerald-600 border-emerald-200' },
+  C: { label: '???????????',   color: 'bg-blue-50 text-blue-600 border-blue-200' },
   R: { label: 'Reject',         color: 'bg-red-50 text-red-500 border-red-200' },
-  U: { label: 'ยกเลิก',         color: 'bg-gray-100 text-gray-500 border-gray-200' },
+  U: { label: '??????',         color: 'bg-gray-100 text-gray-500 border-gray-200' },
   L: { label: 'Lock',           color: 'bg-purple-50 text-purple-600 border-purple-200' },
   WLP: { label: 'W, L, P',      color: 'bg-purple-50 text-purple-600 border-purple-200' },
 };
 
-// ─── Mock data ────────────────────────────────────────────────────────────────
-import { MOCK_CREDIT_APPROVALS as MOCK_ROWS } from '@/mocks';
+// --- ui data ----------------------------------------------------------------
 
 type TabKey = 'list' | 'finance' | 'guarantor' | 'history' | 'result';
 
 const STATUS_OPTIONS: { value: CreditStatus; label: string }[] = [
-  { value: 'W',   label: 'W : รอพิจารณาสินเชื่อ' },
-  { value: 'P',   label: 'P : ผ่านการอนุมัติสินเชื่อ' },
-  { value: 'C',   label: 'C : ทำสัญญาแล้ว' },
+  { value: 'W',   label: 'W : ?????????????????' },
+  { value: 'P',   label: 'P : ??????????????????????' },
+  { value: 'C',   label: 'C : ???????????' },
   { value: 'R',   label: 'R : Reject' },
-  { value: 'U',   label: 'U : ยกเลิกใบคำขอสินเชื่อ' },
-  { value: 'L',   label: 'L : Lock สินเชื่อ' },
-  { value: 'WLP', label: 'W,L,P : รอพิจารณา, Lock, ผ่านพิจารณา' },
+  { value: 'U',   label: 'U : ????????????????????' },
+  { value: 'L',   label: 'L : Lock ????????' },
+  { value: 'WLP', label: 'W,L,P : ?????????, Lock, ???????????' },
 ];
 
-// ═════════════════════════════════════════════════════════════════════════════
+// -----------------------------------------------------------------------------
 export default function SalesInstallmentCreditApprovalPage() {
   const [activeTab, setActiveTab]       = useState<TabKey>('list');
   const [selectedId, setSelectedId]     = useState<number | null>(null);
@@ -97,7 +96,7 @@ export default function SalesInstallmentCreditApprovalPage() {
   }, [selectedRow]);
 
   const handleSearch = () => {
-    let filtered = MOCK_ROWS;
+    let filtered = UI_ROWS;
 
     // 1. Credit Request Number filter
     if (filterCreditNo) {
@@ -120,7 +119,7 @@ export default function SalesInstallmentCreditApprovalPage() {
       filtered = filtered.filter((r) => r.status === filterStatus);
     }
 
-    // 4. Date filter (optional - depends on format, currently mock is dd/mm/yyyy)
+    // 4. Date filter (optional - depends on format, currently ui is dd/mm/yyyy)
     // For now we prioritize string fields as they are most common for interactive testing
 
     setRows(filtered as any);
@@ -129,47 +128,47 @@ export default function SalesInstallmentCreditApprovalPage() {
   };
 
   const tabs: { key: TabKey; label: string }[] = [
-    { key: 'list',      label: 'รายการใบคำขอสินเชื่อ' },
-    { key: 'finance',   label: 'เงื่อนไขการเงิน' },
-    { key: 'guarantor', label: 'ผู้ค้าประกัน' },
-    { key: 'history',   label: 'ประวัติการทำสัญญา' },
-    { key: 'result',    label: 'ผลการพิจารณา' },
+    { key: 'list',      label: '????????????????????' },
+    { key: 'finance',   label: '???????????????' },
+    { key: 'guarantor', label: '????????????' },
+    { key: 'history',   label: '?????????????????' },
+    { key: 'result',    label: '????????????' },
   ];
 
   return (
     <div className="space-y-6">
 
-      {/* ── Page Header ──────────────────────────────────────────────────── */}
+      {/* -- Page Header ---------------------------------------------------- */}
       <div className="flex items-center gap-4">
       
         <div>
           <h1 className="text-2xl font-bold tracking-tight text-gray-800">
-            บันทึกอนุมัติใบคำขอสินเชื่อ
+            ???????????????????????????
           </h1>
           <div className="mt-0.5 flex items-center gap-1.5 text-xs font-bold uppercase text-gray-400">
-            <span>สต็อก</span>
-            <span className="text-gray-300">›</span>
-            <span>ขายผ่อน</span>
-            <span className="text-gray-300">›</span>
-            <span className="text-orange-500">อนุมัติใบคำขอสินเชื่อ</span>
+            <span>?????</span>
+            <span className="text-gray-300">�</span>
+            <span>???????</span>
+            <span className="text-gray-300">�</span>
+            <span className="text-orange-500">?????????????????????</span>
           </div>
         </div>
       </div>
 
-      {/* ── Filter Card ───────────────────────────────────────────────────── */}
+      {/* -- Filter Card ----------------------------------------------------- */}
       <Card>
-        <CardHeader title="เงื่อนไขการกรองข้อมูล" />
+        <CardHeader title="?????????????????????" />
         <div className="space-y-4 p-6">
 
           {/* Row 1 */}
           <div className="grid grid-cols-12 items-end gap-4">
-            <Field label="รหัสสาขา" className="col-span-2">
+            <Field label="????????" className="col-span-2">
               <input className={readonlyCls} value="01" readOnly />
             </Field>
-            <Field label="ชื่อสาขา" className="col-span-4">
-              <input className={readonlyCls} value="สำนักงานใหญ่" readOnly />
+            <Field label="????????" className="col-span-4">
+              <input className={readonlyCls} value="????????????" readOnly />
             </Field>
-            <Field label="วันที่ขอสินเชื่อ" className="col-span-3">
+            <Field label="????????????????" className="col-span-3">
               <input
                 type="date"
                 className={inputCls}
@@ -181,11 +180,11 @@ export default function SalesInstallmentCreditApprovalPage() {
 
           {/* Row 2 */}
           <div className="grid grid-cols-12 items-end gap-4">
-            <Field label="รหัสลูกค้า" className="col-span-2">
+            <Field label="??????????" className="col-span-2">
               <div className="flex">
                 <input
                   className={inputCls + ' rounded-r-none border-r-0 shadow-none'}
-                  placeholder="ค้นหา..."
+                  placeholder="?????..."
                   value={filterCustomerCode}
                   onChange={(e) => setFilterCustomerCode(e.target.value)}
                 />
@@ -194,14 +193,14 @@ export default function SalesInstallmentCreditApprovalPage() {
                 </button>
               </div>
             </Field>
-            <Field label="ชื่อลูกค้า" className="col-span-4">
+            <Field label="??????????" className="col-span-4">
               <input
                 className={inputCls}
                 value={filterCustomerName}
                 onChange={(e) => setFilterCustomerName(e.target.value)}
               />
             </Field>
-            <Field label="เลขที่ใบคำขอสินเชื่อ" className="col-span-3">
+            <Field label="????????????????????" className="col-span-3">
               <input
                 className={inputCls}
                 placeholder="IY-241100001"
@@ -211,10 +210,10 @@ export default function SalesInstallmentCreditApprovalPage() {
             </Field>
           </div>
 
-          {/* Row 3 — Status radios + Search */}
+          {/* Row 3 � Status radios + Search */}
           <div className="flex flex-wrap items-end gap-4">
             <div className="flex-1 rounded-xl border border-dashed border-orange-200 bg-orange-50/30 p-4">
-              <p className="mb-2 text-sm font-semibold text-gray-700">เงื่อนไขสถานะ</p>
+              <p className="mb-2 text-sm font-semibold text-gray-700">?????????????</p>
               <div className="grid grid-cols-2 gap-x-8 gap-y-1 sm:grid-cols-4">
                 {STATUS_OPTIONS.map(({ value, label }) => (
                   <label
@@ -237,13 +236,13 @@ export default function SalesInstallmentCreditApprovalPage() {
               </div>
             </div>
             <button onClick={handleSearch} className={searchBtn}>
-              <FaMagnifyingGlass size={14} /> ค้นหาข้อมูล
+              <FaMagnifyingGlass size={14} /> ???????????
             </button>
           </div>
         </div>
       </Card>
 
-      {/* ── Results Card ──────────────────────────────────────────────────── */}
+      {/* -- Results Card ---------------------------------------------------- */}
       <Card className="overflow-hidden">
         {/* V4 Tab Bar */}
         <div className="flex items-center border-b border-gray-100 px-2">
@@ -265,35 +264,35 @@ export default function SalesInstallmentCreditApprovalPage() {
           ))}
         </div>
 
-        {/* ── TAB: รายการใบคำขอสินเชื่อ ─────────────────────────────────── */}
+        {/* -- TAB: ???????????????????? ----------------------------------- */}
         {activeTab === 'list' && (
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr>
-                  <th className={thCls}>รหัสสาขา</th>
-                  <th className={thCls}>เลขที่ใบคำขอสินเชื่อ</th>
-                  <th className={thCls}>วันที่ขอสินเชื่อ</th>
-                  <th className={thCls}>ชื่อลูกค้า</th>
-                  <th className={thCls + ' text-right'}>จำนวนเงิน (บาท)</th>
-                  <th className={thCls}>รหัสพนักงาน</th>
-                  <th className={thCls}>Lock โดย</th>
+                  <th className={thCls}>????????</th>
+                  <th className={thCls}>????????????????????</th>
+                  <th className={thCls}>????????????????</th>
+                  <th className={thCls}>??????????</th>
+                  <th className={thCls + ' text-right'}>????????? (???)</th>
+                  <th className={thCls}>???????????</th>
+                  <th className={thCls}>Lock ???</th>
                   <th className={thCls + ' text-center'}>Lock</th>
-                  <th className={thCls + ' text-center'}>สถานะ</th>
+                  <th className={thCls + ' text-center'}>?????</th>
                 </tr>
               </thead>
               <tbody>
                 {!searched && (
                   <tr>
                     <td colSpan={9} className="py-16 text-center text-sm italic text-gray-300">
-                      กรุณากดค้นหาข้อมูลเพื่อแสดงผล
+                      ?????????????????????????????
                     </td>
                   </tr>
                 )}
                 {searched && rows.length === 0 && (
                   <tr>
                     <td colSpan={9} className="py-16 text-center text-sm italic text-gray-300">
-                      ไม่พบข้อมูลที่ตรงกับเงื่อนไข
+                      ????????????????????????????
                     </td>
                   </tr>
                 )}
@@ -317,7 +316,7 @@ export default function SalesInstallmentCreditApprovalPage() {
                     <td className={tdCls + ' text-center'}>
                       {row.lock && (
                         <span className="inline-flex items-center rounded-full border border-purple-200 bg-purple-50 px-2.5 py-0.5 text-[11px] font-bold text-purple-600">
-                          ล็อก
+                          ????
                         </span>
                       )}
                     </td>
@@ -335,16 +334,16 @@ export default function SalesInstallmentCreditApprovalPage() {
           </div>
         )}
 
-        {/* ── TAB: เงื่อนไขการเงิน ──────────────────────────────────────── */}
+        {/* -- TAB: ??????????????? ---------------------------------------- */}
         {activeTab === 'finance' && (
           <div className="space-y-6 bg-gray-50/40 p-6">
             <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
 
-              {/* Left — ข้อมูลสินค้า */}
+              {/* Left � ???????????? */}
               <Card>
-                <CardHeader title="ข้อมูลสินค้า" />
+                <CardHeader title="????????????" />
                 <div className="space-y-4 p-6">
-                  <Field label="ประเภท">
+                  <Field label="??????">
                     <input
                       className={inputCls}
                       value={formData.productType}
@@ -352,14 +351,14 @@ export default function SalesInstallmentCreditApprovalPage() {
                     />
                   </Field>
                   <div className="grid grid-cols-2 gap-4">
-                    <Field label="รหัสยี่ห้อ">
+                    <Field label="??????????">
                       <input
                         className={inputCls}
                         value={formData.brand}
                         onChange={(e) => setField('brand', e.target.value)}
                       />
                     </Field>
-                    <Field label="รหัสรุ่น">
+                    <Field label="????????">
                       <input
                         className={inputCls}
                         value={formData.model}
@@ -368,21 +367,21 @@ export default function SalesInstallmentCreditApprovalPage() {
                     </Field>
                   </div>
                   <div className="grid grid-cols-3 gap-4">
-                    <Field label="แบบ">
+                    <Field label="???">
                       <input
                         className={inputCls}
                         value={formData.variant}
                         onChange={(e) => setField('variant', e.target.value)}
                       />
                     </Field>
-                    <Field label="สี">
+                    <Field label="??">
                       <input
                         className={inputCls}
                         value={formData.color}
                         onChange={(e) => setField('color', e.target.value)}
                       />
                     </Field>
-                    <Field label="ขนาด">
+                    <Field label="????">
                       <input
                         className={inputCls}
                         value={formData.size}
@@ -391,7 +390,7 @@ export default function SalesInstallmentCreditApprovalPage() {
                     </Field>
                   </div>
                   <Divider />
-                  <Field label="ผู้ใช้รถ">
+                  <Field label="????????">
                     <input
                       className={inputCls}
                       value={formData.vehicleUser}
@@ -399,7 +398,7 @@ export default function SalesInstallmentCreditApprovalPage() {
                     />
                   </Field>
                   <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
-                    <Field label="สถานะภาพรถ">
+                    <Field label="??????????">
                       <div className="mt-2 flex gap-6">
                         {(['new', 'old'] as const).map((v) => (
                           <label key={v} className="flex cursor-pointer items-center gap-2 text-sm font-bold text-gray-600">
@@ -410,7 +409,7 @@ export default function SalesInstallmentCreditApprovalPage() {
                               onChange={() => setField('carStatus', v)}
                               className="h-4 w-4 accent-orange-500"
                             />
-                            {v === 'new' ? 'รถใหม่' : 'รถเก่า'}
+                            {v === 'new' ? '??????' : '??????'}
                           </label>
                         ))}
                       </div>
@@ -419,96 +418,96 @@ export default function SalesInstallmentCreditApprovalPage() {
                 </div>
               </Card>
 
-              {/* Right — ราคาและงวด */}
+              {/* Right � ?????????? */}
               <Card>
-                <CardHeader title="ราคาและงวด" />
+                <CardHeader title="??????????" />
                 <div className="space-y-4 p-6">
                   <div className="grid grid-cols-2 gap-4">
-                    <Field label="ราคาขายสดรวม VAT" required>
+                    <Field label="???????????? VAT" required>
                       <UnitInput
-                        type="number" placeholder="0" unit="บาท"
+                        type="number" placeholder="0" unit="???"
                         value={formData.cashPriceWithVat}
                         onChange={(e) => setField('cashPriceWithVat', Number(e.target.value || 0))}
                       />
                     </Field>
-                    <Field label="เงินดาวน์รวม VAT" required>
+                    <Field label="???????????? VAT" required>
                       <UnitInput
-                        type="number" placeholder="0" unit="บาท"
+                        type="number" placeholder="0" unit="???"
                         value={formData.downPaymentWithVat}
                         onChange={(e) => setField('downPaymentWithVat', Number(e.target.value || 0))}
                       />
                     </Field>
-                    <Field label="ราคาขายสดก่อน VAT">
-                      <UnitInput value={formData.cashPriceBeforeVat} placeholder="0" unit="บาท" readOnly />
+                    <Field label="????????????? VAT">
+                      <UnitInput value={formData.cashPriceBeforeVat} placeholder="0" unit="???" readOnly />
                     </Field>
-                    <Field label="เงินดาวน์ก่อน VAT">
-                      <UnitInput value={formData.downPaymentBeforeVat} placeholder="0" unit="บาท" readOnly />
+                    <Field label="????????????? VAT">
+                      <UnitInput value={formData.downPaymentBeforeVat} placeholder="0" unit="???" readOnly />
                     </Field>
-                    <Field label="ยอดตั้งลูกหนี้ก่อน VAT">
-                      <UnitInput value={formData.principalBeforeVat} placeholder="0" unit="บาท" readOnly />
+                    <Field label="?????????????????? VAT">
+                      <UnitInput value={formData.principalBeforeVat} placeholder="0" unit="???" readOnly />
                     </Field>
-                    <Field label="ยอดตั้งลูกหนี้รวม VAT">
-                      <UnitInput value={formData.principalWithVat} placeholder="0" unit="บาท" readOnly />
+                    <Field label="????????????????? VAT">
+                      <UnitInput value={formData.principalWithVat} placeholder="0" unit="???" readOnly />
                     </Field>
                   </div>
                   <Divider />
                   <div className="grid grid-cols-3 gap-4">
-                    <Field label="ผ่อนจำนวน" required>
+                    <Field label="?????????" required>
                       <UnitInput
-                        type="number" placeholder="0" unit="เดือน"
+                        type="number" placeholder="0" unit="?????"
                         value={formData.installmentMonths}
                         onChange={(e) => setField('installmentMonths', Number(e.target.value || 0))}
                       />
                     </Field>
-                    <Field label="จำนวนงวด" required>
+                    <Field label="????????" required>
                       <UnitInput
-                        type="number" placeholder="0" unit="งวด"
+                        type="number" placeholder="0" unit="???"
                         value={formData.installmentTerms}
                         onChange={(e) => setField('installmentTerms', Number(e.target.value || 0))}
                       />
                     </Field>
-                    <Field label="อัตราดอกเบี้ยร้อยละ" required>
+                    <Field label="???????????????????" required>
                       <UnitInput
-                        type="number" placeholder="0" unit="ต่อปี"
+                        type="number" placeholder="0" unit="?????"
                         value={formData.interestRate}
                         onChange={(e) => setField('interestRate', Number(e.target.value || 0))}
                       />
                     </Field>
                   </div>
                   <div className="grid grid-cols-2 gap-4">
-                    <Field label="อัตราดอกเบี้ยเช่าซื้อ">
-                      <UnitInput value={formData.hirePurchaseInterestRate} placeholder="0" unit="ต่อเดือน" readOnly />
+                    <Field label="?????????????????????">
+                      <UnitInput value={formData.hirePurchaseInterestRate} placeholder="0" unit="????????" readOnly />
                     </Field>
-                    <Field label="ดอกเบี้ยรวม">
-                      <UnitInput value={formData.totalInterest} placeholder="0" unit="บาท" readOnly />
+                    <Field label="???????????">
+                      <UnitInput value={formData.totalInterest} placeholder="0" unit="???" readOnly />
                     </Field>
-                    <Field label="ราคาขายผ่อนก่อน VAT">
-                      <UnitInput value={formData.installmentPriceBeforeVat} placeholder="0" unit="บาท" readOnly />
+                    <Field label="??????????????? VAT">
+                      <UnitInput value={formData.installmentPriceBeforeVat} placeholder="0" unit="???" readOnly />
                     </Field>
-                    <Field label="ผ่อนงวดละก่อน VAT">
-                      <UnitInput value={formData.installmentPerTermBeforeVat} placeholder="0" unit="บาท" readOnly />
+                    <Field label="????????????? VAT">
+                      <UnitInput value={formData.installmentPerTermBeforeVat} placeholder="0" unit="???" readOnly />
                     </Field>
-                    <Field label="ราคาขายผ่อนรวม VAT">
-                      <UnitInput value={formData.installmentPriceWithVat} placeholder="0" unit="บาท" readOnly />
+                    <Field label="?????????????? VAT">
+                      <UnitInput value={formData.installmentPriceWithVat} placeholder="0" unit="???" readOnly />
                     </Field>
-                    <Field label="ผ่อนงวดละรวม VAT">
-                      <UnitInput value={formData.installmentPerTermWithVat} placeholder="0" unit="บาท" readOnly />
+                    <Field label="???????????? VAT">
+                      <UnitInput value={formData.installmentPerTermWithVat} placeholder="0" unit="???" readOnly />
                     </Field>
                   </div>
                   <div className="grid grid-cols-3 gap-4">
-                    <Field label="อัตรา VAT">
+                    <Field label="????? VAT">
                       <UnitInput value={formData.vatRate} placeholder="7" unit="%" readOnly />
                     </Field>
-                    <Field label="อัตราเบี้ยปรับล่าช้า" required>
+                    <Field label="????????????????????" required>
                       <UnitInput
-                        type="number" placeholder="0" unit="ต่อเดือน"
+                        type="number" placeholder="0" unit="????????"
                         value={formData.lateFeeRate}
                         onChange={(e) => setField('lateFeeRate', Number(e.target.value || 0))}
                       />
                     </Field>
-                    <Field label="ชำระล่าช้าได้ไม่เกิน" required>
+                    <Field label="????????????????????" required>
                       <UnitInput
-                        type="number" placeholder="0" unit="วัน"
+                        type="number" placeholder="0" unit="???"
                         value={formData.gracePeriodDays}
                         onChange={(e) => setField('gracePeriodDays', Number(e.target.value || 0))}
                       />
@@ -520,80 +519,80 @@ export default function SalesInstallmentCreditApprovalPage() {
           </div>
         )}
 
-        {/* ── TAB: ผู้ค้าประกัน ─────────────────────────────────────────── */}
+        {/* -- TAB: ???????????? ------------------------------------------- */}
         {activeTab === 'guarantor' && (
           <div className="space-y-6 bg-gray-50/40 p-6">
 
-            {/* ผู้ค้าประกัน */}
+            {/* ???????????? */}
             <Card>
-              <CardHeader title="ผู้ค้าประกัน" />
+              <CardHeader title="????????????" />
               <div className="p-5">
                 <div className="flex gap-4">
                   <div className="flex-1 overflow-hidden rounded-xl border border-gray-100">
                     <table className="w-full">
                       <thead>
                         <tr>
-                          <th className={thCls} style={{ width: 44 }}>ลำดับ</th>
+                          <th className={thCls} style={{ width: 44 }}>?????</th>
                           <th className={thCls} style={{ width: 140 }}>
-                            <span className="mr-0.5 text-red-500">*</span>รหัสผู้ค้า
+                            <span className="mr-0.5 text-red-500">*</span>??????????
                           </th>
-                          <th className={thCls}>ชื่อผู้ค้า</th>
+                          <th className={thCls}>??????????</th>
                           <th className={thCls} style={{ width: 150 }}>
-                            <span className="mr-0.5 text-red-500">*</span>ความสัมพันธ์
+                            <span className="mr-0.5 text-red-500">*</span>????????????
                           </th>
                         </tr>
                       </thead>
                       <tbody>
                         <tr>
                           <td colSpan={4} className="py-10 text-center text-sm italic text-gray-300">
-                            ไม่มีข้อมูลผู้ค้าประกัน
+                            ???????????????????????
                           </td>
                         </tr>
                       </tbody>
                     </table>
                   </div>
                   <div className="flex shrink-0 flex-col gap-2">
-                    <button className={tableActionBtn}>ที่อยู่ผู้ค้า</button>
+                    <button className={tableActionBtn}>?????????????</button>
                   </div>
                   <div className="w-48 shrink-0">
                     <button className="w-full rounded-xl border-2 border-orange-200 bg-orange-50 p-4 text-left text-sm font-semibold leading-relaxed text-orange-600 hover:bg-orange-100 transition-all">
-                      สอบถามยอดค้างชำระ<br />และรายละเอียดสัญญา
+                      ?????????????????<br />??????????????????
                     </button>
                   </div>
                 </div>
               </div>
             </Card>
 
-            {/* หลักทรัพย์ */}
+            {/* ?????????? */}
             <Card>
-              <CardHeader title="หลักทรัพย์" />
+              <CardHeader title="??????????" />
               <div className="p-5">
                 <div className="flex gap-4">
                   <div className="flex-1 overflow-hidden rounded-xl border border-gray-100">
                     <table className="w-full">
                       <thead>
                         <tr>
-                          <th className={thCls} style={{ width: 44 }}>ลำดับ</th>
+                          <th className={thCls} style={{ width: 44 }}>?????</th>
                           <th className={thCls} style={{ width: 140 }}>
-                            <span className="mr-0.5 text-red-500">*</span>รหัสหลักทรัพย์
+                            <span className="mr-0.5 text-red-500">*</span>??????????????
                           </th>
-                          <th className={thCls}>รายละเอียด</th>
+                          <th className={thCls}>??????????</th>
                           <th className={thCls} style={{ width: 150 }}>
-                            <span className="mr-0.5 text-red-500">*</span>หมายเหตุ
+                            <span className="mr-0.5 text-red-500">*</span>????????
                           </th>
                         </tr>
                       </thead>
                       <tbody>
                         <tr>
                           <td colSpan={4} className="py-10 text-center text-sm italic text-gray-300">
-                            ไม่มีข้อมูลหลักทรัพย์
+                            ?????????????????????
                           </td>
                         </tr>
                       </tbody>
                     </table>
                   </div>
                   <div className="shrink-0">
-                    <button className={tableActionBtn}>รายละเอียด</button>
+                    <button className={tableActionBtn}>??????????</button>
                   </div>
                 </div>
               </div>
@@ -601,32 +600,32 @@ export default function SalesInstallmentCreditApprovalPage() {
           </div>
         )}
 
-        {/* ── TAB: ประวัติสัญญา ─────────────────────────────────────────── */}
+        {/* -- TAB: ???????????? ------------------------------------------- */}
         {activeTab === 'history' && (
           <div className="overflow-x-auto">
             <table className="w-full">
               <thead>
                 <tr>
-                  <th className={thCls}>เลขที่สัญญา</th>
-                  <th className={thCls}>รหัสลูกค้า</th>
-                  <th className={thCls}>สาขา</th>
-                  <th className={thCls}>วันที่ขาย</th>
-                  <th className={thCls + ' text-right'}>ราคาขาย (บาท)</th>
-                  <th className={thCls + ' text-right'}>ชำระแล้ว (บาท)</th>
-                  <th className={thCls + ' text-right'}>หนี้คงเหลือ (บาท)</th>
+                  <th className={thCls}>???????????</th>
+                  <th className={thCls}>??????????</th>
+                  <th className={thCls}>????</th>
+                  <th className={thCls}>?????????</th>
+                  <th className={thCls + ' text-right'}>??????? (???)</th>
+                  <th className={thCls + ' text-right'}>???????? (???)</th>
+                  <th className={thCls + ' text-right'}>??????????? (???)</th>
                 </tr>
               </thead>
               <tbody>
                 {!searched ? (
                   <tr>
                     <td colSpan={7} className="py-16 text-center text-sm italic text-gray-300">
-                      กรุณาค้นหาและเลือกรายการก่อน
+                      ????????????????????????????
                     </td>
                   </tr>
                 ) : (
                   <tr>
                     <td colSpan={7} className="py-16 text-center text-sm italic text-gray-300">
-                      ไม่มีประวัติสัญญา
+                      ?????????????????
                     </td>
                   </tr>
                 )}
@@ -635,24 +634,24 @@ export default function SalesInstallmentCreditApprovalPage() {
           </div>
         )}
 
-        {/* ── TAB: ผลการพิจารณา ──────────────────────────────────────────── */}
+        {/* -- TAB: ???????????? -------------------------------------------- */}
         {activeTab === 'result' && (
           <div className="space-y-6 bg-gray-50/40 p-6">
             <Card>
-              <CardHeader title="บันทึกผลการพิจารณา" />
+              <CardHeader title="??????????????????" />
               <div className="p-6">
                 <div className="flex gap-6 items-start">
 
-                  {/* LEFT — Form */}
+                  {/* LEFT � Form */}
                   <div className="flex-1 space-y-4">
                     <div className="grid grid-cols-2 gap-4">
-                      <Field label="เหตุผลการปฏิเสธสินเชื่อ">
-                        <input className={inputCls} placeholder="ระบุรหัสเหตุผล" />
+                      <Field label="???????????????????????">
+                        <input className={inputCls} placeholder="??????????????" />
                       </Field>
-                      <Field label="ชื่อเหตุผล">
-                        <input className={readonlyCls} placeholder="ชื่อเหตุผลจะแสดงที่นี่" readOnly />
+                      <Field label="??????????">
+                        <input className={readonlyCls} placeholder="??????????????????????" readOnly />
                       </Field>
-                      <Field label="รหัสผู้พิจารณาสินเชื่อ">
+                      <Field label="??????????????????????">
                         <div className="flex">
                           <input
                             className={inputCls + ' rounded-r-none border-r-0 shadow-none'}
@@ -663,35 +662,35 @@ export default function SalesInstallmentCreditApprovalPage() {
                           </button>
                         </div>
                       </Field>
-                      <Field label="ชื่อผู้พิจารณา">
-                        <input className={readonlyCls} placeholder="ชื่อจะแสดงที่นี่" readOnly />
+                      <Field label="??????????????">
+                        <input className={readonlyCls} placeholder="????????????????" readOnly />
                       </Field>
                     </div>
-                    <Field label="หมายเหตุ">
+                    <Field label="????????">
                       <textarea
                         className={inputCls + ' py-2.5 resize-none'}
                         style={{ height: 120 }}
-                        placeholder="ระบุเหตุผลเพิ่มเติม..."
+                        placeholder="???????????????????..."
                       />
                     </Field>
                   </div>
 
-                  {/* MIDDLE — Score card */}
+                  {/* MIDDLE � Score card */}
                   <div className="w-72 shrink-0">
                     <Card>
-                      <CardHeader title="คะแนนสินเชื่อ" />
+                      <CardHeader title="?????????????" />
                       <div className="space-y-3 p-5">
-                        <Field label="เลขที่อนุมัติสินเชื่อ">
-                          <input className={inputCls} placeholder="อ้างอิงการอนุมัติ" />
+                        <Field label="?????????????????????">
+                          <input className={inputCls} placeholder="?????????????????" />
                         </Field>
-                        <Field label="เลขที่ใบคำขอสินเชื่อ">
+                        <Field label="????????????????????">
                           <input className={readonlyCls} value={formData.creditRequestNo || ''} readOnly />
                         </Field>
                         <Divider />
                         {[
-                          { label: 'คะแนนสูงสุด',             accent: false },
-                          { label: 'คะแนนที่สามารถอนุมัติ',   accent: false },
-                          { label: 'คะแนนสินเชื่อที่ได้',     accent: true  },
+                          { label: '???????????',             accent: false },
+                          { label: '?????????????????????',   accent: false },
+                          { label: '???????????????????',     accent: true  },
                         ].map(({ label, accent }) => (
                           <div key={label} className="flex items-center justify-between">
                             <span className="text-sm font-medium text-gray-500">{label}</span>
@@ -710,16 +709,16 @@ export default function SalesInstallmentCreditApprovalPage() {
                     </Card>
                   </div>
 
-                  {/* RIGHT — Action buttons */}
+                  {/* RIGHT � Action buttons */}
                   <div className="flex w-52 shrink-0 flex-col gap-3">
                     <button className={primaryBtn + ' w-full justify-center py-3'}>
-                      ✓ อนุมัติ
+                      ? ???????
                     </button>
                     <button className={dangerBtn + ' w-full justify-center py-3'}>
-                      ✕ ปฏิเสธ
+                      ? ??????
                     </button>
                     <button className="w-full rounded-xl border-2 border-orange-200 bg-orange-50 py-3 text-sm font-semibold leading-snug text-orange-600 hover:bg-orange-100 transition-all">
-                      สอบถามยอดค้างชำระ<br />และรายละเอียดสัญญา
+                      ?????????????????<br />??????????????????
                     </button>
                   </div>
 
@@ -729,7 +728,7 @@ export default function SalesInstallmentCreditApprovalPage() {
           </div>
         )}
 
-        {/* ── Footer Status Legend ──────────────────────────────────────── */}
+        {/* -- Footer Status Legend ---------------------------------------- */}
         <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 bg-gray-50/60 px-6 py-3">
           {STATUS_OPTIONS.slice(0, 6).map(({ value }) => (
             <StatusBadge 

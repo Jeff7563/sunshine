@@ -6,21 +6,16 @@ import { Alert } from "../../../../../utils/sweetalert";
 import LookupInput from "../../../../../components/LookupInput";
 import type { LookupColumn } from "../../../../../components/LookupModal";
 
-import FormInput from "../../../shared/components/FormInput";
-import IsActive from "../../../shared/components/IsActive";
-import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import FormSection from "../../../shared/components/FormSection";
-import DashboardMainTable from "../../../../../components/DashboardMainTable";
-import { filterItems } from "../../../shared/utils/filterUtils";
-import { useOtherWork } from "../hooks/useOtherWork";
-import { otherWorkApi } from "../services/otherWorkApi";
-import type { OtherWorkFormData, OtherWorkItem, OptionChoice } from "../types";
-import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
-import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import {
-  MOCK_BRANCHES as BRANCH_LOOKUP_DATA,
-  MOCK_PAYMENT_TYPES as PAYMENT_LOOKUP_DATA,
-} from "@/mocks";
+import FormInput from '../../../shared/components/FormInput';
+import IsActive from '../../../shared/components/IsActive';
+import SetupPageHeader from '../../../shared/components/SetupPageHeader';
+import FormSection from '../../../shared/components/FormSection';
+import DashboardMainTable from '../../../../../components/DashboardMainTable';
+import { filterItems } from '../../../shared/utils/filterUtils';
+import { useOtherWork } from '../hooks/useOtherWork';
+import { otherWorkApi } from '../services/otherWorkApi';
+import type { OtherWorkFormData, OtherWorkItem, OptionChoice } from '../types';
+import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
 const OPTION_CHOICES: OptionChoice[] = [
   { value: "Y", label: "Y", description: "ของแถม" },
@@ -185,18 +180,17 @@ const OtherWorkPage = () => {
         const option = OPTION_CHOICES.find((opt) => opt.value === item.option);
         return (
           <span
-            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-              item.option === "Y"
+            className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.option === "Y"
                 ? "bg-green-100 text-green-800"
                 : "bg-blue-100 text-blue-800"
-            }`}
+              }`}
           >
             {option?.label}
           </span>
         );
       },
     },
-        {
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -210,7 +204,7 @@ const OtherWorkPage = () => {
         </span>
       ),
     },
-        {
+    {
       header: "จัดการ",
       align: "center",
       width: "8%",
