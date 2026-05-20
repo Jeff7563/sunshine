@@ -38,12 +38,12 @@ const FinanceSetup = () => {
     [items, searchTerm]
   );
 
-  // Reset to page 1 when search term changes
+
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm]);
 
-  // Calculate paginated data
+
   const paginatedItems = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize;
     const endIndex = startIndex + pageSize;
