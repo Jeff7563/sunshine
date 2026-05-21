@@ -42,7 +42,7 @@ export const mapCustomerLookupToForm = (
         monthlyIncome: String(item.monthly_income ?? ''),
         extraIncome: String(item.extra_income ?? ''),
         mobilePhone: String(item.mobile_phone ?? ''),
-        fax: String(item.fax ?? ''),
+        email: String(item.email ?? ''),
         customerStatus: String(item.customer_status ?? 'N'),
         creditDays: String(item.credit_days ?? ''),
         creditBranch: String(item.credit_branch ?? ''),
