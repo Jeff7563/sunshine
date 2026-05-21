@@ -2,37 +2,37 @@
  * หน้า "บันทึกจ่ายค้างของแถม" (Backlog Gift Distribution Page) - V4 Standard (Split View)
  * ไฟล์นี้เป็นไฟล์หลักที่ควบคุมการเปลี่ยนหน้าจอระหว่าง รายการประวัติ (Summary) และ ฟอร์มบันทึก (Entry)
  */
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import Swal from 'sweetalert2';
 
-const BACKLOG_RECORDS = [
-    { docNo: 'BL-26040042', date: '2026-04-24', customer: 'บริษัท แสงทอง จำกัด', chassis: 'MLH-2024-001', itemsCount: 2, status: 'สำเร็จ' },
-    { docNo: 'BL-26040043', date: '2026-04-25', customer: 'นายสมชาย ใจดี', chassis: 'MLH-2024-002', itemsCount: 1, status: 'รอดำเนินการ' }
-];
+// นำเข้า Hooks และ Types
+import { usePremiumsBacklog } from '../hooks/usePremiumsBacklog';
+import type { BacklogFormData, BacklogRecord } from '../types';
 
-const INQUIRY_RECORDS = [...BACKLOG_RECORDS];
-
-const EMPLOYEES = ['SP137 (แอดมิน)', 'SP102 (พนักงานขาย)', 'SP088 (เจ้าหน้าที่คลัง)'];
-
-const BACKLOG_ITEMS = [
-    { id: 1, code: 'GF-001', name: 'หมวกกันน็อก', isGift: 'Y', qty: 1, price: 0 },
-    { id: 2, code: 'GF-002', name: 'เสื้อกันฝน', isGift: 'Y', qty: 1, price: 0 }
-];
-
-// นำเข้าคอมโพเนนต์ย่อยที่แยกโฟลเดอร์ออกมา
-import { BacklogSummary } from './components/BacklogSummary';
-import { BacklogEntry } from './components/BacklogEntry';
-import { InquiryModal } from './components/InquiryModal';
-import { EmployeeSelectModal } from './components/EmployeeSelectModal';
-import { GenericLookupModal } from '../shared/components/GenericLookupModal';
+// นำเข้าคอมโพเนนต์ย่อย
+import { BacklogSummary } from '../components/BacklogSummary';
+import { BacklogEntry } from '../components/BacklogEntry';
+import { InquiryModal } from '../components/InquiryModal';
+import { EmployeeSelectModal } from '../components/EmployeeSelectModal';
+import { GenericLookupModal } from '../../../../gift-spare/shared/components/GenericLookupModal';
 
 const PremiumsBacklogPage: React.FC = () => {
-    // --- 1. การนำทางและสถานะหลัก (Navigation State) ---
+    // --- 1. โหลดข้อมูลผ่าน Custom Hook (API & Mock Integration) ---
+    const {
+        records,
+        inquiryRecords,
+        employees,
+        items,
+        error,
+        addBacklog
+    } = usePremiumsBacklog();
+
+    // --- 2. การนำทางและสถานะหลัก (Navigation State) ---
     const [view, setView] = useState<'list' | 'entry'>('list');
     const [search, setSearch] = useState('');
     const [activeTab, setActiveTab] = useState<'info' | 'items'>('info');
 
-    // --- 2. สถานะการควบคุมหน้าต่าง Popup (Modals State) ---
+    // --- 3. สถานะการควบคุมหน้าต่าง Popup (Modals State) ---
     const [showEmployeeSelect, setShowEmployeeSelect] = useState(false);
     const [showInquiryModal, setShowInquiryModal] = useState(false);
     const [inquirySearch, setInquirySearch] = useState('');
@@ -42,12 +42,11 @@ const PremiumsBacklogPage: React.FC = () => {
     const [showChassisModal, setShowChassisModal] = useState(false);
     const [chassisSearch, setChassisSearch] = useState('');
 
-    // --- 3. ข้อมูลในฟอร์ม (Form State) ---
-    const [selectedEmployee, setSelectedEmployee] = useState<string>(EMPLOYEES[0] || '');
-    const [items] = useState(BACKLOG_ITEMS);
-    const [form, setForm] = useState({
+    // --- 4. ข้อมูลในฟอร์ม (Form State) ---
+    const [selectedEmployee, setSelectedEmployee] = useState<string>('');
+    const [form, setForm] = useState<BacklogFormData>({
         docNo: 'BL-26040042',
-        date: new Date().toISOString().split('T')[0],
+        date: new Date().toISOString().slice(0, 10),
         chassis: '',
         contractNo: '---',
         branch: '01 - สำนักงานใหญ่',
@@ -55,7 +54,14 @@ const PremiumsBacklogPage: React.FC = () => {
         remarks: ''
     });
 
-    // --- 4. ฟังก์ชันการทำงาน (Logic Handlers) ---
+    // เซ็ตพนักงานเริ่มต้นเมื่อโหลดข้อมูลเสร็จ
+    useEffect(() => {
+        if (employees.length > 0 && !selectedEmployee) {
+            setSelectedEmployee(employees[0] ?? '');
+        }
+    }, [employees, selectedEmployee]);
+
+    // --- 5. ฟังก์ชันการทำงาน (Logic Handlers) ---
 
     // ฟังก์ชันสร้างรายการใหม่
     const handleNew = () => {
@@ -70,7 +76,7 @@ const PremiumsBacklogPage: React.FC = () => {
     };
 
     // ฟังก์ชันแก้ไขรายการ
-    const handleEdit = (record: any) => {
+    const handleEdit = (record: BacklogRecord) => {
         console.log('Editing record:', record);
         setView('entry');
         window.scrollTo({ top: 0, behavior: 'smooth' });
@@ -92,19 +98,31 @@ const PremiumsBacklogPage: React.FC = () => {
                 confirmButton: 'rounded-xl px-8 py-3 font-bold',
                 cancelButton: 'rounded-xl px-8 py-3 font-bold'
             }
-        }).then((result) => {
+        }).then(async (result) => {
             if (result.isConfirmed) {
-                void Swal.fire({
-                    title: 'สำเร็จ!',
-                    text: 'บันทึกรายการจ่ายค้างเรียบร้อยแล้ว',
-                    icon: 'success',
-                    confirmButtonColor: '#ea580c',
-                    customClass: {
-                        popup: 'rounded-[2rem]',
-                        confirmButton: 'rounded-xl px-8 py-3 font-bold'
-                    }
-                });
-                setView('list'); // บันทึกเสร็จแล้วกลับไปหน้าประวัติ
+                const updatedForm = { ...form, recorder: selectedEmployee };
+                const success = await addBacklog(updatedForm, items);
+
+                if (success) {
+                    void Swal.fire({
+                        title: 'สำเร็จ!',
+                        text: 'บันทึกรายการจ่ายค้างเรียบร้อยแล้ว',
+                        icon: 'success',
+                        confirmButtonColor: '#ea580c',
+                        customClass: {
+                            popup: 'rounded-[2rem]',
+                            confirmButton: 'rounded-xl px-8 py-3 font-bold'
+                        }
+                    });
+                    setView('list'); // บันทึกเสร็จแล้วกลับไปหน้าประวัติ
+                } else {
+                    void Swal.fire({
+                        title: 'เกิดข้อผิดพลาด!',
+                        text: error || 'ไม่สามารถบันทึกข้อมูลได้',
+                        icon: 'error',
+                        confirmButtonColor: '#ea580c',
+                    });
+                }
             }
         });
     };
@@ -116,7 +134,7 @@ const PremiumsBacklogPage: React.FC = () => {
                 <BacklogSummary
                     onNew={handleNew}
                     onEdit={handleEdit}
-                    records={BACKLOG_RECORDS}
+                    records={records}
                     search={search}
                     setSearch={setSearch}
                 />
@@ -145,7 +163,7 @@ const PremiumsBacklogPage: React.FC = () => {
                     setInquirySearchType={setInquirySearchType}
                     inquirySearch={inquirySearch}
                     setInquirySearch={setInquirySearch}
-                    records={INQUIRY_RECORDS}
+                    records={inquiryRecords}
                 />
             )}
 
@@ -154,7 +172,7 @@ const PremiumsBacklogPage: React.FC = () => {
                     onClose={() => setShowEmployeeSelect(false)}
                     selectedEmployee={selectedEmployee}
                     setSelectedEmployee={setSelectedEmployee}
-                    employees={EMPLOYEES}
+                    employees={employees}
                 />
             )}
 
@@ -172,7 +190,7 @@ const PremiumsBacklogPage: React.FC = () => {
                     { header: 'เลขตัวถัง', key: 'tankNo' },
                     { header: 'รุ่นรถ', key: 'model' }
                 ]}
-                onSelect={(item) => {
+                onSelect={(item: any) => {
                     setForm({ ...form, chassis: item.tankNo });
                     setShowChassisModal(false);
                 }}
