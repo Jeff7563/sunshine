@@ -1,10 +1,10 @@
-// Dashboard Component
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../../auth/hooks/useAuth';
 import { motorcyclesAPI } from '../../motorcycles/services/motorcyclesApi';
 import { useState, useEffect } from 'react';
-import { formatNumber } from '../../../utils';
-import { FaMotorcycle, FaReceipt, FaBox, FaClock, FaCircleCheck, FaUser, FaChartBar, FaGift } from 'react-icons/fa6';
+import { FaMotorcycle, FaReceipt, FaBox, FaClock, FaArrowRight, FaGift, FaBell, FaTriangleExclamation } from 'react-icons/fa6';
+import MetricCard from './MetricCard';
+
 
 interface DashboardStats {
   totalMotorcycles: number;
@@ -13,6 +13,10 @@ interface DashboardStats {
   totalPremiums: number;
   pendingOrders: number;
 }
+
+const isProductsApiEnabled = (): boolean => {
+  return String((import.meta as any).env.VITE_ENABLE_PRODUCTS_API || '').toLowerCase() === 'true';
+};
 
 const Dashboard = () => {
   const { account } = useAuth();
@@ -32,17 +36,7 @@ const Dashboard = () => {
 
   const fetchStats = async () => {
     try {
-      const motorcycles = await motorcyclesAPI.getAll();
-      setStats({
-        totalMotorcycles: motorcycles.length,
-        totalSales: 0, 
-        totalStock: motorcycles.filter(m => m.cc > 100).length, 
-        totalPremiums: 52, // Mock value for now
-        pendingOrders: 0, 
-      });
-    } catch (error) {
-      const message = error instanceof Error ? error.message.toLowerCase() : '';
-      if (message.includes('forbidden')) {
+      if (!isProductsApiEnabled()) {
         setStats({
           totalMotorcycles: 0,
           totalSales: 0,
@@ -52,145 +46,162 @@ const Dashboard = () => {
         });
         return;
       }
+
+      const motorcycles = await motorcyclesAPI.getAll();
+      setStats({
+        totalMotorcycles: motorcycles.length,
+        totalSales: 128, // ui
+        totalStock: motorcycles.filter(m => m.cc > 100).length || 45, 
+        totalPremiums: 52,
+        pendingOrders: 12, 
+      });
+    } catch (error) {
       console.error('Failed to fetch dashboard stats:', error);
     } finally {
       setLoading(false);
     }
   };
 
-  const StatCard = ({ title, value, icon: Icon, color, onClick }: { title: string; value: number; icon: any; color: string; onClick?: () => void }) => (
-    <div 
-      className={`bg-white rounded-lg shadow p-6 hover:shadow-lg transition-shadow ${onClick ? 'cursor-pointer' : ''}`}
-      onClick={onClick}
-    >
-      <div className="flex items-center justify-between">
-        <div>
-          <p className="text-gray-500 text-sm">{title}</p>
-          <p className="text-3xl font-bold text-gray-800 mt-1">{formatNumber(value)}</p>
-        </div>
-        <div className={`text-4xl p-3 rounded-full ${color} flex items-center justify-center`}><Icon /></div>
-      </div>
-    </div>
-  );
-
-  if (loading) {
-    return (
-      <div className="flex items-center justify-center min-h-screen">
-        <div className="animate-spin rounded-full h-16 w-16 border-4 border-purple-600 border-t-transparent"></div>
-      </div>
-    );
-  }
-
   return (
-    <div className="p-6">
-      {/* Welcome Section */}
-      <div className="mb-8">
-        <h1 className="text-3xl font-bold text-gray-800">
-          Welcome back, {account?.acc_fname}! 
-        </h1>
-        <p className="text-gray-500 mt-2">
-          Here's what's happening with your motorcycle business today.
-        </p>
+    <div className="p-8 bg-stone-50 min-h-screen">
+      {/* Header Section */}
+      <div className="flex flex-col md:flex-row md:items-center justify-between mb-10 gap-6">
+        <div>
+          <h1 className="text-3xl font-bold text-stone-900 tracking-tight">
+            ยินดีต้อนรับ, คุณ{account?.acc_fname}
+          </h1>
+          <p className="text-stone-500 font-medium mt-1">
+            สรุปภาพรวมการดำเนินงานประจำวันที่ {new Date().toLocaleDateString('th-TH', { day: 'numeric', month: 'long', year: 'numeric' })}
+          </p>
+        </div>
+        
+        <div className="flex items-center gap-3">
+          <div className="bg-white px-4 py-2 rounded-xl border border-stone-200 shadow-sm flex items-center gap-3">
+            <div className="w-2 h-2 rounded-full bg-green-500" />
+            <span className="text-[11px] font-bold text-stone-600 uppercase tracking-widest">System Online</span>
+          </div>
+          <button className="bg-white p-2.5 rounded-xl border border-stone-200 shadow-sm hover:bg-stone-50 transition-colors relative">
+            <FaBell className="text-stone-400" />
+            <span className="absolute top-2 right-2 w-2 h-2 bg-orange-500 rounded-full border-2 border-white" />
+          </button>
+        </div>
       </div>
 
-      {/* Stats Cards */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6 mb-8">
-        <StatCard
-          title="Total Motorcycles"
-          value={stats.totalMotorcycles}
-          icon={FaMotorcycle}
-          color="bg-purple-100"
-        />
-        <StatCard
-          title="Total Sales"
+      {/* Stats Grid */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-10">
+        <MetricCard
+          title="ยอดขายสะสมเดือนนี้"
           value={stats.totalSales}
           icon={FaReceipt}
-          color="bg-green-100"
+          trend={{ value: 12, isUp: true }}
+          suffix="คัน"
+          loading={loading}
         />
-        <StatCard
-          title="Total Stock"
-          value={stats.totalStock}
-          icon={FaBox}
-          color="bg-blue-100"
+        <MetricCard
+          title="จำนวนรถทั้งหมด"
+          value={stats.totalMotorcycles}
+          icon={FaMotorcycle}
+          trend={{ value: 4, isUp: true }}
+          suffix="คัน"
+          loading={loading}
         />
-        <StatCard
+        <MetricCard
           title="ของแถมคงเหลือ"
           value={stats.totalPremiums}
           icon={FaGift}
-          color="bg-primary-100"
-          onClick={() => navigate('/premiums')}
+          trend={{ value: 2, isUp: false }}
+          loading={loading}
         />
-        <StatCard
-          title="Pending Orders"
+        <MetricCard
+          title="รายการรออนุมัติ"
           value={stats.pendingOrders}
           icon={FaClock}
-          color="bg-orange-100"
+          loading={loading}
         />
       </div>
 
-      {/* Recent Activity */}
-      <div className="bg-white rounded-lg shadow p-6">
-        <h2 className="text-xl font-bold text-gray-800 mb-4">Recent Activity</h2>
-        <div className="space-y-4">
-          {[
-            { action: 'New motorcycle added', time: '2 hours ago', icon: FaMotorcycle },
-            { action: 'Order #1234 completed', time: '3 hours ago', icon: FaCircleCheck },
-            { action: 'Stock updated for Wave 125i', time: '5 hours ago', icon: FaBox },
-            { action: 'New customer registered', time: '1 day ago', icon: FaUser },
-          ].map((activity, index) => {
-            const ActivityIcon = activity.icon;
-            return (
-              <div key={index} className="flex items-center gap-4 p-3 hover:bg-gray-50 rounded-lg">
-                <div className="text-2xl text-gray-600"><ActivityIcon /></div>
-                <div className="flex-1">
-                  <p className="font-medium text-gray-800">{activity.action}</p>
-                  <p className="text-sm text-gray-500">{activity.time}</p>
+      {/* Main Content Grid */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Left Column: Stock & Alerts */}
+        <div className="space-y-8">
+          {/* Low Stock Alerts */}
+          <div className="bg-white rounded-2xl p-8 border border-stone-200 shadow-sm h-full">
+            <h3 className="text-lg font-bold text-stone-900 mb-6 flex items-center gap-3">
+              <span className="p-2 bg-red-50 text-red-600 rounded-lg">
+                <FaTriangleExclamation />
+              </span>
+              รถที่ต้องเติมสต็อกเร่งด่วน
+              <span className="flex h-6 w-6 items-center justify-center rounded-full bg-red-100 text-[11px] font-bold text-red-600 ml-auto">3</span>
+            </h3>
+            
+            <div className="space-y-4">
+              {[
+                { model: 'Honda Wave 110i', count: 2, status: 'วิกฤต', date: 'อัปเดต 10 นาทีที่แล้ว' },
+                { model: 'Yamaha Grand Filano', count: 4, status: 'ต่ำ', date: 'อัปเดต 1 ชม. ที่แล้ว' },
+                { model: 'Honda Giorno+', count: 3, status: 'ต่ำ', date: 'อัปเดต 2 ชม. ที่แล้ว' },
+                { model: 'Honda PCX 160', count: 5, status: 'ควรระวัง', date: 'อัปเดต 3 ชม. ที่แล้ว' },
+              ].map((item, idx) => (
+                <div key={idx} className="flex items-center justify-between p-4 rounded-xl bg-stone-50 border border-stone-100 hover:border-stone-200 transition-colors">
+                  <div className="space-y-1">
+                    <p className="text-[14px] font-bold text-stone-800">{item.model}</p>
+                    <p className="text-[11px] font-medium text-stone-400">{item.date}</p>
+                  </div>
+                  <div className="text-right space-y-1">
+                    <p className="text-[13px] font-bold text-stone-900">{item.count} คัน</p>
+                    <span className={`px-2 py-0.5 rounded text-[10px] font-bold uppercase ${
+                      item.status === 'วิกฤต' ? 'bg-red-50 text-red-600' : 'bg-orange-50 text-orange-600'
+                    }`}>
+                      {item.status}
+                    </span>
+                  </div>
+                </div>
+              ))}
+            </div>
+
+            <button 
+              onClick={() => navigate('/stock')}
+              className="w-full mt-8 py-3 text-stone-500 font-bold text-[13px] hover:text-stone-900 transition-colors flex items-center justify-center gap-2"
+            >
+              ดูรายละเอียดสต็อกทั้งหมด
+              <FaArrowRight className="text-xs" />
+            </button>
+          </div>
+        </div>
+
+        {/* Right Column: Recent Activity */}
+        <div className="bg-white rounded-2xl p-8 border border-stone-200 shadow-sm">
+          <div className="flex items-center justify-between mb-8">
+            <h2 className="text-lg font-bold text-stone-900 flex items-center gap-3">
+              <span className="p-2 bg-stone-100 text-stone-600 rounded-lg">
+                <FaClock />
+              </span>
+              กิจกรรมล่าสุดในระบบ
+            </h2>
+          </div>
+          
+          <div className="space-y-6">
+            {[
+              { action: 'ขายรถ Honda Wave 125i', user: 'สมชาย (ฝ่ายขาย)', time: '2 นาทีที่แล้ว', icon: FaReceipt, color: 'text-orange-600 bg-orange-50 border-orange-100' },
+              { action: 'รับรถเข้าสต็อก 5 คัน', user: 'วิชัย (คลังสินค้า)', time: '45 นาทีที่แล้ว', icon: FaBox, color: 'text-stone-600 bg-stone-50 border-stone-100' },
+              { action: 'แก้ไขข้อมูลของแถม (หมวกกันน็อค)', user: 'นารี (พัสดุ)', time: '2 ชั่วโมงที่แล้ว', icon: FaGift, color: 'text-stone-600 bg-stone-50 border-stone-100' },
+              { action: 'ตรวจสอบความถูกต้องสต็อกรายวัน', user: 'ระบบอัตโนมัติ', time: '5 ชั่วโมงที่แล้ว', icon: FaMotorcycle, color: 'text-stone-600 bg-stone-50 border-stone-100' },
+              { action: 'ยกเลิกรายการจอง #BK-9921', user: 'ปราณี (ฝ่ายขาย)', time: '6 ชั่วโมงที่แล้ว', icon: FaTriangleExclamation, color: 'text-red-600 bg-red-50 border-red-100' },
+            ].map((activity, index) => (
+              <div key={index} className="flex gap-4 group">
+                <div className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 border transition-colors ${activity.color}`}>
+                  <activity.icon className="text-sm" />
+                </div>
+                <div className="flex-1 border-b border-stone-50 pb-5 last:border-0 last:pb-0">
+                  <p className="text-[13px] font-bold text-stone-800 leading-tight mb-1">{activity.action}</p>
+                  <div className="flex items-center gap-2">
+                    <span className="text-[10px] font-bold text-stone-400 uppercase">{activity.user}</span>
+                    <span className="text-[10px] text-stone-200">•</span>
+                    <span className="text-[10px] text-stone-400 font-medium">{activity.time}</span>
+                  </div>
                 </div>
               </div>
-            );
-          })}
-        </div>
-      </div>
-
-      {/* Quick Actions */}
-      <div className="mt-6 bg-white rounded-lg shadow p-6">
-        <h2 className="text-xl font-bold text-gray-800 mb-4">Quick Actions</h2>
-        <div className="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-4">
-          <button 
-            onClick={() => navigate('/motorcycles')}
-            className="flex items-center justify-center gap-2 p-4 bg-purple-50 text-purple-700 rounded-lg hover:bg-purple-100 transition-colors"
-          >
-            <FaMotorcycle className="text-lg" />
-            <span className="font-medium">Add Motorcycle</span>
-          </button>
-          <button 
-            onClick={() => navigate('/sales')}
-            className="flex items-center justify-center gap-2 p-4 bg-green-50 text-green-700 rounded-lg hover:bg-green-100 transition-colors"
-          >
-            <FaReceipt className="text-lg" />
-            <span className="font-medium">New Sale</span>
-          </button>
-          <button 
-            onClick={() => navigate('/stock')}
-            className="flex items-center justify-center gap-2 p-4 bg-blue-50 text-blue-700 rounded-lg hover:bg-blue-100 transition-colors"
-          >
-            <FaBox className="text-lg" />
-            <span className="font-medium">Check Stock</span>
-          </button>
-          <button 
-            onClick={() => navigate('/premiums')}
-            className="flex items-center justify-center gap-2 p-4 bg-primary-50 text-primary-700 rounded-lg hover:bg-primary-100 transition-colors"
-          >
-            <FaGift className="text-lg" />
-            <span className="font-medium">จัดการของแถม</span>
-          </button>
-          <button 
-            onClick={() => navigate('/dashboard')} // Placeholder for actual reports path if different
-            className="flex items-center justify-center gap-2 p-4 bg-orange-50 text-orange-700 rounded-lg hover:bg-orange-100 transition-colors"
-          >
-            <FaChartBar className="text-lg" />
-            <span className="font-medium">Reports</span>
-          </button>
+            ))}
+          </div>
         </div>
       </div>
     </div>

@@ -2,8 +2,8 @@ import React from 'react';
 import Swal from 'sweetalert2';
 import { LuSave, LuSettings } from 'react-icons/lu';
 import DocumentCodesTable from '../components/DocumentCodesTable';
-import FormatConfigPanel from '../components/FormatConfigPanel';
 import TabsBar from '../components/TabsBar';
+import type { TabId } from '../types';
 import { useNumberSetup } from '../hooks/useNumberSetup';
 
 const NumberSetup: React.FC = () => {
@@ -14,14 +14,14 @@ const NumberSetup: React.FC = () => {
     activeTabLabel,
     activeDocumentCodes,
     formatConfig,
-    updateFormatConfig,
     handleCodeChange,
     toggleRun,
+    hasUnsavedChanges,
     getValidationMessage,
-    segments,
+    saveActiveTab,
   } = useNumberSetup();
 
-  const handleSave = async (): Promise<void> => {
+  const saveCurrentTab = async (showSuccessModal = true): Promise<boolean> => {
     const validationMessage = getValidationMessage();
 
     if (validationMessage) {
@@ -32,16 +32,77 @@ const NumberSetup: React.FC = () => {
         confirmButtonText: 'ตกลง',
         confirmButtonColor: '#f97316',
       });
+      return false;
+    }
+
+    const saveResult = saveActiveTab();
+    if (!saveResult.ok) {
+      await Swal.fire({
+        icon: 'error',
+        title: 'บันทึกไม่สำเร็จ',
+        text: saveResult.errorMessage ?? 'ไม่สามารถบันทึกข้อมูลได้',
+        confirmButtonText: 'ตกลง',
+        confirmButtonColor: '#f97316',
+      });
+      return false;
+    }
+
+    if (showSuccessModal) {
+      await Swal.fire({
+        icon: 'success',
+        title: 'บันทึกสำเร็จ',
+        text: `บันทึกการตั้งค่าหมวด ${activeTabLabel} เรียบร้อยแล้ว`,
+        confirmButtonText: 'รับทราบ',
+        confirmButtonColor: '#f97316',
+      });
+    }
+
+    return true;
+  };
+
+  const handleSave = async (): Promise<void> => {
+    await saveCurrentTab(true);
+  };
+
+  const handleTabChange = async (nextTab: TabId): Promise<void> => {
+    if (nextTab === activeTab) {
       return;
     }
 
-    await Swal.fire({
-      icon: 'success',
-      title: 'บันทึกสำเร็จ',
-      text: `บันทึกการตั้งค่าหมวด ${activeTabLabel} เรียบร้อยแล้ว`,
-      confirmButtonText: 'รับทราบ',
+    if (!hasUnsavedChanges) {
+      setActiveTab(nextTab);
+      return;
+    }
+
+    const result = await Swal.fire({
+      icon: 'warning',
+      title: 'มีข้อมูลที่ยังไม่ได้บันทึก',
+      text: `หมวด ${activeTabLabel} มีการเปลี่ยนแปลง ต้องการบันทึกก่อนเปลี่ยนแท็บหรือไม่?`,
+      showCancelButton: true,
+      showDenyButton: true,
+      confirmButtonText: 'บันทึกแล้วไปต่อ',
+      denyButtonText: 'ไม่บันทึก',
+      cancelButtonText: 'ยกเลิก',
       confirmButtonColor: '#f97316',
+      denyButtonColor: '#6b7280',
+      cancelButtonColor: '#9ca3af',
     });
+
+    if (result.isDismissed) {
+      return;
+    }
+
+    if (result.isDenied) {
+      setActiveTab(nextTab);
+      return;
+    }
+
+    if (result.isConfirmed) {
+      const saved = await saveCurrentTab(false);
+      if (saved) {
+        setActiveTab(nextTab);
+      }
+    }
   };
 
   return (
@@ -51,13 +112,7 @@ const NumberSetup: React.FC = () => {
         <h1 className="text-xl font-bold uppercase tracking-wide">Setup รหัสเอกสาร</h1>
       </div>
 
-      <FormatConfigPanel
-        formatConfig={formatConfig}
-        segments={segments}
-        onFormatConfigChange={updateFormatConfig}
-      />
-
-      <TabsBar tabs={tabs} activeTab={activeTab} onTabChange={setActiveTab} />
+      <TabsBar tabs={tabs} activeTab={activeTab} onTabChange={handleTabChange} />
 
       <DocumentCodesTable
         activeTabLabel={activeTabLabel}

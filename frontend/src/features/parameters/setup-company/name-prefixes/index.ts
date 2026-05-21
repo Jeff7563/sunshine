@@ -1,2 +1,2 @@
 export { default as NamePrefixSetup } from './pages/NamePrefixSetup';
-export type { NamePrefix, NamePrefixFormData } from './type';
+export type { NamePrefix, NamePrefixFormData } from './types';

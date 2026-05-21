@@ -1,5 +1,6 @@
 {
   "compilerOptions": {
+    "ignoreDeprecations": "5.0",
     "target": "ES2020",
     "useDefineForClassFields": true,
     "lib": [
@@ -14,6 +15,7 @@
     "allowImportingTsExtensions": true,
     "isolatedModules": true,
     "moduleDetection": "force",
+    // "ignoreDeprecations": "6.0",
     "noEmit": true,
     "jsx": "react-jsx",
     /* Linting */
@@ -25,7 +27,10 @@
     "noUncheckedIndexedAccess": true,
     /* Allow CSS imports */
     "allowJs": true,
-    "checkJs": false
+    "checkJs": false,
+    "paths": {
+      "@/*": ["./src/*"]
+    }
   },
   "include": [
     "src"

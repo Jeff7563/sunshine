@@ -4,38 +4,38 @@ interface ReceiveLookupModalsProps {
   // Branch
   branchModalOpen: boolean;
   onCloseBranch: () => void;
-  activeBranches: any[];
-  onSelectBranch: (row: any) => void;
+  activeBranches: Record<string, any>[];
+  onSelectBranch: (row: Record<string, any>) => void;
   // Warehouse
   warehouseModalOpen: boolean;
   onCloseWarehouse: () => void;
-  activeWarehouses: any[];
-  onSelectWarehouse: (row: any) => void;
+  activeWarehouses: Record<string, any>[];
+  onSelectWarehouse: (row: Record<string, any>) => void;
   // Creditor
   creditorModalOpen: boolean;
   onCloseCreditor: () => void;
-  creditorOptions: any[];
-  onSelectCreditor: (row: any) => void;
+  creditorOptions: Record<string, any>[];
+  onSelectCreditor: (row: Record<string, any>) => void;
   // Brand
   brandModalOpen: boolean;
   onCloseBrand: () => void;
-  brands: any[];
-  onSelectBrand: (row: any) => void;
+  brands: Record<string, any>[];
+  onSelectBrand: (row: Record<string, any>) => void;
   // Model
   modelModalOpen: boolean;
   onCloseModel: () => void;
-  modelLookupData: any[];
+  modelLookupData: Record<string, any>[];
   selectedBrand: string;
-  onSelectModel: (row: any) => void;
+  onSelectModel: (row: Record<string, any>) => void;
   // Color
   colorModalOpen: boolean;
   onCloseColor: () => void;
-  colors: any[];
-  onSelectColor: (row: any) => void;
+  colors: Record<string, any>[];
+  onSelectColor: (row: Record<string, any>) => void;
   // Storage
   storageModalOpen: boolean;
   onCloseStorage: () => void;
-  onSelectStorage: (row: any) => void;
+  onSelectStorage: (row: Record<string, any>) => void;
 }
 
 const ReceiveLookupModals = ({
@@ -112,7 +112,7 @@ const ReceiveLookupModals = ({
           { key: 'brand_code', label: 'รหัสยี่ห้อ', width: '120px' },
           { key: 'brand_name', label: 'ชื่อยี่ห้อ' },
         ]}
-        data={brands.map((b: any) => ({
+        data={brands.map((b: Record<string, any>) => ({
           brand_id: b.brand_id,
           brand_code: `B-${b.brand_id}`,
           brand_name: b.brand_name,
@@ -139,10 +139,10 @@ const ReceiveLookupModals = ({
           { key: 'color_code', label: 'รหัสสี', width: '120px' },
           { key: 'color_name', label: 'ชื่อสี' },
         ]}
-        data={colors.map((c: any) => ({
-          color_id: c.coler_id,
-          color_code: `C-${c.coler_id}`,
-          color_name: c.coler_name,
+        data={colors.map((c: Record<string, any>) => ({
+          color_id: c.color_id,
+          color_code: `C-${c.color_id}`,
+          color_name: c.color_name,
         }))}
         onSelect={onSelectColor}
         onClose={onCloseColor}

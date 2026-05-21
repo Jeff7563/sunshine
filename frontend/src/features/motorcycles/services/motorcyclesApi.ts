@@ -1,4 +1,4 @@
-// Motorcycles Feature API Service
+﻿// Motorcycles Feature API Service
 import type {
   Motorcycle,
   MotorcycleModel,
@@ -7,35 +7,16 @@ import type {
   MotorcycleColer,
   MotorcycleFormData,
 } from '../types';
-import { clearStoredAuth, getStoredToken } from '../../../utils';
+import { clearStoredAuth } from '../../../utils';
+import { getHeaders } from '@/regionAPI/pd';
 
 // Get backend URL from environment variables
 const getBackendURL = (): string => {
   const envURL = (import.meta as any).env.VITE_BACKEND_URL;
-
-  if (envURL) {
-    return String(envURL).replace(/\/$/, '');
+  if (!envURL) {
+    throw new Error('Missing VITE_BACKEND_URL in frontend .env');
   }
-
-  if (typeof window !== 'undefined') {
-    return `${window.location.protocol}//${window.location.hostname}:3008`;
-  }
-
-  return 'http://localhost:3008';
-};
-
-// Helper function to get headers
-const getHeaders = (): HeadersInit => {
-  const token = getStoredToken();
-  const headers: HeadersInit = {
-    'Content-Type': 'application/json',
-  };
-
-  if (token) {
-    headers['Authorization'] = `Bearer ${token}`;
-  }
-
-  return headers;
+  return String(envURL).replace(/\/$/, '');
 };
 
 // Helper function for API requests
@@ -58,20 +39,25 @@ const apiRequest = async <T = any>(
     // Handle 401 Unauthorized
     if (response.status === 401) {
       clearStoredAuth();
-      window.location.href = '/login';
+      // window.location.href = '/login';
       throw new Error('Unauthorized');
     }
 
     if (!response.ok) {
-      const error = await response.json().catch(() => ({
-        error: 'An error occurred',
-      }));
-      throw new Error(error.error || 'An error occurred');
+      const errorPayload = await response.json().catch(() => null as any);
+      const message =
+        errorPayload?.message ||
+        errorPayload?.error ||
+        `Request failed (${response.status})`;
+      throw new Error(message);
     }
 
     return await response.json();
   } catch (error: any) {
-    console.error('API Error:', error);
+    const message = error instanceof Error ? error.message.toLowerCase() : '';
+    if (!message.includes('404') && !message.includes('not found')) {
+      console.error('API Error:', error);
+    }
     throw error;
   }
 };
@@ -81,7 +67,15 @@ export const motorcyclesAPI = {
    * Get all motorcycles
    */
   getAll: async (): Promise<Motorcycle[]> => {
-    return apiRequest<Motorcycle[]>('/products/models');
+    try {
+      return await apiRequest<Motorcycle[]>('/products/models');
+    } catch (error) {
+      const message = error instanceof Error ? error.message.toLowerCase() : '';
+      if (message.includes('404') || message.includes('not found')) {
+        return [];
+      }
+      throw error;
+    }
   },
 
   /**
@@ -154,7 +148,15 @@ export const motorcyclesAPI = {
    * Get all models
    */
   getModels: async (): Promise<MotorcycleModel[]> => {
-    return apiRequest<MotorcycleModel[]>('/products/models');
+    try {
+      return await apiRequest<MotorcycleModel[]>('/products/models');
+    } catch (error) {
+      const message = error instanceof Error ? error.message.toLowerCase() : '';
+      if (message.includes('404') || message.includes('not found')) {
+        return [];
+      }
+      throw error;
+    }
   },
 
   /**
@@ -246,3 +248,4 @@ export const motorcyclesAPI = {
 };
 
 export default motorcyclesAPI;
+

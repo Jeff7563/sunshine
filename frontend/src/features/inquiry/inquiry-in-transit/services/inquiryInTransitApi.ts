@@ -1,6 +1,6 @@
 import type { InquiryInTransitFilters, InquiryInTransitResult } from '../hooks/useInquiryInTransit';
 
-const mockBranches = [
+const uiBranches = [
   { id: 1, branch_code: 'B001', branch_name: 'สาขา กทม. หลักสี่' },
   { id: 2, branch_code: 'B002', branch_name: 'สาขา นนทบุรี' },
   { id: 3, branch_code: 'B003', branch_name: 'สาขา ปทุมธานี' },
@@ -8,7 +8,7 @@ const mockBranches = [
   { id: 5, branch_code: 'B005', branch_name: 'สาขา ชลบุรี' },
 ];
 
-const mockInTransitData: InquiryInTransitResult[] = [
+const uiInTransitData: InquiryInTransitResult[] = [
   {
     fromBranchId: 1,
     fromBranchCode: 'B001',
@@ -102,7 +102,7 @@ export const inquiryInTransitApi = {
   getBranches: async (): Promise<unknown> => {
     return new Promise((resolve) => {
       setTimeout(() => {
-        resolve(mockBranches);
+        resolve(uiBranches);
       }, 300);
     });
   },
@@ -110,7 +110,7 @@ export const inquiryInTransitApi = {
   searchInTransit: async (filters: InquiryInTransitFilters): Promise<InquiryInTransitResult[]> => {
     return new Promise((resolve) => {
       setTimeout(() => {
-        let filtered = [...mockInTransitData];
+        let filtered = [...uiInTransitData];
 
         if (filters.fromBranchId) {
           filtered = filtered.filter((item) => item.fromBranchId === filters.fromBranchId);

@@ -1,5 +1,4 @@
 import { FaMagnifyingGlass, FaListUl, FaRegFileExcel } from 'react-icons/fa6';
-import { TbMotorbike } from 'react-icons/tb';
 
 interface RetroactiveSearchProps {
   searchType: 'receive_id' | 'chassis_no';
@@ -9,6 +8,7 @@ interface RetroactiveSearchProps {
   onSearch: () => void;
   onLookup?: () => void;
   onImportExcel?: () => void;
+  inputCls?: string;
 }
 
 const RetroactiveSearch = ({
@@ -21,25 +21,21 @@ const RetroactiveSearch = ({
   onImportExcel
 }: RetroactiveSearchProps) => {
   return (
-    <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden mb-5">
-      <div className="p-6 border-b border-gray-50 flex flex-col md:flex-row md:items-center justify-between gap-4">
-        {/* Left: Title & Subtitle */}
-        <div className="flex flex-col gap-1">
-          <h3 className="font-bold flex items-center gap-2 text-gray-700">
-            <FaListUl className="text-accent-500 w-4 h-4" />
-            ค้นหาเอกสารรับเข้า
-          </h3>
-          <p className="text-xs text-gray-400">ค้นหาข้อมูลตามหมายเลขตัวถัง หรือ เลขที่ใบรับเข้า</p>
-        </div>
-
-        {/* Right: Search Tools */}
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="flex items-center gap-1 bg-gray-100 p-1 rounded-xl">
+    <section className="bg-white rounded-[2.5rem] border border-gray-100 overflow-hidden shadow-sm">
+      <div className="p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+        
+        {/* Left: Search Type Selection */}
+        <div className="flex flex-col gap-4">
+          <div className="flex items-center gap-3">
+             <div className="p-2 bg-gray-50 text-gray-400 rounded-xl border border-gray-100"><FaListUl size={18} /></div>
+             <h3 className="text-xl font-semibold text-gray-900 tracking-tight">ค้นหาเอกสารรับเข้า</h3>
+          </div>
+          <div className="flex items-center gap-2 bg-gray-100 p-1.5 rounded-[1.25rem] w-fit">
             <button
               onClick={() => setSearchType('receive_id')}
-              className={`px-4 py-1.5 rounded-lg text-xs font-black transition-all ${
+              className={`px-6 py-2 rounded-xl text-sm font-semibold transition-all ${
                 searchType === 'receive_id'
-                  ? 'bg-white text-accent-600 shadow-sm'
+                  ? 'bg-white text-orange-600 border border-orange-100 shadow-sm'
                   : 'text-gray-400 hover:text-gray-600'
               }`}
             >
@@ -47,57 +43,55 @@ const RetroactiveSearch = ({
             </button>
             <button
               onClick={() => setSearchType('chassis_no')}
-              className={`px-4 py-1.5 rounded-lg text-xs font-black transition-all ${
+              className={`px-6 py-2 rounded-xl text-sm font-semibold transition-all ${
                 searchType === 'chassis_no'
-                  ? 'bg-white text-accent-600 shadow-sm'
+                  ? 'bg-white text-orange-600 border border-orange-100 shadow-sm'
                   : 'text-gray-400 hover:text-gray-600'
               }`}
             >
               หมายเลขตัวถัง
             </button>
           </div>
+        </div>
 
-          <div className="flex items-center gap-2 bg-gray-50 p-1.5 rounded-xl border border-gray-200">
-            <div className="relative group">
-              <input 
-                type="text" 
-                value={searchValue} 
-                onChange={(e) => setSearchValue(e.target.value)}
-                onKeyDown={(e) => e.key === 'Enter' && onSearch()}
-                placeholder={searchType === 'receive_id' ? 'คีย์เลขที่รับเข้า...' : 'คีย์ VIN 17 หลัก...'} 
-                className="bg-white border border-gray-200 pl-3 pr-16 py-1.5 rounded-lg text-sm w-64 outline-none focus:ring-2 focus:ring-accent-100 focus:border-accent-400 transition-all font-mono"
-              />
-              <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
-                {onLookup && (
-                  <button 
-                    onClick={onLookup}
-                    className="w-7 h-7 bg-blue-50 text-blue-500 rounded-md flex items-center justify-center hover:bg-blue-500 hover:text-white transition-all shadow-sm"
-                    title="Lookup ข้อมูล"
-                  >
-                    <FaListUl className="w-3.5 h-3.5" />
-                  </button>
-                )}
+        {/* Right: Search Input & Actions */}
+        <div className="flex flex-wrap items-center gap-4">
+          <div className="relative group/field">
+            <input 
+              type="text" 
+              value={searchValue} 
+              onChange={(e) => setSearchValue(e.target.value)}
+              onKeyDown={(e) => e.key === 'Enter' && onSearch()}
+              placeholder={searchType === 'receive_id' ? 'ระบุเลขที่รับเข้า...' : 'ระบุ VIN 17 หลัก...'} 
+              className="bg-white border-2 border-gray-100 pl-6 pr-24 py-4 rounded-[1.5rem] text-sm font-semibold text-gray-800 w-full sm:w-[400px] outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all  placeholder:text-gray-300 shadow-sm group-hover/field:border-orange-200"
+            />
+            <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+              {onLookup && (
                 <button 
-                  onClick={onSearch}
-                  className="w-7 h-7 bg-accent-50 text-accent-500 rounded-md flex items-center justify-center hover:bg-accent-500 hover:text-white transition-all shadow-sm"
-                  title="ค้นหา"
+                  onClick={onLookup}
+                  className="w-10 h-10 bg-gray-50 text-gray-400 rounded-xl flex items-center justify-center hover:bg-white hover:text-orange-500 transition-all  border border-gray-100 hover:border-orange-300 shadow-sm"
+                  title="Lookup ข้อมูล"
                 >
-                  <FaMagnifyingGlass className="w-3.5 h-3.5" />
+                  <FaListUl size={16} />
                 </button>
-              </div>
+              )}
+              <button 
+                onClick={onSearch}
+                className="w-10 h-10 bg-orange-500 text-white rounded-xl flex items-center justify-center hover:bg-orange-600 transition-all  border border-orange-400 shadow-lg shadow-orange-200/50"
+                title="ค้นหา"
+              >
+                <FaMagnifyingGlass size={16} />
+              </button>
             </div>
           </div>
           
           {onImportExcel && (
-            <>
-              <div className="h-8 w-px bg-gray-200 hidden md:block mx-1"></div>
-              <button 
-                onClick={onImportExcel}
-                className="bg-green-50 text-green-700 px-4 py-2 rounded-xl text-sm font-bold border border-green-200 hover:bg-green-100 transition-all flex items-center gap-2"
-              >
-                <FaRegFileExcel className="w-4 h-4" /> Import Excel
-              </button>
-            </>
+            <button 
+              onClick={onImportExcel}
+              className="bg-white text-gray-500 px-6 py-4 rounded-[1.5rem] text-base font-semibold border-2 border-gray-100 hover:bg-gray-50 hover:border-orange-200 transition-all flex items-center gap-3  shadow-sm"
+            >
+              <FaRegFileExcel size={18} className="text-emerald-600" /> Import Excel
+            </button>
           )}
         </div>
       </div>

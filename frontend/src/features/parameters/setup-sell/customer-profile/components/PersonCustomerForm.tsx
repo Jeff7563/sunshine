@@ -1,0 +1,190 @@
+﻿import { TbUserSquareRounded, TbAlertTriangle } from 'react-icons/tb';
+import { useState } from 'react';
+import type { CustomerProfileForm } from '../types';
+import { INPUT_CLS } from '../constants';
+import FormInput from '../../../shared/components/FormInput';
+import CustomerProfileLookupField from './CustomerProfileLookupField';
+import SectionHeader from './SectionHeader';
+
+interface PersonCustomerFormProps {
+    form: CustomerProfileForm;
+    onFieldChange: <K extends keyof CustomerProfileForm>(field: K, value: CustomerProfileForm[K]) => void;
+    onBirthdayChange: (birthday: string) => void;
+    onNameChange: (field: 'firstName' | 'lastName', value: string) => void;
+    onCustomerSelect: (item: Record<string, unknown>) => void;
+    disabled?: boolean;
+}
+
+const PersonCustomerForm = ({
+    form,
+    onFieldChange,
+    onBirthdayChange,
+    onNameChange,
+    onCustomerSelect,
+    disabled,
+}: PersonCustomerFormProps) => {
+    const [selectedGradeItem, setSelectedGradeItem] = useState<Record<string, unknown> | null>(null);
+
+    const handleGradeSelect = (item: Record<string, unknown>) => {
+        setSelectedGradeItem(item);
+        onFieldChange('customerGrade', String(item.grade_code ?? ''));
+    };
+
+    const isGradeRestricted = selectedGradeItem?.loan_restricted === true;
+
+    return (
+    <section className={`rounded-2xl border border-gray-200 shadow-sm overflow-hidden ${disabled ? 'pointer-events-none opacity-80' : ''}`}>
+        <SectionHeader title="ข้อมูลลูกค้า — บุคคล" sub="กรอกข้อมูลลูกค้าประเภทบุคคลธรรมดา" icon={TbUserSquareRounded} />
+        <div className="bg-white p-6 grid grid-cols-1 gap-4 md:grid-cols-2 lg:grid-cols-3">
+            {/* รหัสลูกค้า */}
+            <CustomerProfileLookupField
+                label="รหัสลูกค้า"
+                placeholder="เลือกรหัสลูกค้า"
+                value={form.customerCode}
+                valueKey="customer_code"
+                labelKey="full_name"
+                onChange={(value) => onFieldChange('customerCode', value)}
+                onSelect={onCustomerSelect}
+                columns={[
+                    { key: 'customer_code', label: 'รหัสลูกค้า', width: '150px' },
+                    { key: 'full_name', label: 'ชื่อ-สกุล' },
+                ]}
+                data={CUSTOMER_LOOKUP_DATA}
+                title="ค้นหารหัสลูกค้า"
+            />
+
+            {/* เลขที่บัตร */}
+            <FormInput
+                label="เลขที่บัตร"
+                value={form.cardNumber}
+                onChange={(value) => onFieldChange('cardNumber', String(value))}
+                placeholder="ระบุเลขที่บัตร"
+            />
+
+            {/* คำนำหน้า */}
+            <div className="space-y-1.5">
+                <label className="text-sm font-semibold text-gray-700">คำนำหน้า</label>
+                <select
+                    value={form.namePrefix}
+                    onChange={(e) => onFieldChange('namePrefix', e.target.value)}
+                    className={INPUT_CLS}
+                >
+                    <option value="" disabled>-- เลือก --</option>
+                    <option value="นาย">นาย</option>
+                    <option value="นาง">นาง</option>
+                    <option value="นางสาว">นางสาว</option>
+                    <option value="ดร.">ดร.</option>
+                    <option value="อื่นๆ">อื่นๆ</option>
+                </select>
+            </div>
+
+            {/* ชื่อ */}
+            <FormInput
+                label="ชื่อ"
+                value={form.firstName}
+                onChange={(value) => onNameChange('firstName', String(value))}
+                placeholder="ระบุชื่อ"
+            />
+
+            {/* นามสกุล */}
+            <FormInput
+                label="นามสกุล"
+                value={form.lastName}
+                onChange={(value) => onNameChange('lastName', String(value))}
+                placeholder="ระบุนามสกุล"
+            />
+
+            {/* กลุ่มลูกค้า */}
+            <CustomerProfileLookupField
+                label="กลุ่มลูกค้า"
+                placeholder="เลือกกลุ่มลูกค้า"
+                value={form.customerGroup}
+                valueKey="group_code"
+                labelKey="group_name"
+                onChange={(value) => onFieldChange('customerGroup', value)}
+                onSelect={(item) => onFieldChange('customerGroup', String(item.group_code ?? ''))}
+                columns={[
+                    { key: 'group_code', label: 'รหัสกลุ่ม', width: '150px' },
+                    { key: 'group_name', label: 'ชื่อกลุ่มลูกค้า' },
+                ]}
+                data={CUSTOMER_GROUP_LOOKUP_DATA}
+                title="ค้นหากลุ่มลูกค้า"
+            />
+
+            {/* เกรดลูกค้า */}
+            <div className="space-y-1.5">
+                <CustomerProfileLookupField
+                    label="เกรดลูกค้า"
+                    placeholder="เลือกเกรดลูกค้า"
+                    value={form.customerGrade}
+                    valueKey="grade_code"
+                    labelKey="grade_name"
+                    onChange={(value) => {
+                        onFieldChange('customerGrade', value);
+                        if (!value) setSelectedGradeItem(null);
+                    }}
+                    onSelect={handleGradeSelect}
+                    columns={[
+                        { key: 'grade_code', label: 'รหัสเกรด', width: '150px' },
+                        { key: 'grade_name', label: 'ชื่อเกรดลูกค้า' },
+                    ]}
+                    data={CUSTOMER_GRADE_LOOKUP_DATA}
+                    title="ค้นหาเกรดลูกค้า"
+                />
+                {isGradeRestricted && (
+                    <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 px-3 py-2 rounded-lg">
+                        <TbAlertTriangle className="w-4 h-4 flex-shrink-0" />
+                        <span>ไม่ควรปล่อยสินเชื่อ</span>
+                    </div>
+                )}
+            </div>
+
+            <FormInput
+                label="วันเดือนปีเกิด"
+                type="date"
+                value={form.birthday}
+                onChange={(value) => onBirthdayChange(String(value))}
+                placeholder=""
+            />
+
+            <FormInput
+                label="อายุ"
+                value={form.age}
+                onChange={() => {}}
+                readOnly
+                placeholder="คำนวณจากวันเกิด"
+            />
+
+            <FormInput
+                label="วันที่ออกบัตร"
+                type="date"
+                value={form.cardIssuedDate}
+                onChange={(value) => onFieldChange('cardIssuedDate', String(value))}
+                placeholder=""
+            />
+
+            <FormInput
+                label="วันหมดอายุบัตร"
+                type="date"
+                value={form.cardExpiryDate}
+                onChange={(value) => onFieldChange('cardExpiryDate', String(value))}
+                placeholder=""
+            />
+
+            {/* ที่อยู่ตามบัตร */}
+            <div className="md:col-span-2 lg:col-span-3">
+                <FormInput
+                    label="ที่อยู่ตามบัตร"
+                    type="textarea"
+                    rows={2}
+                    value={form.idCardAddress}
+                    onChange={(value) => onFieldChange('idCardAddress', String(value))}
+                    placeholder="ระบุที่อยู่ตามบัตรประชาชน"
+                />
+            </div>
+        </div>
+    </section>
+    );
+};
+
+export default PersonCustomerForm;

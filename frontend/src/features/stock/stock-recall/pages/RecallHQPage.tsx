@@ -1,201 +1,335 @@
-import { useState } from 'react';
-import { TbTruckReturn } from 'react-icons/tb';
-import { FaPlus, FaXmark, FaFloppyDisk } from 'react-icons/fa6';
-import Swal from 'sweetalert2';
-import { PageHeader } from '../../components';
-import type { StockStatus } from '../../types';
-import type { RecallVehicle, RecallFormData } from '../types';
+import { useState, useRef, useEffect } from 'react';
+import { useAuth } from '@/features/auth/hooks/useAuth';
+import { FaXmark, FaPlus, FaPencil, FaTrash } from 'react-icons/fa6';
+import { TbArrowBackUp, TbSearch, TbCalendarSearch, TbUserCircle, TbBan } from 'react-icons/tb';
+import { Alert } from '@/utils/sweetalert';
+import { createAuditEntry } from '../../utils/auditLogger';
+import { LookupModal, VoidModal, ScrollToTop, SearchBar, StickyFormHeader, DashboardMainTable, SummaryCard, ActionSpeedDial, VoidInformationBanner } from '../../components';
+import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import type { BranchItem } from '../../types';
+import type { Account } from '@/features/auth/types';
+import type { RecallVehicle, RecallFormData, RecallHistoryItem } from '../types';
 
-const mockVehicles: RecallVehicle[] = [
-  { id: 1, chassis_no: 'MLHKF1107R5100001', engine_no: 'KF11E-1100001', license_plate: 'กข 1234', brand_name: 'HONDA', model_name: 'Wave 110i', color_name: 'แดง-ดำ', warehouse_id: 'W01', warehouse_name: 'คลังกลาง', transfer_no: '', aging_days: 45, stock_status: 'พร้อมขาย', status: 'มี', status_date: '2026-03-01' },
-  { id: 2, chassis_no: 'MLHKF1107R5100002', engine_no: 'KF11E-1100002', license_plate: '', brand_name: 'HONDA', model_name: 'Click 150i', color_name: 'ขาว', warehouse_id: 'W02', warehouse_name: 'คลังโชว์รูม', transfer_no: '', aging_days: 120, stock_status: 'รับเทิร์น', status: 'มี', status_date: '2025-12-15' },
-  { id: 3, chassis_no: 'MLHKF1107R5100003', engine_no: 'KF11E-1100003', license_plate: 'คง 5678', brand_name: 'HONDA', model_name: 'PCX 160', color_name: 'น้ำเงิน', warehouse_id: 'W01', warehouse_name: 'คลังกลาง', transfer_no: '', aging_days: 200, stock_status: 'ประมูล', status: 'มี', status_date: '2025-09-01' },
-];
+import RecallFormHeader from '../components/RecallFormHeader';
+import RecallStockTable from '../components/RecallStockTable';
 
+import { useStockRecall } from '../hooks/useStockRecall';
+import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
+import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
+
+// ─── Helpers ─────────────────────────────────────────────────────────────────
 const today = new Date().toISOString().split('T')[0] ?? '';
 
+const formatMetaDate = (dateStr?: string) => {
+  if (!dateStr) return '-';
+  try {
+    const date = new Date(dateStr);
+    return date.toLocaleString('th-TH', { year: 'numeric', month: 'short', day: 'numeric', hour: '2-digit', minute: '2-digit' });
+  } catch { return dateStr; }
+};
+
+const docStatusBadge = (status: string) => {
+  const base = "px-3 py-1 rounded-full text-sm font-semibold uppercase shadow-sm border whitespace-nowrap";
+  if (status === 'completed') return <span className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200 px-4 py-1.5`}>✓ เสร็จสิ้น</span>;
+  return <span className={`${base} bg-gray-50 text-gray-400 border-gray-200 px-4 py-1.5`}>ยกเลิก</span>;
+};
+
 const RecallHQPage = () => {
-  const [isFormOpen, setIsFormOpen] = useState(false);
-  const [vehicles, setVehicles] = useState<RecallVehicle[]>([]);
-  const [form, setForm] = useState<RecallFormData>({
-    recall_no: '',
-    recall_date: today,
-    from_branch_id: '',
-    created_by: '',
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const auth = useAuth();
+  const account = auth?.account as Account | null;
+  const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
+
+  const { items: branches } = useSetupBranch();
+  const { items: historyItems, addItem, updateItem, requestCancel, clearHistory } = useStockRecall();
+  const { generateDocumentNumber } = useDocumentGenerator();
+  const { data: employees } = useEmployee();
+
+  // ── View & Form State ──────────────────────────────────────────────────────
+  const [viewMode, setViewMode] = useState<'dashboard' | 'form'>('dashboard');
+  const [searchTerm, setSearchTerm] = useState('');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [isNew, setIsNew] = useState(true);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [form, setForm] = useState<RecallFormData>({ 
+    recall_no: '', 
+    recall_date: today, 
+    from_branch_id: '', 
+    created_by: '', 
     remark: '',
+    status: 'completed'
+  });
+  
+  const [modals, setModals] = useState({ branch: false, staff: false, void: false });
+  const [itemToVoid, setItemToVoid] = useState<string | null>(null);
+  const [isSaving, setIsSaving] = useState(false);
+
+  // ── Vehicle Table State ────────────────────────────────────────────────────
+  const [vehicles, setVehicles] = useState<RecallVehicle[]>([]);
+  const [whFilter, setWhFilter] = useState('all');
+  const [selectedIds, setSelectedIds] = useState<Set<number>>(new Set());
+  const [vehicleSearch, setVehicleSearch] = useState('');
+  const [agingSort, setAgingSort] = useState<'asc' | 'desc' | 'none'>('desc');
+  const [dateSort, setDateSort] = useState<'asc' | 'desc' | 'none'>('none');
+  const [vehiclePage, setVehiclePage] = useState(1);
+  const [vehiclePageSize, setVehiclePageSize] = useState(10);
+  const [historyPage, setHistoryPage] = useState(1);
+  const [historyPageSize, setHistoryPageSize] = useState(10);
+
+  // ── Effects ────────────────────────────────────────────────────────────────
+  useEffect(() => {
+    if (form.from_branch_id && viewMode === 'form' && isNew) {
+      const branchName = branches.find(b => String(b.branch_id) === form.from_branch_id)?.branch_name || 'สาขา';
+      const simulatedVehicles: RecallVehicle[] = Array.from({ length: 15 }).map((_, i) => ({
+        id: Date.now() + i,
+        chassis_no: `MLH${Math.random().toString(36).toUpperCase().slice(2, 14)}`,
+        engine_no: `KF11E-${Math.floor(1000000 + Math.random() * 9000000)}`,
+        license_plate: `กข ${Math.floor(1000 + Math.random() * 9000)}`,
+        brand_name: 'HONDA', model_name: i % 2 === 0 ? 'Wave 110i' : 'Scoopy-i',
+        color_name: i % 3 === 0 ? 'แดง-ดำ' : 'ขาว-ชมพู',
+        warehouse_id: `W0${(i % 3) + 1}`, warehouse_name: `คลังย่อย ${(i % 3) + 1}`,
+        transfer_no: '', aging_days: Math.floor(Math.random() * 365),
+        stock_status: 'พร้อมขาย', status: 'มี', status_date: today,
+        condition: i % 5 === 0 ? 'มือสอง' : 'รถใหม่',
+      }));
+      setVehicles(simulatedVehicles);
+      Alert.toast(`พบรถในสต็อก ${branchName} จำนวน ${simulatedVehicles.length} คัน`, 'success');
+    }
+  }, [form.from_branch_id, branches, viewMode, isNew]);
+  
+  const isCancelled = form.status === 'cancelled';
+
+  // ── Derived Data ───────────────────────────────────────────────────────────
+  const filteredHistoryItems = historyItems.filter(item => {
+    const matchesSearch = item.recall_no.toLowerCase().includes(searchTerm.toLowerCase()) ||
+      item.from_branch_name.toLowerCase().includes(searchTerm.toLowerCase());
+    const matchesStatus = statusFilter === 'all' || item.status === statusFilter;
+    return matchesSearch && matchesStatus;
   });
 
-  const handleNew = () => {
-    setIsFormOpen(true);
-    setVehicles([...mockVehicles]);
-    setForm({ recall_no: '', recall_date: today, from_branch_id: '', created_by: '', remark: '' });
-  };
+  const paginatedHistory = filteredHistoryItems.slice((historyPage - 1) * historyPageSize, historyPage * historyPageSize);
 
-  const handleRemoveVehicle = (id: number) => {
-    setVehicles((prev) => prev.filter((v) => v.id !== id));
-  };
-
-  const handleSave = () => {
-    if (!form.recall_no) {
-      void Swal.fire({ icon: 'warning', title: 'กรุณากรอกเลขที่เรียกกลับ', confirmButtonColor: '#6366f1' });
-      return;
-    }
-    void Swal.fire({ icon: 'success', title: 'บันทึกสำเร็จ', text: `บันทึกใบเรียกเก็บ ${form.recall_no} เรียบร้อย`, confirmButtonColor: '#6366f1' });
-    setIsFormOpen(false);
-  };
-
-  const handleForceClose = async () => {
-    const result = await Swal.fire({
-      title: 'ปิดใบเรียกเก็บ',
-      text: 'กรุณาระบุเหตุผลที่ต้องการปิดใบเรียกเก็บนี้',
-      input: 'textarea',
-      inputPlaceholder: 'เหตุผลที่ปิดใบเรียกเก็บ...',
-      inputAttributes: { 'aria-label': 'เหตุผลที่ปิด' },
-      showCancelButton: true,
-      confirmButtonText: 'ยืนยันปิดใบเรียกเก็บ',
-      cancelButtonText: 'ยกเลิก',
-      confirmButtonColor: '#ef4444',
-      cancelButtonColor: '#6b7280',
-      inputValidator: (value) => {
-        if (!value || !value.trim()) return 'กรุณาระบุเหตุผล';
-        return null;
-      },
+  const filteredVehicles = vehicles
+    .filter(v => whFilter === 'all' || v.warehouse_id === whFilter)
+    .filter(v => {
+      if (!vehicleSearch) return true;
+      const s = vehicleSearch.toLowerCase();
+      return v.chassis_no.toLowerCase().includes(s) || v.engine_no.toLowerCase().includes(s) ||
+        v.model_name.toLowerCase().includes(s) || v.license_plate.toLowerCase().includes(s);
+    })
+    .sort((a, b) => {
+      if (agingSort !== 'none') return agingSort === 'asc' ? a.aging_days - b.aging_days : b.aging_days - a.aging_days;
+      if (dateSort !== 'none') {
+        const diff = new Date(a.status_date).getTime() - new Date(b.status_date).getTime();
+        return dateSort === 'asc' ? diff : -diff;
+      }
+      return 0;
     });
-    if (result.isConfirmed) {
-      console.log('Force close recall:', form.recall_no, 'Reason:', result.value);
-      void Swal.fire({ icon: 'success', title: 'ปิดใบเรียกเก็บสำเร็จ', confirmButtonColor: '#6366f1' });
-      setIsFormOpen(false);
+
+  const paginatedVehicles = filteredVehicles.slice((vehiclePage - 1) * vehiclePageSize, vehiclePage * vehiclePageSize);
+
+  const selectionSummary = (() => {
+    const selectedList = vehicles.filter(v => selectedIds.has(v.id));
+    if (selectedList.length === 0) return null;
+    const avgAging = Math.round(selectedList.reduce((acc, curr) => acc + curr.aging_days, 0) / selectedList.length);
+    const uniqueWarehouses = Array.from(new Set(selectedList.map(v => v.warehouse_id))).sort();
+    return { count: selectedList.length, avgAging, warehouses: uniqueWarehouses };
+  })();
+
+  // ── Handlers ───────────────────────────────────────────────────────────────
+  const setModal = (key: keyof typeof modals, open: boolean) => setModals(prev => ({ ...prev, [key]: open }));
+
+  const generateRecallNo = () => {
+    const fromBranch = branches.find(b => String(b.branch_id) === form.from_branch_id);
+    const branchCode = fromBranch?.branch_code || 'B01';
+    return generateDocumentNumber('RCL', branchCode);
+  };
+
+  const handleNew = () => {
+    setForm({ recall_no: generateRecallNo(), recall_date: today, from_branch_id: '', created_by: '', remark: '', status: 'completed' });
+    setSelectedIds(new Set()); setVehicles([]); setIsNew(true); setEditingId(null); setViewMode('form');
+  };
+
+  const handleSave = async () => {
+    if (isSaving) return;
+    if (!form.recall_no) { Alert.warning('กรุณากรอกเลขที่เรียกกลับ'); return; }
+    if (!form.from_branch_id) { Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาเลือกสาขาต้นทางที่ต้องการเรียกเก็บรถ'); return; }
+    if (!form.created_by) { Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาเลือกพนักงานผู้ทำรายการก่อนบันทึก'); return; }
+    if (selectedIds.size === 0) { Alert.warning('ไม่สามารถบันทึกได้', 'กรุณาเลือกอย่างน้อย 1 รายการเพื่อดำเนินการเรียกเก็บรถ'); return; }
+
+    try {
+      setIsSaving(true);
+      Alert.loading('กำลังบันทึกข้อมูล...');
+
+      const branchName = branches.find(b => String(b.branch_id) === form.from_branch_id)?.branch_name || 'สาขา';
+      const selectedVehicles = vehicles.filter(v => selectedIds.has(v.id));
+      
+      const data: Omit<RecallHistoryItem, 'id'> = {
+        recall_no: form.recall_no,
+        recall_date: form.recall_date,
+        from_branch_id: form.from_branch_id,
+        from_branch_name: branchName,
+        created_by: form.created_by || userName,
+        total_vehicles: selectedVehicles.length,
+        status: 'completed',
+        remark: form.remark,
+        vehicles: selectedVehicles
+      };
+
+      if (isNew) await addItem(data);
+      else if (editingId) await updateItem(editingId, data);
+
+      createAuditEntry({
+        action_type: isNew ? 'CREATE' : 'UPDATE',
+        module_name: 'stock-recall',
+        ref_no: form.recall_no,
+        performed_by: userName,
+        reason: isNew ? `เปิดใบเรียกเก็บรถจำนวน ${selectedVehicles.length} คัน` : 'แก้ไขข้อมูลใบเรียกเก็บ'
+      });
+
+      setTimeout(() => {
+        Alert.success('บันทึกสำเร็จ', `ดำเนินการเรียกเก็บรถจำนวน ${selectedVehicles.length} คัน เรียบร้อยแล้ว`);
+        setViewMode('dashboard');
+        setIsSaving(false);
+      }, 600);
+    } catch (error) {
+      setIsSaving(false);
+      Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้ กรุณาลองใหม่อีกครั้ง');
     }
   };
 
-  const inputClass = 'w-full rounded-xl border border-gray-200 px-4 py-2.5 focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 transition-all outline-none';
-
-  const agingBadge = (days: number) => {
-    if (days > 180) return <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-red-100 text-red-600">{days} วัน</span>;
-    if (days > 90) return <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-yellow-100 text-yellow-600">{days} วัน</span>;
-    return <span className="px-2 py-0.5 rounded-full text-xs font-bold bg-green-100 text-green-600">{days} วัน</span>;
+  const handleVoid = (remark: string) => {
+    const targetNo = itemToVoid || form.recall_no;
+    requestCancel(targetNo, remark, userName);
+    createAuditEntry({
+      action_type: 'CANCEL',
+      module_name: 'stock-recall',
+      ref_no: targetNo,
+      performed_by: userName,
+      reason: remark
+    });
+    if (form.recall_no === targetNo) {
+      setForm(p => ({ ...p, status: 'cancelled', remark, cancelled_by: userName, cancelled_date: new Date().toISOString() }));
+    }
+    Alert.success('ยกเลิกสำเร็จ'); 
+    setModal('void', false);
+    setItemToVoid(null);
   };
 
-  const statusBadge = (status: StockStatus) => {
-    const colors: Record<string, string> = {
-      'พร้อมขาย': 'bg-green-100 text-green-700',
-      'รับเทิร์น': 'bg-orange-100 text-orange-700',
-      'ประมูล': 'bg-purple-100 text-purple-700',
-      'รับซื้อ': 'bg-blue-100 text-blue-700',
-      'รถคืน': 'bg-red-100 text-red-700',
-    };
-    return <span className={`px-2 py-0.5 rounded-full text-xs font-bold ${colors[status] ?? 'bg-gray-100 text-gray-700'}`}>{status}</span>;
+  const handleSelectDeadStock = () => {
+    const deadStockIds = filteredVehicles.filter(v => v.aging_days >= 180).map(v => v.id);
+    if (deadStockIds.length === 0) { Alert.toast('ไม่พบรายการ Dead Stock ในคลังนี้', 'info'); return; }
+    setSelectedIds(prev => { const next = new Set(prev); deadStockIds.forEach(id => next.add(id)); return next; });
+    Alert.toast(`เลือก Dead Stock จำนวน ${deadStockIds.length} คัน เรียบร้อยแล้ว`, 'success');
   };
 
+  // ── DASHBOARD VIEW ─────────────────────────────────────────────────────────
+  if (viewMode === 'dashboard') {
+    return (
+      <div className="flex-1 flex flex-col min-h-0 bg-gray-50/30">
+        <div ref={scrollRef} className="flex-1 overflow-y-auto p-8">
+        <div className="space-y-6">
+          <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 relative overflow-hidden">
+            <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-3xl opacity-40 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
+            <div className="relative z-10">
+              <div className="flex items-center gap-4 mb-8">
+                <div className="p-3 bg-orange-50 rounded-xl border border-orange-100 text-orange-500 shadow-sm"><TbArrowBackUp size={32} /></div>
+                <h1 className="text-2xl font-bold text-gray-900 tracking-tight">เรียกเก็บรถเข้าสำนักงานใหญ่</h1>
+              </div>
+              <h3 className="text-xl font-semibold text-gray-800 tracking-tight mb-4 px-1">รายการบันทึกด่วน</h3>
+              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+                <button onClick={handleNew} className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all group shadow-sm">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600"><FaPlus size={18} /></div>
+                    <p className="font-semibold text-gray-800 text-base group-hover:text-orange-700 transition-colors">เริ่มรายการใหม่</p>
+                  </div>
+                  <p className="text-sm font-semibold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">เปิดใบเรียกกลับรถจากทุกสาขา เข้าสู่สต็อกส่วนกลาง HQ</p>
+                </button>
+                <button onClick={clearHistory} className="text-left rounded-xl border border-red-500/10 bg-gradient-to-br from-red-50/30 to-white px-6 py-6 hover:border-red-500/40 hover:shadow-md transition-all group shadow-sm">
+                  <div className="flex items-center gap-3 mb-3">
+                    <div className="p-2.5 bg-red-100 text-red-600 rounded-lg group-hover:bg-red-500 group-hover:text-white transition-colors shadow-inner border border-red-200 group-hover:border-red-600"><FaTrash size={16} /></div>
+                    <p className="font-semibold text-gray-800 text-base group-hover:text-red-700 transition-colors">ล้างประวัติทั้งหมด</p>
+                  </div>
+                  <p className="text-sm font-semibold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">ลบข้อมูลรายการทั้งหมดเพื่อเริ่มต้นใหม่ (สำหรับทดสอบ)</p>
+                </button>
+              </div>
+            </div>
+          </section>
+
+          <section className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+            <SummaryCard icon={TbArrowBackUp} label="รายการทั้งหมด" value={historyItems.length} unit="รายการ" color="orange" isActive={statusFilter === 'all'} onClick={() => setStatusFilter('all')} />
+            <SummaryCard icon={TbCalendarSearch} label="เสร็จสิ้นแล้ว" value={historyItems.filter(i => i.status === 'completed').length} unit="รายการ" color="emerald" isActive={statusFilter === 'completed'} onClick={() => setStatusFilter('completed')} />
+            <SummaryCard icon={FaXmark} label="ยกเลิกรายการ" value={historyItems.filter(i => i.status === 'cancelled').length} unit="รายการ" color="red" isActive={statusFilter === 'cancelled'} onClick={() => setStatusFilter('cancelled')} />
+            <SummaryCard icon={TbUserCircle} label="เจ้าหน้าที่รับผิดชอบ" value="3" unit="คน" color="blue" isActive={statusFilter === 'staff'} onClick={() => setStatusFilter('staff')} />
+          </section>
+
+          <DashboardMainTable
+            title="ประวัติการเรียกเก็บล่าสุด"
+            subtitle={`Total: ${filteredHistoryItems.length} Transactions`}
+            icon={TbArrowBackUp}
+            headerActions={<SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลขที่เรียกเก็บ..." />}
+            data={paginatedHistory}
+            rowClassName={(item: RecallHistoryItem) => item.status === 'cancelled' ? 'border-l-[6px] border-l-red-500 bg-red-50/10 opacity-70 transition-all grayscale-[0.3]' : ''}
+            columns={[
+              { header: 'เลขที่ใบเรียกเก็บ', key: 'recall_no', render: (item: RecallHistoryItem) => <span className={`text-base font-bold tracking-tight ${item.status === 'cancelled' ? 'text-gray-400' : 'text-orange-600'}`}>{item.recall_no}</span> },
+              { header: 'วันที่บันทึก', key: 'recall_date', render: (item: RecallHistoryItem) => <span className={`text-base font-semibold tabular-nums ${item.status === 'cancelled' ? 'text-gray-400' : 'text-gray-950'}`}>{item.recall_date}</span> },
+              { header: 'สาขาต้นทาง', key: 'from_branch_name', render: (item: RecallHistoryItem) => <span className={`text-base font-semibold ${item.status === 'cancelled' ? 'text-gray-400' : 'text-gray-950'}`}>{item.from_branch_name}</span> },
+              { header: 'ผู้บันทึก', render: (item: RecallHistoryItem) => (<div className="flex flex-col"><span className={`text-base font-semibold ${item.status === 'cancelled' ? 'text-gray-400' : 'text-gray-950'}`}>{item.created_by}</span><span className="text-sm font-semibold text-gray-400 uppercase">STAFF</span></div>) },
+              { header: 'จำนวนรถ', align: 'center', render: (item: RecallHistoryItem) => <span className={`px-3 py-1 rounded-lg text-sm font-semibold border shadow-sm ${item.status === 'cancelled' ? 'bg-gray-100/50 text-gray-400 border-gray-100' : 'bg-gray-50 text-gray-950 border-gray-200'}`}>{item.total_vehicles} คัน</span> },
+              { header: 'สถานะ', align: 'center', render: (item: RecallHistoryItem) => docStatusBadge(item.status) },
+              {
+                header: 'เครื่องมือ', align: 'center', width: '12%',
+                render: (item: RecallHistoryItem) => (
+                  <div className="flex justify-center gap-2 transition-all">
+                    <button onClick={e => { e.stopPropagation(); setForm({ recall_no: item.recall_no || '', recall_date: item.recall_date || '', from_branch_id: String(item.from_branch_id || ''), created_by: item.created_by || '', remark: item.remark || '', status: item.status || 'completed', cancelled_by: item.cancelled_by || '', cancelled_date: item.cancelled_date || '' }); setVehicles((item.vehicles || []).map(v => ({ ...v, vehicle_id: v.vehicle_id || '', chassis_no: v.chassis_no || '', engine_no: v.engine_no || '' }))); setIsNew(false); setEditingId(item.id); setViewMode('form'); }} className={`w-10 h-10 rounded-xl flex items-center justify-center border-2 transition-all group/btn ${item.status === 'cancelled' ? 'bg-slate-900 border-slate-900 text-white hover:bg-red-600 hover:border-red-600 shadow-md' : 'bg-white border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg'}`} title={item.status === 'cancelled' ? 'ดูรายละเอียด (ยกเลิกแล้ว)' : 'แก้ไข/ดูข้อมูล'}>
+                      {item.status === 'cancelled' ? <TbSearch className="w-5 h-5 group-hover/btn:scale-110 transition-transform" /> : <FaPencil className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />}
+                    </button>
+                    {item.status !== 'cancelled' && (
+                      <button onClick={e => { e.stopPropagation(); setItemToVoid(item.recall_no); setModal('void', true); }} className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-red-500 hover:border-red-500 hover:bg-red-50 hover:shadow-lg transition-all group/btn" title="ปิดใบเรียกเก็บ (Void)"><TbBan className="w-5 h-5 group-hover/btn:scale-110 transition-transform" /></button>
+                    )}
+                  </div>
+                )
+              }
+            ]}
+            pagination={{ currentPage: historyPage, totalItems: filteredHistoryItems.length, pageSize: historyPageSize, onPageChange: setHistoryPage, onPageSizeChange: size => { setHistoryPageSize(size); setHistoryPage(1); } }}
+          />
+          <ActionSpeedDial onAction={action => Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์')} />
+        </div>
+        <ScrollToTop containerRef={scrollRef} />
+        <VoidModal open={modals.void} onClose={() => { setModal('void', false); setItemToVoid(null); }} onConfirm={handleVoid} docNo={itemToVoid || ''} docType="ใบเรียกเก็บรถ" title="ปิดใบเรียกเก็บ" requestedBy={userName} voidDate={today} />
+      </div>
+    </div>
+  );
+}
+
+  // ── FORM VIEW ──────────────────────────────────────────────────────────────
   return (
-    <div className="space-y-6">
-      <PageHeader
-        icon={TbTruckReturn}
-        title="เรียกเก็บรถเข้า สนญ."
-        breadcrumbs={[{ label: 'รับสินค้าเข้าสต็อก' }, { label: 'เรียกรถ / คืนรถ' }, { label: 'เรียกเก็บรถเข้า สนญ.', active: true }]}
+    <div className="flex-1 flex flex-col min-h-0 bg-gray-50/20">
+      <StickyFormHeader
+        title="เรียกเก็บรถ" icon={TbArrowBackUp}
+        breadcrumbs={[{ label: 'Stock' }, { label: 'Recall', active: true }]}
+        onBack={() => setViewMode('dashboard')} 
+        onSave={isCancelled ? undefined : handleSave} 
+        onExit={() => setViewMode('dashboard')}
+        onVoid={(!isNew && !isCancelled) ? () => setModal('void', true) : undefined}
+        voidLabel="ปิดใบเรียกเก็บ" isNew={isNew}
+        recorderName={form.created_by || userName || '-'}
+        recordDate={formatMetaDate(form.recall_date) || '-'}
+        docNo={form.recall_no || '--'} docLabel="Recall No." saveLabel="บันทึกใบเรียกเก็บ"
+        topOffset="top-20"
       />
 
-      <div className="flex justify-end">
-        <button onClick={handleNew} className="bg-gradient-to-r from-indigo-500 to-indigo-600 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
-          <FaPlus className="w-4 h-4" />สร้างใบเรียกเก็บ
-        </button>
+      <div ref={scrollRef} className="flex-1 p-8 space-y-8 overflow-y-auto bg-gray-50/50">
+        {isCancelled && <VoidInformationBanner reason={form.remark} cancelledBy={form.cancelled_by || 'System'} recordDate={form.cancelled_date} />}
+        <RecallFormHeader form={form} setForm={setForm} branches={branches} selectedIdsSize={selectedIds.size} isReadOnly={isCancelled} onOpenBranchModal={() => setModal('branch', true)} onOpenStaffModal={() => setModal('staff', true)} />
+        <RecallStockTable vehicles={vehicles} filteredVehicles={filteredVehicles} paginatedVehicles={paginatedVehicles} selectedIds={selectedIds} setSelectedIds={setSelectedIds} selectionSummary={selectionSummary} whFilter={whFilter} setWhFilter={setWhFilter} vehicleSearch={vehicleSearch} setVehicleSearch={setVehicleSearch} agingSort={agingSort} setAgingSort={setAgingSort} dateSort={dateSort} setDateSort={setDateSort} vehiclePage={vehiclePage} setVehiclePage={setVehiclePage} vehiclePageSize={vehiclePageSize} setVehiclePageSize={setVehiclePageSize} isReadOnly={isCancelled} onSelectDeadStock={handleSelectDeadStock} onConfirmSelection={handleSave} />
       </div>
 
-      {isFormOpen && (
-        <section className="rounded-2xl border border-gray-100 bg-white shadow-sm overflow-hidden">
-          <div className="p-6 border-b border-gray-100 flex items-center justify-between">
-            <div className="flex items-center gap-3">
-              <div className="p-2 bg-indigo-50 rounded-lg text-indigo-600"><TbTruckReturn size={20} /></div>
-              <h3 className="text-lg font-black text-gray-800">ใบเรียกเก็บรถ</h3>
-            </div>
-            <div className="flex items-center gap-2">
-              <button onClick={handleForceClose} className="px-4 py-2 rounded-xl text-sm font-bold text-red-600 bg-red-50 hover:bg-red-100 transition-all">
-                ปิดใบเรียกเก็บ
-              </button>
-            </div>
-          </div>
-
-          <div className="p-6 space-y-6">
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-              <div className="space-y-1">
-                <label className="text-xs font-semibold text-gray-500 ml-1">เลขที่เรียกกลับ <span className="text-red-500">*</span></label>
-                <input value={form.recall_no} onChange={(e) => setForm((p) => ({ ...p, recall_no: e.target.value }))} className={inputClass} placeholder="เช่น RCL-260400001" />
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs font-semibold text-gray-500 ml-1">วันที่เรียกเก็บ</label>
-                <input type="date" value={form.recall_date} onChange={(e) => setForm((p) => ({ ...p, recall_date: e.target.value }))} className={inputClass} />
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs font-semibold text-gray-500 ml-1">สาขาที่รถอยู่</label>
-                <input value={form.from_branch_id} onChange={(e) => setForm((p) => ({ ...p, from_branch_id: e.target.value }))} className={inputClass} placeholder="เลือกสาขา..." />
-              </div>
-              <div className="space-y-1">
-                <label className="text-xs font-semibold text-gray-500 ml-1">ผู้ทำรายการ</label>
-                <input value={form.created_by} onChange={(e) => setForm((p) => ({ ...p, created_by: e.target.value }))} className={inputClass} placeholder="ชื่อผู้ทำรายการ" />
-              </div>
-              <div className="space-y-1 lg:col-span-2">
-                <label className="text-xs font-semibold text-gray-500 ml-1">หมายเหตุ</label>
-                <input value={form.remark} onChange={(e) => setForm((p) => ({ ...p, remark: e.target.value }))} className={inputClass} placeholder="หมายเหตุ / รายละเอียดการเรียกเก็บ" />
-              </div>
-            </div>
-
-            {/* Vehicle Table */}
-            <div className="overflow-x-auto rounded-xl border border-gray-100">
-              <table className="w-full text-left text-sm">
-                <thead className="bg-gray-50 text-gray-600 text-xs uppercase tracking-wider">
-                  <tr>
-                    <th className="px-4 py-3 font-bold">#</th>
-                    <th className="px-4 py-3 font-bold">เลขตัวถัง</th>
-                    <th className="px-4 py-3 font-bold">เลขเครื่อง</th>
-                    <th className="px-4 py-3 font-bold">ทะเบียน</th>
-                    <th className="px-4 py-3 font-bold">ยี่ห้อ</th>
-                    <th className="px-4 py-3 font-bold">รุ่น</th>
-                    <th className="px-4 py-3 font-bold">สี</th>
-                    <th className="px-4 py-3 font-bold">คลัง</th>
-                    <th className="px-4 py-3 font-bold text-center">อายุรถ</th>
-                    <th className="px-4 py-3 font-bold text-center">สถานะ</th>
-                    <th className="px-4 py-3 font-bold text-right">ลบ</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-100">
-                  {vehicles.length === 0 ? (
-                    <tr><td colSpan={11} className="px-4 py-8 text-center text-gray-400">ยังไม่มีรายการรถ</td></tr>
-                  ) : (
-                    vehicles.map((v, idx) => (
-                      <tr key={v.id} className="hover:bg-gray-50 transition-colors group">
-                        <td className="px-4 py-3 text-gray-400 text-xs">{idx + 1}</td>
-                        <td className="px-4 py-3 font-mono text-xs font-medium text-gray-900">{v.chassis_no}</td>
-                        <td className="px-4 py-3 font-mono text-xs text-gray-600">{v.engine_no}</td>
-                        <td className="px-4 py-3 text-gray-600">{v.license_plate || '-'}</td>
-                        <td className="px-4 py-3 text-gray-600">{v.brand_name}</td>
-                        <td className="px-4 py-3 text-gray-600">{v.model_name}</td>
-                        <td className="px-4 py-3 text-gray-600">{v.color_name}</td>
-                        <td className="px-4 py-3 text-gray-600">{v.warehouse_name}</td>
-                        <td className="px-4 py-3 text-center">{agingBadge(v.aging_days)}</td>
-                        <td className="px-4 py-3 text-center">{statusBadge(v.stock_status)}</td>
-                        <td className="px-4 py-3 text-right">
-                          <button onClick={() => handleRemoveVehicle(v.id)} className="w-7 h-7 rounded-lg flex items-center justify-center bg-red-50 text-red-600 hover:bg-red-100 opacity-0 group-hover:opacity-100 transition-all">
-                            <FaXmark className="w-3 h-3" />
-                          </button>
-                        </td>
-                      </tr>
-                    ))
-                  )}
-                </tbody>
-              </table>
-            </div>
-
-            <div className="flex justify-end gap-3 pt-2">
-              <button onClick={() => setIsFormOpen(false)} className="px-6 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-100 transition-all flex items-center gap-2">
-                <FaXmark className="w-3 h-3" />ยกเลิก
-              </button>
-              <button onClick={handleSave} className="bg-gradient-to-r from-indigo-500 to-indigo-600 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all flex items-center gap-2">
-                <FaFloppyDisk className="w-3 h-3" />บันทึกใบเรียกเก็บ
-              </button>
-            </div>
-          </div>
-        </section>
-      )}
+      <LookupModal open={modals.branch} title="เลือกสาขา" data={branches.map((b: BranchItem) => ({ ...b, label: `${b.branch_code} - ${b.branch_name}` }))} columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: BranchItem) => { setForm(p => ({ ...p, from_branch_id: String(b.branch_id) })); setModal('branch', false); }} onClose={() => setModal('branch', false)} />
+      <LookupModal open={modals.staff} title="เลือกพนักงาน" data={(employees || []).map(s => ({ ...s, display_name: `${s.first_name} ${s.last_name}`, label: `${s.employee_code} - ${s.first_name} ${s.last_name}` }))} columns={[{ key: 'employee_code', label: 'รหัสพนักงาน' }, { key: 'display_name', label: 'ชื่อ-นามสกุล' }]} onSelect={(s: any) => { setForm(p => ({ ...p, created_by: `${s.employee_code} - ${s.display_name}` })); setModal('staff', false); }} onClose={() => setModal('staff', false)} />
+      <VoidModal open={modals.void} onClose={() => { setModal('void', false); setItemToVoid(null); }} onConfirm={handleVoid} docNo={itemToVoid || form.recall_no} docType="ใบเรียกเก็บรถ" title="ปิดใบเรียกเก็บ" requestedBy={userName} voidDate={today} />
+      <ScrollToTop containerRef={scrollRef} />
+      <ActionSpeedDial onAction={action => Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์')} />
     </div>
   );
 };

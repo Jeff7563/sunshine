@@ -72,7 +72,7 @@ export const useMotorcycle = (id: number) => {
 };
 
 export const useMotorcycleCategories = () => {
-  const MOCK_BRANDS = [
+  const UI_BRANDS = [
     { brand_id: 1, brand_code: 'HON', brand_name: 'Honda' },
     { brand_id: 2, brand_code: 'YAM', brand_name: 'Yamaha' },
     { brand_id: 3, brand_code: 'SUZ', brand_name: 'Suzuki' },
@@ -80,7 +80,7 @@ export const useMotorcycleCategories = () => {
     { brand_id: 5, brand_code: 'KTM', brand_name: 'KTM' },
   ];
 
-  const MOCK_MODELS = [
+  const UI_MODELS = [
     { model_id: 1, brand_id: 1, model_code: 'CB150R', model_name: 'CB150R' },
     { model_id: 2, brand_id: 1, model_code: 'CB500F', model_name: 'CB500F' },
     { model_id: 3, brand_id: 2, model_code: 'YZF-R15', model_name: 'YZF-R15' },
@@ -89,7 +89,7 @@ export const useMotorcycleCategories = () => {
     { model_id: 6, brand_id: 4, model_code: 'Ninja250', model_name: 'Ninja 250' },
   ];
 
-  const MOCK_COLORS = [
+  const UI_COLORS = [
     { color_id: 1, color_code: 'BK', color_name: 'สีดำ' },
     { color_id: 2, color_code: 'RD', color_name: 'สีแดง' },
     { color_id: 3, color_code: 'WH', color_name: 'สีขาว' },
@@ -99,16 +99,16 @@ export const useMotorcycleCategories = () => {
     { color_id: 7, color_code: 'SL', color_name: 'สีเงิน' },
   ];
 
-  const MOCK_TYPES = [
+  const UI_TYPES = [
     { type_id: 1, type_code: 'NEW', type_name: 'รถใหม่' },
     { type_id: 2, type_code: 'USED', type_name: 'รถมือสอง' },
     { type_id: 3, type_code: 'OLD', type_name: 'รถเก่า' },
   ];
 
-  const [brands, setBrands] = useState<any[]>(MOCK_BRANDS);
-  const [types, setTypes] = useState<any[]>(MOCK_TYPES);
-  const [models, setModels] = useState<any[]>(MOCK_MODELS);
-  const [colors, setColors] = useState<any[]>(MOCK_COLORS);
+  const [brands, setBrands] = useState<any[]>(UI_BRANDS);
+  const [types, setTypes] = useState<any[]>(UI_TYPES);
+  const [models, setModels] = useState<any[]>(UI_MODELS);
+  const [colors, setColors] = useState<any[]>(UI_COLORS);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
 

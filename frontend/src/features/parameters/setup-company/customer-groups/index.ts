@@ -1,2 +1,7 @@
 export { default as CustomerGroupSetup } from './pages/CustomerGroupSetup';
-export type { CustomerGroup, CustomerGroupFormData } from './type';
+export type {
+  CustomerGroupFormData,
+  CustomerGroupFormState,
+  CustomerGroupResult,
+  CustomerGroupItem,
+} from './types';

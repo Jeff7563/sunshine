@@ -1,21 +1,32 @@
 import { useState, useMemo } from 'react';
 import { FaPlus } from 'react-icons/fa6';
 import { TbPackageImport } from 'react-icons/tb';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
 import { useStockTransfer } from '../hooks/useStockTransfer';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-import { useStockWarehouse } from '../../stock-warehouse/hooks/useStockWarehouse';
-import { LookupModal, InquiryButton, PageHeader, SearchBar } from '../../components';
+import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupWarehouse } from '../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
+import { LookupModal, InquiryButton, PageHeader, SearchBar, ActionSpeedDial, ScrollToTop } from '@/components';
 import { usePagination } from '../../hooks/usePagination';
-import type { ImportRecord } from '../types';
+export interface ImportRecord {
+  id: number;
+  import_code: string;
+  import_date: string;
+  transfer_no: string;
+  from_branch_name?: string;
+  from_warehouse_name?: string;
+  to_branch_name?: string;
+  to_warehouse_name?: string;
+  vehicles: any[];
+  status: string;
+}
 import ImportSummaryCards from '../components/ImportSummaryCards';
 import ImportSelectionForm from '../components/ImportSelectionForm';
 import ImportMainTable from '../components/ImportMainTable';
 
 const TransferImportPage = () => {
   const { items: transferItems } = useStockTransfer();
-  useStockBranch();
-  useStockWarehouse();
+  useSetupBranch();
+  useSetupWarehouse();
 
   const [importRecords, setImportRecords] = useState<ImportRecord[]>([]);
 
@@ -27,7 +38,7 @@ const TransferImportPage = () => {
 
   // Pending transfers that haven't been imported yet
   const pendingTransfers = transferItems.filter(
-    (t) => t.status === 'completed' && !importRecords.some((r) => r.transfer_code === t.transfer_code)
+    (t) => t.status === 'completed' && !importRecords.some((r) => r.transfer_no === t.transfer_no)
   );
 
   const selectedTransfer = pendingTransfers.find((t) => t.id === selectedTransferId) ?? null;
@@ -37,7 +48,7 @@ const TransferImportPage = () => {
     .filter(
       (r) =>
         r.import_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        r.transfer_code.toLowerCase().includes(searchTerm.toLowerCase())
+        r.transfer_no.toLowerCase().includes(searchTerm.toLowerCase())
     );
 
   const {
@@ -59,7 +70,7 @@ const TransferImportPage = () => {
       id: Math.max(...importRecords.map((r) => r.id), 0) + 1,
       import_code: `01MC-${new Date().toISOString().slice(2, 10).replace(/-/g, '')}${String(importRecords.length + 1).padStart(3, '0')}`,
       import_date: new Date().toISOString().split('T')[0] ?? '',
-      transfer_code: selectedTransfer.transfer_code,
+      transfer_no: selectedTransfer.transfer_no,
       from_branch_name: selectedTransfer.from_branch_name,
       from_warehouse_name: selectedTransfer.from_warehouse_name,
       to_branch_name: selectedTransfer.to_branch_name,
@@ -71,11 +82,11 @@ const TransferImportPage = () => {
     setIsFormOpen(false);
     setSelectedTransferId(null);
 
-    await Swal.fire({
+    Alert.fire({
       title: 'บันทึกสำเร็จ',
-      text: `รับสินค้าจากใบโอน ${selectedTransfer.transfer_code} จำนวน ${selectedTransfer.vehicles.length} คัน เข้าสต๊อกเรียบร้อย`,
+      text: `รับสินค้าจากใบโอน ${selectedTransfer.transfer_no} จำนวน ${selectedTransfer.vehicles.length} คัน เข้าสต๊อกเรียบร้อย`,
       icon: 'success',
-      confirmButtonColor: '#ff6200',
+      confirmButtonColor: '#10b981',
     });
   };
 
@@ -107,7 +118,7 @@ const TransferImportPage = () => {
             title="สอบถามรายการรับสินค้าจากโอนย้าย"
             columns={[
               { key: 'import_code', label: 'เลขที่ใบโอนย้าย' },
-              { key: 'transfer_code', label: 'เลขที่โอนอ้างอิง' },
+              { key: 'transfer_no', label: 'เลขที่โอนอ้างอิง' },
               { key: 'import_date', label: 'วันที่รับ' },
               { key: 'from_branch_name', label: 'จากสาขา' },
               { key: 'to_branch_name', label: 'ไปสาขา' },
@@ -115,10 +126,15 @@ const TransferImportPage = () => {
             ]}
             data={importRecords}
             onSelect={() => {}}
+            customTrigger={(onClick) => (
+              <button type="button" onClick={onClick} className="px-5 py-2.5 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all  shadow-sm">
+                <div className="w-5 h-5 rounded-md bg-gray-100 flex items-center justify-center font-bold text-[10px] text-gray-500 shadow-sm">?</div> สอบถาม
+              </button>
+            )}
           />
           <button onClick={() => { setIsFormOpen(true); setSelectedTransferId(null); }}
-            className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-5 py-2 rounded-lg text-sm font-bold shadow-md hover:shadow-lg hover:-translate-y-0.5 transition-all flex items-center gap-2">
-            <FaPlus className="w-4 h-4" />รับสินค้าจากใบโอน
+            className="bg-orange-500 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-orange-200/50 hover:bg-orange-600 hover:-translate-y-0.5 transition-all flex items-center gap-2  border border-orange-400">
+            <FaPlus className="w-3.5 h-3.5" /> รับสินค้าจากใบโอน
           </button>
         </div>
       </div>
@@ -147,7 +163,7 @@ const TransferImportPage = () => {
         open={transferLookupOpen}
         title="เลือกเลขที่โอนย้าย"
         columns={[
-          { key: 'transfer_code', label: 'เลขที่โอน' },
+          { key: 'transfer_no', label: 'เลขที่โอน' },
           { key: 'from_branch_name', label: 'จากสาขา' },
           { key: 'to_branch_name', label: 'ไปยังสาขา' },
           { key: 'vehicle_count', label: 'จำนวนคัน' },
@@ -155,6 +171,12 @@ const TransferImportPage = () => {
         data={pendingTransfers.map((t) => ({ ...t, vehicle_count: `${t.vehicles.length} คัน` }))}
         onClose={() => setTransferLookupOpen(false)}
         onSelect={(row) => { setSelectedTransferId(Number(row.id)); setTransferLookupOpen(false); }}
+      />
+      <ScrollToTop />
+      <ActionSpeedDial 
+        onAction={(action: string) => {
+          Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์');
+        }} 
       />
     </div>
   );

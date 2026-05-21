@@ -1,4 +1,6 @@
 export { default as StockTransferPage } from './pages/StockTransferPage';
+export { default as TransferWarehousePage } from './pages/TransferWarehousePage';
+export { default as TransferReceivingPage } from './pages/TransferReceivingPage';
 export { default as TransferHistoryPage } from './pages/TransferHistoryPage';
 export { default as TransferImportPage } from './pages/TransferImportPage';
 export { default as TransferReportCheckPage } from './pages/TransferReportCheckPage';

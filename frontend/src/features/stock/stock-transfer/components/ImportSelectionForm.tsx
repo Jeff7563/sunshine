@@ -17,72 +17,88 @@ const ImportSelectionForm = ({
   hasPending
 }: ImportSelectionFormProps) => {
   return (
-    <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-      <div className="p-6 border-b border-gray-50 bg-accent-50/50">
-        <h3 className="font-bold text-gray-700 flex items-center gap-2">
-          <TbPackageImport className="w-4 h-4 text-accent-500" />เลือกเลขที่โอนที่ต้องการรับเข้า
-        </h3>
+    <section className="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden group/form">
+      <div className="bg-gray-950 px-10 py-6 border-b-2 border-orange-500 flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner"><TbPackageImport size={24} /></div>
+          <div>
+            <h3 className="text-white font-bold text-[16px] tracking-tight uppercase">เลือกเลขที่โอนที่ต้องการรับเข้า</h3>
+            <p className="text-[10px] font-bold text-gray-500 mt-0.5 uppercase tracking-[0.2em]">Select Transfer Document to Import</p>
+          </div>
+        </div>
+        {!hasPending && <span className="text-[10px] text-orange-500 font-bold uppercase tracking-[0.2em] bg-orange-500/10 px-4 py-2 rounded-full border border-orange-500/20">No Pending Items</span>}
       </div>
-      <div className="p-8 space-y-6">
+      <div className="p-10 space-y-10">
         {/* Transfer Selection via Lookup */}
-        <div className="space-y-2">
-          <label className="text-sm font-semibold text-gray-600">เลขที่โอนย้าย <span className="text-red-500">*</span></label>
-          <div className="flex items-center gap-2 max-w-md">
-            <input type="text" readOnly
-              value={selectedTransfer ? `${selectedTransfer.transfer_code} — จาก ${selectedTransfer.from_branch_name} → ${selectedTransfer.to_branch_name}` : ''}
-              placeholder="-- เลือกเลขที่โอนย้าย --"
-              className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all bg-white cursor-pointer"
-              onClick={onOpenLookup} />
+        <div className="space-y-3">
+          <label className="text-[13px] font-bold text-gray-700 leading-tight uppercase tracking-wide">เลขที่โอนย้าย (Transfer Reference) <span className="text-orange-500">*</span></label>
+          <div className="flex items-center gap-3 max-w-2xl relative group/input">
+            <div className="relative flex-1">
+              <input type="text" readOnly
+                value={selectedTransfer ? `${selectedTransfer.transfer_code} — จาก ${selectedTransfer.from_branch_name} → ${selectedTransfer.to_branch_name}` : ''}
+                placeholder="-- คลิกเพื่อเลือกเลขที่โอนย้าย --"
+                className="w-full pl-12 pr-6 py-4 rounded-[1.25rem] border-2 border-gray-100 focus:border-orange-500 outline-none transition-all bg-gray-50/50 cursor-pointer text-sm font-bold text-gray-950 placeholder:text-gray-300"
+                onClick={onOpenLookup} />
+              <FaMagnifyingGlass className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within/input:text-orange-500 transition-colors" />
+            </div>
             <button onClick={onOpenLookup}
-              className="bg-accent-500 text-white p-2.5 rounded-xl hover:bg-accent-600 transition-all flex-shrink-0">
-              <FaMagnifyingGlass className="w-4 h-4" />
+              className="bg-gray-950 text-orange-500 p-4 rounded-[1.25rem] hover:bg-orange-500 hover:text-white transition-all flex-shrink-0 shadow-lg  border border-gray-800">
+              <FaMagnifyingGlass size={18} />
             </button>
           </div>
           {!hasPending && (
-            <p className="text-xs text-gray-400">ไม่มีรายการโอนย้ายที่รอรับเข้า</p>
+            <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
+              <div className="w-1 h-1 rounded-full bg-gray-300" /> ไม่มีรายการโอนย้ายที่รอรับเข้าในระบบขณะนี้
+            </p>
           )}
         </div>
 
         {/* Selected transfer detail */}
         {selectedTransfer && (
-          <div className="space-y-4">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-4 p-4 bg-gray-50 rounded-xl">
-              <div><p className="text-xs text-gray-400">เลขที่โอน</p><p className="font-bold text-gray-900">{selectedTransfer.transfer_code}</p></div>
-              <div><p className="text-xs text-gray-400">วันที่โอน</p><p className="font-medium text-gray-700">{selectedTransfer.transfer_date}</p></div>
-              <div><p className="text-xs text-gray-400">จากสาขา/คลัง</p><p className="font-medium text-gray-700">{selectedTransfer.from_branch_name}</p><p className="text-xs text-gray-400">{selectedTransfer.from_warehouse_name}</p></div>
-              <div><p className="text-xs text-gray-400">ไปยังสาขา/คลัง</p><p className="font-medium text-gray-700">{selectedTransfer.to_branch_name}</p><p className="text-xs text-gray-400">{selectedTransfer.to_warehouse_name}</p></div>
+          <div className="space-y-6    ">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 p-8 bg-gray-50/50 rounded-[2rem] border border-gray-100 shadow-inner">
+              <div className="group/meta"><p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none group-hover/meta:text-orange-500 transition-colors">เลขที่โอน</p><p className="font-bold text-gray-950  tracking-tight text-[16px]">{selectedTransfer.transfer_code}</p></div>
+              <div className="group/meta"><p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none group-hover/meta:text-orange-500 transition-colors">วันที่โอน</p><p className="font-bold text-gray-800 tabular-nums">{selectedTransfer.transfer_date}</p></div>
+              <div className="group/meta"><p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none group-hover/meta:text-orange-500 transition-colors">จากสาขา/คลัง</p><p className="font-bold text-gray-800">{selectedTransfer.from_branch_name}</p><p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">{selectedTransfer.from_warehouse_name}</p></div>
+              <div className="group/meta"><p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none group-hover/meta:text-orange-500 transition-colors">ไปยังสาขา/คลัง</p><p className="font-bold text-gray-800">{selectedTransfer.to_branch_name}</p><p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">{selectedTransfer.to_warehouse_name}</p></div>
             </div>
 
             {/* Vehicles Table */}
-            <div className="border border-gray-200 rounded-xl overflow-hidden">
-              <div className="bg-green-50 px-4 py-3 border-b border-green-100">
-                <h4 className="text-sm font-bold text-green-700">รายการรถที่จะรับเข้าสต๊อก ({selectedTransfer.vehicles.length} คัน)</h4>
+            <div className="border border-gray-100 rounded-[2rem] overflow-hidden shadow-sm bg-white group/table">
+              <div className="bg-gray-50 px-8 py-4 border-b border-gray-100 flex items-center justify-between">
+                <h4 className="text-[12px] font-bold text-gray-950 uppercase tracking-[0.15em]">รายการรถในเอกสารสำหรับรับเข้า ({selectedTransfer.vehicles.length} คัน)</h4>
+                <div className="flex items-center gap-2">
+                   <div className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse" />
+                   <span className="text-[10px] font-bold text-orange-500 uppercase tracking-widest">Awaiting Import</span>
+                </div>
               </div>
-              <div className="max-h-64 overflow-y-auto">
-                <table className="w-full text-left text-xs">
-                  <thead className="bg-gray-50 text-gray-500 uppercase tracking-wider sticky top-0 shadow-sm">
+              <div className="max-h-[400px] overflow-y-auto">
+                <table className="w-full text-left">
+                  <thead className="bg-gray-50/80 text-gray-400 text-[10px] uppercase tracking-[0.2em] font-bold border-b border-gray-100 sticky top-0 z-10 backdrop-blur-md">
                     <tr>
-                      <th className="px-4 py-3 font-bold">ลำดับ</th>
-                      <th className="px-4 py-3 font-bold">ยี่ห้อ</th>
-                      <th className="px-4 py-3 font-bold">รุ่น</th>
-                      <th className="px-4 py-3 font-bold">แบบ</th>
-                      <th className="px-4 py-3 font-bold">สี</th>
-                      <th className="px-4 py-3 font-bold">CC</th>
-                      <th className="px-4 py-3 font-bold">เลขตัวถัง</th>
-                      <th className="px-4 py-3 font-bold">เลขเครื่อง</th>
+                      <th className="px-8 py-4 w-16 text-center">#</th>
+                      <th className="px-6 py-4">ยี่ห้อ / รุ่น</th>
+                      <th className="px-6 py-4">สเปก / สี</th>
+                      <th className="px-6 py-4 text-center w-24">CC</th>
+                      <th className="px-6 py-4">เลขตัวถัง (VIN)</th>
+                      <th className="px-8 py-4">เลขเครื่องยนต์</th>
                     </tr>
                   </thead>
-                  <tbody className="divide-y divide-gray-100">
+                  <tbody className="divide-y divide-gray-50">
                     {selectedTransfer.vehicles.map((v: any, idx: number) => (
-                      <tr key={v.id} className="hover:bg-green-50/30 transition-colors">
-                        <td className="px-4 py-3 text-gray-500">{idx + 1}</td>
-                        <td className="px-4 py-3 text-gray-900 font-medium">{v.brand}</td>
-                        <td className="px-4 py-3 text-gray-600">{v.model}</td>
-                        <td className="px-4 py-3 text-gray-600">{v.type}</td>
-                        <td className="px-4 py-3 text-gray-600">{v.color}</td>
-                        <td className="px-4 py-3 text-gray-600">{v.cc}</td>
-                        <td className="px-4 py-3 font-mono text-gray-900">{v.chassis_no}</td>
-                        <td className="px-4 py-3 font-mono text-gray-600">{v.engine_no}</td>
+                      <tr key={v.id} className="hover:bg-orange-50/30 transition-all group/row border-b border-gray-50 last:border-0">
+                        <td className="px-8 py-4 text-center text-gray-300 font-bold">{idx + 1}</td>
+                        <td className="px-6 py-4">
+                          <div className="font-bold text-gray-800 uppercase tracking-tight">{v.brand}</div>
+                          <div className="text-[12px] font-bold text-gray-500">{v.model}</div>
+                        </td>
+                        <td className="px-6 py-4">
+                          <div className="text-[11px] font-bold text-orange-600 uppercase tracking-widest mb-0.5">{v.type}</div>
+                          <div className="text-[13px] font-bold text-gray-600">{v.color}</div>
+                        </td>
+                        <td className="px-6 py-4 text-center text-[13px] font-bold text-gray-400 tabular-nums">{v.cc}</td>
+                        <td className="px-6 py-4  text-[14px] font-bold text-gray-950 tracking-tight">{v.chassis_no}</td>
+                        <td className="px-8 py-4  text-[12px] font-bold text-gray-400 opacity-60 group-hover/row:opacity-100 transition-opacity">{v.engine_no}</td>
                       </tr>
                     ))}
                   </tbody>
@@ -93,14 +109,14 @@ const ImportSelectionForm = ({
         )}
 
         {/* Actions */}
-        <div className="flex items-center justify-end gap-3 border-t pt-6">
+        <div className="flex items-center justify-end gap-4 border-t border-gray-100 pt-10">
           <button onClick={onCancel}
-            className="px-6 py-2.5 rounded-xl text-sm font-bold text-gray-500 hover:bg-gray-100 transition-all flex items-center gap-2">
-            <FaXmark className="w-3 h-3" />ยกเลิก
+            className="px-10 py-3.5 rounded-[1.25rem] text-[14px] font-bold text-gray-400 hover:text-gray-700 hover:bg-gray-50 transition-all flex items-center gap-3  border border-transparent hover:border-gray-200">
+            <FaXmark className="w-3.5 h-3.5" /> ยกเลิกรายการ
           </button>
           <button onClick={onImport} disabled={!selectedTransfer}
-            className="bg-gradient-to-r from-accent-400 to-accent-500 text-white px-8 py-2.5 rounded-xl text-sm font-bold shadow-md hover:opacity-90 transition-all disabled:opacity-40 flex items-center gap-2">
-            <FaFloppyDisk className="w-3 h-3" />บันทึกรับเข้าสต๊อก
+            className="bg-orange-500 text-white px-12 py-3.5 rounded-[1.25rem] text-[14px] font-bold shadow-xl shadow-orange-200/50 hover:bg-orange-600 transition-all disabled:opacity-20 disabled:grayscale flex items-center gap-3  border border-orange-400">
+            <FaFloppyDisk className="w-4.5 h-4.5" /> บันทึกรับเข้าสต๊อก V4
           </button>
         </div>
       </div>

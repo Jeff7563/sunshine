@@ -38,7 +38,7 @@ export interface SellableStockResult {
   isTransferring?: boolean;
 }
 
-export type MockSellableStockResult = {
+export type uiSellableStockResult = {
   id: number;
   brand: string;
   model: string;

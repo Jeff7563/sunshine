@@ -1,6 +1,30 @@
 // Utility Functions for Data Formatting
 
 /**
+ * Format date string to dd/MM/yyyy (วัน/เดือน/ปี)
+ * Accepts: yyyy-mm-dd, ISO datetime, dd-mm-yyyy, dd/MM/yyyy
+ */
+export const formatDateDMY = (value?: string | null): string => {
+  if (!value) return '-';
+  const trimmed = value.trim();
+  if (!trimmed) return '-';
+  const isoDate = trimmed.includes('T') ? trimmed.slice(0, 10) : trimmed;
+  const isoMatch = isoDate.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  if (isoMatch) {
+    const [, year, month, day] = isoMatch;
+    return `${day}/${month}/${year}`;
+  }
+  const dmyDashMatch = isoDate.match(/^(\d{2})-(\d{2})-(\d{4})$/);
+  if (dmyDashMatch) {
+    const [, day, month, year] = dmyDashMatch;
+    return `${day}/${month}/${year}`;
+  }
+  const dmySlashMatch = isoDate.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+  if (dmySlashMatch) return isoDate;
+  return trimmed;
+};
+
+/**
  * Format date to Thai locale
  */
 export const formatDate = (date: Date | string | null | undefined, format: 'short' | 'long' | 'full' = 'short'): string => {
@@ -10,7 +34,7 @@ export const formatDate = (date: Date | string | null | undefined, format: 'shor
 
   if (isNaN(dateObj.getTime())) return '-';
 
-  const options: Intl.DateTimeFormatOptions = {
+  const options: Record<'short' | 'long' | 'full', Intl.DateTimeFormatOptions> = {
     short: { year: 'numeric', month: '2-digit', day: '2-digit' },
     long: { year: 'numeric', month: 'long', day: 'numeric' },
     full: { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: '2-digit', minute: '2-digit' }

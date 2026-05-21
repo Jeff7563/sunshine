@@ -1,5 +1,6 @@
 import { useState, useCallback } from 'react';
-import Swal from 'sweetalert2';
+import { Alert } from '@/utils/sweetalert';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { StockCancelLog } from '../types';
 
 /**
@@ -8,10 +9,15 @@ import type { StockCancelLog } from '../types';
  */
 export const useCancelDocument = () => {
   const [cancelLogs, setCancelLogs] = useState<StockCancelLog[]>([]);
+  const auth = useAuth();
+  const account = auth?.account;
+  const userName = account 
+    ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User'))
+    : 'System';
 
   const cancelDocument = useCallback(
     async (docType: string, docRefNo: string, docDate: string): Promise<StockCancelLog | null> => {
-      const result = await Swal.fire({
+      const result = await Alert.fire({
         title: 'ยืนยันการยกเลิกเอกสาร',
         html: `<p class="text-sm text-gray-600 mb-2">เอกสาร: <b>${docRefNo}</b></p><p class="text-xs text-gray-400">กรุณาระบุเหตุผลที่ต้องการยกเลิก</p>`,
         input: 'textarea',
@@ -35,7 +41,7 @@ export const useCancelDocument = () => {
         doc_type: docType,
         doc_ref_no: docRefNo,
         doc_date: docDate,
-        cancelled_by: 'current_user', // TODO: ดึงจาก auth context
+        cancelled_by: userName,
         cancel_date: new Date().toISOString(),
         reason: result.value,
       };
@@ -43,12 +49,7 @@ export const useCancelDocument = () => {
       setCancelLogs((prev) => [newLog, ...prev]);
       console.log('[CancelDocument] Cancelled:', newLog);
 
-      await Swal.fire({
-        icon: 'success',
-        title: 'ยกเลิกเอกสารสำเร็จ',
-        text: `ยกเลิก ${docRefNo} เรียบร้อย`,
-        confirmButtonColor: '#6366f1',
-      });
+      Alert.success(`ยกเลิก ${docRefNo} เรียบร้อย`);
 
       return newLog;
     },
