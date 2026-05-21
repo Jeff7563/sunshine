@@ -1,0 +1,50 @@
+import { requestJson } from '../../shared';
+import { type PdApiResponse, type PdLookupItem, unwrapPdRow, unwrapPdRows } from '../pd_shared';
+import type { PdProductDesignStyleRecord, PdProductDesignStyleUpsertPayload } from './types';
+
+export const pdProductDesignStyleAPI = {
+  listDesignStyles: async (): Promise<PdProductDesignStyleRecord[]> => {
+    const res = await requestJson<PdApiResponse<PdLookupItem[]> | PdLookupItem[]>(
+      '/api/pd-product/design-styles',
+      { method: 'GET' },
+      'Failed to fetch design styles'
+    );
+    return unwrapPdRows(res);
+  },
+
+  createDesignStyle: async (payload: PdProductDesignStyleUpsertPayload): Promise<PdProductDesignStyleRecord> => {
+    const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
+      '/api/pd-product/design-styles',
+      {
+        method: 'POST',
+        body: JSON.stringify(payload),
+      },
+      'Failed to create design style'
+    );
+    const row = unwrapPdRow(res);
+    if (!row) throw new Error('Failed to create design style');
+    return row;
+  },
+
+  updateDesignStyle: async (id: number, payload: PdProductDesignStyleUpsertPayload): Promise<PdProductDesignStyleRecord> => {
+    const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
+      `/api/pd-product/design-styles/${id}`,
+      {
+        method: 'PUT',
+        body: JSON.stringify(payload),
+      },
+      'Failed to update design style'
+    );
+    const row = unwrapPdRow(res);
+    if (!row) throw new Error('Failed to update design style');
+    return row;
+  },
+
+  deleteDesignStyle: async (id: number): Promise<void> => {
+    await requestJson<unknown>(
+      `/api/pd-product/design-styles/${id}`,
+      { method: 'DELETE' },
+      'Failed to delete design style'
+    );
+  },
+};
