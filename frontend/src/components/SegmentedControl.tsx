@@ -3,7 +3,7 @@
  * Features equal-width tabs, McLaren Orange active state, and smooth transitions.
  */
 
-import React from 'react';
+
 import { BodyText } from './Typography';
 
 interface SegmentOption<T> {
