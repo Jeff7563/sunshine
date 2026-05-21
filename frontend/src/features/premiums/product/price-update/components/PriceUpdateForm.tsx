@@ -1,6 +1,6 @@
 import React from 'react';
 import { TbCalendar, TbUser, TbInfoCircle, TbCurrencyDollar, TbTrendingUp, TbClock } from 'react-icons/tb';
-import { FormRow } from '../../shared/components/FormRow';
+import { FormRow } from '@/features/premiums/gift-spare/shared/components/FormRow';
 
 const PriceUpdateForm: React.FC = () => {
     return (

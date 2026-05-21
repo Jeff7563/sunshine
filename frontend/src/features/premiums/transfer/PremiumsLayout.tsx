@@ -21,7 +21,7 @@ import {
   TbArrowsRightLeft,
 } from 'react-icons/tb';
 import type { IconType } from 'react-icons';
-import WarehouseStatusPage from '../gift-spare/pages/WarehouseStatusPage';
+import WarehouseStatusPage from '../gift-spare/warehouse-status/WarehouseStatusPage';
 import InTransitItemsPage from './in-transit/InTransitItemsPage';
 import { SummaryCard } from '@/features/stock/components';
 import { TbSum, TbActivity, TbAlertTriangle } from 'react-icons/tb';

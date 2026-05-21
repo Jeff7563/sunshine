@@ -11,7 +11,7 @@ import React, { useState } from 'react';
 import Swal from 'sweetalert2';
 import { RetroactiveTaxSummary } from './components/RetroactiveTaxSummary';
 import { RetroactiveTaxEntry } from './components/RetroactiveTaxEntry';
-import { MOCK_TAX_RECORDS } from './mockData';
+import { MOCK_TAX_RECORDS } from '@/features/premiums/mockData';
 
 const PremiumsRetroactiveTaxPage: React.FC = () => {
     const [view, setView] = useState<'list' | 'entry'>('list');

@@ -4,15 +4,15 @@
  */
 import { useState } from 'react';
 import Swal from 'sweetalert2';
-import { 
-    TbArrowBackUp, 
+import {
+    TbArrowBackUp,
     TbFileText,
     TbLayoutGrid
 } from 'react-icons/tb';
 
 // Standard Components
-import { 
-    ScrollToTop, 
+import {
+    ScrollToTop,
     StickyFormHeader
 } from '@/features/premiums/components';
 
@@ -90,7 +90,7 @@ import ReturnForm from './components/ReturnForm';
 import ReturnSidebar from './components/ReturnSidebar';
 import ReturnItemsView from './components/ReturnItemsView';
 import ReturnInquiryModal from './components/ReturnInquiryModal';
-import { GenericLookupModal } from '../shared/components/GenericLookupModal';
+import { GenericLookupModal } from '../../gift-spare/shared/components/GenericLookupModal';
 
 const PremiumsReturnPage = () => {
     // Navigation State
@@ -100,14 +100,14 @@ const PremiumsReturnPage = () => {
     const [showInquiryModal, setShowInquiryModal] = useState(false);
     const [inquirySearch, setInquirySearch] = useState('');
     const [inquirySearchType, setInquirySearchType] = useState('docNo');
-    
+
     // Data State
     const [records] = useState<ReturnRecord[]>(RETURN_RECORDS);
     const [form, setForm] = useState(INITIAL_FORM_STATE);
 
     // Lookup State
-    const [lookupConfig, setLookupConfig] = useState<{show: boolean, type: string, title: string, data: any[], columns: any[], onSelect: (item: any) => void}>({
-        show: false, type: '', title: '', data: [], columns: [], onSelect: () => {}
+    const [lookupConfig, setLookupConfig] = useState<{ show: boolean, type: string, title: string, data: any[], columns: any[], onSelect: (item: any) => void }>({
+        show: false, type: '', title: '', data: [], columns: [], onSelect: () => { }
     });
     const [lookupSearch, setLookupSearch] = useState('');
 
@@ -142,7 +142,7 @@ const PremiumsReturnPage = () => {
     if (view === 'list') {
         return (
             <div className="p-8 bg-[#f8fafc] min-h-screen font-sans space-y-8">
-                <ReturnHistory 
+                <ReturnHistory
                     records={records}
                     search={search}
                     setSearch={setSearch}
@@ -163,7 +163,7 @@ const PremiumsReturnPage = () => {
 
     return (
         <div className="bg-[#f8fafc] min-h-screen font-sans">
-            <StickyFormHeader 
+            <StickyFormHeader
                 title="บันทึกรับคืน / เปลี่ยนสินค้า"
                 icon={TbArrowBackUp}
                 breadcrumbs={[
@@ -174,7 +174,7 @@ const PremiumsReturnPage = () => {
                 onBack={() => setView('list')}
                 onSave={submitRecord}
                 onExit={() => setView('list')}
-                onNew={() => {}}
+                onNew={() => { }}
                 onInquiry={() => setShowInquiryModal(true)}
                 recorderName="SP137 (แอดมิน)"
                 recordDate={form.date + ' ' + form.time}
@@ -189,7 +189,7 @@ const PremiumsReturnPage = () => {
                     { id: 'info', label: 'ข้อมูลเอกสาร', icon: TbFileText },
                     { id: 'items', label: 'รายการสินค้าคืน', icon: TbLayoutGrid }
                 ].map(tab => (
-                    <button 
+                    <button
                         key={tab.id}
                         onClick={() => {
                             setEntryTab(tab.id as any);
@@ -207,12 +207,12 @@ const PremiumsReturnPage = () => {
                 {entryTab === 'info' ? (
                     <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
                         <div className="lg:col-span-8">
-                            <ReturnForm 
-                                form={form} 
-                                setForm={setForm} 
-                                onLookupWarehouse={() => openLookup('warehouse', 'เลือกคลังสินค้า', WAREHOUSES, [{header: 'รหัส', key: 'code'}, {header: 'ชื่อคลัง', key: 'name'}], (item) => { setForm({...form, warehouse: `${item.code} (${item.name})`}); setLookupConfig({...lookupConfig, show: false}); })}
-                                onLookupCustomer={() => openLookup('customer', 'เลือกลูกค้า', CUSTOMERS, [{header: 'รหัสลูกค้า', key: 'code'}, {header: 'ชื่อลูกค้า', key: 'name'}, {header: 'เบอร์โทร', key: 'phone'}], (item) => { setForm({...form, customerName: item.name}); setLookupConfig({...lookupConfig, show: false}); })}
-                                onLookupInvoice={() => openLookup('invoice', 'เลือกใบกำกับ', INVOICES, [{header: 'เลขที่ใบกำกับ', key: 'invoiceNo'}, {header: 'วันที่', key: 'date'}, {header: 'ยอดรวม', key: 'total'}], (item) => { setForm({...form, invoiceRef: item.invoiceNo}); setLookupConfig({...lookupConfig, show: false}); })}
+                            <ReturnForm
+                                form={form}
+                                setForm={setForm}
+                                onLookupWarehouse={() => openLookup('warehouse', 'เลือกคลังสินค้า', WAREHOUSES, [{ header: 'รหัส', key: 'code' }, { header: 'ชื่อคลัง', key: 'name' }], (item) => { setForm({ ...form, warehouse: `${item.code} (${item.name})` }); setLookupConfig({ ...lookupConfig, show: false }); })}
+                                onLookupCustomer={() => openLookup('customer', 'เลือกลูกค้า', CUSTOMERS, [{ header: 'รหัสลูกค้า', key: 'code' }, { header: 'ชื่อลูกค้า', key: 'name' }, { header: 'เบอร์โทร', key: 'phone' }], (item) => { setForm({ ...form, customerName: item.name }); setLookupConfig({ ...lookupConfig, show: false }); })}
+                                onLookupInvoice={() => openLookup('invoice', 'เลือกใบกำกับ', INVOICES, [{ header: 'เลขที่ใบกำกับ', key: 'invoiceNo' }, { header: 'วันที่', key: 'date' }, { header: 'ยอดรวม', key: 'total' }], (item) => { setForm({ ...form, invoiceRef: item.invoiceNo }); setLookupConfig({ ...lookupConfig, show: false }); })}
                             />
                         </div>
                         <div className="lg:col-span-4">
@@ -224,7 +224,7 @@ const PremiumsReturnPage = () => {
                 )}
             </main>
 
-            <ReturnInquiryModal 
+            <ReturnInquiryModal
                 isOpen={showInquiryModal}
                 onClose={() => setShowInquiryModal(false)}
                 searchQuery={inquirySearch}
@@ -235,7 +235,7 @@ const PremiumsReturnPage = () => {
                 onSelect={() => setShowInquiryModal(false)}
             />
 
-            <GenericLookupModal 
+            <GenericLookupModal
                 show={lookupConfig.show}
                 onClose={() => setLookupConfig({ ...lookupConfig, show: false })}
                 title={lookupConfig.title}

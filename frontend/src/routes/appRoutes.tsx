@@ -3,20 +3,9 @@ import { MainLayout } from '@/layouts';
 import { AuthProvider, ProtectedMenuRoute, AdminRoute, ProtectedModuleRoute } from '@/features/auth';
 import Login from '@/features/auth/components/Login';
 import { Dashboard } from '@/features/dashboard';
-import { MotorcycleList } from '@/features/motorcycles';
 import ParametersPage from '@/features/parameters/pages/ParametersPage';
 import { ParametersDynamicRouteFallback } from '@/features/parameters';
 import ProductSetup from '@/features/parameters/setup-product/product-type/pages/ProductSetup';
-import BrandSetup from '@/features/parameters/setup-product/product-brand/pages/BrandSetup';
-import ModelSetup from '@/features/parameters/setup-product/product-model/pages/ModelSetup';
-import SubModelSetup from '@/features/parameters/setup-product/product-model/pages/SubModelSetup';
-import StyleSetup from '@/features/parameters/setup-product/product-style/pages/StyleSetup';
-import ColorSetup from '@/features/parameters/setup-product/product-color/pages/ColorSetup';
-import SizeSetup from '@/features/parameters/setup-product/product-size/pages/SizeSetup';
-import PriceSetup from '@/features/parameters/setup-product/product-price/pages/PriceSetup';
-import ConditionsSetup from '@/features/parameters/setup-product/product-conditions/pages/ConditionsSetup';
-import GradesSetup from '@/features/parameters/setup-product/product-grades/pages/GradesSetup';
-import StatusSetup from '@/features/parameters/setup-product/product-status/pages/StatusSetup';
 import InsuranceSetup from '@/features/parameters/setup-company/insurance-companies/pages/InsuranceSetup';
 import FinanceSetup from '@/features/parameters/setup-company/finance-companies/pages/FinanceSetup';
 import CreditorProfileSetup from '@/features/parameters/setup-company/creditor-profiles/pages/CreditorProfileSetup';
@@ -26,49 +15,14 @@ import CustomerGradeSetup from '@/features/parameters/setup-company/customer-gra
 import { CompanySetupPage } from '@/features/parameters/setup-company';
 import BranchSetup from '@/features/parameters/setup-organization/branch/pages/BranchSetup';
 import WarehouseSetup from '@/features/parameters/setup-organization/warehouse/pages/WarehouseSetup';
-import { MenuManagement } from '@/features/menu';
 import DepartmentPage from '@/features/parameters/setup-organization/departments/pages/department';
 import EmployeePage from '@/features/parameters/setup-organization/employees/pages/EmployeePage';
-import CompanyLicensePage from '@/features/parameters/setup-organization/company-license';
 
 import {
   StockLayout,
-  StockReceivePage,
-  StockCostPage,
-  StockRepairPage,
-  RepairHistoryPage,
-  StockTransferPage,
-  TransferWarehousePage,
-  TransferReceivingPage,
-  TransferHistoryPage,
-  TransferImportPage,
-  TransferReportCheckPage,
-  TransferReportAccountPage,
-  StockInquiryPage,
-  TransferApprovalPage,
-  VehicleEditDetailPage,
-  VehicleEditChassisPage,
-  RecallHQPage,
-  RetroactiveTaxInvoicePage,
-  ReportReceiveCostPage,
-  ReportInventoryPage,
-  ReportReceiveSummaryPage,
-  ReportCancelLogPage,
-  ReportInTransitPage,
-  ReportReceiveTransferPage,
-  ReportTransferByChassisPage,
-  ReportTransferWarehousePage,
-  StockReportHubPage,
-  StockExtrasDashboard,
-  ReportReceiveExcelPage,
-  ReportInventoryExcelPage,
-  ReportTransferExcelPage,
-  StockDesignSystemPage,
-  StockDesignStandardV4,
 } from '@/features/stock';
 import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, VehicleStockQueryPage, InquirySellableStockPage, InquiryInTransitPage } from '@/features/inquiry';
 import TabNavigation from '@/features/inquiry/layout/TabNavigation';
-import NumberSetup from '@/features/parameters/setup-number/pages/numberSetup';
 import VendorCompanySetup from '@/features/parameters/setup-company/vendor-companies/pages/VendorPage';
 import { CustomerProfilePage } from '@/features/parameters/setup-sell/customer-profile';
 import { NationalityPage } from '@/features/parameters/setup-sell/setup-nationality';
@@ -87,11 +41,9 @@ import { CollectionZones } from '@/features/parameters/setup-sell/setup-collecti
 import { OtherWorkPage } from '@/features/parameters/setup-sell/setup-other-work';
 import { ExpenseEntryPage } from '@/features/parameters/setup-sell/setup-expense-entries';
 import { DocumentAttachmentPage } from '@/features/parameters/setup-sell/setup-document-attachments';
-import { RejectionReasonPage } from '@/features/parameters/setup-rejection-reasons';
-import { DepositTypesPage } from '@/features/parameters/setup-sell/setup-deposit-types';
 import { default as PaymentTypeSetup } from '@/features/parameters/setup-finance/finance-types';
 import { PaymentItemSetup } from '@/features/parameters/setup-finance/finance-payment';
-import { SystemStatusPage, ModuleHealthPage } from '@/features/system-monitor';
+import { SystemStatusPage } from '@/features/system-monitor';
 import { BankPage } from '@/features/parameters/setup-finance/finance-bank';
 import PassBookPage from '@/features/parameters/setup-finance/finance-passbook/pages/PassBookPage';
 import { ReturnedCheckReasonPage } from '@/features/parameters/setup-finance/finance-returned-check-reason';
@@ -135,21 +87,21 @@ import SalesCalculatePage from '@/features/sales/components/salepricecalculator'
 import CheckOrderReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport';
 import SalesPromotionPage from '@/features/premiums/sales/SalesPromotionPage';
 import ProductSalesPage from '@/features/premiums/sales/ProductSalesPage';
-import GiftSpareStockPage from '@/features/premiums/gift-spare/dashboard/pages/GiftSpareStock';
+import GiftSpareStockPage from '@/features/premiums/gift-spare/stock/GiftSpareStockPage';
 import PremiumsLayout from '@/features/premiums/transfer/PremiumsLayout';
 import PremiumsReceivePage from '@/features/premiums/product/receive/pages/PremiumsReceivePage';
 import WarehouseTransferPage from '@/features/premiums/transfer/warehouse/WarehouseTransferPage';
 import InTransitItemsPage from '@/features/premiums/transfer/in-transit/InTransitItemsPage';
-import PremiumsReturnPage from '@/features/premiums/gift-spare/pages/PremiumsReturnPage';
-import PremiumsAdjustmentPage from '@/features/premiums/gift-spare/pages/PremiumsAdjustmentPage';
-import PremiumsWithdrawalPage from '@/features/premiums/gift-spare/pages/PremiumsWithdrawalPage';
+import PremiumsReturnPage from '@/features/premiums/product/return/PremiumsReturnPage';
+import PremiumsAdjustmentPage from '@/features/premiums/product/adjustment/pages/PremiumsAdjustmentPage';
+import PremiumsWithdrawalPage from '@/features/premiums/gift-spare/withdrawal/PremiumsWithdrawalPage';
 import PremiumsBacklogPage from '@/features/premiums/product/backlog/PremiumsBacklogPage';
-import PremiumsPriceUpdatePage from '@/features/premiums/gift-spare/pages/PremiumsPriceUpdatePage';
+import PremiumsPriceUpdatePage from '@/features/premiums/product/price-update/PremiumsPriceUpdatePage';
 import InventoryDepreciationPage from '@/features/premiums/product/depreciation/pages/InventoryDepreciationPage';
-import PremiumsReturnVendorPage from '@/features/premiums/gift-spare/pages/PremiumsReturnVendorPage';
+import PremiumsReturnVendorPage from '@/features/premiums/product/return-vendor/PremiumsReturnVendorPage';
 import PremiumsReceivedCostPage from '@/features/premiums/product/received-cost/pages/PremiumsReceivedCostPage';
-import PremiumsRepairCostPage from '@/features/premiums/gift-spare/pages/PremiumsRepairCostPage';
-import PremiumsRetroactiveTaxPage from '@/features/premiums/gift-spare/pages/PremiumsRetroactiveTaxPage';
+import PremiumsRepairCostPage from '@/features/premiums/product/repair-cost/pages/PremiumsRepairCostPage';
+import PremiumsRetroactiveTaxPage from '@/features/premiums/product/retroactive-tax/PremiumsRetroactiveTaxPage';
 import { BrandSetupPage, ProductGroupSetupPage, ProductMasterPage, ProductBranchSetupPage } from '@/features/premiums/setup';
 import {
   ReceiveReportPage,

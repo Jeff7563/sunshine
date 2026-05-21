@@ -10,7 +10,6 @@ import { ReturnVendorSummary } from './components/ReturnVendorSummary';
 import { ReturnVendorEntry } from './components/ReturnVendorEntry';
 import { InquiryModal } from './components/InquiryModal';
 import { SupplierLookupModal, SimpleLookupModal } from './components/LookupModals';
-import { MOCK_INQUIRY_RECORDS, MOCK_RETURN_ITEMS } from './mockData';
 
 const PremiumsReturnVendorPage: React.FC = () => {
     // --- 1. การนำทางและสถานะหลัก (Navigation & Main State) ---

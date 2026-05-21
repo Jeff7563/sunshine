@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbSearch } from 'react-icons/tb';
-import { FormRow } from '../../shared/components/FormRow';
+import { FormRow } from '../../../gift-spare/shared/components/FormRow';
 
 interface ReturnFormProps {
     form: any;
@@ -33,16 +33,16 @@ const ReturnForm: React.FC<ReturnFormProps> = ({
                     <input className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 transition-all cursor-pointer" value={form.warehouse} readOnly onClick={onLookupWarehouse} />
                 </FormRow>
                 <FormRow label="วันที่รับคืน">
-                    <input type="date" className="w-full px-5 py-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all" value={form.date} onChange={(e) => setForm({...form, date: e.target.value})} />
+                    <input type="date" className="w-full px-5 py-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all" value={form.date} onChange={(e) => setForm({ ...form, date: e.target.value })} />
                 </FormRow>
                 <FormRow label="ชื่อลูกค้า" icon={TbSearch} onIconClick={onLookupCustomer}>
-                    <input className="w-full px-5 py-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all" placeholder="พิมพ์ชื่อลูกค้าเพื่อค้นหา..." value={form.customerName} onChange={(e) => setForm({...form, customerName: e.target.value})} />
+                    <input className="w-full px-5 py-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all" placeholder="พิมพ์ชื่อลูกค้าเพื่อค้นหา..." value={form.customerName} onChange={(e) => setForm({ ...form, customerName: e.target.value })} />
                 </FormRow>
                 <FormRow label="อ้างอิงใบกำกับ" icon={TbSearch} onIconClick={onLookupInvoice}>
-                    <input className="w-full px-5 py-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all" placeholder="พิมพ์เลขที่ใบกำกับ..." value={form.invoiceRef} onChange={(e) => setForm({...form, invoiceRef: e.target.value})} />
+                    <input className="w-full px-5 py-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all" placeholder="พิมพ์เลขที่ใบกำกับ..." value={form.invoiceRef} onChange={(e) => setForm({ ...form, invoiceRef: e.target.value })} />
                 </FormRow>
                 <FormRow label="ประเภทการคืน">
-                    <select className="w-full px-5 py-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all" value={form.returnType} onChange={(e) => setForm({...form, returnType: e.target.value})}>
+                    <select className="w-full px-5 py-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all" value={form.returnType} onChange={(e) => setForm({ ...form, returnType: e.target.value })}>
                         <option value="normal">รับคืนปกติ (สินค้าสมบูรณ์)</option>
                         <option value="defect">รับคืนเนื่องจากชำรุด</option>
                         <option value="wrong">ส่งสินค้าผิดรายการ</option>

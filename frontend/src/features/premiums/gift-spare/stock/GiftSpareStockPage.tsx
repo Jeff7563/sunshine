@@ -19,8 +19,8 @@ import StockForms from './StockForms';
 import ProductSalesPage from '../../sales/ProductSalesPage';
 import ProductManagementPage from '../../product-management/pages/ProductManagementPage';
 import OrderTrackingPage from '../pages/OrderTrackingPage';
-import WarehouseStatusPage from '../pages/WarehouseStatusPage';
-import PremiumsAdjustmentPage from '../pages/PremiumsAdjustmentPage';
+import WarehouseStatusPage from '../warehouse-status/WarehouseStatusPage';
+import PremiumsAdjustmentPage from '../../product/adjustment/pages/PremiumsAdjustmentPage';
 
 // Constants & Types
 import { INITIAL_ITEMS, GiftStockItem } from './constants';

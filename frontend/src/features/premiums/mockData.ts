@@ -47,3 +47,9 @@ export const MOCK_PRODUCTS = [
     { code: 'GIFT-001', name: 'หมวกกันน็อค Sunshine V.1', unit: 'ใบ' },
     { code: 'GIFT-002', name: 'เสื้อแจ็คเก็ต Sunshine Racing', unit: 'ตัว' },
 ];
+
+export const MOCK_TAX_RECORDS: any[] = [];
+export const MOCK_INQUIRY_RECORDS: any[] = [];
+export const MOCK_RETURN_ITEMS: any[] = [];
+export const MOCK_BRANCH_EMPLOYEES = MOCK_EMPLOYEES;
+export const MOCK_VENDORS = MOCK_SUPPLIERS;

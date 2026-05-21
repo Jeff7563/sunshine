@@ -1,6 +1,6 @@
 import React from 'react';
 import { TbBuildingStore, TbSearch, TbX } from 'react-icons/tb';
-import { MOCK_BRANCH_EMPLOYEES, MOCK_VENDORS } from '../mockData';
+import { MOCK_BRANCH_EMPLOYEES, MOCK_VENDORS } from '@/features/premiums/mockData';
 
 export const SimpleLookupModal: React.FC<{ 
     title: string; 
@@ -15,13 +15,13 @@ export const SimpleLookupModal: React.FC<{
                 <button onClick={onClose}><TbX size={24} /></button>
             </div>
             <div className="p-10 space-y-4">
-                {MOCK_BRANCH_EMPLOYEES.map(item => (
+                {MOCK_BRANCH_EMPLOYEES.map((item: { code: string, name: string }) => (
                     <button 
-                        key={item}
-                        onClick={() => onSelect(item)}
+                        key={item.code}
+                        onClick={() => onSelect(`${item.code} - ${item.name}`)}
                         className="w-full p-6 text-left bg-slate-50 hover:bg-orange-50 hover:text-orange-600 rounded-2xl text-base font-bold transition-all border border-slate-100"
                     >
-                        {item}
+                        {item.code} - {item.name}
                     </button>
                 ))}
             </div>
@@ -62,14 +62,14 @@ export const SupplierLookupModal: React.FC<{
                             </tr>
                         </thead>
                         <tbody className="text-sm font-bold text-slate-700">
-                            {MOCK_VENDORS.map(vendor => (
-                                <tr key={vendor.id} className="border-t border-slate-50 hover:bg-orange-50/50 transition-colors group">
-                                    <td className="px-6 py-5 text-orange-600">{vendor.id}</td>
+                            {MOCK_VENDORS.map((vendor: { code: string, name: string, branch: string, tel: string, credit: number, taxId: string }) => (
+                                <tr key={vendor.code} className="border-t border-slate-50 hover:bg-orange-50/50 transition-colors group">
+                                    <td className="px-6 py-5 text-orange-600">{vendor.code}</td>
                                     <td className="px-6 py-5">{vendor.name}</td>
                                     <td className="px-6 py-5 text-slate-400 font-medium">{vendor.tel}</td>
                                     <td className="px-6 py-5 text-center">
                                         <button 
-                                            onClick={() => onSelect(`${vendor.id} - ${vendor.name}`)}
+                                            onClick={() => onSelect(`${vendor.code} - ${vendor.name}`)}
                                             className="px-4 py-2 bg-orange-500 text-white rounded-xl text-xs hover:bg-orange-600 transition-all active:scale-95 shadow-sm"
                                         >
                                             เลือก
