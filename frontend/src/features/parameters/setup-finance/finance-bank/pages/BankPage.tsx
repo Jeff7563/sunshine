@@ -1,75 +1,57 @@
-import { TbBuildingBank } from 'react-icons/tb';
-import { FaBuildingColumns } from 'react-icons/fa6';
-import FormInput from '../../../shared/components/FormInput';
-import IsActive from '../../../shared/components/IsActive';
-import SetupPageHeader from '../../../shared/components/SetupPageHeader';
-import FormSection from '../../../shared/components/FormSection';
-import SearchFilter from '../../../shared/components/SearchFilter';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
-import LookupInput from '../../../../../components/LookupInput';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
-import { useSetupCrud } from '../../../setup-product/shared/hooks/useSetupCrud';
-import SetupAddButton from '../../../setup-product/shared/components/SetupAddButton';
-import SetupFormActions from '../../../setup-product/shared/components/SetupFormActions';
-import ActionButtons from '../../../shared/components/ActionButtons';
-import type { BankItem, BankFormData } from '../types';
+import { TbBuildingBank } from "react-icons/tb";
+import { FaBuildingColumns } from "react-icons/fa6";
+import FormInput from "../../../shared/components/FormInput";
+import IsActive from "../../../shared/components/IsActive";
+import SetupPageHeader from "../../../shared/components/SetupPageHeader";
+import FormSection from "../../../shared/components/FormSection";
+import SearchFilter from "../../../shared/components/SearchFilter";
+import DashboardMainTable from "../../../../../components/DashboardMainTable";
+import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import SetupFormActions from "../../../setup-product/shared/components/SetupFormActions";
+import type { BankItem } from "../types";
 
 const BankPage = () => {
-  const {
-    editingId,
-    showForm,
-    setShowForm,
-    searchTerm,
-    setSearchTerm,
-    formData,
-    updateField,
-    pagination,
-    handleSubmit,
-    handleEdit,
-    handleDelete,
-    resetForm,
-  } = useSetupCrud<BankItem, BankFormData>({
-    initialData: UI_BANKS as any,
-    initialForm: INITIAL_BANK_FORM as any,
-    idField: "bank_id",
-    searchFields: ["bank_code", "bank_name", "bank_description"],
-    toFormData: (item: BankItem) => ({
-      bank_code: item.bank_code,
-      bank_name: item.bank_name,
-      bank_description: item.bank_description ?? "",
-      is_active: item.is_active ?? true,
-    }),
-    toItem: (form: BankFormData, id: number) => ({
-      id,
-      bank_id: id,
-      ...form,
-    }),
-    validate: (form: BankFormData) => (!form.bank_code || !form.bank_name ? '??????????????????????????' : null),
-    deleteConfirmText: '????????????????????????????????????',
-    entityLabel: '??????????',
-  });
+  const editingId = null;
+  const showForm = false;
+  const searchTerm = "";
+  const setSearchTerm = () => {};
+  const formData = {
+    bank_code: "",
+    bank_name: "",
+    bank_description: "",
+    is_active: true,
+  };
+  const pagination = {
+    pagedItems: [],
+    currentPage: 1,
+    totalItems: 0,
+    pageSize: 10,
+    setCurrentPage: () => {},
+  };
+  const handleSubmit = () => {};
+  const resetForm = () => {};
 
   const columns: ColumnDefinition<BankItem>[] = [
     {
-      header: '??????????',
-      key: 'bank_code',
-      width: '15%',
+      header: "รหัสธนาคาร",
+      key: "bank_code",
+      width: "15%",
     },
     {
-      header: '??????????',
-      key: 'bank_name',
-      width: '25%',
+      header: "ชื่อธนาคาร",
+      key: "bank_name",
+      width: "25%",
     },
     {
-      header: '???????????????????',
-      key: 'bank_description',
-      width: '25%',
-      render: (item) => item.bank_description || '-',
+      header: "รายละเอียดธนาคาร",
+      key: "bank_description",
+      width: "25%",
+      render: (item) => item.bank_description || "-",
     },
     {
-      header: '?????',
-      align: 'center',
-      width: '120px',
+      header: "สถานะ",
+      align: "center",
+      width: "120px",
       render: (item) => (
         <span
           className={
@@ -80,80 +62,45 @@ const BankPage = () => {
         </span>
       ),
     },
-    {
-      header: '??????',
-      align: 'center',
-      width: '120px',
-      render: (item) => (
-        <ActionButtons
-          onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.bank_id)}
-        />
-      ),
-    },
   ];
-
-  const getBankDisplay = (code: string) => {
-    const bank = UI_BANKS.find(b => b.bank_code === code);
-    return bank ? `${bank.bank_code} - ${bank.bank_name}` : code;
-  };
 
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="??????????"
-        subtitle="?????????????????????????????????????????"
+        title="ธนาคาร"
+        subtitle="Setup ข้อมูลธนาคาร - จัดการข้อมูลธนาคาร"
         icon={TbBuildingBank}
       />
 
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
-          title={editingId !== null ? '???????????????' : '???????????????????'}
+          title={
+            editingId !== null ? "แก้ไขข้อมูลธนาคาร" : "เพิ่มข้อมูลธนาคารใหม่"
+          }
           icon={TbBuildingBank}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <LookupInput
-              label="??????????"
-              placeholder="?????????..."
-              required
-              value={formData.bank_code}
-              displayValue={getBankDisplay(formData.bank_code)}
-              onSelect={(item) => {
-                updateField("bank_code", (item as any).bank_code);
-                updateField("bank_name", (item as any).bank_name);
-              }}
-              onChange={() => {}}
-              lookupTitle="???????????"
-              lookupColumns={[
-                { key: 'bank_code', label: '??????????', width: '30%' },
-                { key: 'bank_name', label: '??????????', width: '70%' }
-              ]}
-              lookupData={UI_BANKS as any}
-            />
             <FormInput
-              label="??????????"
-              placeholder="??????????????"
+              label="ชื่อธนาคาร"
+              placeholder="ระบุชื่อธนาคาร"
               required
               value={formData.bank_name}
-              onChange={(v) => updateField("bank_name", v as string)}
+              onChange={() => {}}
             />
             <div className="md:col-span-2">
               <FormInput
-                label="???????????????????"
-                placeholder="???????????????????????..."
+                label="รายละเอียดธนาคาร"
+                placeholder="ระบุรายละเอียดเพิ่มเติม..."
                 value={formData.bank_description}
                 type="textarea"
                 rows={2}
-                onChange={(v) => updateField("bank_description", v as string)}
+                onChange={() => {}}
               />
             </div>
           </div>
           <div className="mt-4">
-            <IsActive
-              value={!!formData.is_active}
-              onChange={(v) => updateField("is_active", v)}
-            />
+            <IsActive value={!!formData.is_active} onChange={() => {}} />
           </div>
           <SetupFormActions
             editingId={editingId}
@@ -164,22 +111,19 @@ const BankPage = () => {
       )}
 
       <DashboardMainTable<BankItem>
-        title="????????????"
-        subtitle="???????????????????"
+        title="รายการธนาคาร"
+        subtitle="รายการข้อมูลธนาคาร"
         icon={FaBuildingColumns}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage={searchTerm ? '???????????????????' : '???????????'}
+        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่มีข้อมูล"}
         headerActions={
           <>
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
-              placeholder="?????????, ??????????..."
-            />
-            {!showForm && editingId === null && (
-              <AddDataButton onClick={() => setShowForm(true)} />
-            )}
+              placeholder="ค้นหารหัส, ชื่อธนาคาร..."
+            />  
           </>
         }
         pagination={{
