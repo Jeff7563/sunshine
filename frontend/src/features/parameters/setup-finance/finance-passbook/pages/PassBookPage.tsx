@@ -265,38 +265,6 @@ const PassBookPage = () => {
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const handleToggleActive = async (id: number, value: boolean) => {
-    const item = items.find((i) => i.id === id);
-    if (!item) return;
-
-    const payload: DepositAccountFormData = {
-      account_number: item.account_number,
-      bank_code: item.bank_code,
-      bank_name: item.bank_name,
-      description: item.description,
-      account_code: item.account_code,
-      account_name: item.account_name,
-      notes: item.notes ?? "",
-      is_active: value,
-    };
-
-    try {
-      const updated = await passbookApi.update(item.passbook_id, payload);
-      setItems((prev) =>
-        prev.map((it) =>
-          it.id === id ? { ...updated, id: updated.passbook_id } : it,
-        ),
-      );
-      await Alert.success("อัพเดตสถานะ", "สถานะถูกอัพเดตเรียบร้อยแล้ว");
-    } catch (err) {
-      console.error("Error toggling active:", err);
-      await Alert.error(
-        "อัพเดตสถานะไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถอัพเดตสถานะได้",
-      );
-    }
-  };
-
   const handleDelete = async (id: number) => {
     const result = await Alert.confirmDelete(
       "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
