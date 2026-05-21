@@ -161,7 +161,7 @@ const PassBookPage = () => {
         </div>
       ),
     },
-        {
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -175,7 +175,7 @@ const PassBookPage = () => {
         </span>
       ),
     },
-        {
+    {
       header: "จัดการ",
       align: "center",
       width: "15%",
@@ -320,9 +320,6 @@ const PassBookPage = () => {
 
   const headerActions = (
     <>
-      {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
-      )}
       <div className="w-80">
         <SearchFilter
           value={searchTerm}
@@ -330,6 +327,9 @@ const PassBookPage = () => {
           placeholder="ค้นหาเลขที่บัญชี, ธนาคาร, ชื่อบัญชี..."
         />
       </div>
+      {!showForm && editingId === null && (
+        <AddDataButton onClick={() => setShowForm(true)} />
+      )}
     </>
   );
 

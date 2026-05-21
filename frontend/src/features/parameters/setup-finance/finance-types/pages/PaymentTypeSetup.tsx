@@ -307,14 +307,14 @@ const PaymentTypeSetup = () => {
 
   const headerActions = (
     <>
-      {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
-      )}
       <SearchFilter
         value={searchTerm}
         onChange={setSearchTerm}
         placeholder="ค้นหารหัสกลุ่ม, ชื่อกลุ่ม..."
       />
+      {!showForm && editingId === null && (
+        <AddDataButton onClick={() => setShowForm(true)} />
+      )}
     </>
   );
 

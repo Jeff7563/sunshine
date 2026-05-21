@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { TbBuildingBank } from "react-icons/tb";
 import { FaBuildingColumns } from "react-icons/fa6";
 import FormInput from "../../../shared/components/FormInput";
@@ -9,12 +10,12 @@ import DashboardMainTable from "../../../../../components/DashboardMainTable";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 import SetupFormActions from "../../../setup-product/shared/components/SetupFormActions";
 import type { BankItem } from "../types";
+import AddDataButton from "../../../shared/components/AddDataButton";
 
 const BankPage = () => {
   const editingId = null;
-  const showForm = false;
-  const searchTerm = "";
-  const setSearchTerm = () => {};
+  const [showForm, setShowForm] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
   const formData = {
     bank_code: "",
     bank_name: "",
@@ -29,7 +30,7 @@ const BankPage = () => {
     setCurrentPage: () => {},
   };
   const handleSubmit = () => {};
-  const resetForm = () => {};
+  const resetForm = () => setShowForm(false);
 
   const columns: ColumnDefinition<BankItem>[] = [
     {
@@ -123,7 +124,10 @@ const BankPage = () => {
               value={searchTerm}
               onChange={setSearchTerm}
               placeholder="ค้นหารหัส, ชื่อธนาคาร..."
-            />  
+            />
+            {!showForm && editingId === null && (
+              <AddDataButton onClick={() => setShowForm(true)} />
+            )}
           </>
         }
         pagination={{
