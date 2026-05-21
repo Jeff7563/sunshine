@@ -2,6 +2,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import { FaPlus } from 'react-icons/fa6';
 import { TbInfoCircle } from 'react-icons/tb';
 import { FormInput, LookupInput, FormSelect } from '@/features/stock/components/FormElements';
+import { InputField, Button } from '@/components';
 import type { ReceiveVehicleFormData } from '../types';
 
 const currentYear = new Date().getFullYear();
@@ -207,14 +208,18 @@ const VehicleFormSections = ({
             />
           </div>
 
-          <div className="space-y-3">
-            <label className="text-base font-semibold text-slate-500 uppercase tracking-widest ml-1">ราคาขายรวม VAT (Net + VAT)</label>
+          <div className="space-y-1">
             <div className="relative group/price">
-              <input type="text" inputMode="decimal" value={vehicleForm.sale_price_vat || ''} onChange={(e) => setVehicleForm(p => ({ ...p, sale_price_vat: Number(e.target.value.replace(/[^0-9.]/g, '')) }))}
-                className="w-full pl-6 pr-14 py-4 rounded-2xl border border-emerald-100 text-xl focus:border-emerald-500 focus:ring-4 focus:ring-emerald-500/10 outline-none bg-emerald-50/30 font-bold text-emerald-700 transition-all text-right tabular-nums shadow-inner"
+              <InputField
+                label="ราคาขายรวม VAT (Net + VAT)"
+                type="text"
+                inputMode="decimal"
+                value={vehicleForm.sale_price_vat || ''}
+                onChange={(e) => setVehicleForm(p => ({ ...p, sale_price_vat: Number(e.target.value.replace(/[^0-9.]/g, '')) }))}
                 placeholder="0.00"
+                className="pr-14 text-right tabular-nums text-emerald-700 font-bold bg-emerald-50/30 !border-emerald-200 focus:!border-emerald-500 focus:!ring-emerald-500/10"
               />
-              <span className="absolute right-4 top-1/2 -translate-y-1/2 text-xs font-bold text-emerald-400 opacity-60 uppercase tracking-widest">THB</span>
+              <span className="absolute right-4 bottom-[11px] text-xs font-bold text-emerald-600 opacity-60 uppercase tracking-widest pointer-events-none">THB</span>
             </div>
             {vehicleForm.sale_price_vat > 0 && (
               <div className="flex justify-end gap-5 px-1 mt-2">
@@ -281,17 +286,25 @@ const VehicleFormSections = ({
 
       <div className="mt-12 pt-10 border-t border-gray-100 relative z-10 flex items-center justify-end gap-6 shrink-0 w-full">
         {editingVehicleId && (
-          <button type="button" onClick={onCancelEditVehicle} className="px-10 py-4 border-2 border-gray-100 text-gray-400 rounded-[2rem] hover:bg-rose-50 hover:text-rose-500 hover:border-rose-100 text-base font-bold transition-all shadow-sm active:scale-95">
+          <Button
+            variant="outline"
+            size="lg"
+            onClick={onCancelEditVehicle}
+            className="px-10 py-4 rounded-[2rem] text-base"
+          >
             ยกเลิกการแก้ไข
-          </button>
+          </Button>
         )}
-        <button type="button" onClick={onAddVehicle} disabled={!vehicleForm.chassis_no || !vehicleForm.engine_no || chassisStatus === 'duplicate-unsold' || engineStatus === 'duplicate-unsold'}
-          className={`px-20 py-5 rounded-[2rem] text-lg font-bold flex items-center gap-4 transition-all ${(!vehicleForm.chassis_no || !vehicleForm.engine_no || chassisStatus === 'duplicate-unsold' || engineStatus === 'duplicate-unsold')
-              ? 'bg-slate-100 text-slate-400 cursor-not-allowed shadow-none'
-              : 'bg-brand-500 text-white hover:bg-brand-600 active:scale-95'
-            }`}>
-          <FaPlus size={16} /> {editingVehicleId ? 'บันทึกการแก้ไขข้อมูล' : 'เพิ่มรถลงในรายการรับเข้า'}
-        </button>
+        <Button
+          variant="primary"
+          size="lg"
+          icon={FaPlus}
+          onClick={onAddVehicle}
+          disabled={!vehicleForm.chassis_no || !vehicleForm.engine_no || chassisStatus === 'duplicate-unsold' || engineStatus === 'duplicate-unsold'}
+          className="px-20 py-4 rounded-[2rem] text-lg shadow-md"
+        >
+          {editingVehicleId ? 'บันทึกการแก้ไขข้อมูล' : 'เพิ่มรถลงในรายการรับเข้า'}
+        </Button>
       </div>
     </div>
   );

@@ -93,7 +93,7 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
           <div className="flex items-center gap-2">
             <TbUserCircle size={18} className="text-gray-400 shrink-0" />
             <div className="flex flex-col">
-              <BodyText as="span" className="text-[10px] font-bold text-gray-700 leading-tight">
+              <BodyText as="span" className="text-xs font-bold text-gray-700 leading-tight">
                 ผู้บันทึก
               </BodyText>
               <BodyText as="span" className="text-sm font-bold text-gray-700 uppercase tracking-wide leading-none mt-1">
@@ -106,7 +106,7 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
           <div className="flex items-center gap-2">
             <TbCalendar size={18} className="text-gray-400 shrink-0" />
             <div className="flex flex-col">
-              <BodyText as="span" className="text-[10px] font-bold text-gray-700 leading-tight">
+              <BodyText as="span" className="text-xs font-bold text-gray-700 leading-tight">
                 วันที่บันทึก
               </BodyText>
               <BodyText as="span" className="text-sm font-bold text-gray-700 uppercase tracking-wide leading-none mt-1">
@@ -118,7 +118,7 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
           {/* Doc No */}
           {(docNo || docLabel) && (
             <div className="hidden lg:flex flex-col">
-              <BodyText as="span" className="text-[10px] font-bold text-gray-900 leading-tight">
+              <BodyText as="span" className="text-xs font-bold text-gray-900 leading-tight">
                 {docLabel}
               </BodyText>
               <BodyText as="span" className="text-sm font-extrabold text-gray-800 uppercase tracking-wide leading-none mt-1">

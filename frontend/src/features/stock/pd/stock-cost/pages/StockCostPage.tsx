@@ -119,7 +119,8 @@ const StockCostPage = () => {
     return () => window.removeEventListener('pathname-click', handleNavClick);
   }, [setIsFormOpen]);
 
-  const isCancelled = formData.status === 'cancelled';
+  const savedItem = editingId ? items.find(i => i.id === editingId) : null;
+  const isCancelled = savedItem ? savedItem.status === 'cancelled' : false;
   const viewMode = (reportFilters && reportView) ? 'report_view' : (reportFilters && !reportView ? 'report_setup' : (isFormOpen ? 'cost' : 'dashboard'));
 
   const renderContent = () => {
@@ -162,11 +163,11 @@ const StockCostPage = () => {
               </div>
             </div>
             <div className="flex-1 min-h-0 bg-transparent p-8">
-        {isCancelled && (
+        {isCancelled && savedItem && (
           <VoidInformationBanner 
-            reason={formData.cancel_reason} 
-            cancelledBy={formData.cancelled_by || 'System'} 
-            recordDate={formData.cancelled_date} 
+            reason={savedItem.cancel_reason || formData.cancel_reason} 
+            cancelledBy={savedItem.cancelled_by || formData.cancelled_by || 'System'} 
+            recordDate={savedItem.cancelled_date || formData.cancelled_date} 
           />
         )}
 

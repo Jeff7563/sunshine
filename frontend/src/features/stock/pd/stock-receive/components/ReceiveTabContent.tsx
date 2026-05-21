@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { TbBuildingWarehouse, TbFileSpreadsheet, TbX, TbInfoCircle, TbFolder } from 'react-icons/tb';
-import { FormCard, FormSection, FormField } from '@/components';
+import React, { useState } from 'react';
+import { TbBuildingWarehouse, TbFileSpreadsheet, TbX, TbInfoCircle, TbFolder, TbCalendar, TbFileImport } from 'react-icons/tb';
+import { FormCard, FormSection, FormField, Button } from '@/components';
 import type { StockReceiveFormData, ReceiveVehicleItem } from '../types';
 
 type BranchOption = { id: number; branch_code?: string; branch_name: string; is_active?: boolean; };
@@ -58,6 +58,59 @@ const ReceiveTabContent = ({
   existingItems = [], editingItemId,
   isReadOnly = false,
 }: Props) => {
+
+  // ── Helper & DateInput ──
+  const formatDisplayDate = (dateStr: string) => {
+    if (!dateStr || dateStr === '-') return '';
+    try {
+      const parts = dateStr.split('-');
+      if (parts.length === 3) {
+        return `${parts[2]}/${parts[1]}/${parts[0]}`;
+      }
+      return dateStr;
+    } catch {
+      return dateStr;
+    }
+  };
+
+  const DateInput = ({ value, onChange, disabled, placeholder = "วว/ดด/ปปปป", hasError = false }: any) => {
+    const inputRef = React.useRef<HTMLInputElement>(null);
+
+    const handleClick = () => {
+      if (!disabled && inputRef.current) {
+        try {
+          if ('showPicker' in inputRef.current) {
+            (inputRef.current as any).showPicker();
+          }
+        } catch (e) {}
+      }
+    };
+
+    return (
+      <div className="relative">
+        <input
+          type="text"
+          value={formatDisplayDate(value)}
+          readOnly
+          onClick={handleClick}
+          disabled={disabled}
+          placeholder={placeholder}
+          className={`w-full px-4 py-2.5 pr-10 rounded-xl border ${hasError ? 'border-red-300 bg-red-50 focus:border-red-500 focus:ring-red-500/10' : 'border-gray-200 hover:border-orange-500 focus:border-orange-500 focus:ring-orange-500/10'} focus:ring-4 outline-none transition-all text-xs font-semibold bg-white cursor-pointer`}
+        />
+        <div className={`absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none ${hasError ? 'text-red-400' : 'text-gray-400'}`}>
+          <TbCalendar size={18} />
+        </div>
+        <input
+          ref={inputRef}
+          type="date"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="absolute top-1/2 left-1/2 opacity-0 w-0 h-0 pointer-events-none"
+          tabIndex={-1}
+        />
+      </div>
+    );
+  };
 
   // ── ตรวจสอบว่ากรอก Header ครบพอจะ Import ได้ยัง ──
   const isHeaderReady = formData.branch_id !== 0 && !!(formData.source_from || '').trim();
@@ -151,18 +204,16 @@ const ReceiveTabContent = ({
                 </div>
               )}
               {!isReadOnly && (
-                <button
-                  type="button"
+                <Button
+                  variant={isHeaderReady ? 'success' : 'outline'}
+                  size="lg"
+                  icon={TbFileImport}
                   disabled={!isHeaderReady}
                   onClick={() => isHeaderReady && document.getElementById('excel-import-input')?.click()}
-                  className={`px-8 py-3 rounded-2xl text-sm font-bold transition-all flex items-center gap-3 shadow-md ${isHeaderReady
-                    ? 'bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer'
-                    : 'bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed shadow-none'
-                    }`}
+                  className={isHeaderReady ? 'shadow-md' : ''}
                 >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
                   {isHeaderReady ? `นำเข้า EXCEL (${formData.source_from})` : 'นำเข้าข้อมูล EXCEL'}
-                </button>
+                </Button>
               )}
             </div>
           }
@@ -180,14 +231,14 @@ const ReceiveTabContent = ({
             </FormField>
 
             <FormField label="วันที่รับรถ" required error={errors.receive_date}>
-              <input
-                type="date"
-                value={formData.receive_date}
-                onChange={(e) => {
-                  setFormData((p) => ({ ...p, receive_date: e.target.value }));
+              <DateInput
+                value={formData.receive_date || ''}
+                onChange={(val: string) => {
+                  setFormData((p) => ({ ...p, receive_date: val }));
                   onClearError('receive_date');
                 }}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-semibold bg-white"
+                disabled={isReadOnly}
+                hasError={!!errors.receive_date}
               />
             </FormField>
 
@@ -313,11 +364,10 @@ const ReceiveTabContent = ({
             </FormField>
 
             <FormField label="วันที่ส่งของ">
-              <input
-                type="date"
-                value={formData.delivery_date}
-                onChange={(e) => setFormData((p) => ({ ...p, delivery_date: e.target.value }))}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-semibold bg-white"
+              <DateInput
+                value={formData.delivery_date || ''}
+                onChange={(val: string) => setFormData((p) => ({ ...p, delivery_date: val }))}
+                disabled={isReadOnly}
               />
             </FormField>
 
@@ -341,12 +391,10 @@ const ReceiveTabContent = ({
             </FormField>
 
             <FormField label="วันที่ใบกำกับภาษี">
-              <input
-                type="date"
-                value={formData.invoice_date}
-                onChange={(e) => setFormData((p) => ({ ...p, invoice_date: e.target.value }))}
+              <DateInput
+                value={formData.invoice_date || ''}
+                onChange={(val: string) => setFormData((p) => ({ ...p, invoice_date: val }))}
                 disabled={isReadOnly}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-semibold bg-white"
               />
             </FormField>
 

@@ -1,5 +1,6 @@
-import { TbFolder } from 'react-icons/tb';
+import { TbFolder, TbCalendar } from 'react-icons/tb';
 import { FormSection, FormField } from '@/components';
+import React, { useState } from 'react';
 import type { StockCostFormData } from '../types';
 
 interface CostInformationFormProps {
@@ -38,7 +39,7 @@ const CostInformationForm = ({
   
   // Helper to format date to DD/MM/YYYY
   const formatDisplayDate = (dateStr: string) => {
-    if (!dateStr || dateStr === '-') return '-';
+    if (!dateStr || dateStr === '-') return '';
     try {
       const parts = dateStr.split('-');
       if (parts.length === 3) {
@@ -48,6 +49,47 @@ const CostInformationForm = ({
     } catch {
       return dateStr;
     }
+  };
+
+  const DateInput = ({ value, onChange, disabled, placeholder = "วว/ดด/ปปปป" }: any) => {
+    const inputRef = React.useRef<HTMLInputElement>(null);
+
+    const handleClick = () => {
+      if (!disabled && inputRef.current) {
+        try {
+          if ('showPicker' in inputRef.current) {
+            (inputRef.current as any).showPicker();
+          }
+        } catch (e) {
+          // fallback if showPicker fails
+        }
+      }
+    };
+
+    return (
+      <div className="relative">
+        <input
+          type="text"
+          value={formatDisplayDate(value)}
+          readOnly
+          onClick={handleClick}
+          disabled={disabled}
+          placeholder={placeholder}
+          className="w-full px-4 py-2.5 pr-10 rounded-xl border border-gray-200 hover:border-orange-500 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-semibold bg-white cursor-pointer"
+        />
+        <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+          <TbCalendar size={18} />
+        </div>
+        <input
+          ref={inputRef}
+          type="date"
+          value={value}
+          onChange={(e) => onChange(e.target.value)}
+          className="absolute top-1/2 left-1/2 opacity-0 w-0 h-0 pointer-events-none"
+          tabIndex={-1}
+        />
+      </div>
+    );
   };
 
   return (
@@ -65,12 +107,10 @@ const CostInformationForm = ({
             </FormField>
 
             <FormField label="วันที่บันทึก" required>
-              <input
-                type="date"
-                value={formData.record_date}
-                onChange={(e) => setFormData(p => ({ ...p, record_date: e.target.value }))}
+              <DateInput
+                value={formData.record_date || ''}
+                onChange={(val: string) => setFormData(p => ({ ...p, record_date: val }))}
                 disabled={isReadOnly}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-semibold bg-white"
               />
             </FormField>
 
@@ -126,12 +166,10 @@ const CostInformationForm = ({
             </FormField>
 
             <FormField label="วันที่ส่งของ">
-              <input
-                type="date"
+              <DateInput
                 value={formData.delivery_date || ''}
-                onChange={(e) => setFormData(p => ({ ...p, delivery_date: e.target.value }))}
+                onChange={(val: string) => setFormData(p => ({ ...p, delivery_date: val }))}
                 disabled={isReadOnly}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-semibold bg-white"
               />
             </FormField>
 
@@ -270,49 +308,44 @@ const CostInformationForm = ({
             </FormField>
 
             <FormField label="ลงวันที่ใบกำกับ">
-              <input
-                type="date"
+              <DateInput
                 value={formData.tax_invoice_date || ''}
-                onChange={e => setFormData(p => ({ ...p, tax_invoice_date: e.target.value }))}
+                onChange={(val: string) => setFormData(p => ({ ...p, tax_invoice_date: val }))}
                 disabled={isReadOnly}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-semibold bg-white"
               />
             </FormField>
 
             <FormField label="วันที่ได้รับจริง">
-              <input
-                type="date"
+              <DateInput
                 value={formData.tax_received_date || ''}
-                onChange={e => setFormData(p => ({ ...p, tax_received_date: e.target.value }))}
+                onChange={(val: string) => setFormData(p => ({ ...p, tax_received_date: val }))}
                 disabled={isReadOnly}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-semibold bg-white"
               />
             </FormField>
 
-          </FormSection>
+            <FormField label="สถานะเอกสาร">
+              <div className="flex p-1 bg-gray-50 rounded-2xl border border-gray-200 h-[42px]">
+                {[
+                  { id: 'pending', label: 'รอดำเนินการ', activeColor: 'bg-orange-500' },
+                  { id: 'recorded', label: 'บันทึกแล้ว', activeColor: 'bg-emerald-500' },
+                  { id: 'cancelled', label: 'ยกเลิก', activeColor: 'bg-rose-500' }
+                ].map((status) => (
+                  <button
+                    key={status.id}
+                    type="button"
+                    disabled={isReadOnly}
+                    onClick={() => setFormData(p => ({ ...p, status: status.id as 'recorded' | 'pending' | 'cancelled' }))}
+                    className={`flex-1 flex items-center justify-center text-[10px] sm:text-xs font-bold transition-all rounded-xl ${formData.status === status.id
+                      ? `${status.activeColor} text-white shadow-md`
+                      : 'text-gray-400 hover:bg-gray-100 hover:text-gray-700'
+                      } ${isReadOnly ? 'cursor-not-allowed opacity-70' : ''}`}
+                  >
+                    {status.label}
+                  </button>
+                ))}
+              </div>
+            </FormField>
 
-          {/* Section 3: สถานะเอกสาร */}
-          <FormSection title="สถานะเอกสาร" showDivider={true} cols={1}>
-            <div className="flex gap-2.5 mt-2">
-              {[
-                { id: 'pending', label: 'รอดำเนินการ', activeColor: 'bg-orange-500', baseBg: 'bg-orange-50/50', baseText: 'text-orange-600', baseBorder: 'border-orange-100' },
-                { id: 'recorded', label: 'บันทึกแล้ว', activeColor: 'bg-emerald-600', baseBg: 'bg-emerald-50/50', baseText: 'text-emerald-600', baseBorder: 'border-emerald-100' },
-                { id: 'cancelled', label: 'ยกเลิก', activeColor: 'bg-rose-600', baseBg: 'bg-rose-50/50', baseText: 'text-rose-600', baseBorder: 'border-rose-100' }
-              ].map((status) => (
-                <button
-                  key={status.id}
-                  type="button"
-                  disabled={isReadOnly}
-                  onClick={() => setFormData(p => ({ ...p, status: status.id as 'recorded' | 'pending' | 'cancelled' }))}
-                  className={`flex-1 flex flex-col items-center justify-center py-4 rounded-2xl border transition-all text-sm font-bold ${formData.status === status.id
-                    ? `${status.activeColor} text-white border-transparent shadow-lg scale-[1.02]`
-                    : `${status.baseBg} ${status.baseBorder} ${status.baseText} opacity-50 hover:opacity-100 hover:scale-[1.01]`
-                    } ${isReadOnly ? 'cursor-not-allowed' : ''}`}
-                >
-                  {status.label}
-                </button>
-              ))}
-            </div>
           </FormSection>
       </div>
     </div>

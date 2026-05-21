@@ -3,6 +3,9 @@
 
 export { default as PageHeader } from './PageHeader';
 export { default as DashboardMainTable } from './DashboardMainTable';
+export type { DashboardMainTableProps, ColumnDefinition } from './DashboardMainTable';
+export { default as FormTable } from './FormTable';
+export type { FormTableProps, ColumnDefinition as FormColumnDefinition } from './FormTable';
 export { default as SummaryCard } from './SummaryCard';
 export { default as FeatureCard } from './FeatureCard';    // ← Navigation/Hub card
 export { default as StatusBadge } from './StatusBadge';
