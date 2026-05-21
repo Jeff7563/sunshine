@@ -1,100 +1,70 @@
 import type {
 	BrandApiPayload,
-	BrandApiResponse,
 	BrandFormData,
 	BrandItem,
 } from '../types';
-import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
-import { MOCK_BRANDS } from '@/mocks/parameters';
-
-const mapBrandFromApi = (item: BrandApiResponse): BrandItem => ({
-	id: item.brand_id,
-	brand_id: item.brand_id,
-	brand_name: item.brand_name,
-	remark: item.remark ?? '',
-	isActive: item.is_active,
-	is_active: item.is_active,
-});
+import { pdProductBrandAPI } from '@/regionAPI/pd';
 
 const mapPayloadToApi = (form: BrandFormData, _categoryId: number): BrandApiPayload => ({
-	brand_name: form.brand_name,
+	name: form.brand_name,
+	code: '',
 	remark: form.remark,
 	is_active: form.is_active,
 });
 
 export const brandApi = {
 	getAll: async (): Promise<BrandItem[]> => {
-		try {
-			const res = await fetch(`${API_URL}/products/brands`, {
-				headers: getHeaders(),
-			});
-
-			if (!res.ok) {
-				throw new Error(await parseError(res, 'Failed to fetch product brands'));
-			}
-
-			const data = (await res.json()) as BrandApiResponse[];
-			return data.length > 0 ? data.map(mapBrandFromApi) : (MOCK_BRANDS as any);
-		} catch (error) {
-			console.warn('Backend unavailable, using MOCK_BRANDS');
-			return MOCK_BRANDS as any;
-		}
+		const data = await pdProductBrandAPI.listBrands();
+		return data.map((item) => ({
+			id: item.id,
+			brand_id: item.id,
+			brand_name: item.name,
+			remark: '',
+			isActive: true,
+			is_active: true,
+		}));
 	},
 
 	getById: async (id: number): Promise<BrandItem> => {
-		const res = await fetch(`${API_URL}/products/brands/${id}`, {
-			headers: getHeaders(),
-		});
-
-		if (!res.ok) {
-			throw new Error(await parseError(res, 'Failed to fetch product brand'));
-		}
-
-		const data = (await res.json()) as BrandApiResponse;
-		return mapBrandFromApi(data);
+		const row = await pdProductBrandAPI.getBrandById(id);
+		return {
+			id: row.id,
+			brand_id: row.id,
+			brand_name: row.name,
+			remark: '',
+			isActive: true,
+			is_active: true,
+		};
 	},
 
 	create: async (form: BrandFormData, categoryId: number): Promise<BrandItem> => {
 		const payload = mapPayloadToApi(form, categoryId);
-		const res = await fetch(`${API_URL}/products/brands`, {
-			method: 'POST',
-			headers: getHeaders(),
-			body: JSON.stringify(payload),
-		});
-
-		if (!res.ok) {
-			throw new Error(await parseError(res, 'Failed to create product brand'));
-		}
-
-		const data = (await res.json()) as BrandApiResponse;
-		return mapBrandFromApi(data);
+		const row = await pdProductBrandAPI.createBrand(payload);
+		return {
+			id: row.id,
+			brand_id: row.id,
+			brand_name: row.name,
+			remark: form.remark,
+			isActive: form.is_active,
+			is_active: form.is_active,
+		};
 	},
 
 	update: async (id: number, form: BrandFormData, categoryId: number): Promise<BrandItem> => {
 		const payload = mapPayloadToApi(form, categoryId);
-		const res = await fetch(`${API_URL}/products/brands/${id}`, {
-			method: 'PUT',
-			headers: getHeaders(),
-			body: JSON.stringify(payload),
-		});
-
-		if (!res.ok) {
-			throw new Error(await parseError(res, 'Failed to update product brand'));
-		}
-
-		const data = (await res.json()) as BrandApiResponse;
-		return mapBrandFromApi(data);
+		const row = await pdProductBrandAPI.updateBrand(id, payload);
+		return {
+			id: row.id,
+			brand_id: row.id,
+			brand_name: row.name,
+			remark: form.remark,
+			isActive: form.is_active,
+			is_active: form.is_active,
+		};
 	},
 
 	delete: async (id: number): Promise<void> => {
-		const res = await fetch(`${API_URL}/products/brands/${id}`, {
-			method: 'DELETE',
-			headers: getHeaders(),
-		});
-
-		if (!res.ok) {
-			throw new Error(await parseError(res, 'Failed to delete product brand'));
-		}
+		await pdProductBrandAPI.deleteBrand(id);
 	},
 };
 

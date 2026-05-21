@@ -10,12 +10,12 @@ import AppRoutes from './routes/appRoutes';
 function App() {
   return (
     <AlertProvider>
-      <AuthProvider>
-        <Router>
-          <AppRoutes />
-          <Toaster richColors position="top-right" />
-        </Router>
-      </AuthProvider>
+        <AuthProvider>
+          <Router>
+            <AppRoutes />
+            <Toaster richColors position="top-right" />
+          </Router>
+        </AuthProvider>
     </AlertProvider>
   );
 }
