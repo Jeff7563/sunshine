@@ -145,7 +145,7 @@ const IncomeRangesPage = () => {
     const to = Number(formData.income_to);
     const score = Number(formData.score);
 
-    if (!formData.income_group_code.trim()) {
+    if (!formData.income_group_code.toString().trim()) {
       Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสกลุ่มรายได้");
       return false;
     }
@@ -240,31 +240,6 @@ const IncomeRangesPage = () => {
       ?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const handleToggleActive = async (id: number, value: boolean) => {
-    const item = items.find((i) => i.id === id);
-    if (!item) return;
-
-    const payload: IncomeRangeFormData = {
-      income_group_code: item.income_group_code,
-      income_from: item.income_from,
-      income_to: item.income_to,
-      score: item.score,
-      is_active: value,
-    };
-
-    try {
-      const updated = await incomeRangeApi.update(id, payload);
-      setItems((prev) => prev.map((it) => (it.id === id ? updated : it)));
-      await Alert.success("อัพเดตสถานะ", "สถานะถูกอัพเดตเรียบร้อยแล้ว");
-    } catch (err) {
-      console.error("Error toggling active:", err);
-      await Alert.error(
-        "อัพเดตสถานะไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถอัพเดตสถานะได้",
-      );
-    }
-  };
-
   const handleDelete = async (id: number) => {
     const result = await Alert.confirmDelete(
       "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
@@ -309,7 +284,17 @@ const IncomeRangesPage = () => {
           }
           icon={TbCurrencyBaht}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+            <FormInput
+              label="รหัสกลุ่มรายได้"
+              placeholder="ระบุรหัสกลุ่มรายได้"
+              type="text"
+              value={formData.income_group_code}
+              onChange={(value) =>
+                setFormData({ ...formData, income_group_code: value })
+              }
+              required
+            />
             <FormInput
               label="รายได้ตั้งแต่ (บาท)"
               placeholder="ระบุรายได้เริ่มต้น"
@@ -340,7 +325,7 @@ const IncomeRangesPage = () => {
               }
               required
             />
-            <div className="flex items-center">
+            <div className="flex items-center h-full mt-6 md:mt-0">
               <IsActive
                 value={Boolean(formData.is_active ?? true)}
                 onChange={(v) => setFormData({ ...formData, is_active: v })}

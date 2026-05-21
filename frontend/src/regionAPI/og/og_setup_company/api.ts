@@ -10,6 +10,7 @@ interface BackendOgSetupCompany {
 	OgPhoneNumber?: string;
 	OgTaxId?: string;
 	OgEmail?: string;
+	is_active?: boolean;
 }
 
 const toOgSetupCompanyRecord = (item: BackendOgSetupCompany): OgSetupCompanyRecord => ({
@@ -20,6 +21,7 @@ const toOgSetupCompanyRecord = (item: BackendOgSetupCompany): OgSetupCompanyReco
 	phone_number: item.OgPhoneNumber ?? '',
 	tax_id: item.OgTaxId ?? '',
 	email: item.OgEmail ?? '',
+	is_active: item.is_active ?? true,
 });
 
 const toOgSetupCompanyBackendPayload = (payload: OgSetupCompanyUpsertPayload) => ({
@@ -29,6 +31,7 @@ const toOgSetupCompanyBackendPayload = (payload: OgSetupCompanyUpsertPayload) =>
 	OgPhoneNumber: payload.phone_number,
 	OgTaxId: payload.tax_id || '',
 	OgEmail: payload.email,
+	is_active: payload.is_active,
 });
 
 export const companySetupAPI = {

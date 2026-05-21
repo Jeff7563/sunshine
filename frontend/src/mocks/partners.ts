@@ -177,39 +177,6 @@ export const INITIAL_FINANCE_COMPANY_FORM = {
   fixYears: undefined,
 };
 
-export const MOCK_INSURANCE_COMPANIES_DETAIL = [
-  {
-    id: 1,
-    companyCode: 'INS001',
-    companyName: 'วิริยะประกันภัย',
-    address1: '123 ถนนรัชดาภิเษก',
-    address2: 'แขวงดินแดง เขตดินแดง กทม. 10400',
-    phone: '02-123-4567',
-    taxId: '1234567890123',
-    organizationType: 'head-office',
-    insuranceCommission: 5.0,
-    compulsoryInsuranceCommission: 3.0,
-    salesStaffCommission: 2.0,
-    compulsoryInsuranceSalesStaffCommission: 1.5,
-    is_active: true,
-  },
-];
-
-export const INITIAL_INSURANCE_COMPANY_FORM = {
-  companyCode: '',
-  companyName: '',
-  address1: '',
-  address2: '',
-  phone: '',
-  taxId: '',
-  organizationType: 'head-office',
-  insuranceCommission: 5.0,
-  compulsoryInsuranceCommission: 3.0,
-  salesStaffCommission: 2.0,
-  compulsoryInsuranceSalesStaffCommission: 1.5,
-  is_active: true,
-};
-
 export const MOCK_CUSTOMERS = [
   { id: 'CUST-001', name: 'สมชาย ใจดี', phone: '081-111-2222', address: 'กรุงเทพฯ' },
   { id: 'CUST-002', name: 'สมหญิง รักดี', phone: '082-222-3333', address: 'เชียงใหม่' },

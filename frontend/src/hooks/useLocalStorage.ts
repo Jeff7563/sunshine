@@ -20,10 +20,13 @@ export const useLocalStorage = <T>(
       }
 
       try {
-        return JSON.parse(item);
+        return JSON.parse(item) as T;
       } catch {
-        // Fallback to the raw string if JSON parsing fails (e.g. plain text tokens)
-        return item as unknown as T;
+        // Backward compatibility: some keys may be stored as raw strings.
+        if (typeof initialValue === 'string') {
+          return item as T;
+        }
+        throw new Error(`Invalid JSON value found for localStorage key: ${key}`);
       }
     } catch (error) {
       console.error(`Error loading ${key} from localStorage:`, error);
