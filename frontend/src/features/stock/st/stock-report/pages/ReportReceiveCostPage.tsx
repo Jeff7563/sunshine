@@ -4,22 +4,15 @@ import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbDownload, TbFolder } from 'react-icons/tb';
 import { useStockReceive } from '../../../pd/stock-receive/hooks/useStockReceive';
-import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useSetupWarehouse } from '../../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
-import { useSetupProduct } from '@/features/parameters/setup-product';
+import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupWarehouse as useStockWarehouse } from '../../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
+import { useSetupProduct as useMotorcycleCategories } from '@/features/parameters/setup-product';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
 import { usePagination } from '../../../hooks/usePagination';
 import { formatDate } from '../../../utils/formatDate';
 import type { Account } from '@/features/auth/types';
-<<<<<<< HEAD:frontend/src/features/stock/stock-report/pages/ReportReceiveCostPage.tsx
-import type { StockBranch } from '../../stock-branch/types';
-import type { StockWarehouse } from '../../stock-warehouse/types';
-import type { MotorcycleModel, MotorcycleColor } from '@/features/motorcycles/types';
-import { StockReceiveItem } from '../../stock-receive/types';
-=======
 import { StockReceiveItem } from '../../../pd/stock-receive/types';
->>>>>>> 44f17c4e4a49ce39adba1ae11a3165b483a92c4b:frontend/src/features/stock/st/stock-report/pages/ReportReceiveCostPage.tsx
 
 type SortOrder = 'by_receive_chassis' | 'by_date' | 'by_chassis' | 'by_brand_model';
 type StockStatusFilter = 'all' | 'new' | 'used';
@@ -123,14 +116,14 @@ const ReportReceiveCostPage = () => {
     <div className="flex flex-col group/field">
       <label className={labelCls}>{label}</label>
       <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
-        <input 
-          readOnly 
-          value={value} 
-          placeholder="-- ทั้งหมด --" 
-          onClick={onClick} 
-          className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent" 
+        <input
+          readOnly
+          value={value}
+          placeholder="-- ทั้งหมด --"
+          onClick={onClick}
+          className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent"
         />
-        <button 
+        <button
           onClick={onClick}
           className="px-4 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-colors"
         >
@@ -165,11 +158,11 @@ const ReportReceiveCostPage = () => {
           <button onClick={() => window.print()} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
             <TbPrinter size={18} className="text-gray-400" /> Print
           </button>
-          <button 
+          <button
             onClick={() => {
               setProcessedData(allVehicles);
               setShouldScroll(true);
-            }} 
+            }}
             className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all  shadow-xl shadow-orange-200/50"
           >
             <TbPlayerPlay size={18} /> ประมวลผลหน้าจอ
@@ -300,14 +293,13 @@ const ReportReceiveCostPage = () => {
                 { val: 'by_receive_chassis', label: 'ใบรับ, เลขตัวถัง' },
                 { val: 'by_date', label: 'วันที่ใบรับ' }
               ].map(({ val, label }) => (
-                <button 
-                  key={val} 
-                  onClick={() => setSortOrder(val as SortOrder)} 
-                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
-                    sortOrder === val 
-                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl' 
+                <button
+                  key={val}
+                  onClick={() => setSortOrder(val as SortOrder)}
+                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${sortOrder === val
+                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
                       : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
-                  }`}
+                    }`}
                 >
                   {sortOrder === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
                   {label}
@@ -325,14 +317,13 @@ const ReportReceiveCostPage = () => {
                 { val: 'new', label: 'รถใหม่' },
                 { val: 'used', label: 'รถเก่า' }
               ].map(({ val, label }) => (
-                <button 
-                  key={val} 
-                  onClick={() => setStockStatus(val as StockStatusFilter)} 
-                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
-                    stockStatus === val 
-                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl' 
+                <button
+                  key={val}
+                  onClick={() => setStockStatus(val as StockStatusFilter)}
+                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${stockStatus === val
+                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
                       : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
-                  }`}
+                    }`}
                 >
                   {stockStatus === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
                   {label}
@@ -349,14 +340,13 @@ const ReportReceiveCostPage = () => {
                 { val: 'horizontal', label: 'แนวนอน' },
                 { val: 'vertical', label: 'แนวตั้ง' }
               ].map(({ val, label }) => (
-                <button 
-                  key={val} 
-                  onClick={() => setPrintType(val as PrintType)} 
-                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
-                    printType === val 
-                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl' 
+                <button
+                  key={val}
+                  onClick={() => setPrintType(val as PrintType)}
+                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${printType === val
+                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
                       : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
-                  }`}
+                    }`}
                 >
                   {printType === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
                   {label}
@@ -370,14 +360,13 @@ const ReportReceiveCostPage = () => {
             <label className="text-base font-semibold text-gray-700 ml-1">ตัวกรองแหล่งที่มา</label>
             <div className="grid grid-cols-1 gap-2">
               {sourceFrcOptions.map(({ val, label }) => (
-                <button 
-                  key={val} 
-                  onClick={() => setSourceFrc(val)} 
-                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
-                    sourceFrc === val 
-                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl' 
+                <button
+                  key={val}
+                  onClick={() => setSourceFrc(val)}
+                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${sourceFrc === val
+                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
                       : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
-                  }`}
+                    }`}
                 >
                   {sourceFrc === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
                   {label}

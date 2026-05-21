@@ -1,21 +1,13 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { useStockCost } from '../hooks/useStockCost';
-<<<<<<< HEAD:frontend/src/features/stock/stock-cost/hooks/useStockCostForm.ts
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
-=======
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
->>>>>>> 44f17c4e4a49ce39adba1ae11a3165b483a92c4b:frontend/src/features/stock/pd/stock-cost/hooks/useStockCostForm.ts
 import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
 import { useStockReceive } from '@/features/stock/pd/stock-receive';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
-<<<<<<< HEAD:frontend/src/features/stock/stock-cost/hooks/useStockCostForm.ts
-import { MOCK_CREDITORS as UI_CREDITORS, MOCK_STAFF as UI_STAFF } from '@/mocks';
-=======
 import { MOCK_CREDITORS as UI_CREDITORS } from '@/mocks/partners';
 import { MOCK_STAFF as UI_STAFF } from '@/mocks/organization';
->>>>>>> 44f17c4e4a49ce39adba1ae11a3165b483a92c4b:frontend/src/features/stock/pd/stock-cost/hooks/useStockCostForm.ts
 import type { StockCostItem, StockCostFormData, CostVehicleFormData, CostVehicleItem } from '../types';
 
 const emptyCostForm: StockCostFormData = {

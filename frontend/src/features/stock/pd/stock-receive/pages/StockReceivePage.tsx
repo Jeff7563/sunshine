@@ -1,27 +1,17 @@
-import { useState, useEffect } from 'react';
+﻿import { useState, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
 
-<<<<<<< HEAD:frontend/src/features/stock/stock-receive/pages/StockReceivePage.tsx
-import { TbBuildingWarehouse, TbFileDescription, TbReceiptTax, TbCalendarSearch, TbBan } from 'react-icons/tb';
-import { VoidInformationBanner } from '../../components';
-import { ScrollToTop, StickyFormHeader, InquiryButton, SummaryCard, SearchBar, DashboardMainTable, ActionSpeedDial } from '@/components';
-import { formatDate } from '../../utils/formatDate';
-=======
 import { TbBuildingWarehouse, TbFileDescription, TbReceiptTax } from 'react-icons/tb';
 import { VoidInformationBanner } from '@/features/stock/components';
 import { ScrollToTop, StickyFormHeader, InquiryButton, ActionSpeedDial } from '@/components';
 import { formatDate } from '@/features/stock/utils/formatDate';
->>>>>>> 44f17c4e4a49ce39adba1ae11a3165b483a92c4b:frontend/src/features/stock/pd/stock-receive/pages/StockReceivePage.tsx
 import ReceiveTabContent from '../components/ReceiveTabContent';
 import VehicleTabContent from '../components/VehicleTabContent';
 import ReceiveLookupModals from '../components/ReceiveLookupModals';
 import RetroactiveTaxInvoiceContent from '../components/RetroactiveTaxInvoiceContent';
 import ReceiveDashboard from '../components/ReceiveDashboard';
 import { useStockReceiveForm } from '../hooks/useStockReceiveForm';
-<<<<<<< HEAD:frontend/src/features/stock/stock-receive/pages/StockReceivePage.tsx
-=======
 import type { BranchItem, WarehouseItem } from '@/features/stock/types';
->>>>>>> 44f17c4e4a49ce39adba1ae11a3165b483a92c4b:frontend/src/features/stock/pd/stock-receive/pages/StockReceivePage.tsx
 import type { ReceiveVehicleItem, StockReceiveItem } from '../types';
 
 const StockReceivePage = () => {
@@ -57,7 +47,7 @@ const StockReceivePage = () => {
       return;
     }
 
-    Alert.confirm('เริ่มรายการใหม่?', 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด').then((result) => {
+    Alert.confirm('เน€เธฃเธดเนเธกเธฃเธฒเธขเธเธฒเธฃเนเธซเธกเน?', 'เธเนเธญเธกเธนเธฅเธ—เธตเนเธเธดเธกเธเนเธเนเธฒเธเนเธงเนเธเธฐเธ–เธนเธเธฅเนเธฒเธเธ—เธฑเนเธเธซเธกเธ”').then((result) => {
       if (result.isConfirmed) reset();
     });
   };
@@ -71,7 +61,7 @@ const StockReceivePage = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
-  const productTypes = ['รถใหม่', 'รถมือสอง'];
+  const productTypes = ['เธฃเธ–เนเธซเธกเน', 'เธฃเธ–เธกเธทเธญเธชเธญเธ'];
   const activeBranches = branches.filter((b) => b.is_active);
   const activeWarehouses = warehouses.filter((w) => w.is_active && (formData.branch_id === 0 || w.branch_id === formData.branch_id));
 
@@ -83,9 +73,9 @@ const StockReceivePage = () => {
   }));
 
   const UI_CREDITORS = [
-    { supplier_id: 'CRD-001', creditor_name: 'บริษัท ไทยฮอนด้า จำกัด' },
-    { supplier_id: 'CRD-002', creditor_name: 'บริษัท ไทยยามาฮ่ามอเตอร์ จำกัด' },
-    { supplier_id: 'CRD-003', creditor_name: 'บริษัท คาวาซากิ มอเตอร์ เอ็นเตอร์ไพรส์ (ประเทศไทย) จำกัด' },
+    { supplier_id: 'CRD-001', creditor_name: 'เธเธฃเธดเธฉเธฑเธ— เนเธ—เธขเธฎเธญเธเธ”เนเธฒ เธเธณเธเธฑเธ”' },
+    { supplier_id: 'CRD-002', creditor_name: 'เธเธฃเธดเธฉเธฑเธ— เนเธ—เธขเธขเธฒเธกเธฒเธฎเนเธฒเธกเธญเน€เธ•เธญเธฃเน เธเธณเธเธฑเธ”' },
+    { supplier_id: 'CRD-003', creditor_name: 'เธเธฃเธดเธฉเธฑเธ— เธเธฒเธงเธฒเธเธฒเธเธด เธกเธญเน€เธ•เธญเธฃเน เน€เธญเนเธเน€เธ•เธญเธฃเนเนเธเธฃเธชเน (เธเธฃเธฐเน€เธ—เธจเนเธ—เธข) เธเธณเธเธฑเธ”' },
   ];
 
   const creditorOptions = Array.from(
@@ -105,7 +95,7 @@ const StockReceivePage = () => {
     ...item,
     transfer_no: item.delivery_no,
     receive_date_display: formatDate(item.receive_date),
-    vehicle_count_display: `${item.vehicles?.length || 0} คัน`,
+    vehicle_count_display: `${item.vehicles?.length || 0} เธเธฑเธ`,
   }));
 
   const paginatedItems = filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
@@ -131,9 +121,9 @@ const StockReceivePage = () => {
   const statusBadge = (status: string) => {
     const base = "px-3 py-1 rounded-full text-sm font-semibold uppercase tracking-widest shadow-sm border whitespace-nowrap";
     switch (status) {
-      case 'received': return <span className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200`}>✓ รับสินค้าแล้ว</span>;
-      case 'pending': return <span className={`${base} bg-amber-50 text-amber-600 border-amber-200`}>◷ รอดำเนินการ</span>;
-      case 'cancelled': return <span className={`${base} bg-red-50 text-red-500 border-red-200`}>✕ ยกเลิกรายการ</span>;
+      case 'received': return <span className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200`}>โ“ เธฃเธฑเธเธชเธดเธเธเนเธฒเนเธฅเนเธง</span>;
+      case 'pending': return <span className={`${base} bg-amber-50 text-amber-600 border-amber-200`}>โ—ท เธฃเธญเธ”เธณเน€เธเธดเธเธเธฒเธฃ</span>;
+      case 'cancelled': return <span className={`${base} bg-red-50 text-red-500 border-red-200`}>โ• เธขเธเน€เธฅเธดเธเธฃเธฒเธขเธเธฒเธฃ</span>;
       default: return null;
     }
   };
@@ -166,7 +156,7 @@ const StockReceivePage = () => {
     return () => window.removeEventListener('pathname-click', handleNavClick);
   }, [setIsFormOpen, setIsRetroModalOpen, resetForm]);
 
-  // 🔄 REFRESH: เมื่อปิดหน้าจอใบกำกับภาษีย้อนหลัง ให้ดึงข้อมูลใหม่เพื่อไม่ให้ข้อมูลในตาราง Dashboard สับสน/Stale
+  // ๐” REFRESH: เน€เธกเธทเนเธญเธเธดเธ”เธซเธเนเธฒเธเธญเนเธเธเธณเธเธฑเธเธ เธฒเธฉเธตเธขเนเธญเธเธซเธฅเธฑเธ เนเธซเนเธ”เธถเธเธเนเธญเธกเธนเธฅเนเธซเธกเนเน€เธเธทเนเธญเนเธกเนเนเธซเนเธเนเธญเธกเธนเธฅเนเธเธ•เธฒเธฃเธฒเธ Dashboard เธชเธฑเธเธชเธ/Stale
   useEffect(() => {
     if (!isRetroModalOpen) {
       fetchItems(statusFilter);
@@ -182,7 +172,7 @@ const StockReceivePage = () => {
           <div>
             <div className="flex flex-col h-full bg-white">
               <StickyFormHeader
-                title="บันทึกรับรถเข้าสต็อก"
+                title="เธเธฑเธเธ—เธถเธเธฃเธฑเธเธฃเธ–เน€เธเนเธฒเธชเธ•เนเธญเธ"
                 icon={TbBuildingWarehouse}
                 breadcrumbs={[{ label: 'Stock' }, { label: 'Receive' }, { label: 'Form', active: true }]}
                 onBack={() => { resetForm(); setIsFormOpen(false); }}
@@ -193,17 +183,17 @@ const StockReceivePage = () => {
                 recordDate={formatMetaDate(formData.created_date) || '-'}
                 docNo={formData.receive_id || '--'}
                 docLabel="Receive ID"
-                saveLabel="บันทึกข้อมูล"
+                saveLabel="เธเธฑเธเธ—เธถเธเธเนเธญเธกเธนเธฅ"
                 leftActions={
                   <InquiryButton
-                    title="สอบถามใบรับรถเข้าสต็อก"
+                    title="เธชเธญเธเธ–เธฒเธกเนเธเธฃเธฑเธเธฃเธ–เน€เธเนเธฒเธชเธ•เนเธญเธ"
                     columns={[
-                      { key: 'receive_id', label: 'เลขที่ใบรับ' },
-                      { key: 'transfer_no', label: 'เลขที่แจ้งย้าย' },
-                      { key: 'receive_date_display', label: 'วันที่รับ' },
-                      { key: 'creditor_name', label: 'รายชื่อผู้จำหน่าย' },
-                      { key: 'delivery_no', label: 'เลขที่ใบส่ง' },
-                      { key: 'vehicle_count_display', label: 'จำนวนรถ' },
+                      { key: 'receive_id', label: 'เน€เธฅเธเธ—เธตเนเนเธเธฃเธฑเธ' },
+                      { key: 'transfer_no', label: 'เน€เธฅเธเธ—เธตเนเนเธเนเธเธขเนเธฒเธข' },
+                      { key: 'receive_date_display', label: 'เธงเธฑเธเธ—เธตเนเธฃเธฑเธ' },
+                      { key: 'creditor_name', label: 'เธฃเธฒเธขเธเธทเนเธญเธเธนเนเธเธณเธซเธเนเธฒเธข' },
+                      { key: 'delivery_no', label: 'เน€เธฅเธเธ—เธตเนเนเธเธชเนเธ' },
+                      { key: 'vehicle_count_display', label: 'เธเธณเธเธงเธเธฃเธ–' },
                     ]}
                     data={inquiryRows}
                     selectedRowId={selectedReceiveId}
@@ -221,7 +211,7 @@ const StockReceivePage = () => {
                 >
                   <div className="flex items-center gap-2">
                     <TbBuildingWarehouse size={18} />
-                    ข้อมูลบิลรับสินค้า
+                    เธเนเธญเธกเธนเธฅเธเธดเธฅเธฃเธฑเธเธชเธดเธเธเนเธฒ
                   </div>
                 </button>
                 <button
@@ -231,7 +221,7 @@ const StockReceivePage = () => {
                 >
                   <div className="flex items-center gap-2">
                     <TbFileDescription size={18} />
-                    รายการเลขถังมวลรถ
+                    เธฃเธฒเธขเธเธฒเธฃเน€เธฅเธเธ–เธฑเธเธกเธงเธฅเธฃเธ–
                     {vehicleList.length > 0 && (
                       <span className="bg-gray-100 text-gray-500 rounded text-sm font-semibold px-1.5 py-0.5 ml-1">
                         {vehicleList.length}
@@ -248,7 +238,7 @@ const StockReceivePage = () => {
               </div>
 
               <div className="flex-1 min-h-0 bg-gray-50/30 p-8">
-                {/* ── Void Information Banner (Global for all tabs) ── */}
+                {/* โ”€โ”€ Void Information Banner (Global for all tabs) โ”€โ”€ */}
                 {formData.status === 'cancelled' && (
                   <VoidInformationBanner
                     reason={formData.cancel_reason}
@@ -316,7 +306,7 @@ const StockReceivePage = () => {
           <div>
             <div className="bg-white">
               <StickyFormHeader
-                title="ใบกำกับภาษีย้อนหลัง"
+                title="เนเธเธเธณเธเธฑเธเธ เธฒเธฉเธตเธขเนเธญเธเธซเธฅเธฑเธ"
                 icon={TbReceiptTax}
                 breadcrumbs={[{ label: 'Stock' }, { label: 'Receive' }, { label: 'Retroactive' }]}
                 onBack={() => setIsRetroModalOpen(false)}
@@ -326,7 +316,7 @@ const StockReceivePage = () => {
                 recordDate={formatDate(new Date())}
                 docNo="--"
                 docLabel="Doc No."
-                saveLabel="บันทึก"
+                saveLabel="เธเธฑเธเธ—เธถเธ"
               />
               <div className="p-8">
                 <RetroactiveTaxInvoiceContent />
@@ -346,13 +336,9 @@ const StockReceivePage = () => {
             searchTerm={searchTerm}
             setSearchTerm={setSearchTerm}
             statusFilter={statusFilter}
-<<<<<<< HEAD:frontend/src/features/stock/stock-receive/pages/StockReceivePage.tsx
-            setStatusFilter={setStatusFilter}
-=======
             setStatusFilter={setStatusFilter as any}
             dateFilterVal={dateFilterVal}
             setDateFilterVal={setDateFilterVal}
->>>>>>> 44f17c4e4a49ce39adba1ae11a3165b483a92c4b:frontend/src/features/stock/pd/stock-receive/pages/StockReceivePage.tsx
             currentPage={currentPage}
             setCurrentPage={setCurrentPage}
             pageSize={pageSize}
@@ -393,7 +379,7 @@ const StockReceivePage = () => {
         actions={['print_form']} 
         onAction={(action: string) => {
           if (action === 'print_form') {
-            Alert.info('กำลังพิมพ์เอกสาร...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');
+            Alert.info('เธเธณเธฅเธฑเธเธเธดเธกเธเนเน€เธญเธเธชเธฒเธฃ...', 'เธฃเธฐเธเธเธเธณเธฅเธฑเธเน€เธ•เธฃเธตเธขเธกเนเธเธฅเนเน€เธเธทเนเธญเธ”เธฒเธงเธเนเนเธซเธฅเธ”');
           }
         }} 
         onNew={handleNew} 

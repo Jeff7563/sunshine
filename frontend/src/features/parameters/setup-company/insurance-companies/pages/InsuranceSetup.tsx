@@ -398,7 +398,6 @@ const InsuranceSetup = () => {
               ยกเลิก
             </button>
           </div>
-        </div>
       </FormSection>
       )}
 

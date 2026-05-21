@@ -1,19 +1,14 @@
-<<<<<<< HEAD:frontend/src/features/stock/stock-repair/types.ts
-import type { MotorcycleBase } from '../stock-transfer/types';
-import type { StockBranch } from '../stock-branch/types';
-=======
-import type { MotorcycleBase } from '../../tf/stock-transfer/types';
+﻿import type { MotorcycleBase } from '../../tf/stock-transfer/types';
 import type { BranchItem } from '../../types';
->>>>>>> 44f17c4e4a49ce39adba1ae11a3165b483a92c4b:frontend/src/features/stock/st/stock-repair/types.ts
 
 /**
- * 🛠️ REPAIR TYPES
+ * ๐ ๏ธ REPAIR TYPES
  */
 export type RepairStatus = 'pending' | 'repairing' | 'completed' | 'cancelled';
 export type VehicleGrade = 'A+' | 'A' | 'B' | 'C' | 'N/A';
 
 /**
- * 🛠️ REPAIR LINE ITEM
+ * ๐ ๏ธ REPAIR LINE ITEM
  */
 export interface RepairLineItem {
   id: number;
@@ -25,12 +20,12 @@ export interface RepairLineItem {
 }
 
 /**
- * 🏍️ REPAIR JOB DOCUMENT
+ * ๐๏ธ REPAIR JOB DOCUMENT
  */
 export interface StockRepairItem extends MotorcycleBase {
   id: number;
-  record_no: string;      // เลขที่บันทึก (Manual Key-in)
-  job_no: string;         // เลขที่ JOB (Auto-run)
+  record_no: string;      // เน€เธฅเธเธ—เธตเนเธเธฑเธเธ—เธถเธ (Manual Key-in)
+  job_no: string;         // เน€เธฅเธเธ—เธตเน JOB (Auto-run)
   license_plate?: string;
   sub_model?: string;
   
@@ -41,7 +36,7 @@ export interface StockRepairItem extends MotorcycleBase {
   
   vat_rate: number;
   current_status: RepairStatus;
-  vehicle_grade?: VehicleGrade;   // เกรดรถหลังซ่อม
+  vehicle_grade?: VehicleGrade;   // เน€เธเธฃเธ”เธฃเธ–เธซเธฅเธฑเธเธเนเธญเธก
   
   repair_items: RepairLineItem[];
   
@@ -53,13 +48,13 @@ export interface StockRepairItem extends MotorcycleBase {
 }
 
 /**
- * 🔄 FORM DATA TYPES
+ * ๐” FORM DATA TYPES
  */
 export type StockRepairFormData = Omit<StockRepairItem, 'id' | 'repair_items'>;
 export type RepairLineFormData = Omit<RepairLineItem, 'id'>;
 
 /**
- * 🔐 AUTH TYPES
+ * ๐” AUTH TYPES
  */
 export interface AuthAccount {
   acc_user?: string;

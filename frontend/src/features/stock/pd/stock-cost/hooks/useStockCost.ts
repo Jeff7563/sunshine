@@ -1,24 +1,15 @@
-import { useState, useCallback } from 'react';
-import { useLocalStorage } from '../../../../hooks/useLocalStorage';
+﻿import { useState, useCallback } from 'react';
+import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-<<<<<<< HEAD:frontend/src/features/stock/stock-cost/hooks/useStockCost.ts
-import type { StockCostItem, StockCostFormData, CostVehicleFormData, CostVehicleItem } from '../types';
-
-let nextVehicleId = 100;
-
-import { MOCK_COST_ITEMS } from '@/mocks/stockData';
-import { useVehicleMaster } from '../../hooks/useVehicleMaster';
-=======
 import type { StockCostItem, StockCostFormData, CostVehicleFormData } from '../types';
 import { stockCostApi } from '../services/costApi';
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
->>>>>>> 44f17c4e4a49ce39adba1ae11a3165b483a92c4b:frontend/src/features/stock/pd/stock-cost/hooks/useStockCost.ts
 
 export const useStockCost = () => {
   const { account } = useAuth()!;
   const [storedItems, setStoredItems] = useLocalStorage<StockCostItem[]>('stock-costs-v2', MOCK_COST_ITEMS);
-  
-  // 📑 Pagination State
+
+  // ๐“‘ Pagination State
   const [pagination, setPagination] = useState({
     data: [] as StockCostItem[],
     total: 0,
@@ -32,7 +23,7 @@ export const useStockCost = () => {
   const { updateCost } = useVehicleMaster();
 
   /**
-   * 📡 Fetch Items (Simulated Server-side Pagination)
+   * ๐“ก Fetch Items (Simulated Server-side Pagination)
    */
   const fetchItems = useCallback(async (status?: string, page = 1, limit = 10) => {
     setLoading(true);
@@ -56,7 +47,7 @@ export const useStockCost = () => {
         pageSize: limit
       });
     } catch (err) {
-      setError('ไม่สามารถโหลดข้อมูลได้');
+      setError('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เนเธซเธฅเธ”เธเนเธญเธกเธนเธฅเนเธ”เน');
     } finally {
       setLoading(false);
     }
@@ -88,10 +79,10 @@ export const useStockCost = () => {
         created_date: new Date().toISOString(),
       };
       setStoredItems((prev) => [...prev, newItem]);
-      Alert.success('บันทึกต้นทุนเรียบร้อย');
+      Alert.success('เธเธฑเธเธ—เธถเธเธ•เนเธเธ—เธธเธเน€เธฃเธตเธขเธเธฃเนเธญเธข');
       return newItem;
     } catch (err) {
-      Alert.error('บันทึกต้นทุนไม่สำเร็จ');
+      Alert.error('เธเธฑเธเธ—เธถเธเธ•เนเธเธ—เธธเธเนเธกเนเธชเธณเน€เธฃเนเธ');
       throw err;
     } finally {
       setLoading(false);
@@ -113,9 +104,9 @@ export const useStockCost = () => {
         });
         return { ...item, ...data, vehicles, amount_before_tax: amountBeforeTax, vat_amount: vatAmount, total_amount_inc_tax: amountBeforeTax + vatAmount };
       }));
-      Alert.success('แก้ไขข้อมูลสำเร็จ');
+      Alert.success('เนเธเนเนเธเธเนเธญเธกเธนเธฅเธชเธณเน€เธฃเนเธ');
     } catch (err) {
-      Alert.error('ไม่สามารถแก้ไขได้');
+      Alert.error('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เนเธเนเนเธเนเธ”เน');
     } finally {
       setLoading(false);
     }
@@ -127,17 +118,17 @@ export const useStockCost = () => {
       await new Promise(resolve => setTimeout(resolve, 600));
       setStoredItems((prev) => prev.map((item) => {
         if (item.id !== id) return item;
-        return { 
-          ...item, 
-          status: 'cancelled', 
-          cancel_reason: reason, 
+        return {
+          ...item,
+          status: 'cancelled',
+          cancel_reason: reason,
           cancelled_by: account?.acc_user || 'system',
           cancelled_date: new Date().toISOString()
         };
       }));
-      Alert.success('ยกเลิกเอกสารต้นทุนเรียบร้อย');
+      Alert.success('เธขเธเน€เธฅเธดเธเน€เธญเธเธชเธฒเธฃเธ•เนเธเธ—เธธเธเน€เธฃเธตเธขเธเธฃเนเธญเธข');
     } catch (err) {
-      Alert.error('ไม่สามารถยกเลิกได้');
+      Alert.error('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธขเธเน€เธฅเธดเธเนเธ”เน');
     } finally {
       setLoading(false);
     }
@@ -145,19 +136,19 @@ export const useStockCost = () => {
 
   const deleteItem = useCallback((id: number) => {
     setStoredItems((prev) => prev.filter((item) => item.id !== id));
-    Alert.success('ลบรายการต้นทุนสำเร็จ');
+    Alert.success('เธฅเธเธฃเธฒเธขเธเธฒเธฃเธ•เนเธเธ—เธธเธเธชเธณเน€เธฃเนเธ');
   }, [setStoredItems]);
 
-  return { 
-    items: pagination.data, 
+  return {
+    items: pagination.data,
     pagination,
-    loading, 
-    error, 
-    clearError, 
+    loading,
+    error,
+    clearError,
     fetchItems,
-    addItem, 
-    updateItem, 
-    deleteItem, 
-    requestCancel 
+    addItem,
+    updateItem,
+    deleteItem,
+    requestCancel
   };
 };

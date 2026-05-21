@@ -4,16 +4,11 @@ import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbDownload, TbFolder } from 'react-icons/tb';
 import { useStockTransfer } from '../../../tf/stock-transfer/hooks/useStockTransfer';
-import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
 import type { Account } from '@/features/auth/types';
-<<<<<<< HEAD:frontend/src/features/stock/stock-report/pages/ReportInTransitPage.tsx
-import type { StockBranch } from '../../stock-branch/types';
-import { StockTransferItem, TransferVehicle } from '../../stock-transfer/types';
-=======
 import { StockTransferItem, TransferVehicle } from '../../../tf/stock-transfer/types';
->>>>>>> 44f17c4e4a49ce39adba1ae11a3165b483a92c4b:frontend/src/features/stock/st/stock-report/pages/ReportInTransitPage.tsx
 
 type PrintType = 'horizontal' | 'vertical';
 
@@ -24,13 +19,8 @@ interface InTransitVehicle extends TransferVehicle {
   to_branch_name: string;
   status: string;
 }
-<<<<<<< HEAD:frontend/src/features/stock/stock-report/pages/ReportInTransitPage.tsx
-=======
 import { stockReportApi } from '../services/reportApi';
 import { createAuditEntry } from '../../../utils/auditLogger';
-
-// ... (other types)
->>>>>>> 44f17c4e4a49ce39adba1ae11a3165b483a92c4b:frontend/src/features/stock/st/stock-report/pages/ReportInTransitPage.tsx
 
 const ReportInTransitPage = () => {
   const navigate = useNavigate();
@@ -97,14 +87,14 @@ const ReportInTransitPage = () => {
     <div className="flex flex-col group/field">
       <label className={labelCls}>{label}</label>
       <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
-        <input 
-          readOnly 
-          value={value} 
-          placeholder="-- ทั้งหมด --" 
-          onClick={onClick} 
-          className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent" 
+        <input
+          readOnly
+          value={value}
+          placeholder="-- ทั้งหมด --"
+          onClick={onClick}
+          className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent"
         />
-        <button 
+        <button
           onClick={onClick}
           className="px-4 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-colors"
         >
@@ -134,12 +124,12 @@ const ReportInTransitPage = () => {
           <button onClick={() => window.print()} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
             <TbPrinter size={18} className="text-gray-400" /> Print
           </button>
-          <button 
+          <button
             onClick={() => {
               setProcessedData(inTransitVehicles);
               setShowResults(true);
               setShouldScroll(true);
-            }} 
+            }}
             className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all  shadow-xl shadow-orange-200/50"
           >
             <TbPlayerPlay size={18} /> ประมวลผลหน้าจอ
@@ -151,7 +141,7 @@ const ReportInTransitPage = () => {
       <div className="flex-1 flex gap-0 overflow-hidden">
         {/* Left: Form */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 space-y-5 border-r border-gray-100">
-          
+
           <div className="grid grid-cols-2 gap-5">
             {/* Row 1 */}
             <LookupInput label="จากสาขา" value={filters.from_branch_name} onClick={() => setModal('from_branch', true)} />
@@ -240,7 +230,7 @@ const ReportInTransitPage = () => {
         {/* Right: Filter Panel */}
         <div className="w-[280px] shrink-0 overflow-y-auto p-6 space-y-6 bg-white border-l border-gray-100">
           <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><h3 className="text-[14px] font-bold text-gray-700">ตัวกรองข้อมูล</h3></div>
-          
+
           {/* การวางแนว */}
           <div className="space-y-3">
             <label className="text-base font-semibold text-gray-700 ml-1">การวางแนวพิมพ์</label>
@@ -249,14 +239,13 @@ const ReportInTransitPage = () => {
                 { val: 'horizontal', label: 'แนวนอน' },
                 { val: 'vertical', label: 'แนวตั้ง' }
               ].map(({ val, label }) => (
-                <button 
-                  key={val} 
-                  onClick={() => setPrintType(val as PrintType)} 
-                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
-                    printType === val 
-                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl' 
+                <button
+                  key={val}
+                  onClick={() => setPrintType(val as PrintType)}
+                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${printType === val
+                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
                       : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
-                  }`}
+                    }`}
                 >
                   {printType === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
                   {label}
@@ -264,12 +253,12 @@ const ReportInTransitPage = () => {
               ))}
             </div>
           </div>
-          
+
           <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
             <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><span className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</span></div>
             <p className="text-[13px] font-bold text-gray-800">{userName}</p>
           </div>
-          
+
           {processedData.length > 0 && (
             <div className="space-y-3">
               <label className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">สรุปข้อมูล</label>

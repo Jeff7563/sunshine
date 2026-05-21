@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+﻿import { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbBuildingWarehouse, TbFileDescription } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
@@ -28,10 +28,10 @@ const emptyForm: TransferWarehouseFormData = {
 };
 
 const MASTER_VEHICLES: TransferWarehouseVehicle[] = [
-  { id: 101, brand: 'Honda', model_desc: 'PCX 160cc', color: 'WHITE-GOLD', type_code: 'Standard', engine_size: '160', chassis_no: 'MLH-KF12-000101', condition: 'รถใหม่', from_warehouse_id: 1, transfer_status: 'PS' },
-  { id: 102, brand: 'Honda', model_desc: 'Wave 125i', color: 'BLUE/BLACK', type_code: 'Cast wheel', engine_size: '125', chassis_no: 'MLH-JA56-000202', condition: 'รถใหม่', from_warehouse_id: 1, transfer_status: 'PS' },
-  { id: 103, brand: 'Honda', model_desc: 'Giorno+', color: 'YELLOW', type_code: 'ABS', engine_size: '125', chassis_no: 'MLH-GK01-000303', condition: 'มือสอง', from_warehouse_id: 1, transfer_status: 'PS' },
-  { id: 104, brand: 'Honda', model_desc: 'ADV 160', color: 'RED', type_code: 'ABS', engine_size: '160', chassis_no: 'MLH-ADV66-000999', condition: 'รถใหม่', from_warehouse_id: 2, transfer_status: 'PS' },
+  { id: 101, brand: 'Honda', model_desc: 'PCX 160cc', color: 'WHITE-GOLD', type_code: 'Standard', engine_size: '160', chassis_no: 'MLH-KF12-000101', condition: 'เธฃเธ–เนเธซเธกเน', from_warehouse_id: 1, transfer_status: 'PS' },
+  { id: 102, brand: 'Honda', model_desc: 'Wave 125i', color: 'BLUE/BLACK', type_code: 'Cast wheel', engine_size: '125', chassis_no: 'MLH-JA56-000202', condition: 'เธฃเธ–เนเธซเธกเน', from_warehouse_id: 1, transfer_status: 'PS' },
+  { id: 103, brand: 'Honda', model_desc: 'Giorno+', color: 'YELLOW', type_code: 'ABS', engine_size: '125', chassis_no: 'MLH-GK01-000303', condition: 'เธกเธทเธญเธชเธญเธ', from_warehouse_id: 1, transfer_status: 'PS' },
+  { id: 104, brand: 'Honda', model_desc: 'ADV 160', color: 'RED', type_code: 'ABS', engine_size: '160', chassis_no: 'MLH-ADV66-000999', condition: 'เธฃเธ–เนเธซเธกเน', from_warehouse_id: 2, transfer_status: 'PS' },
 ];
 
 const formatMetaDate = (dateStr?: string) => {
@@ -82,7 +82,7 @@ const TransferWarehousePage = () => {
           const vehicleInDoc = item.vehicles?.find(iv => iv.id === v.id);
           if (vehicleInDoc) {
             if (item.status === 'pending' || item.status === 'approved') {
-              currentStatus = 'รอโอนย้าย';
+              currentStatus = 'เธฃเธญเนเธญเธเธขเนเธฒเธข';
             } else if (item.status === 'completed') {
               currentWarehouse = item.to_warehouse_id;
               currentStatus = 'PS';
@@ -103,7 +103,7 @@ const TransferWarehousePage = () => {
     }
   }, [formData.from_warehouse_id, savedItems, setSourceVehicles, setTargetVehicles]);
 
-  // Sequential ID logic — ใช้ระบบกลาง useDocumentGenerator
+  // Sequential ID logic โ€” เนเธเนเธฃเธฐเธเธเธเธฅเธฒเธ useDocumentGenerator
   useEffect(() => {
     if (!formData.transfer_no) {
       const fromBranch = (branches || []).find(b => b.id === formData.from_branch_id);
@@ -125,15 +125,15 @@ const TransferWarehousePage = () => {
 
   const handleSubmit = async () => {
     if (!formData.transfer_no || !formData.from_branch_id || !formData.from_warehouse_id || !formData.to_warehouse_id) {
-      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุคลังต้นทางและปลายทางให้เรียบร้อย');
+      Alert.warning('เธเนเธญเธกเธนเธฅเนเธกเนเธเธฃเธเธ–เนเธงเธ', 'เธเธฃเธธเธ“เธฒเธฃเธฐเธเธธเธเธฅเธฑเธเธ•เนเธเธ—เธฒเธเนเธฅเธฐเธเธฅเธฒเธขเธ—เธฒเธเนเธซเนเน€เธฃเธตเธขเธเธฃเนเธญเธข');
       return;
     }
     if (formData.from_warehouse_id === formData.to_warehouse_id) {
-      Alert.warning('คลังซ้ำกัน', 'คลังต้นทางและคลังปลายทางต้องไม่เป็นคลังเดียวกัน');
+      Alert.warning('เธเธฅเธฑเธเธเนเธณเธเธฑเธ', 'เธเธฅเธฑเธเธ•เนเธเธ—เธฒเธเนเธฅเธฐเธเธฅเธฑเธเธเธฅเธฒเธขเธ—เธฒเธเธ•เนเธญเธเนเธกเนเน€เธเนเธเธเธฅเธฑเธเน€เธ”เธตเธขเธงเธเธฑเธ');
       return;
     }
     if (targetVehicles.length === 0) {
-      Alert.warning('ยังไม่ได้เลือกรถ', 'กรุณาเลือกรถอย่างน้อย 1 คันเพื่อทำการโอน');
+      Alert.warning('เธขเธฑเธเนเธกเนเนเธ”เนเน€เธฅเธทเธญเธเธฃเธ–', 'เธเธฃเธธเธ“เธฒเน€เธฅเธทเธญเธเธฃเธ–เธญเธขเนเธฒเธเธเนเธญเธข 1 เธเธฑเธเน€เธเธทเนเธญเธ—เธณเธเธฒเธฃเนเธญเธ');
       return;
     }
 
@@ -149,48 +149,38 @@ const TransferWarehousePage = () => {
       status: 'completed' 
     }, 'warehouse');
 
-    Alert.success('บันทึกโอนคลังสำเร็จ');
+    Alert.success('เธเธฑเธเธ—เธถเธเนเธญเธเธเธฅเธฑเธเธชเธณเน€เธฃเนเธ');
     navigate('/stock/transfer');
   };
 
-<<<<<<< HEAD:frontend/src/features/stock/stock-transfer/pages/TransferWarehousePage.tsx
-  const activeBranches = branches.filter(b => b.is_active);
-  const branchWarehouses = warehouses.filter(w => w.is_active && (formData.from_branch_id === 0 || w.branch_id === formData.from_branch_id));
-=======
   const activeBranches = (branches || []).filter((b: BranchItem) => b.is_active);
   const branchWarehouses = (warehouses || []).filter((w: WarehouseItem) => w.is_active && (formData.from_branch_id === 0 || w.branch_id === formData.from_branch_id));
->>>>>>> 44f17c4e4a49ce39adba1ae11a3165b483a92c4b:frontend/src/features/stock/tf/stock-transfer/pages/TransferWarehousePage.tsx
 
   const inquiryData = useMemo(() => {
     return savedItems.filter(i => i.transfer_type === 'warehouse').map(item => ({
       ...item,
-<<<<<<< HEAD:frontend/src/features/stock/stock-transfer/pages/TransferWarehousePage.tsx
-      from_warehouse_name: warehouses.find(w => w.id === item.from_warehouse_id)?.warehouse_name || '-',
-      to_warehouse_name: warehouses.find(w => w.id === item.to_warehouse_id)?.warehouse_name || '-'
-=======
       from_warehouse_name: (warehouses || []).find((w: WarehouseItem) => w.id === item.from_warehouse_id)?.warehouse_name || '-',
       to_warehouse_name: (warehouses || []).find((w: WarehouseItem) => w.id === item.to_warehouse_id)?.warehouse_name || '-'
->>>>>>> 44f17c4e4a49ce39adba1ae11a3165b483a92c4b:frontend/src/features/stock/tf/stock-transfer/pages/TransferWarehousePage.tsx
     }));
   }, [savedItems, warehouses]);
 
   return (
     <div className="relative min-h-0 flex flex-col h-full bg-white overflow-hidden">
       <StickyFormHeader
-        title="บันทึกการโอนย้ายสินค้าระหว่างคลัง" icon={TbBuildingWarehouse}
-        breadcrumbs={[{ label: 'ระบบโอนย้าย' }, { label: 'รายการประวัติ', onClick: () => navigate('/stock/transfer') }, { label: 'โอนย้ายคลังภายใน', active: true }]}
+        title="เธเธฑเธเธ—เธถเธเธเธฒเธฃเนเธญเธเธขเนเธฒเธขเธชเธดเธเธเนเธฒเธฃเธฐเธซเธงเนเธฒเธเธเธฅเธฑเธ" icon={TbBuildingWarehouse}
+        breadcrumbs={[{ label: 'เธฃเธฐเธเธเนเธญเธเธขเนเธฒเธข' }, { label: 'เธฃเธฒเธขเธเธฒเธฃเธเธฃเธฐเธงเธฑเธ•เธด', onClick: () => navigate('/stock/transfer') }, { label: 'เนเธญเธเธขเนเธฒเธขเธเธฅเธฑเธเธ เธฒเธขเนเธ', active: true }]}
         onBack={() => navigate('/stock/transfer')} onSave={handleSubmit}
         onExit={() => navigate('/stock/transfer')} onNew={() => handleNew(false)}
         recorderName={formData.created_by || userName || '-'}
         recordDate={formatMetaDate(formData.created_date) || '-'}
-        docNo={formData.transfer_no || '--'} docLabel="เลขที่เอกสาร" saveLabel="บันทึกข้อมูล"
+        docNo={formData.transfer_no || '--'} docLabel="เน€เธฅเธเธ—เธตเนเน€เธญเธเธชเธฒเธฃ" saveLabel="เธเธฑเธเธ—เธถเธเธเนเธญเธกเธนเธฅ"
         leftActions={
           <InquiryButton 
-            title="สอบถามการโอนย้ายคลัง" 
+            title="เธชเธญเธเธ–เธฒเธกเธเธฒเธฃเนเธญเธเธขเนเธฒเธขเธเธฅเธฑเธ" 
             columns={[
-              { key: 'transfer_no', label: 'เลขที่โอน' },
-              { key: 'from_warehouse_name', label: 'จากคลัง' },
-              { key: 'to_warehouse_name', label: 'ไปคลัง' }
+              { key: 'transfer_no', label: 'เน€เธฅเธเธ—เธตเนเนเธญเธ' },
+              { key: 'from_warehouse_name', label: 'เธเธฒเธเธเธฅเธฑเธ' },
+              { key: 'to_warehouse_name', label: 'เนเธเธเธฅเธฑเธ' }
             ]} 
             data={inquiryData} 
             onSelect={() => {}} 
@@ -200,11 +190,11 @@ const TransferWarehousePage = () => {
 
       <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0 shadow-sm relative">
         <button onClick={() => setActiveTab('header')} className={`px-8 py-5 text-sm border-b-[3px] relative -mb-[px] ${activeTab === 'header' ? 'text-gray-950 border-orange-500 font-bold' : 'text-gray-400 font-bold hover:text-gray-600 border-transparent'}`}>
-          <div className="flex items-center gap-3"><TbBuildingWarehouse size={20} className={activeTab === 'header' ? 'text-orange-500' : 'text-gray-300'} /> ข้อมูลการโอนย้าย </div>
+          <div className="flex items-center gap-3"><TbBuildingWarehouse size={20} className={activeTab === 'header' ? 'text-orange-500' : 'text-gray-300'} /> เธเนเธญเธกเธนเธฅเธเธฒเธฃเนเธญเธเธขเนเธฒเธข </div>
         </button>
         <button onClick={() => setActiveTab('vehicles')} className={`px-8 py-5 text-sm border-b-[3px] relative -mb-[px] ${activeTab === 'vehicles' ? 'text-gray-950 border-orange-500 font-bold' : 'text-gray-400 font-bold hover:text-gray-600 border-transparent'}`}>
           <div className="flex items-center gap-3">
-            <TbFileDescription size={20} className={activeTab === 'vehicles' ? 'text-orange-500' : 'text-gray-300'} /> เลือกรถ 
+            <TbFileDescription size={20} className={activeTab === 'vehicles' ? 'text-orange-500' : 'text-gray-300'} /> เน€เธฅเธทเธญเธเธฃเธ– 
             {targetVehicles.length > 0 && <span className="bg-orange-500 text-white rounded-full text-[10px] w-5 h-5 flex items-center justify-center font-bold ml-2">{targetVehicles.length}</span>}
           </div>
         </button>
@@ -224,29 +214,23 @@ const TransferWarehousePage = () => {
               searchTerm={searchTerm} onSearchChange={setSearchTerm}
               onToggleSource={toggleSource} onToggleTarget={toggleTarget}
               onMoveToTarget={moveToTarget} onMoveToSource={moveToSource}
-<<<<<<< HEAD:frontend/src/features/stock/stock-transfer/pages/TransferWarehousePage.tsx
-              warehouses={warehouses}
-              fromWarehouseName={warehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name}
-              toWarehouseName={warehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name}
-=======
               warehouses={warehouses || []}
               fromWarehouseName={(warehouses || []).find((w: WarehouseItem) => w.id === formData.from_warehouse_id)?.warehouse_name}
               toWarehouseName={(warehouses || []).find((w: WarehouseItem) => w.id === formData.to_warehouse_id)?.warehouse_name}
->>>>>>> 44f17c4e4a49ce39adba1ae11a3165b483a92c4b:frontend/src/features/stock/tf/stock-transfer/pages/TransferWarehousePage.tsx
             />
           )}
         </div>
         {/* Main container continues through LookupModals to keep them within the root element */}
-      <LookupModal open={modals.branch} title="เลือกสาขาที่โอน" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('from_branch_id', b.id); setModal('branch', false); }} onClose={() => setModal('branch', false)} />
-      <LookupModal open={modals.fromWarehouse} title="เลือกคลังต้นทาง" data={branchWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('from_warehouse_id', w.id); setModal('fromWarehouse', false); }} onClose={() => setModal('fromWarehouse', false)} />
-      <LookupModal open={modals.toWarehouse} title="เลือกคลังปลายทาง" data={branchWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('to_warehouse_id', w.id); setModal('toWarehouse', false); }} onClose={() => setModal('toWarehouse', false)} />
-      <LookupModal open={modals.staff} title="เข้าพนักงานผู้โอน" data={[{ id: 1, emp_code: 'ES001', name: 'นายสมชาย' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('transfer_staff_id', `${s.emp_code} - ${s.name}`); setModal('staff', false); }} onClose={() => setModal('staff', false)} />
+      <LookupModal open={modals.branch} title="เน€เธฅเธทเธญเธเธชเธฒเธเธฒเธ—เธตเนเนเธญเธ" data={activeBranches} columns={[{ key: 'branch_name', label: 'เธเธทเนเธญเธชเธฒเธเธฒ' }]} onSelect={b => { handleInputChange('from_branch_id', b.id); setModal('branch', false); }} onClose={() => setModal('branch', false)} />
+      <LookupModal open={modals.fromWarehouse} title="เน€เธฅเธทเธญเธเธเธฅเธฑเธเธ•เนเธเธ—เธฒเธ" data={branchWarehouses} columns={[{ key: 'warehouse_name', label: 'เธเธทเนเธญเธเธฅเธฑเธ' }]} onSelect={w => { handleInputChange('from_warehouse_id', w.id); setModal('fromWarehouse', false); }} onClose={() => setModal('fromWarehouse', false)} />
+      <LookupModal open={modals.toWarehouse} title="เน€เธฅเธทเธญเธเธเธฅเธฑเธเธเธฅเธฒเธขเธ—เธฒเธ" data={branchWarehouses} columns={[{ key: 'warehouse_name', label: 'เธเธทเนเธญเธเธฅเธฑเธ' }]} onSelect={w => { handleInputChange('to_warehouse_id', w.id); setModal('toWarehouse', false); }} onClose={() => setModal('toWarehouse', false)} />
+      <LookupModal open={modals.staff} title="เน€เธเนเธฒเธเธเธฑเธเธเธฒเธเธเธนเนเนเธญเธ" data={[{ id: 1, emp_code: 'ES001', name: 'เธเธฒเธขเธชเธกเธเธฒเธข' }]} columns={[{ key: 'emp_code', label: 'เธฃเธซเธฑเธช' }, { key: 'name', label: 'เธเธทเนเธญ' }]} onSelect={s => { handleInputChange('transfer_staff_id', `${s.emp_code} - ${s.name}`); setModal('staff', false); }} onClose={() => setModal('staff', false)} />
       <ScrollToTop />
       <ActionSpeedDial 
         actions={['transfer_form']} 
         onAction={(action) => {
           if (action === 'transfer_form') {
-            Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');
+            Alert.info('เธเธณเธฅเธฑเธเธเธดเธกเธเนเนเธเนเธญเธเธขเนเธฒเธข...', 'เธฃเธฐเธเธเธเธณเธฅเธฑเธเน€เธ•เธฃเธตเธขเธกเนเธเธฅเนเน€เธเธทเนเธญเธ”เธฒเธงเธเนเนเธซเธฅเธ”');
           }
         }} 
       />

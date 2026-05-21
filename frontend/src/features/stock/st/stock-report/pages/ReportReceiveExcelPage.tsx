@@ -4,18 +4,12 @@ import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbFilter, TbUser, TbTableExport, TbFolder } from 'react-icons/tb';
 import { useStockReceive } from '../../../pd/stock-receive/hooks/useStockReceive';
-import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useSetupProduct } from '@/features/parameters/setup-product';
+import { useStockBranch } from '@/features/stock/stock-branch/hooks/useStockBranch';
+import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop } from '@/components';
 import type { Account } from '@/features/auth/types';
-<<<<<<< HEAD:frontend/src/features/stock/stock-report/pages/ReportReceiveExcelPage.tsx
-import type { StockBranch } from '../../stock-branch/types';
-import type { MotorcycleBrand, MotorcycleModel, MotorcycleColor } from '@/features/motorcycles/types';
-import { StockReceiveItem, ReceiveVehicleItem } from '../../stock-receive/types';
-=======
 import { StockReceiveItem, ReceiveVehicleItem } from '../../../pd/stock-receive/types';
->>>>>>> 44f17c4e4a49ce39adba1ae11a3165b483a92c4b:frontend/src/features/stock/st/stock-report/pages/ReportReceiveExcelPage.tsx
 
 interface ReceiveExcelItem extends ReceiveVehicleItem {
   receive_date: string;

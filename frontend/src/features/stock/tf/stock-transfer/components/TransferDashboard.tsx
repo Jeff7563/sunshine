@@ -1,21 +1,10 @@
-import { FaPlus } from 'react-icons/fa6';
-<<<<<<< HEAD:frontend/src/features/stock/stock-transfer/components/TransferDashboard.tsx
-import { TbArrowsTransferDown, TbShieldCheck, TbBuildingWarehouse, TbPackageImport } from 'react-icons/tb';
-import { ScrollToTop, ActionSpeedDial } from '../../components';
-import { Alert } from '@/utils/sweetalert';
-import TransferSummaryCards from './TransferSummaryCards';
-import TransferHistoryTable from './TransferHistoryTable';
-import type { StockTransferItem } from '../types';
-import type { StockBranch } from '../../stock-branch/types';
-import type { StockWarehouse } from '../../stock-warehouse/types';
-=======
+﻿import { FaPlus } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbShieldCheck, TbBuildingWarehouse, TbPackageImport, TbHistory } from 'react-icons/tb';
 import { ScrollToTop } from '@/features/stock/components';
 import TransferSummaryCards from './TransferSummaryCards';
 import TransferHistoryTable from './TransferHistoryTable';
 import type { StockTransferItem } from '../types';
 import type { BranchItem, WarehouseItem } from '@/features/stock/types';
->>>>>>> 44f17c4e4a49ce39adba1ae11a3165b483a92c4b:frontend/src/features/stock/tf/stock-transfer/components/TransferDashboard.tsx
 
 interface QuickActionCardProps {
   icon: React.ElementType;
@@ -71,14 +60,14 @@ const TransferDashboard = ({
         <div className="relative z-10">
           <div className="flex items-center gap-4 mb-8">
             <div className="p-3 bg-orange-50 rounded-xl border border-orange-100 text-orange-500 shadow-sm"><TbArrowsTransferDown size={32} /></div>
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">การจัดการโอนย้ายรถออกจากสาขา</h1>
+            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">เธเธฒเธฃเธเธฑเธ”เธเธฒเธฃเนเธญเธเธขเนเธฒเธขเธฃเธ–เธญเธญเธเธเธฒเธเธชเธฒเธเธฒ</h1>
           </div>
-          <h3 className="text-xl font-semibold text-gray-800 tracking-tight mb-4 px-1">รายการบันทึกด่วน</h3>
+          <h3 className="text-xl font-semibold text-gray-800 tracking-tight mb-4 px-1">เธฃเธฒเธขเธเธฒเธฃเธเธฑเธเธ—เธถเธเธ”เนเธงเธ</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-            <QuickActionCard icon={FaPlus} title="สร้างใบโอนใหม่" desc="เปิดเอกสารบันทึกการโอนย้ายรถข้ามไปสาขาอื่น" onClick={onNew} />
-            <QuickActionCard icon={TbBuildingWarehouse} title="โอนย้ายคลัง" desc="โอนย้ายรถระหว่างคลังภายในสาขาเดียวกัน" onClick={onNavigateWarehouse} />
-            <QuickActionCard icon={TbShieldCheck} title="อนุมัติโอนย้าย" desc="ตรวจสอบและอนุมัติเอกสารโอนย้ายทั้งหมด" onClick={onNavigateApproval} />
-            <QuickActionCard icon={TbPackageImport} title="รับรถโอนย้าย" desc="บันทึกรับรถที่โอนย้ายมาจากสาขาอื่นเข้าคลัง" onClick={onNavigateReceiving} />
+            <QuickActionCard icon={FaPlus} title="เธชเธฃเนเธฒเธเนเธเนเธญเธเนเธซเธกเน" desc="เน€เธเธดเธ”เน€เธญเธเธชเธฒเธฃเธเธฑเธเธ—เธถเธเธเธฒเธฃเนเธญเธเธขเนเธฒเธขเธฃเธ–เธเนเธฒเธกเนเธเธชเธฒเธเธฒเธญเธทเนเธ" onClick={onNew} />
+            <QuickActionCard icon={TbBuildingWarehouse} title="เนเธญเธเธขเนเธฒเธขเธเธฅเธฑเธ" desc="เนเธญเธเธขเนเธฒเธขเธฃเธ–เธฃเธฐเธซเธงเนเธฒเธเธเธฅเธฑเธเธ เธฒเธขเนเธเธชเธฒเธเธฒเน€เธ”เธตเธขเธงเธเธฑเธ" onClick={onNavigateWarehouse} />
+            <QuickActionCard icon={TbShieldCheck} title="เธญเธเธธเธกเธฑเธ•เธดเนเธญเธเธขเนเธฒเธข" desc="เธ•เธฃเธงเธเธชเธญเธเนเธฅเธฐเธญเธเธธเธกเธฑเธ•เธดเน€เธญเธเธชเธฒเธฃเนเธญเธเธขเนเธฒเธขเธ—เธฑเนเธเธซเธกเธ”" onClick={onNavigateApproval} />
+            <QuickActionCard icon={TbPackageImport} title="เธฃเธฑเธเธฃเธ–เนเธญเธเธขเนเธฒเธข" desc="เธเธฑเธเธ—เธถเธเธฃเธฑเธเธฃเธ–เธ—เธตเนเนเธญเธเธขเนเธฒเธขเธกเธฒเธเธฒเธเธชเธฒเธเธฒเธญเธทเนเธเน€เธเนเธฒเธเธฅเธฑเธ" onClick={onNavigateReceiving} />
           </div>
         </div>
       </section>
@@ -93,7 +82,7 @@ const TransferDashboard = ({
         userName={userName} onRowClick={onRowClick}
       />
       <ScrollToTop />
-      <ActionSpeedDial actions={['transfer_form']} onAction={action => { if (action === 'transfer_form') Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด'); }} />
+      <ActionSpeedDial actions={['transfer_form']} onAction={action => { if (action === 'transfer_form') Alert.info('เธเธณเธฅเธฑเธเธเธดเธกเธเนเนเธเนเธญเธเธขเนเธฒเธข...', 'เธฃเธฐเธเธเธเธณเธฅเธฑเธเน€เธ•เธฃเธตเธขเธกเนเธเธฅเนเน€เธเธทเนเธญเธ”เธฒเธงเธเนเนเธซเธฅเธ”'); }} />
     </div>
   );
 };

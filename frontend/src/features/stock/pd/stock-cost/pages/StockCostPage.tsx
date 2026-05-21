@@ -1,4 +1,4 @@
-import { useState, useMemo, useEffect } from 'react';
+﻿import { useState, useMemo, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
@@ -12,26 +12,17 @@ import {
   ActionSpeedDial,
   VoidModal,
   VoidInformationBanner
-<<<<<<< HEAD:frontend/src/features/stock/stock-cost/pages/StockCostPage.tsx
-} from '../../components';
-import { formatDate } from '../../utils/formatDate';
-=======
 } from '../../../components';
 import { useStockCostForm } from '../hooks/useStockCostForm';
->>>>>>> 44f17c4e4a49ce39adba1ae11a3165b483a92c4b:frontend/src/features/stock/pd/stock-cost/pages/StockCostPage.tsx
 import CostInformationForm from '../components/CostInformationForm';
 import CostVehicleForm from '../components/CostVehicleForm';
 import CostLookupModals from '../components/CostLookupModals';
 import PurchaseTaxReportSetup from '../components/PurchaseTaxReportSetup';
 import PurchaseTaxReportView from '../components/PurchaseTaxReportView';
 import CostDashboard from '../components/CostDashboard';
-import { useStockCostForm } from '../hooks/useStockCostForm';
 import type { PurchaseTaxReportFilter } from '../types';
 import type { Account } from '@/features/auth/types';
-<<<<<<< HEAD:frontend/src/features/stock/stock-cost/pages/StockCostPage.tsx
-=======
 import type { BranchItem } from '../../../types';
->>>>>>> 44f17c4e4a49ce39adba1ae11a3165b483a92c4b:frontend/src/features/stock/pd/stock-cost/pages/StockCostPage.tsx
 
 const formatMetaDate = (dateStr?: string) => {
   if (!dateStr) return '-';
@@ -44,7 +35,7 @@ const formatMetaDate = (dateStr?: string) => {
 const StockCostPage = () => {
   const auth = useAuth();
   const account = auth?.account as Account | null;
-  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
+  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'เนเธญเธ”เธกเธดเธเธฃเธฐเธเธ';
 
   const {
     items, formData, setFormData, vehicleList, setVehicleList,
@@ -60,7 +51,7 @@ const StockCostPage = () => {
   const handleNew = (isQuickAction = false) => {
     const reset = () => { resetForm(); setActiveTab('cost'); setIsFormOpen(true); setReportView(false); setReportFilters(null); };
     if (isQuickAction) { reset(); return; }
-    Alert.confirm('เริ่มรายการใหม่?', 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด').then(r => { if (r.isConfirmed) reset(); });
+    Alert.confirm('เน€เธฃเธดเนเธกเธฃเธฒเธขเธเธฒเธฃเนเธซเธกเน?', 'เธเนเธญเธกเธนเธฅเธ—เธตเนเธเธดเธกเธเนเธเนเธฒเธเนเธงเนเธเธฐเธ–เธนเธเธฅเนเธฒเธเธ—เธฑเนเธเธซเธกเธ”').then(r => { if (r.isConfirmed) reset(); });
   };
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -69,7 +60,7 @@ const StockCostPage = () => {
   const [reportFilters, setReportFilters] = useState<PurchaseTaxReportFilter | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  
+
   const [itemToVoid, setItemToVoid] = useState<number | null>(null);
 
   const handleOpenVoidModal = (id: number) => {
@@ -82,7 +73,7 @@ const StockCostPage = () => {
       requestCancel(itemToVoid, reason);
       setModalOpen('void', false);
       setItemToVoid(null);
-      Alert.success('ยกเลิกรายการสำเร็จ');
+      Alert.success('เธขเธเน€เธฅเธดเธเธฃเธฒเธขเธเธฒเธฃเธชเธณเน€เธฃเนเธ');
     }
   };
 
@@ -120,29 +111,29 @@ const StockCostPage = () => {
         return (
           <div className="flex flex-col h-full bg-white">
             <StickyFormHeader
-              title="บันทึกต้นทุนมอเตอร์ไซค์" icon={TbCurrencyBaht}
+              title="เธเธฑเธเธ—เธถเธเธ•เนเธเธ—เธธเธเธกเธญเน€เธ•เธญเธฃเนเนเธเธเน" icon={TbCurrencyBaht}
               breadcrumbs={[{ label: 'Stock' }, { label: 'Cost' }, { label: 'Form', active: true }]}
-              onBack={() => { resetForm(); setIsFormOpen(false); }} 
+              onBack={() => { resetForm(); setIsFormOpen(false); }}
               onSave={isCancelled ? undefined : handleSave}
-              onExit={() => setIsFormOpen(false)} 
+              onExit={() => setIsFormOpen(false)}
               onNew={() => handleNew(false)}
               onVoid={(!editingId || isCancelled) ? undefined : () => handleOpenVoidModal(editingId)}
               recorderName={formData.created_by || userName || '-'}
               recordDate={formatMetaDate(formData.created_date) || '-'}
-              docNo={formData.cost_code || '--'} docLabel="Cost ID" saveLabel="บันทึกข้อมูล"
+              docNo={formData.cost_code || '--'} docLabel="Cost ID" saveLabel="เธเธฑเธเธ—เธถเธเธเนเธญเธกเธนเธฅ"
               leftActions={
-                <InquiryButton title="สอบถามเอกสารต้นทุน"
-                  columns={[{ key: 'cost_code', label: 'เลขที่ต้นทุน' }, { key: 'receive_ref_no', label: 'เลขใบรับ' }, { key: 'creditor_name', label: 'ผู้จำหน่าย' }]}
+                <InquiryButton title="เธชเธญเธเธ–เธฒเธกเน€เธญเธเธชเธฒเธฃเธ•เนเธเธ—เธธเธ"
+                  columns={[{ key: 'cost_code', label: 'เน€เธฅเธเธ—เธตเนเธ•เนเธเธ—เธธเธ' }, { key: 'receive_ref_no', label: 'เน€เธฅเธเนเธเธฃเธฑเธ' }, { key: 'creditor_name', label: 'เธเธนเนเธเธณเธซเธเนเธฒเธข' }]}
                   data={items} onSelect={handleEdit} />
               }
             />
             <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
               <button type="button" onClick={() => setActiveTab('cost')} className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'cost' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
-                <div className="flex items-center gap-2"><TbCurrencyBaht size={18} /> ข้อมูลต้นทุนหลัก</div>
+                <div className="flex items-center gap-2"><TbCurrencyBaht size={18} /> เธเนเธญเธกเธนเธฅเธ•เนเธเธ—เธธเธเธซเธฅเธฑเธ</div>
               </button>
               <button type="button" onClick={() => setActiveTab('vehicles')} className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'vehicles' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
                 <div className="flex items-center gap-2">
-                  <TbFileDescription size={18} /> รายการเลขถังรถ
+                  <TbFileDescription size={18} /> เธฃเธฒเธขเธเธฒเธฃเน€เธฅเธเธ–เธฑเธเธฃเธ–
                   {vehicleList.length > 0 && <span className="bg-gray-100 text-gray-500 rounded text-[10px] px-1.5 py-0.5 ml-1">{vehicleList.length}</span>}
                 </div>
               </button>
@@ -154,13 +145,13 @@ const StockCostPage = () => {
               </div>
             </div>
             <div className="flex-1 min-h-0 bg-transparent p-8">
-        {isCancelled && (
-          <VoidInformationBanner 
-            reason={formData.cancel_reason} 
-            cancelledBy={formData.cancelled_by || 'System'} 
-            createdDate={formData.cancelled_date} 
-          />
-        )}
+              {isCancelled && (
+                <VoidInformationBanner
+                  reason={formData.cancel_reason}
+                  cancelledBy={formData.cancelled_by || 'System'}
+                  createdDate={formData.cancelled_date}
+                />
+              )}
 
               {activeTab === 'cost' ? (
                 <CostInformationForm formData={formData} setFormData={setFormData} branches={branches} uiEmployees={uiEmployees}
@@ -180,7 +171,7 @@ const StockCostPage = () => {
         return (
           <PurchaseTaxReportView
             filters={reportFilters!} onBack={() => { setReportView(false); setReportFilters(null); }}
-            branchName={branches.find(b => b.id === reportFilters?.branch_id)?.branch_name || 'ทุกสาขา'}
+            branchName={branches.find(b => b.id === reportFilters?.branch_id)?.branch_name || 'เธ—เธธเธเธชเธฒเธเธฒ'}
             data={items.filter(item => {
               if (!reportFilters) return false;
               const itemDate = item.tax_invoice_date || item.record_date;
@@ -198,7 +189,7 @@ const StockCostPage = () => {
             <div className="bg-white px-8 py-5 border-b border-gray-100 flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <button onClick={() => { setReportFilters(null); setReportView(false); }} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all"><TbArrowLeft size={16} /></button>
-                <PageHeader icon={TbReceiptTax} title="ตั้งค่ารายงานภาษีซื้อ" breadcrumbs={[{ label: 'Cost' }, { label: 'Report Set up' }]} />
+                <PageHeader icon={TbReceiptTax} title="เธ•เธฑเนเธเธเนเธฒเธฃเธฒเธขเธเธฒเธเธ เธฒเธฉเธตเธเธทเนเธญ" breadcrumbs={[{ label: 'Cost' }, { label: 'Report Set up' }]} />
               </div>
             </div>
             <div className="p-8">
@@ -241,14 +232,14 @@ const StockCostPage = () => {
         open={modals.void}
         onClose={() => setModalOpen('void', false)}
         onConfirm={handleConfirmVoid}
-        title="ยกเลิกบันทึกต้นทุน"
+        title="เธขเธเน€เธฅเธดเธเธเธฑเธเธ—เธถเธเธ•เนเธเธ—เธธเธ"
         docNo={items.find(i => i.id === itemToVoid)?.cost_code || '--'}
-        docType="ใบบันทึกต้นทุนมอเตอร์ไซค์"
+        docType="เนเธเธเธฑเธเธ—เธถเธเธ•เนเธเธ—เธธเธเธกเธญเน€เธ•เธญเธฃเนเนเธเธเน"
         requestedBy={userName}
         voidDate={new Date().toLocaleDateString('th-TH')}
       />
       <ScrollToTop />
-      <ActionSpeedDial actions={['receipt']} onAction={action => { if (action === 'receipt') Alert.info('กำลังเตรียมใบรับสินค้า...', 'ระบบกำลังประมวลผลเอกสารเพื่อดาวน์โหลด'); }} />
+      <ActionSpeedDial actions={['receipt']} onAction={action => { if (action === 'receipt') Alert.info('เธเธณเธฅเธฑเธเน€เธ•เธฃเธตเธขเธกเนเธเธฃเธฑเธเธชเธดเธเธเนเธฒ...', 'เธฃเธฐเธเธเธเธณเธฅเธฑเธเธเธฃเธฐเธกเธงเธฅเธเธฅเน€เธญเธเธชเธฒเธฃเน€เธเธทเนเธญเธ”เธฒเธงเธเนเนเธซเธฅเธ”'); }} />
     </div>
   );
 };

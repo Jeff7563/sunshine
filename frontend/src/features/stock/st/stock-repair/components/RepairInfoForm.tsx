@@ -1,11 +1,6 @@
-import { TbReceiptTax, TbTools, TbUserCircle, TbUpload } from 'react-icons/tb';
-<<<<<<< HEAD:frontend/src/features/stock/stock-repair/components/RepairInfoForm.tsx
-import { FormInput, LookupInput } from '../../components/FormElements';
-import type { StockRepairFormData, StockBranch, VehicleGrade } from '../types';
-=======
+﻿import { TbReceiptTax, TbTools, TbUserCircle, TbUpload } from 'react-icons/tb';
 import { FormInput, LookupInput } from '../../../components/FormElements';
 import type { StockRepairFormData, BranchItem, VehicleGrade } from '../types';
->>>>>>> 44f17c4e4a49ce39adba1ae11a3165b483a92c4b:frontend/src/features/stock/st/stock-repair/components/RepairInfoForm.tsx
 
 interface RepairInfoFormProps {
   formData: StockRepairFormData;
@@ -30,10 +25,10 @@ const RepairInfoForm = ({
   onImportExcel,
 }: RepairInfoFormProps) => {
   const grades: { id: VehicleGrade; label: string; color: string }[] = [
-    { id: 'A+', label: 'เกรด A+', color: 'bg-emerald-600 shadow-emerald-200' },
-    { id: 'A', label: 'เกรด A', color: 'bg-emerald-500 shadow-emerald-100' },
-    { id: 'B', label: 'เกรด B', color: 'bg-blue-500 shadow-blue-100' },
-    { id: 'C', label: 'เกรด C', color: 'bg-amber-500 shadow-amber-100' },
+    { id: 'A+', label: 'เน€เธเธฃเธ” A+', color: 'bg-emerald-600 shadow-emerald-200' },
+    { id: 'A', label: 'เน€เธเธฃเธ” A', color: 'bg-emerald-500 shadow-emerald-100' },
+    { id: 'B', label: 'เน€เธเธฃเธ” B', color: 'bg-blue-500 shadow-blue-100' },
+    { id: 'C', label: 'เน€เธเธฃเธ” C', color: 'bg-amber-500 shadow-amber-100' },
   ];
 
   return (
@@ -47,7 +42,7 @@ const RepairInfoForm = ({
                 <TbTools size={32} />
               </div>
               <div>
-                <h4 className="text-2xl font-bold text-gray-800 tracking-tight">บันทึกข้อมูลเอกสารรับซ่อมรถ</h4>
+                <h4 className="text-2xl font-bold text-gray-800 tracking-tight">เธเธฑเธเธ—เธถเธเธเนเธญเธกเธนเธฅเน€เธญเธเธชเธฒเธฃเธฃเธฑเธเธเนเธญเธกเธฃเธ–</h4>
               </div>
             </div>
             
@@ -64,30 +59,30 @@ const RepairInfoForm = ({
                 onClick={() => document.getElementById('repair-excel-import')?.click()}
                 className="px-6 py-2.5 bg-emerald-600 text-white rounded-2xl font-bold flex items-center gap-2 transition-all hover:bg-emerald-700 shadow-md shadow-emerald-200/50 hover:shadow-lg hover:-translate-y-0.5"
               >
-                <TbUpload size={20} /> นำเข้าข้อมูล EXCEL
+                <TbUpload size={20} /> เธเธณเน€เธเนเธฒเธเนเธญเธกเธนเธฅ EXCEL
               </button>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-6">
             <div className="space-y-2">
-              <label className="text-base font-semibold text-slate-500 ml-1">เลขที่ JOB <span className="text-orange-500 font-normal text-xs ml-2">(Auto-run)</span></label>
+              <label className="text-base font-semibold text-slate-500 ml-1">เน€เธฅเธเธ—เธตเน JOB <span className="text-orange-500 font-normal text-xs ml-2">(Auto-run)</span></label>
               <div className="w-full px-5 py-3 rounded-xl border border-slate-100 bg-slate-50/50 text-base font-bold text-slate-900 shadow-sm">
-                {formData.job_no || 'ระบบสร้างอัตโนมัติ'}
+                {formData.job_no || 'เธฃเธฐเธเธเธชเธฃเนเธฒเธเธญเธฑเธ•เนเธเธกเธฑเธ•เธด'}
               </div>
             </div>
 
             <FormInput
-              label="เลขที่บันทึก (Manual)"
+              label="เน€เธฅเธเธ—เธตเนเธเธฑเธเธ—เธถเธ (Manual)"
               value={formData.record_no || ''}
               onChange={e => setFormData({ ...formData, record_no: e.target.value })}
-              placeholder="ระบุเลขที่เอกสารอ้างอิง..."
+              placeholder="เธฃเธฐเธเธธเน€เธฅเธเธ—เธตเนเน€เธญเธเธชเธฒเธฃเธญเนเธฒเธเธญเธดเธ..."
               className="bg-orange-50/20 border-orange-100 text-orange-700 font-bold"
             />
 
 
             <FormInput
-              label="วันที่บันทึก"
+              label="เธงเธฑเธเธ—เธตเนเธเธฑเธเธ—เธถเธ"
               type="date"
               value={formData.record_date}
               onChange={e => setFormData({ ...formData, record_date: e.target.value })}
@@ -95,65 +90,65 @@ const RepairInfoForm = ({
             />
 
             <LookupInput
-              label="สาขาที่รับงาน *"
+              label="เธชเธฒเธเธฒเธ—เธตเนเธฃเธฑเธเธเธฒเธ *"
               value={branches.find(b => b.id === formData.branch_id)?.branch_name ?? ''}
               onClick={() => setBranchModalOpen(true)}
               required
-              placeholder="เลือกสาขาที่รับงาน..."
+              placeholder="เน€เธฅเธทเธญเธเธชเธฒเธเธฒเธ—เธตเนเธฃเธฑเธเธเธฒเธ..."
             />
 
             <LookupInput
-              label="หมายเลขตัวถัง (CHASSIS NO.) *"
+              label="เธซเธกเธฒเธขเน€เธฅเธเธ•เธฑเธงเธ–เธฑเธ (CHASSIS NO.) *"
               value={formData.chassis_no}
               onChange={e => setFormData({ ...formData, chassis_no: e.target.value.toUpperCase() })}
               onClick={() => setChassisModalOpen(true)}
               required
-              placeholder="กรอกหรือเลือกเลขตัวถัง..."
+              placeholder="เธเธฃเธญเธเธซเธฃเธทเธญเน€เธฅเธทเธญเธเน€เธฅเธเธ•เธฑเธงเธ–เธฑเธ..."
             />
 
             <FormInput
-              label="ยี่ห้อรถ"
+              label="เธขเธตเนเธซเนเธญเธฃเธ–"
               value={formData.brand}
               onChange={e => setFormData({ ...formData, brand: e.target.value })}
-              placeholder="ระบุยี่ห้อรถ..."
+              placeholder="เธฃเธฐเธเธธเธขเธตเนเธซเนเธญเธฃเธ–..."
               className="uppercase font-bold"
             />
 
             <div className="grid grid-cols-2 gap-4">
               <FormInput
-                label="รุ่น"
+                label="เธฃเธธเนเธ"
                 value={formData.model_desc}
                 onChange={e => setFormData({ ...formData, model_desc: e.target.value })}
-                placeholder="รุ่นรถ..."
+                placeholder="เธฃเธธเนเธเธฃเธ–..."
                 className="uppercase font-bold"
               />
               <FormInput
-                label="แบบ"
+                label="เนเธเธ"
                 value={formData.sub_model}
                 onChange={e => setFormData({ ...formData, sub_model: e.target.value })}
-                placeholder="แบบรถ..."
+                placeholder="เนเธเธเธฃเธ–..."
                 className="uppercase font-bold"
               />
             </div>
 
             <FormInput
-              label="สีตัวรถ"
+              label="เธชเธตเธ•เธฑเธงเธฃเธ–"
               value={formData.color}
               onChange={e => setFormData({ ...formData, color: e.target.value })}
-              placeholder="ระบุสีรถ..."
+              placeholder="เธฃเธฐเธเธธเธชเธตเธฃเธ–..."
               className="font-bold uppercase"
             />
 
             <FormInput
-              label="ทะเบียนรถ"
+              label="เธ—เธฐเน€เธเธตเธขเธเธฃเธ–"
               value={formData.license_plate}
               onChange={e => setFormData({ ...formData, license_plate: e.target.value })}
-              placeholder="ระบุเลขทะเบียน..."
+              placeholder="เธฃเธฐเธเธธเน€เธฅเธเธ—เธฐเน€เธเธตเธขเธ..."
               className="uppercase font-bold"
             />
 
             <div className="md:col-span-2 space-y-3 pt-2">
-              <label className="text-base font-semibold text-slate-500 ml-1">เกรดรถ (ขาออก)</label>
+              <label className="text-base font-semibold text-slate-500 ml-1">เน€เธเธฃเธ”เธฃเธ– (เธเธฒเธญเธญเธ)</label>
               <div className="bg-gray-50 p-1.5 rounded-[1.25rem] flex items-center gap-1.5 border border-gray-100 shadow-inner">
                 {grades.map(g => (
                   <button
@@ -180,22 +175,22 @@ const RepairInfoForm = ({
               <div className="p-3.5 bg-white text-orange-500 rounded-2xl border border-orange-100 shadow-sm transition-transform group-hover/person:rotate-6">
                 <TbUserCircle size={28} />
               </div>
-              <h5 className="text-xl font-bold text-gray-800 tracking-tight">ผู้รับผิดชอบ</h5>
+              <h5 className="text-xl font-bold text-gray-800 tracking-tight">เธเธนเนเธฃเธฑเธเธเธดเธ”เธเธญเธ</h5>
             </div>
 
             <div className="space-y-6 relative z-10">
               <LookupInput
-                label="ผู้บันทึก"
+                label="เธเธนเนเธเธฑเธเธ—เธถเธ"
                 value={formData.staff_id}
                 onClick={() => setStaffModalOpen(true)}
-                placeholder="เลือกผู้บันทึก..."
+                placeholder="เน€เธฅเธทเธญเธเธเธนเนเธเธฑเธเธ—เธถเธ..."
                 className="!bg-white/80"
               />
               <LookupInput
-                label="ช่างประจำงาน"
+                label="เธเนเธฒเธเธเธฃเธฐเธเธณเธเธฒเธ"
                 value={formData.mechanic_id}
                 onClick={() => setMechanicModalOpen(true)}
-                placeholder="เลือกช่างประจำงาน..."
+                placeholder="เน€เธฅเธทเธญเธเธเนเธฒเธเธเธฃเธฐเธเธณเธเธฒเธ..."
                 className="!bg-white/80"
               />
             </div>
@@ -209,12 +204,12 @@ const RepairInfoForm = ({
               <div className="p-3.5 bg-white text-emerald-600 rounded-2xl border border-emerald-100 shadow-sm transition-transform group-hover/tax:rotate-6">
                 <TbReceiptTax size={28} />
               </div>
-              <h5 className="text-xl font-bold text-gray-800 tracking-tight">การตั้งค่าภาษี</h5>
+              <h5 className="text-xl font-bold text-gray-800 tracking-tight">เธเธฒเธฃเธ•เธฑเนเธเธเนเธฒเธ เธฒเธฉเธต</h5>
             </div>
 
             <div className="space-y-6 relative z-10">
               <div className="space-y-2">
-                <label className="text-base font-semibold text-emerald-700 ml-1">อัตรา VAT (%)</label>
+                <label className="text-base font-semibold text-emerald-700 ml-1">เธญเธฑเธ•เธฃเธฒ VAT (%)</label>
                 <div className="flex p-1 bg-white border border-emerald-100 rounded-2xl shadow-inner">
                   {[0, 7].map((rate) => (
                     <button

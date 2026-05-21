@@ -4,18 +4,12 @@ import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbFilter, TbUser, TbTableExport, TbFolder } from 'react-icons/tb';
 import { useStockTransfer } from '../../../tf/stock-transfer/hooks/useStockTransfer';
-import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useSetupWarehouse } from '../../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
+import { useStockBranch } from '@/features/stock/stock-branch/hooks/useStockBranch';
+import { useStockWarehouse } from '@/features/stock/stock-warehouse/hooks/useStockWarehouse';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { LookupModal, PageHeader, ScrollToTop } from '@/components';
 import type { Account } from '@/features/auth/types';
-<<<<<<< HEAD:frontend/src/features/stock/stock-report/pages/ReportTransferExcelPage.tsx
-import type { StockBranch } from '../../stock-branch/types';
-import type { StockWarehouse } from '../../stock-warehouse/types';
-import { StockTransferItem } from '../../stock-transfer/types';
-=======
 import { StockTransferItem } from '../../../tf/stock-transfer/types';
->>>>>>> 44f17c4e4a49ce39adba1ae11a3165b483a92c4b:frontend/src/features/stock/st/stock-report/pages/ReportTransferExcelPage.tsx
 
 const ReportTransferExcelPage = () => {
   const navigate = useNavigate();

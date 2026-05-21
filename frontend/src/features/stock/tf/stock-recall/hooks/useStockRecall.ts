@@ -1,23 +1,13 @@
-<<<<<<< HEAD:frontend/src/features/stock/stock-recall/hooks/useStockRecall.ts
-import { useState, useCallback } from 'react';
-import { useLocalStorage } from '@/hooks/useLocalStorage';
-import type { RecallHistoryItem, RecallVehicle } from '../types';
-
-import { MOCK_RECALL_HISTORY } from '@/mocks/stockData';
-
-const RECALL_STORAGE_KEY = 'sunshine_stock_recalls_v4';
-=======
-import { useState, useCallback, useEffect } from 'react';
+﻿import { useState, useCallback, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { RecallHistoryItem } from '../types';
 import { stockRecallApi } from '../services/recallApi';
 import { createAuditEntry } from '../../../utils/auditLogger';
->>>>>>> 44f17c4e4a49ce39adba1ae11a3165b483a92c4b:frontend/src/features/stock/tf/stock-recall/hooks/useStockRecall.ts
 
 /**
- * 🎣 USE STOCK RECALL HOOK
- * Hook สำหรับจัดการข้อมูลการเรียกเก็บรถเข้า HQ (Recall)
+ * ๐ฃ USE STOCK RECALL HOOK
+ * Hook เธชเธณเธซเธฃเธฑเธเธเธฑเธ”เธเธฒเธฃเธเนเธญเธกเธนเธฅเธเธฒเธฃเน€เธฃเธตเธขเธเน€เธเนเธเธฃเธ–เน€เธเนเธฒ HQ (Recall)
  */
 export const useStockRecall = () => {
   const [items, setItems] = useLocalStorage<RecallHistoryItem[]>(RECALL_STORAGE_KEY, MOCK_RECALL_HISTORY);
@@ -33,11 +23,11 @@ export const useStockRecall = () => {
       await new Promise(resolve => setTimeout(resolve, 800));
       const newItem = { ...item, id: Date.now() };
       setItems(prev => [newItem, ...prev]);
-      Alert.success('สร้างรายการเรียกคืนสำเร็จ');
+      Alert.success('เธชเธฃเนเธฒเธเธฃเธฒเธขเธเธฒเธฃเน€เธฃเธตเธขเธเธเธทเธเธชเธณเน€เธฃเนเธ');
       return newItem;
     } catch (err) {
-      setError('ไม่สามารถบันทึกได้');
-      Alert.error('ข้อผิดพลาด', 'ไม่สามารถบันทึกรายการเรียกคืนได้');
+      setError('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธเธฑเธเธ—เธถเธเนเธ”เน');
+      Alert.error('เธเนเธญเธเธดเธ”เธเธฅเธฒเธ”', 'เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธเธฑเธเธ—เธถเธเธฃเธฒเธขเธเธฒเธฃเน€เธฃเธตเธขเธเธเธทเธเนเธ”เน');
       throw err;
     } finally {
       setLoading(false);
@@ -49,9 +39,9 @@ export const useStockRecall = () => {
     try {
       await new Promise(resolve => setTimeout(resolve, 600));
       setItems(prev => prev.map(item => item.id === id ? { ...item, ...data } : item));
-      Alert.success('แก้ไขข้อมูลสำเร็จ');
+      Alert.success('เนเธเนเนเธเธเนเธญเธกเธนเธฅเธชเธณเน€เธฃเนเธ');
     } catch (err) {
-      Alert.error('ไม่สามารถแก้ไขได้');
+      Alert.error('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เนเธเนเนเธเนเธ”เน');
     } finally {
       setLoading(false);
     }
@@ -62,9 +52,9 @@ export const useStockRecall = () => {
     try {
       await new Promise(resolve => setTimeout(resolve, 500));
       setItems(prev => prev.filter(item => item.id !== id));
-      Alert.success('ลบรายการสำเร็จ');
+      Alert.success('เธฅเธเธฃเธฒเธขเธเธฒเธฃเธชเธณเน€เธฃเนเธ');
     } catch (err) {
-      Alert.error('ไม่สามารถลบได้');
+      Alert.error('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธฅเธเนเธ”เน');
     } finally {
       setLoading(false);
     }
@@ -85,9 +75,9 @@ export const useStockRecall = () => {
             } 
           : item
       ));
-      Alert.success('ยกเลิกรายการเรียกคืนเรียบร้อย');
+      Alert.success('เธขเธเน€เธฅเธดเธเธฃเธฒเธขเธเธฒเธฃเน€เธฃเธตเธขเธเธเธทเธเน€เธฃเธตเธขเธเธฃเนเธญเธข');
     } catch (err) {
-      Alert.error('ไม่สามารถยกเลิกได้');
+      Alert.error('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธขเธเน€เธฅเธดเธเนเธ”เน');
     } finally {
       setLoading(false);
     }
@@ -98,9 +88,9 @@ export const useStockRecall = () => {
     try {
       await new Promise(resolve => setTimeout(resolve, 1000));
       setItems([]);
-      Alert.success('ล้างประวัติเรียบร้อย');
+      Alert.success('เธฅเนเธฒเธเธเธฃเธฐเธงเธฑเธ•เธดเน€เธฃเธตเธขเธเธฃเนเธญเธข');
     } catch (err) {
-      Alert.error('ไม่สามารถล้างข้อมูลได้');
+      Alert.error('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธฅเนเธฒเธเธเนเธญเธกเธนเธฅเนเธ”เน');
     } finally {
       setLoading(false);
     }

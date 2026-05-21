@@ -1,16 +1,12 @@
-import { useState, useCallback, useEffect } from 'react';
+﻿import { useState, useCallback, useEffect } from 'react';
 import { stockTransferApi } from '../services/transferApi';
-<<<<<<< HEAD:frontend/src/features/stock/stock-transfer/hooks/useStockTransfer.ts
-import { useVehicleMaster } from '../../hooks/useVehicleMaster';
-=======
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
 import { createAuditEntry } from '@/features/stock/utils/auditLogger';
->>>>>>> 44f17c4e4a49ce39adba1ae11a3165b483a92c4b:frontend/src/features/stock/tf/stock-transfer/hooks/useStockTransfer.ts
 import type { StockTransferItem, TransferVehicle, TransferType, TransferStatus } from '../types';
 
 /**
- * 🎣 USE STOCK TRANSFER HOOK
- * Hook หลักในการจัดการข้อมูลการโอนย้ายรถมอเตอร์ไซค์
+ * ๐ฃ USE STOCK TRANSFER HOOK
+ * Hook เธซเธฅเธฑเธเนเธเธเธฒเธฃเธเธฑเธ”เธเธฒเธฃเธเนเธญเธกเธนเธฅเธเธฒเธฃเนเธญเธเธขเนเธฒเธขเธฃเธ–เธกเธญเน€เธ•เธญเธฃเนเนเธเธเน
  */
 export const useStockTransfer = () => {
   const { updateStockStatus } = useVehicleMaster();
@@ -19,7 +15,7 @@ export const useStockTransfer = () => {
   const [error, setError] = useState<string | null>(null);
 
   /**
-   * ดึงข้อมูลทั้งหมดจาก API
+   * เธ”เธถเธเธเนเธญเธกเธนเธฅเธ—เธฑเนเธเธซเธกเธ”เธเธฒเธ API
    */
   const fetchItems = useCallback(async (status?: TransferStatus) => {
     setLoading(true);
@@ -29,7 +25,7 @@ export const useStockTransfer = () => {
       setError(null);
     } catch (err: any) {
       setError(err.message || 'Failed to fetch transfers');
-      // Fallback: ลองดึงจาก localStorage ถ้า API พัง (ช่วง Dev)
+      // Fallback: เธฅเธญเธเธ”เธถเธเธเธฒเธ localStorage เธ–เนเธฒ API เธเธฑเธ (เธเนเธงเธ Dev)
       const saved = localStorage.getItem('sunshine_stock_transfers_v3');
       if (saved) setItems(JSON.parse(saved));
     } finally {
@@ -42,11 +38,11 @@ export const useStockTransfer = () => {
   }, [fetchItems]);
 
   /**
-   * บันทึกรายการใหม่
+   * เธเธฑเธเธ—เธถเธเธฃเธฒเธขเธเธฒเธฃเนเธซเธกเน
    */
   const addItem = useCallback(async (data: Partial<StockTransferItem>, type: TransferType = 'branch') => {
     const docStatus: TransferStatus = type === 'warehouse' ? 'completed' : 'pending';
-    const vehicleStatus = type === 'warehouse' ? 'Y' : 'รอโอนย้าย';
+    const vehicleStatus = type === 'warehouse' ? 'Y' : 'เธฃเธญเนเธญเธเธขเนเธฒเธข';
 
     const payload = {
       ...data,
@@ -56,10 +52,10 @@ export const useStockTransfer = () => {
       vehicles: (data.vehicles || []).map(v => ({ ...v, transfer_status: vehicleStatus }))
     };
 
-    // 🔗 Sync with Master Vehicle if it's a direct warehouse move
+    // ๐”— Sync with Master Vehicle if it's a direct warehouse move
     if (type === 'warehouse' && data.vehicles) {
       data.vehicles.forEach(v => {
-        updateStockStatus(v.chassis_no, 'พร้อมขาย', undefined, { id: Number(data.receiving_branch_id), name: data.receiving_branch_name || '' });
+        updateStockStatus(v.chassis_no, 'เธเธฃเนเธญเธกเธเธฒเธข', undefined, { id: Number(data.receiving_branch_id), name: data.receiving_branch_name || '' });
       });
     }
 
@@ -80,7 +76,7 @@ export const useStockTransfer = () => {
   }, [updateStockStatus]);
 
   /**
-   * อัปเดตรายการ (ทั่วไป)
+   * เธญเธฑเธเน€เธ”เธ•เธฃเธฒเธขเธเธฒเธฃ (เธ—เธฑเนเธงเนเธ)
    */
   const updateItem = useCallback(async (id: number, data: Partial<StockTransferItem>) => {
     try {
@@ -125,12 +121,12 @@ export const useStockTransfer = () => {
   }, []);
 
   /**
-   * ยืนยันการอนุมัติ (Approval)
+   * เธขเธทเธเธขเธฑเธเธเธฒเธฃเธญเธเธธเธกเธฑเธ•เธด (Approval)
    */
   const approveItem = useCallback(async (id: number, approvedBy: string, vehicles: TransferVehicle[]) => {
     const updatedVehicles = vehicles.map(v => {
       if (v.approved_status === 'Rejected') {
-        return { ...v, transfer_status: 'PS' }; // กลับไปพร้อมขาย
+        return { ...v, transfer_status: 'PS' }; // เธเธฅเธฑเธเนเธเธเธฃเนเธญเธกเธเธฒเธข
       }
       return v;
     });
@@ -168,7 +164,7 @@ export const useStockTransfer = () => {
   }, [fetchItems]);
 
   /**
-   * ยืนยันการรับรถ (Receiving)
+   * เธขเธทเธเธขเธฑเธเธเธฒเธฃเธฃเธฑเธเธฃเธ– (Receiving)
    */
   const receiveItem = useCallback(async (id: number, receiverId: string, receiveDate: string) => {
     const receiveData = {
@@ -180,11 +176,11 @@ export const useStockTransfer = () => {
     try {
       const result = await stockTransferApi.receive(id, { receiver_staff_id: receiverId, receive_date: receiveDate });
       
-      // 🔗 Sync with Master Vehicle on success
+      // ๐”— Sync with Master Vehicle on success
       const currentItem = items.find(i => i.id === id);
       if (currentItem && currentItem.vehicles) {
         currentItem.vehicles.forEach(v => {
-          updateStockStatus(v.chassis_no, 'พร้อมขาย', 
+          updateStockStatus(v.chassis_no, 'เธเธฃเนเธญเธกเธเธฒเธข', 
             { id: Number(currentItem.receiving_branch_id), name: currentItem.receiving_branch_name || '' },
             { id: Number(currentItem.to_warehouse_id), name: currentItem.to_warehouse_name || '' }
           );
@@ -200,9 +196,9 @@ export const useStockTransfer = () => {
         if (item.id === id) {
           const updatedVehicles = (item.vehicles || []).map(v => ({ ...v, transfer_status: 'Y' }));
           
-          // 🔗 Sync with Master Vehicle in Fallback mode
+          // ๐”— Sync with Master Vehicle in Fallback mode
           updatedVehicles.forEach(v => {
-            updateStockStatus(v.chassis_no, 'พร้อมขาย', 
+            updateStockStatus(v.chassis_no, 'เธเธฃเนเธญเธกเธเธฒเธข', 
               { id: Number(item.receiving_branch_id), name: item.receiving_branch_name || '' },
               { id: Number(item.to_warehouse_id), name: item.to_warehouse_name || '' }
             );
@@ -228,7 +224,7 @@ export const useStockTransfer = () => {
   }, [fetchItems, items, updateStockStatus]);
 
   /**
-   * ลบรายการ
+   * เธฅเธเธฃเธฒเธขเธเธฒเธฃ
    */
   const deleteItem = useCallback(async (id: number) => {
     try {

@@ -317,8 +317,7 @@ const VendorPage = () => {
     setShowForm(false);
   };
 
-  const set = (field: keyof VendorCompanyFormData) => (value: string | number | boolean) =>
-    setFormData((prev) => ({ ...prev, [field]: value }));
+
 
   const headerActions = (
     <>
@@ -341,7 +340,7 @@ const VendorPage = () => {
       {!showForm && editingId === null && (
         <AddDataButton onClick={() => setShowForm(true)} />
       )}
-    </div>
+    </>
   );
 
   return (
@@ -436,7 +435,6 @@ const VendorPage = () => {
               lookupColumns={ACCOUNT_COLUMNS}
               lookupData={accountLookupData}
               lookupTitle="ค้นหารหัสบัญชี"
-              displayKey="account_name"
             />
             <LookupInput
               label="รหัสด้านลูกหนี้"

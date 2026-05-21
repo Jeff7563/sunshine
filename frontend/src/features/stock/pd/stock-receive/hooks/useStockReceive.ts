@@ -1,26 +1,17 @@
-import { useState, useCallback } from 'react';
-import { useLocalStorage } from '../../../../hooks/useLocalStorage';
+﻿import { useState, useCallback } from 'react';
+import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-<<<<<<< HEAD:frontend/src/features/stock/stock-receive/hooks/useStockReceive.ts
-import type { StockReceiveItem, StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem } from '../types';
-
-let nextVehicleId = 10;
-
-import { MOCK_RECEIVE_ITEMS } from '@/mocks/stockData';
-import { useVehicleMaster } from '../../hooks/useVehicleMaster';
-=======
 import type { StockReceiveItem, StockReceiveFormData, ReceiveVehicleFormData } from '../types';
 import { stockReceiveApi } from '../services/receiveApi';
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
 import { Alert } from '@/utils/sweetalert';
 import { createAuditEntry } from '@/features/stock/utils/auditLogger';
->>>>>>> 44f17c4e4a49ce39adba1ae11a3165b483a92c4b:frontend/src/features/stock/pd/stock-receive/hooks/useStockReceive.ts
 
 export const useStockReceive = () => {
   const { account } = useAuth()!;
   const [storedItems, setStoredItems] = useLocalStorage<StockReceiveItem[]>('stock-receives-v3', MOCK_RECEIVE_ITEMS);
-  
-  // 📑 Main State
+
+  // ๐“‘ Main State
   const [items, setItems] = useState<StockReceiveItem[]>([]);
   const [allItems, setAllItems] = useState<StockReceiveItem[]>([]);
   const [pagination, setPagination] = useState({
@@ -33,11 +24,11 @@ export const useStockReceive = () => {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { bulkUpsertVehicles, deleteVehicle } = useVehicleMaster(); // 🚀 ใช้ระบบบันทึกและลบข้อมูลรถใน Master
-  const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
+  const { bulkUpsertVehicles, deleteVehicle } = useVehicleMaster(); // ๐€ เนเธเนเธฃเธฐเธเธเธเธฑเธเธ—เธถเธเนเธฅเธฐเธฅเธเธเนเธญเธกเธนเธฅเธฃเธ–เนเธ Master
+  const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'เนเธญเธ”เธกเธดเธเธฃเธฐเธเธ';
 
   /**
-   * 📡 Fetch Items (Simulated Server-side Pagination & Filtering)
+   * ๐“ก Fetch Items (Simulated Server-side Pagination & Filtering)
    */
   const fetchItems = useCallback(async (status?: string, page = 1, limit = 10) => {
     setLoading(true);
@@ -45,7 +36,7 @@ export const useStockReceive = () => {
     try {
       const allData = await stockReceiveApi.getAll();
       setAllItems(allData);
-      
+
       let filtered = [...allData];
       if (status && status !== 'all') {
         filtered = filtered.filter(i => i.status === status);
@@ -62,7 +53,7 @@ export const useStockReceive = () => {
         pageSize: limit
       });
     } catch (err) {
-      setError('ไม่สามารถโหลดข้อมูลได้');
+      setError('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เนเธซเธฅเธ”เธเนเธญเธกเธนเธฅเนเธ”เน');
     } finally {
       setLoading(false);
     }
@@ -82,7 +73,7 @@ export const useStockReceive = () => {
         created_date: now,
       }));
 
-      // 🔗 Sync with Master Vehicle
+      // ๐”— Sync with Master Vehicle
       vehicles.forEach(v => {
         upsertVehicle({
           chassis_no: v.chassis_no,
@@ -95,7 +86,7 @@ export const useStockReceive = () => {
           manufacture_year: v.manufacture_year,
           license_plate: v.license_plate,
           branch_id: data.branch_id,
-          stock_status: data.status === 'received' ? 'พร้อมขาย' : 'In Stock',
+          stock_status: data.status === 'received' ? 'เธเธฃเนเธญเธกเธเธฒเธข' : 'In Stock',
           receive_id: data.receive_id,
           receive_date: data.receive_date,
           sale_price_vat: v.sale_price_vat,
@@ -111,10 +102,10 @@ export const useStockReceive = () => {
       };
 
       setStoredItems((prev) => [...prev, newItem]);
-      Alert.success('บันทึกการรับรถสำเร็จ');
+      Alert.success('เธเธฑเธเธ—เธถเธเธเธฒเธฃเธฃเธฑเธเธฃเธ–เธชเธณเน€เธฃเนเธ');
       return newItem;
     } catch (err) {
-      Alert.error('ไม่สามารถบันทึกได้');
+      Alert.error('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธเธฑเธเธ—เธถเธเนเธ”เน');
       throw err;
     } finally {
       setLoading(false);
@@ -130,9 +121,9 @@ export const useStockReceive = () => {
           item.id === id ? { ...item, ...data, vehicles: vehicleList.map(v => ({ ...v, id: nextVehicleId++ })) } : item
         )
       );
-      Alert.success('แก้ไขข้อมูลสำเร็จ');
+      Alert.success('เนเธเนเนเธเธเนเธญเธกเธนเธฅเธชเธณเน€เธฃเนเธ');
     } catch (err) {
-      Alert.error('ไม่สามารถอัปเดตได้');
+      Alert.error('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธญเธฑเธเน€เธ”เธ•เนเธ”เน');
       throw err;
     } finally {
       setLoading(false);
@@ -153,54 +144,54 @@ export const useStockReceive = () => {
 
       await stockReceiveApi.update(id, payload as any);
 
-      // ❌ ลบข้อมูลรถใน Master Vehicle list เพื่อคืนเลขตัวถัง/เลขเครื่องกลับเข้าระบบให้สามารถนำมาใช้งานใหม่ได้
+      // โ เธฅเธเธเนเธญเธกเธนเธฅเธฃเธ–เนเธ Master Vehicle list เน€เธเธทเนเธญเธเธทเธเน€เธฅเธเธ•เธฑเธงเธ–เธฑเธ/เน€เธฅเธเน€เธเธฃเธทเนเธญเธเธเธฅเธฑเธเน€เธเนเธฒเธฃเธฐเธเธเนเธซเนเธชเธฒเธกเธฒเธฃเธ–เธเธณเธกเธฒเนเธเนเธเธฒเธเนเธซเธกเนเนเธ”เน
       if (current.vehicles && current.vehicles.length > 0) {
         for (const v of current.vehicles) {
           await deleteVehicle(v.chassis_no);
         }
       }
 
-      // 🛡️ SECURITY: บันทึก Audit Log เมื่อมีการยกเลิกใบรับรถ
+      // ๐ก๏ธ SECURITY: เธเธฑเธเธ—เธถเธ Audit Log เน€เธกเธทเนเธญเธกเธตเธเธฒเธฃเธขเธเน€เธฅเธดเธเนเธเธฃเธฑเธเธฃเธ–
       createAuditEntry({
         action_type: 'CANCEL',
         module_name: 'stock-receive',
         ref_no: String(id),
         performed_by: userName,
-        reason: `ยกเลิกใบรับรถ เนื่องจาก: ${reason}`,
+        reason: `เธขเธเน€เธฅเธดเธเนเธเธฃเธฑเธเธฃเธ– เน€เธเธทเนเธญเธเธเธฒเธ: ${reason}`,
       });
 
       await fetchItems(undefined, pagination.currentPage, pagination.pageSize);
-      Alert.success('ยกเลิกเอกสารเรียบร้อย');
+      Alert.success('เธขเธเน€เธฅเธดเธเน€เธญเธเธชเธฒเธฃเน€เธฃเธตเธขเธเธฃเนเธญเธข');
     } catch (err) {
-      Alert.error('ไม่สามารถยกเลิกได้');
+      Alert.error('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธขเธเน€เธฅเธดเธเนเธ”เน');
     } finally {
       setLoading(false);
     }
   }, [account, fetchItems, pagination.currentPage, pagination.pageSize, userName, deleteVehicle]);
 
   /**
-   * 🧾 อัปเดตข้อมูลใบกำกับภาษีรถ
+   * ๐งพ เธญเธฑเธเน€เธ”เธ•เธเนเธญเธกเธนเธฅเนเธเธเธณเธเธฑเธเธ เธฒเธฉเธตเธฃเธ–
    */
   const updateInvoices = useCallback(async (receiveId: string, vehiclesWithInvoices: any[]) => {
     setLoading(true);
     try {
       const current = await stockReceiveApi.getById(receiveId);
-      
-      // 1. อัปเดตข้อมูลรถรายคัน
+
+      // 1. เธญเธฑเธเน€เธ”เธ•เธเนเธญเธกเธนเธฅเธฃเธ–เธฃเธฒเธขเธเธฑเธ
       const updatedVehicles = current.vehicles.map((v) => {
         const update = vehiclesWithInvoices.find((uv) => uv.id === v.id || uv.chassis_no === v.chassis_no);
         if (!update) return v;
-        return { 
-          ...v, 
-          ...update, 
+        return {
+          ...v,
+          ...update,
           tax_invoice_no: update.invoice_no, // Save as tax invoice too
           tax_invoice_date: update.invoice_date, // Save as tax invoice too
-          invoice_updated_by: account?.acc_user || 'system', 
-          invoice_updated_date: new Date().toISOString() 
+          invoice_updated_by: account?.acc_user || 'system',
+          invoice_updated_date: new Date().toISOString()
         };
       });
 
-      // 2. 🛡️ อัปเดต "หัวบิล" (Header) ด้วยเลขใบกำกับล่าสุดเสมอ เพื่อให้สอดคล้องกัน
+      // 2. ๐ก๏ธ เธญเธฑเธเน€เธ”เธ• "เธซเธฑเธงเธเธดเธฅ" (Header) เธ”เนเธงเธขเน€เธฅเธเนเธเธเธณเธเธฑเธเธฅเนเธฒเธชเธธเธ”เน€เธชเธกเธญ เน€เธเธทเนเธญเนเธซเนเธชเธญเธ”เธเธฅเนเธญเธเธเธฑเธ
       const sampleUpdate = vehiclesWithInvoices.find(uv => uv.invoice_no);
       const updatedHeader = {
         ...current,
@@ -212,7 +203,7 @@ export const useStockReceive = () => {
 
       await stockReceiveApi.update(receiveId, updatedHeader as any);
 
-      // 3. 🚀 🔑 สำคัญ: ซิงค์ข้อมูลเข้า Master Vehicle เพื่อให้โมดูลอื่น (เช่น ต้นทุน) เห็นข้อมูลด้วย
+      // 3. ๐€ ๐”‘ เธชเธณเธเธฑเธ: เธเธดเธเธเนเธเนเธญเธกเธนเธฅเน€เธเนเธฒ Master Vehicle เน€เธเธทเนเธญเนเธซเนเนเธกเธ”เธนเธฅเธญเธทเนเธ (เน€เธเนเธ เธ•เนเธเธ—เธธเธ) เน€เธซเนเธเธเนเธญเธกเธนเธฅเธ”เนเธงเธข
       const masterSyncData = updatedVehicles
         .filter(v => vehiclesWithInvoices.some(uv => uv.chassis_no === v.chassis_no))
         .map(v => ({
@@ -230,21 +221,21 @@ export const useStockReceive = () => {
 
       await fetchItems();
     } catch (err: any) {
-      Alert.error('ไม่สามารถอัปเดตข้อมูลภาษีได้', err.message);
+      Alert.error('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธญเธฑเธเน€เธ”เธ•เธเนเธญเธกเธนเธฅเธ เธฒเธฉเธตเนเธ”เน', err.message);
     } finally {
       setLoading(false);
     }
   }, [account, fetchItems, bulkUpsertVehicles]);
 
   /**
-   * 🗑️ ลบรายการใบรับรถ
+   * ๐—‘๏ธ เธฅเธเธฃเธฒเธขเธเธฒเธฃเนเธเธฃเธฑเธเธฃเธ–
    */
   const deleteItem = useCallback(async (id: number | string) => {
     try {
       const current = await stockReceiveApi.getById(id);
       await stockReceiveApi.delete(id);
 
-      // ❌ ลบข้อมูลรถใน Master Vehicle list เมื่อลบเอกสารใบรับรถแบบถาวร
+      // โ เธฅเธเธเนเธญเธกเธนเธฅเธฃเธ–เนเธ Master Vehicle list เน€เธกเธทเนเธญเธฅเธเน€เธญเธเธชเธฒเธฃเนเธเธฃเธฑเธเธฃเธ–เนเธเธเธ–เธฒเธงเธฃ
       if (current.vehicles && current.vehicles.length > 0) {
         for (const v of current.vehicles) {
           await deleteVehicle(v.chassis_no);
@@ -252,24 +243,24 @@ export const useStockReceive = () => {
       }
 
       await fetchItems(undefined, pagination.currentPage, pagination.pageSize);
-      Alert.success('ลบรายการสำเร็จ');
+      Alert.success('เธฅเธเธฃเธฒเธขเธเธฒเธฃเธชเธณเน€เธฃเนเธ');
     } catch (err: any) {
-      Alert.error('ไม่สามารถลบได้', err.message);
+      Alert.error('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธฅเธเนเธ”เน', err.message);
     }
   }, [fetchItems, pagination.currentPage, pagination.pageSize, deleteVehicle]);
 
-  return { 
-    items, 
-    allItems, 
-    pagination, 
-    loading, 
-    error, 
-    clearError, 
-    fetchItems, 
-    addItem, 
-    updateItem, 
-    updateInvoices, 
-    deleteItem, 
-    requestCancel 
+  return {
+    items,
+    allItems,
+    pagination,
+    loading,
+    error,
+    clearError,
+    fetchItems,
+    addItem,
+    updateItem,
+    updateInvoices,
+    deleteItem,
+    requestCancel
   };
 };

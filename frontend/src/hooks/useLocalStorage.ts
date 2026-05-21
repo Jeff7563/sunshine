@@ -1,4 +1,4 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 /**
  * Hook for managing localStorage with SSR support
@@ -20,12 +20,6 @@ export const useLocalStorage = <T>(
       }
 
       try {
-<<<<<<< HEAD
-        return JSON.parse(item);
-      } catch {
-        // If JSON.parse fails, return the raw string value (e.g. "mock-dev-token")
-        return item as T;
-=======
         return JSON.parse(item) as T;
       } catch {
         // Backward compatibility: some keys may be stored as raw strings.
@@ -33,7 +27,6 @@ export const useLocalStorage = <T>(
           return item as T;
         }
         throw new Error(`Invalid JSON value found for localStorage key: ${key}`);
->>>>>>> 44f17c4e4a49ce39adba1ae11a3165b483a92c4b
       }
     } catch (error) {
       console.error(`Error loading ${key} from localStorage:`, error);
