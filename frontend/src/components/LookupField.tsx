@@ -1,12 +1,3 @@
-/**
- * LookupField — Read-only input field with lookup button
- * Opens LookupModal when clicked
- *
- * Button behavior:
- *  - Empty:  border-gray-200, text-gray-400, hover → text-orange-500
- *  - Filled: bg-orange-500 hover:bg-orange-700 text-white (solid, ชัด)
- */
-
 import { TbFolder } from 'react-icons/tb';
 
 interface LookupFieldProps {

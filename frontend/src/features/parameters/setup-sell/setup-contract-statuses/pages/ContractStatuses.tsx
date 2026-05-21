@@ -16,8 +16,13 @@ import { useContractStatus } from "../hooks/useContractStatus";
 import { contractStatusApi } from "../services/contractStatusApi";
 import type { ContractStatusFormData, ContractStatusItem } from "../types";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
-import { MOCK_CONTRACT_STATUSES as CONTRACT_STATUS_LOOKUP_DATA } from "@/mocks";
+import { MOCK_CONTRACT_STATUSES } from "@/mocks";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+
+const CONTRACT_STATUS_LOOKUP_DATA = MOCK_CONTRACT_STATUSES.map((status) => ({
+  ...status,
+  payment_notification: "notify" as const,
+}));
 
 const DEFAULT_READONLY_CODE = "STS_NORMAL";
 const DEFAULT_READONLY_DESCRIPTION = "Status ป: Normal Debtor";
@@ -210,28 +215,6 @@ const ContractStatuses = () => {
     });
     setShowForm(true);
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleToggleActive = async (id: number, value: boolean) => {
-    const item = items.find((i) => i.id === id);
-    if (!item || isDefaultReadOnly(item)) return;
-
-    const payload: ContractStatusFormData = {
-      ...item,
-      is_active: value,
-    };
-
-    try {
-      const updated = await contractStatusApi.update(id, payload);
-      setItems((prev) => prev.map((it) => (it.id === id ? updated : it)));
-      await Alert.success("อัพเดตสถานะ", "สถานะถูกอัพเดตเรียบร้อยแล้ว");
-    } catch (err) {
-      console.error("Error toggling active:", err);
-      await Alert.error(
-        "อัพเดตสถานะไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถอัพเดตสถานะได้",
-      );
-    }
   };
 
   const handleDelete = async (id: number) => {

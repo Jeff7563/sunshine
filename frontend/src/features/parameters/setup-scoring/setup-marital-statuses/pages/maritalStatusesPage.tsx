@@ -10,6 +10,7 @@ import { DashboardMainTable } from "@/components";
 import type { ColumnDefinition } from "@/components/DashboardMainTable";
 import type { MaritalStatus } from "../types";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 
 const MaritalStatusPage: React.FC = () => {
   const {
@@ -41,6 +42,20 @@ const MaritalStatusPage: React.FC = () => {
     setShowForm(false);
   };
 
+  const [searchTerm, setSearchTerm] = useState("");
+  const headerActions = (
+    <>
+      <SearchFilter
+        value={searchTerm}
+        onChange={setSearchTerm}
+        placeholder="ค้นหาคำอธิบายสถานภาพ..."
+      />
+      {!showForm && !isEditing && (
+        <AddDataButton onClick={() => setShowForm(true)} />
+      )}
+    </>
+  );
+
   return (
     <div className="p-6 space-y-6 bg-gray-50 min-h-screen font-sans">
       {/* Header Section */}
@@ -50,10 +65,6 @@ const MaritalStatusPage: React.FC = () => {
           subtitle="จัดการเกณฑ์การให้คะแนนตามสถานภาพและทรัพย์สิน"
           icon={TbSettings}
         />
-
-        {!showForm && !isEditing && (
-          <AddDataButton onClick={() => setShowForm(true)} />
-        )}
       </div>
 
       {/* Input Form Section - แสดงเมื่อกดเพิ่ม หรือ กำลังแก้ไข */}
@@ -160,7 +171,7 @@ const MaritalStatusPage: React.FC = () => {
                 </span>
               ),
             },
-                        {
+            {
               header: "สถานะ",
               align: "center",
               width: "10%",
@@ -192,6 +203,7 @@ const MaritalStatusPage: React.FC = () => {
           ] satisfies ColumnDefinition<MaritalStatus>[]
         }
         emptyMessage="ไม่พบข้อมูลสถานภาพในระบบ"
+        headerActions={headerActions} 
       />
     </div>
   );

@@ -179,30 +179,6 @@ const ResidentialTypesPage = () => {
       ?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const handleToggleActive = async (code: string, value: boolean) => {
-    const item = items.find((i) => i.residential_type_code === code);
-    if (!item) return;
-    const payload: ResidentialTypeFormData = {
-      residential_type_code: item.residential_type_code,
-      residential_type_description: item.residential_type_description,
-      score: item.score,
-      is_active: value,
-    };
-    try {
-      const updated = await residentialTypesApi.update(code, payload);
-      setItems((prev) =>
-        prev.map((it) => (it.residential_type_code === code ? updated : it)),
-      );
-      await Alert.success("อัพเดตสถานะ", "สถานะถูกอัพเดตเรียบร้อยแล้ว");
-    } catch (err) {
-      console.error("Error toggling active:", err);
-      await Alert.error(
-        "อัพเดตสถานะไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถอัพเดตสถานะได้",
-      );
-    }
-  };
-
   const handleDelete = async (residentialTypeCode: string) => {
     const result = await Alert.confirmDelete(
       "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",

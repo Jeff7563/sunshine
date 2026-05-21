@@ -1,6 +1,15 @@
 import { TbCar, TbDeviceFloppy, TbHeartHandshake, TbLoader2, TbUserScan } from "react-icons/tb";
 import { useCallback } from 'react';
 import type { CustomerProfileForm } from '../types';
+import {
+    MARITAL_STATUS_LOOKUP_DATA,
+    RESIDENCE_LOOKUP_DATA,
+    SPOUSE_LOOKUP_DATA,
+    VEHICLE_BRAND_LOOKUP_DATA,
+    VEHICLE_COLOR_LOOKUP_DATA,
+    VEHICLE_MODEL_LOOKUP_DATA,
+    VEHICLE_VARIANT_LOOKUP_DATA,
+} from '../mocks/lookupData';
 import CustomerProfileFormInput from './CustomerProfileFormInput';
 import CustomerProfileLookupField from './CustomerProfileLookupField';
 import SectionHeader from './SectionHeader';
