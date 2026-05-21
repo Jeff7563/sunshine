@@ -1,4 +1,4 @@
-import type { VendorCompanyFormData } from "../features/parameters/setup-company/vendor-companies/types";
+import type { OgVendorCompanyUpsertPayload as VendorCompanyFormData } from "../regionAPI/og/og_vendor_company/types";
 import type { FinanceCompanyFormData } from "../features/parameters/setup-company/finance-companies/types";
 
 export type VendorFormErrors = Partial<Record<keyof VendorCompanyFormData, string>>;
@@ -25,6 +25,8 @@ export const validateVendorForm = (
   const trimmedEmail = formData.email.trim();
   const trimmedTaxId = formData.tax_id.trim();
   const trimmedBranchNo = formData.branch_no.trim();
+  const creditTermDays =
+    formData.credit_term_days === '' ? 0 : Number(formData.credit_term_days);
 
   if (!trimmedVendorName) {
     errors.vendor_name = "กรุณาระบุชื่อเจ้าหนี้ / บริษัท";
@@ -40,10 +42,7 @@ export const validateVendorForm = (
     errors.email = "รูปแบบอีเมลไม่ถูกต้อง";
   }
 
-  if (
-    !Number.isInteger(formData.credit_term_days) ||
-    formData.credit_term_days < 0
-  ) {
+  if (!Number.isInteger(creditTermDays) || creditTermDays < 0) {
     errors.credit_term_days = "เครดิต (วัน) ต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป";
   }
 
@@ -51,7 +50,7 @@ export const validateVendorForm = (
     errors.tax_id = "เลขประจำตัวผู้เสียภาษีต้องมี 13 หลัก";
   }
 
-  if (formData.org_type === "BRANCH" && !trimmedBranchNo) {
+  if (formData.org_type === "branch" && !trimmedBranchNo) {
     errors.branch_no = "กรุณาระบุหมายเลขสาขา";
   }
 

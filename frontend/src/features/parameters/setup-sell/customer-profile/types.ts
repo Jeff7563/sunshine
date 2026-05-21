@@ -105,6 +105,7 @@ export interface CustomerProfileFormFields {
 	monthlyIncome: string;
 	extraIncome: string;
 	mobilePhone: string;
+	fax: string;
 	email: string;
 	customerStatus: string;
 	creditDays: string;
