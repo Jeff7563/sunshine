@@ -23,6 +23,7 @@ export { default as FieldError } from './FieldError';
 export * from './LoadingSkeleton';
 export * from './types';
 export * from './FormLayout';
+export { default as Button } from './Button';
 
 // ─── Typography System ────────────────────────────────────────────────────────
 // 3 ระดับ: PageTitle / SectionTitle / BodyText

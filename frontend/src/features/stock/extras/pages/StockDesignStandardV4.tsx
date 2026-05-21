@@ -45,7 +45,8 @@ import {
   SubNavbar,
   FormCard,
   FormSection,
-  FormField
+  FormField,
+  Button
 } from '@/components';
 
 import { DateFilterValue } from '@/components/DashboardMainTable';
@@ -849,6 +850,43 @@ return (
     />
   </>
 );`}
+            />
+
+            {/* Button Showcase */}
+            <CodePlayground
+              title="Button (ปุ่มกดอเนกประสงค์)"
+              filePath="src/components/Button.tsx"
+              description="ปุ่มกดมาตรฐานที่รวมทุก Variant ที่จำเป็น (Primary, Secondary, Success, Outline, Danger) รองรับ Icon และขนาดมาตรฐาน md เท่ากันหมด"
+              preview={
+                <div className="space-y-4 text-left w-full">
+                  <div className="flex flex-wrap gap-4 items-center p-4 bg-gray-50 border border-gray-100 rounded-xl">
+                    <Button variant="success" icon={TbArrowsTransferDown}>นำเข้าข้อมูล EXCEL</Button>
+                    <Button variant="secondary" icon={TbInfoCircle}>เริ่มรายการใหม่</Button>
+                    <Button variant="primary" icon={TbCheck}>บันทึกงานซ่อม</Button>
+                  </div>
+                  <div className="flex flex-wrap gap-4 items-center mt-2">
+                     <Button variant="outline">ปุ่มทั่วไป (Outline)</Button>
+                     <Button variant="danger">ยกเลิก (Danger)</Button>
+                  </div>
+                </div>
+              }
+              code={`import { Button } from '@/components';
+import { TbUpload, TbPlus, TbDeviceFloppy } from 'react-icons/tb';
+
+// 1. ปุ่มสีเขียว
+<Button variant="success" icon={TbUpload}>
+  นำเข้าข้อมูล EXCEL
+</Button>
+
+// 2. ปุ่มสีดำ
+<Button variant="secondary" icon={TbPlus}>
+  เริ่มรายการใหม่
+</Button>
+
+// 3. ปุ่มสีส้ม
+<Button variant="primary" icon={TbDeviceFloppy}>
+  บันทึกงานซ่อม
+</Button>`}
             />
 
             {/* EmptyState Showcase */}

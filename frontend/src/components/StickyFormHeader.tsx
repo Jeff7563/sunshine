@@ -91,12 +91,12 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
         <div className="hidden xl:flex items-center gap-5 ml-4 pl-4 border-l border-gray-100">
           {/* Recorder */}
           <div className="flex items-center gap-2">
-            <TbUserCircle size={16} className="text-gray-400 shrink-0" />
+            <TbUserCircle size={18} className="text-gray-400 shrink-0" />
             <div className="flex flex-col">
-              <BodyText as="span" className="text-xs font-semibold text-gray-800 leading-tight">
+              <BodyText as="span" className="text-[10px] font-bold text-gray-700 leading-tight">
                 ผู้บันทึก
               </BodyText>
-              <BodyText as="span" className="text-[10px] font-medium text-gray-400 uppercase tracking-wide leading-none mt-1">
+              <BodyText as="span" className="text-sm font-bold text-gray-700 uppercase tracking-wide leading-none mt-1">
                 {recorderName}
               </BodyText>
             </div>
@@ -104,12 +104,12 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
 
           {/* Date */}
           <div className="flex items-center gap-2">
-            <TbCalendar size={16} className="text-gray-400 shrink-0" />
+            <TbCalendar size={18} className="text-gray-400 shrink-0" />
             <div className="flex flex-col">
-              <BodyText as="span" className="text-xs font-semibold text-gray-800 leading-tight">
+              <BodyText as="span" className="text-[10px] font-bold text-gray-700 leading-tight">
                 วันที่บันทึก
               </BodyText>
-              <BodyText as="span" className="text-[10px] font-medium text-gray-400 uppercase tracking-wide leading-none mt-1">
+              <BodyText as="span" className="text-sm font-bold text-gray-700 uppercase tracking-wide leading-none mt-1">
                 {recordDate}
               </BodyText>
             </div>
@@ -118,10 +118,10 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
           {/* Doc No */}
           {(docNo || docLabel) && (
             <div className="hidden lg:flex flex-col">
-              <BodyText as="span" className="text-xs font-bold text-gray-900 leading-tight">
+              <BodyText as="span" className="text-[10px] font-bold text-gray-900 leading-tight">
                 {docLabel}
               </BodyText>
-              <BodyText as="span" className="text-[10px] font-medium text-gray-500 uppercase tracking-wide leading-none mt-1">
+              <BodyText as="span" className="text-sm font-extrabold text-gray-800 uppercase tracking-wide leading-none mt-1">
                 {docNo}
               </BodyText>
             </div>
