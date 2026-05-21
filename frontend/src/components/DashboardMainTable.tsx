@@ -12,8 +12,8 @@
 import React, { useState, useEffect } from 'react';
 import { IconType } from 'react-icons';
 import { ActionType } from './types';
-import { Pagination } from './';
-import { TbAlertCircle, TbCalendar, TbX, TbChevronDown, TbArrowUp, TbArrowDown, TbSelector } from 'react-icons/tb';
+import { Pagination, Button, SearchBar } from './';
+import { TbAlertCircle, TbCalendar, TbX, TbChevronDown, TbArrowUp, TbArrowDown, TbSelector, TbSearch } from 'react-icons/tb';
 
 // ─── Column Definition ────────────────────────────────────────────────────────
 export interface ColumnDefinition<T> {
@@ -55,6 +55,14 @@ export interface DashboardMainTableProps<T> {
 
   // Date filter (optional — เปิดใช้เมื่อต้องการ)
   dateFilter?: DateFilterConfig;
+
+  // Built-in Actions
+  onAsk?: () => void;
+  searchConfig?: {
+    value: string;
+    onChange: (val: string) => void;
+    placeholder?: string;
+  };
 
   // Table
   columns: ColumnDefinition<T>[];
@@ -221,6 +229,8 @@ const DashboardMainTable = <T extends { id?: number | string }>({
   icon,
   headerActions,
   dateFilter,
+  onAsk,
+  searchConfig,
   columns,
   data,
   loading = false,
@@ -309,7 +319,23 @@ const DashboardMainTable = <T extends { id?: number | string }>({
 
         {/* Right: Actions + Date Filter */}
         <div className="flex items-center gap-3 flex-wrap">
-          {/* Header Actions (search, filter tabs, etc.) */}
+          {/* Default Actions: Ask & Search */}
+          {onAsk && (
+            <Button variant="secondary" icon={TbSearch} onClick={onAsk}>
+              สอบถาม
+            </Button>
+          )}
+
+          {searchConfig && (
+            <SearchBar 
+              value={searchConfig.value} 
+              onChange={searchConfig.onChange} 
+              placeholder={searchConfig.placeholder ?? 'ค้นหา...'} 
+              width="w-64"
+            />
+          )}
+
+          {/* Header Actions (custom extra actions) */}
           {headerActions && (
             <div className="flex items-center gap-3">
               {headerActions}
