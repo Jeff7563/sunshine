@@ -12,10 +12,6 @@ export const MOCK_MODELS_STR = [
   'CB150R', 'NMAX', 'Ninja 300', 'GSX-R150', 'R15', 'V-Strom', 'Monster', 'Duke', 'PCX', 'Beat', 'Click', 'Scoopy'
 ];
 
-export const MOCK_STYLES_STR = [
-  'Sport', 'Scooter', 'Touring', 'Commuter', 'Cruiser', 'Adventure', 'Naked', 'Supermoto'
-];
-
 export const MOCK_COLORS_STR = [
   'Red', 'Black', 'White', 'Blue', 'Grey', 'Yellow', 'Green', 'Orange', 'Silver', 'Gold'
 ];
@@ -77,19 +73,6 @@ export const MOCK_CONDITIONS = [
 export const INITIAL_CONDITION_FORM = {
   cond_name: '',
   remark: '',
-  is_active: true,
-};
-
-export const MOCK_STYLES = [
-  { design_id: 1, brand_name: 'Honda',  model_name: 'CB150R',   description: 'สไตล์สปอร์ตสีดำ',        is_active: true  },
-  { design_id: 2, brand_name: 'Honda',  model_name: 'PCX160',   description: 'สไตล์ซิตี้สีเงิน',       is_active: true  },
-  { design_id: 3, brand_name: 'Yamaha', model_name: 'NMAX 155', description: 'สไตล์เออร์แบนสีน้ำเงิน', is_active: true  },
-];
-
-export const INITIAL_STYLE_FORM = {
-  brand_name: '',
-  model_name: '',
-  description: '',
   is_active: true,
 };
 
