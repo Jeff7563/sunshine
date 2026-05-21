@@ -1,7 +1,6 @@
 'use client';
 
 import React from 'react';
-import { motion } from 'framer-motion';
 import { Plus, Trash2 } from 'lucide-react';
 
 interface ActionsTabProps {
@@ -19,57 +18,59 @@ export default function ActionsTab({
   handleCreateAction,
   handleDeleteAction,
 }: ActionsTabProps) {
+  const pillClass = 'inline-flex items-center rounded-full border px-2 py-0.5 text-[9px] font-semibold uppercase tracking-[0.18em] shadow-sm';
+
   return (
-    <motion.div 
-      initial={{ opacity: 0 }}
-      animate={{ opacity: 1 }}
-      exit={{ opacity: 0 }}
-      className="flex-1 flex flex-col gap-6"
-    >
-      <div className="border-b border-zinc-200 pb-4">
-        <h2 className="text-sm font-semibold tracking-wider uppercase text-zinc-900">คำสั่งการกระทำของระบบ (Actions)</h2>
-        <p className="text-xs text-zinc-500 mt-1">คีย์คำสั่งย่อยระดับการกระทำ เช่น READ, CREATE, UPDATE, DELETE หรือคำสั่งพิเศษเฉพาะทาง</p>
+    <div className="flex-1 flex flex-col gap-4">
+      <div className="flex items-end justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-4">
+        <div>
+          <h2 className="text-sm font-semibold tracking-[0.18em] uppercase text-zinc-950">คำสั่งการกระทำของระบบ (Actions)</h2>
+          <p className="mt-1 text-xs text-zinc-500">คีย์คำสั่งย่อยระดับการกระทำ เช่น READ, CREATE, UPDATE, DELETE หรือคำสั่งพิเศษเฉพาะทาง</p>
+        </div>
+        <span className={`${pillClass} border-slate-200 bg-white text-slate-700`}>
+          {actions.length} actions
+        </span>
       </div>
 
-      <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+      <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Create Action Form */}
-        <div className="border border-zinc-200 p-5 bg-zinc-50 flex flex-col gap-4">
-          <h3 className="font-semibold text-xs tracking-wider uppercase text-zinc-900">เพิ่มคำสั่ง Action ใหม่</h3>
-          <form onSubmit={handleCreateAction} className="flex flex-col gap-3.5">
+        <div className="rounded-xl border border-slate-200 p-4 bg-white shadow-sm flex flex-col gap-3.5">
+          <h3 className="font-semibold text-xs tracking-[0.18em] uppercase text-zinc-950">เพิ่มคำสั่ง Action ใหม่</h3>
+          <form onSubmit={handleCreateAction} className="flex flex-col gap-3">
             <div>
-              <label className="text-[9px] text-zinc-500 font-medium uppercase tracking-widest">รหัสคำสั่ง (ตัวพิมพ์ใหญ่)</label>
+              <label className="text-[9px] text-zinc-500 font-medium uppercase tracking-[0.16em]">รหัสคำสั่ง (ตัวพิมพ์ใหญ่)</label>
               <input
                 type="text"
                 required
                 value={newAction.action_code}
                 onChange={e => setNewAction({ ...newAction, action_code: e.target.value.toUpperCase() })}
-                className="w-full bg-white border border-zinc-200 rounded-none px-3.5 py-2 text-xs focus:border-zinc-950 focus:outline-none"
+                className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs focus:border-slate-400 focus:outline-none"
                 placeholder="APPROVE"
               />
             </div>
             <div>
-              <label className="text-[9px] text-zinc-500 font-medium uppercase tracking-widest">ชื่อภาษาไทย</label>
+              <label className="text-[9px] text-zinc-500 font-medium uppercase tracking-[0.16em]">ชื่อภาษาไทย</label>
               <input
                 type="text"
                 required
                 value={newAction.action_name}
                 onChange={e => setNewAction({ ...newAction, action_name: e.target.value })}
-                className="w-full bg-white border border-zinc-200 rounded-none px-3.5 py-2 text-xs focus:border-zinc-950 focus:outline-none"
+                className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs focus:border-slate-400 focus:outline-none"
                 placeholder="อนุมัติเอกสาร"
               />
             </div>
             <div>
-              <label className="text-[9px] text-zinc-500 font-medium uppercase tracking-widest">รายละเอียด</label>
+              <label className="text-[9px] text-zinc-500 font-medium uppercase tracking-[0.16em]">รายละเอียด</label>
               <textarea
                 value={newAction.description}
                 onChange={e => setNewAction({ ...newAction, description: e.target.value })}
-                className="w-full bg-white border border-zinc-200 rounded-none px-3.5 py-2 text-xs focus:border-zinc-950 focus:outline-none h-20 resize-none"
+                className="w-full bg-white border border-slate-200 rounded-lg px-3.5 py-2 text-xs focus:border-slate-400 focus:outline-none h-20 resize-none"
                 placeholder="คำอธิบายสิทธิ์การกระทำนี้..."
               />
             </div>
             <button
               type="submit"
-              className="w-full bg-zinc-950 hover:bg-zinc-900 text-white rounded-none py-2 text-xs font-medium uppercase tracking-wider transition-all flex items-center justify-center gap-1.5"
+              className="w-full bg-orange-500 text-white rounded-lg py-2 text-xs font-medium uppercase tracking-[0.16em] transition-all flex items-center justify-center gap-1.5 shadow-sm"
             >
               <Plus className="w-4 h-4" />
               เพิ่ม Action
@@ -78,10 +79,10 @@ export default function ActionsTab({
         </div>
 
         {/* Actions Table */}
-        <div className="lg:col-span-2 border border-zinc-200 overflow-x-auto">
+        <div className="lg:col-span-2 rounded-md border border-slate-200 overflow-x-auto bg-white shadow-sm">
           <table className="w-full text-left border-collapse">
             <thead>
-              <tr className="border-b border-zinc-200 text-[10px] text-zinc-400 font-medium uppercase tracking-widest bg-zinc-50">
+              <tr className="border-b border-slate-200 text-[10px] text-slate-500 font-medium uppercase tracking-[0.18em] bg-slate-50">
                 <th className="py-3 px-4">Action Code</th>
                 <th className="py-3 px-4">ชื่อภาษาไทย</th>
                 <th className="py-3 px-4">คำอธิบายเพิ่มเติม</th>
@@ -90,14 +91,16 @@ export default function ActionsTab({
             </thead>
             <tbody className="divide-y divide-zinc-100 text-xs">
               {actions.map(act => (
-                <tr key={act.action_id} className="hover:bg-zinc-50 transition-colors">
-                  <td className="py-4 px-4 font-mono font-medium text-zinc-900">{act.action_code}</td>
+                <tr key={act.action_id} className="transition-colors">
+                  <td className="py-4 px-4 font-mono font-medium text-zinc-900">
+                    <span className={`${pillClass} border-orange-500 bg-orange-500 text-white`}>{act.action_code}</span>
+                  </td>
                   <td className="py-4 px-4 font-semibold text-zinc-800">{act.action_name}</td>
                   <td className="py-4 px-4 text-zinc-500 text-xs">{act.description || '-'}</td>
                   <td className="py-4 px-4 text-right">
                     <button
                       onClick={() => handleDeleteAction(act.action_id)}
-                      className="text-zinc-400 hover:text-red-650 p-1 transition-colors"
+                      className="text-zinc-400 p-2 rounded-full transition-colors"
                     >
                       <Trash2 className="w-4 h-4" />
                     </button>
@@ -108,6 +111,6 @@ export default function ActionsTab({
           </table>
         </div>
       </div>
-    </motion.div>
+    </div>
   );
 }
