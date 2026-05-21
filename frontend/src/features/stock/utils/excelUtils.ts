@@ -1,5 +1,5 @@
 import * as XLSX from 'xlsx';
-import type { ReceiveVehicleItem } from '../stock-receive/types';
+import type { ReceiveVehicleItem } from '../pd/stock-receive/types';
 
 /**
  * Mapping between Excel Headers (Thai) and ReceiveVehicleItem keys

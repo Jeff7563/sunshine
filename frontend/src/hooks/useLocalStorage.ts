@@ -19,7 +19,12 @@ export const useLocalStorage = <T>(
         return initialValue;
       }
 
-      return JSON.parse(item);
+      try {
+        return JSON.parse(item);
+      } catch {
+        // Fallback to the raw string if JSON parsing fails (e.g. plain text tokens)
+        return item as unknown as T;
+      }
     } catch (error) {
       console.error(`Error loading ${key} from localStorage:`, error);
       return initialValue;

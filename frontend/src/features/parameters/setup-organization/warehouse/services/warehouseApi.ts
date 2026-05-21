@@ -1,6 +1,7 @@
 import api from '@/regionAPI/http';
 import type { WarehouseFormData, WarehouseItem } from '../types';
 import type { BranchItem } from '../../branch/types';
+import { MOCK_WAREHOUSES } from '@/mocks';
 
 interface ApiResponse<T> {
   status?: string;
@@ -48,8 +49,7 @@ export const warehouseApi = {
   getAll: async (): Promise<WarehouseItem[]> => {
     if (USE_UI_DATA) {
       await uiDelay();
-      const { UI_WAREHOUSES } = await Promise.resolve({});
-      return UI_WAREHOUSES as any;
+      return MOCK_WAREHOUSES as any;
     }
     const res = await api.get<ApiResponse<BackendWarehouse[]>>('/organization/warehouses');
     const rows = Array.isArray(res.data?.data) ? res.data.data : [];

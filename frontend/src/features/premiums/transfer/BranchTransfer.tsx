@@ -25,7 +25,7 @@ import {
     TbCheck,
     TbTrash
 } from 'react-icons/tb';
-import type { TransferVehicleItem } from '@/features/stock/stock-transfer/types';
+import type { TransferVehicleItem } from '@/features/stock/tf/stock-transfer/types';
 
 interface BranchTransferForm {
     transfer_code: string;
