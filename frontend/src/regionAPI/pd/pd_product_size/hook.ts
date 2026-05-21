@@ -1,3 +1,7 @@
+// RegionAPI: Hook layer
+// File: pd\pd_product_size\hook.ts
+// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
+
 import { useEffect, useState } from 'react';
 import { pdProductSizeAPI } from './api';
 import type { PdProductSizeRecord, PdProductSizeUpsertPayload } from './types';

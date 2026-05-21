@@ -1,3 +1,7 @@
+// RegionAPI: Shared module
+// File: shared\config.ts
+// Purpose: Common helper utilities for API communication and typed responses.
+
 import { getStoredToken } from '../../utils';
 
 const resolveBackendURL = (): string => {

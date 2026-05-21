@@ -1,3 +1,7 @@
+// RegionAPI: Type definitions
+// File: og\og_set_insurverse_company\types.ts
+// Purpose: Define request/response contracts and frontend data models for this module.
+
 export interface OgSetInsurverseCompanyRecord {
 	id: number;
 	insurverse_company_code: string;

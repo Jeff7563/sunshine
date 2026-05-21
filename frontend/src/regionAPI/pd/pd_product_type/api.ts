@@ -1,3 +1,7 @@
+// RegionAPI: API layer
+// File: pd\pd_product_type\api.ts
+// Purpose: Call backend endpoints, map request/response payloads, and return typed data.
+
 import { requestJson } from '../../shared';
 import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';
 import type { PdProductTypeRecord, PdProductTypeUpsertPayload } from './types';

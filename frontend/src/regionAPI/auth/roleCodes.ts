@@ -1,3 +1,7 @@
+// RegionAPI: Shared module
+// File: auth\roleCodes.ts
+// Purpose: Common helper utilities for API communication and typed responses.
+
 export const normalizeRoleCodes = (roleCodes: string[]): string[] => {
   return roleCodes
     .map((code) => String(code).trim().toUpperCase())

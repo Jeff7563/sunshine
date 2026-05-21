@@ -1,3 +1,7 @@
+// RegionAPI: Shared module
+// File: shared\axios.ts
+// Purpose: Common helper utilities for API communication and typed responses.
+
 import axios from 'axios';
 import { logger } from '../../utils/logger';
 import { API_URL, getHeaders } from './config';
