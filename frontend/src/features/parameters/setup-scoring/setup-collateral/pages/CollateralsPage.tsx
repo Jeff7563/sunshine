@@ -18,6 +18,7 @@ import type { ColumnDefinition } from "../../../../../components/DashboardMainTa
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 const defaultFormData: CollateralFormData = {
+  collateral_code: "",
   description: "",
   score: null,
   is_active: true,
@@ -88,10 +89,19 @@ const CollateralsPage = () => {
   ];
 
   const validateForm = () => {
+    if (!formData.collateral_code.toString().trim()) {
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสหลักทรัพย์");
+      return false;
+    }
     if (!formData.description.trim()) {
       Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกคำอธิบายหลักทรัพย์");
       return false;
     }
+    if (formData.score === null || formData.score === undefined) {
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกคะแนนหลักทรัพย์");
+      return false;
+    }
+    
     return true;
   };
 
@@ -140,6 +150,7 @@ const CollateralsPage = () => {
   const handleEdit = (item: CollateralItem) => {
     setEditingId(item.id);
     setFormData({
+      collateral_code: item.collateral_code,
       description: item.description,
       score: item.score,
       is_active: item.is_active ?? true,
@@ -223,6 +234,17 @@ const CollateralsPage = () => {
           icon={TbBuilding}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+
+            <FormInput
+              label="รหัสหลักทรัพย์"
+              placeholder="ระบุรหัสหลักทรัพย์"
+              value={formData.collateral_code}
+              onChange={(value) =>
+                setFormData({ ...formData, collateral_code: value })
+              }
+              required
+            />
+
             <FormInput
               label="คำอธิบายหลักทรัพย์"
               placeholder="ระบุคำอธิบายหลักทรัพย์"

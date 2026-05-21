@@ -298,6 +298,17 @@ const AgeRanges = () => {
           icon={TbCalendarUser}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+
+            <FormInput
+              label="รหัสกลุ่มอายุ"
+              placeholder="ระบุรหัสกลุ่มอายุ"
+              value={formData.age_group_code}
+              onChange={(value) =>
+                setFormData({ ...formData, age_group_code: value })
+              }
+              required
+            />
+
             <FormInput
               label="อายุตั้งแต่ (ปี)"
               placeholder="ระบุอายุเริ่มต้น"

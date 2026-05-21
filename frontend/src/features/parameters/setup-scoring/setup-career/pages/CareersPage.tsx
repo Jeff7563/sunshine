@@ -19,7 +19,7 @@ import ActionButtons from "@/features/parameters/shared/components/ActionButtons
 
 const defaultFormData: CareerFormData = {
   career_name: '',
-  score: 0,
+  score: '',
   is_active: true,
 };
 

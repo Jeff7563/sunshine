@@ -1,6 +1,10 @@
 import type { VendorCompanyFormData } from "../features/parameters/setup-company/vendor-companies/types";
+import type { FinanceCompanyFormData } from "../features/parameters/setup-company/finance-companies/types";
 
 export type VendorFormErrors = Partial<Record<keyof VendorCompanyFormData, string>>;
+export type FinanceFormErrors = Partial<
+  Record<keyof FinanceCompanyFormData, string>
+>;
 
 export const sanitizePhoneInput = (value: string): string => {
   const digitsOnly = value.replace(/\D/g, "").slice(0, 10);
@@ -49,6 +53,49 @@ export const validateVendorForm = (
 
   if (formData.org_type === "BRANCH" && !trimmedBranchNo) {
     errors.branch_no = "กรุณาระบุหมายเลขสาขา";
+  }
+
+  return errors;
+};
+
+export const validateFinanceCompanyForm = (
+  formData: FinanceCompanyFormData,
+): FinanceFormErrors => {
+  const errors: FinanceFormErrors = {};
+  const trimmedCode = formData.financeCode.trim();
+  const trimmedName = formData.financeName.trim();
+  const trimmedPhone = formData.phone.trim();
+  const trimmedTaxId = formData.taxId.trim();
+  const trimmedBranch = (formData.branch || "").trim();
+
+  if (!trimmedCode) {
+    errors.financeCode = "กรุณาระบุรหัสไฟแนนซ์";
+  }
+
+  if (!trimmedName) {
+    errors.financeName = "กรุณาระบุชื่อไฟแนนซ์";
+  }
+
+  if (!trimmedPhone) {
+    errors.phone = "กรุณาระบุเบอร์โทร";
+  } else if (!/^0\d{8,9}$/.test(trimmedPhone)) {
+    errors.phone = "เบอร์โทรศัพท์ต้องขึ้นต้นด้วย 0 และมี 9-10 หลัก";
+  }
+
+  if (trimmedTaxId && !/^\d{13}$/.test(trimmedTaxId)) {
+    errors.taxId = "เลขประจำตัวผู้เสียภาษีต้องมี 13 หลัก";
+  }
+
+  if (formData.organizationType === "branch" && !trimmedBranch) {
+    errors.branch = "กรุณาระบุรหัสสาขา";
+  }
+
+  if (formData.commissionCalculationMethod === "fix-years") {
+    if (!formData.fixYears) {
+      errors.fixYears = "กรุณากรอกจำนวนปีคงที่";
+    } else if (!Number.isInteger(formData.fixYears) || formData.fixYears <= 0) {
+      errors.fixYears = "จำนวนปีคงที่ต้องเป็นจำนวนเต็มมากกว่า 0";
+    }
   }
 
   return errors;

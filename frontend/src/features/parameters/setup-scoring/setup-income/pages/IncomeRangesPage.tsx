@@ -145,7 +145,7 @@ const IncomeRangesPage = () => {
     const to = Number(formData.income_to);
     const score = Number(formData.score);
 
-    if (!formData.income_group_code.trim()) {
+    if (!formData.income_group_code.toString().trim()) {
       Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสกลุ่มรายได้");
       return false;
     }
@@ -309,7 +309,17 @@ const IncomeRangesPage = () => {
           }
           icon={TbCurrencyBaht}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+            <FormInput
+              label="รหัสกลุ่มรายได้"
+              placeholder="ระบุรหัสกลุ่มรายได้"
+              type="text"
+              value={formData.income_group_code}
+              onChange={(value) =>
+                setFormData({ ...formData, income_group_code: value })
+              }
+              required
+            />
             <FormInput
               label="รายได้ตั้งแต่ (บาท)"
               placeholder="ระบุรายได้เริ่มต้น"
@@ -340,7 +350,7 @@ const IncomeRangesPage = () => {
               }
               required
             />
-            <div className="flex items-center">
+            <div className="flex items-center h-full mt-6 md:mt-0">
               <IsActive
                 value={Boolean(formData.is_active ?? true)}
                 onChange={(v) => setFormData({ ...formData, is_active: v })}
