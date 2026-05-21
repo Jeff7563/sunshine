@@ -1,13 +1,12 @@
-import api, { USE_MOCK_DATA, mockDelay, type ApiResponse } from '../../services/stockApiBase';
+import api, { USE_UI_DATA, uiDelay, type ApiResponse } from '../../services/stockApiBase';
 import type { StockReceiveItem, StockReceiveFormData, ReceiveVehicleFormData } from '../types';
-import { 
-  MOCK_RECEIVE_ITEMS,
-  MOCK_BRANCHES,
-  MOCK_WAREHOUSES 
-} from '@/mocks';
+
+const UI_RECEIVE_ITEMS: StockReceiveItem[] = [];
+const UI_BRANCHES: Array<{ branch_id: number; branch_name: string }> = [];
+const UI_WAREHOUSES: Array<{ id: number; warehouse_name: string }> = [];
 
 /**
- * Mapping Layer: แปลงข้อมูลจาก Backend ให้เป็นรูปแบบที่ Frontend ต้องการ
+ * Mapping Layer: ????????????? Backend ???????????????? Frontend ???????
  */
 const mapFromBackend = (item: any): StockReceiveItem => ({
   id: item.id || item.ReceiveId,
@@ -37,10 +36,10 @@ const getStoredItems = (): StockReceiveItem[] => {
     try {
       return JSON.parse(stored);
     } catch (e) {
-      return MOCK_RECEIVE_ITEMS as any;
+      return UI_RECEIVE_ITEMS as any;
     }
   }
-  return MOCK_RECEIVE_ITEMS as any;
+  return UI_RECEIVE_ITEMS as any;
 };
 
 const saveItems = (items: StockReceiveItem[]) => {
@@ -48,6 +47,7 @@ const saveItems = (items: StockReceiveItem[]) => {
 };
 
 export const stockReceiveApi = {
+<<<<<<< HEAD
   getAll: async () => {
     const res = await fetch(`${API_URL}/stock/receives`, { headers: getHeaders() });
     if (!res.ok) throw new Error('Failed to fetch stock receive items');
@@ -58,25 +58,57 @@ export const stockReceiveApi = {
     const res = await fetch(`${API_URL}/stock/receives/${id}`, { headers: getHeaders() });
     if (!res.ok) throw new Error('Failed to fetch stock receive item');
     return res.json();
+=======
+  /**
+   * ???????????????????????
+   */
+  getAll: async (): Promise<StockReceiveItem[]> => {
+    if (USE_UI_DATA) {
+      await uiDelay();
+      return getStoredItems();
+    }
+
+    const res = await api.get<ApiResponse<any[]>>('/stock/receives');
+    const rows = res.data?.data || [];
+    return rows.map(mapFromBackend);
   },
 
   /**
-   * สร้างใบรับรถใหม่
+   * ??????????????????? ID
+   */
+  getById: async (id: number | string): Promise<StockReceiveItem> => {
+    if (USE_UI_DATA) {
+      await uiDelay();
+      const items = getStoredItems();
+      const item = items.find(i => i.id === Number(id) || i.receive_id === id);
+      if (!item) throw new Error('??????????????????');
+      return item;
+    }
+
+    const res = await api.get<ApiResponse<any>>(`/stock/receives/${id}`);
+    const row = res.data?.data;
+    if (!row) throw new Error('??????????????????');
+    return mapFromBackend(row);
+>>>>>>> 17290431f394845f9f24a020e89262576de91300
+  },
+
+  /**
+   * ????????????????
    */
   create: async (data: StockReceiveFormData & { vehicles: ReceiveVehicleFormData[] }): Promise<StockReceiveItem> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
+    if (USE_UI_DATA) {
+      await uiDelay();
       const items = getStoredItems();
       
-      // 🏷️ Look up names from Parameters mocks to ensure consistency
-      const branch = MOCK_BRANCHES.find(b => b.branch_id === data.branch_id);
-      const warehouse = MOCK_WAREHOUSES.find(w => w.id === data.warehouse_id);
+      // ??? Look up names from Parameters uis to ensure consistency
+      const branch = UI_BRANCHES.find(b => b.branch_id === data.branch_id);
+      const warehouse = UI_WAREHOUSES.find(w => w.id === data.warehouse_id);
 
       const newItem = {
         ...data,
         id: Date.now(),
-        branch_name: branch?.branch_name || 'ไม่ระบุ', 
-        warehouse_name: warehouse?.warehouse_name || 'ไม่ระบุ',
+        branch_name: branch?.branch_name || '???????', 
+        warehouse_name: warehouse?.warehouse_name || '???????',
         status: data.status || 'received', 
         vehicles: data.vehicles.map((v, idx) => ({ 
           ...v, 
@@ -86,7 +118,7 @@ export const stockReceiveApi = {
       } as StockReceiveItem;
       saveItems([newItem, ...items]);
 
-      // 🚀 SYNC WITH MASTER VEHICLES (MOCK MODE)
+      // ?? SYNC WITH MASTER VEHICLES (ui MODE)
       try {
         const storedVehicles = localStorage.getItem('sunshine_master_vehicles');
         const masterVehicles = storedVehicles ? JSON.parse(storedVehicles) : [];
@@ -100,7 +132,7 @@ export const stockReceiveApi = {
             brand_name: v.brand,
             model_name: v.model_desc,
             color_name: v.color,
-            stock_status: 'พร้อมขาย',
+            stock_status: '????????',
             branch_id: data.branch_id,
             branch_name: branch?.branch_name,
             warehouse_id: data.warehouse_id,
@@ -122,25 +154,25 @@ export const stockReceiveApi = {
 
     const res = await api.post<ApiResponse<any>>('/stock/receives', data);
     const row = res.data?.data;
-    if (!row) throw new Error('ไม่สามารถบันทึกข้อมูลได้');
+    if (!row) throw new Error('????????????????????????');
     return mapFromBackend(row);
   },
 
   /**
-   * แก้ไขข้อมูลใบรับรถ
+   * ??????????????????
    */
   update: async (id: number | string, data: StockReceiveFormData & { vehicles: ReceiveVehicleFormData[] }): Promise<StockReceiveItem> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
+    if (USE_UI_DATA) {
+      await uiDelay();
       const items = getStoredItems();
       const index = items.findIndex(i => i.id === Number(id) || i.receive_id === id);
-      if (index === -1) throw new Error('ไม่พบรายการที่ต้องการแก้ไข');
+      if (index === -1) throw new Error('??????????????????????????');
       const existingItem = items[index];
-      if (!existingItem) throw new Error('เกิดข้อผิดพลาดในการดึงข้อมูลรายการ');
+      if (!existingItem) throw new Error('??????????????????????????????????');
 
-      // 🏷️ Look up names from Parameters mocks
-      const branch = MOCK_BRANCHES.find(b => b.branch_id === data.branch_id);
-      const warehouse = MOCK_WAREHOUSES.find(w => w.id === data.warehouse_id);
+      // ??? Look up names from Parameters uis
+      const branch = UI_BRANCHES.find(b => b.branch_id === data.branch_id);
+      const warehouse = UI_WAREHOUSES.find(w => w.id === data.warehouse_id);
 
       const updatedItem = { 
         ...existingItem,
@@ -159,7 +191,7 @@ export const stockReceiveApi = {
       newItems[index] = updatedItem;
       saveItems(newItems);
 
-      // 🚀 SYNC WITH MASTER VEHICLES (MOCK MODE)
+      // ?? SYNC WITH MASTER VEHICLES (ui MODE)
       try {
         const storedVehicles = localStorage.getItem('sunshine_master_vehicles');
         const masterVehicles = storedVehicles ? JSON.parse(storedVehicles) : [];
@@ -173,7 +205,7 @@ export const stockReceiveApi = {
             brand_name: v.brand,
             model_name: v.model_desc,
             color_name: v.color,
-            stock_status: 'พร้อมขาย',
+            stock_status: '????????',
             branch_id: data.branch_id,
             branch_name: branch?.branch_name,
             warehouse_id: data.warehouse_id,
@@ -195,16 +227,16 @@ export const stockReceiveApi = {
 
     const res = await api.put<ApiResponse<any>>(`/stock/receives/${id}`, data);
     const row = res.data?.data;
-    if (!row) throw new Error('ไม่สามารถอัปเดตข้อมูลได้');
+    if (!row) throw new Error('????????????????????????');
     return mapFromBackend(row);
   },
 
   /**
-   * ลบใบรับรถ
+   * ?????????
    */
   delete: async (id: number | string): Promise<void> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
+    if (USE_UI_DATA) {
+      await uiDelay();
       const items = getStoredItems();
       const newItems = items.filter(i => i.id !== Number(id));
       saveItems(newItems);

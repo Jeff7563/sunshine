@@ -1,20 +1,11 @@
+﻿import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
 import type {
   CustomerProfileApiResponse,
   CustomerProfileForm,
-  CustomerProfileItem,
+  CustomerProfileItem
 } from '../types';
 
-const API_URL = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008').replace(/\/$/, '');
-
 const CUSTOMER_PROFILE_ENDPOINT = `${API_URL}/sales/customers`;
-
-const getHeaders = (): HeadersInit => {
-  const token = localStorage.getItem('token');
-  return {
-    'Content-Type': 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  };
-};
 
 const INITIAL_FORM: CustomerProfileForm = {
   customerCode: '',
@@ -97,21 +88,8 @@ const cloneInitialForm = (): CustomerProfileForm => ({
 
 const mapFromApi = (item: CustomerProfileApiResponse): CustomerProfileItem => ({ ...item });
 
-const parseError = async (res: Response, fallbackMessage: string) => {
-  try {
-    const body = await res.json();
-    if (typeof body?.error === 'string' && body.error.trim()) {
-      return body.error;
-    }
-  } catch {
-    // Ignore JSON parse errors and use fallback message.
-  }
-  return fallbackMessage;
-};
-
 export const customerProfileApi = {
   getInitialForm: (): CustomerProfileForm => cloneInitialForm(),
-
   getAll: async (): Promise<CustomerProfileItem[]> => {
     const res = await fetch(CUSTOMER_PROFILE_ENDPOINT, {
       headers: getHeaders(),
@@ -119,11 +97,9 @@ export const customerProfileApi = {
     if (!res.ok) {
       throw new Error(await parseError(res, 'Failed to fetch customer profiles'));
     }
-
     const data = (await res.json()) as CustomerProfileApiResponse[];
     return data.map(mapFromApi);
   },
-
   getById: async (id: number): Promise<CustomerProfileItem> => {
     const res = await fetch(`${CUSTOMER_PROFILE_ENDPOINT}/${id}`, {
       headers: getHeaders(),
@@ -131,11 +107,9 @@ export const customerProfileApi = {
     if (!res.ok) {
       throw new Error(await parseError(res, 'Failed to fetch customer profile'));
     }
-
     const data = (await res.json()) as CustomerProfileApiResponse;
     return mapFromApi(data);
   },
-
   getByCustomerCode: async (customerCode: string): Promise<CustomerProfileItem | null> => {
     const res = await fetch(`${CUSTOMER_PROFILE_ENDPOINT}?customerCode=${encodeURIComponent(customerCode)}`, {
       headers: getHeaders(),
@@ -143,26 +117,21 @@ export const customerProfileApi = {
     if (!res.ok) {
       throw new Error(await parseError(res, 'Failed to fetch customer profile by code'));
     }
-
     const data = (await res.json()) as CustomerProfileApiResponse[];
     const firstItem = data[0];
     return firstItem ? mapFromApi(firstItem) : null;
   },
-
   create: async (form: CustomerProfileForm): Promise<CustomerProfileItem> => {
     const res = await fetch(CUSTOMER_PROFILE_ENDPOINT, {
       method: 'POST',
       headers: getHeaders(),
-      body: JSON.stringify(form),
-    });
+      body: JSON.stringify(form),    });
     if (!res.ok) {
       throw new Error(await parseError(res, 'Failed to create customer profile'));
     }
-
     const data = (await res.json()) as CustomerProfileApiResponse;
     return mapFromApi(data);
   },
-
   update: async (id: number, form: CustomerProfileForm): Promise<CustomerProfileItem> => {
     const res = await fetch(`${CUSTOMER_PROFILE_ENDPOINT}/${id}`, {
       method: 'PUT',
@@ -172,11 +141,9 @@ export const customerProfileApi = {
     if (!res.ok) {
       throw new Error(await parseError(res, 'Failed to update customer profile'));
     }
-
     const data = (await res.json()) as CustomerProfileApiResponse;
     return mapFromApi(data);
   },
-
   delete: async (id: number): Promise<void> => {
     const res = await fetch(`${CUSTOMER_PROFILE_ENDPOINT}/${id}`, {
       method: 'DELETE',

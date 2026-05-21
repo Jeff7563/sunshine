@@ -1,9 +1,5 @@
-import { TbSearch, TbRefresh } from 'react-icons/tb';
+import { TbSearch, TbRefresh } from "react-icons/tb";
 import type { CompanySearchFields, PersonSearchFields } from '../types';
-import {
-  CUSTOMER_GRADE_LOOKUP_DATA,
-  CUSTOMER_GROUP_LOOKUP_DATA,
-} from '../mocks/lookupData';
 import { INPUT_CLS } from '../constants';
 
 // ─── Person Search ───────────────────────────────────────────────────────────

@@ -15,8 +15,8 @@ import TrackingResult from './TrackingResult';
 import TrackingInTransit from './TrackingInTransit';
 import { OrderInquiryModal, TrackingInquiryModal } from './TrackingModals';
 
-// Constants & Mocks
-import { MOCK_ORDERS, MOCK_IN_TRANSIT } from './constants';
+// Constants & uis
+import { ORDERS_UI_ONLY, IN_TRANSIT_UI_ONLY } from './constants';
 
 interface OrderTrackingPageProps {
     onBack: () => void;
@@ -42,9 +42,9 @@ const OrderTrackingPage = ({ onBack }: OrderTrackingPageProps) => {
         e.preventDefault();
         setIsSearching(true);
         
-        // Mock API call
+        // ui API call
         setTimeout(() => {
-            const found = MOCK_ORDERS.find(o => 
+            const found = ORDERS_UI_ONLY.find(o => 
                 o.orderId === searchForm.orderId || 
                 (searchForm.trackingNumber && o.trackingNumber === searchForm.trackingNumber)
             );
@@ -134,7 +134,7 @@ const OrderTrackingPage = ({ onBack }: OrderTrackingPageProps) => {
                     <h2 className="text-xl font-semibold text-gray-800 uppercase tracking-tight">รายการสินค้าระหว่างทาง</h2>
                 </div>
                 <TrackingInTransit 
-                    rows={MOCK_IN_TRANSIT}
+                    rows={IN_TRANSIT_UI_ONLY}
                     search={inTransitSearch}
                     setSearch={setInTransitSearch}
                     onExport={handleInTransitExport}
@@ -147,7 +147,7 @@ const OrderTrackingPage = ({ onBack }: OrderTrackingPageProps) => {
                 onClose={() => setShowOrderModal(false)}
                 search={orderModalSearch}
                 setSearch={setOrderModalSearch}
-                orders={MOCK_ORDERS}
+                orders={ORDERS_UI_ONLY}
                 onSelect={(order) => {
                     setSearchForm({
                         ...searchForm,
@@ -166,7 +166,7 @@ const OrderTrackingPage = ({ onBack }: OrderTrackingPageProps) => {
                 onClose={() => setShowTrackingModal(false)}
                 search={trackingModalSearch}
                 setSearch={setTrackingModalSearch}
-                orders={MOCK_ORDERS}
+                orders={ORDERS_UI_ONLY}
                 onSelect={(order) => {
                     setSearchForm({
                         ...searchForm,

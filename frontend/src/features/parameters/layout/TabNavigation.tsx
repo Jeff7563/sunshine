@@ -1,14 +1,6 @@
-import { useState, useRef, useEffect } from 'react';
-import { Link, Outlet, useLocation } from 'react-router-dom';
-import {
-  TbBox,
-  TbBuildingFactory2,
-  TbBuildingWarehouse,
-  TbPackage,
-  TbChevronDown,
-  TbMapPin,
-  TbFileSad,
-} from "react-icons/tb";
+import { useState, useRef, useEffect } from "react";
+import { Link, Outlet, useLocation } from "react-router-dom";
+import { TbBox, TbBuildingFactory2, TbPackage, TbChevronDown, TbMapPin, TbFileSad } from "react-icons/tb";
 
 interface SubMenuItem {
   path: string;
@@ -62,14 +54,14 @@ const parametersMenuItems: NavMenuItem[] = [
         label: "บริษัทไฟแนนซ์",
       },
 
-      // {
-      //   path: "/parameters/setup-company/vendor-companies",
-      //   label: "บริษัทเจ้าหนี้",
-      // },
       {
-        path: "/parameters/setup-company/creditor-profiles",
-        label: "ประวัติเจ้าหนี้",
+        path: "/parameters/setup-company/vendor-companies",
+        label: "บริษัทเจ้าหนี้",
       },
+      // {
+      //   path: "/parameters/setup-company/creditor-profiles",
+      //   label: "ประวัติเจ้าหนี้",
+      // },
       {
         path: "/parameters/setup-company/name-prefixes",
         label: "คำนำหน้าชื่อ",
@@ -202,23 +194,8 @@ const TabNavigation = () => {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  const getActivePageInfo = () => {
-    for (const item of parametersMenuItems) {
-      if (item.children) {
-        const activeChild = item.children.find(
-          (child) => location.pathname === child.path
-        );
-        if (activeChild) {
-          return { label: activeChild.label, icon: item.icon };
-        }
-      } else if (location.pathname === item.path) {
-        return { label: item.label, icon: item.icon };
-      }
-    }
-    return null;
-  };
 
-  const activePageInfo = getActivePageInfo();
+
 
   const isMenuActive = (item: NavMenuItem) => {
     if (item.path) return location.pathname === item.path;
@@ -250,18 +227,8 @@ const TabNavigation = () => {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      {activePageInfo && (
-        <div className="flex items-center gap-3 pb-1 border-b border-gray-100">
-          <div className="p-2 bg-orange-50 rounded-xl">
-            {activePageInfo.icon && <activePageInfo.icon className="w-5 h-5 text-orangeUKH" />}
-          </div>
-          <div>
-            <h2 className="text-lg font-bold text-gray-800">{activePageInfo.label}</h2>
-            <p className="text-xs text-gray-400">จัดการข้อมูล{activePageInfo.label}</p>
-          </div>
-        </div>
-      )}
+    
+      
 
       {/* Parameters Top Navigation Bar */}
       <nav className="bg-white rounded-2xl shadow-sm border border-gray-100 relative z-[40]">

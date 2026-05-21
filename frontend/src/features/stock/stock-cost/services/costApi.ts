@@ -1,12 +1,11 @@
-import api, { USE_MOCK_DATA, mockDelay, type ApiResponse } from '../../services/stockApiBase';
+import api, { USE_UI_DATA, uiDelay, type ApiResponse } from '../../services/stockApiBase';
 import type { StockCostFormData, CostVehicleFormData, StockCostItem } from '../types';
-import { 
-  MOCK_COST_ITEMS,
-  MOCK_BRANCHES 
-} from '@/mocks';
+
+const UI_COST_ITEMS: StockCostItem[] = [];
+const UI_BRANCHES: Array<{ branch_id: number; branch_name: string }> = [];
 
 /**
- * Mapping Layer: แปลงข้อมูลจาก Backend ให้เป็นรูปแบบที่ Frontend ต้องการ
+ * Mapping Layer: ????????????? Backend ???????????????? Frontend ???????
  */
 const mapFromBackend = (item: any): StockCostItem => ({
   id: item.id || item.CostId,
@@ -38,17 +37,17 @@ const mapFromBackend = (item: any): StockCostItem => ({
 
 const STORAGE_KEY = 'STOCK_COST_V4';
 
-// Helper to get items from local storage with mock data as fallback
+// Helper to get items from local storage with ui data as fallback
 const getStoredItems = (): StockCostItem[] => {
   const stored = localStorage.getItem(STORAGE_KEY);
   if (stored) {
     try {
       return JSON.parse(stored);
     } catch (e) {
-      return MOCK_COST_ITEMS as unknown as StockCostItem[];
+      return UI_COST_ITEMS as unknown as StockCostItem[];
     }
   }
-  return MOCK_COST_ITEMS as unknown as StockCostItem[];
+  return UI_COST_ITEMS as unknown as StockCostItem[];
 };
 
 // Helper to save items to local storage
@@ -57,27 +56,42 @@ const saveItems = (items: StockCostItem[]) => {
 };
 
 export const stockCostApi = {
+<<<<<<< HEAD
   getAll: async () => {
     const res = await fetch(`${API_URL}/stock/costs`, { headers: getHeaders() });
     if (!res.ok) throw new Error('Failed to fetch cost items');
     return res.json();
+=======
+  /**
+   * ??????????????????????
+   */
+  getAll: async (): Promise<StockCostItem[]> => {
+    if (USE_UI_DATA) {
+      await uiDelay();
+      return getStoredItems();
+    }
+
+    const res = await api.get<ApiResponse<any[]>>('/stock/costs');
+    const rows = res.data?.data || [];
+    return rows.map(mapFromBackend);
+>>>>>>> 17290431f394845f9f24a020e89262576de91300
   },
 
   /**
-   * สร้างรายการต้นทุนใหม่
+   * ?????????????????????
    */
   create: async (data: StockCostFormData & { vehicles: CostVehicleFormData[] }): Promise<StockCostItem> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
+    if (USE_UI_DATA) {
+      await uiDelay();
       const items = getStoredItems();
 
-      // 🏷️ Look up branch name from Parameters mocks
-      const branch = MOCK_BRANCHES.find(b => b.branch_id === data.branch_id);
+      // ??? Look up branch name from Parameters uis
+      const branch = UI_BRANCHES.find(b => b.branch_id === data.branch_id);
 
       const newItem = {
         ...data,
         id: Date.now(),
-        branch_name: branch?.branch_name || 'ไม่ระบุ',
+        branch_name: branch?.branch_name || '???????',
         vehicles: data.vehicles.map((v, idx) => ({ ...v, id: idx + 1 }))
       } as StockCostItem;
       saveItems([newItem, ...items]);
@@ -86,9 +100,10 @@ export const stockCostApi = {
 
     const res = await api.post<ApiResponse<any>>('/stock/costs', data);
     const row = res.data?.data;
-    if (!row) throw new Error('ไม่สามารถสร้างรายการต้นทุนได้');
+    if (!row) throw new Error('?????????????????????????????');
     return mapFromBackend(row);
   },
+<<<<<<< HEAD
   update: async (id: number, data: StockCostFormData & { vehicles: CostVehicleFormData[] }) => {
     const res = await fetch(`${API_URL}/stock/costs/${id}`, { method: 'PUT', headers: getHeaders(), body: JSON.stringify(data) });
     if (!res.ok) throw new Error('Failed to update cost item');
@@ -98,5 +113,50 @@ export const stockCostApi = {
     const res = await fetch(`${API_URL}/stock/costs/${id}`, { method: 'DELETE', headers: getHeaders() });
     if (!res.ok) throw new Error('Failed to delete cost item');
     return res.json();
+=======
+
+  /**
+   * ??????????????????
+   */
+  update: async (id: number, data: StockCostFormData & { vehicles: CostVehicleFormData[] }): Promise<StockCostItem> => {
+    if (USE_UI_DATA) {
+      await uiDelay();
+      const items = getStoredItems();
+      const index = items.findIndex(i => i.id === id);
+      if (index === -1) throw new Error('??????????????????????????');
+
+      const updatedItem = { 
+        ...items[index],
+        ...data, 
+        id, 
+        vehicles: data.vehicles.map((v, idx) => ({ ...v, id: (v as any).id || idx + 1 })) 
+      } as StockCostItem;
+      
+      const newItems = [...items];
+      newItems[index] = updatedItem;
+      saveItems(newItems);
+      return updatedItem;
+    }
+
+    const res = await api.put<ApiResponse<any>>(`/stock/costs/${id}`, data);
+    const row = res.data?.data;
+    if (!row) throw new Error('????????????????????????');
+    return mapFromBackend(row);
+  },
+
+  /**
+   * ??????????????
+   */
+  delete: async (id: number): Promise<void> => {
+    if (USE_UI_DATA) {
+      await uiDelay();
+      const items = getStoredItems();
+      const newItems = items.filter(i => i.id !== id);
+      saveItems(newItems);
+      return;
+    }
+
+    await api.delete(`/stock/costs/${id}`);
+>>>>>>> 17290431f394845f9f24a020e89262576de91300
   },
 };

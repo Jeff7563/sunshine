@@ -15,6 +15,7 @@ import {
     TbCheck, TbInfoCircle, TbSearch, TbTrash,
     TbShoppingCart, TbArrowRight, TbPrinter
 } from 'react-icons/tb';
+<<<<<<< HEAD
 import { 
     MOCK_TRANSFER_RECORDS, MOCK_PREMIUM_STOCK, 
     MOCK_BRANCHES, MOCK_WAREHOUSES, MOCK_STAFF 
@@ -27,6 +28,8 @@ import {
     BranchSelectionModal, StaffSelectionModal, WarehouseSelectionModal 
 } from './components/SelectionModals';
 import InquiryModal from './components/InquiryModal';
+=======
+>>>>>>> 17290431f394845f9f24a020e89262576de91300
 
 
 
@@ -38,6 +41,9 @@ interface TransferVehicleItem {
     color: string;
     price?: number;
 }
+
+const TRANSFER_RECORDS_UI_ONLY: any[] = [];
+const PREMIUM_STOCK_UI_ONLY: TransferVehicleItem[] = [];
 
 const WarehouseTransferPage = () => {
     
@@ -60,6 +66,7 @@ const WarehouseTransferPage = () => {
 
     const [selectedVehicles, setSelectedVehicles] = useState<TransferVehicleItem[]>([]);
 
+<<<<<<< HEAD
     // Modal UI States
     const [isInquiryOpen, setIsInquiryOpen] = useState(false);
     const [isBranchModalOpen, setIsBranchModalOpen] = useState(false);
@@ -72,11 +79,18 @@ const WarehouseTransferPage = () => {
 
     // Mock Options
     const allWarehouses = MOCK_WAREHOUSES;
+=======
+    // ui Options
+    const activeBranches: BranchOption[] = [
+        { id: 1, branch_name: 'สำนักงานใหญ่' },
+        { id: 2, branch_name: 'สาขาย่อย A' },
+    ];
+>>>>>>> 17290431f394845f9f24a020e89262576de91300
 
     const fromWarehouses = allWarehouses; // In a real app, filter by branch
     const toWarehouses = allWarehouses;
 
-    const availableVehicles: TransferVehicleItem[] = MOCK_PREMIUM_STOCK as any;
+    const availableVehicles: TransferVehicleItem[] = PREMIUM_STOCK_UI_ONLY;
 
     const handleSelect = (v: TransferVehicleItem) => {
         if (!selectedVehicles.find(item => item.id === v.id)) {
@@ -172,8 +186,13 @@ const WarehouseTransferPage = () => {
                         
                         <div className="flex items-center gap-8">
                             <div className="flex flex-col items-end gap-1">
+<<<<<<< HEAD
                                 <span className="text-[10px] font-medium text-gray-400 uppercase tracking-widest">รายการโอนวันนี้</span>
                                 <span className="text-xl font-semibold text-orange-600">{MOCK_TRANSFER_RECORDS.length} <span className="text-[10px] text-gray-300">ใบ</span></span>
+=======
+                                <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">รายการโอนวันนี้</span>
+                                <span className="text-xl font-black text-orange-600">{TRANSFER_RECORDS_UI_ONLY.length} <span className="text-[10px] text-gray-300">ใบ</span></span>
+>>>>>>> 17290431f394845f9f24a020e89262576de91300
                             </div>
                             <div className="w-px h-8 bg-gray-100" />
                             <div className="flex flex-col items-end gap-1">
@@ -197,7 +216,7 @@ const WarehouseTransferPage = () => {
                                 </tr>
                             </thead>
                             <tbody className="divide-y divide-gray-100 text-sm">
-                                {MOCK_TRANSFER_RECORDS.map((record) => (
+                                {TRANSFER_RECORDS_UI_ONLY.map((record) => (
                                     <tr key={record.id} className="hover:bg-orange-50/50 transition-all group border-b border-gray-50 last:border-0">
                                         <td className="px-8 py-6">
                                             <div className="flex flex-col">
@@ -417,6 +436,7 @@ const WarehouseTransferPage = () => {
                                     onClick={() => setIsStaffModalOpen(true)}
                                 />
 
+<<<<<<< HEAD
                                 <LookupField 
                                     label="คลังต้นทาง"
                                     value={fromWarehouses.find((w: any) => w.warehouse_code === form.from_warehouse_code)?.warehouse_name || ''}
@@ -430,6 +450,30 @@ const WarehouseTransferPage = () => {
                                     onClick={() => setIsToWHModalOpen(true)}
                                     customClass="flex-1 px-5 py-3 rounded-l-2xl border border-r-0 border-blue-100 bg-blue-50/30 text-sm font-semibold text-slate-700 outline-none transition-all truncate shadow-sm"
                                 />
+=======
+                                <div className="flex items-center gap-4">
+                                    <label className="w-40 text-[12px] font-black text-right shrink-0 text-orange-600">คลังสินค้าต้นทาง</label>
+                                    <select 
+                                        value={form.from_warehouse_id}
+                                        onChange={(e) => setForm({ ...form, from_warehouse_id: Number(e.target.value) })}
+                                        className="flex-1 px-4 py-2 bg-orange-50/50 border border-orange-200 rounded text-sm font-black text-gray-700 outline-none focus:border-orange-500 transition-all"
+                                    >
+                                        {fromWarehouses.map(w => <option key={w.id} value={w.id}>{w.warehouse_name}</option>)}
+                                    </select>
+                                </div>
+
+                                <div className="flex items-center gap-4">
+                                    <label className="w-40 text-[12px] font-black text-right shrink-0 text-blue-600">คลังสินค้าปลายทาง</label>
+                                    <select 
+                                        value={form.to_warehouse_id}
+                                        onChange={(e) => setForm({ ...form, to_warehouse_id: Number(e.target.value) })}
+                                        className="flex-1 px-4 py-2 bg-blue-50/50 border border-blue-200 rounded text-sm font-black text-gray-700 outline-none focus:border-blue-500 transition-all"
+                                    >
+                                        <option value={0}>เลือกคลังปลายทาง...</option>
+                                        {toWarehouses.map(w => <option key={w.id} value={w.id}>{w.warehouse_name}</option>)}
+                                    </select>
+                                </div>
+>>>>>>> 17290431f394845f9f24a020e89262576de91300
                             </div>
 
                             {/* Right Side Panel (Status & Remarks) */}

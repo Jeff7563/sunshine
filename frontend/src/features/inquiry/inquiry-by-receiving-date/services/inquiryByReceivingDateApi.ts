@@ -7,7 +7,7 @@ export const inquiryByReceivingDateApi = {
   search: async (params: InquiryByReceivingDateSearchParams): Promise<InquiryByReceivingDateResultItem[]> => {
     await new Promise(resolve => setTimeout(resolve, 500));
 
-    let filtered = [...mockSearchResults];
+    let filtered = [...uiSearchResults];
 
     if (params.fromDate) {
       filtered = filtered.filter(item => {
@@ -24,28 +24,28 @@ export const inquiryByReceivingDateApi = {
     }
 
     if (params.brandId) {
-      const brand = mockBrands.find(b => b.id === params.brandId || b.brand_id === params.brandId);
+      const brand = uiBrands.find(b => b.id === params.brandId || b.brand_id === params.brandId);
       if (brand) {
         filtered = filtered.filter(item => item.brand === brand.brand_name);
       }
     }
 
     if (params.modelId) {
-      const model = mockModels.find(m => m.id === params.modelId || m.model_id === params.modelId);
+      const model = uiModels.find(m => m.id === params.modelId || m.model_id === params.modelId);
       if (model) {
         filtered = filtered.filter(item => item.model === model.model_name);
       }
     }
 
     if (params.branchId) {
-      const branch = mockBranches.find(b => b.id === params.branchId);
+      const branch = uiBranches.find(b => b.id === params.branchId);
       if (branch) {
         filtered = filtered.filter(item => item.countLocation === branch.branch_name);
       }
     }
 
     if (params.warehouseId) {
-      const warehouse = mockWarehouses.find(w => w.id === params.warehouseId);
+      const warehouse = uiWarehouses.find(w => w.id === params.warehouseId);
       if (warehouse) {
         filtered = filtered.filter(item => item.warehouse === warehouse.warehouse_name);
       }
@@ -68,26 +68,26 @@ export const inquiryByReceivingDateApi = {
 
   getBrands: async () => {
     await new Promise(resolve => setTimeout(resolve, 300));
-    return mockBrands;
+    return uiBrands;
   },
 
   getModels: async () => {
     await new Promise(resolve => setTimeout(resolve, 300));
-    return mockModels;
+    return uiModels;
   },
 
   getBranches: async () => {
     await new Promise(resolve => setTimeout(resolve, 300));
-    return mockBranches;
+    return uiBranches;
   },
 
   getWarehouses: async () => {
     await new Promise(resolve => setTimeout(resolve, 300));
-    return mockWarehouses;
+    return uiWarehouses;
   },
 };
 
-const mockBrands = [
+const uiBrands = [
   { id: 1, brand_id: 1, brand_name: 'Honda' },
   { id: 2, brand_id: 2, brand_name: 'Yamaha' },
   { id: 3, brand_id: 3, brand_name: 'Kawasaki' },
@@ -95,7 +95,7 @@ const mockBrands = [
   { id: 5, brand_id: 5, brand_name: 'Ducati' },
 ];
 
-const mockModels = [
+const uiModels = [
   { id: 1, model_id: 1, model_name: 'CB150R', brand_name: 'Honda' },
   { id: 2, model_id: 2, model_name: 'NMAX', brand_name: 'Yamaha' },
   { id: 3, model_id: 3, model_name: 'Ninja 300', brand_name: 'Kawasaki' },
@@ -103,21 +103,21 @@ const mockModels = [
   { id: 5, model_id: 5, model_name: 'Monster', brand_name: 'Ducati' },
 ];
 
-const mockBranches = [
+const uiBranches = [
   { id: 1, branch_code: 'B001', branch_name: 'สาขาหลัก', address: '123 ถนนพระราม 5 เขตพระรามใต', is_active: true },
   { id: 2, branch_code: 'B002', branch_name: 'สาขาสยาม', address: '456 ถนนสุขุมวิทยาย แกตแลงแบก แขวงลาดพระเข', is_active: true },
   { id: 3, branch_code: 'B003', branch_name: 'สาขาชลบ', address: '789 ถนนพหมฤดุธีบดี แกตวัดชี แขวงบางละมง', is_active: true },
   { id: 4, branch_code: 'B004', branch_name: 'สาขาภาคใต', address: '101 ถนนขอนแกนจำนง แขวงปากเกรียว จ.เชียงใหม่', is_active: true },
 ];
 
-const mockWarehouses = [
+const uiWarehouses = [
   { id: 1, warehouse_code: 'WH001', warehouse_name: 'คลังหลัก', branch_id: 1, location: 'ชั้น 1 อาคาร', is_active: true },
   { id: 2, warehouse_code: 'WH002', warehouse_name: 'คลังสำรอง', branch_id: 1, location: 'ชั้น 2 อาคาร', is_active: true },
   { id: 3, warehouse_code: 'WH003', warehouse_name: 'คลังปรับภายน', branch_id: 2, location: 'ชั้น 1 อาคาร', is_active: true },
   { id: 4, warehouse_code: 'WH004', warehouse_name: 'คลังชลบ', branch_id: 3, location: 'ชั้น 1 อาคาร', is_active: true },
 ];
 
-const mockSearchResults: InquiryByReceivingDateResultItem[] = [
+const uiSearchResults: InquiryByReceivingDateResultItem[] = [
   {
     model: 'CB150R',
     style: 'Sport Black',

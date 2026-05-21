@@ -4,17 +4,8 @@ import type {
 	BrandFormData,
 	BrandItem,
 } from '../types';
+import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
 import { MOCK_BRANDS } from '@/mocks/parameters';
-
-const API_URL = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008').replace(/\/$/, '');
-
-const getHeaders = (): HeadersInit => {
-	const token = localStorage.getItem('token');
-	return {
-		'Content-Type': 'application/json',
-		...(token ? { Authorization: `Bearer ${token}` } : {}),
-	};
-};
 
 const mapBrandFromApi = (item: BrandApiResponse): BrandItem => ({
 	id: item.brand_id,
@@ -30,18 +21,6 @@ const mapPayloadToApi = (form: BrandFormData, _categoryId: number): BrandApiPayl
 	remark: form.remark,
 	is_active: form.is_active,
 });
-
-const parseError = async (res: Response, fallbackMessage: string) => {
-	try {
-		const body = await res.json();
-		if (typeof body?.error === 'string' && body.error.trim()) {
-			return body.error;
-		}
-	} catch {
-		// Ignore JSON parse errors and use fallback message.
-	}
-	return fallbackMessage;
-};
 
 export const brandApi = {
 	getAll: async (): Promise<BrandItem[]> => {
@@ -120,3 +99,5 @@ export const brandApi = {
 };
 
 export default brandApi;
+
+

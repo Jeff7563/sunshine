@@ -5,13 +5,13 @@ import IsActive from '../../../shared/components/IsActive';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
-import SetupAddButton from '../../shared/components/SetupAddButton';
+import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import type { StyleItem, StyleFormData } from '../types';
-import { MOCK_STYLES, INITIAL_STYLE_FORM } from '../../../../../mocks';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import SearchFilter from '../../../shared/components/SearchFilter';
+import { MOCK_STYLES, INITIAL_STYLE_FORM } from '@/mocks/parameters';
 
 
 const StyleSetup = () => {
@@ -42,7 +42,7 @@ const StyleSetup = () => {
     }),
     validate: (form) => (!form.brand_name || !form.model_name ? 'กรุณากรอกยี่ห้อและรุ่น' : null),
     deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบสไตล์นี้?',
-    entityLabel: 'สไตล์สินค้า',
+    entityLabel: 'สไตล์รถ',
   });
 
   const columns: ColumnDefinition<StyleItem>[] = [
@@ -82,10 +82,10 @@ const StyleSetup = () => {
 
   return (
     <div className="space-y-6">
-      <SetupPageHeader title="สไตล์สินค้า" subtitle="จัดการข้อมูลสไตล์ของสินค้าที่ใช้ในระบบ" icon={FaSwatchbook} />
+      <SetupPageHeader title="สไตล์รถ" subtitle="จัดการข้อมูลสไตล์รถจักรยานยนต์" icon={FaSwatchbook} />
 
       {(showForm || editingId !== null) && (
-        <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
+        <FormSection id="form-section" title={editingId !== null ? 'แก้ไขสไตล์รถ' : 'เพิ่มสไตล์รถใหม่'}>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <FormInput
               label="ยี่ห้อ" placeholder="เช่น Honda" required
@@ -100,7 +100,7 @@ const StyleSetup = () => {
             <div className="lg:col-span-3">
               <FormInput
                 label="รายละเอียด"
-                placeholder="อธิบายรูปแบบสินค้า..."
+                placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับสไตล์รถ..."
                 value={formData.description} type="textarea" rows={2}
                 onChange={(v) => updateField('description', v as string)}
               />
@@ -114,8 +114,8 @@ const StyleSetup = () => {
       )}
 
       <DashboardMainTable<StyleItem>
-        title="รายการข้อมูลที่บันทึกแล้ว"
-        subtitle="สไตล์สินค้า"
+        title="รายการสไตล์รถ"
+        subtitle="สไตล์รถทั้งหมด"
         icon={FaSwatchbook}
         columns={columns}
         data={pagination.pagedItems}
@@ -123,7 +123,7 @@ const StyleSetup = () => {
         headerActions={
           <>
             <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหายี่ห้อ, รุ่น, รายละเอียด..." />
-            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && <AddDataButton onClick={() => setShowForm(true)} />}
           </>
         }
         pagination={{

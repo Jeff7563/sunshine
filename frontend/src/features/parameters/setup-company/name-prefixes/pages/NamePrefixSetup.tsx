@@ -1,27 +1,40 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
-import { TbPlus, TbX, TbUser } from 'react-icons/tb';
-import { FaUser, FaFloppyDisk, FaPlus } from 'react-icons/fa6';
-import Swal from 'sweetalert2';
-import { Alert } from '../../../../../utils/sweetalert';
+import { useState, useMemo, useRef, useEffect } from "react";
+import { TbX, TbUser } from "react-icons/tb";
+import { FaUser } from "react-icons/fa6";
+import { Alert } from "../../../../../utils/sweetalert";
 
-import FormInput from '../../../shared/components/FormInput';
-import FormSection from '../../../shared/components/FormSection';
-import SearchFilter from '../../../shared/components/SearchFilter';
-import { filterItems } from '../../../shared/utils/filterUtils';
-import { MOCK_NAME_PREFIXES, INITIAL_NAME_PREFIX_FORM } from '@/mocks';
-import type { NamePrefix, NamePrefixFormData } from '../types';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
-import ActionButtons from '../../../shared/components/ActionButtons';
+import FormInput from "../../../shared/components/FormInput";
+import FormSection from "../../../shared/components/FormSection";
+import SearchFilter from "../../../shared/components/SearchFilter";
+import SetupPageHeader from "../../../shared/components/SetupPageHeader";
+import { filterItems } from "../../../shared/utils/filterUtils";
+import type { NamePrefix, NamePrefixFormData } from "../types";
+import DashboardMainTable from "../../../../../components/DashboardMainTable";
+import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import ActionButtons from "../../../shared/components/ActionButtons";
+import { useCtmPrefix } from "@/regionAPI";
+import AddDataButton from "../../../shared/components/AddDataButton";
+
+const INITIAL_NAME_PREFIX_FORM = { code: "", name: "", remark: "", is_active: true };
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const NamePrefixSetup = () => {
-  const [items, setItems] = useState<NamePrefix[]>(MOCK_NAME_PREFIXES as any);
+  const {
+    data: items,
+    loading,
+    error,
+    createPrefix,
+    updatePrefix,
+    deletePrefix,
+  } = useCtmPrefix();
+
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<NamePrefixFormData>(INITIAL_NAME_PREFIX_FORM as any);
+  const [formData, setFormData] = useState<NamePrefixFormData>(
+    INITIAL_NAME_PREFIX_FORM as any,
+  );
   const [showForm, setShowForm] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const formSectionRef = useRef<HTMLDivElement>(null);
@@ -31,17 +44,15 @@ const NamePrefixSetup = () => {
       filterItems({
         items,
         searchTerm,
-        searchFields: ['prefixCode', 'prefixName'],
+        searchFields: ["code", "name"],
       }),
-    [items, searchTerm]
+    [items, searchTerm],
   );
 
-  // Reset to page 1 when search term changes
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm]);
 
-  // Calculate paginated data
   const paginatedItems = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize;
     const endIndex = startIndex + pageSize;
@@ -50,19 +61,33 @@ const NamePrefixSetup = () => {
 
   const columns: ColumnDefinition<NamePrefix>[] = [
     {
-      header: 'รหัสคำนำหน้า',
-      key: 'prefixCode',
-      width: '20%',
+      header: "รหัสคำนำหน้า",
+      key: "code",
+      width: "20%",
     },
     {
-      header: 'คำนำหน้าชื่อ',
-      key: 'prefixName',
-      width: '50%',
+      header: "คำนำหน้าชื่อ",
+      key: "name",
+      width: "50%",
     },
     {
-      header: 'จัดการ',
-      align: 'center',
-      width: '15%',
+      header: "สถานะ",
+      align: "center",
+      width: "10%",
+      render: (item) => (
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.is_active !== false ? "เปิด" : "ปิด"}
+        </span>
+      ),
+    },
+    {
+      header: "จัดการ",
+      align: "center",
+      width: "15%",
       render: (item: NamePrefix) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
@@ -73,64 +98,55 @@ const NamePrefixSetup = () => {
   ];
 
   const handleSubmit = async () => {
-    if (!formData.prefixCode || !formData.prefixName) {
-      Swal.fire({
-        icon: 'warning',
-        title: 'ข้อมูลไม่ครบถ้วน',
-        text: 'กรุณากรอกข้อมูลที่จำเป็นทั้งหมด',
-        confirmButtonColor: '#f97316',
-      });
+    if (!formData.code || !formData.name) {
+      await Alert.warning(
+        "ข้อมูลไม่ครบถ้วน",
+        "กรุณากรอกข้อมูลที่จำเป็นทั้งหมด",
+      );
       return;
     }
 
-    if (editingId) {
-      setItems((prev) =>
-        prev.map((item) => (item.id === editingId ? { ...item, ...formData } : item))
+    try {
+      if (editingId) {
+        await updatePrefix(editingId, formData as any);
+        await Alert.success("อัพเดตสำเร็จ", "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว");
+      } else {
+        await createPrefix(formData as any);
+        await Alert.success("บันทึกสำเร็จ", "ข้อมูลถูกบันทึกเรียบร้อยแล้ว");
+      }
+      resetForm();
+    } catch (error) {
+      await Alert.error(
+        "เกิดข้อผิดพลาด",
+        editingId ? "ไม่สามารถอัพเดตข้อมูลได้" : "ไม่สามารถบันทึกข้อมูลได้",
       );
-      setEditingId(null);
-    } else {
-      const newItem: NamePrefix = { id: items.reduce((max, i) => Math.max(max, i.id), 0) + 1, ...formData };
-      setItems((prev) => [...prev, newItem]);
     }
-
-    Swal.fire({
-      icon: 'success',
-      title: editingId ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
-      text: editingId ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
-      confirmButtonColor: '#f97316',
-    });
-
-    resetForm();
   };
 
   const handleEdit = (item: NamePrefix) => {
     setEditingId(item.id);
-    setFormData({ ...item });
+    setFormData({
+      code: item.code,
+      name: item.name,
+      remark: item.remark ?? "",
+      is_active: item.is_active,
+    });
     setShowForm(true);
-    document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
+    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const handleDelete = (id: number) => {
-    Swal.fire({
-      title: 'ยืนยันการลบ',
-      text: 'คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonColor: '#ef4444',
-      cancelButtonColor: '#6b7280',
-      confirmButtonText: 'ลบ',
-      cancelButtonText: 'ยกเลิก',
-    }).then((result) => {
-      if (result.isConfirmed) {
-        setItems((prev) => prev.filter((item) => item.id !== id));
-        Swal.fire({
-          icon: 'success',
-          title: 'ลบสำเร็จ',
-          text: 'ข้อมูลถูกลบเรียบร้อยแล้ว',
-          confirmButtonColor: '#f97316',
-        });
-      }
-    });
+  const handleDelete = async (id: number) => {
+    const result = await Alert.confirmDelete(
+      "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
+      "ยืนยันการลบ",
+    );
+    if (!result.isConfirmed) return;
+    try {
+      await deletePrefix(id);
+      await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
+    } catch (error) {
+      await Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถลบข้อมูลได้");
+    }
   };
 
   const resetForm = () => {
@@ -139,56 +155,71 @@ const NamePrefixSetup = () => {
     setShowForm(false);
   };
 
+  const headerActions = (
+    <>
+      <div className="w-80">
+        <SearchFilter
+          value={searchTerm}
+          onChange={setSearchTerm}
+          placeholder="ค้นหารหัส, คำนำหน้าชื่อ..."
+        />
+      </div>
+      {!showForm && editingId === null && (
+        <AddDataButton onClick={() => setShowForm(true)} />
+      )}
+    </>
+  );
+
   return (
     <div className="space-y-6">
-      {!showForm && !editingId && (
-        <div className="flex justify-end">
-          <button
-            onClick={() => setShowForm(true)}
-            className="px-5 py-2 border-2 border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-sm font-bold text-orange-600 flex items-center gap-2 transition-all active:scale-95"
-          >
-            <FaPlus size={12} />
-            เพิ่มข้อมูล
-          </button>
-        </div>
-      )}
+      <SetupPageHeader
+        title="คำนำหน้าชื่อ"
+        subtitle="จัดการข้อมูลคำนำหน้าชื่อ"
+        icon={TbUser}
+      />
 
-      {/* Form Section */}
       {(showForm || editingId !== null) && (
-      <FormSection
-        id="form-section"
-        title={editingId ? 'แก้ไขคำนำหน้าชื่อ' : 'เพิ่มคำนำหน้าชื่อใหม่'}
-        className="transition-all"
-      >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          
-          <FormInput
-            label="คำนำหน้าชื่อ"
-            placeholder="ระบุคำนำหน้าชื่อ"
-            value={formData.prefixName}
-            onChange={(value) => setFormData({ ...formData, prefixName: String(value) })}
-            required
-          />
-        </div>
+        <FormSection
+          ref={formSectionRef}
+          title={editingId ? "แก้ไขคำนำหน้าชื่อ" : "เพิ่มคำนำหน้าชื่อใหม่"}
+          className="transition-all"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            <FormInput
+              label="รหัสคำนำหน้า"
+              placeholder="เช่น 01, 02"
+              value={formData.code}
+              onChange={(value) =>
+                setFormData({ ...formData, code: String(value) })
+              }
+              required
+            />
+            <FormInput
+              label="คำนำหน้าชื่อ"
+              placeholder="ระบุคำนำหน้าชื่อ"
+              value={formData.name}
+              onChange={(value) =>
+                setFormData({ ...formData, name: String(value) })
+              }
+              required
+            />
+            <FormInput
+              label="หมายเหตุ"
+              placeholder="หมายเหตุ (ถ้ามี)"
+              value={formData.remark ?? ""}
+              onChange={(value) =>
+                setFormData({ ...formData, remark: String(value) })
+              }
+            />
+          </div>
 
-        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-          <button
-            onClick={handleSubmit}
-            className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-orange-200/50"
-          >
-            {editingId ? (
-              <>
-                <FaFloppyDisk className="w-4 h-4" />
-                อัพเดตข้อมูล
-              </>
-            ) : (
-              <>
-                <FaFloppyDisk className="w-4 h-4" />
-                บันทึกข้อมูล
-              </>
-            )}
-          </button>
-          {editingId && (
+          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+            <button
+              onClick={handleSubmit}
+              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+            >
+              {editingId ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
+            </button>
             <button
               onClick={resetForm}
               className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all active:scale-95"
@@ -201,13 +232,13 @@ const NamePrefixSetup = () => {
       </FormSection>
       )}
 
-      <DashboardMainTable
+      <DashboardMainTable<NamePrefix>
         title="รายการคำนำหน้าชื่อ"
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaUser}
         columns={columns}
         data={paginatedItems}
-        loading={false}
+        loading={loading}
         headerActions={headerActions}
         pagination={{
           currentPage,

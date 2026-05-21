@@ -22,7 +22,7 @@ const MainLayout = () => {
 
             {/* Main Content Area */}
             <main className='flex-1 w-full px-4 sm:px-6 lg:px-8 py-6 overflow-x-hidden'>
-                <div className='rounded-3xl border border-slate-100 bg-white p-6 lg:p-8 min-h-[calc(100vh-10rem)]'>
+                <div className=''>
                     <Outlet />
                 </div>
             </main>

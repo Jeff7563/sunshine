@@ -1,5 +1,4 @@
-import api from '../../../services/api';
-
+﻿import api from '@/regionAPI/http';
 export interface HealthStatus {
   id: string;
   name: string;
@@ -17,23 +16,23 @@ export const healthAPI = {
   checkBackend: async (): Promise<HealthStatus> => {
     const start = Date.now();
     try {
-      // พยายามเรียก endpoint พื้นฐานเพื่อเช็คว่า backend ยังอยู่ไหม
-      // ในที่นี้สมมติว่าเป็น /auth/me หรือถ้ามี /health ก็จะดีมาก
+      // à¸žà¸¢à¸²à¸¢à¸²à¸¡à¹€à¸£à¸µà¸¢à¸ endpoint à¸žà¸·à¹‰à¸™à¸à¸²à¸™à¹€à¸žà¸·à¹ˆà¸­à¹€à¸Šà¹‡à¸„à¸§à¹ˆà¸² backend à¸¢à¸±à¸‡à¸­à¸¢à¸¹à¹ˆà¹„à¸«à¸¡
+      // à¹ƒà¸™à¸—à¸µà¹ˆà¸™à¸µà¹‰à¸ªà¸¡à¸¡à¸•à¸´à¸§à¹ˆà¸²à¹€à¸›à¹‡à¸™ /auth/me à¸«à¸£à¸·à¸­à¸–à¹‰à¸²à¸¡à¸µ /health à¸à¹‡à¸ˆà¸°à¸”à¸µà¸¡à¸²à¸
       await api.get('/auth/me');
       return {
         id: 'backend',
-        name: 'API หลัก (Backend)',
+        name: 'API à¸«à¸¥à¸±à¸ (Backend)',
         status: 'online',
-        message: 'เชื่อมต่อสำเร็จ',
+        message: 'à¹€à¸Šà¸·à¹ˆà¸­à¸¡à¸•à¹ˆà¸­à¸ªà¸³à¹€à¸£à¹‡à¸ˆ',
         lastCheck: new Date().toISOString(),
         latency: Date.now() - start,
       };
     } catch (error: any) {
       return {
         id: 'backend',
-        name: 'API หลัก (Backend)',
+        name: 'API à¸«à¸¥à¸±à¸ (Backend)',
         status: 'offline',
-        message: error.message || 'การเชื่อมต่อล้มเหลว',
+        message: error.message || 'à¸à¸²à¸£à¹€à¸Šà¸·à¹ˆà¸­à¸¡à¸•à¹ˆà¸­à¸¥à¹‰à¸¡à¹€à¸«à¸¥à¸§',
         lastCheck: new Date().toISOString(),
         latency: Date.now() - start,
       };
@@ -41,13 +40,13 @@ export const healthAPI = {
   },
 
   checkExternalServices: async (): Promise<HealthStatus[]> => {
-    // จำลองการเช็ค Third-party services อื่นๆ
+    // à¸ˆà¸³à¸¥à¸­à¸‡à¸à¸²à¸£à¹€à¸Šà¹‡à¸„ Third-party services à¸­à¸·à¹ˆà¸™à¹†
     return [
       {
         id: 'db',
-        name: 'ฐานข้อมูล (Database)',
+        name: 'à¸à¸²à¸™à¸‚à¹‰à¸­à¸¡à¸¹à¸¥ (Database)',
         status: 'online',
-        message: 'ทำงานปกติ',
+        message: 'à¸—à¸³à¸‡à¸²à¸™à¸›à¸à¸•à¸´',
         lastCheck: new Date().toISOString(),
         latency: 12,
         details: [
@@ -57,9 +56,9 @@ export const healthAPI = {
       },
       {
         id: 'redis',
-        name: 'ระบบแคช (Redis)',
+        name: 'à¸£à¸°à¸šà¸šà¹à¸„à¸Š (Redis)',
         status: 'online',
-        message: 'เชื่อมต่อแล้ว',
+        message: 'à¹€à¸Šà¸·à¹ˆà¸­à¸¡à¸•à¹ˆà¸­à¹à¸¥à¹‰à¸§',
         lastCheck: new Date().toISOString(),
         latency: 2,
         details: [
@@ -69,9 +68,9 @@ export const healthAPI = {
       },
       {
         id: 'storage',
-        name: 'ระบบเก็บไฟล์ (Storage)',
+        name: 'à¸£à¸°à¸šà¸šà¹€à¸à¹‡à¸šà¹„à¸Ÿà¸¥à¹Œ (Storage)',
         status: 'online',
-        message: 'พร้อมใช้งาน',
+        message: 'à¸žà¸£à¹‰à¸­à¸¡à¹ƒà¸Šà¹‰à¸‡à¸²à¸™',
         lastCheck: new Date().toISOString(),
         details: [
           { label: 'Provider', value: 'AWS S3 (Singapore)' },
@@ -81,7 +80,7 @@ export const healthAPI = {
     ];
   },
 
-  // บันทึก Log ข้อผิดพลาด (จำลองการส่งไป Backend)
+  // à¸šà¸±à¸™à¸—à¸¶à¸ Log à¸‚à¹‰à¸­à¸œà¸´à¸”à¸žà¸¥à¸²à¸” (à¸ˆà¸³à¸¥à¸­à¸‡à¸à¸²à¸£à¸ªà¹ˆà¸‡à¹„à¸› Backend)
   logError: async (error: any) => {
     const logs = JSON.parse(localStorage.getItem('SYSTEM_ERROR_LOGS') || '[]');
     const newLog = {
@@ -95,8 +94,9 @@ export const healthAPI = {
     localStorage.setItem('SYSTEM_ERROR_LOGS', JSON.stringify([newLog, ...logs].slice(0, 50)));
   },
 
-  // ดึง Log ข้อผิดพลาดล่าสุด
+  // à¸”à¸¶à¸‡ Log à¸‚à¹‰à¸­à¸œà¸´à¸”à¸žà¸¥à¸²à¸”à¸¥à¹ˆà¸²à¸ªà¸¸à¸”
   getLogs: async () => {
     return JSON.parse(localStorage.getItem('SYSTEM_ERROR_LOGS') || '[]');
   }
 };
+

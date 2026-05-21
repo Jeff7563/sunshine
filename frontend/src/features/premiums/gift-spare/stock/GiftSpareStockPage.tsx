@@ -17,7 +17,7 @@ import * as XLSX from 'xlsx';
 import GiftSpareDashboard from '../dashboard/GiftSpareDashboard';
 import StockForms from './StockForms';
 import ProductSalesPage from '../../sales/ProductSalesPage';
-import ProductManagementPage from '../pages/ProductManagementPage';
+import ProductManagementPage from '../../product-management/pages/ProductManagementPage';
 import OrderTrackingPage from '../pages/OrderTrackingPage';
 import WarehouseStatusPage from '../pages/WarehouseStatusPage';
 import PremiumsAdjustmentPage from '../pages/PremiumsAdjustmentPage';

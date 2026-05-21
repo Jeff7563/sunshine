@@ -1,55 +1,38 @@
-import React from 'react';
-import { formatNumber } from '../../../utils';
+import type { IconType } from 'react-icons';
 
 interface MetricCardProps {
   title: string;
   value: number;
-  icon: React.ElementType;
-  trend?: {
-    value: number;
-    isUp: boolean;
-  };
+  icon: IconType;
+  trend?: { value: number; isUp: boolean };
   suffix?: string;
   loading?: boolean;
 }
 
-const MetricCard: React.FC<MetricCardProps> = ({ 
-  title, 
-  value, 
-  icon: Icon, 
-  trend, 
-  suffix = '', 
-  loading = false 
-}) => {
+const MetricCard = ({ title, value, icon: Icon, trend, suffix, loading }: MetricCardProps) => {
   return (
-    <div className="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm transition-all duration-200 hover:shadow-md relative group">
-      <div className="flex items-start justify-between">
-        <div className="space-y-1.5">
-          <p className="text-[11px] font-bold text-stone-400 uppercase tracking-[0.1em]">{title}</p>
-          <div className="flex items-baseline gap-1.5">
-            <h3 className="text-3xl font-bold text-stone-900 tabular-nums">
-              {loading ? (
-                <div className="h-9 w-20 bg-stone-100 animate-pulse rounded-md" />
-              ) : (
-                formatNumber(value)
-              )}
-            </h3>
-            {suffix && <span className="text-sm font-semibold text-stone-500">{suffix}</span>}
-          </div>
-          
-          {trend && !loading && (
-            <div className={`flex items-center gap-1 text-[11px] font-bold ${trend.isUp ? 'text-green-600' : 'text-red-600'}`}>
-              <span className="text-[10px]">{trend.isUp ? '▲' : '▼'}</span>
-              <span>{trend.value}%</span>
-              <span className="text-stone-400 font-medium lowercase ml-0.5">vs last month</span>
-            </div>
-          )}
-        </div>
-
-        <div className={`p-3.5 rounded-xl bg-orange-50 text-orange-600 border border-orange-100 shadow-sm group-hover:bg-orange-600 group-hover:text-white group-hover:border-orange-600 transition-all duration-300`}>
-          <Icon className="text-xl" />
+    <div className="bg-white rounded-2xl p-6 border border-stone-200 shadow-sm">
+      <div className="flex items-center justify-between mb-4">
+        <p className="text-sm font-semibold text-stone-500">{title}</p>
+        <div className="p-2.5 bg-orange-50 text-orange-500 rounded-xl">
+          <Icon className="w-5 h-5" />
         </div>
       </div>
+
+      {loading ? (
+        <div className="h-8 w-24 bg-stone-100 rounded-lg animate-pulse" />
+      ) : (
+        <p className="text-3xl font-bold text-stone-900">
+          {value.toLocaleString()}
+          {suffix && <span className="text-base font-semibold text-stone-500 ml-1">{suffix}</span>}
+        </p>
+      )}
+
+      {trend && !loading && (
+        <p className={`text-xs font-semibold mt-2 ${trend.isUp ? 'text-emerald-600' : 'text-red-500'}`}>
+          {trend.isUp ? '▲' : '▼'} {trend.value}% จากเดือนก่อน
+        </p>
+      )}
     </div>
   );
 };

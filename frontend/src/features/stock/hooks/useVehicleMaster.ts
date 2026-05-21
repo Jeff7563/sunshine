@@ -84,8 +84,13 @@ const INITIAL_VEHICLES: MasterVehicle[] = [
 
 /**
  * 🛰️ useVehicleMaster
+<<<<<<< HEAD
  * เป็น "Single Source of Truth" ของข้อมูลรถทั้งระบบ
  * ใช้สำหรับจัดการข้อมูลรถแบบ Real-time ข้าม Module (Receive -> Cost -> Repair -> Edit)
+=======
+ * เดิมเก็บใน LocalStorage ปัจจุบันเปลี่ยนมาดึงข้อมูลผ่าน API (Hybrid uiing)
+ * ทำหน้าที่เป็นหัวใจหลักในการจัดการข้อมูลรถ (Single Source of Truth จาก Backend)
+>>>>>>> 17290431f394845f9f24a020e89262576de91300
  */
 export const useVehicleMaster = () => {
   const [vehicles, setVehicles] = useLocalStorage<MasterVehicle[]>(MASTER_VEHICLE_KEY, INITIAL_VEHICLES);

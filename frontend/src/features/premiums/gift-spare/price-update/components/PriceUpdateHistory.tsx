@@ -1,7 +1,14 @@
 import React from 'react';
 import { TbPlus, TbHistory, TbCurrencyDollar, TbPackage, TbTrendingUp } from 'react-icons/tb';
-import { PageHeader, DashboardMainTable, SearchBar, SummaryCard } from '@/features/premiums/components';
-import { PriceUpdateRecord } from '../mockData';
+import { PageHeader, DashboardMainTable, SearchBar, SummaryCard } from '@/features/stock/components';
+
+interface PriceUpdateRecord {
+    docNo: string;
+    date: string;
+    staff: string;
+    count: number;
+    status: 'U' | 'P';
+}
 
 interface PriceUpdateHistoryProps {
     records: PriceUpdateRecord[];
@@ -22,17 +29,17 @@ const PriceUpdateHistory: React.FC<PriceUpdateHistoryProps> = ({
         <div className="max-w-[1600px] mx-auto space-y-8">
             {/* Header Section Standard V4 */}
             <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col md:flex-row justify-between items-center gap-6">
-                <PageHeader 
-                    icon={TbCurrencyDollar} 
-                    title="ปรับปรุงราคาขาย" 
+                <PageHeader
+                    icon={TbCurrencyDollar}
+                    title="ปรับปรุงราคาขาย"
                     onBack={() => window.history.back()}
                     breadcrumbs={[
                         { label: 'พรีเมียม / ของแถม' },
                         { label: 'ปรับปรุงราคาขาย', active: true }
-                    ]} 
+                    ]}
                 />
                 <div className="flex items-center gap-3 w-full md:w-auto">
-                    <button 
+                    <button
                         onClick={onNewEntry}
                         className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95 group"
                     >
@@ -50,32 +57,31 @@ const PriceUpdateHistory: React.FC<PriceUpdateHistoryProps> = ({
             </div>
 
             {/* History Table Standard V4 */}
-            <DashboardMainTable 
+            <DashboardMainTable
                 title="ประวัติการปรับปรุงราคาล่าสุด"
                 subtitle="Multi-Level Pricing History"
                 icon={TbHistory}
                 data={records.filter(r => r.docNo.toLowerCase().includes(search.toLowerCase()) || r.staff.toLowerCase().includes(search.toLowerCase()))}
                 columns={[
-                    { 
-                        header: 'เลขที่เอกสาร', 
-                        key: 'docNo', 
+                    {
+                        header: 'เลขที่เอกสาร',
+                        key: 'docNo',
                         className: 'text-orange-600 font-black tracking-tight group-hover:underline',
                         width: '180px'
                     },
                     { header: 'วันที่ปรับปรุง', key: 'date', width: '140px' },
                     { header: 'ผู้บันทึกรายการ', key: 'staff' },
-                    { 
-                        header: 'จำนวนรายการ', 
-                        render: (item: any) => `${item.count} SKU`, 
-                        align: 'center', 
-                        className: 'font-black text-slate-700' 
+                    {
+                        header: 'จำนวนรายการ',
+                        render: (item: any) => `${item.count} SKU`,
+                        align: 'center',
+                        className: 'font-black text-slate-700'
                     },
-                    { 
-                        header: 'สถานะ', 
+                    {
+                        header: 'สถานะ',
                         render: (item: any) => (
-                            <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border shadow-sm ${
-                                item.status === 'U' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-amber-50 text-amber-600 border-amber-100 animate-pulse'
-                            }`}>
+                            <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border shadow-sm ${item.status === 'U' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-amber-50 text-amber-600 border-amber-100 animate-pulse'
+                                }`}>
                                 {item.status === 'U' ? 'อัปเดตแล้ว' : 'รออัปเดต'}
                             </span>
                         ),
@@ -84,7 +90,7 @@ const PriceUpdateHistory: React.FC<PriceUpdateHistoryProps> = ({
                 ]}
                 headerActions={
                     <div className="relative w-full md:w-96">
-                        <SearchBar 
+                        <SearchBar
                             value={search}
                             onChange={setSearch}
                             placeholder="ค้นหาเลขที่เอกสาร, พนักงาน..."

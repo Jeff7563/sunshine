@@ -6,12 +6,11 @@ import IsActive from '../../../shared/components/IsActive';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
-import SetupAddButton from '../../shared/components/SetupAddButton';
+import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import type { ModelItem, ModelFormData } from '../types';
-import { MOCK_MODELS as MAIN_MODEL_MOCK_DATA, MOCK_BRANDS } from '../../../../../mocks';
 const MODEL_INITIAL_FORM: ModelFormData = {
   model_name: '',
   secondary_model_name: '',
@@ -22,8 +21,12 @@ const MODEL_INITIAL_FORM: ModelFormData = {
 };
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
+type BrandLookupItem = {
+  brand_id: number;
+  brand_name: string;
+};
 
-const brandLookupData = MOCK_BRANDS;
+const brandLookupData: BrandLookupItem[] = [];
 
 const getBrandDisplay = (brandId: number) => {
   if (!brandId) return '';
@@ -47,7 +50,7 @@ const ModelSetup = () => {
     handleDelete,
     resetForm,
   } = useSetupCrud<ModelItem, ModelFormData>({
-    initialData: MAIN_MODEL_MOCK_DATA,
+    initialData: [],
     initialForm: MODEL_INITIAL_FORM,
     idField: 'model_id',
     searchFields: ['model_id', 'model_name', 'secondary_model_name', 'brand_id', 'remark', 'model_year'],
@@ -76,7 +79,7 @@ const ModelSetup = () => {
     },
     deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบรุ่นสินค้านี้?',
     entityLabel: 'รุ่นสินค้าหลัก',
-    // NOTE: hook will use modalApi when configured internally; if it defaults to mock mode, this still fixes errors
+    // NOTE: hook will use modalApi when configured internally; if it defaults to ui mode, this still fixes errors
   });
 
   const columns: ColumnDefinition<ModelItem>[] = [
@@ -109,13 +112,17 @@ const ModelSetup = () => {
       key: 'model_year',
       render: (item) => item.model_year || '-',
     },
-    {
-      header: 'สถานะ',
-      align: 'center',
-      width: '120px',
+        {
+      header: "สถานะ",
+      align: "center",
+      width: "10%",
       render: (item) => (
-        <span className={item.is_active ?? item.isActive !== false ? 'text-green-600' : 'text-red-600'}>
-          {item.is_active ?? item.isActive !== false ? 'เปิด' : 'ปิด'}
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.is_active !== false ? "เปิด" : "ปิด"}
         </span>
       ),
     },
@@ -225,7 +232,7 @@ const ModelSetup = () => {
         headerActions={
           <>
             <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหา model_id, model_name, brand_id..." />
-            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && <AddDataButton onClick={() => setShowForm(true)} />}
           </>
         }
         pagination={{

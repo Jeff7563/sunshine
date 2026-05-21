@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /**
  * หน้า "โอนย้ายระหว่างสาขา" (Branch Transfer Page)
  * ทำหน้าที่จัดการการส่งออกสินค้าพรีเมียมและอะไหล่ไปยังสาขาอื่นๆ ในเครือ
@@ -482,3 +483,7 @@ const BranchTransferPage = () => {
 };
 
 export default BranchTransferPage;
+=======
+export { default } from './branch/BranchTransferPage';
+export { default as BranchTransferModal } from './branch/BranchTransferModal';
+>>>>>>> 17290431f394845f9f24a020e89262576de91300

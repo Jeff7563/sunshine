@@ -1,13 +1,12 @@
 import type { RejectionReasonFormData, RejectionReasonResult } from '../types';
-import { MOCK_REJECTION_REASONS } from '../../../../mocks';
 
 const STORAGE_KEY = 'SUNSHINE_REJECTION_REASONS';
 
 const getItems = (): RejectionReasonResult[] => {
   const stored = localStorage.getItem(STORAGE_KEY);
   if (!stored) {
-    localStorage.setItem(STORAGE_KEY, JSON.stringify(MOCK_REJECTION_REASONS));
-    return MOCK_REJECTION_REASONS as RejectionReasonResult[];
+    localStorage.setItem(STORAGE_KEY, JSON.stringify(UI_REJECTION_REASONS));
+    return UI_REJECTION_REASONS as RejectionReasonResult[];
   }
   return JSON.parse(stored);
 };

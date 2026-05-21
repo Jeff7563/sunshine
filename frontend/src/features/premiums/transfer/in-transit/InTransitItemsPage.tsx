@@ -16,7 +16,7 @@ const InTransitItemsPage = () => {
     const navigate = useNavigate();
     const [search, setSearch] = useState('');
     
-    // Mock data
+    // ui data
     const rows = [
         {
             transfer_code: 'TR-2604001',

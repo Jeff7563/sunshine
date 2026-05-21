@@ -5,73 +5,165 @@ import Swal from 'sweetalert2';
 import { Alert } from '../../../../../utils/sweetalert';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import { filterItems } from '../../../shared/utils/filterUtils';
-import type { VendorCompany, VendorCompanyFormData, PaymentMethod } from '../types';
-import { MOCK_VENDORS as VENDOR_COMPANY_MOCK_DATA } from '@/mocks';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import type { LookupColumn } from '../../../../../components/LookupModal';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import FormSection from '../../../shared/components/FormSection';
 import FormInput from '../../../shared/components/FormInput';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import IsActive from '@/features/parameters/shared/components/IsActive';
+import AddDataButton from '@/features/parameters/shared/components/AddDataButton';
 import ActionButtons from '../../../shared/components/ActionButtons';
+import { useVendorCompany } from '@/regionAPI';
+import { LookupInput } from '@/components';
+import type { OgVendorCompanyRecord as VendorCompany, OgVendorCompanyUpsertPayload as VendorCompanyFormData } from '@/regionAPI';
+import {
+  chartOfAccountsApi,
+  type ChartOfAccountLookupItem,
+} from '../services/chartOfAccountsApi';
+import {
+  customersApi,
+  type CustomerLookupItem,
+} from '../services/customersApi';
 
-const VENDOR_TYPE_OPTIONS = [
-  { value: 'goods', label: 'ผู้ขายสินค้า' },
-  { value: 'service', label: 'ผู้ให้บริการ' },
-  { value: 'goods-service', label: 'ผู้ขายสินค้าและบริการ' },
+const VENDOR_TYPE_OPTIONS = [  ///เปลี่ยนเป็น นิติบุคคล หรือ บุคคลธรรมดา T_T
+  { value: 'company', label: 'นิติบุคคล' },
+  { value: 'individual', label: 'บุคคลธรรมดา' },
+] as const;
+
+const ACCOUNT_COLUMNS: LookupColumn[] = [
+  { key: 'account_code', label: 'รหัสบัญชี', width: '30%' },
+  { key: 'account_name', label: 'ชื่อบัญชี', width: '70%' },
+];
+
+const CUSTOMER_COLUMNS: LookupColumn[] = [
+  { key: 'customer_code', label: 'รหัสลูกค้า', width: '30%' },
+  { key: 'customer_name', label: 'ชื่อลูกค้า', width: '70%' },
 ];
 
 const PAYMENT_METHOD_OPTIONS: { value: PaymentMethod; label: string }[] = [
   { value: 'cash', label: 'เงินสด' },
-  { value: 'transfer', label: 'โอนเงิน' },
+  { value: 'transfer', label: 'เงินโอน' },
   { value: 'cheque', label: 'เช็ค' },
   { value: 'credit', label: 'เครดิต' },
-];
+] as const;
 
 const defaultFormData: VendorCompanyFormData = {
-  vendor_name: '',
-  address: '',
-  phone_no: '',
-  email: '',
+  vendor_name: "",
+  address: "",
+  phone_no: "",
+  email: "",
   credit_term_days: 0,
-  vendor_type: 'goods',
-  account_code: '',
-  customer_ref_id: '',
-  tax_id: '',
+  vendor_type: 'company', //ค่าเริ่มต้นเป็นนิติบุคคล T-T
+  account_code: "",
+  customer_ref_id: "",
+  tax_id: "",
   org_type: 'head-office',
-  branch_no: '',
+  branch_no: "",
   default_payment_method: 'cash',
-  remark: '',
+  remark: "",
   is_active: true,
 };
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
+type VendorFormErrors = Partial<Record<keyof VendorCompanyFormData, string>>;
+
+const validateVendorForm = (data: VendorCompanyFormData): VendorFormErrors => {
+  const errors: VendorFormErrors = {};
+
+  if (!data.vendor_name.trim()) errors.vendor_name = 'กรุณาระบุชื่อผู้ขาย';
+  if (!data.phone_no.trim()) errors.phone_no = 'กรุณาระบุเบอร์โทรศัพท์';
+  if (!data.vendor_type) errors.vendor_type = 'กรุณาเลือกประเภทผู้ขาย';
+  if (!data.default_payment_method) {
+    errors.default_payment_method = 'กรุณาเลือกวิธีการชำระเงิน';
+  }
+  if (data.org_type === 'branch' && !data.branch_no.trim()) {
+    errors.branch_no = 'กรุณาระบุรหัสสาขา';
+  }
+
+  return errors;
+};
+
 const VendorPage = () => {
-  const [items, setItems] = useState<VendorCompany[]>(VENDOR_COMPANY_MOCK_DATA as unknown as VendorCompany[]);
+  const {
+    data: items,
+    loading,
+    error,
+    createVendorCompany,
+    updateVendorCompany,
+    deleteVendorCompany,
+  } = useVendorCompany();
+
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<VendorCompanyFormData>(defaultFormData);
+  const [formData, setFormData] =
+    useState<VendorCompanyFormData>(defaultFormData);
   const [showForm, setShowForm] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [formErrors, setFormErrors] = useState<VendorFormErrors>({});
+
+  // Lookup state
+  const [accountLookupData, setAccountLookupData] = useState<
+    ChartOfAccountLookupItem[]
+  >([]);
+  const [customerLookupData, setCustomerLookupData] = useState<
+    CustomerLookupItem[]
+  >([]);
+
+  const loadLookupData = async () => {
+    try {
+      const [accounts, customers] = await Promise.all([
+        chartOfAccountsApi.getAll(),
+        customersApi.getAll(),
+      ]);
+      setAccountLookupData(accounts);
+      setCustomerLookupData(customers);
+    } catch (error) {
+      setAccountLookupData([]);
+      setCustomerLookupData([]);
+    }
+  };
+
+  const getAccountDisplay = (code: string): string => {
+    if (!code) return "";
+    const account = accountLookupData.find(
+      (item) => String(item.account_code) === code,
+    );
+    return account ? `${code} - ${String(account.account_name || "")}` : code;
+  };
+
+  const getCustomerDisplay = (code: string): string => {
+    if (!code) return "";
+    const customer = customerLookupData.find(
+      (item) => String(item.customer_code) === code,
+    );
+    return customer
+      ? `${code} - ${String(customer.customer_name || "")}`
+      : code;
+  };
+
+  useEffect(() => {
+    loadLookupData();
+  }, []);
+
+
 
   const filteredItems = useMemo(
     () =>
       filterItems({
         items,
         searchTerm,
-        searchFields: ['vendor_name', 'phone_no', 'tax_id'],
+        searchFields: ["vendor_name", "phone_no", "tax_id"],
       }),
-    [items, searchTerm]
+    [items, searchTerm],
   );
 
-  // Reset to page 1 when search term changes
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm]);
 
-  // Calculate paginated data
   const paginatedItems = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize;
     const endIndex = startIndex + pageSize;
@@ -80,42 +172,56 @@ const VendorPage = () => {
 
   const columns: ColumnDefinition<VendorCompany>[] = [
     {
-      header: 'ชื่อผู้ขาย',
-      key: 'vendor_name',
-      width: '35%',
+      header: "ชื่อผู้เขาเจ้าหนี้",
+      key: "vendor_name",
+      width: "35%",
     },
     {
-      header: 'เบอร์โทรศัพท์',
-      key: 'phone_no',
-      width: '15%',
-      render: (item: VendorCompany) => item.phone_no || '-',
+      header: "เบอร์โทรศัพท์",
+      key: "phone_no",
+      width: "15%",
+      render: (item: VendorCompany) => item.phone_no || "-",
     },
     {
-      header: 'เลขประจำตัวภาษี',
+      header: 'เลขประจำตัวผู้เสียภาษี',
       key: 'tax_id',
       width: '15%',
       render: (item: VendorCompany) => item.tax_id || '-',
     },
     {
-      header: 'ประเภทผู้ขาย',
-      key: 'vendor_type',
-      width: '15%',
+      header: "ประเภท",
+      key: "vendor_type",
+      width: "10%",
       render: (item: VendorCompany) => (
-        <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-          item.vendor_type === 'goods'
-            ? 'bg-orange-50 text-orange-700'
-            : item.vendor_type === 'service'
-            ? 'bg-green-50 text-green-700'
-            : 'bg-blue-50 text-blue-700'
-        }`}>
-          {item.vendor_type === 'goods' ? 'ผู้ขายสินค้า' : item.vendor_type === 'service' ? 'ผู้ให้บริการ' : 'ผู้ขายสินค้าและบริการ'}
+         <span
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
+            item.vendor_type === "company"
+              ? "bg-orange-50 text-orange-700"
+              : "bg-blue-50 text-blue-700"
+          }`}
+        >
+          {item.vendor_type === "company" ? "นิติบุคคล" : "บุคคลธรรมดา"}
         </span>
       ),
     },
     {
-      header: 'จัดการ',
-      align: 'center',
-      width: '10%',
+      header: "สถานะ",
+      align: "center",
+      width: "10%",
+      render: (item) => (
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.is_active !== false ? "เปิด" : "ปิด"}
+        </span>
+      ),
+    },
+    {
+      header: "จัดการ",
+      align: "center",
+      width: "10%",
       render: (item: VendorCompany) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
@@ -125,79 +231,89 @@ const VendorPage = () => {
     },
   ];
 
+ 
+
+ 
+
   const handleSubmit = async () => {
-    if (!formData.vendor_name || !formData.phone_no) {
-      Swal.fire({
-        icon: 'warning',
-        title: 'ข้อมูลไม่ครบถ้วน',
-        text: 'กรุณากรอกชื่อผู้ขาย และเบอร์โทรศัพท์',
-        confirmButtonColor: '#f97316',
-      });
+    const errors = validateVendorForm(formData);
+    if (Object.keys(errors).length > 0) {
+      setFormErrors(errors);
+      const firstError = Object.values(errors).find(
+        (err) => typeof err === "string",
+      );
+      await Alert.warning(
+        "ข้อมูลไม่ครบถ้วน",
+        (firstError as string) || "กรุณาตรวจสอบข้อมูลที่กรอก",
+      );
       return;
     }
 
     if (formData.org_type === 'branch' && !formData.branch_no) {
-      Swal.fire({
-        icon: 'warning',
-        title: 'ข้อมูลไม่ครบถ้วน',
-        text: 'กรุณาระบุหมายเลขสาขา',
-        confirmButtonColor: '#f97316',
-      });
+      await Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกรหัสสาขา');
       return;
     }
 
-    if (editingId !== null) {
-      setItems((prev) =>
-        prev.map((item) => (item.vendor_id === editingId ? { ...item, ...formData } : item))
+    try {
+      if (editingId) {
+        await updateVendorCompany(editingId, formData);
+      } else {
+        await createVendorCompany(formData);
+      }
+
+      await Alert.success(
+        editingId ? 'แก้ไขข้อมูลสำเร็จ' : 'บันทึกข้อมูลสำเร็จ',
+        editingId ? 'ข้อมูลผู้ขายได้รับการอัปเดตเรียบร้อย' : 'เพิ่มข้อมูลผู้ขายใหม่เรียบร้อย',
       );
-    } else {
-      const newItem: VendorCompany = { vendor_id: Date.now(), ...formData };
-      setItems((prev) => [...prev, newItem]);
+
+      resetForm();
+    } catch (err) {
+      console.error('Submit error:', err);
+      await Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลผู้ขายได้');
     }
-
-    Swal.fire({
-      icon: 'success',
-      title: editingId !== null ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
-      text: editingId !== null ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
-      confirmButtonColor: '#f97316',
-    });
-
-    resetForm();
   };
 
   const handleEdit = (item: VendorCompany) => {
     setEditingId(item.vendor_id);
-    const { vendor_id, ...editable } = item;
-    setFormData(editable);
+    // Ensure all fields have fallback values
+    setFormData({
+      vendor_name: item.vendor_name || '',
+      address: item.address || '',
+      phone_no: item.phone_no || '',
+      email: item.email || '',
+      credit_term_days: item.credit_term_days || 0,
+      vendor_type: item.vendor_type || 'goods',
+      account_code: item.account_code || '',
+      customer_ref_id: item.customer_ref_id || '',
+      tax_id: item.tax_id || '',
+      org_type: item.org_type || 'head-office',
+      branch_no: item.branch_no || '',
+      default_payment_method: item.default_payment_method || 'cash',
+      remark: item.remark || '',
+      is_active: item.is_active !== undefined ? item.is_active : true,
+    });
     setShowForm(true);
-    document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
+    document
+      .getElementById("form-section")
+      ?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const handleDelete = (id: number) => {
-    Swal.fire({
-      title: 'ยืนยันการลบ',
-      text: 'คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonColor: '#ef4444',
-      cancelButtonColor: '#6b7280',
-      confirmButtonText: 'ลบ',
-      cancelButtonText: 'ยกเลิก',
-    }).then((result) => {
-      if (result.isConfirmed) {
-        setItems((prev) => prev.filter((item) => item.vendor_id !== id));
-        Swal.fire({
-          icon: 'success',
-          title: 'ลบสำเร็จ',
-          text: 'ข้อมูลถูกลบเรียบร้อยแล้ว',
-          confirmButtonColor: '#f97316',
-        });
-      }
-    });
+  const handleDelete = async (id: number) => {
+    const result = await Alert.confirmDelete('คุณแน่ใจว่าต้องการลบข้อมูลผู้ขายรายนี้?', 'ยืนยันการลบ');
+    if (!result.isConfirmed) return;
+
+    try {
+      await deleteVendorCompany(id);
+      await Alert.success('ลบสำเร็จ', 'ข้อมูลผู้ขายถูกลบเรียบร้อย');
+    } catch (err) {
+      console.error('Delete error:', err);
+      await Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถลบข้อมูลผู้ขายได้');
+    }
   };
 
   const resetForm = () => {
     setFormData(defaultFormData);
+    setFormErrors({});
     setEditingId(null);
     setShowForm(false);
   };
@@ -208,28 +324,54 @@ const VendorPage = () => {
   return (
     <div className="space-y-6">
       {!showForm && editingId === null && (
-        <div className="flex justify-end">
-          <button
-            onClick={() => setShowForm(true)}
-            className="px-5 py-2 border-2 border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-sm font-bold text-orange-600 flex items-center gap-2 transition-all active:scale-95"
-          >
-            <FaPlus size={12} />
-            เพิ่มข้อมูล
-          </button>
+        <button
+          onClick={() => setShowForm(true)}
+          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+        >
+          <TbPlus className="w-4 h-4" />
+          เพิ่มผู้ขาย
+        </button>
+      )}
+      <div className="w-80">
+        <SearchFilter
+          value={searchTerm}
+          onChange={setSearchTerm}
+          placeholder="ค้นหาชื่อผู้ขาย, เบอร์โทรศัพท์, เลขประจำตัวผู้เสียภาษี..."
+        />
+      </div>
+      {!showForm && editingId === null && (
+        <AddDataButton onClick={() => setShowForm(true)} />
+      )}
+    </>
+  );
+
+  return (
+    <div className="space-y-6">
+      <SetupPageHeader title="ผู้ขาย" subtitle="Setup Vendor Companies - จัดการรายชื่อบริษัทผู้ขายคู่ค้า" icon={TbBuildingStore} />
+
+      {error && (
+        <div className="p-4 bg-red-50 border border-red-200 rounded-lg text-red-700 text-sm">
+          {error}
         </div>
       )}
 
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
-          title={editingId !== null ? 'แก้ไขข้อมูลผู้ขาย' : 'เพิ่มข้อมูลผู้ขายใหม่'}
-          icon={TbBuildingStore}
+          title={editingId ? "แก้ไขข้อมูลเจ้าหนี้" : "เพิ่มข้อมูลเจ้าหนี้ใหม่"}
+          className="transition-all"
         >
+          {Object.keys(formErrors).length > 0 && (
+            <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
+              {Object.values(formErrors)[0]}
+            </div>
+          )}
+
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             {/* Row 1 */}
             <FormInput
               label="ชื่อผู้ขาย"
-              placeholder="ระบุชื่อผู้ขาย / ชื่อบริษัท"
+              placeholder="ระบุชื่อบริษัท / ผู้ขาย"
               value={formData.vendor_name}
               onChange={(v) => set('vendor_name')(String(v))}
               required
@@ -251,7 +393,9 @@ const VendorPage = () => {
                 type="textarea"
                 rows={3}
                 value={formData.address}
-                onChange={(v) => set('address')(String(v))}
+                onChange={(value) =>
+                  setFormData({ ...formData, address: String(value) })
+                }
               />
             </div>
 
@@ -264,28 +408,59 @@ const VendorPage = () => {
               onChange={(v) => set('email')(String(v))}
             />
             <FormInput
-              label="เลขประจำตัวผู้เสียภาษี"
-              placeholder="ระบุเลขประจำตัวผู้เสียภาษี"
-                value={formData.tax_id}
-                onChange={(v) => set('tax_id')(String(v))}
+              label="เครดิตเทอม (วัน)"
+              placeholder="กรอกเครดิตเทอม"
+              type="number"
+              value={formData.credit_term_days}
+              onChange={(value) => setFormData({ ...formData, credit_term_days: Number(value) })}
+            />
+            <LookupInput
+              label="รหัสบัญชี"
+              placeholder="คลิกเพื่อค้นหาบัญชี..."
+              value={formData.account_code}
+              displayValue={getAccountDisplay(formData.account_code)}
+              onChange={(value) =>
+                setFormData({ ...formData, account_code: value })
+              }
+              onSelect={(item: ChartOfAccountLookupItem) =>
+                setFormData({
+                  ...formData,
+                  account_code: String(item.account_code),
+                })
+              }
+              lookupColumns={ACCOUNT_COLUMNS}
+              lookupData={accountLookupData}
+              lookupTitle="ค้นหารหัสบัญชี"
+              displayKey="account_name"
+            />
+            <LookupInput
+              label="รหัสด้านลูกหนี้"
+              placeholder="คลิกเพื่อค้นหาลูกค้า..."
+              value={formData.customer_ref_id}
+              displayValue={getCustomerDisplay(formData.customer_ref_id)}
+              onChange={(value) => setFormData({ ...formData, customer_ref_id: String(value) })}
+              onSelect={(item: CustomerLookupItem) =>
+                setFormData({
+                  ...formData,
+                  customer_ref_id: String(item.customer_code),
+                })
+              }
+              lookupColumns={CUSTOMER_COLUMNS}
+              lookupData={customerLookupData}
+              lookupTitle="ค้นหารหัสลูกหนี้"
             />
             <FormInput
-              label="เครดิต (วัน)"
-              placeholder="ระบุจำนวนวันเครดิต"
-              type="number"
-                value={formData.credit_term_days}
-                onChange={(v) => set('credit_term_days')(Number(v))}
+              label="เลขประจำตัวผู้เสียภาษี"
+              placeholder="ระบุเลขผู้เสียภาษี 13 หลัก"
+              value={formData.tax_id}
+              onChange={(value) => setFormData({ ...formData, tax_id: String(value) })}
             />
-
-            {/* Row 4 */}
-            <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-gray-700">
-                ประเภทผู้ขาย <span className="text-red-500">*</span>
-              </label>
+            <div className="md:col-span-2 lg:col-span-3">
+              <span className="block text-sm font-medium text-gray-700">ประเภทนิติบุคคล</span>
               <select
                 value={formData.vendor_type}
-                onChange={(e) => set('vendor_type')(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm"
+                onChange={(e) => setFormData({ ...formData, vendor_type: e.target.value as any })}
+                className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
               >
                 {VENDOR_TYPE_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -294,26 +469,12 @@ const VendorPage = () => {
                 ))}
               </select>
             </div>
-            <FormInput
-              label="รหัสบัญชี"
-              placeholder="ระบุรหัสบัญชี"
-              value={formData.account_code}
-              onChange={(v) => set('account_code')(String(v))}
-            />
-            <FormInput
-              label="รหัสลูกค้าอ้างอิง"
-              placeholder="ระบุรหัสลูกค้าอ้างอิง"
-              value={formData.customer_ref_id}
-              onChange={(v) => set('customer_ref_id')(String(v))}
-            />
-
-            {/* Row 5 */}
-            <div className="space-y-1.5">
-              <label className="block text-sm font-semibold text-gray-700">วิธีชำระเงินหลัก</label>
+            <div className="md:col-span-2 lg:col-span-3">
+              <span className="block text-sm font-medium text-gray-700">วิธีการชำระเงินหลัก</span>
               <select
                 value={formData.default_payment_method}
-                onChange={(e) => set('default_payment_method')(e.target.value)}
-                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent text-sm"
+                onChange={(e) => setFormData({ ...formData, default_payment_method: e.target.value as any })}
+                className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
               >
                 {PAYMENT_METHOD_OPTIONS.map((opt) => (
                   <option key={opt.value} value={opt.value}>
@@ -323,47 +484,11 @@ const VendorPage = () => {
               </select>
             </div>
 
-            {/* Org type full width */}
-            <div className="lg:col-span-2">
-              <OrganizationTypeRadio
-                value={formData.org_type}
-                onChange={(v) => setFormData((prev) => ({ ...prev, org_type: v, branch_no: '' }))}
-                branchValue={formData.branch_no}
-                onBranchChange={(v) => set('branch_no')(v)}
-                label="ประเภทองค์กร"
+            <div>
+              <IsActive
+                value={formData.is_active}
+                onChange={(v) => setFormData({ ...formData, is_active: v })}
               />
-            </div>
-
-            {/* Remark full width */}
-            <div className="md:col-span-2 lg:col-span-3">
-              <FormInput
-                label="หมายเหตุ"
-                placeholder="ระบุหมายเหตุ (ถ้ามี)"
-                type="textarea"
-                rows={2}
-                value={formData.remark}
-                onChange={(v) => set('remark')(String(v))}
-              />
-            </div>
-
-            {/* is_active toggle — controlled, synced with formData.isActive */}
-            <div className="flex items-center gap-3">
-              <span className="block text-sm font-medium text-gray-700">สถานะการใช้งาน</span>
-              <div
-                onClick={() => set('is_active')(!formData.is_active)}
-                className={`relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full transition-colors duration-200 ${
-                  formData.is_active ? 'bg-orange-500' : 'bg-gray-300'
-                }`}
-              >
-                <span
-                  className={`inline-block h-4 w-4 transform rounded-full bg-white transition duration-200 ${
-                    formData.is_active ? 'translate-x-6' : 'translate-x-1'
-                  }`}
-                />
-              </div>
-              <span className={`text-sm font-semibold ${formData.is_active ? 'text-orange-500' : 'text-gray-400'}`}>
-                {formData.is_active ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
-              </span>
             </div>
           </div>
 
@@ -372,14 +497,7 @@ const VendorPage = () => {
               onClick={handleSubmit}
               className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-orange-200/50"
             >
-              {editingId !== null ? (
-                <>
-                  <FaFloppyDisk className="w-4 h-4" />
-                  อัพเดตข้อมูล
-                </>
-              ) : (
-                <><FaFloppyDisk className="w-4 h-4" />บันทึกข้อมูล</>
-              )}
+              {editingId ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
             </button>
             <button
               onClick={resetForm}
@@ -393,12 +511,12 @@ const VendorPage = () => {
       )}
 
       <DashboardMainTable
-        title="รายการผู้ขาย"
+        title="รายชื่อผู้ขาย"
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaStore}
         columns={columns}
         data={paginatedItems}
-        loading={false}
+        loading={loading}
         headerActions={headerActions}
         pagination={{
           currentPage,

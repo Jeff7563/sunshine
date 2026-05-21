@@ -1,3 +1,4 @@
+<<<<<<< HEAD
 /**
  * ส่วนประกอบ "โมดัลโอนย้ายระหว่างคลังสินค้า" (Warehouse Transfer Modal)
  * ทำหน้าที่:
@@ -278,3 +279,6 @@ const WarehouseTransferModal = ({
 };
 
 export default WarehouseTransferModal;
+=======
+export { default } from './warehouse/WarehouseTransferModal';
+>>>>>>> 17290431f394845f9f24a020e89262576de91300

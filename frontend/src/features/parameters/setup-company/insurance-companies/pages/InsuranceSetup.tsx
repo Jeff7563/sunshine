@@ -1,9 +1,7 @@
-import { useState, useMemo, useRef, useEffect } from 'react';
-import { TbPlus, TbX, TbShieldCheck } from 'react-icons/tb';
-import { FaShield, FaFloppyDisk, FaPlus } from 'react-icons/fa6';
-import { BiUser } from 'react-icons/bi';
-import Swal from 'sweetalert2';
-import { Alert } from '../../../../../utils/sweetalert';
+import { useState, useMemo, useRef, useEffect } from "react";
+import { TbX, TbShieldCheck } from "react-icons/tb";
+import { FaShield } from "react-icons/fa6";
+import { Alert } from "../../../../../utils/sweetalert";
 
 import FormInput from '../../../shared/components/FormInput';
 import FormSection from '../../../shared/components/FormSection';
@@ -21,12 +19,30 @@ import ActionButtons from '../../../shared/components/ActionButtons';
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
+const defaultFormData: InsuranceCompanyFormData = {
+  insurverse_company_code: '',
+  insurverse_company_name: '',
+  insurverse_address_line1: '',
+  insurverse_address_line2: '',
+  insurverse_phone_number1: '',
+  insurverse_phone_number2: '',
+  insurverse_tax_id: '',
+  insurverse_organization_type: 'head-office',
+  insurverse_branch_no: '00000',
+  insurverse_commission_insurance_pct: 0,
+  insurverse_commission_compulsory_pct: 0,
+  insurverse_commission_insurance_sales_pct: 0,
+  insurverse_commission_compulsory_sales_pct: 0,
+  insurverse_remark: '',
+  insurverse_is_active: true,
+};
+
 const InsuranceSetup = () => {
   const [items, setItems] = useState<InsuranceCompany[]>(MOCK_INSURANCE_COMPANIES_DETAIL as any);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<InsuranceCompanyFormData>(INITIAL_INSURANCE_COMPANY_FORM as any);
   const [showForm, setShowForm] = useState(false);
-  const [searchTerm, setSearchTerm] = useState('');
+  const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const formSectionRef = useRef<HTMLDivElement>(null);
@@ -38,14 +54,13 @@ const InsuranceSetup = () => {
         searchTerm,
         searchFields: ['companyCode', 'companyName', 'phone', 'taxId'],
       }),
-    [items, searchTerm]
+    [items, searchTerm],
   );
 
   // Reset to page 1 when search term changes
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm]);
-
 
   const paginatedItems = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize;
@@ -113,9 +128,9 @@ const InsuranceSetup = () => {
       ),
     },
     {
-      header: 'จัดการ',
-      align: 'center',
-      width: '10%',
+      header: "จัดการ",
+      align: "center",
+      width: "10%",
       render: (item: InsuranceCompany) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
@@ -155,7 +170,7 @@ const InsuranceSetup = () => {
     setEditingId(item.id);
     setFormData({ ...item });
     setShowForm(true);
-    document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
+    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleDelete = (id: number) => {
@@ -182,19 +197,34 @@ const InsuranceSetup = () => {
   };
 
   const resetForm = () => {
-    setFormData(INITIAL_INSURANCE_COMPANY_FORM as any);
+    setFormData(defaultFormData);
     setEditingId(null);
     setShowForm(false);
   };
 
-  const handleTransfer = () => {
-    Swal.fire({
-      icon: 'info',
-      title: 'ฟังก์ชันโอนข้อมูล',
-      text: 'ฟังก์ชันโอนข้อมูลไปแฟ้มเจ้าหนี้ (ยังไม่ทำงาน)',
-      confirmButtonColor: '#f97316',
-    });
-  };
+  const headerActions = (
+    <>
+      {!showForm && editingId === null && (
+        <button
+          onClick={() => setShowForm(true)}
+          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+        >
+          <TbPlus className="w-4 h-4" />
+          เพิ่มข้อมูล
+        </button>
+      )}
+      <div className="w-80">
+        <SearchFilter
+          value={searchTerm}
+          onChange={setSearchTerm}
+          placeholder="ค้นหารหัส, ชื่อบริษัท..."
+        />
+      </div>
+      {!showForm && editingId === null && (
+        <AddDataButton onClick={() => setShowForm(true)} />
+      )}
+    </>
+  );
 
   return (
     <div className="space-y-6">
@@ -269,59 +299,57 @@ const InsuranceSetup = () => {
               branchValue={formData.branch}
               onBranchChange={(value) => setFormData({ ...formData, branch: value })}
             />
+            <FormInput
+              label="คอมมิชชันประกันภัยสมัครใจ %"
+              placeholder="5.0"
+              type="number"
+              value={formData.insuranceCommission}
+              onChange={(value) => setFormData({ ...formData, insuranceCommission: Number(value) })}
+            />
+            <FormInput
+              label="คอมมิชชันประกันภัย พ.ร.บ. %"
+              placeholder="3.0"
+              type="number"
+              value={formData.compulsoryInsuranceCommission}
+              onChange={(value) => setFormData({ ...formData, compulsoryInsuranceCommission: Number(value) })}
+            />
+            <FormInput
+              label="คอมมิชชันทีมขายประกันสมัครใจ %"
+              placeholder="2.0"
+              type="number"
+              value={formData.salesStaffCommission}
+              onChange={(value) => setFormData({ ...formData, salesStaffCommission: Number(value) })}
+            />
+            <FormInput
+              label="คอมมิชชันทีมขาย พ.ร.บ. %"
+              placeholder="1.5"
+              type="number"
+              value={formData.compulsoryInsuranceSalesStaffCommission}
+              onChange={(value) => setFormData({ ...formData, compulsoryInsuranceSalesStaffCommission: Number(value) })}
+            />
+            <div className="md:col-span-2 lg:col-span-3 flex items-center gap-3">
+              <span className="block text-sm font-medium text-gray-700">ประเภทองค์กร</span>
+              <select
+                value={formData.organizationType}
+                onChange={(e) => setFormData({ ...formData, organizationType: e.target.value })}
+                className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
+              >
+                <option value="head-office">สำนักงาน</option>
+                <option value="branch">สาขา</option>
+              </select>
+            </div>
+            <div>
+              <IsActive value={formData.is_active} onChange={(v) => setFormData({ ...formData, is_active: v })} />
+            </div>
           </div>
-          <FormInput
-            label="% ค่าคอมประกัน"
-            placeholder="ระบุเปอร์เซ็นต์"
-            type="number"
-            value={formData.insuranceCommission}
-            onChange={(value) => setFormData({ ...formData, insuranceCommission: Number(value) })}
-          />
-          <FormInput
-            label="% ค่าคอม พรบ."
-            placeholder="ระบุเปอร์เซ็นต์"
-            type="number"
-            value={formData.compulsoryInsuranceCommission}
-            onChange={(value) =>
-              setFormData({ ...formData, compulsoryInsuranceCommission: Number(value) })
-            }
-          />
-          <FormInput
-            label="% ค่าคอม พนง. ขาย"
-            placeholder="ระบุเปอร์เซ็นต์"
-            type="number"
-            value={formData.salesStaffCommission}
-            onChange={(value) => setFormData({ ...formData, salesStaffCommission: Number(value) })}
-          />
-          <FormInput
-            label="% ค่าคอม พรบ. พนง. ขาย"
-            placeholder="ระบุเปอร์เซ็นต์"
-            type="number"
-            value={formData.compulsoryInsuranceSalesStaffCommission}
-            onChange={(value) =>
-              setFormData({ ...formData, compulsoryInsuranceSalesStaffCommission: Number(value) })
-            }
-          />
-        </div>
 
-        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-          <button
-            onClick={handleSubmit}
-            className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-orange-200/50"
-          >
-            {editingId ? (
-              <>
-                <FaFloppyDisk className="w-4 h-4" />
-                อัพเดตข้อมูล
-              </>
-            ) : (
-              <>
-                <FaFloppyDisk className="w-4 h-4" />
-                บันทึกข้อมูล
-              </>
-            )}
-          </button>
-          {editingId && (
+          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+            <button
+              onClick={handleSubmit}
+              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+            >
+              {editingId ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
+            </button>
             <button
               onClick={resetForm}
               className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all active:scale-95"
@@ -347,12 +375,12 @@ const InsuranceSetup = () => {
       )}
 
       <DashboardMainTable
-        title="รายการบริษัทประกันภัย"
+        title="รายการ...บริษัทประกันภัย"
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaShield}
         columns={columns}
         data={paginatedItems}
-        loading={false}
+        loading={loading}
         headerActions={headerActions}
         pagination={{
           currentPage,

@@ -533,7 +533,7 @@ const StockDesignStandardV4 = () => {
                 </div>
               </div>
 
-              {/* Modal Mockup */}
+              {/* Modal uiup */}
               <div className="space-y-4">
                 <p className="text-sm font-bold text-gray-700">Lookup Modal Style (Interactive)</p>
                 <LookupModalMockup />
@@ -623,7 +623,7 @@ const COLORS = {
               <div className="space-y-8">
                 <p className="text-sm font-bold text-gray-700">4. V4 Tabs System (ระบบแท็บ)</p>
 
-                {/* Visual Tab Mockup */}
+                {/* Visual Tab uiup */}
                 <div className="bg-white border border-gray-100 rounded-2xl p-2 shadow-sm">
                   <div className="flex items-center gap-2 border-b border-gray-100 px-4">
                     <button className="px-6 py-4 text-sm font-bold text-orange-600 border-b-2 border-orange-500 relative -mb-[2px] transition-all">

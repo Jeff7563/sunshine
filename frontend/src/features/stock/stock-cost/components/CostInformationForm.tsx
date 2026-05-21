@@ -6,7 +6,7 @@ interface CostInformationFormProps {
   formData: StockCostFormData;
   setFormData: React.Dispatch<React.SetStateAction<StockCostFormData>>;
   branches: Record<string, any>[];
-  mockEmployees: Record<string, any>[];
+  uiEmployees: Record<string, any>[];
   openReceiveModal: () => void;
   setBranchModalOpen: () => void;
   setEmployeeModalOpen: () => void;
@@ -20,12 +20,25 @@ const CostInformationForm = ({
   formData,
   setFormData,
   branches,
+<<<<<<< HEAD
+=======
+  uiEmployees,
+>>>>>>> 17290431f394845f9f24a020e89262576de91300
   openReceiveModal,
   setBranchModalOpen,
   setEmployeeModalOpen,
   setCreditorModalOpen,
   dueDate,
 }: CostInformationFormProps) => {
+<<<<<<< HEAD
+=======
+  // Helper to find employee name
+  const getEmployeeDisplay = (id?: string) => {
+    if (!id) return '';
+    const emp = uiEmployees?.find(e => e.employee_code === id);
+    return emp ? `${id} - ${emp.display_name || emp.first_name + ' ' + emp.last_name}` : id;
+  };
+>>>>>>> 17290431f394845f9f24a020e89262576de91300
   // Helper to format date to DD/MM/YYYY
   const formatDisplayDate = (dateStr: string) => {
     if (!dateStr || dateStr === '-') return '-';

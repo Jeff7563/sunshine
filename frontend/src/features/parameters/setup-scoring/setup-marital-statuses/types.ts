@@ -3,12 +3,12 @@ export interface MaritalStatus {
   code: string;
   description: string;
   score: number;
-  isActive: boolean;
+  is_active: boolean;
 }
 
 export interface MaritalStatusForm {
   code: string;
   description: string;
   score: number | string;
-  isActive: boolean;
+  is_active: boolean;
 }

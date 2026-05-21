@@ -1,3 +1,4 @@
+import api from '@/regionAPI/http';
 import type { CreditorProfile, CreditorProfileFormData } from '../types';
 import { CREDITOR_PROFILE_MOCK_DATA } from '../mocks/creditorProfile.mocks';
 
@@ -31,3 +32,4 @@ export const creditorProfileApi = {
     return new Promise((resolve) => setTimeout(() => resolve(), 250));
   },
 };
+

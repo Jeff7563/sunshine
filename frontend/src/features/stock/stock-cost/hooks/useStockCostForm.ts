@@ -6,7 +6,6 @@ import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/u
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
-import { MOCK_CREDITORS, MOCK_STAFF } from '@/mocks';
 import type { StockCostItem, StockCostFormData, CostVehicleFormData, CostVehicleItem } from '../types';
 
 const emptyCostForm: StockCostFormData = {
@@ -39,6 +38,15 @@ export const useStockCostForm = () => {
   const { items: receiveItems } = useStockReceive();
   const { items: employees } = useEmployee();
   const { account } = useAuth();
+<<<<<<< HEAD
+=======
+
+  // ?? Auto-fetch receive items for lookup
+  useEffect(() => {
+    fetchReceiveItems();
+    fetchItems();
+  }, [fetchReceiveItems, fetchItems]);
+>>>>>>> 17290431f394845f9f24a020e89262576de91300
   
   const userName = account 
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
@@ -112,7 +120,7 @@ export const useStockCostForm = () => {
     
     const found = receiveItems.find((r) => r.receive_id === searchCode);
     if (!found) {
-      Alert.error('ไม่พบข้อมูล', `ไม่พบใบรับรถเลขที่ ${searchCode}`);
+      Alert.error('???????????', `?????????????????? ${searchCode}`);
       return;
     }
 
@@ -183,17 +191,17 @@ export const useStockCostForm = () => {
   };
 
   const handleDelete = async (id: number) => {
-    const result = await Alert.confirmDelete('คุณต้องการลบเอกสารต้นทุนนี้หรือไม่?');
+    const result = await Alert.confirmDelete('???????????????????????????????????');
     if (result.isConfirmed) deleteItem(id);
   };
 
   const handleSave = () => {
     if (!formData.receive_ref_no || !formData.branch_id) {
-      Alert.warning('ข้อมูลไม่ครบ', 'กรุณาเลือกเลขใบรับสินค้าและสาขาให้ครบถ้วน');
+      Alert.warning('????????????', '?????????????????????????????????????????');
       return;
     }
     if (vehicleList.length === 0) {
-      Alert.warning('ระบุรายการรถ', 'กรุณาระบุราคาต้นทุนรถอย่างน้อย 1 รายการ');
+      Alert.warning('????????????', '?????????????????????????????? 1 ??????');
       setActiveTab('vehicles');
       return;
     }
@@ -217,7 +225,7 @@ export const useStockCostForm = () => {
 
     resetForm();
     setIsFormOpen(false);
-    Alert.success('บันทึกสำเร็จ');
+    Alert.success('????????????');
   };
 
   const filteredItems = items.filter(i => {
@@ -233,20 +241,20 @@ export const useStockCostForm = () => {
   const creditorOptions = Array.from(
     new Map(
       [
-        ...MOCK_CREDITORS.map((c: any) => ({ creditor_code: c.creditor_id, creditor_name: c.creditor_name })),
+        ...UI_CREDITORS.map((c: any) => ({ creditor_code: c.creditor_id, creditor_name: c.creditor_name })),
         ...receiveItems
           .filter((i) => i.supplier_id || i.creditor_name)
           .map((i) => ({ creditor_code: i.supplier_id, creditor_name: i.creditor_name }))
       ].map((i) => [`${i.creditor_code}-${i.creditor_name}`, i])
     ).values()
   );
-  const mockEmployees = employees?.length ? employees : MOCK_STAFF;
+  const uiEmployees = employees?.length ? employees : UI_STAFF;
   const amountBeforeTaxValue = vehicleList.reduce((sum, v) => sum + (Number(v.cost_price || 0) * Number(v.quantity || 1)), 0);
   const vatAmountValue = (amountBeforeTaxValue * (formData.vat_rate || 0)) / 100;
   const totalAmountIncTaxValue = amountBeforeTaxValue + vatAmountValue;
 
   const dueDate = (() => {
-    // นับจากวันที่ใบส่งของ (delivery_date) ตามความต้องการในภาพ DB
+    // ???????????????????? (delivery_date) ??????????????????? DB
     const startDate = formData.delivery_date || formData.record_date;
     if (!startDate || !formData.credit_days) return startDate || '';
     const d = new Date(startDate);
@@ -266,7 +274,7 @@ export const useStockCostForm = () => {
   }, [amountBeforeTaxValue, vatAmountValue, totalAmountIncTaxValue, dueDate]);
 
   return {
-    items, filteredItems, branches, receiveItems, creditorOptions, mockEmployees,
+    items, filteredItems, branches, receiveItems, creditorOptions, uiEmployees,
     searchTerm, setSearchTerm, activeTab, setActiveTab, editingId,
     selectedCostId, setSelectedCostId, isFormOpen, setIsFormOpen,
     statusFilter, setStatusFilter,

@@ -42,7 +42,7 @@ interface BranchOption {
 }
 
 // ข้อมูลสำหรับสาธิต (ถ้าไม่ได้ส่งมาผ่าน Props)
-const mockBranches: BranchOption[] = [
+const uiBranches: BranchOption[] = [
     { id: 1, branch_name: 'สำนักงานใหญ่' },
     { id: 2, branch_name: 'สาขาย่อย A' },
     { id: 3, branch_name: 'สาขาย่อย B' },
@@ -306,7 +306,7 @@ const BranchTransferPage = () => {
                                             className="w-full px-3 py-2 border border-gray-300 rounded focus:border-orange-500 outline-none text-sm font-bold bg-white"
                                         >
                                             <option value={0}>กรุณาเลือกสาขาต้นทาง</option>
-                                            {mockBranches.map(b => <option key={b.id} value={b.id}>{b.branch_name}</option>)}
+                                            {uiBranches.map(b => <option key={b.id} value={b.id}>{b.branch_name}</option>)}
                                         </select>
                                     </div>
                                 </div>
@@ -319,7 +319,7 @@ const BranchTransferPage = () => {
                                             className="w-full px-3 py-2 border border-gray-300 rounded focus:border-orange-500 outline-none text-sm font-bold bg-white"
                                         >
                                             <option value={0}>กรุณาเลือกสาขาปลายทาง</option>
-                                            {mockBranches.map(b => <option key={b.id} value={b.id}>{b.branch_name}</option>)}
+                                            {uiBranches.map(b => <option key={b.id} value={b.id}>{b.branch_name}</option>)}
                                         </select>
                                     </div>
                                 </div>

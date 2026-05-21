@@ -1,4 +1,4 @@
-/**
+﻿/**
  * คอมโพเนนต์ประวัติสินค้าหลัก (Product Master History)
  * ทำหน้าที่แสดงรายการข้อมูลสินค้าหลัก (Master Data) ทั้งหมดในระบบ
  */
@@ -6,7 +6,6 @@ import React from 'react';
 import { TbBox, TbDownload, TbPlus, TbEdit, TbTrash } from 'react-icons/tb';
 import { DashboardMainTable, SearchBar } from '@/components';
 import { ProductMaster } from '../types';
-import { MOCK_BRANDS, MOCK_PREMIUM_GROUPS } from '@/mocks';
 
 interface ProductMasterHistoryProps {
     products: ProductMaster[];
@@ -56,10 +55,17 @@ const ProductMasterHistory: React.FC<ProductMasterHistoryProps> = ({
                     icon={TbBox}
                     data={products.filter(p => p.nameTh.toLowerCase().includes(search.toLowerCase()) || p.id.toLowerCase().includes(search.toLowerCase()))}
                     columns={[
+<<<<<<< HEAD
                         { header: 'รหัสสินค้า', key: 'id', width: '180px', className: 'font-semibold text-orange-600' },
                         { header: 'ชื่อสินค้า (ไทย)', key: 'nameTh', className: 'font-semibold text-slate-800' },
                         { header: 'กลุ่ม', key: 'group', width: '120px', align: 'center', className: 'font-semibold text-indigo-600', render: (v: any) => MOCK_PREMIUM_GROUPS.find(g => g.id === v || g.group_code === v)?.group_name || v },
                         { header: 'ยี่ห้อ', key: 'brand', width: '120px', align: 'center', className: 'font-semibold text-emerald-600', render: (v: any) => MOCK_BRANDS.find(b => b.id === v || b.brand_id === v)?.brand_name || v },
+=======
+                        { header: 'รหัสสินค้า', key: 'id', width: '180px', className: 'font-black text-orange-600' },
+                        { header: 'ชื่อสินค้า (ไทย)', key: 'nameTh', className: 'font-bold text-slate-800' },
+                        { header: 'กลุ่ม', key: 'group', width: '120px', align: 'center', className: 'font-bold text-indigo-600', render: (v: any) => v },
+                        { header: 'ยี่ห้อ', key: 'brand', width: '120px', align: 'center', className: 'font-bold text-emerald-600', render: (v: any) => v },
+>>>>>>> 17290431f394845f9f24a020e89262576de91300
                         { header: 'ราคาซื้อ', key: 'buyPrice', width: '120px', align: 'right', render: (v:any) => `฿${v.toLocaleString()}` },
                         { header: 'สต็อกคงเหลือ', key: 'stock', width: '120px', align: 'right', render: () => '1,240' },
                         { 

@@ -1,7 +1,6 @@
-import { useCallback, useState } from "react";
+﻿import { useCallback, useState } from "react";
 import { Alert } from "../../../../../utils/sweetalert";
 import { customerProfileApi } from "../services/customerProfileApi";
-import { CUSTOMER_LOOKUP_DATA } from "../mocks/lookupData";
 import type {
   CompanySearchFields,
   CustomerEntityTab,

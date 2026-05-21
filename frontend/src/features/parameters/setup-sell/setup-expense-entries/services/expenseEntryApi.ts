@@ -1,23 +1,6 @@
-import type { ExpenseEntryFormData, ExpenseEntryResult } from '../types';
-
-const API_URL = (import.meta.env.VITE_BACKEND_URL || 'http://localhost:3008').replace(/\/$/, '');
+﻿import type { ExpenseEntryFormData, ExpenseEntryResult } from '../types';
+import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
 const EXPENSE_ENTRY_ENDPOINT = `${API_URL}/setup-sell/expense-entries`;
-
-const getHeaders = () => {
-  const token = localStorage.getItem('token');
-  return {
-    'Content-Type': 'application/json',
-    ...(token ? { Authorization: `Bearer ${token}` } : {}),
-  };
-};
-
-const parseError = async (res: Response, fallback: string): Promise<string> => {
-  try {
-    const body = (await res.json()) as Record<string, unknown>;
-    if (typeof body?.error === 'string' && body.error.trim()) return body.error;
-  } catch { /* ignore */ }
-  return fallback;
-};
 
 export const expenseEntryApi = {
   getAll: async (): Promise<ExpenseEntryResult[]> => {
@@ -54,3 +37,5 @@ export const expenseEntryApi = {
     if (!res.ok) throw new Error(await parseError(res, 'Failed to delete expense entry'));
   },
 };
+
+

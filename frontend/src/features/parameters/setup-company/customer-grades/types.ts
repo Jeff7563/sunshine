@@ -1,14 +1,16 @@
 export interface CustomerGrade {
   id: number;
-  grade: string;
-  details: string;
-  shouldGrantCredit: boolean;
-  remarks: string;
+  code: string;
+  name: string;
+  allow_credit: boolean;
+  remark: string;
+  is_active: boolean;
 }
 
 export interface CustomerGradeFormData {
-  grade: string;
-  details: string;
-  shouldGrantCredit: boolean;
-  remarks: string;
+  code: string;
+  name: string;
+  allow_credit: boolean;
+  remark: string;
+  is_active: boolean;
 }

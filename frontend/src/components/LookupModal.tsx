@@ -129,7 +129,7 @@ const LookupModal = ({
         onClick={onClose} 
       />
 
-      {/* Modal - Exact V4 Mockup Style */}
+      {/* Modal - Exact V4 uiup Style */}
       <div className="relative z-10 w-full max-w-[1000px] bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         
         {/* Header */}

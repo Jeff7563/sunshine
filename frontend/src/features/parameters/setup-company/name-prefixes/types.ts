@@ -1,10 +1,14 @@
 export interface NamePrefix {
   id: number;
-  prefixCode: string;
-  prefixName: string;
+  code: string;
+  name: string;
+  remark: string | null;
+  is_active: boolean;
 }
 
 export interface NamePrefixFormData {
-  prefixCode: string;
-  prefixName: string;
+  code: string;
+  name: string;
+  remark?: string;
+  is_active?: boolean;
 }

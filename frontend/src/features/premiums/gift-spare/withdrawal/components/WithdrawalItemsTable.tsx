@@ -1,7 +1,19 @@
 import React from 'react';
 import { TbLayoutGrid, TbPlus, TbX, TbCheck, TbSearch } from 'react-icons/tb';
-import { DashboardMainTable } from '@/features/premiums/components';
-import { WithdrawalItem } from '../mockData';
+import { DashboardMainTable } from '@/features/stock/components';
+
+interface WithdrawalItem {
+    code: string;
+    name: string;
+    orderQty: number;
+    receiveQty: number;
+    net: number;
+    bo: string;
+    free: string;
+    unitPrice: number;
+    total: number;
+    stock: number;
+}
 
 interface WithdrawalItemsTableProps {
     withdrawalItems: WithdrawalItem[];

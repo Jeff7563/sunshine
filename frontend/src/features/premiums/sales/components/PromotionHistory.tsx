@@ -1,4 +1,5 @@
 import React from 'react';
+<<<<<<< HEAD
 import { TbDiscount, TbPlus, TbHistory, TbTarget, TbClock, TbCheck, TbAlertCircle } from 'react-icons/tb';
 import { PromotionConfig } from '../types';
 import { 
@@ -7,6 +8,10 @@ import {
     SummaryCard,
     PremiumsPageHeader
 } from '../../components';
+=======
+import { TbTarget, TbHistory, TbPlus, TbSearch } from 'react-icons/tb';
+import { PromotionConfig } from '../uiPromotionData';
+>>>>>>> 17290431f394845f9f24a020e89262576de91300
 
 interface PromotionHistoryProps {
     promotions: PromotionConfig[];

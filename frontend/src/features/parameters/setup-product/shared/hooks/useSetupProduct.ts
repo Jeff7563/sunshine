@@ -1,8 +1,8 @@
 import { useState, useEffect } from 'react';
-import { MOCK_BRANDS, MOCK_MODELS, MOCK_COLORS } from '@/mocks';
+import { MOCK_BRANDS, MOCK_MODELS, MOCK_COLORS } from '@/mocks/parameters';
 
 /**
- * Hook สำหรับดึงข้อมูลสินค้า (ยี่ห้อ, รุ่น, สี) จากระบบ Parameter Setup ส่วนกลาง
+ * Hook สำหรับดึงข้อมูลตั้งค่ารถจักรยานยนต์ (ยี่ห้อ, รุ่น, สี) เพื่อใช้ใน Parameter Setup
  */
 export const useSetupProduct = () => {
   const [brands, setBrands] = useState<any[]>([]);
@@ -14,7 +14,7 @@ export const useSetupProduct = () => {
     const fetchAllData = async () => {
       try {
         setLoading(true);
-        // ดึงข้อมูลจาก Centralized Mock Registry
+        // กำหนดข้อมูล mock เบื้องต้นสำหรับการแสดงผล
         setBrands(MOCK_BRANDS);
         setModels(MOCK_MODELS);
         setColors(MOCK_COLORS);
@@ -33,6 +33,6 @@ export const useSetupProduct = () => {
     models,
     colors,
     loading,
-    productTypes: ['รถใหม่', 'รถมือสอง', 'อะไหล่', 'ของแถม'],
+    productTypes: ['รถครอบครัว', 'รถสปอร์ต', 'บิ๊กไบค์', 'รถออโตเมติก'],
   };
 };

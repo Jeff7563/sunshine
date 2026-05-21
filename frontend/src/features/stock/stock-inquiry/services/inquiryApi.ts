@@ -1,6 +1,7 @@
-import api, { USE_MOCK_DATA, mockDelay, type ApiResponse } from '../../services/stockApiBase';
+import api, { USE_UI_DATA, uiDelay, type ApiResponse } from '../../services/stockApiBase';
 import type { StockInquiryItem } from '../types';
-import { MOCK_INQUIRY_ITEMS } from '@/mocks/stock_mocks';
+
+const UI_INQUIRY_ITEMS: StockInquiryItem[] = [];
 
 /**
  * Mapping Layer
@@ -21,12 +22,12 @@ const mapFromBackend = (item: any): StockInquiryItem => ({
 
 export const stockInquiryApi = {
   /**
-   * ดึงรายการสินค้าคงคลังทั้งหมด
+   * ????????????????????????????
    */
   getAll: async (): Promise<StockInquiryItem[]> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
-      return MOCK_INQUIRY_ITEMS as any;
+    if (USE_UI_DATA) {
+      await uiDelay();
+      return UI_INQUIRY_ITEMS as any;
     }
 
     const res = await api.get<ApiResponse<any[]>>('/stock/items');
@@ -35,19 +36,19 @@ export const stockInquiryApi = {
   },
 
   /**
-   * ดึงข้อมูลสินค้าคงคลังตาม ID
+   * ???????????????????????? ID
    */
   getById: async (id: number): Promise<StockInquiryItem> => {
-    if (USE_MOCK_DATA) {
-      await mockDelay();
-      const item = MOCK_INQUIRY_ITEMS.find((i: any) => i.id === id);
-      if (!item) throw new Error('ไม่พบข้อมูลสินค้า');
+    if (USE_UI_DATA) {
+      await uiDelay();
+      const item = UI_INQUIRY_ITEMS.find((i: any) => i.id === id);
+      if (!item) throw new Error('?????????????????');
       return item as any;
     }
 
     const res = await api.get<ApiResponse<any>>(`/stock/items/${id}`);
     const row = res.data?.data;
-    if (!row) throw new Error('ไม่พบข้อมูลสินค้า');
+    if (!row) throw new Error('?????????????????');
     return mapFromBackend(row);
   },
 };

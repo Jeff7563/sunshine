@@ -20,24 +20,35 @@ const PremiumsReturnVendorPage: React.FC = () => {
     const [activeTab, setActiveTab] = useState<'info' | 'items'>('info');
     // vatMode: รูปแบบภาษี (รวมใน / แยกนอก)
     const [vatMode, setVatMode] = useState<'include' | 'exclude'>('exclude');
-    
+
     // --- 2. การควบคุมหน้าต่าง Popup (Modals Visibility) ---
     const [showBranchModal, setShowBranchModal] = useState(false);
     const [showEmployeeModal, setShowEmployeeModal] = useState(false);
     const [showSupplierModal, setShowSupplierModal] = useState(false);
     const [showInquiryModal, setShowInquiryModal] = useState(false);
-    
+
     // --- 3. ข้อมูลในฟอร์ม (Form Data State) ---
     const [selectedBranch, setSelectedBranch] = useState('01');
     const [selectedEmployee, setSelectedEmployee] = useState('');
     const [selectedSupplier, setSelectedSupplier] = useState('');
-    
+
     // --- 4. การค้นหาและสอบถามข้อมูล (Search & Inquiry) ---
     const [search, setSearch] = useState(''); // ค้นหาในหน้า List
     const [inquirySearch, setInquirySearch] = useState(''); // ค้นหาในหน้า Inquiry Popup
     const [inquirySearchType, setInquirySearchType] = useState('docNo');
 
-    const [items] = useState(MOCK_RETURN_ITEMS);
+    // ข้อมูลจำลองสำหรับหน้าสรุปรายการ
+    const INQUIRY_RECORDS_UI_ONLY = [
+        { id: 1, docNo: '01R2-150300002', date: '2024-04-15', vendor: 'บริษัท ไทยฮอนด้า จำกัด', total: 12500, status: 'เรียบร้อย', branch: '01', employee: 'SP137 - สมพร ใจดี', supplier: 'V001 - บริษัท ไทยฮอนด้า จำกัด' },
+        { id: 2, docNo: '01R2-150300001', date: '2024-04-10', vendor: 'หจก. เอส.พี. อะไหล่ยนต์', total: 8400, status: 'เรียบร้อย', branch: '02', employee: 'SP138 - สมชาย รักดี', supplier: 'V002 - หจก. เอส.พี. อะไหล่ยนต์' },
+    ];
+
+    // ข้อมูลจำลองสำหรับตารางรายการสินค้า
+    const [items] = useState([
+        { id: 1, code: 'H1100-K2J-T10', name: 'น้ำมันเครื่องฮอนด้า 0.8L', qty: 10, unit: 'ขวด', price: 120.00, discount: 0, total: 1200.00 },
+        { id: 2, code: 'H2211-M99-P00', name: 'ไส้กรองอากาศ WAVE 110i', qty: 5, unit: 'ชิ้น', price: 85.00, discount: 5.00, total: 420.00 },
+        { id: 3, code: 'H3301-GEY-001', name: 'โซ่ราวลิ้น 90L', qty: 2, unit: 'เส้น', price: 150.00, discount: 0, total: 300.00 },
+    ]);
 
     // ฟังก์ชันสร้างรายการใหม่: ล้างข้อมูลและสลับไปหน้าฟอร์ม
     const handleNew = () => {
@@ -89,15 +100,15 @@ const PremiumsReturnVendorPage: React.FC = () => {
         <>
             {/* สลับการแสดงผลระหว่าง หน้าสรุปรายการ และ หน้าบันทึกข้อมูล */}
             {view === 'list' ? (
-                <ReturnVendorSummary 
+                <ReturnVendorSummary
                     onNew={handleNew}
                     onEdit={handleEditRecord}
-                    records={MOCK_INQUIRY_RECORDS}
+                    records={INQUIRY_RECORDS_UI_ONLY}
                     search={search}
                     setSearch={setSearch}
                 />
             ) : (
-                <ReturnVendorEntry 
+                <ReturnVendorEntry
                     onBack={() => setView('list')}
                     onSave={handleSave}
                     onNew={handleNew}
@@ -120,28 +131,28 @@ const PremiumsReturnVendorPage: React.FC = () => {
 
             {/* --- ส่วนของ Popup (Modals) ต่างๆ --- */}
             {showBranchModal && (
-                <SimpleLookupModal 
-                    title="เลือกสาขาที่ส่งคืน" 
-                    onClose={() => setShowBranchModal(false)} 
-                    onSelect={(val) => { setSelectedBranch(val); setShowBranchModal(false); }} 
+                <SimpleLookupModal
+                    title="เลือกสาขาที่ส่งคืน"
+                    onClose={() => setShowBranchModal(false)}
+                    onSelect={(val) => { setSelectedBranch(val); setShowBranchModal(false); }}
                 />
             )}
             {showEmployeeModal && (
-                <SimpleLookupModal 
-                    title="เลือกพนักงานผู้ส่งคืน" 
-                    onClose={() => setShowEmployeeModal(false)} 
-                    onSelect={(val) => { setSelectedEmployee(val); setShowEmployeeModal(false); }} 
+                <SimpleLookupModal
+                    title="เลือกพนักงานผู้ส่งคืน"
+                    onClose={() => setShowEmployeeModal(false)}
+                    onSelect={(val) => { setSelectedEmployee(val); setShowEmployeeModal(false); }}
                 />
             )}
             {showSupplierModal && (
-                <SupplierLookupModal 
-                    onClose={() => setShowSupplierModal(false)} 
-                    onSelect={(val) => { setSelectedSupplier(val); setShowSupplierModal(false); }} 
+                <SupplierLookupModal
+                    onClose={() => setShowSupplierModal(false)}
+                    onSelect={(val) => { setSelectedSupplier(val); setShowSupplierModal(false); }}
                 />
             )}
-            
+
             {showInquiryModal && (
-                <InquiryModal 
+                <InquiryModal
                     onClose={() => setShowInquiryModal(false)}
                     inquirySearchType={inquirySearchType}
                     setInquirySearchType={setInquirySearchType}
@@ -149,7 +160,7 @@ const PremiumsReturnVendorPage: React.FC = () => {
                     setInquirySearch={setInquirySearch}
                     onEdit={handleEditRecord}
                     onNew={handleNew}
-                    records={MOCK_INQUIRY_RECORDS}
+                    records={INQUIRY_RECORDS_UI_ONLY}
                 />
             )}
         </>

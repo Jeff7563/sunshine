@@ -1,20 +1,10 @@
-import { TbCar, TbDeviceFloppy, TbHeartHandshake, TbLoader2, TbUserScan } from 'react-icons/tb';
+import { TbCar, TbDeviceFloppy, TbHeartHandshake, TbLoader2, TbUserScan } from "react-icons/tb";
 import { useCallback } from 'react';
 import type { CustomerProfileForm } from '../types';
-import {
-    MARITAL_STATUS_LOOKUP_DATA,
-    RESIDENCE_LOOKUP_DATA,
-    SPOUSE_LOOKUP_DATA,
-    VEHICLE_BRAND_LOOKUP_DATA,
-    VEHICLE_COLOR_LOOKUP_DATA,
-    VEHICLE_MODEL_LOOKUP_DATA,
-    VEHICLE_VARIANT_LOOKUP_DATA,
-} from '../mocks/lookupData';
 import CustomerProfileFormInput from './CustomerProfileFormInput';
 import CustomerProfileLookupField from './CustomerProfileLookupField';
 import SectionHeader from './SectionHeader';
-const inputCls =
-    'w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm text-slate-700 placeholder:text-slate-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all duration-200';
+import FormInput from '../../../shared/components/FormInput';
 
 interface CustomerProfileCrmTabProps {
     form: CustomerProfileForm;
@@ -48,19 +38,14 @@ interface SelectFieldProps {
 }
 
 const SelectField = ({ label, value, options, onChange }: SelectFieldProps) => (
-    <div className="space-y-1.5">
-        <label className="block text-sm font-semibold text-gray-700">{label}</label>
-        <select value={value} onChange={(event) => onChange(event.target.value)} className={inputCls}>
-            {options.map((option) => (
-                <option key={option.value || option.label} value={option.value}>
-                    {option.label}
-                </option>
-            ))}
-        </select>
-    </div>
+    <FormInput
+        label={label}
+        type="select"
+        value={value}
+        onChange={(nextValue) => onChange(String(nextValue))}
+        options={options}
+    />
 );
-
-const dateFieldClassName = `${inputCls} [&::-webkit-calendar-picker-indicator]:cursor-pointer`;
 
 const CustomerProfileCrmTab = ({ form, onFieldChange, onSave, saving = false }: CustomerProfileCrmTabProps) => {
     const handleSpouseSelect = useCallback((item: Record<string, unknown>) => {
@@ -289,14 +274,18 @@ const CustomerProfileCrmTab = ({ form, onFieldChange, onSave, saving = false }: 
                         onChange={(value) => onFieldChange('intendedRoofColor', value)}
                         onSelect={(item) => onFieldChange('intendedRoofColor', String(item.color_code ?? ''))}
                     />
-                    <div className="space-y-1.5">
-                        <label className="block text-sm font-semibold text-gray-700">วันที่จอง</label>
-                        <input type="date" value={form.bookingDate} onChange={(event) => onFieldChange('bookingDate', event.target.value)} className={dateFieldClassName} />
-                    </div>
-                    <div className="space-y-1.5">
-                        <label className="block text-sm font-semibold text-gray-700">วันที่ซื้อ</label>
-                        <input type="date" value={form.purchaseDate} onChange={(event) => onFieldChange('purchaseDate', event.target.value)} className={dateFieldClassName} />
-                    </div>
+                    <FormInput
+                        label="วันที่จอง"
+                        type="date"
+                        value={form.bookingDate}
+                        onChange={(value) => onFieldChange('bookingDate', String(value))}
+                    />
+                    <FormInput
+                        label="วันที่ซื้อ"
+                        type="date"
+                        value={form.purchaseDate}
+                        onChange={(value) => onFieldChange('purchaseDate', String(value))}
+                    />
                     <div className="md:col-span-2 xl:col-span-3">
                         <CustomerProfileFormInput
                             label="Accessories"

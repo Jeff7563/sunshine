@@ -50,7 +50,7 @@ const Dashboard = () => {
       const motorcycles = await motorcyclesAPI.getAll();
       setStats({
         totalMotorcycles: motorcycles.length,
-        totalSales: 128, // Mock
+        totalSales: 128, // ui
         totalStock: motorcycles.filter(m => m.cc > 100).length || 45, 
         totalPremiums: 52,
         pendingOrders: 12, 

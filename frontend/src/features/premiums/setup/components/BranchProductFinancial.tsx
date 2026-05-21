@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbTruckDelivery, TbUser, TbBuildingWarehouse, TbMapPin } from 'react-icons/tb';
-import { BranchProduct } from '../mockBranchData';
+import { BranchProduct } from '../uiBranchData';
 
 interface BranchProductFinancialProps {
     form: BranchProduct;

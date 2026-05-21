@@ -70,10 +70,23 @@ const StockReceivePage = () => {
     brand_name: brands.find((b: any) => b.brand_id === m.brand_id)?.brand_name ?? '',
   }));
 
+<<<<<<< HEAD
   const creditorOptions = Array.from(
     new Map(
       [...MOCK_CREDITORS, ...filteredItems]
         .filter((i: any) => i.supplier_id || i.creditor_name)
+=======
+  const UI_CREDITORS = [
+    { supplier_id: 'CRD-001', creditor_name: 'บริษัท ไทยฮอนด้า จำกัด' },
+    { supplier_id: 'CRD-002', creditor_name: 'บริษัท ไทยยามาฮ่ามอเตอร์ จำกัด' },
+    { supplier_id: 'CRD-003', creditor_name: 'บริษัท คาวาซากิ มอเตอร์ เอ็นเตอร์ไพรส์ (ประเทศไทย) จำกัด' },
+  ];
+
+  const creditorOptions = Array.from(
+    new Map(
+      [...UI_CREDITORS, ...filteredItems]
+        .filter((i: any) => i.supplier_id || i.creditor_code || i.creditor_name)
+>>>>>>> 17290431f394845f9f24a020e89262576de91300
         .map((i: any) => [
           `${i.supplier_id}-${i.creditor_name}`,
           { supplier_id: i.supplier_id, creditor_name: i.creditor_name },
