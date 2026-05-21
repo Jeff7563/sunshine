@@ -227,8 +227,7 @@ const NamePrefixSetup = () => {
               <TbX className="w-4 h-4" />
               ยกเลิก
             </button>
-          )}
-        </div>
+          </div>
       </FormSection>
       )}
 

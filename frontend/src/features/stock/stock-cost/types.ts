@@ -40,6 +40,7 @@ export interface StockCostItem {
   total_amount_inc_tax: number;     // ราคาต้นทุนรวมภาษี (DB: total_amount_inc_tax)
   status: 'recorded' | 'pending' | 'cancelled';
   note: string;
+  cost_type?: string;
   created_by?: string;
   created_date?: string;
   cancel_reason?: string;
@@ -70,6 +71,7 @@ export interface StockCostFormData {
   amount_before_tax: number;
   vat_amount: number;
   total_amount_inc_tax: number;
+  cost_type?: string;
   created_by?: string;
   created_date?: string;
   cancel_reason?: string;

@@ -4,26 +4,22 @@
  * ช่วยให้ผู้ใช้งานสามารถปรับปรุงข้อมูลรถในสต็อกให้ถูกต้องตามสภาพจริงหรือเอกสารที่อัปเดต
  */
 import { useState, useRef, useCallback } from 'react';
-import { createPortal } from 'react-dom';
-import { FaFloppyDisk } from 'react-icons/fa6';
-import { TbEdit, TbPlus, TbLayoutColumns, TbCar, TbFileText, TbSettings, TbArrowLeft } from 'react-icons/tb';
+import { TbEdit, TbLayoutColumns, TbCar, TbFileText, TbSettings } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { StickyFormHeader, LookupModal, ScrollToTop, ContractPreviewModal, AuditLogTimeline } from '../../components';
 import { FormInput, LookupInput, FormSelect, SidebarSection, SidebarButton } from '../../components/FormElements';
-// import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
+import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
 import { trackChanges, createAuditEntry } from '../../utils/auditLogger';
 import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 import type {
   VehicleEditDetailFormData,
-  LookupVehicleItem,
   BrandItem,
   ModelItem,
   ColorItem,
   EmployeeItem
 } from '../types';
 import type { MasterVehicle } from '../../types';
-import { useSetupProduct } from '../../../parameters/setup-product/shared/hooks/useSetupProduct'
 
 const emptyForm: VehicleEditDetailFormData = {
   chassis_no: '', engine_no: '', brand: '', model: '', type_code: '',
@@ -96,7 +92,7 @@ const VehicleEditDetailPage = () => {
       return;
     }
 
-    Alert.confirm('ยืนยันการบันทึก?', 'คุณต้องการบันทึกการเปลี่ยนแปลงข้อมูลรายละเอียดรถใช่หรือไม่?').then(r => {
+    Alert.confirm('ยืนยันการบันทึก?', 'คุณต้องการบันทึกการเปลี่ยนแปลงข้อมูลรายละเอียดรถใช่หรือไม่?').then(async r => {
       if (r.isConfirmed) {
         Alert.loading('กำลังบันทึกข้อมูล...');
 
@@ -144,11 +140,15 @@ const VehicleEditDetailPage = () => {
             updated_at: new Date().toISOString()
           } as any);
 
-        // Simulate API call
-        setTimeout(() => {
-          Alert.success('บันทึกข้อมูลเรียบร้อย', 'ข้อมูลรายละเอียดรถถูกอัปเดตและบันทึกประวัติการแก้ไขแล้ว');
-          window.history.back();
-        }, 1000);
+          // Simulate API call
+          setTimeout(() => {
+            Alert.success('บันทึกข้อมูลเรียบร้อย', 'ข้อมูลรายละเอียดรถถูกอัปเดตและบันทึกประวัติการแก้ไขแล้ว');
+            window.history.back();
+          }, 1000);
+        } catch (err) {
+          console.error('[SAVE ERROR]:', err);
+          Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้ กรุณาลองอีกครั้ง');
+        }
       }
     });
   }, [formData, originalData, upsertVehicle]);
@@ -175,7 +175,7 @@ const VehicleEditDetailPage = () => {
         sale_type: (found as any).sale_type || 'C',
         key_no: (found as any).key_no || '',
         vin_no: found.chassis_no || '',
-        vehicle_registration: found.vehicle_registration || '',
+        vehicle_registration: found.license_plate || '',
         sale_date: found.sale_date || '',
         grade: (found as any).grade || '',
         grade_in: (found as any).grade_in || 'A',
@@ -402,7 +402,7 @@ const VehicleEditDetailPage = () => {
           onClose={() => setModal('chassis', false)}
         />
         <LookupModal open={modals.brand} title="เลือกยี่ห้อรถ" data={brands} columns={[{ key: 'brand_code', label: 'รหัส' }, { key: 'brand_name', label: 'ยี่ห้อ' }]} onSelect={(v: BrandItem) => { setFormData(p => ({ ...p, brand: v.brand_name })); setModal('brand', false); }} onClose={() => setModal('brand', false)} />
-        <LookupModal open={modals.model} title="เลือกรุ่นรถ" data={models.filter(m => !formData.brand || m.brand_name === formData.brand)} columns={[{ key: 'model_code', label: 'รหัส' }, { key: 'model_name', label: 'รุ่น' }]} onSelect={(v: ModelItem) => { setFormData(p => ({ ...p, model: v.model_name })); setModal('model', false); }} onClose={() => setModal('model', false)} />
+        <LookupModal open={modals.model} title="เลือกรุ่นรถ" data={models.filter((m: ModelItem) => !formData.brand || m.brand_name === formData.brand)} columns={[{ key: 'model_code', label: 'รหัส' }, { key: 'model_name', label: 'รุ่น' }]} onSelect={(v: ModelItem) => { setFormData(p => ({ ...p, model: v.model_name })); setModal('model', false); }} onClose={() => setModal('model', false)} />
         <LookupModal open={modals.type} title="เลือกแบบรถ" data={[]} columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'แบบ' }]} onSelect={(v: any) => { setFormData(p => ({ ...p, type_code: v.name })); setModal('type', false); }} onClose={() => setModal('type', false)} />
         <LookupModal open={modals.color} title="เลือกสีรถ" data={colors} columns={[{ key: 'color_code', label: 'รหัส' }, { key: 'color_name', label: 'สี' }]} onSelect={(v: ColorItem) => { setFormData(p => ({ ...p, color: v.color_name })); setModal('color', false); }} onClose={() => setModal('color', false)} />
         <LookupModal open={modals.receiver} title="เลือกผู้รับรถ" data={employees} columns={[{ key: 'employee_code', label: 'รหัสพนักงาน' }, { key: 'display_name', label: 'ชื่อ-นามสกุล' }]} onSelect={(v: EmployeeItem) => { setFormData(p => ({ ...p, receiver_code: v.employee_code })); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />

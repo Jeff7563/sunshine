@@ -184,7 +184,6 @@ const InventoryDepreciationPage = () => {
                     }}
                 />
             </div>
-        </div>
     );
 };
 

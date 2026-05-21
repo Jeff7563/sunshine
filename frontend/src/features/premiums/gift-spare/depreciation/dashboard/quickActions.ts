@@ -8,7 +8,7 @@ import {
     TbTruckReturn,
     TbAdjustments,
 } from 'react-icons/tb';
-import { syncGiftSpareHubToUrl, type GiftSpareHubView } from '../giftSpareHubView';
+import { syncGiftSpareHubToUrl, type GiftSpareHubView } from '../../giftSpareHubView';
 
 export type GiftSpareDashboardAction = {
     label: string;

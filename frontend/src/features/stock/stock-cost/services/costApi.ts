@@ -56,12 +56,6 @@ const saveItems = (items: StockCostItem[]) => {
 };
 
 export const stockCostApi = {
-<<<<<<< HEAD
-  getAll: async () => {
-    const res = await fetch(`${API_URL}/stock/costs`, { headers: getHeaders() });
-    if (!res.ok) throw new Error('Failed to fetch cost items');
-    return res.json();
-=======
   /**
    * ??????????????????????
    */
@@ -74,7 +68,6 @@ export const stockCostApi = {
     const res = await api.get<ApiResponse<any[]>>('/stock/costs');
     const rows = res.data?.data || [];
     return rows.map(mapFromBackend);
->>>>>>> 17290431f394845f9f24a020e89262576de91300
   },
 
   /**
@@ -103,18 +96,6 @@ export const stockCostApi = {
     if (!row) throw new Error('?????????????????????????????');
     return mapFromBackend(row);
   },
-<<<<<<< HEAD
-  update: async (id: number, data: StockCostFormData & { vehicles: CostVehicleFormData[] }) => {
-    const res = await fetch(`${API_URL}/stock/costs/${id}`, { method: 'PUT', headers: getHeaders(), body: JSON.stringify(data) });
-    if (!res.ok) throw new Error('Failed to update cost item');
-    return res.json();
-  },
-  delete: async (id: number) => {
-    const res = await fetch(`${API_URL}/stock/costs/${id}`, { method: 'DELETE', headers: getHeaders() });
-    if (!res.ok) throw new Error('Failed to delete cost item');
-    return res.json();
-=======
-
   /**
    * ??????????????????
    */
@@ -157,6 +138,5 @@ export const stockCostApi = {
     }
 
     await api.delete(`/stock/costs/${id}`);
->>>>>>> 17290431f394845f9f24a020e89262576de91300
   },
 };

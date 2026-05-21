@@ -5,29 +5,7 @@
 import { useState, useMemo } from 'react';
 import Swal from 'sweetalert2';
 
-<<<<<<< HEAD:frontend/src/features/premiums/gift-spare/product-management/ProductManagementPage.tsx
-// Import Mock Data & Types
-import { MOCK_PREMIUM_PRODUCTS_EXTENDED as MOCK_PRODUCTS } from '@/mocks';
-
-import { Product } from './types';
-=======
-interface Product {
-    id: number;
-    name: string;
-    sku: string;
-    category: string;
-    description: string;
-    stock: number;
-    retailPrice: number;
-    specialPrice: number;
-    couponDiscount: number;
-    isFlashSale: boolean;
-    bundlePromotion: string;
-    color: string;
-    size: string;
-    orderStatus: 'pending' | 'processing' | 'shipped' | 'none';
-}
->>>>>>> 17290431f394845f9f24a020e89262576de91300:frontend/src/features/premiums/product-management/pages/ProductManagementPage.tsx
+import { Product } from '../types';
 
 const INITIAL_PRODUCTS: Product[] = [
     {

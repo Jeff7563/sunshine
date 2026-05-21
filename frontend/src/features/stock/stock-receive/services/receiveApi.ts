@@ -47,20 +47,8 @@ const saveItems = (items: StockReceiveItem[]) => {
 };
 
 export const stockReceiveApi = {
-<<<<<<< HEAD
-  getAll: async () => {
-    const res = await fetch(`${API_URL}/stock/receives`, { headers: getHeaders() });
-    if (!res.ok) throw new Error('Failed to fetch stock receive items');
-    return res.json();
-  },
-
-  getById: async (id: number) => {
-    const res = await fetch(`${API_URL}/stock/receives/${id}`, { headers: getHeaders() });
-    if (!res.ok) throw new Error('Failed to fetch stock receive item');
-    return res.json();
-=======
   /**
-   * ???????????????????????
+   * ดึงรายการทั้งหมด
    */
   getAll: async (): Promise<StockReceiveItem[]> => {
     if (USE_UI_DATA) {
@@ -74,22 +62,21 @@ export const stockReceiveApi = {
   },
 
   /**
-   * ??????????????????? ID
+   * ดึงรายการตาม ID
    */
   getById: async (id: number | string): Promise<StockReceiveItem> => {
     if (USE_UI_DATA) {
       await uiDelay();
       const items = getStoredItems();
       const item = items.find(i => i.id === Number(id) || i.receive_id === id);
-      if (!item) throw new Error('??????????????????');
+      if (!item) throw new Error('ไม่พบรายการ');
       return item;
     }
 
     const res = await api.get<ApiResponse<any>>(`/stock/receives/${id}`);
     const row = res.data?.data;
-    if (!row) throw new Error('??????????????????');
+    if (!row) throw new Error('ไม่พบรายการ');
     return mapFromBackend(row);
->>>>>>> 17290431f394845f9f24a020e89262576de91300
   },
 
   /**

@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
 import { TbX, TbBuildingBank, TbPlus } from "react-icons/tb";
-import { FaBuildingColumns } from 'react-icons/fa6';
+import { FaBuildingColumns, FaFloppyDisk } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
 
 import FormInput from '../../../shared/components/FormInput';
@@ -250,8 +250,9 @@ const FinanceSetup = () => {
                 setFormData({ ...formData, taxId: String(value) })
               }
             />
-            <div className="lg:col-span-3">
-              <OrganizationTypeRadio
+            <div className="lg:col-span-3 flex items-center gap-3">
+              <span className="block text-sm font-medium text-gray-700">ประเภทองค์กร</span>
+              <select
                 value={formData.organizationType}
                 onChange={(e) => setFormData({ ...formData, organizationType: e.target.value as OrganizationType, branch: "" })}
                 className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
@@ -323,18 +324,6 @@ const FinanceSetup = () => {
                 ยกเลิก
               </button>
             )}
-            <div className="ml-auto">
-              <TransferButton onClick={handleTransfer} />
-            </div>
-            <div>
-              <button
-                onClick={handleTransfer}
-                className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 bg-white border border-gray-300 text-gray-600 hover:bg-gray-50 hover:border-gray-400 active:scale-95"
-              >
-                <BiUser className="w-4 h-4" />
-                สร้างประวัติลูกหนี้
-              </button>
-            </div>
           </div>
         </FormSection>
       )}

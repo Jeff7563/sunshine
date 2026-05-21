@@ -10,11 +10,11 @@ import { TbBox } from 'react-icons/tb';
 import GiftSpareQuickActions from './GiftSpareQuickActions';
 import GiftSpareSummaryCards from './GiftSpareSummaryCards';
 import { GiftSpareDashboardAction } from './quickActions';
-import StockAlerts from '../stock/StockAlerts';
-import StockTable from '../stock/StockTable';
-import { GiftStockItem } from '../stock/constants';
+import StockAlerts from '../../stock/StockAlerts';
+import StockTable from '../../stock/StockTable';
+import { GiftStockItem } from '../../stock/constants';
 
-import { PremiumsPageHeader } from '../../components';
+import { PremiumsPageHeader } from '../../../components';
 
 interface GiftSpareDashboardProps {
     items: GiftStockItem[];

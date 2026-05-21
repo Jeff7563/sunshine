@@ -16,9 +16,9 @@ const ADJUSTMENT_ITEMS = [
 ];
 
 // นำเข้าคอมโพเนนต์ย่อยที่แยกโฟลเดอร์ออกมา
-import { AdjustmentSummary } from './components/AdjustmentSummary';
-import { AdjustmentEntry } from './components/AdjustmentEntry';
-import { InquiryModal } from './components/InquiryModal';
+import { AdjustmentSummary } from '../components/AdjustmentSummary';
+import { AdjustmentEntry } from '../components/AdjustmentEntry';
+import { InquiryModal } from '../components/InquiryModal';
 
 const PremiumsAdjustmentPage = () => {
     // --- 1. การนำทางและสถานะหลัก (Navigation State) ---

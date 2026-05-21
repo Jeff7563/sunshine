@@ -222,11 +222,7 @@ const StockCostPage = () => {
         branchModalOpen={modals.branch} onCloseBranch={() => setModalOpen('branch', false)}
         activeBranches={branches.filter(b => b.is_active)} onSelectBranch={(b: any) => { setFormData(p => ({ ...p, branch_id: Number(b.branch_id) })); setModalOpen('branch', false); }}
         employeeModalOpen={modals.employee} onCloseEmployee={() => setModalOpen('employee', false)}
-<<<<<<< HEAD
-        mockEmployees={mockEmployees} onSelectEmployee={(row: any) => { setFormData(p => ({ ...p, receiver_id: row.emp_code })); setModalOpen('employee', false); }}
-=======
         uiEmployees={uiEmployees} onSelectEmployee={(row: any) => { setFormData(p => ({ ...p, receiver_id: row.employee_code })); setModalOpen('employee', false); }}
->>>>>>> 17290431f394845f9f24a020e89262576de91300
         creditorModalOpen={modals.creditor} onCloseCreditor={() => setModalOpen('creditor', false)}
         creditorOptions={creditorOptions} onSelectCreditor={(row: any) => { setFormData(p => ({ ...p, creditor_name: String(row.creditor_name ?? ''), supplier_id: String(row.creditor_code ?? '') })); setModalOpen('creditor', false); }}
         receiveModalOpen={modals.receive} onCloseReceive={() => setModalOpen('receive', false)}

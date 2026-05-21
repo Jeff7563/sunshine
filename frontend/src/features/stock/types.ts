@@ -132,6 +132,16 @@ export interface MasterVehicle {
   sale_price_vat?: number;
   contract_no?: string;
   sale_date?: string;
+  sale_type?: string;
+  grade_in?: string;
+  grade_out?: string;
+  mileage?: number;
+  key_no?: string;
+  transfer_no?: string;
+  transfer_date?: string;
+  ref_no?: string;
+  vehicle_registration?: string;
+  edit_reason?: string;
   
   // Metadata
   receive_id?: string;     // อ้างอิงใบรับรถล่าสุด

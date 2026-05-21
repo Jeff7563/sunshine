@@ -1,6 +1,7 @@
-import { useCallback } from 'react';
+import { useCallback, useState, useEffect } from 'react';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import type { MasterVehicle, StockStatus } from '../types';
+import { vehicleApi } from '../services/vehicleApi';
 
 const MASTER_VEHICLE_KEY = 'sunshine_vehicle_master_v2';
 
@@ -84,16 +85,29 @@ const INITIAL_VEHICLES: MasterVehicle[] = [
 
 /**
  * 🛰️ useVehicleMaster
-<<<<<<< HEAD
- * เป็น "Single Source of Truth" ของข้อมูลรถทั้งระบบ
+ * ทำหน้าที่เป็นหัวใจหลักในการจัดการข้อมูลรถ (Single Source of Truth)
  * ใช้สำหรับจัดการข้อมูลรถแบบ Real-time ข้าม Module (Receive -> Cost -> Repair -> Edit)
-=======
- * เดิมเก็บใน LocalStorage ปัจจุบันเปลี่ยนมาดึงข้อมูลผ่าน API (Hybrid uiing)
- * ทำหน้าที่เป็นหัวใจหลักในการจัดการข้อมูลรถ (Single Source of Truth จาก Backend)
->>>>>>> 17290431f394845f9f24a020e89262576de91300
  */
 export const useVehicleMaster = () => {
   const [vehicles, setVehicles] = useLocalStorage<MasterVehicle[]>(MASTER_VEHICLE_KEY, INITIAL_VEHICLES);
+  const [isLoading, setIsLoading] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+
+  const fetchVehicles = useCallback(async () => {
+    setIsLoading(true);
+    try {
+      const data = await vehicleApi.getAll();
+      setVehicles(data);
+    } catch (err: any) {
+      setError(err.message || 'ไม่สามารถดึงข้อมูลรถได้');
+    } finally {
+      setIsLoading(false);
+    }
+  }, [setVehicles]);
+
+  useEffect(() => {
+    void fetchVehicles();
+  }, [fetchVehicles]);
 
   /**
    * 🔎 ค้นหารถด้วยเลขตัวถัง
@@ -199,8 +213,13 @@ export const useVehicleMaster = () => {
 
   return {
     vehicles,
+    isLoading,
+    error,
+    refresh: fetchVehicles,
+    fetchVehicles,
     findByChassis,
     upsertVehicle,
+    bulkUpsertVehicles,
     updateStockStatus,
     updateCost,
     deleteVehicle

@@ -4,7 +4,7 @@ import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 import { FaPlus, FaTrash } from 'react-icons/fa6';
 import { TbFileDescription, TbCurrencyBaht, TbTools } from 'react-icons/tb';
 import { useRepairCost } from '../hooks/useRepairCost';
-import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
 import { LookupModal, InquiryButton, PageHeader, SearchBar, ActionSpeedDial, StickyFormHeader, SummaryCard } from '../../components';
 import { FormInput, LookupInput, FormSelect } from '../../components/FormElements';
 import type { RepairCostFormData, RepairPartItem, RepairCostItem } from '../repair-types';
@@ -311,9 +311,7 @@ const RepairCostPage = () => {
                       </div>
                    </div>
                 </div>
-
                 </div>
-              </div>
             )}
           </div>
         </div>
@@ -323,9 +321,9 @@ const RepairCostPage = () => {
             breadcrumbs={[{ label: 'รับสินค้าเข้าสต็อก' }, { label: 'บันทึกต้นทุน' }, { label: 'บันทึกต้นทุนค่าซ่อมรถ', active: true }]} />
 
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-8">
-            <SummaryCard title="งานซ่อมทั้งหมด" value={items.length} icon={TbFileDescription} trend="+2%" trendUp={true} />
-            <SummaryCard title="รอดำเนินการ" value={items.filter(i => i.status === 'pending').length} icon={TbTools} trend="-5%" trendUp={false} color="warning" />
-            <SummaryCard title="บันทึกแล้ว" value={items.filter(i => i.status === 'recorded').length} icon={TbCurrencyBaht} trend="+12%" trendUp={true} color="success" />
+            <SummaryCard label="งานซ่อมทั้งหมด" value={items.length} icon={TbFileDescription} unit="รายการ" color="orange" />
+            <SummaryCard label="รอดำเนินการ" value={items.filter(i => i.status === 'pending').length} icon={TbTools} unit="รายการ" color="amber" />
+            <SummaryCard label="บันทึกแล้ว" value={items.filter(i => i.status === 'recorded').length} icon={TbCurrencyBaht} unit="รายการ" color="emerald" />
           </div>
 
           <div className="flex flex-col sm:flex-row items-start sm:items-center justify-between gap-3 bg-white p-4 rounded-[2rem] border border-gray-100 shadow-sm">
@@ -383,17 +381,10 @@ const RepairCostPage = () => {
       </div>
       )}
 
-<<<<<<< HEAD
       <LookupModal open={branchModalOpen} title="เลือกสาขา" data={branches} columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: StockBranch) => { setFormData({...formData, branch_id: b.branch_id || b.id}); setBranchModalOpen(false); }} onClose={() => setBranchModalOpen(false)} />
-      <LookupModal open={chassisModalOpen} title="ค้นหารถ" data={mockVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง' }, { key: 'license_plate', label: 'ทะเบียน' }]} onSelect={(v: VehicleItem) => { setFormData({...formData, ...v}); setChassisModalOpen(false); }} onClose={() => setChassisModalOpen(false)} />
-      <LookupModal open={staffModalOpen} title="เลือกพนักงาน" data={mockStaff} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(s: StaffItem) => { setFormData({...formData, staff_id: s.emp_code}); setStaffModalOpen(false); }} onClose={() => setStaffModalOpen(false)} />
-      <LookupModal open={mechanicModalOpen} title="เลือกช่าง" data={mockMechanics} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(m: MechanicItem) => { setFormData({...formData, mechanic_id: m.emp_code}); setMechanicModalOpen(false); }} onClose={() => setMechanicModalOpen(false)} />
-=======
-      <LookupModal open={branchModalOpen} title="เลือกสาขา" data={branches} columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={(b: BranchItem) => { setFormData({...formData, branch_id: b.branch_id}); setBranchModalOpen(false); }} onClose={() => setBranchModalOpen(false)} />
       <LookupModal open={chassisModalOpen} title="ค้นหารถ" data={uiVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง' }, { key: 'license_plate', label: 'ทะเบียน' }]} onSelect={(v: VehicleItem) => { setFormData({...formData, ...v}); setChassisModalOpen(false); }} onClose={() => setChassisModalOpen(false)} />
       <LookupModal open={staffModalOpen} title="เลือกพนักงาน" data={uiStaff} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(s: StaffItem) => { setFormData({...formData, staff_id: s.emp_code}); setStaffModalOpen(false); }} onClose={() => setStaffModalOpen(false)} />
       <LookupModal open={mechanicModalOpen} title="เลือกช่าง" data={uiMechanics} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(m: MechanicItem) => { setFormData({...formData, mechanic_id: m.emp_code}); setMechanicModalOpen(false); }} onClose={() => setMechanicModalOpen(false)} />
->>>>>>> 17290431f394845f9f24a020e89262576de91300
       
       <ActionSpeedDial 
         actions={['export_excel', 'print_form']} 

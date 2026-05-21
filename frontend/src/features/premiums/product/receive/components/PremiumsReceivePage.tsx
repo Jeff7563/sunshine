@@ -32,14 +32,8 @@ import {
     PRODUCTS_UI_ONLY,
     WAREHOUSES_UI_ONLY,
     INITIAL_FORM,
-<<<<<<< HEAD:frontend/src/features/premiums/gift-spare/receive/PremiumsReceivePage.tsx
-    MOCK_BRANCHES,
-    MOCK_EMPLOYEES,
-    MOCK_PO_NUMBERS
-=======
     BRANCHES_UI_ONLY,
     EMPLOYEES_UI_ONLY
->>>>>>> 17290431f394845f9f24a020e89262576de91300:frontend/src/features/premiums/product/receive/components/PremiumsReceivePage.tsx
 } from './constants';
 
 const PremiumsReceivePage = () => {
@@ -414,7 +408,7 @@ const PremiumsReceivePage = () => {
                 onClose={() => setShowPOModal(false)}
                 search={poSearch}
                 setSearch={setPOSearch}
-                poNumbers={MOCK_PO_NUMBERS}
+                poNumbers={[]}
                 onSelect={(po) => {
                     setForm({ ...form, poNo: po.no });
                     setShowPOModal(false);

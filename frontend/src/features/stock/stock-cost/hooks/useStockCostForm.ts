@@ -6,6 +6,7 @@ import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/u
 import { useStockReceive } from '../../stock-receive/hooks/useStockReceive';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
+import { MOCK_CREDITORS as UI_CREDITORS, MOCK_STAFF as UI_STAFF } from '@/mocks';
 import type { StockCostItem, StockCostFormData, CostVehicleFormData, CostVehicleItem } from '../types';
 
 const emptyCostForm: StockCostFormData = {
@@ -38,17 +39,9 @@ export const useStockCostForm = () => {
   const { items: receiveItems } = useStockReceive();
   const { items: employees } = useEmployee();
   const { account } = useAuth();
-<<<<<<< HEAD
-=======
-
-  // ?? Auto-fetch receive items for lookup
-  useEffect(() => {
-    fetchReceiveItems();
-    fetchItems();
-  }, [fetchReceiveItems, fetchItems]);
->>>>>>> 17290431f394845f9f24a020e89262576de91300
   
   const userName = account 
+
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
     : 'system';
 

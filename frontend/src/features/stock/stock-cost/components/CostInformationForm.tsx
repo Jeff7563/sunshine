@@ -20,25 +20,20 @@ const CostInformationForm = ({
   formData,
   setFormData,
   branches,
-<<<<<<< HEAD
-=======
   uiEmployees,
->>>>>>> 17290431f394845f9f24a020e89262576de91300
   openReceiveModal,
   setBranchModalOpen,
   setEmployeeModalOpen,
   setCreditorModalOpen,
   dueDate,
 }: CostInformationFormProps) => {
-<<<<<<< HEAD
-=======
   // Helper to find employee name
   const getEmployeeDisplay = (id?: string) => {
     if (!id) return '';
     const emp = uiEmployees?.find(e => e.employee_code === id);
     return emp ? `${id} - ${emp.display_name || emp.first_name + ' ' + emp.last_name}` : id;
   };
->>>>>>> 17290431f394845f9f24a020e89262576de91300
+
   // Helper to format date to DD/MM/YYYY
   const formatDisplayDate = (dateStr: string) => {
     if (!dateStr || dateStr === '-') return '-';
@@ -114,7 +109,7 @@ const CostInformationForm = ({
 
             <LookupInput
               label="ผู้รับสินค้า"
-              value={formData.receiver_id || ''}
+              value={getEmployeeDisplay(formData.receiver_id)}
               onClick={setEmployeeModalOpen}
               icon={<TbFolder size={18} />}
             />

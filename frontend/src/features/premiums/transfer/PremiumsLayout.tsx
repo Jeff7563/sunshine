@@ -21,15 +21,9 @@ import {
   TbArrowsRightLeft,
 } from 'react-icons/tb';
 import type { IconType } from 'react-icons';
-<<<<<<< HEAD:frontend/src/features/premiums/PremiumsLayout.tsx
-import WarehouseStatusPage from './gift-spare/pages/WarehouseStatusPage';
-import InTransitItemsPage from './transfer/in-transit/InTransitItemsPage';
-import { SummaryCard, PremiumsPageHeader } from '@/features/premiums/components';
-=======
 import WarehouseStatusPage from '../gift-spare/pages/WarehouseStatusPage';
 import InTransitItemsPage from './in-transit/InTransitItemsPage';
 import { SummaryCard } from '@/features/stock/components';
->>>>>>> 17290431f394845f9f24a020e89262576de91300:frontend/src/features/premiums/transfer/PremiumsLayout.tsx
 import { TbSum, TbActivity, TbAlertTriangle } from 'react-icons/tb';
 interface SubMenuItem {
   path: string;
@@ -177,19 +171,6 @@ const PremiumsLayout = () => {
         {activeItem && activeItem.children && (location.pathname === activeItem.path || location.pathname === '/premiums') ? (
           <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
             {/* Header Section (Icon, Title, Breadcrumbs) */}
-<<<<<<< HEAD:frontend/src/features/premiums/PremiumsLayout.tsx
-            <div className="px-4">
-              <PremiumsPageHeader
-                icon={activeItem.icon}
-                title={activeItem.id === 'dashboard' || activeItem.id === 'stock-mgmt-more' 
-                  ? 'จัดการสต็อกของแถม + อะไหล่' 
-                  : `จัดการสต็อก${activeItem.label}`}
-                breadcrumbs={[
-                  { label: 'พรีเมียม / ของแถม' },
-                  { label: activeItem.label, active: true }
-                ]}
-              />
-=======
             <div className="flex items-center gap-4 px-4">
               <div className="p-3.5 bg-orange-50 rounded-2xl border border-orange-100 shadow-inner">
                 <activeItem.icon className="w-6 h-6 text-orange-500" />
@@ -208,7 +189,6 @@ const PremiumsLayout = () => {
                   <span className="text-orange-500 font-bold">แดชบอร์ดจัดการสต็อก</span>
                 </nav>
               </div>
->>>>>>> 17290431f394845f9f24a020e89262576de91300:frontend/src/features/premiums/transfer/PremiumsLayout.tsx
             </div>
 
             {/* Stats Summary Cards Section */}

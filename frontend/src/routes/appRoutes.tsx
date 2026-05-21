@@ -1,10 +1,11 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from '@/layouts';
-import { AuthProvider, ProtectedMenuRoute, AdminRoute } from '@/features/auth';
+import { AuthProvider, ProtectedMenuRoute, AdminRoute, ProtectedModuleRoute } from '@/features/auth';
 import Login from '@/features/auth/components/Login';
 import { Dashboard } from '@/features/dashboard';
 import { MotorcycleList } from '@/features/motorcycles';
 import ParametersPage from '@/features/parameters/pages/ParametersPage';
+import { ParametersDynamicRouteFallback } from '@/features/parameters';
 import ProductSetup from '@/features/parameters/setup-product/product-type/pages/ProductSetup';
 import BrandSetup from '@/features/parameters/setup-product/product-brand/pages/BrandSetup';
 import ModelSetup from '@/features/parameters/setup-product/product-model/pages/ModelSetup';
@@ -26,7 +27,7 @@ import { CompanySetupPage } from '@/features/parameters/setup-company';
 import BranchSetup from '@/features/parameters/setup-organization/branch/pages/BranchSetup';
 import WarehouseSetup from '@/features/parameters/setup-organization/warehouse/pages/WarehouseSetup';
 import { MenuManagement } from '@/features/menu';
-import DepartmentSetup from '@/features/parameters/setup-organization/departments/pages/department';
+import DepartmentPage from '@/features/parameters/setup-organization/departments/pages/department';
 import EmployeePage from '@/features/parameters/setup-organization/employees/pages/EmployeePage';
 import CompanyLicensePage from '@/features/parameters/setup-organization/company-license';
 
@@ -77,7 +78,7 @@ import InquiryDashboard from '@/pages/InquiryDashboard';
 import { IdentificationCardsPage } from '@/features/parameters/setup-sell/setup-identification-cards';
 import { IncomeRangesPage } from '@/features/parameters/setup-scoring/setup-income';
 import { AgeRangesPage } from '@/features/parameters/setup-scoring/setup-age-ranges';
-import MaritalStatusesPage from '@/features/parameters/setup-scoring/setup-marital-statuses/pages/maritalStatusesPage';
+import MaritalStatusPage from '@/features/parameters/setup-scoring/setup-marital-statuses/pages/maritalStatusesPage';
 import { CollateralsPage } from '@/features/parameters/setup-scoring/setup-collateral';
 import { ActivitiesPage } from '@/features/parameters/setup-scoring/setup-activity';
 import { CampaignsPage } from '@/features/parameters/setup-sell/setup-campaigns';
@@ -176,8 +177,9 @@ const AppRoutes = () => {
         />
 
         {/* Main App Routes with Layout */}
-        <Route
-          path="dashboard"
+        <Route element={<MainLayout />}>
+          <Route
+            path="dashboard"
           element={
             // <ProtectedModuleRoute>
             <Dashboard />
@@ -228,7 +230,7 @@ const AppRoutes = () => {
             <Route path="setup-company/finance-companies" element={<FinanceSetup />} />
             <Route path="setup-company/creditor-profiles" element={<CreditorProfileSetup />} />
             <Route path="setup-company/name-prefixes" element={<NamePrefixSetup />} />
-            <Route path="setup-company/vendor-companies" element={<VendorPage />} />
+            <Route path="setup-company/vendor-companies" element={<VendorCompanySetup />} />
             <Route path="setup-company/customer-groups" element={<CustomerGroupSetup />} />
             <Route path="setup-company/customer-grades" element={<CustomerGradeSetup />} />
 
@@ -543,11 +545,11 @@ const AppRoutes = () => {
         <Route path="system-operations" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
         <Route path="rbac" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
         <Route path="rbac/api-tools" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-      </Route>
 
-      {/* 404 Route */}
-      <Route path="*" element={<Navigate to="/dashboard" replace />} />
-    </Routes>
+        {/* 404 Route */}
+        <Route path="*" element={<Navigate to="/dashboard" replace />} />
+      </Routes>
+    </AuthProvider>
   );
 };
 

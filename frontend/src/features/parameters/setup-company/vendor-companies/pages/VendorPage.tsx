@@ -321,8 +321,8 @@ const VendorPage = () => {
   const set = (field: keyof VendorCompanyFormData) => (value: string | number | boolean) =>
     setFormData((prev) => ({ ...prev, [field]: value }));
 
-  return (
-    <div className="space-y-6">
+  const headerActions = (
+    <div className="flex items-center gap-4">
       {!showForm && editingId === null && (
         <button
           onClick={() => setShowForm(true)}
@@ -342,7 +342,7 @@ const VendorPage = () => {
       {!showForm && editingId === null && (
         <AddDataButton onClick={() => setShowForm(true)} />
       )}
-    </>
+    </div>
   );
 
   return (

@@ -1,26 +1,6 @@
 import React from 'react';
 import { TbBox, TbBolt, TbTicket, TbTags, TbEdit, TbTrash } from 'react-icons/tb';
-<<<<<<< HEAD:frontend/src/features/premiums/gift-spare/product-management/components/ProductTable.tsx
 import { Product } from '../types';
-=======
-
-interface Product {
-    id: number;
-    name: string;
-    sku: string;
-    category: string;
-    description: string;
-    stock: number;
-    retailPrice: number;
-    specialPrice: number;
-    couponDiscount: number;
-    isFlashSale: boolean;
-    bundlePromotion: string;
-    color: string;
-    size: string;
-    orderStatus: 'pending' | 'processing' | 'shipped' | 'none';
-}
->>>>>>> 17290431f394845f9f24a020e89262576de91300:frontend/src/features/premiums/product-management/components/ProductTable.tsx
 
 interface ProductTableProps {
     products: Product[];

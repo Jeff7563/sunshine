@@ -19,7 +19,12 @@ export const useLocalStorage = <T>(
         return initialValue;
       }
 
-      return JSON.parse(item);
+      try {
+        return JSON.parse(item);
+      } catch {
+        // If JSON.parse fails, return the raw string value (e.g. "mock-dev-token")
+        return item as T;
+      }
     } catch (error) {
       console.error(`Error loading ${key} from localStorage:`, error);
       return initialValue;

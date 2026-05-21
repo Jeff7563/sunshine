@@ -10,7 +10,6 @@ import {
 import Swal from 'sweetalert2';
 import { StickyFormHeader } from '@/components';
 
-<<<<<<< HEAD
 // Import Mock Data & Types
 import { 
     MOCK_INQUIRY_RECORDS, MOCK_CUSTOMERS, MOCK_PRODUCTS 
@@ -18,9 +17,6 @@ import {
 import { 
     MOCK_BRANCHES, MOCK_EMPLOYEES, MOCK_PO_NUMBERS 
 } from '../mockData';
-=======
-// Import ui Data & Types
->>>>>>> 17290431f394845f9f24a020e89262576de91300
 import type { SaleItem, Product, InquiryRecord } from './types';
 const PRODUCTS_UI_ONLY: Product[] = [];
 const CUSTOMERS_UI_ONLY: any[] = [];

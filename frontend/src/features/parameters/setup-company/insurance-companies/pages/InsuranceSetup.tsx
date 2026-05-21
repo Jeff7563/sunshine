@@ -357,18 +357,6 @@ const InsuranceSetup = () => {
               <TbX className="w-4 h-4" />
               ยกเลิก
             </button>
-          )}
-          <div className="ml-auto">
-            <TransferButton onClick={handleTransfer} />
-          </div>
-          <div>
-            <button
-              onClick={handleTransfer}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-medium transition-all duration-200 bg-white border border-gray-300 text-gray-600 hover:bg-gray-50 hover:border-gray-400 active:scale-95"
-            >
-              <BiUser className="w-4 h-4" />
-              สร้างประวัติลูกหนี้
-            </button>
           </div>
         </div>
       </FormSection>

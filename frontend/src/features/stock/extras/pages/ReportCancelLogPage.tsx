@@ -1,7 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaArrowLeft } from 'react-icons/fa6';
-import { TbReportAnalytics, TbPrinter, TbDownload, TbPlayerPlay, TbHistory, TbUser, TbFilter } from 'react-icons/tb';
+import { TbReportAnalytics, TbDownload, TbPlayerPlay, TbHistory, TbUser, TbFilter } from 'react-icons/tb';
 import { PageHeader, DashboardMainTable, ScrollToTop } from '@/components';
 import { exportRawToExcel } from '../../utils/excelUtils';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -74,15 +74,9 @@ const ReportCancelLogPage = () => {
     }
   }, [shouldScroll]);
 
-<<<<<<< HEAD
-  const filteredLogs = mockLogs.filter((log: CancelLogItem) => {
-    if (filters.date_from && log.cancel_date.split(' ')[0] < filters.date_from) return false;
-    if (filters.date_to && log.cancel_date.split(' ')[0] > filters.date_to) return false;
-=======
   const filteredLogs = uiLogs.filter((log: CancelLogItem) => {
     if (filters.date_from && log.cancel_date.substring(0, 10) < filters.date_from) return false;
     if (filters.date_to && log.cancel_date.substring(0, 10) > filters.date_to) return false;
->>>>>>> 17290431f394845f9f24a020e89262576de91300
     if (filters.cancel_type && log.cancel_type !== filters.cancel_type) return false;
     return true;
   });

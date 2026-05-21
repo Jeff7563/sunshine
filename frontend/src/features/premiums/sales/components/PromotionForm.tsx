@@ -1,19 +1,13 @@
-<<<<<<< HEAD
-=======
-﻿/**
+/**
  * คอมโพเนนต์ฟอร์มโปรโมชัน (Promotion Form)
  * ทำหน้าที่แสดงแบบฟอร์มสำหรับสร้างหรือแก้ไขแคมเปญโปรโมชัน
  */
->>>>>>> 17290431f394845f9f24a020e89262576de91300
 import React from 'react';
 import { TbPlus, TbCheck, TbDiscount, TbAdjustments, TbPackage, TbReceipt } from 'react-icons/tb';
 import { StickyFormHeader, LookupField } from '../../components';
 import { PromotionConfig, PromotionType } from '../types';
-<<<<<<< HEAD
 import { PRODUCT_OPTIONS, MOCK_BRANCHES, MOCK_CUSTOMER_GROUPS } from '@/mocks';
 import { PromotionBranchModal, CustomerGroupModal } from './PromotionSelectionModals';
-=======
->>>>>>> 17290431f394845f9f24a020e89262576de91300
 
 interface PromotionFormProps {
     form: any;

@@ -14,7 +14,7 @@ import { BacklogSummary } from '../components/BacklogSummary';
 import { BacklogEntry } from '../components/BacklogEntry';
 import { InquiryModal } from '../components/InquiryModal';
 import { EmployeeSelectModal } from '../components/EmployeeSelectModal';
-import { GenericLookupModal } from '../../../../gift-spare/shared/components/GenericLookupModal';
+import { GenericLookupModal } from '../../../gift-spare/shared/components/GenericLookupModal';
 
 const PremiumsBacklogPage: React.FC = () => {
     // --- 1. โหลดข้อมูลผ่าน Custom Hook (API & Mock Integration) ---
@@ -42,18 +42,9 @@ const PremiumsBacklogPage: React.FC = () => {
     const [showChassisModal, setShowChassisModal] = useState(false);
     const [chassisSearch, setChassisSearch] = useState('');
 
-<<<<<<< HEAD:frontend/src/features/premiums/gift-spare/backlog/PremiumsBacklogPage.tsx
-    // --- 3. ข้อมูลในฟอร์ม (Form State) ---
-    const [selectedEmployee, setSelectedEmployee] = useState<string>(
-        MOCK_EMPLOYEES[0] ? `${MOCK_EMPLOYEES[0].code} - ${MOCK_EMPLOYEES[0].name}` : ''
-    );
-    const [items] = useState(MOCK_BACKLOG_ITEMS);
-    const [form, setForm] = useState({
-=======
     // --- 4. ข้อมูลในฟอร์ม (Form State) ---
     const [selectedEmployee, setSelectedEmployee] = useState<string>('');
     const [form, setForm] = useState<BacklogFormData>({
->>>>>>> 17290431f394845f9f24a020e89262576de91300:frontend/src/features/premiums/product/backlog/pages/PremiumsBacklogPage.tsx
         docNo: 'BL-26040042',
         date: new Date().toISOString().slice(0, 10),
         chassis: '',
