@@ -34,10 +34,6 @@ export type { StyleItem, StyleFormData } from "./product-style/types";
 export type { ColorItem, ColorFormData } from "./product-color/types";
 export type { SizeItem, SizeFormData } from "./product-size/types";
 export type { PriceItem, PriceFormData } from "./product-price/types";
-export type {
-  ConditionItem,
-  ConditionFormData,
-} from "./product-conditions/types";
 export type { GradeItem, GradeFormData } from "./product-grades/types";
 export type { StatusItem, StatusFormData } from "./product-status/types";
 export type {
