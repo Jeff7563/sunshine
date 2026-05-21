@@ -15,6 +15,7 @@ export const getHeaders = (): HeadersInit => {
   const token = getStoredToken();
 
   return {
+    Accept: 'application/json',
     'Content-Type': 'application/json',
     ...(token ? { Authorization: `Bearer ${token}` } : {}),
   };
@@ -28,6 +29,12 @@ export const parseError = async (res: Response, fallbackMessage: string): Promis
     }
     if (typeof body?.message === 'string' && body.message.trim()) {
       return body.message;
+    }
+    if (Array.isArray(body?.errors) && body.errors.length > 0) {
+      return body.errors
+        .map((item: unknown) => (typeof item === 'string' ? item : ''))
+        .filter(Boolean)
+        .join(', ');
     }
   } catch {
     // Ignore JSON parse errors and use fallback message.

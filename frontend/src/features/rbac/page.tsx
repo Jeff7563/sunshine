@@ -6,13 +6,16 @@ import ModulesTab from './components/ModulesTab';
 import ResourcesTab from './components/ResourcesTab';
 import ActionsTab from './components/ActionsTab';
 import MatrixTab from './components/MatrixTab';
+import { useAuth } from '@/features/auth';
 import api from '@/regionAPI/http';
+import { toast } from 'sonner';
+
 const Page = () => {
+  const { roleCodes } = useAuth();
   const [activeTab, setActiveTab] = useState('users');
-
   const [users, setUsers] = useState<any[]>([]);
+  const [branchNameById, setBranchNameById] = useState<Record<number, string>>({});
   const [selectedUser, setSelectedUser] = useState<any | null>(null);
-
   const [roles, setRoles] = useState<any[]>([]);
   const [matrixSelectedRole, setMatrixSelectedRole] = useState<number | null>(null);
   const [newRole, setNewRole] = useState({
@@ -20,7 +23,6 @@ const Page = () => {
     role_name: '',
     description: '',
   });
-
   const [modules, setModules] = useState<any[]>([]);
   const [newModule, setNewModule] = useState({
     module_code: '',
@@ -30,7 +32,6 @@ const Page = () => {
     description: '',
     is_active: true,
   });
-
   const [resources, setResources] = useState<any[]>([]);
   const [newResource, setNewResource] = useState({
     module_id: 0,
@@ -43,7 +44,6 @@ const Page = () => {
     sort_order: 0,
     description: '',
   });
-
   const [actions, setActions] = useState<any[]>([]);
   const [rolePermissions, setRolePermissions] = useState<any[]>([]);
   const [newAction, setNewAction] = useState({
@@ -56,17 +56,56 @@ const Page = () => {
     return (response?.data?.data ?? fallback) as T;
   };
 
-  const fetchUsers = async () => {
+  const fetchBranchLookup = async (): Promise<Record<number, string>> => {
+    const parseLookup = (list: any[]): Record<number, string> => {
+      const lookup: Record<number, string> = {};
+      list.forEach((item) => {
+        const rawId = item?.branch_id ?? item?.id;
+        const id = Number(rawId);
+        const name = String(item?.branch_name ?? item?.name ?? '').trim();
+        if (Number.isFinite(id) && name) {
+          lookup[id] = name;
+        }
+      });
+      return lookup;
+    };
+
+    try {
+      const res = await api.get('/stock/branches');
+      const lookup = parseLookup(unwrapData<any[]>(res, []));
+      setBranchNameById(lookup);
+      return lookup;
+    } catch {
+      try {
+        const res = await api.get('/parameters/branches');
+        const lookup = parseLookup(unwrapData<any[]>(res, []));
+        setBranchNameById(lookup);
+        return lookup;
+      } catch {
+        setBranchNameById({});
+        return {};
+      }
+    }
+  };
+
+  const fetchUsers = async (branchLookup: Record<number, string> = branchNameById) => {
     const res = await api.get('/api/rbac/users');
     const list = unwrapData<any[]>(res, []);
     setUsers(
       list.map((user) => ({
         ...user,
-        roles: String(user?.role_codes ?? '')
-          .split(',')
-          .map((role) => role.trim())
-          .filter(Boolean),
+        roles: Array.isArray(user?.roles)
+          ? user.roles.filter((role: unknown) => typeof role === 'string' && role.trim().length > 0)
+          : String(user?.role_codes ?? '')
+              .split(',')
+              .map((role) => role.trim())
+              .filter(Boolean),
         department: user?.department_key || (user?.dep_id != null ? `DEP ${user.dep_id}` : '-'),
+        branch:
+          user?.branch
+          || user?.branch_name
+          || branchLookup[Number(user?.branch_id)]
+          || (user?.branch_id != null ? `BR ${user.branch_id}` : '-'),
       }))
     );
   };
@@ -98,14 +137,8 @@ const Page = () => {
   };
 
   const fetchBootstrap = async () => {
-    await Promise.all([
-      fetchUsers(),
-      fetchRoles(),
-      fetchModules(),
-      fetchResources(),
-      fetchActions(),
-      fetchMatrix(),
-    ]);
+    const lookup = await fetchBranchLookup();
+    await Promise.all([fetchUsers(lookup), fetchRoles(), fetchModules(), fetchResources(), fetchActions(), fetchMatrix()]);
   };
 
   useEffect(() => {
@@ -113,8 +146,8 @@ const Page = () => {
   }, []);
 
   const matrixData = useMemo(
-    () => ({ actions, resources, role_permissions: rolePermissions }),
-    [actions, resources, rolePermissions]
+    () => ({ actions, resources, modules, role_permissions: rolePermissions }),
+    [actions, resources, modules, rolePermissions]
   );
 
   const resourceTree = useMemo(
@@ -138,14 +171,19 @@ const Page = () => {
       .then(async () => {
         setNewRole({ role_code: '', role_name: '', description: '' });
         await fetchRoles();
+        toast.success('เพิ่มบทบาทสำเร็จ');
       })
-      .catch((err) => console.error('Failed to create role:', err));
+      .catch(() => toast.error('เพิ่มบทบาทไม่สำเร็จ'));
   };
+
   const handleDeleteRole = (roleId: number) => {
     void api
       .delete(`/api/rbac/roles/${roleId}`)
-      .then(fetchRoles)
-      .catch((err) => console.error('Failed to delete role:', err));
+      .then(async () => {
+        await fetchRoles();
+        toast.success('ลบบทบาทสำเร็จ');
+      })
+      .catch(() => toast.error('ลบบทบาทไม่สำเร็จ'));
   };
 
   const handleSaveUserRoles = (userId: number, roleCodes: string[]) => {
@@ -154,8 +192,9 @@ const Page = () => {
       .then(async () => {
         setSelectedUser(null);
         await fetchUsers();
+        toast.success('อัปเดตบทบาทผู้ใช้สำเร็จ');
       })
-      .catch((err) => console.error('Failed to update user roles:', err));
+      .catch(() => toast.error('อัปเดตบทบาทผู้ใช้ไม่สำเร็จ'));
   };
 
   const handleCreateModule = (e: React.FormEvent) => {
@@ -172,14 +211,19 @@ const Page = () => {
           is_active: true,
         });
         await fetchModules();
+        toast.success('เพิ่มโมดูลสำเร็จ');
       })
-      .catch((err) => console.error('Failed to create module:', err));
+      .catch(() => toast.error('เพิ่มโมดูลไม่สำเร็จ'));
   };
+
   const handleDeleteModule = (moduleId: number) => {
     void api
       .delete(`/api/rbac/modules/${moduleId}`)
-      .then(fetchModules)
-      .catch((err) => console.error('Failed to delete module:', err));
+      .then(async () => {
+        await fetchModules();
+        toast.success('ลบโมดูลสำเร็จ');
+      })
+      .catch(() => toast.error('ลบโมดูลไม่สำเร็จ'));
   };
 
   const handleCreateResource = (e: React.FormEvent) => {
@@ -202,14 +246,19 @@ const Page = () => {
           description: '',
         });
         await fetchResources();
+        toast.success('เพิ่ม resource สำเร็จ');
       })
-      .catch((err) => console.error('Failed to create resource:', err));
+      .catch(() => toast.error('เพิ่ม resource ไม่สำเร็จ'));
   };
+
   const handleDeleteResource = (resourceId: number) => {
     void api
       .delete(`/api/rbac/resources/${resourceId}`)
-      .then(fetchResources)
-      .catch((err) => console.error('Failed to delete resource:', err));
+      .then(async () => {
+        await fetchResources();
+        toast.success('ลบ resource สำเร็จ');
+      })
+      .catch(() => toast.error('ลบ resource ไม่สำเร็จ'));
   };
 
   const handleCreateAction = (e: React.FormEvent) => {
@@ -222,94 +271,135 @@ const Page = () => {
       .then(async () => {
         setNewAction({ action_code: '', action_name: '', description: '' });
         await fetchActions();
+        toast.success('เพิ่ม action สำเร็จ');
       })
-      .catch((err) => console.error('Failed to create action:', err));
+      .catch(() => toast.error('เพิ่ม action ไม่สำเร็จ'));
   };
+
   const handleDeleteAction = (actionId: number) => {
     void api
       .delete(`/api/rbac/actions/${actionId}`)
-      .then(fetchActions)
-      .catch((err) => console.error('Failed to delete action:', err));
+      .then(async () => {
+        await fetchActions();
+        toast.success('ลบ action สำเร็จ');
+      })
+      .catch(() => toast.error('ลบ action ไม่สำเร็จ'));
   };
 
   const handleMatrixUpdate = () => {
     void fetchMatrix();
   };
 
+  const canAccessDevopsTabs = useMemo(
+    () => roleCodes.some((code) => String(code).trim().toUpperCase() === 'DEVOPS'),
+    [roleCodes]
+  );
+
+  useEffect(() => {
+    if (!canAccessDevopsTabs && ['modules', 'resources', 'actions'].includes(activeTab)) {
+      setActiveTab('users');
+    }
+  }, [canAccessDevopsTabs, activeTab]);
+
   return (
-    <div className="min-h-screen bg-zinc-50">
-      <div className="w-full px-4 md:px-6 xl:px-8 py-6 flex flex-col md:flex-row gap-6">
-        <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+    <div className="min-h-screen bg-slate-50 text-slate-900">
+      <header className="sticky top-0 z-20 border-b border-orange-500 bg-white/95 backdrop-blur">
+        <div className="flex w-full items-center justify-between px-5 py-4 sm:px-8">
+          <div>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-orange-600">Access Control</p>
+            <h1 className="text-2xl font-semibold tracking-tight">RBAC Management</h1>
+          </div>
+          <div className="hidden items-center gap-3 md:flex">
+            <span className="rounded-lg border border-orange-500 bg-orange-500 px-3 py-2 text-sm font-semibold text-white">
+              Users {users.length}
+            </span>
+            <span className="rounded-lg border border-orange-500 bg-orange-500 px-3 py-2 text-sm font-semibold text-white">
+              Roles {roles.length}
+            </span>
+            <span className="rounded-lg border border-orange-500 bg-orange-500 px-3 py-2 text-sm font-semibold text-white">
+              Modules {modules.length}
+            </span>
+          </div>
+        </div>
+      </header>
 
-        <section className="flex-1 rounded-2xl border border-zinc-200 bg-white p-5 md:p-6 shadow-sm">
-          {activeTab === 'users' && (
-            <UsersTab
-              users={users}
-              roles={roles}
-              selectedUser={selectedUser}
-              setSelectedUser={setSelectedUser}
-              handleSaveUserRoles={handleSaveUserRoles}
-              actions={actions}
-              resources={resources}
-              api={api}
-            />
-          )}
+      <div className="grid w-full grid-cols-1 gap-6 px-5 py-6 sm:px-8 lg:grid-cols-[280px,1fr] lg:py-8">
+        <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} canAccessDevopsTabs={canAccessDevopsTabs} />
 
-          {activeTab === 'roles' && (
-            <RolesTab
-              roles={roles}
-              handleCreateRole={handleCreateRole}
-              handleDeleteRole={handleDeleteRole}
-              setMatrixSelectedRole={(roleId) => setMatrixSelectedRole(roleId)}
-              setActiveTab={setActiveTab}
-              newRole={newRole}
-              setNewRole={setNewRole}
-            />
-          )}
+        <div className="min-w-0">
+          <main>
+            <section className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm sm:p-6">
+              {activeTab === 'users' && (
+                <UsersTab
+                  users={users}
+                  roles={roles}
+                  rolePermissions={rolePermissions}
+                  selectedUser={selectedUser}
+                  setSelectedUser={setSelectedUser}
+                  handleSaveUserRoles={handleSaveUserRoles}
+                  actions={actions}
+                  modules={modules}
+                  resources={resources}
+                  api={api}
+                />
+              )}
 
-          {activeTab === 'modules' && (
-            <ModulesTab
-              modules={modules}
-              newModule={newModule}
-              setNewModule={setNewModule}
-              handleCreateModule={handleCreateModule}
-              handleDeleteModule={handleDeleteModule}
-            />
-          )}
+              {activeTab === 'roles' && (
+                <RolesTab
+                  roles={roles}
+                  handleCreateRole={handleCreateRole}
+                  handleDeleteRole={handleDeleteRole}
+                  setMatrixSelectedRole={(roleId) => setMatrixSelectedRole(roleId)}
+                  setActiveTab={setActiveTab}
+                  newRole={newRole}
+                  setNewRole={setNewRole}
+                />
+              )}
 
-          {activeTab === 'resources' && (
-            <ResourcesTab
-              modules={modules}
-              resources={resources}
-              resourceTree={resourceTree}
-              newResource={newResource}
-              setNewResource={setNewResource}
-              handleCreateResource={handleCreateResource}
-              handleDeleteResource={handleDeleteResource}
-            />
-          )}
+              {activeTab === 'modules' && canAccessDevopsTabs && (
+                <ModulesTab
+                  modules={modules}
+                  newModule={newModule}
+                  setNewModule={setNewModule}
+                  handleCreateModule={handleCreateModule}
+                  handleDeleteModule={handleDeleteModule}
+                />
+              )}
 
-          {activeTab === 'actions' && (
-            <ActionsTab
-              actions={actions}
-              newAction={newAction}
-              setNewAction={setNewAction}
-              handleCreateAction={handleCreateAction}
-              handleDeleteAction={handleDeleteAction}
-            />
-          )}
+              {activeTab === 'resources' && canAccessDevopsTabs && (
+                <ResourcesTab
+                  modules={modules}
+                  resources={resources}
+                  resourceTree={resourceTree}
+                  newResource={newResource}
+                  setNewResource={setNewResource}
+                  handleCreateResource={handleCreateResource}
+                  handleDeleteResource={handleDeleteResource}
+                />
+              )}
 
-          {activeTab === 'matrix' && (
-            <MatrixTab
-              matrixSelectedRole={matrixSelectedRole}
-              setMatrixSelectedRole={setMatrixSelectedRole}
-              roles={roles}
-              matrixData={matrixData}
-              handleMatrixUpdate={handleMatrixUpdate}
-            />
-          )}
+              {activeTab === 'actions' && canAccessDevopsTabs && (
+                <ActionsTab
+                  actions={actions}
+                  newAction={newAction}
+                  setNewAction={setNewAction}
+                  handleCreateAction={handleCreateAction}
+                  handleDeleteAction={handleDeleteAction}
+                />
+              )}
 
-        </section>
+              {activeTab === 'matrix' && (
+                <MatrixTab
+                  matrixSelectedRole={matrixSelectedRole}
+                  setMatrixSelectedRole={setMatrixSelectedRole}
+                  roles={roles}
+                  matrixData={matrixData}
+                  handleMatrixUpdate={handleMatrixUpdate}
+                />
+              )}
+            </section>
+          </main>
+        </div>
       </div>
     </div>
   );
