@@ -4,6 +4,7 @@ import { TbTools } from 'react-icons/tb';
 import { useStockRepair } from '../hooks/useStockRepair';
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, ActionSpeedDial } from '@/components';
+import type { DateFilterValue } from '@/components';
 import { VoidModal, VoidInformationBanner } from '../../../components';
 import type { StockRepairItem, StockRepairFormData, RepairLineFormData, AuthAccount, RepairStatus } from '../types';
 import type { BranchItem } from '@/features/stock/types';
@@ -39,6 +40,7 @@ const StockRepairPage = () => {
   const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
 
   const [statusFilter, setStatusFilter] = useState<'all' | 'recorded' | 'pending' | 'cancelled'>('all');
+  const [dateFilterVal, setDateFilterVal] = useState<DateFilterValue>({ mode: 'range' });
   const [page, setPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
@@ -181,13 +183,14 @@ const StockRepairPage = () => {
 
 
   const renderContent = () => {
+    const isReadOnly = formData.current_status === 'cancelled';
     if (viewMode === 'inquiry') return <RepairInquiryView onBack={() => setViewMode('dashboard')} />;
     if (viewMode === 'repair_form') return (
       <div className="flex flex-col h-full bg-white">
         <StickyFormHeader
           title="บันทึกต้นทุนซ่อม" icon={TbTools}
           breadcrumbs={[{ label: 'Stock' }, { label: 'Repair' }, { label: 'Form', active: true }]}
-          onBack={() => setViewMode('dashboard')} onSave={handleSubmit}
+          onBack={() => setViewMode('dashboard')} onSave={isReadOnly ? undefined : handleSubmit}
           onExit={() => setViewMode('dashboard')} onNew={() => handleNew(false)}
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
@@ -232,9 +235,10 @@ const StockRepairPage = () => {
               setChassisModalOpen={() => setModalOpen('chassis', true)} 
               userName={userName}
               onImportExcel={handleImportExcel}
+              isReadOnly={isReadOnly}
             />
           ) : (
-            <RepairPartsTable repairLines={repairLines} setRepairLines={setRepairLines} vatRate={formData.vat_rate} />
+            <RepairPartsTable repairLines={repairLines} setRepairLines={setRepairLines} vatRate={formData.vat_rate} isReadOnly={isReadOnly} />
           )}
         </div>
       </div>
@@ -248,6 +252,8 @@ const StockRepairPage = () => {
         setSearchTerm={setSearchTerm}
         statusFilter={statusFilter} 
         setStatusFilter={(s) => { setStatusFilter(s); setPage(1); }}
+        dateFilterVal={dateFilterVal}
+        setDateFilterVal={setDateFilterVal}
         currentPage={page} 
         setCurrentPage={setPage}
         pageSize={pageSize} 

@@ -46,7 +46,9 @@ import {
   FormCard,
   FormSection,
   FormField,
-  Button
+  Button,
+  FeatureCard,
+  InquiryButton
 } from '@/components';
 
 import { DateFilterValue } from '@/components/DashboardMainTable';
@@ -867,6 +869,7 @@ return (
                   <div className="flex flex-wrap gap-4 items-center mt-2">
                      <Button variant="outline">ปุ่มทั่วไป (Outline)</Button>
                      <Button variant="danger">ยกเลิก (Danger)</Button>
+                     <Button variant="dark">สีดำ (Dark)</Button>
                   </div>
                 </div>
               }
@@ -886,7 +889,51 @@ import { TbUpload, TbPlus, TbDeviceFloppy } from 'react-icons/tb';
 // 3. ปุ่มสีส้ม
 <Button variant="primary" icon={TbDeviceFloppy}>
   บันทึกงานซ่อม
+</Button>
+
+// 4. ปุ่มสีดำล้วน (Hover เป็นส้ม)
+<Button variant="dark">
+  พิมพ์เอกสาร
 </Button>`}
+            />
+
+            {/* FeatureCard Showcase */}
+            <CodePlayground
+              title="FeatureCard (ปุ่มเมนูหลักขนาดใหญ่)"
+              filePath="src/components/FeatureCard.tsx"
+              description="ปุ่มเข้าสู่ฟังก์ชันการทำงานหลัก เหมาะสำหรับวางบนหน้า Dashboard หรือหน้าแรกของแต่ละ Module"
+              preview={
+                <div className="flex flex-wrap gap-4 items-center w-full max-w-2xl bg-gray-50 p-4 border border-gray-100 rounded-xl">
+                  <div className="w-64">
+                    <FeatureCard 
+                      variant="accent" 
+                      icon={TbBuildingWarehouse} 
+                      title="บันทึกรับรถเข้าสต็อก" 
+                      description="ลงทะเบียนรับรถใหม่เข้าสู่ระบบ พร้อมจัดเก็บประวัติแยกตามดีลเลอร์" 
+                      onClick={() => Alert.info('คลิก', 'เข้าสู่หน้ารับรถ')} 
+                    />
+                  </div>
+                  <div className="w-64">
+                    <FeatureCard 
+                      variant="default" 
+                      icon={TbInfoCircle} 
+                      title="รายงานสรุป" 
+                      description="ดูรายงานและสถิติภาพรวมทั้งหมด" 
+                      onClick={() => Alert.info('คลิก', 'เข้าสู่หน้ารายงาน')} 
+                    />
+                  </div>
+                </div>
+              }
+              code={`import { FeatureCard } from '@/components';
+import { TbBuildingWarehouse } from 'react-icons/tb';
+
+<FeatureCard 
+  variant="accent" // 'accent' = สีส้ม, 'default' = สีขาว
+  icon={TbBuildingWarehouse} 
+  title="บันทึกรับรถเข้าสต็อก" 
+  description="ลงทะเบียนรับรถใหม่เข้าสู่ระบบ พร้อมจัดเก็บประวัติแยกตามดีลเลอร์" 
+  onClick={() => console.log("ไปหน้าบันทึก")} 
+/>`}
             />
 
             {/* EmptyState Showcase */}

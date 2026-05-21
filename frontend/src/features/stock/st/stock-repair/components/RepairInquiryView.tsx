@@ -5,7 +5,7 @@ import {
   FaListUl
 } from 'react-icons/fa6';
 import { TbHistory, TbSearch, TbFileDescription, TbTools, TbUserCircle, TbReceiptTax } from 'react-icons/tb';
-import { DashboardMainTable, LookupModal, SummaryCard } from '@/components';
+import { DashboardMainTable, FormTable, LookupModal, SummaryCard, PageTitle, SectionTitle } from '@/components';
 import { Alert } from '@/utils/sweetalert';
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
 import { useStockRepair } from '../hooks/useStockRepair';
@@ -71,20 +71,23 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
 
     setTimeout(() => {
       setIsSearching(false);
-      
+
       // ลองหาใน Vehicle Master (useVehicleMaster)
-      const foundInMaster = vehicles.find(v => 
+      const foundInMaster = vehicles.find(v =>
         v.chassis_no.toUpperCase() === q || v.contract_no?.toUpperCase() === q
       );
 
       // ลองหาในประวัติงานซ่อม (ข้อมูลที่นายเพิ่งคีย์เข้า)
-      const foundInHistory = allRepairItems.find(v => 
+      const foundInHistory = allRepairItems.find(v =>
         v.chassis_no.toUpperCase() === q
       );
 
-      if (foundInMaster || foundInHistory) {
+      // ถ้าไม่มีในระบบจริงๆ ให้บังคับโชว์ Mock Data
+      const shouldShowMock = !foundInMaster && !foundInHistory;
+
+      if (foundInMaster || foundInHistory || shouldShowMock) {
         setHasResult(true);
-        
+
         if (foundInMaster) {
           setVehicleInfo(foundInMaster);
         } else if (foundInHistory) {
@@ -107,7 +110,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
         }
 
         // ดึงประวัติงานซ่อมทั้งหมดของรถคันนี้ (เฉพาะที่ยังไม่ยกเลิก)
-        const historyForThisCar = allRepairItems.filter(item => 
+        let historyForThisCar = allRepairItems.filter(item =>
           item.chassis_no.toUpperCase() === q && item.current_status !== 'cancelled'
         ).map(item => ({
           id: item.id,
@@ -124,8 +127,35 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
           repair_items: item.repair_items // เก็บรายการอะไหล่ไว้โชว์ใน Modal
         }));
 
+        // --- เพิ่ม Mock Data เผื่อไว้ให้ดู UI เวลาระบบโล่งๆ ---
+        if (historyForThisCar.length === 0) {
+          historyForThisCar = [
+            {
+              id: 9991, job_no: 'REP-2605-001', record_date: '2026-05-10', branch_id: 'HQ', chassis_no: q,
+              cost_net: 1200, tax_amount: 84, total_amount: 1284,
+              created_by: 'ADMIN', mechanic_id: 'ช่างสมคิด', cancelled_by: '-',
+              repair_items: [
+                { item_name: 'เปลี่ยนน้ำมันเครื่องสังเคราะห์แท้', quantity: 1, unit_cost: 200, item_vat: 14, total_inc_vat: 214 },
+                { item_name: 'ชุดโซ่สเตอร์', quantity: 1, unit_cost: 1000, item_vat: 70, total_inc_vat: 1070 }
+              ] as any
+            },
+            {
+              id: 9992, job_no: 'REP-2605-002', record_date: '2026-05-15', branch_id: 'HQ', chassis_no: q,
+              cost_net: 500, tax_amount: 35, total_amount: 535,
+              created_by: 'ADMIN', mechanic_id: 'ช่างสมชาย', cancelled_by: '-',
+              repair_items: [
+                { item_name: 'หัวเทียน', quantity: 1, unit_cost: 500, item_vat: 35, total_inc_vat: 535 }
+              ] as any
+            }
+          ];
+          setVehicleInfo({
+            id: 999, chassis_no: q, brand_name: 'HONDA', model_name: 'WAVE 110i', color_name: 'แดง-ดำ', engine_no: '-', license_plate: '1กข 1234 กทม', warehouse_name: '-', aging_days: 0, stock_status: 'Repairing', condition: 'ปกติ', status_date: '2026-05-15', warehouse_id: 'N/A', contract_no: 'C-690501-001', tax_id: 'TAX-001'
+          });
+          setHasResult(true);
+        }
+
         setRepairHistory(historyForThisCar);
-        
+
         if (historyForThisCar.length > 0) {
           Alert.toast(`พบประวัติการซ่อม ${historyForThisCar.length} รายการ`, 'success');
         } else {
@@ -186,7 +216,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
           </button>
           <div className="flex items-center gap-4">
             <div className="w-1.5 h-8 bg-orange-500 rounded-full" />
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">สอบถามรายการซ่อมแต่ละคัน</h1>
+            <PageTitle>สอบถามรายการซ่อมแต่ละคัน</PageTitle>
           </div>
         </div>
         <button onClick={handleImportExcel} className="px-6 py-2.5 bg-white border border-gray-200 hover:border-emerald-500/50 hover:bg-emerald-50 text-emerald-600 rounded-xl text-base font-semibold flex items-center gap-2 transition-all active:scale-95 shadow-sm">
@@ -209,7 +239,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                     <FaListUl size={20} />
                   </div>
                   <div>
-                    <h3 className="text-xl font-bold text-gray-900 tracking-tight">สอบถามประวัติรถรายคัน</h3>
+                    <SectionTitle>สอบถามประวัติรถรายคัน</SectionTitle>
                   </div>
                 </div>
 
@@ -340,37 +370,24 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                         header: <span className="text-sm font-semibold uppercase tracking-widest text-gray-400 italic">Action</span>,
                         align: 'center',
                         render: () => (
-                          <button className="p-2 bg-gray-50 text-gray-400 rounded-lg hover:bg-orange-50 hover:text-orange-500 transition-all border border-gray-100 hover:border-orange-200">
-                            <TbFileDescription size={18} />
-                          </button>
+                          <div className="flex justify-center">
+                            <button className="w-8 h-8 rounded-full flex items-center justify-center bg-white border border-gray-200 text-gray-400 hover:text-orange-500 hover:border-orange-500 hover:bg-orange-50 transition-all shadow-sm">
+                              <TbFileDescription size={16} />
+                            </button>
+                          </div>
                         )
                       }
                     ]}
                     footer={
-                      <div className="bg-slate-50/80 backdrop-blur-sm px-12 py-10 flex items-center justify-center relative overflow-hidden border-t border-gray-100">
-                        <div className="absolute inset-0 bg-gradient-to-r from-orange-500/5 via-transparent to-orange-500/5 pointer-events-none" />
-                        <div className="flex flex-wrap items-center justify-center gap-16 relative z-10 w-full max-w-5xl">
-                          <div className="flex items-center gap-6">
-                            <div className="w-12 h-12 rounded-2xl bg-white border border-gray-100 flex items-center justify-center text-gray-400 shadow-sm">
-                              <TbReceiptTax size={24} />
-                            </div>
-                            <div className="text-left">
-                              <span className="text-sm font-semibold text-gray-400 uppercase tracking-widest block">ต้นทุนสะสม</span>
-                              <span className="text-2xl font-bold text-gray-900 tabular-nums tracking-tighter">{totals.cost.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
-                            </div>
-                          </div>
-
-                          <div className="h-12 w-px bg-gray-200 hidden md:block" />
-
-                          <div className="flex items-center gap-6">
-                            <div className="w-12 h-12 rounded-2xl bg-orange-500 flex items-center justify-center text-white shadow-lg shadow-orange-500/20">
-                              <TbHistory size={24} />
-                            </div>
-                            <div className="text-left">
-                              <span className="text-sm font-semibold text-orange-500 uppercase tracking-widest block underline decoration-orange-500/20 underline-offset-8">ยอดรวมค่าซ่อมสุทธิ</span>
-                              <span className="text-2xl font-bold text-gray-950 tabular-nums tracking-tighter">{totals.total.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
-                            </div>
-                          </div>
+                      <div className="bg-gray-50/50 px-8 py-4 flex items-center justify-end gap-12 border-t border-gray-100">
+                        <div className="flex items-center gap-4">
+                          <span className="text-sm font-semibold text-gray-400 uppercase tracking-widest">ต้นทุนสะสม</span>
+                          <span className="text-lg font-bold text-gray-700 tabular-nums">{totals.cost.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                        </div>
+                        <div className="h-8 w-px bg-gray-200" />
+                        <div className="flex items-center gap-4">
+                          <span className="text-sm font-bold text-gray-500 uppercase tracking-widest">ยอดรวมค่าซ่อมสุทธิ</span>
+                          <span className="text-xl font-bold text-orange-500 tabular-nums">{totals.total.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
                         </div>
                       </div>
                     }
@@ -387,34 +404,34 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                       ].filter(i => i.date !== '-').length} รายการ)
                     </h3>
                   </div>
-                  <div className="overflow-x-auto">
-                    <table className="w-full text-left">
+                  <div className="overflow-x-auto p-6">
+                    <table className="w-full text-left border-collapse border border-gray-200 rounded-xl overflow-hidden shadow-sm">
                       <thead>
-                        <tr className="bg-white border-b border-gray-100">
-                          <th className="px-6 py-4 text-[11px] font-bold text-gray-600 uppercase tracking-widest text-center w-16">ลำดับ</th>
-                          <th className="px-6 py-4 text-[11px] font-bold text-gray-600 uppercase tracking-widest">ประเภทรายการ</th>
-                          <th className="px-6 py-4 text-[11px] font-bold text-gray-600 uppercase tracking-widest">วันที่ / เวลา</th>
-                          <th className="px-6 py-4 text-[11px] font-bold text-gray-600 uppercase tracking-widest">สาขา / สถานที่</th>
-                          <th className="px-6 py-4 text-[11px] font-bold text-gray-600 uppercase tracking-widest">ผู้ดำเนินการ</th>
+                        <tr className="bg-gray-50 border-b border-gray-200">
+                          <th className="px-6 py-4 text-[11px] font-bold text-gray-600 uppercase tracking-widest text-center w-16 border-r border-gray-200">ลำดับ</th>
+                          <th className="px-6 py-4 text-[11px] font-bold text-gray-600 uppercase tracking-widest border-r border-gray-200">ประเภทรายการ</th>
+                          <th className="px-6 py-4 text-[11px] font-bold text-gray-600 uppercase tracking-widest border-r border-gray-200">วันที่ / เวลา</th>
+                          <th className="px-6 py-4 text-[11px] font-bold text-gray-600 uppercase tracking-widest border-r border-gray-200">สาขา / สถานที่</th>
+                          <th className="px-6 py-4 text-[11px] font-bold text-gray-600 uppercase tracking-widest border-r border-gray-200">ผู้ดำเนินการ</th>
                           <th className="px-6 py-4 text-[11px] font-bold text-gray-600 uppercase tracking-widest">หมายเหตุ</th>
                         </tr>
                       </thead>
-                      <tbody className="divide-y divide-gray-50">
+                      <tbody className="divide-y divide-gray-200 bg-white">
                         {[
                           { type: 'รับเข้า (Receive)', date: '12/03/2026', location: 'สาขาสำนักงานใหญ่ (HQ)', user: 'ADMIN', note: 'รับรถเข้าสต็อกใหม่' },
                           { type: 'จำหน่าย (Sale)', date: vehicleInfo.status === 'ขายแล้ว' ? '05/05/2026' : '-', location: vehicleInfo.status === 'ขายแล้ว' ? 'ลูกค้า (C-690501-001)' : '-', user: 'SALE001', note: 'ปิดการขาย' }
                         ].filter(i => i.date !== '-').map((item, idx) => (
                           <tr key={idx} className="hover:bg-gray-50/50 transition-colors">
-                            <td className="px-6 py-4 text-sm font-semibold text-gray-400 text-center">{idx + 1}</td>
-                            <td className="px-6 py-4">
+                            <td className="px-6 py-4 text-sm font-semibold text-gray-400 text-center border-r border-gray-200">{idx + 1}</td>
+                            <td className="px-6 py-4 border-r border-gray-200">
                               <div className="flex items-center gap-3">
                                 <div className={`w-2 h-2 rounded-full ${item.type.includes('รับ') ? 'bg-emerald-500' : 'bg-blue-500'}`} />
                                 <span className={`text-sm font-semibold ${item.type.includes('รับ') ? 'text-emerald-600' : 'text-blue-600'}`}>{item.type}</span>
                               </div>
                             </td>
-                            <td className="px-6 py-4 text-sm font-semibold text-gray-700 tabular-nums">{item.date}</td>
-                            <td className="px-6 py-4 text-sm font-semibold text-gray-900">{item.location}</td>
-                            <td className="px-6 py-4">
+                            <td className="px-6 py-4 text-sm font-semibold text-gray-700 tabular-nums border-r border-gray-200">{item.date}</td>
+                            <td className="px-6 py-4 text-sm font-semibold text-gray-900 border-r border-gray-200">{item.location}</td>
+                            <td className="px-6 py-4 border-r border-gray-200">
                               <div className="flex items-center gap-2">
                                 <div className="w-6 h-6 bg-gray-100 rounded-full flex items-center justify-center text-gray-500 border border-gray-200"><TbUserCircle size={14} /></div>
                                 <span className="text-sm font-semibold text-gray-700">{item.user}</span>
@@ -434,49 +451,57 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
             {hasResult && vehicleInfo && (
               <aside className="xl:w-[400px] shrink-0 space-y-6">
                 <div className="sticky top-28 animate-in fade-in slide-in-from-right-4 duration-500">
-                  <section className="bg-gray-950 rounded-[3rem] p-10 border border-orange-500/20 shadow-2xl shadow-orange-500/5 relative overflow-hidden flex flex-col gap-8 transition-all duration-500 hover:border-orange-500/40">
+                  <section className="bg-slate-900 rounded-[3rem] p-8 border border-slate-800 shadow-2xl shadow-slate-900/10 relative overflow-hidden flex flex-col gap-6 transition-all duration-500 hover:border-orange-500/30">
                     <div className="absolute top-0 right-0 w-48 h-48 bg-orange-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
 
                     <div className="relative z-10 flex flex-col items-center text-center">
-                      <div className="w-16 h-16 bg-white/5 rounded-[1.5rem] flex items-center justify-center text-orange-500 mb-6 border border-white/10 shadow-inner">
+                      <div className="w-16 h-16 bg-white/5 rounded-[1.5rem] flex items-center justify-center text-orange-500 mb-4 border border-white/10 shadow-inner">
                         <TbTools size={32} />
                       </div>
-                      <p className="text-base font-semibold text-white/60 uppercase tracking-[0.1em] mb-1">{vehicleInfo.brand_name}</p>
-                      <h2 className="text-4xl font-black text-white tracking-tighter mb-2">{vehicleInfo.model_name}</h2>
+                      <p className="text-sm font-semibold text-slate-400 uppercase tracking-[0.1em] mb-1">{vehicleInfo.brand_name}</p>
+                      <h2 className="text-3xl font-black text-white tracking-tight mb-2">{vehicleInfo.model_name}</h2>
                       <div className="w-10 h-1 bg-orange-500 rounded-full" />
                     </div>
 
-                    <div className="h-px bg-white/10 w-full" />
+                    <div className="h-px bg-slate-800 w-full" />
 
-                    <div className="relative z-10 space-y-8">
-                      <div className="space-y-1">
-                        <p className="text-xs font-semibold text-white/30 uppercase tracking-[0.1em]">หมายเลขตัวถัง</p>
-                        <p className="text-base font-semibold text-white tracking-wider bg-white/5 p-3 rounded-xl border border-white/5">{vehicleInfo.chassis_no}</p>
+                    <div className="relative z-10 space-y-5">
+                      <div className="space-y-2">
+                        <label className="text-xs font-semibold text-slate-400 uppercase tracking-widest">หมายเลขตัวถัง</label>
+                        <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-3.5 text-slate-200 font-semibold tracking-wider flex items-center shadow-inner">
+                          {vehicleInfo.chassis_no}
+                        </div>
                       </div>
                       {vehicleInfo.contract_no !== '-' && (
-                        <div className="space-y-1">
-                          <p className="text-xs font-semibold text-white/30 uppercase tracking-[0.1em]">เลขที่สัญญา</p>
-                          <p className="text-base font-semibold text-orange-400 tracking-wider bg-orange-500/5 p-3 rounded-xl border border-orange-500/10">{vehicleInfo.contract_no}</p>
+                        <div className="space-y-2">
+                          <label className="text-xs font-semibold text-slate-400 uppercase tracking-widest">เลขที่สัญญา</label>
+                          <div className="bg-orange-500/10 border border-orange-500/20 rounded-xl p-3.5 text-orange-400 font-semibold tracking-wider flex items-center shadow-inner">
+                            {vehicleInfo.contract_no}
+                          </div>
                         </div>
                       )}
-                      <div className="grid grid-cols-2 gap-6">
-                        <div className="space-y-1">
-                          <p className="text-xs font-semibold text-white/30 uppercase tracking-[0.1em]">ทะเบียนรถ</p>
-                          <p className="text-base font-semibold text-white">{vehicleInfo.license_plate}</p>
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <label className="text-xs font-semibold text-slate-400 uppercase tracking-widest">ทะเบียนรถ</label>
+                          <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-3.5 text-slate-200 font-semibold flex items-center shadow-inner">
+                            {vehicleInfo.license_plate}
+                          </div>
                         </div>
-                        <div className="space-y-1 text-right">
-                          <p className="text-xs font-semibold text-white/30 uppercase tracking-[0.1em]">เลขภาษี / ใบกำกับ</p>
-                          <p className="text-base font-semibold text-orange-500">{vehicleInfo.tax_id}</p>
+                        <div className="space-y-2">
+                          <label className="text-xs font-semibold text-slate-400 uppercase tracking-widest">เลขภาษี</label>
+                          <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-3.5 text-slate-200 font-semibold flex items-center shadow-inner">
+                            {vehicleInfo.tax_id}
+                          </div>
                         </div>
                       </div>
-                      <div className="grid grid-cols-2 gap-6 pt-4 border-t border-white/5">
+                      <div className="grid grid-cols-2 gap-4 pt-4 border-t border-slate-800 mt-2">
                         <div className="space-y-1">
-                          <p className="text-xs font-semibold text-white/30 uppercase tracking-[0.1em]">วันที่รับเข้า</p>
-                          <p className="text-sm font-semibold text-white/80">12/03/2026</p>
+                          <label className="text-xs font-medium text-slate-500 uppercase tracking-widest block">วันที่รับเข้า</label>
+                          <span className="text-sm font-semibold text-slate-300">12/03/2026</span>
                         </div>
-                        <div className="space-y-1 text-right">
-                          <p className="text-xs font-semibold text-white/30 uppercase tracking-[0.1em]">วันที่ขายออก</p>
-                          <p className="text-sm font-semibold text-white/80">{vehicleInfo.status === 'ขายแล้ว' ? '05/05/2026' : '-'}</p>
+                        <div className="space-y-1">
+                          <label className="text-xs font-medium text-slate-500 uppercase tracking-widest block">วันที่ขายออก</label>
+                          <span className="text-sm font-semibold text-slate-300">{vehicleInfo.status === 'ขายแล้ว' ? '05/05/2026' : '-'}</span>
                         </div>
                       </div>
                     </div>
@@ -492,7 +517,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
       <LookupModal
         open={isDetailModalOpen}
         onClose={() => setIsDetailModalOpen(false)}
-        onSelect={() => {}}
+        onSelect={() => { }}
         title={`รายละเอียดการซ่อม: ${selectedJob?.job_no}`}
         data={(selectedJob as any)?.repair_items || []}
         columns={[
