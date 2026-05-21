@@ -1,10 +1,10 @@
 import { FaPlus } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbShieldCheck, TbBuildingWarehouse, TbPackageImport, TbHistory } from 'react-icons/tb';
-import { ScrollToTop } from '../../components';
+import { ScrollToTop } from '@/features/stock/components';
 import TransferSummaryCards from './TransferSummaryCards';
 import TransferHistoryTable from './TransferHistoryTable';
 import type { StockTransferItem } from '../types';
-import type { BranchItem, WarehouseItem } from '../../types';
+import type { BranchItem, WarehouseItem } from '@/features/stock/types';
 
 interface QuickActionCardProps {
   icon: React.ElementType;

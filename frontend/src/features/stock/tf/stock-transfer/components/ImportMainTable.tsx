@@ -1,5 +1,5 @@
 import { FaListUl } from 'react-icons/fa6';
-import { Pagination } from '../../components';
+import { Pagination } from '@/features/stock/components';
 
 interface ImportMainTableProps {
   filteredRecords: any[];

@@ -1,5 +1,5 @@
-import type { MotorcycleBase } from '../../../tf/stock-transfer/types';
-import type { BranchItem } from '../../../types';
+import type { MotorcycleBase } from '../../tf/stock-transfer/types';
+import type { BranchItem } from '../../types';
 
 /**
  * 🛠️ REPAIR TYPES

@@ -161,7 +161,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
           if (!file) return;
 
           try {
-            const { importFromExcel } = await import('../../utils/excelUtils');
+            const { importFromExcel } = await import('@/features/stock/utils/excelUtils');
             const items = await importFromExcel(file);
             if (items && items.length > 0) {
               const firstChassis = (items[0] as any).chassis_no;

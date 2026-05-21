@@ -119,7 +119,7 @@ const StockRepairPage = () => {
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const { importFromExcel } = await import('../../../utils/excelUtils');
+      const { importFromExcel } = await import('@/features/stock/utils/excelUtils');
       const items = await importFromExcel(file);
       if (items.length > 0) {
         // Map excel data to repair lines

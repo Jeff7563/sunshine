@@ -28,7 +28,7 @@ const PurchaseTaxReportView = ({ filters, data, onBack, branchName }: PurchaseTa
 
   const handleExportExcel = async () => {
     try {
-      const { exportRawToExcel } = await import('../../utils/excelUtils');
+      const { exportRawToExcel } = await import('@/features/stock/utils/excelUtils');
       const exportData = data.map((item, idx) => ({
         'ลำดับ': idx + 1,
         'วันที่ใบกำกับภาษี': formatDate(item.tax_invoice_date),

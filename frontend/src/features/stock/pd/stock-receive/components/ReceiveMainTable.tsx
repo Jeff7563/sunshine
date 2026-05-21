@@ -1,6 +1,6 @@
 import { FaListUl, FaPencil, FaTrash } from 'react-icons/fa6';
-import { Pagination } from '../../components';
-import { formatDate } from '../../utils/formatDate';
+import { Pagination } from '@/features/stock/components';
+import { formatDate } from '@/features/stock/utils/formatDate';
 import { Alert } from '@/utils/sweetalert';
 import type { StockReceiveItem } from '../types';
 

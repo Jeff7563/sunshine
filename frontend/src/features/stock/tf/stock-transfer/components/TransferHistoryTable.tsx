@@ -1,8 +1,8 @@
 import { TbFileDescription, TbSearch } from 'react-icons/tb';
 import { FaPencil } from 'react-icons/fa6';
-import { SearchBar, DashboardMainTable } from '../../components';
+import { SearchBar, DashboardMainTable } from '@/features/stock/components';
 
-import type { BranchItem, WarehouseItem } from '../../types';
+import type { BranchItem, WarehouseItem } from '@/features/stock/types';
 import type { StockTransferItem } from '../types';
 
 interface TransferHistoryTableProps {

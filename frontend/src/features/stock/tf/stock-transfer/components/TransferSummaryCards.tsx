@@ -1,6 +1,6 @@
 
 
-import { SummaryCard } from '../../components';
+import { SummaryCard } from '@/features/stock/components';
 import { TbArrowsTransferDown, TbCircleCheck, TbClock, TbTruck } from 'react-icons/tb';
 
 interface TransferSummaryCardsProps {

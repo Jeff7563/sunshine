@@ -2,9 +2,9 @@ import React, { useState } from 'react';
 import { FaArrowLeft, FaListUl } from 'react-icons/fa6';
 import { TbHistory, TbSearch, TbArrowsTransferDown, TbBuildingWarehouse, TbUserCircle } from 'react-icons/tb';
 import { DashboardMainTable, LookupModal, SummaryCard } from '@/components';
-import { AuditLogTimeline } from '../../components';
+import { AuditLogTimeline } from '@/features/stock/components';
 import { Alert } from '@/utils/sweetalert';
-import { useVehicleMaster } from '../../hooks/useVehicleMaster';
+import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
 
 interface TransferInquiryViewProps {
   onBack: () => void;

@@ -46,7 +46,6 @@ interface StickyFormHeaderProps {
 const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
   title,
   icon,
-  breadcrumbs,
   onBack,
   onSave,
   onNew,

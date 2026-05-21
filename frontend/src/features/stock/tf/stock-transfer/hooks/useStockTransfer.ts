@@ -1,8 +1,8 @@
 import { useState, useCallback, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { stockTransferApi } from '../services/transferApi';
-import { useVehicleMaster } from '../../hooks/useVehicleMaster';
-import { createAuditEntry } from '../../utils/auditLogger';
+import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
+import { createAuditEntry } from '@/features/stock/utils/auditLogger';
 import type { StockTransferItem, TransferVehicle, TransferType, TransferStatus } from '../types';
 
 /**

@@ -1,5 +1,5 @@
 import { FaXmark } from 'react-icons/fa6';
-import { LookupField } from '../../components';
+import { LookupField } from '@/features/stock/components';
 import type { StockTransferFormData } from '../types';
 
 interface TransferFormHeaderProps {

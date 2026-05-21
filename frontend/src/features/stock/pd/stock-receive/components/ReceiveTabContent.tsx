@@ -88,7 +88,7 @@ const ReceiveTabContent = ({
     const file = e.target.files?.[0];
     if (!file) return;
     try {
-      const { importFromExcel } = await import('../../utils/excelUtils');
+      const { importFromExcel } = await import('@/features/stock/utils/excelUtils');
       const items = await importFromExcel(file);
       const fileInfo: ImportedFileInfo = { fileName: file.name, vehicleCount: items.length };
       onImportExcel(items, fileInfo);

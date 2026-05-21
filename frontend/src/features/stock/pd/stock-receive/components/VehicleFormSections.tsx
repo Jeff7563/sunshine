@@ -1,7 +1,7 @@
 import type { Dispatch, SetStateAction } from 'react';
 import { FaPlus } from 'react-icons/fa6';
 import { TbInfoCircle } from 'react-icons/tb';
-import { FormInput, LookupInput, FormSelect } from '../../components/FormElements';
+import { FormInput, LookupInput, FormSelect } from '@/features/stock/components/FormElements';
 import type { ReceiveVehicleFormData } from '../types';
 
 const currentYear = new Date().getFullYear();

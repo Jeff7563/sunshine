@@ -1,14 +1,14 @@
 import { useState, useEffect, useRef } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { useStockReceive } from '../hooks/useStockReceive';
-import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useSetupWarehouse } from '../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
-import type { BranchItem, MasterVehicle } from '../../types';
+import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
+import type { BranchItem, MasterVehicle } from '@/features/stock/types';
 import { useSetupProduct } from '@/features/parameters/setup-product';
-import { useVehicleMaster } from '../../hooks/useVehicleMaster';
+import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
 import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { trackChanges, createAuditEntry } from '../../utils/auditLogger';
+import { trackChanges, createAuditEntry } from '@/features/stock/utils/auditLogger';
 import type { StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem, StockReceiveItem } from '../types';
 import type { ImportedFileInfo } from '../components/ReceiveTabContent';
 import { DateFilterValue } from '@/components';
@@ -840,7 +840,7 @@ export const useStockReceiveForm = () => {
       return;
     }
     try {
-      const { exportToExcel } = await import('../../utils/excelUtils');
+      const { exportToExcel } = await import('@/features/stock/utils/excelUtils');
       const dataToExport = vehicleList.map(v => ({
         ...v,
         receive_id: formData.receive_id,

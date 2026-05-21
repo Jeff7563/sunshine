@@ -1,4 +1,4 @@
-import api, { type ApiResponse } from '../../services/stockApiBase';
+import api, { type ApiResponse } from '@/features/stock/services/stockApiBase';
 import type { StockReceiveItem, StockReceiveFormData, ReceiveVehicleFormData } from '../types';
 
 /**
