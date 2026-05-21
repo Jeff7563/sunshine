@@ -10,7 +10,8 @@ import {
   PageHeader,
   ActionSpeedDial,
   VoidModal,
-  VoidInformationBanner
+  VoidInformationBanner,
+  DateFilterValue
 } from '../../../components';
 import { useStockCostForm } from '../hooks/useStockCostForm';
 import CostInformationForm from '../components/CostInformationForm';
@@ -59,6 +60,7 @@ const StockCostPage = () => {
   const [reportFilters, setReportFilters] = useState<PurchaseTaxReportFilter | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [dateFilterVal, setDateFilterVal] = useState<DateFilterValue>({ mode: 'all' });
   
   const [itemToVoid, setItemToVoid] = useState<number | null>(null);
 
@@ -81,8 +83,24 @@ const StockCostPage = () => {
       item.receive_ref_no.toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.creditor_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.tax_invoice_no?.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesSearch && (statusFilter === 'all' || item.status === statusFilter);
-  }), [items, searchTerm, statusFilter]);
+      
+    const matchesStatus = statusFilter === 'all' || item.status === statusFilter;
+    
+    let matchesDate = true;
+    if (dateFilterVal.mode !== 'all' && item.record_date) {
+      const rDate = item.record_date.split('T')[0] ?? '';
+      if (dateFilterVal.mode === 'range') {
+        if (dateFilterVal.from) matchesDate = matchesDate && rDate >= dateFilterVal.from;
+        if (dateFilterVal.to) matchesDate = matchesDate && rDate <= dateFilterVal.to;
+      } else if (dateFilterVal.mode === 'lt') {
+        if (dateFilterVal.value) matchesDate = matchesDate && rDate < dateFilterVal.value;
+      } else if (dateFilterVal.mode === 'gt') {
+        if (dateFilterVal.value) matchesDate = matchesDate && rDate > dateFilterVal.value;
+      }
+    }
+
+    return matchesSearch && matchesStatus && matchesDate;
+  }), [items, searchTerm, statusFilter, dateFilterVal]);
 
   const paginatedItems = filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
@@ -205,6 +223,7 @@ const StockCostPage = () => {
             items={items} filteredItems={filteredItems} paginatedItems={paginatedItems}
             branches={branches} searchTerm={searchTerm} setSearchTerm={setSearchTerm}
             statusFilter={statusFilter} setStatusFilter={setStatusFilter}
+            dateFilterVal={dateFilterVal} setDateFilterVal={setDateFilterVal}
             currentPage={currentPage} setCurrentPage={setCurrentPage}
             pageSize={pageSize} setPageSize={setPageSize}
             onNew={() => handleNew(true)} onEdit={handleEdit}

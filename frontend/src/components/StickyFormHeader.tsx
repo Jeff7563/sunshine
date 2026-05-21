@@ -3,8 +3,8 @@
  * McLaren: Deep black (0A0A0A) header, orange primary button, gray secondary
  *
  * Buttons:
- *   - Save:   bg-orange-500 hover:bg-orange-700 (solid, เข้ม)
- *   - New:    bg-gray-800 text-white hover:bg-gray-700 (solid dark, ไม่อ่อน)
+ *   - Save:   bg-gray-950 hover:bg-orange-500 (solid black, hover orange)
+ *   - New:    bg-gray-950 hover:bg-orange-500 (solid black, hover orange)
  *   - Void:   border-gray-300 text-gray-500 hover:bg-gray-50
  *   - Inquiry: border-gray-300 text-gray-600 hover:bg-gray-50
  */
@@ -161,22 +161,22 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
         {/* Divider */}
         <div className="w-px h-5 bg-gray-200" />
 
-        {/* New button — Moved to Right (next to Save button), black hover grey */}
+        {/* New button — same style as Save button */}
         {onNew && (
           <button
             onClick={onNew}
-            className="px-4 py-2 bg-gray-950 hover:bg-gray-700 text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors"
+            className="px-5 py-2 bg-gray-950 hover:bg-orange-500 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
           >
             <TbPlus size={14} />
             เริ่มรายการใหม่
           </button>
         )}
 
-        {/* Save button — solid orange, hover black */}
+        {/* Save button — solid black, hover orange */}
         {onSave && (
           <button
             onClick={onSave}
-            className="px-5 py-2 bg-orange-500 hover:bg-gray-950 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
+            className="px-5 py-2 bg-gray-950 hover:bg-orange-500 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
           >
             <TbDeviceFloppy size={15} />
             {saveLabel}

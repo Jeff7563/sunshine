@@ -1,6 +1,7 @@
 import { FaPlus, FaPencil } from 'react-icons/fa6';
 import { TbCurrencyBaht, TbFileDescription, TbSearch, TbBan } from 'react-icons/tb';
-import { SummaryCard, SearchBar, DashboardMainTable, InquiryButton } from '../../../components';
+import { SummaryCard, SearchBar, DashboardMainTable, InquiryButton, FeatureCard, PageTitle, SectionTitle } from '@/components';
+import type { DateFilterValue } from '@/components';
 import { formatDate } from '../../../utils/formatDate';
 import type { StockCostItem } from '../types';
 import type { BranchItem } from '../../../types';
@@ -14,6 +15,8 @@ interface CostDashboardProps {
   setSearchTerm: (v: string) => void;
   statusFilter: 'all' | 'recorded' | 'pending' | 'cancelled';
   setStatusFilter: (v: 'all' | 'recorded' | 'pending' | 'cancelled') => void;
+  dateFilterVal: DateFilterValue;
+  setDateFilterVal: (v: DateFilterValue) => void;
   currentPage: number;
   setCurrentPage: (p: number) => void;
   pageSize: number;
@@ -36,28 +39,31 @@ const statusBadge = (status: string) => {
 const CostDashboard = ({
   items, filteredItems, paginatedItems, branches,
   searchTerm, setSearchTerm, statusFilter, setStatusFilter,
+  dateFilterVal, setDateFilterVal,
   currentPage, setCurrentPage, pageSize, setPageSize,
   onNew, onEdit, onRequestCancel,
 }: CostDashboardProps) => {
   return (
     <div className="space-y-6 p-8">
-      <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-3xl opacity-40 -translate-y-1/2 translate-x-1/2" />
-        <div className="relative z-10">
-          <div className="flex items-center gap-4 mb-8">
-            <div className="p-3 bg-orange-50 rounded-xl border border-orange-100 text-orange-500 shadow-sm"><TbCurrencyBaht size={32} /></div>
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">ระบบบันทึกต้นทุน</h1>
+      <section className="space-y-4">
+        <div className="flex items-center gap-3">
+          <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm">
+            <TbCurrencyBaht size={22} />
           </div>
-          <h3 className="text-xl font-semibold text-gray-800 tracking-tight mb-4 px-1">รายการบันทึกด่วน</h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-            <button onClick={onNew} className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all group shadow-sm">
-              <div className="flex items-center gap-3 mb-3">
-                <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600"><FaPlus size={18} /></div>
-                <p className="font-semibold text-gray-800 text-base group-hover:text-orange-700 transition-colors">บันทึกต้นทุนใหม่</p>
-              </div>
-              <p className="text-sm font-semibold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">ลงรายละเอียดราคาทุนรายคัน อ้างอิงจากใบรับสินค้า</p>
-            </button>
+          <div>
+            <PageTitle>ระบบบันทึกต้นทุน</PageTitle>
           </div>
+        </div>
+
+        <SectionTitle className="pt-2 px-1">รายการบันทึกด่วน</SectionTitle>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+          <FeatureCard
+            icon={FaPlus}
+            title="บันทึกต้นทุนใหม่"
+            description="ลงรายละเอียดราคาทุนรายคัน อ้างอิงจากใบรับสินค้า"
+            variant="accent"
+            onClick={onNew}
+          />
         </div>
       </section>
 
@@ -71,6 +77,11 @@ const CostDashboard = ({
       <DashboardMainTable
         title="บันทึกข้อมูลต้นทุนสินค้ารับ"
         icon={TbFileDescription}
+        dateFilter={{
+          value: dateFilterVal,
+          onChange: setDateFilterVal,
+          label: 'กรองวันที่'
+        }}
         headerActions={
           <>
             <InquiryButton title="สอบถามเอกสารต้นทุน" columns={[{ key: 'cost_code', label: 'เลขที่เอกสาร' }, { key: 'receive_ref_no', label: 'เลขที่ใบรับ' }, { key: 'creditor_name', label: 'ผู้จำหน่าย' }]} data={items} onSelect={onEdit} />
