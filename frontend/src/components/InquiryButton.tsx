@@ -24,7 +24,7 @@ const InquiryButton = ({ title, columns, data, onSelect, lazy = true, selectedRo
         <button
           type="button"
           onClick={() => setOpen(true)}
-          className="px-5 py-2 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all"
+          className="h-10 px-5 border border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-semibold text-gray-700 flex items-center gap-2 transition-all shadow-sm"
         >
           <FaMagnifyingGlass size={16} />
           สอบถาม

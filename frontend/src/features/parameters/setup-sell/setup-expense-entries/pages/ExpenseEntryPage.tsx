@@ -247,31 +247,6 @@ const ExpenseEntryPage = () => {
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const handleToggleActive = async (id: number, value: boolean) => {
-    const item = items.find((i) => i.id === id);
-    if (!item) return;
-
-    const payload: ExpenseEntryFormData = {
-      expense_code: item.expense_code,
-      percent_from: item.percent_from,
-      percent_to: item.percent_to,
-      score: item.score,
-      is_active: value,
-    };
-
-    try {
-      const updated = await expenseEntryApi.update(id, payload);
-      setItems((prev) => prev.map((it) => (it.id === id ? updated : it)));
-      await Alert.success("อัพเดตสถานะ", "สถานะถูกอัพเดตเรียบร้อยแล้ว");
-    } catch (err) {
-      console.error("Error toggling active:", err);
-      await Alert.error(
-        "อัพเดตสถานะไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถอัพเดตสถานะได้",
-      );
-    }
-  };
-
   const handleDelete = async (id: number) => {
     const result = await Alert.confirmDelete(
       "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",

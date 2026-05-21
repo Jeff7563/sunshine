@@ -1,685 +1,1070 @@
 /**
- * หน้า "มาตรฐานการออกแบบ Sunshine V4" (Sunshine V4 Design Standard)
- * ทำหน้าที่: เป็นหน้าคู่มือและตัวอย่าง (Style Guide) สำหรับการออกแบบ UI ในโมดูลสต็อก
- * ประกอบด้วย: สัดส่วนสีธีม, มาตรฐานตัวอักษร, รายการไอคอน, รูปแบบปุ่ม, ฟอร์ม, และตารางมาตรฐาน
+ * Sunshine V4 Design Standard — Style Guide & Component Playground
+ * McLaren Inspired Theme System: White 70% / Orange 20% / Black 5% / Gray 5%
+ * Tabbed & Simplified Playground for Developers
  */
-import { useState, useEffect } from 'react';
-import { createPortal } from 'react-dom';
+
+import React, { useState } from 'react';
+import {
+  TbPalette,
+  TbTable,
+  TbCopy,
+  TbCheck,
+  TbInfoCircle,
+  TbMotorbike,
+  TbTools,
+  TbGridDots,
+  TbLoader,
+  TbBuildingWarehouse,
+  TbCurrencyBaht,
+  TbArrowsTransferDown,
+  TbLayoutNavbar,
+  TbAdjustments
+} from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 
+// นำเข้า Shared Components ส่วนกลาง
 import {
-  TbPalette, TbTypography, TbHandClick, TbAlertCircle, TbTags, TbTable,
-  TbGridDots, TbIcons, TbInputSearch, TbChevronLeft, TbChevronRight, TbChevronUp,
-  TbBuildingWarehouse, TbArrowBackUp, TbFileDescription, TbUserCircle, TbCircleCheckFilled,
-  TbCurrencyBaht, TbArrowsTransferDown, TbReceiptTax, TbCalendarSearch, TbSearch,
-  TbEdit, TbFileText, TbBox, TbHistory, TbTrash, TbReceipt, TbArrowsLeftRight, TbFolder,
-  TbTruckDelivery, TbTruckReturn
-} from 'react-icons/tb';
-import { FaFloppyDisk, FaArrowLeft, FaPlus, FaXmark, FaListUl, FaMagnifyingGlass } from 'react-icons/fa6';
-import { EmptyState, TableSkeleton, Skeleton, DashboardSkeleton } from '../../components';
+  PageHeader,
+  DashboardMainTable,
+  SummaryCard,
+  StatusBadge,
+  LookupModal,
+  LookupField,
+  InputField,
+  SegmentedControl,
+  ScrollToTop,
+  EmptyState,
+  StickyFormHeader,
+  ActionSpeedDial,
+  Skeleton,
+  TableSkeleton,
+  PageTitle,
+  SectionTitle,
+  BodyText,
+  SubNavbar,
+  FormCard,
+  FormSection,
+  FormField
+} from '@/components';
 
+import { DateFilterValue } from '@/components/DashboardMainTable';
 
+// ─── HELPER: CODE PREVIEW CARD ────────────────────────────────────────────────
+interface CodePlaygroundProps {
+  title: string;
+  description: string;
+  preview: React.ReactNode;
+  code: string;
+  filePath?: string;
+}
 
-const SectionTitle = ({ icon: Icon, title, sub }: { icon: any; title: string; sub: string }) => (
-  <div className="flex items-center gap-3 mb-6">
-    <div className="p-3 bg-orange-50 rounded-xl text-orange-500 border border-orange-100"><Icon size={24} /></div>
-    <div>
-      <h2 className="text-xl font-semibold text-gray-900">{title}</h2>
-      <p className="text-sm text-gray-400 mt-0.5">{sub}</p>
-    </div>
-  </div>
-);
+const CodePlayground: React.FC<CodePlaygroundProps> = ({ title, description, preview, code, filePath }) => {
+  const [copied, setCopied] = useState(false);
 
-const CodeBlock = ({ text }: { text: string }) => (
-  <code className="block mt-2 text-[10px] text-orange-600 bg-orange-50/50 p-2 rounded-lg border border-orange-100 break-words">{text}</code>
-);
-
-const QuickActionCard = ({ icon: Icon, title, desc }: { icon: any; title: string; desc: string }) => (
-  <button className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-5 py-5 hover:border-orange-300 hover:shadow-md transition-all  group shadow-sm">
-    <div className="flex items-center gap-3 mb-3">
-      <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
-        <Icon size={18} />
-      </div>
-      <p className="font-semibold text-gray-800 text-[15px] group-hover:text-orange-700 transition-colors">{title}</p>
-    </div>
-    <p className="text-[12px] font-medium text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">{desc}</p>
-  </button>
-);
-
-const LookupModalMockup = ({ onClose }: { onClose?: () => void }) => {
-  const [searchBy, setSearchBy] = useState('name');
-  const [searchTerm, setSearchTerm] = useState('');
-
-  const data = [
-    { id: 1, name: 'Sport Black', model: 'CB150R', brand: 'Honda', desc: 'แบบสปอร์ตสีดำ เน้นความแข็งแรง', limit: 10 },
-    { id: 2, name: 'Premium', model: 'NMAX', brand: 'Yamaha', desc: 'แบบพรีเมียมหรูหรา', limit: 5 },
-    { id: 3, name: 'Racing Green', model: 'Ninja 300', brand: 'Kawasaki', desc: 'แบบสปอร์ตสีเขียวแข่ง', limit: 8 },
-    { id: 4, name: 'Blue Edition', model: 'GSX-R150', brand: 'Suzuki', desc: 'แบบสปอร์ตสีฟ้า', limit: 12 },
-    { id: 5, name: 'Red Devil', model: 'Monster', brand: 'Ducati', desc: 'แบบเน็กเก็ตสีแดง', limit: 6 },
-  ];
-
-  const filteredData = data.filter(item => {
-    const val = searchBy === 'name' ? item.name : item.model;
-    return val.toLowerCase().includes(searchTerm.toLowerCase());
-  });
+  const handleCopy = () => {
+    navigator.clipboard.writeText(code);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  };
 
   return (
-    <div className={`rounded-2xl overflow-hidden shadow-2xl bg-white ${onClose ? 'w-[1000px] max-w-[95vw]' : 'scale-[0.85] origin-top-left -mr-[15%] border border-gray-200'}`}>
-      {/* Header */}
-      <div className="bg-gray-950 px-8 py-5 flex items-center justify-between border-b-2 border-orange-500">
-        <div className="flex items-center gap-4">
-          <div className="p-2 bg-gray-900 rounded-lg border border-gray-800">
-            <TbFolder className="text-orange-500" size={24} />
+    <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm hover:shadow-md transition-all duration-300 flex flex-col">
+      {/* Visual Preview Area */}
+      <div className="p-5 border-b border-gray-100 bg-gray-50/20 flex-1 flex flex-col justify-between">
+        <div className="mb-4">
+          <div className="flex items-center justify-between">
+            <span className="text-xs font-bold text-gray-800 tracking-tight uppercase">{title}</span>
+            <span className="px-2 py-0.5 bg-orange-50 text-[9px] text-orange-600 font-bold border border-orange-100 rounded uppercase tracking-wider select-none">
+              Live Preview
+            </span>
           </div>
-          <div>
-            <h3 className="text-xl font-bold text-white tracking-tight">ค้นหาแบบ</h3>
-            <p className="text-xs font-medium text-gray-400 mt-0.5">กรอกเงื่อนไข ค้นหา แล้วเลือกข้อมูลที่ต้องการ</p>
-          </div>
+          <p className="text-[11px] text-gray-400 font-medium mt-0.5 leading-relaxed">{description}</p>
+
+          {filePath && (
+            <div className="mt-2.5 flex items-center gap-1.5 bg-gray-100/60 border border-gray-200/50 rounded-lg px-2.5 py-1.5 w-fit">
+              <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wider select-none">File Path:</span>
+              <code className="text-[10px] font-mono font-semibold text-gray-600 bg-white/80 border border-gray-200/30 px-1.5 py-0.5 rounded shadow-sm select-all">
+                {filePath}
+              </code>
+            </div>
+          )}
         </div>
-        <button onClick={onClose} className="w-10 h-10 flex items-center justify-center text-gray-500 hover:text-white hover:bg-gray-900 rounded-xl transition-all"><FaXmark size={20} /></button>
+        <div className="p-5 bg-white rounded-xl border border-gray-100 shadow-sm flex items-center justify-center min-h-[100px] flex-1">
+          <div className="w-full">{preview}</div>
+        </div>
       </div>
 
-      {/* Search Bar */}
-      <div className="p-6 bg-orange-50/20 border-b border-orange-100 flex items-center gap-4">
-        <span className="text-sm font-bold text-gray-700 whitespace-nowrap">ค้นหาตาม</span>
-        <select
-          value={searchBy}
-          onChange={(e) => { setSearchBy(e.target.value); setSearchTerm(''); }}
-          className="px-4 py-2 bg-white border border-gray-200 rounded-xl text-sm font-bold text-gray-700 outline-none focus:ring-2 focus:ring-orange-500/20"
+      {/* Code Area */}
+      <div className="relative border-t border-gray-100">
+        <pre className="text-[11px] bg-[#0A0A0A] text-gray-300 p-4 font-mono overflow-x-auto leading-relaxed max-h-[220px] select-all">
+          {code}
+        </pre>
+        <button
+          onClick={handleCopy}
+          className="absolute top-3.5 right-3.5 px-2.5 py-1.5 bg-gray-800/80 hover:bg-gray-700/80 text-gray-400 hover:text-white rounded-lg transition-all flex items-center gap-1.5 text-[10px] font-semibold border border-gray-700/50 backdrop-blur-sm shadow-sm"
         >
-          <option value="name">ชื่อแบบรถ</option>
-          <option value="model">ชื่อรุ่น</option>
-        </select>
-        <div className="flex-1 relative">
-          <FaMagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
-          <input
-            value={searchTerm}
-            onChange={(e) => setSearchTerm(e.target.value)}
-            placeholder="พิมพ์คำค้นหา..."
-            className="w-full pl-11 pr-4 py-2.5 bg-white border border-orange-200 rounded-xl text-sm focus:ring-4 focus:ring-orange-500/10 outline-none"
-          />
-        </div>
-        <button className={`px-8 py-2.5 rounded-xl text-sm font-bold flex items-center gap-2 transition-all shadow-lg  ${searchTerm
-          ? 'bg-orange-500 text-white border-orange-500 shadow-orange-200'
-          : 'bg-white border-2 border-gray-200 text-gray-500 hover:bg-orange-500 hover:border-orange-500 hover:text-white shadow-none hover:shadow-orange-200'
-          }`}>
-          <FaMagnifyingGlass size={18} /> ค้นหา
+          {copied ? (
+            <>
+              <TbCheck className="text-emerald-500" size={12} />
+              <span className="text-emerald-500 font-bold">Copied!</span>
+            </>
+          ) : (
+            <>
+              <TbCopy size={12} />
+              <span>Copy Code</span>
+            </>
+          )}
         </button>
-      </div>
-
-      {/* Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-left">
-          <thead>
-            <tr className="bg-gray-50 text-[11px] font-bold text-gray-400 uppercase tracking-widest border-b border-gray-100">
-              <th className="px-6 py-4">ลำดับ</th>
-              <th className={`px-6 py-4 transition-colors ${searchBy === 'name' ? 'bg-orange-100 text-orange-700' : ''}`}>ชื่อแบบรถ</th>
-              <th className={`px-6 py-4 transition-colors ${searchBy === 'model' ? 'bg-orange-100 text-orange-700' : ''}`}>ชื่อรุ่น</th>
-              <th className="px-6 py-4">ชื่อยี่ห้อ</th>
-              <th className="px-6 py-4">รายละเอียด</th>
-              <th className="px-6 py-4">LIMIT ของแถม</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-50">
-            {filteredData.length > 0 ? filteredData.map((row) => (
-              <tr key={row.id} className="hover:bg-orange-50/50 cursor-pointer transition-all group">
-                <td className="px-6 py-4 text-sm text-gray-500 font-medium">{row.id}</td>
-                <td className={`px-6 py-4 text-sm font-bold transition-colors ${searchBy === 'name' ? 'bg-orange-50/40 text-orange-600' : 'text-gray-700'} group-hover:text-orange-600`}>{row.name}</td>
-                <td className={`px-6 py-4 text-sm font-bold transition-colors ${searchBy === 'model' ? 'bg-orange-50/40 text-orange-600' : 'text-gray-700'} group-hover:text-orange-600`}>{row.model}</td>
-                <td className="px-6 py-4 text-sm text-gray-600 font-medium">{row.brand}</td>
-                <td className="px-6 py-4 text-sm text-gray-500 font-medium">{row.desc}</td>
-                <td className="px-6 py-4 text-sm text-gray-500 font-bold">{row.limit}</td>
-              </tr>
-            )) : (
-              <tr>
-                <td colSpan={6} className="px-6 py-12 text-center text-sm text-gray-400 font-medium">ไม่พบข้อมูลที่ค้นหา</td>
-              </tr>
-            )}
-          </tbody>
-        </table>
-      </div>
-
-      {/* Footer */}
-      <div className="p-6 border-t border-gray-100 flex items-center justify-between">
-        <span className="text-xs text-gray-400 font-semibold">{filteredData.length} รายการ — ดับเบิลคลิกเพื่อเลือก</span>
-        <div className="flex gap-2">
-          <button onClick={onClose} className="px-6 py-2 text-sm font-bold text-gray-500 hover:bg-gray-100 rounded-xl transition-colors">ยกเลิก</button>
-          <button className="px-10 py-2.5 bg-orange-200 text-white rounded-xl text-sm font-bold cursor-not-allowed">ตกลง</button>
-        </div>
       </div>
     </div>
   );
 };
 
+// ─── MAIN COMPONENT ───────────────────────────────────────────────────────────
 const StockDesignStandardV4 = () => {
+  // ── Tab Management State ──
+  const [activeTab, setActiveTab] = useState<'theme' | 'navigation' | 'data' | 'inputs' | 'layouts'>('theme');
+
+  // ── States for playground interactive demos ──
+  const [activeBadgeStatus, setActiveBadgeStatus] = useState<string>('pending');
+  const activeSummaryColor = 'orange';
+  const activeSummaryValue = 45;
+
+  // Table State
+  const [dateFilterVal, setDateFilterVal] = useState<DateFilterValue>({
+    mode: 'range',
+    from: '',
+    to: '',
+  });
+  const [tableLoading, setTableLoading] = useState(false);
+
+  // Lookup State
   const [isLookupOpen, setIsLookupOpen] = useState(false);
-  const [showScrollTop, setShowScrollTop] = useState(false);
+  const [lookupValue, setLookupValue] = useState('');
 
-  // Scroll listener for "Back to Top" button
-  useEffect(() => {
-    const handleScroll = () => {
-      setShowScrollTop(window.scrollY > 400);
-    };
-    window.addEventListener('scroll', handleScroll);
-    return () => window.removeEventListener('scroll', handleScroll);
-  }, []);
+  // Plain Input State
+  const [plainInputValue, setPlainInputValue] = useState('');
+  const [plainInputError, setPlainInputError] = useState('');
 
-  const scrollToTop = () => {
-    window.scrollTo({ top: 0, behavior: 'smooth' });
+  // SegmentedControl State
+  const [segmentedValue, setSegmentedValue] = useState<string>('new');
+
+  // Lookup Mock Data
+  const lookupColumns = [
+    { key: 'code', label: 'รหัสสินค้า', width: '25%' },
+    { key: 'name', label: 'ชื่อรายการรถยนต์', width: '50%' },
+    { key: 'type', label: 'ประเภท', width: '25%', align: 'center' as const }
+  ];
+
+  const lookupData = [
+    { id: 1, code: 'WAVE-110I', name: 'Honda Wave 110i (2026)', type: 'รถใหม่' },
+    { id: 2, code: 'NMAX-155', name: 'Yamaha NMAX 155 (2025)', type: 'รถใหม่' },
+    { id: 3, code: 'Z400-ABS', name: 'Kawasaki Z400 Special Edition', type: 'มือสอง' },
+    { id: 4, code: 'SCOOPY-I', name: 'Honda Scoopy-i Club12', type: 'รถใหม่' },
+    { id: 5, code: 'VESPA-150', name: 'Vespa Sprint 150 ABS', type: 'มือสอง' },
+  ];
+
+  // Dummy Table Data
+  interface TableRow {
+    id: string;
+    docNo: string;
+    date: string;
+    item: string;
+    amount: string;
+    status: string;
+  }
+
+  const tableColumns = [
+    { header: 'เลขที่เอกสาร', key: 'docNo', sortable: true },
+    { header: 'วันที่บันทึก', key: 'date', sortable: true },
+    { header: 'รายการสินค้า', key: 'item', sortable: true },
+    { header: 'จำนวนเงิน', key: 'amount', sortable: true, align: 'right' as const },
+    {
+      header: 'สถานะ',
+      key: 'status',
+      sortable: true,
+      align: 'center' as const,
+      render: (row: TableRow) => <StatusBadge status={row.status} />
+    }
+  ];
+
+  const tableData: TableRow[] = [
+    { id: '1', docNo: 'RCV-2026-001', date: '2026-05-19', item: 'Honda Wave 110i (สีแดง-ดำ)', amount: '48,500.00', status: 'completed' },
+    { id: '2', docNo: 'RCV-2026-002', date: '2026-05-18', item: 'Yamaha NMAX 155 (สีเทา-ดำ)', amount: '92,900.00', status: 'pending' },
+    { id: '3', docNo: 'TRF-2026-015', date: '2026-05-17', item: 'Kawasaki Z400 (สีเขียว)', amount: '186,000.00', status: 'cancelled' },
+    { id: '4', docNo: 'RCV-2026-003', date: '2026-05-16', item: 'Vespa Sprint 150 (สีเหลือง)', amount: '135,000.00', status: 'approved' },
+    { id: '5', docNo: 'TRF-2026-016', date: '2026-05-15', item: 'Honda Scoopy-i (สีชมพู)', amount: '53,000.00', status: 'draft' }
+  ];
+
+  // Mock Navbar Data
+  const mockNavbarItems = [
+    { id: 'tab1', label: 'รับสินค้าเข้าสต็อก', icon: TbBuildingWarehouse, path: '#' },
+    { id: 'tab2', label: 'บันทึกต้นทุนสินค้ารับ', icon: TbCurrencyBaht, path: '#' },
+    { id: 'tab3', label: 'การโอนย้ายสต็อก', icon: TbArrowsTransferDown, path: '#' }
+  ];
+
+  const handleLookupSelect = (row: any) => {
+    setLookupValue(`${row.code} - ${row.name}`);
+    Alert.success('เลือกข้อมูลสำเร็จ', `คุณได้เลือก ${row.name} เรียบร้อยแล้ว`);
+  };
+
+  const simulateLoading = () => {
+    setTableLoading(true);
+    setTimeout(() => {
+      setTableLoading(false);
+    }, 1500);
   };
 
   return (
-    <>
-      {/* Lookup Modal Overlay - Use React Portal to break out of all stacking contexts */}
-      {isLookupOpen && createPortal(
-        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-gray-950/80 backdrop-blur-md   " onClick={() => setIsLookupOpen(false)} />
-          <div className="relative z-10  -95 ">
-            <LookupModalMockup onClose={() => setIsLookupOpen(false)} />
-          </div>
-        </div>,
-        document.body
-      )}
-
-      <div className="min-h-screen bg-gray-50/50 pb-20">
-        {/* Header — McLaren-inspired: black bar + orange accent */}
-        <div className="bg-gray-950 px-8 py-5 flex items-center justify-between sticky top-0 z-50 shadow-lg">
-          <div className="flex items-center gap-4">
-            <div className="w-1.5 h-10 bg-orange-500 rounded-full" />
-            <div>
-              <h1 className="text-2xl font-bold text-white tracking-tight">Sunshine V4 — Design Standard</h1>
-              <p className="text-sm text-gray-400 mt-0.5">Stock Module / New Theme Guideline</p>
-            </div>
-          </div>
-          <span className="px-4 py-1.5 bg-orange-500 text-white rounded-full text-xs font-bold uppercase tracking-widest">New Standard</span>
-        </div>
-
-        <div className="p-8 max-w-[1600px] mx-auto space-y-10 pb-20">
-
-          {/* ═══ THEME RATIO (McLaren-inspired) ═══ */}
-          <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
-            <SectionTitle icon={TbPalette} title="Theme Ratio (สัดส่วนสีธีม)" sub="แรงบันดาลใจจาก McLaren — ขาวสะอาด ส้มเด่น ดำหนักแน่น" />
-            <div className="flex h-20 rounded-xl overflow-hidden border border-gray-200 shadow-inner">
-              <div className="bg-white flex items-center justify-center text-base font-bold text-gray-300" style={{ width: '70%' }}>White 70%</div>
-              <div className="bg-orange-500 flex items-center justify-center text-base font-bold text-white" style={{ width: '20%' }}>Orange 20%</div>
-              <div className="bg-gray-950 flex items-center justify-center text-sm font-bold text-gray-400" style={{ width: '5%' }}>5%</div>
-              <div className="bg-gray-400 flex items-center justify-center text-sm font-bold text-white" style={{ width: '5%' }}>5%</div>
-            </div>
-            <div className="grid grid-cols-4 gap-4 mt-6">
-              <div className="text-center">
-                <div className="h-20 bg-white border-2 border-gray-200 rounded-xl mb-2 flex items-center justify-center"><span className="text-3xl font-bold text-gray-200">Aa</span></div>
-                <p className="text-sm font-bold text-gray-800">#FFFFFF</p><p className="text-xs text-gray-400">พื้นหลัก / Card / Content</p>
-              </div>
-              <div className="text-center">
-                <div className="h-20 bg-orange-500 rounded-xl mb-2 flex items-center justify-center"><span className="text-3xl font-bold text-white">Aa</span></div>
-                <p className="text-sm font-bold text-gray-800">#F97316</p><p className="text-xs text-gray-400">สีเน้น / ปุ่มหลัก / Accent</p>
-              </div>
-              <div className="text-center">
-                <div className="h-20 bg-gray-950 rounded-xl mb-2 flex items-center justify-center"><span className="text-3xl font-bold text-white">Aa</span></div>
-                <p className="text-sm font-bold text-gray-800">#0A0A0A</p><p className="text-xs text-gray-400">Header / หัวตาราง / Nav</p>
-              </div>
-              <div className="text-center">
-                <div className="h-20 bg-gray-400 rounded-xl mb-2 flex items-center justify-center"><span className="text-3xl font-bold text-white">Aa</span></div>
-                <p className="text-sm font-bold text-gray-800">#9CA3AF</p><p className="text-xs text-gray-400">ข้อความรอง / Subtext</p>
-              </div>
-            </div>
-          </section>
-
-          {/* ═══ TYPOGRAPHY — เหลือ 4 ระดับเท่านั้น ═══ */}
-          <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
-            <SectionTitle icon={TbTypography} title="Typography (มาตรฐานตัวอักษร)" sub="ใช้ font-family: Kanit / เหลือ 4 ระดับเท่านั้น" />
-            <div className="space-y-6">
-              {[
-                { cls: 'text-2xl font-bold text-gray-900 tracking-tight', label: 'text-2xl font-bold', desc: 'หัวข้อใหญ่หลัก (Page Title / Dashboard)' },
-                { cls: 'text-xl font-semibold text-gray-900 tracking-tight', label: 'text-xl font-semibold', desc: 'หัวข้อรองลงมา (Section Title)' },
-                { cls: 'text-base font-semibold text-gray-800', label: 'text-base font-semibold', desc: 'ข้อความทั่วไป (Label / Card / ปุ่ม)' },
-                { cls: 'text-sm font-semibold text-gray-700', label: 'text-sm font-semibold', desc: 'ข้อความเฉพาะในตาราง (Table Cell / Subtext)' },
-              ].map((t, i) => (
-                <div key={i} className="flex items-center justify-between border-b border-gray-100 pb-4">
-                  <p className={t.cls}>{t.desc}</p>
-                  <span className="text-xs  text-orange-500 bg-orange-50 px-3 py-1.5 rounded-lg shrink-0 ml-6 border border-orange-100">{t.label}</span>
-                </div>
-              ))}
-            </div>
-          </section>
-
-          {/* ═══ ICONS CATALOG ═══ */}
-          <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
-            <SectionTitle icon={TbIcons} title="Icons Catalog (ไอคอนที่ใช้ในระบบ)" sub="รายการไอคอนที่ถูกเรียกใช้งาน พร้อมหมวดหมู่" />
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-              {/* react-icons/fa6 */}
-              <div>
-                <h3 className="text-sm font-bold text-gray-900 mb-6 pb-2 border-b border-gray-100">react-icons/fa6 (FontAwesome 6)</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-                  {[
-                    { icon: FaFloppyDisk, label: 'FaFloppyDisk', desc: 'ปุ่มบันทึก' },
-                    { icon: FaArrowLeft, label: 'FaArrowLeft', desc: 'ปุ่มกลับ' },
-                    { icon: FaPlus, label: 'FaPlus', desc: 'ปุ่มเพิ่ม' },
-                    { icon: FaXmark, label: 'FaXmark', desc: 'ยกเลิกตัวกรอง' },
-                    { icon: FaListUl, label: 'FaListUl', desc: 'หัวตารางประวัติ' },
-                  ].map((item, i) => (
-                    <div key={i} className="flex items-center gap-3">
-                      <div className="w-10 h-10 flex items-center justify-center bg-gray-50 rounded-lg text-gray-600 border border-gray-100">
-                        <item.icon size={16} />
-                      </div>
-                      <div className="flex items-baseline gap-1.5">
-                        <span className="text-[13px] font-semibold text-gray-700">{item.label}</span>
-                        <span className="text-[11px] text-gray-400">({item.desc})</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-
-              {/* react-icons/tb */}
-              <div>
-                <h3 className="text-sm font-bold text-gray-900 mb-6 pb-2 border-b border-gray-100">react-icons/tb (Tabler Icons)</h3>
-                <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-8 gap-y-4">
-                  {[
-                    { icon: TbBuildingWarehouse, label: 'TbBuildingWarehouse', desc: 'Receive' },
-                    { icon: TbCurrencyBaht, label: 'TbCurrencyBaht', desc: 'Cost' },
-                    { icon: TbArrowBackUp, label: 'TbArrowBackUp', desc: 'Recall' },
-                    { icon: TbArrowsTransferDown, label: 'TbArrowsTransferDown', desc: 'Transfer' },
-                    { icon: TbFileDescription, label: 'TbFileDescription', desc: 'Tab รถ' },
-                    { icon: TbReceiptTax, label: 'TbReceiptTax', desc: 'ภาษี' },
-                    { icon: TbUserCircle, label: 'TbUserCircle', desc: 'ผู้บันทึก' },
-                    { icon: TbCalendarSearch, label: 'TbCalendarSearch', desc: 'วันที่' },
-                    { icon: TbCircleCheckFilled, label: 'TbCircleCheckFilled', desc: 'เลือก' },
-                    { icon: FaMagnifyingGlass, label: 'FaMagnifyingGlass', desc: 'Inquiry' },
-                    { icon: TbFolder, label: 'TbFolder', desc: 'lookup' },
-                  ].map((item, i) => (
-                    <div key={i} className="flex items-center gap-3">
-                      <div className="w-10 h-10 flex items-center justify-center bg-blue-50/50 rounded-lg text-blue-600 border border-blue-100">
-                        <item.icon size={18} />
-                      </div>
-                      <div className="flex items-baseline gap-1.5">
-                        <span className="text-[13px] font-semibold text-gray-700">{item.label}</span>
-                        <span className="text-[11px] text-gray-400">({item.desc})</span>
-                      </div>
-                    </div>
-                  ))}
-                </div>
-              </div>
-            </div>
-
-            <div className="mt-8 p-4 bg-orange-50/30 rounded-xl border border-dashed border-orange-200">
-              <p className="text-xs text-orange-600 text-center font-medium italic">
-                "ไอคอนทั้งหมดในระบบจะถูกคุมโทนให้เป็นสีเทาเป็นค่าเริ่มต้น และจะเปลี่ยนสีตามบริบทของ Card หรือปุ่มที่ใช้งาน"
-              </p>
-            </div>
-          </section>
-
-          {/* ═══ QUICK ACTIONS ═══ */}
-          <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
-            <SectionTitle icon={TbGridDots} title="Quick Actions (ทางลัด V4)" sub="ใช้โทนสีส้ม (Orange V4) คุมโทนทั้งชุด" />
-            <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
-              <QuickActionCard icon={TbBuildingWarehouse} title="รับรถเข้าสต็อก" desc="บันทึกรายการรถใหม่เข้าสาขา" />
-              <QuickActionCard icon={TbArrowsLeftRight} title="โอนรถไปสาขา" desc="จัดการย้ายสต็อกระหว่างสาขา" />
-              <QuickActionCard icon={TbReceipt} title="บันทึกต้นทุนรถ" desc="ลงรายละเอียดราคาทุนและค่าจ้าง" />
-              <QuickActionCard icon={TbHistory} title="คืนรถ HQ" desc="ทำรายการส่งรถกลับสำนักงานใหญ่" />
-            </div>
-            <CodeBlock text="border-2 border-orange-100 bg-white hover:border-orange-500 hover:shadow-xl p-6 rounded-2xl" />
-          </section>
-
-          {/* ═══ BUTTONS ═══ */}
-          <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
-            <SectionTitle icon={TbHandClick} title="Buttons (มาตรฐานปุ่ม V4)" sub="ทุกปุ่มคุมโทนส้ม-ขาว-ดำ / ปุ่ม Danger ใช้แดงได้" />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              {/* Primary */}
-              <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
-                <p className="text-xs font-bold text-gray-500 mb-3">Primary (บันทึก / Action หลัก)</p>
-                <button className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all  shadow-lg shadow-orange-200/50">
-                  <FaFloppyDisk className="w-4 h-4" /> บันทึกข้อมูล
-                </button>
-                <CodeBlock text="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-orange-200/50" />
-              </div>
-              {/* Secondary */}
-              <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
-                <p className="text-xs font-bold text-gray-500 mb-3">Secondary (เริ่มใหม่ / สอบถาม)</p>
-                <div className="flex gap-3">
-                  <button className="px-5 py-2 border-2 border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-sm font-bold text-orange-600 flex items-center gap-2 transition-all ">
-                    <FaPlus size={12} /> เริ่มรายการใหม่
-                  </button>
-                  <button className="px-5 py-2 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all ">
-                    <FaMagnifyingGlass size={16} /> สอบถาม
-                  </button>
-                </div>
-                <CodeBlock text="border-2 border-orange-200 rounded-xl bg-orange-50 text-sm font-bold text-orange-600" />
-              </div>
-              {/* Danger */}
-              <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
-                <p className="text-xs font-bold text-gray-500 mb-3">Danger (ยกเลิก / ลบ)</p>
-                <button className="px-6 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-xl text-sm font-bold transition-all ">
-                  ยกเลิกรายการ
-                </button>
-                <CodeBlock text="px-6 py-2.5 bg-red-500 hover:bg-red-600 text-white rounded-xl text-sm font-bold" />
-              </div>
-              {/* Ghost / Back */}
-              <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
-                <p className="text-xs font-bold text-gray-500 mb-3">Ghost (ออก / กลับ)</p>
-                <div className="flex gap-3">
-                  <button className="p-2.5 bg-gray-100 hover:bg-gray-200 text-gray-600 rounded-xl transition-all "><FaArrowLeft size={16} /></button>
-                </div>
-                <CodeBlock text="border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600" />
-              </div>
-            </div>
-          </section>
-
-          {/* ═══ FORM COMPONENTS ═══ */}
-          <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
-            <SectionTitle icon={TbInputSearch} title="Forms (คอมโพเนนต์ฟอร์ม)" sub="Input / Select / Focus state สีส้ม" />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-              <div className="space-y-4">
-                <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-1.5 block">รหัสรถ / รหัสสินค้า</label>
-                  <input type="text" placeholder="ระบุรหัสสินค้า..." className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all" />
-                </div>
-                <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-1.5 block">คลังสินค้า</label>
-                  <select className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all">
-                    <option>เลือกคลังสินค้า...</option>
-                    <option>คลังกลาง</option>
-                    <option>คลังสาขา A</option>
-                  </select>
-                </div>
-              </div>
-              <div className="p-6 bg-orange-50/30 rounded-2xl border border-orange-100 border-dashed flex flex-col justify-center">
-                <p className="text-sm font-bold text-orange-600 mb-2">Focus State Guideline:</p>
-                <ul className="text-xs text-orange-500 space-y-1 font-medium list-disc pl-4">
-                  <li>Border เปลี่ยนจาก gray-200 เป็น <span className="font-bold underline">orange-500</span></li>
-                  <li>เพิ่ม Ring <span className="font-bold underline">ring-orange-500/20</span> เพื่อความนุ่มนวล</li>
-                  <li>Transition: <span className="font-bold underline">all 0.2s</span></li>
-                </ul>
-              </div>
-            </div>
-          </section>
-
-          {/* ═══ STATUS BADGES ═══ */}
-          <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
-            <SectionTitle icon={TbTags} title="Status Badges (มาตรฐานป้ายสถานะ V4)" sub="ขนาดเดียว: px-3 py-1 text-xs font-bold rounded-full / สีตามความหมาย" />
-            <div className="space-y-6">
-              {/* Document Status */}
-              <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
-                <p className="text-sm font-bold text-gray-700 mb-3">สถานะเอกสาร (Document Status)</p>
-                <div className="flex flex-wrap gap-3">
-                  <span className="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-xs font-bold border border-emerald-200">✓ อนุมัติแล้ว / สำเร็จ</span>
-                  <span className="px-3 py-1 bg-amber-50 text-amber-600 rounded-full text-xs font-bold border border-amber-200">◷ รอดำเนินการ</span>
-                  <span className="px-3 py-1 bg-red-50 text-red-500 rounded-full text-xs font-bold border border-red-200">✕ ยกเลิก</span>
-                  <span className="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-xs font-bold border border-blue-200">↗ โอนแล้ว</span>
-                </div>
-              </div>
-              {/* Vehicle Status */}
-              <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
-                <p className="text-sm font-bold text-gray-700 mb-3">สถานะรถ (Vehicle / Stock Status)</p>
-                <div className="flex flex-wrap gap-3">
-                  <span className="px-2.5 py-1 bg-emerald-600 text-white rounded text-[11px] font-bold shadow-sm">รถใหม่</span>
-                  <span className="px-2.5 py-1 bg-slate-500 text-white rounded text-[11px] font-bold shadow-sm">มือสอง</span>
-                  <span className="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-xs font-bold border border-emerald-200">พร้อมขาย</span>
-                  <span className="px-3 py-1 bg-cyan-50 text-cyan-600 rounded-full text-xs font-bold border border-cyan-200">ในสต็อก</span>
-                  <span className="px-3 py-1 bg-indigo-50 text-indigo-600 rounded-full text-xs font-bold border border-indigo-200">จอง</span>
-                  <span className="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-xs font-bold border border-blue-200">ขายแล้ว</span>
-                  <span className="px-3 py-1 bg-orange-50 text-orange-600 rounded-full text-xs font-bold border border-orange-200">รับเทิร์น</span>
-                  <span className="px-3 py-1 bg-purple-50 text-purple-600 rounded-full text-xs font-bold border border-purple-200">ประมูล</span>
-                </div>
-              </div>
-              {/* Aging */}
-              <div className="p-4 bg-gray-50 rounded-xl border border-gray-100">
-                <p className="text-sm font-bold text-gray-700 mb-3">อายุสต็อก (Stock Aging)</p>
-                <div className="flex flex-wrap gap-3">
-                  <span className="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-xs font-bold border border-emerald-200">45 วัน (ปกติ)</span>
-                  <span className="px-3 py-1 bg-amber-50 text-amber-600 rounded-full text-xs font-bold border border-amber-200">120 วัน (เตือน)</span>
-                  <span className="px-3 py-1 bg-red-50 text-red-500 rounded-full text-xs font-bold border border-red-200">200 วัน (วิกฤต)</span>
-                </div>
-              </div>
-            </div>
-            <CodeBlock text="ทุก Badge ใช้: px-3 py-1 rounded-full text-xs font-bold border — เปลี่ยนเฉพาะชุดสี (bg-xxx-50 text-xxx-600 border-xxx-200)" />
-          </section>
-
-          {/* ═══ TABLE ═══ */}
-          <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
-            <SectionTitle icon={TbTable} title="Table Style (มาตรฐานตาราง V4)" sub="หัวตารางสีส้มเข้ม / Row hover สีส้มอ่อน" />
-            <div className="rounded-xl overflow-hidden border border-gray-200 shadow-sm">
-              <div className="bg-gray-950 px-6 py-3.5 flex items-center justify-between">
-                <div className="flex items-center gap-3">
-                  <div className="w-1 h-5 bg-orange-500 rounded-full" />
-                  <h3 className="text-white font-bold text-sm uppercase tracking-widest">รายการสินค้า / Stock Items</h3>
-                </div>
-                <span className="text-white text-xs font-bold">3 รายการ</span>
-              </div>
-              <table className="w-full text-left">
-                <thead>
-                  <tr className="bg-gray-50 text-xs font-bold text-gray-400 uppercase tracking-widest border-b border-orange-100">
-                    <th className="px-6 py-3">รหัส</th><th className="px-6 py-3">รายการ</th><th className="px-6 py-3">คลัง</th><th className="px-6 py-3 text-center">สถานะ</th>
-                  </tr>
-                </thead>
-                <tbody className="divide-y divide-gray-50">
-                  <tr className="hover:bg-orange-50/40 transition-all cursor-pointer">
-                    <td className="px-6 py-3 text-sm font-bold text-orange-600">RCV-001</td>
-                    <td className="px-6 py-3 text-sm text-gray-700 font-medium">Honda Wave 110i</td>
-                    <td className="px-6 py-3 text-sm text-gray-500">คลังกลาง</td>
-                    <td className="px-6 py-3 text-center"><span className="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-xs font-bold border border-emerald-200">พร้อมขาย</span></td>
-                  </tr>
-                  <tr className="hover:bg-orange-50/40 transition-all cursor-pointer">
-                    <td className="px-6 py-3 text-sm font-bold text-orange-600">RCV-002</td>
-                    <td className="px-6 py-3 text-sm text-gray-700 font-medium">Yamaha NMAX</td>
-                    <td className="px-6 py-3 text-sm text-gray-500">คลังสาขา A</td>
-                    <td className="px-6 py-3 text-center"><span className="px-3 py-1 bg-amber-50 text-amber-600 rounded-full text-xs font-bold border border-amber-200">รอดำเนินการ</span></td>
-                  </tr>
-                  <tr className="hover:bg-orange-50/40 transition-all cursor-pointer bg-orange-50/20">
-                    <td className="px-6 py-3 text-sm font-bold text-orange-600">RCV-003</td>
-                    <td className="px-6 py-3 text-sm text-gray-700 font-medium">Kawasaki Z400</td>
-                    <td className="px-6 py-3 text-sm text-gray-500">คลังกลาง</td>
-                    <td className="px-6 py-3 text-center"><span className="px-3 py-1 bg-red-50 text-red-500 rounded-full text-xs font-bold border border-red-200">ยกเลิก</span></td>
-                  </tr>
-                </tbody>
-              </table>
-              <div className="bg-white px-6 py-4 border-t border-gray-100 flex items-center justify-between">
-                <div className="flex items-center gap-2 text-sm text-gray-500 font-medium">
-                  <span>แสดง</span>
-                  <select className="px-2 py-1 border border-gray-200 rounded-lg focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 bg-white transition-all">
-                    <option>10</option>
-                    <option>20</option>
-                    <option>50</option>
-                  </select>
-                  <span>รายการ</span>
-                  <span className="ml-4 text-gray-400">แสดง 1-3 จาก 3 รายการ</span>
-                </div>
-
-                <div className="flex items-center gap-1">
-                  <button className="p-2 text-gray-300 hover:text-orange-500 transition-all "><TbChevronLeft size={20} /></button>
-                  <button className="w-9 h-9 bg-orange-500 text-white rounded-xl font-bold shadow-lg shadow-orange-200 flex items-center justify-center transition-all hover:bg-orange-600">1</button>
-                  <button className="p-2 text-gray-300 hover:text-orange-500 transition-all "><TbChevronRight size={20} /></button>
-                </div>
-              </div>
-              <CodeBlock text="Header: bg-gray-950 / Row Hover: hover:bg-orange-50/40 / Active Page: bg-orange-500 rounded-xl" />
-            </div>
-          </section>
-
-          {/* ═══ LOOKUP & MODALS ═══ */}
-          <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
-            <SectionTitle icon={TbFolder} title="Lookup & Modals (ระบบค้นหาข้อมูล)" sub="หัวป๊อปอัพสีดำ เส้นส้ม / ตารางค้นหาใช้มาตรฐานเดียวกับหน้าหลัก" />
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-8">
-              {/* Lookup Input Field */}
-              <div className="space-y-4">
-                <p className="text-sm font-bold text-gray-700">Lookup Input Field (แบบต่อกัน)</p>
-                <div className="relative group">
-                  <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 block px-1">เลือกแบบ / Type Selection</label>
-                  <div className="flex">
-                    <input onClick={() => setIsLookupOpen(true)} readOnly placeholder="เลือกแบบ..." className="flex-1 px-4 py-2.5 bg-white border border-gray-200 rounded-l-xl text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all cursor-pointer" />
-                    <button onClick={() => setIsLookupOpen(true)} className="px-5 bg-orange-500 text-white rounded-r-xl hover:bg-orange-600 transition-all  flex items-center justify-center border border-orange-500">
-                      <TbFolder size={20} />
-                    </button>
-                  </div>
-                </div>
-                <CodeBlock text="Input: rounded-l-xl / Button: bg-orange-500 rounded-r-xl border-orange-500" />
-
-                <div className="pt-4 border-t border-gray-100 mt-6">
-                  <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">Modal Implementation Reference</p>
-                  <div className="space-y-3">
-                    <div>
-                      <p className="text-[11px] font-bold text-gray-600 mb-1">1. Modal Header (McLaren Style)</p>
-                      <CodeBlock text="Header: bg-gray-950 border-b-2 border-orange-500 / Title: text-white font-bold" />
-                    </div>
-                    <div>
-                      <p className="text-[11px] font-bold text-gray-600 mb-1">2. Search Selection Highlight</p>
-                      <CodeBlock text="Active Column Header: bg-orange-100 text-orange-700 / Active Cells: bg-orange-50/40 text-orange-600" />
-                    </div>
-                    <div>
-                      <p className="text-[11px] font-bold text-gray-600 mb-1">3. Interaction</p>
-                      <CodeBlock text="Row Hover: hover:bg-orange-50/50 / Selection: Double click to select" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Modal uiup */}
-              <div className="space-y-4">
-                <p className="text-sm font-bold text-gray-700">Lookup Modal Style (Interactive)</p>
-                <LookupModalMockup />
-                <div className="mt-4">
-                  <CodeBlock text="Search Focus: ring-orange-500/10 / Active Column: bg-orange-100 text-orange-700" />
-                </div>
-              </div>
-            </div>
-          </section>
-
-          {/* ═══ SWEETALERT ═══ */}
-          <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
-            <SectionTitle icon={TbAlertCircle} title="SweetAlert V4 (การแจ้งเตือน)" sub="สี confirmButton เปลี่ยนเป็นส้มเป็นหลัก" />
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-3">
-              <button onClick={() => Alert.success('บันทึกสำเร็จ', 'ข้อมูลถูกจัดเก็บแล้ว')} className="py-3 bg-emerald-50 border border-emerald-200 text-emerald-600 rounded-xl font-bold text-sm hover:bg-emerald-100 transition-colors">Success</button>
-              <button onClick={() => Alert.error('ผิดพลาด', 'ไม่สามารถบันทึกได้')} className="py-3 bg-red-50 border border-red-200 text-red-500 rounded-xl font-bold text-sm hover:bg-red-100 transition-colors">Error</button>
-              <button onClick={() => Alert.warning('แจ้งเตือน', 'ตรวจสอบข้อมูลอีกครั้ง')} className="py-3 bg-amber-50 border border-amber-200 text-amber-600 rounded-xl font-bold text-sm hover:bg-amber-100 transition-colors">Warning</button>
-              <button onClick={() => Alert.info('ข้อมูล', 'ระบบรีเซ็ตทุก 24.00 น.')} className="py-3 bg-blue-50 border border-blue-200 text-blue-600 rounded-xl font-bold text-sm hover:bg-blue-100 transition-colors">Info</button>
-              <button onClick={() => Alert.confirmDelete('ต้องการลบใช่หรือไม่').then(r => { if (r.isConfirmed) Alert.success('ลบแล้ว'); })} className="py-3 bg-orange-50 border border-orange-200 text-orange-600 rounded-xl font-bold text-sm hover:bg-orange-100 transition-colors">Confirm</button>
-            </div>
-            <div className="mt-4 p-4 bg-gray-900 rounded-xl">
-              <pre className="text-orange-400 text-xs overflow-x-auto">{`// V4 SweetAlert Colors (ควรอัปเดตใน sweetalert.ts)
-const COLORS = {
-  primary: '#f97316',  // orange-500
-  success: '#10b981',  // emerald-500
-  error:   '#ef4444',  // red-500
-  warning: '#f59e0b',  // amber-500
-  info:    '#3b82f6',  // blue-500
-};`}</pre>
-            </div>
-          </section>
-
-          {/* ═══ EXTRA COMPONENTS (V4 Implementation) ═══ */}
-          <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8">
-            <SectionTitle icon={TbGridDots} title="Extra Components (ส่วนประกอบเพิ่มเติม)" sub="ตัวอย่างสถานะว่าง, การโหลดข้อมูล และระบบ Tab มาตรฐาน V4" />
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
-              {/* Empty State & Loading */}
-              <div className="space-y-10">
-                {/* Empty State */}
-                <div className="space-y-4">
-                  <p className="text-sm font-bold text-gray-700">1. Empty State (เมื่อไม่มีข้อมูล)</p>
-                  <div className="bg-white rounded-[2rem] border border-gray-100 p-2 shadow-sm">
-                    <EmptyState
-                      onAction={() => Alert.info('Action Triggered')}
-                      description="ขณะนี้ยังไม่มีข้อมูลในรายการที่คุณเรียกดู กรุณาเพิ่มรายการใหม่เพื่อเริ่มต้นใช้งานในส่วนนี้"
-                    />
-                  </div>
-                  <CodeBlock text="<EmptyState onAction={handleNew} description='...' />" />
-                </div>
-
-                {/* Loading Skeleton */}
-                <div className="space-y-4">
-                  <p className="text-sm font-bold text-gray-700">2. Loading Skeleton (สถานะโหลดข้อมูล)</p>
-                  <div className="bg-white border border-gray-100 rounded-3xl p-8 space-y-6 shadow-sm overflow-hidden">
-                    <div className="flex items-center gap-4">
-                      <Skeleton className="w-16 h-16 rounded-2xl" />
-                      <div className="space-y-3 flex-1">
-                        <Skeleton className="h-5 w-1/3" />
-                        <Skeleton className="h-4 w-1/2" />
-                      </div>
-                    </div>
-                    <div className="space-y-4">
-                      <TableSkeleton rows={3} cols={4} />
-                    </div>
-                  </div>
-                  <CodeBlock text="<DashboardSkeleton /> | <TableSkeleton /> | <Skeleton />" />
-                </div>
-
-                {/* Back to Top */}
-                <div className="space-y-4">
-                  <p className="text-sm font-bold text-gray-700">3. Back to Top Button (ปุ่มนำทางขึ้นด้านบน)</p>
-                  <div className="flex items-center gap-6 p-6 bg-gray-50 rounded-2xl border border-gray-100">
-                    <div className="w-12 h-12 bg-orange-500 text-white rounded-xl shadow-lg flex items-center justify-center">
-                      <TbChevronUp size={24} />
-                    </div>
-                    <div className="flex-1">
-                      <p className="text-[13px] font-bold text-gray-700 mb-1">Scroll to Top Logic</p>
-                      <p className="text-[11px] text-gray-400">แสดงเมื่อ Scroll เกิน 400px / ใช้ smooth behavior</p>
-                      <CodeBlock text="fixed bottom-8 right-8 bg-orange-500 rounded-2xl  transition-all" />
-                    </div>
-                  </div>
-                </div>
-              </div>
-
-              {/* Tabs System */}
-              <div className="space-y-8">
-                <p className="text-sm font-bold text-gray-700">4. V4 Tabs System (ระบบแท็บ)</p>
-
-                {/* Visual Tab uiup */}
-                <div className="bg-white border border-gray-100 rounded-2xl p-2 shadow-sm">
-                  <div className="flex items-center gap-2 border-b border-gray-100 px-4">
-                    <button className="px-6 py-4 text-sm font-bold text-orange-600 border-b-2 border-orange-500 relative -mb-[2px] transition-all">
-                      ข้อมูลรถยนต์
-                    </button>
-                    <button className="px-6 py-4 text-sm font-semibold text-gray-400 hover:text-gray-600 border-b-2 border-transparent transition-all">
-                      ประวัติการโอน
-                    </button>
-                    <button className="px-6 py-4 text-sm font-semibold text-gray-400 hover:text-gray-600 border-b-2 border-transparent transition-all">
-                      เอกสารแนบ
-                      <span className="ml-2 px-1.5 py-0.5 bg-gray-100 text-gray-500 rounded text-[10px]">3</span>
-                    </button>
-                  </div>
-                  <div className="p-8">
-                    <div className="h-32 bg-gray-50/50 border border-dashed border-gray-200 rounded-xl flex items-center justify-center">
-                      <p className="text-sm text-gray-400 font-medium italic">Content Area for Active Tab</p>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="bg-orange-50/40 border border-orange-100 rounded-2xl p-6">
-                  <p className="text-sm font-bold text-orange-600 mb-3">Tab Rules:</p>
-                  <ul className="space-y-2">
-                    <li className="flex items-start gap-2 text-xs text-orange-700 font-medium">
-                      <div className="w-1.5 h-1.5 rounded-full bg-orange-400 mt-1" />
-                      Active: text-orange-600 / border-b-2 border-orange-500 / font-bold
-                    </li>
-                    <li className="flex items-start gap-2 text-xs text-orange-700 font-medium">
-                      <div className="w-1.5 h-1.5 rounded-full bg-orange-400 mt-1" />
-                      Inactive: text-gray-400 / font-semibold / hover:text-gray-600
-                    </li>
-                    <li className="flex items-start gap-2 text-xs text-orange-700 font-medium">
-                      <div className="w-1.5 h-1.5 rounded-full bg-orange-400 mt-1" />
-                      Badge: bg-gray-100 text-gray-500 rounded text-[10px]
-                    </li>
-                  </ul>
-                </div>
-              </div>
-            </div>
-          </section>
-
+    <div className="min-h-screen bg-gray-50 pb-20">
+      {/* ── Page Header ── */}
+      <div className="bg-white border-b border-gray-200">
+        <div className="max-w-[1600px] mx-auto px-6 py-1">
+          <PageHeader
+            title="คู่มือมาตรฐานการออกแบบ V4 (Style Guide)"
+            breadcrumbs={[
+              { label: 'แดชบอร์ดข้อมูล' },
+              { label: 'คู่มือระบบดีไซน์ V4', active: true },
+            ]}
+          />
         </div>
       </div>
 
-      {/* ═══ NAVIGATION BUTTONS ═══ */}
-      {showScrollTop && (
-        <button
-          onClick={scrollToTop}
-          className="fixed bottom-8 right-8 w-14 h-14 bg-orange-500 text-white rounded-2xl shadow-2xl flex items-center justify-center hover:bg-orange-600 transition-all   z-[90] group overflow-hidden"
-          title="Back to Top"
-        >
-          <div className="absolute inset-0 bg-white/20 translate-y-full group-hover:translate-y-0 transition-transform " />
-          <TbChevronUp size={28} className="relative z-10" />
-        </button>
-      )}
-    </>
+      <div className="max-w-[1600px] mx-auto px-6 py-8 space-y-8">
+
+        {/* ── Sub Navigation Tabs (Unified System Selector) ── */}
+        <div className="flex items-center justify-center">
+          <div className="bg-white border border-gray-200 rounded-xl p-1 shadow-sm flex items-center gap-1 max-w-full overflow-x-auto scrollbar-none">
+            <button
+              onClick={() => setActiveTab('theme')}
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap outline-none
+                ${activeTab === 'theme' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'}`}
+            >
+              <TbPalette size={15} />
+              ระบบชุดสีและฟอนต์ (Theme & Text)
+            </button>
+            <button
+              onClick={() => setActiveTab('navigation')}
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap outline-none
+                ${activeTab === 'navigation' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'}`}
+            >
+              <TbLayoutNavbar size={15} />
+              เครื่องมือนำทาง (Navigation)
+            </button>
+            <button
+              onClick={() => setActiveTab('data')}
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap outline-none
+                ${activeTab === 'data' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'}`}
+            >
+              <TbTable size={15} />
+              แสดงผลข้อมูล (Data & Cards)
+            </button>
+            <button
+              onClick={() => setActiveTab('inputs')}
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap outline-none
+                ${activeTab === 'inputs' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'}`}
+            >
+              <TbAdjustments size={15} />
+              รับข้อมูลและโหลด (Inputs & Loaders)
+            </button>
+            <button
+              onClick={() => setActiveTab('layouts')}
+              className={`flex items-center gap-2 px-5 py-2.5 rounded-lg text-xs font-bold transition-all whitespace-nowrap outline-none
+                ${activeTab === 'layouts' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-500 hover:bg-gray-50 hover:text-gray-900'}`}
+            >
+              <TbGridDots size={15} />
+              โครงสร้างฟอร์ม (Form Layouts)
+            </button>
+          </div>
+        </div>
+
+        {/* ── TAB CONTENT ── */}
+
+        {/* TAB 1: Core System & Styles */}
+        {activeTab === 'theme' && (
+          <div className="space-y-8 animate-fadeIn">
+            {/* Theme Ratio System */}
+            <section className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-6">
+              <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
+                <div className="p-2.5 bg-orange-50 text-orange-500 rounded-lg border border-orange-100">
+                  <TbPalette size={20} />
+                </div>
+                <div>
+                  <SectionTitle>Theme Ratio System (สัดส่วนสีหลัก 70/20/5/5)</SectionTitle>
+                  <BodyText className="text-gray-400 font-medium text-xs mt-0.5">การจับคู่สีเพื่อสร้าง UI ที่ดูคลีนพรีเมียม สไตล์สปอร์ตโฉบเฉี่ยว (McLaren System)</BodyText>
+                </div>
+              </div>
+
+              <div className="space-y-4">
+                <div className="flex h-12 rounded-xl overflow-hidden border border-gray-200 shadow-inner text-[10px] font-bold font-mono">
+                  <div className="bg-white flex items-center justify-center text-gray-400 border-r border-gray-100" style={{ width: '70%' }}>
+                    WHITE 70% (พื้นหลัก / Content)
+                  </div>
+                  <div className="bg-orange-500 flex items-center justify-center text-white" style={{ width: '20%' }}>
+                    ORANGE 20% (Accent)
+                  </div>
+                  <div className="bg-gray-950 flex items-center justify-center text-gray-400" style={{ width: '5%' }}>
+                    BLACK 5%
+                  </div>
+                  <div className="bg-gray-400 flex items-center justify-center text-white" style={{ width: '5%' }}>
+                    GRAY 5%
+                  </div>
+                </div>
+
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4 pt-2">
+                  <div className="p-4 bg-white border border-gray-200 rounded-xl flex items-center gap-3">
+                    <div className="h-10 w-10 bg-white border-2 border-gray-100 rounded-lg flex items-center justify-center font-bold text-gray-300 text-sm">Aa</div>
+                    <div>
+                      <BodyText className="text-gray-900 font-semibold text-xs">#FFFFFF (Pure White)</BodyText>
+                      <BodyText className="text-gray-400 text-[10px] font-medium">การ์ด / ตาราง / คอนเทนต์หลัก</BodyText>
+                    </div>
+                  </div>
+                  <div className="p-4 bg-white border border-gray-200 rounded-xl flex items-center gap-3">
+                    <div className="h-10 w-10 bg-orange-500 rounded-lg flex items-center justify-center font-bold text-white text-sm">Aa</div>
+                    <div>
+                      <BodyText className="text-gray-900 font-semibold text-xs">#F97316 (Kinetic Orange)</BodyText>
+                      <BodyText className="text-gray-400 text-[10px] font-medium">ปุ่มหลัก / สถานะ active / ไฮไลท์</BodyText>
+                    </div>
+                  </div>
+                  <div className="p-4 bg-white border border-gray-200 rounded-xl flex items-center gap-3">
+                    <div className="h-10 w-10 bg-gray-950 rounded-lg flex items-center justify-center font-bold text-white text-sm">Aa</div>
+                    <div>
+                      <BodyText className="text-gray-900 font-semibold text-xs">#0A0A0A (Deep Black)</BodyText>
+                      <BodyText className="text-gray-400 text-[10px] font-medium">แถบหัวตาราง / หัวมุม Navbar ย่อย</BodyText>
+                    </div>
+                  </div>
+                  <div className="p-4 bg-white border border-gray-200 rounded-xl flex items-center gap-3">
+                    <div className="h-10 w-10 bg-gray-400 rounded-lg flex items-center justify-center font-bold text-white text-sm">Aa</div>
+                    <div>
+                      <BodyText className="text-gray-900 font-semibold text-xs">#9CA3AF (Neutral Grey)</BodyText>
+                      <BodyText className="text-gray-400 text-[10px] font-medium">ข้อความรอง / เส้นแบ่งขอบ / ตัวคั่น</BodyText>
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </section>
+
+            {/* Typography System */}
+            <div className="grid grid-cols-1 gap-6">
+              <CodePlayground
+                title="Typography System (ระบบการจัดวางข้อความ)"
+                filePath="src/components/Typography.tsx"
+                description="มาตรฐานการใช้ฟอนต์และสไตล์ตัวอักษร 3 ระดับเพื่อความเป็นระเบียบเรียบร้อยในระบบ"
+                preview={
+                  <div className="space-y-4 text-left w-full">
+                    <div className="border-b border-gray-100 pb-3">
+                      <PageTitle>นี่คือ PageTitle สำหรับหัวข้อหน้าจอ (24px)</PageTitle>
+                    </div>
+                    <div className="border-b border-gray-100 pb-3">
+                      <SectionTitle>นี่คือ SectionTitle สำหรับหัวข้อการ์ดหรือส่วนตาราง (20px)</SectionTitle>
+                    </div>
+                    <div>
+                      <BodyText>นี่คือ BodyText สำหรับเนื้อหาทั่วไป ป้ายกำกับฟอร์ม หรือข้อมูลแถวตาราง (16px)</BodyText>
+                    </div>
+                  </div>
+                }
+                code={`import { PageTitle, SectionTitle, BodyText } from '@/components';
+
+// 1. หัวข้อหลักของหน้าจอ (h1 - 24px)
+<PageTitle>การจัดการสต็อกและคลังสินค้า</PageTitle>
+
+// 2. หัวข้อแบ่งส่วนเนื้อหา / การ์ด (h2 - 20px)
+<SectionTitle>ประวัติการโอนย้ายสินค้า</SectionTitle>
+
+// 3. เนื้อหา หรือรายละเอียดข้อความทั่วไป (p - 16px)
+<BodyText>กรุณาตรวจสอบจำนวนเครื่องยนต์ก่อนกดยืนยันการรับ...</BodyText>`}
+              />
+            </div>
+          </div>
+        )}
+
+        {/* TAB 2: Navigation Components */}
+        {activeTab === 'navigation' && (
+          <div className="grid grid-cols-1 gap-8 animate-fadeIn">
+            {/* SubNavbar (New Unified Component) */}
+            <CodePlayground
+              title="SubNavbar (แถบเมนูหัวกลุ่มระบบย่อยแบบเชื่อมชิ้น)"
+              filePath="src/components/SubNavbar.tsx"
+              description="คอมโพเนนต์นำทางย่อยรูปแบบใหม่ล่าสุดที่รวมฝั่งซ้ายสีดำ (คงที่ไม่มีการยืดหด) และฝั่งขวาที่เป็นรายการแท็บสีขาวเข้าเป็นแคปซูลเดียวอย่างไร้รอยต่อ"
+              preview={
+                <div className="w-full">
+                  <SubNavbar
+                    items={mockNavbarItems}
+                    activeId="tab1"
+                    title="ระบบจัดการสต็อก"
+                  />
+                </div>
+              }
+              code={`import { SubNavbar } from '@/components';
+import { TbBuildingWarehouse, TbCurrencyBaht, TbArrowsTransferDown } from 'react-icons/tb';
+
+const menuItems = [
+  { id: 'tab1', label: 'รับสินค้าเข้าสต็อก', icon: TbBuildingWarehouse, path: '#' },
+  { id: 'tab2', label: 'บันทึกต้นทุนสินค้ารับ', icon: TbCurrencyBaht, path: '#' },
+  { id: 'tab3', label: 'การโอนย้ายสต็อก', icon: TbArrowsTransferDown, path: '#' }
+];
+
+return (
+  <SubNavbar
+    items={menuItems}
+    activeId="tab1"
+    title="ระบบจัดการสต็อก" // ข้อความคงที่ด้านซ้าย ไม่มีการยืดหดย่อขยายขณะเปลี่ยนแท็บ
+  />
+);`}
+            />
+
+            {/* StickyFormHeader */}
+            <CodePlayground
+              title="StickyFormHeader (แถบยึดตำแหน่งเพื่อควบคุมการทำรายการ)"
+              filePath="src/components/StickyFormHeader.tsx"
+              description="ใช้สำหรับการทำหน้าจอบันทึกข้อมูลแบบฟอร์ม เพื่อแสดงหัวข้อฟอร์มแบบตรึงติดขอบบน พร้อมปุ่ม ย้อนกลับ / บันทึกข้อมูล / เริ่มรายการใหม่"
+              preview={
+                <div className="border border-gray-100 rounded-xl overflow-hidden bg-white shadow-sm p-1.5 text-left w-full">
+                  <StickyFormHeader
+                    title="ฟอร์มบันทึกรายการโอนย้ายรถยนต์"
+                    icon={TbTools}
+                    breadcrumbs={[
+                      { label: 'สต๊อกสินค้า' },
+                      { label: 'รายการโอนย้าย', active: true },
+                    ]}
+                    onBack={() => Alert.info('กดย้อนกลับ', 'ระบบพร้อมย้อนกลับไปหน้าก่อนหน้า')}
+                    recorderName="คุณ ณัฐภัทร ใจกว้าง"
+                    recordDate="19/05/2026 16:24"
+                    onSave={() => Alert.success('บันทึกสำเร็จ', 'บันทึกเอกสารเรียบร้อยแล้ว')}
+                    onNew={() => Alert.info('สร้างฟอร์มใหม่', 'เปิดฟอร์มเปล่ากรอกข้อมูลใหม่')}
+                  />
+                </div>
+              }
+              code={`import { StickyFormHeader } from '@/components';
+import { TbTools } from 'react-icons/tb';
+
+<StickyFormHeader
+  title="ฟอร์มบันทึกรายการโอนย้ายรถยนต์"
+  icon={TbTools}
+  breadcrumbs={[
+    { label: 'สต๊อกสินค้า' },
+    { label: 'รายการโอนย้าย', active: true },
+  ]}
+  recorderName="คุณ ณัฐภัทร ใจกว้าง"
+  recordDate="19/05/2026 16:24"
+  onSave={handleSave}
+  onNew={handleReset}
+  onBack={handleGoBack}
+/>`}
+            />
+
+            {/* Speed Dial */}
+            <CodePlayground
+              title="ActionSpeedDial (เมนูลอยอเนกประสงค์)"
+              filePath="src/components/ActionSpeedDial.tsx"
+              description="ปุ่มควบคุมลอยตัวแบบยุบขยายได้ ติดตั้งถาวรด้านล่างซ้ายของหน้าจอ เพื่อจัดการควบคุมการพิมพ์ ใบส่งของ / ใบสั่งซ่อม / ใบเสร็จ หรือการนำเข้าไฟล์"
+              preview={
+                <div className="p-4 bg-gray-50 rounded-xl border border-gray-100 text-left flex items-center gap-3 w-full">
+                  <div className="w-10 h-10 rounded-lg bg-orange-500 text-white flex items-center justify-center font-bold shadow-md shadow-orange-200">
+                    <TbGridDots size={20} />
+                  </div>
+                  <div>
+                    <BodyText className="text-gray-800 font-bold text-xs">ActionSpeedDial ปุ่มลอยตัว</BodyText>
+                    <BodyText className="text-gray-400 text-[10px] font-semibold">มองหาปุ่มกลมสีส้มลอยตัวด้านล่างซ้ายมือของหน้าจอเพื่อเริ่มกดทดสอบใช้งาน</BodyText>
+                  </div>
+                </div>
+              }
+              code={`import { ActionSpeedDial } from '@/components';
+
+// เมื่อติดตั้งแล้วจะลอยขึ้นมุมล่างซ้ายโดยอัตโนมัติ
+<ActionSpeedDial
+  actions={['print_form', 'receipt', 'export_excel']}
+  onAction={(actionId) => handlePrintOrExport(actionId)}
+  onNew={() => handleOpenNewForm()}
+  onImport={() => handleExcelImport()}
+/>`}
+            />
+          </div>
+        )}
+
+        {/* TAB 3: Data & Cards */}
+        {activeTab === 'data' && (
+          <div className="grid grid-cols-1 gap-8 animate-fadeIn">
+
+            {/* SummaryCards Showcase */}
+            <CodePlayground
+              title="SummaryCard (การ์ดสรุปจำนวนตัวเลขและเมตริก)"
+              filePath="src/components/SummaryCard.tsx"
+              description="การ์ดแนวใหม่ที่ปรับปรุงตามระบบ V4 ล่าสุด โดยถอดกรอบสี่เหลี่ยมด้านนอกออก เพื่อความสะอาดตา คลีน และใช้โทนหลังขาวล้วนทั้งหมด เสริมด้วยแถบสีข้างขอบซ้ายเพื่อความชัดเจน"
+              preview={
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 w-full">
+                  <SummaryCard
+                    icon={TbMotorbike}
+                    label="จำนวนรถใหม่พร้อมจำหน่ายทั้งหมด"
+                    value={activeSummaryValue}
+                    unit="คัน"
+                    color={activeSummaryColor}
+                    isActive={true}
+                  />
+                  <SummaryCard
+                    icon={TbTools}
+                    label="รายการส่งตรวจซ่อมและบำรุงรักษา"
+                    value="12 / 20"
+                    unit="รายการ"
+                    color="emerald"
+                    isActive={false}
+                  />
+                </div>
+              }
+              code={`import { SummaryCard } from '@/components';
+import { TbMotorbike, TbTools } from 'react-icons/tb';
+
+// 1. การ์ดแสดงผลสถานะหลัก Active
+<SummaryCard
+  icon={TbMotorbike}
+  label="จำนวนรถใหม่พร้อมจำหน่ายทั้งหมด"
+  value={45}
+  unit="คัน"
+  color="orange"
+  isActive={true}
+/>
+
+// 2. การ์ดแสดงผลสถานะ Inactive เพื่อความคลีนสะอาดตา
+<SummaryCard
+  icon={TbTools}
+  label="รายการส่งตรวจซ่อมและบำรุงรักษา"
+  value="12"
+  unit="รายการ"
+  color="emerald"
+  isActive={false}
+  onClick={() => handleFilter('repair')}
+/>`}
+            />
+
+            {/* DashboardMainTable Showcase */}
+            <div className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-6">
+              <div className="flex items-center justify-between flex-wrap gap-4 pb-4 border-b border-gray-100">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-orange-50 text-orange-500 rounded-lg">
+                    <TbTable size={20} />
+                  </div>
+                  <div>
+                    <SectionTitle>DashboardMainTable (ตารางแสดงข้อมูลหลัก)</SectionTitle>
+                    <div className="mt-1 flex items-center gap-1.5 bg-gray-100/60 border border-gray-200/50 rounded-lg px-2.5 py-1 w-fit">
+                      <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wider select-none">File Path:</span>
+                      <code className="text-[10px] font-mono font-semibold text-gray-600 bg-white/80 border border-gray-200/30 px-1.5 py-0.5 rounded shadow-sm select-all">src/components/DashboardMainTable.tsx</code>
+                    </div>
+                    <BodyText className="text-gray-400 font-medium text-xs mt-1.5 leading-relaxed">
+                      ระบบตารางหัวทึบสีดำขอบส้ม McLaren ที่รวมระบบความสูงปุ่มเครื่องมือแบบสมบูรณ์ h-10 และบิวท์อินระบบเลือกช่วงวันที่
+                    </BodyText>
+                  </div>
+                </div>
+
+                <button
+                  onClick={simulateLoading}
+                  className="h-10 px-4 border border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-xs font-bold text-orange-600 flex items-center gap-2 transition-all shadow-sm"
+                >
+                  <TbLoader className={tableLoading ? 'animate-spin' : ''} size={14} />
+                  <span>จำลองการดาวน์โหลดข้อมูล</span>
+                </button>
+              </div>
+
+              <div className="border border-gray-100 rounded-xl overflow-hidden shadow-sm">
+                <DashboardMainTable
+                  title="ตารางแสดงข้อมูลรถและสถานะการขายล่าสุด"
+                  subtitle="ตัวอย่างข้อมูลตารางพร้อมทำงาน"
+                  icon={TbMotorbike}
+                  loading={tableLoading}
+                  columns={tableColumns}
+                  data={tableData}
+                  dateFilter={{
+                    value: dateFilterVal,
+                    onChange: setDateFilterVal,
+                    label: 'กรองช่วงเวลาบันทึก',
+                  }}
+                  onRowClick={(row) => Alert.info(`รายละเอียด`, `คุณกดแถวข้อมูล: ${row.docNo}`)}
+                  pagination={{
+                    currentPage: 1,
+                    totalItems: 5,
+                    pageSize: 10,
+                    onPageChange: (p) => console.log('Page:', p),
+                    onPageSizeChange: (s) => console.log('Page Size:', s),
+                  }}
+                />
+              </div>
+
+              <CodePlayground
+                title="ตัวอย่างสคริปต์การรวมตาราง V4 JSX"
+                filePath="src/components/DashboardMainTable.tsx"
+                description="มาตรฐานการจัดเตรียมอาเรย์หัวคอลัมน์ตารางและเรียกส่งคอมโพเนนต์ DashboardMainTable ร่วมกับเครื่องมือขวาบน"
+                preview={
+                  <div className="flex items-center gap-3 text-xs font-medium text-gray-500 bg-gray-50 p-3 rounded-lg w-full">
+                    <TbInfoCircle className="text-orange-500" size={16} />
+                    <span>สังเกตวิธีการใช้ฟอนต์ตัวเลขและจัดรูปแบบสถานะผ่าน prop render ในแต่ละคอลัมน์</span>
+                  </div>
+                }
+                code={`import { DashboardMainTable, StatusBadge } from '@/components';
+import { TbMotorbike } from 'react-icons/tb';
+
+const columns = [
+  { header: 'เลขที่เอกสาร', key: 'docNo', sortable: true },
+  { header: 'วันที่บันทึก', key: 'date', sortable: true },
+  { 
+    header: 'สถานะ', 
+    key: 'status', 
+    align: 'center',
+    render: (row) => <StatusBadge status={row.status} />
+  }
+];
+
+return (
+  <DashboardMainTable
+    title="ทะเบียนรับรถยนต์เข้าคลัง"
+    icon={TbMotorbike}
+    columns={columns}
+    data={itemsData}
+    dateFilter={{
+      value: dateFilterVal,
+      onChange: setDateFilterVal,
+      label: 'กรองวันที่'
+    }}
+    pagination={{
+      currentPage: 1,
+      totalItems: 100,
+      pageSize: 10,
+      onPageChange: setPage
+    }}
+  />
+);`}
+              />
+            </div>
+
+            {/* StatusBadges Showcase */}
+            <CodePlayground
+              title="StatusBadge (ป้ายแสดงผลสถานะกระบวนการ)"
+              filePath="src/components/StatusBadge.tsx"
+              description="ป้ายสถานะคุมโทนสีสุภาพ ถนอมสายตา และมีจุดสีนำร่องเพื่อดึงสายตาจุดที่จำเป็นอย่างละมุน"
+              preview={
+                <div className="space-y-4 text-left w-full">
+                  <div className="flex flex-wrap gap-2 pb-2">
+                    <StatusBadge status="pending" />
+                    <StatusBadge status="completed" />
+                    <StatusBadge status="approved" />
+                    <StatusBadge status="cancelled" />
+                    <StatusBadge status="draft" />
+                    <StatusBadge status="inprogress" />
+                  </div>
+
+                  {/* Interactive status selector */}
+                  <div className="p-3 bg-orange-50/20 border border-orange-100 rounded-xl flex items-center justify-between gap-3 text-xs flex-wrap">
+                    <div className="flex items-center gap-1.5">
+                      <span className="font-semibold text-gray-500">เลือกแบบทดสอบ:</span>
+                      <select
+                        value={activeBadgeStatus}
+                        onChange={(e) => setActiveBadgeStatus(e.target.value)}
+                        className="px-2 py-1 bg-white border border-gray-200 rounded-lg font-bold text-gray-700 outline-none"
+                      >
+                        <option value="pending">pending (รอตรวจรับ)</option>
+                        <option value="completed">completed (ยืนยันรับเข้า)</option>
+                        <option value="approved">approved (อนุมัติผ่าน)</option>
+                        <option value="cancelled">cancelled (ยกเลิกบิล)</option>
+                        <option value="draft">draft (บันทึกร่าง)</option>
+                        <option value="inprogress">inprogress (ระหว่างย้าย)</option>
+                      </select>
+                    </div>
+                    <div className="flex items-center gap-2 bg-white px-3 py-1 border border-gray-100 rounded-lg">
+                      <span className="text-gray-400">ผลงาน:</span>
+                      <StatusBadge status={activeBadgeStatus} showDot size="md" />
+                    </div>
+                  </div>
+                </div>
+              }
+              code={`import { StatusBadge } from '@/components';
+
+<StatusBadge status="pending" />   // สีเหลืองอำพัน รอดำเนินการ
+<StatusBadge status="completed" /> // สีเขียวมรกต ยืนยันการรับเสร็จสิ้น
+<StatusBadge status="approved" />  // สีฟ้าคราม ผ่านอนุมัติเอกสาร
+<StatusBadge status="cancelled" /> // สีแดงอิฐ ยกเลิกรายการใบงาน
+<StatusBadge status="draft" />     // สีเทาเมฆ รายการแบบร่างชั่วคราว`}
+            />
+          </div>
+        )}
+
+        {/* TAB 4: Inputs & Loaders */}
+        {activeTab === 'inputs' && (
+          <div className="grid grid-cols-1 gap-8 animate-fadeIn">
+            {/* InputField Standard */}
+            <CodePlayground
+              title="InputField (ช่องกรอกข้อมูลมาตรฐาน V4)"
+              filePath="src/components/InputField.tsx"
+              description="ช่องกรอกข้อมูลเดี่ยวที่รองรับระบบป้ายกำกับ (Label) ดอกจันแดง ช่องกรอกปิดใช้งาน และแจ้งเตือนความผิดพลาด (Validation Error) สไตล์ V4 สะอาดตาสวยงาม"
+              preview={
+                <div className="space-y-4 text-left w-full max-w-[400px]">
+                  <InputField
+                    label="ชื่อคลังสินค้า"
+                    placeholder="ระบุชื่อหรือรหัสคลังสินค้า เช่น คลัง A..."
+                    value={plainInputValue}
+                    onChange={(e) => {
+                      setPlainInputValue(e.target.value);
+                      if (e.target.value.trim().length > 10) {
+                        setPlainInputError('ระบุยาวเกิน 10 ตัวอักษร');
+                      } else {
+                        setPlainInputError('');
+                      }
+                    }}
+                    error={plainInputError}
+                    required
+                  />
+
+                  <InputField
+                    label="คลังสินค้า (ระบุแบบปิดใช้งาน)"
+                    placeholder="กำลังดึงข้อมูลสาขา..."
+                    value="คลังสำนักงานใหญ่ (HQ)"
+                    disabled
+                  />
+                </div>
+              }
+              code={`import { InputField } from '@/components';
+
+// 1. ช่องกรอกข้อมูลปกติพร้อมระบบ Validation
+const [warehouseName, setWarehouseName] = useState('');
+const [error, setError] = useState('');
+
+<InputField
+  label="ชื่อคลังสินค้า"
+  placeholder="ระบุชื่อคลังสินค้า..."
+  value={warehouseName}
+  onChange={(e) => setWarehouseName(e.target.value)}
+  error={error}
+  required
+/>
+
+// 2. ช่องกรอกข้อมูลปิดใช้งาน (Disabled Input)
+<InputField
+  label="คลังสินค้าคงคลัง"
+  value="คลังสำนักงานใหญ่ (HQ)"
+  disabled
+/>`}
+            />
+
+            {/* SegmentedControl Showcase */}
+            <CodePlayground
+              title="SegmentedControl (ตัวเลือกวิทยุแบบปุ่มสไลด์ V4)"
+              filePath="src/components/SegmentedControl.tsx"
+              description="คอมโพเนนต์สำหรับเลือกตัวเลือกประเภท (Radio Alternative) ดีไซน์มนสวยงาม มาพร้อมแคปซูลไฮไลท์สีส้มสดใส เคลื่อนย้ายสมูทและหรูหรา"
+              preview={
+                <div className="space-y-4 text-left w-full max-w-[400px]">
+                  <SegmentedControl
+                    label="ประเภทรถจักรยานยนต์"
+                    value={segmentedValue}
+                    onChange={(val) => setSegmentedValue(val)}
+                    options={[
+                      { label: 'รถใหม่', value: 'new' },
+                      { label: 'รถมือสอง', value: 'used' },
+                    ]}
+                  />
+
+                  <div className="p-3 bg-gray-50 border border-gray-100 rounded-xl text-center">
+                    <BodyText className="text-[11px] font-semibold text-gray-500">
+                      ค่าที่เลือกในปัจจุบัน: <span className="text-orange-500 font-extrabold">{segmentedValue === 'new' ? 'รถใหม่ (new)' : 'รถมือสอง (used)'}</span>
+                    </BodyText>
+                  </div>
+                </div>
+              }
+              code={`import { SegmentedControl } from '@/components';
+import { useState } from 'react';
+
+const [carType, setCarType] = useState('new');
+
+<SegmentedControl
+  label="ประเภทรถจักรยานยนต์"
+  value={carType}
+  onChange={(val) => setCarType(val)}
+  options={[
+    { label: 'รถใหม่', value: 'new' },
+    { label: 'รถมือสอง', value: 'used' },
+  ]}
+/>`}
+            />
+
+            {/* Lookup Modal & Lookup Field */}
+            <CodePlayground
+              title="Lookup Search System (ระบบเลือกและบันทึกข้อมูลสัมพันธ์)"
+              filePath="src/components/LookupField.tsx & src/components/LookupModal.tsx"
+              description="ช่องบันทึกรหัสข้อมูลที่เชื่อมโยงกับหน้าจอเลือกรายการป๊อปอัพ ค้นหาข้อมูลอย่างมีประสิทธิภาพ"
+              preview={
+                <div className="space-y-4 text-left w-full">
+                  <div className="max-w-[400px]">
+                    <LookupField
+                      label="เลือกรหัสสินค้าและรุ่นรถจักรยานยนต์"
+                      placeholder="คลิกปุ่มค้นหาปลายทางเพื่อดึงรายการ..."
+                      value={lookupValue}
+                      onClick={() => setIsLookupOpen(true)}
+                      required
+                    />
+                  </div>
+                  {lookupValue && (
+                    <button
+                      onClick={() => setLookupValue('')}
+                      className="text-xs text-rose-500 font-bold hover:underline"
+                    >
+                      ล้างข้อมูลผลิตภัณฑ์ที่เลือกไว้
+                    </button>
+                  )}
+
+                  <LookupModal
+                    open={isLookupOpen}
+                    title="เลือกบัญชีข้อมูลรถจักรยานยนต์"
+                    columns={lookupColumns}
+                    data={lookupData}
+                    onSelect={handleLookupSelect}
+                    onClose={() => setIsLookupOpen(false)}
+                    selectedRowId={lookupValue ? 1 : null}
+                  />
+                </div>
+              }
+              code={`import { useState } from 'react';
+import { LookupField, LookupModal } from '@/components';
+
+const [openLookup, setOpenLookup] = useState(false);
+const [carCode, setCarCode] = useState('');
+
+const columns = [
+  { key: 'code', label: 'รหัสสินค้า', width: '30%' },
+  { key: 'name', label: 'ชื่อรุ่นและรายละเอียด', width: '70%' }
+];
+
+return (
+  <>
+    <LookupField
+      label="เลือกรุ่นรถเพื่อลงบันทึก"
+      value={carCode}
+      onClick={() => setOpenLookup(true)}
+      required
+    />
+
+    <LookupModal
+      open={openLookup}
+      title="ค้นหารายการยานพาหนะ"
+      columns={columns}
+      data={carsData}
+      onSelect={(row) => setCarCode(row.code + ' - ' + row.name)}
+      onClose={() => setOpenLookup(false)}
+    />
+  </>
+);`}
+            />
+
+            {/* EmptyState Showcase */}
+            <CodePlayground
+              title="EmptyState (กรณียังไม่มีรายการข้อมูล)"
+              filePath="src/components/EmptyState.tsx"
+              description="ส่วนจัดแสดงกล่องบอกสถานะไม่มีแถวข้อมูล (ว่างเปล่า) สไตล์สีส้มที่ชัดเจนและสง่างาม"
+              preview={
+                <div className="border border-gray-100 rounded-xl overflow-hidden bg-white p-4 w-full">
+                  <EmptyState
+                    onAction={() => Alert.info('สร้างข้อมูลใหม่', 'พร้อมกรอกข้อมูลฟอร์ม')}
+                    description="ขณะนี้ไม่มีใบรับรถยนต์ในสต็อกค้างอยู่ กรุณากดปุ่มสร้างใหม่เพื่อเริ่มต้นลงบันทึกใบสั่งงานคันแรก"
+                  />
+                </div>
+              }
+              code={`import { EmptyState } from '@/components';
+
+<EmptyState
+  description="ขณะนี้ไม่มีข้อมูลสินค้าในสต็อกค้างอยู่ กรุณากดสร้างใหม่เพื่อเริ่มกรอก..."
+  onAction={handleCreateNewItem}
+/>`}
+            />
+
+            {/* Skeletons Showcase */}
+            <CodePlayground
+              title="Skeleton & TableSkeleton (โครงร่างลวงตาขณะดาวน์โหลด)"
+              filePath="src/components/LoadingSkeleton.tsx"
+              description="เครื่องมือจำลองรูปร่างเนื้อหาจาง ๆ ที่กะพริบเพื่อลดความอึดอัดของผู้ใช้งานระหว่างส่งคำขอดึงไฟล์ผ่านระบบหลังบ้าน"
+              preview={
+                <div className="bg-white border border-gray-100 rounded-xl p-5 space-y-4 text-left w-full">
+                  <div className="flex items-center gap-3">
+                    <Skeleton className="w-10 h-10 rounded-lg" />
+                    <div className="space-y-1.5 flex-1">
+                      <Skeleton className="h-3.5 w-1/4" />
+                      <Skeleton className="h-2.5 w-1/3" />
+                    </div>
+                  </div>
+                  <div className="border-t border-gray-50 pt-3">
+                    <TableSkeleton rows={2} cols={3} />
+                  </div>
+                </div>
+              }
+              code={`import { Skeleton, TableSkeleton } from '@/components';
+
+// 1. โครงเปล่าป้ายกลมหรือกล่องรูป
+<Skeleton className="w-10 h-10 rounded-lg" />
+<Skeleton className="h-4 w-1/4" />
+
+// 2. โครงตารางข้อมูลจำลอง
+<TableSkeleton rows={3} cols={5} />`}
+            />
+          </div>
+        )}
+
+        {/* TAB 5: Central Form Layout Components */}
+        {activeTab === 'layouts' && (
+          <div className="space-y-8 animate-fadeIn text-left">
+            <section className="bg-white rounded-xl border border-gray-200 shadow-sm p-6 space-y-6">
+              <div className="flex items-center gap-3 pb-4 border-b border-gray-100">
+                <div className="p-2.5 bg-orange-50 text-orange-500 rounded-lg border border-orange-100">
+                  <TbGridDots size={20} />
+                </div>
+                <div>
+                  <SectionTitle>Form Layout System (ระบบโครงสร้างฟอร์ม V4)</SectionTitle>
+                  <BodyText className="text-gray-400 font-medium text-xs mt-0.5">การจัดเรียงช่องข้อมูลในฟอร์มด้วยระบบ 3-Column Grid แบบพรีเมียมและสวยงามเป็นมาตรฐานขององค์กร</BodyText>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+                <div className="p-4 bg-orange-50/30 border border-orange-100 rounded-xl space-y-2">
+                  <span className="text-xs font-bold text-orange-600 uppercase tracking-wider block">1. FormCard</span>
+                  <p className="text-xs font-medium text-gray-500 leading-relaxed font-sans">การ์ดคอนเทนเนอร์หลัก สีขาวตัดขอบสีเทาอ่อนสุดคลีน มีการเว้นระยะขอบ (Padding) ที่เหมาะสม 10 หน่วย พร้อมรองรับชื่อฟอร์ม คำอธิบาย และปุ่มการกระทำมุมขวา</p>
+                </div>
+                <div className="p-4 bg-orange-50/30 border border-orange-100 rounded-xl space-y-2">
+                  <span className="text-xs font-bold text-orange-600 uppercase tracking-wider block">2. FormSection</span>
+                  <p className="text-xs font-medium text-gray-500 leading-relaxed font-sans">ตัวแบ่งหมวดหมู่ย่อยในฟอร์ม มีเส้นแบ่งแยกกลุ่มชัดเจน หัวข้อเป็นตัวพิมพ์ใหญ่กว้างดูพรีเมียม และควบคุม Grid ระบบคอลัมน์ได้อย่างยืดหยุ่น</p>
+                </div>
+                <div className="p-4 bg-orange-50/30 border border-orange-100 rounded-xl space-y-2">
+                  <span className="text-xs font-bold text-orange-600 uppercase tracking-wider block">3. FormField</span>
+                  <p className="text-xs font-medium text-gray-500 leading-relaxed font-sans">ส่วนครอบ Label ของช่องข้อมูล จัดวางข้อความกำกับ ตัวดอกจันแจ้งฟิลด์จำเป็น (*) และแสดงข้อความเตือนเมื่อกรอกข้อมูลผิดพลาดได้อย่างเป็นระบบ</p>
+                </div>
+              </div>
+            </section>
+
+            {/* Live Interactive Form Layout Playground */}
+            <CodePlayground
+              title="Full Premium Form Layout (ตัวอย่างประกอบร่างฟอร์มจริง)"
+              filePath="src/components/FormLayout.tsx"
+              description="ตัวอย่างการผสมผสาน FormCard, FormSection, และ FormField เข้าด้วยกันเพื่อสร้างฟอร์ม 3 คอลัมน์พรีเมียม"
+              preview={
+                <div className="w-full text-left">
+                  <FormCard
+                    icon={TbMotorbike}
+                    title="บันทึกข้อมูลรถจักรยานยนต์"
+                    subtitle="กรอกรายละเอียดข้อมูลทางเทคนิคของตัวรถและการรับซื้อเข้าคลัง"
+                    headerActions={
+                      <button
+                        type="button"
+                        onClick={() => Alert.success('ดึงข้อมูลสำเร็จ', 'ระบบดึงประวัติรถต้นแบบเรียบร้อยแล้ว')}
+                        className="px-4 py-2 bg-orange-500 text-white rounded-xl text-xs font-bold hover:bg-orange-600 transition-all shadow-sm active:scale-95"
+                      >
+                        ดึงข้อมูลต้นแบบ
+                      </button>
+                    }
+                  >
+                    {/* Section 1 */}
+                    <FormSection title="รายละเอียดการรับเข้า" showDivider={false} cols={3}>
+                      <FormField label="เลขคัสซีตัวรถ" required>
+                        <input type="text" className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-medium" placeholder="เช่น ML163-XXX..." />
+                      </FormField>
+
+                      <FormField label="ยี่ห้อรถยนต์/รถจักรยานยนต์">
+                        <select className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-medium bg-white">
+                          <option>Honda</option>
+                          <option>Yamaha</option>
+                          <option>Kawasaki</option>
+                        </select>
+                      </FormField>
+
+                      <FormField label="ประเภทสต็อก">
+                        <input type="text" className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-500 text-xs font-medium cursor-default select-none" value="สต็อกพร้อมจำหน่าย (Readonly)" readOnly />
+                      </FormField>
+                    </FormSection>
+
+                    {/* Section 2 */}
+                    <FormSection title="ข้อมูลเงื่อนไขและราคา" showDivider={true} cols={3}>
+                      <FormField label="ราคาประเมินเบื้องต้น (บาท)">
+                        <input type="number" className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-medium" placeholder="0.00" />
+                      </FormField>
+
+                      <FormField label="อัตราภาษีมูลค่าเพิ่ม (%)">
+                        <input type="number" className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-medium" defaultValue={7} />
+                      </FormField>
+
+                      <FormField label="หมายเหตุสถานะการประมูล" error="⚠️ มีประวัติการเคลมแชสซีจากศูนย์บริการ">
+                        <input type="text" className="w-full px-4 py-2.5 rounded-xl border border-rose-300 bg-rose-50/20 text-rose-900 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10 outline-none transition-all text-xs font-medium" defaultValue="เคลมทำสีฝาครอบเครื่องยนต์ขวา" />
+                      </FormField>
+
+                      {/* ช่องพิเศษ Span 3 คอลัมน์ */}
+                      <FormField label="รายละเอียดข้อเสนอเพิ่มเติม (ขยายกว้างเต็มหน้า)" colSpan={3}>
+                        <textarea className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-medium h-20" placeholder="ระบุข้อตกลงหรือบันทึกภายในเพิ่มเติม..." />
+                      </FormField>
+                    </FormSection>
+                  </FormCard>
+                </div>
+              }
+              code={`import { FormCard, FormSection, FormField } from '@/components';
+import { TbMotorbike } from 'react-icons/tb';
+
+return (
+  <FormCard
+    icon={TbMotorbike}
+    title="บันทึกข้อมูลรถจักรยานยนต์"
+    subtitle="กรอกรายละเอียดข้อมูลทางเทคนิคของตัวรถและการรับซื้อเข้าคลัง"
+    headerActions={
+      <button className="px-4 py-2 bg-orange-500 text-white rounded-xl text-xs font-bold hover:bg-orange-600">
+        ดึงข้อมูลต้นแบบ
+      </button>
+    }
+  >
+    {/* Section 1: กริต 3 คอลัมน์เริ่มต้น */}
+    <FormSection title="รายละเอียดการรับเข้า" showDivider={false} cols={3}>
+      <FormField label="เลขคัสซีตัวรถ" required>
+        <input className="input-class" placeholder="เช่น ML163-XXX..." />
+      </FormField>
+
+      <FormField label="ยี่ห้อรถยนต์/รถจักรยานยนต์">
+        <select className="select-class">
+          <option>Honda</option>
+          <option>Yamaha</option>
+        </select>
+      </FormField>
+
+      <FormField label="ประเภทสต็อก">
+        <input className="readonly-class" value="สต็อกพร้อมขาย" readOnly />
+      </FormField>
+    </FormSection>
+
+    {/* Section 2: กริต 3 คอลัมน์พร้อมฟิลด์พิเศษเต็มหน้า */}
+    <FormSection title="ข้อมูลเงื่อนไขและราคา" showDivider={true} cols={3}>
+      <FormField label="ราคาประเมินเบื้องต้น (บาท)">
+        <input type="number" className="input-class" placeholder="0.00" />
+      </FormField>
+
+      <FormField label="อัตราภาษีมูลค่าเพิ่ม (%)">
+        <input type="number" className="input-class" defaultValue={7} />
+      </FormField>
+
+      <FormField label="หมายเหตุสถานะการประมูล" error="⚠️ มีประวัติการเคลมแชสซี">
+        <input className="input-error-class" defaultValue="มีประวัติ..." />
+      </FormField>
+
+      {/* ช่องบันทึกยาวพิเศษ กางเต็มหน้า (colSpan={3}) */}
+      <FormField label="รายละเอียดข้อเสนอเพิ่มเติม (ขยายกว้างเต็มหน้า)" colSpan={3}>
+        <textarea className="textarea-class" placeholder="ระบุข้อตกลง..." />
+      </FormField>
+    </FormSection>
+  </FormCard>
+);`}
+            />
+          </div>
+        )}
+
+      </div>
+
+      {/* ── INTERACTIVE SPEED DIAL (FLOATING ACTION) ── */}
+      <ActionSpeedDial
+        actions={['print_form', 'receipt', 'export_excel', 'tax_invoice', 'delivery_note']}
+        onAction={(actionId) => Alert.info('เรียกใช้ Action', `เอกสารประเภท: ${actionId} ถูกสั่งประมวลผลแล้ว`)}
+        onNew={() => Alert.info('สร้างเอกสารใหม่', 'ระบบเปิดช่องสร้างฟอร์มว่างเปล่าเรียบร้อยแล้ว')}
+        onImport={() => Alert.info('นำเข้าเอกสาร', 'ระบบจำลองการประมวลผลนำเข้าไฟล์ excel')}
+      />
+
+      {/* ── SCROLL TO TOP FLOATING BUTTON ── */}
+      <ScrollToTop />
+    </div>
   );
 };
 

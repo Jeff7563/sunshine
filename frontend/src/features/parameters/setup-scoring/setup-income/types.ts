@@ -1,5 +1,5 @@
 export interface IncomeRangeFormData {
-  income_group_code: string;
+  income_group_code: string | number;
   income_from: number;
   income_to: number;
   score: number;
@@ -7,7 +7,7 @@ export interface IncomeRangeFormData {
 }
 
 export interface IncomeRangeFormState {
-  income_group_code: string;
+  income_group_code: string | number;
   income_from: number | string;
   income_to: number | string;
   score: number | string;

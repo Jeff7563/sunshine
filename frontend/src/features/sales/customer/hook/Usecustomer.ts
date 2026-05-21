@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import type { CustomerFormData, CustomerItem } from '../type';
+import { MOCK_CUSTOMERS as UI_CUSTOMERS } from '@/mocks/partners';
 
 
 // --- Hook ----------------------------------------------------------------------

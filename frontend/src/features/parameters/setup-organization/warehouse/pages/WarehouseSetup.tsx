@@ -36,7 +36,7 @@ const WarehouseSetup = () => {
     handleDelete,
     resetForm,
   } = useSetupCrud<WarehouseItem, WarehouseFormData>({
-    initialData: UI_WAREHOUSES as any,
+    initialData: MOCK_WAREHOUSES as any,
     initialForm: INITIAL_WAREHOUSE_FORM as any,
     idField: "id",
     searchFields: ["warehouse_code", "warehouse_name", "branch_name"],
@@ -139,7 +139,7 @@ const WarehouseSetup = () => {
                 { key: 'branch_code', label: 'รหัสสาขา', width: '30%' },
                 { key: 'branch_name', label: 'ชื่อสาขา', width: '70%' }
               ]}
-              lookupData={UI_BRANCHES as any}
+              lookupData={MOCK_BRANCHES as any}
             />
             <FormInput
               label="????????"

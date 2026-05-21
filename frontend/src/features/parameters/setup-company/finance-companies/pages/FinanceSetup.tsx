@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
-import { TbX, TbBuildingBank, TbPlus } from "react-icons/tb";
-import { FaBuildingColumns, FaFloppyDisk } from 'react-icons/fa6';
+import { TbX, TbBuildingBank } from "react-icons/tb";
+import { FaBuildingColumns } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
 
 import FormInput from '../../../shared/components/FormInput';
@@ -16,20 +16,93 @@ import type { ColumnDefinition } from '../../../../../components/DashboardMainTa
 import type { CommissionCalculationMethod } from '../types';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import AddDataButton from '../../../shared/components/AddDataButton';
+import IsActive from '../../../shared/components/IsActive';
+import { financeCompanyApi } from '../services/financeCompanyApi';
+import { validateFinanceCompanyForm } from '../../../../../utils/vendorFormValidation';
+import LookupInput from '../../../../../components/LookupInput';
+import type { LookupColumn } from '../../../../../components/LookupModal';
+import {
+  chartOfAccountsApi,
+  type ChartOfAccountLookupItem,
+} from '../../vendor-companies/services/chartOfAccountsApi';
 
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
+const FINANCE_LOOKUP_COLUMNS: LookupColumn[] = [
+  { key: 'financeCode', label: 'รหัสไฟแนนซ์', width: '35%' },
+  { key: 'financeName', label: 'ชื่อไฟแนนซ์', width: '65%' },
+];
+
+const ACCOUNT_LOOKUP_COLUMNS: LookupColumn[] = [
+  { key: 'account_code', label: 'รหัสบัญชี', width: '35%' },
+  { key: 'account_name', label: 'ชื่อบัญชี', width: '65%' },
+];
+
+const defaultFormData: FinanceCompanyFormData = {
+  financeCode: '',
+  financeName: '',
+  address1: '',
+  address2: '',
+  phone: '',
+  financeCommission: 0,
+  compulsoryInsuranceCommission: 0,
+  salesStaffCommission: 0,
+  compulsoryInsuranceSalesStaffCommission: 0,
+  debtorAccountCode: '',
+  taxId: '',
+  organizationType: 'head-office',
+  branch: '',
+  commissionCalculationMethod: 'installment-years',
+  fixYears: undefined,
+  isActive: true,
+};
+
 const FinanceSetup = () => {
-  const [items, setItems] = useState<FinanceCompany[]>(UI_FINANCE_COMPANIES_DETAIL as any);
+  const [items, setItems] = useState<FinanceCompany[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<FinanceCompanyFormData>(
-    INITIAL_FINANCE_COMPANY_FORM as any,
-  );
+  const [formData, setFormData] = useState<FinanceCompanyFormData>(defaultFormData);
   const [showForm, setShowForm] = useState(false);
+  const [loading, setLoading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+  const [accountLookupData, setAccountLookupData] = useState<
+    ChartOfAccountLookupItem[]
+  >([]);
+
+  const loadData = async () => {
+    setLoading(true);
+    try {
+      const data = await financeCompanyApi.getAll();
+      setItems(data);
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const loadLookupData = async () => {
+    try {
+      const accounts = await chartOfAccountsApi.getAll();
+      setAccountLookupData(accounts);
+    } catch {
+      setAccountLookupData([]);
+    }
+  };
+
+  const getFinanceDisplay = (code: string): string => {
+    if (!code) return '';
+    const finance = items.find((item) => item.financeCode === code);
+    return finance ? `${code} - ${finance.financeName}` : code;
+  };
+
+  const getAccountDisplay = (code: string): string => {
+    if (!code) return '';
+    const account = accountLookupData.find(
+      (item) => String(item.account_code) === code,
+    );
+    return account ? `${code} - ${String(account.account_name || '')}` : code;
+  };
 
   const filteredItems = useMemo(
     () =>
@@ -44,6 +117,11 @@ const FinanceSetup = () => {
   useEffect(() => {
     setCurrentPage(1);
   }, [searchTerm]);
+
+  useEffect(() => {
+    loadData();
+    loadLookupData();
+  }, []);
 
   const paginatedItems = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize;
@@ -99,29 +177,45 @@ const FinanceSetup = () => {
         />
       ),
     },
+    {
+      header: "สถานะ",
+      align: "center",
+      width: "8%",
+      render: (item: FinanceCompany) => (
+        <span className={item.isActive ? 'text-green-600' : 'text-red-600'}>
+          {item.isActive ? 'เปิด' : 'ปิด'}
+        </span>
+      ),
+    },
   ];
 
   const handleSubmit = async () => {
-    if (!formData.financeCode || !formData.financeName || !formData.phone) {
-      await Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัส ชื่อ และเบอร์โทร");
-      return;
-    }
-
-    if (formData.commissionCalculationMethod === "fix-years" && !formData.fixYears) {
-      await Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกจำนวนปีคงที่");
-      return;
-    }
-
-    if (editingId) {
-      setItems((prev) =>
-        prev.map((item) =>
-          item.id === editingId ? { ...item, ...formData } : item,
-        ),
+    const errors = validateFinanceCompanyForm(formData);
+    if (Object.keys(errors).length > 0) {
+      const firstError = Object.values(errors).find(
+        (error) => typeof error === 'string',
       );
-      setEditingId(null);
-    } else {
-      const newItem: FinanceCompany = { id: Date.now(), ...formData };
-      setItems((prev) => [...prev, newItem]);
+      await Alert.warning(
+        'ข้อมูลไม่ครบถ้วน',
+        (firstError as string) || 'กรุณาตรวจสอบข้อมูลที่กรอก',
+      );
+      return;
+    }
+
+    try {
+      if (editingId !== null) {
+        const updated = await financeCompanyApi.update(editingId, formData);
+        setItems((prev) =>
+          prev.map((item) => (item.id === editingId ? updated : item)),
+        );
+        setEditingId(null);
+      } else {
+        const created = await financeCompanyApi.create(formData);
+        setItems((prev) => [...prev, created]);
+      }
+    } catch {
+      await Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลไฟแนนซ์ได้');
+      return;
     }
 
     await Alert.success(
@@ -134,26 +228,33 @@ const FinanceSetup = () => {
     resetForm();
   };
 
+  const mapFinanceToFormData = (item: FinanceCompany): FinanceCompanyFormData => ({
+    financeCode: item.financeCode,
+    financeName: item.financeName,
+    address1: item.address1,
+    address2: item.address2,
+    phone: item.phone,
+    taxId: item.taxId,
+    organizationType: item.organizationType,
+    branch: item.branch || '',
+    financeCommission: item.financeCommission,
+    compulsoryInsuranceCommission: item.compulsoryInsuranceCommission,
+    salesStaffCommission: item.salesStaffCommission,
+    compulsoryInsuranceSalesStaffCommission:
+      item.compulsoryInsuranceSalesStaffCommission,
+    debtorAccountCode: item.debtorAccountCode,
+    commissionCalculationMethod: item.commissionCalculationMethod,
+    fixYears: item.fixYears,
+    isActive: item.isActive,
+  });
+
+  const handleFinanceLookupSelect = (item: FinanceCompany) => {
+    setFormData(mapFinanceToFormData(item));
+  };
+
   const handleEdit = (item: FinanceCompany) => {
     setEditingId(item.id);
-    setFormData({
-      financeCode: item.financeCode,
-      financeName: item.financeName,
-      address1: item.address1,
-      address2: item.address2,
-      phone: item.phone,
-      taxId: item.taxId,
-      organizationType: item.organizationType,
-      branch: item.branch || "",
-      financeCommission: item.financeCommission,
-      compulsoryInsuranceCommission: item.compulsoryInsuranceCommission,
-      salesStaffCommission: item.salesStaffCommission,
-      compulsoryInsuranceSalesStaffCommission:
-        item.compulsoryInsuranceSalesStaffCommission,
-      debtorAccountCode: item.debtorAccountCode,
-      commissionCalculationMethod: item.commissionCalculationMethod,
-      fixYears: item.fixYears,
-    });
+    setFormData(mapFinanceToFormData(item));
     setShowForm(true);
     document
       .getElementById("form-section")
@@ -163,12 +264,13 @@ const FinanceSetup = () => {
   const handleDelete = async (id: number) => {
     const result = await Alert.confirmDelete("คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?", "ยืนยันการลบ");
     if (!result.isConfirmed) return;
+    await financeCompanyApi.delete(id);
     setItems((prev) => prev.filter((item) => item.id !== id));
     await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
   };
 
   const resetForm = () => {
-    setFormData(INITIAL_FINANCE_COMPANY_FORM as any);
+    setFormData(defaultFormData);
     setEditingId(null);
     setShowForm(false);
   };
@@ -199,13 +301,16 @@ const FinanceSetup = () => {
           className="transition-all"
         >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <FormInput
+            <LookupInput
               label="รหัสไฟแนนซ์"
-              placeholder="เช่น FIN001, FIN002"
+              placeholder="คลิกเพื่อค้นหารหัสไฟแนนซ์..."
               value={formData.financeCode}
-              onChange={(value) =>
-                setFormData({ ...formData, financeCode: String(value) })
-              }
+              displayValue={getFinanceDisplay(formData.financeCode)}
+              onChange={(value) => setFormData({ ...formData, financeCode: value })}
+              onSelect={(item: FinanceCompany) => handleFinanceLookupSelect(item)}
+              lookupColumns={FINANCE_LOOKUP_COLUMNS}
+              lookupData={items}
+              lookupTitle="ค้นหารหัสไฟแนนซ์"
               required
             />
             <FormInput
@@ -241,6 +346,24 @@ const FinanceSetup = () => {
                 setFormData({ ...formData, phone: String(value) })
               }
               required
+            />
+            <LookupInput
+              label="รหัสบัญชีลูกหนี้ไฟแนนซ์"
+              placeholder="คลิกเพื่อค้นหารหัสบัญชี..."
+              value={formData.debtorAccountCode}
+              displayValue={getAccountDisplay(formData.debtorAccountCode)}
+              onChange={(value) =>
+                setFormData({ ...formData, debtorAccountCode: String(value) })
+              }
+              onSelect={(item: ChartOfAccountLookupItem) =>
+                setFormData({
+                  ...formData,
+                  debtorAccountCode: String(item.account_code),
+                })
+              }
+              lookupColumns={ACCOUNT_LOOKUP_COLUMNS}
+              lookupData={accountLookupData}
+              lookupTitle="ค้นหารหัสบัญชีลูกหนี้ไฟแนนซ์"
             />
             <FormInput
               label="เลขผู้เสียภาษี"
@@ -292,10 +415,20 @@ const FinanceSetup = () => {
                 type="number"
                 value={formData.fixYears ?? ""}
                 onChange={(value) =>
-                  setFormData({ ...formData, fixYears: Number(value) })
+                  setFormData({
+                    ...formData,
+                    fixYears: value === '' ? undefined : Number(value),
+                  })
                 }
               />
             )}
+
+            <div className="md:col-span-2 lg:col-span-3">
+              <IsActive
+                value={formData.isActive}
+                onChange={(value) => setFormData({ ...formData, isActive: value })}
+              />
+            </div>
           </div>
 
           <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
@@ -334,7 +467,7 @@ const FinanceSetup = () => {
         icon={FaBuildingColumns}
         columns={columns}
         data={paginatedItems}
-        loading={false}
+        loading={loading}
         headerActions={headerActions}
         pagination={{
           currentPage,
