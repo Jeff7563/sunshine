@@ -9,7 +9,7 @@
  *  - Pagination built-in
  */
 
-import React, { useState, useRef, useEffect } from 'react';
+import React, { useState, useEffect } from 'react';
 import { IconType } from 'react-icons';
 import { ActionType } from './types';
 import { Pagination } from './';

@@ -3,6 +3,7 @@ import type {
   SalesInstallmentContractFormData,
   SalesInstallmentContractItem,
 } from '../type';
+import { MOCK_SALES_CONTRACTS as UI_SALES_CONTRACTS } from '@/mocks/sales';
 
 let nextId = 100;
 
