@@ -38,20 +38,19 @@ const INITIAL_COLOR_FORM: ColorFormData = {
 };
 
 // map backend response -> UI format
-const toColorItem = (item: { id: number; name: string }): ColorItem => ({
+const mapToColorItem = (item: { id: number; name: string }): ColorItem => ({
   id: item.id,
   color_id: item.id,
   color_name: item.name,
 });
 
 // map UI form -> backend payload
-const toApiPayload = (form: ColorFormData): PdProductColorUpsertPayload => ({
+const mapToApiPayload = (form: ColorFormData): PdProductColorUpsertPayload => ({
   name: form.color_name,
   remark: form.remark || undefined,
   is_active: form.is_active,
 });
 
-// --- Component ----------------------------------------------------------------
 
 const ColorSetup = () => {
   const { data: apiData, createColor, updateColor, deleteColor } = usePdProductColor();
@@ -60,14 +59,14 @@ const ColorSetup = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [formData, setFormData] = useState<ColorFormData>(INITIAL_COLOR_FORM);
 
-  const items = useMemo(() => apiData.map(toColorItem), [apiData]);
+  const items = useMemo(() => apiData.map(mapToColorItem), [apiData]);
 
   const searchFields: (keyof ColorItem)[] = ["color_id", "color_name", "remark"];
 
   const filteredItems = useMemo(() => {
     if (!searchTerm) return items;
     const term = searchTerm.toLowerCase();
-    return items.filter((item) =>
+    return items.filter((item: ColorItem) =>
       searchFields.some((field) => {
         const value = item[field];
         return typeof value === "string" && value.toLowerCase().includes(term);
@@ -109,7 +108,7 @@ const ColorSetup = () => {
     }
 
     try {
-      const payload = toApiPayload(formData);
+      const payload = mapToApiPayload(formData);
       if (editingId !== null) {
         await updateColor(editingId, payload);
         Alert.success("อัพเดตสำเร็จ", "สีถูกอัพเดตเรียบร้อยแล้ว");
