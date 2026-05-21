@@ -20,7 +20,7 @@ const GiftSpareQuickActions: React.FC<GiftSpareQuickActionsProps> = ({ onNavigat
                         icon={action.icon}
                         title={action.label}
                         description={action.desc}
-                        variant="default"
+                        variant="accent"
                         onClick={() => onNavigate(action)}
                         badge="QUICK ENTRY"
                     />
