@@ -2,11 +2,11 @@ import { useState } from 'react';
 import { FaPrint } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
 import { useStockTransfer } from '../hooks/useStockTransfer';
-import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import type { BranchItem } from '@/features/stock/types';
-import { LookupModal, LookupField, PageHeader, ActionSpeedDial, ScrollToTop } from '../../components';
+import { LookupModal, LookupField, PageHeader, ActionSpeedDial, ScrollToTop } from '@/features/stock/components';
 import { Alert } from '@/utils/sweetalert';
-import { formatDate } from '../../utils/formatDate';
+import { formatDate } from '@/features/stock/utils/formatDate';
 
 const TransferReportAccountPage = () => {
   const { items } = useStockTransfer();

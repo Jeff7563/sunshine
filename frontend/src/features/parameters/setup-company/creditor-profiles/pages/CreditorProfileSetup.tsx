@@ -1,7 +1,8 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
-import { TbX, TbUsers } from "react-icons/tb";
+import { TbX, TbUsers, TbPlus } from "react-icons/tb";
 import { FaListUl } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
+import { MOCK_CREDITORS as UI_CREDITORS, INITIAL_CREDITOR_FORM } from '@/mocks/partners';
 
 import FormInput from '../../../shared/components/FormInput';
 import FormSection from '../../../shared/components/FormSection';

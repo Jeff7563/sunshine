@@ -2,8 +2,8 @@ import { useState } from 'react';
 import { FaPencil } from 'react-icons/fa6';
 import { TbBuildingWarehouse, TbFileDescription, TbCalendarSearch, TbBan, TbReceiptTax, TbSearch } from 'react-icons/tb';
 import { SummaryCard, SearchBar, DashboardMainTable, InquiryButton, FeatureCard, StatusBadge, PageTitle, SectionTitle, DateFilterValue } from '@/components';
-import { VoidModal } from '../../components';
-import { formatDate } from '../../utils/formatDate';
+import { VoidModal } from '@/features/stock/components';
+import { formatDate } from '@/features/stock/utils/formatDate';
 import { Alert } from '@/utils/sweetalert';
 import type { StockReceiveItem } from '../types';
 

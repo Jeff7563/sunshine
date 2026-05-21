@@ -14,7 +14,7 @@ import { BacklogSummary } from '../components/BacklogSummary';
 import { BacklogEntry } from '../components/BacklogEntry';
 import { InquiryModal } from '../components/InquiryModal';
 import { EmployeeSelectModal } from '../components/EmployeeSelectModal';
-import { GenericLookupModal } from '../../../../gift-spare/shared/components/GenericLookupModal';
+import { GenericLookupModal } from '../../../gift-spare/shared/components/GenericLookupModal';
 
 const PremiumsBacklogPage: React.FC = () => {
     // --- 1. โหลดข้อมูลผ่าน Custom Hook (API & Mock Integration) ---

@@ -6,7 +6,7 @@ import { FaMagnifyingGlass } from 'react-icons/fa6';
 import { useStockTransfer } from '../../../tf/stock-transfer/hooks/useStockTransfer';
 import { PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { exportRawToExcel } from '../../../utils/excelUtils';
+import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { usePagination } from '../../../hooks/usePagination';
 import type { Account } from '@/features/auth/types';
 import { StockTransferItem, TransferVehicle } from '../../../tf/stock-transfer/types';

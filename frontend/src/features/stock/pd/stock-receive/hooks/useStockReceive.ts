@@ -2,9 +2,9 @@ import { useState, useCallback } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { StockReceiveItem, StockReceiveFormData, ReceiveVehicleFormData } from '../types';
 import { stockReceiveApi } from '../services/receiveApi';
-import { useVehicleMaster } from '../../hooks/useVehicleMaster';
+import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
 import { Alert } from '@/utils/sweetalert';
-import { createAuditEntry } from '../../utils/auditLogger';
+import { createAuditEntry } from '@/features/stock/utils/auditLogger';
 
 /**
  * 🎣 USE STOCK RECEIVE HOOK

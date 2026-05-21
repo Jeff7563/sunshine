@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbFilter, TbPrinter, TbDownload, TbUser, TbPlayerPlay, TbHistory, TbChartBar } from 'react-icons/tb';
 import { PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
-import { exportRawToExcel } from '../../../utils/excelUtils';
+import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { Account } from '@/features/auth/types';
 

@@ -1,5 +1,5 @@
 import { TbBuildingWarehouse, TbFileDescription } from 'react-icons/tb';
-import { FormInput, LookupInput } from '../../components/FormElements';
+import { FormInput, LookupInput } from '@/features/stock/components/FormElements';
 import type { TransferWarehouseFormData } from '../types';
 import type { BranchItem, WarehouseItem } from '../../types';
 

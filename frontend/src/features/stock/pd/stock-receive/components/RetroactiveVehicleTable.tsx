@@ -1,5 +1,5 @@
 
-import { DateInput } from '../../components/FormElements';
+import { DateInput } from '@/features/stock/components/FormElements';
  
 export interface InvoiceVehicle {
   id: number;

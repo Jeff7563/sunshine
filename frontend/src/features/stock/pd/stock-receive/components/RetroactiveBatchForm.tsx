@@ -1,6 +1,6 @@
 import { TbFileInvoice } from 'react-icons/tb';
 import { FaCheck, FaRotate } from 'react-icons/fa6';
-import { FormInput } from '../../components/FormElements';
+import { FormInput } from '@/features/stock/components/FormElements';
 
 interface RetroactiveBatchFormProps {
   batchForm: {

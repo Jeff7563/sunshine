@@ -4,10 +4,10 @@ import { TbPackageImport, TbFileDescription, TbTrash } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
 
-import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useSetupWarehouse } from '../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
-import { LookupModal, ScrollToTop, InquiryButton, StickyFormHeader, ActionSpeedDial } from '../../components';
-import type { BranchItem, WarehouseItem } from '../../types';
+import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
+import { LookupModal, ScrollToTop, InquiryButton, StickyFormHeader, ActionSpeedDial } from '@/features/stock/components';
+import type { BranchItem, WarehouseItem } from '@/features/stock/types';
 
 import { useTransferForm } from '../hooks/useTransferForm';
 import { useStockTransfer } from '../hooks/useStockTransfer';
