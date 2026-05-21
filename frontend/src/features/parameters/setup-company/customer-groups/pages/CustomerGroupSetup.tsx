@@ -14,6 +14,7 @@ import ActionButtons from '../../../shared/components/ActionButtons';
 import type { CustomerGroupItem, CustomerGroupFormState } from '../types';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import { useCtmGroup } from '@/regionAPI';
+import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 

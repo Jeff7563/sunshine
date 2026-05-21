@@ -10,7 +10,7 @@ export const useMaritalStatus = () => {
     code: '',
     description: '',
     score: '',
-    isActive: true,
+    is_active: true,
   });
   const [isEditing, setIsEditing] = useState<string | null>(null);
 
@@ -34,7 +34,7 @@ export const useMaritalStatus = () => {
   };
 
   const resetForm = () => {
-    setFormData({ code: '', description: '', score: '', isActive: true });
+    setFormData({ code: '', description: '', score: '', is_active: true });
     setIsEditing(null);
   };
 
@@ -80,7 +80,7 @@ export const useMaritalStatus = () => {
       code: item.code,
       description: item.description,
       score: item.score,
-      isActive: item.isActive,
+      is_active: item.is_active,
     });
     setIsEditing(item.id);
   };

@@ -25,7 +25,7 @@ export interface CustomerAddress {
     provinceName: string;
     zipCode: string;
     phone: string;
-    fax: string;
+    email: string;
     remarks: string;
     lat: number | null;
     lng: number | null;
@@ -105,6 +105,7 @@ export interface CustomerProfileFormFields {
 	monthlyIncome: string;
 	extraIncome: string;
 	mobilePhone: string;
+	fax: string;
 	email: string;
 	customerStatus: string;
 	creditDays: string;

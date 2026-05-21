@@ -37,6 +37,7 @@ const INITIAL_FORM: CustomerProfileForm = {
   monthlyIncome: '',
   extraIncome: '',
   mobilePhone: '',
+  fax: '',
   email: '',
   customerStatus: 'N',
   creditDays: '',

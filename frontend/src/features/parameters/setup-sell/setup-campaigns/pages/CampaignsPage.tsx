@@ -19,6 +19,14 @@ import type { ColumnDefinition } from "../../../../../components/DashboardMainTa
 import { MOCK_CAMPAIGNS as CAMPAIGN_LOOKUP_DATA } from "@/mocks";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
+type CampaignLookupItem = {
+  code?: string;
+  campaign_name?: string;
+  description?: string;
+  start_time?: string;
+  end_time?: string;
+};
+
 const getCampaignDisplay = (
   code: string,
   campaignItems: CampaignItem[],
@@ -191,28 +199,6 @@ const CampaignsPage = () => {
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const handleToggleActive = async (id: number, value: boolean) => {
-    const item = items.find((i) => i.id === id);
-    if (!item) return;
-
-    const payload: CampaignFormData = {
-      ...item,
-      is_active: value,
-    };
-
-    try {
-      const updated = await campaignApi.update(id, payload);
-      setItems((prev) => prev.map((it) => (it.id === id ? updated : it)));
-      await Alert.success("อัพเดตสถานะ", "สถานะถูกอัพเดตเรียบร้อยแล้ว");
-    } catch (err) {
-      console.error("Error toggling active:", err);
-      await Alert.error(
-        "อัพเดตสถานะไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถอัพเดตสถานะได้",
-      );
-    }
-  };
-
   const handleDelete = async (id: number) => {
     const result = await Alert.confirmDelete(
       "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
@@ -260,7 +246,7 @@ const CampaignsPage = () => {
         >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
-              <LookupInput
+              <LookupInput<CampaignLookupItem>
                 label="รหัสแคมเปญ"
                 placeholder="เลือกรหัสแคมเปญ..."
                 value={formData.code}

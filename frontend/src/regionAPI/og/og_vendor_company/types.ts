@@ -5,7 +5,7 @@ export interface OgVendorCompanyRecord {
 	address: string;
 	phone_no: string;
 	email: string;
-	credit_term_days: number;
+	credit_term_days: number | '';
 	vendor_type: 'company' | 'individual'; ///เปลี่ยนเป็น นิติบุคคล หรือ บุคคลธรรมดา T_T
 	account_code: string;
 	customer_ref_id: string;
@@ -22,7 +22,7 @@ export interface OgVendorCompanyUpsertPayload {
 	address: string;
 	phone_no: string;
 	email: string;
-	credit_term_days: number;
+	credit_term_days: number | '';
 	vendor_type: 'company' | 'individual';
 	account_code: string;
 	customer_ref_id: string;

@@ -18,11 +18,19 @@ import type { CollectionZoneFormData, CollectionZoneItem } from "../types";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import {
-  MOCK_COLLECTION_ZONES as COLLECTION_ZONE_LOOKUP_DATA,
+  MOCK_COLLECTION_ZONES,
   MOCK_TAMBONS as TAMBON_LOOKUP_DATA,
   MOCK_AMPHOES as AMPHOE_LOOKUP_DATA,
   MOCK_PROVINCES as PROVINCE_LOOKUP_DATA,
 } from "@/mocks";
+
+const COLLECTION_ZONE_LOOKUP_DATA = MOCK_COLLECTION_ZONES.map((zone) => ({
+  ...zone,
+  zone_code: zone.code,
+  tambon: "",
+  amphoe: "",
+  province: "",
+}));
 
 const getZoneDisplay = (
   code: string,
@@ -219,28 +227,6 @@ const CollectionZones = () => {
     });
     setShowForm(true);
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleToggleActive = async (id: number, value: boolean) => {
-    const item = items.find((i) => i.id === id);
-    if (!item) return;
-
-    const payload: CollectionZoneFormData = {
-      ...item,
-      is_active: value,
-    };
-
-    try {
-      const updated = await collectionZoneApi.update(id, payload);
-      setItems((prev) => prev.map((it) => (it.id === id ? updated : it)));
-      await Alert.success("อัพเดตสถานะ", "สถานะถูกอัพเดตเรียบร้อยแล้ว");
-    } catch (err) {
-      console.error("Error toggling active:", err);
-      await Alert.error(
-        "อัพเดตสถานะไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถอัพเดตสถานะได้",
-      );
-    }
   };
 
   const handleDelete = async (id: number) => {

@@ -16,6 +16,11 @@ import { useOtherWork } from '../hooks/useOtherWork';
 import { otherWorkApi } from '../services/otherWorkApi';
 import type { OtherWorkFormData, OtherWorkItem, OptionChoice } from '../types';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import ActionButtons from '@/features/parameters/shared/components/ActionButtons';
+import { MOCK_BRANCHES, MOCK_PAYMENT_CODES } from '@/mocks';
+
+const BRANCH_LOOKUP_DATA = MOCK_BRANCHES;
+const PAYMENT_LOOKUP_DATA = MOCK_PAYMENT_CODES;
 
 const OPTION_CHOICES: OptionChoice[] = [
   { value: "Y", label: "Y", description: "ของแถม" },
@@ -292,28 +297,6 @@ const OtherWorkPage = () => {
     });
     setShowForm(true);
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
-  };
-
-  const handleToggleActive = async (id: number, value: boolean) => {
-    const item = items.find((i) => i.id === id);
-    if (!item) return;
-
-    const payload: OtherWorkFormData = {
-      ...item,
-      is_active: value,
-    };
-
-    try {
-      const updated = await otherWorkApi.update(id, payload);
-      setItems((prev) => prev.map((it) => (it.id === id ? updated : it)));
-      await Alert.success("อัพเดตสถานะ", "สถานะถูกอัพเดตเรียบร้อยแล้ว");
-    } catch (err) {
-      console.error("Error toggling active:", err);
-      await Alert.error(
-        "อัพเดตสถานะไม่สำเร็จ",
-        err instanceof Error ? err.message : "ไม่สามารถอัพเดตสถานะได้",
-      );
-    }
   };
 
   const handleDelete = async (id: number) => {
