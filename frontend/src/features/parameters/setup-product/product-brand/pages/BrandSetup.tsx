@@ -30,7 +30,7 @@ const BrandSetup = () => {
     handleDelete,
     resetForm,
   } = useSetupCrud<BrandItem, BrandFormData>({
-    initialData: UI_BRANDS as any,
+    initialData: [],
     initialForm: BRAND_INITIAL_FORM,
     searchFields: ["brand_id", "brand_name", "remark"],
     toFormData: (item) => ({

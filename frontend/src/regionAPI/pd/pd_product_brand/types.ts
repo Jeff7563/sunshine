@@ -1,0 +1,28 @@
+// ข้อมูลยี่ห้อสินค้าในฝั่ง UI หลัง map จาก backend แล้ว
+export interface PdProductBrandRecord {
+  // primary key จาก backend (pd lookup response)
+  id: number;
+  // ชื่อยี่ห้อจาก backend (pd lookup response)
+  name: string;
+}
+
+// compatibility layer สำหรับหน้าจอเดิมที่ยังใช้คีย์ brand_id/brand_name
+export interface PdProductBrandViewModel {
+  id: number;
+  brand_id: number;
+  brand_name: string;
+  remark?: string;
+  is_active: boolean;
+}
+
+// payload create/update ตาม backend NameCodeUpsertRequest
+export interface PdProductBrandUpsertPayload {
+  // map ไป backend field `name`
+  name: string;
+  // map ไป backend field `code`
+  code?: string;
+  // map ไป backend field `remark`
+  remark?: string;
+  // map ไป backend field `is_active`
+  is_active?: boolean;
+}
