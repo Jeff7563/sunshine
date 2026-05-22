@@ -89,8 +89,8 @@ const TransferReportAccountPage = () => {
             <LookupField label="สาขาปลายทาง (Destination Branch)" value={activeBranches.find((b: BranchItem) => b.id === filters.to_branch_id)?.branch_name ?? ''} placeholder="-- ทุกสาขา --" onClick={() => setToBranchModalOpen(true)} />
           </div>
           <div className="space-y-2">
-            <label className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">สถานะรถ (Vehicle Condition)</label>
-            <select value={filters.vehicle_status} onChange={(e) => setFilters((p) => ({ ...p, vehicle_status: e.target.value as 'new' | 'used' | 'all' }))}
+            <label htmlFor="vehicle_status" className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">สถานะรถ (Vehicle Condition)</label>
+            <select id="vehicle_status" value={filters.vehicle_status} onChange={(e) => setFilters((p) => ({ ...p, vehicle_status: e.target.value as 'new' | 'used' | 'all' }))}
               className={`${inputClass} bg-white cursor-pointer font-bold text-gray-700`}>
               <option value="all">ทั้งหมด (All Vehicles)</option>
               <option value="new">รถใหม่ (New)</option>
@@ -98,17 +98,17 @@ const TransferReportAccountPage = () => {
             </select>
           </div>
           <div className="space-y-2">
-            <label className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">เริ่มต้นวันที่ (From Date)</label>
-            <input type="date" value={filters.date_from} onChange={(e) => setFilters((p) => ({ ...p, date_from: e.target.value }))}
+            <label htmlFor="date_from" className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">เริ่มต้นวันที่ (From Date)</label>
+            <input id="date_from" type="date" value={filters.date_from} onChange={(e) => setFilters((p) => ({ ...p, date_from: e.target.value }))}
               className={`${inputClass} font-bold text-gray-700`} />
           </div>
           <div className="space-y-2">
-            <label className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">สิ้นสุดวันที่ (To Date)</label>
-            <input type="date" value={filters.date_to} onChange={(e) => setFilters((p) => ({ ...p, date_to: e.target.value }))}
+            <label htmlFor="date_to" className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">สิ้นสุดวันที่ (To Date)</label>
+            <input id="date_to" type="date" value={filters.date_to} onChange={(e) => setFilters((p) => ({ ...p, date_to: e.target.value }))}
               className={`${inputClass} font-bold text-gray-700`} />
           </div>
           <div className="flex items-end justify-end">
-            <button onClick={() => window.print()}
+            <button onClick={() => globalThis.print()}
               className="w-full lg:w-auto bg-orange-500 text-white px-10 py-3.5 rounded-2xl text-sm font-bold shadow-xl shadow-orange-500/20 hover:bg-orange-600 transition-all flex items-center justify-center gap-3 active:scale-95 border border-orange-400">
               <FaPrint size={18} /> พิมพ์รายงาน / บันทึก (Print Report)
             </button>

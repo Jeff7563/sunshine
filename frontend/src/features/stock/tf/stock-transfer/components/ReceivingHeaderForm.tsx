@@ -1,7 +1,7 @@
 import { TbPackageImport, TbFileDescription } from 'react-icons/tb';
 import { FormInput, LookupInput } from '@/features/stock/components/FormElements';
 import type { TransferReceivingFormData } from '../types';
-import type { BranchItem, WarehouseItem } from '../../types';
+import type { BranchItem, WarehouseItem } from '@/features/stock/types';
 
 interface ReceivingHeaderFormProps {
   formData: TransferReceivingFormData;
@@ -9,7 +9,6 @@ interface ReceivingHeaderFormProps {
   setModal: (key: string, value: boolean) => void;
   activeBranches: BranchItem[];
   activeWarehouses: WarehouseItem[];
-  userName: string;
 }
 
 const ReceivingHeaderForm = ({
@@ -140,7 +139,7 @@ const ReceivingHeaderForm = ({
               <div className="space-y-4 pt-4 border-t border-gray-50">
                 <div className="flex items-center gap-2 ml-1">
                   <TbFileDescription className="text-orange-500" size={18} />
-                  <label className="text-base font-semibold text-slate-500">หมายเหตุการรับ</label>
+                  <span className="text-base font-semibold text-slate-500">หมายเหตุการรับ</span>
                 </div>
                 <textarea
                   value={formData.remark}

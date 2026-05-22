@@ -4,7 +4,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbShieldCheck, TbX, TbFolder, TbArrowLeft } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { StickyFormHeader, ActionSpeedDial, ScrollToTop } from '@/components';
-import {VoidModal} from '@/features/stock/components';
+import { VoidModal } from '@/features/stock/components';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
@@ -37,7 +37,7 @@ const TransferApprovalPage = () => {
   const navigate = useNavigate();
   const auth = useAuth();
   const account = auth?.account;
-  const userName = account 
+  const userName = account
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'User'
     : 'User';
 
@@ -49,7 +49,7 @@ const TransferApprovalPage = () => {
   const [viewMode, setViewMode] = useState<'list' | 'form'>('list');
   const [voidModalOpen, setVoidModalOpen] = useState(false);
 
-  const [activeTab, setPageTab] = useState<'pending' | 'history'>('pending');
+  const [activeTab, setActiveTab] = useState<'pending' | 'history'>('pending');
   const pendingApprovals = savedItems.filter(i => i.status === 'pending');
   const historyApprovals = savedItems.filter(i => i.status === 'approved' || i.status === 'cancelled' || i.status === 'received' || i.status === 'completed');
   const approvedToday = historyApprovals.filter(i => i.status !== 'cancelled').length;
@@ -101,7 +101,7 @@ const TransferApprovalPage = () => {
                   <h1 className="text-2xl font-bold text-gray-950 tracking-tight">รายการรออนุมัติโอนย้าย</h1>
                 </div>
               </div>
-              <button 
+              <button
                 onClick={() => navigate('/stock/transfer')}
                 className="flex items-center gap-2 px-6 py-3 bg-white border border-gray-200 text-gray-600 rounded-2xl font-bold hover:bg-gray-50 transition-all shadow-sm"
               >
@@ -110,16 +110,16 @@ const TransferApprovalPage = () => {
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-8 mb-12">
-              <SummarySmallCard label="รายการรออนุมัติ" value={pendingApprovals.length} active={activeTab === 'pending'} onClick={() => setPageTab('pending')} />
-              <SummarySmallCard label="อนุมัติแล้ว" value={approvedToday} active={activeTab === 'history'} onClick={() => setPageTab('history')} />
-              <SummarySmallCard label="ปฏิเสธ/ยกเลิก" value={rejectedToday} active={activeTab === 'history'} onClick={() => setPageTab('history')} />
+              <SummarySmallCard label="รายการรออนุมัติ" value={pendingApprovals.length} active={activeTab === 'pending'} onClick={() => setActiveTab('pending')} />
+              <SummarySmallCard label="อนุมัติแล้ว" value={approvedToday} active={activeTab === 'history'} onClick={() => setActiveTab('history')} />
+              <SummarySmallCard label="ปฏิเสธ/ยกเลิก" value={rejectedToday} active={activeTab === 'history'} onClick={() => setActiveTab('history')} />
             </div>
 
             <div className="rounded-[2rem] border border-gray-100 overflow-hidden shadow-inner bg-white group/table">
               <div className="bg-gray-950 px-8 py-5 border-b-2 border-orange-500 flex items-center justify-between">
                 <div className="flex gap-8">
-                  <button onClick={() => setPageTab('pending')} className={`text-xl font-semibold tracking-tight transition-all ${activeTab === 'pending' ? 'text-white' : 'text-gray-600 hover:text-gray-400'}`}>รายการคิวรอ</button>
-                  <button onClick={() => setPageTab('history')} className={`text-xl font-semibold tracking-tight transition-all ${activeTab === 'history' ? 'text-white' : 'text-gray-600 hover:text-gray-400'}`}>ประวัติการอนุมัติ</button>
+                  <button onClick={() => setActiveTab('pending')} className={`text-xl font-semibold tracking-tight transition-all ${activeTab === 'pending' ? 'text-white' : 'text-gray-600 hover:text-gray-400'}`}>รายการคิวรอ</button>
+                  <button onClick={() => setActiveTab('history')} className={`text-xl font-semibold tracking-tight transition-all ${activeTab === 'history' ? 'text-white' : 'text-gray-600 hover:text-gray-400'}`}>ประวัติการอนุมัติ</button>
                 </div>
                 <span className="text-[10px] font-bold text-gray-500 uppercase tracking-[0.2em] opacity-60">Database Updated: Live</span>
               </div>
@@ -135,62 +135,68 @@ const TransferApprovalPage = () => {
                   </tr>
                 </thead>
                 <tbody className="divide-y divide-gray-50">
-                  {(activeTab === 'pending' ? pendingApprovals : historyApprovals).length === 0 ? (
-                    <tr>
-                      <td colSpan={activeTab === 'pending' ? 6 : 7} className="px-10 py-32 text-center text-gray-300 font-bold italic opacity-60">
-                        {activeTab === 'pending' ? 'ไม่มีรายการคอยอนุมัติในขณะนี้' : 'ยังไม่มีประวัติการอนุมัติ'}
-                      </td>
-                    </tr>
-                  ) : (activeTab === 'pending' ? pendingApprovals : historyApprovals).map((item) => {
-                    const fromBranch = branches.find(b => b.branch_id === item.from_branch_id || b.id === item.from_branch_id);
-                    const fromWH = warehouses.find(w => w.id === item.from_warehouse_id);
-                    const toBranch = branches.find(b => b.branch_id === item.to_branch_id || b.id === item.to_branch_id);
-                    const toWH = warehouses.find(w => w.id === item.to_warehouse_id);
-                    
-                    return (
-                      <tr key={item.id} className="group/row hover:bg-orange-50/30 cursor-pointer border-transparent" onClick={() => handleSelect(item)}>
-                        <td className="px-10 py-6">
-                          <span className="font-semibold text-orange-600 tracking-tight group-hover/row:text-orange-700 text-sm">{item.transfer_no}</span>
-                        </td>
-                        <td className="px-6 py-6 text-center text-sm font-semibold text-gray-500 tabular-nums">{item.transfer_date}</td>
-                        <td className="px-6 py-6">
-                          <div className="flex flex-col">
-                            <span className="text-[14px] font-bold text-gray-800">{fromBranch?.branch_name || '-'}</span>
-                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{fromWH?.warehouse_name || '-'}</span>
-                          </div>
-                        </td>
-                        <td className="px-6 py-6">
-                          <div className="flex flex-col">
-                            <span className="text-[14px] font-bold text-gray-800">{toBranch?.branch_name || '-'}</span>
-                            <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{toWH?.warehouse_name || '-'}</span>
-                          </div>
-                        </td>
-                        <td className="px-6 py-6 text-center font-semibold text-gray-950 text-sm bg-gray-50/50 group-hover/row:bg-orange-500/5">{item.vehicles?.length || 0} คัน</td>
-                        <td className="px-10 py-6 text-center">
-                          <div className="flex items-center justify-center gap-2">
-                             <div className={`p-2.5 rounded-xl border shadow-sm transition-all ${item.status === 'cancelled' ? 'bg-red-50 border-red-100 text-red-500' : 'bg-emerald-50 border-emerald-100 text-emerald-500'}`}>
-                               {item.status === 'pending' ? <TbShieldCheck size={20} /> : (item.status === 'cancelled' ? <TbX size={20} /> : <TbShieldCheck size={20} />)}
-                             </div>
-                             {activeTab === 'history' && (
-                               <span className={`text-[10px] font-black uppercase tracking-widest ${item.status === 'cancelled' ? 'text-red-600' : 'text-emerald-600'}`}>
-                                 {item.status === 'cancelled' ? 'ปฏิเสธ' : 'อนุมัติแล้ว'}
-                               </span>
-                             )}
-                          </div>
-                        </td>
-                      </tr>
-                    );
-                  })}
+                  {(() => {
+                    const currentList = activeTab === 'pending' ? pendingApprovals : historyApprovals;
+                    if (currentList.length === 0) {
+                      return (
+                        <tr>
+                          <td colSpan={activeTab === 'pending' ? 6 : 7} className="px-10 py-32 text-center text-gray-300 font-bold italic opacity-60">
+                            {activeTab === 'pending' ? 'ไม่มีรายการคอยอนุมัติในขณะนี้' : 'ยังไม่มีประวัติการอนุมัติ'}
+                          </td>
+                        </tr>
+                      );
+                    }
+                    return currentList.map((item) => {
+                      const fromBranch = branches.find(b => b.branch_id === item.from_branch_id || b.id === item.from_branch_id);
+                      const fromWH = warehouses.find(w => w.id === item.from_warehouse_id);
+                      const toBranch = branches.find(b => b.branch_id === item.to_branch_id || b.id === item.to_branch_id);
+                      const toWH = warehouses.find(w => w.id === item.to_warehouse_id);
+
+                      return (
+                        <tr key={item.id} className="group/row hover:bg-orange-50/30 cursor-pointer border-transparent" onClick={() => handleSelect(item)}>
+                          <td className="px-10 py-6">
+                            <span className="font-semibold text-orange-600 tracking-tight group-hover/row:text-orange-700 text-sm">{item.transfer_no}</span>
+                          </td>
+                          <td className="px-6 py-6 text-center text-sm font-semibold text-gray-500 tabular-nums">{item.transfer_date}</td>
+                          <td className="px-6 py-6">
+                            <div className="flex flex-col">
+                              <span className="text-[14px] font-bold text-gray-800">{fromBranch?.branch_name || '-'}</span>
+                              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{fromWH?.warehouse_name || '-'}</span>
+                            </div>
+                          </td>
+                          <td className="px-6 py-6">
+                            <div className="flex flex-col">
+                              <span className="text-[14px] font-bold text-gray-800">{toBranch?.branch_name || '-'}</span>
+                              <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{toWH?.warehouse_name || '-'}</span>
+                            </div>
+                          </td>
+                          <td className="px-6 py-6 text-center font-semibold text-gray-950 text-sm bg-gray-50/50 group-hover/row:bg-orange-500/5">{item.vehicles?.length || 0} คัน</td>
+                          <td className="px-10 py-6 text-center">
+                            <div className="flex items-center justify-center gap-2">
+                              <div className={`p-2.5 rounded-xl border shadow-sm transition-all ${item.status === 'cancelled' ? 'bg-red-50 border-red-100 text-red-500' : 'bg-emerald-50 border-emerald-100 text-emerald-500'}`}>
+                                {item.status === 'cancelled' ? <TbX size={20} /> : <TbShieldCheck size={20} />}
+                              </div>
+                              {activeTab === 'history' && (
+                                <span className={`text-[10px] font-black uppercase tracking-widest ${item.status === 'cancelled' ? 'text-red-600' : 'text-emerald-600'}`}>
+                                  {item.status === 'cancelled' ? 'ปฏิเสธ' : 'อนุมัติแล้ว'}
+                                </span>
+                              )}
+                            </div>
+                          </td>
+                        </tr>
+                      );
+                    })()
+                  }
                 </tbody>
               </table>
             </div>
           </div>
         </section>
         <ScrollToTop />
-        <ActionSpeedDial 
+        <ActionSpeedDial
           onAction={(action) => {
             Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์');
-          }} 
+          }}
         />
       </div>
     );
@@ -200,13 +206,12 @@ const TransferApprovalPage = () => {
     <div className="h-full flex flex-col bg-gray-50/20 overflow-auto">
       <StickyFormHeader
         title="อนุมัติการโอนย้ายรถ" icon={TbShieldCheck}
-        breadcrumbs={[{ label: 'ระบบโอนย้าย' }, { label: 'รายการรออนุมัติ', onClick: () => setViewMode('list') }, { label: 'ตรวจสอบรายละเอียด', active: true }]}
-        onBack={() => setViewMode('list')} 
-        onSave={isPending ? () => handleApprove() : undefined} 
+        onBack={() => setViewMode('list')}
+        onSave={isPending ? () => handleApprove() : undefined}
         onExit={() => setViewMode('list')}
         recorderName={formData.created_by || userName || '-'}
         recordDate={formatMetaDate(formData.created_date) || '-'}
-        docNo={formData.approval_no || '--'} docLabel="เลขที่อนุมัติ" 
+        docNo={formData.approval_no || '--'} docLabel="เลขที่อนุมัติ"
         saveLabel={isPending ? "ยืนยันอนุมัติทั้งหมด" : undefined}
         extraActions={
           isPending ? (
@@ -267,7 +272,7 @@ const TransferApprovalPage = () => {
                     <td className="px-10 py-5">
                       {formData.status === 'pending' ? (
                         <div className="flex items-center justify-center gap-2">
-                          <button 
+                          <button
                             title="อนุมัติ"
                             onClick={() => {
                               const newVehicles = [...vehicles];
@@ -278,7 +283,7 @@ const TransferApprovalPage = () => {
                           >
                             <TbShieldCheck size={20} />
                           </button>
-                          <button 
+                          <button
                             title="ปฏิเสธ"
                             onClick={() => {
                               const newVehicles = [...vehicles];
@@ -329,12 +334,12 @@ const TransferApprovalPage = () => {
         </div>
       </div>
       <ScrollToTop />
-      <ActionSpeedDial 
+      <ActionSpeedDial
         onAction={(action) => {
           Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์');
-        }} 
+        }}
       />
-      
+
       <VoidModal
         open={voidModalOpen}
         onClose={() => setVoidModalOpen(false)}

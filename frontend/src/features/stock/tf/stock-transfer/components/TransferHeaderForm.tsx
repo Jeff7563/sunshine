@@ -1,5 +1,4 @@
-import { TbBuildingWarehouse, TbShieldCheck, TbFileDescription, TbUser, TbTruck } from 'react-icons/tb';
-import { FormInput, LookupInput, DateInput } from '@/features/stock/components/FormElements';
+import { LookupInput, DateInput } from '@/features/stock/components/FormElements';
 import { FormSection, FormField } from '@/components';
 import type { BranchItem, WarehouseItem } from '@/features/stock/types';
 
@@ -10,7 +9,6 @@ interface TransferHeaderFormProps {
   activeBranches: BranchItem[];
   fromWarehouses: WarehouseItem[];
   toWarehouses: WarehouseItem[];
-  userName?: string;
   isReadOnly?: boolean;
 }
 
@@ -27,7 +25,7 @@ const TransferHeaderForm = ({
   return (
     <div className="space-y-10 pt-4">
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-x-10 gap-y-10 items-start">
-        
+
         {/* ======================= LEFT COLUMN ======================= */}
         <div className="space-y-10">
           {/* Section 1: รายละเอียดการโอนย้ายรถ */}
@@ -103,7 +101,7 @@ const TransferHeaderForm = ({
                 disabled={isReadOnly}
               />
             </div>
-            
+
             <div className="space-y-4 mt-6">
               <div className="flex items-center gap-2 mt-2 -mb-2">
                 <div className="w-1.5 h-4 bg-emerald-400 rounded-full" />
@@ -144,7 +142,7 @@ const TransferHeaderForm = ({
                 disabled={isReadOnly}
               />
             </div>
-            
+
             <div className="space-y-4 mt-6">
               <FormField label="ชื่อผู้ขนส่ง (1)">
                 <input
