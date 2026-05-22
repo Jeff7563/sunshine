@@ -1,13 +1,5 @@
-/**
- * SummaryCard — ERP-style summary metric card
- * McLaren Color System: White 70% / Orange 20% / Black 5% / Gray 5%
- *
- * Updated style to be completely borderless with pure white background for all cards
- *
- * Usage:
- *   <SummaryCard icon={TbTools} label="ทั้งหมด" value={12} unit="รายการ" color="orange" />
- *   <SummaryCard icon={TbTools} label="เสร็จสิ้น" value={8} unit="รายการ" color="emerald" isActive onClick={...} />
- */
+//   Card สำหรับแสดงข้อมูลสรุป (Summary / KPI)
+//   เช่น จำนวนรายการ สถานะ หรือข้อมูลสถิติใน Dashboard
 
 import React from 'react';
 import { IconType } from 'react-icons';

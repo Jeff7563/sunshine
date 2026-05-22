@@ -1,3 +1,7 @@
+//// Lookup Modal Component
+//// ใช้สำหรับแสดง popup/modal เพื่อค้นหา เลือก และคืนค่าข้อมูลกลับไปยังฟอร์ม
+//// รองรับการค้นหา ตารางข้อมูล pagination และเลือกข้อมูลจากรายการ
+
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { FaMagnifyingGlass, FaXmark } from 'react-icons/fa6';

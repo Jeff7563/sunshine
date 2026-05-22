@@ -35,6 +35,5 @@ export { default as Typography, PageTitle, SectionTitle, BodyText } from './Typo
 
 // ─── Re-export types for convenience ─────────────────────────────────────────
 export type { DateFilterConfig, DateFilterValue, DateFilterMode } from './DashboardMainTable';
-export type { ColumnDefinition, DashboardMainTableProps } from './DashboardMainTable';
 export type { PaginationProps } from './Pagination';
 

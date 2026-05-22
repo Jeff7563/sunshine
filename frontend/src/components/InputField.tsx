@@ -1,7 +1,11 @@
-/**
- * InputField — Standard unified input field for Sunshine V4 ERP
- * Supporting different types, errors, labels, focus states, and disabled states.
- */
+//// Input Field Component
+//// ใช้สำหรับสร้าง input field มาตรฐานของระบบ
+////
+//// UI Features:
+//// - focus ring
+//// - error state สีแดง
+//// - hover effect
+//// - responsive form style
 
 import React from 'react';
 import { BodyText } from './Typography';

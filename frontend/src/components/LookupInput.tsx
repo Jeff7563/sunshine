@@ -1,6 +1,10 @@
-import { useState } from 'react';
-import { TbFolder } from 'react-icons/tb';
-import LookupModal, { type LookupColumn } from './LookupModal';
+//// Lookup Input Component
+//// ใช้สำหรับค้นหาและเลือกข้อมูลผ่าน Lookup Modal
+//// โดยมี input field สำหรับแสดงค่าที่เลือก และปุ่มเปิด popup ค้นหาข้อมูล
+
+import { useState } from "react";
+import { TbFolder } from "react-icons/tb";
+import LookupModal, { type LookupColumn } from "./LookupModal";
 
 interface LookupInputProps<T extends object> {
   label: string;
@@ -20,7 +24,7 @@ interface LookupInputProps<T extends object> {
   selectOnRowClick?: boolean;
 }
 
-const LookupInput = <T extends object,>({
+const LookupInput = <T extends object>({
   label,
   placeholder,
   value,
@@ -36,13 +40,13 @@ const LookupInput = <T extends object,>({
   selectOnRowClick = false,
 }: LookupInputProps<T>) => {
   const [showModal, setShowModal] = useState(false);
-  const [internalDisplayValue, setInternalDisplayValue] = useState('');
+  const [internalDisplayValue, setInternalDisplayValue] = useState("");
 
   const handleLookupSelect = (item: T) => {
     onSelect(item);
     if (displayKey) {
       const displaySource = item as Record<string, unknown>;
-      setInternalDisplayValue(String(displaySource[displayKey] ?? ''));
+      setInternalDisplayValue(String(displaySource[displayKey] ?? ""));
     }
     setShowModal(false);
   };

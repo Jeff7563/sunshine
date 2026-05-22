@@ -1,5 +1,26 @@
-import React from 'react';
-import { PageTitle, BodyText } from './Typography';
+//// Reusable Form Layout Components
+//// ใช้สำหรับสร้างโครงสร้างฟอร์มมาตรฐานของระบบ
+//// ประกอบด้วย:
+//// - FormCard     : container หลักของฟอร์ม
+//// - FormSection  : section แบ่งกลุ่มข้อมูลในฟอร์ม
+//// - FormField    : wrapper ของ input พร้อม label และ error
+////
+//// รองรับ:
+//// - responsive grid layout
+//// - form title / subtitle
+//// - header actions
+//// - validation error
+//// - required field
+//// - dynamic column layout
+////
+//// เหมาะสำหรับ:
+//// - ฟอร์มเพิ่มข้อมูล
+//// - ฟอร์มแก้ไขข้อมูล
+//// - ERP Form Layout
+//// - Dashboard Form UI
+
+import React from "react";
+import { PageTitle, BodyText } from "./Typography";
 
 // ============================================================================
 // 1. FormCard
@@ -29,10 +50,12 @@ export const FormCard: React.FC<FormCardProps> = ({
   subtitle,
   headerActions,
   children,
-  className = '',
+  className = "",
 }) => {
   return (
-    <div className={`w-full bg-white rounded-[2.5rem] p-10 border border-gray-100 shadow-xl shadow-gray-200/30 ${className}`}>
+    <div
+      className={`w-full bg-white rounded-[2.5rem] p-10 border border-gray-100 shadow-xl shadow-gray-200/30 ${className}`}
+    >
       {/* Header Section */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10 border-b border-gray-50 pb-8">
         <div className="flex items-center gap-4">
@@ -42,12 +65,23 @@ export const FormCard: React.FC<FormCardProps> = ({
             </div>
           )}
           <div>
-            <PageTitle as="h4" className="text-2xl font-bold text-gray-800 tracking-tight">{title}</PageTitle>
-            {subtitle && <BodyText className="text-xs text-gray-400 font-medium mt-1">{subtitle}</BodyText>}
+            <PageTitle
+              as="h4"
+              className="text-2xl font-bold text-gray-800 tracking-tight"
+            >
+              {title}
+            </PageTitle>
+            {subtitle && (
+              <BodyText className="text-xs text-gray-400 font-medium mt-1">
+                {subtitle}
+              </BodyText>
+            )}
           </div>
         </div>
         {headerActions && (
-          <div className="flex items-center gap-4 shrink-0">{headerActions}</div>
+          <div className="flex items-center gap-4 shrink-0">
+            {headerActions}
+          </div>
         )}
       </div>
 
@@ -82,13 +116,13 @@ export const FormSection: React.FC<FormSectionProps> = ({
   showDivider = true,
   cols = 3,
   children,
-  className = '',
+  className = "",
 }) => {
   const gridColsMap = {
-    1: 'grid-cols-1',
-    2: 'grid-cols-1 md:grid-cols-2',
-    3: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-3',
-    4: 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4',
+    1: "grid-cols-1",
+    2: "grid-cols-1 md:grid-cols-2",
+    3: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3",
+    4: "grid-cols-1 sm:grid-cols-2 lg:grid-cols-4",
   };
 
   return (
@@ -133,25 +167,32 @@ export const FormField: React.FC<FormFieldProps> = ({
   error,
   colSpan,
   children,
-  className = '',
+  className = "",
 }) => {
   const colSpanMap = {
-    1: 'md:col-span-1',
-    2: 'md:col-span-2',
-    3: 'md:col-span-3',
-    4: 'md:col-span-4',
+    1: "md:col-span-1",
+    2: "md:col-span-2",
+    3: "md:col-span-3",
+    4: "md:col-span-4",
   };
 
-  const spanClass = colSpan ? colSpanMap[colSpan] : '';
+  const spanClass = colSpan ? colSpanMap[colSpan] : "";
 
   return (
     <div className={`space-y-1.5 text-left ${spanClass} ${className}`}>
-      <BodyText as="label" className="text-sm font-bold text-gray-700 block cursor-pointer">
+      <BodyText
+        as="label"
+        className="text-sm font-bold text-gray-700 block cursor-pointer"
+      >
         {label}
         {required && <span className="text-rose-500 ml-1">*</span>}
       </BodyText>
       {children}
-      {error && <BodyText className="text-xs font-semibold text-rose-500 mt-1">{error}</BodyText>}
+      {error && (
+        <BodyText className="text-xs font-semibold text-rose-500 mt-1">
+          {error}
+        </BodyText>
+      )}
     </div>
   );
 };

@@ -1,7 +1,6 @@
-/**
- * PageHeader — ERP-style page header with icon, title & breadcrumbs
- * McLaren: White / Orange accent / Black / Gray
- */
+//// Page Header Component
+//// ใช้สำหรับแสดงหัวข้อหลักของหน้า พร้อม icon, subtitle และ breadcrumb navigation
+//// เพื่อบอกตำแหน่งหน้าปัจจุบันในระบบ
 
 import type { IconType } from 'react-icons';
 import { TbChevronRight } from 'react-icons/tb';

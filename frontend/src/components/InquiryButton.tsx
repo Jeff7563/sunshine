@@ -1,3 +1,6 @@
+//// Inquiry Button Component
+//// ใช้สำหรับเปิด Lookup Modal เพื่อค้นหาและเลือกข้อมูลจากตาราง
+
 import { useState } from 'react';
 import { FaMagnifyingGlass } from 'react-icons/fa6';
 import LookupModal from './LookupModal';

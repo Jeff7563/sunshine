@@ -1,5 +1,27 @@
-import React from 'react';
-import { IconType } from 'react-icons';
+//// Form Table Component
+//// ใช้สำหรับแสดงตารางข้อมูลภายในฟอร์มหรือ section ของระบบ
+//// รองรับ:
+//// - dynamic columns
+//// - custom render cell
+//// - custom header actions
+//// - empty state
+//// - footer section
+//// - responsive table layout
+//// - custom alignment และ width ของ column
+////
+//// UI Style:
+//// - McLaren Theme
+//// - Dark Header Bar
+//// - ตารางแบบ ERP
+////
+//// เหมาะสำหรับ:
+//// - ตารางรายการสินค้า
+//// - ตารางอุปกรณ์
+//// - ตารางข้อมูลในฟอร์ม
+//// - Detail List / Sub Table
+
+import React from "react";
+import { IconType } from "react-icons";
 
 export interface ColumnDefinition<T> {
   header: React.ReactNode;
@@ -7,7 +29,7 @@ export interface ColumnDefinition<T> {
   render?: (item: T, index: number) => React.ReactNode;
   className?: string;
   headerClassName?: string;
-  align?: 'left' | 'center' | 'right';
+  align?: "left" | "center" | "right";
   width?: string;
 }
 
@@ -28,7 +50,7 @@ const FormTable = <T extends any>({
   columns,
   data,
   emptyContent,
-  footer
+  footer,
 }: FormTableProps<T>) => {
   return (
     <section className="bg-white rounded-[2rem] border border-gray-100 overflow-hidden shadow-xl shadow-gray-200/40 transition-all flex flex-col">
@@ -46,9 +68,7 @@ const FormTable = <T extends any>({
 
         {/* Right: Custom Chips / Actions */}
         {headerRight && (
-          <div className="flex items-center gap-4">
-            {headerRight}
-          </div>
+          <div className="flex items-center gap-4">{headerRight}</div>
         )}
       </div>
 
@@ -67,8 +87,8 @@ const FormTable = <T extends any>({
                       className={`
                         px-4 py-5 text-sm font-semibold text-gray-400 uppercase tracking-wide
                         border-r border-gray-100 last:border-r-0
-                        ${col.headerClassName || ''}
-                        ${col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''}
+                        ${col.headerClassName || ""}
+                        ${col.align === "center" ? "text-center" : col.align === "right" ? "text-right" : ""}
                       `}
                       style={{ width: col.width }}
                     >
@@ -89,11 +109,15 @@ const FormTable = <T extends any>({
                         className={`
                           px-4 py-5 text-sm text-gray-700
                           border-r border-gray-100 last:border-r-0
-                          ${col.className || ''}
-                          ${col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''}
+                          ${col.className || ""}
+                          ${col.align === "center" ? "text-center" : col.align === "right" ? "text-right" : ""}
                         `}
                       >
-                        {col.render ? col.render(item, rowIdx) : col.key ? (item as any)[col.key] : null}
+                        {col.render
+                          ? col.render(item, rowIdx)
+                          : col.key
+                            ? (item as any)[col.key]
+                            : null}
                       </td>
                     ))}
                   </tr>
@@ -106,9 +130,7 @@ const FormTable = <T extends any>({
 
       {/* Footer */}
       {footer && (
-        <div className="border-t border-gray-100 bg-gray-50/40">
-          {footer}
-        </div>
+        <div className="border-t border-gray-100 bg-gray-50/40">{footer}</div>
       )}
     </section>
   );
