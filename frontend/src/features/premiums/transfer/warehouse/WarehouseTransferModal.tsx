@@ -6,7 +6,7 @@
  * 3. รองรับการเลือกรายการสินค้า (Chassis/Part) และแก้ไขราคาโอนย้ายรายรายการก่อนบันทึก
  */
 import React from 'react';
-import type { StockTransferFormData, TransferVehicle } from '@/features/stock/stock-transfer/types';
+import type { StockTransferFormData, TransferVehicle } from '@/features/stock/tf/stock-transfer/types';
 import { ModalFrame } from '@/components/ui/Modal';
 import { 
     TbBuildingWarehouse, TbPlus, TbTrash, 

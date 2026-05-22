@@ -1,7 +1,8 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
-import { TbX, TbPlus, TbUsers } from 'react-icons/tb';
+import { TbX, TbUsers, TbPlus } from "react-icons/tb";
 import { FaListUl } from 'react-icons/fa6';
 import { Alert } from '../../../../../utils/sweetalert';
+import { MOCK_CREDITORS as UI_CREDITORS, INITIAL_CREDITOR_FORM } from '@/mocks/partners';
 
 import FormInput from '../../../shared/components/FormInput';
 import FormSection from '../../../shared/components/FormSection';
@@ -13,6 +14,7 @@ import type { CreditorProfile, CreditorProfileFormData } from '../types';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import ActionButtons from '../../../shared/components/ActionButtons';
+import AddDataButton from '../../../shared/components/AddDataButton';
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 

@@ -17,10 +17,11 @@ import * as XLSX from 'xlsx';
 import GiftSpareDashboard from '../dashboard/GiftSpareDashboard';
 import StockForms from './StockForms';
 import ProductSalesPage from '../../sales/ProductSalesPage';
-import ProductManagementPage from '../pages/ProductManagementPage';
+import ProductManagementPage from '../../product-management/pages/ProductManagementPage';
 import OrderTrackingPage from '../pages/OrderTrackingPage';
 import WarehouseStatusPage from '../pages/WarehouseStatusPage';
-import PremiumsAdjustmentPage from '../pages/PremiumsAdjustmentPage';
+// import PremiumsAdjustmentPage from '@/features/premiums/gift-spare/';
+// import { PremiumsAdjustmentPage } from '@/features/premiums/gift-spare/';
 
 // Constants & Types
 import { INITIAL_ITEMS, GiftStockItem } from './constants';
@@ -149,7 +150,7 @@ const GiftSpareStockPage = () => {
     if (view === 'management') return <ProductManagementPage onBack={goDashboard} />;
     if (view === 'track-order') return <OrderTrackingPage onBack={goDashboard} />;
     if (view === 'warehouse-status') return <WarehouseStatusPage onBack={goDashboard} />;
-    if (view === 'adjustment') return <PremiumsAdjustmentPage />;
+    // if (view === 'adjustment') return <PremiumsAdjustmentPage />;
 
     // --- Form Views ---
     if (view === 'cut-pending' || view === 'depreciation') {

@@ -1,5 +1,5 @@
 export interface AgeRangeFormData {
-  age_group_code: string;
+  age_group_code: string | number;
   age_from: number;
   age_to: number;
   score: number;
@@ -7,7 +7,7 @@ export interface AgeRangeFormData {
 }
 
 export interface AgeRangeFormState {
-  age_group_code: string;
+  age_group_code: string | number;
   age_from: number | string;
   age_to: number | string;
   score: number | string;

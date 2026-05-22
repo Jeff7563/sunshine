@@ -2,7 +2,7 @@
  * คอมโพเนนต์ "โอนย้ายระหว่างสาขา" (Modal)
  * ทำหน้าที่แสดงหน้าต่างบันทึกข้อมูลการโอนย้ายสินค้าของแถมระหว่างสาขาของบริษัท
  */
-import type { TransferVehicle } from '@/features/stock/stock-transfer/types';
+import type { TransferVehicle } from '@/features/stock/tf/stock-transfer/types';
 import { ModalFrame } from '@/components/ui/Modal';
 import { 
     TbBuildingWarehouse, 

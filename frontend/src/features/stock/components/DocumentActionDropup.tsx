@@ -60,9 +60,9 @@ const DocumentActionDropup = ({
           isOpen ? 'opacity-100 scale-100 translate-y-0' : 'opacity-0 scale-95 translate-y-2 pointer-events-none'
         }`}
       >
-        {actions.map((action, index) => (
+        {actions.map((action) => (
           <button
-            key={index}
+            key={action.label}
             type="button"
             onClick={() => {
               action.onClick();

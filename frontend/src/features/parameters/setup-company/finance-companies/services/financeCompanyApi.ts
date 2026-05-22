@@ -1,61 +1,46 @@
 import type { FinanceCompany, FinanceCompanyFormData } from '../types';
 
-let uiFinanceCompanies: FinanceCompany[] = [
-  {
-    id: 1,
-    financeCode: 'FIN001',
-    financeName: 'บริษัท ไฟแนนซ์ กรุงเทพ จำกัด',
-    address1: '789 ถนนพหลโยธิน แขวงสามเสนใน',
-    address2: 'กรุงเทพมหานคร 10400',
-    phone: '02-555-1234',
-    financeCommission: 3.5,
-    debtorAccountCode: 'ACCT-FIN-001',
-    taxId: '4567890123456',
-    organizationType: 'head-office',
-    commissionCalculationMethod: 'installment-years',
-  },
-  {
-    id: 2,
-    financeCode: 'FIN002',
-    financeName: 'บริษัท ไฟแนนซ์ ชลบุรี จำกัด',
-    address1: '321 ถนนเจ้าฟ้า ตำบลบางปลาสร้อย',
-    address2: 'อำเภอเมือง จังหวัดชลบุรี 20000',
-    phone: '038-123-456',
-    financeCommission: 4,
-    debtorAccountCode: 'ACCT-FIN-002',
-    taxId: '6543210987654',
-    organizationType: 'branch',
-    branch: 'สาขาศรีราชา',
-    commissionCalculationMethod: 'fix-years',
-    fixYears: 3,
-  },
-];
+let financeCompanies: FinanceCompany[] = [];
 
 const getNextId = () =>
-  uiFinanceCompanies.reduce((max, item) => Math.max(max, item.id), 0) + 1;
+  financeCompanies.reduce((max, item) => Math.max(max, item.id), 0) + 1;
+
+const normalizePayload = (payload: FinanceCompanyFormData): FinanceCompanyFormData => ({
+  ...payload,
+  branch: payload.organizationType === 'branch' ? payload.branch || '' : '',
+  fixYears:
+    payload.commissionCalculationMethod === 'fix-years'
+      ? payload.fixYears
+      : undefined,
+});
 
 export const financeCompanyApi = {
   getAll: async (): Promise<FinanceCompany[]> => {
-    return new Promise((resolve) => setTimeout(() => resolve([...uiFinanceCompanies]), 300));
+    return Promise.resolve([...financeCompanies]);
   },
 
   create: async (payload: FinanceCompanyFormData): Promise<FinanceCompany> => {
-    const created: FinanceCompany = { id: getNextId(), ...payload };
-    uiFinanceCompanies = [...uiFinanceCompanies, created];
-    return new Promise((resolve) => setTimeout(() => resolve(created), 300));
+    const created: FinanceCompany = { id: getNextId(), ...normalizePayload(payload) };
+    financeCompanies = [...financeCompanies, created];
+    return Promise.resolve(created);
   },
 
   update: async (id: number, payload: FinanceCompanyFormData): Promise<FinanceCompany> => {
-    uiFinanceCompanies = uiFinanceCompanies.map((item) =>
-      item.id === id ? { id, ...payload } : item
+    const normalizedPayload = normalizePayload(payload);
+    financeCompanies = financeCompanies.map((item) =>
+      item.id === id ? { id, ...normalizedPayload } : item
     );
 
-    const updated = uiFinanceCompanies.find((item) => item.id === id)!;
-    return new Promise((resolve) => setTimeout(() => resolve(updated), 300));
+    const updated = financeCompanies.find((item) => item.id === id);
+    if (!updated) {
+      throw new Error('Finance company not found');
+    }
+
+    return Promise.resolve(updated);
   },
 
   delete: async (id: number): Promise<void> => {
-    uiFinanceCompanies = uiFinanceCompanies.filter((item) => item.id !== id);
-    return new Promise((resolve) => setTimeout(() => resolve(), 250));
+    financeCompanies = financeCompanies.filter((item) => item.id !== id);
+    return Promise.resolve();
   },
 };

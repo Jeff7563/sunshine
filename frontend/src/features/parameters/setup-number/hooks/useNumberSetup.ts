@@ -1,7 +1,8 @@
-﻿import { useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
   FALLBACK_BRANCH_CODE,
   FALLBACK_DOCUMENT_CODE,
+  INITIAL_DOCUMENT_CODES,
   tabs,
 } from '../constants/numberSetup.constants';
 import type {

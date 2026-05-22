@@ -9,10 +9,10 @@ import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import LookupInput from '../../../../../components/LookupInput';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import { useSetupCrud } from '../../../setup-product/shared/hooks/useSetupCrud';
-import SetupAddButton from '../../../setup-product/shared/components/SetupAddButton';
 import SetupFormActions from '../../../setup-product/shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import type { CashierRegisterItem, CashierRegisterFormData, BranchLookup } from '../types';
+import AddDataButton from '../../../shared/components/AddDataButton';
 
 const UI_CASHIERS: CashierRegisterItem[] = [];
 const INITIAL_CASHIER_FORM: CashierRegisterFormData = {
@@ -42,14 +42,14 @@ const CashierRegisterPage = () => {
   } = useSetupCrud<CashierRegisterItem, CashierRegisterFormData>({
     initialData: UI_CASHIERS as any,
     initialForm: INITIAL_CASHIER_FORM as any,
-    idField: 'cashier_register_id',
-    searchFields: ['register_id', 'register_name', 'branch_name'],
+    idField: "cashier_register_id",
+    searchFields: ["register_id", "register_name", "branch_name"],
     toFormData: (item: CashierRegisterItem) => ({
       branch_id: String(item.branch_id),
       branch_name: item.branch_name,
       register_id: item.register_id,
       register_name: item.register_name,
-      details: item.details ?? '',
+      details: item.details ?? "",
       is_active: item.is_active ?? true,
     }),
     toItem: (form: CashierRegisterFormData, id: number) => ({
@@ -58,38 +58,44 @@ const CashierRegisterPage = () => {
       ...form,
       branch_id: String(form.branch_id),
     }),
-    validate: (form: CashierRegisterFormData) => (!form.register_id || !form.register_name || !form.branch_id ? '?????????????????????????' : null),
-    deleteConfirmText: '????????????????????????????????????',
-    entityLabel: '??????????',
+    validate: (form: CashierRegisterFormData) => (!form.register_id || !form.register_name || !form.branch_id ? 'กรุณากรอกข้อมูลที่จำเป็น' : null),
+    deleteConfirmText: 'คุณต้องการลบข้อมูลนี้ใช่หรือไม่',
+    entityLabel: 'แคชเชียร์',
   });
 
   const columns: ColumnDefinition<CashierRegisterItem>[] = [
     {
-      header: '??????????????',
+      header: 'รหัสแคชเชียร์',
       key: 'register_id',
       width: '15%',
     },
     {
-      header: '??????????????',
+      header: 'ชื่อแคชเชียร์',
       key: 'register_name',
       width: '30%',
     },
     {
-      header: '????',
+      header: 'สาขา',
       key: 'branch_name',
       width: '25%',
       render: (item) => item.branch_name || '-',
     },
     {
-      header: '?????',
+      header: 'สถานะ',
       align: 'center',
       width: '120px',
       render: (item) => (
-        <IsActive value={!!item.is_active} onChange={() => {}} />
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.is_active !== false ? "เปิด" : "ปิด"}
+        </span>
       ),
     },
     {
-      header: '??????',
+      header: 'จัดการ',
       align: 'center',
       width: '120px',
       render: (item) => (
@@ -109,52 +115,54 @@ const CashierRegisterPage = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="??????????????"
-        subtitle="????????????????????????????????????????????????"
+        title="ทะเบียนแคชเชียร์"
+        subtitle="Setup ข้อมูลทะเบียนแคชเชียร์ - จัดการข้อมูลทะเบียนแคชเชียร์"
         icon={FaCashRegister}
       />
 
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
-          title={editingId !== null ? '???????????????' : '???????????????????'}
+          title={editingId !== null ? 'แก้ไขข้อมูลแคชเชียร์' : 'เพิ่มข้อมูลแคชเชียร์ใหม่'}
           icon={TbCash}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <LookupInput
-              label="????"
-              placeholder="?????????..."
+              label="สาขา"
+              placeholder="เลือกสาขา..."
               required
               value={String(formData.branch_id)}
               displayValue={getBranchDisplay(formData.branch_id)}
-              onSelect={(item) => updateField('branch_id', String((item as any).branch_id))}
+              onSelect={(item) =>
+                updateField("branch_id", String((item as any).branch_id))
+              }
               onChange={() => {}}
-              lookupTitle="?????????"
+              lookupTitle="ค้นหาสาขา"
               lookupColumns={[
-                { key: 'branch_code', label: '????????', width: '30%' },
-                { key: 'branch_name', label: '????????', width: '70%' }
+                { key: 'branch_code', label: 'รหัสสาขา', width: '30%' },
+                { key: 'branch_name', label: 'ชื่อสาขา', width: '70%' }
               ]}
               lookupData={UI_BRANCHES as any}
             />
             <FormInput
-              label="??????????????"
-              placeholder="???? CS01"
+              label="รหัสแคชเชียร์"
+              placeholder="เช่น CS01"
               required
               value={formData.register_id}
-              onChange={(v) => updateField('register_id', v as string)}
+              onChange={(v) => updateField("register_id", v as string)}
             />
             <FormInput
-              label="??????????????"
-              placeholder="??????????????????"
+              label="ชื่อแคชเชียร์"
+              placeholder="ระบุชื่อแคชเชียร์"
               required
               value={formData.register_name}
-              onChange={(v) => updateField('register_name', v as string)}
+              onChange={(v) => updateField("register_name", v as string)}
             />
           </div>
           <div className="mt-4">
             <IsActive
               value={!!formData.is_active}
-              onChange={(v) => updateField('is_active', v)}
+              onChange={(v) => updateField("is_active", v)}
             />
           </div>
           <SetupFormActions
@@ -166,20 +174,22 @@ const CashierRegisterPage = () => {
       )}
 
       <DashboardMainTable<CashierRegisterItem>
-        title="????????????????"
-        subtitle="???????????????????????????"
+        title="รายการทะเบียนแคชเชียร์"
+        subtitle="รายการข้อมูลทะเบียนแคชเชียร์"
         icon={TbList}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage={searchTerm ? '???????????????????' : '???????????'}
+        emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่มีข้อมูล'}
         headerActions={
           <>
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
-              placeholder="?????????, ??????????????, ????..."
+              placeholder="ค้นหารหัส, ชื่อแคชเชียร์, สาขา..."
             />
-            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && (
+              <AddDataButton onClick={() => setShowForm(true)} />
+            )}
           </>
         }
         pagination={{

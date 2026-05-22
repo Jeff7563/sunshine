@@ -1,7 +1,12 @@
-﻿import { TbBuildingSkyscraper, TbAlertTriangle } from 'react-icons/tb';
+import { TbBuildingSkyscraper, TbAlertTriangle } from "react-icons/tb";
 import { useState } from 'react';
 import type { CustomerProfileForm } from '../types';
-import { INPUT_CLS, COMPANY_TYPE_OPTIONS } from '../constants';
+import { COMPANY_TYPE_OPTIONS } from '../constants';
+import {
+    CUSTOMER_GRADE_LOOKUP_DATA,
+    CUSTOMER_GROUP_LOOKUP_DATA,
+    CUSTOMER_LOOKUP_DATA,
+} from '../mocks/lookupData';
 import FormInput from '../../../shared/components/FormInput';
 import CustomerProfileLookupField from './CustomerProfileLookupField';
 import SectionHeader from './SectionHeader';
@@ -161,21 +166,16 @@ const CompanyCustomerForm = ({
             />
 
             {/* ประเภทบริษัท */}
-            <div className="space-y-1.5">
-                <label className="text-sm font-semibold text-gray-700">ประเภทบริษัท</label>
-                <select
-                    value={form.companyType}
-                    onChange={(e) => onFieldChange('companyType', e.target.value as CustomerProfileForm['companyType'])}
-                    className={INPUT_CLS}
-                >
-                    <option value="">-- เลือกประเภทบริษัท --</option>
-                    {COMPANY_TYPE_OPTIONS.map((opt) => (
-                        <option key={opt.value} value={opt.value}>
-                            {opt.label}
-                        </option>
-                    ))}
-                </select>
-            </div>
+            <FormInput
+                label="ประเภทบริษัท"
+                type="select"
+                value={form.companyType}
+                onChange={(value) => onFieldChange('companyType', value as CustomerProfileForm['companyType'])}
+                options={[
+                    { value: '', label: '-- เลือกประเภทบริษัท --' },
+                    ...COMPANY_TYPE_OPTIONS.map((opt) => ({ value: opt.value, label: opt.label })),
+                ]}
+            />
 
             {/* ประเภทองค์กร */}
             <div className="space-y-1.5">
@@ -205,11 +205,12 @@ const CompanyCustomerForm = ({
                         สาขา
                     </label>
                     {form.organizationType === 'branch' && (
-                        <input
+                        <FormInput
+                            label="รหัสสาขา"
                             value={form.branchCode}
-                            onChange={(e) => onFieldChange('branchCode', e.target.value)}
+                            onChange={(value) => onFieldChange('branchCode', String(value))}
                             placeholder="รหัสสาขา"
-                            className="ml-2 flex-1 text-sm border-b border-gray-300 focus:outline-none focus:border-orange-500"
+                            type="text"
                         />
                     )}
                 </div>

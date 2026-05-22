@@ -1,6 +1,7 @@
 ﻿import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert } from '../../../../../utils/sweetalert';
 import type { CustomerAddress, CustomerAddressOrderItem, CustomerAddressOrderKey, ThaiTambon } from '../types';
+import { THAI_ADDRESS_DATA } from '../mocks/addressData';
 
 const ADDRESS_ORDER_ITEMS: Array<Pick<CustomerAddressOrderItem, 'key' | 'label'>> = [
     { key: 'mailing', label: 'ที่อยู่ตามบัตร' },

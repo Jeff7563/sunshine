@@ -1,6 +1,6 @@
 export interface CareerFormData {
   career_name: string;
-  score: number;
+  score: number | '';
   is_active?: boolean;
 }
 

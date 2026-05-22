@@ -3,7 +3,7 @@ import { useNavigate } from 'react-router-dom';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbReportAnalytics, TbDownload, TbPlayerPlay, TbHistory, TbUser, TbFilter } from 'react-icons/tb';
 import { PageHeader, DashboardMainTable, ScrollToTop } from '@/components';
-import { exportRawToExcel } from '../../utils/excelUtils';
+import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 
 interface CancelLogItem {
@@ -127,11 +127,11 @@ const ReportCancelLogPage = () => {
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 border-r border-gray-100 flex flex-col space-y-8">
           <div className="bg-white rounded-[2.5rem] border border-gray-100 p-10 shadow-sm transition-all hover:shadow-xl hover:shadow-gray-200/30">
             <div className="grid grid-cols-2 gap-x-8 gap-y-6">
-              <div className="flex flex-col"><label className={labelCls}>ตั้งแต่วันที่ยกเลิก</label><input type="date" value={filters.date_from} onChange={(e) => setFilters((p: any) => ({ ...p, date_from: e.target.value }))} className={inputClass} /></div>
-              <div className="flex flex-col"><label className={labelCls}>ถึงวันที่ยกเลิก</label><input type="date" value={filters.date_to} onChange={(e) => setFilters((p: any) => ({ ...p, date_to: e.target.value }))} className={inputClass} /></div>
+              <div className="flex flex-col"><label htmlFor="filter-date-from" className={labelCls}>ตั้งแต่วันที่ยกเลิก</label><input id="filter-date-from" type="date" value={filters.date_from} onChange={(e) => setFilters((p: any) => ({ ...p, date_from: e.target.value }))} className={inputClass} /></div>
+              <div className="flex flex-col"><label htmlFor="filter-date-to" className={labelCls}>ถึงวันที่ยกเลิก</label><input id="filter-date-to" type="date" value={filters.date_to} onChange={(e) => setFilters((p: any) => ({ ...p, date_to: e.target.value }))} className={inputClass} /></div>
               <div className="flex flex-col">
-                <label className={labelCls}>ประเภทเอกสารที่มีการยกเลิก</label>
-                <select value={filters.cancel_type} onChange={(e) => setFilters((p: any) => ({ ...p, cancel_type: e.target.value }))} className={`${inputClass} cursor-pointer`}>
+                <label htmlFor="filter-cancel-type" className={labelCls}>ประเภทเอกสารที่มีการยกเลิก</label>
+                <select id="filter-cancel-type" value={filters.cancel_type} onChange={(e) => setFilters((p: any) => ({ ...p, cancel_type: e.target.value }))} className={`${inputClass} cursor-pointer`}>
                   <option value="">ทั้งหมด</option>
                   <option value="STOCK_RECEIVE">การรับสินค้าเข้า (Stock Receive)</option>
                   <option value="STOCK_TRANSFER">การโอนย้ายสินค้า (Stock Transfer)</option>

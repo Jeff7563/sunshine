@@ -1,5 +1,11 @@
+/**
+ * PageHeader — ERP-style page header with icon, title & breadcrumbs
+ * McLaren: White / Orange accent / Black / Gray
+ */
+
 import type { IconType } from 'react-icons';
-import { TbArrowLeft } from 'react-icons/tb';
+import { TbChevronRight } from 'react-icons/tb';
+import { BodyText } from './Typography';
 
 interface BreadcrumbItem {
   label: string;
@@ -8,44 +14,50 @@ interface BreadcrumbItem {
 }
 
 interface PageHeaderProps {
-  icon: IconType;
+  icon?: IconType;
   title: string;
   subtitle?: string;
   breadcrumbs?: BreadcrumbItem[];
   onBack?: () => void;
 }
 
-const PageHeader = ({ icon: Icon, title, breadcrumbs, onBack }: PageHeaderProps) => (
-  <div className="flex items-center gap-5">
-    {onBack && (
-      <button 
-        onClick={onBack} 
-        className="w-10 h-10 flex items-center justify-center border border-slate-200 rounded-xl hover:bg-slate-50 text-slate-600 transition-all shadow-sm shrink-0 mr-1"
-      >
-        <TbArrowLeft size={18} />
-      </button>
+const PageHeader = ({ icon: Icon, title, subtitle, breadcrumbs }: PageHeaderProps) => (
+  <div className="flex items-center gap-3">
+    {/* Icon wrapper */}
+    {Icon && (
+      <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 shrink-0">
+        <Icon className="w-5 h-5 text-orange-500" />
+      </div>
     )}
-    <div className="p-3.5 bg-orange-50 rounded-2xl border border-orange-100 shadow-inner shrink-0">
-      <Icon className="w-6 h-6 text-orange-500" />
-    </div>
-    <div className="flex flex-col gap-1.5">
-      <h2 className="text-xl font-semibold text-gray-900 tracking-tight leading-none">{title}</h2>
-      <nav className="flex text-[12px] text-gray-400 gap-2 mt-1.5">
-        {breadcrumbs?.map((item, idx) => (
-          <span key={idx} className="flex items-center">
-            {idx > 0 && <span className="mx-1 text-gray-300">/</span>}
-            <span 
-              className={`
-                ${item.active ? 'text-orange-500 font-bold' : 'font-semibold'} 
-                ${item.onClick ? 'cursor-pointer hover:text-orange-600 transition-colors' : ''}
-              `}
-              onClick={item.onClick}
-            >
-              {item.label}
+
+    <div className="flex flex-col min-w-0">
+      <BodyText as="h2" className="text-xl font-semibold text-gray-900 leading-tight truncate">
+        {title}
+      </BodyText>
+      {subtitle && (
+        <BodyText as="p" className="text-xs text-gray-400 mt-0.5 truncate font-normal">
+          {subtitle}
+        </BodyText>
+      )}
+      {breadcrumbs && breadcrumbs.length > 0 && (
+        <nav className="flex items-center gap-1 mt-0.5">
+          {breadcrumbs.map((item, idx) => (
+            <span key={idx} className="flex items-center gap-1">
+              {idx > 0 && <TbChevronRight size={12} className="text-gray-300 shrink-0" />}
+              <BodyText
+                as="span"
+                className={`text-[11px] font-medium
+                  ${item.active ? 'text-orange-500' : 'text-gray-400'}
+                  ${item.onClick ? 'cursor-pointer hover:text-orange-500 transition-colors font-semibold' : 'font-normal'}
+                `}
+                onClick={item.onClick}
+              >
+                {item.label}
+              </BodyText>
             </span>
-          </span>
-        ))}
-      </nav>
+          ))}
+        </nav>
+      )}
     </div>
   </div>
 );

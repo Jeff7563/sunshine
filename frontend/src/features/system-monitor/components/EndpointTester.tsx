@@ -26,6 +26,19 @@ interface EndpointTesterProps {
   setTestResults: React.Dispatch<React.SetStateAction<any>>;
 }
 
+const getMethodClass = (method: string) => {
+  if (method === 'GET') return 'bg-green-100 text-green-700';
+  if (method === 'POST') return 'bg-blue-100 text-blue-700';
+  if (method === 'PUT') return 'bg-orange-100 text-orange-700';
+  return 'bg-red-100 text-red-700';
+};
+
+const getStatusClass = (status?: number | string) => {
+  if (status === 200) return 'bg-green-50/50 border-green-200 text-green-800';
+  if (status) return 'bg-red-50/50 border-red-200 text-red-800';
+  return 'bg-white border-gray-200 text-gray-400 italic';
+};
+
 const EndpointTester: React.FC<EndpointTesterProps> = ({
   subModuleId,
   subModule,
@@ -54,16 +67,13 @@ const EndpointTester: React.FC<EndpointTesterProps> = ({
 
           return (
             <div key={epId} className="transition-all hover:bg-gray-50/30">
-              <div
+              <button
+                type="button"
                 onClick={() => setExpandedEndpoint(isExpanded ? null : epId)}
-                className="p-4 flex items-center justify-between cursor-pointer"
+                className="w-full text-left p-4 flex items-center justify-between cursor-pointer focus:outline-none focus:ring-2 focus:ring-orange-500 bg-transparent border-none hover:bg-gray-50/50 transition-all"
               >
                 <div className="flex items-center gap-4">
-                  <span className={`px-2.5 py-1 rounded-lg text-[10px] font-black w-16 text-center ${
-                    ep.method === 'GET' ? 'bg-green-100 text-green-700' :
-                    ep.method === 'POST' ? 'bg-blue-100 text-blue-700' :
-                    ep.method === 'PUT' ? 'bg-orange-100 text-orange-700' : 'bg-red-100 text-red-700'
-                  }`}>
+                  <span className={`px-2.5 py-1 rounded-lg text-[10px] font-black w-16 text-center ${getMethodClass(ep.method)}`}>
                     {ep.method}
                   </span>
                   <p className="font-mono text-sm font-semibold text-gray-800">{ep.url}</p>
@@ -94,34 +104,31 @@ const EndpointTester: React.FC<EndpointTesterProps> = ({
                     </button>
                   </div>
                 </div>
-              </div>
+              </button>
 
               {isExpanded && (
                 <div className="px-6 pb-6 pt-2 bg-gray-50/50 border-t border-gray-100 animate-fade-in">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-3">
                       <h5 className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Interactive Payload</h5>
-                      {ep.method !== 'GET' ? (
+                      {ep.method === 'GET' ? (
+                        <div className="p-8 border-2 border-dashed border-gray-200 rounded-xl flex flex-col items-center justify-center text-gray-400 italic bg-white">
+                          <FaSearch className="mb-2 opacity-30" />
+                          <p className="text-[10px] font-bold uppercase tracking-widest text-center">No Body Required</p>
+                        </div>
+                      ) : (
                         <textarea
                           value={testResults[epId]?.requestBody ?? (getLatestRequestData(ep.url) || JSON.stringify(ep.sampleData || {}, null, 2))}
                           onChange={(e) => setTestResults((prev: any) => ({ ...prev, [epId]: { ...prev[epId], requestBody: e.target.value } }))}
                           rows={Math.max(8, (testResults[epId]?.requestBody ?? (getLatestRequestData(ep.url) || JSON.stringify(ep.sampleData || {}, null, 2))).split('\n').length)}
                           className="w-full bg-white p-4 rounded-xl border border-gray-200 font-mono text-xs font-bold outline-none focus:ring-2 focus:ring-orange-100 focus:border-orange-300 resize-none"
                         />
-                      ) : (
-                        <div className="p-8 border-2 border-dashed border-gray-200 rounded-xl flex flex-col items-center justify-center text-gray-400 italic bg-white">
-                          <FaSearch className="mb-2 opacity-30" />
-                          <p className="text-[10px] font-bold uppercase tracking-widest text-center">No Body Required</p>
-                        </div>
                       )}
                     </div>
 
                     <div className="space-y-3">
                       <h5 className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Response Diagnostic</h5>
-                      <div className={`p-4 rounded-xl border min-h-[160px] font-mono text-xs font-bold transition-all ${
-                        result?.status === 200 ? 'bg-green-50/50 border-green-200 text-green-800' :
-                        result?.status ? 'bg-red-50/50 border-red-200 text-red-800' : 'bg-white border-gray-200 text-gray-400 italic'
-                      }`}>
+                      <div className={`p-4 rounded-xl border min-h-[160px] font-mono text-xs font-bold transition-all ${getStatusClass(result?.status)}`}>
                         {result?.loading ? (
                           <div className="flex items-center justify-center h-full py-8">
                             <FaSyncAlt className="animate-spin text-2xl text-orange-400" />

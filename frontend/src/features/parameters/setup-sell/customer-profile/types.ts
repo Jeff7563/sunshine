@@ -1,6 +1,7 @@
 export type CustomerType = 'person' | 'company';
 
-export interface ThaiTambon extends Record<string, unknown> {
+export interface ThaiTambon {
+	[key: string]: string;
     tambonCode: string;
     tambonName: string;
     amphurCode: string;
@@ -24,7 +25,7 @@ export interface CustomerAddress {
     provinceName: string;
     zipCode: string;
     phone: string;
-    fax: string;
+    email: string;
     remarks: string;
     lat: number | null;
     lng: number | null;
@@ -104,6 +105,7 @@ export interface CustomerProfileFormFields {
 	monthlyIncome: string;
 	extraIncome: string;
 	mobilePhone: string;
+	fax: string;
 	email: string;
 	customerStatus: string;
 	creditDays: string;

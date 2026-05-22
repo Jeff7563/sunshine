@@ -5,7 +5,6 @@ import { StickyFormHeader, LookupModal, ScrollToTop, ContractPreviewModal } from
 import { FormInput, SidebarSection } from '../../components/FormElements';
 import { createAuditEntry } from '../../utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import type { Account } from '@/features/auth/types';
 import type { VehicleEditChassisFormData } from '../types';
 import { useVehicleMaster } from '../../hooks/useVehicleMaster';
 
@@ -24,13 +23,21 @@ const VehicleEditChassisPage = () => {
    const scrollRef = useRef<HTMLDivElement>(null);
    const { vehicles, isLoading: isVehiclesLoading, upsertVehicle } = useVehicleMaster();
    const [formData, setFormData] = useState<VehicleEditChassisFormData>({ ...emptyForm });
-   const [selectedVehicle, setSelectedVehicle] = useState<any | null>(null);
+   const [selectedVehicle, setSelectedVehicle] = useState<any>(null);
    const [modals, setModals] = useState({ chassis: false, contract: false });
    const setModal = (k: keyof typeof modals, v: boolean) => setModals(p => ({ ...p, [k]: v }));
 
    const auth = useAuth();
-   const account = auth?.account as Account | null;
-   const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
+   const account = auth?.account;
+   
+   let userName = 'แอดมินระบบ';
+   if (account) {
+      if (account.acc_fname) {
+         userName = `${account.acc_fname} ${account.acc_lname}`;
+      } else {
+         userName = account.display_name || account.acc_user || 'User';
+      }
+   }
 
    const handleNew = () => {
       Alert.confirm('ล้างข้อมูล?', 'คุณต้องการเริ่มรายการใหม่และล้างข้อมูลที่กรอกไว้ทั้งหมดใช่หรือไม่?').then(r => {
@@ -122,6 +129,7 @@ const VehicleEditChassisPage = () => {
                      Alert.success('บันทึกข้อมูลเรียบร้อย', 'หมายเลขตัวถังถูกอัปเดตและบันทึกประวัติการแก้ไขแล้ว');
                      handleNew();
                   } catch (error) {
+                     console.error(error);
                      Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถเปลี่ยนหมายเลขตัวถังได้');
                   }
                })();
@@ -138,9 +146,9 @@ const VehicleEditChassisPage = () => {
                title="แก้ไขหมายเลขตัวถัง"
                icon={TbReplace}
                breadcrumbs={[{ label: 'Stock' }, { label: 'Extras' }, { label: 'Edit Chassis', active: true }]}
-               onBack={() => window.history.back()}
+               onBack={() => globalThis.history.back()}
                onSave={handleSubmit}
-               onExit={() => window.history.back()}
+               onExit={() => globalThis.history.back()}
                onNew={handleNew}
                recorderName="แอดมินระบบ"
                recordDate="11 พ.ค. 2569 07:00"
@@ -164,9 +172,10 @@ const VehicleEditChassisPage = () => {
                         </div>
                         <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
                            <div className="space-y-2">
-                              <label className="text-base font-semibold text-slate-500 ml-1">เลขตัวถังปัจจุบัน</label>
+                              <label htmlFor="chassis-old" className="text-base font-semibold text-slate-500 ml-1">เลขตัวถังปัจจุบัน</label>
                               <div className="flex group shadow-sm rounded-xl overflow-hidden border border-slate-200 focus-within:border-orange-500 transition-all">
                                  <input
+                                    id="chassis-old"
                                     readOnly
                                     value={formData.chassis_no_old}
                                     className="w-full px-5 py-3 text-base font-semibold text-slate-800 outline-none bg-white cursor-pointer"

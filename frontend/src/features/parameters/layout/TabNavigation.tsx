@@ -1,13 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import {
-  TbBox,
-  TbBuildingFactory2,
-  TbPackage,
-  TbChevronDown,
-  TbMapPin,
-  TbFileSad,
-} from "react-icons/tb";
+import { TbBox, TbBuildingFactory2, TbPackage, TbChevronDown, TbMapPin, TbFileSad } from "react-icons/tb";
 
 interface SubMenuItem {
   path: string;
@@ -59,14 +52,14 @@ const parametersMenuItems: NavMenuItem[] = [
         label: "บริษัทไฟแนนซ์",
       },
 
-      // {
-      //   path: "/parameters/setup-company/vendor-companies",
-      //   label: "บริษัทเจ้าหนี้",
-      // },
       {
-        path: "/parameters/setup-company/creditor-profiles",
-        label: "ประวัติเจ้าหนี้",
+        path: "/parameters/setup-company/vendor-companies",
+        label: "บริษัทเจ้าหนี้",
       },
+      // {
+      //   path: "/parameters/setup-company/creditor-profiles",
+      //   label: "ประวัติเจ้าหนี้",
+      // },
       {
         path: "/parameters/setup-company/name-prefixes",
         label: "คำนำหน้าชื่อ",
@@ -92,7 +85,7 @@ const parametersMenuItems: NavMenuItem[] = [
       },
       {
         path: "/parameters/setup-finance/payment-items",
-        label: "รายการการชำระเงิน",
+        label: "ชำระเงินค่า",
       },
       { path: "/parameters/setup-finance/bank", label: "ธนาคาร" },
       { path: "/parameters/setup-finance/passbook", label: "สมุดบัญชีนำฝาก" },

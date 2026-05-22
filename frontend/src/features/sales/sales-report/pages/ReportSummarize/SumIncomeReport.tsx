@@ -185,11 +185,10 @@ const CheckOrderReportRow = () => {
         <button
           key={val}
           onClick={() => onChange(val)}
-          className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
-            value === val
+          className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${value === val
               ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
               : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
-          }`}
+            }`}
         >
           {value === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
           {Icon && <Icon size={16} />}
@@ -306,31 +305,31 @@ const CheckOrderReportRow = () => {
 
             <LookupInput
 
-             label="ประเภทการชำระ"
+              label="ประเภทการชำระ"
               value={filters.payment_type_name}
               onClick={() => setModal('payment_type', true)}
             />
 
-              <LookupInput
-             label="กิจกรรมการขาย"
-              value={filters.payment_type_name} //คิดตัวแปร/
-              onClick={() => setModal('payment_type', true)}
-            />
-          
-              <LookupInput
-             label="กิจกรรมการขาย"
+            <LookupInput
+              label="กิจกรรมการขาย"
               value={filters.payment_type_name} //คิดตัวแปร/
               onClick={() => setModal('payment_type', true)}
             />
 
-                  <LookupInput
-             label="กลุ่มลูกค้า"
+            <LookupInput
+              label="กิจกรรมการขาย"
               value={filters.payment_type_name} //คิดตัวแปร/
               onClick={() => setModal('payment_type', true)}
             />
 
-                <LookupInput
-             label="อำเภอ"
+            <LookupInput
+              label="กลุ่มลูกค้า"
+              value={filters.payment_type_name} //คิดตัวแปร/
+              onClick={() => setModal('payment_type', true)}
+            />
+
+            <LookupInput
+              label="อำเภอ"
               value={filters.payment_type_name} //คิดตัวแปร/
               onClick={() => setModal('payment_type', true)}
             />
@@ -366,19 +365,19 @@ const CheckOrderReportRow = () => {
               onClick={() => setModal('color', true)}
             />
 
-              <LookupInput
+            <LookupInput
               label="ผู้แนะนำการซื้อ"
               value={filters.color_name} //คิดตัวแปร
               onClick={() => setModal('color', true)}
             />
 
-              <LookupInput
+            <LookupInput
               label="ตำบล"
               value={filters.color_name} //คิดตัวแปร
               onClick={() => setModal('color', true)}
             />
 
-               <LookupInput
+            <LookupInput
               label="จังหวัด"
               value={filters.color_name} //คิดตัวแปร
               onClick={() => setModal('color', true)}
@@ -450,11 +449,10 @@ const CheckOrderReportRow = () => {
                     header: 'แหล่งจอง',
                     align: 'center',
                     render: (row) => (
-                      <span className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest ${
-                        row.booking_source === 'ipad'
+                      <span className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest ${row.booking_source === 'ipad'
                           ? 'bg-blue-50 text-blue-600 border border-blue-200'
                           : 'bg-gray-50 text-gray-500 border border-gray-200'
-                      }`}>
+                        }`}>
                         {row.booking_source === 'ipad' ? 'IPAD' : 'ทั่วไป'}
                       </span>
                     ),
@@ -515,17 +513,17 @@ const CheckOrderReportRow = () => {
 
 
 
-    {/* คิดตัวแปร*/}
+          {/* คิดตัวแปร*/}
           <div className="สถานะรถ">
             <label className="text-base font-semibold text-gray-700 ml-1">สถานะรถ</label>
             <SidebarToggle
               value={printerType}
-              options={printerOptions} 
+              options={printerOptions}
               onChange={setPrinterType}
-            /> 
-          </div> 
-{/* คิดตัวแปร*/}
-            <div className="เรียงลำดับข้อมูล">
+            />
+          </div>
+          {/* คิดตัวแปร*/}
+          <div className="เรียงลำดับข้อมูล">
             <label className="text-base font-semibold text-gray-700 ml-1">เรียงลำดับข้อมูล</label>
             <SidebarToggle
               value={printerType}
@@ -533,8 +531,8 @@ const CheckOrderReportRow = () => {
               onChange={setPrinterType}
             />
           </div>
-{/* คิดตัวแปร*/}
-                <div className="รูปแบบรายงาน">
+          {/* คิดตัวแปร*/}
+          <div className="รูปแบบรายงาน">
             <label className="text-base font-semibold text-gray-700 ml-1">รูปแบบรายงาน</label>
             <SidebarToggle
               value={printerType}

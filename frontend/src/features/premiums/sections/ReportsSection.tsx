@@ -20,7 +20,7 @@ import {
     TbDownload,
 } from 'react-icons/tb';
 import { usePagination } from '@/shared';
-import type { PendingGiftRecord, SaleRecord } from '@/features/premiums/types';
+import type { PendingGiftRecord, SaleRecord } from '@/features/premiums/transfer/types';
 import type { PremiumReportsOverview } from '@/features/premiums/services/premiumsApi';
 
 type ReportCategoryKey = 'pending-gifts' | 'non-moving-stock' | 'movement-history' | 'contract-port';
