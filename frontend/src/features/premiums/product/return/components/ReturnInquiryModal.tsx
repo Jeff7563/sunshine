@@ -1,5 +1,7 @@
 import React from 'react';
-import { TbArrowBackUp, TbX, TbSearch } from 'react-icons/tb';
+import { TbArrowBackUp, TbX, TbSearch } from 'react-icons/tb';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface ReturnRecord {
     id: number;
@@ -50,7 +52,7 @@ const ReturnInquiryModal: React.FC<ReturnInquiryModalProps> = ({
                         </div>
                         <div>
                             <h3 className="text-xl font-black text-white tracking-tight uppercase">สอบถามรายการใบรับคืน</h3>
-                            <p className="text-[10px] text-slate-500 mt-1 font-black uppercase tracking-widest">Inquiry Return & Exchange Documents</p>
+                            <BodyText className="text-[10px] text-slate-500 mt-1 font-black uppercase tracking-widest">Inquiry Return & Exchange Documents</BodyText>
                         </div>
                     </div>
                     <button onClick={onClose} className="w-10 h-10 flex items-center justify-center text-slate-500 hover:text-white hover:bg-white/5 rounded-xl transition-all">

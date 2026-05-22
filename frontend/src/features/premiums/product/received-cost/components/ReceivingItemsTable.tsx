@@ -1,5 +1,7 @@
 import React from 'react';
-import { TbBox, TbPlus, TbSearch, TbTrash } from 'react-icons/tb';
+import { TbBox, TbPlus, TbSearch, TbTrash } from 'react-icons/tb';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 const ReceivingItemsTable: React.FC = () => {
     return (
@@ -11,7 +13,7 @@ const ReceivingItemsTable: React.FC = () => {
                     </div>
                     <div>
                         <h4 className="text-lg font-black text-gray-800 tracking-tight">รายการสินค้าในเอกสาร</h4>
-                        <p className="text-[10px] font-black text-gray-400 uppercase tracking-widest italic">Items being received into inventory</p>
+                        <BodyText className="text-[10px] font-black text-gray-400 uppercase tracking-widest italic">Items being received into inventory</BodyText>
                     </div>
                 </div>
                 <div className="flex items-center gap-3">

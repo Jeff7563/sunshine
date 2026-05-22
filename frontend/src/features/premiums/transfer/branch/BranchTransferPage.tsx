@@ -24,7 +24,9 @@ import {
     TbCheck,
     TbTrash
 } from 'react-icons/tb';
-import type { TransferVehicle } from '@/features/stock/tf/stock-transfer/types';
+import type { TransferVehicle } from '@/features/stock/tf/stock-transfer/types';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface BranchTransferForm {
     transfer_code: string;
@@ -181,8 +183,8 @@ const BranchTransferPage = () => {
                                 <TbArrowLeftRight size={28} />
                             </div>
                             <div>
-                                <h1 className="text-xl font-bold text-gray-800">โอนย้ายสินค้าระหว่างสาขา</h1>
-                                <p className="text-xs text-gray-500 font-semibold uppercase tracking-wider">จัดการรายการโอนย้ายสินค้าพรีเมียมและอะไหล่ภายในเครือข่าย</p>
+                                <PageTitle className="text-xl font-bold text-gray-800">โอนย้ายสินค้าระหว่างสาขา</PageTitle>
+                                <BodyText className="text-xs text-gray-500 font-semibold uppercase tracking-wider">จัดการรายการโอนย้ายสินค้าพรีเมียมและอะไหล่ภายในเครือข่าย</BodyText>
                             </div>
                         </div>
                         <div className="flex gap-2">
@@ -255,10 +257,10 @@ const BranchTransferPage = () => {
             <div className="max-w-full mx-auto bg-white border border-gray-300 rounded shadow-lg overflow-hidden flex flex-col min-h-[800px]">
                 {/* Header Section */}
                 <div className="bg-gray-200 px-4 py-2 border-b border-gray-300 flex justify-between items-center">
-                    <h2 className="text-sm font-bold text-gray-700 uppercase tracking-wide flex items-center gap-2">
+                    <SectionTitle className="text-sm font-bold text-gray-700 uppercase tracking-wide flex items-center gap-2">
                         <TbArrowLeftRight size={18} className="text-orange-600" />
                         บันทึกใบโอนย้ายสินค้าระหว่างสาขา
-                    </h2>
+                    </SectionTitle>
                     <button onClick={() => setView('list')} className="text-gray-500 hover:text-red-600 transition-colors p-1">
                         <TbX size={20} />
                     </button>
@@ -327,13 +329,13 @@ const BranchTransferPage = () => {
 
                             <div className="space-y-6">
                                 <div className="border border-orange-100 p-8 rounded-xl bg-orange-50/30 space-y-4 shadow-inner">
-                                    <p className="text-xs font-semibold text-orange-600 uppercase tracking-[0.2em] text-center mb-4 border-b border-orange-100 pb-2">สรุปรายการโอนย้าย</p>
+                                    <BodyText className="text-xs font-semibold text-orange-600 uppercase tracking-[0.2em] text-center mb-4 border-b border-orange-100 pb-2">สรุปรายการโอนย้าย</BodyText>
                                     <div className="flex justify-between items-center">
                                         <span className="text-sm font-bold text-gray-500">จำนวนรายการที่เลือก</span>
                                         <span className="text-2xl font-semibold text-orange-600">{selectedItems.length} <span className="text-xs">รายการ</span></span>
                                     </div>
                                     <div className="pt-4 border-t border-orange-100">
-                                        <p className="text-xs font-bold text-gray-500 mb-2">หมายเหตุเพิ่มเติม</p>
+                                        <BodyText className="text-xs font-bold text-gray-500 mb-2">หมายเหตุเพิ่มเติม</BodyText>
                                         <textarea 
                                             className="w-full p-3 border border-gray-300 rounded text-sm h-32 outline-none focus:border-orange-500 font-bold" 
                                             placeholder="ระบุหมายเหตุการโอนย้าย (ถ้ามี)..."
@@ -410,8 +412,8 @@ const BranchTransferPage = () => {
                                                     <TbBox size={20} />
                                                 </div>
                                                 <div>
-                                                    <p className="text-sm font-bold text-gray-800 leading-none mb-1">{v.chassis_no}</p>
-                                                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{v.brand} {v.model}</p>
+                                                    <BodyText className="text-sm font-bold text-gray-800 leading-none mb-1">{v.chassis_no}</BodyText>
+                                                    <BodyText className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{v.brand} {v.model}</BodyText>
                                                 </div>
                                             </div>
                                             <TbPlus className="text-gray-300 group-hover:text-orange-500 transition-colors" size={20} />
@@ -432,7 +434,7 @@ const BranchTransferPage = () => {
                                                     {selectedItems.length === 0 ? (
                                                         <div className="flex flex-col items-center justify-center h-full text-gray-300 gap-3 opacity-60 mt-10">
                                                             <TbTruckDelivery size={64} strokeWidth={1} />
-                                                            <p className="text-xs font-bold uppercase tracking-widest">ยังไม่ได้เลือกรายการสินค้า</p>
+                                                            <BodyText className="text-xs font-bold uppercase tracking-widest">ยังไม่ได้เลือกรายการสินค้า</BodyText>
                                                         </div>
                                                     ) : (
                                                         selectedItems.map((v) => (
@@ -443,8 +445,8 @@ const BranchTransferPage = () => {
                                                                             <TbBox size={20} />
                                                                         </div>
                                                                         <div>
-                                                                            <p className="text-sm font-bold text-gray-800 leading-none mb-1">{v.chassis_no}</p>
-                                                                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{v.brand} {v.model}</p>
+                                                                            <BodyText className="text-sm font-bold text-gray-800 leading-none mb-1">{v.chassis_no}</BodyText>
+                                                                            <BodyText className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{v.brand} {v.model}</BodyText>
                                                                         </div>
                                                                     </div>
                                                                     <button

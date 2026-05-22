@@ -1,5 +1,7 @@
 import React from 'react';
-import { TbPlus, TbSearch, TbTruckReturn, TbX } from 'react-icons/tb';
+import { TbPlus, TbSearch, TbTruckReturn, TbX } from 'react-icons/tb';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface InquiryModalProps {
     onClose: () => void;
@@ -34,7 +36,7 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({
                         </div>
                         <div className="flex flex-col">
                             <h3 className="text-lg font-bold text-white tracking-tight leading-none mb-1">สอบถามใบส่งคืนผู้จำหน่าย</h3>
-                            <p className="text-[10px] text-slate-500 font-black uppercase tracking-[0.1em]">Inquiry History Records</p>
+                            <BodyText className="text-[10px] text-slate-500 font-black uppercase tracking-[0.1em]">Inquiry History Records</BodyText>
                         </div>
                     </div>
                     <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors p-1">

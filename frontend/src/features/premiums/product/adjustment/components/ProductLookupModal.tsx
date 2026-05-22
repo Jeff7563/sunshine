@@ -1,6 +1,8 @@
 import React, { useState } from 'react';
 import { TbSearch, TbPackage, TbX, TbInfoCircle, TbChevronRight } from 'react-icons/tb';
-import { MOCK_PRODUCTS } from '@/features/premiums/mockData';
+import { MOCK_PRODUCTS } from '@/features/premiums/mockData';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface ProductLookupModalProps {
     isOpen: boolean;
@@ -29,7 +31,7 @@ export const ProductLookupModal: React.FC<ProductLookupModalProps> = ({ isOpen, 
                         </div>
                         <div>
                             <h3 className="text-xl font-black text-orange-800 uppercase tracking-tight">สอบถามข้อมูลสินค้า</h3>
-                            <p className="text-[10px] font-black text-orange-400 uppercase tracking-[0.2em] mt-1">Product Information & Inventory Lookup</p>
+                            <BodyText className="text-[10px] font-black text-orange-400 uppercase tracking-[0.2em] mt-1">Product Information & Inventory Lookup</BodyText>
                         </div>
                     </div>
                     <button 
@@ -92,7 +94,7 @@ export const ProductLookupModal: React.FC<ProductLookupModalProps> = ({ isOpen, 
                     {filteredProducts.length === 0 && (
                         <div className="py-20 flex flex-col items-center justify-center text-slate-300">
                             <TbPackage size={64} className="mb-4 opacity-20" />
-                            <p className="text-sm font-bold uppercase tracking-widest">ไม่พบข้อมูลสินค้าที่ค้นหา</p>
+                            <BodyText className="text-sm font-bold uppercase tracking-widest">ไม่พบข้อมูลสินค้าที่ค้นหา</BodyText>
                         </div>
                     )}
                 </div>
@@ -100,7 +102,7 @@ export const ProductLookupModal: React.FC<ProductLookupModalProps> = ({ isOpen, 
                 {/* Footer Tip */}
                 <div className="p-8 bg-slate-50 flex items-center justify-center gap-3">
                     <TbInfoCircle className="text-slate-400" size={18} />
-                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">เลือกสินค้าเพื่อดูรายละเอียดสต๊อกคงเหลือรายคลัง</p>
+                    <BodyText className="text-[10px] font-black text-slate-400 uppercase tracking-widest">เลือกสินค้าเพื่อดูรายละเอียดสต๊อกคงเหลือรายคลัง</BodyText>
                 </div>
             </div>
         </div>

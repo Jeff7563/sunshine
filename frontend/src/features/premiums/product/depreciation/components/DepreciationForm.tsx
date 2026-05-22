@@ -1,6 +1,8 @@
 import React from 'react';
 import { TbSearch } from 'react-icons/tb';
-import { DepreciationProduct } from '../mockData';
+import { DepreciationProduct } from '../mockData';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 export const FieldLabel = ({ children }: any) => (
     <label className="text-base font-semibold text-gray-600 min-w-[120px] text-right">
@@ -143,16 +145,16 @@ const DepreciationForm: React.FC<DepreciationFormProps> = ({
                             </div>
                             <div className="grid grid-cols-3 gap-8 pt-2">
                                 <div>
-                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">รหัสสินค้า</p>
-                                    <p className="font-bold text-slate-700">{selectedProduct.code}</p>
+                                    <BodyText className="text-[10px] font-black text-slate-400 uppercase tracking-widest">รหัสสินค้า</BodyText>
+                                    <BodyText className="font-bold text-slate-700">{selectedProduct.code}</BodyText>
                                 </div>
                                 <div>
-                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">คงเหลือในคลัง</p>
-                                    <p className="font-bold text-slate-700">{selectedProduct.stock} รายการ</p>
+                                    <BodyText className="text-[10px] font-black text-slate-400 uppercase tracking-widest">คงเหลือในคลัง</BodyText>
+                                    <BodyText className="font-bold text-slate-700">{selectedProduct.stock} รายการ</BodyText>
                                 </div>
                                 <div>
-                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest">ราคาทุน</p>
-                                    <p className="font-black text-slate-900 text-base">฿{selectedProduct.unitPrice.toLocaleString()}</p>
+                                    <BodyText className="text-[10px] font-black text-slate-400 uppercase tracking-widest">ราคาทุน</BodyText>
+                                    <BodyText className="font-black text-slate-900 text-base">฿{selectedProduct.unitPrice.toLocaleString()}</BodyText>
                                 </div>
                             </div>
                         </div>
@@ -177,9 +179,9 @@ const DepreciationForm: React.FC<DepreciationFormProps> = ({
                     
                     <div className="p-6 bg-orange-100/40 rounded-2xl border border-orange-200/60 flex items-start gap-4 relative z-10">
                         <TbInfoCircle className="text-orange-500 shrink-0 mt-1" size={24} />
-                        <p className="text-[11px] font-bold text-orange-700 leading-relaxed uppercase tracking-tight">
+                        <BodyText className="text-[11px] font-bold text-orange-700 leading-relaxed uppercase tracking-tight">
                             ระบบจะทำการปรับลดมูลค่าสินค้าตามอัตราที่ระบุ และบันทึกประวัติการเปลี่ยนแปลงทันที
-                        </p>
+                        </BodyText>
                     </div>
 
                     <div className="space-y-4 relative z-10">

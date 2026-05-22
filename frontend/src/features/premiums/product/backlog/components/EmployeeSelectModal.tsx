@@ -2,7 +2,9 @@
  * หน้าต่างเลือกพนักงาน (Employee Selection Modal)
  */
 import React from 'react';
-import { TbUser, TbX, TbSearch, TbCheck } from 'react-icons/tb';
+import { TbUser, TbX, TbSearch, TbCheck } from 'react-icons/tb';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface EmployeeSelectModalProps {
     onClose: () => void;
@@ -28,7 +30,7 @@ export const EmployeeSelectModal: React.FC<EmployeeSelectModalProps> = ({
                         </div>
                         <div>
                             <h3 className="text-2xl font-bold text-gray-800 tracking-tight">เลือกพนักงาน</h3>
-                            <p className="text-[10px] font-bold text-orange-500 uppercase tracking-widest mt-1 italic">Authorized Personnel Selection</p>
+                            <BodyText className="text-[10px] font-bold text-orange-500 uppercase tracking-widest mt-1 italic">Authorized Personnel Selection</BodyText>
                         </div>
                     </div>
                     <button onClick={onClose} className="p-3 bg-white text-gray-400 hover:text-rose-500 rounded-2xl transition-all shadow-sm border border-gray-100 active:scale-95">

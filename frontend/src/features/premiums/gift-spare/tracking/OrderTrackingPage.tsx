@@ -7,7 +7,7 @@ import { TbTruckDelivery } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 
 // Standard Components
-import { PageHeader } from '@/features/premiums/components';
+import { PageHeader, PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
 // Sub-components
 import TrackingSearch from './TrackingSearch';
@@ -41,14 +41,14 @@ const OrderTrackingPage = ({ onBack }: OrderTrackingPageProps) => {
     const handleSearch = (e: React.FormEvent) => {
         e.preventDefault();
         setIsSearching(true);
-        
+
         // ui API call
         setTimeout(() => {
-            const found = ORDERS_UI_ONLY.find(o => 
-                o.orderId === searchForm.orderId || 
+            const found = ORDERS_UI_ONLY.find(o =>
+                o.orderId === searchForm.orderId ||
                 (searchForm.trackingNumber && o.trackingNumber === searchForm.trackingNumber)
             );
-            
+
             if (found) {
                 setOrderResult(found);
             } else {
@@ -94,21 +94,21 @@ const OrderTrackingPage = ({ onBack }: OrderTrackingPageProps) => {
         <div className="flex flex-col gap-8 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-20">
             {/* V4 Standard Header Section */}
             <div className="bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-sm">
-                <PageHeader 
-                    icon={TbTruckDelivery} 
-                    title="ติดตามใบสั่งซื้อ" 
+                <PageHeader
+                    icon={TbTruckDelivery}
+                    title="ติดตามใบสั่งซื้อ"
                     onBack={onBack}
                     breadcrumbs={[
                         { label: 'พรีเมียม / ของแถม' },
                         { label: 'ติดตามสถานะ', active: true }
-                    ]} 
+                    ]}
                 />
             </div>
 
             <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 px-2">
                 {/* Search Sidebar */}
                 <div className="lg:col-span-1">
-                    <TrackingSearch 
+                    <TrackingSearch
                         searchForm={searchForm}
                         setSearchForm={setSearchForm}
                         onSearch={handleSearch}
@@ -120,7 +120,7 @@ const OrderTrackingPage = ({ onBack }: OrderTrackingPageProps) => {
 
                 {/* Result Main Area */}
                 <div className="lg:col-span-2">
-                    <TrackingResult 
+                    <TrackingResult
                         order={orderResult}
                         isSearching={isSearching}
                     />
@@ -131,9 +131,9 @@ const OrderTrackingPage = ({ onBack }: OrderTrackingPageProps) => {
             <div className="mt-8">
                 <div className="flex items-center gap-3 px-6 mb-6">
                     <div className="w-1.5 h-5 bg-orange-600 rounded-full" />
-                    <h2 className="text-xl font-semibold text-gray-800 uppercase tracking-tight">รายการสินค้าระหว่างทาง</h2>
+                    <SectionTitle className="text-xl font-semibold text-gray-800 uppercase tracking-tight">รายการสินค้าระหว่างทาง</SectionTitle>
                 </div>
-                <TrackingInTransit 
+                <TrackingInTransit
                     rows={IN_TRANSIT_UI_ONLY}
                     search={inTransitSearch}
                     setSearch={setInTransitSearch}
@@ -142,7 +142,7 @@ const OrderTrackingPage = ({ onBack }: OrderTrackingPageProps) => {
             </div>
 
             {/* Modals Container */}
-            <OrderInquiryModal 
+            <OrderInquiryModal
                 show={showOrderModal}
                 onClose={() => setShowOrderModal(false)}
                 search={orderModalSearch}
@@ -161,7 +161,7 @@ const OrderTrackingPage = ({ onBack }: OrderTrackingPageProps) => {
                 }}
             />
 
-            <TrackingInquiryModal 
+            <TrackingInquiryModal
                 show={showTrackingModal}
                 onClose={() => setShowTrackingModal(false)}
                 search={trackingModalSearch}

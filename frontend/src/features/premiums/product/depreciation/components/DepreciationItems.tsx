@@ -1,5 +1,7 @@
 import React from 'react';
-import { TbBox, TbTrash, TbArrowRight, TbTrendingDown } from 'react-icons/tb';
+import { TbBox, TbTrash, TbArrowRight, TbTrendingDown } from 'react-icons/tb';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 const DepreciationItems: React.FC = () => {
     return (
@@ -28,8 +30,8 @@ const DepreciationItems: React.FC = () => {
                                         <TbBox size={20} />
                                     </div>
                                     <div>
-                                        <p className="font-black text-slate-800 text-sm">HG-001</p>
-                                        <p className="text-[11px] font-bold text-slate-400 uppercase tracking-tight">หมวกกันน็อกเต็มใบ (RED)</p>
+                                        <BodyText className="font-black text-slate-800 text-sm">HG-001</BodyText>
+                                        <BodyText className="text-[11px] font-bold text-slate-400 uppercase tracking-tight">หมวกกันน็อกเต็มใบ (RED)</BodyText>
                                     </div>
                                 </div>
                             </td>
@@ -81,10 +83,10 @@ const DepreciationItems: React.FC = () => {
 
                 <div className="flex items-center gap-6 relative z-10">
                     <div className="text-right">
-                        <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">สถานะตรวจสอบ</p>
-                        <p className="text-xs font-black text-emerald-400 uppercase tracking-widest flex items-center justify-end gap-2">
+                        <BodyText className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">สถานะตรวจสอบ</BodyText>
+                        <BodyText className="text-xs font-black text-emerald-400 uppercase tracking-widest flex items-center justify-end gap-2">
                             <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" /> ข้อมูลถูกต้อง
-                        </p>
+                        </BodyText>
                     </div>
                     <button className="flex items-center gap-3 px-10 py-4 bg-orange-600 text-white rounded-2xl font-black text-sm hover:bg-orange-700 transition-all shadow-lg shadow-orange-900/20 active:scale-95 group">
                         ยืนยันความถูกต้อง <TbArrowRight className="group-hover:translate-x-1 transition-transform" size={18} />

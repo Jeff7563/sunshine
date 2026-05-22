@@ -3,7 +3,9 @@
  * หน้าฟอร์มให้กรอกรายละเอียดใบรับสินค้าและอ้างอิง P/O
  */
 import React from 'react';
-import { TbFileText, TbFolder, TbUser, TbSearch, TbReceipt, TbBox } from 'react-icons/tb';
+import { TbFileText, TbFolder, TbUser, TbSearch, TbReceipt, TbBox } from 'react-icons/tb';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface ReceivingHeaderInfoProps {
     onLookupBranch: () => void;
@@ -28,7 +30,7 @@ const ReceivingHeaderInfo: React.FC<ReceivingHeaderInfoProps> = ({
                     <TbFileText size={32} />
                 </div>
                 <div className="flex flex-col gap-1 mt-1">
-                    <h2 className="text-2xl font-black text-gray-900 tracking-tight leading-none">บันทึกข้อมูลเอกสารรับสินค้า</h2>
+                    <SectionTitle className="text-2xl font-black text-gray-900 tracking-tight leading-none">บันทึกข้อมูลเอกสารรับสินค้า</SectionTitle>
                     <span className="text-[10px] font-black text-orange-400 uppercase tracking-[0.2em]">Header Information & Vendor Data</span>
                 </div>
             </div>

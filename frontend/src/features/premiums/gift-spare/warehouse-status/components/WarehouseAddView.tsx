@@ -3,16 +3,21 @@
  * ทำหน้าที่แสดงแบบฟอร์มสำหรับการลงทะเบียนคลังสินค้าใหม่เข้าระบบ
  */
 import React, { useState } from 'react';
-import Swal from 'sweetalert2';
-import { 
-    TbBuildingWarehouse, 
-    TbMapPin, 
-    TbUser, 
-    TbInfoCircle, 
+import {
+    TbBuildingWarehouse,
+    TbMapPin,
+    TbUser,
+    TbInfoCircle,
     TbCheck
 } from 'react-icons/tb';
 import { WarehouseStock } from '../types';
-import { StickyFormHeader } from '@/features/premiums/components';
+import { fireWarehouseAlert } from '../alertTheme';
+import { StickyFormHeader, SectionTitle, BodyText } from '@/features/premiums/components';
+import {
+    warehousePrimaryButtonClass,
+    warehouseSectionTitleClass,
+    warehouseSubTitleClass
+} from '@/features/premiums/gift-spare/warehouse-status/components/buttonStyles';
 
 interface WarehouseAddViewProps {
     warehousesLength: number;
@@ -30,15 +35,11 @@ export const WarehouseAddView: React.FC<WarehouseAddViewProps> = ({ warehousesLe
 
     const handleAddWarehouse = () => {
         if (!newWarehouse.name || !newWarehouse.location) {
-            void Swal.fire({ 
-                title: 'ข้อมูลไม่ครบถ้วน', 
-                text: 'กรุณาระบุชื่อคลังและสถานที่จัดเก็บเพื่อดำเนินการต่อ', 
-                icon: 'warning', 
-                confirmButtonColor: '#f97316',
-                customClass: {
-                    popup: 'rounded-3xl',
-                    confirmButton: 'rounded-xl px-8 py-2.5 font-bold'
-                }
+            void fireWarehouseAlert({
+                title: 'ข้อมูลไม่ครบถ้วน',
+                text: 'กรุณาระบุชื่อคลังและสถานที่จัดเก็บเพื่อดำเนินการต่อ',
+                icon: 'warning',
+                confirmButtonText: 'ตกลง'
             });
             return;
         }
@@ -56,20 +57,13 @@ export const WarehouseAddView: React.FC<WarehouseAddViewProps> = ({ warehousesLe
             status: newWarehouse.status
         };
 
-        void Swal.fire({
+        void fireWarehouseAlert({
             title: 'บันทึกข้อมูล?',
             text: "คุณต้องการบันทึกการลงทะเบียนคลังสินค้าใหม่ใช่หรือไม่?",
             icon: 'question',
             showCancelButton: true,
-            confirmButtonColor: '#f97316',
-            cancelButtonColor: '#94a3b8',
             confirmButtonText: 'ยืนยันการบันทึก',
-            cancelButtonText: 'ยกเลิก',
-            customClass: {
-                popup: 'rounded-3xl',
-                confirmButton: 'rounded-xl px-8 py-2.5 font-bold',
-                cancelButton: 'rounded-xl px-8 py-2.5 font-bold'
-            }
+            cancelButtonText: 'ยกเลิก'
         }).then((result) => {
             if (result.isConfirmed) {
                 onSave(nw);
@@ -101,16 +95,16 @@ export const WarehouseAddView: React.FC<WarehouseAddViewProps> = ({ warehousesLe
             {/* Main Content Area */}
             <div className="flex-1 p-8 overflow-y-auto overflow-x-hidden">
                 <div className="max-w-6xl mx-auto grid grid-cols-12 gap-8 pb-12">
-                    
+
                     {/* Left Column: Form Details */}
                     <div className="col-span-12 lg:col-span-8 space-y-6">
                         <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm p-10 space-y-8 relative overflow-hidden">
                             {/* Decorative background */}
                             <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50/30 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-                            
+
                             <div className="flex items-center gap-3 px-2 mb-2 relative z-10">
                                 <div className="w-1.5 h-5 bg-orange-600 rounded-full" />
-                                <h2 className="text-xl font-semibold text-gray-800">ข้อมูลรายละเอียดคลังสินค้า</h2>
+                                <SectionTitle className={warehouseSectionTitleClass}>ข้อมูลรายละเอียดคลังสินค้า</SectionTitle>
                             </div>
 
                             <div className="space-y-6 relative z-10">
@@ -121,11 +115,11 @@ export const WarehouseAddView: React.FC<WarehouseAddViewProps> = ({ warehousesLe
                                         <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-300 group-focus-within:text-orange-500 transition-colors">
                                             <TbBuildingWarehouse size={22} />
                                         </div>
-                                        <input 
-                                            className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-lg font-bold text-gray-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/5 transition-all" 
+                                        <input
+                                            className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-lg font-bold text-gray-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/5 transition-all"
                                             placeholder="ระบุชื่อคลังสินค้า (เช่น คลังสำนักงานใหญ่, Store A...)"
                                             value={newWarehouse.name}
-                                            onChange={(e) => setNewWarehouse({...newWarehouse, name: e.target.value})}
+                                            onChange={(e) => setNewWarehouse({ ...newWarehouse, name: e.target.value })}
                                         />
                                     </div>
                                 </div>
@@ -137,11 +131,11 @@ export const WarehouseAddView: React.FC<WarehouseAddViewProps> = ({ warehousesLe
                                         <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-300 group-focus-within:text-orange-500 transition-colors">
                                             <TbMapPin size={22} />
                                         </div>
-                                        <input 
-                                            className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-lg font-bold text-gray-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/5 transition-all" 
+                                        <input
+                                            className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-lg font-bold text-gray-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/5 transition-all"
                                             placeholder="ระบุอาคาร ชั้น หรือโซนการจัดเก็บ..."
                                             value={newWarehouse.location}
-                                            onChange={(e) => setNewWarehouse({...newWarehouse, location: e.target.value})}
+                                            onChange={(e) => setNewWarehouse({ ...newWarehouse, location: e.target.value })}
                                         />
                                     </div>
                                 </div>
@@ -154,11 +148,11 @@ export const WarehouseAddView: React.FC<WarehouseAddViewProps> = ({ warehousesLe
                                             <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-300 group-focus-within:text-orange-500 transition-colors">
                                                 <TbUser size={22} />
                                             </div>
-                                            <input 
-                                                className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-lg font-bold text-gray-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/5 transition-all" 
+                                            <input
+                                                className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-lg font-bold text-gray-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/5 transition-all"
                                                 placeholder="ชื่อพนักงานดูแลคลัง..."
                                                 value={newWarehouse.manager}
-                                                onChange={(e) => setNewWarehouse({...newWarehouse, manager: e.target.value})}
+                                                onChange={(e) => setNewWarehouse({ ...newWarehouse, manager: e.target.value })}
                                             />
                                         </div>
                                     </div>
@@ -166,14 +160,14 @@ export const WarehouseAddView: React.FC<WarehouseAddViewProps> = ({ warehousesLe
                                     {/* Status Select */}
                                     <div className="group">
                                         <label className="block text-sm font-black text-gray-400 uppercase tracking-widest mb-2 ml-1">สถานะเริ่มต้น</label>
-                                        <select 
+                                        <select
                                             className="w-full px-5 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-lg font-bold text-gray-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/5 transition-all appearance-none cursor-pointer"
                                             value={newWarehouse.status}
-                                            onChange={(e) => setNewWarehouse({...newWarehouse, status: e.target.value as any})}
+                                            onChange={(e) => setNewWarehouse({ ...newWarehouse, status: e.target.value as any })}
                                         >
-                                            <option value="active">เปิดใช้งานตามปกติ (Active)</option>
-                                            <option value="full">คลังเต็ม (Full Capacity)</option>
-                                            <option value="maintenance">ปิดปรับปรุง (Maintenance)</option>
+                                            <option value="active">ใช้งานปกติ</option>
+                                            <option value="full">คลังเต็ม</option>
+                                            <option value="maintenance">ปิดปรับปรุง</option>
                                         </select>
                                     </div>
                                 </div>
@@ -202,12 +196,12 @@ export const WarehouseAddView: React.FC<WarehouseAddViewProps> = ({ warehousesLe
                                 <TbInfoCircle size={32} />
                             </div>
                             <div className="space-y-2">
-                                <h3 className="text-lg font-black text-gray-800">คำแนะนำการลงทะเบียน</h3>
-                                <p className="text-sm font-bold text-gray-400 leading-relaxed px-4">
+                                <SectionTitle className={warehouseSubTitleClass}>คำแนะนำการลงทะเบียน</SectionTitle>
+                                <BodyText className="text-sm font-bold text-gray-400 leading-relaxed px-4">
                                     กรุณาตรวจสอบชื่อคลังและสถานที่จัดเก็บให้ถูกต้อง <br />
                                     เพื่อความสะดวกในการจัดสรรสต็อก <br />
                                     และระบบรายงานผลในภายหลัง
-                                </p>
+                                </BodyText>
                             </div>
                             <div className="w-full pt-6 border-t border-gray-50 flex flex-col gap-3">
                                 <div className="flex items-center justify-between text-sm">
@@ -222,9 +216,9 @@ export const WarehouseAddView: React.FC<WarehouseAddViewProps> = ({ warehousesLe
                         </div>
 
                         {/* Quick Action Button in Right Col (Mobile Friendly) */}
-                        <button 
+                        <button
                             onClick={handleAddWarehouse}
-                            className="w-full py-5 bg-emerald-500 hover:bg-emerald-600 text-white rounded-[2rem] font-black text-lg flex items-center justify-center gap-3 transition-all shadow-xl shadow-emerald-100 active:scale-95 group"
+                            className={`w-full py-5 rounded-[2rem] font-black text-lg flex items-center justify-center gap-3 group ${warehousePrimaryButtonClass}`}
                         >
                             <TbCheck size={24} className="group-hover:scale-110 transition-transform" />
                             บันทึกข้อมูล

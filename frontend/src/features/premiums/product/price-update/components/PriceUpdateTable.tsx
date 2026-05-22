@@ -1,5 +1,7 @@
 import React from 'react';
-import { TbReceipt, TbSettings, TbPlus, TbSearch, TbTrash } from 'react-icons/tb';
+import { TbReceipt, TbSettings, TbPlus, TbSearch, TbTrash } from 'react-icons/tb';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 const PriceUpdateTable: React.FC = () => {
     return (
@@ -11,7 +13,7 @@ const PriceUpdateTable: React.FC = () => {
                     </div>
                     <div>
                         <h4 className="text-xl font-black text-white uppercase tracking-tight">รายการราคาสินค้า (SKU Setup)</h4>
-                        <p className="text-slate-500 text-[10px] font-black uppercase tracking-widest mt-1 italic">Configure Pricing Levels for Selected Items</p>
+                        <BodyText className="text-slate-500 text-[10px] font-black uppercase tracking-widest mt-1 italic">Configure Pricing Levels for Selected Items</BodyText>
                     </div>
                 </div>
                 <div className="flex items-center gap-4">
@@ -56,7 +58,7 @@ const PriceUpdateTable: React.FC = () => {
                                         <span className="text-orange-600 font-black tracking-tight">GIFT-001</span>
                                         <TbSearch className="text-slate-300 group-hover:text-orange-400 cursor-pointer" />
                                     </div>
-                                    <p className="text-[11px] font-black text-slate-400 mt-1 uppercase tracking-tight">หมวกกันน็อคเต็มใบ Premium</p>
+                                    <BodyText className="text-[11px] font-black text-slate-400 mt-1 uppercase tracking-tight">หมวกกันน็อคเต็มใบ Premium</BodyText>
                                 </td>
                                 <td className="px-3 border-r border-slate-100">
                                     <input type="text" defaultValue="1,250.00" className="w-full px-3 py-3 bg-orange-50/50 border border-orange-100 rounded-xl text-right text-base font-black text-orange-700 outline-none focus:bg-white focus:ring-4 focus:ring-orange-500/10 transition-all shadow-inner" />

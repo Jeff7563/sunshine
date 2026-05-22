@@ -4,7 +4,9 @@
  */
 import React from 'react';
 import { TbLayoutGrid, TbSettings, TbRefresh, TbPercentage, TbSearch } from 'react-icons/tb';
-import { ProductGroup } from '../types';
+import { ProductGroup } from '../types';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface ProductGroupFormProps {
     form: ProductGroup;
@@ -40,8 +42,8 @@ const ProductGroupForm: React.FC<ProductGroupFormProps> = ({
                         <TbSettings size={32} />
                     </div>
                     <div>
-                        <h2 className="text-2xl font-bold text-slate-800 tracking-tight">รายละเอียดกลุ่มสินค้า</h2>
-                        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1 italic">Category Configuration & Policy</p>
+                        <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">รายละเอียดกลุ่มสินค้า</SectionTitle>
+                        <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1 italic">Category Configuration & Policy</BodyText>
                     </div>
                 </div>
 
@@ -105,7 +107,7 @@ const ProductGroupForm: React.FC<ProductGroupFormProps> = ({
                                 />
                                 <span className="absolute right-6 top-1/2 -translate-y-1/2 text-slate-300 font-black text-xl">%</span>
                             </div>
-                            <p className="text-[10px] font-bold text-slate-400 pl-2">จำกัดเปอร์เซ็นต์ส่วนลดในการขายหน้าร้าน</p>
+                            <BodyText className="text-[10px] font-bold text-slate-400 pl-2">จำกัดเปอร์เซ็นต์ส่วนลดในการขายหน้าร้าน</BodyText>
                         </div>
 
                         <div className="flex flex-col gap-4">
@@ -124,7 +126,7 @@ const ProductGroupForm: React.FC<ProductGroupFormProps> = ({
                                 />
                                 <span className="absolute right-6 top-1/2 -translate-y-1/2 text-slate-300 font-black text-xl">%</span>
                             </div>
-                            <p className="text-[10px] font-bold text-slate-400 pl-2 italic text-blue-600">Link กับระบบการสั่งซื้ออัตโนมัติ</p>
+                            <BodyText className="text-[10px] font-bold text-slate-400 pl-2 italic text-blue-600">Link กับระบบการสั่งซื้ออัตโนมัติ</BodyText>
                         </div>
                     </div>
                 </div>

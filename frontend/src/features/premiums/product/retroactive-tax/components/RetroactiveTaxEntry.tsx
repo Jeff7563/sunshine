@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { TbFileInvoice, TbFileText, TbCalendar, TbExchange, TbCalculator } from 'react-icons/tb';
-import { StickyFormHeader, ScrollToTop, LookupField } from '@/features/premiums/components';
+import { StickyFormHeader, ScrollToTop, LookupField, PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
 interface RetroactiveTaxEntryProps {
     onBack: () => void;
@@ -60,8 +60,8 @@ export const RetroactiveTaxEntry: React.FC<RetroactiveTaxEntryProps> = ({
                                 <TbFileText size={28} />
                             </div>
                             <div>
-                                <h2 className="text-xl font-bold text-slate-800 tracking-tight">ข้อมูลการปรับปรุงภาษี</h2>
-                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5 italic">Tax Adjustment & Reconciliation Details</p>
+                                <SectionTitle className="text-xl font-bold text-slate-800 tracking-tight">ข้อมูลการปรับปรุงภาษี</SectionTitle>
+                                <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5 italic">Tax Adjustment & Reconciliation Details</BodyText>
                             </div>
                         </div>
 
@@ -124,10 +124,10 @@ export const RetroactiveTaxEntry: React.FC<RetroactiveTaxEntryProps> = ({
 
                             <div className="md:col-span-2 bg-slate-900 rounded-[2rem] p-8 text-white flex justify-between items-center shadow-xl border border-slate-800">
                                 <div>
-                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1">ส่วนต่างที่ต้องปรับปรุง</p>
-                                    <p className={`text-4xl font-black tracking-tighter ${difference >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                    <BodyText className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1">ส่วนต่างที่ต้องปรับปรุง</BodyText>
+                                    <BodyText className={`text-4xl font-black tracking-tighter ${difference >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
                                         {difference >= 0 ? '+' : ''}{difference.toLocaleString(undefined, { minimumFractionDigits: 2 })}
-                                    </p>
+                                    </BodyText>
                                 </div>
                                 <div className={`w-16 h-16 rounded-2xl flex items-center justify-center border-2 ${difference >= 0 ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-500' : 'bg-rose-500/10 border-rose-500/20 text-rose-500'}`}>
                                     <TbCalculator size={32} />

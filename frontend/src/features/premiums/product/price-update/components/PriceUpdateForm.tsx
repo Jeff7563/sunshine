@@ -1,6 +1,8 @@
 import React from 'react';
 import { TbCalendar, TbUser, TbInfoCircle, TbCurrencyDollar, TbTrendingUp, TbClock } from 'react-icons/tb';
-import { FormRow } from '@/features/premiums/gift-spare/shared/components/FormRow';
+import { FormRow } from '@/features/premiums/gift-spare/shared/components/FormRow';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 const PriceUpdateForm: React.FC = () => {
     return (
@@ -24,9 +26,9 @@ const PriceUpdateForm: React.FC = () => {
                                 <div className="p-2.5 bg-white rounded-xl text-blue-500 shadow-sm border border-blue-50 shrink-0">
                                     <TbInfoCircle size={22} />
                                 </div>
-                                <p className="text-xs font-bold text-blue-700 leading-relaxed">
+                                <BodyText className="text-xs font-bold text-blue-700 leading-relaxed">
                                     ราคาใหม่จะมีผลในการคำนวณเบิกจ่าย และแสดงผลในหน้ารายการสินค้าทันทีนับจากวันที่ที่ระบุเป็นวันที่เริ่มมีผล (Effective Date) กรุณาตรวจสอบความถูกต้องก่อนบันทึก
-                                </p>
+                                </BodyText>
                             </div>
                         </div>
                     </div>

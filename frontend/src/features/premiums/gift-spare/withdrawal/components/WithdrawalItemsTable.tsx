@@ -49,15 +49,15 @@ const WithdrawalItemsTable: React.FC<WithdrawalItemsTableProps> = ({
                             <input type="number" min="1" className="w-full h-12 px-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-50 outline-none transition-all" placeholder="1" defaultValue="1" />
                         </div>
                         <div className="md:col-span-4 flex items-end gap-3">
-                            <button 
+                            <button
                                 onClick={() => setShowAddItem(false)}
                                 className="h-12 px-6 bg-slate-100 text-slate-500 rounded-2xl text-sm font-black hover:bg-slate-200 transition-all flex-1"
                             >
                                 ยกเลิก
                             </button>
-                            <button 
+                            <button
                                 onClick={() => setShowAddItem(false)}
-                                className="h-12 px-6 bg-orange-600 text-white rounded-2xl text-sm font-black hover:bg-orange-700 shadow-lg shadow-orange-200 transition-all flex-1 flex items-center justify-center gap-2"
+                                className="h-12 px-6 bg-orange-500 text-white rounded-2xl text-sm font-black hover:bg-black shadow-lg shadow-orange-200 transition-all flex-1 flex items-center justify-center gap-2"
                             >
                                 <TbCheck size={18} /> บันทึก
                             </button>
@@ -74,11 +74,11 @@ const WithdrawalItemsTable: React.FC<WithdrawalItemsTableProps> = ({
                 data={withdrawalItems}
                 headerActions={
                     <div className="flex gap-3">
-                        <button 
+                        <button
                             onClick={() => setShowAddItem(!showAddItem)}
                             className={`px-6 py-3 border rounded-xl font-black text-xs transition-all shadow-sm flex items-center gap-2 ${showAddItem ? 'bg-slate-100 border-slate-200 text-slate-500 hover:bg-slate-200' : 'bg-white border-slate-200 text-slate-700 hover:bg-slate-50 hover:text-orange-600'}`}
                         >
-                            {showAddItem ? <TbX size={16} /> : <TbPlus size={16} className="text-orange-500" />} 
+                            {showAddItem ? <TbX size={16} /> : <TbPlus size={16} className="text-orange-500" />}
                             {showAddItem ? 'ปิดหน้าต่าง' : 'เพิ่มรายการ'}
                         </button>
                         <button className="px-6 py-3 bg-slate-900 text-white rounded-xl font-black text-xs hover:bg-slate-800 transition-all shadow-lg flex items-center gap-2">
@@ -96,24 +96,28 @@ const WithdrawalItemsTable: React.FC<WithdrawalItemsTableProps> = ({
                             </div>
                         )
                     },
-                    { header: 'สต็อก', render: (item: any) => (
-                        <span className={`font-black ${item.stock === 0 ? 'text-rose-500' : 'text-emerald-600'}`}>
-                            {item.stock}
-                        </span>
-                    ), align: 'right' },
+                    {
+                        header: 'สต็อก', render: (item: any) => (
+                            <span className={`font-black ${item.stock === 0 ? 'text-rose-500' : 'text-emerald-600'}`}>
+                                {item.stock}
+                            </span>
+                        ), align: 'right'
+                    },
                     { header: 'ยอดสั่ง', key: 'orderQty', align: 'right', className: 'text-slate-700' },
                     { header: 'ยอดรับ', key: 'receiveQty', align: 'right', className: 'text-slate-700' },
                     { header: 'Net', key: 'net', align: 'center', className: 'text-slate-400 font-black bg-slate-50/50' },
-                    { header: 'B/O', key: 'bo', render: (item: any) => (
-                        <span className={`font-black ${item.bo === 'Y' ? 'text-rose-500 animate-pulse' : 'text-slate-300'}`}>
-                            {item.bo}
-                        </span>
-                    ), align: 'center' },
+                    {
+                        header: 'B/O', key: 'bo', render: (item: any) => (
+                            <span className={`font-black ${item.bo === 'Y' ? 'text-rose-500 animate-pulse' : 'text-slate-300'}`}>
+                                {item.bo}
+                            </span>
+                        ), align: 'center'
+                    },
                     { header: 'ฟรี', key: 'free', align: 'center', className: 'text-rose-500 font-black' },
-                    { 
+                    {
                         header: 'จัดการ',
                         render: (_item: any, index: number) => (
-                            <button 
+                            <button
                                 onClick={() => handleSwapItem(index)}
                                 className="p-2 bg-slate-50 text-slate-400 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-all border border-slate-100"
                                 title="เปลี่ยนสินค้า / จัดการ B/O"

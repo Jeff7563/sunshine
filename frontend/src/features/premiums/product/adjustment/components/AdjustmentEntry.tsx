@@ -8,7 +8,7 @@ import {
     TbAlertCircle, TbTrendingUp, TbDeviceFloppy, TbPackage,
     TbPlus, TbTrash, TbReceipt, TbInfoCircle, TbArrowUp, TbArrowDown
 } from 'react-icons/tb';
-import { StickyFormHeader, ScrollToTop } from '@/components';
+import { StickyFormHeader, ScrollToTop, PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 import { FormRow } from '../../../gift-spare/shared/components/FormRow';
 
 interface AdjustmentEntryProps {
@@ -101,7 +101,7 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                                 <div className="w-1.5 h-8 bg-orange-500 rounded-full shadow-[0_0_15px_rgba(249,115,22,0.4)]" />
                                 <div className="flex flex-col">
                                     <h3 className="text-xl font-semibold text-slate-800 tracking-tight uppercase">ข้อมูลพื้นฐานการปรับปรุง</h3>
-                                    <p className="text-[10px] font-medium text-slate-400 uppercase tracking-widest mt-0.5">Legacy Core Data • System Sync</p>
+                                    <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-widest mt-0.5">Legacy Core Data • System Sync</BodyText>
                                 </div>
                             </div>
 
@@ -141,9 +141,9 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                                 </div>
                                 <div className="space-y-1">
                                     <h4 className="text-xs font-semibold text-orange-800 uppercase tracking-widest">คำเตือนการปรับปรุงยอด (Security Notice)</h4>
-                                    <p className="text-[11px] font-bold text-orange-600/80 leading-relaxed italic">
+                                    <BodyText className="text-[11px] font-bold text-orange-600/80 leading-relaxed italic">
                                         การปรับปรุงยอดสต๊อกด้วยมือ (Manual Adjustment) จะมีผลต่อมูลค่าสต๊อกและการคำนวณยอดคงเหลือทันที กรุณาระบุเหตุผลในการปรับปรุงให้ชัดเจนเพื่อการตรวจสอบย้อนหลังตามมาตรฐานระบบ V4
-                                    </p>
+                                    </BodyText>
                                 </div>
                             </div>
                         </div>
@@ -167,7 +167,7 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
 
                                 {/* ประเภทการปรับปรุง (Increment / Decrement) - ส้มอ่อน และ ขาว ตามโจทย์ */}
                                 <div className="space-y-4">
-                                    <p className="text-[10px] font-medium text-orange-400 uppercase tracking-widest px-1">ประเภทการทำรายการ</p>
+                                    <BodyText className="text-[10px] font-medium text-orange-400 uppercase tracking-widest px-1">ประเภทการทำรายการ</BodyText>
                                     <div className="grid grid-cols-2 gap-2 p-1.5 bg-white rounded-[2rem] border border-orange-100 shadow-inner">
                                         <button
                                             onClick={() => setAdjType('inc')}
@@ -230,7 +230,7 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                             </div>
                             <div>
                                 <h4 className="text-xl font-semibold text-white uppercase tracking-tight">รายการสินค้าที่ปรับยอด</h4>
-                                <p className="text-slate-500 text-[10px] font-medium uppercase tracking-widest mt-1 italic">Stock Increment/Decrement List & Cost Calculation</p>
+                                <BodyText className="text-slate-500 text-[10px] font-medium uppercase tracking-widest mt-1 italic">Stock Increment/Decrement List & Cost Calculation</BodyText>
                             </div>
                         </div>
                         <div className="flex items-center gap-4">
@@ -266,7 +266,7 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                                                     <span className="text-orange-600 font-semibold tracking-tight text-base">{item.code}</span>
                                                     <TbSearch className="text-slate-300 group-hover:text-orange-400 cursor-pointer" />
                                                 </div>
-                                                <p className="text-[11px] font-medium text-slate-400 mt-1 uppercase tracking-tight">{item.name}</p>
+                                                <BodyText className="text-[11px] font-medium text-slate-400 mt-1 uppercase tracking-tight">{item.name}</BodyText>
                                             </td>
                                             <td className="px-8 py-10 text-center border-r border-slate-100">
                                                 <div className="flex items-center justify-center gap-3">
@@ -310,7 +310,7 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                                             </div>
                                             <div>
                                                 <h4 className="text-xl font-semibold text-orange-800 uppercase tracking-tight">เหตุผลการปรับปรุงยอด</h4>
-                                                <p className="text-[10px] font-medium text-orange-400 uppercase tracking-[0.2em] mt-1">Adjustment Reason & Audit Trail Details</p>
+                                                <BodyText className="text-[10px] font-medium text-orange-400 uppercase tracking-[0.2em] mt-1">Adjustment Reason & Audit Trail Details</BodyText>
                                             </div>
                                         </div>
 
@@ -354,7 +354,7 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
 
                 <div className="flex items-center justify-center gap-4 opacity-30 py-8">
                     <TbInfoCircle className="text-slate-400" size={20} />
-                    <p className="text-[10px] font-medium text-slate-400 uppercase tracking-[0.2em]">Premium Stock Adjustment Module • Sunshine System V4</p>
+                    <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-[0.2em]">Premium Stock Adjustment Module • Sunshine System V4</BodyText>
                 </div>
             </main>
             <ScrollToTop />

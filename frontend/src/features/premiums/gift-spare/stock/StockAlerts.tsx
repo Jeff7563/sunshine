@@ -70,7 +70,7 @@ const StockAlerts: React.FC<StockAlertsProps> = ({
                                     </div>
                                     <button
                                         onClick={() => onOrderNow(alert)}
-                                        className="px-4 py-2 bg-orange-500 text-sm font-semibold text-white rounded-xl hover:bg-orange-600 transition-all shadow-md shadow-orange-200"
+                                        className="px-4 py-2 bg-orange-500 text-sm font-semibold text-white rounded-xl hover:bg-black transition-all shadow-md shadow-orange-200"
                                     >
                                         {alert.stock === 0 ? 'ติดตามใบสั่งซื้อ' : 'สั่งซื้อด่วน'}
                                     </button>
@@ -100,7 +100,7 @@ const StockAlerts: React.FC<StockAlertsProps> = ({
                                     </div>
                                     <button
                                         onClick={() => onManageItem(alert)}
-                                        className="px-4 py-2 bg-orange-500 text-sm font-semibold text-white rounded-xl hover:bg-orange-600 transition-all shadow-md shadow-orange-200"
+                                        className="px-4 py-2 bg-orange-500 text-sm font-semibold text-white rounded-xl hover:bg-black transition-all shadow-md shadow-orange-200"
                                     >
                                         จัดการสินค้า
                                     </button>
@@ -131,7 +131,7 @@ const StockAlerts: React.FC<StockAlertsProps> = ({
                             if (firstItem) onManageItem(firstItem);
                         }}
                         disabled={inactiveAlerts.length === 0}
-                        className={`px-8 py-3.5 rounded-2xl text-sm font-semibold transition-all active:scale-95 relative z-10 shadow-xl ${inactiveAlerts.length > 0 ? 'bg-orange-500 hover:bg-orange-600 shadow-orange-900/40' : 'bg-slate-700 text-slate-500 cursor-not-allowed shadow-none'}`}
+                        className={`px-8 py-3.5 rounded-2xl text-sm font-semibold transition-all active:scale-95 relative z-10 shadow-xl ${inactiveAlerts.length > 0 ? 'bg-orange-500 hover:bg-black shadow-orange-900/40' : 'bg-slate-700 text-slate-500 cursor-not-allowed shadow-none'}`}
                     >
                         จัดการสินค้า
                     </button>

@@ -10,7 +10,9 @@
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TbTruckDelivery, TbSearch } from 'react-icons/tb';
-import InTransitItemsModal from './InTransitItemsModal';
+import InTransitItemsModal from './InTransitItemsModal';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 const InTransitItemsPage = () => {
     const navigate = useNavigate();
@@ -37,8 +39,8 @@ const InTransitItemsPage = () => {
                         <TbTruckDelivery size={32} />
                     </div>
                     <div>
-                        <h2 className="text-3xl font-semibold text-gray-800 tracking-tight leading-none">รายการสินค้าระหว่างทาง</h2>
-                        <p className="text-sm text-gray-400 font-bold uppercase tracking-widest mt-2">In-Transit Inventory Management</p>
+                        <SectionTitle className="text-3xl font-semibold text-gray-800 tracking-tight leading-none">รายการสินค้าระหว่างทาง</SectionTitle>
+                        <BodyText className="text-sm text-gray-400 font-bold uppercase tracking-widest mt-2">In-Transit Inventory Management</BodyText>
                     </div>
                 </div>
                 

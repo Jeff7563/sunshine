@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbMapPin, TbPlus, TbEdit, TbTrash } from 'react-icons/tb';
-import { DashboardMainTable, SearchBar } from '@/components';
+import { DashboardMainTable, SearchBar, PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 import { BranchProduct } from '../types';
 
 interface BranchProductHistoryProps {
@@ -31,11 +31,11 @@ const BranchProductHistory: React.FC<BranchProductHistoryProps> = ({
                         <TbMapPin size={32} />
                     </div>
                     <div>
-                        <h1 className="text-2xl font-black text-slate-800 tracking-tight">แฟ้มสินค้าเฉพาะสาขา</h1>
-                        <p className="text-sm font-bold text-slate-400 mt-1 uppercase tracking-widest italic">Branch-Specific Inventory Configuration</p>
+                        <PageTitle className="text-2xl font-black text-slate-800 tracking-tight">แฟ้มสินค้าเฉพาะสาขา</PageTitle>
+                        <BodyText className="text-sm font-bold text-slate-400 mt-1 uppercase tracking-widest italic">Branch-Specific Inventory Configuration</BodyText>
                     </div>
                 </div>
-                <button 
+                <button
                     onClick={onNew}
                     className="flex items-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-2xl font-bold text-sm hover:bg-orange-600 transition-all shadow-xl active:scale-95"
                 >
@@ -45,7 +45,7 @@ const BranchProductHistory: React.FC<BranchProductHistoryProps> = ({
 
             {/* Table */}
             <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
-                <DashboardMainTable 
+                <DashboardMainTable
                     title="รายการสินค้าเฉพาะสาขา"
                     icon={TbMapPin}
                     data={products.filter(p => p.nameTh.toLowerCase().includes(search.toLowerCase()) || p.itemId.toLowerCase().includes(search.toLowerCase()) || p.branchId.toLowerCase().includes(search.toLowerCase()))}
@@ -53,15 +53,17 @@ const BranchProductHistory: React.FC<BranchProductHistoryProps> = ({
                         { header: 'สาขา', key: 'branchId', width: '100px', align: 'center', className: 'font-black text-slate-400' },
                         { header: 'รหัสสินค้า', key: 'itemId', width: '180px', className: 'font-black text-orange-600' },
                         { header: 'ชื่อสินค้า (ไทย)', key: 'nameTh', className: 'font-bold text-slate-800' },
-                        { header: 'ต้นทุนเฉลี่ย', key: 'avgCost', width: '120px', align: 'right', render: (v:any) => `฿${v.toLocaleString()}` },
-                        { header: 'ราคาซื้อ', key: 'buyPrice', width: '120px', align: 'right', render: (v:any) => `฿${v.toLocaleString()}` },
-                        { header: 'สถานะ', key: 'status', width: '120px', align: 'center', render: (v:any) => (
-                            <span className="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-black uppercase tracking-widest border border-emerald-100">{v || 'Active'}</span>
-                        )},
-                        { 
-                            header: 'จัดการ', 
-                            key: 'actions', 
-                            width: '120px', 
+                        { header: 'ต้นทุนเฉลี่ย', key: 'avgCost', width: '120px', align: 'right', render: (v: any) => `฿${v.toLocaleString()}` },
+                        { header: 'ราคาซื้อ', key: 'buyPrice', width: '120px', align: 'right', render: (v: any) => `฿${v.toLocaleString()}` },
+                        {
+                            header: 'สถานะ', key: 'status', width: '120px', align: 'center', render: (v: any) => (
+                                <span className="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-black uppercase tracking-widest border border-emerald-100">{v || 'Active'}</span>
+                            )
+                        },
+                        {
+                            header: 'จัดการ',
+                            key: 'actions',
+                            width: '120px',
                             align: 'center',
                             render: (item: any) => (
                                 <div className="flex justify-center gap-2">
@@ -77,7 +79,7 @@ const BranchProductHistory: React.FC<BranchProductHistoryProps> = ({
                     ]}
                     headerActions={
                         <div className="relative w-full md:w-[450px]">
-                            <SearchBar 
+                            <SearchBar
                                 value={search}
                                 onChange={(val) => setSearch(val)}
                                 placeholder="ค้นหาสาขา รหัสสินค้า หรือ ชื่อสินค้า..."

@@ -1,5 +1,7 @@
 import React from 'react';
-import { TbArrowBackUp, TbNote } from 'react-icons/tb';
+import { TbArrowBackUp, TbNote } from 'react-icons/tb';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface ReturnSidebarProps {
     form: any;
@@ -41,10 +43,10 @@ const ReturnSidebar: React.FC<ReturnSidebarProps> = ({
                     </div>
                     <h4 className="text-sm font-black text-blue-600 uppercase tracking-widest">หมายเหตุระบบ</h4>
                 </div>
-                <p className="text-xs text-blue-700/80 font-bold leading-relaxed relative z-10">
+                <BodyText className="text-xs text-blue-700/80 font-bold leading-relaxed relative z-10">
                     กรุณาตรวจสอบสภาพสินค้าที่รับคืนให้ละเอียด <br/>
                     หากชำรุดจากการใช้งานจริงให้ระบุประเภทการคืนเป็น "ชำรุด" เพื่อแยกสต็อกออกจากรายการขายปกติ
-                </p>
+                </BodyText>
             </div>
         </div>
     );

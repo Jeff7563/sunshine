@@ -7,7 +7,9 @@ import { TbPlus, TbCheck, TbDiscount, TbAdjustments, TbPackage, TbReceipt } from
 import { StickyFormHeader, LookupField } from '../../components';
 import { PromotionConfig, PromotionType } from '../types';
 import { PRODUCT_OPTIONS, MOCK_BRANCHES, MOCK_CUSTOMER_GROUPS } from '@/mocks';
-import { PromotionBranchModal, CustomerGroupModal } from './PromotionSelectionModals';
+import { PromotionBranchModal, CustomerGroupModal } from './PromotionSelectionModals';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface PromotionFormProps {
     form: any;
@@ -80,7 +82,7 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                                     <div className="w-1.5 h-8 bg-orange-500 rounded-full shadow-[0_0_15px_rgba(249,115,22,0.4)]" />
                                     <div className="flex flex-col">
                                         <h3 className="text-xl font-black text-slate-800 tracking-tight uppercase">ข้อมูลพื้นฐานโปรโมชัน</h3>
-                                        <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-0.5">Campaign Details & Conditions</p>
+                                        <BodyText className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-0.5">Campaign Details & Conditions</BodyText>
                                     </div>
                                 </div>
 
@@ -161,7 +163,7 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                                     </div>
 
                                     <div className="space-y-4">
-                                        <p className="text-[10px] font-black text-orange-400 uppercase tracking-widest px-1">ประเภทโปรโมชัน</p>
+                                        <BodyText className="text-[10px] font-black text-orange-400 uppercase tracking-widest px-1">ประเภทโปรโมชัน</BodyText>
                                         <div className="grid grid-cols-2 gap-2 p-1.5 bg-white rounded-[2rem] border border-orange-100 shadow-inner">
                                             {(['discount', 'buy-gift'] as PromotionType[]).map(t => (
                                                 <button 
@@ -185,7 +187,7 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                                     </div>
                                     
                                     <div className="pt-2">
-                                        <p className="text-[10px] font-black text-orange-400 uppercase tracking-widest px-1 mb-2">เงื่อนไขเพิ่มเติม</p>
+                                        <BodyText className="text-[10px] font-black text-orange-400 uppercase tracking-widest px-1 mb-2">เงื่อนไขเพิ่มเติม</BodyText>
                                         <textarea 
                                             className="w-full h-32 px-6 py-4 bg-white/80 border border-orange-100 rounded-[2rem] text-sm font-bold text-orange-900 placeholder:text-orange-200 outline-none focus:ring-8 focus:ring-orange-500/5 focus:border-orange-500 transition-all resize-none shadow-inner" 
                                             placeholder="ระบุรายละเอียด เช่น เฉพาะเงินสดเท่านั้น..."
@@ -202,7 +204,7 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                                 <div className="w-1.5 h-8 bg-orange-500 rounded-full shadow-[0_0_15px_rgba(249,115,22,0.4)]" />
                                 <div className="flex flex-col">
                                     <h3 className="text-xl font-black text-slate-800 tracking-tight uppercase">เลือกสินค้าที่ร่วมรายการแคมเปญนี้</h3>
-                                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-0.5">Participating Products</p>
+                                    <BodyText className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-0.5">Participating Products</BodyText>
                                 </div>
                             </div>
                             <span className="px-6 py-2 bg-orange-50 text-orange-600 rounded-full text-xs font-black uppercase tracking-widest border border-orange-100 shadow-sm">{form.products.length} รายการที่เลือก</span>

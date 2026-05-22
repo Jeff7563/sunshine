@@ -20,14 +20,14 @@ const PremiumsRepairCostPage: React.FC<PremiumsRepairCostPageProps> = ({ onBack 
         <div className="flex flex-col gap-6 animate-in fade-in slide-in-from-bottom-4 duration-500">
             <div className="flex items-center justify-between bg-white p-6 border border-gray-200 rounded-3xl shadow-sm">
                 <div className="flex items-center gap-5">
-                    <button 
-                        onClick={() => onBack ? onBack() : window.history.back()} 
+                    <button
+                        onClick={() => onBack ? onBack() : window.history.back()}
                         className="p-3 hover:bg-orange-50 rounded-2xl text-gray-400 hover:text-orange-600 transition-all border border-transparent hover:border-orange-100"
                     >
                         <TbArrowLeft size={24} />
                     </button>
                     <div>
-                        <h2 className="text-2xl font-bold text-gray-800">ต้นทุนการซ่อมแซม</h2>
+                        <h2 className="text-xl font-semibold text-gray-800 tracking-tight">ต้นทุนการซ่อมแซม</h2>
                         <p className="text-sm font-semibold text-gray-400 mt-1 uppercase tracking-wider">Premium Repair Cost Management</p>
                     </div>
                 </div>

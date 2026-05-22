@@ -8,7 +8,9 @@
  * 4. รองรับรายงานเชิงลึก เช่น การขายของแถม, การปรับปรุงสต็อก, และสินค้าไม่เคลื่อนไหว (Non-moving)
  * 5. ออกแบบด้วย UI ที่ทันสมัย (Card-based Layout) พร้อมสถานะความพร้อมใช้งานของระบบ
  */
-import { Link } from 'react-router-dom';
+import { Link } from 'react-router-dom';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 import { 
   TbTruckDelivery, 
   TbBox, 
@@ -47,8 +49,8 @@ const PremiumReportsOverview = () => {
                 <TbFileText size={28} />
             </div>
             <div>
-                <h1 className="text-2xl font-semibold text-gray-800 tracking-tight">รายงานระบบสต็อกสินค้า</h1>
-                <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mt-1">Inventory Management Reporting Center</p>
+                <PageTitle className="text-2xl font-semibold text-gray-800 tracking-tight">รายงานระบบสต็อกสินค้า</PageTitle>
+                <BodyText className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mt-1">Inventory Management Reporting Center</BodyText>
             </div>
         </div>
         <div className="flex items-center gap-3">
@@ -70,7 +72,7 @@ const PremiumReportsOverview = () => {
             </div>
             <div className="space-y-2">
                 <h3 className="text-lg font-semibold text-gray-700 group-hover:text-orange-600 transition-colors">{report.title}</h3>
-                <p className="text-xs font-bold text-gray-400 leading-relaxed">{report.desc}</p>
+                <BodyText className="text-xs font-bold text-gray-400 leading-relaxed">{report.desc}</BodyText>
             </div>
             <div className="mt-auto pt-4 border-t border-gray-50 w-full flex items-center justify-between">
                 <span className="text-[10px] font-semibold text-gray-300 group-hover:text-orange-500 uppercase tracking-widest transition-colors">เข้าดูรายงาน</span>

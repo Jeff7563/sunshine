@@ -13,8 +13,6 @@ import StockAlerts from '../../stock/StockAlerts';
 import StockTable from '../../stock/StockTable';
 import { GiftStockItem } from '../../stock/constants';
 
-import { PremiumsPageHeader } from '../../../components';
-
 interface GiftSpareDashboardProps {
     items: GiftStockItem[];
     filteredItems: GiftStockItem[];
@@ -53,59 +51,62 @@ const GiftSpareDashboard = ({
     onManageItem,
 }: GiftSpareDashboardProps) => {
     return (
-        <div className="p-8 bg-white min-h-screen font-sans space-y-8 -m-6">
-            <div className="max-w-[1600px] mx-auto space-y-8">
-                <div className="px-4">
-                    <PremiumsPageHeader
-                        icon={TbBox}
-                        title="จัดการสต็อกของแถม + อะไหล่"
-                        breadcrumbs={[
-                            { label: 'พรีเมียม / ของแถม' },
-                            { label: 'แดชบอร์ดจัดการสต็อก', active: true }
-                        ]}
-                    />
+        <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
+            <div className="flex items-center gap-4 px-4">
+                <div className="p-3.5 bg-orange-50 rounded-2xl border border-orange-100 shadow-inner">
+                    <TbBox className="w-6 h-6 text-orange-500" />
                 </div>
-
-                <section className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-                    <GiftSpareSummaryCards items={items} />
-                </section>
-
-                <section className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-75">
-                    <GiftSpareQuickActions onNavigate={onQuickAction} />
-                </section>
-
-                <section className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-150">
-                    <StockAlerts
-                        items={items}
-                        pageSize={alertPageSize}
-                        setPageSize={onAlertPageSizeChange}
-                        onOrderNow={onOrderNow}
-                        onManageItem={onManageItem}
-                        getDaysSince={getDaysSince}
-                    />
-                </section>
-
-                <section className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-200">
-                    <div className="flex items-center gap-3 px-2 mb-4">
-                        <div className="w-1.5 h-5 bg-orange-600 rounded-full" />
-                        <h2 className="text-xl font-semibold text-gray-800">รายการสถานะสินค้าทั้งหมด</h2>
-                    </div>
-                    <StockTable
-                        data={filteredItems}
-                        pageSize={pageSize}
-                        onPageSizeChange={onPageSizeChange}
-                        search={search}
-                        onSearchChange={onSearchChange}
-                        showDiscontinued={showDiscontinued}
-                        onToggleDiscontinued={onToggleDiscontinued}
-                        onExport={onExport}
-                        onStatusChange={onStatusChange}
-                        getDaysSince={getDaysSince}
-                    />
-                </section>
-
-                <div className="pb-10" />
+                <div className="flex flex-col gap-1">
+                    <h1 className="text-xl font-semibold text-gray-900 tracking-tight leading-none">จัดการสต็อกของแถม + อะไหล่</h1>
+                    <nav className="flex items-center text-sm text-gray-400 font-bold uppercase tracking-[0.15em]">
+                        <span>พรีเมียม</span>
+                        <span className="mx-2 text-gray-300">/</span>
+                        <span>ของแถม</span>
+                        <span className="mx-2 text-gray-300">/</span>
+                        <span className="text-orange-500 font-bold">แดชบอร์ดจัดการสต็อก</span>
+                    </nav>
+                </div>
             </div>
+
+            <section className="px-2 animate-in fade-in slide-in-from-bottom-4 duration-500">
+                <GiftSpareSummaryCards items={items} />
+            </section>
+
+            <section className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-75">
+                <GiftSpareQuickActions onNavigate={onQuickAction} />
+            </section>
+
+            <section className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-150">
+                <StockAlerts
+                    items={items}
+                    pageSize={alertPageSize}
+                    setPageSize={onAlertPageSizeChange}
+                    onOrderNow={onOrderNow}
+                    onManageItem={onManageItem}
+                    getDaysSince={getDaysSince}
+                />
+            </section>
+
+            <section className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-200">
+                <div className="flex items-center gap-3 px-2 mb-4">
+                    <div className="w-1.5 h-5 bg-orange-600 rounded-full" />
+                    <h2 className="text-xl font-semibold text-gray-800 tracking-tight">รายการสถานะสินค้าทั้งหมด</h2>
+                </div>
+                <StockTable
+                    data={filteredItems}
+                    pageSize={pageSize}
+                    onPageSizeChange={onPageSizeChange}
+                    search={search}
+                    onSearchChange={onSearchChange}
+                    showDiscontinued={showDiscontinued}
+                    onToggleDiscontinued={onToggleDiscontinued}
+                    onExport={onExport}
+                    onStatusChange={onStatusChange}
+                    getDaysSince={getDaysSince}
+                />
+            </section>
+
+            <div className="pb-10" />
         </div>
     );
 };

@@ -24,7 +24,7 @@ import type { IconType } from 'react-icons';
 import WarehouseStatusPage from '../gift-spare/warehouse-status/WarehouseStatusPage';
 import InTransitItemsPage from './in-transit/InTransitItemsPage';
 import { SummaryCard } from '@/features/stock/components';
-import FeatureCard from '@/components/FeatureCard';
+import { FeatureCard, PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 import { TbSum, TbActivity, TbAlertTriangle } from 'react-icons/tb';
 interface SubMenuItem {
   path: string;
@@ -178,11 +178,11 @@ const PremiumsLayout = () => {
                 <activeItem.icon className="w-6 h-6 text-orange-500" />
               </div>
               <div className="flex flex-col gap-1">
-                <h1 className="text-xl font-semibold text-gray-900 tracking-tight leading-none">
+                <PageTitle className="text-xl font-semibold text-gray-900 tracking-tight leading-none">
                   {activeItem.id === 'dashboard' || activeItem.id === 'stock-mgmt-more'
                     ? 'จัดการสต็อกของแถม + อะไหล่'
                     : `จัดการสต็อก${activeItem.label}`}
-                </h1>
+                </PageTitle>
                 <nav className="flex items-center text-sm text-gray-400 font-bold uppercase tracking-[0.15em]">
                   <span>พรีเมียม</span>
                   <span className="mx-2 text-gray-300">/</span>
@@ -263,7 +263,7 @@ const PremiumsLayout = () => {
                             ? 'คลิกเพื่อเลื่อนไปดูข้อมูลสถานะสต็อกในหน้านี้'
                             : `บันทึกข้อมูลและจัดการรายการ ${child.label} เข้าสู่ระบบพรีเมียม`
                         }
-                        variant="premium"
+                        variant="accent"
                         onClick={handleClick}
                       />
                     );

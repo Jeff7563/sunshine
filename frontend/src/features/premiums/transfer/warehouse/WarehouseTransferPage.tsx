@@ -19,10 +19,7 @@ import {
     MOCK_TRANSFER_RECORDS, MOCK_PREMIUM_STOCK, 
     MOCK_BRANCHES, MOCK_WAREHOUSES, MOCK_STAFF 
 } from '@/mocks';
-import { 
-    PremiumsPageHeader, SearchBar, DashboardMainTable, 
-    StickyFormHeader, LookupField 
-} from '@/features/premiums/components';
+import { PremiumsPageHeader, SearchBar, DashboardMainTable, StickyFormHeader, LookupField, PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 import { 
     BranchSelectionModal, StaffSelectionModal, WarehouseSelectionModal 
 } from './components/SelectionModals';
@@ -264,8 +261,8 @@ const WarehouseTransferPage = () => {
                             </div>
                         </div>
                         <div>
-                            <p className="text-[10px] font-medium text-slate-400 uppercase tracking-widest">สินค้าระหว่างทาง</p>
-                            <p className="text-2xl font-semibold text-slate-800">24 <span className="text-xs text-slate-400 font-bold uppercase tracking-widest ml-1">รายการ</span></p>
+                            <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-widest">สินค้าระหว่างทาง</BodyText>
+                            <BodyText className="text-2xl font-semibold text-slate-800">24 <span className="text-xs text-slate-400 font-bold uppercase tracking-widest ml-1">รายการ</span></BodyText>
                         </div>
                     </div>
                 </div>
@@ -452,9 +449,9 @@ const WarehouseTransferPage = () => {
                                     
                                     <div className="p-6 bg-orange-100/40 rounded-2xl border border-orange-200/60 flex items-start gap-4 relative z-10">
                                         <TbInfoCircle className="text-orange-500 shrink-0 mt-1" size={24} />
-                                        <p className="text-[11px] font-bold text-orange-700 leading-relaxed uppercase tracking-tight">
+                                        <BodyText className="text-[11px] font-bold text-orange-700 leading-relaxed uppercase tracking-tight">
                                             สินค้าจะอยู่ในสถานะ "ระหว่างทาง" (In-Transit) จนกว่าปลายทางจะกดรับ
-                                        </p>
+                                        </BodyText>
                                     </div>
 
                                     <div className="space-y-4 relative z-10">
@@ -518,8 +515,8 @@ const WarehouseTransferPage = () => {
                                                         <TbBox size={24} />
                                                     </div>
                                                     <div>
-                                                        <p className="font-semibold text-gray-800 text-base leading-none mb-1 group-hover:text-orange-600 transition-colors">{v.chassis_no}</p>
-                                                        <p className="text-xs font-bold text-gray-400">{v.brand} {v.model} • <span className="text-[10px] uppercase tracking-wider">{v.color}</span></p>
+                                                        <BodyText className="font-semibold text-gray-800 text-base leading-none mb-1 group-hover:text-orange-600 transition-colors">{v.chassis_no}</BodyText>
+                                                        <BodyText className="text-xs font-bold text-gray-400">{v.brand} {v.model} • <span className="text-[10px] uppercase tracking-wider">{v.color}</span></BodyText>
                                                     </div>
                                                 </div>
                                                 <TbPlus className="text-gray-300 group-hover:text-orange-600 transition-all" size={24} />
@@ -540,7 +537,7 @@ const WarehouseTransferPage = () => {
                                         {selectedVehicles.length === 0 ? (
                                             <div className="h-full flex flex-col items-center justify-center text-orange-200 opacity-40 gap-4">
                                                 <TbTruckDelivery size={80} strokeWidth={1} />
-                                                <p className="text-xs font-semibold uppercase tracking-[0.2em]">ยังไม่ได้เลือกสินค้า</p>
+                                                <BodyText className="text-xs font-semibold uppercase tracking-[0.2em]">ยังไม่ได้เลือกสินค้า</BodyText>
                                             </div>
                                         ) : (
                                             selectedVehicles.map(v => (
@@ -551,8 +548,8 @@ const WarehouseTransferPage = () => {
                                                                 <TbBox size={24} />
                                                             </div>
                                                             <div>
-                                                                <p className="font-semibold text-gray-800 text-base leading-none mb-1">{v.chassis_no}</p>
-                                                                <p className="text-xs font-bold text-gray-400">{v.brand} {v.model}</p>
+                                                                <BodyText className="font-semibold text-gray-800 text-base leading-none mb-1">{v.chassis_no}</BodyText>
+                                                                <BodyText className="text-xs font-bold text-gray-400">{v.brand} {v.model}</BodyText>
                                                             </div>
                                                         </div>
                                                         <button onClick={() => handleRemove(v.id)} className="p-3 text-gray-300 hover:text-rose-600 transition-all rounded-xl hover:bg-rose-50">

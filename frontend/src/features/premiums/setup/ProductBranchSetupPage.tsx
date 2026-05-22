@@ -3,13 +3,13 @@
  * ทำหน้าที่จัดการข้อมูลรายละเอียดสินค้าที่แยกตามรายสาขา (Multi-branch configuration)
  */
 import { useState } from 'react';
-import { 
-    TbBuildingWarehouse, 
+import {
+    TbBuildingWarehouse,
     TbInfoCircle,
     TbHistory
 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
-import { StickyFormHeader, ScrollToTop } from '@/components';
+import { StickyFormHeader, ScrollToTop, PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
 // Import ui Data & Components
 import type { BranchProduct } from './types';
@@ -72,7 +72,7 @@ const ProductBranchSetupPage = () => {
     if (view === 'list') {
         return (
             <div className="p-8 bg-[#f8fafc] min-h-screen font-sans">
-                <BranchProductHistory 
+                <BranchProductHistory
                     products={branchProducts}
                     search={search}
                     setSearch={setSearch}
@@ -94,7 +94,7 @@ const ProductBranchSetupPage = () => {
 
     return (
         <div className="bg-[#f8fafc] min-h-screen font-sans">
-            <StickyFormHeader 
+            <StickyFormHeader
                 title="แฟ้มสินค้าเฉพาะสาขา"
                 icon={TbBuildingWarehouse}
                 breadcrumbs={[
@@ -112,13 +112,13 @@ const ProductBranchSetupPage = () => {
 
             {/* Tab Control */}
             <div className="flex gap-8 px-14 border-b border-slate-200 bg-white shadow-sm">
-                <button 
+                <button
                     onClick={() => setActiveTab('info')}
                     className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${activeTab === 'info' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                 >
                     <TbInfoCircle size={20} /> รายละเอียดสินค้า
                 </button>
-                <button 
+                <button
                     onClick={() => setActiveTab('history')}
                     className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${activeTab === 'history' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                 >
@@ -138,7 +138,7 @@ const ProductBranchSetupPage = () => {
                             <TbHistory size={48} />
                         </div>
                         <h3 className="text-2xl font-black text-slate-800 mb-2 tracking-tight">ประวัติและ Option</h3>
-                        <p className="text-sm font-bold text-slate-400 max-w-sm mx-auto italic">ส่วนข้อมูลประวัติการทำรายการและตั้งค่าตัวเลือกเสริมของสินค้าในสาขานี้</p>
+                        <BodyText className="text-sm font-bold text-slate-400 max-w-sm mx-auto italic">ส่วนข้อมูลประวัติการทำรายการและตั้งค่าตัวเลือกเสริมของสินค้าในสาขานี้</BodyText>
                     </div>
                 )}
             </main>

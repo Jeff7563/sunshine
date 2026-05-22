@@ -3,7 +3,9 @@
  * รวมหน้าต่างค้นหาใบสั่งซื้อ และข้อมูลอ้างอิง
  */
 import React from 'react';
-import { TbSearch, TbFileText, TbX, TbTruckDelivery } from 'react-icons/tb';
+import { TbSearch, TbFileText, TbX, TbTruckDelivery } from 'react-icons/tb';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface ModalProps {
     show: boolean;
@@ -32,7 +34,7 @@ export const OrderInquiryModal: React.FC<OrderInquiryModalProps> = ({
                         </div>
                         <div>
                             <h3 className="text-lg font-bold text-white tracking-tight">ค้นหาใบสั่งซื้อ (Purchase Orders)</h3>
-                            <p className="text-[11px] text-slate-400 mt-0.5">เลือกรายการใบสั่งซื้อที่ต้องการตรวจสอบสถานะ</p>
+                            <BodyText className="text-[11px] text-slate-400 mt-0.5">เลือกรายการใบสั่งซื้อที่ต้องการตรวจสอบสถานะ</BodyText>
                         </div>
                     </div>
                     <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors p-1">
@@ -113,7 +115,7 @@ export const TrackingInquiryModal: React.FC<TrackingInquiryModalProps> = ({
                         </div>
                         <div>
                             <h3 className="text-lg font-bold text-white tracking-tight">ค้นหารหัสติดตามพัสดุ (Tracking Number)</h3>
-                            <p className="text-[11px] text-slate-400 mt-0.5">เลือกรายการรหัสติดตามเพื่อตรวจสอบสถานะการจัดส่ง</p>
+                            <BodyText className="text-[11px] text-slate-400 mt-0.5">เลือกรายการรหัสติดตามเพื่อตรวจสอบสถานะการจัดส่ง</BodyText>
                         </div>
                     </div>
                     <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors p-1">

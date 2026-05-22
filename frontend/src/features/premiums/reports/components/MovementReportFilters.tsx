@@ -3,7 +3,9 @@
  * ทำหน้าที่แสดงฟอร์มรับเงื่อนไขการค้นหาช่วงเวลาการเคลื่อนไหว และตัวเลือกรูปแบบการแสดงผล
  */
 import React from 'react';
-import { TbFilter, TbFolder, TbCalendar, TbSettings, TbArrowRight, TbChevronDown, TbInfoCircle } from 'react-icons/tb';
+import { TbFilter, TbFolder, TbCalendar, TbSettings, TbArrowRight, TbChevronDown, TbInfoCircle } from 'react-icons/tb';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface MovementReportFiltersProps {
     filters: any;
@@ -46,8 +48,8 @@ const MovementReportFilters: React.FC<MovementReportFiltersProps> = ({
                             <TbFilter size={20} />
                         </div>
                         <div>
-                            <h2 className="text-xl font-semibold text-gray-800">เงื่อนไขการค้นหาข้อมูล</h2>
-                            <p className="text-sm font-semibold text-gray-400 mt-0.5">SEARCH PARAMETERS</p>
+                            <SectionTitle className="text-xl font-semibold text-gray-800">เงื่อนไขการค้นหาข้อมูล</SectionTitle>
+                            <BodyText className="text-sm font-semibold text-gray-400 mt-0.5">SEARCH PARAMETERS</BodyText>
                         </div>
                     </div>
 
@@ -111,12 +113,12 @@ const MovementReportFilters: React.FC<MovementReportFiltersProps> = ({
                 <div className="bg-white rounded-[32px] border border-gray-100 p-8 shadow-sm h-full">
                     <div className="flex items-center gap-3 mb-6">
                         <TbSettings className="text-emerald-500" />
-                        <h2 className="text-base font-semibold text-gray-800">รูปแบบการแสดงผล</h2>
+                        <SectionTitle className="text-base font-semibold text-gray-800">รูปแบบการแสดงผล</SectionTitle>
                     </div>
                     
                     <div className="space-y-6">
                         <div className="space-y-3">
-                            <p className="text-sm font-semibold text-gray-400">ประเภทรายงาน (Price Type)</p>
+                            <BodyText className="text-sm font-semibold text-gray-400">ประเภทรายงาน (Price Type)</BodyText>
                             <div className="grid grid-cols-1 gap-2">
                                 {[
                                     { id: 'payable', label: 'แสดงราคาที่ซื้อ (Purchase Price)' },
@@ -154,9 +156,9 @@ const MovementReportFilters: React.FC<MovementReportFiltersProps> = ({
 
                     <div className="mt-12 p-5 rounded-2xl bg-blue-50/50 border border-blue-100 flex gap-4">
                         <TbInfoCircle className="text-blue-500 shrink-0" size={24} />
-                        <p className="text-sm font-semibold text-blue-700 leading-relaxed">
+                        <BodyText className="text-sm font-semibold text-blue-700 leading-relaxed">
                             รายงานนี้จะแสดงประวัติการรับเข้าและจ่ายออกของสินค้าแต่ละรายการ (Stock Card) พร้อมคำนวณยอดคงเหลือสะสมตามลำดับเวลา
-                        </p>
+                        </BodyText>
                     </div>
                 </div>
             </div>

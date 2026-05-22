@@ -3,7 +3,9 @@
  * ประกอบด้วย: ค้นหาสาขา, ค้นหาพนักงาน และค้นหาเลขที่ P/O
  */
 import React from 'react';
-import { TbX, TbSearch, TbFolder, TbUser, TbFileText } from 'react-icons/tb';
+import { TbX, TbSearch, TbFolder, TbUser, TbFileText } from 'react-icons/tb';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface ModalProps {
     isOpen: boolean;
@@ -61,8 +63,8 @@ export const BranchModal: React.FC<BranchModalProps> = ({
                                         <TbFolder size={20} />
                                     </div>
                                     <div>
-                                        <p className="text-sm font-bold text-slate-800 group-hover:text-orange-600 transition-colors">{b.code}</p>
-                                        <p className="text-[11px] font-bold text-slate-400 mt-0.5">{b.name}</p>
+                                        <BodyText className="text-sm font-bold text-slate-800 group-hover:text-orange-600 transition-colors">{b.code}</BodyText>
+                                        <BodyText className="text-[11px] font-bold text-slate-400 mt-0.5">{b.name}</BodyText>
                                     </div>
                                 </div>
                             </button>
@@ -125,8 +127,8 @@ export const StaffModal: React.FC<StaffModalProps> = ({
                                         <TbUser size={20} />
                                     </div>
                                     <div>
-                                        <p className="text-sm font-bold text-slate-800 group-hover:text-orange-600 transition-colors">{s.code}</p>
-                                        <p className="text-[11px] font-bold text-slate-400 mt-0.5">{s.name}</p>
+                                        <BodyText className="text-sm font-bold text-slate-800 group-hover:text-orange-600 transition-colors">{s.code}</BodyText>
+                                        <BodyText className="text-[11px] font-bold text-slate-400 mt-0.5">{s.name}</BodyText>
                                     </div>
                                 </div>
                             </button>
@@ -189,12 +191,12 @@ export const POModal: React.FC<POModalProps> = ({
                                         <TbFileText size={20} />
                                     </div>
                                     <div>
-                                        <p className="text-sm font-bold text-slate-800 group-hover:text-orange-600 transition-colors">{po.no}</p>
-                                        <p className="text-[11px] font-bold text-slate-400 mt-0.5">{po.supplier} • {po.date}</p>
+                                        <BodyText className="text-sm font-bold text-slate-800 group-hover:text-orange-600 transition-colors">{po.no}</BodyText>
+                                        <BodyText className="text-[11px] font-bold text-slate-400 mt-0.5">{po.supplier} • {po.date}</BodyText>
                                     </div>
                                 </div>
                                 <div className="text-right">
-                                    <p className="text-sm font-black text-slate-700 group-hover:text-orange-600">฿{po.amount.toLocaleString()}</p>
+                                    <BodyText className="text-sm font-black text-slate-700 group-hover:text-orange-600">฿{po.amount.toLocaleString()}</BodyText>
                                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${po.status === 'รอรับสินค้า' ? 'bg-emerald-100 text-emerald-600' : 'bg-amber-100 text-amber-600'}`}>{po.status}</span>
                                 </div>
                             </button>

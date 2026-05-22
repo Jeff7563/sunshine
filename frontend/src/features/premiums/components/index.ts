@@ -8,6 +8,7 @@ export * from './PremiumsPageHeader';
 export { default as PageHeader } from '@/components/PageHeader';
 export { default as DashboardMainTable } from '@/components/DashboardMainTable';
 export { default as SummaryCard } from '@/components/SummaryCard';
+export { default as FeatureCard } from '@/components/FeatureCard';
 export { default as LookupModal } from '@/components/LookupModal';
 export { default as LookupField } from '@/components/LookupField';
 export { default as LookupInput } from '@/components/LookupInput';
@@ -18,6 +19,8 @@ export { default as StickyFormHeader } from '@/components/StickyFormHeader';
 export { default as InquiryButton } from '@/components/InquiryButton';
 export { default as SearchBar } from '@/components/SearchBar';
 export { default as ActionSpeedDial } from '@/components/ActionSpeedDial';
+export { PageTitle, SectionTitle, BodyText } from '@/components/Typography';
+export { ModalFrame } from '@/components/ui/Modal';
 export {
     LoadingSkeleton,
     DashboardSkeleton,

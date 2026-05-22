@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbTruckDelivery, TbDownload, TbFileText } from 'react-icons/tb';
-import { SearchBar } from '@/features/premiums/components';
+import { SearchBar, PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
 interface TrackingInTransitProps {
     rows: any[];
@@ -16,8 +16,8 @@ interface TrackingInTransitProps {
 const TrackingInTransit: React.FC<TrackingInTransitProps> = ({
     rows, search, setSearch, onExport
 }) => {
-    const filteredRows = rows.filter(r => 
-        r.transfer_code.toLowerCase().includes(search.toLowerCase()) || 
+    const filteredRows = rows.filter(r =>
+        r.transfer_code.toLowerCase().includes(search.toLowerCase()) ||
         r.from_name.toLowerCase().includes(search.toLowerCase()) ||
         r.to_name.toLowerCase().includes(search.toLowerCase())
     );
@@ -31,18 +31,18 @@ const TrackingInTransit: React.FC<TrackingInTransitProps> = ({
                     </div>
                     <div>
                         <h3 className="text-xl font-black text-gray-800 tracking-tight">รายการสินค้าระหว่างทาง</h3>
-                        <p className="text-[10px] font-black text-orange-400 mt-0.5 uppercase tracking-[0.2em]">In-Transit & Transfer Tracking</p>
+                        <BodyText className="text-[10px] font-black text-orange-400 mt-0.5 uppercase tracking-[0.2em]">In-Transit & Transfer Tracking</BodyText>
                     </div>
                 </div>
-                
+
                 <div className="flex flex-col md:flex-row items-center gap-4 flex-1 max-w-2xl justify-end">
-                    <SearchBar 
-                        value={search} 
-                        onChange={setSearch} 
-                        placeholder="ค้นหาเลขที่โอน, ต้นทาง, ปลายทาง..." 
+                    <SearchBar
+                        value={search}
+                        onChange={setSearch}
+                        placeholder="ค้นหาเลขที่โอน, ต้นทาง, ปลายทาง..."
                         width="w-full md:w-96"
                     />
-                    <button 
+                    <button
                         onClick={onExport}
                         className="px-8 py-3.5 bg-emerald-500 text-white rounded-2xl text-xs font-black uppercase tracking-widest hover:bg-emerald-600 transition-all shadow-lg shadow-emerald-100 flex items-center gap-2 shrink-0 active:scale-95"
                     >
@@ -69,7 +69,7 @@ const TrackingInTransit: React.FC<TrackingInTransitProps> = ({
                                 <td colSpan={6} className="px-8 py-24 text-center text-gray-300">
                                     <div className="flex flex-col items-center gap-4 opacity-40">
                                         <TbTruckDelivery size={80} />
-                                        <p className="text-lg font-black tracking-tight">ไม่พบรายการสินค้าระหว่างทางที่กำลังค้นหา</p>
+                                        <BodyText className="text-lg font-black tracking-tight">ไม่พบรายการสินค้าระหว่างทางที่กำลังค้นหา</BodyText>
                                     </div>
                                 </td>
                             </tr>
@@ -94,13 +94,13 @@ const TrackingInTransit: React.FC<TrackingInTransitProps> = ({
                     </tbody>
                 </table>
             </div>
-            
+
             <div className="mt-10 flex flex-col sm:flex-row justify-between items-center px-4 gap-6">
                 <div className="flex items-center gap-3">
                     <div className="w-2 h-2 bg-emerald-500 rounded-full animate-pulse" />
-                    <p className="text-xs font-black text-slate-400 uppercase tracking-[0.2em]">
+                    <BodyText className="text-xs font-black text-slate-400 uppercase tracking-[0.2em]">
                         แสดง {filteredRows.length} รายการล่าสุดจากระบบ
-                    </p>
+                    </BodyText>
                 </div>
                 <div className="flex gap-3">
                     <button className="p-4 bg-white border border-gray-200 rounded-2xl text-slate-400 hover:text-orange-500 hover:border-orange-200 transition-all shadow-sm active:scale-95">

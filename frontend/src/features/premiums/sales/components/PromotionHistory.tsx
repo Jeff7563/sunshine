@@ -1,6 +1,8 @@
 import React from 'react';
 import { TbDiscount, TbPlus, TbHistory, TbTarget, TbClock, TbCheck, TbAlertCircle } from 'react-icons/tb';
-import { PromotionConfig } from '../types';
+import { PromotionConfig } from '../types';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 import { 
     DashboardMainTable, 
     SearchBar, 
@@ -99,8 +101,8 @@ const PromotionHistory: React.FC<PromotionHistoryProps> = ({
                             header: 'สาขา/กลุ่มเป้าหมาย', 
                             render: (p: any) => (
                                 <div className="text-center">
-                                    <p className="text-xs font-bold text-slate-700 tracking-wide">{p.branch}</p>
-                                    <p className="text-[10px] text-slate-400 font-medium tracking-wide mt-0.5">{p.customerGroup}</p>
+                                    <BodyText className="text-xs font-bold text-slate-700 tracking-wide">{p.branch}</BodyText>
+                                    <BodyText className="text-[10px] text-slate-400 font-medium tracking-wide mt-0.5">{p.customerGroup}</BodyText>
                                 </div>
                             ),
                             align: 'center',

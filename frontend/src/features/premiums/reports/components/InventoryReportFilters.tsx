@@ -3,7 +3,9 @@
  * ทำหน้าที่แสดงฟอร์มสำหรับเลือกเงื่อนไขการค้นหา เช่น สาขา, กลุ่มสินค้า, สถานที่เก็บ เป็นต้น
  */
 import React from 'react';
-import { TbFilter, TbFolder, TbCalendar, TbLock, TbSearch, TbChevronDown } from 'react-icons/tb';
+import { TbFilter, TbFolder, TbCalendar, TbLock, TbSearch, TbChevronDown } from 'react-icons/tb';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface InventoryReportFiltersProps {
     filters: any;
@@ -48,8 +50,8 @@ const InventoryReportFilters: React.FC<InventoryReportFiltersProps> = ({
                             <TbFilter size={20} />
                         </div>
                         <div>
-                            <h2 className="text-xl font-semibold text-gray-800">เงื่อนไขการตรวจสอบข้อมูล</h2>
-                            <p className="text-sm font-semibold text-gray-400 mt-0.5">FILTER PARAMETERS</p>
+                            <SectionTitle className="text-xl font-semibold text-gray-800">เงื่อนไขการตรวจสอบข้อมูล</SectionTitle>
+                            <BodyText className="text-sm font-semibold text-gray-400 mt-0.5">FILTER PARAMETERS</BodyText>
                         </div>
                     </div>
 
@@ -160,12 +162,12 @@ const InventoryReportFilters: React.FC<InventoryReportFiltersProps> = ({
                 <div className="bg-white rounded-[32px] border border-gray-100 p-8 shadow-sm">
                     <div className="flex items-center gap-3 mb-6">
                         <TbFilter className="text-orange-500" />
-                        <h2 className="text-base font-semibold text-gray-800">ตัวเลือกรายงาน</h2>
+                        <SectionTitle className="text-base font-semibold text-gray-800">ตัวเลือกรายงาน</SectionTitle>
                     </div>
 
                     <div className="space-y-4">
                         <div className="p-4 rounded-2xl bg-gray-50/50 border border-gray-50 space-y-3">
-                            <p className="text-sm font-semibold text-gray-400">ยอดคงเหลือที่ต้องการดู</p>
+                            <BodyText className="text-sm font-semibold text-gray-400">ยอดคงเหลือที่ต้องการดู</BodyText>
                             <div className="grid grid-cols-2 gap-2">
                                 {[
                                     { id: 'all', label: 'ทั้งหมด' },
@@ -185,7 +187,7 @@ const InventoryReportFilters: React.FC<InventoryReportFiltersProps> = ({
                         </div>
 
                         <div className="p-4 rounded-2xl bg-gray-50/50 border border-gray-50 space-y-3">
-                            <p className="text-sm font-semibold text-gray-400">เรียงลำดับข้อมูลตาม</p>
+                            <BodyText className="text-sm font-semibold text-gray-400">เรียงลำดับข้อมูลตาม</BodyText>
                             <div className="flex flex-wrap gap-2">
                                 {[
                                     { id: 'partno', label: 'รหัสสินค้า' },

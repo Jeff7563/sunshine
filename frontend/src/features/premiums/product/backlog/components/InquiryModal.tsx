@@ -2,7 +2,9 @@
  * หน้าต่างสอบถามประวัติการจ่ายค้างของแถม (Inquiry Modal)
  */
 import React from 'react';
-import { TbSearch, TbX } from 'react-icons/tb';
+import { TbSearch, TbX } from 'react-icons/tb';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface InquiryModalProps {
     onClose: () => void;
@@ -33,7 +35,7 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({
                         </div>
                         <div>
                             <h3 className="text-lg font-bold text-white tracking-tight">สอบถามใบจ่ายค้างของแถม</h3>
-                            <p className="text-[11px] text-slate-400 mt-0.5">กรอกเงื่อนไข ค้นหา แล้วเลือกข้อมูลที่ต้องการ</p>
+                            <BodyText className="text-[11px] text-slate-400 mt-0.5">กรอกเงื่อนไข ค้นหา แล้วเลือกข้อมูลที่ต้องการ</BodyText>
                         </div>
                     </div>
                     <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors p-1">

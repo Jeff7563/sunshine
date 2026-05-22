@@ -2,7 +2,9 @@
  * ส่วนแสดงผล: รายละเอียดผลการค้นหา (Tracking Results) - V4 Standard
  * แสดงสถานะการจัดส่ง, รายการสินค้า และข้อมูลผู้รับ
  */
-import React from 'react';
+import React from 'react';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 import { 
     TbTruckDelivery, TbFileText, TbClock, TbCheck, TbUser, TbBox, TbSearch, TbCircleCheckFilled
 } from 'react-icons/tb';
@@ -21,10 +23,10 @@ const TrackingResult: React.FC<TrackingResultProps> = ({ order, isSearching }) =
                     <TbSearch size={56} />
                 </div>
                 <h4 className="text-2xl font-black text-gray-800 tracking-tight">ยังไม่มีข้อมูลการค้นหา</h4>
-                <p className="text-sm font-bold text-gray-400 mt-3 max-w-xs leading-relaxed">
+                <BodyText className="text-sm font-bold text-gray-400 mt-3 max-w-xs leading-relaxed">
                     กรุณากรอกหมายเลขใบสั่งซื้อหรือรหัสติดตามพัสดุ <br />
                     ในเมนูด้านซ้ายเพื่อเริ่มต้นตรวจสอบสถานะล่าสุด
-                </p>
+                </BodyText>
             </div>
         );
     }
@@ -39,10 +41,10 @@ const TrackingResult: React.FC<TrackingResultProps> = ({ order, isSearching }) =
                     </div>
                 </div>
                 <h4 className="text-2xl font-black text-gray-800 tracking-tight">กำลังตรวจสอบข้อมูล</h4>
-                <p className="text-sm font-bold text-gray-400 mt-3 leading-relaxed">
+                <BodyText className="text-sm font-bold text-gray-400 mt-3 leading-relaxed">
                     กรุณารอสักครู่ ระบบกำลังเชื่อมต่อฐานข้อมูล <br />
                     เพื่อดึงสถานะการจัดส่งแบบ Real-time...
-                </p>
+                </BodyText>
             </div>
         );
     }
@@ -59,7 +61,7 @@ const TrackingResult: React.FC<TrackingResultProps> = ({ order, isSearching }) =
                             <TbTruckDelivery size={48} />
                         </div>
                         <div>
-                            <p className="text-xs font-black text-gray-400 uppercase tracking-[0.2em] mb-2">สถานะการจัดส่งปัจจุบัน</p>
+                            <BodyText className="text-xs font-black text-gray-400 uppercase tracking-[0.2em] mb-2">สถานะการจัดส่งปัจจุบัน</BodyText>
                             <div className="flex items-center gap-4">
                                 <span className="text-4xl font-black text-gray-900 tracking-tighter">{order.statusLabel}</span>
                                 <span className={`px-4 py-1.5 rounded-xl text-[10px] font-black uppercase tracking-widest ${
@@ -71,8 +73,8 @@ const TrackingResult: React.FC<TrackingResultProps> = ({ order, isSearching }) =
                         </div>
                     </div>
                     <div className="text-right">
-                        <p className="text-xs font-black text-gray-400 uppercase tracking-[0.2em] mb-2">รหัสติดตามพัสดุ</p>
-                        <p className="text-3xl font-black text-orange-500 tracking-tighter select-all cursor-pointer hover:scale-105 transition-transform">{order.trackingNumber}</p>
+                        <BodyText className="text-xs font-black text-gray-400 uppercase tracking-[0.2em] mb-2">รหัสติดตามพัสดุ</BodyText>
+                        <BodyText className="text-3xl font-black text-orange-500 tracking-tighter select-all cursor-pointer hover:scale-105 transition-transform">{order.trackingNumber}</BodyText>
                     </div>
                 </div>
 
@@ -99,12 +101,12 @@ const TrackingResult: React.FC<TrackingResultProps> = ({ order, isSearching }) =
                                     )}
                                 </div>
                                 <div className="mt-6 text-center">
-                                    <p className={`text-sm font-black tracking-tight transition-colors ${step.active ? 'text-gray-900' : 'text-gray-400'}`}>
+                                    <BodyText className={`text-sm font-black tracking-tight transition-colors ${step.active ? 'text-gray-900' : 'text-gray-400'}`}>
                                         {step.label}
-                                    </p>
-                                    <p className="text-[10px] font-black text-gray-400 mt-1 uppercase tracking-widest leading-none">
+                                    </BodyText>
+                                    <BodyText className="text-[10px] font-black text-gray-400 mt-1 uppercase tracking-widest leading-none">
                                         {step.time || '--:--'}
-                                    </p>
+                                    </BodyText>
                                 </div>
                             </div>
                         ))}
@@ -152,8 +154,8 @@ const TrackingResult: React.FC<TrackingResultProps> = ({ order, isSearching }) =
                         {order.items.map((item: any, i: number) => (
                             <div key={i} className="flex justify-between items-center py-4 border-b border-gray-50 last:border-0 group">
                                 <div className="flex flex-col">
-                                    <p className="text-base font-black text-gray-800 group-hover:text-orange-600 transition-colors">{item.name}</p>
-                                    <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-0.5">จำนวน {item.qty} หน่วย</p>
+                                    <BodyText className="text-base font-black text-gray-800 group-hover:text-orange-600 transition-colors">{item.name}</BodyText>
+                                    <BodyText className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-0.5">จำนวน {item.qty} หน่วย</BodyText>
                                 </div>
                                 <div className="text-right">
                                     <span className="text-lg font-black text-gray-900 tracking-tight">฿{(item.price * item.qty).toLocaleString()}</span>

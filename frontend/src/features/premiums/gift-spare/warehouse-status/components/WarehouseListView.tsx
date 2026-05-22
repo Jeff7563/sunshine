@@ -7,18 +7,27 @@
  * 3. ปุ่มสำหรับเพิ่มคลังสินค้าใหม่ และเข้าสู่หน้ารายละเอียดของแต่ละคลัง
  */
 import React, { useState, useMemo } from 'react';
-import { 
-    TbBuildingWarehouse, 
-    TbMapPin, 
-    TbChevronRight, 
-    TbCheck, 
-    TbLayoutGrid, 
-    TbLayoutList, 
-    TbPlus 
+import {
+    TbBuildingWarehouse,
+    TbMapPin,
+    TbChevronRight,
+    TbCheck,
+    TbLayoutGrid,
+    TbLayoutList,
+    TbPlus
 } from 'react-icons/tb';
 import { SearchBar, ScrollToTop } from '../../../../stock/components';
 import { PremiumsPageHeader } from '../../../components';
-import { WarehouseStock } from '../types';
+import { WarehouseStock, getWarehouseStatusLabel } from '../types';
+import {
+    warehousePrimaryButtonClass,
+    warehouseIconButtonClass,
+    getWarehouseToggleButtonClass,
+    warehouseSubTitleClass
+} from './buttonStyles';
+
+import { SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface WarehouseListViewProps {
     warehouses: WarehouseStock[];
@@ -40,7 +49,7 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
         };
     }, [warehouses]);
 
-    const filteredWarehouses = warehouses.filter(w => 
+    const filteredWarehouses = warehouses.filter(w =>
         w.name.toLowerCase().includes(search.toLowerCase()) ||
         w.location.toLowerCase().includes(search.toLowerCase())
     );
@@ -49,20 +58,20 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
         <div className="space-y-6 animate-in fade-in duration-700">
             {/* Header Section Standard V4 */}
             <div className="px-4">
-                <PremiumsPageHeader 
-                    icon={TbBuildingWarehouse} 
-                    title="สถานะคลังสินค้าทั้งหมด" 
+                <PremiumsPageHeader
+                    icon={TbBuildingWarehouse}
+                    title="สถานะคลังสินค้าทั้งหมด"
                     onBack={onBack}
                     breadcrumbs={[
                         { label: 'พรีเมียม / ของแถม' },
                         { label: 'สถานะคลังสินค้า', active: true }
-                    ]} 
+                    ]}
                 >
                     <div className="flex bg-gray-100 p-1.5 rounded-xl border border-gray-200 shadow-inner shrink-0">
-                        <button onClick={() => setViewMode('grid')} className={`p-2 rounded-lg transition-all ${viewMode === 'grid' ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}><TbLayoutGrid size={20} /></button>
-                        <button onClick={() => setViewMode('table')} className={`p-2 rounded-lg transition-all ${viewMode === 'table' ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-400 hover:text-gray-600'}`}><TbLayoutList size={20} /></button>
+                        <button onClick={() => setViewMode('grid')} className={getWarehouseToggleButtonClass(viewMode === 'grid')}><TbLayoutGrid size={20} /></button>
+                        <button onClick={() => setViewMode('table')} className={getWarehouseToggleButtonClass(viewMode === 'table')}><TbLayoutList size={20} /></button>
                     </div>
-                    <button onClick={onAdd} className="flex items-center gap-2 px-6 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95">
+                    <button onClick={onAdd} className={`flex items-center gap-2 px-6 py-3.5 rounded-2xl font-bold text-sm ${warehousePrimaryButtonClass}`}>
                         <TbPlus size={22} /> เพิ่มคลังสินค้าใหม่
                     </button>
                 </PremiumsPageHeader>
@@ -71,16 +80,16 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
             <section className="bg-white rounded-[2rem] border border-slate-100 p-8 shadow-sm relative overflow-hidden">
                 <div className="flex flex-col md:flex-row gap-6 items-center justify-between">
                     <div className="w-full md:w-96">
-                        <SearchBar 
+                        <SearchBar
                             value={search}
                             onChange={(val) => setSearch(val)}
                             placeholder="พิมพ์ชื่อคลัง หรือสถานที่..."
                         />
                     </div>
-                    
+
                     <div className="flex items-center gap-8">
                         <div className="flex flex-col items-end gap-1">
-                        <span className="text-xs font-medium text-gray-400">สต๊อกต่ำกว่าเกณฑ์</span>
+                            <span className="text-xs font-medium text-gray-400">สต๊อกต่ำกว่าเกณฑ์</span>
                             <span className="text-lg font-semibold text-rose-500">{stats.totalLowStock} <span className="text-xs text-gray-300">รายการ</span></span>
                         </div>
                         <div className="w-px h-8 bg-gray-100" />
@@ -102,24 +111,24 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
                                         <TbBuildingWarehouse size={28} />
                                     </div>
                                     <span className={`px-4 py-1.5 rounded-full text-sm font-semibold shadow-sm ${w.status === 'active' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-gray-100 text-gray-500 border border-gray-200'}`}>
-                                        {w.status}
+                                        {getWarehouseStatusLabel(w.status)}
                                     </span>
                                 </div>
                                 <div className="p-8 flex-1 flex flex-col">
-                                    <h2 className="text-base font-semibold text-gray-800 mb-1.5 group-hover:text-orange-600 transition-colors">{w.name}</h2>
+                                    <SectionTitle className={`${warehouseSubTitleClass} mb-1.5 group-hover:text-orange-600 transition-colors`}>{w.name}</SectionTitle>
                                     <div className="flex items-center gap-2 text-gray-400 mb-6">
                                         <TbMapPin size={14} />
                                         <span className="text-xs font-normal">{w.location}</span>
                                     </div>
-                                    
+
                                     <div className="grid grid-cols-2 gap-4 mt-auto">
                                         <div className="p-4 bg-orange-50/40 rounded-xl border border-orange-100/50">
-                                            <p className="text-xs font-medium text-orange-400 mb-1 leading-none">ของแถม</p>
-                                            <p className="text-lg font-semibold text-orange-600 leading-none">{w.premiumsCount}</p>
+                                            <BodyText className="text-xs font-medium text-orange-400 mb-1 leading-none">ของแถม</BodyText>
+                                            <BodyText className="text-lg font-semibold text-orange-600 leading-none">{w.premiumsCount}</BodyText>
                                         </div>
                                         <div className="p-4 bg-blue-50/40 rounded-xl border border-blue-100/50">
-                                            <p className="text-xs font-medium text-blue-400 mb-1 leading-none">อะไหล่</p>
-                                            <p className="text-lg font-semibold text-blue-600 leading-none">{w.sparesCount}</p>
+                                            <BodyText className="text-xs font-medium text-blue-400 mb-1 leading-none">อะไหล่</BodyText>
+                                            <BodyText className="text-lg font-semibold text-blue-600 leading-none">{w.sparesCount}</BodyText>
                                         </div>
                                     </div>
 
@@ -137,10 +146,10 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
                                             <span className="text-sm font-semibold text-emerald-600">ปกติ</span>
                                         </div>
                                     )}
-                                    
-                                    <button 
+
+                                    <button
                                         onClick={() => onSelect(w)}
-                                        className="mt-8 w-full py-4 bg-[#0f172a] text-white rounded-xl text-sm font-semibold hover:bg-orange-600 transition-all shadow-lg active:scale-95 group/btn overflow-hidden relative"
+                                        className={`mt-8 w-full py-4 rounded-xl text-sm font-semibold group/btn overflow-hidden relative ${warehousePrimaryButtonClass}`}
                                     >
                                         <span className="relative z-10">จัดการคลังสินค้า</span>
                                     </button>
@@ -193,9 +202,9 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
                                         </td>
                                         <td className="px-8 py-5 font-semibold text-gray-600">{w.manager}</td>
                                         <td className="px-8 py-5 text-center">
-                                            <button 
+                                            <button
                                                 onClick={() => onSelect(w)}
-                                                className="p-3 bg-gray-50 rounded-xl text-gray-400 group-hover:bg-orange-600 group-hover:text-white transition-all shadow-inner"
+                                                className={`p-3 rounded-xl ${warehouseIconButtonClass}`}
                                             >
                                                 <TbChevronRight size={20} />
                                             </button>

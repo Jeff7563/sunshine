@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbLayoutGrid, TbPlus, TbEdit, TbTrash } from 'react-icons/tb';
-import { DashboardMainTable, SearchBar } from '@/components';
+import { DashboardMainTable, SearchBar, PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 import { ProductGroup } from '../types';
 
 interface ProductGroupHistoryProps {
@@ -31,11 +31,11 @@ const ProductGroupHistory: React.FC<ProductGroupHistoryProps> = ({
                         <TbLayoutGrid size={32} />
                     </div>
                     <div>
-                        <h1 className="text-2xl font-black text-slate-800 tracking-tight">Setup กลุ่มสินค้า</h1>
-                        <p className="text-sm font-bold text-slate-400 mt-1 uppercase tracking-widest italic">Product Categories & Account Links</p>
+                        <PageTitle className="text-2xl font-black text-slate-800 tracking-tight">Setup กลุ่มสินค้า</PageTitle>
+                        <BodyText className="text-sm font-bold text-slate-400 mt-1 uppercase tracking-widest italic">Product Categories & Account Links</BodyText>
                     </div>
                 </div>
-                <button 
+                <button
                     onClick={onNew}
                     className="flex items-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-2xl font-bold text-sm hover:bg-orange-600 transition-all shadow-xl active:scale-95"
                 >
@@ -45,7 +45,7 @@ const ProductGroupHistory: React.FC<ProductGroupHistoryProps> = ({
 
             {/* Table Section */}
             <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
-                <DashboardMainTable 
+                <DashboardMainTable
                     title="รายชื่อกลุ่มสินค้า"
                     icon={TbLayoutGrid}
                     data={groups.filter(g => g.name.toLowerCase().includes(search.toLowerCase()) || g.id.toLowerCase().includes(search.toLowerCase()))}
@@ -55,10 +55,10 @@ const ProductGroupHistory: React.FC<ProductGroupHistoryProps> = ({
                         { header: 'รหัสบัญชี', key: 'accountId', width: '150px', align: 'center', className: 'font-mono text-slate-500' },
                         { header: 'Limit ส่วนลด', key: 'limitDiscount', width: '120px', align: 'right', render: (v: any) => `${v}%` },
                         { header: 'ส่วนลดสั่งซื้อ', key: 'orderDiscount', width: '120px', align: 'right', render: (v: any) => `${v}%` },
-                        { 
-                            header: 'จัดการ', 
-                            key: 'actions', 
-                            width: '120px', 
+                        {
+                            header: 'จัดการ',
+                            key: 'actions',
+                            width: '120px',
                             align: 'center',
                             render: (item: any) => (
                                 <div className="flex justify-center gap-2">
@@ -74,7 +74,7 @@ const ProductGroupHistory: React.FC<ProductGroupHistoryProps> = ({
                     ]}
                     headerActions={
                         <div className="relative w-full md:w-96">
-                            <SearchBar 
+                            <SearchBar
                                 value={search}
                                 onChange={(val) => setSearch(val)}
                                 placeholder="ค้นหารหัส หรือ ชื่อกลุ่มสินค้า..."

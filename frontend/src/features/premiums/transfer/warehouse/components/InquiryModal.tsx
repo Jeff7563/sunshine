@@ -1,5 +1,7 @@
 import React from 'react';
-import { TbSearch, TbArrowsLeftRight, TbX, TbCalendar, TbChevronRight } from 'react-icons/tb';
+import { TbSearch, TbArrowsLeftRight, TbX, TbCalendar, TbChevronRight } from 'react-icons/tb';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface InquiryModalProps {
     isOpen: boolean;
@@ -44,8 +46,8 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                             <TbSearch size={24} />
                         </div>
                         <div>
-                            <h2 className="text-xl font-semibold text-slate-800 tracking-tight">ตัวสอบถามรายการโอนย้าย</h2>
-                            <p className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Inquiry Warehouse Transfers</p>
+                            <SectionTitle className="text-xl font-semibold text-slate-800 tracking-tight">ตัวสอบถามรายการโอนย้าย</SectionTitle>
+                            <BodyText className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Inquiry Warehouse Transfers</BodyText>
                         </div>
                     </div>
                     <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-xl transition-colors text-slate-400">
@@ -111,7 +113,7 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                             <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto text-slate-300">
                                 <TbSearch size={40} />
                             </div>
-                            <p className="text-sm font-bold text-slate-400">ไม่พบข้อมูลที่ค้นหา</p>
+                            <BodyText className="text-sm font-bold text-slate-400">ไม่พบข้อมูลที่ค้นหา</BodyText>
                         </div>
                     )}
                 </div>

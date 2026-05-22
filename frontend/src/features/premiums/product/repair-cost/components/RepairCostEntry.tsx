@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { TbTools, TbFileText, TbCurrencyDollar, TbCalendar } from 'react-icons/tb';
-import { StickyFormHeader, ScrollToTop, LookupField } from '@/features/premiums/components';
+import { StickyFormHeader, ScrollToTop, LookupField, PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
 interface RepairCostEntryProps {
     onBack: () => void;
@@ -58,8 +58,8 @@ export const RepairCostEntry: React.FC<RepairCostEntryProps> = ({
                                 <TbFileText size={28} />
                             </div>
                             <div>
-                                <h2 className="text-xl font-bold text-slate-800 tracking-tight">รายละเอียดการซ่อมแซม</h2>
-                                <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5 italic">Repair Details & Costing Information</p>
+                                <SectionTitle className="text-xl font-bold text-slate-800 tracking-tight">รายละเอียดการซ่อมแซม</SectionTitle>
+                                <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5 italic">Repair Details & Costing Information</BodyText>
                             </div>
                         </div>
 

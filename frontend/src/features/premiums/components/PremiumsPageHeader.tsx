@@ -1,5 +1,5 @@
 import type { IconType } from 'react-icons';
-import PageHeader from '@/components/PageHeader';
+import { PageHeader } from '@/features/premiums/components';
 
 interface BreadcrumbItem {
   label: string;

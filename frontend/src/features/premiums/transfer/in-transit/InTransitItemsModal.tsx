@@ -2,7 +2,9 @@
  * คอมโพเนนต์ "รายการสินค้าระหว่างทาง"
  * ทำหน้าที่แสดงตารางรายการของแถมที่อยู่ระหว่างการขนส่ง/โอนย้าย และรองรับการส่งออกข้อมูลเป็นไฟล์ Excel
  */
-import { TbTruckDelivery, TbDownload, TbSearch, TbFileText } from 'react-icons/tb';
+import { TbTruckDelivery, TbDownload, TbSearch, TbFileText } from 'react-icons/tb';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 export interface InTransitRow {
     transfer_code: string;
@@ -79,7 +81,7 @@ const InTransitItemsModal = ({
                                 <td colSpan={7} className="px-6 py-20 text-center text-gray-400">
                                     <div className="flex flex-col items-center gap-3">
                                         <TbTruckDelivery size={48} className="opacity-10" />
-                                        <p className="font-bold">ไม่พบรายการสินค้าระหว่างทาง</p>
+                                        <BodyText className="font-bold">ไม่พบรายการสินค้าระหว่างทาง</BodyText>
                                     </div>
                                 </td>
                             </tr>

@@ -4,7 +4,7 @@
  */
 import React, { useState } from 'react';
 import { TbTruckReturn, TbFileText, TbPackage, TbReceipt, TbPlus } from 'react-icons/tb';
-import { StickyFormHeader, ScrollToTop, LookupField } from '@/features/premiums/components';
+import { StickyFormHeader, ScrollToTop, LookupField, PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
 // ─── ชนิดข้อมูล Props ───────────────────────────────────────────────────────
 interface ReturnVendorEntryProps {
@@ -117,8 +117,8 @@ export const ReturnVendorEntry: React.FC<ReturnVendorEntryProps> = ({
                                             <TbFileText size={28} />
                                         </div>
                                         <div>
-                                            <h2 className="text-xl font-bold text-slate-800 tracking-tight">บันทึกข้อมูลเอกสารส่งคืน</h2>
-                                            <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5 italic">Return Header Information & Vendor Details</p>
+                                            <SectionTitle className="text-xl font-bold text-slate-800 tracking-tight">บันทึกข้อมูลเอกสารส่งคืน</SectionTitle>
+                                            <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5 italic">Return Header Information & Vendor Details</BodyText>
                                         </div>
                                     </div>
 
@@ -253,8 +253,8 @@ export const ReturnVendorEntry: React.FC<ReturnVendorEntryProps> = ({
 
                                     {/* Section 1: Doc Info */}
                                     <div className="space-y-2 pb-8 border-b border-orange-200/60 relative z-10">
-                                        <p className="text-sm font-semibold text-orange-400 uppercase tracking-widest opacity-80">เลขที่ใบส่งคืน</p>
-                                        <p className="text-3xl font-bold text-orange-600 tracking-tight leading-none mb-6">01R2-150300002</p>
+                                        <BodyText className="text-sm font-semibold text-orange-400 uppercase tracking-widest opacity-80">เลขที่ใบส่งคืน</BodyText>
+                                        <BodyText className="text-3xl font-bold text-orange-600 tracking-tight leading-none mb-6">01R2-150300002</BodyText>
                                         <div className="bg-white/50 rounded-2xl p-1 border border-orange-100">
                                             <LookupField
                                                 label="รหัสผู้จำหน่าย (Vendor)"
@@ -282,9 +282,9 @@ export const ReturnVendorEntry: React.FC<ReturnVendorEntryProps> = ({
                                         </div>
 
                                         <div className="space-y-4">
-                                            <p className="text-sm font-semibold text-orange-400 uppercase tracking-widest opacity-80 px-1 flex items-center gap-2">
+                                            <BodyText className="text-sm font-semibold text-orange-400 uppercase tracking-widest opacity-80 px-1 flex items-center gap-2">
                                                 <TbReceipt size={16} /> บันทึกจำนวนเงินแบบ
-                                            </p>
+                                            </BodyText>
                                             <div className="grid grid-cols-2 gap-2 p-1.5 bg-orange-100/40 rounded-2xl border border-orange-200/60">
                                                 {[
                                                     { val: 'include', label: 'รวม VAT' },
@@ -323,8 +323,8 @@ export const ReturnVendorEntry: React.FC<ReturnVendorEntryProps> = ({
                                             </div>
                                             <div className="pt-5 border-t border-white/10 flex justify-between items-end">
                                                 <div>
-                                                    <p className="text-[10px] font-black text-emerald-400 uppercase tracking-widest mb-1">ยอดสุทธิ</p>
-                                                    <p className="text-4xl font-black tracking-tighter text-white">2,054.40</p>
+                                                    <BodyText className="text-[10px] font-black text-emerald-400 uppercase tracking-widest mb-1">ยอดสุทธิ</BodyText>
+                                                    <BodyText className="text-4xl font-black tracking-tighter text-white">2,054.40</BodyText>
                                                 </div>
                                                 <span className="text-xs text-gray-500 font-bold mb-1">THB</span>
                                             </div>
@@ -344,7 +344,7 @@ export const ReturnVendorEntry: React.FC<ReturnVendorEntryProps> = ({
                                     </div>
                                     <div>
                                         <h3 className="text-lg font-bold text-slate-800">รายการสินค้าที่ส่งคืน</h3>
-                                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider italic">Return Items List</p>
+                                        <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider italic">Return Items List</BodyText>
                                     </div>
                                 </div>
                                 <button className="flex items-center gap-2 px-6 py-3 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-lg shadow-orange-100 active:scale-95">

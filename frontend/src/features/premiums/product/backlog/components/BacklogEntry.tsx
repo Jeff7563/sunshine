@@ -6,7 +6,9 @@ import React from 'react';
 import { 
     TbTruckDelivery, TbInfoCircle, TbBox, TbFolder, TbSearch, TbPlus, TbTrash 
 } from 'react-icons/tb';
-import { StickyFormHeader, ScrollToTop } from '../../../../stock/components';
+import { StickyFormHeader, ScrollToTop } from '../../../../stock/components';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface BacklogEntryProps {
     onBack: () => void;           // กลับไปหน้า List
@@ -88,8 +90,8 @@ export const BacklogEntry: React.FC<BacklogEntryProps> = ({
                                     <TbInfoCircle size={32} />
                                 </div>
                                 <div>
-                                    <h2 className="text-2xl font-bold text-slate-800 tracking-tight">ข้อมูลการจ่ายของแถม</h2>
-                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-1 italic leading-none">BACKLOG DISTRIBUTION & CUSTOMER REFERENCE</p>
+                                    <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">ข้อมูลการจ่ายของแถม</SectionTitle>
+                                    <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-[0.2em] mt-1 italic leading-none">BACKLOG DISTRIBUTION & CUSTOMER REFERENCE</BodyText>
                                 </div>
                             </div>
 
@@ -176,8 +178,8 @@ export const BacklogEntry: React.FC<BacklogEntryProps> = ({
                                 </div>
                                 <div className="flex-1 flex flex-col md:flex-row justify-between items-center gap-6">
                                     <div>
-                                        <h2 className="text-2xl font-bold text-slate-800 tracking-tight">รายการอุปกรณ์ที่จ่ายค้าง</h2>
-                                        <p className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1 italic">Gift Item Distribution List</p>
+                                        <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">รายการอุปกรณ์ที่จ่ายค้าง</SectionTitle>
+                                        <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1 italic">Gift Item Distribution List</BodyText>
                                     </div>
                                     <div className="flex items-center gap-3 w-full md:w-auto">
                                         <div className="relative group w-full md:w-64">

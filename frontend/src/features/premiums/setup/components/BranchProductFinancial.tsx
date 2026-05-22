@@ -4,7 +4,9 @@
  */
 import React from 'react';
 import { TbTruckDelivery, TbUser, TbBuildingWarehouse, TbMapPin } from 'react-icons/tb';
-import { BranchProduct } from '../uiBranchData';
+import { BranchProduct } from '../uiBranchData';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface BranchProductFinancialProps {
     form: BranchProduct;
@@ -88,7 +90,7 @@ const BranchProductFinancial: React.FC<BranchProductFinancialProps> = ({
 
              {/* Footer Notification */}
              <div className="lg:col-span-3 bg-rose-50 border border-rose-100 rounded-3xl p-8 flex items-center justify-center gap-4 text-center">
-                <p className="text-sm font-semibold text-rose-700 italic">** การสร้างรหัสสินค้าในหน้านี้จะสร้างรหัสใหม่เฉพาะสาขาที่ระบุเท่านั้น **</p>
+                <BodyText className="text-sm font-semibold text-rose-700 italic">** การสร้างรหัสสินค้าในหน้านี้จะสร้างรหัสใหม่เฉพาะสาขาที่ระบุเท่านั้น **</BodyText>
             </div>
 
             {/* Quick Actions */}

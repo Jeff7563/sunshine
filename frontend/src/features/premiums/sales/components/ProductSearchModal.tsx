@@ -3,8 +3,11 @@
  * ทำหน้าที่แสดงหน้าต่างสำหรับค้นหารายการสินค้าและของแถมในระบบ
  */
 import React from 'react';
-import { TbX, TbSearch } from 'react-icons/tb';
+import { TbX, TbSearch, TbFolder } from 'react-icons/tb';
 import { Product } from '../types';
+
+import { BodyText } from '@/features/premiums/components';
+
 
 interface ProductSearchModalProps {
     isOpen: boolean;
@@ -31,13 +34,18 @@ const ProductSearchModal: React.FC<ProductSearchModalProps> = ({
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-8">
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-6xl bg-white rounded-[40px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
-                <div className="p-10 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
-                    <div>
-                        <h3 className="text-2xl font-bold text-slate-800 tracking-tight">ค้นหารายการสินค้า / ของแถม</h3>
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1 italic">Inventory & Premium Selection</p>
+                <div className="p-10 bg-[#1a1a1a] flex justify-between items-center text-white">
+                    <div className="flex items-center gap-5">
+                        <div className="w-14 h-14 bg-[#2a2a2a] rounded-2xl flex items-center justify-center text-orange-500 border border-orange-500/20">
+                            <TbFolder size={32} />
+                        </div>
+                        <div>
+                            <h3 className="text-2xl font-bold tracking-tight text-white">ค้นหารายการสินค้า / ของแถม</h3>
+                            <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1 italic">Inventory & Premium Selection</BodyText>
+                        </div>
                     </div>
-                    <button onClick={onClose} className="p-3 bg-white text-slate-400 hover:text-rose-500 rounded-2xl transition-all shadow-sm border border-slate-200">
-                        <TbX size={24} />
+                    <button onClick={onClose} className="p-2 text-slate-400 hover:text-white transition-colors">
+                        <TbX size={28} />
                     </button>
                 </div>
 
@@ -45,13 +53,13 @@ const ProductSearchModal: React.FC<ProductSearchModalProps> = ({
                     <div className="flex flex-col md:flex-row items-center gap-6 bg-slate-50/50 p-6 rounded-3xl border border-slate-100">
                         <div className="flex-1 relative">
                             <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
-                            <input 
+                            <input
                                 type="text"
                                 placeholder="พิมพ์ชื่อสินค้า หรือรหัส..."
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                                className="w-full h-12 pl-12 pr-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm transition-all" 
+                                className="w-full h-12 pl-12 pr-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm transition-all"
                             />
                         </div>
                         <button onClick={handleSearch} className="h-12 px-10 bg-slate-900 text-white rounded-2xl text-sm font-bold hover:bg-slate-800 transition-all shadow-xl shadow-slate-200 flex items-center gap-3">
@@ -71,7 +79,7 @@ const ProductSearchModal: React.FC<ProductSearchModalProps> = ({
                             </thead>
                             <tbody className="text-sm font-bold text-slate-700">
                                 {searchResults.map(product => (
-                                    <tr 
+                                    <tr
                                         key={product.code}
                                         onDoubleClick={() => {
                                             handleCodeChange(product.code);

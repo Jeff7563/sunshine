@@ -3,8 +3,8 @@
  * ทำหน้าที่รับข้อมูลหมายเลขสั่งซื้อ, อีเมล, โทรศัพท์ และรองรับการเรียกใช้หน้าต่างค้นหา (Inquiry)
  */
 import React from 'react';
-import { 
-    TbSearch, TbFileText, TbMail, TbPhone, TbTruckDelivery, TbFolder 
+import {
+    TbSearch, TbFileText, TbMail, TbPhone, TbTruckDelivery, TbFolder
 } from 'react-icons/tb';
 
 interface TrackingSearchProps {
@@ -23,7 +23,7 @@ const TrackingSearch: React.FC<TrackingSearchProps> = ({
         <div className="bg-white p-10 border border-gray-100 rounded-[2.5rem] shadow-sm sticky top-6 overflow-hidden">
             {/* Decorative background element */}
             <div className="absolute top-0 right-0 w-32 h-32 bg-orange-50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-            
+
             <div className="flex items-center justify-between mb-10 relative z-10">
                 <div className="flex items-center gap-4">
                     <div className="w-12 h-12 rounded-2xl bg-orange-50 border border-orange-100 flex items-center justify-center text-orange-600 shadow-inner">
@@ -42,18 +42,18 @@ const TrackingSearch: React.FC<TrackingSearchProps> = ({
                     <label className="text-xs font-black text-gray-400 uppercase tracking-[0.2em] ml-1">หมายเลขคำสั่งซื้อ (Order ID) *</label>
                     <div className="flex border border-gray-100 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500 transition-all bg-gray-50 shadow-sm group relative">
                         <TbFileText className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-orange-500 transition-colors z-10" size={22} />
-                        <input 
+                        <input
                             type="text"
                             required
                             value={searchForm.orderId}
-                            onChange={(e) => setSearchForm({...searchForm, orderId: e.target.value})}
+                            onChange={(e) => setSearchForm({ ...searchForm, orderId: e.target.value })}
                             placeholder="เช่น PO-2024-001"
                             className="flex-1 pl-12 pr-4 py-4 text-base font-bold border-none outline-none bg-transparent text-gray-700 focus:bg-white transition-all w-full"
                         />
-                        <button 
+                        <button
                             type="button"
                             onClick={onInquiryOrder}
-                            className="w-14 flex items-center justify-center bg-orange-500 text-white hover:bg-orange-600 transition-all active:scale-95 shrink-0 shadow-sm"
+                            className="w-14 flex items-center justify-center bg-orange-500 text-white hover:bg-black transition-all active:scale-95 shrink-0 shadow-sm"
                             title="เรียกดูรายการใบสั่งซื้อ"
                         >
                             <TbFolder size={22} />
@@ -64,10 +64,10 @@ const TrackingSearch: React.FC<TrackingSearchProps> = ({
                 <div className="space-y-3 group">
                     <label className="text-xs font-black text-gray-400 uppercase tracking-[0.2em] ml-1">อีเมลผู้สั่งซื้อ</label>
                     <div className="relative">
-                        <input 
+                        <input
                             type="email"
                             value={searchForm.email}
-                            onChange={(e) => setSearchForm({...searchForm, email: e.target.value})}
+                            onChange={(e) => setSearchForm({ ...searchForm, email: e.target.value })}
                             placeholder="example@email.com"
                             className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-base font-bold text-gray-700 focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/5 outline-none transition-all shadow-sm"
                         />
@@ -78,10 +78,10 @@ const TrackingSearch: React.FC<TrackingSearchProps> = ({
                 <div className="space-y-3 group">
                     <label className="text-xs font-black text-gray-400 uppercase tracking-[0.2em] ml-1">เบอร์โทรศัพท์</label>
                     <div className="relative">
-                        <input 
+                        <input
                             type="tel"
                             value={searchForm.phone}
-                            onChange={(e) => setSearchForm({...searchForm, phone: e.target.value})}
+                            onChange={(e) => setSearchForm({ ...searchForm, phone: e.target.value })}
                             placeholder="08X-XXX-XXXX"
                             className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-100 rounded-2xl text-base font-bold text-gray-700 focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/5 outline-none transition-all shadow-sm"
                         />
@@ -94,17 +94,17 @@ const TrackingSearch: React.FC<TrackingSearchProps> = ({
                     <label className="text-xs font-black text-gray-400 uppercase tracking-[0.2em] ml-1">รหัสติดตามพัสดุ (Tracking)</label>
                     <div className="flex border border-gray-100 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500 transition-all bg-gray-50 shadow-sm group relative">
                         <TbTruckDelivery className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-orange-500 transition-colors z-10" size={22} />
-                        <input 
+                        <input
                             type="text"
                             value={searchForm.trackingNumber}
-                            onChange={(e) => setSearchForm({...searchForm, trackingNumber: e.target.value})}
+                            onChange={(e) => setSearchForm({ ...searchForm, trackingNumber: e.target.value })}
                             placeholder="เช่น TH1234..."
                             className="flex-1 pl-12 pr-4 py-4 text-base font-bold border-none outline-none bg-transparent text-gray-700 focus:bg-white transition-all w-full"
                         />
-                        <button 
+                        <button
                             type="button"
                             onClick={onInquiryTracking}
-                            className="w-14 flex items-center justify-center bg-orange-500 text-white hover:bg-orange-600 transition-all active:scale-95 shrink-0 shadow-sm"
+                            className="w-14 flex items-center justify-center bg-orange-500 text-white hover:bg-black transition-all active:scale-95 shrink-0 shadow-sm"
                             title="ค้นหาจากรหัสติดตามพัสดุ"
                         >
                             <TbFolder size={22} />
@@ -113,10 +113,10 @@ const TrackingSearch: React.FC<TrackingSearchProps> = ({
                 </div>
 
                 <div className="pt-4">
-                    <button 
+                    <button
                         type="submit"
                         disabled={isSearching}
-                        className="w-full py-5 bg-orange-500 text-white rounded-[1.5rem] text-lg font-black shadow-xl shadow-orange-100 hover:bg-orange-600 active:scale-[0.98] transition-all flex items-center justify-center gap-4 disabled:opacity-50 group"
+                        className="w-full py-5 bg-orange-500 text-white rounded-[1.5rem] text-lg font-black shadow-xl shadow-orange-100 hover:bg-black active:scale-[0.98] transition-all flex items-center justify-center gap-4 disabled:opacity-50 group"
                     >
                         {isSearching ? (
                             <>

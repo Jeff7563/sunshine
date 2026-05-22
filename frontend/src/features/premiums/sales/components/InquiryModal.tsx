@@ -4,7 +4,9 @@
  */
 import React from 'react';
 import { TbX, TbSearch, TbFolder } from 'react-icons/tb';
-import { InquiryRecord } from '../types';
+import { InquiryRecord } from '../types';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface InquiryModalProps {
     isOpen: boolean;
@@ -41,7 +43,7 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                         </div>
                         <div>
                             <h3 className="text-lg font-bold text-white tracking-tight">สอบถามรายการขาย / ใบเสร็จ</h3>
-                            <p className="text-[11px] text-slate-400 mt-0.5">กรอกเงื่อนไข ค้นหา แล้วเลือกข้อมูลที่ต้องการ</p>
+                            <BodyText className="text-[11px] text-slate-400 mt-0.5">กรอกเงื่อนไข ค้นหา แล้วเลือกข้อมูลที่ต้องการ</BodyText>
                         </div>
                     </div>
                     <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors p-1">

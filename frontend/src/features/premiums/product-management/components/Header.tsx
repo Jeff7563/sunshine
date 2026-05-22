@@ -1,5 +1,7 @@
 import React from 'react';
-import { TbArrowLeft, TbPackage, TbUserCheck } from 'react-icons/tb';
+import { TbArrowLeft, TbPackage, TbUserCheck } from 'react-icons/tb';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface HeaderProps {
     role: 'Admin' | 'Staff';
@@ -17,10 +19,10 @@ const Header: React.FC<HeaderProps> = ({ role, setRole, onBack }) => {
                     </button>
                 )}
                 <div>
-                    <h2 className="text-2xl font-bold text-gray-800 flex items-center gap-2">
+                    <SectionTitle className="text-2xl font-bold text-gray-800 flex items-center gap-2">
                         <TbPackage className="text-orange-600" /> จัดการข้อมูลสินค้า
-                    </h2>
-                    <p className="text-sm font-semibold text-gray-400">Product & Promotion Management Suite</p>
+                    </SectionTitle>
+                    <BodyText className="text-sm font-semibold text-gray-400">Product & Promotion Management Suite</BodyText>
                 </div>
             </div>
 

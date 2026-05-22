@@ -1,5 +1,7 @@
 import React from 'react';
-import { TbClipboardList, TbX, TbSearch } from 'react-icons/tb';
+import { TbClipboardList, TbX, TbSearch } from 'react-icons/tb';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface WithdrawalInquiryModalProps {
     isOpen: boolean;
@@ -36,7 +38,7 @@ const WithdrawalInquiryModal: React.FC<WithdrawalInquiryModalProps> = ({
                         </div>
                         <div>
                             <h3 className="text-lg font-bold text-white tracking-tight">สอบถามใบเบิกสินค้า (Picking Slip)</h3>
-                            <p className="text-[11px] text-slate-400 mt-0.5">กรอกเงื่อนไข ค้นหา แล้วเลือกข้อมูลที่ต้องการ</p>
+                            <BodyText className="text-[11px] text-slate-400 mt-0.5">กรอกเงื่อนไข ค้นหา แล้วเลือกข้อมูลที่ต้องการ</BodyText>
                         </div>
                     </div>
                     <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors p-1">

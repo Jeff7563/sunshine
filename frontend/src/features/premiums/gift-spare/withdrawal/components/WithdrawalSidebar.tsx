@@ -1,6 +1,9 @@
 import React from 'react';
 import { TbFileText, TbCheck, TbLayoutGrid, TbSearch, TbPrinter } from 'react-icons/tb';
 
+import { BodyText } from '@/features/premiums/components';
+
+
 interface WithdrawalSidebarProps {
     form: any;
     setForm: (val: any) => void;
@@ -20,17 +23,17 @@ const WithdrawalSidebar: React.FC<WithdrawalSidebarProps> = ({
                 </div>
 
                 <div className="space-y-2 pb-6 border-b border-orange-100 relative z-10">
-                    <p className="text-[11px] font-semibold text-orange-400 uppercase tracking-widest">เลขที่ใบเบิกสินค้า</p>
-                    <p className="text-3xl font-semibold text-orange-600 tracking-tight leading-none">{form.docNo}</p>
+                    <BodyText className="text-[11px] font-semibold text-orange-400 uppercase tracking-widest">เลขที่ใบเบิกสินค้า</BodyText>
+                    <BodyText className="text-3xl font-semibold text-orange-600 tracking-tight leading-none">{form.docNo}</BodyText>
                 </div>
 
                 <div className="space-y-6 relative z-10">
                     <div className="flex items-center justify-between">
-                        <p className="text-[11px] font-semibold text-orange-500 uppercase tracking-widest block flex items-center gap-2">
+                        <BodyText className="text-[11px] font-semibold text-orange-500 uppercase tracking-widest block flex items-center gap-2">
                             <TbCheck size={16} /> ออกใบกำกับอัตโนมัติ
-                        </p>
-                        <div 
-                            onClick={() => setForm({...form, autoInvoice: !form.autoInvoice})}
+                        </BodyText>
+                        <div
+                            onClick={() => setForm({ ...form, autoInvoice: !form.autoInvoice })}
                             className={`w-12 h-6 rounded-full p-1 cursor-pointer transition-all ${form.autoInvoice ? 'bg-orange-100' : 'bg-slate-200'}`}
                         >
                             <div className={`w-4 h-4 rounded-full transition-all ${form.autoInvoice ? 'bg-orange-500 ml-6' : 'bg-white'}`} />
@@ -38,19 +41,19 @@ const WithdrawalSidebar: React.FC<WithdrawalSidebarProps> = ({
                     </div>
 
                     <div className="space-y-4">
-                        <p className="text-[11px] font-semibold text-orange-500 uppercase tracking-widest block flex items-center gap-2">
+                        <BodyText className="text-[11px] font-semibold text-orange-500 uppercase tracking-widest block flex items-center gap-2">
                             <TbLayoutGrid size={16} /> ป้อนจำนวนเงินแบบ
-                        </p>
+                        </BodyText>
                         <div className="grid grid-cols-2 gap-2 p-1.5 bg-orange-50 rounded-2xl border border-orange-100">
-                            <button 
-                                onClick={() => setForm({...form, vatType: 'include'})}
-                                className={`py-3 rounded-xl text-xs font-semibold transition-all ${form.vatType === 'include' ? 'bg-orange-600 text-white shadow-md' : 'text-orange-600 hover:text-orange-800'}`}
+                            <button
+                                onClick={() => setForm({ ...form, vatType: 'include' })}
+                                className={`py-3 rounded-xl text-xs font-semibold transition-all ${form.vatType === 'include' ? 'bg-orange-500 text-white shadow-md' : 'text-orange-600 hover:text-orange-800'}`}
                             >
                                 รวม VAT
                             </button>
-                            <button 
-                                onClick={() => setForm({...form, vatType: 'exclude'})}
-                                className={`py-3 rounded-xl text-xs font-semibold transition-all ${form.vatType === 'exclude' ? 'bg-orange-600 text-white shadow-md' : 'text-orange-600 hover:text-orange-800'}`}
+                            <button
+                                onClick={() => setForm({ ...form, vatType: 'exclude' })}
+                                className={`py-3 rounded-xl text-xs font-semibold transition-all ${form.vatType === 'exclude' ? 'bg-orange-500 text-white shadow-md' : 'text-orange-600 hover:text-orange-800'}`}
                             >
                                 แยก VAT
                             </button>
@@ -73,14 +76,14 @@ const WithdrawalSidebar: React.FC<WithdrawalSidebarProps> = ({
                     </div>
 
                     <div className="space-y-4 pt-6">
-                        <p className="text-[11px] font-semibold text-orange-500 uppercase tracking-widest block flex items-center gap-2">
+                        <BodyText className="text-[11px] font-semibold text-orange-500 uppercase tracking-widest block flex items-center gap-2">
                             <TbFileText size={16} /> หมายเหตุเพิ่มเติม
-                        </p>
+                        </BodyText>
                         <textarea
                             className="w-full h-32 px-6 py-5 bg-white border border-orange-200 rounded-[24px] text-sm font-bold text-slate-600 placeholder:text-slate-300 outline-none focus:border-orange-400 focus:ring-4 focus:ring-orange-50 transition-all resize-none shadow-sm"
                             placeholder="ระบุข้อความ..."
                             value={form.remark}
-                            onChange={(e) => setForm({...form, remark: e.target.value})}
+                            onChange={(e) => setForm({ ...form, remark: e.target.value })}
                         />
                     </div>
 

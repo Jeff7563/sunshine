@@ -7,9 +7,9 @@
  */
 import React from 'react';
 import type { StockTransferFormData, TransferVehicle } from '@/features/stock/tf/stock-transfer/types';
-import { ModalFrame } from '@/components/ui/Modal';
-import { 
-    TbBuildingWarehouse, TbPlus, TbTrash, 
+import { ModalFrame, PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+import {
+    TbBuildingWarehouse, TbPlus, TbTrash,
     TbCheck, TbBox, TbUser, TbFileText,
     TbShoppingCart, TbTruckDelivery, TbCalendar, TbInfoCircle, TbDeviceFloppy
 } from 'react-icons/tb';
@@ -68,8 +68,8 @@ const WarehouseTransferModal = ({
                         <TbBuildingWarehouse size={28} />
                     </div>
                     <div>
-                        <h2 className="text-2xl font-semibold text-gray-800 tracking-tight leading-none">บันทึกโอนย้ายระหว่างคลัง</h2>
-                        <p className="mt-1.5 text-[10px] text-gray-400 font-bold uppercase tracking-[0.2em]">Internal Warehouse Inventory Transfer</p>
+                        <SectionTitle className="text-2xl font-semibold text-gray-800 tracking-tight leading-none">บันทึกโอนย้ายระหว่างคลัง</SectionTitle>
+                        <BodyText className="mt-1.5 text-[10px] text-gray-400 font-bold uppercase tracking-[0.2em]">Internal Warehouse Inventory Transfer</BodyText>
                     </div>
                 </div>
 
@@ -109,7 +109,7 @@ const WarehouseTransferModal = ({
                         </div>
                         <div className="p-5 bg-blue-50/50 rounded-3xl border border-blue-100 flex items-center gap-4">
                             <TbInfoCircle className="text-blue-500" size={20} />
-                            <p className="text-[11px] font-bold text-blue-700 leading-relaxed">กรุณาตรวจสอบคลังสินค้าต้นทางและปลายทางให้ถูกต้องก่อนยืนยัน</p>
+                            <BodyText className="text-[11px] font-bold text-blue-700 leading-relaxed">กรุณาตรวจสอบคลังสินค้าต้นทางและปลายทางให้ถูกต้องก่อนยืนยัน</BodyText>
                         </div>
                     </div>
 
@@ -198,8 +198,8 @@ const WarehouseTransferModal = ({
                                             <TbBox size={20} />
                                         </div>
                                         <div>
-                                            <p className="text-sm font-semibold text-gray-800 leading-none mb-1">{v.chassis_no}</p>
-                                            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">{v.brand} {v.model}</p>
+                                            <BodyText className="text-sm font-semibold text-gray-800 leading-none mb-1">{v.chassis_no}</BodyText>
+                                            <BodyText className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">{v.brand} {v.model}</BodyText>
                                         </div>
                                     </div>
                                     <TbPlus className="text-gray-300 group-hover:text-orange-500 transition-colors" size={18} />
@@ -220,7 +220,7 @@ const WarehouseTransferModal = ({
                             {selectedVehicles.length === 0 ? (
                                 <div className="flex flex-col items-center justify-center h-full text-orange-200 gap-2 opacity-50">
                                     <TbTruckDelivery size={48} strokeWidth={1} />
-                                    <p className="text-xs font-bold">เลือกสินค้าเพื่อเริ่มต้นการโอน</p>
+                                    <BodyText className="text-xs font-bold">เลือกสินค้าเพื่อเริ่มต้นการโอน</BodyText>
                                 </div>
                             ) : (
                                 selectedVehicles.map((v: any) => (
@@ -231,8 +231,8 @@ const WarehouseTransferModal = ({
                                                     <TbBox size={20} />
                                                 </div>
                                                 <div>
-                                                    <p className="text-sm font-semibold text-gray-800 leading-none mb-1">{v.chassis_no}</p>
-                                                    <p className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">{v.brand} {v.model}</p>
+                                                    <BodyText className="text-sm font-semibold text-gray-800 leading-none mb-1">{v.chassis_no}</BodyText>
+                                                    <BodyText className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">{v.brand} {v.model}</BodyText>
                                                 </div>
                                             </div>
                                             <button onClick={() => onRemoveVehicle(v.id)} className="p-1.5 text-gray-300 hover:text-red-500 transition-all">
@@ -243,8 +243,8 @@ const WarehouseTransferModal = ({
                                         <div className="flex items-center gap-4 pl-14">
                                             <span className="text-[10px] font-medium text-gray-400 uppercase tracking-[0.2em]">ระบุราคาโอน:</span>
                                             <div className="relative flex-1 max-w-[180px]">
-                                                <input 
-                                                    type="number" 
+                                                <input
+                                                    type="number"
                                                     defaultValue={v.price || 0}
                                                     className="w-full pl-3 pr-10 py-1.5 bg-orange-50/50 border border-orange-100 rounded-xl text-sm font-semibold text-orange-700 outline-none focus:bg-white focus:border-orange-500 transition-all text-right"
                                                     placeholder="0.00"
@@ -265,9 +265,8 @@ const WarehouseTransferModal = ({
                     <button
                         onClick={onSubmit}
                         disabled={selectedVehicles.length === 0}
-                        className={`flex items-center gap-3 px-12 py-3 rounded-2xl font-semibold text-sm uppercase tracking-widest transition-all shadow-xl active:scale-95 ${
-                            selectedVehicles.length > 0 ? 'bg-orange-600 text-white hover:bg-orange-700 shadow-orange-100' : 'bg-gray-100 text-gray-300 cursor-not-allowed shadow-none'
-                        }`}
+                        className={`flex items-center gap-3 px-12 py-3 rounded-2xl font-semibold text-sm uppercase tracking-widest transition-all shadow-xl active:scale-95 ${selectedVehicles.length > 0 ? 'bg-orange-600 text-white hover:bg-orange-700 shadow-orange-100' : 'bg-gray-100 text-gray-300 cursor-not-allowed shadow-none'
+                            }`}
                     >
                         <TbCheck size={20} /> ยืนยันการบันทึกโอนย้าย
                     </button>
