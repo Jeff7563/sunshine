@@ -1,8 +1,8 @@
 import { authRegionAPI } from '@/regionAPI/auth';
 
 // 1. ตั้งค่า Token ใน LocalStorage เสมอ เพื่อให้หน้าเว็บรู้ว่าล็อกอินแล้ว
-if (typeof window !== 'undefined') {
-  window.localStorage.setItem('token', 'mock-dev-token');
+if (globalThis.window !== undefined) {
+  globalThis.localStorage.setItem('token', 'mock-dev-token');
 }
 
 const MOCK_DEV_ACCOUNT = {
@@ -179,7 +179,7 @@ authRegionAPI.login = async () => {
 };
 
 authRegionAPI.logout = async () => {
-  if (typeof window !== 'undefined') {
-    window.localStorage.removeItem('token');
+  if (globalThis.window !== undefined) {
+    globalThis.localStorage.removeItem('token');
   }
 };
