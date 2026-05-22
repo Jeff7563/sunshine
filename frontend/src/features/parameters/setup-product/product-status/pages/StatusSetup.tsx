@@ -1,4 +1,5 @@
 import { FaFlag } from 'react-icons/fa6';
+import { useEffect } from 'react';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import IsActive from '../../../shared/components/IsActive';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
@@ -11,17 +12,25 @@ import type { StatusItem, StatusFormData } from '../types';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import FormSection from '../../../shared/components/FormSection';
 import FormInput from '../../../shared/components/FormInput';
+import { usePdProductStatus } from '@/regionAPI/pd';
+
+const INITIAL_STATUS_FORM: StatusFormData = {
+  status_name: '',
+  warehouse_id: '',
+  is_active: true,
+};
 
 const StatusSetup = () => {
   const {
     editingId, showForm, setShowForm,
     searchTerm, setSearchTerm,
     formData, updateField,
+    setItems,
     pagination,
     handleSubmit, handleEdit, handleDelete, resetForm,
   } = useSetupCrud<StatusItem, StatusFormData>({
-    initialData: UI_STATUSES as any,
-    initialForm: INITIAL_STATUS_FORM as any,
+    initialData: [],
+    initialForm: INITIAL_STATUS_FORM,
     idField: 'status_id',
     searchFields: ['status_id', 'status_name', 'warehouse_id'],
     toFormData: (item) => ({
@@ -41,6 +50,20 @@ const StatusSetup = () => {
     deleteConfirmText: '???????????????????????????????',
     entityLabel: '???????????',
   });
+
+  const { data: statusRows } = usePdProductStatus();
+
+  useEffect(() => {
+    setItems(
+      statusRows.map((row) => ({
+        id: row.id,
+        status_id: row.id,
+        status_name: row.name,
+        warehouse_id: 0,
+        is_active: true,
+      }))
+    );
+  }, [statusRows, setItems]);
 
   const columns: ColumnDefinition<StatusItem>[] = [
     {

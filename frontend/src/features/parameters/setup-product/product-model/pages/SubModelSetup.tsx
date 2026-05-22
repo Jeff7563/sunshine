@@ -1,4 +1,5 @@
 ﻿import { FaSitemap } from 'react-icons/fa6';
+import { useEffect } from 'react';
 import FormInput from '@/features/parameters/shared/components/FormInput';
 import FormSection from '@/features/parameters/shared/components/FormSection';
 import IsActive from '../../../shared/components/IsActive';
@@ -10,6 +11,7 @@ import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import LookupInput from '../../../../../components/LookupInput';
 import SearchFilter from '../../../shared/components/SearchFilter';
+import { usePdProductSubmodel } from '@/regionAPI/pd';
 import type { SubModelItem, SubModelFormData } from '../types';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 
@@ -37,6 +39,7 @@ const SubModelSetup = () => {
     setSearchTerm,
     formData,
     updateField,
+    setItems,
     pagination,
     handleSubmit,
     handleEdit,
@@ -66,6 +69,20 @@ const SubModelSetup = () => {
     deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบรุ่นสินค้าย่อยนี้?',
     entityLabel: 'รุ่นสินค้าย่อย',
   });
+
+  const { data: submodelRows } = usePdProductSubmodel();
+
+  useEffect(() => {
+    setItems(
+      submodelRows.map((row) => ({
+        sub_model_id: row.id,
+        sub_model_name: row.name,
+        model_id: 0,
+        remark: '',
+        is_active: true,
+      }))
+    );
+  }, [submodelRows, setItems]);
 
   const columns: ColumnDefinition<SubModelItem>[] = [
     { header: 'Sub Model ID', key: 'sub_model_id', width: '14%' },

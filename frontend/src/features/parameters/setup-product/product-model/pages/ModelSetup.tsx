@@ -1,4 +1,5 @@
 import { FaSitemap } from 'react-icons/fa6';
+import { useEffect } from 'react';
 import FormInput from '@/features/parameters/shared/components/FormInput';
 import FormSection from '@/features/parameters/shared/components/FormSection';
 import LookupInput from '../../../../../components/LookupInput';
@@ -10,6 +11,7 @@ import SetupAddButton from '../../shared/components/SetupAddButton';
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import SearchFilter from '../../../shared/components/SearchFilter';
+import { usePdProductModel } from '@/regionAPI/pd';
 import type { ModelItem, ModelFormData } from '../types';
 const MODEL_INITIAL_FORM: ModelFormData = {
   model_name: '',
@@ -44,6 +46,7 @@ const ModelSetup = () => {
     setSearchTerm,
     formData,
     updateField,
+    setItems,
     pagination,
     handleSubmit,
     handleEdit,
@@ -81,6 +84,22 @@ const ModelSetup = () => {
     entityLabel: 'รุ่นสินค้าหลัก',
     // NOTE: hook will use modalApi when configured internally; if it defaults to ui mode, this still fixes errors
   });
+
+  const { data: modelRows } = usePdProductModel();
+
+  useEffect(() => {
+    setItems(
+      modelRows.map((row) => ({
+        model_id: row.id,
+        model_name: row.name,
+        secondary_model_name: '',
+        brand_id: 0,
+        remark: '',
+        model_year: new Date().getFullYear(),
+        is_active: true,
+      }))
+    );
+  }, [modelRows, setItems]);
 
   const columns: ColumnDefinition<ModelItem>[] = [
     {
