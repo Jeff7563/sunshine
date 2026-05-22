@@ -1,6 +1,7 @@
 import { TbFileDescription, TbSearch } from 'react-icons/tb';
 import { FaPencil } from 'react-icons/fa6';
 import { SearchBar, DashboardMainTable } from '@/features/stock/components';
+import { DateFilterValue, InquiryButton } from '@/components';
 
 import type { BranchItem, WarehouseItem } from '@/features/stock/types';
 import type { StockTransferItem } from '../types';
@@ -11,6 +12,8 @@ interface TransferHistoryTableProps {
   warehouses?: WarehouseItem[];
   searchTerm: string;
   setSearchTerm: (v: string) => void;
+  dateFilterVal: DateFilterValue;
+  setDateFilterVal: (v: DateFilterValue) => void;
   currentPage: number;
   pageSize: number;
   onPageChange: (p: number) => void;
@@ -24,6 +27,8 @@ const TransferHistoryTable = ({
   warehouses,
   searchTerm,
   setSearchTerm,
+  dateFilterVal,
+  setDateFilterVal,
   currentPage,
   pageSize,
   onPageChange,
@@ -34,10 +39,15 @@ const TransferHistoryTable = ({
     <DashboardMainTable
       title="รายการประวัติการโอนย้าย"
       icon={TbFileDescription}
+      dateFilter={{
+        value: dateFilterVal,
+        onChange: setDateFilterVal,
+        label: 'กรองวันที่'
+      }}
       headerActions={
-        <div className="flex items-center gap-4">
+        <>
           <select 
-            className="bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-700 outline-none focus:border-orange-500 shadow-sm"
+            className="bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-700 outline-none focus:border-orange-500 shadow-sm shrink-0"
             value={searchTerm.startsWith('type:') ? searchTerm.split(':')[1] : ''}
             onChange={(e) => setSearchTerm(e.target.value ? `type:${e.target.value}` : '')}
           >
@@ -47,8 +57,26 @@ const TransferHistoryTable = ({
             <option value="receiving">รับเข้าโอนย้าย</option>
             <option value="approval">รออนุมัติ</option>
           </select>
+          <InquiryButton
+            title="สอบถามใบโอนย้ายรถ"
+            columns={[
+              { key: 'transfer_no', label: 'เลขที่ใบโอนย้าย' },
+              { key: 'transfer_date', label: 'วันที่โอนย้าย' },
+              { key: 'from_branch_name', label: 'สาขาต้นทาง' },
+              { key: 'to_branch_name', label: 'สาขาปลายทาง' },
+              { key: 'vehicle_count', label: 'จำนวนรถ' },
+              { key: 'status', label: 'สถานะ' }
+            ]}
+            data={items.map((i) => ({
+              ...i,
+              from_branch_name: branches?.find(b => b.id === i.from_branch_id)?.branch_name || '-',
+              to_branch_name: branches?.find(b => b.id === i.to_branch_id)?.branch_name || '-',
+              vehicle_count: `${i.vehicles?.length || 0} คัน`
+            }))}
+            onSelect={onRowClick}
+          />
           <SearchBar value={searchTerm.startsWith('type:') ? '' : searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลขที่โอน, สาขา..." />
-        </div>
+        </>
       }
       data={items}
       onRowClick={onRowClick}

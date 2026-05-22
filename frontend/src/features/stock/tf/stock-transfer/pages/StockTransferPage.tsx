@@ -8,7 +8,7 @@ import { useSetupBranch } from '@/features/parameters/setup-organization/branch/
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
 import type { BranchItem } from '@/features/parameters/setup-organization/branch/types';
 import type { WarehouseItem } from '@/features/parameters/setup-organization/warehouse/types';
-import { LookupModal, ScrollToTop, StickyFormHeader, InquiryButton, ActionSpeedDial } from '@/components';
+import { LookupModal, ScrollToTop, StickyFormHeader, InquiryButton, ActionSpeedDial, DateFilterValue } from '@/components';
 import { VoidInformationBanner } from '@/features/stock/components';
 import { useTransferForm } from '../hooks/useTransferForm';
 import { useTransferVehicles } from '../hooks/useTransferVehicles';
@@ -58,6 +58,11 @@ const StockTransferPage = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [statusFilter, setStatusFilter] = useState('all');
+  const [dateFilterVal, setDateFilterVal] = useState<DateFilterValue>({
+    filterType: 'month',
+    startDate: today,
+    endDate: today,
+  });
 
   const { formData, setFormData, modals, setModal, handleInputChange, resetForm, confirmReset, editingId, setEditingId } = useTransferForm<TransferBranchFormData & { transfer_type?: 'branch' | 'warehouse' | 'receiving' | 'approval' }, Record<string, boolean>>(emptyForm, {
     fromBranch: false, fromWarehouse: false, toBranch: false, toWarehouse: false,
@@ -76,8 +81,21 @@ const StockTransferPage = () => {
         (i.to_branch_name || '').toLowerCase().includes(historySearchTerm.toLowerCase());
     }
     const matchesStatus = statusFilter === 'all' || i.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  }), [savedItems, historySearchTerm, statusFilter]);
+    
+    // Date Filtering
+    let matchesDate = true;
+    if (dateFilterVal.filterType === 'today') {
+      matchesDate = (i.transfer_date || '').startsWith(today);
+    } else if (dateFilterVal.filterType === 'month') {
+      const currentMonth = today.substring(0, 7);
+      matchesDate = (i.transfer_date || '').startsWith(currentMonth);
+    } else if (dateFilterVal.filterType === 'custom' && dateFilterVal.startDate && dateFilterVal.endDate) {
+      const receiveDate = i.transfer_date || '';
+      matchesDate = receiveDate >= dateFilterVal.startDate && receiveDate <= dateFilterVal.endDate;
+    }
+
+    return matchesSearch && matchesStatus && matchesDate;
+  }), [savedItems, historySearchTerm, statusFilter, dateFilterVal]);
 
   const paginatedHistory = useMemo(() => filteredHistory.slice((currentPage - 1) * pageSize, currentPage * pageSize), [filteredHistory, currentPage, pageSize]);
 
@@ -261,12 +279,14 @@ const StockTransferPage = () => {
         <ActionSpeedDial actions={['transfer_form']} onAction={action => { if (action === 'transfer_form') Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด'); }} />
       </div>
     );
+
     return (
       <TransferDashboard
         savedItems={savedItems} paginatedHistory={paginatedHistory}
         branches={branches} warehouses={warehouses}
         statusFilter={statusFilter} setStatusFilter={setStatusFilter}
         historySearchTerm={historySearchTerm} setHistorySearchTerm={setHistorySearchTerm}
+        dateFilterVal={dateFilterVal} setDateFilterVal={setDateFilterVal}
         currentPage={currentPage} setCurrentPage={setCurrentPage}
         pageSize={pageSize} setPageSize={setPageSize}
         onNew={() => handleNew(true)}

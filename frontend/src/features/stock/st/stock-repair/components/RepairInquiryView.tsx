@@ -4,8 +4,8 @@ import {
   FaFileImport,
   FaListUl
 } from 'react-icons/fa6';
-import { TbHistory, TbSearch, TbFileDescription, TbTools, TbUserCircle, TbReceiptTax } from 'react-icons/tb';
-import { DashboardMainTable, LookupModal, SummaryCard, PageTitle, SectionTitle } from '@/components';
+import { TbHistory, TbSearch, TbFileDescription, TbTools, TbUserCircle, TbReceiptTax, TbUpload } from 'react-icons/tb';
+import { DashboardMainTable, LookupModal, SummaryCard, PageTitle, SectionTitle, Button } from '@/components';
 import { Alert } from '@/utils/sweetalert';
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
 import { useStockRepair } from '../hooks/useStockRepair';
@@ -214,31 +214,29 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
           <button onClick={onBack} className="p-2.5 bg-white border border-gray-100 rounded-2xl text-gray-400 hover:text-orange-500 hover:border-orange-100 transition-all shadow-sm active:scale-95">
             <FaArrowLeft size={16} />
           </button>
-          <div className="flex items-center gap-4">
-            <div className="w-1.5 h-8 bg-orange-500 rounded-full" />
-            <PageTitle>สอบถามรายการซ่อมแต่ละคัน</PageTitle>
+          <div className="flex items-center gap-3 shrink-0">
+            <div className="p-2.5 bg-orange-100 text-orange-600 rounded-xl">
+              <FaListUl size={18} />
+            </div>
+            <div>
+              <PageTitle>สอบถามประวัติรถรายคัน</PageTitle>
+            </div>
           </div>
         </div>
-        <button onClick={handleImportExcel} className="px-6 py-2.5 bg-white border border-gray-200 hover:border-emerald-500/50 hover:bg-emerald-50 text-emerald-600 rounded-xl text-base font-semibold flex items-center gap-2 transition-all active:scale-95 shadow-sm">
-          <FaFileImport size={18} />
-          <span>Import Chassis List</span>
-        </button>
+        <Button 
+          variant="success" 
+          icon={TbUpload} 
+          onClick={handleImportExcel} 
+        >
+          นำเข้าข้อมูล EXCEL
+        </Button>
       </div>
 
       <div className="flex-1 overflow-auto bg-gray-50/20 custom-scrollbar">
         <div className={`p-10 transition-all duration-500 max-w-[1800px] mx-auto space-y-10`}>
 
-          {/* Search Panel - Header Style */}
+          {/* Search Panel - Controls */}
           <section className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-2">
-            {/* Title */}
-            <div className="flex items-center gap-3 shrink-0">
-              <div className="p-2.5 bg-orange-100 text-orange-600 rounded-xl">
-                <FaListUl size={18} />
-              </div>
-              <div>
-                <SectionTitle>สอบถามประวัติรถรายคัน</SectionTitle>
-              </div>
-            </div>
 
             {/* Controls */}
             <div className="flex flex-col sm:flex-row items-center gap-3 flex-1 lg:justify-end">

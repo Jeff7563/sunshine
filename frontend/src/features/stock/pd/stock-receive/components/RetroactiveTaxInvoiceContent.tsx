@@ -4,6 +4,8 @@ import { Alert } from '@/utils/sweetalert';
 import { formatDate } from '@/features/stock/utils/formatDate';
 import { useStockReceive } from '../hooks/useStockReceive';
 import { LookupModal } from '@/features/stock/components';
+import { FormCard, FormSection, FormField } from '@/components/FormLayout';
+import { SectionTitle } from '@/components/Typography';
 import RetroactiveSearch from './RetroactiveSearch';
 import RetroactiveBatchForm from './RetroactiveBatchForm';
 import RetroactiveVehicleTable, { type InvoiceVehicle } from './RetroactiveVehicleTable';
@@ -61,34 +63,8 @@ const RetroactiveTaxInvoiceContent = forwardRef((_props, ref) => {
   const [searchType, setSearchType] = useState<'receive_id' | 'chassis_no'>('receive_id');
   const [searchValue, setSearchValue] = useState('');
   const [isLookupOpen, setIsLookupOpen] = useState(false);
-  const [receiveDoc, setReceiveDoc] = useState<ReceiveDocument | null>({
-    id: 1,
-    receive_id: 'RC-202605-001',
-    receive_date: '2026-05-22',
-    invoice_issuer_name: 'บจก. เอพี ฮอนด้า'
-  });
-  const [vehicles, setVehicles] = useState<InvoiceVehicle[]>([
-    {
-      id: 1,
-      chassis_no: 'MLHJA123456789',
-      model_name: 'WAVE 110i',
-      invoice_no: '',
-      invoice_date: '',
-      invoice_issuer_name: 'บจก. เอพี ฮอนด้า',
-      selected: false,
-      isSold: false
-    },
-    {
-      id: 2,
-      chassis_no: 'MLHJA987654321',
-      model_name: 'PCX 160',
-      invoice_no: '',
-      invoice_date: '',
-      invoice_issuer_name: 'บจก. เอพี ฮอนด้า',
-      selected: false,
-      isSold: false
-    }
-  ]);
+  const [receiveDoc, setReceiveDoc] = useState<ReceiveDocument | null>(null);
+  const [vehicles, setVehicles] = useState<InvoiceVehicle[]>([]);
 
   const [batchForm, setBatchForm] = useState({
     invoice_no: '',
@@ -317,61 +293,41 @@ const RetroactiveTaxInvoiceContent = forwardRef((_props, ref) => {
         inputCls={inputCls}
       />
 
-      {receiveDoc && (
-        <section className="mt-8 transition-all group/container">
-          <div className="flex items-center gap-3 mb-6 relative z-10">
-            <div className="p-2.5 bg-orange-100 text-orange-600 rounded-xl">
-              <TbReceipt size={24} />
-            </div>
-            <div>
-              <h3 className="text-xl font-bold text-gray-800 tracking-tight">ข้อมูลการรับเข้าที่เลือก</h3>
-              <p className="text-sm font-semibold text-gray-500 mt-0.5">รายละเอียดเอกสารตั้งต้น</p>
-            </div>
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative z-10">
-            <div>
-              <label className={`${labelCls} text-gray-600`}>
-                <TbHash className="inline w-3.5 h-3.5 mr-1" />
-                เลขที่รับเข้า
-              </label>
-              <div className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-600 text-sm font-semibold flex items-center min-h-[42px]">
-                {receiveDoc.receive_id}
+      {(receiveDoc || vehicles.length > 0) && (
+        <div className="grid grid-cols-1 lg:grid-cols-2 gap-10 mb-10 mt-8">
+          {receiveDoc && (
+            <div className="space-y-5">
+              <SectionTitle className="text-gray-800 text-lg">ข้อมูลเอกสารตั้งต้น</SectionTitle>
+              <div className="space-y-4">
+                <FormField label="เลขที่รับเข้า">
+                  <div className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-600 text-sm font-semibold flex items-center min-h-[42px] cursor-not-allowed">
+                    {receiveDoc.receive_id}
+                  </div>
+                </FormField>
+                <FormField label="วันที่รับรถเข้าระบบ">
+                  <div className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-600 text-sm font-semibold flex items-center min-h-[42px] cursor-not-allowed">
+                    {receiveDoc.receive_date}
+                  </div>
+                </FormField>
+                <FormField label="ผู้ออกใบกำกับ (ค่าเดิมจากเจ้าหนี้)">
+                  <div className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-600 text-sm font-semibold flex items-center min-h-[42px] cursor-not-allowed">
+                    {receiveDoc.invoice_issuer_name || '-'}
+                  </div>
+                </FormField>
               </div>
             </div>
-            <div>
-              <label className={`${labelCls} text-gray-600`}>
-                <TbCalendar className="inline w-3.5 h-3.5 mr-1" />
-                วันที่รับรถเข้าระบบ
-              </label>
-              <div className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-600 text-sm font-semibold flex items-center min-h-[42px]">
-                {receiveDoc.receive_date}
-              </div>
-            </div>
-            <div>
-              <label className={`${labelCls} text-gray-600`}>
-                <TbUser className="inline w-3.5 h-3.5 mr-1" />
-                ผู้ออกใบกำกับ (ค่าเดิมจากเจ้าหนี้)
-              </label>
-              <div className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-600 text-sm font-semibold flex items-center min-h-[42px]">
-                {receiveDoc.invoice_issuer_name || '-'}
-              </div>
-            </div>
-          </div>
-        </section>
-      )}
+          )}
 
-      {vehicles.length > 0 && (
-        <RetroactiveBatchForm
-          batchForm={batchForm}
-          setBatchForm={setBatchForm}
-          onApplyAll={handleApplyAll}
-          onApplySelected={handleApplySelected}
-          someSelected={someSelected}
-          totalVehicles={vehicles.length}
-          selectedCount={vehicles.filter((v) => v.selected).length}
-          labelCls={labelCls}
-          inputCls={inputCls}
-        />
+          {vehicles.length > 0 && (
+            <div className="space-y-5">
+              <SectionTitle className="text-gray-800 text-lg">กำหนดใบกำกับภาษีแบบกลุ่ม</SectionTitle>
+              <RetroactiveBatchForm
+                batchForm={batchForm}
+                setBatchForm={setBatchForm}
+              />
+            </div>
+          )}
+        </div>
       )}
 
       {vehicles.length > 0 && (
@@ -382,6 +338,10 @@ const RetroactiveTaxInvoiceContent = forwardRef((_props, ref) => {
           onUpdateField={updateVehicleField}
           onCheckDuplicate={handleCheckDuplicate}
           allSelected={allSelected}
+          onApplyAll={handleApplyAll}
+          onApplySelected={handleApplySelected}
+          someSelected={someSelected}
+          selectedCount={vehicles.filter((v) => v.selected).length}
         />
       )}
 
