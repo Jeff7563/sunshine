@@ -53,9 +53,9 @@ const SizeSetup = () => {
       remark: form.remark,
       is_active: form.is_active,
     }),
-    validate: (form) => (!form.size_cc ? "????????????? (????)" : null),
-    deleteConfirmText: "??????????????????????????????",
-    entityLabel: "???????????????",
+    validate: (form) => (!form.size_cc ? "กรุณาระบุขนาดเครื่องยนต์ (CC)" : null),
+    deleteConfirmText: "คุณต้องการลบข้อมูลนี้หรือไม่?",
+    entityLabel: "ขนาดเครื่องยนต์ (CC)",
   });
 
   const { data: sizeRows } = usePdProductSize();
@@ -79,16 +79,16 @@ const SizeSetup = () => {
       width: "30%",
     },
     {
-      header: "???? (????)",
+      header: "ขนาด (CC)",
       key: "size_cc",
     },
     {
-      header: "????????",
+      header: "หมายเหตุ",
       key: "remark",
       render: (item) => item.remark || "-",
     },
     {
-      header: "?????",
+      header: "สถานะ",
       align: "center",
       width: "150px",
       render: (item) => (
@@ -99,7 +99,7 @@ const SizeSetup = () => {
       ),
     },
     {
-      header: "??????",
+      header: "จัดการ",
       align: "center",
       width: "120px",
       render: (item) => (
@@ -114,28 +114,28 @@ const SizeSetup = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="??????????????? (????)"
-        subtitle="???????????????????????????????????????"
+        title="ตั้งค่าขนาดเครื่องยนต์ (CC)"
+        subtitle="จัดการข้อมูลขนาดเครื่องยนต์"
         icon={FaRulerCombined}
       />
 
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
-          title={editingId !== null ? "???????????" : "????????????????????"}
+          title={editingId !== null ? "แก้ไขข้อมูล" : "เพิ่มข้อมูลใหม่"}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
-              label="???? (????)"
-              placeholder="???? 125"
+              label="ขนาด (CC)"
+              placeholder="เช่น 125"
               required
               value={formData.size_cc}
               onChange={(v) => updateField("size_cc", v as string)}
             />
             <div className="md:col-span-2">
               <FormInput
-                label="???????? / ???????????????????"
-                placeholder="???????????????????????..."
+                label="หมายเหตุ / เพิ่มเติม"
+                placeholder="ใส่ข้อมูลเพิ่มเติม..."
                 value={formData.remark}
                 type="textarea"
                 rows={2}
@@ -158,18 +158,18 @@ const SizeSetup = () => {
       )}
 
       <DashboardMainTable<SizeItem>
-        title="?????????????????????????"
-        subtitle="??????????????? (????)"
+        title="รายการข้อมูลขนาดเครื่องยนต์ทั้งหมด"
+        subtitle="ขนาดเครื่องยนต์ (CC)"
         icon={FaRulerCombined}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "???????????????????" : "???????????"}
+        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ยังไม่มีข้อมูล"}
         headerActions={
           <>
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
-              placeholder="????? Size ID, ???? (????), ????????..."
+              placeholder="ค้นหา Size ID, ขนาด (CC), หมายเหตุ..."
             />
             {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
           </>

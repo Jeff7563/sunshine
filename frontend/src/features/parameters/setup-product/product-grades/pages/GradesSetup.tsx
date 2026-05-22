@@ -53,9 +53,9 @@ const GradesSetup = () => {
       isActive: form.is_active,
       is_active: form.is_active,
     }),
-    validate: (form) => (!form.grade_name ? "?????????????????" : null),
-    deleteConfirmText: "????????????????????????????????????",
-    entityLabel: "??????????",
+    validate: (form) => (!form.grade_name ? "กรุณาระบุชื่อเกรด" : null),
+    deleteConfirmText: "คุณต้องการลบข้อมูลนี้หรือไม่?",
+    entityLabel: "เกรดสินค้า",
   });
 
   const { data: gradeRows } = usePdProductGrade();
@@ -79,26 +79,26 @@ const GradesSetup = () => {
       width: "25%",
     },
     {
-      header: "??????????????",
+      header: "ชื่อเกรด",
       key: "grade_name",
     },
     {
-      header: "??????????",
+      header: "รายละเอียด",
       key: "grade_description",
       render: (item) => item.grade_description || "-",
     },
     {
-      header: "?????",
+      header: "สถานะ",
       align: "center",
       width: "150px",
       render: (item) => (
         <span className={(item.is_active ?? item.isActive !== false) ? "text-green-600" : "text-red-600"}>
-          {(item.is_active ?? item.isActive !== false) ? "????" : "???"}
+          {(item.is_active ?? item.isActive !== false) ? "ใช้งาน" : "ไม่ใช้งาน"}
         </span>
       ),
     },
     {
-      header: "??????",
+      header: "จัดการ",
       align: "center",
       width: "120px",
       render: (item) => (
@@ -113,28 +113,28 @@ const GradesSetup = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="??????????"
-        subtitle="??????????????????????????????????"
+        title="เกรดสินค้า"
+        subtitle="จัดการข้อมูลเกรดสินค้า"
         icon={FaLayerGroup}
       />
 
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
-          title={editingId !== null ? "???????????" : "????????????????????"}
+          title={editingId !== null ? "แก้ไขข้อมูล" : "เพิ่มข้อมูลใหม่"}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
-              label="??????????????"
-              placeholder="???? ???? A"
+              label="ชื่อเกรด"
+              placeholder="เช่น A"
               required
               value={formData.grade_name}
               onChange={(v) => updateField("grade_name", v as string)}
             />
             <div className="md:col-span-2">
               <FormInput
-                label="?????????? / ????????"
-                placeholder="?????????????????????????????????????????????..."
+                label="รายละเอียด / หมายเหตุ"
+                placeholder="ใส่ข้อมูลเพิ่มเติมเกี่ยวกับเกรดสินค้า..."
                 value={formData.grade_description}
                 type="textarea"
                 rows={2}
@@ -157,18 +157,18 @@ const GradesSetup = () => {
       )}
 
       <DashboardMainTable<GradeItem>
-        title="?????????????????????????"
-        subtitle="??????????"
+        title="รายการข้อมูลเกรดสินค้าทั้งหมด"
+        subtitle="เกรดสินค้า"
         icon={FaLayerGroup}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "???????????????????" : "???????????"}
+        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ยังไม่มีข้อมูล"}
         headerActions={
           <>
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
-              placeholder="?????????????, ??????????..."
+              placeholder="ค้นหาชื่อเกรด, รายละเอียด..."
             />
             {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
           </>

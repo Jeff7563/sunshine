@@ -159,8 +159,8 @@ const ModelSetup = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="รายการข้อมูลที่บันทึกแล้ว"
-        subtitle="รุ่นสินค้าหลัก"
+        title="รุ่นสินค้าหลัก"
+        subtitle="จัดการข้อมูลรุ่นสินค้าหลัก"
         icon={FaSitemap}
       />
 
@@ -232,8 +232,8 @@ const ModelSetup = () => {
       )}
 
       <DashboardMainTable<any>
-        title="รายการข้อมูลที่บันทึกแล้ว"
-        subtitle="รุ่นสินค้าหลัก"
+        title="รายการรุ่นสินค้าหลักทั้งหมด"
+        subtitle="จัดการข้อมูลรุ่นสินค้าหลัก"
         icon={FaSitemap}
         columns={columns}
         data={pagination.pagedItems}
