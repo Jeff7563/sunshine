@@ -60,12 +60,12 @@ const ColorSetup = () => {
       key: "color_name",
     },
     {
-      header: "????????",
+      header: "หมายเหตุ",
       key: "remark",
       render: (item) => item.remark || "-",
     },
     {
-      header: "?????",
+      header: "สถานะ",
       align: "center",
       width: "150px",
       render: (item) => (
