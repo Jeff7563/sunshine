@@ -145,10 +145,8 @@ const VehicleEditChassisPage = () => {
             <StickyFormHeader
                title="แก้ไขหมายเลขตัวถัง"
                icon={TbReplace}
-               breadcrumbs={[{ label: 'Stock' }, { label: 'Extras' }, { label: 'Edit Chassis', active: true }]}
                onBack={() => globalThis.history.back()}
                onSave={handleSubmit}
-               onExit={() => globalThis.history.back()}
                onNew={handleNew}
                recorderName="แอดมินระบบ"
                recordDate="11 พ.ค. 2569 07:00"

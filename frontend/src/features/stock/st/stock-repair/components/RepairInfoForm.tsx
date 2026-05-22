@@ -1,5 +1,5 @@
 import { TbTools, TbUpload } from 'react-icons/tb';
-import { InputField, FormCard, FormSection, Button } from '@/components';
+import { InputField, FormCard, FormSection, Button, PageTitle } from '@/components';
 import { LookupInput } from '../../../components/FormElements';
 import type { StockRepairFormData, BranchItem, VehicleGrade } from '../types';
 
@@ -35,10 +35,17 @@ const RepairInfoForm = ({
   ];
 
   return (
-    <FormCard
-      title="บันทึกข้อมูลเอกสารรับซ่อมรถ"
-      icon={TbTools}
-      headerActions={
+    <div className="bg-transparent flex flex-col gap-6">
+      <section className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-2">
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="p-2.5 bg-orange-100 text-orange-600 rounded-xl">
+            <TbTools size={24} />
+          </div>
+          <div>
+            <PageTitle>บันทึกข้อมูลเอกสารรับซ่อมรถ</PageTitle>
+          </div>
+        </div>
+
         <div className="flex items-center gap-4">
           <input
             id="repair-excel-import"
@@ -58,8 +65,9 @@ const RepairInfoForm = ({
             </Button>
           )}
         </div>
-      }
-    >
+      </section>
+      
+      <div className={`space-y-10 pt-4 ${isReadOnly ? 'pointer-events-none' : ''}`}>
       <FormSection title="ข้อมูลงานซ่อมรถ" cols={3}>
         <InputField
           label="เลขที่ JOB (Auto-run)"
@@ -212,7 +220,8 @@ const RepairInfoForm = ({
           </div>
         </div>
       </FormSection>
-    </FormCard>
+      </div>
+    </div>
   );
 };
 

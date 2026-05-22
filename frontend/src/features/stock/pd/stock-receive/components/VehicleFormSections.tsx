@@ -2,7 +2,7 @@ import type { Dispatch, SetStateAction } from 'react';
 import { FaPlus } from 'react-icons/fa6';
 import { TbInfoCircle } from 'react-icons/tb';
 import { FormInput, LookupInput, FormSelect } from '@/features/stock/components/FormElements';
-import { InputField, Button } from '@/components';
+import { InputField, Button, PageTitle } from '@/components';
 import type { ReceiveVehicleFormData } from '../types';
 
 const currentYear = new Date().getFullYear();
@@ -53,24 +53,22 @@ const VehicleFormSections = ({
   else if (engineStatus === 'duplicate-sold') engineClass = '!border-amber-400 focus:!ring-amber-400/20';
 
   return (
-    <div className="bg-white rounded-[2.5rem] p-10 border border-gray-100 mt-6 relative overflow-hidden transition-all group/container shadow-xl shadow-gray-200/40">
-      <div className="absolute top-0 right-0 w-80 h-80 bg-brand-50 rounded-full blur-[100px] opacity-20 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
-
-      <div className="flex items-center gap-5 mb-12 border-b border-gray-50 pb-8 relative z-10">
-        <div className="p-3.5 bg-brand-50 text-brand-500 rounded-2xl border border-brand-100 shadow-inner">
-          <TbInfoCircle size={28} />
+    <div className="mt-4 relative transition-all group/container">
+      <div className="flex items-center gap-3 mb-6 relative z-10">
+        <div className="p-2.5 bg-orange-100 text-orange-600 rounded-xl">
+          <TbInfoCircle size={24} />
         </div>
         <div>
-          <h4 className="text-2xl font-bold text-gray-800 tracking-tight">
+          <PageTitle>
             {editingVehicleId ? 'แก้ไขรายละเอียดรายการรถยนต์' : 'บันทึกรายละเอียดรถเข้าสต็อก'}
-          </h4>
+          </PageTitle>
         </div>
       </div>
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-x-10 gap-y-8 relative z-10">
 
         {/* Section 1: Identification */}
-        <div className="space-y-6 bg-slate-50/30 p-8 rounded-[2rem] border border-slate-100/50">
+        <div className="space-y-6">
           {/* ── เลขตัวถัง + inline status ── */}
           <div className="space-y-1">
             <FormInput
@@ -135,7 +133,7 @@ const VehicleFormSections = ({
         </div>
 
         {/* Section 2: Specs */}
-        <div className="space-y-6 bg-slate-50/30 p-8 rounded-[2rem] border border-slate-100/50">
+        <div className="space-y-6">
           <div className="grid grid-cols-2 gap-4">
             <LookupInput
               label="ยี่ห้อรถ"
@@ -186,7 +184,7 @@ const VehicleFormSections = ({
         </div>
 
         {/* Section 3: Finance & Logistics */}
-        <div className="space-y-6 bg-slate-50/30 p-8 rounded-[2rem] border border-slate-100/50">
+        <div className="space-y-6">
           <div className="grid grid-cols-2 gap-4">
             <FormInput
               label="เลขไมล์"
@@ -265,17 +263,17 @@ const VehicleFormSections = ({
 
         {/* Remark Section (Full Width) */}
         <div className="lg:col-span-3 pt-6 border-t border-gray-50 group/remark">
-          <div className="flex flex-col gap-4">
-            <div className="flex items-center gap-2">
-              <TbInfoCircle className="text-slate-400" size={18} />
-              <label htmlFor="remark" className="text-base font-semibold text-slate-400 uppercase tracking-widest">หมายเหตุรายละเอียดเพิ่มเติม</label>
+          <div className="flex flex-col gap-1.5">
+            <div className="flex items-center gap-1.5">
+              <TbInfoCircle className="text-gray-400" size={16} />
+              <label htmlFor="remark" className="text-sm font-bold text-gray-700 cursor-pointer">หมายเหตุรายละเอียดเพิ่มเติม</label>
             </div>
             <textarea
               id="remark"
               rows={3}
               value={vehicleForm.remark}
               onChange={(e) => setVehicleForm(p => ({ ...p, remark: e.target.value }))}
-              className="w-full px-8 py-6 rounded-[2.5rem] border border-slate-100 text-base font-semibold text-slate-800 outline-none bg-slate-50/20 shadow-inner focus:border-brand-500 focus:bg-white transition-all resize-none hover:bg-white hover:border-slate-200"
+              className="w-full px-4 py-3 rounded-xl border border-gray-200 text-sm font-semibold text-gray-800 outline-none bg-white shadow-sm focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all resize-none hover:border-orange-500"
               placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับตัวรถ (เช่น รอยขีดข่วน, อุปกรณ์เสริม)..."
             />
           </div>

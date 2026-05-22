@@ -94,7 +94,7 @@ const CostInformationForm = ({
 
   return (
     <div className="bg-transparent flex flex-col gap-6">
-      <div className="relative z-10 space-y-8 bg-white rounded-[2.5rem] p-10 border border-gray-100 shadow-xl shadow-gray-200/30">
+      <div className="relative z-10 space-y-8">
         {/* Section 1: ข้อมูลเอกสารหลัก */}
         <FormSection title="ข้อมูลเอกสารหลัก" showDivider={false} cols={3}>
             <FormField label="เลขที่ต้นทุน">

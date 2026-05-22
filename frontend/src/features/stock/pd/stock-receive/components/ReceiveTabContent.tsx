@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { TbBuildingWarehouse, TbFileSpreadsheet, TbX, TbInfoCircle, TbFolder, TbCalendar, TbFileImport } from 'react-icons/tb';
-import { FormCard, FormSection, FormField, Button } from '@/components';
+import { FormCard, FormSection, FormField, Button, PageTitle } from '@/components';
 import type { StockReceiveFormData, ReceiveVehicleItem } from '../types';
 
 type BranchOption = { id: number; branch_code?: string; branch_name: string; is_active?: boolean; };
@@ -210,7 +210,7 @@ const ReceiveTabContent = ({
                 <TbBuildingWarehouse size={24} />
               </div>
               <div>
-                <h2 className="text-2xl font-black text-gray-900 tracking-tight">บันทึกข้อมูลเอกสารรับสินค้า</h2>
+                <PageTitle>บันทึกข้อมูลเอกสารรับสินค้า</PageTitle>
               </div>
             </div>
 

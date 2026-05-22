@@ -61,8 +61,34 @@ const RetroactiveTaxInvoiceContent = forwardRef((_props, ref) => {
   const [searchType, setSearchType] = useState<'receive_id' | 'chassis_no'>('receive_id');
   const [searchValue, setSearchValue] = useState('');
   const [isLookupOpen, setIsLookupOpen] = useState(false);
-  const [receiveDoc, setReceiveDoc] = useState<ReceiveDocument | null>(null);
-  const [vehicles, setVehicles] = useState<InvoiceVehicle[]>([]);
+  const [receiveDoc, setReceiveDoc] = useState<ReceiveDocument | null>({
+    id: 1,
+    receive_id: 'RC-202605-001',
+    receive_date: '2026-05-22',
+    invoice_issuer_name: 'บจก. เอพี ฮอนด้า'
+  });
+  const [vehicles, setVehicles] = useState<InvoiceVehicle[]>([
+    {
+      id: 1,
+      chassis_no: 'MLHJA123456789',
+      model_name: 'WAVE 110i',
+      invoice_no: '',
+      invoice_date: '',
+      invoice_issuer_name: 'บจก. เอพี ฮอนด้า',
+      selected: false,
+      isSold: false
+    },
+    {
+      id: 2,
+      chassis_no: 'MLHJA987654321',
+      model_name: 'PCX 160',
+      invoice_no: '',
+      invoice_date: '',
+      invoice_issuer_name: 'บจก. เอพี ฮอนด้า',
+      selected: false,
+      isSold: false
+    }
+  ]);
 
   const [batchForm, setBatchForm] = useState({
     invoice_no: '',
@@ -292,36 +318,41 @@ const RetroactiveTaxInvoiceContent = forwardRef((_props, ref) => {
       />
 
       {receiveDoc && (
-        <section className="bg-blue-50/30 border border-blue-100 rounded-2xl p-5">
-           <div className="flex items-center gap-2 mb-4">
-             <TbReceipt className="text-blue-500" />
-             <h4 className="text-sm font-semibold text-blue-900 uppercase tracking-wide">ข้อมูลการรับเข้าที่เลือก</h4>
-           </div>
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <section className="mt-8 transition-all group/container">
+          <div className="flex items-center gap-3 mb-6 relative z-10">
+            <div className="p-2.5 bg-orange-100 text-orange-600 rounded-xl">
+              <TbReceipt size={24} />
+            </div>
             <div>
-              <label className={`${labelCls} text-blue-600`}>
-                <TbHash className="inline w-3 h-3 mr-0.5" />
+              <h3 className="text-xl font-bold text-gray-800 tracking-tight">ข้อมูลการรับเข้าที่เลือก</h3>
+              <p className="text-sm font-semibold text-gray-500 mt-0.5">รายละเอียดเอกสารตั้งต้น</p>
+            </div>
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 relative z-10">
+            <div>
+              <label className={`${labelCls} text-gray-600`}>
+                <TbHash className="inline w-3.5 h-3.5 mr-1" />
                 เลขที่รับเข้า
               </label>
-              <div className={`${readonlyCls} border-blue-200 bg-blue-50 text-blue-800 `}>
+              <div className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-600 text-sm font-semibold flex items-center min-h-[42px]">
                 {receiveDoc.receive_id}
               </div>
             </div>
             <div>
-              <label className={`${labelCls} text-blue-600`}>
-                <TbCalendar className="inline w-3 h-3 mr-0.5" />
+              <label className={`${labelCls} text-gray-600`}>
+                <TbCalendar className="inline w-3.5 h-3.5 mr-1" />
                 วันที่รับรถเข้าระบบ
               </label>
-              <div className={`${readonlyCls} border-blue-200 bg-blue-50 text-blue-800`}>
+              <div className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-600 text-sm font-semibold flex items-center min-h-[42px]">
                 {receiveDoc.receive_date}
               </div>
             </div>
             <div>
-              <label className={`${labelCls} text-blue-600`}>
-                <TbUser className="inline w-3 h-3 mr-0.5" />
+              <label className={`${labelCls} text-gray-600`}>
+                <TbUser className="inline w-3.5 h-3.5 mr-1" />
                 ผู้ออกใบกำกับ (ค่าเดิมจากเจ้าหนี้)
               </label>
-              <div className={`${readonlyCls} border-blue-200 bg-blue-50 text-blue-800`}>
+              <div className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-600 text-sm font-semibold flex items-center min-h-[42px]">
                 {receiveDoc.invoice_issuer_name || '-'}
               </div>
             </div>

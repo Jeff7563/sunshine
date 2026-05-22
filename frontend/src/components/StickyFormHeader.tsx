@@ -15,12 +15,6 @@ import { TbArrowLeft, TbDeviceFloppy, TbPlus, TbSearch, TbUserCircle, TbCalendar
 import PageHeader from './PageHeader';
 import { BodyText } from './Typography';
 
-interface BreadcrumbItem {
-  label: string;
-  active?: boolean;
-  onClick?: () => void;
-}
-
 interface StickyFormHeaderProps {
   title: string;
   icon: IconType;
