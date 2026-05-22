@@ -24,10 +24,8 @@ interface BreadcrumbItem {
 interface StickyFormHeaderProps {
   title: string;
   icon: IconType;
-  breadcrumbs: BreadcrumbItem[];
   onBack: () => void;
   onSave?: () => void;
-  onExit?: () => void;
   onNew?: () => void;
   onInquiry?: () => void;
   onVoid?: () => void;
@@ -73,7 +71,7 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
           onClick={(e) => {
             e.preventDefault();
             e.stopPropagation();
-            if (onBack) onBack(); else window.history.back();
+            if (onBack) onBack(); else globalThis.window.history.back();
           }}
           className="w-8 h-8 flex items-center justify-center border border-gray-200 rounded-lg hover:bg-gray-100 text-gray-500 hover:text-gray-700 transition-all shrink-0 cursor-pointer"
           title="กลับ"

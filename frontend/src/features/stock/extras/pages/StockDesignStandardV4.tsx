@@ -424,14 +424,10 @@ return (
               filePath="src/components/StickyFormHeader.tsx"
               description="ใช้สำหรับการทำหน้าจอบันทึกข้อมูลแบบฟอร์ม เพื่อแสดงหัวข้อฟอร์มแบบตรึงติดขอบบน พร้อมปุ่ม ย้อนกลับ / บันทึกข้อมูล / เริ่มรายการใหม่"
               preview={
-                <div className="border border-gray-100 rounded-xl overflow-hidden bg-white shadow-sm p-1.5 text-left w-full">
+                <div className="w-full bg-gray-50/50 p-4 rounded-xl relative">
                   <StickyFormHeader
                     title="ฟอร์มบันทึกรายการโอนย้ายรถยนต์"
                     icon={TbTools}
-                    breadcrumbs={[
-                      { label: 'สต๊อกสินค้า' },
-                      { label: 'รายการโอนย้าย', active: true },
-                    ]}
                     onBack={() => Alert.info('กดย้อนกลับ', 'ระบบพร้อมย้อนกลับไปหน้าก่อนหน้า')}
                     recorderName="คุณ ณัฐภัทร ใจกว้าง"
                     recordDate="19/05/2026 16:24"
@@ -446,10 +442,6 @@ import { TbTools } from 'react-icons/tb';
 <StickyFormHeader
   title="ฟอร์มบันทึกรายการโอนย้ายรถยนต์"
   icon={TbTools}
-  breadcrumbs={[
-    { label: 'สต๊อกสินค้า' },
-    { label: 'รายการโอนย้าย', active: true },
-  ]}
   recorderName="คุณ ณัฐภัทร ใจกว้าง"
   recordDate="19/05/2026 16:24"
   onSave={handleSave}
