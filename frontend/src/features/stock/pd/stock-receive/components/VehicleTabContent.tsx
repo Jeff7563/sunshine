@@ -71,8 +71,8 @@ const VehicleTabContent = ({
         <VehicleListTable
           vehicleList={vehicleList}
           editingVehicleId={editingVehicleId}
-          onEditVehicle={!isReadOnly ? onEditVehicle : () => { }}
-          onDeleteVehicle={!isReadOnly ? onDeleteVehicle : () => { }}
+          onEditVehicle={isReadOnly ? () => { } : onEditVehicle}
+          onDeleteVehicle={isReadOnly ? () => { } : onDeleteVehicle}
           isReadOnly={isReadOnly}
           defaultCondition={receiveCondition}
         />

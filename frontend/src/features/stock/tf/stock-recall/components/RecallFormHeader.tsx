@@ -38,9 +38,9 @@ const RecallFormHeader = ({
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8 relative z-10">
             {/* Recall No */}
             <div className="space-y-3 group/field">
-              <label className="text-base font-semibold text-slate-500 uppercase ml-1 tracking-tight">
+              <span className="text-base font-semibold text-slate-500 uppercase ml-1 tracking-tight block">
                 เลขที่เรียกกลับ <span className="text-orange-500">*</span>
-              </label>
+              </span>
               <div className="w-full px-6 py-4 rounded-[1.5rem] border border-slate-100 bg-slate-50/50 text-lg font-semibold text-slate-900 flex items-center gap-3 transition-all group-hover/field:border-orange-200">
                 <span className="w-2 h-2 bg-orange-400 rounded-full animate-pulse" />
                 {form.recall_no || 'AUTO GENERATED'}
@@ -49,8 +49,9 @@ const RecallFormHeader = ({
 
             {/* Recall Date */}
             <div className="space-y-3 group/field">
-              <label className="text-base font-semibold text-slate-500 uppercase ml-1 tracking-tight">วันที่เรียกเก็บ</label>
+              <label htmlFor="recall_date" className="text-base font-semibold text-slate-500 uppercase ml-1 tracking-tight">วันที่เรียกเก็บ</label>
               <input
+                id="recall_date"
                 type="date"
                 value={form.recall_date}
                 onChange={e => setForm(p => ({ ...p, recall_date: e.target.value }))}
@@ -61,7 +62,7 @@ const RecallFormHeader = ({
 
             {/* From Branch */}
             <div className="md:col-span-2 space-y-3 group/field">
-              <label className="text-base font-semibold text-slate-500 uppercase ml-1 tracking-tight">สาขาที่รถอยู่ (ต้นทาง)</label>
+              <span className="text-base font-semibold text-slate-500 uppercase ml-1 tracking-tight block">สาขาที่รถอยู่ (ต้นทาง)</span>
               <div className="flex group/lookup">
                 <input
                   readOnly
@@ -87,9 +88,10 @@ const RecallFormHeader = ({
             <div className="md:col-span-2 space-y-3 group/field">
               <div className="flex items-center gap-2 ml-1">
                 <TbChecklist className="text-orange-500" size={18} />
-                <label className="text-base font-semibold text-slate-500 uppercase tracking-tight">หมายเหตุเพิ่มเติม</label>
+                <label htmlFor="remark" className="text-base font-semibold text-slate-500 uppercase tracking-tight">หมายเหตุเพิ่มเติม</label>
               </div>
               <textarea
+                id="remark"
                 value={form.remark}
                 onChange={e => setForm(p => ({ ...p, remark: e.target.value }))}
                 disabled={isReadOnly}
@@ -114,7 +116,7 @@ const RecallFormHeader = ({
 
           <div className="space-y-6 relative z-10">
             <div className="space-y-3 group/field">
-              <label className="text-sm font-semibold text-slate-400 uppercase ml-1 tracking-widest">พนักงานผู้ทำรายการ</label>
+              <span className="text-sm font-semibold text-slate-400 uppercase ml-1 tracking-widest block">พนักงานผู้ทำรายการ</span>
               <div className="flex group/lookup">
                 <input
                   readOnly

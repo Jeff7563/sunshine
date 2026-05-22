@@ -11,7 +11,7 @@
 
 import React, { useState, useEffect } from 'react';
 import { IconType } from 'react-icons';
-import { ActionType } from './types';
+
 import { Pagination, Button, SearchBar } from './';
 import { TbAlertCircle, TbCalendar, TbX, TbChevronDown, TbArrowUp, TbArrowDown, TbSelector, TbSearch } from 'react-icons/tb';
 
@@ -28,7 +28,7 @@ export interface ColumnDefinition<T> {
 }
 
 // ─── Date Filter ──────────────────────────────────────────────────────────────
-export type DateFilterMode = 'range' | 'lt' | 'gt';
+export type DateFilterMode = 'all' | 'range' | 'lt' | 'gt';
 
 export interface DateFilterValue {
   mode: DateFilterMode;
@@ -51,7 +51,7 @@ export interface DashboardMainTableProps<T> {
   subtitle?: string;
   icon: IconType;
   headerActions?: React.ReactNode;
-  allowedActions?: ActionType[];
+
 
   // Date filter (optional — เปิดใช้เมื่อต้องการ)
   dateFilter?: DateFilterConfig;
@@ -175,11 +175,11 @@ const DateFilterSidebar: React.FC<{
         {/* Inputs */}
         <div className="space-y-3">
           <div>
-            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 block">จากวันที่</label>
+            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 block">จากวันที่</span>
             <FormattedDateInput value={from} onChange={setFrom} placeholder="วว/ดด/ปปปป" />
           </div>
           <div>
-            <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 block">ถึงวันที่</label>
+            <span className="text-xs font-semibold text-gray-500 uppercase tracking-wide mb-1 block">ถึงวันที่</span>
             <FormattedDateInput value={to} onChange={setTo} placeholder="วว/ดด/ปปปป" />
           </div>
         </div>
@@ -223,7 +223,7 @@ const getFilterLabel = (val: DateFilterValue): string | null => {
 };
 
 // ─── Main Component ───────────────────────────────────────────────────────────
-const DashboardMainTable = <T extends { id?: number | string }>({
+function DashboardMainTable<T extends { id?: number | string }>({
   title,
   subtitle,
   icon,
@@ -242,7 +242,7 @@ const DashboardMainTable = <T extends { id?: number | string }>({
   error = null,
   rowClassName,
   getRowStyle,
-}: DashboardMainTableProps<T>) => {
+}: Readonly<DashboardMainTableProps<T>>) {
   const Icon = icon;
   const [showDatePicker, setShowDatePicker] = useState(false);
   const [sortKey, setSortKey] = useState<string | null>(null);
@@ -275,7 +275,7 @@ const DashboardMainTable = <T extends { id?: number | string }>({
       // Check if values are numeric
       const aNum = Number(aVal);
       const bNum = Number(bVal);
-      if (!isNaN(aNum) && !isNaN(bNum) && aVal !== '' && bVal !== '') {
+      if (!Number.isNaN(aNum) && !Number.isNaN(bNum) && aVal !== '' && bVal !== '') {
         return sortDirection === 'asc' ? aNum - bNum : bNum - aNum;
       }
 
@@ -350,24 +350,21 @@ const DashboardMainTable = <T extends { id?: number | string }>({
                 className={`
                   h-10 flex items-center gap-2 px-4 rounded-xl text-sm font-semibold
                   border transition-all shadow-sm
-                  ${activeDateLabel
-                    ? 'bg-orange-500 text-white border-orange-500 hover:bg-orange-600'
-                    : isWhiteHeader
-                      ? 'bg-white text-gray-500 border-gray-200 hover:border-gray-300 hover:text-gray-700'
-                      : 'bg-white/10 text-gray-300 border-white/20 hover:bg-white/20'
-                  }
+                  ${activeDateLabel ? 'bg-orange-500 text-white border-orange-500 hover:bg-orange-600' : ''}
+                  ${(!activeDateLabel && isWhiteHeader) ? 'bg-white text-gray-500 border-gray-200 hover:border-gray-300 hover:text-gray-700' : ''}
+                  ${(!activeDateLabel && !isWhiteHeader) ? 'bg-white/10 text-gray-300 border-white/20 hover:bg-white/20' : ''}
                 `}
               >
                 <TbCalendar size={15} />
                 <span>{activeDateLabel ?? (dateFilter.label ?? 'กรองวันที่')}</span>
                 {activeDateLabel ? (
-                  <span
-                    role="button"
+                  <button
+                    type="button"
                     onClick={(e) => { e.stopPropagation(); dateFilter.onChange({ mode: 'range', from: '', to: '' }); }}
                     className="ml-1 hover:text-white/70"
                   >
                     <TbX size={12} />
-                  </span>
+                  </button>
                 ) : (
                   <TbChevronDown size={12} />
                 )}
@@ -402,29 +399,31 @@ const DashboardMainTable = <T extends { id?: number | string }>({
 
                     return (
                       <th
-                        key={idx}
+                        key={col.key ? String(col.key) : 'col-head-' + idx}
                         onClick={() => isSortable && handleSort(col.key as string)}
                         className={`
                           px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide
                           border-r border-gray-200 last:border-r-0 group
                           ${isSortable ? 'cursor-pointer select-none hover:bg-gray-100/70 hover:text-gray-700 transition-colors' : ''}
                           ${col.headerClassName || ''}
-                          ${col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''}
+                          ${col.align === 'center' ? 'text-center' : ''}
+                          ${col.align === 'right' ? 'text-right' : ''}
                         `}
                         style={{ width: col.width }}
                       >
                         <div className={`flex items-center gap-1.5
-                          ${col.align === 'center' ? 'justify-center' : col.align === 'right' ? 'justify-end' : 'justify-start'}
+                          ${col.align === 'center' ? 'justify-center' : ''}
+                          ${col.align === 'right' ? 'justify-end' : ''}
+                          ${(!col.align || col.align === 'left') ? 'justify-start' : ''}
                         `}>
                           <span>{col.header}</span>
                           {isSortable && (
                             <span className="shrink-0">
                               {isCurrentSort ? (
-                                sortDirection === 'asc' ? (
-                                  <TbArrowUp className="text-orange-500" size={14} />
-                                ) : (
-                                  <TbArrowDown className="text-orange-500" size={14} />
-                                )
+                                <>
+                                  {sortDirection === 'asc' && <TbArrowUp className="text-orange-500" size={14} />}
+                                  {sortDirection === 'desc' && <TbArrowDown className="text-orange-500" size={14} />}
+                                </>
                               ) : (
                                 <TbSelector className="text-gray-300 group-hover:text-gray-400 transition-colors" size={14} />
                               )}
@@ -437,28 +436,31 @@ const DashboardMainTable = <T extends { id?: number | string }>({
                 </tr>
               </thead>
               <tbody>
-                {loading ? (
-                  // Loading rows
-                  Array.from({ length: 5 }).map((_, i) => (
-                    <tr key={i} className="border-b border-gray-100">
-                      {columns.map((_, ci) => (
-                        <td key={ci} className="px-4 py-3 border-r border-gray-100 last:border-r-0">
-                          <div className="h-4 bg-gray-100 rounded animate-pulse" style={{ width: ci === 0 ? '60%' : '80%' }} />
+                {(() => {
+                  if (loading) {
+                    return Array.from({ length: 5 }).map((_, i) => (
+                      <tr key={'loading-row-' + i} className="border-b border-gray-100">
+                        {columns.map((_, ci) => (
+                          <td key={'loading-col-' + i + '-' + ci} className="px-4 py-3 border-r border-gray-100 last:border-r-0">
+                            <div className="h-4 bg-gray-100 rounded animate-pulse" style={{ width: ci === 0 ? '60%' : '80%' }} />
+                          </td>
+                        ))}
+                      </tr>
+                    ));
+                  }
+                  if (data.length === 0) {
+                    return (
+                      <tr>
+                        <td
+                          colSpan={columns.length}
+                          className="px-6 py-16 text-center text-gray-400 text-sm"
+                        >
+                          {emptyMessage}
                         </td>
-                      ))}
-                    </tr>
-                  ))
-                ) : data.length === 0 ? (
-                  <tr>
-                    <td
-                      colSpan={columns.length}
-                      className="px-6 py-16 text-center text-gray-400 text-sm"
-                    >
-                      {emptyMessage}
-                    </td>
-                  </tr>
-                ) : (
-                  sortedData.map((item, rowIdx) => {
+                      </tr>
+                    );
+                  }
+                  return sortedData.map((item, rowIdx) => {
                     const customClass = rowClassName?.(item) || getRowStyle?.(item) || '';
                     const isCancelled = (item as any).status === 'cancelled'
                       || (item as any).current_status === 'C'
@@ -482,12 +484,13 @@ const DashboardMainTable = <T extends { id?: number | string }>({
 
                           return (
                             <td
-                              key={colIdx}
+                              key={col.key ? String(col.key) : 'col-body-' + colIdx}
                               className={`
                                 px-4 py-3.5 text-sm text-gray-700
                                 border-r border-gray-100 last:border-r-0
                                 ${col.className || ''}
-                                ${col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''}
+                                ${col.align === 'center' ? 'text-center' : ''}
+                                ${col.align === 'right' ? 'text-right' : ''}
                                 ${hasCancelBar ? 'relative pl-6' : ''}
                               `}
                             >
@@ -495,18 +498,15 @@ const DashboardMainTable = <T extends { id?: number | string }>({
                               {hasCancelBar && (
                                 <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-red-400 rounded-r" />
                               )}
-                              {col.render
-                                ? col.render(item, rowIdx)
-                                : col.key
-                                  ? (item as any)[col.key]
-                                  : null}
+                              {col.render?.(item, rowIdx)}
+                              {!col.render && col.key && (item as any)[col.key]}
                             </td>
                           );
                         })}
                       </tr>
                     );
-                  })
-                )}
+                  });
+                })()}
               </tbody>
             </table>
           </div>

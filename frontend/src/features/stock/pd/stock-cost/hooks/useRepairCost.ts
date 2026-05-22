@@ -49,20 +49,20 @@ export const useRepairCost = () => {
   }, [items]);
 
   const updateItem = useCallback((id: number, data: RepairCostFormData, partList: Omit<RepairPartItem, 'id'>[]) => {
-    setItems(prev => prev.map(item => {
-      if (item.id !== id) return item;
-      const partsWithId: RepairPartItem[] = partList.map((p, idx) => ({ ...p, id: idx + 1 }));
-      const goodsValue = partsWithId.reduce((sum, item) => sum + (item.unit_cost * item.quantity), 0);
-      const vatAmount = partsWithId.reduce((sum, item) => sum + item.item_vat, 0);
-      return { 
+    const partsWithId: RepairPartItem[] = partList.map((p, idx) => ({ ...p, id: idx + 1 }));
+    const goodsValue = partsWithId.reduce((sum, item) => sum + (item.unit_cost * item.quantity), 0);
+    const vatAmount = partsWithId.reduce((sum, item) => sum + item.item_vat, 0);
+
+    setItems(prev => prev.map(item => 
+      item.id !== id ? item : { 
         ...item, 
         ...data, 
         items: partsWithId,
         goods_value: goodsValue,
         vat_amount: vatAmount,
         net_total: goodsValue + vatAmount
-      };
-    }));
+      }
+    ));
   }, []);
 
   const deleteItem = useCallback((id: number) => {

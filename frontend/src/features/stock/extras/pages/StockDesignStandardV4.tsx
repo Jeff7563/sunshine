@@ -47,8 +47,7 @@ import {
   FormSection,
   FormField,
   Button,
-  FeatureCard,
-  InquiryButton
+  FeatureCard
 } from '@/components';
 
 import { DateFilterValue } from '@/components/DashboardMainTable';

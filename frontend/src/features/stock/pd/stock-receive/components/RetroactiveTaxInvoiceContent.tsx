@@ -48,7 +48,7 @@ const RetroactiveTaxInvoiceContent = forwardRef((_props, ref) => {
         setSearchValue('');
         fetchItems();
       } catch (err) {
-        // Error handled by hook
+        console.error('Update invoices failed', err);
       }
     }
   }));
@@ -81,7 +81,7 @@ const RetroactiveTaxInvoiceContent = forwardRef((_props, ref) => {
     let filteredVehicles = found.vehicles;
     if (currentMode === 'add') {
       // If the header itself is missing the invoice number, allow all vehicles in the list to be filled/synced
-      const isHeaderEmpty = !found.invoice_no || !found.invoice_no.trim();
+      const isHeaderEmpty = !found.invoice_no?.trim();
       if (!isHeaderEmpty) {
         filteredVehicles = found.vehicles.filter((v: ReceiveVehicleItem) => !v.tax_invoice_no);
       }

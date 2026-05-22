@@ -1,6 +1,6 @@
 import { TbFolder, TbCalendar } from 'react-icons/tb';
 import { FormSection, FormField } from '@/components';
-import React, { useState } from 'react';
+import React from 'react';
 import type { StockCostFormData } from '../types';
 
 interface CostInformationFormProps {
@@ -13,10 +13,51 @@ interface CostInformationFormProps {
   setEmployeeModalOpen: () => void;
   setCreditorModalOpen: () => void;
   dueDate: string;
-  editingId?: number | null;
-  userName: string;
   isReadOnly?: boolean;
+  editingId?: number | null;
+  userName?: string;
 }
+
+const DateInput = ({ value, onChange, disabled, placeholder = "วว/ดด/ปปปป", formatDisplayDate }: any) => {
+  const inputRef = React.useRef<HTMLInputElement>(null);
+
+  const handleClick = () => {
+    if (!disabled && inputRef.current) {
+      try {
+        if ('showPicker' in inputRef.current) {
+          (inputRef.current as any).showPicker();
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+  };
+
+  return (
+    <div className="relative">
+      <input
+        type="text"
+        value={formatDisplayDate(value)}
+        readOnly
+        onClick={handleClick}
+        disabled={disabled}
+        placeholder={placeholder}
+        className="w-full px-4 py-2.5 pr-10 rounded-xl border border-gray-200 hover:border-orange-500 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-semibold bg-white cursor-pointer"
+      />
+      <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
+        <TbCalendar size={18} />
+      </div>
+      <input
+        ref={inputRef}
+        type="date"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="absolute top-1/2 left-1/2 opacity-0 w-0 h-0 pointer-events-none"
+        tabIndex={-1}
+      />
+    </div>
+  );
+};
 
 const CostInformationForm = ({
   formData,
@@ -51,47 +92,6 @@ const CostInformationForm = ({
     }
   };
 
-  const DateInput = ({ value, onChange, disabled, placeholder = "วว/ดด/ปปปป" }: any) => {
-    const inputRef = React.useRef<HTMLInputElement>(null);
-
-    const handleClick = () => {
-      if (!disabled && inputRef.current) {
-        try {
-          if ('showPicker' in inputRef.current) {
-            (inputRef.current as any).showPicker();
-          }
-        } catch (e) {
-          // fallback if showPicker fails
-        }
-      }
-    };
-
-    return (
-      <div className="relative">
-        <input
-          type="text"
-          value={formatDisplayDate(value)}
-          readOnly
-          onClick={handleClick}
-          disabled={disabled}
-          placeholder={placeholder}
-          className="w-full px-4 py-2.5 pr-10 rounded-xl border border-gray-200 hover:border-orange-500 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-semibold bg-white cursor-pointer"
-        />
-        <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
-          <TbCalendar size={18} />
-        </div>
-        <input
-          ref={inputRef}
-          type="date"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="absolute top-1/2 left-1/2 opacity-0 w-0 h-0 pointer-events-none"
-          tabIndex={-1}
-        />
-      </div>
-    );
-  };
-
   return (
     <div className="bg-transparent flex flex-col gap-6">
       <div className="relative z-10 space-y-8 bg-white rounded-[2.5rem] p-10 border border-gray-100 shadow-xl shadow-gray-200/30">
@@ -111,6 +111,7 @@ const CostInformationForm = ({
                 value={formData.record_date || ''}
                 onChange={(val: string) => setFormData(p => ({ ...p, record_date: val }))}
                 disabled={isReadOnly}
+                formatDisplayDate={formatDisplayDate}
               />
             </FormField>
 
@@ -170,6 +171,7 @@ const CostInformationForm = ({
                 value={formData.delivery_date || ''}
                 onChange={(val: string) => setFormData(p => ({ ...p, delivery_date: val }))}
                 disabled={isReadOnly}
+                formatDisplayDate={formatDisplayDate}
               />
             </FormField>
 
@@ -240,7 +242,7 @@ const CostInformationForm = ({
                 type="text"
                 inputMode="numeric"
                 value={formData.credit_days || 0}
-                onChange={(e) => setFormData(p => ({ ...p, credit_days: Number(e.target.value.replace(/[^0-9]/g, '')) }))}
+                onChange={(e) => setFormData(p => ({ ...p, credit_days: Number(e.target.value.replace(/\D/g, '')) }))}
                 disabled={isReadOnly || formData.payment_type === 1}
                 className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-semibold bg-white"
               />
@@ -312,6 +314,7 @@ const CostInformationForm = ({
                 value={formData.tax_invoice_date || ''}
                 onChange={(val: string) => setFormData(p => ({ ...p, tax_invoice_date: val }))}
                 disabled={isReadOnly}
+                formatDisplayDate={formatDisplayDate}
               />
             </FormField>
 
@@ -320,6 +323,7 @@ const CostInformationForm = ({
                 value={formData.tax_received_date || ''}
                 onChange={(val: string) => setFormData(p => ({ ...p, tax_received_date: val }))}
                 disabled={isReadOnly}
+                formatDisplayDate={formatDisplayDate}
               />
             </FormField>
 

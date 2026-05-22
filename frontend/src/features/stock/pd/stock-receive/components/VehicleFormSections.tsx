@@ -22,8 +22,7 @@ type Props = {
   vehicleForm: ReceiveVehicleFormData;
   setVehicleForm: Dispatch<SetStateAction<ReceiveVehicleFormData>>;
   editingVehicleId: number | null;
-  inputClass: string;
-  productTypes: string[];
+
   onOpenBrandModal: () => void;
   onOpenModelModal: () => void;
   onOpenColorModal: () => void;
@@ -44,6 +43,14 @@ const VehicleFormSections = ({
   onAddVehicle, onCancelEditVehicle, onChassisBlur, chassisStatus,
   onEngineBlur, engineStatus,
 }: Props) => {
+
+  let chassisClass = 'text-brand-600';
+  if (chassisStatus === 'duplicate-unsold') chassisClass = '!border-red-400 focus:!ring-red-400/20';
+  else if (chassisStatus === 'duplicate-sold') chassisClass = '!border-amber-400 focus:!ring-amber-400/20';
+
+  let engineClass = 'text-brand-600';
+  if (engineStatus === 'duplicate-unsold') engineClass = '!border-red-400 focus:!ring-red-400/20';
+  else if (engineStatus === 'duplicate-sold') engineClass = '!border-amber-400 focus:!ring-amber-400/20';
 
   return (
     <div className="bg-white rounded-[2.5rem] p-10 border border-gray-100 mt-6 relative overflow-hidden transition-all group/container shadow-xl shadow-gray-200/40">
@@ -73,12 +80,7 @@ const VehicleFormSections = ({
               onBlur={onChassisBlur}
               placeholder="ระบุเลขตัวถัง..."
               required
-              className={`uppercase tracking-widest font-bold !bg-white ${chassisStatus === 'duplicate-unsold'
-                ? '!border-red-400 focus:!ring-red-400/20'
-                : chassisStatus === 'duplicate-sold'
-                  ? '!border-amber-400 focus:!ring-amber-400/20'
-                  : 'text-brand-600'
-                }`}
+              className={`uppercase tracking-widest font-bold !bg-white ${chassisClass}`}
             />
             {chassisStatus === 'duplicate-unsold' && (
               <div className="flex items-center gap-2 text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2 animate-in fade-in duration-200">
@@ -101,12 +103,7 @@ const VehicleFormSections = ({
               onBlur={onEngineBlur}
               placeholder="ระบุเลขเครื่อง..."
               required
-              className={`uppercase tracking-widest font-bold !bg-white ${engineStatus === 'duplicate-unsold'
-                ? '!border-red-400 focus:!ring-red-400/20'
-                : engineStatus === 'duplicate-sold'
-                  ? '!border-amber-400 focus:!ring-amber-400/20'
-                  : 'text-brand-600'
-                }`}
+              className={`uppercase tracking-widest font-bold !bg-white ${engineClass}`}
             />
             {engineStatus === 'duplicate-unsold' && (
               <div className="flex items-center gap-2 text-red-600 bg-red-50 border border-red-200 rounded-xl px-3 py-2 animate-in fade-in duration-200">
@@ -151,7 +148,7 @@ const VehicleFormSections = ({
               label="ขนาด (CC)"
               inputMode="numeric"
               value={vehicleForm.engine_size || ''}
-              onChange={(e) => setVehicleForm(p => ({ ...p, engine_size: Number(e.target.value.replace(/[^0-9]/g, '')) }))}
+              onChange={(e) => setVehicleForm(p => ({ ...p, engine_size: Number(e.target.value.replace(/\D/g, '')) }))}
               className="text-right tabular-nums !bg-white font-semibold"
               placeholder="0 CC"
             />
@@ -195,7 +192,7 @@ const VehicleFormSections = ({
               label="เลขไมล์"
               inputMode="numeric"
               value={vehicleForm.mileage || ''}
-              onChange={(e) => setVehicleForm(p => ({ ...p, mileage: Number(e.target.value.replace(/[^0-9]/g, '')) }))}
+              onChange={(e) => setVehicleForm(p => ({ ...p, mileage: Number(e.target.value.replace(/\D/g, '')) }))}
               className="text-right tabular-nums !bg-white font-semibold"
               placeholder="0 KM"
             />
@@ -239,7 +236,7 @@ const VehicleFormSections = ({
 
           {condition === 'รถมือสอง' && (
             <div className="space-y-3">
-              <label className="text-base font-semibold text-slate-500 uppercase tracking-widest ml-1">การประเมินสภาพ (Grade)</label>
+              <span className="text-base font-semibold text-slate-500 uppercase tracking-widest ml-1 block">การประเมินสภาพ (Grade)</span>
               <div className="grid grid-cols-2 gap-4">
                 <div className="relative">
                   <span className="absolute left-4 top-1/2 -translate-y-1/2 text-base font-semibold text-slate-400 uppercase tracking-tight pointer-events-none z-10">IN</span>
@@ -271,9 +268,10 @@ const VehicleFormSections = ({
           <div className="flex flex-col gap-4">
             <div className="flex items-center gap-2">
               <TbInfoCircle className="text-slate-400" size={18} />
-              <label className="text-base font-semibold text-slate-400 uppercase tracking-widest">หมายเหตุรายละเอียดเพิ่มเติม</label>
+              <label htmlFor="remark" className="text-base font-semibold text-slate-400 uppercase tracking-widest">หมายเหตุรายละเอียดเพิ่มเติม</label>
             </div>
             <textarea
+              id="remark"
               rows={3}
               value={vehicleForm.remark}
               onChange={(e) => setVehicleForm(p => ({ ...p, remark: e.target.value }))}

@@ -24,23 +24,72 @@ type Props = {
   creditorOptions: CreditorOption[];
   onOpenBranchModal: () => void;
   onOpenWarehouseModal: () => void;
-  onCancel: () => void;
-  onNext: () => void;
   errors: ReceiveFormErrors;
   onOpenCreditorModal: () => void;
   onClearError: (field: keyof ReceiveFormErrors) => void;
   onImportExcel: (items: ReceiveVehicleItem[], fileInfo: ImportedFileInfo) => void;
   onCancelImport: () => void;
   importedFile: ImportedFileInfo | null;
-  userName: string;
-  inputClass?: string;
-  labelClass?: string;
-  /** รายการทั้งหมดในระบบ — ใช้ตรวจ invoice_no ซ้ำ */
   existingItems?: { id: number; invoice_no?: string; ref_id?: string; }[];
-  /** id ที่กำลังแก้ไข — ยกเว้น ตอนตรวจซ้ำ */
   editingItemId?: number | null;
   isReadOnly?: boolean;
 };
+
+// ── Helper & DateInput ──
+const formatDisplayDate = (dateStr: string) => {
+  if (!dateStr || dateStr === '-') return '';
+  try {
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+    return dateStr;
+  } catch {
+    return dateStr;
+  }
+};
+
+const DateInput = ({ value, onChange, disabled, placeholder = "วว/ดด/ปปปป", hasError = false }: any) => {
+  const inputRef = React.useRef<HTMLInputElement>(null);
+
+  const handleClick = () => {
+    if (!disabled && inputRef.current) {
+      try {
+        if ('showPicker' in inputRef.current) {
+          (inputRef.current as any).showPicker();
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+  };
+
+  return (
+    <div className="relative">
+      <input
+        type="text"
+        value={formatDisplayDate(value)}
+        readOnly
+        onClick={handleClick}
+        disabled={disabled}
+        placeholder={placeholder}
+        className={`w-full px-4 py-2.5 pr-10 rounded-xl border ${hasError ? 'border-red-300 bg-red-50 focus:border-red-500 focus:ring-red-500/10' : 'border-gray-200 hover:border-orange-500 focus:border-orange-500 focus:ring-orange-500/10'} focus:ring-4 outline-none transition-all text-xs font-semibold bg-white cursor-pointer`}
+      />
+      <div className={`absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none ${hasError ? 'text-red-400' : 'text-gray-400'}`}>
+        <TbCalendar size={18} />
+      </div>
+      <input
+        ref={inputRef}
+        type="date"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="absolute top-1/2 left-1/2 opacity-0 w-0 h-0 pointer-events-none"
+        tabIndex={-1}
+      />
+    </div>
+  );
+};
+
 
 const sourceOptions = [
   { value: '', label: '-- โปรดเลือกประเภท --' },
@@ -58,59 +107,6 @@ const ReceiveTabContent = ({
   existingItems = [], editingItemId,
   isReadOnly = false,
 }: Props) => {
-
-  // ── Helper & DateInput ──
-  const formatDisplayDate = (dateStr: string) => {
-    if (!dateStr || dateStr === '-') return '';
-    try {
-      const parts = dateStr.split('-');
-      if (parts.length === 3) {
-        return `${parts[2]}/${parts[1]}/${parts[0]}`;
-      }
-      return dateStr;
-    } catch {
-      return dateStr;
-    }
-  };
-
-  const DateInput = ({ value, onChange, disabled, placeholder = "วว/ดด/ปปปป", hasError = false }: any) => {
-    const inputRef = React.useRef<HTMLInputElement>(null);
-
-    const handleClick = () => {
-      if (!disabled && inputRef.current) {
-        try {
-          if ('showPicker' in inputRef.current) {
-            (inputRef.current as any).showPicker();
-          }
-        } catch (e) {}
-      }
-    };
-
-    return (
-      <div className="relative">
-        <input
-          type="text"
-          value={formatDisplayDate(value)}
-          readOnly
-          onClick={handleClick}
-          disabled={disabled}
-          placeholder={placeholder}
-          className={`w-full px-4 py-2.5 pr-10 rounded-xl border ${hasError ? 'border-red-300 bg-red-50 focus:border-red-500 focus:ring-red-500/10' : 'border-gray-200 hover:border-orange-500 focus:border-orange-500 focus:ring-orange-500/10'} focus:ring-4 outline-none transition-all text-xs font-semibold bg-white cursor-pointer`}
-        />
-        <div className={`absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none ${hasError ? 'text-red-400' : 'text-gray-400'}`}>
-          <TbCalendar size={18} />
-        </div>
-        <input
-          ref={inputRef}
-          type="date"
-          value={value}
-          onChange={(e) => onChange(e.target.value)}
-          className="absolute top-1/2 left-1/2 opacity-0 w-0 h-0 pointer-events-none"
-          tabIndex={-1}
-        />
-      </div>
-    );
-  };
 
   // ── ตรวจสอบว่ากรอก Header ครบพอจะ Import ได้ยัง ──
   const isHeaderReady = formData.branch_id !== 0 && !!(formData.source_from || '').trim();
@@ -134,7 +130,12 @@ const ReceiveTabContent = ({
       i.id !== (editingItemId ?? -1) &&
       (i.invoice_no || '').trim().toLowerCase() === inv.toLowerCase()
     );
-    setInvoiceDuplicate(match ? (match.ref_id ? `${match.invoice_no ?? ''} (ในใบรับ ${match.ref_id})` : (match.invoice_no ?? null)) : null);
+    let duplicateMsg: string | null = null;
+    if (match) {
+      if (match.ref_id) duplicateMsg = `${match.invoice_no ?? ''} (ในใบรับ ${match.ref_id})`;
+      else duplicateMsg = match.invoice_no ?? null;
+    }
+    setInvoiceDuplicate(duplicateMsg);
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -154,6 +155,17 @@ const ReceiveTabContent = ({
   const hasCreditorMatch = !(formData.supplier_id || '').trim() || creditorOptions.some(
     (c) => (c.supplier_id || '').toLowerCase() === (formData.supplier_id || '').trim().toLowerCase()
   );
+
+  const currentBranch = activeBranches.find((b) => b.id === formData.branch_id);
+  const branchValue = currentBranch ? `[${currentBranch.branch_code}] ${currentBranch.branch_name}` : '';
+
+  const currentWarehouse = activeWarehouses.find((w) => w.id === formData.warehouse_id);
+  const warehouseValue = currentWarehouse ? `[${currentWarehouse.warehouse_code}] ${currentWarehouse.warehouse_name}` : '';
+
+  let supplierValue = '';
+  if (formData.supplier_id) {
+    supplierValue = formData.creditor_name ? `[${formData.supplier_id}] ${formData.creditor_name}` : formData.supplier_id;
+  }
 
   return (
     <div className="bg-transparent flex flex-col gap-6">
@@ -268,7 +280,7 @@ const ReceiveTabContent = ({
                 <input
                   type="text"
                   readOnly
-                  value={activeBranches.find((b) => b.id === formData.branch_id) ? `[${activeBranches.find((b) => b.id === formData.branch_id)?.branch_code}] ${activeBranches.find((b) => b.id === formData.branch_id)?.branch_name}` : ''}
+                  value={branchValue}
                   placeholder="เลือกสาขาที่รับรถ..."
                   onClick={onOpenBranchModal}
                   className="w-full px-4 py-2.5 text-xs font-semibold outline-none cursor-pointer bg-white"
@@ -289,9 +301,9 @@ const ReceiveTabContent = ({
                   type="text"
                   readOnly
                   disabled={formData.branch_id === 0}
-                  value={activeWarehouses.find((w) => w.id === formData.warehouse_id) ? `[${activeWarehouses.find((w) => w.id === formData.warehouse_id)?.warehouse_code}] ${activeWarehouses.find((w) => w.id === formData.warehouse_id)?.warehouse_name}` : ''}
+                  value={warehouseValue}
                   placeholder="เลือกคลังสินค้า..."
-                  onClick={formData.branch_id !== 0 ? onOpenWarehouseModal : undefined}
+                  onClick={formData.branch_id === 0 ? undefined : onOpenWarehouseModal}
                   className={`w-full px-4 py-2.5 text-xs font-semibold outline-none bg-white ${formData.branch_id === 0 ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
                 />
                 <button
@@ -320,11 +332,11 @@ const ReceiveTabContent = ({
               </select>
             </FormField>
 
-            <FormField label="รหัสเจ้าหนี้ / ผู้จำหน่าย" error={!hasCreditorMatch ? '⚠️ ไม่พบข้อมูลเจ้าหนี้' : undefined}>
+            <FormField label="รหัสเจ้าหนี้ / ผู้จำหน่าย" error={hasCreditorMatch ? undefined : '⚠️ ไม่พบข้อมูลเจ้าหนี้'}>
               <div className="flex rounded-xl overflow-hidden border border-gray-200 focus-within:border-orange-500 transition-all bg-white shadow-sm">
                 <input
                   type="text"
-                  value={formData.supplier_id ? (formData.creditor_name ? `[${formData.supplier_id}] ${formData.creditor_name}` : formData.supplier_id) : ''}
+                  value={supplierValue}
                   placeholder="ค้นหารหัสเจ้าหนี้..."
                   onChange={(e) => {
                     const code = e.target.value;

@@ -1,4 +1,4 @@
-import { TbReceiptTax, TbTools, TbUserCircle, TbUpload } from 'react-icons/tb';
+import { TbTools, TbUpload } from 'react-icons/tb';
 import { InputField, FormCard, FormSection, Button } from '@/components';
 import { LookupInput } from '../../../components/FormElements';
 import type { StockRepairFormData, BranchItem, VehicleGrade } from '../types';
@@ -90,7 +90,7 @@ const RepairInfoForm = ({
           label="สาขาที่รับงาน *"
           value={branches.find((b: BranchItem) => b.branch_id === formData.branch_id)?.branch_name ?? ''}
           onClick={() => !isReadOnly && setBranchModalOpen(true)}
-          readOnly={isReadOnly}
+          disabled={isReadOnly}
           required
           placeholder="เลือกสาขาที่รับงาน..."
         />
@@ -100,7 +100,7 @@ const RepairInfoForm = ({
           value={formData.chassis_no}
           onChange={e => setFormData({ ...formData, chassis_no: e.target.value.toUpperCase() })}
           onClick={() => !isReadOnly && setChassisModalOpen(true)}
-          readOnly={isReadOnly}
+          disabled={isReadOnly}
           required
           placeholder="กรอกหรือเลือกเลขตัวถัง..."
         />
@@ -181,14 +181,14 @@ const RepairInfoForm = ({
           label="ผู้บันทึก"
           value={formData.staff_id ? (formData.staff_name ? `[${formData.staff_id}] ${formData.staff_name}` : formData.staff_id) : ''}
           onClick={() => !isReadOnly && setStaffModalOpen(true)}
-          readOnly={isReadOnly}
+          disabled={isReadOnly}
           placeholder="เลือกผู้บันทึก..."
         />
         <LookupInput
           label="ช่างประจำงาน"
           value={formData.mechanic_id ? (formData.mechanic_name ? `[${formData.mechanic_id}] ${formData.mechanic_name}` : formData.mechanic_id) : ''}
           onClick={() => !isReadOnly && setMechanicModalOpen(true)}
-          readOnly={isReadOnly}
+          disabled={isReadOnly}
           placeholder="เลือกช่างประจำงาน..."
         />
         

@@ -23,7 +23,7 @@ const PurchaseTaxReportView = ({ filters, data, onBack, branchName }: PurchaseTa
   const totalAmount = data.reduce((sum, item) => sum + (Number(item.total_amount_inc_tax) || 0), 0);
 
   const handlePrint = () => {
-    window.print();
+    globalThis.print();
   };
 
   const handleExportExcel = async () => {
@@ -42,6 +42,7 @@ const PurchaseTaxReportView = ({ filters, data, onBack, branchName }: PurchaseTa
       }));
       exportRawToExcel(exportData, `รายงานภาษีซื้อ_${filters.date_from}_to_${filters.date_to}.xlsx`);
     } catch (error) {
+      console.error(error);
       alert('ไม่สามารถส่งออกไฟล์ Excel ได้');
     }
   };

@@ -10,7 +10,8 @@ import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
  * จัดการข้อมูลต้นทุนรถมอเตอร์ไซค์ เชื่อมต่อกับ API Service
  */
 export const useStockCost = () => {
-  const { account } = useAuth()!;
+  const auth = useAuth();
+  const account = auth ? auth.account : null;
   
   // 📑 Main State
   const [items, setItems] = useState<StockCostItem[]>([]);

@@ -39,7 +39,7 @@ const RepairHistoryPage = () => {
       try {
         const data = event.target?.result;
         if (!data) return;
-        const workbook = XLSX.read(data, { type: 'binary' });
+        const workbook = XLSX.read(data, { type: 'array' });
         const firstSheetName = workbook.SheetNames[0];
         if (!firstSheetName) return;
         const sheet = workbook.Sheets[firstSheetName];
@@ -49,20 +49,21 @@ const RepairHistoryPage = () => {
         const promises = json.map((row, index) => {
           const subtotal = Number(row.cost) || 0;
           return addItem({
-            record_no: '', job_no: (row.job_no || `IMP-${Date.now()}-${index}`) as string,
-            record_date: (new Date().toISOString().split('T')[0]) as string, branch_id: 1, chassis_no: (row.chassis_no || '') as string,
-            brand: (row.brand || '') as string, model_name: (row.model || '') as string, model_desc: (row.model || '') as string, sub_model: '', color: '', license_plate: '', type_code: '', engine_size: '', condition: 'รถใหม่',
+            record_no: '', job_no: String(row.job_no || `IMP-${Date.now()}-${index}`),
+            record_date: new Date().toISOString().split('T')[0], branch_id: 1, chassis_no: String(row.chassis_no || ''),
+            brand: String(row.brand || ''), model_name: String(row.model || ''), model_desc: String(row.model || ''), sub_model: '', color: '', license_plate: '', type_code: '', engine_size: '', condition: 'รถใหม่',
             staff_id: 'SYSTEM', mechanic_id: 'M001', vat_rate: 7, current_status: 'pending', created_by: 'SYSTEM', created_date: new Date().toISOString()
           }, [{ item_name: 'นำเข้าจาก Excel', quantity: 1, unit_cost: subtotal, item_vat: subtotal * 0.07, total_inc_vat: subtotal * 1.07 }]);
         });
         Promise.all(promises).then(() => {
           Alert.success(`นำเข้า ${json.length} รายการ`);
-        }).catch(() => {
+        }).catch((error) => {
+          console.error(error);
           Alert.error('ข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้ทั้งหมด');
         });
-      } catch (error) { Alert.error('ข้อผิดพลาด', 'รูปแบบไฟล์ไม่ถูกต้อง'); }
+      } catch (error) { console.error(error); Alert.error('ข้อผิดพลาด', 'รูปแบบไฟล์ไม่ถูกต้อง'); }
     };
-    reader.readAsBinaryString(file);
+    reader.readAsArrayBuffer(file);
     e.target.value = '';
   };
 

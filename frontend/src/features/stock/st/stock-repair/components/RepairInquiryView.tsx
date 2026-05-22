@@ -5,7 +5,7 @@ import {
   FaListUl
 } from 'react-icons/fa6';
 import { TbHistory, TbSearch, TbFileDescription, TbTools, TbUserCircle, TbReceiptTax } from 'react-icons/tb';
-import { DashboardMainTable, FormTable, LookupModal, SummaryCard, PageTitle, SectionTitle } from '@/components';
+import { DashboardMainTable, LookupModal, SummaryCard, PageTitle, SectionTitle } from '@/components';
 import { Alert } from '@/utils/sweetalert';
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
 import { useStockRepair } from '../hooks/useStockRepair';
@@ -56,6 +56,105 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
     fileInputRef.current?.click();
   };
 
+  const performSearch = (q: string) => {
+    setIsSearching(false);
+
+    // ลองหาใน Vehicle Master (useVehicleMaster)
+    const foundInMaster = vehicles.find(v =>
+      v.chassis_no.toUpperCase() === q || v.contract_no?.toUpperCase() === q
+    );
+
+    // ลองหาในประวัติงานซ่อม (ข้อมูลที่นายเพิ่งคีย์เข้า)
+    const foundInHistory = allRepairItems.find(v =>
+      v.chassis_no.toUpperCase() === q
+    );
+
+    // ถ้าไม่มีในระบบจริงๆ ให้บังคับโชว์ Mock Data
+    const shouldShowMock = !foundInMaster && !foundInHistory;
+
+    if (foundInMaster || foundInHistory || shouldShowMock) {
+      setHasResult(true);
+
+      if (foundInMaster) {
+        setVehicleInfo(foundInMaster);
+      } else if (foundInHistory) {
+        // ถ้าเจอในประวัติงานซ่อมแต่ไม่มีใน Master ให้สร้างข้อมูลรถจำลองจากใบงานซ่อม
+        setVehicleInfo({
+          id: foundInHistory.id,
+          chassis_no: foundInHistory.chassis_no,
+          brand_name: foundInHistory.brand || '-',
+          model_name: foundInHistory.model_name || foundInHistory.model_desc || '-',
+          color_name: foundInHistory.color || '-',
+          engine_no: '-',
+          license_plate: foundInHistory.license_plate || '-',
+          warehouse_name: '-',
+          aging_days: 0,
+          stock_status: 'Repairing',
+          condition: foundInHistory.condition || '-',
+          status_date: foundInHistory.record_date,
+          warehouse_id: 'N/A'
+        });
+      }
+
+      // ดึงประวัติงานซ่อมทั้งหมดของรถคันนี้ (เฉพาะที่ยังไม่ยกเลิก)
+      let historyForThisCar = allRepairItems.filter(item =>
+        item.chassis_no.toUpperCase() === q && item.current_status !== 'cancelled'
+      ).map(item => ({
+        id: item.id,
+        job_no: item.job_no,
+        record_date: item.record_date,
+        branch_id: String(item.branch_id),
+        chassis_no: item.chassis_no,
+        cost_net: (item.repair_items || []).reduce((s, l) => s + (l.quantity * l.unit_cost), 0),
+        tax_amount: (item.repair_items || []).reduce((s, l) => s + (l.quantity * l.unit_cost), 0) * (item.vat_rate / 100),
+        total_amount: (item.repair_items || []).reduce((s, l) => s + (l.quantity * l.unit_cost), 0) * (1 + (item.vat_rate / 100)),
+        created_by: item.created_by || 'Admin',
+        mechanic_id: item.mechanic_id || '-',
+        cancelled_by: item.cancelled_by || '-',
+        repair_items: item.repair_items // เก็บรายการอะไหล่ไว้โชว์ใน Modal
+      }));
+
+      // --- เพิ่ม Mock Data เผื่อไว้ให้ดู UI เวลาระบบโล่งๆ ---
+      if (historyForThisCar.length === 0) {
+        historyForThisCar = [
+          {
+            id: 9991, job_no: 'REP-2605-001', record_date: '2026-05-10', branch_id: 'HQ', chassis_no: q,
+            cost_net: 1200, tax_amount: 84, total_amount: 1284,
+            created_by: 'ADMIN', mechanic_id: 'ช่างสมคิด', cancelled_by: '-',
+            repair_items: [
+              { item_name: 'เปลี่ยนน้ำมันเครื่องสังเคราะห์แท้', quantity: 1, unit_cost: 200, item_vat: 14, total_inc_vat: 214 },
+              { item_name: 'ชุดโซ่สเตอร์', quantity: 1, unit_cost: 1000, item_vat: 70, total_inc_vat: 1070 }
+            ] as any
+          },
+          {
+            id: 9992, job_no: 'REP-2605-002', record_date: '2026-05-15', branch_id: 'HQ', chassis_no: q,
+            cost_net: 500, tax_amount: 35, total_amount: 535,
+            created_by: 'ADMIN', mechanic_id: 'ช่างสมชาย', cancelled_by: '-',
+            repair_items: [
+              { item_name: 'หัวเทียน', quantity: 1, unit_cost: 500, item_vat: 35, total_inc_vat: 535 }
+            ] as any
+          }
+        ];
+        setVehicleInfo({
+          id: 999, chassis_no: q, brand_name: 'HONDA', model_name: 'WAVE 110i', color_name: 'แดง-ดำ', engine_no: '-', license_plate: '1กข 1234 กทม', warehouse_name: '-', aging_days: 0, stock_status: 'Repairing', condition: 'ปกติ', status_date: '2026-05-15', warehouse_id: 'N/A', contract_no: 'C-690501-001', tax_id: 'TAX-001'
+        });
+        setHasResult(true);
+      }
+
+      setRepairHistory(historyForThisCar);
+
+      if (historyForThisCar.length > 0) {
+        Alert.toast(`พบประวัติการซ่อม ${historyForThisCar.length} รายการ`, 'success');
+      } else {
+        Alert.toast('พบข้อมูลรถ แต่ยังไม่มีประวัติการซ่อม', 'info');
+      }
+
+    } else {
+      setHasResult(false);
+      Alert.error('ไม่พบข้อมูล', `ไม่พบหมายเลขตัวถัง [${q}] ในระบบ`);
+    }
+  };
+
   const handleSearch = (value?: string) => {
     const q = (value || searchValue).toUpperCase();
     if (!q) {
@@ -66,107 +165,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
     }
 
     setIsSearching(true);
-    // 1. ค้นหาจาก Vehicle Master (useVehicleMaster) ก่อน
-    // 2. ถ้าไม่เจอ ให้ค้นหาจากประวัติงานซ่อมที่บันทึกไว้ (allRepairItems)
-
-    setTimeout(() => {
-      setIsSearching(false);
-
-      // ลองหาใน Vehicle Master (useVehicleMaster)
-      const foundInMaster = vehicles.find(v =>
-        v.chassis_no.toUpperCase() === q || v.contract_no?.toUpperCase() === q
-      );
-
-      // ลองหาในประวัติงานซ่อม (ข้อมูลที่นายเพิ่งคีย์เข้า)
-      const foundInHistory = allRepairItems.find(v =>
-        v.chassis_no.toUpperCase() === q
-      );
-
-      // ถ้าไม่มีในระบบจริงๆ ให้บังคับโชว์ Mock Data
-      const shouldShowMock = !foundInMaster && !foundInHistory;
-
-      if (foundInMaster || foundInHistory || shouldShowMock) {
-        setHasResult(true);
-
-        if (foundInMaster) {
-          setVehicleInfo(foundInMaster);
-        } else if (foundInHistory) {
-          // ถ้าเจอในประวัติงานซ่อมแต่ไม่มีใน Master ให้สร้างข้อมูลรถจำลองจากใบงานซ่อม
-          setVehicleInfo({
-            id: foundInHistory.id,
-            chassis_no: foundInHistory.chassis_no,
-            brand_name: foundInHistory.brand || '-',
-            model_name: foundInHistory.model_name || foundInHistory.model_desc || '-',
-            color_name: foundInHistory.color || '-',
-            engine_no: '-',
-            license_plate: foundInHistory.license_plate || '-',
-            warehouse_name: '-',
-            aging_days: 0,
-            stock_status: 'Repairing',
-            condition: foundInHistory.condition || '-',
-            status_date: foundInHistory.record_date,
-            warehouse_id: 'N/A'
-          });
-        }
-
-        // ดึงประวัติงานซ่อมทั้งหมดของรถคันนี้ (เฉพาะที่ยังไม่ยกเลิก)
-        let historyForThisCar = allRepairItems.filter(item =>
-          item.chassis_no.toUpperCase() === q && item.current_status !== 'cancelled'
-        ).map(item => ({
-          id: item.id,
-          job_no: item.job_no,
-          record_date: item.record_date,
-          branch_id: String(item.branch_id),
-          chassis_no: item.chassis_no,
-          cost_net: (item.repair_items || []).reduce((s, l) => s + (l.quantity * l.unit_cost), 0),
-          tax_amount: (item.repair_items || []).reduce((s, l) => s + (l.quantity * l.unit_cost), 0) * (item.vat_rate / 100),
-          total_amount: (item.repair_items || []).reduce((s, l) => s + (l.quantity * l.unit_cost), 0) * (1 + (item.vat_rate / 100)),
-          created_by: item.created_by || 'Admin',
-          mechanic_id: item.mechanic_id || '-',
-          cancelled_by: item.cancelled_by || '-',
-          repair_items: item.repair_items // เก็บรายการอะไหล่ไว้โชว์ใน Modal
-        }));
-
-        // --- เพิ่ม Mock Data เผื่อไว้ให้ดู UI เวลาระบบโล่งๆ ---
-        if (historyForThisCar.length === 0) {
-          historyForThisCar = [
-            {
-              id: 9991, job_no: 'REP-2605-001', record_date: '2026-05-10', branch_id: 'HQ', chassis_no: q,
-              cost_net: 1200, tax_amount: 84, total_amount: 1284,
-              created_by: 'ADMIN', mechanic_id: 'ช่างสมคิด', cancelled_by: '-',
-              repair_items: [
-                { item_name: 'เปลี่ยนน้ำมันเครื่องสังเคราะห์แท้', quantity: 1, unit_cost: 200, item_vat: 14, total_inc_vat: 214 },
-                { item_name: 'ชุดโซ่สเตอร์', quantity: 1, unit_cost: 1000, item_vat: 70, total_inc_vat: 1070 }
-              ] as any
-            },
-            {
-              id: 9992, job_no: 'REP-2605-002', record_date: '2026-05-15', branch_id: 'HQ', chassis_no: q,
-              cost_net: 500, tax_amount: 35, total_amount: 535,
-              created_by: 'ADMIN', mechanic_id: 'ช่างสมชาย', cancelled_by: '-',
-              repair_items: [
-                { item_name: 'หัวเทียน', quantity: 1, unit_cost: 500, item_vat: 35, total_inc_vat: 535 }
-              ] as any
-            }
-          ];
-          setVehicleInfo({
-            id: 999, chassis_no: q, brand_name: 'HONDA', model_name: 'WAVE 110i', color_name: 'แดง-ดำ', engine_no: '-', license_plate: '1กข 1234 กทม', warehouse_name: '-', aging_days: 0, stock_status: 'Repairing', condition: 'ปกติ', status_date: '2026-05-15', warehouse_id: 'N/A', contract_no: 'C-690501-001', tax_id: 'TAX-001'
-          });
-          setHasResult(true);
-        }
-
-        setRepairHistory(historyForThisCar);
-
-        if (historyForThisCar.length > 0) {
-          Alert.toast(`พบประวัติการซ่อม ${historyForThisCar.length} รายการ`, 'success');
-        } else {
-          Alert.toast('พบข้อมูลรถ แต่ยังไม่มีประวัติการซ่อม', 'info');
-        }
-
-      } else {
-        setHasResult(false);
-        Alert.error('ไม่พบข้อมูล', `ไม่พบหมายเลขตัวถัง [${q}] ในระบบ`);
-      }
-    }, 600);
+    setTimeout(() => performSearch(q), 600);
   };
 
   // Real-time search effect
@@ -203,6 +202,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
             }
             e.target.value = '';
           } catch (err) {
+            console.error(err);
             Alert.error('ไม่สามารถอ่านไฟล์ได้ กรุณาตรวจสอบรูปแบบไฟล์');
           }
         }}
@@ -421,12 +421,12 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                           { type: 'รับเข้า (Receive)', date: '12/03/2026', location: 'สาขาสำนักงานใหญ่ (HQ)', user: 'ADMIN', note: 'รับรถเข้าสต็อกใหม่' },
                           { type: 'จำหน่าย (Sale)', date: vehicleInfo.status === 'ขายแล้ว' ? '05/05/2026' : '-', location: vehicleInfo.status === 'ขายแล้ว' ? 'ลูกค้า (C-690501-001)' : '-', user: 'SALE001', note: 'ปิดการขาย' }
                         ].filter(i => i.date !== '-').map((item, idx) => (
-                          <tr key={idx} className="hover:bg-gray-50/50 transition-colors">
+                          <tr key={'history-' + item.type + '-' + idx} className="hover:bg-gray-50/50 transition-colors">
                             <td className="px-6 py-4 text-sm font-semibold text-gray-400 text-center border-r border-gray-200">{idx + 1}</td>
                             <td className="px-6 py-4 border-r border-gray-200">
                               <div className="flex items-center gap-3">
-                                <div className={`w-2 h-2 rounded-full ${item.type.includes('รับ') ? 'bg-emerald-500' : 'bg-blue-500'}`} />
-                                <span className={`text-sm font-semibold ${item.type.includes('รับ') ? 'text-emerald-600' : 'text-blue-600'}`}>{item.type}</span>
+                                <div className={'w-2 h-2 rounded-full ' + (item.type.includes('รับ') ? 'bg-emerald-500' : 'bg-blue-500')} />
+                                <span className={'text-sm font-semibold ' + (item.type.includes('รับ') ? 'text-emerald-600' : 'text-blue-600')}>{item.type}</span>
                               </div>
                             </td>
                             <td className="px-6 py-4 text-sm font-semibold text-gray-700 tabular-nums border-r border-gray-200">{item.date}</td>
@@ -467,14 +467,14 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
 
                     <div className="relative z-10 space-y-5">
                       <div className="space-y-2">
-                        <label className="text-xs font-semibold text-slate-400 uppercase tracking-widest">หมายเลขตัวถัง</label>
+                        <span className="text-xs font-semibold text-slate-400 uppercase tracking-widest block">หมายเลขตัวถัง</span>
                         <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-3.5 text-slate-200 font-semibold tracking-wider flex items-center shadow-inner">
                           {vehicleInfo.chassis_no}
                         </div>
                       </div>
                       {vehicleInfo.contract_no !== '-' && (
                         <div className="space-y-2">
-                          <label className="text-xs font-semibold text-slate-400 uppercase tracking-widest">เลขที่สัญญา</label>
+                          <span className="text-xs font-semibold text-slate-400 uppercase tracking-widest block">เลขที่สัญญา</span>
                           <div className="bg-orange-500/10 border border-orange-500/20 rounded-xl p-3.5 text-orange-400 font-semibold tracking-wider flex items-center shadow-inner">
                             {vehicleInfo.contract_no}
                           </div>
@@ -482,13 +482,13 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                       )}
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <label className="text-xs font-semibold text-slate-400 uppercase tracking-widest">ทะเบียนรถ</label>
+                          <span className="text-xs font-semibold text-slate-400 uppercase tracking-widest block">ทะเบียนรถ</span>
                           <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-3.5 text-slate-200 font-semibold flex items-center shadow-inner">
                             {vehicleInfo.license_plate}
                           </div>
                         </div>
                         <div className="space-y-2">
-                          <label className="text-xs font-semibold text-slate-400 uppercase tracking-widest">เลขภาษี</label>
+                          <span className="text-xs font-semibold text-slate-400 uppercase tracking-widest block">เลขภาษี</span>
                           <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-3.5 text-slate-200 font-semibold flex items-center shadow-inner">
                             {vehicleInfo.tax_id}
                           </div>
@@ -496,11 +496,11 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                       </div>
                       <div className="grid grid-cols-2 gap-4 pt-4 border-t border-slate-800 mt-2">
                         <div className="space-y-1">
-                          <label className="text-xs font-medium text-slate-500 uppercase tracking-widest block">วันที่รับเข้า</label>
+                          <span className="text-xs font-medium text-slate-500 uppercase tracking-widest block">วันที่รับเข้า</span>
                           <span className="text-sm font-semibold text-slate-300">12/03/2026</span>
                         </div>
                         <div className="space-y-1">
-                          <label className="text-xs font-medium text-slate-500 uppercase tracking-widest block">วันที่ขายออก</label>
+                          <span className="text-xs font-medium text-slate-500 uppercase tracking-widest block">วันที่ขายออก</span>
                           <span className="text-sm font-semibold text-slate-300">{vehicleInfo.status === 'ขายแล้ว' ? '05/05/2026' : '-'}</span>
                         </div>
                       </div>

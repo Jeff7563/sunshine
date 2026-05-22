@@ -21,7 +21,6 @@ import PurchaseTaxReportSetup from '../components/PurchaseTaxReportSetup';
 import PurchaseTaxReportView from '../components/PurchaseTaxReportView';
 import CostDashboard from '../components/CostDashboard';
 import type { PurchaseTaxReportFilter } from '../types';
-import type { Account } from '@/features/auth/types';
 import type { BranchItem } from '../../../types';
 
 const formatMetaDate = (dateStr?: string) => {
@@ -34,7 +33,7 @@ const formatMetaDate = (dateStr?: string) => {
 
 const StockCostPage = () => {
   const auth = useAuth();
-  const account = auth?.account as Account | null;
+  const account = auth?.account;
   const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
 
   const {
@@ -78,25 +77,26 @@ const StockCostPage = () => {
     }
   };
 
+  const checkDateMatch = (rDate: string, filter: DateFilterValue) => {
+    if (filter.mode === 'all') return true;
+    if (filter.mode === 'range') return (!filter.from || rDate >= filter.from) && (!filter.to || rDate <= filter.to);
+    if (filter.mode === 'lt') return (!filter.value || rDate < filter.value);
+    if (filter.mode === 'gt') return (!filter.value || rDate > filter.value);
+    return true;
+  };
+
   const filteredItems = useMemo(() => items.filter(item => {
-    const matchesSearch = item.cost_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.receive_ref_no.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.creditor_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.tax_invoice_no?.toLowerCase().includes(searchTerm.toLowerCase());
+    const sTerm = searchTerm.toLowerCase();
+    const matchesSearch = item.cost_code.toLowerCase().includes(sTerm) ||
+      item.receive_ref_no.toLowerCase().includes(sTerm) ||
+      item.creditor_name.toLowerCase().includes(sTerm) ||
+      item.tax_invoice_no?.toLowerCase().includes(sTerm);
       
     const matchesStatus = statusFilter === 'all' || item.status === statusFilter;
     
     let matchesDate = true;
     if (dateFilterVal.mode !== 'all' && item.record_date) {
-      const rDate = item.record_date.split('T')[0] ?? '';
-      if (dateFilterVal.mode === 'range') {
-        if (dateFilterVal.from) matchesDate = matchesDate && rDate >= dateFilterVal.from;
-        if (dateFilterVal.to) matchesDate = matchesDate && rDate <= dateFilterVal.to;
-      } else if (dateFilterVal.mode === 'lt') {
-        if (dateFilterVal.value) matchesDate = matchesDate && rDate < dateFilterVal.value;
-      } else if (dateFilterVal.mode === 'gt') {
-        if (dateFilterVal.value) matchesDate = matchesDate && rDate > dateFilterVal.value;
-      }
+      matchesDate = checkDateMatch(item.record_date.split('T')[0] ?? '', dateFilterVal);
     }
 
     return matchesSearch && matchesStatus && matchesDate;
@@ -115,13 +115,21 @@ const StockCostPage = () => {
 
   useEffect(() => {
     const handleNavClick = () => { setIsFormOpen(false); setReportView(false); setReportFilters(null); };
-    window.addEventListener('pathname-click', handleNavClick);
-    return () => window.removeEventListener('pathname-click', handleNavClick);
+    globalThis.addEventListener('pathname-click', handleNavClick);
+    return () => globalThis.removeEventListener('pathname-click', handleNavClick);
   }, [setIsFormOpen]);
 
   const savedItem = editingId ? items.find(i => i.id === editingId) : null;
   const isCancelled = savedItem ? savedItem.status === 'cancelled' : false;
-  const viewMode = (reportFilters && reportView) ? 'report_view' : (reportFilters && !reportView ? 'report_setup' : (isFormOpen ? 'cost' : 'dashboard'));
+  
+  let viewMode = 'dashboard';
+  if (reportFilters && reportView) viewMode = 'report_view';
+  else if (reportFilters && !reportView) viewMode = 'report_setup';
+  else if (isFormOpen) viewMode = 'cost';
+
+  const handleVehicleCostChange = (id: any, val: any) => {
+    setVehicleList(prev => prev.map(v => v.id === id ? { ...v, cost_price: val } : v));
+  };
 
   const renderContent = () => {
     switch (viewMode) {
@@ -178,7 +186,7 @@ const StockCostPage = () => {
                   dueDate={dueDate as string} editingId={editingId} userName={userName} isReadOnly={isCancelled} />
               ) : (
                 <CostVehicleForm vehicleList={vehicleList} vatRate={formData.vat_rate} isReadOnly={isCancelled}
-                  handleVehicleCostChange={(id, val) => setVehicleList(prev => prev.map(v => v.id === id ? { ...v, cost_price: val } : v))}
+                  handleVehicleCostChange={handleVehicleCostChange}
                   amountBeforeTaxValue={amountBeforeTaxValue} vatAmountValue={vatAmountValue} totalAmountIncTaxValue={totalAmountIncTaxValue} />
               )}
             </div>

@@ -97,9 +97,9 @@ const StockExtrasDashboard = () => {
                 <h3 className="text-xl font-semibold text-gray-800 tracking-tight px-1 uppercase">{category.title}</h3>
                 
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-                  {category.items.map((item, idx) => (
+                  {category.items.map((item) => (
                     <button
-                      key={idx}
+                      key={item.path}
                       onClick={() => navigate(item.path)}
                       className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all group shadow-sm flex flex-col gap-4 h-full"
                     >

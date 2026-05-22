@@ -37,7 +37,12 @@ const formatMetaDate = (dateStr?: string) => {
 const StockRepairPage = () => {
   const auth = useAuth();
   const account = auth?.account as AuthAccount | null;
-  const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
+  let userName = 'แอดมินระบบ';
+  if (account) {
+    userName = account.acc_fname
+      ? `${account.acc_fname} ${account.acc_lname}`
+      : (account.display_name || account.acc_user || 'User');
+  }
 
   const [statusFilter, setStatusFilter] = useState<'all' | 'recorded' | 'pending' | 'cancelled'>('all');
   const [dateFilterVal, setDateFilterVal] = useState<DateFilterValue>({ mode: 'range' });
@@ -138,6 +143,7 @@ const StockRepairPage = () => {
       }
       e.target.value = '';
     } catch (error) {
+      console.error(error);
       Alert.error('นำเข้าไม่สำเร็จ', 'กรุณาตรวจสอบรูปแบบไฟล์ Excel อีกครั้ง');
     }
   };

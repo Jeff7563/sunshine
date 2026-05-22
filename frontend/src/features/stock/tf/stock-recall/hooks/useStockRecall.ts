@@ -15,7 +15,8 @@ export const useStockRecall = () => {
   const [error, setError] = useState<string | null>(null);
 
   // ดึงข้อมูล User จาก Auth มาใช้ทำ Audit Log
-  const { account } = useAuth()!;
+  const auth = useAuth();
+  const { account } = auth || {};
   const currentUserName = account ? `${account.acc_fname} ${account.acc_lname}` : 'System User';
 
   /**

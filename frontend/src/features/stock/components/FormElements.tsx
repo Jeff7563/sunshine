@@ -24,7 +24,7 @@ const toDisplayDate = (val: string | number | readonly string[] | undefined): st
 // Custom date input that shows dd/mm/yyyy but keeps yyyy-mm-dd value
 export const DateInput: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = ({ className, onChange, value, readOnly, disabled, ...rest }) => {
   const hiddenRef = useRef<HTMLInputElement>(null);
-  const displayValue = toDisplayDate(value as string);
+  const displayValue = toDisplayDate(value);
 
   return (
     <div className="relative">
@@ -54,7 +54,7 @@ export const DateInput: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = 
       <input
         ref={hiddenRef}
         type="date"
-        value={value as string}
+        value={value}
         onChange={readOnly ? undefined : onChange}
         readOnly={readOnly}
         disabled={disabled}
@@ -88,11 +88,11 @@ export const FormInput: React.FC<FormInputProps> = ({
   };
 
   return (
-    <div className={`${isHorizontal ? 'flex items-center gap-4 group/field' : 'space-y-2'}`}>
-      <label className={`${isHorizontal ? `${labelWidth} shrink-0 text-right text-sm font-medium text-slate-600 leading-tight` : 'text-sm font-medium text-slate-500 ml-0.5'}`}>
+    <div className={isHorizontal ? 'flex items-center gap-4 group/field' : 'space-y-2'}>
+      <label className={isHorizontal ? `${labelWidth} shrink-0 text-right text-sm font-medium text-slate-600 leading-tight` : 'text-sm font-medium text-slate-500 ml-0.5'}>
         {label} {required && <span className="text-red-500">*</span>}
       </label>
-      <div className={`flex-1 flex flex-col ${!isHorizontal ? 'w-full' : ''}`}>
+      <div className={`flex-1 flex flex-col ${isHorizontal ? '' : 'w-full'}`}>
         {isDate ? (
           <DateInput className={className} value={props.value} onChange={props.onChange} disabled={props.disabled} readOnly={props.readOnly} {...props} />
         ) : (
@@ -115,30 +115,39 @@ interface LookupInputProps extends BaseFieldProps {
   disabled?: boolean;
   onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   placeholder?: string;
-  className?: string;
   icon?: React.ReactNode;
+  className?: string;
 }
 
 export const LookupInput: React.FC<LookupInputProps> = ({ 
-  label, value, onClick, required, readOnlyStyle, disabled, error, onChange, placeholder, orientation = 'vertical', labelWidth = 'w-[140px]', icon
+  label, value, onClick, required, readOnlyStyle, disabled, error, onChange, placeholder, orientation = 'vertical', labelWidth = 'w-[140px]', icon, className
 }) => {
   const isHorizontal = orientation === 'horizontal';
   const isEditable = !!onChange;
+  
+  let borderClass = 'border-slate-200 focus-within:border-orange-500 transition-all';
+  if (readOnlyStyle) borderClass = 'border-slate-100 bg-slate-50/30';
+  else if (error) borderClass = 'border-red-300 focus-within:border-red-500';
+
+  const textClass = readOnlyStyle ? 'text-slate-500 bg-transparent' : 'text-slate-800 bg-white';
+  let inputCursorClass = 'cursor-pointer';
+  if (disabled) inputCursorClass = 'opacity-50';
+  else if (isEditable) inputCursorClass = '';
 
   return (
-    <div className={`${isHorizontal ? 'flex items-center gap-4 group/field' : 'space-y-2'}`}>
-      <label className={`${isHorizontal ? `${labelWidth} shrink-0 text-right text-sm font-medium text-slate-600 leading-tight` : 'text-sm font-medium text-slate-500 ml-0.5'}`}>
+    <div className={isHorizontal ? 'flex items-center gap-4 group/field' : 'space-y-2'}>
+      <label className={isHorizontal ? `${labelWidth} shrink-0 text-right text-sm font-medium text-slate-600 leading-tight` : 'text-sm font-medium text-slate-500 ml-0.5'}>
         {label} {required && <span className="text-red-500">*</span>}
       </label>
-      <div className={`flex-1 flex flex-col ${!isHorizontal ? 'w-full' : ''}`}>
-        <div className={`flex group shadow-sm rounded-lg overflow-hidden border ${readOnlyStyle ? 'border-slate-100 bg-slate-50/30' : error ? 'border-red-300 focus-within:border-red-500' : 'border-slate-200 focus-within:border-orange-500 transition-all'}`}>
+      <div className={`flex-1 flex flex-col ${isHorizontal ? '' : 'w-full'}`}>
+        <div className={`flex group shadow-sm rounded-lg overflow-hidden border ${borderClass} ${className || ''}`}>
           <input 
             readOnly={!isEditable} 
             value={value} 
             onChange={onChange}
             placeholder={placeholder}
-            className={`w-full px-3 py-2.5 text-sm font-normal ${readOnlyStyle ? 'text-slate-500 bg-transparent' : 'text-slate-800 bg-white'} outline-none ${disabled ? 'opacity-50' : isEditable ? '' : 'cursor-pointer'}`} 
-            onClick={!isEditable && !disabled ? onClick : undefined}
+            className={`w-full px-3 py-2.5 text-sm font-normal ${textClass} outline-none ${inputCursorClass}`} 
+            onClick={(!isEditable && !disabled) ? onClick : undefined}
             disabled={disabled}
           />
           {onClick && (
@@ -163,11 +172,11 @@ export const FormSelect: React.FC<FormSelectProps> = ({
   const isHorizontal = orientation === 'horizontal';
 
   return (
-    <div className={`${isHorizontal ? 'flex items-center gap-4 group/field' : 'space-y-2'}`}>
-      <label className={`${isHorizontal ? `${labelWidth} shrink-0 text-right text-sm font-medium text-slate-600 leading-tight` : 'text-sm font-medium text-slate-500 ml-0.5'}`}>
+    <div className={isHorizontal ? 'flex items-center gap-4 group/field' : 'space-y-2'}>
+      <label className={isHorizontal ? `${labelWidth} shrink-0 text-right text-sm font-medium text-slate-600 leading-tight` : 'text-sm font-medium text-slate-500 ml-0.5'}>
         {label} {required && <span className="text-red-500">*</span>}
       </label>
-      <div className={`flex-1 flex flex-col ${!isHorizontal ? 'w-full' : ''}`}>
+      <div className={`flex-1 flex flex-col ${isHorizontal ? '' : 'w-full'}`}>
         <select 
           className={`w-full px-3 py-2.5 rounded-lg border ${error ? 'border-red-300 focus:border-red-500' : 'border-slate-200 focus:border-orange-500'} text-sm font-normal text-slate-800 outline-none bg-white shadow-sm focus:ring-2 focus:ring-orange-500/10 transition-all appearance-none cursor-pointer ${className || ''}`}
           style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' fill=\'none\' viewBox=\'0 0 24 24\' stroke=\'%2394a3b8\' stroke-width=\'2.5\'%3E%3Cpath stroke-linecap=\'round\' stroke-linejoin=\'round\' d=\'M19.5 8.25l-7.5 7.5-7.5-7.5\' /%3E%3C/svg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 1.25rem center', backgroundSize: '1.2rem' }}
@@ -206,6 +215,6 @@ export const SidebarButton = ({ label, active, onClick }: { label: string, activ
         : 'bg-white text-slate-500 border border-slate-100 hover:border-orange-200 hover:bg-orange-50/30'}`}
   >
     {active && <div className="w-1.5 h-5 bg-orange-500 rounded-full shrink-0" />}
-    <span className={`text-base font-semibold tracking-tight ${!active ? 'pl-5.5' : ''}`}>{label}</span>
+    <span className={`text-base font-semibold tracking-tight ${active ? '' : 'pl-5.5'}`}>{label}</span>
   </button>
 );

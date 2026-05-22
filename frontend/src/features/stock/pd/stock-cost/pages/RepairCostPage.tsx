@@ -11,7 +11,7 @@ import type { RepairCostFormData, RepairPartItem, RepairCostItem } from '../repa
 import type { BranchItem } from '../../../types';
 import { Alert } from '@/utils/sweetalert';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import type { Account } from '@/features/auth/types';
+
 
 const emptyRepairForm: RepairCostFormData = {
   job_no: '', record_date: new Date().toISOString().split('T')[0] ?? '',
@@ -43,7 +43,7 @@ const RepairCostPage = () => {
   const { items, addItem, updateItem } = useRepairCost();
   const { items: branches } = useSetupBranch();
   const auth = useAuth();
-  const account = auth?.account as Account | null;
+  const account = auth?.account;
   const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
   const { data: employees } = useEmployee();
   const { vehicles: vehicleMasterList } = useVehicleMaster();
@@ -86,7 +86,7 @@ const RepairCostPage = () => {
   // === Handlers ===
   const handleNewRepairEntry = (isQuickAction = false) => {
     const reset = () => {
-      setFormData({ ...emptyRepairForm, job_no: `JOB-${new Date().getTime().toString().slice(-6)}` });
+      setFormData({ ...emptyRepairForm, job_no: `JOB-${Date.now().toString().slice(-6)}` });
       setPartList([]);
       setEditingId(null);
       setIsFormOpen(true);
@@ -225,8 +225,9 @@ const RepairCostPage = () => {
                     <LookupInput label="พนักงานผู้บันทึก" value={formData.staff_id} onClick={() => setStaffModalOpen(true)} />
                     <LookupInput label="รหัสช่างซ่อม" value={formData.mechanic_id} onClick={() => setMechanicModalOpen(true)} />
                     <div className="space-y-2">
-                      <label className="text-[13px] font-bold text-gray-700 leading-tight">ภาษีมูลค่าเพิ่ม (%)</label>
+                      <label htmlFor="vat_rate" className="text-[13px] font-bold text-gray-700 leading-tight">ภาษีมูลค่าเพิ่ม (%)</label>
                       <input 
+                        id="vat_rate"
                         type="text" 
                         inputMode="numeric"
                         onWheel={(e) => e.currentTarget.blur()}
@@ -279,7 +280,7 @@ const RepairCostPage = () => {
                     </thead>
                     <tbody className="divide-y divide-gray-50">
                       {partList.map((item, idx) => (
-                        <tr key={idx} className="hover:bg-orange-50/30 transition-all border-b border-gray-50 last:border-0 group/row">
+                        <tr key={'part-' + idx} className="hover:bg-orange-50/30 transition-all border-b border-gray-50 last:border-0 group/row">
                           <td className="px-6 py-4 text-center text-gray-300 font-bold">{idx+1}</td>
                           <td className="px-6 py-4"><input type="text" value={item.item_name} onChange={e => handlePartChange(idx, 'item_name', e.target.value)} className="w-full bg-transparent border-none p-0 text-[14px] font-bold text-gray-800 outline-none placeholder:text-gray-300 focus:placeholder:text-gray-200" placeholder="ระบุรายการอะไหล่หรือค่าแรง..." /></td>
                           <td className="px-6 py-4"><input type="text" inputMode="numeric" value={item.quantity} onWheel={(e) => e.currentTarget.blur()} onChange={e => handlePartChange(idx, 'quantity', Number(e.target.value.replace(/[^0-9.]/g, '')))} className="w-full bg-transparent border-none text-center text-[14px] font-bold text-gray-900 outline-none focus:text-orange-600" /></td>

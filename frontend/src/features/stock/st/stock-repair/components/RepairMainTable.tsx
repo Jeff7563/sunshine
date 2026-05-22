@@ -131,7 +131,15 @@ const RepairMainTable = ({
         const isInactive = item.current_status === 'cancelled';
         return (
           <div className="flex justify-center gap-3">
-            {!isInactive ? (
+            {isInactive ? (
+              <button
+                onClick={(e) => { e.stopPropagation(); onEdit(item); }}
+                className="w-10 h-10 rounded-2xl flex items-center justify-center bg-slate-600 text-white shadow-lg shadow-slate-200 hover:bg-slate-700 hover:scale-105 transition-all active:scale-90 group/btn"
+                title="ดูข้อมูล"
+              >
+                <FaMagnifyingGlass className="w-5 h-5 group-hover:rotate-12 transition-transform" />
+              </button>
+            ) : (
               <>
                 <button
                   onClick={(e) => { e.stopPropagation(); onEdit(item); }}
@@ -148,14 +156,6 @@ const RepairMainTable = ({
                   <TbBan className="w-5 h-5 text-red-600 group-hover/btn:text-white group-hover/btn:scale-110 transition-all" />
                 </button>
               </>
-            ) : (
-              <button
-                onClick={(e) => { e.stopPropagation(); onEdit(item); }}
-                className="w-10 h-10 rounded-2xl flex items-center justify-center bg-slate-600 text-white shadow-lg shadow-slate-200 hover:bg-slate-700 hover:scale-105 transition-all active:scale-90 group/btn"
-                title="ดูข้อมูล"
-              >
-                <FaMagnifyingGlass className="w-5 h-5 group-hover:rotate-12 transition-transform" />
-              </button>
             )}
           </div>
         );

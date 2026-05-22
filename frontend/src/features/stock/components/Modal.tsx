@@ -1,4 +1,4 @@
-﻿import React from 'react';
+import React from 'react';
 import { createPortal } from 'react-dom';
 import { FaXmark } from 'react-icons/fa6';
 import { TbPackage } from 'react-icons/tb';
@@ -30,6 +30,7 @@ const Modal = ({
       <div 
         className="absolute inset-0 bg-gray-950/80 backdrop-blur-md animate-in fade-in duration-300" 
         onClick={onClose} 
+        aria-hidden="true"
       />
 
       {/* Premium Modal Container */}
