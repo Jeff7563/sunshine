@@ -1,3 +1,7 @@
+// RegionAPI: Shared module
+// File: og\shared.ts
+// Purpose: Common helper utilities for API communication and typed responses.
+
 export interface ApiResponse<T> {
 	success?: boolean;
 	status?: string;

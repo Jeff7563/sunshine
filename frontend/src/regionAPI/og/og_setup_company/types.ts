@@ -1,3 +1,7 @@
+// RegionAPI: Type definitions
+// File: og\og_setup_company\types.ts
+// Purpose: Define request/response contracts and frontend data models for this module.
+
 export interface OgSetupCompanyRecord {
 	id?: number;
 	license_key: string;
@@ -6,7 +10,6 @@ export interface OgSetupCompanyRecord {
 	phone_number: string;
 	tax_id: string;
 	email: string;
-	is_active: boolean;
 }
 
 export interface OgSetupCompanyUpsertPayload {
@@ -16,5 +19,4 @@ export interface OgSetupCompanyUpsertPayload {
 	phone_number: string;
 	tax_id: string;
 	email: string;
-	is_active: boolean;
 }

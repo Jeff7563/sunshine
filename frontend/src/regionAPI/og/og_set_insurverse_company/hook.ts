@@ -1,3 +1,7 @@
+// RegionAPI: Hook layer
+// File: og\og_set_insurverse_company\hook.ts
+// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
+
 import { useEffect, useState } from 'react';
 import { insurverseCompanyAPI } from './api';
 import type { OgSetInsurverseCompanyRecord, OgSetInsurverseCompanyUpsertPayload } from './types';

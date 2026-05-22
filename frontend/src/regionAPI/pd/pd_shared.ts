@@ -1,3 +1,7 @@
+// RegionAPI: Shared module
+// File: pd\pd_shared.ts
+// Purpose: Common helper utilities for API communication and typed responses.
+
 export interface PdApiResponse<T> {
   success?: boolean;
   status?: string;

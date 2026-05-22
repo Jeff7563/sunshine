@@ -1,3 +1,7 @@
+// RegionAPI: Type definitions
+// File: ctm\ctm_prefix\types.ts
+// Purpose: Define request/response contracts and frontend data models for this module.
+
 export interface CtmPrefixRecord {
   id: number;
   code: string;

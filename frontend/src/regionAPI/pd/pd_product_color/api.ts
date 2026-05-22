@@ -1,3 +1,7 @@
+// RegionAPI: API layer
+// File: pd\pd_product_color\api.ts
+// Purpose: Call backend endpoints, map request/response payloads, and return typed data.
+
 import { requestJson } from '../../shared';
 import { type PdApiResponse, type PdLookupItem, unwrapPdRow, unwrapPdRows } from '../pd_shared';
 import type { PdProductColorRecord, PdProductColorUpsertPayload } from './types';
@@ -5,7 +9,7 @@ import type { PdProductColorRecord, PdProductColorUpsertPayload } from './types'
 export const pdProductColorAPI = {
   listColors: async (): Promise<PdProductColorRecord[]> => {
     const res = await requestJson<PdApiResponse<PdLookupItem[]> | PdLookupItem[]>(
-      '/api/pd-product/colors',
+      '/api/pd/pd_product_setup_color/colors',
       { method: 'GET' },
       'Failed to fetch colors'
     );
@@ -14,7 +18,7 @@ export const pdProductColorAPI = {
 
   createColor: async (payload: PdProductColorUpsertPayload): Promise<PdProductColorRecord> => {
     const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      '/api/pd-product/colors',
+      '/api/pd/pd_product_setup_color/colors',
       {
         method: 'POST',
         body: JSON.stringify(payload),
@@ -28,7 +32,7 @@ export const pdProductColorAPI = {
 
   updateColor: async (id: number, payload: PdProductColorUpsertPayload): Promise<PdProductColorRecord> => {
     const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      `/api/pd-product/colors/${id}`,
+      `/api/pd/pd_product_setup_color/colors/${id}`,
       {
         method: 'PUT',
         body: JSON.stringify(payload),
@@ -42,7 +46,7 @@ export const pdProductColorAPI = {
 
   deleteColor: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/api/pd-product/colors/${id}`,
+      `/api/pd/pd_product_setup_color/colors/${id}`,
       { method: 'DELETE' },
       'Failed to delete color'
     );

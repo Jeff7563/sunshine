@@ -1,3 +1,7 @@
+// RegionAPI: API layer
+// File: pd\pd_product_design_style\api.ts
+// Purpose: Call backend endpoints, map request/response payloads, and return typed data.
+
 import { requestJson } from '../../shared';
 import { type PdApiResponse, type PdLookupItem, unwrapPdRow, unwrapPdRows } from '../pd_shared';
 import type { PdProductDesignStyleRecord, PdProductDesignStyleUpsertPayload } from './types';
@@ -5,7 +9,7 @@ import type { PdProductDesignStyleRecord, PdProductDesignStyleUpsertPayload } fr
 export const pdProductDesignStyleAPI = {
   listDesignStyles: async (): Promise<PdProductDesignStyleRecord[]> => {
     const res = await requestJson<PdApiResponse<PdLookupItem[]> | PdLookupItem[]>(
-      '/api/pd-product/design-styles',
+      '/api/pd/pd_product_setup_design_style/design-styles',
       { method: 'GET' },
       'Failed to fetch design styles'
     );
@@ -14,7 +18,7 @@ export const pdProductDesignStyleAPI = {
 
   createDesignStyle: async (payload: PdProductDesignStyleUpsertPayload): Promise<PdProductDesignStyleRecord> => {
     const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      '/api/pd-product/design-styles',
+      '/api/pd/pd_product_setup_design_style/design-styles',
       {
         method: 'POST',
         body: JSON.stringify(payload),
@@ -28,7 +32,7 @@ export const pdProductDesignStyleAPI = {
 
   updateDesignStyle: async (id: number, payload: PdProductDesignStyleUpsertPayload): Promise<PdProductDesignStyleRecord> => {
     const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      `/api/pd-product/design-styles/${id}`,
+      `/api/pd/pd_product_setup_design_style/design-styles/${id}`,
       {
         method: 'PUT',
         body: JSON.stringify(payload),
@@ -42,7 +46,7 @@ export const pdProductDesignStyleAPI = {
 
   deleteDesignStyle: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/api/pd-product/design-styles/${id}`,
+      `/api/pd/pd_product_setup_design_style/design-styles/${id}`,
       { method: 'DELETE' },
       'Failed to delete design style'
     );

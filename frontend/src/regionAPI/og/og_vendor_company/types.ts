@@ -1,3 +1,7 @@
+// RegionAPI: Type definitions
+// File: og\og_vendor_company\types.ts
+// Purpose: Define request/response contracts and frontend data models for this module.
+
 export interface OgVendorCompanyRecord {
 	id: number;
 	vendor_id: number;
@@ -5,8 +9,8 @@ export interface OgVendorCompanyRecord {
 	address: string;
 	phone_no: string;
 	email: string;
-	credit_term_days: number | '';
-	vendor_type: 'company' | 'individual'; ///เปลี่ยนเป็น นิติบุคคล หรือ บุคคลธรรมดา T_T
+	credit_term_days: number;
+	vendor_type: 'goods' | 'service' | 'goods_service';
 	account_code: string;
 	customer_ref_id: string;
 	tax_id: string;
@@ -22,8 +26,8 @@ export interface OgVendorCompanyUpsertPayload {
 	address: string;
 	phone_no: string;
 	email: string;
-	credit_term_days: number | '';
-	vendor_type: 'company' | 'individual';
+	credit_term_days: number;
+	vendor_type: 'goods' | 'service' | 'goods_service';
 	account_code: string;
 	customer_ref_id: string;
 	tax_id: string;
