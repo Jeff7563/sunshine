@@ -63,7 +63,6 @@ import {
   ReportReceiveExcelPage,
   ReportInventoryExcelPage,
   ReportTransferExcelPage,
-  StockDesignSystemPage,
   StockDesignStandardV4,
 } from '@/features/stock';
 import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, VehicleStockQueryPage, InquirySellableStockPage, InquiryInTransitPage } from '@/features/inquiry';
@@ -173,6 +172,12 @@ const AppRoutes = () => {
       <Route
         path="/login"
         element={<Login />}
+      />
+
+      {/* Public Playground Route */}
+      <Route
+        path="/design-standard-v4"
+        element={<StockDesignStandardV4 />}
       />
 
       {/* Protected Routes - require login */}
@@ -325,8 +330,6 @@ const AppRoutes = () => {
           <Route path="report/cancel-log" element={<ReportCancelLogPage />} />
           <Route path="extras" element={<StockExtrasDashboard />} />
           <Route path="inquiry" element={<StockInquiryPage />} />
-          <Route path="design-system" element={<StockDesignSystemPage />} />
-          <Route path="design-standard-v4" element={<StockDesignStandardV4 />} />
         </Route>
 
         {/* Sales Management */}

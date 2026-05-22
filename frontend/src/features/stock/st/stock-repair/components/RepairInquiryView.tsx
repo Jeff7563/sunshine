@@ -228,79 +228,68 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
       <div className="flex-1 overflow-auto bg-gray-50/20 custom-scrollbar">
         <div className={`p-10 transition-all duration-500 max-w-[1800px] mx-auto space-y-10`}>
 
-          {/* Search Panel - Full Width V4 Style */}
-          <section className="bg-white rounded-[2.5rem] border border-gray-100 shadow-xl shadow-gray-200/5 p-8 relative overflow-hidden group/search">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-[80px] opacity-20 -translate-y-1/2 translate-x-1/2" />
+          {/* Search Panel - Header Style */}
+          <section className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-2">
+            {/* Title */}
+            <div className="flex items-center gap-3 shrink-0">
+              <div className="p-2.5 bg-orange-100 text-orange-600 rounded-xl">
+                <FaListUl size={18} />
+              </div>
+              <div>
+                <SectionTitle>สอบถามประวัติรถรายคัน</SectionTitle>
+              </div>
+            </div>
 
-            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-              <div className="space-y-6">
-                <div className="flex items-center gap-4">
-                  <div className="p-3 bg-gray-50 text-gray-400 border border-gray-100 group-hover/search:text-orange-500 group-hover/search:bg-orange-50 transition-all">
-                    <FaListUl size={20} />
-                  </div>
-                  <div>
-                    <SectionTitle>สอบถามประวัติรถรายคัน</SectionTitle>
-                  </div>
-                </div>
-
-                <div className="bg-gray-50 p-1.5 rounded-2xl flex items-center gap-1 border border-gray-100 w-fit">
-                  <button
-                    onClick={() => setSearchType('chassis_no')}
-                    className={`px-6 py-2 rounded-xl text-sm font-semibold transition-all ${searchType === 'chassis_no' ? 'bg-white text-orange-600 shadow-sm border border-orange-50' : 'text-gray-400 hover:text-gray-600'}`}
-                  >
-                    เลขตัวถัง
-                  </button>
-                  <button
-                    onClick={() => setSearchType('contract_no')}
-                    className={`px-6 py-2 rounded-xl text-sm font-semibold transition-all ${searchType === 'contract_no' ? 'bg-white text-orange-600 shadow-sm border border-orange-50' : 'text-gray-400 hover:text-gray-600'}`}
-                  >
-                    เลขที่สัญญา
-                  </button>
-                </div>
+            {/* Controls */}
+            <div className="flex flex-col sm:flex-row items-center gap-3 flex-1 lg:justify-end">
+              <div className="flex bg-white p-1 rounded-xl border border-gray-200 w-full sm:w-fit shadow-sm shrink-0">
+                <button
+                  onClick={() => setSearchType('chassis_no')}
+                  className={`flex-1 sm:flex-none px-5 py-2 rounded-lg text-sm font-bold transition-all ${searchType === 'chassis_no' ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}
+                >
+                  เลขตัวถัง
+                </button>
+                <button
+                  onClick={() => setSearchType('contract_no')}
+                  className={`flex-1 sm:flex-none px-5 py-2 rounded-lg text-sm font-bold transition-all ${searchType === 'contract_no' ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}
+                >
+                  เลขที่สัญญา
+                </button>
               </div>
 
-              <div className="w-full lg:w-[500px] relative group/input">
+              <div className="relative w-full sm:max-w-xs group">
                 <input
                   type="text"
+                  placeholder={searchType === 'chassis_no' ? "ระบุหมายเลขตัวถัง..." : "ระบุเลขที่สัญญา..."}
+                  className="w-full pl-4 pr-12 py-2.5 bg-white border border-gray-200 rounded-xl text-base font-bold text-gray-800 placeholder:text-gray-400 placeholder:font-medium focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all shadow-sm"
                   value={searchValue}
                   onChange={(e) => setSearchValue(e.target.value.toUpperCase())}
                   onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                  placeholder={searchType === 'chassis_no' ? 'ระบุหมายเลขตัวถัง 17 หลัก...' : 'ระบุเลขที่สัญญา...'}
-                  className="w-full pl-6 pr-36 py-4 bg-gray-50 border border-gray-100 rounded-[1.5rem] text-lg font-semibold focus:bg-white focus:border-orange-500 outline-none transition-all shadow-inner placeholder:text-gray-300"
                 />
-                <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-2">
-                  <button
-                    onClick={() => setIsLookupOpen(true)}
-                    className="w-12 h-12 bg-white border border-gray-100 text-gray-400 rounded-xl flex items-center justify-center hover:text-orange-500 transition-all shadow-sm"
-                  >
-                    <FaListUl size={16} />
-                  </button>
-                  <button
-                    onClick={() => handleSearch()}
-                    disabled={isSearching}
-                    className="px-6 h-12 bg-orange-500 text-white rounded-xl font-bold flex items-center gap-2 hover:bg-orange-600 shadow-lg shadow-orange-500/20 active:scale-95 disabled:opacity-50"
-                  >
-                    {isSearching ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <TbSearch size={20} />}
-                    <span>ค้นหา</span>
-                  </button>
-                </div>
+                <button
+                  onClick={() => handleSearch()}
+                  className="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition-all shadow-sm active:scale-95 flex items-center justify-center"
+                >
+                  {isSearching ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <TbSearch size={16} />}
+                </button>
               </div>
             </div>
           </section>
 
-          <div className={`flex flex-col ${hasResult ? 'xl:flex-row gap-10' : 'gap-10'}`}>
-            {/* Main Content Area (Stats & Table) */}
-            {hasResult && (
-              <div className={`flex-1 space-y-10 min-w-0 transition-all duration-500`}>
-                {/* Quick Stats Summary */}
-                <section className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                  <SummaryCard label="จำนวนครั้งที่เข้าซ่อม" value={repairHistory.length} unit="ครั้ง" icon={TbHistory} color="orange" isActive />
-                  <SummaryCard label="ต้นทุนสะสมรวม" value={totals.total.toLocaleString()} unit="บาท" icon={TbReceiptTax} color="emerald" isActive />
-                  <SummaryCard label="เลขไมล์ล่าสุด" value="1,240" unit="km" icon={TbUserCircle} color="blue" isActive />
-                </section>
+          {/* Result Area */}
+          {hasResult && vehicleInfo && (
+            <div className="space-y-10 animate-in fade-in slide-in-from-bottom-4 duration-500">
+              {/* Summary Cards */}
+              <section className="grid grid-cols-1 md:grid-cols-3 gap-8">
+                <SummaryCard label="จำนวนครั้งที่เข้าซ่อม" value={repairHistory.length} unit="ครั้ง" icon={TbHistory} color="orange" isActive />
+                <SummaryCard label="ต้นทุนสะสมรวม" value={totals.total.toLocaleString()} unit="บาท" icon={TbReceiptTax} color="emerald" isActive />
+                <SummaryCard label="เลขไมล์ล่าสุด" value={(repairHistory[0] as any)?.mileage?.toLocaleString() ?? '0'} unit="KM" icon={TbUserCircle} color="blue" isActive />
+              </section>
 
-                {/* History Table */}
-                <div className="bg-white rounded-[3rem] border border-gray-100 shadow-xl shadow-gray-200/10 overflow-hidden">
+              {/* Table + Passport Connected Block */}
+              <div className="flex flex-col xl:flex-row rounded-[2rem] border border-gray-200 shadow-xl shadow-gray-200/10 overflow-hidden bg-white">
+                {/* Left: History Table */}
+                <div className="flex-1 min-w-0 [&>section]:border-0 [&>section]:rounded-none [&>section]:shadow-none">
                   <DashboardMainTable
                     title="ประวัติการซ่อมและเบิกอะไหล่สะสม"
                     isWhiteHeader={false}
@@ -394,8 +383,70 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                   />
                 </div>
 
-                {/* Movement History (Receive/Sale) */}
-                <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden">
+                {/* Right: Vehicle Passport Attached */}
+                <aside className="w-full xl:w-[380px] shrink-0 flex flex-col bg-white relative">
+                  {/* Matching Header */}
+                  <div className="bg-[#0A0A0A] px-6 py-4 flex items-center justify-center shrink-0 relative z-10 h-[72px]">
+                    <div className="flex items-center gap-3">
+                      <TbTools className="text-orange-500" size={20} />
+                      <span className="text-white font-bold text-sm tracking-[0.2em] uppercase">Vehicle Info</span>
+                    </div>
+                  </div>
+
+                  <div className="p-8 flex-1 flex flex-col gap-6 relative z-10 border-l border-gray-200">
+                    <div className="flex flex-col items-center text-center pb-2 relative z-10">
+                      <p className="text-sm font-semibold text-gray-400 uppercase tracking-[0.1em] mb-1">{vehicleInfo.brand_name}</p>
+                      <h2 className="text-3xl font-black text-gray-900 tracking-tight">{vehicleInfo.model_name}</h2>
+                    </div>
+
+                    <div className="h-px bg-gray-100 w-full relative z-10" />
+
+                    <div className="relative z-10 space-y-5">
+                      <div className="space-y-2">
+                        <span className="text-xs font-bold text-gray-500 uppercase tracking-widest block">หมายเลขตัวถัง</span>
+                        <div className="bg-gray-50 border border-gray-200 rounded-xl p-3.5 text-gray-800 font-bold tracking-wider flex items-center shadow-inner">
+                          {vehicleInfo.chassis_no}
+                        </div>
+                      </div>
+                      {vehicleInfo.contract_no !== '-' && (
+                        <div className="space-y-2">
+                          <span className="text-xs font-bold text-gray-500 uppercase tracking-widest block">เลขที่สัญญา</span>
+                          <div className="bg-gray-50 border border-gray-200 rounded-xl p-3.5 text-gray-800 font-bold tracking-wider flex items-center shadow-inner">
+                            {vehicleInfo.contract_no}
+                          </div>
+                        </div>
+                      )}
+                      <div className="grid grid-cols-2 gap-4">
+                        <div className="space-y-2">
+                          <span className="text-xs font-bold text-gray-500 uppercase tracking-widest block">ทะเบียนรถ</span>
+                          <div className="bg-gray-50 border border-gray-200 rounded-xl p-3.5 text-gray-800 font-bold flex items-center shadow-inner">
+                            {vehicleInfo.license_plate}
+                          </div>
+                        </div>
+                        <div className="space-y-2">
+                          <span className="text-xs font-bold text-gray-500 uppercase tracking-widest block">เลขภาษี</span>
+                          <div className="bg-gray-50 border border-gray-200 rounded-xl p-3.5 text-gray-800 font-bold flex items-center shadow-inner">
+                            {vehicleInfo.tax_id}
+                          </div>
+                        </div>
+                      </div>
+                      <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-100 mt-2">
+                        <div className="space-y-1">
+                          <span className="text-xs font-bold text-gray-400 uppercase tracking-widest block">วันที่รับเข้า</span>
+                          <span className="text-base font-black text-gray-900">12/03/2026</span>
+                        </div>
+                        <div className="space-y-1">
+                          <span className="text-xs font-bold text-gray-400 uppercase tracking-widest block">วันที่ขายออก</span>
+                          <span className="text-base font-black text-gray-900">{vehicleInfo.status === 'ขายแล้ว' ? '05/05/2026' : '-'}</span>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                </aside>
+              </div>
+
+              {/* Movement History (Receive/Sale) */}
+              <div className="bg-white rounded-[2.5rem] border border-gray-200 shadow-sm overflow-hidden">
                   <div className="bg-gray-50/80 px-8 py-4 border-b border-gray-100 flex items-center justify-between">
                     <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
                       สรุปรายการรับเข้า - จำหน่ายรถ ({[
@@ -444,72 +495,8 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                     </table>
                   </div>
                 </div>
-              </div>
-            )}
-
-            {/* Sidebar Details Panel - Vehicle Info Card */}
-            {hasResult && vehicleInfo && (
-              <aside className="xl:w-[400px] shrink-0 space-y-6">
-                <div className="sticky top-28 animate-in fade-in slide-in-from-right-4 duration-500">
-                  <section className="bg-slate-900 rounded-[3rem] p-8 border border-slate-800 shadow-2xl shadow-slate-900/10 relative overflow-hidden flex flex-col gap-6 transition-all duration-500 hover:border-orange-500/30">
-                    <div className="absolute top-0 right-0 w-48 h-48 bg-orange-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-
-                    <div className="relative z-10 flex flex-col items-center text-center">
-                      <div className="w-16 h-16 bg-white/5 rounded-[1.5rem] flex items-center justify-center text-orange-500 mb-4 border border-white/10 shadow-inner">
-                        <TbTools size={32} />
-                      </div>
-                      <p className="text-sm font-semibold text-slate-400 uppercase tracking-[0.1em] mb-1">{vehicleInfo.brand_name}</p>
-                      <h2 className="text-3xl font-black text-white tracking-tight mb-2">{vehicleInfo.model_name}</h2>
-                      <div className="w-10 h-1 bg-orange-500 rounded-full" />
-                    </div>
-
-                    <div className="h-px bg-slate-800 w-full" />
-
-                    <div className="relative z-10 space-y-5">
-                      <div className="space-y-2">
-                        <span className="text-xs font-semibold text-slate-400 uppercase tracking-widest block">หมายเลขตัวถัง</span>
-                        <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-3.5 text-slate-200 font-semibold tracking-wider flex items-center shadow-inner">
-                          {vehicleInfo.chassis_no}
-                        </div>
-                      </div>
-                      {vehicleInfo.contract_no !== '-' && (
-                        <div className="space-y-2">
-                          <span className="text-xs font-semibold text-slate-400 uppercase tracking-widest block">เลขที่สัญญา</span>
-                          <div className="bg-orange-500/10 border border-orange-500/20 rounded-xl p-3.5 text-orange-400 font-semibold tracking-wider flex items-center shadow-inner">
-                            {vehicleInfo.contract_no}
-                          </div>
-                        </div>
-                      )}
-                      <div className="grid grid-cols-2 gap-4">
-                        <div className="space-y-2">
-                          <span className="text-xs font-semibold text-slate-400 uppercase tracking-widest block">ทะเบียนรถ</span>
-                          <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-3.5 text-slate-200 font-semibold flex items-center shadow-inner">
-                            {vehicleInfo.license_plate}
-                          </div>
-                        </div>
-                        <div className="space-y-2">
-                          <span className="text-xs font-semibold text-slate-400 uppercase tracking-widest block">เลขภาษี</span>
-                          <div className="bg-slate-800/50 border border-slate-700/50 rounded-xl p-3.5 text-slate-200 font-semibold flex items-center shadow-inner">
-                            {vehicleInfo.tax_id}
-                          </div>
-                        </div>
-                      </div>
-                      <div className="grid grid-cols-2 gap-4 pt-4 border-t border-slate-800 mt-2">
-                        <div className="space-y-1">
-                          <span className="text-xs font-medium text-slate-500 uppercase tracking-widest block">วันที่รับเข้า</span>
-                          <span className="text-sm font-semibold text-slate-300">12/03/2026</span>
-                        </div>
-                        <div className="space-y-1">
-                          <span className="text-xs font-medium text-slate-500 uppercase tracking-widest block">วันที่ขายออก</span>
-                          <span className="text-sm font-semibold text-slate-300">{vehicleInfo.status === 'ขายแล้ว' ? '05/05/2026' : '-'}</span>
-                        </div>
-                      </div>
-                    </div>
-                  </section>
-                </div>
-              </aside>
-            )}
-          </div>
+            </div>
+          )}
         </div>
       </div>
 

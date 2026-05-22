@@ -47,7 +47,9 @@ import {
   FormSection,
   FormField,
   Button,
-  FeatureCard
+  FeatureCard,
+  InquiryButton,
+  SearchBar
 } from '@/components';
 
 import { DateFilterValue } from '@/components/DashboardMainTable';
@@ -569,12 +571,28 @@ import { TbMotorbike, TbTools } from 'react-icons/tb';
 
               <div className="border border-gray-100 rounded-xl overflow-hidden shadow-sm">
                 <DashboardMainTable
-                  title="ตารางแสดงข้อมูลรถและสถานะการขายล่าสุด"
-                  subtitle="ตัวอย่างข้อมูลตารางพร้อมทำงาน"
+                  title="รายงานการรับสินค้า"
+                  subtitle="Total: 0 Receipts | 0 Vehicles"
                   icon={TbMotorbike}
                   loading={tableLoading}
                   columns={tableColumns}
                   data={tableData}
+                  headerActions={
+                    <>
+                      <InquiryButton
+                        title="ค้นหาข้อมูล"
+                        columns={lookupColumns}
+                        data={lookupData}
+                        onSelect={(row) => Alert.info('เลือกแล้ว', `ข้อมูล: ${row.code}`)}
+                      />
+                      <SearchBar
+                        value={plainInputValue}
+                        onChange={(val) => setPlainInputValue(val)}
+                        placeholder="ค้นหาเลขรับ, เลขเครื่อง..."
+                        width="w-64"
+                      />
+                    </>
+                  }
                   dateFilter={{
                     value: dateFilterVal,
                     onChange: setDateFilterVal,
@@ -601,7 +619,7 @@ import { TbMotorbike, TbTools } from 'react-icons/tb';
                     <span>สังเกตวิธีการใช้ฟอนต์ตัวเลขและจัดรูปแบบสถานะผ่าน prop render ในแต่ละคอลัมน์</span>
                   </div>
                 }
-                code={`import { DashboardMainTable, StatusBadge } from '@/components';
+                code={`import { DashboardMainTable, StatusBadge, SearchBar, InquiryButton } from '@/components';
 import { TbMotorbike } from 'react-icons/tb';
 
 const columns = [
@@ -617,10 +635,25 @@ const columns = [
 
 return (
   <DashboardMainTable
-    title="ทะเบียนรับรถยนต์เข้าคลัง"
+    title="รายงานการรับสินค้า"
     icon={TbMotorbike}
     columns={columns}
     data={itemsData}
+    headerActions={
+      <>
+        <InquiryButton
+          title="ค้นหาข้อมูล"
+          columns={columns}
+          data={itemsData}
+          onSelect={(row) => console.log(row)}
+        />
+        <SearchBar
+          placeholder="ค้นหาเลขรับ, เลขเครื่อง..."
+          onSearch={(val) => console.log(val)}
+          className="w-64"
+        />
+      </>
+    }
     dateFilter={{
       value: dateFilterVal,
       onChange: setDateFilterVal,
