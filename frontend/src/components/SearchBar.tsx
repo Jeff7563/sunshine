@@ -5,9 +5,16 @@ interface SearchBarProps {
   onChange: (value: string) => void;
   placeholder?: string;
   width?: string;
+  isTransparent?: boolean;
 }
 
-const SearchBar = ({ value, onChange, placeholder = 'ค้นหา...', width = 'w-80' }: SearchBarProps) => (
+const SearchBar = ({
+  value,
+  onChange,
+  placeholder = 'ค้นหา...',
+  width = 'w-80',
+  isTransparent = false,
+}: SearchBarProps) => (
   <div className="relative">
     <input
       type="text"

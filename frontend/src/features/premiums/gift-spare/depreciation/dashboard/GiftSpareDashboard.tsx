@@ -5,7 +5,6 @@
  * 2. ส่วนการแจ้งเตือนสต็อกต่ำ (Stock Alerts)
  * 3. ตารางรายการสินค้าทั้งหมดพร้อมระบบค้นหาและกรองข้อมูล
  */
-import React from 'react';
 import { TbBox } from 'react-icons/tb';
 import GiftSpareQuickActions from './GiftSpareQuickActions';
 import GiftSpareSummaryCards from './GiftSpareSummaryCards';
@@ -35,7 +34,7 @@ interface GiftSpareDashboardProps {
     onManageItem: (alert: GiftStockItem) => void;
 }
 
-const GiftSpareDashboard: React.FC<GiftSpareDashboardProps> = ({
+const GiftSpareDashboard = ({
     items,
     filteredItems,
     search,
@@ -51,8 +50,8 @@ const GiftSpareDashboard: React.FC<GiftSpareDashboardProps> = ({
     getDaysSince,
     onQuickAction,
     onOrderNow,
-    onManageItem
-}) => {
+    onManageItem,
+}: GiftSpareDashboardProps) => {
     return (
         <div className="p-8 bg-white min-h-screen font-sans space-y-8 -m-6">
             <div className="max-w-[1600px] mx-auto space-y-8">
@@ -67,45 +66,45 @@ const GiftSpareDashboard: React.FC<GiftSpareDashboardProps> = ({
                     />
                 </div>
 
-            <section className="animate-in fade-in slide-in-from-bottom-4 duration-500">
-                <GiftSpareSummaryCards items={items} />
-            </section>
+                <section className="animate-in fade-in slide-in-from-bottom-4 duration-500">
+                    <GiftSpareSummaryCards items={items} />
+                </section>
 
-            <section className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-75">
-                <GiftSpareQuickActions onNavigate={onQuickAction} />
-            </section>
+                <section className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-75">
+                    <GiftSpareQuickActions onNavigate={onQuickAction} />
+                </section>
 
-            <section className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-150">
-                <StockAlerts
-                    items={items}
-                    pageSize={alertPageSize}
-                    setPageSize={onAlertPageSizeChange}
-                    onOrderNow={onOrderNow}
-                    onManageItem={onManageItem}
-                    getDaysSince={getDaysSince}
-                />
-            </section>
+                <section className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-150">
+                    <StockAlerts
+                        items={items}
+                        pageSize={alertPageSize}
+                        setPageSize={onAlertPageSizeChange}
+                        onOrderNow={onOrderNow}
+                        onManageItem={onManageItem}
+                        getDaysSince={getDaysSince}
+                    />
+                </section>
 
-            <section className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-200">
-                <div className="flex items-center gap-3 px-2 mb-4">
-                    <div className="w-1.5 h-5 bg-orange-600 rounded-full" />
-                    <h2 className="text-xl font-semibold text-gray-800">รายการสถานะสินค้าทั้งหมด</h2>
-                </div>
-                <StockTable
-                    data={filteredItems}
-                    pageSize={pageSize}
-                    onPageSizeChange={onPageSizeChange}
-                    search={search}
-                    onSearchChange={onSearchChange}
-                    showDiscontinued={showDiscontinued}
-                    onToggleDiscontinued={onToggleDiscontinued}
-                    onExport={onExport}
-                    onStatusChange={onStatusChange}
-                    getDaysSince={getDaysSince}
-                />
-            </section>
+                <section className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-200">
+                    <div className="flex items-center gap-3 px-2 mb-4">
+                        <div className="w-1.5 h-5 bg-orange-600 rounded-full" />
+                        <h2 className="text-xl font-semibold text-gray-800">รายการสถานะสินค้าทั้งหมด</h2>
+                    </div>
+                    <StockTable
+                        data={filteredItems}
+                        pageSize={pageSize}
+                        onPageSizeChange={onPageSizeChange}
+                        search={search}
+                        onSearchChange={onSearchChange}
+                        showDiscontinued={showDiscontinued}
+                        onToggleDiscontinued={onToggleDiscontinued}
+                        onExport={onExport}
+                        onStatusChange={onStatusChange}
+                        getDaysSince={getDaysSince}
+                    />
+                </section>
 
-            <div className="pb-10" />
+                <div className="pb-10" />
             </div>
         </div>
     );

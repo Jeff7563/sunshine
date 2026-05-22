@@ -1,5 +1,4 @@
-﻿import React from 'react';
-import { TbFileDescription, TbSearch } from 'react-icons/tb';
+﻿import { TbFileDescription, TbSearch } from 'react-icons/tb';
 import { FaPencil } from 'react-icons/fa6';
 import { SearchBar, DashboardMainTable } from '@/features/stock/components';
 
@@ -17,7 +16,6 @@ interface TransferHistoryTableProps {
   onPageChange: (p: number) => void;
   onPageSizeChange: (s: number) => void;
   onRowClick: (item: StockTransferItem) => void;
-  userName: string;
 }
 
 const TransferHistoryTable = ({
@@ -31,7 +29,6 @@ const TransferHistoryTable = ({
   onPageChange,
   onPageSizeChange,
   onRowClick,
-  userName
 }: TransferHistoryTableProps) => {
   return (
     <DashboardMainTable
@@ -39,7 +36,7 @@ const TransferHistoryTable = ({
       icon={TbFileDescription}
       headerActions={
         <div className="flex items-center gap-4">
-          <select 
+          <select
             className="bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-700 outline-none focus:border-orange-500 shadow-sm"
             value={searchTerm.startsWith('type:') ? searchTerm.split(':')[1] : ''}
             onChange={(e) => setSearchTerm(e.target.value ? `type:${e.target.value}` : '')}
@@ -56,8 +53,8 @@ const TransferHistoryTable = ({
       data={items}
       onRowClick={onRowClick}
       columns={[
-        { 
-          header: 'เธเธฃเธฐเน€เธ เธ—', 
+        {
+          header: 'เธเธฃเธฐเน€เธ เธ—',
           key: 'transfer_type',
           render: (item) => {
             const types: Record<string, { label: string, color: string }> = {
@@ -67,6 +64,9 @@ const TransferHistoryTable = ({
               approval: { label: 'เธฃเธญเธญเธเธธเธกเธฑเธ•เธด', color: 'bg-amber-50 text-amber-600 border-amber-200' }
             };
             const config = types[item.transfer_type || 'branch'] || types.branch;
+            if (!config) {
+              throw new Error('Config is undefined');
+            }
             return (
               <span className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-widest border shadow-sm ${config.color}`}>
                 {config.label}
@@ -76,8 +76,8 @@ const TransferHistoryTable = ({
         },
         { header: 'เน€เธฅเธเธ—เธตเนเนเธเนเธญเธเธขเนเธฒเธข', key: 'transfer_no', render: (item) => <span className="text-base font-bold text-orange-600 tracking-tight">{item.transfer_no}</span> },
         { header: 'เธงเธฑเธเธ—เธตเนเธเธฑเธเธ—เธถเธ', key: 'transfer_date', align: 'center', render: (item) => <span className="text-base font-semibold text-gray-950 tabular-nums">{item.transfer_date}</span> },
-        { 
-          header: 'เธชเธฒเธเธฒเธ•เนเธเธ—เธฒเธ', 
+        {
+          header: 'เธชเธฒเธเธฒเธ•เนเธเธ—เธฒเธ',
           key: 'from_branch_id',
           render: (item) => {
             const branch = branches?.find(b => b.branch_id === item.from_branch_id || b.id === item.from_branch_id);
@@ -90,8 +90,8 @@ const TransferHistoryTable = ({
             );
           }
         },
-        { 
-          header: 'เธชเธฒเธเธฒเธเธฅเธฒเธขเธ—เธฒเธ', 
+        {
+          header: 'เธชเธฒเธเธฒเธเธฅเธฒเธขเธ—เธฒเธ',
           key: 'to_branch_id',
           render: (item) => {
             const branch = branches?.find(b => b.branch_id === item.to_branch_id || b.id === item.to_branch_id);
@@ -138,15 +138,14 @@ const TransferHistoryTable = ({
           align: 'center',
           render: (item) => (
             <div className="flex justify-center gap-2">
-              <button 
-                onClick={e => { e.stopPropagation(); onRowClick(item); }} 
-                className={`w-10 h-10 rounded-xl flex items-center justify-center border-2 transition-all group/btn ${
-                  item.status === 'completed'
-                    ? 'bg-slate-900 border-slate-900 text-white hover:bg-slate-800 hover:border-slate-800 shadow-md'
-                    : item.status === 'cancelled'
-                      ? 'bg-slate-900 border-slate-900 text-white hover:bg-red-600 hover:border-red-600 shadow-md'
-                      : 'bg-white border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg'
-                }`}
+              <button
+                onClick={e => { e.stopPropagation(); onRowClick(item); }}
+                className={`w-10 h-10 rounded-xl flex items-center justify-center border-2 transition-all group/btn ${item.status === 'completed'
+                  ? 'bg-slate-900 border-slate-900 text-white hover:bg-slate-800 hover:border-slate-800 shadow-md'
+                  : item.status === 'cancelled'
+                    ? 'bg-slate-900 border-slate-900 text-white hover:bg-red-600 hover:border-red-600 shadow-md'
+                    : 'bg-white border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg'
+                  }`}
                 title={
                   item.status === 'completed'
                     ? 'เธ”เธนเธฃเธฒเธขเธฅเธฐเน€เธญเธตเธขเธ” (เธชเธณเน€เธฃเนเธเนเธฅเนเธง)'
@@ -165,9 +164,9 @@ const TransferHistoryTable = ({
           )
         }
       ]}
-      getRowStyle={(item) => 
-        item.status === 'cancelled' 
-          ? 'border-l-[6px] border-l-red-500 bg-red-50/10 opacity-70 transition-all grayscale-[0.3]' 
+      getRowStyle={(item) =>
+        item.status === 'cancelled'
+          ? 'border-l-[6px] border-l-red-500 bg-red-50/10 opacity-70 transition-all grayscale-[0.3]'
           : ''
       }
       pagination={{

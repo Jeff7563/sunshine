@@ -67,11 +67,11 @@ const ReceiveTabContent = ({
   const handleInvoiceBlur = () => {
     const inv = (formData.invoice_no || '').trim();
     if (!inv) { setInvoiceDuplicate(null); return; }
-    
+
     // Requirement #9: อนุญาตให้ซ้ำได้เฉพาะกรณีที่มีเครื่องหมาย - หรือ / ต่อท้ายเท่านั้น
     // ถ้าไม่มีเครื่องหมายพิเศษเหล่านี้ ให้เช็คซ้ำตามปกติ
     const hasSpecialChar = inv.endsWith('-') || inv.endsWith('/');
-    
+
     if (hasSpecialChar) {
       setInvoiceDuplicate(null); // อนุญาต
       return;
@@ -169,7 +169,7 @@ const ReceiveTabContent = ({
         >
           {/* Section 1: ข้อมูลบิลรับสินค้า */}
           <FormSection title="ข้อมูลเอกสารรับสินค้า" showDivider={false} cols={3}>
-            
+
             <FormField label="เลขที่ใบรับ">
               <input
                 type="text"
@@ -325,7 +325,7 @@ const ReceiveTabContent = ({
 
           {/* Section 2: ข้อมูลใบกำกับภาษี */}
           <FormSection title="ข้อมูลใบกำกับภาษี" showDivider={true} cols={3}>
-            
+
             <FormField label="เลขที่ใบกำกับภาษี" error={invoiceDuplicate ? `⚠️ เลขใบกำกับ ${invoiceDuplicate} ถูกใช้ไปแล้ว` : undefined}>
               <div className="space-y-1">
                 <input

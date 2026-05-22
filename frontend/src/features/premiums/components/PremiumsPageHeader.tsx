@@ -1,6 +1,4 @@
 import type { IconType } from 'react-icons';
-import { TbArrowLeft } from 'react-icons/tb';
-
 import PageHeader from '@/components/PageHeader';
 
 interface BreadcrumbItem {
@@ -20,11 +18,11 @@ interface PageHeaderProps {
 
 export const PremiumsPageHeader = ({ icon, title, breadcrumbs, onBack, children }: PageHeaderProps) => (
   <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
-    <PageHeader 
-        icon={icon} 
-        title={title} 
-        breadcrumbs={breadcrumbs} 
-        onBack={onBack} 
+    <PageHeader
+      icon={icon}
+      title={title}
+      breadcrumbs={breadcrumbs}
+      onBack={onBack}
     />
     {children && (
       <div className="flex items-center gap-3">

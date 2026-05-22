@@ -20,6 +20,33 @@ import EmployeePage from '@/features/parameters/setup-organization/employees/pag
 
 import {
   StockLayout,
+  StockReceivePage,
+  StockCostPage,
+  StockRepairPage,
+  TransferWarehousePage,
+  TransferReceivingPage,
+  TransferHistoryPage,
+  TransferImportPage,
+  TransferReportCheckPage,
+  TransferReportAccountPage,
+  TransferApprovalPage,
+  RecallHQPage,
+  StockReportHubPage,
+  ReportReceiveTransferPage,
+  ReportTransferByChassisPage,
+  ReportTransferWarehousePage,
+  ReportInTransitPage,
+  ReportReceiveCostPage,
+  ReportInventoryPage,
+  ReportReceiveSummaryPage,
+  ReportReceiveExcelPage,
+  ReportInventoryExcelPage,
+  ReportTransferExcelPage,
+  StockInquiryPage,
+  StockExtrasDashboard,
+  ReportCancelLogPage,
+  StockDesignSystemPage,
+  StockDesignStandardV4,
 } from '@/features/stock';
 import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, VehicleStockQueryPage, InquirySellableStockPage, InquiryInTransitPage } from '@/features/inquiry';
 import TabNavigation from '@/features/inquiry/layout/TabNavigation';
@@ -116,6 +143,7 @@ import {
   PromotionPerformanceReportPage
 } from '@/features/premiums/reports/PremiumReports';
 import PremiumReportsOverview from '@/features/premiums/reports/PremiumReportsOverview';
+import WarehouseStatusPage from '@/features/premiums/gift-spare/warehouse-status/pages/WarehouseStatusPage';
 import RBACWorkspace from '@/features/rbac/page';
 
 const AppRoutes = () => {
@@ -132,19 +160,17 @@ const AppRoutes = () => {
         <Route element={<MainLayout />}>
           <Route
             path="dashboard"
-          element={
-            // <ProtectedModuleRoute>
-            <Dashboard />
-            // </ProtectedModuleRoute>
-          }
-        />
+            element={
+              // <ProtectedModuleRoute>
+              <Dashboard />
+              // </ProtectedModuleRoute>
+            }
+          />
 
           <Route
             path="motorcycles/*"
             element={
-              <ProtectedMenuRoute requiredPath="/motorcycles">
-                <div className="p-6"><h1 className="text-2xl font-bold">Motorcycles - Coming Soon</h1></div>
-              </ProtectedMenuRoute>
+              <Navigate to="/stock/receive" replace />
             }
           />
 
@@ -156,7 +182,8 @@ const AppRoutes = () => {
               </ProtectedMenuRoute>
             }
           >
-            <Route path="*" element={<div className="p-6 text-center mt-10"><h2 className="text-xl font-bold text-gray-400">หน้านี้กำลังอยู่ระหว่างการพัฒนา (Coming Soon)</h2></div>} />
+            <Route path="warehouse-status" element={<WarehouseStatusPage />} />
+            <Route path="*" element={<Navigate to="/premiums" replace />} />
           </Route>
 
           {/* Redirect /setup-product (legacy database route) to parameters workspace */}
@@ -175,7 +202,7 @@ const AppRoutes = () => {
             }
           >
             <Route index element={<Navigate to="setup-company/setup-company-profile" replace />} />
-            
+
             {/* Setup Company */}
             <Route path="setup-company/setup-company-profile" element={<CompanySetupPage />} />
             <Route path="setup-company/insurance-companies" element={<InsuranceSetup />} />
@@ -188,7 +215,7 @@ const AppRoutes = () => {
 
             {/* Setup Product */}
             <Route path="setup-product/product-type" element={<ProductSetup />} />
-            
+
             {/* Setup Finance */}
             <Route path="setup-finance/payment-type" element={<PaymentTypeSetup />} />
             <Route path="setup-finance/payment-items" element={<PaymentItemSetup />} />
@@ -249,27 +276,56 @@ const AppRoutes = () => {
           >
             <Route index element={<ProductSalesPage />} />
             <Route path="promotions" element={<SalesPromotionPage />} />
-            <Route path="*" element={<div className="p-6 text-center mt-10"><h2 className="text-xl font-bold text-gray-400">ระบบงานขาย (Sales) - Coming Soon</h2></div>} />
+            <Route path="*" element={<Navigate to="/sales/booking" replace />} />
           </Route>
 
           <Route
             path="products/*"
             element={
-              <ProtectedMenuRoute requiredPath="/products">
-                <div className="p-6"><h1 className="text-2xl font-bold">Product Management - Coming Soon</h1></div>
-              </ProtectedMenuRoute>
+              <Navigate to="/parameters/setup-product/product-type" replace />
             }
           />
 
           <Route
-            path="stock/*"
+            path="stock"
             element={
               <ProtectedMenuRoute requiredPath="/stock">
                 <StockLayout />
               </ProtectedMenuRoute>
             }
           >
-            <Route path="*" element={<div className="p-6 text-center mt-10"><h2 className="text-xl font-bold text-gray-400">ระบบงานคลังสินค้า (Stock) - Coming Soon</h2></div>} />
+            <Route index element={<Navigate to="receive" replace />} />
+            <Route path="receive" element={<StockReceivePage />} />
+            <Route path="cost" element={<StockCostPage />} />
+            <Route path="repair" element={<StockRepairPage />} />
+            <Route path="transfer" element={<TransferWarehousePage />} />
+            <Route path="transfer/warehouse" element={<TransferWarehousePage />} />
+            <Route path="transfer/receiving" element={<TransferReceivingPage />} />
+            <Route path="transfer/history" element={<TransferHistoryPage />} />
+            <Route path="transfer/import" element={<TransferImportPage />} />
+            <Route path="transfer/report-check" element={<TransferReportCheckPage />} />
+            <Route path="transfer/report-account" element={<TransferReportAccountPage />} />
+            <Route path="transfer/approval" element={<TransferApprovalPage />} />
+            <Route path="recall" element={<RecallHQPage />} />
+            <Route path="report" element={<StockReportHubPage />} />
+            <Route path="report/receive-transfer" element={<ReportReceiveTransferPage />} />
+            <Route path="report/transfer-by-chassis" element={<ReportTransferByChassisPage />} />
+            <Route path="report/transfer-warehouse" element={<ReportTransferWarehousePage />} />
+            <Route path="report/in-transit" element={<ReportInTransitPage />} />
+            <Route path="report/receive-cost" element={<ReportReceiveCostPage />} />
+            <Route path="report/inventory" element={<ReportInventoryPage />} />
+            <Route path="report/receive-summary" element={<ReportReceiveSummaryPage />} />
+            <Route path="report/receive-excel" element={<ReportReceiveExcelPage />} />
+            <Route path="report/inventory-excel" element={<ReportInventoryExcelPage />} />
+            <Route path="report/transfer-excel" element={<ReportTransferExcelPage />} />
+            <Route path="extras" element={<StockExtrasDashboard />} />
+            <Route path="extras/cancel-log" element={<ReportCancelLogPage />} />
+            <Route path="extras/design-system" element={<StockDesignSystemPage />} />
+            <Route path="extras/design-standard" element={<StockDesignStandardV4 />} />
+            <Route path="desig-standard-v4" element={<StockDesignStandardV4 />} />
+            <Route path="design-standard-v4" element={<StockDesignStandardV4 />} />
+            <Route path="inquiry" element={<StockInquiryPage />} />
+            <Route path="*" element={<Navigate to="/stock/receive" replace />} />
           </Route>
 
           <Route
@@ -336,7 +392,7 @@ const AppRoutes = () => {
               </ProtectedMenuRoute>
             }
           />
-          
+
           {/* Developer / Admin Only */}
           <Route
             path="system-status"

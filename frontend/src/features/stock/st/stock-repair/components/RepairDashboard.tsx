@@ -74,7 +74,6 @@ const RepairDashboard = ({
                 value={searchTerm}
                 onChange={setSearchTerm}
                 placeholder="เธเนเธเธซเธฒเน€เธฅเธ JOB, เน€เธฅเธเธ•เธฑเธงเธ–เธฑเธ..."
-                isTransparent
               />
             </div>
             <div className="h-8 w-px bg-gray-800" /> {/* Divider */}
@@ -102,9 +101,9 @@ const RepairDashboard = ({
         }
         data={paginatedItems}
         onRowClick={onEdit}
-        rowClassName={(item) => 
-          item.current_status === 'cancelled' 
-            ? 'border-l-[6px] border-l-red-500 bg-red-50/10 opacity-70 transition-all grayscale-[0.3]' 
+        rowClassName={(item) =>
+          item.current_status === 'cancelled'
+            ? 'border-l-[6px] border-l-red-500 bg-red-50/10 opacity-70 transition-all grayscale-[0.3]'
             : ''
         }
         columns={[
@@ -131,13 +130,12 @@ const RepairDashboard = ({
             header: 'เน€เธเธฃเธทเนเธญเธเธกเธทเธญ', align: 'center', width: '9%',
             render: (item) => (
               <div className="flex justify-center gap-1.5">
-                <button 
-                  onClick={e => { e.stopPropagation(); onEdit(item); }} 
-                  className={`w-8 h-8 rounded-lg flex items-center justify-center border transition-all shadow-sm ${
-                    item.current_status === 'cancelled'
+                <button
+                  onClick={e => { e.stopPropagation(); onEdit(item); }}
+                  className={`w-8 h-8 rounded-lg flex items-center justify-center border transition-all shadow-sm ${item.current_status === 'cancelled'
                       ? 'bg-slate-900 border-slate-900 text-white hover:bg-red-600 hover:border-red-600'
                       : 'bg-white border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50'
-                  }`}
+                    }`}
                   title={item.current_status === 'cancelled' ? 'เธ”เธนเธฃเธฒเธขเธฅเธฐเน€เธญเธตเธขเธ” (เธขเธเน€เธฅเธดเธเนเธฅเนเธง)' : 'เนเธเนเนเธเธฃเธฒเธขเธเธฒเธฃ'}
                 >
                   {item.current_status === 'cancelled' ? (
@@ -146,7 +144,7 @@ const RepairDashboard = ({
                     <FaPencil size={12} />
                   )}
                 </button>
-                
+
                 {item.current_status !== 'cancelled' && (
                   <button onClick={e => { e.stopPropagation(); onRequestCancel(item.id); }} className="w-8 h-8 rounded-lg flex items-center justify-center bg-white border border-gray-100 text-red-500 hover:border-red-500 hover:bg-red-50 transition-all shadow-sm" title="เธขเธเน€เธฅเธดเธเธฃเธฒเธขเธเธฒเธฃ"><TbBan size={16} /></button>
                 )}

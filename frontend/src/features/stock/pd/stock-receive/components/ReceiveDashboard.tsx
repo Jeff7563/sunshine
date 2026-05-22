@@ -6,6 +6,7 @@ import { VoidModal } from '@/features/stock/components';
 import { formatDate } from '@/features/stock/utils/formatDate';
 import { Alert } from '@/utils/sweetalert';
 import type { StockReceiveItem } from '../types';
+import ActionSpeedDial from '@/components/ActionSpeedDial';
 
 interface ReceiveDashboardProps {
   items: StockReceiveItem[];
@@ -156,8 +157,8 @@ const ReceiveDashboard = ({
                 <button
                   onClick={e => { e.stopPropagation(); onEdit(item); }}
                   className={`w-10 h-10 rounded-xl flex items-center justify-center border-2 transition-all group/btn ${item.status !== 'pending'
-                      ? 'bg-slate-900 border-slate-900 text-white hover:bg-slate-700 hover:border-slate-700 shadow-md'
-                      : 'bg-white border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg'
+                    ? 'bg-slate-900 border-slate-900 text-white hover:bg-slate-700 hover:border-slate-700 shadow-md'
+                    : 'bg-white border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg'
                     }`}
                   title={item.status !== 'pending' ? 'เธ”เธนเธฃเธฒเธขเธฅเธฐเน€เธญเธตเธขเธ” (เธเธฑเธเธ—เธถเธเนเธฅเนเธง)' : 'เนเธเนเนเธเธฃเธฒเธขเธเธฒเธฃ'}
                 >
@@ -183,8 +184,7 @@ const ReceiveDashboard = ({
         ]}
         pagination={{ currentPage, totalItems: filteredItems.length, pageSize, onPageChange: setCurrentPage, onPageSizeChange: s => { setPageSize(s); setCurrentPage(1); } }}
       />
-      <ActionSpeedDial actions={['print_form']} onAction={action => { if (action === 'print_form') Alert.info('เธเธณเธฅเธฑเธเธเธดเธกเธเนเน€เธญเธเธชเธฒเธฃ...', 'เธฃเธฐเธเธเธเธณเธฅเธฑเธเน€เธ•เธฃเธตเธขเธกเนเธเธฅเนเน€เธเธทเนเธญเธ”เธฒเธงเธเนเนเธซเธฅเธ”'); }} />
-
+      <ActionSpeedDial actions={['print_form']} onAction={() => { }} />
       <VoidModal
         open={voidModalOpen}
         onClose={() => setVoidModalOpen(false)}
