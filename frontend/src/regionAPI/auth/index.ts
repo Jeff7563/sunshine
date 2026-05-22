@@ -218,6 +218,8 @@ const login = async (credentials: LoginCredentials): Promise<AuthSession> => {
         acc_user: loginResponse.user.username,
         acc_fname: loginResponse.user.first_name ?? null,
         acc_lname: loginResponse.user.last_name ?? null,
+        branch_id: loginResponse.user.branch_id ?? undefined,
+        branch_name: loginResponse.user.branch_name ?? undefined,
         role_codes: Array.isArray(loginResponse.role_codes) ? normalizeRoleCodes(loginResponse.role_codes) : [],
       };
     }

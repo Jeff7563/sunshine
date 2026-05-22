@@ -104,6 +104,8 @@ export interface LoginPayload {
     username: string;
     first_name?: string | null;
     last_name?: string | null;
+    branch_id?: number | null;
+    branch_name?: string | null;
   };
 }
 
