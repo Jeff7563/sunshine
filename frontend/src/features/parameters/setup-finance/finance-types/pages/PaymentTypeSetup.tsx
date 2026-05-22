@@ -2,14 +2,14 @@ import { useState, useMemo, useRef, useEffect } from "react";
 import { TbX, TbReceipt } from "react-icons/tb";
 import { FaPiggyBank } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
-import LookupInput from "../../../../../components/LookupInput";
-import type { LookupColumn } from "../../../../../components/LookupModal";
+import { LookupInput } from '@/components';
+import type { LookupColumn  } from '@/components';
 
 import FormInput from "../../../shared/components/FormInput";
 import IsActive from "../../../shared/components/IsActive";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
-import DashboardMainTable from "../../../../../components/DashboardMainTable";
+import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
 
 import type { PaymentTypeFormData, PaymentTypeItem } from "../types";
@@ -17,7 +17,7 @@ import {
   MOCK_CHART_OF_ACCOUNTS as CHART_OF_ACCOUNTS_DATA,
   MOCK_PAYMENT_CODES as PAYMENT_CODE_LOOKUP_DATA,
 } from "@/mocks";
-import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";

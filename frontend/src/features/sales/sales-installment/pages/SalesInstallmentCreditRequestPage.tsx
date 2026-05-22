@@ -9,10 +9,9 @@ import {
 } from '../type';
 import { LookupModal, LookupField } from '../../../stock/components';
 
-import { 
-  Card, CardHeader, Field, UnitInput, Divider, 
+import { Card, CardHeader, Field, UnitInput, Divider, 
   inputCls, readonlyCls, primaryBtn, secondaryBtn, ghostBtn, tableActionBtn 
-} from '../../components/SalesUI';
+ } from '@/components';
 
 // ─── Table tokens (V4) ────────────────────────────────────────────────────────
 const thCls =

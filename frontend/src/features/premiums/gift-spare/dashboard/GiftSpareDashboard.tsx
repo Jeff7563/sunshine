@@ -13,7 +13,7 @@ import { GiftSpareDashboardAction } from './quickActions';
 import StockAlerts from '../stock/StockAlerts';
 import StockTable from '../stock/StockTable';
 import { GiftStockItem } from '../stock/constants';
-import { PageHeader } from '@/components/layout';
+import { PageHeader  } from '@/components';
 
 interface GiftSpareDashboardProps {
     items: GiftStockItem[];

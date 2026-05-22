@@ -9,17 +9,17 @@ import { useSetupWarehouse } from '@/features/parameters/setup-organization/ware
 import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
 import type { BranchItem } from '@/features/parameters/setup-organization/branch/types';
 import type { WarehouseItem } from '@/features/parameters/setup-organization/warehouse/types';
-import { InquiryButton, LookupModal } from '@/components/forms';
-import { ScrollToTop, StickyFormHeader } from '@/components/layout';
-import { ActionSpeedDial } from '@/components/navigation';
+import { InquiryButton, LookupModal  } from '@/components';
+import { ScrollToTop, StickyFormHeader  } from '@/components';
+import { ActionSpeedDial  } from '@/components';
 
 import { useTransferForm } from '../hooks/useTransferForm';
 import { useTransferVehicles } from '../hooks/useTransferVehicles';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import type { TransferWarehouseFormData, TransferWarehouseVehicle } from '../types';
 
-import WarehouseTransferHeaderForm from '../components/WarehouseTransferHeaderForm';
-import TransferVehicleSelection from '@/components/TransferVehicleSelection';
+import { WarehouseTransferHeaderForm } from '@/components';
+import { TransferVehicleSelection } from '@/components';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 

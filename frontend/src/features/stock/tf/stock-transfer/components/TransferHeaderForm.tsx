@@ -1,4 +1,4 @@
-import { FormInput, LookupInput, DateInput } from '@/features/stock/components/FormElements';
+import { LookupInput, DateInput } from '@/features/stock/components/FormElements';
 import { FormSection, FormField } from '@/components';
 import type { BranchItem, WarehouseItem } from '@/features/stock/types';
 
@@ -9,7 +9,6 @@ interface TransferHeaderFormProps {
   activeBranches: BranchItem[];
   fromWarehouses: WarehouseItem[];
   toWarehouses: WarehouseItem[];
-  userName?: string;
   isReadOnly?: boolean;
 }
 
@@ -22,6 +21,11 @@ const TransferHeaderForm = ({
   toWarehouses,
   isReadOnly,
 }: TransferHeaderFormProps) => {
+  const fromBranchName = activeBranches.find(b => b.id === formData.from_branch_id)?.branch_name ?? '';
+  const toBranchName = activeBranches.find(b => b.id === formData.to_branch_id)?.branch_name ?? '';
+  const fromWarehouseName = fromWarehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name ?? '';
+  const toWarehouseName = toWarehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name ?? '';
+  const handleModal = (key: string) => isReadOnly ? undefined : () => setModal(key, true);
 
   return (
     <div className="p-8">
@@ -48,7 +52,7 @@ const TransferHeaderForm = ({
             </FormField>
             <LookupInput
               label="สาขาต้นทาง"
-              value={activeBranches.find(b => b.id === formData.from_branch_id)?.branch_name ?? ''}
+              value={fromBranchName}
               onClick={() => setModal('fromBranch', true)}
               placeholder="เลือกสาขาต้นทาง..."
               disabled={isReadOnly}
@@ -56,15 +60,15 @@ const TransferHeaderForm = ({
 
             <LookupInput
               label="สาขาปลายทาง"
-              value={activeBranches.find(b => b.id === formData.to_branch_id)?.branch_name ?? ''}
-              onClick={isReadOnly ? undefined : () => setModal('toBranch', true)}
+              value={toBranchName}
+              onClick={handleModal('toBranch')}
               placeholder="เลือกสาขาปลายทาง..."
               disabled={isReadOnly}
             />
 
             <LookupInput
               label="คลังส่งออก"
-              value={fromWarehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name ?? ''}
+              value={fromWarehouseName}
               onClick={() => setModal('fromWarehouse', true)}
               placeholder="เลือกคลังส่งออก..."
               disabled={isReadOnly}
@@ -72,8 +76,8 @@ const TransferHeaderForm = ({
 
             <LookupInput
               label="คลังรับรถ"
-              value={toWarehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name ?? ''}
-              onClick={isReadOnly ? undefined : () => setModal('toWarehouse', true)}
+              value={toWarehouseName}
+              onClick={handleModal('toWarehouse')}
               placeholder="เลือกคลังรับรถ..."
               disabled={isReadOnly}
             />
@@ -85,21 +89,21 @@ const TransferHeaderForm = ({
             <LookupInput
               label="พนักงานส่งมอบ"
               value={formData.transfer_staff_id}
-              onClick={isReadOnly ? undefined : () => setModal('staff', true)}
+              onClick={handleModal('staff')}
               placeholder="เลือกพนักงานส่ง..."
               disabled={isReadOnly}
             />
             <LookupInput
               label="พนักงานผู้รับรถ"
               value={formData.receiver_staff_id}
-              onClick={isReadOnly ? undefined : () => setModal('receiver', true)}
+              onClick={handleModal('receiver')}
               placeholder="เลือกพนักงานรับ..."
               disabled={isReadOnly}
             />
             <LookupInput
               label="อ้างอิงใบเรียกเก็บ (Recall)"
               value={formData.recall_no}
-              onClick={isReadOnly ? undefined : () => setModal('recall', true)}
+              onClick={handleModal('recall')}
               placeholder="ระบุใบเรียกเก็บ (ถ้ามี)..."
               disabled={isReadOnly}
             />
@@ -112,7 +116,7 @@ const TransferHeaderForm = ({
             <LookupInput
               label="ผู้อนุมัติโอนย้าย"
               value={formData.approver_id}
-              onClick={isReadOnly ? undefined : () => setModal('approver', true)}
+              onClick={handleModal('approver')}
               placeholder="เลือกผู้อนุมัติ..."
               disabled={isReadOnly}
             />

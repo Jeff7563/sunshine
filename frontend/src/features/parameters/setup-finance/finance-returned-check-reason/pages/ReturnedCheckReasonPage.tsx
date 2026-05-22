@@ -3,21 +3,21 @@ import { TbX } from "react-icons/tb";
 import AddDataButton from "../../../shared/components/AddDataButton";
 import { FaReceipt } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
-import LookupInput from "../../../../../components/LookupInput";
-import type { LookupColumn } from "../../../../../components/LookupModal";
+import { LookupInput } from '@/components';
+import type { LookupColumn  } from '@/components';
 
 import FormInput from "../../../shared/components/FormInput";
 import IsActive from "../../../shared/components/IsActive";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
-import DashboardMainTable from "../../../../../components/DashboardMainTable";
+import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
 import type {
   ReturnedCheckReasonFormData,
   ReturnedCheckReason,
 } from "../types";
-import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import type { ColumnDefinition  } from '@/components';
 import { MOCK_RETURNED_CHECK_REASONS as RETURNED_CHECK_REASON_MOCKS } from "@/mocks";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 const RETURNED_CHECK_REASON_LOOKUP_DATA: any[] = [];

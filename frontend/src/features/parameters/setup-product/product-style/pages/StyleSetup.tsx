@@ -3,17 +3,17 @@ import { useState, useMemo } from 'react';
 import FormInput from '@/features/parameters/shared/components/FormInput';
 import FormSection from '@/features/parameters/shared/components/FormSection';
 import IsActive from '../../../shared/components/IsActive';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
+import { DashboardMainTable } from '@/components';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
 import AddDataButton from '@/features/parameters/shared/components/AddDataButton';
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import SearchFilter from '../../../shared/components/SearchFilter';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import type { ColumnDefinition } from '@/components';
 import { usePdProductDesignStyle } from '@/regionAPI/pd/pd_product_design_style/hook';
 import type { PdProductDesignStyleUpsertPayload } from '@/regionAPI/pd/pd_product_design_style/types';
-import { Alert } from '../../../../../utils/sweetalert';
-import { usePagination } from '../../../../../shared';
+import { Alert } from '@/utils/sweetalert';
+import { usePagination } from '@/shared';
 
 interface StyleItem {
   id: number;

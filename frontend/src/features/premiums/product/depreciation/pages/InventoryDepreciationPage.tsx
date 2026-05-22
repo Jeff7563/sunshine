@@ -21,10 +21,10 @@ const DEPRECIATION_PRODUCTS = [
 ];
 
 // Import Modular Components
-import DepreciationHistory from '../components/DepreciationHistory';
-import DepreciationForm from '../components/DepreciationForm';
-import DepreciationItems from '../components/DepreciationItems';
-import InquiryModal from '../components/InquiryModal';
+import { DepreciationHistory } from '@/components';
+import { DepreciationForm } from '@/components';
+import { DepreciationItems } from '@/components';
+import { InquiryModal } from '@/components';
 
 const InventoryDepreciationPage = () => {
     // Navigation State: 'list' or 'entry'

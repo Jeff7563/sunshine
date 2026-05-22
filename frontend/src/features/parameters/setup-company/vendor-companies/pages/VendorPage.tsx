@@ -4,17 +4,17 @@ import { FaStore } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import { filterItems } from "../../../shared/utils/filterUtils";
-import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
-import type { LookupColumn } from "../../../../../components/LookupModal";
+import type { ColumnDefinition } from "@/components";
+import type { LookupColumn } from "@/components/forms/LookupModal";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
 import FormInput from "../../../shared/components/FormInput";
-import DashboardMainTable from "../../../../../components/DashboardMainTable";
+import { DashboardMainTable } from "@/components";
 import IsActive from "@/features/parameters/shared/components/IsActive";
 import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import { useVendorCompany } from "@/regionAPI";
-import { LookupInput } from '@/components/forms';
+import { LookupInput  } from '@/components';
 import type {
   OgVendorCompanyRecord as VendorCompany,
   OgVendorCompanyUpsertPayload as VendorCompanyFormData,

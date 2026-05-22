@@ -17,7 +17,7 @@ import { LookupModal, LookupField } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
 import { DashboardMainTable } from '@/components/data-display';
-import { ActionSpeedDial } from '@/components/navigation';
+import { ActionSpeedDial  } from '@/components';
 import type { SalesBookingFormData, SalesAccessoryItem } from '../../types';
 import { useNavigate } from 'react-router-dom'
 

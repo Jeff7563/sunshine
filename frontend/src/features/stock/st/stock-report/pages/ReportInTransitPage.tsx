@@ -6,8 +6,8 @@ import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbDownload, TbFo
 import { useStockTransfer } from '../../../tf/stock-transfer/hooks/useStockTransfer';
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { LookupModal } from '@/components/forms';
-import { PageHeader, ScrollToTop } from '@/components/layout';
+import { LookupModal  } from '@/components';
+import { PageHeader, ScrollToTop  } from '@/components';
 import { DashboardMainTable } from '@/components/data-display';
 import type { Account } from '@/features/auth/types';
 import { StockTransferItem, TransferVehicle } from '../../../tf/stock-transfer/types';

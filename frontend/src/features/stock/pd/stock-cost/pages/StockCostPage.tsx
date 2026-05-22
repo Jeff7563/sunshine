@@ -14,12 +14,12 @@ import {
   DateFilterValue
 } from '../../../components';
 import { useStockCostForm } from '../hooks/useStockCostForm';
-import CostInformationForm from '../components/CostInformationForm';
-import CostVehicleForm from '../components/CostVehicleForm';
-import CostLookupModals from '../components/CostLookupModals';
-import PurchaseTaxReportSetup from '../components/PurchaseTaxReportSetup';
-import PurchaseTaxReportView from '../components/PurchaseTaxReportView';
-import CostDashboard from '../components/CostDashboard';
+import { CostInformationForm } from '@/components';
+import { CostVehicleForm } from '@/components';
+import { CostLookupModals } from '@/components';
+import { PurchaseTaxReportSetup } from '@/components';
+import { PurchaseTaxReportView } from '@/components';
+import { CostDashboard } from '@/components';
 import type { PurchaseTaxReportFilter } from '../types';
 import type { BranchItem } from '../../../types';
 

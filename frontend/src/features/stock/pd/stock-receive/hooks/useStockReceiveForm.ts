@@ -10,7 +10,7 @@ import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/u
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { trackChanges, createAuditEntry } from '@/features/stock/utils/auditLogger';
 import type { StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem, StockReceiveItem } from '../types';
-import type { ImportedFileInfo } from '../components/ReceiveTabContent';
+import type { ImportedFileInfo  } from '@/components';
 import { DateFilterValue } from '@/components/data-display';
 
 const currentYear = new Date().getFullYear();

@@ -13,8 +13,8 @@ import type {
   SoftwareLicenseCompany,
   SoftwareLicenseCompanyFormData,
 } from "../types";
-import DashboardMainTable from "../../../../../components/DashboardMainTable";
-import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import { DashboardMainTable } from '@/components';
+import type { ColumnDefinition  } from '@/components';
 import IsActive from "@/features/parameters/shared/components/IsActive";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 

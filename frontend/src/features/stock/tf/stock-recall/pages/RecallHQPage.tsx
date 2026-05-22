@@ -10,8 +10,8 @@ import type { BranchItem } from '../../../types';
 import type { Account } from '@/features/auth/types';
 import type { RecallVehicle, RecallFormData, RecallHistoryItem } from '../types';
 
-import RecallFormHeader from '../components/RecallFormHeader';
-import RecallStockTable from '../components/RecallStockTable';
+import { RecallFormHeader } from '@/components';
+import { RecallStockTable } from '@/components';
 
 import { useStockRecall } from '../hooks/useStockRecall';
 import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';

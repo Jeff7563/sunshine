@@ -7,8 +7,8 @@ import { useStockTransfer } from '../../../tf/stock-transfer/hooks/useStockTrans
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '../../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { LookupModal } from '@/components/forms';
-import { PageHeader, ScrollToTop } from '@/components/layout';
+import { LookupModal  } from '@/components';
+import { PageHeader, ScrollToTop  } from '@/components';
 import { DashboardMainTable } from '@/components/data-display';
 import { usePagination } from '../../../hooks/usePagination';
 import type { Account } from '@/features/auth/types';

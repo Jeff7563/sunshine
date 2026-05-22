@@ -1,14 +1,14 @@
 import { TbUsers } from "react-icons/tb";
-import CustomerAddressTab from '../components/CustomerAddressTab';
+import { CustomerAddressTab } from '@/components';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
-import CustomerProfileCrmTab from '../components/CustomerProfileCrmTab';
-import CustomerProfileSidebar from '../components/CustomerProfileSidebar';
-import CustomerProfileTabs from '../components/CustomerProfileTabs';
+import { CustomerProfileCrmTab } from '@/components';
+import { CustomerProfileSidebar } from '@/components';
+import { CustomerProfileTabs } from '@/components';
 
-import { PersonSearchBar, CompanySearchBar } from '../components/CustomerSearchBar';
-import PersonCustomerForm from '../components/PersonCustomerForm';
-import CompanyCustomerForm from '../components/CompanyCustomerForm';
-import CreditHistoryTable from '../components/CreditHistoryTable';
+import { PersonSearchBar, CompanySearchBar  } from '@/components';
+import { PersonCustomerForm } from '@/components';
+import { CompanyCustomerForm } from '@/components';
+import { CreditHistoryTable } from '@/components';
 import { ModalFrame } from '../../../../../components/ui/Modal';
 import type { CustomerProfileTab } from '../types';
 import { useCustomerAddressForm } from '../hooks/useCustomerAddressForm';

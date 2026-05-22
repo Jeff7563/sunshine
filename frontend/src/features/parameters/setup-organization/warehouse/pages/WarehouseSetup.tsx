@@ -6,9 +6,9 @@ import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import IsActive from "../../../shared/components/IsActive";
-import DashboardMainTable from "@/components/DashboardMainTable";
-import LookupInput from "@/components/LookupInput";
-import type { ColumnDefinition } from "@/components/DashboardMainTable";
+import { DashboardMainTable } from '@/components';
+import { LookupInput } from '@/components';
+import type { ColumnDefinition  } from '@/components';
 
 import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
 import AddDataButton from "@/features/parameters/shared/components/AddDataButton";

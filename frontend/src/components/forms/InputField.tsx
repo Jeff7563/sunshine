@@ -4,7 +4,7 @@
  */
 
 import React from 'react';
-import { BodyText } from './Typography';
+import { BodyText } from '../data-display/Typography';
 
 interface InputFieldProps extends Omit<React.InputHTMLAttributes<HTMLInputElement>, 'size'> {
   label?: string;

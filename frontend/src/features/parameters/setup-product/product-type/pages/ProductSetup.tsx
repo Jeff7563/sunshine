@@ -3,7 +3,7 @@ import { useState, useEffect } from 'react';
 import FormSection from '../../../../parameters/shared/components/FormSection';
 import FormInput from '../../../shared/components/FormInput';
 import IsActive from '../../../shared/components/IsActive';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
+import { DashboardMainTable } from '@/components';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
 import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
 import SetupFormActions from '../../shared/components/SetupFormActions';
@@ -11,9 +11,9 @@ import ActionButtons from '../../../shared/components/ActionButtons';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import type { ProductTypeItem, ProductTypeFormData } from '../types';
 import { typeApi } from '../services/type-api/typeApi';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
-import { Alert } from '../../../../../utils/sweetalert';
-import { usePagination } from '../../../../../shared';
+import type { ColumnDefinition } from '@/components';
+import { Alert } from '@/utils/sweetalert';
+import { usePagination } from '@/shared';
 import { filterItems } from '../../../shared/utils/filterUtils';
 
 const INITIAL_PRODUCT_TYPE_FORM: ProductTypeFormData = {

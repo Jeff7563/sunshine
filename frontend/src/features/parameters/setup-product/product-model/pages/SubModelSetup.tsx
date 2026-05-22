@@ -1,17 +1,17 @@
-﻿import { FaSitemap } from 'react-icons/fa6';
+import { FaSitemap } from 'react-icons/fa6';
 import FormInput from '@/features/parameters/shared/components/FormInput';
 import FormSection from '@/features/parameters/shared/components/FormSection';
 import IsActive from '../../../shared/components/IsActive';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
+import { DashboardMainTable } from '@/components';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
 import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
-import LookupInput from '../../../../../components/LookupInput';
+import { LookupInput } from '@/components';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import type { SubModelItem, SubModelFormData } from '../types';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import type { ColumnDefinition } from '@/components';
 
 const modelLookupData: Array<{ model_id: number; model_name: string }> = [];
 const INITIAL_SUB_MODEL_FORM: SubModelFormData = {

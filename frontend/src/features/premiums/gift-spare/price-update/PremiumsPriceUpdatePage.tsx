@@ -10,7 +10,7 @@ import {
 import Swal from 'sweetalert2';
 
 // Standard Components
-import { ScrollToTop, StickyFormHeader } from '@/components/layout';
+import { ScrollToTop, StickyFormHeader  } from '@/components';
 
 const PRICE_UPDATE_HISTORY = [
     { docNo: 'PRC-26040004', date: '2026-04-25', staff: 'SP137', count: 1, status: 'U' as const },

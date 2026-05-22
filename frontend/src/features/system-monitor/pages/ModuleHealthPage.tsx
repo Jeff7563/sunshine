@@ -5,12 +5,12 @@ import api from '@/regionAPI/http';
 import { logger, SystemLog } from '../../../utils/logger';
 import { healthService } from '../services/healthService';
 import { MODULE_CONFIGS } from '../configs/moduleConfigs';
-import { AuditEntry } from '../components/AuditTimeline';
+import { AuditEntry  } from '@/components';
 import { getAuditLogs } from '../../stock/utils/auditLogger';
 import Swal from 'sweetalert2';
-import EndpointTester from '../components/EndpointTester';
-import HealthSidebar from '../components/HealthSidebar';
-import LabMonitor from '../components/LabMonitor';
+import { EndpointTester } from '@/components';
+import { HealthSidebar } from '@/components';
+import { LabMonitor } from '@/components';
 
 const ModuleHealthPage: React.FC = () => {
   const navigate = useNavigate();

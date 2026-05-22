@@ -1,9 +1,9 @@
 import { FaSitemap } from 'react-icons/fa6';
 import FormInput from '@/features/parameters/shared/components/FormInput';
 import FormSection from '@/features/parameters/shared/components/FormSection';
-import LookupInput from '../../../../../components/LookupInput';
+import { LookupInput } from '@/components';
 import IsActive from '../../../shared/components/IsActive';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
+import { DashboardMainTable } from '@/components';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
 import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
@@ -19,7 +19,7 @@ const MODEL_INITIAL_FORM: ModelFormData = {
   model_year: new Date().getFullYear(),
   is_active: true,
 };
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import type { ColumnDefinition } from '@/components';
 
 type BrandLookupItem = {
   brand_id: number;

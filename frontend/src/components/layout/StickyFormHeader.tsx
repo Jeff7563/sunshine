@@ -13,7 +13,7 @@ import React from 'react';
 import type { IconType } from 'react-icons';
 import { TbArrowLeft, TbDeviceFloppy, TbPlus, TbSearch, TbUserCircle, TbCalendar } from 'react-icons/tb';
 import PageHeader from './PageHeader';
-import { BodyText } from './Typography';
+import { BodyText } from '../data-display/Typography';
 
 interface StickyFormHeaderProps {
   title: string;

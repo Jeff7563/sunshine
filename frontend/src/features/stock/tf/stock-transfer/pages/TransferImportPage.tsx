@@ -5,9 +5,9 @@ import { Alert } from '@/utils/sweetalert';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
-import { LookupModal, InquiryButton, SearchBar } from '@/components/forms';
-import { PageHeader, ScrollToTop } from '@/components/layout';
-import { ActionSpeedDial } from '@/components/navigation';
+import { LookupModal, InquiryButton, SearchBar  } from '@/components';
+import { PageHeader, ScrollToTop  } from '@/components';
+import { ActionSpeedDial  } from '@/components';
 import { usePagination } from '../../../hooks/usePagination';
 export interface ImportRecord {
   id: number;
@@ -21,9 +21,9 @@ export interface ImportRecord {
   vehicles: any[];
   status: string;
 }
-import ImportSummaryCards from '../components/ImportSummaryCards';
-import ImportSelectionForm from '../components/ImportSelectionForm';
-import ImportMainTable from '../components/ImportMainTable';
+import { ImportSummaryCards } from '@/components';
+import { ImportSelectionForm } from '@/components';
+import { ImportMainTable } from '@/components';
 
 const TransferImportPage = () => {
   const { items: transferItems } = useStockTransfer();

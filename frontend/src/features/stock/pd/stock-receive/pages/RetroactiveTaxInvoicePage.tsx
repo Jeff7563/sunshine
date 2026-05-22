@@ -4,10 +4,10 @@ import { TbFileInvoice, TbReceipt } from 'react-icons/tb';
 import { FaFloppyDisk } from 'react-icons/fa6';
 import { Alert } from '@/utils/sweetalert';
 import { useStockReceive } from '../hooks/useStockReceive';
-import { PageHeader } from '@/components/layout';
-import { LookupModal } from '@/components/forms';
-import RetroactiveSearch from '../components/RetroactiveSearch';
-import RetroactiveBatchForm from '../components/RetroactiveBatchForm';
+import { PageHeader  } from '@/components';
+import { LookupModal  } from '@/components';
+import { RetroactiveSearch } from '@/components';
+import { RetroactiveBatchForm } from '@/components';
 import RetroactiveVehicleTable, { type InvoiceVehicle } from '../components/RetroactiveVehicleTable';
 import type { StockReceiveItem, ReceiveVehicleItem } from '../types';
 

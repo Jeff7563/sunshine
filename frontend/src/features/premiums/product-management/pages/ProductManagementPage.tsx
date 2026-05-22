@@ -58,10 +58,10 @@ const INITIAL_PRODUCTS: Product[] = [
 ];
 
 // Import Modular Components
-import Header from '../components/Header';
-import FilterBar from '../components/FilterBar';
-import ProductTable from '../components/ProductTable';
-import ProductModal from '../components/ProductModal';
+import { Header } from '@/components';
+import { FilterBar } from '@/components';
+import { ProductTable } from '@/components';
+import { ProductModal } from '@/components';
 
 const ProductManagementPage = ({ onBack }: { onBack?: () => void }) => {
     // --- State Management ---

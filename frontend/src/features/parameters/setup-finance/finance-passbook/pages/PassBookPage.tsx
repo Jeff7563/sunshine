@@ -3,15 +3,15 @@ import { TbX, TbBook2 } from "react-icons/tb";
 import AddDataButton from "../../../shared/components/AddDataButton";
 import { FaBuildingColumns } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
-import LookupInput from "../../../../../components/LookupInput";
-import type { LookupColumn } from "../../../../../components/LookupModal";
+import { LookupInput } from '@/components';
+import type { LookupColumn  } from '@/components';
 
 import FormInput from "../../../shared/components/FormInput";
 import IsActive from "../../../shared/components/IsActive";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
-import DashboardMainTable from "../../../../../components/DashboardMainTable";
+import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
 import { passbookApi } from "../services/passbookApi";
 import type { DepositAccountFormData, DepositAccount } from "../types";
@@ -19,7 +19,7 @@ import {
   MOCK_BANKS as BANK_LOOKUP_DATA,
   MOCK_CHART_OF_ACCOUNTS as CHART_OF_ACCOUNTS_DATA,
 } from "@/mocks";
-import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 const defaultFormData: DepositAccountFormData = {

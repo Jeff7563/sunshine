@@ -3,19 +3,19 @@ import { TbX, TbBox } from "react-icons/tb";
 import AddDataButton from "../../../shared/components/AddDataButton";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
-import LookupInput from "../../../../../components/LookupInput";
-import type { LookupColumn } from "../../../../../components/LookupModal";
+import { LookupInput } from '@/components';
+import type { LookupColumn  } from '@/components';
 
 import FormInput from '../../../shared/components/FormInput';
 import IsActive from '../../../shared/components/IsActive';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import FormSection from '../../../shared/components/FormSection';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
+import { DashboardMainTable } from '@/components';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { useOtherWork } from '../hooks/useOtherWork';
 import { otherWorkApi } from '../services/otherWorkApi';
 import type { OtherWorkFormData, OtherWorkItem, OptionChoice } from '../types';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import type { ColumnDefinition  } from '@/components';
 import ActionButtons from '@/features/parameters/shared/components/ActionButtons';
 import { MOCK_BRANCHES, MOCK_PAYMENT_CODES } from '@/mocks';
 

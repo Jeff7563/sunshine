@@ -7,7 +7,7 @@ import {
     TbBookmark
 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
-import { StickyFormHeader, ScrollToTop } from '@/components/layout';
+import { StickyFormHeader, ScrollToTop  } from '@/components';
 
 // Import ui Data & Components
 import type { Brand } from './types';

@@ -1,6 +1,6 @@
 import { TbTools, TbUpload } from 'react-icons/tb';
 import { InputField, FormSection, Button, PageTitle } from '@/components';
-import { LookupInput } from '../../../components/FormElements';
+import { LookupInput  } from '@/components';
 import type { StockRepairFormData, BranchItem, VehicleGrade } from '../types';
 
 interface RepairInfoFormProps {

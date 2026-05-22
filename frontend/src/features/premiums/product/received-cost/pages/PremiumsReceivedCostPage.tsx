@@ -10,9 +10,9 @@ import {
 import { StickyFormHeader } from '@/features/stock/components';
 
 // Import Modular Components
-import ReceivingHeaderInfo from '../components/ReceivingHeaderInfo';
-import ReceivingSidebar from '../components/ReceivingSidebar';
-import ReceivingItemsTable from '../components/ReceivingItemsTable';
+import { ReceivingHeaderInfo } from '@/components';
+import { ReceivingSidebar } from '@/components';
+import { ReceivingItemsTable } from '@/components';
 import { GenericLookupModal } from '@/features/premiums/gift-spare/shared/components/GenericLookupModal';
 import { SUPPLIERS_UI_ONLY, WAREHOUSES_UI_ONLY, BRANCHES_UI_ONLY, EMPLOYEES_UI_ONLY } from '../../receive/components/constants';
 

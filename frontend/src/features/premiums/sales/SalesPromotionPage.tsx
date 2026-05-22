@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import Swal from 'sweetalert2';
-import { ScrollToTop } from '@/components/layout';
+import { ScrollToTop  } from '@/components';
 
 // Import ui Data & Components
 import type { PromotionConfig } from './types';

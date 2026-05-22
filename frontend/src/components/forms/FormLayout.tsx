@@ -1,5 +1,5 @@
 import React from 'react';
-import { PageTitle, BodyText } from './Typography';
+import { PageTitle, BodyText } from '../data-display/Typography';
 
 // ============================================================================
 // 1. FormCard

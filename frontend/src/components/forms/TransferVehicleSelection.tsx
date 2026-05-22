@@ -2,8 +2,8 @@
 import React, { useState } from 'react';
 import { FaArrowLeft, FaCheck } from 'react-icons/fa6';
 import { TbBuildingWarehouse, TbArrowsTransferDown } from 'react-icons/tb';
-import { DashboardMainTable, StatusBadge } from './';
-import type { ColumnDefinition } from './DashboardMainTable';
+import { DashboardMainTable, StatusBadge } from '../data-display';
+import type { ColumnDefinition } from '../data-display/DashboardMainTable';
 
 interface Vehicle {
   id: number;

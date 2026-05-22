@@ -1,7 +1,7 @@
 import { TbTrash, TbPlus, TbFileDescription, TbCircleCheckFilled, TbCircle, TbTools } from 'react-icons/tb';
 import { useState } from 'react';
 import { FormTable } from '@/components';
-import type { FormColumnDefinition } from '@/components/FormTable';
+import type { FormColumnDefinition  } from '@/components';
 import type { RepairLineFormData } from '../types';
 
 interface RepairPartsTableProps {

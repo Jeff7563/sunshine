@@ -3,18 +3,18 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbShieldCheck, TbX, TbFolder, TbArrowLeft, TbClipboardList } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import { StickyFormHeader, ScrollToTop, PageHeader } from '@/components/layout';
-import { ActionSpeedDial } from '@/components/navigation';
+import { StickyFormHeader, ScrollToTop, PageHeader  } from '@/components';
+import { ActionSpeedDial  } from '@/components';
 import { SummaryCard, DashboardMainTable, PageTitle, BodyText } from '@/components/data-display';
-import { FormCard, Button } from '@/components/forms';
-import type { ColumnDefinition } from '@/components/DashboardMainTable';
+import { FormCard, Button  } from '@/components';
+import type { ColumnDefinition  } from '@/components';
 import { VoidModal } from '@/features/stock/components';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
 import type { TransferApprovalItem } from '../types';
 
-import ApprovalReviewHeader from '../components/ApprovalReviewHeader';
+import { ApprovalReviewHeader } from '@/components';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 

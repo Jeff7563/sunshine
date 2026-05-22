@@ -5,10 +5,9 @@ import {
   type SalesInstallmentCreditRequestFormData,
 } from '../type';
 
-import { 
-  Card, CardHeader, Field, UnitInput, Divider, StatusBadge,
+import { Card, CardHeader, Field, UnitInput, Divider, StatusBadge,
   inputCls, readonlyCls, searchBtn, primaryBtn, dangerBtn, tableActionBtn 
-} from '../../components/SalesUI';
+ } from '@/components';
 
 // --- Table tokens -------------------------------------------------------------
 const thCls =

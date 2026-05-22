@@ -6,7 +6,7 @@ import {
   TbFileImport
 } from 'react-icons/tb';
 
-import { ActionType, DOCUMENT_ACTIONS } from './types';
+import { ActionType, DOCUMENT_ACTIONS } from '../types';
 
 const ACTION_OPTIONS = DOCUMENT_ACTIONS;
 

@@ -9,7 +9,6 @@ interface ReceivingHeaderFormProps {
   setModal: (key: string, value: boolean) => void;
   activeBranches: BranchItem[];
   activeWarehouses: WarehouseItem[];
-  userName?: string;
 }
 
 const ReceivingHeaderForm = ({
@@ -119,7 +118,7 @@ const ReceivingHeaderForm = ({
 
       </div>
 
-      <FormSection cols={1} showDivider={true}>
+      <FormSection cols={1} showDivider={true} title="หมายเหตุการรับ">
         <FormField label="หมายเหตุการรับ">
           <textarea
             value={formData.remark}

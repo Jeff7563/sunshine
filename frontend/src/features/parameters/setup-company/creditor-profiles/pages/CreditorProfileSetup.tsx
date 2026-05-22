@@ -11,8 +11,8 @@ import SearchFilter from '../../../shared/components/SearchFilter';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import type { CreditorProfile, CreditorProfileFormData } from '../types';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import { DashboardMainTable } from '@/components';
+import type { ColumnDefinition  } from '@/components';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import AddDataButton from '../../../shared/components/AddDataButton';
 

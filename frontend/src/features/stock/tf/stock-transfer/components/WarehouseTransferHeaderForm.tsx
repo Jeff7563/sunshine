@@ -1,8 +1,7 @@
-import { TbBuildingWarehouse, TbFileDescription } from 'react-icons/tb';
 import { LookupInput } from '@/features/stock/components/FormElements';
 import { FormSection, FormField } from '@/components';
 import type { TransferWarehouseFormData } from '../types';
-import type { BranchItem, WarehouseItem } from '../../types';
+import type { BranchItem, WarehouseItem } from '@/features/stock/types';
 
 interface WarehouseTransferHeaderFormProps {
   formData: TransferWarehouseFormData;
@@ -10,7 +9,6 @@ interface WarehouseTransferHeaderFormProps {
   setModal: (key: string, value: boolean) => void;
   activeBranches: BranchItem[];
   branchWarehouses: WarehouseItem[];
-  userName: string;
   isReadOnly?: boolean;
 }
 
@@ -86,7 +84,7 @@ const WarehouseTransferHeaderForm = ({
         </FormField>
       </FormSection>
 
-      <FormSection cols={1} showDivider={true}>
+      <FormSection cols={1} showDivider={true} title="หมายเหตุ">
         <FormField label="หมายเหตุ">
           <textarea
             value={formData.remark}

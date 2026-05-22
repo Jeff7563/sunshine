@@ -14,8 +14,8 @@ import { employeeApi } from "../services/employeeApi";
 import type { EmployeeFormData, EmployeeResult } from "../types";
 import IsActive from "../../../shared/components/IsActive";
 import { formatDateDMY } from "../../../../../utils/format";
-import DashboardMainTable from "../../../../../components/DashboardMainTable";
-import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import { DashboardMainTable } from '@/components';
+import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 const ROLE_OPTIONS = [

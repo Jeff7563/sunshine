@@ -4,7 +4,7 @@
  */
 
 
-import { BodyText } from './Typography';
+import { BodyText } from '../data-display/Typography';
 
 interface SegmentOption<T> {
   label: string;

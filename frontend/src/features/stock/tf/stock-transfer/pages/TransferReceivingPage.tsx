@@ -6,11 +6,11 @@ import { Alert } from '@/utils/sweetalert';
 
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
-import { LookupModal, InquiryButton } from '@/components/forms';
-import { ScrollToTop, StickyFormHeader } from '@/components/layout';
-import { ActionSpeedDial } from '@/components/navigation';
+import { LookupModal, InquiryButton  } from '@/components';
+import { ScrollToTop, StickyFormHeader  } from '@/components';
+import { ActionSpeedDial  } from '@/components';
 import { DashboardMainTable } from '@/components/data-display';
-import type { ColumnDefinition } from '@/components/DashboardMainTable';
+import type { ColumnDefinition  } from '@/components';
 import type { BranchItem } from '@/features/parameters/setup-organization/branch/types';
 import type { WarehouseItem } from '@/features/parameters/setup-organization/warehouse/types';
 
@@ -18,7 +18,7 @@ import { useTransferForm } from '../hooks/useTransferForm';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import type { TransferReceivingFormData, TransferReceivingVehicle, StockTransferItem } from '../types';
 
-import ReceivingHeaderForm from '../components/ReceivingHeaderForm';
+import { ReceivingHeaderForm } from '@/components';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 

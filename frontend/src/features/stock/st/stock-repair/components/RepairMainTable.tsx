@@ -1,7 +1,7 @@
 import { FaBan, FaCheck, FaMagnifyingGlass } from 'react-icons/fa6';
 import { TbAlertCircle, TbPencil, TbBan } from 'react-icons/tb';
 import { DashboardMainTable } from '@/components';
-import type { ColumnDefinition } from '@/components/DashboardMainTable';
+import type { ColumnDefinition  } from '@/components';
 import type { DateFilterValue } from '@/components';
 import type { StockRepairItem } from '../types';
 

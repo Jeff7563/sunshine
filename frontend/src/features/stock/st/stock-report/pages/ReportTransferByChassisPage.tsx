@@ -4,7 +4,7 @@ import { FaArrowLeft } from 'react-icons/fa6';
 import { TbChartBar, TbPrinter, TbDownload, TbUser } from 'react-icons/tb';
 import { FaMagnifyingGlass } from 'react-icons/fa6';
 import { useStockTransfer } from '../../../tf/stock-transfer/hooks/useStockTransfer';
-import { PageHeader, ScrollToTop } from '@/components/layout';
+import { PageHeader, ScrollToTop  } from '@/components';
 import { DashboardMainTable } from '@/components/data-display';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';

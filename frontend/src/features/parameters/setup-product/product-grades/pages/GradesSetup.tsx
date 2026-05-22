@@ -2,7 +2,7 @@ import { FaLayerGroup } from "react-icons/fa6";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "../../../shared/components/IsActive";
-import DashboardMainTable from "../../../../../components/DashboardMainTable";
+import { DashboardMainTable } from '@/components';
 import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
@@ -10,7 +10,7 @@ import AddDataButton from "@/features/parameters/shared/components/AddDataButton
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import type { GradeItem, GradeFormData } from "../types";
-import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import type { ColumnDefinition  } from '@/components';
 
 const GradesSetup = () => {
   const {

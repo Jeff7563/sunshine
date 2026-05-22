@@ -2,8 +2,8 @@ import { useState, useEffect, useCallback } from 'react';
 import { FaMagnifyingGlass } from 'react-icons/fa6';
 import type { VehicleInquiryResultItem, VehicleStockData, VehicleStockSearchType } from '../types';
 
-import SearchBar from '../components/SearchBar';
-import ContentTabs from '../components/ContentTabs';
+import { SearchBar } from '@/components';
+import { ContentTabs } from '@/components';
 import { mapToVehicleStockData } from '../utils/vehicleDataMapper';
 import { useVehicleStockInquiry } from '../hooks/useVehicleStockInquiry';
 

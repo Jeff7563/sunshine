@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { FaRegFileExcel } from 'react-icons/fa6';
 import { TbBuildingWarehouse, TbCalendarSearch, TbFileDescription, TbX } from 'react-icons/tb';
-import Modal from '../../../components/Modal';
+import { Modal } from '@/components';
 import type { StockRepairItem } from '../types';
 
 interface RepairInquiryModalProps {

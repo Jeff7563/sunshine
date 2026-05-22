@@ -9,16 +9,16 @@ import SearchFilter from '../../../shared/components/SearchFilter';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import type { FinanceCompany, FinanceCompanyFormData, OrganizationType } from '../types';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import { DashboardMainTable } from '@/components';
+import type { ColumnDefinition  } from '@/components';
 import type { CommissionCalculationMethod } from '../types';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import AddDataButton from '../../../shared/components/AddDataButton';
 import IsActive from '../../../shared/components/IsActive';
 import { financeCompanyApi } from '../services/financeCompanyApi';
 import { validateFinanceCompanyForm } from '../../../../../utils/vendorFormValidation';
-import LookupInput from '../../../../../components/LookupInput';
-import type { LookupColumn } from '../../../../../components/LookupModal';
+import { LookupInput } from '@/components';
+import type { LookupColumn  } from '@/components';
 import {
   chartOfAccountsApi,
   type ChartOfAccountLookupItem,

@@ -5,7 +5,7 @@
 
 import type { IconType } from 'react-icons';
 import { TbChevronRight } from 'react-icons/tb';
-import { BodyText } from './Typography';
+import { BodyText } from '../data-display/Typography';
 
 interface BreadcrumbItem {
   label: string;

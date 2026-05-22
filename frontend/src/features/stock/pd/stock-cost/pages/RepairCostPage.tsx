@@ -6,7 +6,7 @@ import { TbFileDescription, TbCurrencyBaht, TbTools } from 'react-icons/tb';
 import { useRepairCost } from '../hooks/useRepairCost';
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { LookupModal, InquiryButton, PageHeader, SearchBar, ActionSpeedDial, StickyFormHeader, SummaryCard } from '../../../components';
-import { FormInput, LookupInput, FormSelect } from '../../../components/FormElements';
+import { FormInput, LookupInput, FormSelect  } from '@/components';
 import type { RepairCostFormData, RepairPartItem, RepairCostItem } from '../repair-types';
 import type { BranchItem } from '../../../types';
 import { Alert } from '@/utils/sweetalert';

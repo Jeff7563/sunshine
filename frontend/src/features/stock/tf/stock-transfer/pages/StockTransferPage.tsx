@@ -8,9 +8,9 @@ import { useSetupBranch } from '@/features/parameters/setup-organization/branch/
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
 import type { BranchItem } from '@/features/parameters/setup-organization/branch/types';
 import type { WarehouseItem } from '@/features/parameters/setup-organization/warehouse/types';
-import { LookupModal, InquiryButton } from '@/components/forms';
-import { ScrollToTop, StickyFormHeader } from '@/components/layout';
-import { ActionSpeedDial } from '@/components/navigation';
+import { LookupModal, InquiryButton  } from '@/components';
+import { ScrollToTop, StickyFormHeader  } from '@/components';
+import { ActionSpeedDial  } from '@/components';
 import { DateFilterValue } from '@/components/data-display';
 import { VoidInformationBanner } from '@/features/stock/components';
 import { useTransferForm } from '../hooks/useTransferForm';
@@ -18,11 +18,11 @@ import { useTransferVehicles } from '../hooks/useTransferVehicles';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
 import type { TransferBranchFormData, TransferBranchVehicle, StockTransferItem, TransferVehicle } from '../types';
-import TransferHeaderForm from '../components/TransferHeaderForm';
-import WarehouseTransferHeaderForm from '../components/WarehouseTransferHeaderForm';
-import TransferVehicleSelection from '@/components/TransferVehicleSelection';
-import TransferDashboard from '../components/TransferDashboard';
-import TransferInquiryView from '../components/TransferInquiryView';
+import { TransferHeaderForm } from '@/components';
+import { WarehouseTransferHeaderForm } from '@/components';
+import { TransferVehicleSelection } from '@/components';
+import { TransferDashboard } from '@/components';
+import { TransferInquiryView } from '@/components';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 

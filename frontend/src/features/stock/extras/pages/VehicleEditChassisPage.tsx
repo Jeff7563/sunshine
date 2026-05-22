@@ -2,7 +2,7 @@ import { useState, useRef } from 'react';
 import { TbReplace, TbCar, TbFolder, TbFileText, TbNotes, TbArrowDown } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { StickyFormHeader, LookupModal, ScrollToTop, ContractPreviewModal } from '../../components';
-import { FormInput, SidebarSection } from '../../components/FormElements';
+import { FormInput, SidebarSection  } from '@/components';
 import { createAuditEntry } from '../../utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { VehicleEditChassisFormData } from '../types';
