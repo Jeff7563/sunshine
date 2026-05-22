@@ -137,9 +137,8 @@ const RepairCostPage = () => {
         <div className="flex flex-col min-h-full bg-white relative">
           <StickyFormHeader
             title="บันทึกต้นทุนค่าซ่อมรถ" icon={TbTools}
-            breadcrumbs={[{ label: 'Stock' }, { label: 'Repair Cost' }, { label: 'Form', active: true }]}
             onBack={() => setIsFormOpen(false)} onSave={handleSubmit}
-            onExit={() => setIsFormOpen(false)} onNew={() => handleNewRepairEntry(false)}
+            onNew={() => handleNewRepairEntry(false)}
             recorderName={formData.staff_id || userName || '-'}
             recordDate={formData.record_date || '-'}
             docNo={formData.job_no || '--'} docLabel="Job No." saveLabel="บันทึกข้อมูลงานซ่อม"

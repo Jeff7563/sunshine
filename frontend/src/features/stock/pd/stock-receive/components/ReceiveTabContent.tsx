@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { TbBuildingWarehouse, TbFileSpreadsheet, TbX, TbInfoCircle, TbFolder, TbCalendar, TbFileImport } from 'react-icons/tb';
-import { FormCard, FormSection, FormField, Button, PageTitle } from '@/components';
+import { FormSection, FormField, Button, PageTitle } from '@/components';
 import type { StockReceiveFormData, ReceiveVehicleItem } from '../types';
 
 type BranchOption = { id: number; branch_code?: string; branch_name: string; is_active?: boolean; };

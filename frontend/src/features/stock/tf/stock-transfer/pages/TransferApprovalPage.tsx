@@ -185,8 +185,8 @@ const TransferApprovalPage = () => {
                           </td>
                         </tr>
                       );
-                    })()
-                  }
+                    });
+                  })()}
                 </tbody>
               </table>
             </div>
@@ -208,7 +208,6 @@ const TransferApprovalPage = () => {
         title="อนุมัติการโอนย้ายรถ" icon={TbShieldCheck}
         onBack={() => setViewMode('list')}
         onSave={isPending ? () => handleApprove() : undefined}
-        onExit={() => setViewMode('list')}
         recorderName={formData.created_by || userName || '-'}
         recordDate={formatMetaDate(formData.created_date) || '-'}
         docNo={formData.approval_no || '--'} docLabel="เลขที่อนุมัติ"

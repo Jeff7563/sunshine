@@ -1,10 +1,10 @@
 import { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
-import { TbFileInvoice, TbReceipt, TbCalendar, TbHash, TbUser, TbPlus, TbEdit } from 'react-icons/tb';
+import { TbFileInvoice, TbPlus, TbEdit } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { formatDate } from '@/features/stock/utils/formatDate';
 import { useStockReceive } from '../hooks/useStockReceive';
 import { LookupModal } from '@/features/stock/components';
-import { FormCard, FormSection, FormField } from '@/components/FormLayout';
+import { FormField } from '@/components/FormLayout';
 import { SectionTitle } from '@/components/Typography';
 import RetroactiveSearch from './RetroactiveSearch';
 import RetroactiveBatchForm from './RetroactiveBatchForm';
@@ -255,10 +255,6 @@ const RetroactiveTaxInvoiceContent = forwardRef((_props, ref) => {
   const allSelected = vehicles.length > 0 && vehicles.every(v => v.selected);
   const someSelected = vehicles.some(v => v.selected);
 
-  const labelCls = 'text-sm font-semibold text-gray-500 uppercase tracking-widest block mb-1.5 ml-1';
-  const inputCls = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all text-sm font-semibold bg-white';
-  const readonlyCls = 'w-full px-4 py-2.5 rounded-xl border-2 border-dashed text-sm font-semibold flex items-center min-h-[42px]';
-
   return (
     <div className="bg-transparent space-y-6">
       {/* Tabs */}
@@ -290,7 +286,6 @@ const RetroactiveTaxInvoiceContent = forwardRef((_props, ref) => {
         setSearchValue={setSearchValue}
         onSearch={handleSearch}
         onLookup={() => setIsLookupOpen(true)}
-        inputCls={inputCls}
       />
 
       {(receiveDoc || vehicles.length > 0) && (

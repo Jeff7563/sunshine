@@ -195,9 +195,8 @@ const StockRepairPage = () => {
       <div className="flex flex-col h-full bg-white">
         <StickyFormHeader
           title="บันทึกต้นทุนซ่อม" icon={TbTools}
-          breadcrumbs={[{ label: 'Stock' }, { label: 'Repair' }, { label: 'Form', active: true }]}
           onBack={() => setViewMode('dashboard')} onSave={isReadOnly ? undefined : handleSubmit}
-          onExit={() => setViewMode('dashboard')} onNew={() => handleNew(false)}
+          onNew={() => handleNew(false)}
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
           docNo={formData.job_no || '--'} docLabel="เลขที่ JOB" saveLabel="บันทึกงานซ่อม"
