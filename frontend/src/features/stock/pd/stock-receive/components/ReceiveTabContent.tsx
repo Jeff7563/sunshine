@@ -203,11 +203,17 @@ const ReceiveTabContent = ({
       )}
 
       <div className="relative z-10">
-        <FormCard
-          icon={TbBuildingWarehouse}
-          title="บันทึกข้อมูลเอกสารรับสินค้า"
-          className={isReadOnly ? 'pointer-events-none' : ''}
-          headerActions={
+          {/* Header Area */}
+          <section className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-2">
+            <div className="flex items-center gap-3 shrink-0">
+              <div className="p-2.5 bg-orange-100 text-orange-600 rounded-xl">
+                <TbBuildingWarehouse size={24} />
+              </div>
+              <div>
+                <h2 className="text-2xl font-black text-gray-900 tracking-tight">บันทึกข้อมูลเอกสารรับสินค้า</h2>
+              </div>
+            </div>
+
             <div className="flex items-center gap-4">
               {!isHeaderReady && !isReadOnly && (
                 <div className="flex items-center gap-1.5 text-amber-600 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 animate-in slide-in-from-right duration-300">
@@ -228,8 +234,9 @@ const ReceiveTabContent = ({
                 </Button>
               )}
             </div>
-          }
-        >
+          </section>
+
+          <div className={`space-y-10 pt-4 ${isReadOnly ? 'pointer-events-none' : ''}`}>
           {/* Section 1: ข้อมูลบิลรับสินค้า */}
           <FormSection title="ข้อมูลเอกสารรับสินค้า" showDivider={false} cols={3}>
             
@@ -422,7 +429,7 @@ const ReceiveTabContent = ({
             </FormField>
 
           </FormSection>
-        </FormCard>
+          </div>
       </div>
     </div>
   );

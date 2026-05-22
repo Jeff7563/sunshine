@@ -63,7 +63,7 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
   topOffset = 'top-0',
 }) => {
   return (
-    <div className={`sticky ${topOffset} z-50 bg-white/98 backdrop-blur-sm border-b border-gray-200 px-6 py-3 flex items-center justify-between gap-4 shrink-0 shadow-sm`}>
+    <div className={`sticky ${topOffset} z-50 bg-transparent px-6 py-3 flex items-center justify-between gap-4 shrink-0`}>
 
       {/* ── Left: Back + Header + Meta ───────────────────────────────────────── */}
       <div className="flex items-center gap-4 min-w-0">

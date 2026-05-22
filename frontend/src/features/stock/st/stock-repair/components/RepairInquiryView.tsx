@@ -295,12 +295,10 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                     isWhiteHeader={false}
                     icon={TbHistory}
                     headerActions={
-                      <div className="flex items-center gap-4">
-                        <div className="px-5 py-2 bg-gray-950 text-white rounded-[1.25rem] text-sm font-semibold border border-white/10 flex items-center gap-3 uppercase tracking-widest italic">
-                          <span className="text-gray-500">History Log</span>
-                          <span className="w-1 h-1 bg-orange-500 rounded-full" />
-                          <span className="text-orange-400">{repairHistory.length} Entries</span>
-                        </div>
+                      <div className="flex items-center gap-2 px-3 py-1 bg-white/5 rounded-full border border-white/10">
+                        <span className="text-xs font-bold text-gray-400">ประวัติการซ่อม</span>
+                        <span className="w-1 h-1 rounded-full bg-orange-500" />
+                        <span className="text-xs font-black text-orange-500">{repairHistory.length} รายการ</span>
                       </div>
                     }
                     data={repairHistory}
@@ -389,14 +387,14 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                   <div className="bg-[#0A0A0A] px-6 py-4 flex items-center justify-center shrink-0 relative z-10 h-[72px]">
                     <div className="flex items-center gap-3">
                       <TbTools className="text-orange-500" size={20} />
-                      <span className="text-white font-bold text-sm tracking-[0.2em] uppercase">Vehicle Info</span>
+                      <span className="text-white font-bold text-sm tracking-wider">ข้อมูลรถ</span>
                     </div>
                   </div>
 
                   <div className="p-8 flex-1 flex flex-col gap-6 relative z-10 border-l border-gray-200">
                     <div className="flex flex-col items-center text-center pb-2 relative z-10">
                       <p className="text-sm font-semibold text-gray-400 uppercase tracking-[0.1em] mb-1">{vehicleInfo.brand_name}</p>
-                      <h2 className="text-3xl font-black text-gray-900 tracking-tight">{vehicleInfo.model_name}</h2>
+                      <h2 className="text-3xl font-black text-orange-500 tracking-tight">{vehicleInfo.model_name}</h2>
                     </div>
 
                     <div className="h-px bg-gray-100 w-full relative z-10" />

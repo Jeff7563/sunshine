@@ -88,7 +88,7 @@ import { ExpenseEntryPage } from '@/features/parameters/setup-sell/setup-expense
 import { DocumentAttachmentPage } from '@/features/parameters/setup-sell/setup-document-attachments';
 import { RejectionReasonPage } from '@/features/parameters/setup-rejection-reasons';
 import { DepositTypesPage } from '@/features/parameters/setup-sell/setup-deposit-types';
-import { default as PaymentTypeSetup } from '@/features/parameters/setup-finance/finance-types';
+import PaymentTypeSetup from '@/features/parameters/setup-finance/finance-types';
 import { PaymentItemSetup } from '@/features/parameters/setup-finance/finance-payment';
 import { SystemStatusPage, ModuleHealthPage } from '@/features/system-monitor';
 import { BankPage } from '@/features/parameters/setup-finance/finance-bank';
@@ -112,7 +112,7 @@ import CheckAgentReport from '@/features/sales/sales-report/pages/ReportSaleChec
 import CheckFinanceReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckFinanceReport';
 import CheckGuarantorReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckGuarantorReport';
 import CheckInstallmentReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckInstallmentReport';
-import CheckOrderReportRow from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport';
+
 import AuditAgentReport from '@/features/sales/sales-report/pages/ReportSaleAudit/AuditAgenReport';
 import AuditFinanceReport from '@/features/sales/sales-report/pages/ReportSaleAudit/AuditFunanceReport';
 import AuditInstallmentReport from '@/features/sales/sales-report/pages/ReportSaleAudit/AuditInstallmentReport';
@@ -140,14 +140,14 @@ import PremiumsReceivePage from '@/features/premiums/product/receive/pages/Premi
 import WarehouseTransferPage from '@/features/premiums/transfer/warehouse/WarehouseTransferPage';
 import InTransitItemsPage from '@/features/premiums/transfer/in-transit/InTransitItemsPage';
 import PremiumsReturnPage from '@/features/premiums/gift-spare/pages/PremiumsReturnPage';
-// import PremiumsAdjustmentPage from '@/features/premiums/gift-spare/pages/PremiumsAdjustmentPage';
+
 import PremiumsWithdrawalPage from '@/features/premiums/gift-spare/pages/PremiumsWithdrawalPage';
-// import PremiumsBacklogPage from '@/features/premiums/product/backlog/PremiumsBacklogPage';
+
 import PremiumsPriceUpdatePage from '@/features/premiums/gift-spare/pages/PremiumsPriceUpdatePage';
 import InventoryDepreciationPage from '@/features/premiums/product/depreciation/pages/InventoryDepreciationPage';
 import PremiumsReturnVendorPage from '@/features/premiums/gift-spare/pages/PremiumsReturnVendorPage';
 import PremiumsReceivedCostPage from '@/features/premiums/product/received-cost/pages/PremiumsReceivedCostPage';
-// import PremiumsRepairCostPage from '@/features/premiums/gift-spare/pages/PremiumsRepairCostPage';
+
 import PremiumsRetroactiveTaxPage from '@/features/premiums/gift-spare/pages/PremiumsRetroactiveTaxPage';
 import { BrandSetupPage, ProductGroupSetupPage, ProductMasterPage, ProductBranchSetupPage } from '@/features/premiums/setup';
 import {
@@ -363,7 +363,7 @@ const AppRoutes = () => {
           <Route path="sales-report/booking/unsold" element={<BookingUnsoldReport />} />
 
           <Route path="sales-report/sale-check" element={<CheckOrderReport />} />
-          <Route path="sales-report/sale-check/order" element={<CheckOrderReportRow />} />
+          <Route path="sales-report/sale-check/order" element={<CheckOrderReport />} />
           <Route path="sales-report/sale-check/agent" element={<CheckAgentReport />} />
           <Route path="sales-report/sale-check/finance" element={<CheckFinanceReport />} />
           <Route path="sales-report/sale-check/guarantor" element={<CheckGuarantorReport />} />
