@@ -85,7 +85,7 @@ const parametersMenuItems: NavMenuItem[] = [
       },
       {
         path: "/parameters/setup-finance/payment-items",
-        label: "รายการการชำระเงิน",
+        label: "ชำระเงินค่า",
       },
       { path: "/parameters/setup-finance/bank", label: "ธนาคาร" },
       { path: "/parameters/setup-finance/passbook", label: "สมุดบัญชีนำฝาก" },

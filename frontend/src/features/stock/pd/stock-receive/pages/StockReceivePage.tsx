@@ -4,14 +4,15 @@ import { Alert } from '@/utils/sweetalert';
 import { TbBuildingWarehouse, TbFileDescription, TbReceiptTax } from 'react-icons/tb';
 import { VoidInformationBanner } from '@/features/stock/components';
 import { ScrollToTop, StickyFormHeader, InquiryButton, ActionSpeedDial } from '@/components';
-import { formatDate } from '@/features/stock/utils/formatDate';
+import { formatDate } from '@/utils/format';
 import ReceiveTabContent from '../components/ReceiveTabContent';
 import VehicleTabContent from '../components/VehicleTabContent';
 import ReceiveLookupModals from '../components/ReceiveLookupModals';
 import RetroactiveTaxInvoiceContent from '../components/RetroactiveTaxInvoiceContent';
 import ReceiveDashboard from '../components/ReceiveDashboard';
 import { useStockReceiveForm } from '../hooks/useStockReceiveForm';
-import type { BranchItem, WarehouseItem } from '@/features/stock/types';
+import type { BranchItem } from '@/features/parameters/setup-organization/branch/types';
+import type { WarehouseItem } from '@/features/parameters/setup-organization/warehouse/types';
 import type { ReceiveVehicleItem, StockReceiveItem } from '../types';
 
 const StockReceivePage = () => {

@@ -1,4 +1,4 @@
-import { LookupModal } from '@/features/stock/components';
+import { LookupModal } from '@/components';
 
 interface ReceiveLookupModalsProps {
   // Branch

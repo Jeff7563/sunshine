@@ -141,14 +141,14 @@ import PremiumsReceivePage from '@/features/premiums/product/receive/pages/Premi
 import WarehouseTransferPage from '@/features/premiums/transfer/warehouse/WarehouseTransferPage';
 import InTransitItemsPage from '@/features/premiums/transfer/in-transit/InTransitItemsPage';
 import PremiumsReturnPage from '@/features/premiums/gift-spare/pages/PremiumsReturnPage';
-import PremiumsAdjustmentPage from '@/features/premiums/gift-spare/pages/PremiumsAdjustmentPage';
+// import PremiumsAdjustmentPage from '@/features/premiums/gift-spare/pages/PremiumsAdjustmentPage';
 import PremiumsWithdrawalPage from '@/features/premiums/gift-spare/pages/PremiumsWithdrawalPage';
-import PremiumsBacklogPage from '@/features/premiums/product/backlog/PremiumsBacklogPage';
+// import PremiumsBacklogPage from '@/features/premiums/product/backlog/PremiumsBacklogPage';
 import PremiumsPriceUpdatePage from '@/features/premiums/gift-spare/pages/PremiumsPriceUpdatePage';
 import InventoryDepreciationPage from '@/features/premiums/product/depreciation/pages/InventoryDepreciationPage';
 import PremiumsReturnVendorPage from '@/features/premiums/gift-spare/pages/PremiumsReturnVendorPage';
 import PremiumsReceivedCostPage from '@/features/premiums/product/received-cost/pages/PremiumsReceivedCostPage';
-import PremiumsRepairCostPage from '@/features/premiums/gift-spare/pages/PremiumsRepairCostPage';
+// import PremiumsRepairCostPage from '@/features/premiums/gift-spare/pages/PremiumsRepairCostPage';
 import PremiumsRetroactiveTaxPage from '@/features/premiums/gift-spare/pages/PremiumsRetroactiveTaxPage';
 import { BrandSetupPage, ProductGroupSetupPage, ProductMasterPage, ProductBranchSetupPage } from '@/features/premiums/setup';
 import {
@@ -440,13 +440,13 @@ const AppRoutes = () => {
           <Route path="in-transit" element={<InTransitItemsPage />} />
           <Route path="return-exchange" element={<PremiumsReturnPage />} />
           <Route path="return-vendor" element={<PremiumsReturnVendorPage />} />
-          <Route path="adjustment" element={<PremiumsAdjustmentPage />} />
+          {/* <Route path="adjustment" element={<PremiumsAdjustmentPage />} /> */}
           <Route path="withdrawal" element={<PremiumsWithdrawalPage />} />
-          <Route path="backlog" element={<PremiumsBacklogPage />} />
+          {/* <Route path="backlog" element={<PremiumsBacklogPage />} /> */}
           <Route path="depreciation" element={<InventoryDepreciationPage />} />
           <Route path="price-update" element={<PremiumsPriceUpdatePage />} />
           <Route path="received-cost" element={<PremiumsReceivedCostPage />} />
-          <Route path="repair-cost" element={<PremiumsRepairCostPage />} />
+          {/* <Route path="repair-cost" element={<PremiumsRepairCostPage />} /> */}
           <Route path="backdated-tax" element={<PremiumsRetroactiveTaxPage />} />
           <Route path="promotions" element={<SalesPromotionPage />} />
           <Route path="setup/brands" element={<BrandSetupPage />} />

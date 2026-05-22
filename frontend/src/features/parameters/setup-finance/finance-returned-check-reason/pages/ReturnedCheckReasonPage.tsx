@@ -125,7 +125,7 @@ const ReturnedCheckReasonPage = () => {
         <span className="text-sm text-gray-500">{item.remarks || "-"}</span>
       ),
     },
-        {
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -139,7 +139,7 @@ const ReturnedCheckReasonPage = () => {
         </span>
       ),
     },
-        {
+    {
       header: "จัดการ",
       align: "center",
       width: "10%",
@@ -172,7 +172,6 @@ const ReturnedCheckReasonPage = () => {
     setIsSaving(true);
     try {
       if (editingId !== null) {
-        // Update existing item
         setItems((prev) =>
           prev.map((item) =>
             item.id === editingId
@@ -257,9 +256,6 @@ const ReturnedCheckReasonPage = () => {
 
   const headerActions = (
     <>
-      {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
-      )}
       <div className="w-80">
         <SearchFilter
           value={searchTerm}
@@ -267,6 +263,9 @@ const ReturnedCheckReasonPage = () => {
           placeholder="ค้นหารหัสการคืนเช็ค, คำนิยาม..."
         />
       </div>
+      {!showForm && editingId === null && (
+        <AddDataButton onClick={() => setShowForm(true)} />
+      )}
     </>
   );
 

@@ -1,60 +1,165 @@
 import { FaPencil } from "react-icons/fa6";
+import { useEffect, useState, useMemo } from "react";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "../../../shared/components/IsActive";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import DashboardMainTable from "../../../../../components/DashboardMainTable";
-import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
 import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import ActionButtons from "../../../shared/components/ActionButtons";
-import type { BrandItem, BrandFormData } from "../types";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
-import { MOCK_BRANDS } from "@/mocks/parameters";
+import { pdProductBrandAPI } from "@/regionAPI/pd/pd_product_brand/api";
+import type { PdProductBrandUpsertPayload } from "@/regionAPI/pd/pd_product_brand/types";
+import { Alert } from "../../../../../utils/sweetalert";
+import { usePagination } from "../../../../../shared";
 
-const BRAND_INITIAL_FORM = { brand_name: "", remark: "", is_active: true };
+// Local UI types (mapped from regionAPI)
+interface BrandFormData {
+  brand_name: string;
+  remark: string;
+  is_active: boolean;
+}
+
+interface BrandItem {
+  id: number;
+  brand_id: number;
+  brand_name: string;
+  remark?: string;
+  isActive?: boolean;
+  is_active?: boolean;
+}
+
+const BRAND_INITIAL_FORM: BrandFormData = {
+  brand_name: "",
+  remark: "",
+  is_active: true,
+};
+
+// map backend response -> UI format
+const toBrandItem = (item: { id: number; name: string; brand_name?: string; remark?: string; is_active?: boolean }): BrandItem => ({
+  id: item.id,
+  brand_id: item.id,
+  brand_name: item.brand_name || item.name,
+  remark: item.remark,
+  is_active: item.is_active,
+});
+
+// map UI form -> backend payload
+const toApiPayload = (form: BrandFormData): PdProductBrandUpsertPayload => ({
+  name: form.brand_name,
+  remark: form.remark || undefined,
+  is_active: form.is_active,
+});
 
 // --- Component ----------------------------------------------------------------
 
 const BrandSetup = () => {
-  const {
-    editingId,
-    showForm,
-    setShowForm,
-    searchTerm,
-    setSearchTerm,
-    formData,
-    updateField,
-    pagination,
-    handleSubmit,
-    handleEdit,
-    handleDelete,
-    resetForm,
-  } = useSetupCrud<BrandItem, BrandFormData>({
-    initialData: [],
-    initialForm: BRAND_INITIAL_FORM,
-    searchFields: ["brand_id", "brand_name", "remark"],
-    toFormData: (item) => ({
+  const [items, setItems] = useState<BrandItem[]>([]);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [formData, setFormData] = useState<BrandFormData>(BRAND_INITIAL_FORM);
+  const [loading, setLoading] = useState(false);
+
+  const searchFields: (keyof BrandItem)[] = ["brand_id", "brand_name", "remark"];
+
+  const filteredItems = useMemo(() => {
+    if (!searchTerm) return items;
+    const term = searchTerm.toLowerCase();
+    return items.filter((item) =>
+      searchFields.some((field) => {
+        const value = item[field];
+        return typeof value === "string" && value.toLowerCase().includes(term);
+      })
+    );
+  }, [items, searchTerm, searchFields]);
+
+  const pagination = usePagination({
+    items: filteredItems,
+    pageSize: 10,
+    resetDeps: [searchTerm],
+  });
+
+  const loadBrands = async () => {
+    setLoading(true);
+    try {
+      const data = await pdProductBrandAPI.listBrands();
+      setItems(data.map(toBrandItem));
+    } catch (error) {
+      Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถโหลดข้อมูลยี่ห้อได้");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    loadBrands();
+  }, []);
+
+  const updateField = <K extends keyof BrandFormData>(key: K, value: BrandFormData[K]) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const resetForm = () => {
+    setFormData(BRAND_INITIAL_FORM);
+    setEditingId(null);
+    setShowForm(false);
+  };
+
+  const handleEdit = (item: BrandItem) => {
+    setEditingId(item.id);
+    setFormData({
       brand_name: item.brand_name,
       remark: item.remark ?? "",
       is_active: item.is_active ?? item.isActive !== false,
-    }),
-    toItem: (form, id) => ({
-      id,
-      brand_id: id,
-      brand_name: form.brand_name,
-      remark: form.remark,
-      isActive: form.is_active,
-      is_active: form.is_active,
-    }),
-    validate: (form) => {
-      if (!form.brand_name) return "กรุณากรอกชื่อยี่ห้อ";
-      return null;
-    },
-    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบยี่ห้อนี้?",
-    entityLabel: "ยี่ห้อ",
-  });
+    });
+    setShowForm(true);
+    document.getElementById("form-section")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleSubmit = async () => {
+    if (!formData.brand_name) {
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อยี่ห้อ");
+      return;
+    }
+
+    setLoading(true);
+    try {
+      if (editingId !== null) {
+        await pdProductBrandAPI.updateBrand(editingId, toApiPayload(formData));
+        Alert.success("อัพเดตสำเร็จ", "ยี่ห้อถูกอัพเดตเรียบร้อยแล้ว");
+      } else {
+        const created = await pdProductBrandAPI.createBrand(toApiPayload(formData));
+        setItems((prev) => [...prev, toBrandItem({ ...created, remark: formData.remark, is_active: formData.is_active })]);
+        Alert.success("บันทึกสำเร็จ", "ยี่ห้อถูกบันทึกเรียบร้อยแล้ว");
+      }
+      await loadBrands();
+      resetForm();
+    } catch (error) {
+      Alert.error("เกิดข้อผิดพลาด", editingId !== null ? "ไม่สามารถอัพเดตยี่ห้อได้" : "ไม่สามารถบันทึกยี่ห้อได้");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const handleDelete = (id: number) => {
+    Alert.confirmDelete("คุณแน่ใจหรือไม่ที่จะลบยี่ห้อนี้?", "ยืนยันการลบ").then(async (result) => {
+      if (result.isConfirmed) {
+        setLoading(true);
+        try {
+          await pdProductBrandAPI.deleteBrand(id);
+          Alert.success("ลบสำเร็จ", "ยี่ห้อถูกลบเรียบร้อยแล้ว");
+          await loadBrands();
+        } catch (error) {
+          Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถลบยี่ห้อได้");
+        } finally {
+          setLoading(false);
+        }
+      }
+    });
+  };
 
   const columns: ColumnDefinition<BrandItem>[] = [
     {

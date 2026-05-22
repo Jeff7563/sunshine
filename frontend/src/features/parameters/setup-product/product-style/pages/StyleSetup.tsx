@@ -1,72 +1,160 @@
 import { FaSwatchbook } from 'react-icons/fa6';
+import { useState, useMemo } from 'react';
 import FormInput from '@/features/parameters/shared/components/FormInput';
 import FormSection from '@/features/parameters/shared/components/FormSection';
 import IsActive from '../../../shared/components/IsActive';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
-import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
-import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
+import AddDataButton from '@/features/parameters/shared/components/AddDataButton';
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
-import type { StyleItem, StyleFormData } from '../types';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import SearchFilter from '../../../shared/components/SearchFilter';
-import { MOCK_STYLES, INITIAL_STYLE_FORM } from '@/mocks/parameters';
+import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import { usePdProductDesignStyle } from '@/regionAPI/pd/pd_product_design_style/hook';
+import type { PdProductDesignStyleUpsertPayload } from '@/regionAPI/pd/pd_product_design_style/types';
+import { Alert } from '../../../../../utils/sweetalert';
+import { usePagination } from '../../../../../shared';
 
+interface StyleItem {
+  id: number;
+  design_id: number;
+  name: string;
+  remark?: string;
+  isActive?: boolean;
+  is_active?: boolean;
+}
+
+interface StyleFormData {
+  name: string;
+  remark: string;
+  is_active: boolean;
+}
+
+const INITIAL_STYLE_FORM: StyleFormData = {
+  name: '',
+  remark: '',
+  is_active: true,
+};
+
+const mapToStyleItem = (item: { id: number; name: string; is_active?: boolean }): StyleItem => ({
+  id: item.id,
+  design_id: item.id,
+  name: item.name,
+  is_active: item.is_active,
+  isActive: item.is_active,
+});
+
+const mapToApiPayload = (form: StyleFormData): PdProductDesignStyleUpsertPayload => ({
+  name: form.name,
+  remark: form.remark || undefined,
+  is_active: form.is_active,
+});
 
 const StyleSetup = () => {
-  const {
-    editingId, showForm, setShowForm,
-    searchTerm, setSearchTerm,
-    formData, updateField,
-    pagination,
-    handleSubmit, handleEdit, handleDelete, resetForm,
-  } = useSetupCrud<StyleItem, StyleFormData>({
-    initialData: MOCK_STYLES as any,
-    initialForm: INITIAL_STYLE_FORM as any,
-    searchFields: ['brand_name', 'model_name', 'description'],
-    idField: 'design_id',
-    toFormData: (item) => ({
-      brand_name: item.brand_name,
-      model_name: item.model_name,
-      description: item.description ?? '',
-      is_active: item.is_active !== false,
-    }),
-    toItem: (form, id) => ({
-      id: id,
-      design_id: id,
-      brand_name: form.brand_name,
-      model_name: form.model_name,
-      description: form.description,
-      is_active: form.is_active,
-    }),
-    validate: (form) => (!form.brand_name || !form.model_name ? 'กรุณากรอกยี่ห้อและรุ่น' : null),
-    deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบสไตล์นี้?',
-    entityLabel: 'สไตล์รถ',
+  const { data: apiData, createDesignStyle, updateDesignStyle, deleteDesignStyle } = usePdProductDesignStyle();
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [formData, setFormData] = useState<StyleFormData>(INITIAL_STYLE_FORM);
+
+  const items = useMemo(() => apiData.map(mapToStyleItem), [apiData]);
+
+  const searchFields: (keyof StyleItem)[] = ['design_id', 'name', 'remark'];
+
+  const filteredItems = useMemo(() => {
+    if (!searchTerm) return items;
+    const term = searchTerm.toLowerCase();
+    return items.filter((item: StyleItem) =>
+      searchFields.some((field) => {
+        const value = item[field];
+        return typeof value === 'string' && value.toLowerCase().includes(term);
+      })
+    );
+  }, [items, searchTerm, searchFields]);
+
+  const pagination = usePagination({
+    items: filteredItems,
+    pageSize: 10,
+    resetDeps: [searchTerm],
   });
+
+  const updateField = <K extends keyof StyleFormData>(key: K, value: StyleFormData[K]) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const resetForm = () => {
+    setFormData(INITIAL_STYLE_FORM);
+    setEditingId(null);
+    setShowForm(false);
+  };
+
+  const handleEdit = (item: StyleItem) => {
+    setEditingId(item.id);
+    setFormData({
+      name: item.name,
+      remark: item.remark ?? '',
+      is_active: item.is_active ?? item.isActive !== false,
+    });
+    setShowForm(true);
+    document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
+  };
+
+  const handleSubmit = async () => {
+    if (!formData.name) {
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกชื่อแบบสินค้า');
+      return;
+    }
+
+    try {
+      const payload = mapToApiPayload(formData);
+      if (editingId !== null) {
+        await updateDesignStyle(editingId, payload);
+        Alert.success('อัพเดตสำเร็จ', 'แบบสินค้าถูกอัพเดตเรียบร้อยแล้ว');
+      } else {
+        await createDesignStyle(payload);
+        Alert.success('บันทึกสำเร็จ', 'แบบสินค้าถูกบันทึกเรียบร้อยแล้ว');
+      }
+      resetForm();
+    } catch (err) {
+      Alert.error('เกิดข้อผิดพลาด', editingId !== null ? 'ไม่สามารถอัพเดตแบบสินค้าได้' : 'ไม่สามารถบันทึกแบบสินค้าได้');
+    }
+  };
+
+  const handleDelete = (id: number) => {
+    Alert.confirmDelete('คุณแน่ใจหรือไม่ที่จะลบแบบสินค้านี้?', 'ยืนยันการลบ').then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          await deleteDesignStyle(id);
+          Alert.success('ลบสำเร็จ', 'แบบสินค้าถูกลบเรียบร้อยแล้ว');
+        } catch (error) {
+          Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถลบแบบสินค้าได้');
+        }
+      }
+    });
+  };
 
   const columns: ColumnDefinition<StyleItem>[] = [
     {
-      header: 'ยี่ห้อ',
-      key: 'brand_name',
-      width: '30%',
+      header: 'ID',
+      key: 'design_id',
+      width: '20%',
     },
     {
-      header: 'รุ่น',
-      key: 'model_name',
+      header: 'ชื่อแบบสินค้า',
+      key: 'name',
     },
     {
-      header: 'รายละเอียด',
-      key: 'description',
-      render: (item) => item.description || '-',
+      header: 'หมายเหตุ',
+      key: 'remark',
+      render: (item) => item.remark || '-',
     },
     {
       header: 'สถานะ',
       align: 'center',
       width: '150px',
       render: (item) => (
-        <span className={item.is_active !== false ? 'text-green-600' : 'text-red-600'}>
-          {item.is_active !== false ? 'เปิด' : 'ปิด'}
+        <span className={item.isActive !== false ? 'text-green-600' : 'text-red-600'}>
+          {item.isActive !== false ? 'เปิด' : 'ปิด'}
         </span>
       ),
     },
@@ -75,34 +163,33 @@ const StyleSetup = () => {
       align: 'center',
       width: '120px',
       render: (item) => (
-        <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.design_id)} />
+        <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.id)} />
       ),
     },
   ];
 
   return (
     <div className="space-y-6">
-      <SetupPageHeader title="สไตล์รถ" subtitle="จัดการข้อมูลสไตล์รถจักรยานยนต์" icon={FaSwatchbook} />
+      <SetupPageHeader title="ดีไซน์สไตล์" subtitle="จัดการข้อมูลดีไซน์สไตล์รถจักรยานยนต์" icon={FaSwatchbook} />
 
       {(showForm || editingId !== null) && (
-        <FormSection id="form-section" title={editingId !== null ? 'แก้ไขสไตล์รถ' : 'เพิ่มสไตล์รถใหม่'}>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        <FormSection id="form-section" title={editingId !== null ? 'แก้ไขแบบสินค้า' : 'เพิ่มแบบสินค้าใหม่'}>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
-              label="ยี่ห้อ" placeholder="เช่น Honda" required
-              value={formData.brand_name}
-              onChange={(v) => updateField('brand_name', v as string)}
+              label="ชื่อแบบสินค้า"
+              placeholder="เช่น สปอร์ต"
+              required
+              value={formData.name}
+              onChange={(v) => updateField('name', v as string)}
             />
-            <FormInput
-              label="รุ่น" placeholder="เช่น CB150R" required
-              value={formData.model_name}
-              onChange={(v) => updateField('model_name', v as string)}
-            />
-            <div className="lg:col-span-3">
+            <div className="md:col-span-2">
               <FormInput
-                label="รายละเอียด"
-                placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับสไตล์รถ..."
-                value={formData.description} type="textarea" rows={2}
-                onChange={(v) => updateField('description', v as string)}
+                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
+                placeholder="ระบุหมายเหตุหรือรายละเอียดเพิ่มเติม..."
+                value={formData.remark}
+                type="textarea"
+                rows={2}
+                onChange={(v) => updateField('remark', v as string)}
               />
             </div>
           </div>
@@ -114,22 +201,22 @@ const StyleSetup = () => {
       )}
 
       <DashboardMainTable<StyleItem>
-        title="รายการสไตล์รถ"
-        subtitle="สไตล์รถทั้งหมด"
+        title="รายการแบบสินค้า"
+        subtitle="แบบสินค้าทั้งหมด"
         icon={FaSwatchbook}
         columns={columns}
         data={pagination.pagedItems}
         emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
         headerActions={
-          <>
-            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหายี่ห้อ, รุ่น, รายละเอียด..." />
+          <div style={{ display: 'flex', gap: '8px', alignItems: 'center' }}>
+            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหา ID, ชื่อ, หมายเหตุ..." />
             {!showForm && editingId === null && <AddDataButton onClick={() => setShowForm(true)} />}
-          </>
+          </div>
         }
         pagination={{
           currentPage: pagination.currentPage,
           totalItems: pagination.totalItems,
-          pageSize: 10,
+          pageSize: pagination.pageSize ?? 10,
           onPageChange: pagination.setCurrentPage,
           onPageSizeChange: () => {},
           pageSizeOptions: [10, 20, 50],

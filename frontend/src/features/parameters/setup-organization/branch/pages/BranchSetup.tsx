@@ -7,6 +7,7 @@ import SearchFilter from "../../../shared/components/SearchFilter";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import IsActive from "../../../shared/components/IsActive";
 import DashboardMainTable from "@/components/DashboardMainTable";
+import LookupInput from "@/components/LookupInput";
 import type { ColumnDefinition } from "@/components/DashboardMainTable";
 
 import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
@@ -134,14 +135,33 @@ const BranchSetup = () => {
           icon={TbBuilding}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <FormInput
+            <LookupInput
               label="รหัสสาขา"
               placeholder="เช่น BR001"
               required
               value={formData.branch_code}
-              onChange={(v: string | number | boolean) =>
-                updateField("branch_code", v as string)
-              }
+              displayValue={formData.branch_code}
+              onChange={(value) => updateField("branch_code", value)}
+              onSelect={(item) => {
+                const selected = item as BranchItem;
+                updateField("branch_code", String(selected.branch_code ?? ""));
+                updateField("branch_name", String(selected.branch_name ?? ""));
+                updateField("address", String(selected.address ?? ""));
+                updateField("org_type", String(selected.org_type ?? ""));
+                updateField("company_name", String(selected.company_name ?? ""));
+                updateField("branch_order", Number(selected.branch_order) || "");
+                updateField("branch_code_short", String(selected.branch_code_short ?? ""));
+                updateField("province", String(selected.province ?? ""));
+                updateField("phone_number", String(selected.phone_number ?? ""));
+                updateField("email", String(selected.email ?? ""));
+                updateField("is_active", selected.is_active ?? true);
+              }}
+              lookupTitle="ค้นหารหัสสาขา"
+              lookupColumns={[
+                { key: "branch_code", label: "รหัสสาขา", width: "35%" },
+                { key: "branch_name", label: "ชื่อสาขา", width: "65%" },
+              ]}
+              lookupData={MOCK_BRANCHES as BranchItem[]}
             />
             <FormInput
               label="ชื่อสาขา"
