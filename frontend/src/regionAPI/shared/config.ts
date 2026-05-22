@@ -1,4 +1,10 @@
-import { getStoredToken } from '../../utils';
+type AuthTokenResolver = () => string | null;
+
+let authTokenResolver: AuthTokenResolver | null = null;
+
+export const setAuthTokenResolver = (resolver: AuthTokenResolver | null): void => {
+  authTokenResolver = resolver;
+};
 
 const resolveBackendURL = (): string => {
   const envURL = (import.meta as { env?: { VITE_BACKEND_URL?: string } }).env?.VITE_BACKEND_URL;
@@ -12,7 +18,7 @@ const resolveBackendURL = (): string => {
 export const API_URL = resolveBackendURL();
 
 export const getHeaders = (): HeadersInit => {
-  const token = getStoredToken();
+  const token = authTokenResolver?.() ?? null;
 
   return {
     Accept: 'application/json',
