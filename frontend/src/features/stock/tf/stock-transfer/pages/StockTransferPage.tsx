@@ -17,7 +17,7 @@ import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
 import type { TransferBranchFormData, TransferBranchVehicle, StockTransferItem, TransferVehicle } from '../types';
 import TransferHeaderForm from '../components/TransferHeaderForm';
 import WarehouseTransferHeaderForm from '../components/WarehouseTransferHeaderForm';
-import TransferVehicleSelection from '../components/TransferVehicleSelection';
+import TransferVehicleSelection from '@/components/TransferVehicleSelection';
 import TransferDashboard from '../components/TransferDashboard';
 import TransferInquiryView from '../components/TransferInquiryView';
 

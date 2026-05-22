@@ -17,7 +17,7 @@ import { useStockTransfer } from '../hooks/useStockTransfer';
 import type { TransferWarehouseFormData, TransferWarehouseVehicle } from '../types';
 
 import WarehouseTransferHeaderForm from '../components/WarehouseTransferHeaderForm';
-import TransferVehicleSelection from '../components/TransferVehicleSelection';
+import TransferVehicleSelection from '@/components/TransferVehicleSelection';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 
