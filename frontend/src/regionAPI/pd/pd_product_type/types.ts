@@ -1,3 +1,7 @@
+// RegionAPI: Type definitions
+// File: pd\pd_product_type\types.ts
+// Purpose: Define request/response contracts and frontend data models for this module.
+
 export interface PdProductTypeRecord {
   // product_type_id จาก backend
   category_id: number;

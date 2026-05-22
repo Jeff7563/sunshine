@@ -1,3 +1,7 @@
+// RegionAPI: Type definitions
+// File: pd\pd_product_brand\types.ts
+// Purpose: Define request/response contracts and frontend data models for this module.
+
 // ข้อมูลยี่ห้อสินค้าในฝั่ง UI หลัง map จาก backend แล้ว
 export interface PdProductBrandRecord {
   // primary key จาก backend (pd lookup response)

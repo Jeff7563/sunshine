@@ -1,3 +1,7 @@
+// RegionAPI: Type definitions
+// File: og\og_vendor_company\types.ts
+// Purpose: Define request/response contracts and frontend data models for this module.
+
 export interface OgVendorCompanyRecord {
 	id: number;
 	vendor_id: number;

@@ -1,3 +1,7 @@
+// RegionAPI: API layer
+// File: th\api.ts
+// Purpose: Call backend endpoints, map request/response payloads, and return typed data.
+
 import { requestJson } from '../shared';
 import type { ThGeography, ThProvince, ThAmphure, ThDistrict, ThTambon } from './types';
 

@@ -1,3 +1,7 @@
+// RegionAPI: Type definitions
+// File: pd\pd_product_price\types.ts
+// Purpose: Define request/response contracts and frontend data models for this module.
+
 export interface PdProductPriceRecord {
   // primary key ของราคามาตรฐาน
   price_id: number;

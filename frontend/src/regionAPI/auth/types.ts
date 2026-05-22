@@ -1,3 +1,7 @@
+// RegionAPI: Type definitions
+// File: auth\types.ts
+// Purpose: Define request/response contracts and frontend data models for this module.
+
 export interface LoginCredentials {
   username: string;
   password: string;

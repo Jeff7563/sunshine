@@ -1,3 +1,7 @@
+// RegionAPI: Module exports
+// File: pd\index.ts
+// Purpose: Re-export API, hooks, and types for convenient imports.
+
 import { API_URL, getHeaders, parseError, requestJson } from '../shared';
 
 export { API_URL, getHeaders, parseError, requestJson as pdRequest };

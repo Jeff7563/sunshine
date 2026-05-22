@@ -1,3 +1,7 @@
+// RegionAPI: Hook layer
+// File: ctm\ctm_grade\hook.ts
+// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
+
 import { useEffect, useState } from 'react';
 import { ctmGradeAPI } from './api';
 import type { CtmGradeRecord, CtmGradeUpsertPayload } from './types';

@@ -1,3 +1,7 @@
+// RegionAPI: API layer
+// File: ctm\ctm_grade\api.ts
+// Purpose: Call backend endpoints, map request/response payloads, and return typed data.
+
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type { CtmGradeRecord, CtmGradeUpsertPayload } from './types';
