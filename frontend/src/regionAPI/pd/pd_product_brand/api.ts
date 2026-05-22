@@ -20,7 +20,7 @@ const toPdProductBrandRecord = (item: BackendPdProductBrand): PdProductBrandReco
 export const pdProductBrandAPI = {
   listBrands: async (): Promise<PdProductBrandRecord[]> => {
     const res = await requestJson<PdApiResponse<BackendPdProductBrand[]> | BackendPdProductBrand[]>(
-      '/api/pd-product/brands',
+      '/api/pd/pd_product_setup_brand/brands',
       { method: 'GET' },
       'Failed to fetch product brands'
     );
@@ -38,7 +38,7 @@ export const pdProductBrandAPI = {
 
   createBrand: async (payload: PdProductBrandUpsertPayload): Promise<PdProductBrandRecord> => {
     const res = await requestJson<PdApiResponse<BackendPdProductBrand> | BackendPdProductBrand>(
-      '/api/pd-product/brands',
+      '/api/pd/pd_product_setup_brand/brands',
       {
         method: 'POST',
         body: JSON.stringify(payload),
@@ -52,7 +52,7 @@ export const pdProductBrandAPI = {
 
   updateBrand: async (id: number, payload: PdProductBrandUpsertPayload): Promise<PdProductBrandRecord> => {
     const res = await requestJson<PdApiResponse<BackendPdProductBrand> | BackendPdProductBrand>(
-      `/api/pd-product/brands/${id}`,
+      `/api/pd/pd_product_setup_brand/brands/${id}`,
       {
         method: 'PUT',
         body: JSON.stringify(payload),
@@ -66,7 +66,7 @@ export const pdProductBrandAPI = {
 
   deleteBrand: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/api/pd-product/brands/${id}`,
+      `/api/pd/pd_product_setup_brand/brands/${id}`,
       { method: 'DELETE' },
       'Failed to delete product brand'
     );

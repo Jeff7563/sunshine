@@ -9,7 +9,7 @@ import type { PdProductGradeRecord, PdProductGradeUpsertPayload } from './types'
 export const pdProductGradeAPI = {
   listGrades: async (): Promise<PdProductGradeRecord[]> => {
     const res = await requestJson<PdApiResponse<PdLookupItem[]> | PdLookupItem[]>(
-      '/api/pd-product/grades',
+      '/api/pd/pd_product_setup_grade/grades',
       { method: 'GET' },
       'Failed to fetch grades'
     );
@@ -18,7 +18,7 @@ export const pdProductGradeAPI = {
 
   createGrade: async (payload: PdProductGradeUpsertPayload): Promise<PdProductGradeRecord> => {
     const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      '/api/pd-product/grades',
+      '/api/pd/pd_product_setup_grade/grades',
       {
         method: 'POST',
         body: JSON.stringify(payload),
@@ -32,7 +32,7 @@ export const pdProductGradeAPI = {
 
   updateGrade: async (id: number, payload: PdProductGradeUpsertPayload): Promise<PdProductGradeRecord> => {
     const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      `/api/pd-product/grades/${id}`,
+      `/api/pd/pd_product_setup_grade/grades/${id}`,
       {
         method: 'PUT',
         body: JSON.stringify(payload),
@@ -46,7 +46,7 @@ export const pdProductGradeAPI = {
 
   deleteGrade: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/api/pd-product/grades/${id}`,
+      `/api/pd/pd_product_setup_grade/grades/${id}`,
       { method: 'DELETE' },
       'Failed to delete grade'
     );

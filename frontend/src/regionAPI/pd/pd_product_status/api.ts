@@ -9,7 +9,7 @@ import type { PdProductStatusRecord, PdProductStatusUpsertPayload } from './type
 export const pdProductStatusAPI = {
   listStatuses: async (): Promise<PdProductStatusRecord[]> => {
     const res = await requestJson<PdApiResponse<PdLookupItem[]> | PdLookupItem[]>(
-      '/api/pd-product/statuses',
+      '/api/pd/pd_product_setup_status/statuses',
       { method: 'GET' },
       'Failed to fetch statuses'
     );
@@ -18,7 +18,7 @@ export const pdProductStatusAPI = {
 
   createStatus: async (payload: PdProductStatusUpsertPayload): Promise<PdProductStatusRecord> => {
     const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      '/api/pd-product/statuses',
+      '/api/pd/pd_product_setup_status/statuses',
       {
         method: 'POST',
         body: JSON.stringify(payload),
@@ -32,7 +32,7 @@ export const pdProductStatusAPI = {
 
   updateStatus: async (id: number, payload: PdProductStatusUpsertPayload): Promise<PdProductStatusRecord> => {
     const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      `/api/pd-product/statuses/${id}`,
+      `/api/pd/pd_product_setup_status/statuses/${id}`,
       {
         method: 'PUT',
         body: JSON.stringify(payload),
@@ -46,7 +46,7 @@ export const pdProductStatusAPI = {
 
   deleteStatus: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/api/pd-product/statuses/${id}`,
+      `/api/pd/pd_product_setup_status/statuses/${id}`,
       { method: 'DELETE' },
       'Failed to delete status'
     );

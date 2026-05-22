@@ -10,7 +10,7 @@ export const pdProductModelAPI = {
   listModels: async (brandId?: number): Promise<PdProductModelRecord[]> => {
     const query = brandId ? `?brand_id=${brandId}` : '';
     const res = await requestJson<PdApiResponse<PdLookupItem[]> | PdLookupItem[]>(
-      `/api/pd-product/models${query}`,
+      `/api/pd/pd_product_setup_model/models${query}`,
       { method: 'GET' },
       'Failed to fetch product models'
     );
@@ -19,7 +19,7 @@ export const pdProductModelAPI = {
 
   createModel: async (payload: PdProductModelUpsertPayload): Promise<PdProductModelRecord> => {
     const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      '/api/pd-product/models',
+      '/api/pd/pd_product_setup_model/models',
       {
         method: 'POST',
         body: JSON.stringify(payload),
@@ -33,7 +33,7 @@ export const pdProductModelAPI = {
 
   updateModel: async (id: number, payload: PdProductModelUpsertPayload): Promise<PdProductModelRecord> => {
     const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      `/api/pd-product/models/${id}`,
+      `/api/pd/pd_product_setup_model/models/${id}`,
       {
         method: 'PUT',
         body: JSON.stringify(payload),
@@ -47,7 +47,7 @@ export const pdProductModelAPI = {
 
   deleteModel: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/api/pd-product/models/${id}`,
+      `/api/pd/pd_product_setup_model/models/${id}`,
       { method: 'DELETE' },
       'Failed to delete product model'
     );

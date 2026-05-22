@@ -9,7 +9,7 @@ import type { PdProductSizeRecord, PdProductSizeUpsertPayload } from './types';
 export const pdProductSizeAPI = {
   listSizes: async (): Promise<PdProductSizeRecord[]> => {
     const res = await requestJson<PdApiResponse<PdLookupItem[]> | PdLookupItem[]>(
-      '/api/pd-product/sizes',
+      '/api/pd/pd_product_setup_size/sizes',
       { method: 'GET' },
       'Failed to fetch sizes'
     );
@@ -18,7 +18,7 @@ export const pdProductSizeAPI = {
 
   createSize: async (payload: PdProductSizeUpsertPayload): Promise<PdProductSizeRecord> => {
     const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      '/api/pd-product/sizes',
+      '/api/pd/pd_product_setup_size/sizes',
       {
         method: 'POST',
         body: JSON.stringify(payload),
@@ -32,7 +32,7 @@ export const pdProductSizeAPI = {
 
   updateSize: async (id: number, payload: PdProductSizeUpsertPayload): Promise<PdProductSizeRecord> => {
     const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      `/api/pd-product/sizes/${id}`,
+      `/api/pd/pd_product_setup_size/sizes/${id}`,
       {
         method: 'PUT',
         body: JSON.stringify(payload),
@@ -46,7 +46,7 @@ export const pdProductSizeAPI = {
 
   deleteSize: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/api/pd-product/sizes/${id}`,
+      `/api/pd/pd_product_setup_size/sizes/${id}`,
       { method: 'DELETE' },
       'Failed to delete size'
     );

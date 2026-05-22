@@ -9,7 +9,7 @@ import type { PdProductPriceRecord, PdProductPriceUpsertPayload } from './types'
 export const pdProductPriceAPI = {
   listPrices: async (): Promise<PdProductPriceRecord[]> => {
     const res = await requestJson<PdApiResponse<PdProductPriceRecord[]> | PdProductPriceRecord[]>(
-      '/api/pd-product/prices',
+      '/api/pd/pd_product_setup_price/prices',
       { method: 'GET' },
       'Failed to fetch product prices'
     );
@@ -18,7 +18,7 @@ export const pdProductPriceAPI = {
 
   createPrice: async (payload: PdProductPriceUpsertPayload): Promise<PdProductPriceRecord> => {
     const res = await requestJson<PdApiResponse<PdProductPriceRecord> | PdProductPriceRecord>(
-      '/api/pd-product/prices',
+      '/api/pd/pd_product_setup_price/prices',
       {
         method: 'POST',
         body: JSON.stringify(payload),
@@ -32,7 +32,7 @@ export const pdProductPriceAPI = {
 
   updatePrice: async (id: number, payload: PdProductPriceUpsertPayload): Promise<PdProductPriceRecord> => {
     const res = await requestJson<PdApiResponse<PdProductPriceRecord> | PdProductPriceRecord>(
-      `/api/pd-product/prices/${id}`,
+      `/api/pd/pd_product_setup_price/prices/${id}`,
       {
         method: 'PUT',
         body: JSON.stringify(payload),
@@ -46,7 +46,7 @@ export const pdProductPriceAPI = {
 
   deletePrice: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/api/pd-product/prices/${id}`,
+      `/api/pd/pd_product_setup_price/prices/${id}`,
       { method: 'DELETE' },
       'Failed to delete product price'
     );

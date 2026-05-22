@@ -9,7 +9,7 @@ import type { PdProductConditionRecord, PdProductConditionUpsertPayload } from '
 export const pdProductConditionAPI = {
   listConditions: async (): Promise<PdProductConditionRecord[]> => {
     const res = await requestJson<PdApiResponse<PdLookupItem[]> | PdLookupItem[]>(
-      '/api/pd-product/conditions',
+      '/api/pd/pd_product_setup_condition/conditions',
       { method: 'GET' },
       'Failed to fetch conditions'
     );
@@ -18,7 +18,7 @@ export const pdProductConditionAPI = {
 
   createCondition: async (payload: PdProductConditionUpsertPayload): Promise<PdProductConditionRecord> => {
     const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      '/api/pd-product/conditions',
+      '/api/pd/pd_product_setup_condition/conditions',
       {
         method: 'POST',
         body: JSON.stringify(payload),
@@ -32,7 +32,7 @@ export const pdProductConditionAPI = {
 
   updateCondition: async (id: number, payload: PdProductConditionUpsertPayload): Promise<PdProductConditionRecord> => {
     const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      `/api/pd-product/conditions/${id}`,
+      `/api/pd/pd_product_setup_condition/conditions/${id}`,
       {
         method: 'PUT',
         body: JSON.stringify(payload),
@@ -46,7 +46,7 @@ export const pdProductConditionAPI = {
 
   deleteCondition: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/api/pd-product/conditions/${id}`,
+      `/api/pd/pd_product_setup_condition/conditions/${id}`,
       { method: 'DELETE' },
       'Failed to delete condition'
     );
