@@ -5,7 +5,6 @@ import type {
 	StatusItem,
 } from '../types';
 import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
-import { MOCK_STATUSES } from '@/mocks/parameters';
 
 const mapStatusFromApi = (item: StatusApiResponse): StatusItem => ({
 	status_id: item.status_id,
@@ -32,10 +31,10 @@ export const statusApi = {
 			}
 
 			const data = (await res.json()) as StatusApiResponse[];
-			return data.length > 0 ? data.map(mapStatusFromApi) : (MOCK_STATUSES as any);
+			return data.length > 0 ? data.map(mapStatusFromApi) : (UI_STATUSES as any);
 		} catch (error) {
-			console.warn('Backend unavailable, using MOCK_STATUSES');
-			return MOCK_STATUSES as any;
+			console.warn('Backend unavailable, using UI_STATUSES');
+			return UI_STATUSES as any;
 		}
 	},
 

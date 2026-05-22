@@ -5,7 +5,7 @@ import IsActive from '../../../shared/components/IsActive';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
-import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
+import SetupAddButton from '../../shared/components/SetupAddButton';
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import LookupInput from '../../../../../components/LookupInput';
@@ -76,17 +76,13 @@ const SubModelSetup = () => {
       render: (item) => getModelDisplay(item.model_id),
     },
     { header: 'Remark', key: 'remark', render: (item) => item.remark || '-' },
-        {
-      header: "สถานะ",
-      align: "center",
-      width: "10%",
+    {
+      header: 'สถานะ',
+      align: 'center',
+      width: '120px',
       render: (item) => (
-        <span
-          className={
-            item.is_active !== false ? "text-green-600" : "text-red-600"
-          }
-        >
-          {item.is_active !== false ? "เปิด" : "ปิด"}
+        <span className={item.is_active ?? item.isActive !== false ? 'text-green-600' : 'text-red-600'}>
+          {item.is_active ?? item.isActive !== false ? 'เปิด' : 'ปิด'}
         </span>
       ),
     },
@@ -171,7 +167,7 @@ const SubModelSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา sub_model_id, ชื่อรุ่นย่อย, model_id..."
             />
-            {!showForm && editingId === null && <AddDataButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
           </>
         }
         pagination={{

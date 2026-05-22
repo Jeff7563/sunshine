@@ -6,7 +6,7 @@ import DashboardMainTable from "../../../../../components/DashboardMainTable";
 import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
-import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
+import SetupAddButton from "../../shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import type { GradeItem, GradeFormData } from "../types";
@@ -44,9 +44,9 @@ const GradesSetup = () => {
       isActive: form.is_active,
       is_active: form.is_active,
     }),
-    validate: (form) => (!form.grade_name ? "กรุณากรอกชื่อเกรด" : null),
-    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบเกรดนี้?",
-    entityLabel: "เกรด",
+    validate: (form) => (!form.grade_name ? "?????????????????" : null),
+    deleteConfirmText: "????????????????????????????????????",
+    entityLabel: "??????????",
   });
 
   const columns: ColumnDefinition<GradeItem>[] = [
@@ -56,30 +56,26 @@ const GradesSetup = () => {
       width: "25%",
     },
     {
-      header: "ชื่อเกรด",
+      header: "??????????????",
       key: "grade_name",
     },
     {
-      header: "คำอธิบาย",
+      header: "??????????",
       key: "grade_description",
       render: (item) => item.grade_description || "-",
     },
     {
-      header: "สถานะ",
+      header: "?????",
       align: "center",
-      width: "10%",
+      width: "150px",
       render: (item) => (
-        <span
-          className={
-            item.is_active !== false ? "text-green-600" : "text-red-600"
-          }
-        >
-          {item.is_active !== false ? "เปิด" : "ปิด"}
+        <span className={(item.is_active ?? item.isActive !== false) ? "text-green-600" : "text-red-600"}>
+          {(item.is_active ?? item.isActive !== false) ? "????" : "???"}
         </span>
       ),
     },
     {
-      header: "จัดการ",
+      header: "??????",
       align: "center",
       width: "120px",
       render: (item) => (
@@ -94,28 +90,28 @@ const GradesSetup = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="เกรด"
-        subtitle="จัดการข้อมูลเกรดสินค้า"
+        title="??????????"
+        subtitle="??????????????????????????????????"
         icon={FaLayerGroup}
       />
 
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
-          title={editingId !== null ? "แก้ไขเกรด" : "เพิ่มเกรดใหม่"}
+          title={editingId !== null ? "???????????" : "????????????????????"}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
-              label="ชื่อเกรด"
-              placeholder="เช่น เกรด A"
+              label="??????????????"
+              placeholder="???? ???? A"
               required
               value={formData.grade_name}
               onChange={(v) => updateField("grade_name", v as string)}
             />
             <div className="md:col-span-2">
               <FormInput
-                label="คำอธิบาย / รายละเอียด"
-                placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับเกรด..."
+                label="?????????? / ????????"
+                placeholder="?????????????????????????????????????????????..."
                 value={formData.grade_description}
                 type="textarea"
                 rows={2}
@@ -138,20 +134,20 @@ const GradesSetup = () => {
       )}
 
       <DashboardMainTable<GradeItem>
-        title="รายการเกรด"
-        subtitle="เกรดทั้งหมด"
+        title="?????????????????????????"
+        subtitle="??????????"
         icon={FaLayerGroup}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
+        emptyMessage={searchTerm ? "???????????????????" : "???????????"}
         headerActions={
           <>
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
-              placeholder="ค้นหาชื่อเกรด, คำอธิบาย..."
+              placeholder="?????????????, ??????????..."
             />
-            {!showForm && editingId === null && <AddDataButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
           </>
         }
         pagination={{

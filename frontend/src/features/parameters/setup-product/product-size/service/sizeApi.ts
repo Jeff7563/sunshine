@@ -1,6 +1,5 @@
 import type { SizeApiPayload, SizeApiResponse, SizeFormData, SizeItem } from '../types';
 import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
-import { MOCK_SIZES } from '@/mocks/parameters';
 
 const mapSizeFromApi = (item: SizeApiResponse): SizeItem => ({
 	size_id: item.size_id,
@@ -22,10 +21,10 @@ export const sizeApi = {
 			}
 
 			const data = (await res.json()) as SizeApiResponse[];
-			return data.length > 0 ? data.map(mapSizeFromApi) : (MOCK_SIZES as any);
+			return data.length > 0 ? data.map(mapSizeFromApi) : (UI_SIZES as any);
 		} catch (error) {
-			console.warn('Backend unavailable, using MOCK_SIZES');
-			return MOCK_SIZES as any;
+			console.warn('Backend unavailable, using UI_SIZES');
+			return UI_SIZES as any;
 		}
 	},
 
