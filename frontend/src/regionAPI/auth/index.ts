@@ -67,7 +67,6 @@ const toAccount = (payload: BackendProfileResponse | null | undefined): Account 
     department: payload.department ?? null,
     department_key: payload.department_key ?? undefined,
     role_codes: Array.isArray(payload.role_codes) ? payload.role_codes : [],
-    modules: payload.modules,
   };
 };
 
