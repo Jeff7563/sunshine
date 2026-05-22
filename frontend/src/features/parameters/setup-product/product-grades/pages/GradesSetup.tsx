@@ -1,4 +1,5 @@
 import { FaLayerGroup } from "react-icons/fa6";
+import { useEffect } from "react";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "../../../shared/components/IsActive";
@@ -9,8 +10,15 @@ import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import SetupAddButton from "../../shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "../../../shared/components/ActionButtons";
+import { usePdProductGrade } from "@/regionAPI/pd";
 import type { GradeItem, GradeFormData } from "../types";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+
+const INITIAL_GRADE_FORM: GradeFormData = {
+  grade_name: "",
+  grade_description: "",
+  is_active: true,
+};
 
 const GradesSetup = () => {
   const {
@@ -21,13 +29,14 @@ const GradesSetup = () => {
     setSearchTerm,
     formData,
     updateField,
+    setItems,
     pagination,
     handleSubmit,
     handleEdit,
     handleDelete,
     resetForm,
   } = useSetupCrud<GradeItem, GradeFormData>({
-    initialData: UI_GRADES,
+    initialData: [],
     initialForm: INITIAL_GRADE_FORM,
     searchFields: ["grade_name", "grade_description"],
     idField: "grade_id",
@@ -48,6 +57,20 @@ const GradesSetup = () => {
     deleteConfirmText: "????????????????????????????????????",
     entityLabel: "??????????",
   });
+
+  const { data: gradeRows } = usePdProductGrade();
+
+  useEffect(() => {
+    setItems(
+      gradeRows.map((row) => ({
+        id: row.id,
+        grade_id: row.id,
+        grade_name: row.name,
+        grade_description: "",
+        is_active: true,
+      }))
+    );
+  }, [gradeRows, setItems]);
 
   const columns: ColumnDefinition<GradeItem>[] = [
     {

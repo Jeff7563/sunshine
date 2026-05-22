@@ -1,4 +1,5 @@
 import { FaMoneyBillWave } from 'react-icons/fa6';
+import { useEffect } from 'react';
 import FormInput from '@/features/parameters/shared/components/FormInput';
 import FormSection from '@/features/parameters/shared/components/FormSection';
 import IsActive from '../../../shared/components/IsActive';
@@ -10,8 +11,22 @@ import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import LookupInput from '../../../../../components/LookupInput';
 import SearchFilter from '../../../shared/components/SearchFilter';
+import { usePdProductPrice } from '@/regionAPI/pd';
 import type { PriceItem, PriceFormData } from '../types';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+
+const INITIAL_PRICE_FORM: PriceFormData = {
+  cond_name: '',
+  brand_id: 0,
+  model_id: 0,
+  design_id: 0,
+  color_id: 0,
+  size_id: 0,
+  cost_exclude_vat: 0,
+  sale_include_vat: 0,
+  remark: '',
+  is_active: true,
+};
 
 const formatPrice = (price: number) => new Intl.NumberFormat('th-TH').format(price);
 
@@ -19,6 +34,11 @@ const DESIGN_LOOKUP_DATA = [
   { design_id: 1, design_name: 'STANDARD' },
   { design_id: 2, design_name: 'SPORT' },
 ];
+
+const BRAND_LOOKUP_DATA: Record<string, unknown>[] = [];
+const MODEL_LOOKUP_DATA: Record<string, unknown>[] = [];
+const COLOR_LOOKUP_DATA: Record<string, unknown>[] = [];
+const SIZE_LOOKUP_DATA: Record<string, unknown>[] = [];
 
 const toInputValue = (value: number) => (value ? String(value) : '');
 const toNumberOrZero = (value: string) => (value ? Number(value) : 0);
@@ -46,13 +66,14 @@ const PriceSetup = () => {
     setSearchTerm,
     formData,
     updateField,
+    setItems,
     pagination,
     handleSubmit,
     handleEdit,
     handleDelete,
     resetForm,
   } = useSetupCrud<PriceItem, PriceFormData>({
-    initialData: UI_PRICES,
+    initialData: [],
     initialForm: INITIAL_PRICE_FORM,
     idField: 'price_config_id',
     searchFields: ['price_config_id', 'cond_name', 'brand_id', 'model_id', 'design_id', 'color_id', 'size_id', 'remark'],
@@ -91,6 +112,27 @@ const PriceSetup = () => {
     deleteConfirmText: '?????????????????????????????????????',
     entityLabel: '???????????',
   });
+
+  const { data: priceRows } = usePdProductPrice();
+
+  useEffect(() => {
+    setItems(
+      priceRows.map((row) => ({
+        id: row.price_id,
+        price_config_id: row.price_id,
+        cond_name: row.condition_id ? `Condition #${row.condition_id}` : '',
+        brand_id: row.brand_id ?? 0,
+        model_id: row.model_id ?? 0,
+        design_id: row.design_style_id ?? 0,
+        color_id: row.color_id ?? 0,
+        size_id: row.size_id ?? 0,
+        cost_exclude_vat: Number(row.cost_price_ex_vat ?? 0),
+        sale_include_vat: Number(row.retail_price_inc_vat ?? 0),
+        remark: row.remark ?? '',
+        is_active: true,
+      }))
+    );
+  }, [priceRows, setItems]);
 
   const columns: ColumnDefinition<PriceItem>[] = [
     {

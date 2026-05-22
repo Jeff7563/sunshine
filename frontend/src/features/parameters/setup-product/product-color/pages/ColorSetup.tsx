@@ -1,4 +1,5 @@
 import { FaPalette } from "react-icons/fa6";
+import { useEffect } from "react";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "../../../shared/components/IsActive";
@@ -9,8 +10,16 @@ import SetupAddButton from "../../shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
+import { usePdProductColor } from "@/regionAPI/pd";
 import type { ColorItem, ColorFormData } from "../types";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+
+const INITIAL_COLOR_FORM: ColorFormData = {
+  id: 0,
+  color_name: "",
+  remark: "",
+  is_active: true,
+};
 
 const ColorSetup = () => {
   const {
@@ -21,14 +30,15 @@ const ColorSetup = () => {
     setSearchTerm,
     formData,
     updateField,
+    setItems,
     pagination,
     handleSubmit,
     handleEdit,
     handleDelete,
     resetForm,
   } = useSetupCrud<ColorItem, ColorFormData>({
-    initialData: UI_COLORS,
-    initialForm: { ...INITIAL_COLOR_FORM, id: 0 },
+    initialData: [],
+    initialForm: INITIAL_COLOR_FORM,
     searchFields: ["color_id", "color_name", "remark"],
     toFormData: (item) => ({
       id: item.id,
@@ -48,6 +58,20 @@ const ColorSetup = () => {
     deleteConfirmText: "????????????????????????????",
     entityLabel: "????????",
   });
+
+  const { data: colorRows } = usePdProductColor();
+
+  useEffect(() => {
+    setItems(
+      colorRows.map((row) => ({
+        id: row.id,
+        color_id: row.id,
+        color_name: row.name,
+        remark: "",
+        is_active: true,
+      }))
+    );
+  }, [colorRows, setItems]);
 
   const columns: ColumnDefinition<ColorItem>[] = [
     {

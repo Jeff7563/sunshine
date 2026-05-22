@@ -1,4 +1,5 @@
 import { FaSwatchbook } from 'react-icons/fa6';
+import { useEffect } from 'react';
 import FormInput from '@/features/parameters/shared/components/FormInput';
 import FormSection from '@/features/parameters/shared/components/FormSection';
 import IsActive from '../../../shared/components/IsActive';
@@ -11,6 +12,14 @@ import ActionButtons from '../../../shared/components/ActionButtons';
 import type { StyleItem, StyleFormData } from '../types';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import SearchFilter from '../../../shared/components/SearchFilter';
+import { usePdProductDesignStyle } from '@/regionAPI/pd';
+
+const INITIAL_STYLE_FORM: StyleFormData = {
+  brand_name: '',
+  model_name: '',
+  description: '',
+  is_active: true,
+};
 
 
 const StyleSetup = () => {
@@ -18,11 +27,12 @@ const StyleSetup = () => {
     editingId, showForm, setShowForm,
     searchTerm, setSearchTerm,
     formData, updateField,
+    setItems,
     pagination,
     handleSubmit, handleEdit, handleDelete, resetForm,
   } = useSetupCrud<StyleItem, StyleFormData>({
-    initialData: UI_STYLES as any,
-    initialForm: INITIAL_STYLE_FORM as any,
+    initialData: [],
+    initialForm: INITIAL_STYLE_FORM,
     searchFields: ['brand_name', 'model_name', 'description'],
     idField: 'design_id',
     toFormData: (item) => ({
@@ -43,6 +53,21 @@ const StyleSetup = () => {
     deleteConfirmText: '???????????????????????????????',
     entityLabel: '???????????',
   });
+
+  const { data: styleRows } = usePdProductDesignStyle();
+
+  useEffect(() => {
+    setItems(
+      styleRows.map((row) => ({
+        id: row.id,
+        design_id: row.id,
+        brand_name: row.name,
+        model_name: '',
+        description: '',
+        is_active: true,
+      }))
+    );
+  }, [styleRows, setItems]);
 
   const columns: ColumnDefinition<StyleItem>[] = [
     {

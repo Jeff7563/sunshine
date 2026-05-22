@@ -1,4 +1,5 @@
 import { FaPencil } from "react-icons/fa6";
+import { useEffect } from "react";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "../../../shared/components/IsActive";
@@ -9,6 +10,7 @@ import SetupAddButton from "../../shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import ActionButtons from "../../../shared/components/ActionButtons";
+import { usePdProductBrand } from "@/regionAPI/pd";
 import type { BrandItem, BrandFormData } from "../types";
 const BRAND_INITIAL_FORM = { brand_name: "", remark: "", is_active: true };
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
@@ -24,6 +26,7 @@ const BrandSetup = () => {
     setSearchTerm,
     formData,
     updateField,
+    setItems,
     pagination,
     handleSubmit,
     handleEdit,
@@ -53,6 +56,20 @@ const BrandSetup = () => {
     deleteConfirmText: "??????????????????????????????????????",
     entityLabel: "????????????",
   });
+
+  const { data: brandRows } = usePdProductBrand();
+
+  useEffect(() => {
+    setItems(
+      brandRows.map((row) => ({
+        id: row.id,
+        brand_id: row.id,
+        brand_name: row.name,
+        remark: "",
+        is_active: true,
+      }))
+    );
+  }, [brandRows, setItems]);
 
   const columns: ColumnDefinition<BrandItem>[] = [
     {

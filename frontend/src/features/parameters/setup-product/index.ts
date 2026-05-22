@@ -18,7 +18,6 @@ export { default as ActionButtons } from "../shared/components/ActionButtons";
 export { default as SetupPageHeader } from "./shared/components/SetupPageHeader";
 export { default as SetupAddButton } from "./shared/components/SetupAddButton";
 export { default as SetupFormActions } from "./shared/components/SetupFormActions";
-export { default as SetupTableSection } from "./shared/components/SetupTableSection";
 
 // Export shared hook
 export { useSetupCrud } from "./shared/hooks/useSetupCrud";
