@@ -1,5 +1,5 @@
 import axios from 'axios';
-import { getStoredToken } from '../utils';
+import { getStoredToken } from '@/regionAPI/shared/authSession';
 import { logger } from '../utils/logger';
 
 // ฟังก์ชันดึง URL ของ Backend จาก Environment Variables
