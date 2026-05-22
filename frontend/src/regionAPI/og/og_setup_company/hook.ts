@@ -1,3 +1,7 @@
+// RegionAPI: Hook layer
+// File: og\og_setup_company\hook.ts
+// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
+
 import { useEffect, useState } from 'react';
 import { companySetupAPI } from './api';
 import type { OgSetupCompanyRecord, OgSetupCompanyUpsertPayload } from './types';

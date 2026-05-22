@@ -1,3 +1,7 @@
+// RegionAPI: API layer
+// File: og\og_setup_company\api.ts
+// Purpose: Call backend endpoints, map request/response payloads, and return typed data.
+
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../shared';
 import type { OgSetupCompanyRecord, OgSetupCompanyUpsertPayload } from './types';

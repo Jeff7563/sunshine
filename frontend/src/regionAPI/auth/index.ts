@@ -1,3 +1,7 @@
+// RegionAPI: Module exports
+// File: auth\index.ts
+// Purpose: Re-export API, hooks, and types for convenient imports.
+
 import { requestJson } from '../shared';
 import type {
   Account,

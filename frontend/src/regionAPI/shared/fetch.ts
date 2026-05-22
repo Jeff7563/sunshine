@@ -1,3 +1,7 @@
+// RegionAPI: Shared module
+// File: shared\fetch.ts
+// Purpose: Common helper utilities for API communication and typed responses.
+
 import { API_URL, getHeaders, parseError } from './config';
 
 export const requestJson = async <T>(

@@ -1,3 +1,7 @@
+// RegionAPI: Hook layer
+// File: ctm\ctm_prefix\hook.ts
+// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
+
 import { useEffect, useState } from 'react';
 import { ctmPrefixAPI } from './api';
 import type { CtmPrefixRecord, CtmPrefixUpsertPayload } from './types';

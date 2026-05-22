@@ -1,3 +1,7 @@
+// RegionAPI: Hook layer
+// File: th\hook.ts
+// Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
+
 import { useState, useCallback } from 'react';
 import { thGeographyAPI } from './api';
 import type { ThProvince, ThAmphure, ThDistrict, ThTambon } from './types';
