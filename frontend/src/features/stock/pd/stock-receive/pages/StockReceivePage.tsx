@@ -3,7 +3,9 @@ import { Alert } from '@/utils/sweetalert';
 
 import { TbBuildingWarehouse, TbFileDescription, TbReceiptTax } from 'react-icons/tb';
 import { VoidInformationBanner } from '@/features/stock/components';
-import { ScrollToTop, StickyFormHeader, InquiryButton, ActionSpeedDial } from '@/components';
+import { ScrollToTop, StickyFormHeader } from '@/components/layout';
+import { InquiryButton } from '@/components/forms';
+import { ActionSpeedDial } from '@/components/navigation';
 import { formatDate } from '@/utils/format';
 import ReceiveTabContent from '../components/ReceiveTabContent';
 import VehicleTabContent from '../components/VehicleTabContent';

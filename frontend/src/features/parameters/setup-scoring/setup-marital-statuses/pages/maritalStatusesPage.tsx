@@ -6,7 +6,7 @@ import FormInput from "../../../shared/components/FormInput";
 import IsActive from "../../../shared/components/IsActive";
 import { useMaritalStatus } from "../hooks/useMaritalStatus";
 import SetupPageHeader from "@/features/parameters/setup-product/shared/components/SetupPageHeader";
-import { DashboardMainTable } from "@/components";
+import { DashboardMainTable } from '@/components/data-display';
 import type { ColumnDefinition } from "@/components/DashboardMainTable";
 import type { MaritalStatus } from "../types";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";

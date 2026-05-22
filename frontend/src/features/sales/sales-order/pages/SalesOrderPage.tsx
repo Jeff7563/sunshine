@@ -23,7 +23,9 @@ import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
 import { useSetupBranch } from '../../../parameters';
 import type { SalesAccessoryItem  } from '../types';
-import { DashboardMainTable, ActionSpeedDial , ActionType} from '@/components';
+import { DashboardMainTable } from '@/components/data-display';
+import { ActionSpeedDial } from '@/components/navigation';
+import { ActionType } from '@/components';
 import { useNavigate } from 'react-router-dom'
  
 

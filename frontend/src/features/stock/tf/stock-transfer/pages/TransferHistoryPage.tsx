@@ -3,7 +3,9 @@ import { Alert } from '@/utils/sweetalert';
 import { FaListUl } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileCheck, TbBuildingWarehouse, TbClockHour4 } from 'react-icons/tb';
 import { useStockTransfer } from '../hooks/useStockTransfer';
-import { InquiryButton, PageHeader, SearchBar, Pagination, ActionSpeedDial, ScrollToTop } from '@/components';
+import { InquiryButton, SearchBar } from '@/components/forms';
+import { PageHeader, ScrollToTop } from '@/components/layout';
+import { Pagination, ActionSpeedDial } from '@/components/navigation';
 import { formatDate } from '@/features/stock/utils/formatDate';
 import { usePagination } from '@/features/stock/hooks/usePagination';
 

@@ -11,7 +11,7 @@ import {
 import { FaMagnifyingGlass } from 'react-icons/fa6';
 import type { IconType } from 'react-icons';
 
-import { SubNavbar } from '@/components';
+import { SubNavbar } from '@/components/navigation';
 
 interface NavMenuItem {
   id: string;

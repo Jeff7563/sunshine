@@ -10,7 +10,9 @@ import {
 import { useSetupBranch   } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
+import { LookupModal } from '@/components/forms';
+import { PageHeader, ScrollToTop } from '@/components/layout';
+import { DashboardMainTable } from '@/components/data-display';
 import { usePagination } from '@/features/stock/hooks/usePagination';
 import type { Account } from '@/features/auth/types';
 

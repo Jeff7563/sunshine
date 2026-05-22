@@ -8,7 +8,9 @@ import { useSetupBranch } from '../../../../parameters/setup-organization/branch
 import { useSetupWarehouse } from '../../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
 import { useSetupProduct } from '@/features/parameters/setup-product';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
+import { LookupModal } from '@/components/forms';
+import { PageHeader, ScrollToTop } from '@/components/layout';
+import { DashboardMainTable } from '@/components/data-display';
 import { usePagination } from '../../../hooks/usePagination';
 import { formatDate } from '../../../utils/formatDate';
 import type { Account } from '@/features/auth/types';

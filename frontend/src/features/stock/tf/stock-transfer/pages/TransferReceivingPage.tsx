@@ -6,7 +6,11 @@ import { Alert } from '@/utils/sweetalert';
 
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
-import { LookupModal, ScrollToTop, InquiryButton, StickyFormHeader, ActionSpeedDial } from '@/components';
+import { LookupModal, InquiryButton } from '@/components/forms';
+import { ScrollToTop, StickyFormHeader } from '@/components/layout';
+import { ActionSpeedDial } from '@/components/navigation';
+import { DashboardMainTable } from '@/components/data-display';
+import type { ColumnDefinition } from '@/components/DashboardMainTable';
 import type { BranchItem } from '@/features/parameters/setup-organization/branch/types';
 import type { WarehouseItem } from '@/features/parameters/setup-organization/warehouse/types';
 
@@ -102,6 +106,54 @@ const TransferReceivingPage = () => {
     return <span className="px-3 py-1 rounded-full text-[10px] font-bold bg-gray-50 text-gray-500 border border-gray-100 uppercase tracking-widest leading-none">{days} วัน</span>;
   };
 
+  const vehiclesColumns: ColumnDefinition<TransferReceivingVehicle>[] = [
+    {
+      header: 'เลขตัวถัง (VIN)',
+      render: (v) => (
+        <div className="flex flex-col">
+          <span className="text-base font-bold text-orange-600 tracking-tight">{v.chassis_no}</span>
+          <span className="px-3 py-1 rounded-md text-sm font-semibold bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-tighter w-fit mt-1">พร้อมขาย 1 คัน</span>
+        </div>
+      )
+    },
+    {
+      header: 'รุ่น / ยี่ห้อ',
+      render: (v) => (
+        <div>
+          <div className="font-bold text-gray-900 uppercase tracking-tight leading-none mb-1 text-sm">{v.brand}</div>
+          <div className="text-sm font-semibold text-gray-500">{v.model_desc}</div>
+        </div>
+      )
+    },
+    {
+      header: 'สเปก / สี',
+      render: (v) => (
+        <div>
+          <div className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-0.5">{v.type_code}</div>
+          <div className="text-sm font-bold text-gray-800">{v.color}</div>
+        </div>
+      )
+    },
+    {
+      header: 'ขนาดเครื่อง',
+      render: (v) => <span className="text-sm font-bold text-gray-900 tabular-nums">{v.engine_size} CC</span>
+    },
+    {
+      header: 'เลขเครื่อง',
+      render: (v) => <span className="text-sm font-bold text-gray-500">{v.engine_no || '-'}</span>
+    },
+    {
+      header: 'สถานะโอน',
+      align: 'center',
+      render: (v) => <span className="px-3 py-1 bg-gray-950 text-orange-500 rounded-lg text-[11px] font-bold border border-gray-800 uppercase tracking-widest shadow-lg">{v.transfer_status || 'PS'}</span>
+    },
+    {
+      header: 'อายุ',
+      align: 'center',
+      render: (v) => agingBadge(v.aging_days || 0)
+    }
+  ];
+
   return (
     <div className="relative min-h-0">
       <div className="flex flex-col h-full bg-white">
@@ -172,66 +224,26 @@ const TransferReceivingPage = () => {
               userName={userName}
             />
           ) : (
-            <div className="p-8 max-w-[1600px] mx-auto">
-              <div className="bg-white rounded-[2.5rem] border border-gray-100 overflow-hidden group/table shadow-sm">
-                <div className="bg-gray-950 px-10 py-6 flex items-center justify-between border-b-2 border-orange-500">
-                  <div className="flex items-center gap-5 text-white">
-                    <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner"><TbPackageImport size={24} /></div>
-                    <div>
-                        <h3 className="text-xl font-bold tracking-tight uppercase">รายการสินค้าที่ตรวจสอบและรับเข้า</h3>
-                        <p className="text-xs font-bold text-orange-500 mt-0.5 uppercase tracking-widest leading-none">สถานะ: พร้อมเข้าคลังสินค้า</p>
-                    </div>
+            <div className="p-8 w-full">
+              <DashboardMainTable<TransferReceivingVehicle>
+                title="รายการสินค้าที่ตรวจสอบและรับเข้า"
+                icon={TbPackageImport}
+                columns={vehiclesColumns}
+                data={vehicles}
+                emptyMessage="-- ไม่พบข้อมูลรถที่จะรับเข้า --"
+                headerActions={
+                  <div className="flex items-center gap-4">
+                    <span className="text-xs font-bold text-orange-500 mt-0.5 uppercase tracking-widest leading-none bg-orange-50 px-3 py-1 rounded-md">สถานะ: พร้อมเข้าคลังสินค้า</span>
+                    <span className="text-sm font-bold bg-orange-500/10 text-orange-500 px-5 py-2.5 rounded-full border border-orange-500/20 uppercase tracking-widest leading-none">Total: {vehicles.length} Units</span>
                   </div>
-                  <div className="flex items-center gap-4"><span className="text-sm font-bold bg-orange-500/10 text-orange-500 px-5 py-2.5 rounded-full border border-orange-500/20 uppercase tracking-widest leading-none">Total: {vehicles.length} Units</span></div>
-                </div>
-                <div className="overflow-x-auto custom-scrollbar">
-                  <table className="w-full text-left border-collapse min-w-[1100px]">
-                    <thead className="sticky top-0 z-20 bg-gray-50 border-b-2 border-orange-500">
-                      <tr className="text-sm font-bold text-gray-900 uppercase tracking-wider">
-                        <th className="px-10 py-6">เลขตัวถัง (VIN)</th>
-                        <th className="px-6 py-6">รุ่น / ยี่ห้อ</th>
-                        <th className="px-6 py-6">สเปก / สี</th>
-                        <th className="px-6 py-6">ขนาดเครื่อง</th>
-                        <th className="px-6 py-6">เลขเครื่อง</th>
-                        <th className="px-6 py-6 text-center">สถานะโอน</th>
-                        <th className="px-6 py-6 text-center">อายุ</th>
-                        <th className="px-10 py-6 w-20"></th>
-                      </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-50">
-                      {vehicles.length === 0 ? (
-                        <tr><td colSpan={8} className="px-10 py-32 text-center text-gray-300 font-bold italic opacity-60 uppercase tracking-widest">-- ไม่พบข้อมูลรถที่จะรับเข้า --</td></tr>
-                      ) : vehicles.map((v) => (
-                        <tr key={v.id} className="group hover:bg-orange-50/30 border-b border-gray-100 last:border-0">
-                          <td className="px-10 py-6">
-                            <div className="flex flex-col">
-                              <span className="text-base font-bold text-orange-600 tracking-tight">{v.chassis_no}</span>
-                                <span className="px-3 py-1 rounded-md text-sm font-semibold bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-tighter w-fit">พร้อมขาย 1 คัน</span>
-                            </div>
-                          </td>
-                          <td className="px-6 py-6">
-                            <div className="font-bold text-gray-900 uppercase tracking-tight leading-none mb-1 text-sm">{v.brand}</div>
-                            <div className="text-sm font-semibold text-gray-500">{v.model_desc}</div>
-                          </td>
-                          <td className="px-6 py-6">
-                            <div className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-0.5">{v.type_code}</div>
-                            <div className="text-sm font-bold text-gray-800">{v.color}</div>
-                          </td>
-                          <td className="px-6 py-6 text-sm font-bold text-gray-900 tabular-nums">{v.engine_size} CC</td>
-                          <td className="px-6 py-6 text-sm font-bold text-gray-500">{v.engine_no || '-'}</td>
-                          <td className="px-6 py-6 text-center"><span className="px-3 py-1 bg-gray-950 text-orange-500 rounded-lg text-[11px] font-bold border border-gray-800 uppercase tracking-widest shadow-lg">{v.transfer_status || 'PS'}</span></td>
-                          <td className="px-6 py-6 text-center">{agingBadge(v.aging_days || 0)}</td>
-                          <td className="px-10 py-6 text-center"><button onClick={() => handleDelete(v.id)} className="p-2.5 text-gray-300 hover:text-orange-500 hover:bg-orange-50 rounded-xl border border-transparent hover:border-orange-100 shadow-inner" title="ลบรายการ"><TbTrash size={20} /></button></td>
-                        </tr>
-                      ))}
-                    </tbody>
-                  </table>
-                </div>
-                <div className="bg-gray-50/80 px-10 py-6 border-t border-gray-100 flex items-center justify-between">
-                  <span className="text-xs font-bold text-gray-400 uppercase tracking-widest leading-none">พนักงานรับของ: <span className="text-gray-900">{formData.receiver_staff_id || 'ยังไม่ระบุ'}</span></span>
-                  <span className="text-xl font-bold text-orange-600 tracking-tighter uppercase leading-none">{vehicles.length} Units <span className="text-xs tracking-widest ml-1">Confirmed</span></span>
-                </div>
-              </div>
+                }
+                footer={
+                  <div className="bg-gray-50/80 px-10 py-6 border-t border-gray-100 flex items-center justify-between w-full">
+                    <span className="text-xs font-bold text-gray-400 uppercase tracking-widest leading-none">พนักงานรับของ: <span className="text-gray-900">{formData.receiver_staff_id || 'ยังไม่ระบุ'}</span></span>
+                    <span className="text-xl font-bold text-orange-600 tracking-tighter uppercase leading-none">{vehicles.length} Units <span className="text-xs tracking-widest ml-1">Confirmed</span></span>
+                  </div>
+                }
+              />
             </div>
           )}
         </div>

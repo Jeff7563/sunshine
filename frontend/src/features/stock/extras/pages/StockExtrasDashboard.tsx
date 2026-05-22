@@ -5,7 +5,7 @@
  */
 import { TbClipboardText, TbEdit, TbExchange, TbLayoutDashboard, TbCar, TbHistory } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
-import { ScrollToTop } from '@/components';
+import { ScrollToTop } from '@/components/layout';
 
 type ExtraItem = {
   label: string;

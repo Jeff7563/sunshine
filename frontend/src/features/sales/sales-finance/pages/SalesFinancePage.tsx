@@ -15,7 +15,7 @@ import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
 import { useSetupBranch } from '../../../parameters';
 import type { SalesFinanceAccessoryItem, SalesFinanceFormData, SalesFinanceItem, SalesFinancePaymentItem } from '../types';
-import { DashboardMainTable } from '@/components';
+import { DashboardMainTable } from '@/components/data-display';
 
 const inputCls =
 	'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all text-[15px] font-medium';

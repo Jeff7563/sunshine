@@ -9,7 +9,7 @@ import {
     TbSettings
 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
-import { StickyFormHeader, ScrollToTop } from '@/components';
+import { StickyFormHeader, ScrollToTop } from '@/components/layout';
 
 // Import ui Data & Components
 import type { ProductMaster } from './types';

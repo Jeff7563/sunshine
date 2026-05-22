@@ -4,7 +4,9 @@ import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import type { BranchItem } from '@/features/stock/types';
-import { LookupModal, LookupField, PageHeader, ActionSpeedDial, ScrollToTop } from '@/components';
+import { LookupModal, LookupField } from '@/components/forms';
+import { PageHeader, ScrollToTop } from '@/components/layout';
+import { ActionSpeedDial } from '@/components/navigation';
 import { Alert } from '@/utils/sweetalert';
 import { formatDate } from '@/utils/format';
 

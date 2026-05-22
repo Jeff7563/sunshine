@@ -11,10 +11,7 @@ import {
 } from 'react-icons/tb';
 
 // Standard Components
-import { 
-    ScrollToTop, 
-    StickyFormHeader
-} from '@/components';
+import { ScrollToTop, StickyFormHeader } from '@/components/layout';
 
 const RETURN_RECORDS: ReturnRecord[] = [
     {

@@ -8,7 +8,10 @@ import { useSetupBranch } from '@/features/parameters/setup-organization/branch/
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
 import type { BranchItem } from '@/features/parameters/setup-organization/branch/types';
 import type { WarehouseItem } from '@/features/parameters/setup-organization/warehouse/types';
-import { LookupModal, ScrollToTop, StickyFormHeader, InquiryButton, ActionSpeedDial, DateFilterValue } from '@/components';
+import { LookupModal, InquiryButton } from '@/components/forms';
+import { ScrollToTop, StickyFormHeader } from '@/components/layout';
+import { ActionSpeedDial } from '@/components/navigation';
+import { DateFilterValue } from '@/components/data-display';
 import { VoidInformationBanner } from '@/features/stock/components';
 import { useTransferForm } from '../hooks/useTransferForm';
 import { useTransferVehicles } from '../hooks/useTransferVehicles';

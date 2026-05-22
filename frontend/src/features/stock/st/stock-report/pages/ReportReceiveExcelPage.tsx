@@ -7,7 +7,8 @@ import { useStockReceive } from '../../../pd/stock-receive/hooks/useStockReceive
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupProduct } from '@/features/parameters/setup-product';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { LookupModal, PageHeader, ScrollToTop } from '@/components';
+import { LookupModal } from '@/components/forms';
+import { PageHeader, ScrollToTop } from '@/components/layout';
 import type { Account } from '@/features/auth/types';
 import { StockReceiveItem, ReceiveVehicleItem } from '../../../pd/stock-receive/types';
 

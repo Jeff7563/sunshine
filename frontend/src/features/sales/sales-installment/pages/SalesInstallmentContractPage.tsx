@@ -21,7 +21,7 @@ import { InquiryButton, SearchBar } from '../../../stock/components';
 import { LookupModal, LookupField, ScrollToTop } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
-import { DashboardMainTable } from '@/components';
+import { DashboardMainTable } from '@/components/data-display';
 
 import type {
   SalesInstallmentContractFormData,

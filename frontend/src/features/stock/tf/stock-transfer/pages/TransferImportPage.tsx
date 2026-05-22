@@ -5,7 +5,9 @@ import { Alert } from '@/utils/sweetalert';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
-import { LookupModal, InquiryButton, PageHeader, SearchBar, ActionSpeedDial, ScrollToTop } from '@/components';
+import { LookupModal, InquiryButton, SearchBar } from '@/components/forms';
+import { PageHeader, ScrollToTop } from '@/components/layout';
+import { ActionSpeedDial } from '@/components/navigation';
 import { usePagination } from '../../../hooks/usePagination';
 export interface ImportRecord {
   id: number;

@@ -9,7 +9,9 @@ import { useSetupWarehouse } from '@/features/parameters/setup-organization/ware
 import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
 import type { BranchItem } from '@/features/parameters/setup-organization/branch/types';
 import type { WarehouseItem } from '@/features/parameters/setup-organization/warehouse/types';
-import { InquiryButton, LookupModal, ScrollToTop, StickyFormHeader, ActionSpeedDial } from '@/components';
+import { InquiryButton, LookupModal } from '@/components/forms';
+import { ScrollToTop, StickyFormHeader } from '@/components/layout';
+import { ActionSpeedDial } from '@/components/navigation';
 
 import { useTransferForm } from '../hooks/useTransferForm';
 import { useTransferVehicles } from '../hooks/useTransferVehicles';

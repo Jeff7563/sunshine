@@ -284,7 +284,7 @@ function TransferVehicleSelection<T extends Vehicle>({
     <div className="h-full flex flex-col gap-4 pt-8 px-2 pb-8">
 
       {/* ── Top Table: Source ── */}
-      <div className="flex-1 min-h-0 overflow-hidden rounded-[2.5rem] border border-gray-100 shadow-sm">
+      <div className="flex-1 min-h-0 w-full">
         <DashboardMainTable<T>
           title={sourceTitle}
           subtitle={`Total: ${sourceVehicles.length} Units`}
@@ -332,7 +332,7 @@ function TransferVehicleSelection<T extends Vehicle>({
       </div>
 
       {/* ── Bottom Table: Target ── */}
-      <div className="flex-1 min-h-0 overflow-hidden rounded-[2.5rem] border border-gray-100 shadow-sm mb-8">
+      <div className="flex-1 min-h-0 w-full mb-8">
         <DashboardMainTable<T>
           title={targetTitle}
           subtitle={`Queue: ${targetVehicles.length} Units`}

@@ -8,7 +8,7 @@ import {
     TbBuildingStore, TbFileText, TbLayoutGrid, TbReceipt
 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
-import { StickyFormHeader } from '@/components';
+import { StickyFormHeader } from '@/components/layout';
 
 // Import ui Data & Types
 import type { SaleItem, Product, InquiryRecord } from './types';

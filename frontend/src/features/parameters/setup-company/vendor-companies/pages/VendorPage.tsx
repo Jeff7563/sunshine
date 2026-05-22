@@ -14,7 +14,7 @@ import IsActive from "@/features/parameters/shared/components/IsActive";
 import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import { useVendorCompany } from "@/regionAPI";
-import { LookupInput } from "@/components";
+import { LookupInput } from '@/components/forms';
 import type {
   OgVendorCompanyRecord as VendorCompany,
   OgVendorCompanyUpsertPayload as VendorCompanyFormData,

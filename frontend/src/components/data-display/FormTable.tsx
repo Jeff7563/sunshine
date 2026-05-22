@@ -31,7 +31,7 @@ const FormTable = <T extends any>({
   footer
 }: FormTableProps<T>) => {
   return (
-    <section className="bg-white rounded-[2rem] border border-gray-100 overflow-hidden shadow-xl shadow-gray-200/40 transition-all flex flex-col">
+    <section className="bg-white rounded-xl border border-gray-100 overflow-hidden shadow-xl shadow-gray-200/40 transition-all flex flex-col">
       {/* Header Bar */}
       <div className="bg-[#0A0A0A] border-b-2 border-orange-500 px-8 py-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
         {/* Left: Icon + Title */}
