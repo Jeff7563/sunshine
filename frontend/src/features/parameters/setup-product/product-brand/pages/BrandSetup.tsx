@@ -1,5 +1,4 @@
 import { FaPencil } from "react-icons/fa6";
-import { useEffect } from "react";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "../../../shared/components/IsActive";
@@ -10,14 +9,18 @@ import SetupAddButton from "../../shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import ActionButtons from "../../../shared/components/ActionButtons";
-import { usePdProductBrand } from "@/regionAPI/pd";
+import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand/hook";
+import type { PdProductBrandUpsertPayload } from "@/regionAPI/pd/pd_product_brand/types";
 import type { BrandItem, BrandFormData } from "../types";
-const BRAND_INITIAL_FORM = { brand_name: "", remark: "", is_active: true };
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+
+const BRAND_INITIAL_FORM = { brand_name: "", remark: "", is_active: true };
 
 // --- Component ----------------------------------------------------------------
 
 const BrandSetup = () => {
+  const { data: brandRows, createBrand, updateBrand, deleteBrand, refetch } = usePdProductBrand();
+
   const {
     editingId,
     showForm,
@@ -26,14 +29,17 @@ const BrandSetup = () => {
     setSearchTerm,
     formData,
     updateField,
-    setItems,
     pagination,
-    handleSubmit,
     handleEdit,
-    handleDelete,
     resetForm,
   } = useSetupCrud<BrandItem, BrandFormData>({
-    initialData: [],
+    initialData: brandRows.map((row) => ({
+      id: row.id,
+      brand_id: row.id,
+      brand_name: row.name,
+      remark: "",
+      is_active: true,
+    })),
     initialForm: BRAND_INITIAL_FORM,
     searchFields: ["brand_id", "brand_name", "remark"],
     toFormData: (item) => ({
@@ -57,19 +63,34 @@ const BrandSetup = () => {
     entityLabel: "แบรนด์",
   });
 
-  const { data: brandRows } = usePdProductBrand();
+  const handleSubmit = async () => {
+    const payload: PdProductBrandUpsertPayload = {
+      name: formData.brand_name,
+      remark: formData.remark || undefined,
+      is_active: formData.is_active,
+    };
 
-  useEffect(() => {
-    setItems(
-      brandRows.map((row) => ({
-        id: row.id,
-        brand_id: row.id,
-        brand_name: row.name,
-        remark: "",
-        is_active: true,
-      }))
-    );
-  }, [brandRows, setItems]);
+    try {
+      if (editingId !== null) {
+        await updateBrand(editingId, payload);
+      } else {
+        await createBrand(payload);
+      }
+      await refetch();
+      resetForm();
+    } catch (error) {
+      console.error("Failed to save brand:", error);
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    try {
+      await deleteBrand(id);
+      await refetch();
+    } catch (error) {
+      console.error("Failed to delete brand:", error);
+    }
+  };
 
   const columns: ColumnDefinition<BrandItem>[] = [
     {
@@ -83,13 +104,13 @@ const BrandSetup = () => {
     {
       header: "หมายเหตุ",
       key: "remark",
-      render: (item) => item.remark || "-",
+      render: (item: BrandItem) => item.remark || "-",
     },
     {
       header: "สถานะ",
       align: "center",
       width: "150px",
-      render: (item) => (
+      render: (item: BrandItem) => (
         <span
           className={
             (item.is_active ?? item.isActive !== false)
@@ -105,7 +126,7 @@ const BrandSetup = () => {
       header: "จัดการ",
       align: "center",
       width: "120px",
-      render: (item) => (
+      render: (item: BrandItem) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
           onDelete={() => handleDelete(item.id)}
