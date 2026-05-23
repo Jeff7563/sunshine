@@ -20,6 +20,13 @@ export { default as InquiryButton } from '@/components/InquiryButton';
 export { default as SearchBar } from '@/components/SearchBar';
 export { default as ActionSpeedDial } from '@/components/ActionSpeedDial';
 export { PageTitle, SectionTitle, BodyText } from '@/components/Typography';
+export { FormRow, InputNew } from './FormFields';
+export { default as PremiumsInquiryModal } from './PremiumsInquiryModal';
+export type {
+    InquirySearchOption,
+    InquiryTableColumn,
+    PremiumsInquiryModalProps,
+} from './PremiumsInquiryModal';
 export { ModalFrame } from '@/components/ui/Modal';
 export {
     LoadingSkeleton,

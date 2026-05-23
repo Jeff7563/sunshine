@@ -5,38 +5,9 @@
 import React from 'react';
 import { TbFolder, TbReceipt, TbUser, TbPlus } from 'react-icons/tb';
 
-import { SectionTitle, BodyText } from '@/features/premiums/components';
+import { SectionTitle, BodyText, FormRow, InputNew } from '@/features/premiums/components';
 
-
-export const FormRow = ({ label, children, btnIcon: BtnIcon, onBtnClick, required = false }: any) => (
-    <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-4 group">
-        <label className="text-sm font-bold text-slate-600 md:w-36 lg:w-44 shrink-0">
-            {label}
-            {required && <span className="text-rose-500 ml-1">*</span>}
-        </label>
-        <div className="flex-1 flex">
-            {children}
-            {BtnIcon && (
-                <button
-                    onClick={onBtnClick}
-                    className="flex items-center justify-center px-3.5 bg-orange-500 hover:bg-orange-600 text-white rounded-r-xl transition-all shadow-sm active:scale-95 shrink-0"
-                >
-                    <BtnIcon size={18} />
-                </button>
-            )}
-        </div>
-    </div>
-);
-
-export const InputNew = ({ hasBtn, ...props }: React.InputHTMLAttributes<HTMLInputElement> & { hasBtn?: boolean }) => (
-    <input
-        {...props}
-        className={`w-full px-4 py-2.5 text-sm font-black text-slate-700 outline-none transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden ${hasBtn
-            ? (props.readOnly ? 'rounded-l-xl border border-r-0 bg-slate-50 text-slate-500 border-slate-100 border-dashed' : 'rounded-l-xl border border-r-0 border-slate-200 bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm')
-            : (props.readOnly ? 'rounded-xl bg-slate-50 text-slate-500 border border-slate-100 border-dashed' : 'rounded-xl border border-slate-200 bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm')
-            }`}
-    />
-);
+export { FormRow, InputNew };
 
 interface SalesFormProps {
     headerForm: any;

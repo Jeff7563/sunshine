@@ -4,7 +4,7 @@
 import React from 'react';
 import { TbArrowBackUp, TbFolder } from 'react-icons/tb';
 import { SectionTitle, BodyText } from '@/features/premiums/components';
-import { FormRow, InputNew } from '@/features/premiums/sales/components/SalesForm';
+import { FormRow, InputNew } from '@/features/premiums/components';
 
 interface ReturnFormProps {
     form: {

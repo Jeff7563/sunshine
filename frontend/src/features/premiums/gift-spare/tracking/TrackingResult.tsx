@@ -48,7 +48,7 @@ const TrackingResult: React.FC<TrackingResultProps> = ({ order, isSearching }) =
 
     return (
         <div className="space-y-6">
-            <div className="border border-slate-200 rounded-2xl p-8 bg-white shadow-sm">
+            <div className="border border-slate-200 rounded-2xl p-8 bg-white">
                 <div className="flex flex-wrap items-center justify-between gap-6 mb-10">
                     <div className="flex items-center gap-5">
                         <div className="w-16 h-16 rounded-2xl bg-slate-900 flex items-center justify-center text-white shrink-0">
@@ -121,7 +121,7 @@ const TrackingResult: React.FC<TrackingResultProps> = ({ order, isSearching }) =
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="border border-slate-200 rounded-2xl p-8 bg-white shadow-sm">
+                <div className="border border-slate-200 rounded-2xl p-8 bg-white">
                     <div className="flex items-center gap-3 mb-6 pb-4 border-b border-slate-50">
                         <div className="p-2.5 bg-orange-50 rounded-xl text-orange-500">
                             <TbUser size={22} />
@@ -142,7 +142,7 @@ const TrackingResult: React.FC<TrackingResultProps> = ({ order, isSearching }) =
                     </div>
                 </div>
 
-                <div className="border border-slate-200 rounded-2xl p-8 bg-white shadow-sm flex flex-col">
+                <div className="border border-slate-200 rounded-2xl p-8 bg-white flex flex-col">
                     <div className="flex items-center gap-3 mb-6 pb-4 border-b border-slate-50">
                         <div className="p-2.5 bg-orange-50 rounded-xl text-orange-500">
                             <TbBox size={22} />
