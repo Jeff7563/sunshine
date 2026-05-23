@@ -69,7 +69,7 @@ const ColorSetup = () => {
         color_name: row.name,
         remark: "",
         is_active: true,
-      }))
+      })),
     );
   }, [colorRows, setItems]);
 
@@ -130,31 +130,37 @@ const ColorSetup = () => {
           id="form-section"
           title={editingId !== null ? "แก้ไขข้อมูลสี" : "เพิ่มข้อมูลสีใหม่"}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <FormInput
-              label="ชื่อสี"
-              placeholder="เช่น แดง น้ำเงิน"
-              required
-              value={formData.color_name}
-              onChange={(v) => updateField("color_name", v as string)}
-            />
-            <div className="md:col-span-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
+  
+            <div>
+              <FormInput
+                label="ชื่อสี"
+                placeholder="เช่น แดง น้ำเงิน"
+                required
+                value={formData.color_name}
+                onChange={(v) => updateField("color_name", v as string)}
+              />
+            </div>
+
+          
+            <div>
               <FormInput
                 label="หมายเหตุ / เพิ่มเติม"
                 placeholder="ใส่ข้อมูลเพิ่มเติมเกี่ยวกับสีสินค้า..."
                 value={formData.remark}
-                type="textarea"
-                rows={2}
                 onChange={(v) => updateField("remark", v as string)}
               />
             </div>
+
+          
+            <div className="flex items-center h-11 ">
+              <IsActive
+                value={formData.is_active}
+                onChange={(v) => updateField("is_active", v)}
+              />
+            </div>
           </div>
-          <div className="mt-4">
-            <IsActive
-              value={formData.is_active}
-              onChange={(v) => updateField("is_active", v)}
-            />
-          </div>
+
           <SetupFormActions
             editingId={editingId}
             onCancel={resetForm}

@@ -116,10 +116,11 @@ const StatusSetup = () => {
               value={formData.warehouse_id}
               onChange={(v) => updateField('warehouse_id', v)}
             />
+            <div className="mt-4 flex items-center h-11">
+              <IsActive value={formData.is_active} onChange={(v) => updateField('is_active', v)} />
+            </div>
           </div>
-          <div className="mt-4">
-            <IsActive value={formData.is_active} onChange={(v) => updateField('is_active', v)} />
-          </div>
+          
           <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit} />
         </FormSection>
       )}

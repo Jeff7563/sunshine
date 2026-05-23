@@ -68,7 +68,7 @@ const GradesSetup = () => {
         grade_name: row.name,
         grade_description: "",
         is_active: true,
-      }))
+      })),
     );
   }, [gradeRows, setItems]);
 
@@ -92,7 +92,13 @@ const GradesSetup = () => {
       align: "center",
       width: "150px",
       render: (item) => (
-        <span className={(item.is_active ?? item.isActive !== false) ? "text-green-600" : "text-red-600"}>
+        <span
+          className={
+            (item.is_active ?? item.isActive !== false)
+              ? "text-green-600"
+              : "text-red-600"
+          }
+        >
           {(item.is_active ?? item.isActive !== false) ? "ใช้งาน" : "ไม่ใช้งาน"}
         </span>
       ),
@@ -123,31 +129,34 @@ const GradesSetup = () => {
           id="form-section"
           title={editingId !== null ? "แก้ไขข้อมูล" : "เพิ่มข้อมูลใหม่"}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <FormInput
-              label="ชื่อเกรด"
-              placeholder="เช่น A"
-              required
-              value={formData.grade_name}
-              onChange={(v) => updateField("grade_name", v as string)}
-            />
-            <div className="md:col-span-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
+            <div>
+              <FormInput
+                label="ชื่อเกรด"
+                placeholder="เช่น A"
+                required
+                value={formData.grade_name}
+                onChange={(v) => updateField("grade_name", v as string)}
+              />
+            </div>
+
+            <div>
               <FormInput
                 label="รายละเอียด / หมายเหตุ"
                 placeholder="ใส่ข้อมูลเพิ่มเติมเกี่ยวกับเกรดสินค้า..."
                 value={formData.grade_description}
-                type="textarea"
-                rows={2}
                 onChange={(v) => updateField("grade_description", v as string)}
               />
             </div>
+
+            <div className="flex items-center h-11 ">
+              <IsActive
+                value={formData.is_active}
+                onChange={(v) => updateField("is_active", v)}
+              />
+            </div>
           </div>
-          <div className="mt-4">
-            <IsActive
-              value={formData.is_active}
-              onChange={(v) => updateField("is_active", v)}
-            />
-          </div>
+
           <SetupFormActions
             editingId={editingId}
             onCancel={resetForm}
@@ -170,7 +179,9 @@ const GradesSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหาชื่อเกรด, รายละเอียด..."
             />
-            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && (
+              <SetupAddButton onClick={() => setShowForm(true)} />
+            )}
           </>
         }
         pagination={{

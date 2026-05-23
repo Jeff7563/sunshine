@@ -19,7 +19,13 @@ const BRAND_INITIAL_FORM = { brand_name: "", remark: "", is_active: true };
 // --- Component ----------------------------------------------------------------
 
 const BrandSetup = () => {
-  const { data: brandRows, createBrand, updateBrand, deleteBrand, refetch } = usePdProductBrand();
+  const {
+    data: brandRows,
+    createBrand,
+    updateBrand,
+    deleteBrand,
+    refetch,
+  } = usePdProductBrand();
 
   const {
     editingId,
@@ -146,34 +152,37 @@ const BrandSetup = () => {
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
-          title={editingId !== null ? "แก้ไขข้อมูลแบรนด์" : "เพิ่มข้อมูลแบรนด์ใหม่"}
+          title={
+            editingId !== null ? "แก้ไขข้อมูลแบรนด์" : "เพิ่มข้อมูลแบรนด์ใหม่"
+          }
           icon={FaPencil}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <FormInput
-              label="ชื่อแบรนด์"
-              placeholder="เช่น Honda"
-              value={formData.brand_name}
-              onChange={(v) => updateField("brand_name", v as string)}
-              required
-            />
-            <div className="md:col-span-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
+            <div>
+              <FormInput
+                label="ชื่อแบรนด์"
+                placeholder="เช่น Honda"
+                value={formData.brand_name}
+                onChange={(v) => updateField("brand_name", v as string)}
+                required
+              />
+            </div>
+
+            <div>
               <FormInput
                 label="หมายเหตุ / เพิ่มเติม"
                 placeholder="ใส่ข้อมูลเพิ่มเติมเกี่ยวกับแบรนด์สินค้า..."
                 value={formData.remark}
                 onChange={(v) => updateField("remark", v as string)}
-                type="textarea"
-                rows={2}
               />
             </div>
-          </div>
 
-          <div className="mt-4">
-            <IsActive
-              value={formData.is_active}
-              onChange={(v) => updateField("is_active", v)}
-            />
+            <div className="flex items-center h-11 ">
+              <IsActive
+                value={formData.is_active}
+                onChange={(v) => updateField("is_active", v)}
+              />
+            </div>
           </div>
 
           <SetupFormActions
@@ -197,7 +206,9 @@ const BrandSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา รหัสแบรนด์, ชื่อแบรนด์, หมายเหตุ..."
             />
-            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && (
+              <SetupAddButton onClick={() => setShowForm(true)} />
+            )}
           </>
         }
         pagination={{

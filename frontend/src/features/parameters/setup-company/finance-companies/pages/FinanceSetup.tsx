@@ -416,7 +416,7 @@ const FinanceSetup = () => {
                 onChange={(value) =>
                   setFormData({
                     ...formData,
-                    fixYears: value === '' ? undefined : Number(value),
+                    fixYears: value === '' ? undefined : (typeof value === 'string' ? parseFloat(value) : value),
                   })
                 }
               />

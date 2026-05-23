@@ -20,7 +20,6 @@ const INITIAL_SIZE_FORM: SizeFormData = {
   is_active: true,
 };
 
-
 const SizeSetup = () => {
   const {
     editingId,
@@ -53,7 +52,8 @@ const SizeSetup = () => {
       remark: form.remark,
       is_active: form.is_active,
     }),
-    validate: (form) => (!form.size_cc ? "กรุณาระบุขนาดเครื่องยนต์ (CC)" : null),
+    validate: (form) =>
+      !form.size_cc ? "กรุณาระบุขนาดเครื่องยนต์ (CC)" : null,
     deleteConfirmText: "คุณต้องการลบข้อมูลนี้หรือไม่?",
     entityLabel: "ขนาดเครื่องยนต์ (CC)",
   });
@@ -68,7 +68,7 @@ const SizeSetup = () => {
         size_cc: row.name,
         remark: "",
         is_active: true,
-      }))
+      })),
     );
   }, [sizeRows, setItems]);
 
@@ -124,31 +124,34 @@ const SizeSetup = () => {
           id="form-section"
           title={editingId !== null ? "แก้ไขข้อมูล" : "เพิ่มข้อมูลใหม่"}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <FormInput
-              label="ขนาด (CC)"
-              placeholder="เช่น 125"
-              required
-              value={formData.size_cc}
-              onChange={(v) => updateField("size_cc", v as string)}
-            />
-            <div className="md:col-span-2">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
+            <div>
+              <FormInput
+                label="ขนาด (CC)"
+                placeholder="เช่น 125"
+                required
+                value={formData.size_cc}
+                onChange={(v) => updateField("size_cc", v as string)}
+              />
+            </div>
+
+            <div>
               <FormInput
                 label="หมายเหตุ / เพิ่มเติม"
                 placeholder="ใส่ข้อมูลเพิ่มเติม..."
                 value={formData.remark}
-                type="textarea"
-                rows={2}
                 onChange={(v) => updateField("remark", v as string)}
               />
             </div>
+
+            <div className="flex items-center h-11 ">
+              <IsActive
+                value={!!formData.is_active}
+                onChange={(v) => updateField("is_active", v)}
+              />
+            </div>
           </div>
-          <div className="mt-4">
-            <IsActive
-              value={!!formData.is_active}
-              onChange={(v) => updateField("is_active", v)}
-            />
-          </div>
+
           <SetupFormActions
             editingId={editingId}
             onCancel={resetForm}
@@ -171,7 +174,9 @@ const SizeSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา Size ID, ขนาด (CC), หมายเหตุ..."
             />
-            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && (
+              <SetupAddButton onClick={() => setShowForm(true)} />
+            )}
           </>
         }
         pagination={{

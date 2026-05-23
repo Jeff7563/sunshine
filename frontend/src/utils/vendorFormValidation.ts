@@ -1,10 +1,177 @@
-import type { OgVendorCompanyUpsertPayload as VendorCompanyFormData } from "../regionAPI/og/og_vendor_company/types";
-import type { FinanceCompanyFormData } from "../features/parameters/setup-company/finance-companies/types";
+import { z } from "zod";
 
-export type VendorFormErrors = Partial<Record<keyof VendorCompanyFormData, string>>;
-export type FinanceFormErrors = Partial<
-  Record<keyof FinanceCompanyFormData, string>
->;
+// =============================================================================
+// Vendor Company Validation
+// =============================================================================
+
+export const vendorCompanySchema = z
+  .object({
+    vendor_name: z
+      .string()
+      .min(1, { message: "กรุณาระบุชื่อเจ้าหนี้ / บริษัท" })
+      .min(2, { message: "ชื่อเจ้าหนี้ต้องมีอย่างน้อย 2 ตัวอักษร" })
+      .transform((val) => val.trim()),
+
+    phone_no: z
+      .string()
+      .transform((val) => val.trim())
+      .refine((val) => !val || /^0\d{8,9}$/.test(val), {
+        message: "เบอร์โทรศัพท์ต้องขึ้นต้นด้วย 0 และมี 9-10 หลัก",
+      }),
+
+    email: z
+      .string()
+      .transform((val) => val.trim())
+      .refine((val) => !val || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val), {
+        message: "รูปแบบอีเมลไม่ถูกต้อง",
+      }),
+
+    credit_term_days: z
+      .number({
+        required_error: "กรุณาระบุวันเครดิต",
+        invalid_type_error: "เครดิต (วัน) ต้องเป็นตัวเลข",
+      })
+      .int({ message: "เครดิต (วัน) ต้องเป็นจำนวนเต็ม" })
+      .nonnegative({ message: "เครดิต (วัน) ต้องมากกว่าหรือเท่ากับ 0" })
+      .default(0),
+
+    tax_id: z
+      .string()
+      .transform((val) => val.trim())
+      .refine((val) => !val || /^\d{13}$/.test(val), {
+        message: "เลขประจำตัวผู้เสียภาษีต้องมี 13 หลัก",
+      }),
+
+    org_type: z.enum(["head-office", "branch"]),
+
+    branch_no: z
+      .string()
+      .transform((val) => val.trim())
+      .refine(
+        (val, ctx) => {
+          if (ctx.parent.org_type === "branch" && !val) {
+            return false;
+          }
+          return true;
+        },
+        {
+          message: "กรุณาระบุหมายเลขสาขา",
+          path: ["branch_no"],
+        },
+      ),
+
+    address: z.string().default(""),
+    vendor_type: z.enum(["goods", "service", "goods_service"]).default("goods"),
+    account_code: z.string().default(""),
+    customer_ref_id: z.string().default(""),
+    default_payment_method: z
+      .enum(["cash", "transfer", "cheque", "credit"])
+      .default("cash"),
+    remark: z.string().default(""),
+    is_active: z.boolean().default(true),
+  })
+  .superRefine((data, ctx) => {
+    // Cross-field validation: branch_no required when org_type is "branch"
+    if (data.org_type === "branch" && !data.branch_no) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "กรุณาระบุหมายเลขสาขา",
+        path: ["branch_no"],
+      });
+    }
+  });
+
+export type VendorCompanyFormData = z.infer<typeof vendorCompanySchema>;
+
+// =============================================================================
+// Finance Company Validation
+// =============================================================================
+
+export const financeCompanySchema = z
+  .object({
+    financeCode: z
+      .string()
+      .min(1, { message: "กรุณาระบุรหัสไฟแนนซ์" })
+      .transform((val) => val.trim()),
+
+    financeName: z
+      .string()
+      .min(1, { message: "กรุณาระบุชื่อไฟแนนซ์" })
+      .transform((val) => val.trim()),
+
+    phone: z
+      .string()
+      .min(1, { message: "กรุณาระบุเบอร์โทร" })
+      .transform((val) => val.trim())
+      .refine((val) => /^0\d{8,9}$/.test(val), {
+        message: "เบอร์โทรศัพท์ต้องขึ้นต้นด้วย 0 และมี 9-10 หลัก",
+      }),
+
+    taxId: z
+      .string()
+      .transform((val) => val.trim())
+      .refine((val) => !val || /^\d{13}$/.test(val), {
+        message: "เลขประจำตัวผู้เสียภาษีต้องมี 13 หลัก",
+      }),
+
+    organizationType: z.enum(["head-office", "branch"]),
+
+    branch: z
+      .string()
+      .optional()
+      .transform((val) => val?.trim()),
+
+    commissionCalculationMethod: z.enum([
+      "installment-years",
+      "fix-years",
+    ]),
+
+    fixYears: z
+      .number({
+        invalid_type_error: "จำนวนปีคงที่ต้องเป็นตัวเลข",
+      })
+      .int({ message: "จำนวนปีคงที่ต้องเป็นจำนวนเต็ม" })
+      .positive({ message: "จำนวนปีคงที่ต้องมากกว่า 0" })
+      .optional()
+      .nullable(),
+
+    address1: z.string().default(""),
+    address2: z.string().default(""),
+    financeCommission: z.number().default(0),
+    compulsoryInsuranceCommission: z.number().default(0),
+    salesStaffCommission: z.number().default(0),
+    compulsoryInsuranceSalesStaffCommission: z.number().default(0),
+    debtorAccountCode: z.string().default(""),
+    isActive: z.boolean().default(true),
+  })
+  .superRefine((data, ctx) => {
+    // Cross-field validation: fixYears required when commissionCalculationMethod is "fix-years"
+    if (
+      data.commissionCalculationMethod === "fix-years" &&
+      (data.fixYears === undefined || data.fixYears === null)
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "กรุณากรอกจำนวนปีคงที่",
+        path: ["fixYears"],
+      });
+    }
+
+    // Cross-field validation: branch required when organizationType is "branch"
+    if (data.organizationType === "branch" && !data.branch) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "กรุณาระบุรหัสสาขา",
+        path: ["branch"],
+      });
+    }
+  });
+
+export type FinanceCompanyFormData = z.infer<typeof financeCompanySchema>;
+
+// =============================================================================
+// Utility Functions
+// =============================================================================
 
 export const sanitizePhoneInput = (value: string): string => {
   const digitsOnly = value.replace(/\D/g, "").slice(0, 10);
@@ -16,86 +183,51 @@ export const sanitizePhoneInput = (value: string): string => {
 export const sanitizeDigits = (value: string, maxLength: number): string =>
   value.replace(/\D/g, "").slice(0, maxLength);
 
+// =============================================================================
+// Validation Wrappers (for backward compatibility)
+// =============================================================================
+
+export type VendorFormErrors = Partial<Record<keyof VendorCompanyFormData, string>>;
+export type FinanceFormErrors = Partial<Record<keyof FinanceCompanyFormData, string>>;
+
+/**
+ * Validate vendor company form using Zod schema.
+ * Returns an object with field-level error messages, or empty if valid.
+ */
 export const validateVendorForm = (
-  formData: VendorCompanyFormData,
+  formData: Partial<VendorCompanyFormData>,
 ): VendorFormErrors => {
-  const errors: VendorFormErrors = {};
-  const trimmedVendorName = formData.vendor_name.trim();
-  const trimmedPhone = formData.phone_no.trim();
-  const trimmedEmail = formData.email.trim();
-  const trimmedTaxId = formData.tax_id.trim();
-  const trimmedBranchNo = formData.branch_no.trim();
-  const creditTermDays =
-    formData.credit_term_days === '' ? 0 : Number(formData.credit_term_days);
-
-  if (!trimmedVendorName) {
-    errors.vendor_name = "กรุณาระบุชื่อเจ้าหนี้ / บริษัท";
-  } else if (trimmedVendorName.length < 2) {
-    errors.vendor_name = "ชื่อเจ้าหนี้ต้องมีอย่างน้อย 2 ตัวอักษร";
+  const result = vendorCompanySchema.safeParse(formData);
+  if (result.success) {
+    return {};
   }
-
-  if (trimmedPhone && !/^0\d{8,9}$/.test(trimmedPhone)) {
-    errors.phone_no = "เบอร์โทรศัพท์ต้องขึ้นต้นด้วย 0 และมี 9-10 หลัก";
-  }
-
-  if (trimmedEmail && !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmedEmail)) {
-    errors.email = "รูปแบบอีเมลไม่ถูกต้อง";
-  }
-
-  if (!Number.isInteger(creditTermDays) || creditTermDays < 0) {
-    errors.credit_term_days = "เครดิต (วัน) ต้องเป็นจำนวนเต็มตั้งแต่ 0 ขึ้นไป";
-  }
-
-  if (trimmedTaxId && !/^\d{13}$/.test(trimmedTaxId)) {
-    errors.tax_id = "เลขประจำตัวผู้เสียภาษีต้องมี 13 หลัก";
-  }
-
-  if (formData.org_type === "branch" && !trimmedBranchNo) {
-    errors.branch_no = "กรุณาระบุหมายเลขสาขา";
-  }
-
-  return errors;
+  return result.error.flatten().fieldErrors as VendorFormErrors;
 };
 
+/**
+ * Validate finance company form using Zod schema.
+ * Returns an object with field-level error messages, or empty if valid.
+ */
 export const validateFinanceCompanyForm = (
-  formData: FinanceCompanyFormData,
+  formData: Partial<FinanceCompanyFormData>,
 ): FinanceFormErrors => {
-  const errors: FinanceFormErrors = {};
-  const trimmedCode = formData.financeCode.trim();
-  const trimmedName = formData.financeName.trim();
-  const trimmedPhone = formData.phone.trim();
-  const trimmedTaxId = formData.taxId.trim();
-  const trimmedBranch = (formData.branch || "").trim();
-
-  if (!trimmedCode) {
-    errors.financeCode = "กรุณาระบุรหัสไฟแนนซ์";
+  const result = financeCompanySchema.safeParse(formData);
+  if (result.success) {
+    return {};
   }
-
-  if (!trimmedName) {
-    errors.financeName = "กรุณาระบุชื่อไฟแนนซ์";
-  }
-
-  if (!trimmedPhone) {
-    errors.phone = "กรุณาระบุเบอร์โทร";
-  } else if (!/^0\d{8,9}$/.test(trimmedPhone)) {
-    errors.phone = "เบอร์โทรศัพท์ต้องขึ้นต้นด้วย 0 และมี 9-10 หลัก";
-  }
-
-  if (trimmedTaxId && !/^\d{13}$/.test(trimmedTaxId)) {
-    errors.taxId = "เลขประจำตัวผู้เสียภาษีต้องมี 13 หลัก";
-  }
-
-  if (formData.organizationType === "branch" && !trimmedBranch) {
-    errors.branch = "กรุณาระบุรหัสสาขา";
-  }
-
-  if (formData.commissionCalculationMethod === "fix-years") {
-    if (!formData.fixYears) {
-      errors.fixYears = "กรุณากรอกจำนวนปีคงที่";
-    } else if (!Number.isInteger(formData.fixYears) || formData.fixYears <= 0) {
-      errors.fixYears = "จำนวนปีคงที่ต้องเป็นจำนวนเต็มมากกว่า 0";
-    }
-  }
-
-  return errors;
+  return result.error.flatten().fieldErrors as FinanceFormErrors;
 };
+
+/**
+ * Safely parse vendor company form data using Zod schema.
+ * Returns { success, data, error } object.
+ */
+export const parseVendorForm = (formData: unknown) =>
+  vendorCompanySchema.safeParse(formData);
+
+/**
+ * Safely parse finance company form data using Zod schema.
+ * Returns { success, data, error } object.
+ */
+export const parseFinanceForm = (formData: unknown) =>
+  financeCompanySchema.safeParse(formData);
