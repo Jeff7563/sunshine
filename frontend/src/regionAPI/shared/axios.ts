@@ -4,6 +4,7 @@
 
 import axios from 'axios';
 import { logger } from '../../utils/logger';
+import { clearAuthSession } from './authSession';
 import { API_URL, getHeaders } from './config';
 
 const http = axios.create({
@@ -28,6 +29,10 @@ http.interceptors.request.use(
 http.interceptors.response.use(
   (response) => response,
   (error) => {
+    if (error.response?.status === 401) {
+      clearAuthSession();
+    }
+
     const responseData = error.response?.data;
     const message =
       responseData?.error
