@@ -1,6 +1,13 @@
 import { useState, useRef, useEffect } from "react";
 import { Link, Outlet, useLocation } from "react-router-dom";
-import { TbBox, TbBuildingFactory2, TbPackage, TbChevronDown, TbMapPin, TbFileSad } from "react-icons/tb";
+import {
+  TbBox,
+  TbBuildingFactory2,
+  TbPackage,
+  TbChevronDown,
+  TbMapPin,
+  TbFileSad,
+} from "react-icons/tb";
 
 interface SubMenuItem {
   path: string;
@@ -113,17 +120,6 @@ const parametersMenuItems: NavMenuItem[] = [
         path: "/parameters/setup-organization/company-license",
         label: "บริษัทลิขสิทธิ์",
       },
-    ],
-  },
-
-  {
-    id: "System-setup",
-    label: "Setup ทั่วไป",
-    icon: TbMapPin,
-    children: [
-      { path: "/parameters/setup-system/provinces", label: "จังหวัด" },
-      { path: "/parameters/setup-system/districts", label: "อำเภอ" },
-      { path: "/parameters/setup-system/sub-districts", label: "ตำบล" },
     ],
   },
 

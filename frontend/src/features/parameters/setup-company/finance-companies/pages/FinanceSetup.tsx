@@ -16,7 +16,7 @@ import ActionButtons from '../../../shared/components/ActionButtons';
 import SetupAddButton from '../../../shared/components/SetupAddButton';
 import IsActive from '../../../shared/components/IsActive';
 import { financeCompanyApi } from '../services/financeCompanyApi';
-import { validateFinanceCompanyForm } from '../../../../../utils/validation';
+import { validateForm, financeCompanySchema } from '../../../../../utils/validation';
 import LookupInput from '../../../../../components/LookupInput';
 import type { LookupColumn } from '../../../../../components/LookupModal';
 import {
@@ -188,7 +188,7 @@ const FinanceSetup = () => {
   ];
 
   const handleSubmit = async () => {
-    const errors = validateFinanceCompanyForm(formData);
+    const errors = validateForm(financeCompanySchema, formData);
     if (Object.keys(errors).length > 0) {
       const firstError = Object.values(errors).find(
         (error) => typeof error === 'string',
@@ -344,6 +344,8 @@ const FinanceSetup = () => {
                 setFormData({ ...formData, phone: String(value) })
               }
               required
+              allowDigitsOnly
+              maxLength={10}
             />
             <LookupInput
               label="รหัสบัญชีลูกหนี้ไฟแนนซ์"
@@ -370,6 +372,7 @@ const FinanceSetup = () => {
               onChange={(value) =>
                 setFormData({ ...formData, taxId: String(value) })
               }
+              allowDigitsOnly
             />
 
             <div className="md:col-span-2 lg:col-span-3">

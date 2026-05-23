@@ -14,7 +14,8 @@ import type { ColumnDefinition } from "../../../../../components/DashboardMainTa
 import IsActive from "@/features/parameters/shared/components/IsActive";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import SetupAddButton from "../../../shared/components/SetupAddButton";
-import { validateInsuranceCompanyForm } from "../../../../../utils/validation";
+import { validateForm, insuranceCompanySchema } from "@/utils/validation";
+
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
@@ -28,10 +29,10 @@ const defaultFormData: InsuranceCompanyFormData = {
   insurverse_tax_id: "",
   insurverse_organization_type: "head-office",
   insurverse_branch_no: "00000",
-  insurverse_commission_insurance_pct: 0,
-  insurverse_commission_compulsory_pct: 0,
-  insurverse_commission_insurance_sales_pct: 0,
-  insurverse_commission_compulsory_sales_pct: 0,
+  insurverse_commission_insurance_pct: '',
+  insurverse_commission_compulsory_pct: '',
+  insurverse_commission_insurance_sales_pct: '',
+  insurverse_commission_compulsory_sales_pct: '',
   insurverse_remark: "",
   insurverse_is_active: true,
 };
@@ -150,7 +151,7 @@ const InsuranceSetup = () => {
   ];
 
   const handleSubmit = async () => {
-    const errors = validateInsuranceCompanyForm(formData);
+    const errors = validateForm(insuranceCompanySchema, formData);
     if (Object.keys(errors).length > 0) {
       const firstError = Object.values(errors).find(
         (err) => typeof err === "string",
@@ -297,6 +298,21 @@ const InsuranceSetup = () => {
                   insurverse_phone_number1: String(value),
                 })
               }
+              allowDigitsOnly
+              maxLength={10}
+            />
+            <FormInput
+              label="เบอร์โทร 2"
+              placeholder="เบอร์โทรศัพท์สำรอง"
+              value={formData.insurverse_phone_number2}
+              onChange={(value) =>
+                setFormData({
+                  ...formData,
+                  insurverse_phone_number2: String(value),
+                })
+              }
+              allowDigitsOnly
+              maxLength={10}
             />
             <FormInput
               label="เลขประจำตัวภาษี"
@@ -305,6 +321,8 @@ const InsuranceSetup = () => {
               onChange={(value) =>
                 setFormData({ ...formData, insurverse_tax_id: String(value) })
               }
+              allowDigitsOnly
+              maxLength={13}
             />
             <FormInput
               label="คอมมิชชันประกันภัยสมัครใจ %"

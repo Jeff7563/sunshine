@@ -15,7 +15,7 @@ import type { CustomerGroupItem, CustomerGroupFormState } from '../types';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import { useCtmGroup } from '@/regionAPI';
 import SetupAddButton from '../../../shared/components/SetupAddButton';
-import { validateCustomerGroupForm } from "../../../../../utils/validation";
+import { validateForm, customerGroupSchema } from "../../../../../utils/validation";
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
@@ -115,8 +115,8 @@ const CustomerGroupSetup = () => {
     },
   ];
 
-  const validateForm = (): boolean => {
-    const errors = validateCustomerGroupForm({
+  const validateFormData = (): boolean => {
+    const errors = validateForm(customerGroupSchema, {
       ...formData,
       discount: typeof formData.discount === "string" ? parseFloat(formData.discount) : formData.discount,
     });
@@ -140,7 +140,7 @@ const CustomerGroupSetup = () => {
   };
 
   const handleSubmit = async () => {
-    if (!validateForm()) return;
+    if (!validateFormData()) return;
 
     setIsSaving(true);
     try {

@@ -4,7 +4,6 @@ import { TbDeviceFloppy, TbEraser, TbMap2, TbPlus, TbSearch } from "react-icons/
 import CustomerProfileLookupField from "./CustomerProfileLookupField";
 import CustomerMapPicker from "./CustomerMapPicker";
 import FormInput from "../../../shared/components/FormInput";
-import { sanitizePhoneInput } from "@/utils/validation";
 import { useCustomerAddressForm } from "../hooks/useCustomerAddressForm";
 import { THAI_ADDRESS_DATA } from "../mocks/addressData";
 
@@ -426,7 +425,7 @@ const CustomerAddressTab = ({
                     onChange={(v) =>
                       setField(
                         "phone",
-                        sanitizePhoneInput(String(v)),
+                        String(v) /* sanitizePhoneInput(String(v)) */,
                       )
                     }
                     placeholder="0X-XXX-XXXX"

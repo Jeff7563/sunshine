@@ -15,7 +15,7 @@ import { useCompanySetup } from '@/regionAPI';
 import type { OgSetupCompanyUpsertPayload as CompanySetupFormData, OgSetupCompanyRecord as CompanyProfileItem } from '@/regionAPI';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import ActionButtons from '../../../shared/components/ActionButtons';
-import { validateCompanyProfileForm } from "../../../../../utils/validation";
+import { validateForm, companyProfileSchema } from "../../../../../utils/validation";
 
 
 const defaultFormData: CompanySetupFormData = {
@@ -128,8 +128,8 @@ const SetupCompanyPage = () => {
     },
   ];
 
-  const validateForm = () => {
-    const errors = validateCompanyProfileForm(formData);
+  const validateFormData = () => {
+    const errors = validateForm(companyProfileSchema, formData);
     if (Object.keys(errors).length > 0) {
       const firstError = Object.values(errors).find(
         (err) => typeof err === "string",
@@ -150,7 +150,7 @@ const SetupCompanyPage = () => {
   };
 
   const handleSubmit = async () => {
-    if (!validateForm()) return;
+    if (!validateFormData()) return;
 
     setIsSaving(true);
     try {
@@ -272,6 +272,8 @@ const SetupCompanyPage = () => {
                 setFormData({ ...formData, phone_number: String(value) })
               }
               required
+              allowDigitsOnly
+              maxLength={10}
             />
             <div className="md:col-span-2 lg:col-span-3">
               <FormInput
@@ -288,6 +290,7 @@ const SetupCompanyPage = () => {
               placeholder="ระบุเลขประจำตัวผู้เสียภาษี"
               value={formData.tax_id ?? ''}
               onChange={(value) => setFormData({ ...formData, tax_id: String(value) })}
+              allowDigitsOnly
             />
             <FormInput
               label="E-mail"
@@ -298,6 +301,7 @@ const SetupCompanyPage = () => {
                 setFormData({ ...formData, email: String(value) })
               }
               required
+              allowNoThai
             />
           </div>
 

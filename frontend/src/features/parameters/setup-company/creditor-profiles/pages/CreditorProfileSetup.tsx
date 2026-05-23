@@ -14,7 +14,6 @@ import type { CreditorProfile, CreditorProfileFormData } from '../types';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import ActionButtons from '../../../shared/components/ActionButtons';
-import AddDataButton from '../../../shared/components/AddDataButton';
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
@@ -223,6 +222,8 @@ const CreditorProfileSetup = () => {
             value={formData.phone}
             onChange={(value) => setFormData({ ...formData, phone: String(value) })}
             required
+            allowDigitsOnly
+            maxLength={10}
           />
 
           {/* Address Section */}
@@ -240,6 +241,7 @@ const CreditorProfileSetup = () => {
             type="email"
             value={formData.email}
             onChange={(value) => setFormData({ ...formData, email: String(value) })}
+            allowNoThai
           />
 
       
@@ -320,6 +322,8 @@ const CreditorProfileSetup = () => {
             placeholder="??????????????????????????"
             value={formData.taxId}
             onChange={(value) => setFormData({ ...formData, taxId: String(value) })}
+            allowDigitsOnly
+            maxLength={13}
           />
 
           <div className="lg:col-span-3">

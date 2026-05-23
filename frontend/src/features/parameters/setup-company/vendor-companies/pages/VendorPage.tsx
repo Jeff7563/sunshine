@@ -27,7 +27,7 @@ import {
   customersApi,
   type CustomerLookupItem,
 } from "../services/customersApi";
-import { validateVendorForm, type VendorFormErrors } from "../../../../../utils/validation";
+import { validateForm, vendorCompanySchema, type VendorFormErrors } from "../../../../../utils/validation";
 
 const VENDOR_TYPE_OPTIONS = [
   ///เปลี่ยนเป็น นิติบุคคล หรือ บุคคลธรรมดา T_T
@@ -57,7 +57,7 @@ const defaultFormData: VendorCompanyFormData = {
   address: "",
   phone_no: "",
   email: "",
-  credit_term_days: 0,
+  credit_term_days: '',
   vendor_type: "company", //ค่าเริ่มต้นเป็นนิติบุคคล T-T
   account_code: "",
   customer_ref_id: "",
@@ -216,7 +216,7 @@ const VendorPage = () => {
   ];
 
   const handleSubmit = async () => {
-    const errors = validateVendorForm(formData);
+    const errors = validateForm(vendorCompanySchema, formData);
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
       const firstError = Object.values(errors).find(
@@ -358,6 +358,8 @@ const VendorPage = () => {
                 setFormData({ ...formData, phone_no: String(value) })
               }
               required
+              allowDigitsOnly
+              maxLength={10}
             />
             <div className="md:col-span-2">
               <FormInput
@@ -379,6 +381,7 @@ const VendorPage = () => {
               onChange={(value) =>
                 setFormData({ ...formData, email: String(value) })
               }
+              allowNoThai
             />
             <FormInput
               label="เครดิต (วัน)"
@@ -433,6 +436,8 @@ const VendorPage = () => {
               onChange={(value) =>
                 setFormData({ ...formData, tax_id: String(value) })
               }
+              allowDigitsOnly
+              maxLength={13}
             />
             <div className="md:col-span-2 lg:col-span-3">
               <span className="block text-sm font-medium text-gray-700">
