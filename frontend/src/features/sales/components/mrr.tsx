@@ -1,107 +1,30 @@
 import { useState, useCallback } from 'react';
-import { FaChevronDown, FaFloppyDisk } from 'react-icons/fa6';
-import { TbReportMoney, TbSearch, TbArrowLeft } from 'react-icons/tb';
+import { FaChevronDown, FaSave } from 'react-icons/fa';
+import { TbArrowLeft, TbReportMoney, TbSearch } from 'react-icons/tb';
+import { MrrFilter, MrrData, DEFAULT_MONTH, DEFAULT_YEAR } from './mrr_types';
+import { calcTotalCost, calcTotalIncome, UI_DB } from './mrr_utils';
+import { FilterView } from './filterview';
+import { FormHeader } from './formheader';
+import { KPISummary } from './KPISummary';
+import { DataTable } from './datatable';
+import { NetSummary } from './netsummary';
 
-/**
- * ============================================================
- * SECTION 1: TYPES & INTERFACES
- * ============================================================
- * Defines the data structures used throughout the MRR module
- */
-
-/** Filter parameters for searching MRR records */
-interface MrrFilter {
-  branch_code: string;
-  branch_name: string;
-  month: string;
-  year: string;
-  contract_no: string;
-  chassis_no: string;
-}
-
-/** Complete MRR data structure with all cost and income line items */
-interface MrrData {
-  // === EXPENSES/COSTS ===
-  cost_vehicle: number;
-  cost_vehicle_operation: number;
-  cost_discount: number;
-  cost_sales_commission: number;
-  cost_accessories: number;
-  cost_debt_collection: number;
-  cost_registration: number;
-  cost_other_operation: number;
-  cost_repair: number;
-  cost_external_person: number;
-  other_expenses: number;
-  // === REVENUE/INCOME ===
-  income_vehicle_sale: number;
-  income_periodic_interest: number;
-  income_interest_adjustment: number;
-  income_debt_collection: number;
-  income_registration: number;
-  income_insurance_commission: number;
-  income_prb_commission: number;
-  income_parent_company_promotion: number;
-  other_income: number;
-}
-
-/**
- * ============================================================
- * SECTION 2: CONSTANTS & DEFAULT VALUES
- * ============================================================
- * Static data and configurations for dropdowns and defaults
- */
-
-const CONTRACT_OPTIONS = [
-  'CNT-2026-0001',
-  'CNT-2026-0002',
-  'CNT-2026-0003',
-  'CNT-2025-9981',
-];
-
-const CHASSIS_OPTIONS = [
-  'MRHGB2120NY000001',
-  'MRHGB2120NY000002',
-  'MRHGB2120NY000003',
-];
-
+// ---------------------------------------------
+// Constants
+// ---------------------------------------------
+const CONTRACT_OPTIONS = ['CNT-2026-0001', 'CNT-2026-0002', 'CNT-2026-0003', 'CNT-2025-9981'];
+const CHASSIS_OPTIONS = ['MRHGB2120NY000001', 'MRHGB2120NY000002', 'MRHGB2120NY000003'];
 const MONTHS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
-
 const MONTH_NAMES: Record<string, string> = {
-  '01': '?.?.',
-  '02': '?.?.',
-  '03': '???.?.',
-  '04': '???.?.',
-  '05': '?.?.',
-  '06': '???.?.',
-  '07': '?.?.',
-  '08': '?.?.',
-  '09': '?.?.',
-  '10': '?.?.',
-  '11': '?.?.',
-  '12': '?.?.',
+  '01': '?.?.', '02': '?.?.', '03': '??.?.', '04': '??.?.', '05': '?.?.', '06': '??.?.',
+  '07': '?.?.', '08': '?.?.', '09': '?.?.', '10': '?.?.', '11': '?.?.', '12': '?.?.',
 };
-
-const now = new Date();
-const DEFAULT_MONTH = String(now.getMonth() + 1).padStart(2, '0');
-const DEFAULT_YEAR = String(now.getFullYear());
 
 // ui DB � replace with API fetch
 
 // ---------------------------------------------
 // Helpers
 // ---------------------------------------------
-const calcTotalCost = (d: MrrData) =>
-  d.cost_vehicle + d.cost_vehicle_operation + d.cost_discount +
-  d.cost_sales_commission + d.cost_accessories + d.cost_debt_collection +
-  d.cost_registration + d.cost_other_operation + d.cost_repair +
-  d.cost_external_person + d.other_expenses;
-
-const calcTotalIncome = (d: MrrData) =>
-  d.income_vehicle_sale + d.income_periodic_interest + d.income_interest_adjustment +
-  d.income_debt_collection + d.income_registration + d.income_insurance_commission +
-  d.income_prb_commission + d.income_parent_company_promotion + d.other_income;
-
 const fmt = (n: number) =>
   n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -438,7 +361,7 @@ const MrrPage = () => {
               onClick={handleSave}
               className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-orange-200/50 flex items-center gap-2"
             >
-              <FaFloppyDisk size={14} /> ??????
+              <FaSave size={14} /> ??????
             </button>
           </div>
         </div>
