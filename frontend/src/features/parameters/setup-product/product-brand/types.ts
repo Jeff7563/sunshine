@@ -21,7 +21,8 @@ export interface BrandApiResponse {
 }
 
 export interface BrandApiPayload {
-  brand_name: string;
+  name: string;
+  code?: string;
   remark: string;
   is_active: boolean;
 }

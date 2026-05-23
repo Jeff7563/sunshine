@@ -8,7 +8,7 @@ interface RetroactiveSearchProps {
   onSearch: () => void;
   onLookup?: () => void;
   onImportExcel?: () => void;
-  inputCls?: string;
+
 }
 
 const RetroactiveSearch = ({

@@ -3,6 +3,9 @@
 
 export { default as PageHeader } from './PageHeader';
 export { default as DashboardMainTable } from './DashboardMainTable';
+export type { DashboardMainTableProps, ColumnDefinition } from './DashboardMainTable';
+export { default as FormTable } from './FormTable';
+export type { FormTableProps, ColumnDefinition as FormColumnDefinition } from './FormTable';
 export { default as SummaryCard } from './SummaryCard';
 export { default as FeatureCard } from './FeatureCard';    // ← Navigation/Hub card
 export { default as StatusBadge } from './StatusBadge';
@@ -23,6 +26,7 @@ export { default as FieldError } from './FieldError';
 export * from './LoadingSkeleton';
 export * from './types';
 export * from './FormLayout';
+export { default as Button } from './Button';
 
 // ─── Typography System ────────────────────────────────────────────────────────
 // 3 ระดับ: PageTitle / SectionTitle / BodyText
@@ -31,6 +35,5 @@ export { default as Typography, PageTitle, SectionTitle, BodyText } from './Typo
 
 // ─── Re-export types for convenience ─────────────────────────────────────────
 export type { DateFilterConfig, DateFilterValue, DateFilterMode } from './DashboardMainTable';
-export type { ColumnDefinition, DashboardMainTableProps } from './DashboardMainTable';
 export type { PaginationProps } from './Pagination';
 

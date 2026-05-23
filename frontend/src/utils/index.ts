@@ -1,4 +1,4 @@
 // Utils Index
 export * from './format';
-export * from './storage';
+export * from './vendorFormValidation';
 export * from './iconMapper';

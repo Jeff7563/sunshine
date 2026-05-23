@@ -7,8 +7,7 @@ import type {
   MotorcycleColer,
   MotorcycleFormData,
 } from '../types';
-import { clearStoredAuth } from '../../../utils';
-import { getHeaders } from '@/regionAPI/pd';
+import { clearAuthSession, getHeaders } from '@/regionAPI/shared';
 
 // Get backend URL from environment variables
 const getBackendURL = (): string => {
@@ -38,7 +37,7 @@ const apiRequest = async <T = any>(
 
     // Handle 401 Unauthorized
     if (response.status === 401) {
-      clearStoredAuth();
+      clearAuthSession();
       // window.location.href = '/login';
       throw new Error('Unauthorized');
     }

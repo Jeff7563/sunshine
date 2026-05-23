@@ -1,0 +1,50 @@
+// RegionAPI: Type definitions
+// File: pd\pd_product_price\types.ts
+// Purpose: Define request/response contracts and frontend data models for this module.
+
+export interface PdProductPriceRecord {
+  // primary key ของราคามาตรฐาน
+  price_id: number;
+  // FK ไปตารางประเภทสินค้า
+  product_type_id?: number;
+  // FK ไปตารางยี่ห้อ
+  brand_id?: number;
+  // FK ไปตารางดีไซน์สไตล์
+  design_style_id?: number;
+  // FK ไปตารางขนาด
+  size_id?: number;
+  // FK ไปตารางสี
+  color_id?: number;
+  // FK ไปตารางเกรด
+  grade_id?: number;
+  // FK ไปตารางสภาพ
+  condition_id?: number;
+  // FK ไปตารางรุ่น
+  model_id?: number;
+  // FK ไปตารางรุ่นย่อย
+  submodel_id?: number;
+  // FK ไปตารางสถานะ
+  status_id?: number;
+  // ต้นทุนไม่รวม VAT
+  cost_price_ex_vat: number;
+  // ราคาขายรวม VAT
+  retail_price_inc_vat: number;
+  // หมายเหตุ
+  remark: string;
+}
+
+export interface PdProductPriceUpsertPayload {
+  product_type_id?: number;
+  brand_id?: number;
+  design_style_id?: number;
+  size_id?: number;
+  color_id?: number;
+  grade_id?: number;
+  condition_id?: number;
+  model_id?: number;
+  submodel_id?: number;
+  status_id?: number;
+  cost_price_ex_vat: number;
+  retail_price_inc_vat: number;
+  remark?: string;
+}

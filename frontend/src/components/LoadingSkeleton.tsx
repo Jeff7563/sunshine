@@ -1,3 +1,7 @@
+//// Skeleton Loading Components
+//// ใช้สำหรับแสดง UI โหลดข้อมูลชั่วคราวระหว่างรอข้อมูลจาก API
+//// เพื่อให้หน้าจอไม่ว่างและช่วยให้ UX ดูลื่นไหลขึ้น
+
 interface SkeletonProps {
   className?: string;
 }
@@ -6,20 +10,32 @@ export const Skeleton = ({ className }: SkeletonProps) => (
   <div className={`bg-gray-100/80 animate-pulse rounded-xl ${className}`} />
 );
 
-export const TableSkeleton = ({ rows = 5, cols = 5 }: { rows?: number; cols?: number }) => (
+export const TableSkeleton = ({
+  rows = 5,
+  cols = 5,
+}: {
+  rows?: number;
+  cols?: number;
+}) => (
   <div className="w-full space-y-4">
     <div className="flex gap-4 mb-6">
-      {Array(cols).fill(0).map((_, i) => (
-        <Skeleton key={i} className="h-4 flex-1" />
-      ))}
-    </div>
-    {Array(rows).fill(0).map((_, i) => (
-      <div key={i} className="flex gap-4 border-t border-gray-50 pt-4">
-        {Array(cols).fill(0).map((_, j) => (
-          <Skeleton key={j} className="h-10 flex-1" />
+      {Array(cols)
+        .fill(0)
+        .map((_, i) => (
+          <Skeleton key={i} className="h-4 flex-1" />
         ))}
-      </div>
-    ))}
+    </div>
+    {Array(rows)
+      .fill(0)
+      .map((_, i) => (
+        <div key={i} className="flex gap-4 border-t border-gray-50 pt-4">
+          {Array(cols)
+            .fill(0)
+            .map((_, j) => (
+              <Skeleton key={j} className="h-10 flex-1" />
+            ))}
+        </div>
+      ))}
   </div>
 );
 
@@ -43,12 +59,17 @@ export const LoadingSkeleton = () => (
   <div className="space-y-8 p-8 animate-in fade-in duration-500">
     {/* Summary Cards */}
     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-      {Array(4).fill(0).map((_, i) => (
-        <div key={i} className="bg-white border border-gray-100 rounded-3xl p-8 space-y-3">
-          <Skeleton className="h-3 w-1/2" />
-          <Skeleton className="h-8 w-2/3" />
-        </div>
-      ))}
+      {Array(4)
+        .fill(0)
+        .map((_, i) => (
+          <div
+            key={i}
+            className="bg-white border border-gray-100 rounded-3xl p-8 space-y-3"
+          >
+            <Skeleton className="h-3 w-1/2" />
+            <Skeleton className="h-8 w-2/3" />
+          </div>
+        ))}
     </div>
 
     {/* Table Area */}

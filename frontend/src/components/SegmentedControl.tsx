@@ -1,10 +1,7 @@
-/**
- * SegmentedControl — Premium segmented control (radio-alternative) for Sunshine ERP V4
- * Features equal-width tabs, McLaren Orange active state, and smooth transitions.
- */
+//   ปุ่มตัวเลือกแบบ Segment ใช้สำหรับสลับค่าระหว่างหลายตัวเลือก
+//   เช่น เปิด/ปิด, Active/Inactive หรือเลือกประเภทข้อมูล
 
-
-import { BodyText } from './Typography';
+import { BodyText } from "./Typography";
 
 interface SegmentOption<T> {
   label: string;
@@ -29,8 +26,8 @@ const SegmentedControl = <T extends string | number>({
   onChange,
   required = false,
   disabled = false,
-  className = '',
-  wrapperClass = '',
+  className = "",
+  wrapperClass = "",
 }: SegmentedControlProps<T>) => {
   return (
     <div className={`flex flex-col gap-1.5 ${wrapperClass}`.trim()}>
@@ -46,7 +43,7 @@ const SegmentedControl = <T extends string | number>({
       <div
         className={`
           flex items-center bg-gray-50 border border-gray-200/60 p-1 rounded-2xl w-full select-none
-          ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
+          ${disabled ? "opacity-50 cursor-not-allowed" : ""}
           ${className}
         `.trim()}
       >
@@ -60,11 +57,12 @@ const SegmentedControl = <T extends string | number>({
               onClick={() => !disabled && onChange(option.value)}
               className={`
                 flex-1 text-center py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all duration-300
-                ${isActive
-                  ? 'bg-orange-500 text-white shadow-sm font-extrabold active:scale-[0.97]'
-                  : 'text-gray-400 hover:text-orange-500 hover:bg-orange-50/50'
+                ${
+                  isActive
+                    ? "bg-orange-500 text-white shadow-sm font-extrabold active:scale-[0.97]"
+                    : "text-gray-400 hover:text-orange-500 hover:bg-orange-50/50"
                 }
-                ${disabled ? 'pointer-events-none' : 'active:scale-[0.98]'}
+                ${disabled ? "pointer-events-none" : "active:scale-[0.98]"}
               `}
             >
               {option.label}

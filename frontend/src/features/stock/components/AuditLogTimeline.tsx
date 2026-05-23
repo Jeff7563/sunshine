@@ -1,5 +1,5 @@
 import React from 'react';
-import { TbHistory, TbUserCircle, TbClock, TbEdit, TbPlus, TbTrash, TbBan } from 'react-icons/tb';
+import { TbHistory, TbUserCircle, TbClock, TbEdit, TbPlus, TbTrash, TbBan, TbArrowsTransferDown, TbBuildingWarehouse } from 'react-icons/tb';
 import type { AuditActionLog } from '../types';
 
 interface AuditLogTimelineProps {
@@ -13,6 +13,9 @@ const AuditLogTimeline: React.FC<AuditLogTimelineProps> = ({
 }) => {
   const getActionIcon = (type: AuditActionLog['action_type']) => {
     switch (type) {
+      case 'RECEIVE': return <TbPlus className="text-emerald-500" />;
+      case 'TRANSFER_INT': return <TbBuildingWarehouse className="text-purple-500" />;
+      case 'TRANSFER_EXT': return <TbArrowsTransferDown className="text-orange-500" />;
       case 'CREATE': return <TbPlus className="text-emerald-500" />;
       case 'UPDATE': return <TbEdit className="text-blue-500" />;
       case 'DELETE': return <TbTrash className="text-red-500" />;
@@ -24,12 +27,26 @@ const AuditLogTimeline: React.FC<AuditLogTimelineProps> = ({
 
   const getActionLabel = (type: AuditActionLog['action_type']) => {
     switch (type) {
+      case 'RECEIVE': return 'รับรถเข้าสต็อก';
+      case 'TRANSFER_INT': return 'โอนย้ายภายใน';
+      case 'TRANSFER_EXT': return 'ส่งออก / โอนต่างสาขา';
       case 'CREATE': return 'สร้างรายการใหม่';
       case 'UPDATE': return 'แก้ไขข้อมูล';
       case 'DELETE': return 'ลบรายการ';
       case 'CANCEL': 
       case 'VOID': return 'ยกเลิกรายการ';
       default: return type;
+    }
+  };
+
+  const getActionClass = (type: AuditActionLog['action_type']) => {
+    switch (type) {
+      case 'RECEIVE':
+      case 'CREATE': return 'bg-emerald-50 text-emerald-600 border-emerald-100';
+      case 'TRANSFER_INT': return 'bg-purple-50 text-purple-600 border-purple-100';
+      case 'TRANSFER_EXT': return 'bg-orange-50 text-orange-600 border-orange-100';
+      case 'UPDATE': return 'bg-blue-50 text-blue-600 border-blue-100';
+      default: return 'bg-rose-50 text-rose-600 border-rose-100';
     }
   };
 
@@ -66,11 +83,7 @@ const AuditLogTimeline: React.FC<AuditLogTimelineProps> = ({
               <div className="space-y-4">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div>
-                    <span className={`px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-widest border mb-2 inline-block ${
-                      log.action_type === 'CREATE' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
-                      log.action_type === 'UPDATE' ? 'bg-blue-50 text-blue-600 border-blue-100' :
-                      'bg-rose-50 text-rose-600 border-rose-100'
-                    }`}>
+                    <span className={`px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-widest border mb-2 inline-block ${getActionClass(log.action_type)}`}>
                       {getActionLabel(log.action_type)}
                     </span>
                     <h4 className="text-base font-bold text-slate-900 tracking-tight">
@@ -99,16 +112,16 @@ const AuditLogTimeline: React.FC<AuditLogTimelineProps> = ({
                 {log.changes && log.changes.length > 0 && (
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {log.changes.map((change, cIdx) => (
-                      <div key={cIdx} className="bg-white rounded-xl p-4 border border-slate-100 shadow-sm">
+                      <div key={`${change.field_label}-${cIdx}`} className="bg-white rounded-xl p-4 border border-slate-100 shadow-sm">
                         <p className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">
                           {change.field_label}
                         </p>
                         <div className="flex items-center gap-3">
-                          <span className="text-sm font-semibold text-slate-400 line-through truncate max-w-[80px]">
+                          <span className="text-sm font-semibold text-slate-400 line-through truncate max-w-[200px]">
                             {change.old_value || '-'}
                           </span>
-                          <span className="text-blue-500">→</span>
-                          <span className="text-sm font-bold text-slate-800">
+                          <span className="text-blue-500 shrink-0">→</span>
+                          <span className="text-sm font-bold text-slate-800 break-words">
                             {change.new_value}
                           </span>
                         </div>

@@ -1,3 +1,8 @@
+// RegionAPI: Module exports
+// File: shared\index.ts
+// Purpose: Re-export API, hooks, and types for convenient imports.
+
 export * from './config';
 export * from './fetch';
+export * from './authSession';
 export { default as http } from './axios';

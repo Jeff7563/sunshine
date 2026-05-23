@@ -1,5 +1,4 @@
-﻿import { clearStoredAuth } from '../../../../../utils';
-import { getHeaders } from '@/regionAPI/pd';
+﻿import { clearAuthSession, getHeaders } from '@/regionAPI/shared';
 import type {
   IdentificationCardItem,
   CreateIdentificationCardRequest,
@@ -24,7 +23,7 @@ const apiRequest = async <T>(endpoint: string, options: RequestInit = {}): Promi
   });
 
   if (response.status === 401) {
-    clearStoredAuth();
+    clearAuthSession();
     throw new Error('Unauthorized');
   }
 

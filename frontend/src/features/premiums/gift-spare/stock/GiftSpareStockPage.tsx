@@ -149,7 +149,7 @@ const GiftSpareStockPage = () => {
     if (view === 'management') return <ProductManagementPage onBack={goDashboard} />;
     if (view === 'track-order') return <OrderTrackingPage onBack={goDashboard} />;
     if (view === 'warehouse-status') return <WarehouseStatusPage onBack={goDashboard} />;
-    if (view === 'adjustment') return <PremiumsAdjustmentPage />;
+    // if (view === 'adjustment') return <PremiumsAdjustmentPage />;
 
     // --- Form Views ---
     if (view === 'cut-pending' || view === 'depreciation') {

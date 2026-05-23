@@ -1,3 +1,7 @@
+// RegionAPI: API layer
+// File: ctm\ctm_group\api.ts
+// Purpose: Call backend endpoints, map request/response payloads, and return typed data.
+
 import { requestJson } from '../../shared';
 import { unwrapRow, unwrapRows, type ApiResponse } from '../../og/shared';
 import type { CtmGroupRecord, CtmGroupUpsertPayload } from './types';

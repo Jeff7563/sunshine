@@ -45,7 +45,11 @@ import {
   SubNavbar,
   FormCard,
   FormSection,
-  FormField
+  FormField,
+  Button,
+  FeatureCard,
+  InquiryButton,
+  SearchBar
 } from '@/components';
 
 import { DateFilterValue } from '@/components/DashboardMainTable';
@@ -567,12 +571,28 @@ import { TbMotorbike, TbTools } from 'react-icons/tb';
 
               <div className="border border-gray-100 rounded-xl overflow-hidden shadow-sm">
                 <DashboardMainTable
-                  title="ตารางแสดงข้อมูลรถและสถานะการขายล่าสุด"
-                  subtitle="ตัวอย่างข้อมูลตารางพร้อมทำงาน"
+                  title="รายงานการรับสินค้า"
+                  subtitle="Total: 0 Receipts | 0 Vehicles"
                   icon={TbMotorbike}
                   loading={tableLoading}
                   columns={tableColumns}
                   data={tableData}
+                  headerActions={
+                    <>
+                      <InquiryButton
+                        title="ค้นหาข้อมูล"
+                        columns={lookupColumns}
+                        data={lookupData}
+                        onSelect={(row) => Alert.info('เลือกแล้ว', `ข้อมูล: ${row.code}`)}
+                      />
+                      <SearchBar
+                        value={plainInputValue}
+                        onChange={(val) => setPlainInputValue(val)}
+                        placeholder="ค้นหาเลขรับ, เลขเครื่อง..."
+                        width="w-64"
+                      />
+                    </>
+                  }
                   dateFilter={{
                     value: dateFilterVal,
                     onChange: setDateFilterVal,
@@ -599,7 +619,7 @@ import { TbMotorbike, TbTools } from 'react-icons/tb';
                     <span>สังเกตวิธีการใช้ฟอนต์ตัวเลขและจัดรูปแบบสถานะผ่าน prop render ในแต่ละคอลัมน์</span>
                   </div>
                 }
-                code={`import { DashboardMainTable, StatusBadge } from '@/components';
+                code={`import { DashboardMainTable, StatusBadge, SearchBar, InquiryButton } from '@/components';
 import { TbMotorbike } from 'react-icons/tb';
 
 const columns = [
@@ -615,10 +635,25 @@ const columns = [
 
 return (
   <DashboardMainTable
-    title="ทะเบียนรับรถยนต์เข้าคลัง"
+    title="รายงานการรับสินค้า"
     icon={TbMotorbike}
     columns={columns}
     data={itemsData}
+    headerActions={
+      <>
+        <InquiryButton
+          title="ค้นหาข้อมูล"
+          columns={columns}
+          data={itemsData}
+          onSelect={(row) => console.log(row)}
+        />
+        <SearchBar
+          placeholder="ค้นหาเลขรับ, เลขเครื่อง..."
+          onSearch={(val) => console.log(val)}
+          className="w-64"
+        />
+      </>
+    }
     dateFilter={{
       value: dateFilterVal,
       onChange: setDateFilterVal,
@@ -849,6 +884,88 @@ return (
     />
   </>
 );`}
+            />
+
+            {/* Button Showcase */}
+            <CodePlayground
+              title="Button (ปุ่มกดอเนกประสงค์)"
+              filePath="src/components/Button.tsx"
+              description="ปุ่มกดมาตรฐานที่รวมทุก Variant ที่จำเป็น (Primary, Secondary, Success, Outline, Danger) รองรับ Icon และขนาดมาตรฐาน md เท่ากันหมด"
+              preview={
+                <div className="space-y-4 text-left w-full">
+                  <div className="flex flex-wrap gap-4 items-center p-4 bg-gray-50 border border-gray-100 rounded-xl">
+                    <Button variant="success" icon={TbArrowsTransferDown}>นำเข้าข้อมูล EXCEL</Button>
+                    <Button variant="secondary" icon={TbInfoCircle}>เริ่มรายการใหม่</Button>
+                    <Button variant="primary" icon={TbCheck}>บันทึกงานซ่อม</Button>
+                  </div>
+                  <div className="flex flex-wrap gap-4 items-center mt-2">
+                     <Button variant="outline">ปุ่มทั่วไป (Outline)</Button>
+                     <Button variant="danger">ยกเลิก (Danger)</Button>
+                     <Button variant="dark">สีดำ (Dark)</Button>
+                  </div>
+                </div>
+              }
+              code={`import { Button } from '@/components';
+import { TbUpload, TbPlus, TbDeviceFloppy } from 'react-icons/tb';
+
+// 1. ปุ่มสีเขียว
+<Button variant="success" icon={TbUpload}>
+  นำเข้าข้อมูล EXCEL
+</Button>
+
+// 2. ปุ่มสีดำ
+<Button variant="secondary" icon={TbPlus}>
+  เริ่มรายการใหม่
+</Button>
+
+// 3. ปุ่มสีส้ม
+<Button variant="primary" icon={TbDeviceFloppy}>
+  บันทึกงานซ่อม
+</Button>
+
+// 4. ปุ่มสีดำล้วน (Hover เป็นส้ม)
+<Button variant="dark">
+  พิมพ์เอกสาร
+</Button>`}
+            />
+
+            {/* FeatureCard Showcase */}
+            <CodePlayground
+              title="FeatureCard (ปุ่มเมนูหลักขนาดใหญ่)"
+              filePath="src/components/FeatureCard.tsx"
+              description="ปุ่มเข้าสู่ฟังก์ชันการทำงานหลัก เหมาะสำหรับวางบนหน้า Dashboard หรือหน้าแรกของแต่ละ Module"
+              preview={
+                <div className="flex flex-wrap gap-4 items-center w-full max-w-2xl bg-gray-50 p-4 border border-gray-100 rounded-xl">
+                  <div className="w-64">
+                    <FeatureCard 
+                      variant="accent" 
+                      icon={TbBuildingWarehouse} 
+                      title="บันทึกรับรถเข้าสต็อก" 
+                      description="ลงทะเบียนรับรถใหม่เข้าสู่ระบบ พร้อมจัดเก็บประวัติแยกตามดีลเลอร์" 
+                      onClick={() => Alert.info('คลิก', 'เข้าสู่หน้ารับรถ')} 
+                    />
+                  </div>
+                  <div className="w-64">
+                    <FeatureCard 
+                      variant="default" 
+                      icon={TbInfoCircle} 
+                      title="รายงานสรุป" 
+                      description="ดูรายงานและสถิติภาพรวมทั้งหมด" 
+                      onClick={() => Alert.info('คลิก', 'เข้าสู่หน้ารายงาน')} 
+                    />
+                  </div>
+                </div>
+              }
+              code={`import { FeatureCard } from '@/components';
+import { TbBuildingWarehouse } from 'react-icons/tb';
+
+<FeatureCard 
+  variant="accent" // 'accent' = สีส้ม, 'default' = สีขาว
+  icon={TbBuildingWarehouse} 
+  title="บันทึกรับรถเข้าสต็อก" 
+  description="ลงทะเบียนรับรถใหม่เข้าสู่ระบบ พร้อมจัดเก็บประวัติแยกตามดีลเลอร์" 
+  onClick={() => console.log("ไปหน้าบันทึก")} 
+/>`}
             />
 
             {/* EmptyState Showcase */}

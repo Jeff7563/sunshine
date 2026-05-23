@@ -1,6 +1,6 @@
-import { useState } from 'react';
-import { TbBuildingWarehouse, TbFileSpreadsheet, TbX, TbInfoCircle, TbFolder } from 'react-icons/tb';
-import { FormCard, FormSection, FormField } from '@/components';
+import React, { useState } from 'react';
+import { TbBuildingWarehouse, TbFileSpreadsheet, TbX, TbInfoCircle, TbFolder, TbCalendar, TbFileImport } from 'react-icons/tb';
+import { FormCard, FormSection, FormField, Button } from '@/components';
 import type { StockReceiveFormData, ReceiveVehicleItem } from '../types';
 
 type BranchOption = { id: number; branch_code?: string; branch_name: string; is_active?: boolean; };
@@ -24,23 +24,72 @@ type Props = {
   creditorOptions: CreditorOption[];
   onOpenBranchModal: () => void;
   onOpenWarehouseModal: () => void;
-  onCancel: () => void;
-  onNext: () => void;
   errors: ReceiveFormErrors;
   onOpenCreditorModal: () => void;
   onClearError: (field: keyof ReceiveFormErrors) => void;
   onImportExcel: (items: ReceiveVehicleItem[], fileInfo: ImportedFileInfo) => void;
   onCancelImport: () => void;
   importedFile: ImportedFileInfo | null;
-  userName: string;
-  inputClass?: string;
-  labelClass?: string;
-  /** รายการทั้งหมดในระบบ — ใช้ตรวจ invoice_no ซ้ำ */
   existingItems?: { id: number; invoice_no?: string; ref_id?: string; }[];
-  /** id ที่กำลังแก้ไข — ยกเว้น ตอนตรวจซ้ำ */
   editingItemId?: number | null;
   isReadOnly?: boolean;
 };
+
+// ── Helper & DateInput ──
+const formatDisplayDate = (dateStr: string) => {
+  if (!dateStr || dateStr === '-') return '';
+  try {
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      return `${parts[2]}/${parts[1]}/${parts[0]}`;
+    }
+    return dateStr;
+  } catch {
+    return dateStr;
+  }
+};
+
+const DateInput = ({ value, onChange, disabled, placeholder = "วว/ดด/ปปปป", hasError = false }: any) => {
+  const inputRef = React.useRef<HTMLInputElement>(null);
+
+  const handleClick = () => {
+    if (!disabled && inputRef.current) {
+      try {
+        if ('showPicker' in inputRef.current) {
+          (inputRef.current as any).showPicker();
+        }
+      } catch (e) {
+        console.error(e);
+      }
+    }
+  };
+
+  return (
+    <div className="relative">
+      <input
+        type="text"
+        value={formatDisplayDate(value)}
+        readOnly
+        onClick={handleClick}
+        disabled={disabled}
+        placeholder={placeholder}
+        className={`w-full px-4 py-2.5 pr-10 rounded-xl border ${hasError ? 'border-red-300 bg-red-50 focus:border-red-500 focus:ring-red-500/10' : 'border-gray-200 hover:border-orange-500 focus:border-orange-500 focus:ring-orange-500/10'} focus:ring-4 outline-none transition-all text-xs font-semibold bg-white cursor-pointer`}
+      />
+      <div className={`absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none ${hasError ? 'text-red-400' : 'text-gray-400'}`}>
+        <TbCalendar size={18} />
+      </div>
+      <input
+        ref={inputRef}
+        type="date"
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        className="absolute top-1/2 left-1/2 opacity-0 w-0 h-0 pointer-events-none"
+        tabIndex={-1}
+      />
+    </div>
+  );
+};
+
 
 const sourceOptions = [
   { value: '', label: '-- โปรดเลือกประเภท --' },
@@ -81,7 +130,12 @@ const ReceiveTabContent = ({
       i.id !== (editingItemId ?? -1) &&
       (i.invoice_no || '').trim().toLowerCase() === inv.toLowerCase()
     );
-    setInvoiceDuplicate(match ? (match.ref_id ? `${match.invoice_no ?? ''} (ในใบรับ ${match.ref_id})` : (match.invoice_no ?? null)) : null);
+    let duplicateMsg: string | null = null;
+    if (match) {
+      if (match.ref_id) duplicateMsg = `${match.invoice_no ?? ''} (ในใบรับ ${match.ref_id})`;
+      else duplicateMsg = match.invoice_no ?? null;
+    }
+    setInvoiceDuplicate(duplicateMsg);
   };
 
   const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
@@ -101,6 +155,17 @@ const ReceiveTabContent = ({
   const hasCreditorMatch = !(formData.supplier_id || '').trim() || creditorOptions.some(
     (c) => (c.supplier_id || '').toLowerCase() === (formData.supplier_id || '').trim().toLowerCase()
   );
+
+  const currentBranch = activeBranches.find((b) => b.id === formData.branch_id);
+  const branchValue = currentBranch ? `[${currentBranch.branch_code}] ${currentBranch.branch_name}` : '';
+
+  const currentWarehouse = activeWarehouses.find((w) => w.id === formData.warehouse_id);
+  const warehouseValue = currentWarehouse ? `[${currentWarehouse.warehouse_code}] ${currentWarehouse.warehouse_name}` : '';
+
+  let supplierValue = '';
+  if (formData.supplier_id) {
+    supplierValue = formData.creditor_name ? `[${formData.supplier_id}] ${formData.creditor_name}` : formData.supplier_id;
+  }
 
   return (
     <div className="bg-transparent flex flex-col gap-6">
@@ -138,11 +203,17 @@ const ReceiveTabContent = ({
       )}
 
       <div className="relative z-10">
-        <FormCard
-          icon={TbBuildingWarehouse}
-          title="บันทึกข้อมูลเอกสารรับสินค้า"
-          className={isReadOnly ? 'pointer-events-none' : ''}
-          headerActions={
+          {/* Header Area */}
+          <section className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-2">
+            <div className="flex items-center gap-3 shrink-0">
+              <div className="p-2.5 bg-orange-100 text-orange-600 rounded-xl">
+                <TbBuildingWarehouse size={24} />
+              </div>
+              <div>
+                <h2 className="text-2xl font-black text-gray-900 tracking-tight">บันทึกข้อมูลเอกสารรับสินค้า</h2>
+              </div>
+            </div>
+
             <div className="flex items-center gap-4">
               {!isHeaderReady && !isReadOnly && (
                 <div className="flex items-center gap-1.5 text-amber-600 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 animate-in slide-in-from-right duration-300">
@@ -151,22 +222,21 @@ const ReceiveTabContent = ({
                 </div>
               )}
               {!isReadOnly && (
-                <button
-                  type="button"
+                <Button
+                  variant={isHeaderReady ? 'success' : 'outline'}
+                  size="lg"
+                  icon={TbFileImport}
                   disabled={!isHeaderReady}
                   onClick={() => isHeaderReady && document.getElementById('excel-import-input')?.click()}
-                  className={`px-8 py-3 rounded-2xl text-sm font-bold transition-all flex items-center gap-3 shadow-md ${isHeaderReady
-                    ? 'bg-emerald-600 text-white hover:bg-emerald-700 cursor-pointer'
-                    : 'bg-gray-100 text-gray-400 border border-gray-200 cursor-not-allowed shadow-none'
-                    }`}
+                  className={isHeaderReady ? 'shadow-md' : ''}
                 >
-                  <svg className="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12" /></svg>
                   {isHeaderReady ? `นำเข้า EXCEL (${formData.source_from})` : 'นำเข้าข้อมูล EXCEL'}
-                </button>
+                </Button>
               )}
             </div>
-          }
-        >
+          </section>
+
+          <div className={`space-y-10 pt-4 ${isReadOnly ? 'pointer-events-none' : ''}`}>
           {/* Section 1: ข้อมูลบิลรับสินค้า */}
           <FormSection title="ข้อมูลเอกสารรับสินค้า" showDivider={false} cols={3}>
 
@@ -180,14 +250,14 @@ const ReceiveTabContent = ({
             </FormField>
 
             <FormField label="วันที่รับรถ" required error={errors.receive_date}>
-              <input
-                type="date"
-                value={formData.receive_date}
-                onChange={(e) => {
-                  setFormData((p) => ({ ...p, receive_date: e.target.value }));
+              <DateInput
+                value={formData.receive_date || ''}
+                onChange={(val: string) => {
+                  setFormData((p) => ({ ...p, receive_date: val }));
                   onClearError('receive_date');
                 }}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-semibold bg-white"
+                disabled={isReadOnly}
+                hasError={!!errors.receive_date}
               />
             </FormField>
 
@@ -217,7 +287,7 @@ const ReceiveTabContent = ({
                 <input
                   type="text"
                   readOnly
-                  value={activeBranches.find((b) => b.id === formData.branch_id) ? `[${activeBranches.find((b) => b.id === formData.branch_id)?.branch_code}] ${activeBranches.find((b) => b.id === formData.branch_id)?.branch_name}` : ''}
+                  value={branchValue}
                   placeholder="เลือกสาขาที่รับรถ..."
                   onClick={onOpenBranchModal}
                   className="w-full px-4 py-2.5 text-xs font-semibold outline-none cursor-pointer bg-white"
@@ -238,9 +308,9 @@ const ReceiveTabContent = ({
                   type="text"
                   readOnly
                   disabled={formData.branch_id === 0}
-                  value={activeWarehouses.find((w) => w.id === formData.warehouse_id) ? `[${activeWarehouses.find((w) => w.id === formData.warehouse_id)?.warehouse_code}] ${activeWarehouses.find((w) => w.id === formData.warehouse_id)?.warehouse_name}` : ''}
+                  value={warehouseValue}
                   placeholder="เลือกคลังสินค้า..."
-                  onClick={formData.branch_id !== 0 ? onOpenWarehouseModal : undefined}
+                  onClick={formData.branch_id === 0 ? undefined : onOpenWarehouseModal}
                   className={`w-full px-4 py-2.5 text-xs font-semibold outline-none bg-white ${formData.branch_id === 0 ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
                 />
                 <button
@@ -269,11 +339,11 @@ const ReceiveTabContent = ({
               </select>
             </FormField>
 
-            <FormField label="รหัสเจ้าหนี้ / ผู้จำหน่าย" error={!hasCreditorMatch ? '⚠️ ไม่พบข้อมูลเจ้าหนี้' : undefined}>
+            <FormField label="รหัสเจ้าหนี้ / ผู้จำหน่าย" error={hasCreditorMatch ? undefined : '⚠️ ไม่พบข้อมูลเจ้าหนี้'}>
               <div className="flex rounded-xl overflow-hidden border border-gray-200 focus-within:border-orange-500 transition-all bg-white shadow-sm">
                 <input
                   type="text"
-                  value={formData.supplier_id ? (formData.creditor_name ? `[${formData.supplier_id}] ${formData.creditor_name}` : formData.supplier_id) : ''}
+                  value={supplierValue}
                   placeholder="ค้นหารหัสเจ้าหนี้..."
                   onChange={(e) => {
                     const code = e.target.value;
@@ -313,11 +383,10 @@ const ReceiveTabContent = ({
             </FormField>
 
             <FormField label="วันที่ส่งของ">
-              <input
-                type="date"
-                value={formData.delivery_date}
-                onChange={(e) => setFormData((p) => ({ ...p, delivery_date: e.target.value }))}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-semibold bg-white"
+              <DateInput
+                value={formData.delivery_date || ''}
+                onChange={(val: string) => setFormData((p) => ({ ...p, delivery_date: val }))}
+                disabled={isReadOnly}
               />
             </FormField>
 
@@ -341,12 +410,10 @@ const ReceiveTabContent = ({
             </FormField>
 
             <FormField label="วันที่ใบกำกับภาษี">
-              <input
-                type="date"
-                value={formData.invoice_date}
-                onChange={(e) => setFormData((p) => ({ ...p, invoice_date: e.target.value }))}
+              <DateInput
+                value={formData.invoice_date || ''}
+                onChange={(val: string) => setFormData((p) => ({ ...p, invoice_date: val }))}
                 disabled={isReadOnly}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-semibold bg-white"
               />
             </FormField>
 
@@ -362,7 +429,7 @@ const ReceiveTabContent = ({
             </FormField>
 
           </FormSection>
-        </FormCard>
+          </div>
       </div>
     </div>
   );

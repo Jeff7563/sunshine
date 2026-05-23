@@ -1,7 +1,8 @@
 import { useState, useEffect, useContext, createContext } from 'react';
 import type { Account, LoginCredentials, UserModule } from '@/regionAPI/auth/types';
 import { authRegionAPI } from '@/regionAPI/auth';
-import { useLocalStorage } from '../../../hooks/useLocalStorage';
+import { hasAdminRole } from '@/regionAPI/auth/roleCodes';
+import { setAuthTokenResolver } from '@/regionAPI/shared';
 import { getEffectiveRoleCodes } from '@/shared/devAccess';
 
 type PermissionAction = keyof UserModule['permissions'];
@@ -23,7 +24,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [token, setToken] = useLocalStorage<string | null>('token', null);
+  const [token, setToken] = useState<string | null>(null);
   const [account, setAccount] = useState<Account | null>(null);
   const [modules, setModules] = useState<UserModule[]>([]);
   const [roleCodes, setRoleCodes] = useState<string[]>([]);
@@ -39,6 +40,24 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     setToken(null);
     clearSessionState();
   };
+
+  useEffect(() => {
+    setAuthTokenResolver(() => token);
+    return () => {
+      setAuthTokenResolver(null);
+    };
+  }, [token]);
+
+  useEffect(() => {
+    const handleClearAuth = () => {
+      clearAuthState();
+    };
+
+    window.addEventListener('auth:clear', handleClearAuth);
+    return () => {
+      window.removeEventListener('auth:clear', handleClearAuth);
+    };
+  }, []);
 
   // โหลด profile เมื่อมี token (รีเฟรชหน้า) — ไม่ยิง intranet; แผนกมาจาก JWT ใน response
   useEffect(() => {
@@ -119,7 +138,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const isAdmin = (): boolean => {
-    return true;
+    return hasAdminRole(roleCodes);
   };
 
   const value: AuthContextType = {

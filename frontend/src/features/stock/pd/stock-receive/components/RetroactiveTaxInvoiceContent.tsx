@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect, forwardRef, useImperativeHandle } from 'react';
 import { TbFileInvoice, TbReceipt, TbCalendar, TbHash, TbUser, TbPlus, TbEdit } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { formatDate } from '@/features/stock/utils/formatDate';
@@ -10,13 +10,53 @@ import RetroactiveVehicleTable, { type InvoiceVehicle } from './RetroactiveVehic
 import type { StockReceiveItem, ReceiveVehicleItem } from '../types';
 
 interface ReceiveDocument {
+  id: number;
   receive_id: string;
   receive_date: string;
   invoice_issuer_name: string;
 }
 
-const RetroactiveTaxInvoiceContent = () => {
-  const { allItems: items, updateInvoices } = useStockReceive();
+const RetroactiveTaxInvoiceContent = forwardRef((_props, ref) => {
+  const { allItems: items, fetchItems, updateInvoices } = useStockReceive();
+
+  // 🛡️ EXPOSE SAVE HANDLER TO PARENT
+  useImperativeHandle(ref, () => ({
+    handleSave: async () => {
+      if (!receiveDoc) {
+        Alert.warning('กรุณาเลือกเอกสาร', 'ค้นหาและเลือกเอกสารรับเข้าที่ต้องการบันทึกก่อน');
+        return;
+      }
+      
+      const toUpdate = vehicles.filter(v => v.invoice_no.trim() !== '');
+      if (toUpdate.length === 0) {
+        Alert.warning('ไม่มีข้อมูลใหม่', 'กรุณาระบุเลขที่ใบกำกับภาษีอย่างน้อย 1 รายการ');
+        return;
+      }
+
+      // Check for errors
+      if (vehicles.some(v => v.error)) {
+        Alert.error('ข้อมูลไม่ถูกต้อง', 'กรุณาแก้ไขเลขที่ใบกำกับที่ซ้ำกันก่อนบันทึก');
+        return;
+      }
+
+      try {
+        await updateInvoices(receiveDoc.id.toString(), toUpdate);
+        Alert.success('บันทึกข้อมูลใบกำกับภาษีเรียบร้อย');
+        // Clear state after success
+        setReceiveDoc(null);
+        setVehicles([]);
+        setSearchValue('');
+        fetchItems();
+      } catch (err) {
+        console.error('Update invoices failed', err);
+      }
+    }
+  }));
+
+  // 🔄 Auto-fetch receipts for lookup
+  useEffect(() => {
+    fetchItems();
+  }, [fetchItems]);
   const [mode, setMode] = useState<'add' | 'edit'>('add');
   const [searchType, setSearchType] = useState<'receive_id' | 'chassis_no'>('receive_id');
   const [searchValue, setSearchValue] = useState('');
@@ -32,6 +72,7 @@ const RetroactiveTaxInvoiceContent = () => {
 
   const processFoundItem = (found: StockReceiveItem, currentMode: 'add' | 'edit') => {
     const doc: ReceiveDocument = {
+      id: found.id,
       receive_id: found.receive_id,
       receive_date: found.receive_date,
       invoice_issuer_name: found.creditor_name
@@ -40,7 +81,7 @@ const RetroactiveTaxInvoiceContent = () => {
     let filteredVehicles = found.vehicles;
     if (currentMode === 'add') {
       // If the header itself is missing the invoice number, allow all vehicles in the list to be filled/synced
-      const isHeaderEmpty = !found.invoice_no || !found.invoice_no.trim();
+      const isHeaderEmpty = !found.invoice_no?.trim();
       if (!isHeaderEmpty) {
         filteredVehicles = found.vehicles.filter((v: ReceiveVehicleItem) => !v.tax_invoice_no);
       }
@@ -53,7 +94,7 @@ const RetroactiveTaxInvoiceContent = () => {
     }
 
     setReceiveDoc(doc);
-    setVehicles(filteredVehicles.map((v: ReceiveVehicleItem) => ({
+    setVehicles(filteredVehicles.map((v: ReceiveVehicleItem) => ({ 
       id: v.id,
       chassis_no: v.chassis_no,
       model_name: v.model_desc,
@@ -61,7 +102,7 @@ const RetroactiveTaxInvoiceContent = () => {
       invoice_date: v.tax_invoice_date || v.invoice_date || '',
       invoice_issuer_name: v.invoice_issuer_name || found.creditor_name,
       selected: false,
-      isSold: v.status === 'received' || found.status === 'received'
+      isSold: !!v.contract_no
     })));
     setBatchForm({ invoice_no: '', invoice_date: '', invoice_issuer_name: doc.invoice_issuer_name });
   };
@@ -82,7 +123,7 @@ const RetroactiveTaxInvoiceContent = () => {
       }
       processFoundItem(found, mode);
     } else {
-      const foundItem = items.find(item =>
+      const foundItem = items.find(item => 
         item.vehicles.some(v => v.chassis_no.toUpperCase().includes(searchStr))
       );
 
@@ -129,10 +170,10 @@ const RetroactiveTaxInvoiceContent = () => {
     const trimmedNo = invoiceNo.trim().toUpperCase();
 
     // Check with global items (both header and vehicle level)
-    const isDuplicateInDb = items.some(item =>
+    const isDuplicateInDb = items.some(item => 
       item.receive_id !== receiveDoc?.receive_id && // ไม่เช็คกับบิลตัวเอง
       (
-        (item.invoice_no?.toUpperCase() === trimmedNo) ||
+        (item.invoice_no?.toUpperCase() === trimmedNo) || 
         item.vehicles.some(v => (v.invoice_no || v.tax_invoice_no)?.toUpperCase() === trimmedNo)
       )
     );
@@ -146,7 +187,7 @@ const RetroactiveTaxInvoiceContent = () => {
 
   const handleApplyAll = () => {
     const newInvoiceNo = batchForm.invoice_no.trim();
-    const isDuplicateInDb = newInvoiceNo ? items.some(item =>
+    const isDuplicateInDb = newInvoiceNo ? items.some(item => 
       item.receive_id !== receiveDoc?.receive_id &&
       (
         (item.invoice_no?.toUpperCase() === newInvoiceNo.toUpperCase()) ||
@@ -156,8 +197,8 @@ const RetroactiveTaxInvoiceContent = () => {
 
     setVehicles(prev => prev.map(v => {
       const finalInvoiceNo = newInvoiceNo || v.invoice_no;
-      const errorMsg = (finalInvoiceNo.toUpperCase() === newInvoiceNo.toUpperCase() && isDuplicateInDb)
-        ? 'เลขที่ใบกำกับนี้ใช้แล้ว'
+      const errorMsg = (finalInvoiceNo.toUpperCase() === newInvoiceNo.toUpperCase() && isDuplicateInDb) 
+        ? 'เลขที่ใบกำกับนี้ใช้แล้ว' 
         : undefined;
 
       return {
@@ -172,7 +213,7 @@ const RetroactiveTaxInvoiceContent = () => {
 
   const handleApplySelected = () => {
     const newInvoiceNo = batchForm.invoice_no.trim();
-    const isDuplicateInDb = newInvoiceNo ? items.some(item =>
+    const isDuplicateInDb = newInvoiceNo ? items.some(item => 
       item.receive_id !== receiveDoc?.receive_id &&
       (
         (item.invoice_no?.toUpperCase() === newInvoiceNo.toUpperCase()) ||
@@ -182,10 +223,10 @@ const RetroactiveTaxInvoiceContent = () => {
 
     setVehicles(prev => prev.map(v => {
       if (!v.selected) return v;
-
+      
       const finalInvoiceNo = newInvoiceNo || v.invoice_no;
-      const errorMsg = (finalInvoiceNo.toUpperCase() === newInvoiceNo.toUpperCase() && isDuplicateInDb)
-        ? 'เลขที่ใบกำกับนี้ใช้แล้ว'
+      const errorMsg = (finalInvoiceNo.toUpperCase() === newInvoiceNo.toUpperCase() && isDuplicateInDb) 
+        ? 'เลขที่ใบกำกับนี้ใช้แล้ว' 
         : undefined;
 
       return {
@@ -198,20 +239,7 @@ const RetroactiveTaxInvoiceContent = () => {
     }));
   };
 
-  const handleSave = async () => {
-    if (!receiveDoc) return;
 
-    const result = await Alert.confirm('ยืนยันการบันทึก?', 'ข้อมูลใบกำกับภาษีจะถูกบันทึกลงในระบบ', 'question');
-
-    if (result.isConfirmed) {
-      updateInvoices(receiveDoc.receive_id, vehicles, batchForm);
-      Alert.success('บันทึกสำเร็จ');
-      setReceiveDoc(null);
-      setVehicles([]);
-      setBatchForm({ invoice_no: '', invoice_date: '', invoice_issuer_name: '' });
-      setSearchValue('');
-    }
-  };
 
   const handleTabChange = (newMode: 'add' | 'edit') => {
     if (newMode === mode) return;
@@ -235,16 +263,18 @@ const RetroactiveTaxInvoiceContent = () => {
       <div className="flex items-center gap-2 mb-6 border-b border-gray-200">
         <button
           onClick={() => handleTabChange('add')}
-          className={`flex items-center gap-2 px-6 py-3 text-sm font-semibold transition-all border-b-2 relative -mb-[1px] ${mode === 'add' ? 'text-orange-600 border-orange-500' : 'text-gray-400 border-transparent hover:text-gray-600'
-            }`}
+          className={`flex items-center gap-2 px-6 py-3 text-sm font-semibold transition-all border-b-2 relative -mb-[1px] ${
+            mode === 'add' ? 'text-orange-600 border-orange-500' : 'text-gray-400 border-transparent hover:text-gray-600'
+          }`}
         >
           <TbPlus size={18} />
           เพิ่มใบกำกับใหม่
         </button>
         <button
           onClick={() => handleTabChange('edit')}
-          className={`flex items-center gap-2 px-6 py-3 text-sm font-semibold transition-all border-b-2 relative -mb-[1px] ${mode === 'edit' ? 'text-orange-600 border-orange-500' : 'text-gray-400 border-transparent hover:text-gray-600'
-            }`}
+          className={`flex items-center gap-2 px-6 py-3 text-sm font-semibold transition-all border-b-2 relative -mb-[1px] ${
+            mode === 'edit' ? 'text-orange-600 border-orange-500' : 'text-gray-400 border-transparent hover:text-gray-600'
+          }`}
         >
           <TbEdit size={18} />
           แก้ไขใบกำกับ
@@ -263,10 +293,10 @@ const RetroactiveTaxInvoiceContent = () => {
 
       {receiveDoc && (
         <section className="bg-blue-50/30 border border-blue-100 rounded-2xl p-5">
-          <div className="flex items-center gap-2 mb-4">
-            <TbReceipt className="text-blue-500" />
-            <h4 className="text-sm font-semibold text-blue-900 uppercase tracking-wide">ข้อมูลการรับเข้าที่เลือก</h4>
-          </div>
+           <div className="flex items-center gap-2 mb-4">
+             <TbReceipt className="text-blue-500" />
+             <h4 className="text-sm font-semibold text-blue-900 uppercase tracking-wide">ข้อมูลการรับเข้าที่เลือก</h4>
+           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
               <label className={`${labelCls} text-blue-600`}>
@@ -320,7 +350,6 @@ const RetroactiveTaxInvoiceContent = () => {
           onToggleSelectAll={toggleSelectAll}
           onUpdateField={updateVehicleField}
           onCheckDuplicate={handleCheckDuplicate}
-          onSave={handleSave}
           allSelected={allSelected}
         />
       )}
@@ -339,33 +368,36 @@ const RetroactiveTaxInvoiceContent = () => {
         title={searchType === 'receive_id' ? 'เลือกเอกสารรับเข้า' : 'เลือกจากรายการรถยนต์'}
         data={
           searchType === 'receive_id'
-            ? items
+          ? items
               .filter(item => item.status !== 'cancelled') // กรองใบที่ยกเลิกออก
-              .filter(item => mode === 'edit' || !item.invoice_no || item.vehicles.some(v => !v.tax_invoice_no))
+              .filter(item => mode === 'edit' || !item.invoice_no || item.vehicles.some(v => !v.tax_invoice_no)) 
               .map(item => ({
                 ...item,
-                total_vehicles: item.vehicles.filter(v => !v.invoice_no).length // แสดงจำนวนที่ยังไม่ได้ทำ
+                receive_date: formatDate(item.receive_date),
+                total_vehicles: item.vehicles.length // แสดงจำนวนรถทั้งหมดในบิล
               }))
-            : items.flatMap(item =>
+          : items
+              .filter(item => item.status !== 'cancelled') // กรองใบที่ยกเลิกออก
+              .flatMap(item => 
               item.vehicles
                 .filter(v => mode === 'edit' || !item.invoice_no || !v.tax_invoice_no) // Mode edit/empty-header ให้เห็นทั้งหมด, Mode add ให้เห็นเฉพาะที่ยังไม่ครบ
                 .map(v => ({
                   ...v,
                   receive_id: item.receive_id,
-                  receive_date: item.receive_date,
+                  receive_date: formatDate(item.receive_date), // Format for display
                   creditor_name: item.creditor_name
                 }))
             )
         }
         columns={
-          searchType === 'receive_id'
-            ? [
-              { key: 'receive_id', label: 'เลขที่รับเข้า', width: '150px' },
-              { key: 'receive_date', label: 'วันที่รับเข้า' },
+          searchType === 'receive_id' 
+          ? [
+              { key: 'receive_id', label: 'เลขที่รับเข้า', width: '200px' },
+              { key: 'receive_date', label: 'วันที่รับเข้า', width: '150px' },
               { key: 'creditor_name', label: 'เจ้าหนี้' },
               { key: 'total_vehicles', label: 'จำนวนรถ' }
             ]
-            : [
+          : [
               { key: 'chassis_no', label: 'หมายเลขตัวถัง', width: '200px' },
               { key: 'model_desc', label: 'รุ่นรถ', width: '150px' },
               { key: 'receive_id', label: 'จากเลขที่รับ', width: '150px' },
@@ -376,6 +408,6 @@ const RetroactiveTaxInvoiceContent = () => {
       />
     </div>
   );
-};
+});
 
 export default RetroactiveTaxInvoiceContent;

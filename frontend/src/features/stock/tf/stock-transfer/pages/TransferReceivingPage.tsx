@@ -6,8 +6,9 @@ import { Alert } from '@/utils/sweetalert';
 
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
-import { LookupModal, ScrollToTop, InquiryButton, StickyFormHeader, ActionSpeedDial } from '@/features/stock/components';
-import type { BranchItem, WarehouseItem } from '@/features/stock/types';
+import { LookupModal, ScrollToTop, InquiryButton, StickyFormHeader, ActionSpeedDial } from '@/components';
+import type { BranchItem } from '@/features/parameters/setup-organization/branch/types';
+import type { WarehouseItem } from '@/features/parameters/setup-organization/warehouse/types';
 
 import { useTransferForm } from '../hooks/useTransferForm';
 import { useStockTransfer } from '../hooks/useStockTransfer';

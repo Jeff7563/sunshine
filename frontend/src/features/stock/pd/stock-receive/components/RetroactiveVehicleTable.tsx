@@ -89,7 +89,7 @@ const RetroactiveVehicleTable = ({
                   <input
                     value={v.invoice_no}
                     onChange={(e) => onUpdateField(v.id, 'invoice_no', e.target.value)}
-                    onBlur={() => onCheckDuplicate && onCheckDuplicate(v.id, v.invoice_no)}
+                    onBlur={() => onCheckDuplicate?.(v.id, v.invoice_no)}
                     className={`w-full rounded-xl border ${v.error ? 'border-red-300 bg-red-50 focus:border-red-500 focus:ring-red-500/10' : 'border-gray-100 bg-white focus:border-orange-500 focus:ring-orange-500/10'} px-4 py-2.5 text-sm font-semibold text-gray-900 outline-none transition-all shadow-sm disabled:bg-gray-50/50 disabled:text-gray-400 disabled:cursor-not-allowed`}
                     placeholder="ระบุเลขที่..."
                     disabled={v.isSold}

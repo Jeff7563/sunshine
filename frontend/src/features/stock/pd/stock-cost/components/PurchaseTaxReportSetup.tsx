@@ -66,8 +66,9 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
-              <label className={labelClass}>เริ่มต้นตั้งแต่วันที่</label>
+              <label className={labelClass} htmlFor="date_from">เริ่มต้นตั้งแต่วันที่</label>
               <input 
+                id="date_from"
                 type="date" 
                 value={filter.date_from} 
                 onChange={e => setFilter(p => ({ ...p, date_from: e.target.value }))}
@@ -75,8 +76,9 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
               />
             </div>
             <div>
-              <label className={labelClass}>จนถึงวันที่</label>
+              <label className={labelClass} htmlFor="date_to">จนถึงวันที่</label>
               <input 
+                id="date_to"
                 type="date" 
                 value={filter.date_to} 
                 onChange={e => setFilter(p => ({ ...p, date_to: e.target.value }))}
@@ -96,8 +98,9 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
-              <label className={labelClass}>สาขา</label>
+              <label className={labelClass} htmlFor="branch_id">สาขา</label>
               <select 
+                id="branch_id"
                 value={filter.branch_id}
                 onChange={e => setFilter(p => ({ ...p, branch_id: Number(e.target.value) }))}
                 className={inputClass}
@@ -109,8 +112,9 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
               </select>
             </div>
             <div>
-              <label className={labelClass}>ผู้จำหน่าย</label>
+              <label className={labelClass} htmlFor="creditor_code">ผู้จำหน่าย</label>
               <select 
+                id="creditor_code"
                 value={filter.creditor_code}
                 onChange={e => setFilter(p => ({ ...p, creditor_code: e.target.value }))}
                 className={inputClass}
@@ -135,8 +139,9 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
-            <label className={labelClass}>เรียงลำดับตาม</label>
+            <label className={labelClass} htmlFor="sort_by">เรียงลำดับตาม</label>
             <select 
+              id="sort_by"
               value={filter.sort_by}
               onChange={e => setFilter(p => ({ ...p, sort_by: e.target.value as PurchaseTaxReportFilter['sort_by'] }))}
               className={inputClass}
@@ -148,8 +153,9 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
             </select>
           </div>
           <div>
-            <label className={labelClass}>ประเภทรายงาน</label>
+            <label className={labelClass} htmlFor="report_type">ประเภทรายงาน</label>
             <select 
+              id="report_type"
               value={filter.report_type}
               onChange={e => setFilter(p => ({ ...p, report_type: e.target.value as PurchaseTaxReportFilter['report_type'] }))}
               className={inputClass}
@@ -160,8 +166,9 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
             </select>
           </div>
           <div>
-            <label className={labelClass}>ลักษณะภาษี</label>
+            <label className={labelClass} htmlFor="tax_type">ลักษณะภาษี</label>
             <select 
+              id="tax_type"
               value={filter.tax_type}
               onChange={e => setFilter(p => ({ ...p, tax_type: e.target.value as PurchaseTaxReportFilter['tax_type'] }))}
               className={inputClass}

@@ -1,17 +1,17 @@
-﻿import { useState, useMemo, useEffect } from 'react';
+import { useState, useMemo, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
 import { TbCurrencyBaht, TbReceiptTax, TbArrowLeft, TbFileDescription } from 'react-icons/tb';
 import {
-  LookupModal,
   ScrollToTop,
   StickyFormHeader,
   InquiryButton,
   PageHeader,
   ActionSpeedDial,
   VoidModal,
-  VoidInformationBanner
+  VoidInformationBanner,
+  DateFilterValue
 } from '../../../components';
 import { useStockCostForm } from '../hooks/useStockCostForm';
 import CostInformationForm from '../components/CostInformationForm';
@@ -21,7 +21,6 @@ import PurchaseTaxReportSetup from '../components/PurchaseTaxReportSetup';
 import PurchaseTaxReportView from '../components/PurchaseTaxReportView';
 import CostDashboard from '../components/CostDashboard';
 import type { PurchaseTaxReportFilter } from '../types';
-import type { Account } from '@/features/auth/types';
 import type { BranchItem } from '../../../types';
 
 const formatMetaDate = (dateStr?: string) => {
@@ -34,14 +33,14 @@ const formatMetaDate = (dateStr?: string) => {
 
 const StockCostPage = () => {
   const auth = useAuth();
-  const account = auth?.account as Account | null;
-  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'เนเธญเธ”เธกเธดเธเธฃเธฐเธเธ';
+  const account = auth?.account;
+  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
 
   const {
     items, formData, setFormData, vehicleList, setVehicleList,
     branches, uiEmployees, isFormOpen, setIsFormOpen,
     activeTab, setActiveTab, modals, setModalOpen, editingId,
-    handleEdit, handleDelete, requestCancel, handleSave, resetForm,
+    handleEdit, requestCancel, handleSave, resetForm,
     handleLookupReceive, creditorOptions, receiveItems, dueDate,
     amountBeforeTaxValue, vatAmountValue, totalAmountIncTaxValue,
   } = useStockCostForm();
@@ -51,7 +50,7 @@ const StockCostPage = () => {
   const handleNew = (isQuickAction = false) => {
     const reset = () => { resetForm(); setActiveTab('cost'); setIsFormOpen(true); setReportView(false); setReportFilters(null); };
     if (isQuickAction) { reset(); return; }
-    Alert.confirm('เน€เธฃเธดเนเธกเธฃเธฒเธขเธเธฒเธฃเนเธซเธกเน?', 'เธเนเธญเธกเธนเธฅเธ—เธตเนเธเธดเธกเธเนเธเนเธฒเธเนเธงเนเธเธฐเธ–เธนเธเธฅเนเธฒเธเธ—เธฑเนเธเธซเธกเธ”').then(r => { if (r.isConfirmed) reset(); });
+    Alert.confirm('เริ่มรายการใหม่?', 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด').then(r => { if (r.isConfirmed) reset(); });
   };
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -60,7 +59,8 @@ const StockCostPage = () => {
   const [reportFilters, setReportFilters] = useState<PurchaseTaxReportFilter | null>(null);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-
+  const [dateFilterVal, setDateFilterVal] = useState<DateFilterValue>({ mode: 'all' });
+  
   const [itemToVoid, setItemToVoid] = useState<number | null>(null);
 
   const handleOpenVoidModal = (id: number) => {
@@ -73,17 +73,34 @@ const StockCostPage = () => {
       requestCancel(itemToVoid, reason);
       setModalOpen('void', false);
       setItemToVoid(null);
-      Alert.success('เธขเธเน€เธฅเธดเธเธฃเธฒเธขเธเธฒเธฃเธชเธณเน€เธฃเนเธ');
+      Alert.success('ยกเลิกรายการสำเร็จ');
     }
   };
 
+  const checkDateMatch = (rDate: string, filter: DateFilterValue) => {
+    if (filter.mode === 'all') return true;
+    if (filter.mode === 'range') return (!filter.from || rDate >= filter.from) && (!filter.to || rDate <= filter.to);
+    if (filter.mode === 'lt') return (!filter.value || rDate < filter.value);
+    if (filter.mode === 'gt') return (!filter.value || rDate > filter.value);
+    return true;
+  };
+
   const filteredItems = useMemo(() => items.filter(item => {
-    const matchesSearch = item.cost_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.receive_ref_no.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.creditor_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-      item.tax_invoice_no?.toLowerCase().includes(searchTerm.toLowerCase());
-    return matchesSearch && (statusFilter === 'all' || item.status === statusFilter);
-  }), [items, searchTerm, statusFilter]);
+    const sTerm = searchTerm.toLowerCase();
+    const matchesSearch = item.cost_code.toLowerCase().includes(sTerm) ||
+      item.receive_ref_no.toLowerCase().includes(sTerm) ||
+      item.creditor_name.toLowerCase().includes(sTerm) ||
+      item.tax_invoice_no?.toLowerCase().includes(sTerm);
+      
+    const matchesStatus = statusFilter === 'all' || item.status === statusFilter;
+    
+    let matchesDate = true;
+    if (dateFilterVal.mode !== 'all' && item.record_date) {
+      matchesDate = checkDateMatch(item.record_date.split('T')[0] ?? '', dateFilterVal);
+    }
+
+    return matchesSearch && matchesStatus && matchesDate;
+  }), [items, searchTerm, statusFilter, dateFilterVal]);
 
   const paginatedItems = filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
@@ -98,12 +115,21 @@ const StockCostPage = () => {
 
   useEffect(() => {
     const handleNavClick = () => { setIsFormOpen(false); setReportView(false); setReportFilters(null); };
-    window.addEventListener('pathname-click', handleNavClick);
-    return () => window.removeEventListener('pathname-click', handleNavClick);
+    globalThis.addEventListener('pathname-click', handleNavClick);
+    return () => globalThis.removeEventListener('pathname-click', handleNavClick);
   }, [setIsFormOpen]);
 
-  const isCancelled = formData.status === 'cancelled';
-  const viewMode = (reportFilters && reportView) ? 'report_view' : (reportFilters && !reportView ? 'report_setup' : (isFormOpen ? 'cost' : 'dashboard'));
+  const savedItem = editingId ? items.find(i => i.id === editingId) : null;
+  const isCancelled = savedItem ? savedItem.status === 'cancelled' : false;
+  
+  let viewMode = 'dashboard';
+  if (reportFilters && reportView) viewMode = 'report_view';
+  else if (reportFilters && !reportView) viewMode = 'report_setup';
+  else if (isFormOpen) viewMode = 'cost';
+
+  const handleVehicleCostChange = (id: any, val: any) => {
+    setVehicleList(prev => prev.map(v => v.id === id ? { ...v, cost_price: val } : v));
+  };
 
   const renderContent = () => {
     switch (viewMode) {
@@ -111,29 +137,29 @@ const StockCostPage = () => {
         return (
           <div className="flex flex-col h-full bg-white">
             <StickyFormHeader
-              title="เธเธฑเธเธ—เธถเธเธ•เนเธเธ—เธธเธเธกเธญเน€เธ•เธญเธฃเนเนเธเธเน" icon={TbCurrencyBaht}
+              title="บันทึกต้นทุนมอเตอร์ไซค์" icon={TbCurrencyBaht}
               breadcrumbs={[{ label: 'Stock' }, { label: 'Cost' }, { label: 'Form', active: true }]}
-              onBack={() => { resetForm(); setIsFormOpen(false); }}
-              onSave={isCancelled ? undefined : handleSave}
-              onExit={() => setIsFormOpen(false)}
+              onBack={() => { resetForm(); setIsFormOpen(false); }} 
+              onSave={isCancelled ? () => {} : handleSave}
+              onExit={() => setIsFormOpen(false)} 
               onNew={() => handleNew(false)}
               onVoid={(!editingId || isCancelled) ? undefined : () => handleOpenVoidModal(editingId)}
               recorderName={formData.created_by || userName || '-'}
               recordDate={formatMetaDate(formData.created_date) || '-'}
-              docNo={formData.cost_code || '--'} docLabel="Cost ID" saveLabel="เธเธฑเธเธ—เธถเธเธเนเธญเธกเธนเธฅ"
+              docNo={formData.cost_code || '--'} docLabel="Cost ID" saveLabel="บันทึกข้อมูล"
               leftActions={
-                <InquiryButton title="เธชเธญเธเธ–เธฒเธกเน€เธญเธเธชเธฒเธฃเธ•เนเธเธ—เธธเธ"
-                  columns={[{ key: 'cost_code', label: 'เน€เธฅเธเธ—เธตเนเธ•เนเธเธ—เธธเธ' }, { key: 'receive_ref_no', label: 'เน€เธฅเธเนเธเธฃเธฑเธ' }, { key: 'creditor_name', label: 'เธเธนเนเธเธณเธซเธเนเธฒเธข' }]}
+                <InquiryButton title="สอบถามเอกสารต้นทุน"
+                  columns={[{ key: 'cost_code', label: 'เลขที่ต้นทุน' }, { key: 'receive_ref_no', label: 'เลขใบรับ' }, { key: 'creditor_name', label: 'ผู้จำหน่าย' }]}
                   data={items} onSelect={handleEdit} />
               }
             />
             <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
               <button type="button" onClick={() => setActiveTab('cost')} className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'cost' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
-                <div className="flex items-center gap-2"><TbCurrencyBaht size={18} /> เธเนเธญเธกเธนเธฅเธ•เนเธเธ—เธธเธเธซเธฅเธฑเธ</div>
+                <div className="flex items-center gap-2"><TbCurrencyBaht size={18} /> ข้อมูลต้นทุนหลัก</div>
               </button>
               <button type="button" onClick={() => setActiveTab('vehicles')} className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'vehicles' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
                 <div className="flex items-center gap-2">
-                  <TbFileDescription size={18} /> เธฃเธฒเธขเธเธฒเธฃเน€เธฅเธเธ–เธฑเธเธฃเธ–
+                  <TbFileDescription size={18} /> รายการเลขถังรถ
                   {vehicleList.length > 0 && <span className="bg-gray-100 text-gray-500 rounded text-[10px] px-1.5 py-0.5 ml-1">{vehicleList.length}</span>}
                 </div>
               </button>
@@ -145,13 +171,13 @@ const StockCostPage = () => {
               </div>
             </div>
             <div className="flex-1 min-h-0 bg-transparent p-8">
-              {isCancelled && (
-                <VoidInformationBanner
-                  reason={formData.cancel_reason}
-                  cancelledBy={formData.cancelled_by || 'System'}
-                  createdDate={formData.cancelled_date}
-                />
-              )}
+        {isCancelled && savedItem && (
+          <VoidInformationBanner 
+            reason={savedItem.cancel_reason || formData.cancel_reason} 
+            cancelledBy={savedItem.cancelled_by || formData.cancelled_by || 'System'} 
+            recordDate={savedItem.cancelled_date || formData.cancelled_date} 
+          />
+        )}
 
               {activeTab === 'cost' ? (
                 <CostInformationForm formData={formData} setFormData={setFormData} branches={branches} uiEmployees={uiEmployees}
@@ -160,7 +186,7 @@ const StockCostPage = () => {
                   dueDate={dueDate as string} editingId={editingId} userName={userName} isReadOnly={isCancelled} />
               ) : (
                 <CostVehicleForm vehicleList={vehicleList} vatRate={formData.vat_rate} isReadOnly={isCancelled}
-                  handleVehicleCostChange={(id, val) => setVehicleList(prev => prev.map(v => v.id === id ? { ...v, cost_price: val } : v))}
+                  handleVehicleCostChange={handleVehicleCostChange}
                   amountBeforeTaxValue={amountBeforeTaxValue} vatAmountValue={vatAmountValue} totalAmountIncTaxValue={totalAmountIncTaxValue} />
               )}
             </div>
@@ -171,7 +197,7 @@ const StockCostPage = () => {
         return (
           <PurchaseTaxReportView
             filters={reportFilters!} onBack={() => { setReportView(false); setReportFilters(null); }}
-            branchName={branches.find(b => b.id === reportFilters?.branch_id)?.branch_name || 'เธ—เธธเธเธชเธฒเธเธฒ'}
+            branchName={branches.find((b: BranchItem) => b.branch_id === reportFilters?.branch_id)?.branch_name || 'ทุกสาขา'}
             data={items.filter(item => {
               if (!reportFilters) return false;
               const itemDate = item.tax_invoice_date || item.record_date;
@@ -189,7 +215,7 @@ const StockCostPage = () => {
             <div className="bg-white px-8 py-5 border-b border-gray-100 flex items-center justify-between">
               <div className="flex items-center gap-4">
                 <button onClick={() => { setReportFilters(null); setReportView(false); }} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all"><TbArrowLeft size={16} /></button>
-                <PageHeader icon={TbReceiptTax} title="เธ•เธฑเนเธเธเนเธฒเธฃเธฒเธขเธเธฒเธเธ เธฒเธฉเธตเธเธทเนเธญ" breadcrumbs={[{ label: 'Cost' }, { label: 'Report Set up' }]} />
+                <PageHeader icon={TbReceiptTax} title="ตั้งค่ารายงานภาษีซื้อ" breadcrumbs={[{ label: 'Cost' }, { label: 'Report Set up' }]} />
               </div>
             </div>
             <div className="p-8">
@@ -206,6 +232,7 @@ const StockCostPage = () => {
             items={items} filteredItems={filteredItems} paginatedItems={paginatedItems}
             branches={branches} searchTerm={searchTerm} setSearchTerm={setSearchTerm}
             statusFilter={statusFilter} setStatusFilter={setStatusFilter}
+            dateFilterVal={dateFilterVal} setDateFilterVal={setDateFilterVal}
             currentPage={currentPage} setCurrentPage={setCurrentPage}
             pageSize={pageSize} setPageSize={setPageSize}
             onNew={() => handleNew(true)} onEdit={handleEdit}
@@ -220,7 +247,7 @@ const StockCostPage = () => {
       {renderContent()}
       <CostLookupModals
         branchModalOpen={modals.branch} onCloseBranch={() => setModalOpen('branch', false)}
-        activeBranches={branches.filter(b => b.is_active)} onSelectBranch={(b: any) => { setFormData(p => ({ ...p, branch_id: Number(b.branch_id) })); setModalOpen('branch', false); }}
+        activeBranches={branches.filter((b: BranchItem) => b.is_active)} onSelectBranch={(b: any) => { setFormData(p => ({ ...p, branch_id: Number(b.branch_id) })); setModalOpen('branch', false); }}
         employeeModalOpen={modals.employee} onCloseEmployee={() => setModalOpen('employee', false)}
         uiEmployees={uiEmployees} onSelectEmployee={(row: any) => { setFormData(p => ({ ...p, receiver_id: row.employee_code })); setModalOpen('employee', false); }}
         creditorModalOpen={modals.creditor} onCloseCreditor={() => setModalOpen('creditor', false)}
@@ -232,14 +259,14 @@ const StockCostPage = () => {
         open={modals.void}
         onClose={() => setModalOpen('void', false)}
         onConfirm={handleConfirmVoid}
-        title="เธขเธเน€เธฅเธดเธเธเธฑเธเธ—เธถเธเธ•เนเธเธ—เธธเธ"
+        title="ยกเลิกบันทึกต้นทุน"
         docNo={items.find(i => i.id === itemToVoid)?.cost_code || '--'}
-        docType="เนเธเธเธฑเธเธ—เธถเธเธ•เนเธเธ—เธธเธเธกเธญเน€เธ•เธญเธฃเนเนเธเธเน"
+        docType="ใบบันทึกต้นทุนมอเตอร์ไซค์"
         requestedBy={userName}
         voidDate={new Date().toLocaleDateString('th-TH')}
       />
       <ScrollToTop />
-      <ActionSpeedDial actions={['receipt']} onAction={action => { if (action === 'receipt') Alert.info('เธเธณเธฅเธฑเธเน€เธ•เธฃเธตเธขเธกเนเธเธฃเธฑเธเธชเธดเธเธเนเธฒ...', 'เธฃเธฐเธเธเธเธณเธฅเธฑเธเธเธฃเธฐเธกเธงเธฅเธเธฅเน€เธญเธเธชเธฒเธฃเน€เธเธทเนเธญเธ”เธฒเธงเธเนเนเธซเธฅเธ”'); }} />
+      <ActionSpeedDial actions={['receipt']} onAction={action => { if (action === 'receipt') Alert.info('กำลังเตรียมใบรับสินค้า...', 'ระบบกำลังประมวลผลเอกสารเพื่อดาวน์โหลด'); }} />
     </div>
   );
 };

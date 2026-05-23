@@ -1,14 +1,18 @@
-/**
- * FeatureCard — Navigation/Menu card สำหรับหน้าเลือก Feature
- * McLaren 70/20/5/5:
- *
- *   accent  → bg-orange-50 + border-orange-100  (20% orange — highlight)
- *   default → bg-white     + border-gray-200     (70% white  — ทั่วไป)
- *
- * Usage:
- *   <FeatureCard icon={TbHome} title="บันทึกรับรถ" description="..." onClick={...} />
- *   <FeatureCard variant="default" icon={TbFile} title="รายงาน" onClick={...} />
- */
+//// Feature Card Component
+//// ใช้สำหรับแสดงเมนูฟีเจอร์หรือ card action ในหน้า Dashboard
+//// รองรับ:
+//// - แสดง icon, title และ description
+//// - รองรับหลายรูปแบบสี (accent / default)
+//// - รองรับ badge เช่น NEW หรือ HOT
+//// - รองรับการกดคลิก (onClick)
+//// - รองรับ disabled state
+//// - hover animation และ transition effect
+////
+//// เหมาะสำหรับ:
+//// - เมนู Dashboard
+//// - Shortcut Feature
+//// - Action Card
+//// - Quick Access Menu
 
 import React from 'react';
 import { IconType } from 'react-icons';

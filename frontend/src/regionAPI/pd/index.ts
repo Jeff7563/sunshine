@@ -1,3 +1,19 @@
+// RegionAPI: Module exports
+// File: pd\index.ts
+// Purpose: Re-export API, hooks, and types for convenient imports.
+
 import { API_URL, getHeaders, parseError, requestJson } from '../shared';
 
 export { API_URL, getHeaders, parseError, requestJson as pdRequest };
+export * from './pd_shared';
+export * from './pd_product_brand';
+export * from './pd_product_type';
+export * from './pd_product_model';
+export * from './pd_product_submodel';
+export * from './pd_product_design_style';
+export * from './pd_product_color';
+export * from './pd_product_size';
+export * from './pd_product_grade';
+export * from './pd_product_condition';
+export * from './pd_product_status';
+export * from './pd_product_price';

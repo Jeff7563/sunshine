@@ -351,21 +351,21 @@ const PaymentItemSetup = () => {
 
   const headerActions = (
     <>
-      {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
-      )}
       <SearchFilter
         value={searchTerm}
         onChange={setSearchTerm}
         placeholder="ค้นหารหัสกลุ่ม, ชื่อกลุ่ม..."
       />
+      {!showForm && editingId === null && (
+        <AddDataButton onClick={() => setShowForm(true)} />
+      )}
     </>
   );
 
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="ชำระค่า"
+        title="ชำระเงินค่า"
         subtitle="กำหนดค่าต่างๆ ที่เกี่ยวข้องกับรายการชำระเงิน"
         icon={FaMoneyBillTransfer}
       />

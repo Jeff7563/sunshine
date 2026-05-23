@@ -1,3 +1,7 @@
+// RegionAPI: Module exports
+// File: auth\index.ts
+// Purpose: Re-export API, hooks, and types for convenient imports.
+
 import { requestJson } from '../shared';
 import type {
   Account,
@@ -67,7 +71,6 @@ const toAccount = (payload: BackendProfileResponse | null | undefined): Account 
     department: payload.department ?? null,
     department_key: payload.department_key ?? undefined,
     role_codes: Array.isArray(payload.role_codes) ? payload.role_codes : [],
-    modules: payload.modules,
   };
 };
 

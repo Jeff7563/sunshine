@@ -1,3 +1,12 @@
+
+//// Floating Action Menu (Speed Dial)
+//// ใช้สำหรับแสดงปุ่มเมนูลอยมุมจอ
+//// เมื่อกดปุ่มหลัก จะเปิดเมนู action ต่าง ๆ เช่น
+//// - สร้างรายการใหม่
+//// - นำเข้าข้อมูล
+//// - ปุ่ม action แบบ dynamic ตามที่ส่งเข้ามา
+//// รองรับ animation, backdrop blur และคลิกนอกเมนูเพื่อปิด
+
 import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { 

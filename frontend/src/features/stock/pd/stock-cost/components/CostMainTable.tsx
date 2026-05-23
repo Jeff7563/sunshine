@@ -5,10 +5,8 @@ import { Alert } from '@/utils/sweetalert';
 import type { StockCostItem, CostVehicleItem } from '../types';
 
 interface CostMainTableProps {
-  items: StockCostItem[];
   paginatedItems: StockCostItem[];
   onEdit: (item: StockCostItem) => void;
-  onDelete: (id: number) => void;
   onCancelRequest: (id: number, reason: string) => void;
   statusBadge: (status: string) => React.ReactNode;
   currentPage: number;

@@ -1,20 +1,23 @@
+// RegionAPI: Shared module
+// File: shared\axios.ts
+// Purpose: Common helper utilities for API communication and typed responses.
+
 import axios from 'axios';
-import { getStoredToken } from '../../utils';
 import { logger } from '../../utils/logger';
-import { API_URL } from './config';
+import { API_URL, getHeaders } from './config';
 
 const http = axios.create({
   baseURL: API_URL,
   headers: {
+    Accept: 'application/json',
     'Content-Type': 'application/json',
   },
 });
 
 http.interceptors.request.use(
   (config) => {
-    const token = getStoredToken();
-    if (token && config.headers) {
-      config.headers.Authorization = `Bearer ${token}`;
+    if (config.headers) {
+      Object.assign(config.headers, getHeaders());
     }
 
     return config;
@@ -25,11 +28,12 @@ http.interceptors.request.use(
 http.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response && error.response.status === 401) {
-      console.warn('401 Unauthorized detected, but redirect is disabled for testing.');
-    }
-
-    const message = error.response?.data?.error || error.message || 'Something went wrong';
+    const responseData = error.response?.data;
+    const message =
+      responseData?.error
+      || responseData?.message
+      || error.message
+      || 'Something went wrong';
     const normalizedError = new Error(message) as Error & {
       status?: number;
       response?: unknown;

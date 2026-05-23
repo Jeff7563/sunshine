@@ -1,3 +1,7 @@
+// RegionAPI: Type definitions
+// File: ctm\ctm_grade\types.ts
+// Purpose: Define request/response contracts and frontend data models for this module.
+
 export interface CtmGradeRecord {
   id: number;
   code: string;

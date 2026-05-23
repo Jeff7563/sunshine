@@ -1,3 +1,7 @@
+//// Search Bar Component
+//// ช่องค้นหาพร้อมไอคอนค้นหา สำหรับใช้กรองหรือค้นหาข้อมูลภายในหน้าเว็บ
+//// เช่น ตารางข้อมูล รายการสินค้า หรือข้อมูลต่าง ๆ
+
 import { FaMagnifyingGlass } from 'react-icons/fa6';
 
 interface SearchBarProps {

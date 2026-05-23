@@ -1,4 +1,4 @@
-﻿import { useState, useCallback, useEffect } from 'react';
+import { useState, useCallback, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { RecallHistoryItem } from '../types';
@@ -6,101 +6,179 @@ import { stockRecallApi } from '../services/recallApi';
 import { createAuditEntry } from '../../../utils/auditLogger';
 
 /**
- * ๐ฃ USE STOCK RECALL HOOK
- * Hook เธชเธณเธซเธฃเธฑเธเธเธฑเธ”เธเธฒเธฃเธเนเธญเธกเธนเธฅเธเธฒเธฃเน€เธฃเธตเธขเธเน€เธเนเธเธฃเธ–เน€เธเนเธฒ HQ (Recall)
+ * 🎣 USE STOCK RECALL HOOK
+ * Hook สำหรับจัดการข้อมูลการเรียกเก็บรถเข้า HQ (Recall) เชื่อมต่อผ่าน API Service
  */
 export const useStockRecall = () => {
-  const [items, setItems] = useLocalStorage<RecallHistoryItem[]>(RECALL_STORAGE_KEY, MOCK_RECALL_HISTORY);
+  const [items, setItems] = useState<RecallHistoryItem[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
+  // ดึงข้อมูล User จาก Auth มาใช้ทำ Audit Log
+  const auth = useAuth();
+  const { account } = auth || {};
+  const currentUserName = account ? `${account.acc_fname} ${account.acc_lname}` : 'System User';
+
+  /**
+   * 📡 ดึงข้อมูลจาก API
+   */
+  const fetchItems = useCallback(async () => {
+    setLoading(true);
+    setError(null);
+    try {
+      const data = await stockRecallApi.getAll();
+      setItems(data);
+    } catch (err: any) {
+      setError(err.message || 'ไม่สามารถโหลดข้อมูลได้');
+    } finally {
+      setLoading(false);
+    }
+  }, []);
+
+  // โหลดข้อมูลอัตโนมัติเมื่อ Mount
+  useEffect(() => {
+    fetchItems();
+  }, [fetchItems]);
+
   const clearError = useCallback(() => setError(null), []);
 
+  /**
+   * ➕ เพิ่มรายการเรียกเก็บใหม่
+   */
   const addItem = useCallback(async (item: Omit<RecallHistoryItem, 'id'>) => {
     setLoading(true);
     setError(null);
     try {
-      await new Promise(resolve => setTimeout(resolve, 800));
-      const newItem = { ...item, id: Date.now() };
+      const newItem = await stockRecallApi.create(item);
+      
+      // 📝 AUDIT LOG: บันทึกการสร้างรายการใหม่
+      const auditLog = createAuditEntry({
+        action_type: 'CREATE',
+        module_name: 'stock-recall',
+        ref_no: newItem.recall_no,
+        performed_by: currentUserName,
+        reason: 'สร้างรายการเรียกเก็บรถใหม่',
+        changes: []
+      });
+      console.log('[AUDIT CREATE]:', auditLog);
+
       setItems(prev => [newItem, ...prev]);
-      Alert.success('เธชเธฃเนเธฒเธเธฃเธฒเธขเธเธฒเธฃเน€เธฃเธตเธขเธเธเธทเธเธชเธณเน€เธฃเนเธ');
+      Alert.success('สร้างรายการเรียกคืนสำเร็จ');
       return newItem;
-    } catch (err) {
-      setError('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธเธฑเธเธ—เธถเธเนเธ”เน');
-      Alert.error('เธเนเธญเธเธดเธ”เธเธฅเธฒเธ”', 'เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธเธฑเธเธ—เธถเธเธฃเธฒเธขเธเธฒเธฃเน€เธฃเธตเธขเธเธเธทเธเนเธ”เน');
+    } catch (err: any) {
+      setError(err.message || 'ไม่สามารถบันทึกได้');
+      Alert.error('ข้อผิดพลาด', 'ไม่สามารถบันทึกรายการเรียกคืนได้');
       throw err;
     } finally {
       setLoading(false);
     }
-  }, [setItems]);
+  }, []);
 
-  const updateItem = useCallback(async (id: number, data: Partial<RecallHistoryItem>) => {
+  /**
+   * 📝 อัปเดตข้อมูล
+   */
+  const updateItem = useCallback(async (id: number | string, data: Partial<RecallHistoryItem>) => {
     setLoading(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 600));
-      setItems(prev => prev.map(item => item.id === id ? { ...item, ...data } : item));
-      Alert.success('เนเธเนเนเธเธเนเธญเธกเธนเธฅเธชเธณเน€เธฃเนเธ');
-    } catch (err) {
-      Alert.error('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เนเธเนเนเธเนเธ”เน');
+      const updated = await stockRecallApi.update(id, data);
+
+      // 📝 AUDIT LOG: บันทึกการแก้ไขข้อมูล
+      const auditLog = createAuditEntry({
+        action_type: 'UPDATE',
+        module_name: 'stock-recall',
+        ref_no: updated.recall_no,
+        performed_by: currentUserName,
+        reason: 'แก้ไขข้อมูลรายการเรียกเก็บรถ',
+        changes: [] // ในอนาคตสามารถใช้ trackChanges() มาใส่ตรงนี้ได้
+      });
+      console.log('[AUDIT UPDATE]:', auditLog);
+
+      setItems(prev => prev.map(item => item.id === id ? { ...item, ...updated } : item));
+      Alert.success('แก้ไขข้อมูลสำเร็จ');
+    } catch (err: any) {
+      Alert.error('ไม่สามารถแก้ไขได้', err.message);
     } finally {
       setLoading(false);
     }
-  }, [setItems]);
+  }, []);
 
-  const deleteItem = useCallback(async (id: number) => {
+  /**
+   * 🗑️ ลบรายการ
+   */
+  const deleteItem = useCallback(async (id: number | string) => {
     setLoading(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 500));
+      await stockRecallApi.delete(id);
       setItems(prev => prev.filter(item => item.id !== id));
-      Alert.success('เธฅเธเธฃเธฒเธขเธเธฒเธฃเธชเธณเน€เธฃเนเธ');
-    } catch (err) {
-      Alert.error('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธฅเธเนเธ”เน');
+      Alert.success('ลบรายการสำเร็จ');
+    } catch (err: any) {
+      Alert.error('ไม่สามารถลบได้', err.message);
     } finally {
       setLoading(false);
     }
-  }, [setItems]);
+  }, []);
 
+  /**
+   * 🚫 ยกเลิกรายการ (Cancel Request)
+   */
   const requestCancel = useCallback(async (recallNo: string, reason: string, cancelledBy: string) => {
     setLoading(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 700));
-      setItems(prev => prev.map(item => 
-        item.recall_no === recallNo 
-          ? { 
-              ...item, 
-              status: 'cancelled' as const, 
-              remark: reason, 
-              cancelled_by: cancelledBy, 
-              cancelled_date: new Date().toISOString() 
-            } 
-          : item
-      ));
-      Alert.success('เธขเธเน€เธฅเธดเธเธฃเธฒเธขเธเธฒเธฃเน€เธฃเธตเธขเธเธเธทเธเน€เธฃเธตเธขเธเธฃเนเธญเธข');
-    } catch (err) {
-      Alert.error('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธขเธเน€เธฅเธดเธเนเธ”เน');
+      const target = items.find(i => i.recall_no === recallNo);
+      if (!target) throw new Error('ไม่พบรายการที่ต้องการยกเลิก');
+
+      const updated = await stockRecallApi.update(target.id, {
+        status: 'cancelled',
+        remark: reason,
+        cancelled_by: cancelledBy,
+        cancelled_date: new Date().toISOString()
+      });
+
+      // 📝 AUDIT LOG: บันทึกการยกเลิกรายการ (สำคัญมาก)
+      const auditLog = createAuditEntry({
+        action_type: 'CANCEL',
+        module_name: 'stock-recall',
+        ref_no: recallNo,
+        performed_by: currentUserName,
+        reason: reason,
+        changes: [{ field_name: 'status', field_label: 'สถานะ', old_value: 'pending', new_value: 'cancelled' }]
+      });
+      console.log('[AUDIT CANCEL]:', auditLog);
+
+      setItems(prev => prev.map(item => item.id === target.id ? { ...item, ...updated } : item));
+      Alert.success('ยกเลิกรายการเรียกคืนเรียบร้อย');
+    } catch (err: any) {
+      Alert.error('ไม่สามารถยกเลิกได้', err.message);
     } finally {
       setLoading(false);
     }
-  }, [setItems]);
+  }, [items]);
 
   const clearHistory = useCallback(async () => {
-    setLoading(true);
-    try {
-      await new Promise(resolve => setTimeout(resolve, 1000));
-      setItems([]);
-      Alert.success('เธฅเนเธฒเธเธเธฃเธฐเธงเธฑเธ•เธดเน€เธฃเธตเธขเธเธฃเนเธญเธข');
-    } catch (err) {
-      Alert.error('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธฅเนเธฒเธเธเนเธญเธกเธนเธฅเนเธ”เน');
-    } finally {
-      setLoading(false);
+    const result = await Alert.confirm(
+      'ล้างระบบสต็อกทั้งหมด?', 
+      '⚠️ ข้อมูลรถและการทำรายการทั้งหมดในระบบ (รับเข้า, โอนย้าย, ต้นทุน, ซ่อม, เรียกคืน) จะถูกลบออกจากระบบอย่างถาวร ยกเว้นข้อมูลคลังและสาขา'
+    );
+    if (result.isConfirmed) {
+      setLoading(true);
+      try {
+        await stockRecallApi.clearAll();
+        setItems([]);
+        Alert.success('ล้างประวัติทั้งหมดเรียบร้อยแล้ว');
+      } catch (err: any) {
+        Alert.error('ไม่สามารถล้างข้อมูลได้', err.message);
+      } finally {
+        setLoading(false);
+      }
     }
-  }, [setItems]);
+  }, []);
 
   return {
     items,
     loading,
     error,
     clearError,
+    fetchItems,
     addItem,
     updateItem,
     deleteItem,

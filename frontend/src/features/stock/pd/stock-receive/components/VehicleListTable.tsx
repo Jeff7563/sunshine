@@ -7,9 +7,24 @@ type Props = {
   editingVehicleId: number | null;
   onEditVehicle: (vehicle: ReceiveVehicleItem) => void;
   onDeleteVehicle: (id: number) => void;
+  isReadOnly?: boolean;
+  defaultCondition?: string;
 };
 
-const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, onDeleteVehicle }: Props) => {
+const getConditionClass = (condition: string | undefined, defaultCondition: string) => {
+  const cond = condition || defaultCondition;
+  if (cond === 'รถใหม่') return 'bg-orange-50 text-orange-600 border border-orange-100';
+  if (cond === 'รถมือสอง') return 'bg-indigo-50 text-indigo-600 border border-indigo-100';
+  return 'bg-gray-50 text-gray-400 border border-gray-200';
+};
+
+const getStatusClass = (status: string | undefined) => {
+  if (status === 'พร้อมขาย') return 'bg-emerald-50 text-emerald-600 border-emerald-100';
+  if (status === 'จองแล้ว') return 'bg-amber-50 text-amber-600 border-amber-100';
+  return 'bg-gray-50 text-gray-500 border-gray-100';
+};
+
+const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, onDeleteVehicle, isReadOnly = false, defaultCondition = 'รถใหม่' }: Props) => {
   const [currentPage, setCurrentPage] = useState(1);
   const itemsPerPage = 10;
 
@@ -89,12 +104,12 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
                         if (!dateStr) return 'วว/ดด/ปปปป';
                         
                         // If it's already formatted as ISO date string (YYYY-MM-DD)
-                        const onlyDate = typeof dateStr === 'string' ? dateStr.split('T')[0] : '';
+                        const onlyDate = typeof dateStr === 'string' ? (dateStr.split('T')[0] || '') : '';
                         const parts = onlyDate.split('-');
                         if (parts.length === 3) {
-                          const y = parseInt(parts[0], 10);
-                          const m = parseInt(parts[1], 10);
-                          const d = parseInt(parts[2], 10);
+                          const y = Number.parseInt(parts[0] || '0', 10);
+                          const m = Number.parseInt(parts[1] || '0', 10);
+                          const d = Number.parseInt(parts[2] || '0', 10);
                           return `${d}/${m}/${y + 543}`;
                         }
                         
@@ -129,16 +144,12 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
                     <span className="text-sm font-semibold text-gray-400 tabular-nums">{v.mileage?.toLocaleString() || 0} กม.</span>
                   </td>
                   <td className="px-3 py-4 text-center">
-                    <span className={`px-4 py-1.5 rounded text-sm font-semibold uppercase tracking-widest ${v.condition === 'รถใหม่' ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'bg-gray-50 text-gray-400 border border-gray-200'}`}>
-                      {v.condition || 'รถใหม่'}
+                    <span className={`px-4 py-1.5 rounded text-sm font-semibold uppercase tracking-widest ${getConditionClass(v.condition, defaultCondition)}`}>
+                      {v.condition || defaultCondition}
                     </span>
                   </td>
                   <td className="px-3 py-4 text-center">
-                    <span className={`px-3 py-1.5 rounded-full text-sm font-semibold border uppercase tracking-widest ${
-                      v.stock_status === 'พร้อมขาย' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 
-                      v.stock_status === 'จองแล้ว' ? 'bg-amber-50 text-amber-600 border-amber-100' :
-                      'bg-gray-50 text-gray-500 border-gray-100'
-                    }`}>
+                    <span className={`px-3 py-1.5 rounded-full text-sm font-semibold border uppercase tracking-widest ${getStatusClass(v.stock_status)}`}>
                       {v.stock_status || 'พร้อมขาย'}
                     </span>
                   </td>
@@ -158,12 +169,14 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
                   <td className="px-3 py-4 text-right font-semibold text-emerald-600 text-sm tabular-nums tracking-tight">
                     {((v.sale_price_vat ?? 0)).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                   </td>
-                  <td className="px-3 py-4 text-center">
-                    <div className="flex justify-center gap-1.5">
-                      <button onClick={() => onEditVehicle(v)} className="w-8 h-8 flex items-center justify-center rounded-xl text-indigo-400 hover:text-indigo-600 hover:bg-indigo-50 transition-all " title="แก้ไข"><FaPencil size={12} /></button>
-                      <button onClick={() => onDeleteVehicle(v.id)} className="w-8 h-8 flex items-center justify-center rounded-xl text-rose-300 hover:text-rose-500 hover:bg-rose-50 transition-all " title="ลบ"><FaTrash size={12} /></button>
-                    </div>
-                  </td>
+                  {!isReadOnly && (
+                    <td className="px-3 py-4 text-center">
+                      <div className="flex justify-center gap-1.5">
+                        <button onClick={() => onEditVehicle(v)} className="w-8 h-8 flex items-center justify-center rounded-xl text-indigo-400 hover:text-indigo-600 hover:bg-indigo-50 transition-all " title="แก้ไข"><FaPencil size={12} /></button>
+                        <button onClick={() => onDeleteVehicle(v.id)} className="w-8 h-8 flex items-center justify-center rounded-xl text-rose-300 hover:text-rose-500 hover:bg-rose-50 transition-all " title="ลบ"><FaTrash size={12} /></button>
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))
             )}
@@ -187,7 +200,7 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
             </button>
             
             <div className="flex items-center gap-1">
-              {[...Array(totalPages)].map((_, i) => {
+              {Array.from({ length: totalPages }).map((_, i) => {
                 const pageNum = i + 1;
                 // Show only current, first, last and 1 near current
                 if (pageNum === 1 || pageNum === totalPages || (pageNum >= currentPage - 1 && pageNum <= currentPage + 1)) {

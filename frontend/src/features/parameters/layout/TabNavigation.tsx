@@ -87,7 +87,7 @@ const parametersMenuItems: NavMenuItem[] = [
       },
       {
         path: "/parameters/setup-finance/payment-items",
-        label: "รายการการชำระเงิน",
+        label: "ชำระเงินค่า",
       },
       { path: "/parameters/setup-finance/bank", label: "ธนาคาร" },
       { path: "/parameters/setup-finance/passbook", label: "สมุดบัญชีนำฝาก" },
@@ -111,7 +111,10 @@ const parametersMenuItems: NavMenuItem[] = [
       { path: "/parameters/setup-organization/warehouse", label: "คลังสินค้า" },
       { path: "/parameters/setup-organization/departments", label: "แผนก" },
       { path: "/parameters/setup-organization/employees", label: "พนักงาน" },
-      {path: "/parameters/setup-organization/company-license", label: "บริษัทลิขสิทธิ์" },
+      {
+        path: "/parameters/setup-organization/company-license",
+        label: "บริษัทลิขสิทธิ์",
+      },
     ],
   },
 
@@ -148,7 +151,10 @@ const parametersMenuItems: NavMenuItem[] = [
         path: "/parameters/setup-scoring/collaterals",
         label: "หลักทรัพย์และคะแนน",
       },
-      { path: "/parameters/setup-scoring/activities", label: "กิจกรรมและคะแนน" },
+      {
+        path: "/parameters/setup-scoring/activities",
+        label: "กิจกรรมและคะแนน",
+      },
       {
         path: "/parameters/setup-scoring/residential-types",
         label: "ลักษณะที่อยู่อาศัย",
@@ -194,9 +200,6 @@ const TabNavigation = () => {
   const dropdownRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-
-
-
   const isMenuActive = (item: NavMenuItem) => {
     if (item.path) return location.pathname === item.path;
     return item.children?.some((child) => location.pathname.startsWith(child.path)) ?? false;
@@ -227,9 +230,6 @@ const TabNavigation = () => {
 
   return (
     <div className="space-y-6">
-    
-      
-
       {/* Parameters Top Navigation Bar */}
       <nav className="bg-white rounded-2xl shadow-sm border border-gray-100 relative z-[40]">
         <div className="flex items-center">

@@ -1,17 +1,25 @@
 import { FaSwatchbook } from 'react-icons/fa6';
+import { useEffect } from 'react';
 import FormInput from '@/features/parameters/shared/components/FormInput';
 import FormSection from '@/features/parameters/shared/components/FormSection';
 import IsActive from '../../../shared/components/IsActive';
 import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
-import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
+import SetupAddButton from '../../shared/components/SetupAddButton';
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import type { StyleItem, StyleFormData } from '../types';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import SearchFilter from '../../../shared/components/SearchFilter';
-import { MOCK_STYLES, INITIAL_STYLE_FORM } from '@/mocks/parameters';
+import { usePdProductDesignStyle } from '@/regionAPI/pd';
+
+const INITIAL_STYLE_FORM: StyleFormData = {
+  brand_name: '',
+  model_name: '',
+  description: '',
+  is_active: true,
+};
 
 
 const StyleSetup = () => {
@@ -19,11 +27,12 @@ const StyleSetup = () => {
     editingId, showForm, setShowForm,
     searchTerm, setSearchTerm,
     formData, updateField,
+    setItems,
     pagination,
     handleSubmit, handleEdit, handleDelete, resetForm,
   } = useSetupCrud<StyleItem, StyleFormData>({
-    initialData: MOCK_STYLES as any,
-    initialForm: INITIAL_STYLE_FORM as any,
+    initialData: [],
+    initialForm: INITIAL_STYLE_FORM,
     searchFields: ['brand_name', 'model_name', 'description'],
     idField: 'design_id',
     toFormData: (item) => ({
@@ -40,10 +49,25 @@ const StyleSetup = () => {
       description: form.description,
       is_active: form.is_active,
     }),
-    validate: (form) => (!form.brand_name || !form.model_name ? 'กรุณากรอกยี่ห้อและรุ่น' : null),
-    deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบสไตล์นี้?',
-    entityLabel: 'สไตล์รถ',
+    validate: (form) => (!form.brand_name || !form.model_name ? 'กรุณาระบุชื่อยี่ห้อและรุ่น' : null),
+    deleteConfirmText: 'คุณต้องการลบข้อมูลนี้หรือไม่?',
+    entityLabel: 'รุ่นสินค้า',
   });
+
+  const { data: styleRows } = usePdProductDesignStyle();
+
+  useEffect(() => {
+    setItems(
+      styleRows.map((row) => ({
+        id: row.id,
+        design_id: row.id,
+        brand_name: row.name,
+        model_name: '',
+        description: '',
+        is_active: true,
+      }))
+    );
+  }, [styleRows, setItems]);
 
   const columns: ColumnDefinition<StyleItem>[] = [
     {
@@ -56,7 +80,7 @@ const StyleSetup = () => {
       key: 'model_name',
     },
     {
-      header: 'รายละเอียด',
+      header: 'คำอธิบาย',
       key: 'description',
       render: (item) => item.description || '-',
     },
@@ -66,7 +90,7 @@ const StyleSetup = () => {
       width: '150px',
       render: (item) => (
         <span className={item.is_active !== false ? 'text-green-600' : 'text-red-600'}>
-          {item.is_active !== false ? 'เปิด' : 'ปิด'}
+          {item.is_active !== false ? 'ใช้งาน' : 'ไม่ใช้งาน'}
         </span>
       ),
     },
@@ -82,10 +106,10 @@ const StyleSetup = () => {
 
   return (
     <div className="space-y-6">
-      <SetupPageHeader title="สไตล์รถ" subtitle="จัดการข้อมูลสไตล์รถจักรยานยนต์" icon={FaSwatchbook} />
+      <SetupPageHeader title="รุ่นสินค้า" subtitle="จัดการข้อมูลรุ่นสินค้า" icon={FaSwatchbook} />
 
       {(showForm || editingId !== null) && (
-        <FormSection id="form-section" title={editingId !== null ? 'แก้ไขสไตล์รถ' : 'เพิ่มสไตล์รถใหม่'}>
+        <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูลรุ่นสินค้า' : 'เพิ่มข้อมูลรุ่นสินค้าใหม่'}>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <FormInput
               label="ยี่ห้อ" placeholder="เช่น Honda" required
@@ -99,8 +123,8 @@ const StyleSetup = () => {
             />
             <div className="lg:col-span-3">
               <FormInput
-                label="รายละเอียด"
-                placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับสไตล์รถ..."
+                label="คำอธิบาย"
+                placeholder="ใส่ข้อมูลเพิ่มเติม..."
                 value={formData.description} type="textarea" rows={2}
                 onChange={(v) => updateField('description', v as string)}
               />
@@ -114,16 +138,16 @@ const StyleSetup = () => {
       )}
 
       <DashboardMainTable<StyleItem>
-        title="รายการสไตล์รถ"
-        subtitle="สไตล์รถทั้งหมด"
+        title="รายการข้อมูลรุ่นสินค้าทั้งหมด"
+        subtitle="รุ่นสินค้า"
         icon={FaSwatchbook}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
+        emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ยังไม่มีข้อมูล'}
         headerActions={
           <>
-            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหายี่ห้อ, รุ่น, รายละเอียด..." />
-            {!showForm && editingId === null && <AddDataButton onClick={() => setShowForm(true)} />}
+            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหา ยี่ห้อ, รุ่น, คำอธิบาย..." />
+            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
           </>
         }
         pagination={{

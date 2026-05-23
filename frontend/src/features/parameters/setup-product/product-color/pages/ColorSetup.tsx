@@ -1,17 +1,25 @@
 import { FaPalette } from "react-icons/fa6";
+import { useEffect } from "react";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "../../../shared/components/IsActive";
 import DashboardMainTable from "../../../../../components/DashboardMainTable";
 import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
-import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
+import SetupAddButton from "../../shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
+import { usePdProductColor } from "@/regionAPI/pd";
 import type { ColorItem, ColorFormData } from "../types";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
-import { MOCK_COLORS, INITIAL_COLOR_FORM } from "@/mocks/parameters";
+
+const INITIAL_COLOR_FORM: ColorFormData = {
+  id: 0,
+  color_name: "",
+  remark: "",
+  is_active: true,
+};
 
 const ColorSetup = () => {
   const {
@@ -22,14 +30,15 @@ const ColorSetup = () => {
     setSearchTerm,
     formData,
     updateField,
+    setItems,
     pagination,
     handleSubmit,
     handleEdit,
     handleDelete,
     resetForm,
   } = useSetupCrud<ColorItem, ColorFormData>({
-    initialData: MOCK_COLORS,
-    initialForm: { ...INITIAL_COLOR_FORM, id: 0 },
+    initialData: [],
+    initialForm: INITIAL_COLOR_FORM,
     searchFields: ["color_id", "color_name", "remark"],
     toFormData: (item) => ({
       id: item.id,
@@ -45,10 +54,24 @@ const ColorSetup = () => {
       isActive: form.is_active,
       is_active: form.is_active,
     }),
-    validate: (form) => (!form.color_name ? "กรุณากรอกชื่อสี" : null),
-    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบสีนี้?",
-    entityLabel: "สีรถ",
+    validate: (form) => (!form.color_name ? "กรุณาระบุชื่อสี" : null),
+    deleteConfirmText: "คุณต้องการลบข้อมูลนี้หรือไม่?",
+    entityLabel: "สี",
   });
+
+  const { data: colorRows } = usePdProductColor();
+
+  useEffect(() => {
+    setItems(
+      colorRows.map((row) => ({
+        id: row.id,
+        color_id: row.id,
+        color_name: row.name,
+        remark: "",
+        is_active: true,
+      }))
+    );
+  }, [colorRows, setItems]);
 
   const columns: ColumnDefinition<ColorItem>[] = [
     {
@@ -75,7 +98,7 @@ const ColorSetup = () => {
             item.isActive !== false ? "text-green-600" : "text-red-600"
           }
         >
-          {item.isActive !== false ? "เปิด" : "ปิด"}
+          {item.isActive !== false ? "ใช้งาน" : "ไม่ใช้งาน"}
         </span>
       ),
     },
@@ -96,8 +119,8 @@ const ColorSetup = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <SetupPageHeader
-          title="สีรถ"
-          subtitle="จัดการข้อมูลสีรถจักรยานยนต์ทั้งหมด"
+          title="ตั้งค่าสี"
+          subtitle="จัดการข้อมูลสีสินค้า ประเภทของสีที่ใช้กับสินค้า"
           icon={FaPalette}
         />
       </div>
@@ -105,20 +128,20 @@ const ColorSetup = () => {
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
-          title={editingId !== null ? "แก้ไขข้อมูลสีรถ" : "เพิ่มสีรถใหม่"}
+          title={editingId !== null ? "แก้ไขข้อมูลสี" : "เพิ่มข้อมูลสีใหม่"}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
               label="ชื่อสี"
-              placeholder="เช่น สีแดง"
+              placeholder="เช่น แดง น้ำเงิน"
               required
               value={formData.color_name}
               onChange={(v) => updateField("color_name", v as string)}
             />
             <div className="md:col-span-2">
               <FormInput
-                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
-                placeholder="ระบุหมายเหตุหรือรายละเอียดเพิ่มเติม..."
+                label="หมายเหตุ / เพิ่มเติม"
+                placeholder="ใส่ข้อมูลเพิ่มเติมเกี่ยวกับสีสินค้า..."
                 value={formData.remark}
                 type="textarea"
                 rows={2}
@@ -141,12 +164,12 @@ const ColorSetup = () => {
       )}
 
       <DashboardMainTable<ColorItem>
-        title="รายการข้อมูลสีรถ"
-        subtitle="สีรถทั้งหมด"
+        title="รายการข้อมูลสีสินค้าทั้งหมด"
+        subtitle="สี"
         icon={FaPalette}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูลสีรถ"}
+        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ยังไม่มีข้อมูล"}
         headerActions={
           <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
             <SearchFilter
@@ -156,7 +179,7 @@ const ColorSetup = () => {
             />
 
             {!showForm && editingId === null && (
-              <AddDataButton onClick={() => setShowForm(true)} />
+              <SetupAddButton onClick={() => setShowForm(true)} />
             )}
           </div>
         }

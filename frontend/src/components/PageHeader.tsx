@@ -1,7 +1,6 @@
-/**
- * PageHeader — ERP-style page header with icon, title & breadcrumbs
- * McLaren: White / Orange accent / Black / Gray
- */
+//// Page Header Component
+//// ใช้สำหรับแสดงหัวข้อหลักของหน้า พร้อม icon, subtitle และ breadcrumb navigation
+//// เพื่อบอกตำแหน่งหน้าปัจจุบันในระบบ
 
 import type { IconType } from 'react-icons';
 import { TbChevronRight } from 'react-icons/tb';
@@ -31,7 +30,7 @@ const PageHeader = ({ icon: Icon, title, subtitle, breadcrumbs }: PageHeaderProp
     )}
 
     <div className="flex flex-col min-w-0">
-      <BodyText as="h2" className="text-base font-semibold text-gray-900 leading-tight truncate">
+      <BodyText as="h2" className="text-xl font-semibold text-gray-900 leading-tight truncate">
         {title}
       </BodyText>
       {subtitle && (

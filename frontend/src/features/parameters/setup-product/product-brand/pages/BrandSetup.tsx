@@ -5,19 +5,22 @@ import IsActive from "../../../shared/components/IsActive";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import DashboardMainTable from "../../../../../components/DashboardMainTable";
 import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
-import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
+import SetupAddButton from "../../shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import ActionButtons from "../../../shared/components/ActionButtons";
+import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand/hook";
+import type { PdProductBrandUpsertPayload } from "@/regionAPI/pd/pd_product_brand/types";
 import type { BrandItem, BrandFormData } from "../types";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
-import { MOCK_BRANDS } from "@/mocks/parameters";
 
 const BRAND_INITIAL_FORM = { brand_name: "", remark: "", is_active: true };
 
 // --- Component ----------------------------------------------------------------
 
 const BrandSetup = () => {
+  const { data: brandRows, createBrand, updateBrand, deleteBrand, refetch } = usePdProductBrand();
+
   const {
     editingId,
     showForm,
@@ -27,12 +30,16 @@ const BrandSetup = () => {
     formData,
     updateField,
     pagination,
-    handleSubmit,
     handleEdit,
-    handleDelete,
     resetForm,
   } = useSetupCrud<BrandItem, BrandFormData>({
-    initialData: MOCK_BRANDS as any,
+    initialData: brandRows.map((row) => ({
+      id: row.id,
+      brand_id: row.id,
+      brand_name: row.name,
+      remark: "",
+      is_active: true,
+    })),
     initialForm: BRAND_INITIAL_FORM,
     searchFields: ["brand_id", "brand_name", "remark"],
     toFormData: (item) => ({
@@ -49,38 +56,69 @@ const BrandSetup = () => {
       is_active: form.is_active,
     }),
     validate: (form) => {
-      if (!form.brand_name) return "กรุณากรอกชื่อยี่ห้อ";
+      if (!form.brand_name) return "กรุณาระบุชื่อแบรนด์";
       return null;
     },
-    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบยี่ห้อนี้?",
-    entityLabel: "ยี่ห้อ",
+    deleteConfirmText: "คุณต้องการลบข้อมูลนี้หรือไม่?",
+    entityLabel: "แบรนด์",
   });
+
+  const handleSubmit = async () => {
+    const payload: PdProductBrandUpsertPayload = {
+      name: formData.brand_name,
+      remark: formData.remark || undefined,
+      is_active: formData.is_active,
+    };
+
+    try {
+      if (editingId !== null) {
+        await updateBrand(editingId, payload);
+      } else {
+        await createBrand(payload);
+      }
+      await refetch();
+      resetForm();
+    } catch (error) {
+      console.error("Failed to save brand:", error);
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    try {
+      await deleteBrand(id);
+      await refetch();
+    } catch (error) {
+      console.error("Failed to delete brand:", error);
+    }
+  };
 
   const columns: ColumnDefinition<BrandItem>[] = [
     {
-      header: "รหัสยี่ห้อ",
+      header: "รหัสแบรนด์",
       key: "brand_id",
     },
     {
-      header: "ชื่อยี่ห้อ",
+      header: "ชื่อแบรนด์",
       key: "brand_name",
     },
     {
       header: "หมายเหตุ",
       key: "remark",
-      render: (item) => item.remark || "-",
+      render: (item: BrandItem) => item.remark || "-",
     },
     {
       header: "สถานะ",
       align: "center",
-      width: "10%",
-      render: (item) => (
+      width: "150px",
+      render: (item: BrandItem) => (
         <span
           className={
-            item.is_active !== false ? "text-green-600" : "text-red-600"
+            (item.is_active ?? item.isActive !== false)
+              ? "text-green-600"
+              : "text-red-600"
           }
         >
-          {item.is_active !== false ? "เปิด" : "ปิด"}
+          {(item.is_active ?? item.isActive !== false) ? "ใช้งาน" : "ไม่ใช้งาน"}
         </span>
       ),
     },
@@ -88,7 +126,7 @@ const BrandSetup = () => {
       header: "จัดการ",
       align: "center",
       width: "120px",
-      render: (item) => (
+      render: (item: BrandItem) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
           onDelete={() => handleDelete(item.id)}
@@ -100,7 +138,7 @@ const BrandSetup = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="ยี่ห้อ"
+        title="ยี่ห้อสินค้า"
         subtitle="จัดการข้อมูลยี่ห้อสินค้า"
         icon={FaPencil}
       />
@@ -108,12 +146,12 @@ const BrandSetup = () => {
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
-          title={editingId !== null ? "แก้ไขยี่ห้อ" : "เพิ่มยี่ห้อใหม่"}
+          title={editingId !== null ? "แก้ไขข้อมูลแบรนด์" : "เพิ่มข้อมูลแบรนด์ใหม่"}
           icon={FaPencil}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
-              label="ชื่อยี่ห้อ"
+              label="ชื่อแบรนด์"
               placeholder="เช่น Honda"
               value={formData.brand_name}
               onChange={(v) => updateField("brand_name", v as string)}
@@ -121,8 +159,8 @@ const BrandSetup = () => {
             />
             <div className="md:col-span-2">
               <FormInput
-                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
-                placeholder="ระบุรายละเอียดเพิ่มเติมของยี่ห้อ..."
+                label="หมายเหตุ / เพิ่มเติม"
+                placeholder="ใส่ข้อมูลเพิ่มเติมเกี่ยวกับแบรนด์สินค้า..."
                 value={formData.remark}
                 onChange={(v) => updateField("remark", v as string)}
                 type="textarea"
@@ -147,8 +185,8 @@ const BrandSetup = () => {
       )}
 
       <DashboardMainTable<BrandItem>
-        title="รายการยี่ห้อ"
-        subtitle="ยี่ห้อทั้งหมด"
+        title="รายการข้อมูลยี่ห้อสินค้าทั้งหมด"
+        subtitle="ยี่ห้อสินค้า"
         icon={FaPencil}
         columns={columns}
         data={pagination.pagedItems as BrandItem[]}
@@ -157,9 +195,9 @@ const BrandSetup = () => {
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
-              placeholder="ค้นหา รหัสยี่ห้อ, ชื่อยี่ห้อ, หมายเหตุ..."
+              placeholder="ค้นหา รหัสแบรนด์, ชื่อแบรนด์, หมายเหตุ..."
             />
-            {!showForm && editingId === null && <AddDataButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
           </>
         }
         pagination={{

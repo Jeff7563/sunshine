@@ -1,4 +1,4 @@
-﻿import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo } from 'react';
 import { FaArrowLeft, FaLayerGroup } from 'react-icons/fa';
 import { useNavigate, useLocation } from 'react-router-dom';
 import api from '@/regionAPI/http';
@@ -18,7 +18,7 @@ const ModuleHealthPage: React.FC = () => {
 
   // Module State
   const [selectedMainModuleId, setSelectedMainModuleId] = useState<string>(
-    (location.state as any)?.moduleId || 'stock'
+    (location.state as { moduleId?: string })?.moduleId || 'stock'
   );
   const [selectedSubModuleId, setSelectedSubModuleId] = useState<string | null>(null);
   const [viewMode, setViewMode] = useState<'incidents' | 'audits'>('incidents');
@@ -88,8 +88,8 @@ const ModuleHealthPage: React.FC = () => {
   useEffect(() => {
     refreshLogs();
     const handleUpdate = () => refreshLogs();
-    window.addEventListener('system-log-updated', handleUpdate);
-    window.addEventListener('system-audit-updated', handleUpdate);
+    globalThis.addEventListener('system-log-updated', handleUpdate);
+    globalThis.addEventListener('system-audit-updated', handleUpdate);
 
     let interval: any;
     if (autoRefresh) {
@@ -97,8 +97,8 @@ const ModuleHealthPage: React.FC = () => {
     }
 
     return () => {
-      window.removeEventListener('system-log-updated', handleUpdate);
-      window.removeEventListener('system-audit-updated', handleUpdate);
+      globalThis.removeEventListener('system-log-updated', handleUpdate);
+      globalThis.removeEventListener('system-audit-updated', handleUpdate);
       if (interval) clearInterval(interval);
     };
   }, [searchTerm, autoRefresh, selectedMainModuleId, filterSeverity]);
@@ -184,7 +184,7 @@ const ModuleHealthPage: React.FC = () => {
     setSearchTerm('');
     let payload = {};
     if (dataStr) {
-      try { payload = JSON.parse(dataStr); } catch (e) { alert('JSON Format à¹„à¸¡à¹ˆà¸–à¸¹à¸à¸•à¹‰à¸­à¸‡'); return; }
+      try { payload = JSON.parse(dataStr); } catch (e) { console.error(e); alert('JSON Format ไม่ถูกต้อง'); return; }
     }
 
     setTestResults(prev => ({ ...prev, [id]: { ...prev[id], status: '', loading: true, requestBody: dataStr } }));
@@ -233,7 +233,7 @@ const ModuleHealthPage: React.FC = () => {
   };
 
   const getLatestRequestData = (url: string) => {
-    const latestLog = moduleLogs.find(l => l.path.includes(url) || (l.details?.url && l.details.url.includes(url)));
+    const latestLog = moduleLogs.find(l => l.path.includes(url) || l.details?.url?.includes(url));
     if (latestLog?.details?.requestData) {
       const data = latestLog.details.requestData;
       return typeof data === 'string' ? data : JSON.stringify(data, null, 2);
@@ -291,12 +291,13 @@ const ModuleHealthPage: React.FC = () => {
             <div className="flex items-center gap-2 bg-gray-50 px-3 py-1.5 rounded-xl border border-gray-100">
               <div className={`w-2 h-2 rounded-full ${autoRefresh ? 'bg-green-500 animate-pulse' : 'bg-gray-300'}`} />
               <span className="text-[10px] font-bold text-gray-500 uppercase">Live Pulse</span>
-              <div
+              <button
+                type="button"
                 onClick={() => setAutoRefresh(!autoRefresh)}
                 className={`w-8 h-4 rounded-full relative cursor-pointer transition-all ${autoRefresh ? 'bg-green-100' : 'bg-gray-200'}`}
               >
                 <div className={`absolute top-0.5 w-3 h-3 rounded-full transition-all ${autoRefresh ? 'right-0.5 bg-green-500' : 'left-0.5 bg-gray-400'}`} />
-              </div>
+              </button>
             </div>
           </div>
         </div>
