@@ -127,9 +127,7 @@ import OtherLogoutReport from '@/features/sales/sales-report/pages/ReportOther/O
 import OtherStatusReport from '@/features/sales/sales-report/pages/ReportOther/OtherStatusReport';
 
 import { FinanceLayout, FinancePaymentPage } from '@/features/finance';
-import { ProvincesPage } from '@/features/parameters/setup-system/setup-provinces';
-import DistrictPage from '@/features/parameters/setup-system/setup-district';
-import SubDistrictPage from '@/features/parameters/setup-system/setup-sub-district';
+
 import SalesCalculatePage from '@/features/sales/components/salepricecalculator';
 import CheckOrderReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport';
 import SalesPromotionPage from '@/features/premiums/sales/SalesPromotionPage';
@@ -264,9 +262,7 @@ const AppRoutes = () => {
           <Route path="setup-finance/cashier" element={<Navigate to="/parameters/setup-finance/cashier/register" replace />} />
           <Route path="setup-finance/cashier/register" element={<CashierRegisterPage />} />
           <Route path="setup-organization/company-license" element={<CompanyLicensePage />} />
-          <Route path="setup-system/provinces" element={<ProvincesPage />} />
-          <Route path="setup-system/districts" element={<DistrictPage />} />
-          <Route path="setup-system/sub-districts" element={<SubDistrictPage />} />
+          
         </Route>
 
         <Route path="menu-management" element={<MenuManagement />} />

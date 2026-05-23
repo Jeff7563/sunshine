@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import { TbX, TbReportMoney } from "react-icons/tb";
-import AddDataButton from "../../../shared/components/AddDataButton";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -275,7 +275,7 @@ const ExpenseEntryPage = () => {
         placeholder="ค้นหารหัสค่าใช้จ่าย..."
       />
       {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
     </>
   );

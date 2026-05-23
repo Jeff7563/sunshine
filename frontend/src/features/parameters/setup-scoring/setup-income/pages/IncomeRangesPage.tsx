@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { TbX, TbCurrencyBaht } from "react-icons/tb";
-import AddDataButton from "../../../shared/components/AddDataButton";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -367,7 +367,7 @@ const IncomeRangesPage = () => {
               placeholder="ค้นหารหัสกลุ่มรายได้..."
             />
             {!showForm && editingId === null && (
-              <AddDataButton onClick={() => setShowForm(true)} />
+              <SetupAddButton onClick={() => setShowForm(true)} />
             )}
           </>
         }

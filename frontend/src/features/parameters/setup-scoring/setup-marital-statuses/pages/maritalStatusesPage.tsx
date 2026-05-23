@@ -1,7 +1,7 @@
 import React, { useState } from "react";
 import { FiSave, FiEdit2, FiList } from "react-icons/fi";
 import { TbSettings, TbX } from "react-icons/tb";
-import AddDataButton from "../../../shared/components/AddDataButton";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import FormInput from "../../../shared/components/FormInput";
 import IsActive from "../../../shared/components/IsActive";
 import { useMaritalStatus } from "../hooks/useMaritalStatus";
@@ -51,7 +51,7 @@ const MaritalStatusPage: React.FC = () => {
         placeholder="ค้นหาคำอธิบายสถานภาพ..."
       />
       {!showForm && !isEditing && (
-        <AddDataButton onClick={() => setShowForm(true)} />
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
     </>
   );

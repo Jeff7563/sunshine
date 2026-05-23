@@ -13,10 +13,10 @@ import DashboardMainTable from '../../../../../components/DashboardMainTable';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
 import type { CommissionCalculationMethod } from '../types';
 import ActionButtons from '../../../shared/components/ActionButtons';
-import AddDataButton from '../../../shared/components/AddDataButton';
+import SetupAddButton from '../../../shared/components/SetupAddButton';
 import IsActive from '../../../shared/components/IsActive';
 import { financeCompanyApi } from '../services/financeCompanyApi';
-import { validateFinanceCompanyForm } from '../../../../../utils/vendorFormValidation';
+import { validateFinanceCompanyForm } from '../../../../../utils/validation';
 import LookupInput from '../../../../../components/LookupInput';
 import type { LookupColumn } from '../../../../../components/LookupModal';
 import {
@@ -283,7 +283,7 @@ const FinanceSetup = () => {
         />
       </div>
       {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
     </>
   );

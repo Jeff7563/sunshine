@@ -13,7 +13,7 @@ import DashboardMainTable from "../../../../../components/DashboardMainTable";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import { useCtmPrefix } from "@/regionAPI";
-import AddDataButton from "../../../shared/components/AddDataButton";
+import SetupAddButton from "../../../shared/components/SetupAddButton";
 
 const INITIAL_NAME_PREFIX_FORM = { code: "", name: "", remark: "", is_active: true };
 
@@ -56,7 +56,10 @@ const NamePrefixSetup = () => {
   const paginatedItems = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize;
     const endIndex = startIndex + pageSize;
-    return filteredItems.slice(startIndex, endIndex);
+    return filteredItems.slice(startIndex, endIndex).map((item) => ({
+      ...item,
+      remark: item.remark ?? null,
+    })) as NamePrefix[];
   }, [filteredItems, currentPage, pageSize]);
 
   const columns: ColumnDefinition<NamePrefix>[] = [
@@ -165,7 +168,7 @@ const NamePrefixSetup = () => {
         />
       </div>
       {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
     </>
   );

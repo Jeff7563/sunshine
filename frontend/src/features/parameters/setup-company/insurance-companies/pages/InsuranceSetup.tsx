@@ -13,7 +13,8 @@ import DashboardMainTable from "../../../../../components/DashboardMainTable";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
 import IsActive from "@/features/parameters/shared/components/IsActive";
 import ActionButtons from "../../../shared/components/ActionButtons";
-import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
+import SetupAddButton from "../../../shared/components/SetupAddButton";
+import { validateInsuranceCompanyForm } from "../../../../../utils/validation";
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
@@ -149,13 +150,14 @@ const InsuranceSetup = () => {
   ];
 
   const handleSubmit = async () => {
-    if (
-      !formData.insurverse_company_code ||
-      !formData.insurverse_company_name
-    ) {
+    const errors = validateInsuranceCompanyForm(formData);
+    if (Object.keys(errors).length > 0) {
+      const firstError = Object.values(errors).find(
+        (err) => typeof err === "string",
+      );
       await Alert.warning(
         "ข้อมูลไม่ครบถ้วน",
-        "กรุณากรอกข้อมูลที่จำเป็นทั้งหมด",
+        (firstError as string) || "กรุณาตรวจสอบข้อมูลที่กรอก",
       );
       return;
     }
@@ -219,7 +221,7 @@ const InsuranceSetup = () => {
         />
       </div>
       {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
     </>
   );

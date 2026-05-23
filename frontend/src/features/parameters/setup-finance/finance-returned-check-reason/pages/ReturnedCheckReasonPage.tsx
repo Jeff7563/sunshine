@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { TbX } from "react-icons/tb";
-import AddDataButton from "../../../shared/components/AddDataButton";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaReceipt } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 import LookupInput from "../../../../../components/LookupInput";
@@ -264,7 +264,7 @@ const ReturnedCheckReasonPage = () => {
         />
       </div>
       {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
     </>
   );

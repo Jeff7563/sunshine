@@ -11,7 +11,7 @@ import LookupInput from "@/components/LookupInput";
 import type { ColumnDefinition } from "@/components/DashboardMainTable";
 
 import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
-import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SetupFormActions from "@/features/parameters/setup-product/shared/components/SetupFormActions";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
@@ -264,7 +264,7 @@ const BranchSetup = () => {
               placeholder="ค้นหารหัสสาขา, ชื่อสาขา, จังหวัด..."
             />
             {!showForm && editingId === null && (
-              <AddDataButton onClick={() => setShowForm(true)} />
+              <SetupAddButton onClick={() => setShowForm(true)} />
             )}
           </>
         }

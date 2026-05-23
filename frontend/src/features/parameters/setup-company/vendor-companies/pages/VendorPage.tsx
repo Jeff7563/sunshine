@@ -11,7 +11,7 @@ import FormSection from "../../../shared/components/FormSection";
 import FormInput from "../../../shared/components/FormInput";
 import DashboardMainTable from "../../../../../components/DashboardMainTable";
 import IsActive from "@/features/parameters/shared/components/IsActive";
-import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
+import SetupAddButton from "../../../shared/components/SetupAddButton";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import { useVendorCompany } from "@/regionAPI";
 import { LookupInput } from "@/components";
@@ -27,6 +27,7 @@ import {
   customersApi,
   type CustomerLookupItem,
 } from "../services/customersApi";
+import { validateVendorForm, type VendorFormErrors } from "../../../../../utils/validation";
 
 const VENDOR_TYPE_OPTIONS = [
   ///เปลี่ยนเป็น นิติบุคคล หรือ บุคคลธรรมดา T_T
@@ -56,7 +57,7 @@ const defaultFormData: VendorCompanyFormData = {
   address: "",
   phone_no: "",
   email: "",
-  credit_term_days: '',
+  credit_term_days: 0,
   vendor_type: "company", //ค่าเริ่มต้นเป็นนิติบุคคล T-T
   account_code: "",
   customer_ref_id: "",
@@ -69,24 +70,6 @@ const defaultFormData: VendorCompanyFormData = {
 };
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
-
-type VendorFormErrors = Partial<Record<keyof VendorCompanyFormData, string>>;
-
-const validateVendorForm = (data: VendorCompanyFormData): VendorFormErrors => {
-  const errors: VendorFormErrors = {};
-
-  if (!data.vendor_name.trim()) errors.vendor_name = "กรุณาระบุชื่อผู้ขาย";
-  if (!data.phone_no.trim()) errors.phone_no = "กรุณาระบุเบอร์โทรศัพท์";
-  if (!data.vendor_type) errors.vendor_type = "กรุณาเลือกประเภทผู้ขาย";
-  if (!data.default_payment_method) {
-    errors.default_payment_method = "กรุณาเลือกวิธีการชำระเงิน";
-  }
-  if (data.org_type === "branch" && !data.branch_no.trim()) {
-    errors.branch_no = "กรุณาระบุรหัสสาขา";
-  }
-
-  return errors;
-};
 
 const VendorPage = () => {
   const {
@@ -246,11 +229,6 @@ const VendorPage = () => {
       return;
     }
 
-    if (formData.org_type === "branch" && !formData.branch_no) {
-      await Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสสาขา");
-      return;
-    }
-
     try {
       if (editingId) {
         await updateVendorCompany(editingId, formData);
@@ -274,14 +252,14 @@ const VendorPage = () => {
 
   const handleEdit = (item: VendorCompany) => {
     setEditingId(item.vendor_id);
-    // Ensure all fields have fallback values
+  
     setFormData({
       vendor_name: item.vendor_name || "",
       address: item.address || "",
       phone_no: item.phone_no || "",
       email: item.email || "",
       credit_term_days: item.credit_term_days || 0,
-      vendor_type: item.vendor_type || "goods",
+      vendor_type: item.vendor_type || "company",
       account_code: item.account_code || "",
       customer_ref_id: item.customer_ref_id || "",
       tax_id: item.tax_id || "",
@@ -330,7 +308,7 @@ const VendorPage = () => {
         />
       </div>
       {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
     </>
   );
