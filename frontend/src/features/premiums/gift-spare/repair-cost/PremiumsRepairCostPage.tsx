@@ -21,8 +21,9 @@ const PremiumsRepairCostPage: React.FC<PremiumsRepairCostPageProps> = ({ onBack 
             <div className="flex items-center justify-between bg-white p-6 border border-gray-200 rounded-3xl shadow-sm">
                 <div className="flex items-center gap-5">
                     <button
+                    type="button"
                         onClick={() => onBack ? onBack() : window.history.back()}
-                        className="p-3 hover:bg-orange-50 rounded-2xl text-gray-400 hover:text-orange-600 transition-all border border-transparent hover:border-orange-100"
+                        className="p-3 hover:bg-orange-50 rounded-2xl text-gray-400 hover:text-orange-500 transition-all border border-transparent hover:border-orange-100"
                     >
                         <TbArrowLeft size={24} />
                     </button>

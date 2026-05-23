@@ -20,7 +20,7 @@ const WithdrawalHistory: React.FC<WithdrawalHistoryProps> = ({
     onRowClick
 }) => {
     return (
-        <div className="max-w-[1600px] mx-auto space-y-8 animate-in fade-in duration-500">
+        <div className="max-w-[1600px] mx-auto space-y-8">
             {/* Header Section Standard V4 */}
             <div className="px-4">
                 <PremiumsPageHeader

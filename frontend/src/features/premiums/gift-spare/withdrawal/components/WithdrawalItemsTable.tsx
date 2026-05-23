@@ -1,6 +1,6 @@
 import React from 'react';
 import { TbLayoutGrid, TbPlus, TbX, TbCheck, TbSearch } from 'react-icons/tb';
-import { DashboardMainTable } from '@/features/stock/components';
+import { DashboardMainTable } from '@/features/premiums/components';
 
 interface WithdrawalItem {
     code: string;
@@ -29,10 +29,9 @@ const WithdrawalItemsTable: React.FC<WithdrawalItemsTableProps> = ({
     handleSwapItem
 }) => {
     return (
-        <div id="items-table-section" className="space-y-6 animate-in fade-in duration-500 relative z-50">
-            {/* Add Item Form (Inline) */}
+        <div id="items-table-section" className="space-y-6">
             {showAddItem && (
-                <div className="bg-white border border-slate-200 shadow-sm rounded-[2.5rem] p-8 animate-in slide-in-from-top-4 duration-300">
+                <div className="border border-slate-200 rounded-2xl p-8 bg-white shadow-sm">
                     <h4 className="text-lg font-black text-slate-800 mb-6 flex items-center gap-2">
                         <TbPlus className="text-orange-500" size={24} /> เพิ่มรายการสินค้าที่เบิกใหม่
                     </h4>
@@ -108,7 +107,7 @@ const WithdrawalItemsTable: React.FC<WithdrawalItemsTableProps> = ({
                     { header: 'Net', key: 'net', align: 'center', className: 'text-slate-400 font-black bg-slate-50/50' },
                     {
                         header: 'B/O', key: 'bo', render: (item: any) => (
-                            <span className={`font-black ${item.bo === 'Y' ? 'text-rose-500 animate-pulse' : 'text-slate-300'}`}>
+                            <span className={`font-black ${item.bo === 'Y' ? 'text-rose-500' : 'text-slate-300'}`}>
                                 {item.bo}
                             </span>
                         ), align: 'center'
