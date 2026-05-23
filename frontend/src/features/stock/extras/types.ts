@@ -65,7 +65,7 @@ export interface VehicleEditDetailFormData {
   ref_no: string;               // เลขอ้างอิง
   transfer_no: string;          // เลขที่แจ้งย้าย
   transfer_date: string;        // วันที่แจ้งย้าย
-  edit_reason: string;          // เหตุผลการแก้ไข
+  edit_reason?: string;
 }
 
 // ========================================
@@ -78,7 +78,6 @@ export interface VehicleEditChassisFormData {
   contract_no: string;          // เลขที่สัญญา
   customer_code: string;        // รหัสลูกค้า
   tax_invoice_no: string;       // เลขในใบกำกับภาษี
-  audit_remark: string;         // หมายเหตุการแก้ไข
 }
 
 // ========================================

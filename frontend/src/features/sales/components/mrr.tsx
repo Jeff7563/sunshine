@@ -1,75 +1,30 @@
 import { useState, useCallback } from 'react';
-import { FaChevronDown, FaFloppyDisk } from 'react-icons/fa6';
-import { TbReportMoney, TbSearch, TbArrowLeft } from 'react-icons/tb';
-
-// ---------------------------------------------
-// Types
-// ---------------------------------------------
-interface MrrFilter {
-  branch_code: string;
-  branch_name: string;
-  month: string;
-  year: string;
-  contract_no: string;
-  chassis_no: string;
-}
-
-interface MrrData {
-  // ??????
-  cost_vehicle: number;
-  cost_vehicle_operation: number;
-  cost_discount: number;
-  cost_sales_commission: number;
-  cost_accessories: number;
-  cost_debt_collection: number;
-  cost_registration: number;
-  cost_other_operation: number;
-  cost_repair: number;
-  cost_external_person: number;
-  other_expenses: number;
-  // ??????
-  income_vehicle_sale: number;
-  income_periodic_interest: number;
-  income_interest_adjustment: number;
-  income_debt_collection: number;
-  income_registration: number;
-  income_insurance_commission: number;
-  income_prb_commission: number;
-  income_parent_company_promotion: number;
-  other_income: number;
-}
+import { FaChevronDown, FaSave } from 'react-icons/fa';
+import { TbArrowLeft, TbReportMoney, TbSearch } from 'react-icons/tb';
+import { MrrFilter, MrrData, DEFAULT_MONTH, DEFAULT_YEAR } from './mrr_types';
+import { calcTotalCost, calcTotalIncome, UI_DB } from './mrr_utils';
+import { FilterView } from './filterview';
+import { FormHeader } from './formheader';
+import { KPISummary } from './KPISummary';
+import { DataTable } from './datatable';
+import { NetSummary } from './netsummary';
 
 // ---------------------------------------------
 // Constants
 // ---------------------------------------------
 const CONTRACT_OPTIONS = ['CNT-2026-0001', 'CNT-2026-0002', 'CNT-2026-0003', 'CNT-2025-9981'];
-const CHASSIS_OPTIONS  = ['MRHGB2120NY000001', 'MRHGB2120NY000002', 'MRHGB2120NY000003'];
-const MONTHS = ['01','02','03','04','05','06','07','08','09','10','11','12'];
-const MONTH_NAMES: Record<string,string> = {
-  '01':'?.?.','02':'?.?.','03':'??.?.','04':'??.?.','05':'?.?.','06':'??.?.',
-  '07':'?.?.','08':'?.?.','09':'?.?.','10':'?.?.','11':'?.?.','12':'?.?.',
+const CHASSIS_OPTIONS = ['MRHGB2120NY000001', 'MRHGB2120NY000002', 'MRHGB2120NY000003'];
+const MONTHS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
+const MONTH_NAMES: Record<string, string> = {
+  '01': '?.?.', '02': '?.?.', '03': '??.?.', '04': '??.?.', '05': '?.?.', '06': '??.?.',
+  '07': '?.?.', '08': '?.?.', '09': '?.?.', '10': '?.?.', '11': '?.?.', '12': '?.?.',
 };
-
-const now = new Date();
-const DEFAULT_MONTH = String(now.getMonth() + 1).padStart(2, '0');
-const DEFAULT_YEAR  = String(now.getFullYear());
 
 // ui DB � replace with API fetch
 
 // ---------------------------------------------
 // Helpers
 // ---------------------------------------------
-const calcTotalCost = (d: MrrData) =>
-  d.cost_vehicle + d.cost_vehicle_operation + d.cost_discount +
-  d.cost_sales_commission + d.cost_accessories + d.cost_debt_collection +
-  d.cost_registration + d.cost_other_operation + d.cost_repair +
-  d.cost_external_person + d.other_expenses;
-
-const calcTotalIncome = (d: MrrData) =>
-  d.income_vehicle_sale + d.income_periodic_interest + d.income_interest_adjustment +
-  d.income_debt_collection + d.income_registration + d.income_insurance_commission +
-  d.income_prb_commission + d.income_parent_company_promotion + d.other_income;
-
 const fmt = (n: number) =>
   n.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
@@ -98,7 +53,7 @@ function LookupField({
   value: string; placeholder: string; options: string[]; onSelect: (v: string) => void;
 }) {
   const [open, setOpen] = useState(false);
-  const [q, setQ]       = useState('');
+  const [q, setQ] = useState('');
   const filtered = options.filter(o => o.toLowerCase().includes(q.toLowerCase()));
 
   return (
@@ -153,7 +108,7 @@ function NumField({
 }: {
   value: number; onChange?: (v: number) => void; readOnly?: boolean;
 }) {
-  const [raw, setRaw]         = useState('');
+  const [raw, setRaw] = useState('');
   const [editing, setEditing] = useState(false);
 
   if (readOnly) {
@@ -185,9 +140,9 @@ function NumField({
 // MrrPage
 // ---------------------------------------------
 const MrrPage = () => {
-  const [view, setView]       = useState<'filter' | 'form'>('filter');
+  const [view, setView] = useState<'filter' | 'form'>('filter');
   const [loading, setLoading] = useState(false);
-  const [filter, setFilter]   = useState<MrrFilter>({
+  const [filter, setFilter] = useState<MrrFilter>({
     branch_code: '', branch_name: '',
     month: DEFAULT_MONTH, year: DEFAULT_YEAR,
     contract_no: '', chassis_no: '',
@@ -214,10 +169,10 @@ const MrrPage = () => {
     alert('???????????????');
   };
 
-  const totalCost   = calcTotalCost(data);
+  const totalCost = calcTotalCost(data);
   const totalIncome = calcTotalIncome(data);
-  const netPL       = totalIncome - totalCost;
-  const isProfit    = netPL >= 0;
+  const netPL = totalIncome - totalCost;
+  const isProfit = netPL >= 0;
 
   // ------------------------------------------
   // FILTER VIEW
@@ -294,39 +249,39 @@ const MrrPage = () => {
                 </Field>
               </div>
 
-            <div className="flex items-center justify-between mt-6 pt-5 border-t border-gray-200">
-  <button
-    onClick={() => setView('form')}
-    className="px-5 py-2 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all active:scale-95"
-  >
-    ??????????
-  </button>
-  <div className="flex items-center gap-3">
-    <button
-      onClick={handleSearch}
-      disabled={loading}
-      className="px-5 py-2 border-2 border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-sm font-bold text-orange-600 flex items-center gap-2 transition-all active:scale-95"
-    >
-      {loading
-        ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
-        : <TbSearch size={16} />
-      }
-      ????
-    </button>
-    <button
-      type="button"
-      onClick={() => setFilter({
-        branch_code: '', branch_name: '',
-        month: DEFAULT_MONTH, year: DEFAULT_YEAR,
-        contract_no: '', chassis_no: '',
-      })}
-      className="px-5 py-2 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all active:scale-95"
-    >
-      <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-semibold text-[10px] text-indigo-500">?</div>
-      ??????
-    </button>
-  </div>
-</div>
+              <div className="flex items-center justify-between mt-6 pt-5 border-t border-gray-200">
+                <button
+                  onClick={() => setView('form')}
+                  className="px-5 py-2 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all active:scale-95"
+                >
+                  ??????????
+                </button>
+                <div className="flex items-center gap-3">
+                  <button
+                    onClick={handleSearch}
+                    disabled={loading}
+                    className="px-5 py-2 border-2 border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-sm font-bold text-orange-600 flex items-center gap-2 transition-all active:scale-95"
+                  >
+                    {loading
+                      ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+                      : <TbSearch size={16} />
+                    }
+                    ????
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setFilter({
+                      branch_code: '', branch_name: '',
+                      month: DEFAULT_MONTH, year: DEFAULT_YEAR,
+                      contract_no: '', chassis_no: '',
+                    })}
+                    className="px-5 py-2 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all active:scale-95"
+                  >
+                    <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-semibold text-[10px] text-indigo-500">?</div>
+                    ??????
+                  </button>
+                </div>
+              </div>
             </div>
           </div>
         </section>
@@ -342,35 +297,35 @@ const MrrPage = () => {
   type RowDef = { label: string; field: keyof MrrData; readOnly?: boolean } | null;
 
   const costRows: RowDef[] = [
-    { label: '????????????',                      field: 'cost_vehicle' },
-    { label: '?????????????',                      field: 'cost_discount',   readOnly: true },
-    { label: '????????????',                       field: 'cost_accessories' },
-    { label: '??????????????????',                 field: 'cost_registration' },
-    { label: '?????????????',                      field: 'cost_repair',   readOnly: true },
-    { label: '???????????????',                    field: 'other_expenses', readOnly: true },
-    { label: '?????????????????????????????',      field: 'cost_vehicle_operation' }, 
-    { label: '????????????????',                   field: 'cost_sales_commission' , readOnly: true },
-    { label: '???????????????????',                field: 'cost_debt_collection' },
-    { label: '???????????????????????',            field: 'cost_other_operation' },
-    { label: '?????????????????',                  field: 'cost_external_person' , readOnly: true},
-    { label: '???????????????',                    field: 'other_expenses' },
+    { label: '????????????', field: 'cost_vehicle' },
+    { label: '?????????????', field: 'cost_discount', readOnly: true },
+    { label: '????????????', field: 'cost_accessories' },
+    { label: '??????????????????', field: 'cost_registration' },
+    { label: '?????????????', field: 'cost_repair', readOnly: true },
+    { label: '???????????????', field: 'other_expenses', readOnly: true },
+    { label: '?????????????????????????????', field: 'cost_vehicle_operation' },
+    { label: '????????????????', field: 'cost_sales_commission', readOnly: true },
+    { label: '???????????????????', field: 'cost_debt_collection' },
+    { label: '???????????????????????', field: 'cost_other_operation' },
+    { label: '?????????????????', field: 'cost_external_person', readOnly: true },
+    { label: '???????????????', field: 'other_expenses' },
   ];
 
   const incomeRows: RowDef[] = [
-    { label: '?????????????????',                  field: 'income_vehicle_sale' , readOnly: true},
-    { label: '???????????????????????',            field: 'income_periodic_interest', readOnly: true },
-    { label: '??????????????????',                 field: 'income_interest_adjustment' },
-    { label: '???????????????????',                field: 'income_debt_collection', readOnly: true },
-    { label: '????????????????',                   field: 'income_registration'},
-    { label: '?????????????????????',              field: 'income_insurance_commission'},
-    { label: '???????????? ???.',                  field: 'income_prb_commission' },
+    { label: '?????????????????', field: 'income_vehicle_sale', readOnly: true },
+    { label: '???????????????????????', field: 'income_periodic_interest', readOnly: true },
+    { label: '??????????????????', field: 'income_interest_adjustment' },
+    { label: '???????????????????', field: 'income_debt_collection', readOnly: true },
+    { label: '????????????????', field: 'income_registration' },
+    { label: '?????????????????????', field: 'income_insurance_commission' },
+    { label: '???????????? ???.', field: 'income_prb_commission' },
     { label: '???????????????????????????????????', field: 'income_parent_company_promotion' },
-    { label: '???????????',                        field: 'other_income'},
+    { label: '???????????', field: 'other_income' },
   ];
 
   // Pad shorter side with nulls so rows align
   const maxRows = Math.max(costRows.length, incomeRows.length);
-  while (costRows.length < maxRows)   costRows.push(null);
+  while (costRows.length < maxRows) costRows.push(null);
   while (incomeRows.length < maxRows) incomeRows.push(null);
 
   return (
@@ -390,25 +345,25 @@ const MrrPage = () => {
                 ????: <strong>{filter.branch_code || '�'}</strong>
                 &nbsp;|&nbsp; ?????: <strong>{MONTH_NAMES[filter.month]}/{filter.year}</strong>
                 {filter.contract_no && <>&nbsp;|&nbsp; ?????: <strong>{filter.contract_no}</strong></>}
-                {filter.chassis_no  && <>&nbsp;|&nbsp; ??????: <strong>{filter.chassis_no}</strong></>}
+                {filter.chassis_no && <>&nbsp;|&nbsp; ??????: <strong>{filter.chassis_no}</strong></>}
               </p>
             </div>
           </div>
-        <div className="flex items-center justify-end gap-3">
-  <button
-    onClick={() => setView('filter')}
-    className="px-5 py-2.5 border border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-600 flex items-center gap-2 transition-all active:scale-95"
-  >
-    <TbArrowLeft size={16} /> ????????
-  </button>
+          <div className="flex items-center justify-end gap-3">
+            <button
+              onClick={() => setView('filter')}
+              className="px-5 py-2.5 border border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-600 flex items-center gap-2 transition-all active:scale-95"
+            >
+              <TbArrowLeft size={16} /> ????????
+            </button>
 
-  <button
-    onClick={handleSave}
-    className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-orange-200/50 flex items-center gap-2"
-  >
-    <FaFloppyDisk size={14} /> ??????
-  </button>
-</div>
+            <button
+              onClick={handleSave}
+              className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-orange-200/50 flex items-center gap-2"
+            >
+              <FaSave size={14} /> ??????
+            </button>
+          </div>
         </div>
       </section>
 

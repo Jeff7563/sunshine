@@ -19,246 +19,32 @@ import { usePagination } from '../../../stock/hooks/usePagination';
 import { DashboardMainTable, ActionSpeedDial } from '@/components';
 import type { SalesBookingFormData, SalesAccessoryItem } from '../../types';
 import { useNavigate } from 'react-router-dom'
-
-
-const WAREHOUSE_OPTIONS = [
-  { code: 'WH-01', name: 'โกดังเก็บของ 01' },
-  { code: 'WH-02', name: 'โกดังเก็บของ 02' },
-  { code: 'WH-03', name: 'โกดังเก็บของ 03' },
-];
-const PRODUCT_TYPE_OPTIONS = [
-  { code: '1', name: 'รถจักรยานยนต์' },
-  { code: '2', name: 'รถยนต์' },
-  { code: '3', name: 'รถไฟฟ้า' },
-  { code: '4', name: 'สกูตเตอร์' },
-];
-
-const VEHICLE_STATUS_OPTIONS = [
-  { code: '1', name: 'พร้อมจำหน่าย' },
-  { code: '2', name: 'รอนำเข้า' },
-  { code: '3', name: 'จองแล้ว' },
-  { code: '4', name: 'ส่งมอบแล้ว' },
-];
-
-const VEHICLE_BRAND_OPTIONS = [
-  { code: '1', name: 'Honda' },
-  { code: '2', name: 'Yamaha' },
-  { code: '3', name: 'Suzuki' },
-  { code: '4', name: 'Kawasaki' },
-];
-const VEHICLE_MODEL_OPTIONS = [
-  { code: '1', name: 'CB150R' },
-  { code: '2', name: 'NMAX' },
-  { code: '3', name: 'Ninja 300' },
-];
-const VEHICLE_STYLE_OPTIONS = [
-  { code: '1', name: 'รถยึด' },
-  { code: '2', name: 'รถคืน' },
-  { code: '3', name: 'รถรางวัล' },
-];
-const VEHICLE_SIZE_OPTIONS = [
-  { code: '1', name: '300 cc' },
-  { code: '2', name: '500 cc' },
-  { code: '3', name: '750 cc' },
-];
-const PREFIX_OPTIONS = [
-  { code: '01', name: 'นาย' },
-  { code: '02', name: 'นาง' },
-  { code: '03', name: 'นางสาว' },
-];
-
+import {
+  WAREHOUSE_OPTIONS,
+  PRODUCT_TYPE_OPTIONS,
+  VEHICLE_STATUS_OPTIONS,
+  VEHICLE_BRAND_OPTIONS,
+  VEHICLE_MODEL_OPTIONS,
+  VEHICLE_STYLE_OPTIONS,
+  VEHICLE_SIZE_OPTIONS,
+  PREFIX_OPTIONS,
+  emptyAccessory,
+  emptyCustomerDetailMockup,
+  emptyForm,
+  type CustomerDetailMockup,
+} from './SalesBookingPage.mock';
+import {
+  CollapsibleSection,
+  Field,
+  StatusBadge,
+  inputCls,
+  labelCls,
+  readOnlyCls,
+  generateMockBookingCode,
+} from './SalesBookingPage.helpers';
 
 
 // ─── Empty States ──────────────────────────────────────────────────────────────
-
-const emptyForm: SalesBookingFormData = {
-  booking_code: '',
-  booking_date: new Date().toISOString().split('T')[0] ?? '',
-  branch_id: 0,
-  customer_id: '',
-  quotation_no: '',
-  credit_approval_no: '',
-  prefix: '',
-  first_name: '',
-  last_name: '',
-  booker_code: '',
-  salesperson_code: '',
-  tax_rate: 7,
-  product_type: '',
-  vehicle_model: '',
-  vehicle_brand: '',
-  warehouse_code: '',
-  vehicle_style: '',
-  brand: '',
-  model: '',
-  variant: '',
-  color: '',
-  po_no: '',  
-  proratePolicyNo: '',
-  size: '',
-  vehicle_status: '',
-  vehicle_price: 0,
-  vehicle_discount: 0,
-  remark: '',
-  accessories: [],
-  invoice_no: '',
-  invoice_date: '',
-  refund_number: '',
-  deposit_refund_date: '',
-  debt_reduction_number: '',
-  debt_reduction_date: '',
-  total_price: 0,
-  total_price_vat: 0,
-  standard_price: 0,
-  booking_date_succeed: '',
-  sale_code: '',
-  vehicle: {
-    brand_name: '',
-    model_name: '',
-    color_name: '',
-    chassis_no: '',
-    year: '',
-  },
-  salesperson: '',
-  sale_date: '',
-  sale_price: 0,
-  discount: 0,
-  net_price: 0,
-  payment_type: 'cash',
-  finance_amount: 0,
-  
-
-  
-};
-
-const emptyAccessory: Omit<SalesAccessoryItem, 'id'> = {
-  code: '',
-  name: '',
-  is_gift: 'N',
-  quantity: 1,
-  unit_price: 0,
-  discount: 0,
-  source: 'internal',
-};
-
-const emptyCustomerDetailMockup: CustomerDetailMockup = {
-  firstName: '',
-  lastName: '',
-  address: '',
-  street: '',
-  subdistrict: '',
-  district: '',
-  province: '',
-  postalCode: '',
-  phone: '',
-};
-
-
-
-// ─── Collapsible Section ───────────────────────────────────────────────────────
-
-interface CollapsibleSectionProps {
-  title: string; subtitle?: string; icon: React.ReactNode;
-  badge?: string; defaultOpen?: boolean; children: React.ReactNode;
-}
-
-interface CustomerDetailMockup {
-  firstName: string;
-  lastName: string;
-  address: string;
-  street: string;
-  subdistrict: string;
-  district: string;
-  province: string;
-  postalCode: string;
-  phone: string;
-}
-
-const CollapsibleSection = ({ title, subtitle, icon, badge, defaultOpen = true, children }: CollapsibleSectionProps) => {
-  const [open, setOpen] = useState(defaultOpen);
-  return (
-    <div className="border border-gray-200 rounded-xl overflow-hidden bg-white">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-gray-50/70 transition-colors group"
-      >
-        <div className="flex items-center gap-3">
-          <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-gray-100 text-gray-500 group-hover:bg-gray-200 transition-colors text-sm">
-            {icon}
-          </span>
-          <div>
-            <p className="text-sm font-bold text-gray-800">{title}</p>
-            {subtitle && <p className="text-xs text-gray-400 mt-0.5">{subtitle}</p>}
-          </div>
-          {badge && (
-            <span className="ml-1 px-2 py-0.5 rounded-full bg-accent-100 text-accent-600 text-xs font-bold border border-accent-200">
-              {badge}
-            </span>
-          )}
-        </div>
-        <FaChevronDown className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`} />
-      </button>
-      <div className={`transition-all duration-200 ease-in-out ${open ? 'opacity-100' : 'max-h-0 overflow-hidden opacity-0'}`}>
-        <div className="border-t border-gray-100 px-5 py-5">{children}</div>
-      </div>
-    </div>
-  );
-};
-
-// ─── Shared Styles ─────────────────────────────────────────────────────────────
-
-const inputCls = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all text-[15px] font-medium';
-const readOnlyCls = 'w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-500 text-[15px] font-medium cursor-default select-none';
-const labelCls = 'text-sm font-bold text-gray-700 block mb-1';
-
-const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
-  <div>
-    <label className={labelCls}>{label}</label>
-    {children}
-  </div>
-);
-
-// ─── Status Badge ──────────────────────────────────────────────────────────────
-
-const StatusBadge = ({ status }: { status: string }) => {
-  const map: Record<string, { cls: string; label: string }> = {
-    pending: { cls: 'bg-accent-100 text-accent-600 border-accent-200', label: 'รอดำเนินการ' },
-    completed: { cls: 'bg-green-100 text-green-600 border-green-200', label: 'เสร็จสิ้น' },
-    cancelled: { cls: 'bg-red-100 text-red-500 border-red-200', label: 'ยกเลิก' },
-  };
-  const { cls, label } = map[status] ?? { cls: 'bg-gray-100 text-gray-500 border-gray-200', label: status };
-  return (
-    <span className={`px-3.5 py-1.5 rounded-full text-sm font-bold shadow-sm border ${cls}`}>
-      {label}
-    </span>
-  );
-};
-
-const generateMockBookingCode = (existingCodes: string[]) => {
-  const year = new Date().getFullYear();
-  const prefix = `BK-${year}-`;
-  const used = new Set(existingCodes.filter(Boolean));
-
-  const currentYearSeq = existingCodes
-    .map((code) => {
-      const match = code.match(new RegExp(`^BK-${year}-(\\d{4})$`));
-      return match ? Number(match[1]) : 0;
-    })
-    .filter((seq) => Number.isFinite(seq));
-
-  let nextSeq = (currentYearSeq.length ? Math.max(...currentYearSeq) : 0) + 1;
-  let candidate = `${prefix}${String(nextSeq).padStart(4, '0')}`;
-
-  while (used.has(candidate)) {
-    nextSeq += 1;
-    candidate = `${prefix}${String(nextSeq).padStart(4, '0')}`;
-  }
-
-  return candidate;
-};
-
-// ─── Main Component ────────────────────────────────────────────────────────────
 
 const SalesBookingPage = () => {
   const navigate = useNavigate()
@@ -288,7 +74,7 @@ const SalesBookingPage = () => {
     branch: false, customer: false, quotation: false, creditApproval: false,
     prefix: false, booker: false, salesperson: false, productType: false, vehicleStatus: false, vehicleModel: false,
     vehicleBrand: false, warehouse: false, size: false, vehicleStyle: false, color: false,
-    variant : false, po:false, 
+    variant: false, po: false,
   });
   const setModalOpen = (key: keyof typeof modals, open: boolean) =>
     setModals(prev => ({ ...prev, [key]: open }));
@@ -371,12 +157,12 @@ const SalesBookingPage = () => {
       color: item.color, size: item.size, vehicle_status: item.vehicle_status,
       vehicle_price: item.vehicle_price, vehicle_discount: item.vehicle_discount,
       remark: item.remark, accessories: item.accessories, po_no: item.po_no,
-      proratePolicyNo: item.proratePolicyNo, invoice_no: item.invoice_no, invoice_date: item.invoice_date, refund_number: item.refund_number, 
+      proratePolicyNo: item.proratePolicyNo, invoice_no: item.invoice_no, invoice_date: item.invoice_date, refund_number: item.refund_number,
       deposit_refund_date: item.deposit_refund_date, debt_reduction_number: item.debt_reduction_number, debt_reduction_date: item.debt_reduction_date,
-        total_price: item.total_price, total_price_vat: item.total_price_vat, standard_price: item.standard_price, booking_date_succeed: item.booking_date_succeed,
-          sale_code: item.sale_code, vehicle: item.vehicle, salesperson: item.salesperson,
-          sale_date: item.sale_date, sale_price: item.sale_price, discount: item.discount,
-          net_price: item.net_price, payment_type: item.payment_type, finance_amount: item.finance_amount,
+      total_price: item.total_price, total_price_vat: item.total_price_vat, standard_price: item.standard_price, booking_date_succeed: item.booking_date_succeed,
+      sale_code: item.sale_code, vehicle: item.vehicle, salesperson: item.salesperson,
+      sale_date: item.sale_date, sale_price: item.sale_price, discount: item.discount,
+      net_price: item.net_price, payment_type: item.payment_type, finance_amount: item.finance_amount,
     });
     setSelectedBookingId(id);
     setActiveTab('booker');
@@ -562,9 +348,9 @@ const SalesBookingPage = () => {
               {/* ── Tab Bar ── */}
               <div className="sticky top-[73px] z-62 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
                 {[
-                  { key: 'booker' as const, label: 'รายละเอียดผู้จอง (Booker)', icon: <TbUser size={16} />, color: 'accent' },             
+                  { key: 'booker' as const, label: 'รายละเอียดผู้จอง (Booker)', icon: <TbUser size={16} />, color: 'accent' },
                   { key: 'vehicle' as const, label: 'อุปกรณ์ & ของแถม (Accessories)', icon: <TbGift size={16} />, color: 'emerald', badge: formData.accessories.length > 0 ? formData.accessories.length : undefined },
-                    { key: 'datacar' as const, label: 'รายละเอียดตัวรถ (Vehicle)', icon: <TbCar size={16} />, color: 'blue' },
+                  { key: 'datacar' as const, label: 'รายละเอียดตัวรถ (Vehicle)', icon: <TbCar size={16} />, color: 'blue' },
                 ].map(({ key, label, icon, color, badge }) => {
                   const isActive = activeTab === key;
                   const activeStyle = color === 'accent'
@@ -608,202 +394,202 @@ const SalesBookingPage = () => {
               <div className="flex-1 min-h-0 bg-transparent p-8 space-y-4">
 
                 {/* ── Tab: ผู้จอง ── */}
-{activeTab === 'booker' && (
-  <div className="animate-in fade-in duration-300 space-y-4">
-    <CollapsibleSection
-      title="รายละเอียดผู้จอง"
-      subtitle="ข้อมูลสาขา วันที่จอง และผู้ติดต่อ"
-      icon={<TbUser className="w-4 h-4" />}
-      defaultOpen
-    >
-      <div className="space-y-6">
+                {activeTab === 'booker' && (
+                  <div className="animate-in fade-in duration-300 space-y-4">
+                    <CollapsibleSection
+                      title="รายละเอียดผู้จอง"
+                      subtitle="ข้อมูลสาขา วันที่จอง และผู้ติดต่อ"
+                      icon={<TbUser className="w-4 h-4" />}
+                      defaultOpen
+                    >
+                      <div className="space-y-6">
 
-        {/* ── หมวด 1: ข้อมูลการจอง ── */}
-        <div>
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">
-            ข้อมูลการจอง
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
-            <Field label="จองโดยสาขา *">
-              <LookupField
-                label=""
-                value={activeBranches.find((b) => b.branch_id === formData.branch_id)?.branch_name ?? ''}
-                placeholder="เลือกสาขา"
-                onClick={() => setModalOpen('branch', true)}
-              />
-            </Field>
-            <Field label="เลขที่ใบจอง *">
-              <input
-                type="text"
-                value={formData.booking_code}
-                readOnly
-                className={readOnlyCls}
-                placeholder="18RV-2605000001"
-              />
-            </Field>
-            <Field label="วันที่รับจอง *">
-              <input
-                type="date"
-                value={formData.booking_date}
-                onChange={(e) => set({ booking_date: e.target.value })}
-                className={inputCls}
-              />
-            </Field>
+                        {/* ── หมวด 1: ข้อมูลการจอง ── */}
+                        <div>
+                          <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">
+                            ข้อมูลการจอง
+                          </p>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
+                            <Field label="จองโดยสาขา *">
+                              <LookupField
+                                label=""
+                                value={activeBranches.find((b) => b.branch_id === formData.branch_id)?.branch_name ?? ''}
+                                placeholder="เลือกสาขา"
+                                onClick={() => setModalOpen('branch', true)}
+                              />
+                            </Field>
+                            <Field label="เลขที่ใบจอง *">
+                              <input
+                                type="text"
+                                value={formData.booking_code}
+                                readOnly
+                                className={readOnlyCls}
+                                placeholder="18RV-2605000001"
+                              />
+                            </Field>
+                            <Field label="วันที่รับจอง *">
+                              <input
+                                type="date"
+                                value={formData.booking_date}
+                                onChange={(e) => set({ booking_date: e.target.value })}
+                                className={inputCls}
+                              />
+                            </Field>
 
-            {/* รหัสลูกค้า (มีปุ่มพิเศษ) */}
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="text-sm font-medium text-gray-700">รหัสลูกค้า</label>
-                <button
-                  type="button"
-                  onClick={() => navigate('parameters/setup-sell/customer-profile')}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-green-200 bg-green-50 text-green-600 text-[11px] font-semibold hover:bg-green-100 transition-colors"
-                >
-                  <TbUser className="w-3 h-3" />
-                  จัดการข้อมูลลูกค้า
-                </button>
-              </div>
-              <LookupField
-                label=""
-                value={formData.customer_id}
-                placeholder="เลือกลูกค้า"
-                onClick={() => setModalOpen('customer', true)}
-              />
-            </div>
+                            {/* รหัสลูกค้า (มีปุ่มพิเศษ) */}
+                            <div>
+                              <div className="flex items-center justify-between mb-1">
+                                <label className="text-sm font-medium text-gray-700">รหัสลูกค้า</label>
+                                <button
+                                  type="button"
+                                  onClick={() => navigate('parameters/setup-sell/customer-profile')}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-green-200 bg-green-50 text-green-600 text-[11px] font-semibold hover:bg-green-100 transition-colors"
+                                >
+                                  <TbUser className="w-3 h-3" />
+                                  จัดการข้อมูลลูกค้า
+                                </button>
+                              </div>
+                              <LookupField
+                                label=""
+                                value={formData.customer_id}
+                                placeholder="เลือกลูกค้า"
+                                onClick={() => setModalOpen('customer', true)}
+                              />
+                            </div>
 
-            <Field label="เลขที่ใบเสนอราคา">
-              <LookupField
-                label=""
-                value={formData.quotation_no}
-                placeholder="เลือกใบเสนอราคา"
-                onClick={() => setModalOpen('quotation', true)}
-              />
-            </Field>
-            <Field label="เลขที่ใบอนุมัติสินเชื่อ">
-              <LookupField
-                label=""
-                value={formData.credit_approval_no}
-                placeholder="เลือกใบอนุมัติสินเชื่อ"
-                onClick={() => setModalOpen('creditApproval', true)}
-              />
-            </Field>
-          </div>
-        </div>
+                            <Field label="เลขที่ใบเสนอราคา">
+                              <LookupField
+                                label=""
+                                value={formData.quotation_no}
+                                placeholder="เลือกใบเสนอราคา"
+                                onClick={() => setModalOpen('quotation', true)}
+                              />
+                            </Field>
+                            <Field label="เลขที่ใบอนุมัติสินเชื่อ">
+                              <LookupField
+                                label=""
+                                value={formData.credit_approval_no}
+                                placeholder="เลือกใบอนุมัติสินเชื่อ"
+                                onClick={() => setModalOpen('creditApproval', true)}
+                              />
+                            </Field>
+                          </div>
+                        </div>
 
-        <hr className="border-gray-100" />
+                        <hr className="border-gray-100" />
 
-        {/* ── หมวด 2: ข้อมูลผู้จอง ── */}
-        <div>
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">
-            ข้อมูลผู้จอง
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
-            <Field label="คำนำหน้า *">
-              <LookupField
-                label=""
-                value={formData.prefix}
-                placeholder="เลือกคำนำหน้า"
-                onClick={() => setModalOpen('prefix', true)}
-              />
-            </Field>
-            <Field label="ชื่อจริง *">
-              <input
-                type="text"
-                value={formData.first_name}
-                onChange={(e) => set({ first_name: e.target.value })}
-                className={inputCls}
-                placeholder="ชื่อจริง"
-              />
-            </Field>
+                        {/* ── หมวด 2: ข้อมูลผู้จอง ── */}
+                        <div>
+                          <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">
+                            ข้อมูลผู้จอง
+                          </p>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
+                            <Field label="คำนำหน้า *">
+                              <LookupField
+                                label=""
+                                value={formData.prefix}
+                                placeholder="เลือกคำนำหน้า"
+                                onClick={() => setModalOpen('prefix', true)}
+                              />
+                            </Field>
+                            <Field label="ชื่อจริง *">
+                              <input
+                                type="text"
+                                value={formData.first_name}
+                                onChange={(e) => set({ first_name: e.target.value })}
+                                className={inputCls}
+                                placeholder="ชื่อจริง"
+                              />
+                            </Field>
 
-            {/* นามสกุล (มีปุ่มพิเศษ) */}
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className={labelCls}>นามสกุล *</label>
-                <button
-                  type="button"
-                  onClick={openCustomerDetailPopup}
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-600 text-[11px] font-semibold hover:bg-indigo-100 transition-colors"
-                >
-                  <TbUser className="w-3 h-3" />
-                  รายละเอียดผู้จอง
-                </button>
-              </div>
-              <input
-                type="text"
-                value={formData.last_name}
-                onChange={(e) => set({ last_name: e.target.value })}
-                className={inputCls}
-                placeholder="นามสกุล"
-              />
-            </div>
+                            {/* นามสกุล (มีปุ่มพิเศษ) */}
+                            <div>
+                              <div className="flex items-center justify-between mb-1">
+                                <label className={labelCls}>นามสกุล *</label>
+                                <button
+                                  type="button"
+                                  onClick={openCustomerDetailPopup}
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-indigo-200 bg-indigo-50 text-indigo-600 text-[11px] font-semibold hover:bg-indigo-100 transition-colors"
+                                >
+                                  <TbUser className="w-3 h-3" />
+                                  รายละเอียดผู้จอง
+                                </button>
+                              </div>
+                              <input
+                                type="text"
+                                value={formData.last_name}
+                                onChange={(e) => set({ last_name: e.target.value })}
+                                className={inputCls}
+                                placeholder="นามสกุล"
+                              />
+                            </div>
 
-            <Field label="รหัสผู้รับจอง">
-              <LookupField
-                label=""
-                value={formData.booker_code}
-                placeholder="เลือกผู้รับจอง"
-                onClick={() => setModalOpen('booker', true)}
-              />
-            </Field>
-            <Field label="รหัสพนักงานขาย">
-              <LookupField
-                label=""
-                value={formData.salesperson_code}
-                placeholder="เลือกพนักงานขาย"
-                onClick={() => setModalOpen('salesperson', true)}
-              />
-            </Field>
-            <Field label="อัตราภาษี (%)">
-              <input
-                type="number"
-                value={formData.tax_rate}
-                onChange={(e) => set({ tax_rate: Number(e.target.value) })}
-                className={inputCls}
-                min={0}
-                max={100}
-                step={0.5}
-              />
-            </Field>
-          </div>
-        </div>
+                            <Field label="รหัสผู้รับจอง">
+                              <LookupField
+                                label=""
+                                value={formData.booker_code}
+                                placeholder="เลือกผู้รับจอง"
+                                onClick={() => setModalOpen('booker', true)}
+                              />
+                            </Field>
+                            <Field label="รหัสพนักงานขาย">
+                              <LookupField
+                                label=""
+                                value={formData.salesperson_code}
+                                placeholder="เลือกพนักงานขาย"
+                                onClick={() => setModalOpen('salesperson', true)}
+                              />
+                            </Field>
+                            <Field label="อัตราภาษี (%)">
+                              <input
+                                type="number"
+                                value={formData.tax_rate}
+                                onChange={(e) => set({ tax_rate: Number(e.target.value) })}
+                                className={inputCls}
+                                min={0}
+                                max={100}
+                                step={0.5}
+                              />
+                            </Field>
+                          </div>
+                        </div>
 
-        <hr className="border-gray-100" />
+                        <hr className="border-gray-100" />
 
-        {/* ── หมวด 3: ข้อมูลทางการเงิน (read-only) ── */}
-        <div>
-          <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">
-            ข้อมูลทางการเงิน
-          </p>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
-            <Field label="เลขที่ใบกำกับ">
-              <input type="text" value={formData.invoice_no} disabled className={readOnlyCls} placeholder="เลขที่ใบกำกับ" />
-            </Field>
-            <Field label="วันที่ใบกำกับ">
-              <input type="text" value={formData.invoice_date} disabled className={readOnlyCls} placeholder="วันที่ใบกำกับ" />
-            </Field>
+                        {/* ── หมวด 3: ข้อมูลทางการเงิน (read-only) ── */}
+                        <div>
+                          <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">
+                            ข้อมูลทางการเงิน
+                          </p>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
+                            <Field label="เลขที่ใบกำกับ">
+                              <input type="text" value={formData.invoice_no} disabled className={readOnlyCls} placeholder="เลขที่ใบกำกับ" />
+                            </Field>
+                            <Field label="วันที่ใบกำกับ">
+                              <input type="text" value={formData.invoice_date} disabled className={readOnlyCls} placeholder="วันที่ใบกำกับ" />
+                            </Field>
 
-            <Field label="เลขที่คืนเงินมัดจำ">
-              <input type="text" value={formData.refund_number} disabled className={readOnlyCls} placeholder="เลขที่คืนเงินมัดจำ" />
-            </Field>
-            <Field label="วันที่คืนเงินมัดจำ">
-              <input type="text" value={formData.deposit_refund_date} disabled className={readOnlyCls} placeholder="วันที่คืนเงินมัดจำ" />
-            </Field>
+                            <Field label="เลขที่คืนเงินมัดจำ">
+                              <input type="text" value={formData.refund_number} disabled className={readOnlyCls} placeholder="เลขที่คืนเงินมัดจำ" />
+                            </Field>
+                            <Field label="วันที่คืนเงินมัดจำ">
+                              <input type="text" value={formData.deposit_refund_date} disabled className={readOnlyCls} placeholder="วันที่คืนเงินมัดจำ" />
+                            </Field>
 
-            <Field label="เลขที่ใบลดจองหนี้">
-              <input type="text" value={formData.debt_reduction_number} disabled className={readOnlyCls} placeholder="เลขที่ใบลดจองหนี้" />
-            </Field>
-            <Field label="วันที่ลดจองหนี้">
-              <input type="text" value={formData.debt_reduction_date} disabled className={readOnlyCls} placeholder="วันที่ลดจองหนี้" />
-            </Field>
-          </div>
-        </div>
+                            <Field label="เลขที่ใบลดจองหนี้">
+                              <input type="text" value={formData.debt_reduction_number} disabled className={readOnlyCls} placeholder="เลขที่ใบลดจองหนี้" />
+                            </Field>
+                            <Field label="วันที่ลดจองหนี้">
+                              <input type="text" value={formData.debt_reduction_date} disabled className={readOnlyCls} placeholder="วันที่ลดจองหนี้" />
+                            </Field>
+                          </div>
+                        </div>
 
-      </div>
-    </CollapsibleSection>
-  </div>
-)}
-                
+                      </div>
+                    </CollapsibleSection>
+                  </div>
+                )}
+
                 {/* ── Tab: อุปกรณ์ & ของแถม ── */}
                 {activeTab === 'vehicle' && (
                   <div className="animate-in fade-in duration-300">
@@ -1029,7 +815,7 @@ const SalesBookingPage = () => {
                   </div>
                 )}
 
-                 {/* ── Tab: ตัวรถ ── */}
+                {/* ── Tab: ตัวรถ ── */}
                 {activeTab === 'datacar' && (
                   <div className="animate-in fade-in duration-300">
                     <CollapsibleSection
@@ -1039,124 +825,124 @@ const SalesBookingPage = () => {
                       defaultOpen
                     >
                       <div className="space-y-6">
-                         <div>
-                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">
-                          การระบุตัวรถ
-                          </p>
-                            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
-                           <Field label="เลือกเลขตัวถัง">
-                            <LookupField label="" value={formData.variant} placeholder="เลขถังรถ" onClick={() => setModalOpen('variant', true)} />
-                            <p className="text-xs text-gray-400 mt-1.5 leading-relaxed">กรณีจองใหม่และระบุเลขถัง ระบบจะ Popup มาแสดงให้เอง</p>
-                          </Field>
-                          <Field label="ระบุจาก PO">
-                            <LookupField label="" value={formData.po_no} placeholder="เลขที่ใบสั่งซื้อ" onClick={() => setModalOpen('po', true)} />
-                             </Field>
-                             <div></div>
-                          <Field label="เลขถัง" >
-                            <input type="text" value={formData.variant} onChange={(e) => set({ variant: e.target.value })} className={inputCls} placeholder="เลขถังรถ" />
-                          </Field>
-                          
-                          <Field label="รหัสคลังสินค้า">
-                            <input type="text" value={formData.warehouse_code} className={readOnlyCls} placeholder="" />
-                          </Field>
-                          </div>
-                        </div>                       
-                       
-                        <hr className="border-gray-100" /> 
                         <div>
-                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">
-                          การระบุตัวรถ
+                          <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">
+                            การระบุตัวรถ
                           </p>
                           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
-                             {/*  เลือกยี่ห้อ-รุ่น-แบบ-สี-ขนาด-สถานะ (มีปุ่มพิเศษ) */}
-            <div>
-              <div className="flex items-center justify-between mb-1">
-                <label className="text-sm font-medium text-gray-700">ประเภทสินค้า</label>
-                <button
-                  type="button"
-                 onClick={openCustomerDetailPopup} //ยังไม่ทำ popup ตัวนี้
-                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-orange-200 bg-orange-50 text-orange-600 text-[11px] font-semibold hover:bg-orange-100 transition-colors"
-                >
-                  <TbCar className="w-3 h-3" />
-                  เลือกยี่ห้อ-รุ่น-แบบ-สี-ขนาด-สถานะ
-                </button>
-              </div>
-               <LookupField label="" value={PRODUCT_TYPE_OPTIONS.find((p) => p.code === formData.product_type)?.name ?? ''}
-                              placeholder="เลือกประเภท" onClick={() => setModalOpen('productType', true)} />
-            </div>           
-                          <Field label="ยี่ห้อ">
-                            <LookupField label="" value={VEHICLE_BRAND_OPTIONS.find((p) => p.code === formData.vehicle_brand)?.name ?? ''} placeholder="เลือกยี่ห้อ" onClick={() => setModalOpen('vehicleBrand', true)} />
-                          </Field>
-                          <Field label="รุ่น">
-                            <LookupField label="" value={VEHICLE_MODEL_OPTIONS.find((p) => p.code === formData.vehicle_model)?.name ?? ''} placeholder="เลือกรุ่น" onClick={() => setModalOpen('vehicleModel', true)} />
-                          </Field>
-                          <Field label="แบบ">
-                            <LookupField label="" value={VEHICLE_STYLE_OPTIONS.find((p) => p.code === formData.vehicle_style)?.name ?? ''} placeholder="เลือกแบบ" onClick={() => setModalOpen('vehicleStyle', true)} />
-                          </Field>
-                          <Field label="สี">
-                            <LookupField label="" value={formData.color} placeholder="เลือกสี" onClick={() => setModalOpen('color', true)} />
-                          </Field>
-                          <Field label="ขนาด (cc)">
-                            <LookupField label="" value={VEHICLE_SIZE_OPTIONS.find((p) => p.code === formData.size)?.name ?? ''} placeholder="เลือกขนาด" onClick={() => setModalOpen('size', true)} />
-                          </Field>
-                          <Field label="สถานะ">
-                            <LookupField label="" value={VEHICLE_STATUS_OPTIONS.find((s) => s.code === formData.vehicle_status)?.name ?? ''} placeholder="เลือกสถานะ" onClick={() => setModalOpen('vehicleStatus', true)} />
-                          </Field>
-                          </div>
-                        </div>
-
-                        <hr className="border-gray-100" /> 
-                        <div>
-                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">
-                          ราคามาตรฐาน
-                          </p>
-                           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
-                          <Field label="ราคารถมาตรฐาน">
-                            <input type="number" value={formData.vehicle_price} min={0} onChange={(e) => set({ vehicle_price: Number(e.target.value) })} className={inputCls} />
-                          </Field>
-                          <Field label="ราคาอุปกรณ์">
-                            <input type="number" value={accessoryTotal} readOnly className={readOnlyCls} />
-                          </Field>
-                          <Field label="ส่วนลดเงินสด">
-                            <input type="number" value={accessoryTotal} readOnly className={readOnlyCls} />    
+                            <Field label="เลือกเลขตัวถัง">
+                              <LookupField label="" value={formData.variant} placeholder="เลขถังรถ" onClick={() => setModalOpen('variant', true)} />
+                              <p className="text-xs text-gray-400 mt-1.5 leading-relaxed">กรณีจองใหม่และระบุเลขถัง ระบบจะ Popup มาแสดงให้เอง</p>
                             </Field>
-                          <Field label="ราคาขาย+อุปกรณ์รวมภาษี">
-                            <input type="number" value={formData.total_price} onChange={(e) => set({ total_price: Number(e.target.value) })} className={inputCls} />
-                          </Field>
-                          <Field label="เงินจองรวมภาษี">
-                            <input type="number" value={formData.total_price_vat} onChange={(e) => set({ total_price_vat: Number(e.target.value) })} className={inputCls} />
-                          </Field>
-                          <Field label="ยอดคงเหลือ">
-                            <input type="number" value={grandTotal} readOnly className={readOnlyCls} />
-                          </Field>
+                            <Field label="ระบุจาก PO">
+                              <LookupField label="" value={formData.po_no} placeholder="เลขที่ใบสั่งซื้อ" onClick={() => setModalOpen('po', true)} />
+                            </Field>
+                            <div></div>
+                            <Field label="เลขถัง" >
+                              <input type="text" value={formData.variant} onChange={(e) => set({ variant: e.target.value })} className={inputCls} placeholder="เลขถังรถ" />
+                            </Field>
+
+                            <Field label="รหัสคลังสินค้า">
+                              <input type="text" value={formData.warehouse_code} className={readOnlyCls} placeholder="" />
+                            </Field>
                           </div>
                         </div>
-                          
 
-                         <div>
-                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">
-                          วันที่นัดรับรถและยอดค้างชำระ
+                        <hr className="border-gray-100" />
+                        <div>
+                          <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">
+                            การระบุตัวรถ
                           </p>
                           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
-                          <Field label="วันนัดรับรถ">
-                            <input type="date" value={formData.booking_date} onChange={(e) => set({ booking_date: e.target.value })} className={inputCls} />
-                          </Field>
-                         <Field label="วันรับรถจริง">
-                        <input type="text" value={formData.booking_date_succeed} disabled className={readOnlyCls} placeholder=" " />
-                          </Field>
-                          <div></div>
-                          <Field label="ชำระเงินจองแล้ว">
-                            <input type="number" value={grandTotal * 0.1} readOnly className={readOnlyCls} />
-                          </Field>
-                          <Field label="ยอดค้างชำระ">
-                            <input type="number" value={grandTotal - grandTotal * 0.1} readOnly className={readOnlyCls} />
-                          </Field>
+                            {/*  เลือกยี่ห้อ-รุ่น-แบบ-สี-ขนาด-สถานะ (มีปุ่มพิเศษ) */}
+                            <div>
+                              <div className="flex items-center justify-between mb-1">
+                                <label className="text-sm font-medium text-gray-700">ประเภทสินค้า</label>
+                                <button
+                                  type="button"
+                                  onClick={openCustomerDetailPopup} //ยังไม่ทำ popup ตัวนี้
+                                  className="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg border border-orange-200 bg-orange-50 text-orange-600 text-[11px] font-semibold hover:bg-orange-100 transition-colors"
+                                >
+                                  <TbCar className="w-3 h-3" />
+                                  เลือกยี่ห้อ-รุ่น-แบบ-สี-ขนาด-สถานะ
+                                </button>
+                              </div>
+                              <LookupField label="" value={PRODUCT_TYPE_OPTIONS.find((p) => p.code === formData.product_type)?.name ?? ''}
+                                placeholder="เลือกประเภท" onClick={() => setModalOpen('productType', true)} />
+                            </div>
+                            <Field label="ยี่ห้อ">
+                              <LookupField label="" value={VEHICLE_BRAND_OPTIONS.find((p) => p.code === formData.vehicle_brand)?.name ?? ''} placeholder="เลือกยี่ห้อ" onClick={() => setModalOpen('vehicleBrand', true)} />
+                            </Field>
+                            <Field label="รุ่น">
+                              <LookupField label="" value={VEHICLE_MODEL_OPTIONS.find((p) => p.code === formData.vehicle_model)?.name ?? ''} placeholder="เลือกรุ่น" onClick={() => setModalOpen('vehicleModel', true)} />
+                            </Field>
+                            <Field label="แบบ">
+                              <LookupField label="" value={VEHICLE_STYLE_OPTIONS.find((p) => p.code === formData.vehicle_style)?.name ?? ''} placeholder="เลือกแบบ" onClick={() => setModalOpen('vehicleStyle', true)} />
+                            </Field>
+                            <Field label="สี">
+                              <LookupField label="" value={formData.color} placeholder="เลือกสี" onClick={() => setModalOpen('color', true)} />
+                            </Field>
+                            <Field label="ขนาด (cc)">
+                              <LookupField label="" value={VEHICLE_SIZE_OPTIONS.find((p) => p.code === formData.size)?.name ?? ''} placeholder="เลือกขนาด" onClick={() => setModalOpen('size', true)} />
+                            </Field>
+                            <Field label="สถานะ">
+                              <LookupField label="" value={VEHICLE_STATUS_OPTIONS.find((s) => s.code === formData.vehicle_status)?.name ?? ''} placeholder="เลือกสถานะ" onClick={() => setModalOpen('vehicleStatus', true)} />
+                            </Field>
                           </div>
                         </div>
-                         <hr className="border-gray-100" /> 
+
+                        <hr className="border-gray-100" />
                         <div>
-                         <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">
-                          ข้อมูลเพิ่มเติม
+                          <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">
+                            ราคามาตรฐาน
+                          </p>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
+                            <Field label="ราคารถมาตรฐาน">
+                              <input type="number" value={formData.vehicle_price} min={0} onChange={(e) => set({ vehicle_price: Number(e.target.value) })} className={inputCls} />
+                            </Field>
+                            <Field label="ราคาอุปกรณ์">
+                              <input type="number" value={accessoryTotal} readOnly className={readOnlyCls} />
+                            </Field>
+                            <Field label="ส่วนลดเงินสด">
+                              <input type="number" value={accessoryTotal} readOnly className={readOnlyCls} />
+                            </Field>
+                            <Field label="ราคาขาย+อุปกรณ์รวมภาษี">
+                              <input type="number" value={formData.total_price} onChange={(e) => set({ total_price: Number(e.target.value) })} className={inputCls} />
+                            </Field>
+                            <Field label="เงินจองรวมภาษี">
+                              <input type="number" value={formData.total_price_vat} onChange={(e) => set({ total_price_vat: Number(e.target.value) })} className={inputCls} />
+                            </Field>
+                            <Field label="ยอดคงเหลือ">
+                              <input type="number" value={grandTotal} readOnly className={readOnlyCls} />
+                            </Field>
+                          </div>
+                        </div>
+
+
+                        <div>
+                          <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">
+                            วันที่นัดรับรถและยอดค้างชำระ
+                          </p>
+                          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
+                            <Field label="วันนัดรับรถ">
+                              <input type="date" value={formData.booking_date} onChange={(e) => set({ booking_date: e.target.value })} className={inputCls} />
+                            </Field>
+                            <Field label="วันรับรถจริง">
+                              <input type="text" value={formData.booking_date_succeed} disabled className={readOnlyCls} placeholder=" " />
+                            </Field>
+                            <div></div>
+                            <Field label="ชำระเงินจองแล้ว">
+                              <input type="number" value={grandTotal * 0.1} readOnly className={readOnlyCls} />
+                            </Field>
+                            <Field label="ยอดค้างชำระ">
+                              <input type="number" value={grandTotal - grandTotal * 0.1} readOnly className={readOnlyCls} />
+                            </Field>
+                          </div>
+                        </div>
+                        <hr className="border-gray-100" />
+                        <div>
+                          <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mb-3">
+                            ข้อมูลเพิ่มเติม
                           </p>
                           <Field label="หมายเหตุ">
                             <textarea value={formData.remark} onChange={(e) => set({ remark: e.target.value })} className={`${inputCls} resize-none`} rows={2} />
@@ -1522,16 +1308,16 @@ const SalesBookingPage = () => {
       )}
 
       <ActionSpeedDial
-        actions={['tax_invoice','print_booking']}
+        actions={['tax_invoice', 'print_booking']}
         onAction={(action: string) => {
           if (action === 'tax_invoice') {
             Swal.fire({ title: 'กำลังพิมพ์เอกสาร...', text: 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด', icon: 'info' });
-          } else (action === 'print_booking') 
-             Swal.fire({ title: 'กำลังพิมพ์เอกสาร...', text: 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด', icon: 'info' });
-          
-          }
+          } else (action === 'print_booking')
+          Swal.fire({ title: 'กำลังพิมพ์เอกสาร...', text: 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด', icon: 'info' });
+
         }
-     
+        }
+
       />
       <ScrollToTop />
     </div>

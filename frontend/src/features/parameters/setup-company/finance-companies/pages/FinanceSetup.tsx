@@ -5,6 +5,8 @@ import { Alert } from '../../../../../utils/sweetalert';
 
 import FormInput from '../../../shared/components/FormInput';
 import FormSection from '../../../shared/components/FormSection';
+import OrganizationTypeRadio from '../../shared/components/OrganizationTypeRadio';
+import TransferButton from '../../shared/components/TransferButton';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import { filterItems } from '../../../shared/utils/filterUtils';
@@ -374,8 +376,7 @@ const FinanceSetup = () => {
               }
               allowDigitsOnly
             />
-
-            <div className="md:col-span-2 lg:col-span-3">
+            <div className="lg:col-span-3 flex items-center gap-3">
               <span className="block text-sm font-medium text-gray-700">ประเภทองค์กร</span>
               <select
                 value={formData.organizationType}
@@ -436,17 +437,29 @@ const FinanceSetup = () => {
           <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
             <button
               onClick={handleSubmit}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+              className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-orange-200/50"
             >
-              {editingId ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
+              {editingId ? (
+                <>
+                  <FaFloppyDisk className="w-4 h-4" />
+                  อัพเดตข้อมูล
+                </>
+              ) : (
+                <>
+                  <FaFloppyDisk className="w-4 h-4" />
+                  บันทึกข้อมูล
+                </>
+              )}
             </button>
-            <button
-              onClick={resetForm}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
+            {editingId && (
+              <button
+                onClick={resetForm}
+                className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all active:scale-95"
+              >
+                <TbX className="w-4 h-4" />
+                ยกเลิก
+              </button>
+            )}
           </div>
         </FormSection>
       )}

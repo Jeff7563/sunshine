@@ -1,71 +1,97 @@
 /**
- * หน้า "ติดตามใบสั่งซื้อและสถานะจัดส่ง" (Order Tracking Page) - V4 Standard
- * ทำหน้าที่เป็นศูนย์กลางการติดตามสถานะใบสั่งซื้อ (PO) และการจัดส่งสินค้าพรีเมียม/อะไหล่
+ * หน้า "ติดตามใบสั่งซื้อและสถานะจัดส่ง" (Order Tracking Page)
+ * Layout อิงหน้ารับสินค้า + LookupModal จาก components + ตาราง DashboardMainTable
  */
 import React, { useState } from 'react';
-import { TbTruckDelivery } from 'react-icons/tb';
+import { TbTruckDelivery, TbFileText, TbSearch } from 'react-icons/tb';
 import Swal from 'sweetalert2';
+import LookupModal from '@/components/LookupModal';
+import { StickyFormHeader } from '@/features/premiums/components';
 
-// Standard Components
-import { PageHeader } from '@/features/stock/components';
-
-// Sub-components
 import TrackingSearch from './TrackingSearch';
 import TrackingResult from './TrackingResult';
 import TrackingInTransit from './TrackingInTransit';
-import { OrderInquiryModal, TrackingInquiryModal } from './TrackingModals';
-
-// Constants & uis
 import { ORDERS_UI_ONLY, IN_TRANSIT_UI_ONLY } from './constants';
+
+const EMPTY_SEARCH = {
+    orderId: '',
+    email: '',
+    phone: '',
+    customerName: '',
+    trackingNumber: '',
+};
 
 interface OrderTrackingPageProps {
     onBack: () => void;
 }
 
+const ORDER_LOOKUP_COLUMNS = [
+    { key: 'orderId', label: 'รหัสใบสั่งซื้อ' },
+    { key: 'orderDate', label: 'วันที่สั่งซื้อ' },
+    { key: 'customerName', label: 'ชื่อลูกค้า' },
+    { key: 'statusLabel', label: 'สถานะ' },
+];
+
+const TRACKING_LOOKUP_COLUMNS = [
+    { key: 'trackingNumber', label: 'รหัสติดตามพัสดุ' },
+    { key: 'orderId', label: 'เลขที่ PO' },
+    { key: 'customerName', label: 'ชื่อลูกค้า' },
+];
+
 const OrderTrackingPage = ({ onBack }: OrderTrackingPageProps) => {
-    // Main States
-    const [searchForm, setSearchForm] = useState({
-        orderId: '', email: '', phone: '', customerName: '', trackingNumber: ''
-    });
-    const [isSearching, setIsSearching] = useState(false);
+    const [activeTab, setActiveTab] = useState<'track' | 'inTransit'>('track');
+    const [searchForm, setSearchForm] = useState(EMPTY_SEARCH);
     const [orderResult, setOrderResult] = useState<any>(null);
+    const [isSearching, setIsSearching] = useState(false);
     const [inTransitSearch, setInTransitSearch] = useState('');
 
-    // Modal States
     const [showOrderModal, setShowOrderModal] = useState(false);
-    const [orderModalSearch, setOrderModalSearch] = useState('');
     const [showTrackingModal, setShowTrackingModal] = useState(false);
-    const [trackingModalSearch, setTrackingModalSearch] = useState('');
 
-    // --- Handlers ---
-    const handleSearch = (e: React.FormEvent) => {
-        e.preventDefault();
+    const runSearch = (form = searchForm) => {
+        if (!form.orderId.trim() && !form.trackingNumber.trim()) {
+            void Swal.fire({
+                title: 'กรอกข้อมูลไม่ครบ',
+                text: 'กรุณาระบุหมายเลขคำสั่งซื้อหรือรหัสติดตามพัสดุ',
+                icon: 'warning',
+                confirmButtonColor: '#f97316',
+            });
+            return;
+        }
+
+        setOrderResult(null);
         setIsSearching(true);
-        
-        // ui API call
+
         setTimeout(() => {
-            const found = ORDERS_UI_ONLY.find(o => 
-                o.orderId === searchForm.orderId || 
-                (searchForm.trackingNumber && o.trackingNumber === searchForm.trackingNumber)
+            const found = ORDERS_UI_ONLY.find(
+                o =>
+                    (form.orderId && o.orderId === form.orderId) ||
+                    (form.trackingNumber && o.trackingNumber === form.trackingNumber)
             );
-            
+
             if (found) {
                 setOrderResult(found);
             } else {
-                setOrderResult(null);
                 void Swal.fire({
                     title: 'ไม่พบข้อมูล',
                     text: 'ไม่พบหมายเลขใบสั่งซื้อหรือรหัสติดตามพัสดุที่ระบุ กรุณาตรวจสอบอีกครั้ง',
                     icon: 'warning',
                     confirmButtonColor: '#f97316',
-                    customClass: {
-                        popup: 'rounded-3xl',
-                        confirmButton: 'rounded-xl px-8 py-2.5 font-bold'
-                    }
                 });
             }
             setIsSearching(false);
-        }, 1000);
+        }, 800);
+    };
+
+    const handleSearch = (e: React.FormEvent) => {
+        e.preventDefault();
+        runSearch();
+    };
+
+    const handleReset = () => {
+        setSearchForm(EMPTY_SEARCH);
+        setOrderResult(null);
+        setIsSearching(false);
     };
 
     const handleInTransitExport = () => {
@@ -78,103 +104,137 @@ const OrderTrackingPage = ({ onBack }: OrderTrackingPageProps) => {
             cancelButtonColor: '#94a3b8',
             confirmButtonText: 'ส่งออกข้อมูล',
             cancelButtonText: 'ยกเลิก',
-            customClass: {
-                popup: 'rounded-3xl',
-                confirmButton: 'rounded-xl px-8 py-2.5 font-bold',
-                cancelButton: 'rounded-xl px-8 py-2.5 font-bold'
-            }
-        }).then((result) => {
+        }).then(result => {
             if (result.isConfirmed) {
                 void Swal.fire('สำเร็จ', 'ส่งออกข้อมูลเรียบร้อยแล้ว', 'success');
             }
         });
     };
 
+    const applyOrder = (order: (typeof ORDERS_UI_ONLY)[0]) => {
+        const next = {
+            orderId: order.orderId,
+            email: order.email,
+            phone: order.phone,
+            customerName: order.customerName,
+            trackingNumber: order.trackingNumber,
+        };
+        setSearchForm(next);
+        setShowOrderModal(false);
+        setActiveTab('track');
+        runSearch(next);
+    };
+
     return (
-        <div className="flex flex-col gap-8 animate-in fade-in slide-in-from-bottom-4 duration-500 pb-20">
-            {/* V4 Standard Header Section */}
-            <div className="bg-white p-8 rounded-[2.5rem] border border-gray-100 shadow-sm">
-                <PageHeader 
-                    icon={TbTruckDelivery} 
-                    title="ติดตามใบสั่งซื้อ" 
-                    onBack={onBack}
-                    breadcrumbs={[
-                        { label: 'พรีเมียม / ของแถม' },
-                        { label: 'ติดตามสถานะ', active: true }
-                    ]} 
-                />
-            </div>
-
-            <div className="grid grid-cols-1 lg:grid-cols-3 gap-8 px-2">
-                {/* Search Sidebar */}
-                <div className="lg:col-span-1">
-                    <TrackingSearch 
-                        searchForm={searchForm}
-                        setSearchForm={setSearchForm}
-                        onSearch={handleSearch}
-                        isSearching={isSearching}
-                        onInquiryOrder={() => setShowOrderModal(true)}
-                        onInquiryTracking={() => setShowTrackingModal(true)}
-                    />
-                </div>
-
-                {/* Result Main Area */}
-                <div className="lg:col-span-2">
-                    <TrackingResult 
-                        order={orderResult}
-                        isSearching={isSearching}
-                    />
-                </div>
-            </div>
-
-            {/* In-Transit Section (Full Width) */}
-            <div className="mt-8">
-                <div className="flex items-center gap-3 px-6 mb-6">
-                    <div className="w-1.5 h-5 bg-orange-600 rounded-full" />
-                    <h2 className="text-xl font-semibold text-gray-800 uppercase tracking-tight">รายการสินค้าระหว่างทาง</h2>
-                </div>
-                <TrackingInTransit 
-                    rows={IN_TRANSIT_UI_ONLY}
-                    search={inTransitSearch}
-                    setSearch={setInTransitSearch}
-                    onExport={handleInTransitExport}
-                />
-            </div>
-
-            {/* Modals Container */}
-            <OrderInquiryModal 
-                show={showOrderModal}
-                onClose={() => setShowOrderModal(false)}
-                search={orderModalSearch}
-                setSearch={setOrderModalSearch}
-                orders={ORDERS_UI_ONLY}
-                onSelect={(order) => {
-                    setSearchForm({
-                        ...searchForm,
-                        orderId: order.orderId,
-                        email: order.email,
-                        phone: order.phone,
-                        customerName: order.customerName,
-                        trackingNumber: order.trackingNumber
-                    });
-                    setShowOrderModal(false);
-                }}
+        <div className="flex flex-col min-h-screen bg-[#f8fafc] font-sans">
+            <StickyFormHeader
+                title="ติดตามใบสั่งซื้อ"
+                icon={TbTruckDelivery}
+                breadcrumbs={[
+                    { label: 'พรีเมียม / ของแถม' },
+                    { label: 'ติดตามสถานะ', active: true },
+                ]}
+                onBack={onBack}
+                onExit={onBack}
+                onInquiry={() => setShowOrderModal(true)}
+                onNew={handleReset}
+                onSave={() => runSearch()}
+                saveLabel="ตรวจสอบสถานะ"
+                docNo={orderResult?.orderId || searchForm.orderId || '--'}
+                docLabel="เลขที่อ้างอิง"
+                recorderName="SP137"
+                recordDate={new Date().toLocaleDateString('th-TH')}
+                newButtonClassName="px-4 py-2 bg-orange-500 hover:bg-black text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors"
+                saveButtonClassName="px-5 py-2 bg-orange-500 hover:bg-black text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
+                topOffset="top-[64px]"
             />
 
-            <TrackingInquiryModal 
-                show={showTrackingModal}
-                onClose={() => setShowTrackingModal(false)}
-                search={trackingModalSearch}
-                setSearch={setTrackingModalSearch}
-                orders={ORDERS_UI_ONLY}
-                onSelect={(order) => {
-                    setSearchForm({
+            <div className="flex gap-8 px-10 border-b border-gray-200">
+                <button
+                    type="button"
+                    onClick={() => {
+                        setActiveTab('track');
+                        window.scrollTo(0, 0);
+                    }}
+                    className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${
+                        activeTab === 'track'
+                            ? 'text-orange-600 border-orange-600'
+                            : 'text-slate-400 border-transparent hover:text-slate-600'
+                    }`}
+                >
+                    <TbSearch size={20} /> ติดตามใบสั่งซื้อ
+                </button>
+                <button
+                    type="button"
+                    onClick={() => {
+                        setActiveTab('inTransit');
+                        window.scrollTo(0, 0);
+                    }}
+                    className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${
+                        activeTab === 'inTransit'
+                            ? 'text-orange-600 border-orange-600'
+                            : 'text-slate-400 border-transparent hover:text-slate-600'
+                    }`}
+                >
+                    <TbFileText size={20} /> รายการระหว่างทาง
+                </button>
+            </div>
+
+            <main className="flex-1 p-10 overflow-auto">
+                {activeTab === 'track' ? (
+                    <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                        <div className="lg:col-span-4">
+                            <TrackingSearch
+                                searchForm={searchForm}
+                                setSearchForm={setSearchForm}
+                                onSearch={handleSearch}
+                                isSearching={isSearching}
+                                onInquiryOrder={() => setShowOrderModal(true)}
+                                onInquiryTracking={() => setShowTrackingModal(true)}
+                            />
+                        </div>
+                        <div className="lg:col-span-8">
+                            <TrackingResult order={orderResult} isSearching={isSearching} />
+                        </div>
+                    </div>
+                ) : (
+                    <TrackingInTransit
+                        rows={IN_TRANSIT_UI_ONLY}
+                        search={inTransitSearch}
+                        setSearch={setInTransitSearch}
+                        onExport={handleInTransitExport}
+                    />
+                )}
+            </main>
+
+            <LookupModal
+                open={showOrderModal}
+                title="ค้นหาใบสั่งซื้อ (Purchase Orders)"
+                columns={ORDER_LOOKUP_COLUMNS}
+                data={ORDERS_UI_ONLY}
+                onSelect={applyOrder}
+                onClose={() => setShowOrderModal(false)}
+                selectOnRowClick
+            />
+
+            <LookupModal
+                open={showTrackingModal}
+                title="ค้นหารหัสติดตามพัสดุ (Tracking Number)"
+                columns={TRACKING_LOOKUP_COLUMNS}
+                data={ORDERS_UI_ONLY}
+                onSelect={order => {
+                    const next = {
                         ...searchForm,
                         trackingNumber: order.trackingNumber,
-                        orderId: order.orderId
-                    });
+                        orderId: order.orderId,
+                    };
+                    setSearchForm(next);
                     setShowTrackingModal(false);
+                    setActiveTab('track');
+                    runSearch(next);
                 }}
+                onClose={() => setShowTrackingModal(false)}
+                selectOnRowClick
             />
         </div>
     );

@@ -225,13 +225,13 @@ const NamePrefixSetup = () => {
             </button>
             <button
               onClick={resetForm}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+              className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all active:scale-95"
             >
               <TbX className="w-4 h-4" />
               ยกเลิก
             </button>
           </div>
-        </FormSection>
+      </FormSection>
       )}
 
       <DashboardMainTable<NamePrefix>

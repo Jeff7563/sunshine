@@ -1,4 +1,4 @@
-
+import React from 'react';
 import { FaMagnifyingGlass, FaArrowLeft, FaCheck } from 'react-icons/fa6';
 import { TbBuildingWarehouse, TbArrowsTransferDown } from 'react-icons/tb';
 
@@ -28,12 +28,12 @@ interface TransferVehicleSelectionProps<T extends Vehicle> {
   onToggleTarget: (id: number) => void;
   onMoveToTarget: () => void;
   onMoveToSource: () => void;
+  onRemoveSingle?: (id: number) => void;
   warehouses?: any[];
   sourceTitle?: string;
   targetTitle?: string;
   fromWarehouseName?: string;
   toWarehouseName?: string;
-  isReadOnly?: boolean;
 }
 
 function TransferVehicleSelection<T extends Vehicle>({
@@ -47,12 +47,12 @@ function TransferVehicleSelection<T extends Vehicle>({
   onToggleTarget,
   onMoveToTarget,
   onMoveToSource,
+  onRemoveSingle,
   warehouses = [],
   sourceTitle = "รถคงเหลือในคลังต้นทาง",
   targetTitle = "รายการที่เลือกเตรียมโอนย้าย",
   fromWarehouseName,
-  toWarehouseName,
-  isReadOnly = false
+  toWarehouseName
 }: TransferVehicleSelectionProps<T>) {
   return (
     <div className="h-full flex flex-col gap-4">
@@ -174,10 +174,10 @@ function TransferVehicleSelection<T extends Vehicle>({
         </div>
       </div>
       <div className="flex items-center justify-center gap-8 py-6 shrink-0">
-        <button onClick={onMoveToTarget} disabled={selectedSourceIds.size === 0 || isReadOnly} className="group/btn flex items-center justify-center w-16 h-16 rounded-[2rem] bg-orange-500 text-white hover:bg-orange-600 disabled:opacity-20 shadow-xl shadow-orange-200/50 border-4 border-white">
+        <button onClick={onMoveToTarget} disabled={selectedSourceIds.size === 0} className="group/btn flex items-center justify-center w-16 h-16 rounded-[2rem] bg-orange-500 text-white hover:bg-orange-600 disabled:opacity-20 shadow-xl shadow-orange-200/50 border-4 border-white">
           <FaArrowLeft className="-rotate-90 group-hover/btn:-translate-y-1" size={24} />
         </button>
-        <button onClick={onMoveToSource} disabled={selectedTargetIds.size === 0 || isReadOnly} className="group/btn flex items-center justify-center w-16 h-16 rounded-[2rem] bg-gray-950 text-white hover:bg-black disabled:opacity-20 shadow-xl shadow-gray-900/10 border-4 border-white">
+        <button onClick={onMoveToSource} disabled={selectedTargetIds.size === 0} className="group/btn flex items-center justify-center w-16 h-16 rounded-[2rem] bg-gray-950 text-white hover:bg-black disabled:opacity-20 shadow-xl shadow-gray-900/10 border-4 border-white">
           <FaArrowLeft className="rotate-90 group-hover/btn:translate-y-1" size={24} />
         </button>
       </div>
@@ -223,7 +223,7 @@ function TransferVehicleSelection<T extends Vehicle>({
                 <th className="px-5 py-5 text-center">ขนาดเครื่อง</th>
                 <th className="px-6 py-5">เลขตัวถัง (VIN)</th>
                 <th className="px-5 py-5 text-center">ประเภทสินค้า</th>
-                <th className="px-8 py-5 text-center w-28">สถานะ</th>
+                <th className="px-10 py-5 text-center w-24">จัดการ</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-orange-50">
@@ -261,8 +261,10 @@ function TransferVehicleSelection<T extends Vehicle>({
                   <td className="px-5 py-5 text-center">
                     <span className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-orange-500 text-white shadow-sm uppercase tracking-widest">{v.condition}</span>
                   </td>
-                  <td className="px-8 py-5 text-center">
-                    <span className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-orange-50 text-orange-600 border border-orange-100 uppercase tracking-widest text-nowrap">เตรียมโอนย้าย</span>
+                  <td className="px-10 py-5 text-center">
+                    <button onClick={(e) => { e.stopPropagation(); if (onRemoveSingle) onRemoveSingle(v.id); else onMoveToSource(); }} className="p-2.5 text-gray-300 hover:text-orange-500 hover:bg-orange-50 rounded-xl border border-transparent hover:border-orange-100">
+                      <FaArrowLeft size={16} className="rotate-90" />
+                    </button>
                   </td>
                 </tr>
               ))}

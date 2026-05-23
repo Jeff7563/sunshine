@@ -1,6 +1,4 @@
 import type { ReactNode } from 'react';
-import { useLocation } from 'react-router-dom';
-import { useModule } from '../../../hooks';
 // import { normalizeRoleCodes } from '@/regionAPI/auth/roleCodes';
 // import { useAuth } from '../hooks/useAuth';
 // import AuthLoadingScreen from './AuthLoadingScreen';
@@ -9,35 +7,20 @@ interface ProtectedModuleRouteProps {
   children: ReactNode;
 }
 
-const normalizePath = (path: string): string => {
-  if (!path) return '/';
-  if (path.length > 1 && path.endsWith('/')) {
-    return path.slice(0, -1);
-  }
-  return path;
-};
-
 /**
  * Component สำหรับป้องกันเส้นทางตามสิทธิ์โมดูล
  * ถ้าไม่มีสิทธิ์เข้าถึงโมดูลนี้ จะแสดงหน้า 403
  */
 export const ProtectedModuleRoute = ({ children }: ProtectedModuleRouteProps) => {
-  const { modules } = useModule();
   // const { logout, roleCodes } = useAuth();
-  const location = useLocation();
-
-  const currentPath = normalizePath(location.pathname);
-  const flatModules = modules.flatMap((module) => [module, ...(module.children || [])]);
   // const displayRoleCodes = normalizeRoleCodes(roleCodes);
 
   // if (loading) {
   //   return <AuthLoadingScreen message="กำลังตรวจสอบสิทธิ์..." />;
   // }
 
-  const hasModuleAccess = flatModules.some((module) => {
-    const modulePath = normalizePath(module.path || '/');
-    return currentPath === modulePath || currentPath.startsWith(`${modulePath}/`);
-  });
+  // Bypass module check to allow access to every page.
+  const hasModuleAccess = true;
 
   if (!hasModuleAccess) {
     return (

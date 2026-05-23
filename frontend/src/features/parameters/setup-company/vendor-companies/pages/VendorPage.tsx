@@ -46,10 +46,10 @@ const CUSTOMER_COLUMNS: LookupColumn[] = [
 ];
 
 const PAYMENT_METHOD_OPTIONS = [
-  { value: "cash", label: "เงินสด" },
-  { value: "transfer", label: "เงินโอน" },
-  { value: "cheque", label: "เช็ค" },
-  { value: "credit", label: "เครดิต" },
+  { value: 'cash', label: 'เงินสด' },
+  { value: 'transfer', label: 'เงินโอน' },
+  { value: 'cheque', label: 'เช็ค' },
+  { value: 'credit', label: 'เครดิต' },
 ] as const;
 
 const defaultFormData: VendorCompanyFormData = {
@@ -298,8 +298,19 @@ const VendorPage = () => {
     setShowForm(false);
   };
 
+
+
   const headerActions = (
     <>
+      {!showForm && editingId === null && (
+        <button
+          onClick={() => setShowForm(true)}
+          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+        >
+          <TbPlus className="w-4 h-4" />
+          เพิ่มผู้ขาย
+        </button>
+      )}
       <div className="w-80">
         <SearchFilter
           value={searchTerm}
@@ -340,28 +351,27 @@ const VendorPage = () => {
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {/* Row 1 */}
             <FormInput
               label="ชื่อเจ้าหนี้ / บริษัท"
               placeholder="ระบุชื่อบริษัท / เจ้าหนี้"
               value={formData.vendor_name}
-              onChange={(value) =>
-                setFormData({ ...formData, vendor_name: String(value) })
-              }
+              onChange={(value) => setFormData({ ...formData, vendor_name: String(value) })}
               required
             />
             <FormInput
               label="เบอร์โทรศัพท์"
-              placeholder="เช่น 02-555-1234"
+              placeholder="ระบุเบอร์โทรศัพท์"
               type="tel"
               value={formData.phone_no}
-              onChange={(value) =>
-                setFormData({ ...formData, phone_no: String(value) })
-              }
+              onChange={(value) => setFormData({ ...formData, phone_no: String(value) })}
               required
               allowDigitsOnly
               maxLength={10}
             />
-            <div className="md:col-span-2">
+
+            {/* Address full width */}
+            <div className="md:col-span-2 lg:col-span-3">
               <FormInput
                 label="ที่อยู่"
                 placeholder="ระบุที่อยู่"
@@ -373,6 +383,8 @@ const VendorPage = () => {
                 }
               />
             </div>
+
+            {/* Row 3 */}
             <FormInput
               label="E-mail"
               placeholder="example@vendor.com"
@@ -409,7 +421,6 @@ const VendorPage = () => {
               lookupColumns={ACCOUNT_COLUMNS}
               lookupData={accountLookupData}
               lookupTitle="ค้นหารหัสบัญชี"
-              displayKey="account_name"
             />
             <LookupInput
               label="รหัสด้านลูกหนี้"
@@ -493,13 +504,13 @@ const VendorPage = () => {
           <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
             <button
               onClick={handleSubmit}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+              className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-orange-200/50"
             >
               {editingId ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
             </button>
             <button
               onClick={resetForm}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+              className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all active:scale-95"
             >
               <TbX className="w-4 h-4" />
               ยกเลิก

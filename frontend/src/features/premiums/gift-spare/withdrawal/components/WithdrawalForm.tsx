@@ -1,10 +1,10 @@
 /**
- * คอมโพเนนต์: แบบฟอร์มบันทึกใบเบิก (Withdrawal Form)
- * ทำหน้าที่รับข้อมูลเอกสารการเบิกสินค้าพรีเมียม รวมถึงข้อมูลผู้เบิกและลูกค้า
+ * แบบฟอร์มบันทึกใบเบิก — โครงและสไตล์อิง SalesForm / ProductSalesPage
  */
 import React from 'react';
-import { TbFileText, TbInfoCircle, TbFolder } from 'react-icons/tb';
-import { FormRow } from '../../shared/components/FormRow';
+import { TbClipboardList, TbInfoCircle, TbFolder } from 'react-icons/tb';
+import { SectionTitle, BodyText } from '@/features/premiums/components';
+import { FormRow, InputNew } from '@/features/premiums/sales/components/SalesForm';
 
 interface WithdrawalFormProps {
     form: any;
@@ -29,143 +29,126 @@ const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
     onLookupCustomer,
     onLookupVehicle,
     onLookupCampaign,
-    onLookupLocation
+    onLookupLocation,
 }) => {
     return (
-        <div className="bg-white border border-slate-200 shadow-sm rounded-[32px] p-8 flex flex-col space-y-8 relative">
-            <div className="absolute top-0 left-0 w-32 h-32 bg-orange-50 rounded-full blur-3xl -ml-16 -mt-16 opacity-50" />
-            
-            <div className="flex items-center gap-5 relative z-10">
-                <div className="w-10 h-10 bg-orange-50 text-orange-600 flex items-center justify-center rounded-xl border border-orange-100 shadow-sm">
-                    <TbFileText size={20} />
+        <div className="p-0 relative">
+            <div className="flex items-start gap-5 mb-12 pb-8 border-b border-slate-50 relative z-10">
+                <div className="w-14 h-14 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 shrink-0 shadow-inner">
+                    <TbClipboardList size={32} />
                 </div>
-                <h3 className="text-xl font-black text-slate-800 tracking-tight">บันทึกข้อมูลเอกสารใบเบิก</h3>
+                <div>
+                    <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">
+                        บันทึกข้อมูลเอกสารใบเบิก
+                    </SectionTitle>
+                    <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1 italic">
+                        Picking Slip & Withdrawal Header
+                    </BodyText>
+                    <BodyText className="text-xs font-semibold text-slate-400 mt-2">
+                        ช่องที่มี <span className="text-rose-500">*</span> จำเป็นต้องกรอกก่อนบันทึก
+                    </BodyText>
+                </div>
             </div>
 
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-6 gap-y-6 relative z-10">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6 relative z-10">
                 <FormRow label="ประเภทการขาย">
-                    <div className="flex gap-2 p-1 bg-slate-50 border border-slate-100 rounded-xl">
-                        <button 
-                            onClick={() => setForm({...form, saleType: 'retail'})}
-                            className={`flex-1 py-2.5 rounded-lg text-xs font-black transition-all ${form.saleType === 'retail' ? 'bg-white text-orange-600 shadow-sm ring-1 ring-slate-100' : 'text-slate-400'}`}
+                    <div className="flex gap-2 w-full p-1.5 bg-slate-50 rounded-2xl border border-slate-200">
+                        <button
+                            type="button"
+                            onClick={() => setForm({ ...form, saleType: 'retail' })}
+                            className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${form.saleType === 'retail' ? 'bg-orange-600 text-white shadow-md shadow-orange-100' : 'text-slate-400 hover:bg-slate-100'}`}
                         >
                             ขายปลีก
                         </button>
-                        <button 
-                            onClick={() => setForm({...form, saleType: 'wholesale'})}
-                            className={`flex-1 py-2.5 rounded-lg text-xs font-black transition-all ${form.saleType === 'wholesale' ? 'bg-white text-orange-600 shadow-sm ring-1 ring-slate-100' : 'text-slate-400'}`}
+                        <button
+                            type="button"
+                            onClick={() => setForm({ ...form, saleType: 'wholesale' })}
+                            className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${form.saleType === 'wholesale' ? 'bg-orange-600 text-white shadow-md shadow-orange-100' : 'text-slate-400 hover:bg-slate-100'}`}
                         >
                             ขายส่ง
                         </button>
                     </div>
                 </FormRow>
 
-                <FormRow label="ประเภทการขาย">
-                    <div className="flex border border-slate-200 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500 transition-all bg-white shadow-sm group">
-                        <input className="flex-1 px-5 py-3.5 text-sm font-bold border-none outline-none bg-transparent text-slate-800" value={form.saleTypeCode} onChange={(e) => setForm({...form, saleTypeCode: e.target.value})} />
-                        <button onClick={onLookupSaleType} type="button" className="w-14 flex items-center justify-center bg-orange-500 text-white hover:bg-orange-600 transition-all active:scale-95 shrink-0 shadow-sm cursor-pointer">
-                            <TbFolder size={22} />
-                        </button>
-                    </div>
+                <FormRow label="รหัสประเภทขาย" btnIcon={TbFolder} onBtnClick={onLookupSaleType}>
+                    <InputNew hasBtn value={form.saleTypeCode} onChange={e => setForm({ ...form, saleTypeCode: e.target.value })} />
                 </FormRow>
 
-                <FormRow label="สาขาที่เบิก">
-                    <div className="flex border border-slate-200 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500 transition-all bg-white shadow-sm group">
-                        <input className="flex-1 px-5 py-3.5 text-sm font-bold border-none outline-none bg-transparent text-slate-800" value={form.branch} onChange={(e) => setForm({...form, branch: e.target.value})} />
-                        <button onClick={onLookupBranch} type="button" className="w-14 flex items-center justify-center bg-orange-500 text-white hover:bg-orange-600 transition-all active:scale-95 shrink-0 shadow-sm cursor-pointer">
-                            <TbFolder size={22} />
-                        </button>
-                    </div>
+                <FormRow label="สาขาที่เบิก" btnIcon={TbFolder} onBtnClick={onLookupBranch} required>
+                    <InputNew hasBtn value={form.branch} onChange={e => setForm({ ...form, branch: e.target.value })} />
                 </FormRow>
 
-                <FormRow label="พนักงานขาย">
-                    <div className="flex border border-slate-200 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500 transition-all bg-white shadow-sm group">
-                        <input className="flex-1 px-5 py-3.5 text-sm font-bold border-none outline-none bg-transparent text-slate-800" value={form.salePerson} onChange={(e) => setForm({...form, salePerson: e.target.value})} />
-                        <button onClick={onLookupSalePerson} type="button" className="w-14 flex items-center justify-center bg-orange-500 text-white hover:bg-orange-600 transition-all active:scale-95 shrink-0 shadow-sm cursor-pointer">
-                            <TbFolder size={22} />
-                        </button>
-                    </div>
+                <FormRow label="พนักงานขาย" btnIcon={TbFolder} onBtnClick={onLookupSalePerson} required>
+                    <InputNew hasBtn value={form.salePerson} onChange={e => setForm({ ...form, salePerson: e.target.value })} />
                 </FormRow>
 
-                <FormRow label="รหัสลูกค้า">
-                    <div className="flex border border-slate-200 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500 transition-all bg-white shadow-sm group">
-                        <input className="flex-1 px-5 py-3.5 text-sm font-bold border-none outline-none bg-transparent text-slate-800" value={form.customerCode} onChange={(e) => setForm({...form, customerCode: e.target.value})} />
-                        <button onClick={onLookupCustomer} type="button" className="w-14 flex items-center justify-center bg-orange-500 text-white hover:bg-orange-600 transition-all active:scale-95 shrink-0 shadow-sm cursor-pointer">
-                            <TbFolder size={22} />
-                        </button>
-                    </div>
+                <FormRow label="รหัสลูกค้า" btnIcon={TbFolder} onBtnClick={onLookupCustomer} required>
+                    <InputNew hasBtn value={form.customerCode} onChange={e => setForm({ ...form, customerCode: e.target.value })} />
                 </FormRow>
 
                 <FormRow label="ชื่อลูกค้า">
-                    <input className="w-full px-5 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-400 outline-none cursor-not-allowed" value={form.customerName} readOnly />
+                    <InputNew value={form.customerName} readOnly placeholder="ชื่อลูกค้าจะปรากฏที่นี่..." />
                 </FormRow>
 
-                <FormRow label="เลขถังรถ">
-                    <div className="flex border border-slate-200 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500 transition-all bg-white shadow-sm group">
-                        <input className="flex-1 px-5 py-3.5 text-sm font-bold border-none outline-none bg-transparent text-slate-800" value={form.tankNo} onChange={(e) => setForm({...form, tankNo: e.target.value})} />
-                        <button onClick={onLookupVehicle} type="button" className="w-14 flex items-center justify-center bg-orange-500 text-white hover:bg-orange-600 transition-all active:scale-95 shrink-0 shadow-sm cursor-pointer">
-                            <TbFolder size={22} />
-                        </button>
-                    </div>
+                <FormRow label="เลขถังรถ" btnIcon={TbFolder} onBtnClick={onLookupVehicle}>
+                    <InputNew hasBtn value={form.tankNo} placeholder="ระบุเลขถังรถ..." onChange={e => setForm({ ...form, tankNo: e.target.value })} />
                 </FormRow>
 
-                <FormRow label="วันที่เบิก">
-                    <input type="date" className="w-full px-5 py-3.5 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm transition-all" value={form.date} onChange={(e) => setForm({...form, date: e.target.value})} />
+                <FormRow label="วันที่เบิก" required>
+                    <InputNew type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} />
                 </FormRow>
 
-                <FormRow label="รหัสแคมเปญ">
-                    <div className="flex border border-slate-200 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500 transition-all bg-white shadow-sm group">
-                        <input className="flex-1 px-5 py-3.5 text-sm font-bold border-none outline-none bg-transparent text-slate-800" value={form.campaignCode} onChange={(e) => setForm({...form, campaignCode: e.target.value})} />
-                        <button onClick={onLookupCampaign} type="button" className="w-14 flex items-center justify-center bg-orange-500 text-white hover:bg-orange-600 transition-all active:scale-95 shrink-0 shadow-sm cursor-pointer">
-                            <TbFolder size={22} />
-                        </button>
-                    </div>
+                <FormRow label="รหัสแคมเปญ" btnIcon={TbFolder} onBtnClick={onLookupCampaign}>
+                    <InputNew hasBtn value={form.campaignCode} onChange={e => setForm({ ...form, campaignCode: e.target.value })} />
                 </FormRow>
 
-                <FormRow label="เลขที่สัญญา">
-                    <div className="flex border border-slate-200 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500 transition-all bg-white shadow-sm group">
-                        <input 
-                            className="flex-1 px-5 py-3.5 text-sm font-bold border-none outline-none bg-transparent text-slate-800 placeholder:text-slate-300"
-                            placeholder="CN-XXXX-XXXX"
-                            value={form.contractNo}
-                            onChange={(e) => setForm({...form, contractNo: e.target.value})}
-                        />
-                        <button 
-                            onClick={handleContractLookup}
-                            type="button"
-                            className="w-14 flex items-center justify-center bg-orange-500 text-white hover:bg-orange-600 transition-all active:scale-95 shrink-0 shadow-sm cursor-pointer"
-                        >
-                            <TbFolder size={22} />
-                        </button>
-                    </div>
+                <FormRow label="เลขที่สัญญา" btnIcon={TbFolder} onBtnClick={handleContractLookup}>
+                    <InputNew
+                        hasBtn
+                        value={form.contractNo}
+                        placeholder="CN-XXXX-XXXX"
+                        onChange={e => setForm({ ...form, contractNo: e.target.value })}
+                    />
                 </FormRow>
 
-                <FormRow label="สถานที่ส่งสินค้า">
-                    <div className="flex border border-slate-200 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500 transition-all bg-white shadow-sm group">
-                        <input className="flex-1 px-5 py-3.5 text-sm font-bold border-none outline-none bg-transparent text-slate-800" value={form.shippingLocation} onChange={(e) => setForm({...form, shippingLocation: e.target.value})} />
-                        <button onClick={onLookupLocation} type="button" className="w-14 flex items-center justify-center bg-orange-500 text-white hover:bg-orange-600 transition-all active:scale-95 shrink-0 shadow-sm cursor-pointer">
-                            <TbFolder size={22} />
-                        </button>
-                    </div>
+                <FormRow label="สถานที่ส่งสินค้า" btnIcon={TbFolder} onBtnClick={onLookupLocation}>
+                    <InputNew
+                        hasBtn
+                        value={form.shippingLocation}
+                        placeholder="ระบุสถานที่ส่ง..."
+                        onChange={e => setForm({ ...form, shippingLocation: e.target.value })}
+                    />
+                </FormRow>
+
+                <FormRow label="อัตราภาษี (%)">
+                    <InputNew
+                        type="number"
+                        min={0}
+                        max={100}
+                        step={0.01}
+                        value={form.vatRate}
+                        onChange={e => setForm({ ...form, vatRate: parseFloat(e.target.value) || 0 })}
+                    />
                 </FormRow>
             </div>
 
-            <div className="bg-slate-50/50 rounded-3xl p-8 border border-slate-100 space-y-6 relative z-10">
-                <div className="flex items-center gap-3 mb-2">
+            <div className="mt-10 pt-8 border-t border-slate-100 space-y-4 relative z-10">
+                <div className="flex items-center gap-2">
                     <TbInfoCircle className="text-orange-500" size={18} />
-                    <span className="text-sm font-semibold text-slate-700">เกณฑ์การให้ส่วนลด</span>
+                    <BodyText className="text-sm font-bold text-slate-700">เกณฑ์การให้ส่วนลด</BodyText>
                 </div>
-                <div className="grid grid-cols-2 md:grid-cols-4 gap-4">
+                <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                     {[
                         { id: 'A', label: 'ยึดตามรหัสลูกค้า' },
                         { id: 'C', label: 'ยึดตามกลุ่มลูกค้า' },
                         { id: 'B', label: 'ยึดตามประเภทขาย' },
-                        { id: 'D', label: 'D).B+C+กลุ่มสินค้า' },
-                    ].map((rule) => (
-                        <button 
+                        { id: 'D', label: 'B+C+กลุ่มสินค้า' },
+                    ].map(rule => (
+                        <button
                             key={rule.id}
-                            onClick={() => setForm({...form, discountRule: rule.id})}
-                            className={`px-4 py-4 rounded-2xl text-sm font-semibold transition-all border ${form.discountRule === rule.id ? 'bg-orange-600 border-orange-500 text-white shadow-lg' : 'bg-white border-slate-200 text-slate-700 hover:border-orange-300'}`}
+                            type="button"
+                            onClick={() => setForm({ ...form, discountRule: rule.id })}
+                            className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition-all ${form.discountRule === rule.id ? 'bg-orange-600 text-white border-orange-600 shadow-md shadow-orange-100' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-orange-300'}`}
                         >
                             {rule.id}). {rule.label}
                         </button>

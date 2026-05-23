@@ -11,8 +11,11 @@ import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { 
   TbPlus, 
-  TbMenu2,
-  TbFileImport
+  TbPrinter, 
+  TbFileExport, 
+  TbFileInvoice, 
+  TbArrowsLeftRight,
+  TbMenu2
 } from 'react-icons/tb';
 
 import { ActionType, DOCUMENT_ACTIONS } from './types';
@@ -22,11 +25,9 @@ const ACTION_OPTIONS = DOCUMENT_ACTIONS;
 interface ActionSpeedDialProps {
   actions?: ActionType[]; // If empty, show all
   onAction?: (action: ActionType) => void;
-  onNew?: (isQuickAction?: boolean) => void;
-  onImport?: () => void;
 }
 
-const ActionSpeedDial: React.FC<ActionSpeedDialProps> = ({ actions, onAction, onNew, onImport }) => {
+const ActionSpeedDial: React.FC<ActionSpeedDialProps> = ({ actions, onAction }) => {
   const [isOpen, setIsOpen] = useState(false);
   const menuRef = useRef<HTMLDivElement>(null);
   const [mounted, setMounted] = useState(false);
@@ -53,6 +54,7 @@ const ActionSpeedDial: React.FC<ActionSpeedDialProps> = ({ actions, onAction, on
 
   if (displayedActions.length === 0 || !mounted) return null;
 
+  const radius = 100; // Distance from main button
 
   return createPortal(
     <>
@@ -81,55 +83,9 @@ const ActionSpeedDial: React.FC<ActionSpeedDialProps> = ({ actions, onAction, on
         </button>
 
         {/* Action Menu (Vertical List) */}
-        <div className={`flex flex-col-reverse items-start gap-4 transition-all duration-500 ${
-          isOpen ? 'pointer-events-auto' : 'pointer-events-none'
+        <div className={`flex flex-col-reverse items-start gap-4 transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+          isOpen ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto' : 'opacity-0 translate-y-12 scale-75'
         }`}>
-          {onImport && (
-            <button
-              onClick={() => { onImport(); setIsOpen(false); }}
-              className={`group flex items-center gap-4 transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
-                isOpen 
-                  ? 'opacity-100 translate-y-0 scale-100' 
-                  : 'opacity-0 translate-y-10 scale-75'
-              } hover:translate-x-2`}
-              style={{ 
-                transitionDelay: isOpen 
-                  ? `${displayedActions.length * 100 + 100}ms` 
-                  : '0ms' 
-              }}
-            >
-              <div className="bg-indigo-500 text-white p-3.5 rounded-2xl shadow-xl group-hover:scale-110 active:scale-90 transition-all">
-                <TbFileImport size={22} />
-              </div>
-              <div className="bg-white/95 backdrop-blur-md border border-gray-100 px-5 py-2.5 rounded-2xl shadow-xl">
-                <span className="text-sm font-bold text-gray-700 uppercase tracking-widest">นำเข้าข้อมูล</span>
-              </div>
-            </button>
-          )}
-
-          {onNew && (
-            <button
-              onClick={() => { onNew(); setIsOpen(false); }}
-              className={`group flex items-center gap-4 transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
-                isOpen 
-                  ? 'opacity-100 translate-y-0 scale-100' 
-                  : 'opacity-0 translate-y-10 scale-75'
-              } hover:translate-x-2`}
-              style={{ 
-                transitionDelay: isOpen 
-                  ? `${displayedActions.length * 100}ms` 
-                  : '50ms' 
-              }}
-            >
-              <div className="bg-emerald-500 text-white p-3.5 rounded-2xl shadow-xl group-hover:scale-110 active:scale-90 transition-all">
-                <TbPlus size={22} />
-              </div>
-              <div className="bg-white/95 backdrop-blur-md border border-gray-100 px-5 py-2.5 rounded-2xl shadow-xl">
-                <span className="text-sm font-bold text-gray-700 uppercase tracking-widest">สร้างรายการใหม่</span>
-              </div>
-            </button>
-          )}
-
           {displayedActions.map((action, idx) => (
             <button
               key={action.id}
@@ -139,13 +95,13 @@ const ActionSpeedDial: React.FC<ActionSpeedDialProps> = ({ actions, onAction, on
               }}
               className={`group flex items-center gap-4 transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
                 isOpen 
-                  ? 'opacity-100 translate-y-0 scale-100' 
-                  : 'opacity-0 translate-y-10 scale-75'
+                  ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto' 
+                  : 'opacity-0 translate-y-12 scale-75 pointer-events-none'
               } hover:translate-x-2`}
               style={{ 
                 transitionDelay: isOpen 
                   ? `${idx * 100}ms` 
-                  : `${(displayedActions.length - 1 - idx) * 50 + 100}ms` 
+                  : `${(displayedActions.length - 1 - idx) * 50}ms` 
               }}
             >
               <div className={`${action.color} text-white p-3.5 rounded-2xl shadow-xl group-hover:scale-110 active:scale-90 transition-all duration-300 shadow-orange-500/10`}>

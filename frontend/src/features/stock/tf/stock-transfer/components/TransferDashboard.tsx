@@ -1,4 +1,4 @@
-import { FaPlus } from 'react-icons/fa6';
+﻿import { FaPlus } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbShieldCheck, TbBuildingWarehouse, TbPackageImport, TbHistory } from 'react-icons/tb';
 import { ScrollToTop } from '@/features/stock/components';
 import TransferSummaryCards from './TransferSummaryCards';
@@ -26,8 +26,9 @@ const QuickActionCard = ({ icon: Icon, title, desc, onClick }: QuickActionCardPr
 interface TransferDashboardProps {
   savedItems: StockTransferItem[];
   paginatedHistory: StockTransferItem[];
-  branches: BranchItem[];
-  warehouses: WarehouseItem[];
+  filteredHistory: StockTransferItem[];
+  branches: StockBranch[];
+  warehouses: StockWarehouse[];
   statusFilter: string;
   setStatusFilter: (v: string) => void;
   historySearchTerm: string;
@@ -36,21 +37,21 @@ interface TransferDashboardProps {
   setCurrentPage: (p: number) => void;
   pageSize: number;
   setPageSize: (s: number) => void;
+  userName: string;
   onNew: () => void;
   onRowClick: (item: StockTransferItem) => void;
   onNavigateWarehouse: () => void;
   onNavigateApproval: () => void;
   onNavigateReceiving: () => void;
-  onOpenInquiry: () => void;
 }
 
 const TransferDashboard = ({
-  savedItems, paginatedHistory,
+  savedItems, paginatedHistory, filteredHistory,
   branches, warehouses, statusFilter, setStatusFilter,
   historySearchTerm, setHistorySearchTerm,
   currentPage, setCurrentPage, pageSize, setPageSize,
-  onNew, onRowClick,
-  onNavigateWarehouse, onNavigateApproval, onNavigateReceiving, onOpenInquiry,
+  userName, onNew, onRowClick,
+  onNavigateWarehouse, onNavigateApproval, onNavigateReceiving,
 }: TransferDashboardProps) => {
   return (
     <div className="space-y-6 p-8">
@@ -59,30 +60,29 @@ const TransferDashboard = ({
         <div className="relative z-10">
           <div className="flex items-center gap-4 mb-8">
             <div className="p-3 bg-orange-50 rounded-xl border border-orange-100 text-orange-500 shadow-sm"><TbArrowsTransferDown size={32} /></div>
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">การจัดการโอนย้ายรถออกจากสาขา</h1>
+            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">เธเธฒเธฃเธเธฑเธ”เธเธฒเธฃเนเธญเธเธขเนเธฒเธขเธฃเธ–เธญเธญเธเธเธฒเธเธชเธฒเธเธฒ</h1>
           </div>
-          <h3 className="text-xl font-semibold text-gray-800 tracking-tight mb-4 px-1">รายการบันทึกด่วน</h3>
+          <h3 className="text-xl font-semibold text-gray-800 tracking-tight mb-4 px-1">เธฃเธฒเธขเธเธฒเธฃเธเธฑเธเธ—เธถเธเธ”เนเธงเธ</h3>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-            <QuickActionCard icon={FaPlus} title="สร้างใบโอนใหม่" desc="เปิดเอกสารบันทึกการโอนย้ายรถข้ามไปสาขาอื่น" onClick={onNew} />
-            <QuickActionCard icon={TbBuildingWarehouse} title="โอนย้ายคลัง" desc="โอนย้ายรถระหว่างคลังภายในสาขาเดียวกัน" onClick={onNavigateWarehouse} />
-            <QuickActionCard icon={TbShieldCheck} title="อนุมัติโอนย้าย" desc="ตรวจสอบและอนุมัติเอกสารโอนย้ายทั้งหมด" onClick={onNavigateApproval} />
-            <QuickActionCard icon={TbPackageImport} title="รับรถโอนย้าย" desc="บันทึกรับรถที่โอนย้ายมาจากสาขาอื่นเข้าคลัง" onClick={onNavigateReceiving} />
-            <QuickActionCard icon={TbHistory} title="สอบถามรายคัน" desc="ค้นหาประวัติการเคลื่อนย้ายรถด้วยเลขตัวถัง" onClick={onOpenInquiry} />
+            <QuickActionCard icon={FaPlus} title="เธชเธฃเนเธฒเธเนเธเนเธญเธเนเธซเธกเน" desc="เน€เธเธดเธ”เน€เธญเธเธชเธฒเธฃเธเธฑเธเธ—เธถเธเธเธฒเธฃเนเธญเธเธขเนเธฒเธขเธฃเธ–เธเนเธฒเธกเนเธเธชเธฒเธเธฒเธญเธทเนเธ" onClick={onNew} />
+            <QuickActionCard icon={TbBuildingWarehouse} title="เนเธญเธเธขเนเธฒเธขเธเธฅเธฑเธ" desc="เนเธญเธเธขเนเธฒเธขเธฃเธ–เธฃเธฐเธซเธงเนเธฒเธเธเธฅเธฑเธเธ เธฒเธขเนเธเธชเธฒเธเธฒเน€เธ”เธตเธขเธงเธเธฑเธ" onClick={onNavigateWarehouse} />
+            <QuickActionCard icon={TbShieldCheck} title="เธญเธเธธเธกเธฑเธ•เธดเนเธญเธเธขเนเธฒเธข" desc="เธ•เธฃเธงเธเธชเธญเธเนเธฅเธฐเธญเธเธธเธกเธฑเธ•เธดเน€เธญเธเธชเธฒเธฃเนเธญเธเธขเนเธฒเธขเธ—เธฑเนเธเธซเธกเธ”" onClick={onNavigateApproval} />
+            <QuickActionCard icon={TbPackageImport} title="เธฃเธฑเธเธฃเธ–เนเธญเธเธขเนเธฒเธข" desc="เธเธฑเธเธ—เธถเธเธฃเธฑเธเธฃเธ–เธ—เธตเนเนเธญเธเธขเนเธฒเธขเธกเธฒเธเธฒเธเธชเธฒเธเธฒเธญเธทเนเธเน€เธเนเธฒเธเธฅเธฑเธ" onClick={onNavigateReceiving} />
           </div>
         </div>
       </section>
 
-      <TransferSummaryCards items={savedItems} statusFilter={statusFilter} setStatusFilter={setStatusFilter} />
+      <TransferSummaryCards items={savedItems} statusFilter={statusFilter} setStatusFilter={setStatusFilter} userName={userName} />
 
       <TransferHistoryTable
         items={paginatedHistory} searchTerm={historySearchTerm} setSearchTerm={setHistorySearchTerm}
         branches={branches} warehouses={warehouses}
         currentPage={currentPage} pageSize={pageSize}
         onPageChange={setCurrentPage} onPageSizeChange={s => { setPageSize(s); setCurrentPage(1); }}
-        onRowClick={onRowClick}
+        userName={userName} onRowClick={onRowClick}
       />
       <ScrollToTop />
-
+      <ActionSpeedDial actions={['transfer_form']} onAction={action => { if (action === 'transfer_form') Alert.info('เธเธณเธฅเธฑเธเธเธดเธกเธเนเนเธเนเธญเธเธขเนเธฒเธข...', 'เธฃเธฐเธเธเธเธณเธฅเธฑเธเน€เธ•เธฃเธตเธขเธกเนเธเธฅเนเน€เธเธทเนเธญเธ”เธฒเธงเธเนเนเธซเธฅเธ”'); }} />
     </div>
   );
 };

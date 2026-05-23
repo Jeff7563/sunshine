@@ -24,7 +24,7 @@ const defaultFormData: CareerFormData = {
 };
 
 const CareersPage = () => {
-  const { data, loading } = useCareer();
+  const { data, loading, error } = useCareer();
   const [items, setItems] = useState<CareerItem[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -204,6 +204,7 @@ const CareersPage = () => {
         columns={columns}
         data={filteredItems}
         loading={loading}
+        error={error}
         headerActions={
           <>
             <SearchFilter

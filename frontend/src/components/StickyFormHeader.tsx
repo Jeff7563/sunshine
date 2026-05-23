@@ -38,6 +38,8 @@ interface StickyFormHeaderProps {
   docNo?: string;
   docLabel?: string;
   saveLabel?: string;
+  newButtonClassName?: string;
+  saveButtonClassName?: string;
   extraActions?: React.ReactNode;
   leftActions?: React.ReactNode;
   topOffset?: string;
@@ -48,6 +50,7 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
   icon,
   onBack,
   onSave,
+  onExit,
   onNew,
   onInquiry,
   onVoid,
@@ -58,6 +61,8 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
   docNo = "--",
   docLabel = "DOC NO.",
   saveLabel = "บันทึกข้อมูล",
+  newButtonClassName,
+  saveButtonClassName,
   extraActions,
   leftActions,
   topOffset = "top-0",
@@ -185,7 +190,7 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
         {onNew && (
           <button
             onClick={onNew}
-            className="px-5 py-2 bg-gray-950 hover:bg-orange-500 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
+            className={newButtonClassName || "px-5 py-2 bg-gray-950 hover:bg-orange-500 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"}
           >
             <TbPlus size={14} />
             เริ่มรายการใหม่
@@ -196,7 +201,7 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
         {onSave && (
           <button
             onClick={onSave}
-            className="px-5 py-2 bg-gray-950 hover:bg-orange-500 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
+            className={saveButtonClassName || "px-5 py-2 bg-gray-950 hover:bg-orange-500 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"}
           >
             <TbDeviceFloppy size={15} />
             {saveLabel}

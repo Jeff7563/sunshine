@@ -2,7 +2,9 @@
  * หน้าต่างสอบถามประวัติใบปรับปรุงสต๊อก (Inquiry Modal)
  */
 import React from 'react';
-import { TbX } from 'react-icons/tb';
+import { TbX } from 'react-icons/tb';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface InquiryModalProps {
     onClose: () => void;
@@ -20,7 +22,7 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({ onClose }) => {
                     </button>
                 </div>
                 <div className="p-10 bg-slate-50 min-h-[400px] flex items-center justify-center">
-                    <p className="text-slate-400 font-bold italic">Inquiry Table logic here...</p>
+                    <BodyText className="text-slate-400 font-bold italic">Inquiry Table logic here...</BodyText>
                 </div>
             </div>
         </div>

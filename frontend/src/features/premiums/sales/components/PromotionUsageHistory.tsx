@@ -4,7 +4,9 @@
  */
 import React from 'react';
 import { TbArrowLeft } from 'react-icons/tb';
-import { PromotionSaleRecord, PromotionConfig } from '../uiPromotionData';
+import { PromotionSaleRecord, PromotionConfig } from '../uiPromotionData';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface PromotionUsageHistoryProps {
     saleRecords: PromotionSaleRecord[];
@@ -24,8 +26,8 @@ const PromotionUsageHistory: React.FC<PromotionUsageHistoryProps> = ({
                     <TbArrowLeft size={24} />
                 </button>
                 <div>
-                    <h1 className="text-2xl font-bold text-gray-800 tracking-normal">ประวัติการใช้สิทธิ์โปรโมชัน</h1>
-                    <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mt-0.5">ติดตามการใช้งานและยอดขายจากแคมเปญ</p>
+                    <PageTitle className="text-2xl font-bold text-gray-800 tracking-normal">ประวัติการใช้สิทธิ์โปรโมชัน</PageTitle>
+                    <BodyText className="text-xs font-semibold text-gray-400 uppercase tracking-widest mt-0.5">ติดตามการใช้งานและยอดขายจากแคมเปญ</BodyText>
                 </div>
             </div>
 

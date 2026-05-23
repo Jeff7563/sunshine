@@ -1,6 +1,7 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { TbX, TbUsers, TbPlus } from "react-icons/tb";
 import { FaListUl } from 'react-icons/fa6';
+import Swal from 'sweetalert2';
 import { Alert } from '../../../../../utils/sweetalert';
 import { MOCK_CREDITORS as UI_CREDITORS, INITIAL_CREDITOR_FORM } from '@/mocks/partners';
 
@@ -51,30 +52,31 @@ const CreditorProfileSetup = () => {
 
   const handleSubmit = () => {
     if (!formData.creditorName || !formData.phone) {
-      Alert.warning('????????????????', '???????????????????????????????');
+      Swal.fire({
+        icon: 'warning',
+        title: 'ข้อมูลไม่ครบถ้วน',
+        text: 'กรุณากรอกข้อมูลที่จำเป็นทั้งหมด',
+        confirmButtonColor: '#f97316',
+      });
       return;
     }
 
-    const saveData: Omit<CreditorProfile, 'id'> = {
-      ...formData,
-      creditDays: formData.creditDays === '' ? 0 : formData.creditDays,
-      discount: formData.discount === '' ? 0 : formData.discount,
-    };
-
     if (editingId) {
       setItems((prev) =>
-        prev.map((item) => (item.id === editingId ? { ...item, ...saveData } : item))
+        prev.map((item) => (item.id === editingId ? { ...item, ...formData } : item))
       );
       setEditingId(null);
     } else {
-      const newItem: CreditorProfile = { id: items.reduce((max, i) => Math.max(max, i.id), 0) + 1, ...saveData };
+      const newItem: CreditorProfile = { id: items.reduce((max, i) => Math.max(max, i.id), 0) + 1, ...formData };
       setItems((prev) => [...prev, newItem]);
     }
 
-    Alert.success(
-      editingId ? '????????????' : '????????????',
-      editingId ? '????????????????????????????' : '????????????????????????????'
-    );
+    Swal.fire({
+      icon: 'success',
+      title: editingId ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
+      text: editingId ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
+      confirmButtonColor: '#f97316',
+    });
 
     resetForm();
   };
@@ -87,10 +89,24 @@ const CreditorProfileSetup = () => {
   };
 
   const handleDelete = (id: number) => {
-    Alert.confirmDelete('????????????????????????????????').then((result) => {
+    Swal.fire({
+      title: 'ยืนยันการลบ',
+      text: 'คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?',
+      icon: 'question',
+      showCancelButton: true,
+      confirmButtonColor: '#ef4444',
+      cancelButtonColor: '#6b7280',
+      confirmButtonText: 'ลบ',
+      cancelButtonText: 'ยกเลิก',
+    }).then((result) => {
       if (result.isConfirmed) {
         setItems((prev) => prev.filter((item) => item.id !== id));
-        Alert.success('????????', '????????????????????????');
+        Swal.fire({
+          icon: 'success',
+          title: 'ลบสำเร็จ',
+          text: 'ข้อมูลถูกลบเรียบร้อยแล้ว',
+          confirmButtonColor: '#f97316',
+        });
       }
     });
   };
@@ -169,44 +185,44 @@ const CreditorProfileSetup = () => {
 
       {/* Form Section */}
       {(showForm || editingId !== null) && (
-      <FormSection
-        ref={formSectionRef}
-        title={editingId ? '??????????????????????????' : '????????????????????????'}
-        className="transition-all"
-      >
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {/* Basic Information Group */}
-          <div className="lg:col-span-3 space-y-1.5">
-            <label className="block text-sm font-medium text-gray-700">??????????????</label>
-            <div className="flex items-center gap-8">
-              <label className="flex items-center space-x-2 cursor-pointer">
-                <input
-                  type="radio"
-                  name="creditorType"
-                  value="individual"
-                  checked={formData.creditorType === 'individual'}
-                  onChange={(e) =>
-                    setFormData({ ...formData, creditorType: e.target.value as 'individual' | 'legal-entity' })
-                  }
-                  className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
-                />
-                <span className="text-sm text-gray-700">?????</span>
-              </label>
-              <label className="flex items-center space-x-2 cursor-pointer">
-                <input
-                  type="radio"
-                  name="creditorType"
-                  value="legal-entity"
-                  checked={formData.creditorType === 'legal-entity'}
-                  onChange={(e) =>
-                    setFormData({ ...formData, creditorType: e.target.value as 'individual' | 'legal-entity' })
-                  }
-                  className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
-                />
-                <span className="text-sm text-gray-700">?????????</span>
-              </label>
+        <FormSection
+          ref={formSectionRef}
+          title={editingId ? '??????????????????????????' : '????????????????????????'}
+          className="transition-all"
+        >
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {/* Basic Information Group */}
+            <div className="lg:col-span-3 space-y-1.5">
+              <label className="block text-sm font-medium text-gray-700">??????????????</label>
+              <div className="flex items-center gap-8">
+                <label className="flex items-center space-x-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="creditorType"
+                    value="individual"
+                    checked={formData.creditorType === 'individual'}
+                    onChange={(e) =>
+                      setFormData({ ...formData, creditorType: e.target.value as 'individual' | 'legal-entity' })
+                    }
+                    className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
+                  />
+                  <span className="text-sm text-gray-700">?????</span>
+                </label>
+                <label className="flex items-center space-x-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="creditorType"
+                    value="legal-entity"
+                    checked={formData.creditorType === 'legal-entity'}
+                    onChange={(e) =>
+                      setFormData({ ...formData, creditorType: e.target.value as 'individual' | 'legal-entity' })
+                    }
+                    className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
+                  />
+                  <span className="text-sm text-gray-700">?????????</span>
+                </label>
+              </div>
             </div>
-          </div>
 
           <FormInput
             label="????????????"
@@ -244,65 +260,65 @@ const CreditorProfileSetup = () => {
             allowNoThai
           />
 
-      
-          <FormInput
-            label="??????(???)"
-            placeholder="????????????"
-            type="number"
-            value={formData.creditDays}
-            onChange={(value) => setFormData({ ...formData, creditDays: value === '' ? '' : Number(value) })}
-          />
-          <FormInput
-            label="?????? (%)"
-            placeholder="???????????????"
-            type="number"
-            value={formData.discount}
-            onChange={(value) => setFormData({ ...formData, discount: value === '' ? '' : Number(value) })}
-          />
-          <div className="lg:col-span-3 space-y-1.5">
-            <label className="block text-sm font-medium text-gray-700">Default ???????????</label>
-            <div className="flex items-center gap-8">
-              <label className="flex items-center space-x-2 cursor-pointer">
-                <input
-                  type="radio"
-                  name="defaultPaymentMethod"
-                  value="cash"
-                  checked={formData.defaultPaymentMethod === 'cash'}
-                  onChange={(e) =>
-                    setFormData({ ...formData, defaultPaymentMethod: e.target.value as 'cash' | 'credit' | 'advance' })
-                  }
-                  className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
-                />
-                <span className="text-sm text-gray-700">??????????</span>
-              </label>
-              <label className="flex items-center space-x-2 cursor-pointer">
-                <input
-                  type="radio"
-                  name="defaultPaymentMethod"
-                  value="credit"
-                  checked={formData.defaultPaymentMethod === 'credit'}
-                  onChange={(e) =>
-                    setFormData({ ...formData, defaultPaymentMethod: e.target.value as 'cash' | 'credit' | 'advance' })
-                  }
-                  className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
-                />
-                <span className="text-sm text-gray-700">?????????????</span>
-              </label>
-              <label className="flex items-center space-x-2 cursor-pointer">
-                <input
-                  type="radio"
-                  name="defaultPaymentMethod"
-                  value="advance"
-                  checked={formData.defaultPaymentMethod === 'advance'}
-                  onChange={(e) =>
-                    setFormData({ ...formData, defaultPaymentMethod: e.target.value as 'cash' | 'credit' | 'advance' })
-                  }
-                  className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
-                />
-                <span className="text-sm text-gray-700">????????????</span>
-              </label>
+
+            <FormInput
+              label="??????(???)"
+              placeholder="????????????"
+              type="number"
+              value={formData.creditDays}
+              onChange={(value) => setFormData({ ...formData, creditDays: Number(value) })}
+            />
+            <FormInput
+              label="?????? (%)"
+              placeholder="???????????????"
+              type="number"
+              value={formData.discount}
+              onChange={(value) => setFormData({ ...formData, discount: Number(value) })}
+            />
+            <div className="lg:col-span-3 space-y-1.5">
+              <label className="block text-sm font-medium text-gray-700">Default ???????????</label>
+              <div className="flex items-center gap-8">
+                <label className="flex items-center space-x-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="defaultPaymentMethod"
+                    value="cash"
+                    checked={formData.defaultPaymentMethod === 'cash'}
+                    onChange={(e) =>
+                      setFormData({ ...formData, defaultPaymentMethod: e.target.value as 'cash' | 'credit' | 'advance' })
+                    }
+                    className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
+                  />
+                  <span className="text-sm text-gray-700">??????????</span>
+                </label>
+                <label className="flex items-center space-x-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="defaultPaymentMethod"
+                    value="credit"
+                    checked={formData.defaultPaymentMethod === 'credit'}
+                    onChange={(e) =>
+                      setFormData({ ...formData, defaultPaymentMethod: e.target.value as 'cash' | 'credit' | 'advance' })
+                    }
+                    className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
+                  />
+                  <span className="text-sm text-gray-700">?????????????</span>
+                </label>
+                <label className="flex items-center space-x-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="defaultPaymentMethod"
+                    value="advance"
+                    checked={formData.defaultPaymentMethod === 'advance'}
+                    onChange={(e) =>
+                      setFormData({ ...formData, defaultPaymentMethod: e.target.value as 'cash' | 'credit' | 'advance' })
+                    }
+                    className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
+                  />
+                  <span className="text-sm text-gray-700">????????????</span>
+                </label>
+              </div>
             </div>
-          </div>
 
   
           <FormInput
@@ -326,34 +342,34 @@ const CreditorProfileSetup = () => {
             maxLength={13}
           />
 
-          <div className="lg:col-span-3">
-            <OrganizationTypeRadio
-              value={formData.organizationType}
-              onChange={(value) => setFormData({ ...formData, organizationType: value })}
-              branchValue={formData.branch}
-              onBranchChange={(value) => setFormData({ ...formData, branch: value })}
-            />
+            <div className="lg:col-span-3">
+              <OrganizationTypeRadio
+                value={formData.organizationType}
+                onChange={(value) => setFormData({ ...formData, organizationType: value })}
+                branchValue={formData.branch}
+                onBranchChange={(value) => setFormData({ ...formData, branch: value })}
+              />
+            </div>
           </div>
-        </div>
 
-        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-          <button
-            onClick={handleSubmit}
-            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-          >
-            {editingId ? '????????????' : '????????????'}
-          </button>
-          {editingId && (
+          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
             <button
-              onClick={resetForm}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+              onClick={handleSubmit}
+              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
             >
-              <TbX className="w-4 h-4" />
-              ??????
+              {editingId ? '????????????' : '????????????'}
             </button>
-          )}
-        </div>
-      </FormSection>
+            {editingId && (
+              <button
+                onClick={resetForm}
+                className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+              >
+                <TbX className="w-4 h-4" />
+                ??????
+              </button>
+            )}
+          </div>
+        </FormSection>
       )}
 
       <DashboardMainTable

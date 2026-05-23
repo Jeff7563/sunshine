@@ -3,13 +3,13 @@
  * ทำหน้าที่จัดการข้อมูลหลัก (Master Data) ของสินค้าพรีเมียมและอะไหล่ทั้งหมดในระบบ Sunshine
  */
 import { useState } from 'react';
-import { 
-    TbBox, 
+import {
+    TbBox,
     TbBuildingWarehouse,
     TbSettings
 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
-import { StickyFormHeader, ScrollToTop } from '@/components';
+import { StickyFormHeader, ScrollToTop, PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
 // Import ui Data & Components
 import type { ProductMaster } from './types';
@@ -54,7 +54,7 @@ const ProductMasterPage = () => {
     if (view === 'list') {
         return (
             <div className="p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
-                <ProductMasterHistory 
+                <ProductMasterHistory
                     products={products}
                     search={search}
                     setSearch={setSearch}
@@ -76,7 +76,7 @@ const ProductMasterPage = () => {
 
     return (
         <div className="bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
-            <StickyFormHeader 
+            <StickyFormHeader
                 title="แฟ้มสินค้าหลัก"
                 icon={TbBox}
                 breadcrumbs={[
@@ -102,17 +102,17 @@ const ProductMasterPage = () => {
 
                 {/* Footer Message */}
                 <div className="bg-amber-50 border border-amber-100 rounded-3xl p-8 flex items-center justify-center gap-4">
-                     <TbBuildingWarehouse className="text-amber-600 animate-bounce" size={24} />
-                     <p className="text-sm font-black text-amber-700 italic">** การสร้างรหัสสินค้าในหน้านี้ จะมีการสร้างรหัสใหม่ให้ทุกสาขาโดยอัตโนมัติ **</p>
+                    <TbBuildingWarehouse className="text-amber-600 animate-bounce" size={24} />
+                    <BodyText className="text-sm font-black text-amber-700 italic">** การสร้างรหัสสินค้าในหน้านี้ จะมีการสร้างรหัสใหม่ให้ทุกสาขาโดยอัตโนมัติ **</BodyText>
                 </div>
 
                 <div className="flex justify-start gap-4">
-                     <button className="flex items-center gap-3 px-8 py-2.5 bg-white border border-gray-200 text-gray-800 rounded-xl font-bold text-sm hover:shadow-lg transition-all active:scale-95 shadow-sm">
+                    <button className="flex items-center gap-3 px-8 py-2.5 bg-white border border-gray-200 text-gray-800 rounded-xl font-bold text-sm hover:shadow-lg transition-all active:scale-95 shadow-sm">
                         <TbBuildingWarehouse size={20} className="text-orange-500" /> ดูสต็อกสาขา
-                     </button>
-                     <button className="flex items-center gap-3 px-8 py-2.5 bg-white border border-gray-200 text-gray-800 rounded-xl font-bold text-sm hover:shadow-lg transition-all active:scale-95 shadow-sm">
+                    </button>
+                    <button className="flex items-center gap-3 px-8 py-2.5 bg-white border border-gray-200 text-gray-800 rounded-xl font-bold text-sm hover:shadow-lg transition-all active:scale-95 shadow-sm">
                         <TbSettings size={20} className="text-blue-500" /> ตั้งค่ารหัสบัญชีแยกประเภท
-                     </button>
+                    </button>
                 </div>
             </main>
             <ScrollToTop />

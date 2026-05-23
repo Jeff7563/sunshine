@@ -25,8 +25,8 @@ export interface CreditorProfileFormData {
   address: string;
   phone: string;
   email: string;
-  creditDays: number | '';
-  discount: number | '';
+  creditDays: number;
+  discount: number;
   accountCode: string;
   debtorAccountCode: string;
   taxId: string;

@@ -1,22 +1,8 @@
 import React from 'react';
 import { TbX, TbInfoCircle, TbTags, TbCheck } from 'react-icons/tb';
+import { Product } from '../types';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
-interface Product {
-    id: number;
-    name: string;
-    sku: string;
-    category: string;
-    description: string;
-    stock: number;
-    retailPrice: number;
-    specialPrice: number;
-    couponDiscount: number;
-    isFlashSale: boolean;
-    bundlePromotion: string;
-    color: string;
-    size: string;
-    orderStatus: 'pending' | 'processing' | 'shipped' | 'none';
-}
 
 interface ProductModalProps {
     isOpen: boolean;
@@ -51,7 +37,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
                 <div className="px-10 py-8 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
                     <div>
                         <h3 className="text-2xl font-bold text-gray-800">{editingProduct ? 'แก้ไขข้อมูลสินค้า' : 'เพิ่มสินค้าใหม่'}</h3>
-                        <p className="text-sm font-semibold text-gray-400">ระบุรายละเอียดข้อมูลสินค้าและโปรโมชัน</p>
+                        <BodyText className="text-sm font-semibold text-gray-400">ระบุรายละเอียดข้อมูลสินค้าและโปรโมชัน</BodyText>
                     </div>
                     <button onClick={onClose} className="p-3 hover:bg-white rounded-2xl text-gray-400 hover:text-rose-500 transition-all shadow-sm border border-transparent hover:border-rose-100">
                         <TbX size={24} />
@@ -109,7 +95,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
                         <FormInput label="Bundle Promotion" placeholder="เช่น ซื้อคู่ลด 10%..." defaultValue={editingProduct?.bundlePromotion} />
                         
                         <div className="mt-12 p-6 bg-slate-50 rounded-3xl border border-slate-100">
-                            <p className="text-xs font-bold text-slate-400 uppercase mb-4 tracking-widest text-center">Summary Preview</p>
+                            <BodyText className="text-xs font-bold text-slate-400 uppercase mb-4 tracking-widest text-center">Summary Preview</BodyText>
                             <div className="flex justify-between items-center">
                                 <span className="text-sm font-bold text-slate-500">ราคาสุทธิหลังหักคูปอง</span>
                                 <span className="text-2xl font-black text-orange-600">฿850</span>

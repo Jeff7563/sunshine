@@ -7,7 +7,7 @@ export const formatDate = (dateStr: any): string => {
   
   let str = '';
   if (dateStr instanceof Date) {
-    str = dateStr.toISOString().split('T')[0] || '';
+    str = dateStr.toISOString().split('T')[0];
   } else if (typeof dateStr === 'string') {
     str = dateStr;
   } else {

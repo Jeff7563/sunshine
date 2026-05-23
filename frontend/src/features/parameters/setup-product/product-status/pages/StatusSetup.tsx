@@ -42,7 +42,7 @@ const StatusSetup = () => {
       id: id,
       status_id: id,
       status_name: form.status_name,
-      warehouse_id: Number(form.warehouse_id),
+      warehouse_id: form.warehouse_id,
       isActive: form.is_active,
       is_active: form.is_active,
     }),
@@ -114,7 +114,7 @@ const StatusSetup = () => {
             <FormInput
               label="Warehouse ID" placeholder="เช่น 1" required type="number"
               value={formData.warehouse_id}
-              onChange={(v) => updateField('warehouse_id', v)}
+              onChange={(v) => updateField('warehouse_id', Number(v))}
             />
             <div className="mt-4 flex items-center h-11">
               <IsActive value={formData.is_active} onChange={(v) => updateField('is_active', v)} />

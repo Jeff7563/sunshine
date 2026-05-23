@@ -10,7 +10,9 @@ const INITIAL_RECEIVING_FILTERS = { dateFrom: '', dateTo: '', branch: 'all', sup
 const RECEIVING_DATA_UI_ONLY: any[] = [];
 import ReceivingReportHeader from './components/ReceivingReportHeader';
 import ReceivingReportFilters from './components/ReceivingReportFilters';
-import ReceivingReportTable from './components/ReceivingReportTable';
+import ReceivingReportTable from './components/ReceivingReportTable';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 const ReceivingReport = () => {
     // --- State สำหรับเก็บค่าตัวกรองข้อมูล (Filter States) ---
@@ -35,7 +37,7 @@ const ReceivingReport = () => {
                             <TbTable size={48} />
                         </div>
                         <h3 className="text-2xl font-bold text-gray-800">พร้อมประมวลผลรายงาน</h3>
-                        <p className="text-sm text-gray-400 font-semibold leading-relaxed">กรุณาระบุเงื่อนไขวันที่และพารามิเตอร์ที่ต้องการตรวจสอบ จากนั้นกดปุ่ม "ประมวลผล" เพื่อเรียกดูข้อมูลในรูปแบบตาราง</p>
+                        <BodyText className="text-sm text-gray-400 font-semibold leading-relaxed">กรุณาระบุเงื่อนไขวันที่และพารามิเตอร์ที่ต้องการตรวจสอบ จากนั้นกดปุ่ม "ประมวลผล" เพื่อเรียกดูข้อมูลในรูปแบบตาราง</BodyText>
                     </div>
                 </div>
             )}

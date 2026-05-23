@@ -5,7 +5,9 @@
 import React from 'react';
 import { TbX, TbSearch, TbUser } from 'react-icons/tb';
 import Swal from 'sweetalert2';
-import { Customer } from '../types';
+import { Customer } from '../types';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface CustomerSearchModalProps {
     isOpen: boolean;
@@ -38,20 +40,20 @@ const CustomerSearchModal: React.FC<CustomerSearchModalProps> = ({
                             <TbUser size={20} />
                         </div>
                         <div>
-                            <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest">ลูกค้า</p>
-                            <p className="text-sm font-bold text-slate-700">${customer.name}</p>
+                            <BodyText className="text-[10px] font-black text-slate-300 uppercase tracking-widest">ลูกค้า</BodyText>
+                            <BodyText className="text-sm font-bold text-slate-700">${customer.name}</BodyText>
                         </div>
                     </div>
                     <div className="pl-[52px]">
-                        <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest">รุ่นรถมอเตอร์ไซค์</p>
-                        <p className="text-sm font-bold text-orange-600">${customer.bikeModel}</p>
+                        <BodyText className="text-[10px] font-black text-slate-300 uppercase tracking-widest">รุ่นรถมอเตอร์ไซค์</BodyText>
+                        <BodyText className="text-sm font-bold text-orange-600">${customer.bikeModel}</BodyText>
                     </div>
                     <div className="pl-[52px]">
-                        <p className="text-[10px] font-black text-slate-300 uppercase tracking-widest">ของแถมที่เคยได้</p>
-                        <p className="text-xs font-bold text-slate-500">${customer.premiums.join(', ')}</p>
+                        <BodyText className="text-[10px] font-black text-slate-300 uppercase tracking-widest">ของแถมที่เคยได้</BodyText>
+                        <BodyText className="text-xs font-bold text-slate-500">${customer.premiums.join(', ')}</BodyText>
                     </div>
                 </div>
-                <p className="mt-6 text-xs font-bold text-slate-400 text-center italic underline decoration-slate-200">ตรวจสอบข้อมูลและเลือกของแถมเพิ่มเติมได้ที่ช่อง "รหัสสินค้า"</p>
+                <BodyText className="mt-6 text-xs font-bold text-slate-400 text-center italic underline decoration-slate-200">ตรวจสอบข้อมูลและเลือกของแถมเพิ่มเติมได้ที่ช่อง "รหัสสินค้า"</BodyText>
             `,
             icon: 'success',
             confirmButtonColor: '#ea580c',
@@ -70,7 +72,7 @@ const CustomerSearchModal: React.FC<CustomerSearchModalProps> = ({
                         </div>
                         <div>
                             <h3 className="text-2xl font-bold tracking-tight text-white">ค้นหาและประวัติลูกค้า</h3>
-                            <p className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mt-1 italic">Customer Profile & Purchase History</p>
+                            <BodyText className="text-[11px] font-bold text-slate-400 uppercase tracking-widest mt-1 italic">Customer Profile & Purchase History</BodyText>
                         </div>
                     </div>
                     <button onClick={onClose} className="p-2 text-slate-400 hover:text-white transition-colors">
@@ -106,15 +108,15 @@ const CustomerSearchModal: React.FC<CustomerSearchModalProps> = ({
                                     </div>
                                     <div>
                                         <h4 className="text-xl font-bold text-slate-800 group-hover:text-orange-600 transition-colors mb-1">{customer.name}</h4>
-                                        <p className="text-xs font-bold text-slate-400 mb-3">{customer.tel}</p>
+                                        <BodyText className="text-xs font-bold text-slate-400 mb-3">{customer.tel}</BodyText>
                                         
                                         <div className="bg-slate-50 rounded-2xl p-4 space-y-3 border border-slate-100 group-hover:bg-white group-hover:border-orange-100 transition-all">
                                             <div>
-                                                <p className="text-[10px] font-black text-slate-300 uppercase tracking-tighter">รุ่นรถที่ครอบครอง</p>
-                                                <p className="text-xs font-bold text-slate-700">{customer.bikeModel}</p>
+                                                <BodyText className="text-[10px] font-black text-slate-300 uppercase tracking-tighter">รุ่นรถที่ครอบครอง</BodyText>
+                                                <BodyText className="text-xs font-bold text-slate-700">{customer.bikeModel}</BodyText>
                                             </div>
                                             <div>
-                                                <p className="text-[10px] font-black text-slate-300 uppercase tracking-tighter">ของแถมที่เคยได้รับ</p>
+                                                <BodyText className="text-[10px] font-black text-slate-300 uppercase tracking-tighter">ของแถมที่เคยได้รับ</BodyText>
                                                 <div className="flex flex-wrap gap-1.5 mt-1">
                                                     {customer.premiums.map((p, i) => (
                                                         <span key={i} className="px-2 py-0.5 bg-white border border-slate-200 rounded-md text-[9px] font-bold text-slate-500">{p}</span>
@@ -125,8 +127,8 @@ const CustomerSearchModal: React.FC<CustomerSearchModalProps> = ({
                                     </div>
                                     <div className="pt-4 border-t border-slate-50 flex justify-between items-end">
                                         <div>
-                                            <p className="text-[10px] font-black text-slate-300 uppercase tracking-tighter">ซื้อล่าสุด</p>
-                                            <p className="text-xs font-bold text-slate-600">{customer.lastPurchase}</p>
+                                            <BodyText className="text-[10px] font-black text-slate-300 uppercase tracking-tighter">ซื้อล่าสุด</BodyText>
+                                            <BodyText className="text-xs font-bold text-slate-600">{customer.lastPurchase}</BodyText>
                                         </div>
                                         <button type="button" className="bg-orange-600 text-white px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider shadow-lg shadow-orange-100 opacity-0 group-hover:opacity-100 transition-all">เลือกข้อมูล</button>
                                     </div>

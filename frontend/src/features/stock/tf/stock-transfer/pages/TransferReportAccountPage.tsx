@@ -1,4 +1,4 @@
-import { useState } from 'react';
+﻿import { useState } from 'react';
 import { FaPrint } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
 import { useStockTransfer } from '../hooks/useStockTransfer';
@@ -10,7 +10,7 @@ import { formatDate } from '@/features/stock/utils/formatDate';
 
 const TransferReportAccountPage = () => {
   const { items } = useStockTransfer();
-  const { items: branches } = useSetupBranch();
+  const { items: branches } = useStockBranch();
 
   const [filters, setFilters] = useState({
     from_branch_id: 0, to_branch_id: 0,
@@ -33,8 +33,8 @@ const TransferReportAccountPage = () => {
     .flatMap((item) =>
       item.vehicles
         .filter((v) => {
-          if (filters.vehicle_status === 'new') return v.condition === 'รถใหม่';
-          if (filters.vehicle_status === 'used') return v.condition === 'รถมือสอง';
+          if (filters.vehicle_status === 'new') return v.condition === 'เธฃเธ–เนเธซเธกเน';
+          if (filters.vehicle_status === 'used') return v.condition === 'เธฃเธ–เธกเธทเธญเธชเธญเธ';
           return true;
         })
         .map((v, idx) => ({
@@ -59,11 +59,11 @@ const TransferReportAccountPage = () => {
       {/* Header */}
       <PageHeader
         icon={TbArrowsTransferDown}
-        title="รายงานการโอนย้ายสินค้าระหว่างสาขา (สรุปทางบัญชี)"
+        title="เธฃเธฒเธขเธเธฒเธเธเธฒเธฃเนเธญเธเธขเนเธฒเธขเธชเธดเธเธเนเธฒเธฃเธฐเธซเธงเนเธฒเธเธชเธฒเธเธฒ (เธชเธฃเธธเธเธ—เธฒเธเธเธฑเธเธเธต)"
         breadcrumbs={[
-          { label: 'รายงานสต็อกสินค้า' },
-          { label: 'การโอนย้ายรถ' },
-          { label: 'รายงานการโอนย้ายสินค้าระหว่างสาขา (สรุปทางบัญชี)', active: true },
+          { label: 'เธฃเธฒเธขเธเธฒเธเธชเธ•เนเธญเธเธชเธดเธเธเนเธฒ' },
+          { label: 'เธเธฒเธฃเนเธญเธเธขเนเธฒเธขเธฃเธ–' },
+          { label: 'เธฃเธฒเธขเธเธฒเธเธเธฒเธฃเนเธญเธเธขเนเธฒเธขเธชเธดเธเธเนเธฒเธฃเธฐเธซเธงเนเธฒเธเธชเธฒเธเธฒ (เธชเธฃเธธเธเธ—เธฒเธเธเธฑเธเธเธต)', active: true },
         ]}
       />
 
@@ -76,41 +76,41 @@ const TransferReportAccountPage = () => {
              <TbFileDescription size={26} />
           </div>
           <div>
-            <h3 className="text-xl font-bold text-gray-900 tracking-tight leading-none">เงื่อนไขการออกรายงาน (Account Filter)</h3>
+            <h3 className="text-xl font-bold text-gray-900 tracking-tight leading-none">เน€เธเธทเนเธญเธเนเธเธเธฒเธฃเธญเธญเธเธฃเธฒเธขเธเธฒเธ (Account Filter)</h3>
             <p className="text-[11px] font-bold text-gray-400 mt-1.5 uppercase tracking-[0.2em] opacity-80">Financial Report Parameters & Criteria</p>
           </div>
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8 relative z-10">
           <div className="space-y-2">
-            <LookupField label="สาขาต้นทาง (Source Branch)" value={activeBranches.find((b: BranchItem) => b.id === filters.from_branch_id)?.branch_name ?? ''} placeholder="-- ทุกสาขา --" onClick={() => setFromBranchModalOpen(true)} />
+            <LookupField label="เธชเธฒเธเธฒเธ•เนเธเธ—เธฒเธ (Source Branch)" value={activeBranches.find((b) => b.id === filters.from_branch_id)?.branch_name ?? ''} placeholder="-- เธ—เธธเธเธชเธฒเธเธฒ --" onClick={() => setFromBranchModalOpen(true)} />
           </div>
           <div className="space-y-2">
-            <LookupField label="สาขาปลายทาง (Destination Branch)" value={activeBranches.find((b: BranchItem) => b.id === filters.to_branch_id)?.branch_name ?? ''} placeholder="-- ทุกสาขา --" onClick={() => setToBranchModalOpen(true)} />
+            <LookupField label="เธชเธฒเธเธฒเธเธฅเธฒเธขเธ—เธฒเธ (Destination Branch)" value={activeBranches.find((b) => b.id === filters.to_branch_id)?.branch_name ?? ''} placeholder="-- เธ—เธธเธเธชเธฒเธเธฒ --" onClick={() => setToBranchModalOpen(true)} />
           </div>
           <div className="space-y-2">
-            <label className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">สถานะรถ (Vehicle Condition)</label>
+            <label className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">เธชเธ–เธฒเธเธฐเธฃเธ– (Vehicle Condition)</label>
             <select value={filters.vehicle_status} onChange={(e) => setFilters((p) => ({ ...p, vehicle_status: e.target.value as 'new' | 'used' | 'all' }))}
               className={`${inputClass} bg-white cursor-pointer font-bold text-gray-700`}>
-              <option value="all">ทั้งหมด (All Vehicles)</option>
-              <option value="new">รถใหม่ (New)</option>
-              <option value="used">รถเก่า (Used)</option>
+              <option value="all">เธ—เธฑเนเธเธซเธกเธ” (All Vehicles)</option>
+              <option value="new">เธฃเธ–เนเธซเธกเน (New)</option>
+              <option value="used">เธฃเธ–เน€เธเนเธฒ (Used)</option>
             </select>
           </div>
           <div className="space-y-2">
-            <label className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">เริ่มต้นวันที่ (From Date)</label>
+            <label className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">เน€เธฃเธดเนเธกเธ•เนเธเธงเธฑเธเธ—เธตเน (From Date)</label>
             <input type="date" value={filters.date_from} onChange={(e) => setFilters((p) => ({ ...p, date_from: e.target.value }))}
               className={`${inputClass} font-bold text-gray-700`} />
           </div>
           <div className="space-y-2">
-            <label className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">สิ้นสุดวันที่ (To Date)</label>
+            <label className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">เธชเธดเนเธเธชเธธเธ”เธงเธฑเธเธ—เธตเน (To Date)</label>
             <input type="date" value={filters.date_to} onChange={(e) => setFilters((p) => ({ ...p, date_to: e.target.value }))}
               className={`${inputClass} font-bold text-gray-700`} />
           </div>
           <div className="flex items-end justify-end">
             <button onClick={() => window.print()}
               className="w-full lg:w-auto bg-orange-500 text-white px-10 py-3.5 rounded-2xl text-sm font-bold shadow-xl shadow-orange-500/20 hover:bg-orange-600 transition-all flex items-center justify-center gap-3 active:scale-95 border border-orange-400">
-              <FaPrint size={18} /> พิมพ์รายงาน / บันทึก (Print Report)
+              <FaPrint size={18} /> เธเธดเธกเธเนเธฃเธฒเธขเธเธฒเธ / เธเธฑเธเธ—เธถเธ (Print Report)
             </button>
           </div>
         </div>
@@ -124,7 +124,7 @@ const TransferReportAccountPage = () => {
                 <TbArrowsTransferDown size={24} />
              </div>
              <div>
-                <h3 className="font-bold text-xl tracking-tight leading-none">รายงานสรุปการโอนย้ายรถ (แยกตามบัญชี)</h3>
+                <h3 className="font-bold text-xl tracking-tight leading-none">เธฃเธฒเธขเธเธฒเธเธชเธฃเธธเธเธเธฒเธฃเนเธญเธเธขเนเธฒเธขเธฃเธ– (เนเธขเธเธ•เธฒเธกเธเธฑเธเธเธต)</h3>
                 <p className="text-[10px] font-bold text-gray-400 mt-1.5 uppercase tracking-[0.2em] opacity-80">Inter-Branch Transfer Financial Audit Summary</p>
              </div>
           </div>
@@ -135,15 +135,15 @@ const TransferReportAccountPage = () => {
           <table className="w-full text-left text-sm border-collapse min-w-[1400px]">
             <thead>
               <tr className="bg-gray-50 text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] border-b border-gray-100">
-                <th className="px-10 py-5">เลขที่ใบโอน</th>
-                <th className="px-3 py-5 text-center">วันที่โอน</th>
-                <th className="px-3 py-5 text-center">จากสาขา</th>
-                <th className="px-3 py-5 text-center">ไปสาขา</th>
-                <th className="px-3 py-5">ยี่ห้อ / รุ่น</th>
-                <th className="px-3 py-5">เลขตัวถังรถ (VIN)</th>
-                <th className="px-3 py-5 text-right">ราคาทุน (Cost)</th>
+                <th className="px-10 py-5">เน€เธฅเธเธ—เธตเนเนเธเนเธญเธ</th>
+                <th className="px-3 py-5 text-center">เธงเธฑเธเธ—เธตเนเนเธญเธ</th>
+                <th className="px-3 py-5 text-center">เธเธฒเธเธชเธฒเธเธฒ</th>
+                <th className="px-3 py-5 text-center">เนเธเธชเธฒเธเธฒ</th>
+                <th className="px-3 py-5">เธขเธตเนเธซเนเธญ / เธฃเธธเนเธ</th>
+                <th className="px-3 py-5">เน€เธฅเธเธ•เธฑเธงเธ–เธฑเธเธฃเธ– (VIN)</th>
+                <th className="px-3 py-5 text-right">เธฃเธฒเธเธฒเธ—เธธเธ (Cost)</th>
                 <th className="px-3 py-5 text-right">VAT (7%)</th>
-                <th className="px-10 py-5 text-right">ยอดรวม (Total)</th>
+                <th className="px-10 py-5 text-right">เธขเธญเธ”เธฃเธงเธก (Total)</th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50 bg-white">
@@ -152,7 +152,7 @@ const TransferReportAccountPage = () => {
                   <td colSpan={9} className="px-10 py-32 text-center">
                      <div className="flex flex-col items-center gap-4 text-gray-200">
                         <TbFileDescription size={64} />
-                        <p className="text-lg font-bold italic text-gray-300 uppercase tracking-widest leading-none">ไม่พบข้อมูลการโอนย้ายทางบัญชี</p>
+                        <p className="text-lg font-bold italic text-gray-300 uppercase tracking-widest leading-none">เนเธกเนเธเธเธเนเธญเธกเธนเธฅเธเธฒเธฃเนเธญเธเธขเนเธฒเธขเธ—เธฒเธเธเธฑเธเธเธต</p>
                         <p className="text-xs font-bold text-gray-300 uppercase tracking-widest opacity-50">Please adjust your financial filters</p>
                      </div>
                   </td>
@@ -160,7 +160,7 @@ const TransferReportAccountPage = () => {
               ) : (
                 reportRows.map((r) => (
                   <tr key={`${r.item.id}-${r.id}`} className="hover:bg-orange-50/20 transition-all border-b border-gray-50 last:border-0 group">
-                    <td className="px-10 py-5 font-bold text-orange-600 tracking-tight text-[15px]">{r.idx === 0 ? r.item.transfer_no : ''}</td>
+                    <td className="px-10 py-5 font-bold text-orange-600 tracking-tight text-[15px]">{r.idx === 0 ? r.item.transfer_code || r.item.transfer_no : ''}</td>
                     <td className="px-3 py-5 font-bold text-gray-400 text-xs text-center tabular-nums">{r.idx === 0 ? formatDate(r.item.transfer_date) : ''}</td>
                     <td className="px-3 py-5 text-center">
                        {r.idx === 0 && (
@@ -224,18 +224,18 @@ const TransferReportAccountPage = () => {
         </div>
       </section>
       {/* Lookup Modals */}
-      <LookupModal open={fromBranchModalOpen} title="เลือกสาขาต้นทาง"
-        columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }, { key: 'address', label: 'ที่อยู่' }]}
+      <LookupModal open={fromBranchModalOpen} title="เน€เธฅเธทเธญเธเธชเธฒเธเธฒเธ•เนเธเธ—เธฒเธ"
+        columns={[{ key: 'branch_code', label: 'เธฃเธซเธฑเธชเธชเธฒเธเธฒ' }, { key: 'branch_name', label: 'เธเธทเนเธญเธชเธฒเธเธฒ' }, { key: 'address', label: 'เธ—เธตเนเธญเธขเธนเน' }]}
         data={activeBranches as any[]} onClose={() => setFromBranchModalOpen(false)}
         onSelect={(b) => { setFilters((p) => ({ ...p, from_branch_id: Number(b.id) })); setFromBranchModalOpen(false); }} />
-      <LookupModal open={toBranchModalOpen} title="เลือกสาขาปลายทาง"
-        columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }, { key: 'address', label: 'ที่อยู่' }]}
+      <LookupModal open={toBranchModalOpen} title="เน€เธฅเธทเธญเธเธชเธฒเธเธฒเธเธฅเธฒเธขเธ—เธฒเธ"
+        columns={[{ key: 'branch_code', label: 'เธฃเธซเธฑเธชเธชเธฒเธเธฒ' }, { key: 'branch_name', label: 'เธเธทเนเธญเธชเธฒเธเธฒ' }, { key: 'address', label: 'เธ—เธตเนเธญเธขเธนเน' }]}
         data={activeBranches as any[]} onClose={() => setToBranchModalOpen(false)}
         onSelect={(b) => { setFilters((p) => ({ ...p, to_branch_id: Number(b.id) })); setToBranchModalOpen(false); }} />
       <ScrollToTop />
       <ActionSpeedDial 
         onAction={(action) => {
-          Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์');
+          Alert.info(`เธเธณเธฅเธฑเธเธ”เธณเน€เธเธดเธเธเธฒเธฃ: ${action}`, 'เธฃเธฐเธเธเธเธณเธฅเธฑเธเน€เธ•เธฃเธตเธขเธกเธเนเธญเธกเธนเธฅเนเธฅเธฐเธ”เธฒเธงเธเนเนเธซเธฅเธ”เนเธเธฅเน');
         }} 
       />
     </div>

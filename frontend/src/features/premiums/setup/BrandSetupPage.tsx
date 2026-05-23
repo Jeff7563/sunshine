@@ -3,11 +3,11 @@
  * ทำหน้าที่จัดการข้อมูลยี่ห้อ (Brand) ของสินค้าพรีเมียมและอะไหล่ในระบบ
  */
 import { useState } from 'react';
-import { 
+import {
     TbBookmark
 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
-import { StickyFormHeader, ScrollToTop } from '@/components';
+import { StickyFormHeader, ScrollToTop } from '@/features/premiums/components';
 
 // Import ui Data & Components
 import type { Brand } from './types';
@@ -50,7 +50,7 @@ const BrandSetupPage = () => {
     if (view === 'list') {
         return (
             <div className="p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
-                <BrandHistory 
+                <BrandHistory
                     brands={brands}
                     search={search}
                     setSearch={setSearch}
@@ -72,7 +72,7 @@ const BrandSetupPage = () => {
 
     return (
         <div className="bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
-            <StickyFormHeader 
+            <StickyFormHeader
                 title="Setup ยี่ห้อสินค้า"
                 icon={TbBookmark}
                 breadcrumbs={[

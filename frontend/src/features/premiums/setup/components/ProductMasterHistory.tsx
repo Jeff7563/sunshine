@@ -1,10 +1,10 @@
-﻿/**
+/**
  * คอมโพเนนต์ประวัติสินค้าหลัก (Product Master History)
  * ทำหน้าที่แสดงรายการข้อมูลสินค้าหลัก (Master Data) ทั้งหมดในระบบ
  */
 import React from 'react';
 import { TbBox, TbDownload, TbPlus, TbEdit, TbTrash } from 'react-icons/tb';
-import { DashboardMainTable, SearchBar } from '@/components';
+import { DashboardMainTable, SearchBar, PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 import { ProductMaster } from '../types';
 
 interface ProductMasterHistoryProps {
@@ -31,17 +31,17 @@ const ProductMasterHistory: React.FC<ProductMasterHistoryProps> = ({
                         <TbBox size={32} />
                     </div>
                     <div>
-                        <h1 className="text-2xl font-black text-slate-800 tracking-tight">แฟ้มสินค้าหลัก</h1>
-                        <p className="text-sm font-bold text-slate-400 mt-1 uppercase tracking-widest italic">Central Product Master Repository</p>
+                        <PageTitle className="text-2xl font-semibold text-slate-800 tracking-tight">แฟ้มสินค้าหลัก</PageTitle>
+                        <BodyText className="text-sm font-medium text-slate-400 mt-1 uppercase tracking-widest italic">Central Product Master Repository</BodyText>
                     </div>
                 </div>
                 <div className="flex gap-3">
-                     <button className="flex items-center gap-3 px-6 py-4 bg-white border border-slate-200 text-slate-600 rounded-2xl font-bold text-sm hover:bg-slate-50 transition-all shadow-sm">
+                    <button className="flex items-center gap-3 px-6 py-4 bg-white border border-slate-200 text-slate-600 rounded-2xl font-semibold text-sm hover:bg-slate-50 transition-all shadow-sm">
                         <TbDownload size={20} /> Export Excel
                     </button>
-                    <button 
+                    <button
                         onClick={onNew}
-                        className="flex items-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-2xl font-bold text-sm hover:bg-orange-600 transition-all shadow-xl active:scale-95"
+                        className="flex items-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-2xl font-semibold text-sm hover:bg-orange-600 transition-all shadow-xl active:scale-95"
                     >
                         <TbPlus size={20} /> เพิ่มสินค้าใหม่
                     </button>
@@ -50,7 +50,7 @@ const ProductMasterHistory: React.FC<ProductMasterHistoryProps> = ({
 
             {/* Table */}
             <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
-                <DashboardMainTable 
+                <DashboardMainTable
                     title="รายการแฟ้มสินค้าหลัก"
                     icon={TbBox}
                     data={products.filter(p => p.nameTh.toLowerCase().includes(search.toLowerCase()) || p.id.toLowerCase().includes(search.toLowerCase()))}
@@ -59,12 +59,12 @@ const ProductMasterHistory: React.FC<ProductMasterHistoryProps> = ({
                         { header: 'ชื่อสินค้า (ไทย)', key: 'nameTh', className: 'font-bold text-slate-800' },
                         { header: 'กลุ่ม', key: 'group', width: '120px', align: 'center', className: 'font-bold text-indigo-600', render: (v: any) => v },
                         { header: 'ยี่ห้อ', key: 'brand', width: '120px', align: 'center', className: 'font-bold text-emerald-600', render: (v: any) => v },
-                        { header: 'ราคาซื้อ', key: 'buyPrice', width: '120px', align: 'right', render: (v:any) => `฿${v.toLocaleString()}` },
+                        { header: 'ราคาซื้อ', key: 'buyPrice', width: '120px', align: 'right', render: (v: any) => `฿${v.toLocaleString()}` },
                         { header: 'สต็อกคงเหลือ', key: 'stock', width: '120px', align: 'right', render: () => '1,240' },
-                        { 
-                            header: 'จัดการ', 
-                            key: 'actions', 
-                            width: '120px', 
+                        {
+                            header: 'จัดการ',
+                            key: 'actions',
+                            width: '120px',
                             align: 'center',
                             render: (item: any) => (
                                 <div className="flex justify-center gap-2">
@@ -80,7 +80,7 @@ const ProductMasterHistory: React.FC<ProductMasterHistoryProps> = ({
                     ]}
                     headerActions={
                         <div className="relative w-full md:w-[450px]">
-                            <SearchBar 
+                            <SearchBar
                                 value={search}
                                 onChange={(val) => setSearch(val)}
                                 placeholder="ค้นหารหัสสินค้า หรือ ชื่อสินค้า..."

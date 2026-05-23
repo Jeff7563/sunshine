@@ -17,7 +17,7 @@
 import React from 'react';
 import { IconType } from 'react-icons';
 
-type CardVariant = 'accent' | 'default';
+type CardVariant = 'accent' | 'default' | 'premium';
 
 const variantMap: Record<CardVariant, {
   card: string;
@@ -29,21 +29,30 @@ const variantMap: Record<CardVariant, {
 }> = {
   // 20% Orange — ใช้กับ Feature หลัก, CTA (พื้นส้ม, Icon ขาว, Hover ดำ)
   accent: {
-    card:      'bg-orange-500 border-orange-500',
-    cardHover: 'hover:bg-gray-900 hover:border-gray-900 hover:shadow-md group',
-    iconBg:    'bg-white/20',
-    iconText:  'text-white',
-    titleText: 'text-white',
-    descText:  'text-orange-100 group-hover:text-gray-300',
+    card: 'bg-orange-500 border-orange-500',
+    cardHover: 'hover:bg-black hover:border-black hover:shadow-md group',
+    iconBg: 'bg-white/20',
+    iconText: 'text-white',
+    titleText: 'text-white text-sm md:text-[15px]',
+    descText: 'text-orange-100 text-xs md:text-[13px] group-hover:text-gray-200',
   },
   // 70% White — ใช้กับ Feature รอง, ทั่วไป
   default: {
-    card:      'bg-white border-gray-200',
+    card: 'bg-white border-gray-200',
     cardHover: 'hover:border-gray-300 hover:shadow-sm group',
-    iconBg:    'bg-gray-100',
-    iconText:  'text-gray-500',
-    titleText: 'text-gray-900',
-    descText:  'text-gray-500',
+    iconBg: 'bg-gray-100',
+    iconText: 'text-gray-500',
+    titleText: 'text-gray-900 text-sm md:text-[15px]',
+    descText: 'text-gray-500 text-xs md:text-[13px]',
+  },
+  // Black button for premium pages
+  premium: {
+    card: 'bg-black border-black',
+    cardHover: 'hover:bg-gray-800 hover:border-gray-800 hover:shadow-md group',
+    iconBg: 'bg-gray-900',
+    iconText: 'text-white',
+    titleText: 'text-white text-sm md:text-[15px]',
+    descText: 'text-gray-400 text-xs md:text-[13px] group-hover:text-gray-300',
   },
 };
 
@@ -98,7 +107,7 @@ const FeatureCard: React.FC<FeatureCardProps> = ({
             {title}
           </span>
           {badge && (
-            <span className="px-1.5 py-0.5 text-[10px] font-bold bg-orange-600 text-white rounded leading-none">
+            <span className="px-1.5 py-0.5 text-[9px] font-bold bg-orange-600 text-white rounded leading-none">
               {badge}
             </span>
           )}

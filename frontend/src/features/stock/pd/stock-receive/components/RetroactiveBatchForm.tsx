@@ -55,12 +55,15 @@ const RetroactiveBatchForm = ({
             placeholder="เช่น INV-2604001"
           />
         </div>
-        <FormInput
-          label="วันที่ใบกำกับ"
-          type="date"
-          value={batchForm.invoice_date}
-          onChange={(e) => setBatchForm((p) => ({ ...p, invoice_date: e.target.value }))}
-        />
+        <div className="space-y-2">
+          <label className={labelCls}>วันที่ใบกำกับ</label>
+          <input
+            type="date"
+            value={batchForm.invoice_date}
+            onChange={(e) => setBatchForm((p) => ({ ...p, invoice_date: e.target.value }))}
+            className={inputCls}
+          />
+        </div>
         <div className="space-y-2">
           <label className={labelCls}>ผู้ออกใบกำกับ</label>
           <input

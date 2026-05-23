@@ -10,8 +10,7 @@ interface LookupInputProps<T extends object> {
   label: string;
   placeholder: string;
   value: string;
-  displayValue?: string;
-  displayKey?: string;
+  displayValue: string;
   onChange: (value: string) => void;
   onSelect: (item: T) => void;
   lookupColumns: LookupColumn[];
@@ -29,7 +28,6 @@ const LookupInput = <T extends object>({
   placeholder,
   value,
   displayValue,
-  displayKey,
   onChange,
   onSelect,
   lookupColumns,
@@ -40,7 +38,7 @@ const LookupInput = <T extends object>({
   selectOnRowClick = false,
 }: LookupInputProps<T>) => {
   const [showModal, setShowModal] = useState(false);
-  const [internalDisplayValue, setInternalDisplayValue] = useState("");
+  const [internalDisplayValue, setInternalDisplayValue] = useState('');
 
   const handleLookupSelect = (item: T) => {
     onSelect(item);
@@ -50,8 +48,6 @@ const LookupInput = <T extends object>({
     }
     setShowModal(false);
   };
-
-  const inputDisplayValue = displayValue ?? internalDisplayValue ?? value;
 
   return (
     <div>
@@ -63,7 +59,7 @@ const LookupInput = <T extends object>({
         <input
           type="text"
           placeholder={placeholder}
-          value={inputDisplayValue}
+          value={displayValue || value}
           onChange={(e) => onChange(e.target.value)}
           className="flex-grow pl-4 py-2.5 rounded-l-xl border border-gray-200 border-r-0 text-sm focus:ring-0 focus:border-gray-300 outline-none transition-all"
         />

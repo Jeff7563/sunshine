@@ -21,7 +21,9 @@ import {
 } from 'react-icons/tb';
 import { usePagination } from '@/shared';
 import type { PendingGiftRecord, SaleRecord } from '@/features/premiums/transfer/types';
-import type { PremiumReportsOverview } from '@/features/premiums/services/premiumsApi';
+import type { PremiumReportsOverview } from '@/features/premiums/services/premiumsApi';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 type ReportCategoryKey = 'pending-gifts' | 'non-moving-stock' | 'movement-history' | 'contract-port';
 
@@ -434,18 +436,18 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
         <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-5">
-                    <p className="text-xs uppercase tracking-wide text-orange-700">รายการเคลื่อนไหวล่าสุด</p>
-                    <p className="text-3xl font-bold text-zinc-900 mt-2">{movementCount}</p>
-                    <p className="text-xs text-zinc-600 mt-2 flex items-center gap-1">
+                    <BodyText className="text-xs uppercase tracking-wide text-orange-700">รายการเคลื่อนไหวล่าสุด</BodyText>
+                    <BodyText className="text-3xl font-bold text-zinc-900 mt-2">{movementCount}</BodyText>
+                    <BodyText className="text-xs text-zinc-600 mt-2 flex items-center gap-1">
                         <TbTrendingUp size={14} /> รวมข้อมูลการจ่าย/ขายของแถมที่บันทึกในระบบ
-                    </p>
+                    </BodyText>
                 </div>
                 <div className="rounded-2xl border border-orange-200 bg-orange-50 p-5 text-zinc-900">
-                    <p className="text-xs uppercase tracking-wide text-orange-700">รายการค้างที่เสี่ยงสต็อกไม่พอ</p>
-                    <p className="text-3xl font-bold mt-2">{pendingCount}</p>
-                    <p className="text-xs text-zinc-600 mt-2 flex items-center gap-1">
+                    <BodyText className="text-xs uppercase tracking-wide text-orange-700">รายการค้างที่เสี่ยงสต็อกไม่พอ</BodyText>
+                    <BodyText className="text-3xl font-bold mt-2">{pendingCount}</BodyText>
+                    <BodyText className="text-xs text-zinc-600 mt-2 flex items-center gap-1">
                         <TbPackages size={14} /> ใช้ติดตามกรณีค้างของแถมและของไม่พอจ่าย
-                    </p>
+                    </BodyText>
                 </div>
             </div>
 
@@ -601,18 +603,18 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
                             const pending = row as (typeof pendingGiftRows)[number];
                             return (
                                 <div key={pending.id} className="rounded-xl border border-zinc-200 px-3 py-2 text-sm">
-                                    <p className="font-medium text-zinc-900">
+                                    <BodyText className="font-medium text-zinc-900">
                                         {pending.ref} • {pending.customer}
-                                    </p>
-                                    <p className="text-xs text-zinc-600 mt-1">
+                                    </BodyText>
+                                    <BodyText className="text-xs text-zinc-600 mt-1">
                                         {pending.code} • {pending.qty} ชิ้น • {pending.branchName}/{pending.warehouseName} • กำหนดส่ง: {pending.due}
-                                    </p>
-                                    <p className="text-[11px] text-zinc-500 mt-1">สัญญาอ้างอิง: {pending.contractNo || '-'}</p>
+                                    </BodyText>
+                                    <BodyText className="text-[11px] text-zinc-500 mt-1">สัญญาอ้างอิง: {pending.contractNo || '-'}</BodyText>
                                     {(pending.alertReason || pending.expectedStockDate) && (
-                                        <p className="text-xs text-red-600 mt-1">
+                                        <BodyText className="text-xs text-red-600 mt-1">
                                             แจ้งเตือน: {pending.alertReason || 'ไม่ระบุเหตุผล'}
                                             {pending.expectedStockDate ? ` • คาดว่าของเข้า ${pending.expectedStockDate}` : ''}
-                                        </p>
+                                        </BodyText>
                                     )}
                                     <span className="mt-2 inline-flex rounded-full bg-zinc-100 px-2.5 py-1 text-xs text-zinc-700">
                                         {pending.status}
@@ -671,15 +673,15 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
                             return (
                                 <div key={movement.id} className="py-3 flex items-center justify-between gap-3">
                                     <div>
-                                        <p className="text-sm font-medium text-zinc-900">
+                                        <BodyText className="text-sm font-medium text-zinc-900">
                                             {movement.order}. {movement.item}
-                                        </p>
-                                        <p className="text-xs text-zinc-600 mt-1">
+                                        </BodyText>
+                                        <BodyText className="text-xs text-zinc-600 mt-1">
                                             {movement.code} • {movement.qty} ชิ้น • {movement.source}
-                                        </p>
-                                        <p className="text-[11px] text-zinc-500 mt-1">
+                                        </BodyText>
+                                        <BodyText className="text-[11px] text-zinc-500 mt-1">
                                             สัญญา: {movement.contractNo || '-'} • ลูกค้า: {movement.customerName || 'ไม่ระบุลูกค้า'}
-                                        </p>
+                                        </BodyText>
                                     </div>
                                     <div className="text-right">
                                         <span
@@ -690,9 +692,9 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
                                         >
                                             {movement.status}
                                         </span>
-                                        <p className="text-[11px] text-zinc-500 mt-1 flex items-center justify-end gap-1">
+                                        <BodyText className="text-[11px] text-zinc-500 mt-1 flex items-center justify-end gap-1">
                                             <TbClock size={12} /> {formattedDate}
-                                        </p>
+                                        </BodyText>
                                     </div>
                                 </div>
                             );
@@ -706,9 +708,9 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
                             const item = row as (typeof contractPortRows)[number];
                             return (
                                 <div key={`${item.key}-${index}`} className="rounded-xl border border-zinc-200 p-3">
-                                    <p className="text-sm font-semibold text-zinc-900">{item.key}</p>
-                                    <p className="text-xs text-zinc-700 mt-1">{item.value}</p>
-                                    <p className="text-[11px] text-zinc-500 mt-1">{item.note}</p>
+                                    <BodyText className="text-sm font-semibold text-zinc-900">{item.key}</BodyText>
+                                    <BodyText className="text-xs text-zinc-700 mt-1">{item.value}</BodyText>
+                                    <BodyText className="text-[11px] text-zinc-500 mt-1">{item.note}</BodyText>
                                 </div>
                             );
                         })}

@@ -5,16 +5,12 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { FaMagnifyingGlass, FaXmark } from 'react-icons/fa6';
-import { HiOutlineArrowsUpDown } from 'react-icons/hi2';
 import { TbFolder } from 'react-icons/tb';
 
 export interface LookupColumn {
   key: string;
   label: string;
   width?: string;
-  align?: 'left' | 'center' | 'right';
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  render?: (value: any, row: any) => React.ReactNode;
 }
 
 export interface LookupModalProps {
@@ -34,8 +30,6 @@ export interface LookupModalProps {
   selectedRowId?: number | string | null;
   /** เลือกจากการคลิกแถวครั้งเดียวแล้วปิด modal ทันที */
   selectOnRowClick?: boolean;
-  /** แสดงสถานะกำลังโหลด */
-  isLoading?: boolean;
 }
 
 const PAGE_SIZE = 10;
@@ -50,7 +44,6 @@ const LookupModal = ({
   lazy = false,
   selectedRowId = null,
   selectOnRowClick = false,
-  isLoading = false,
 }: LookupModalProps) => {
   const [searchColumn, setSearchColumn] = useState(columns[0]?.key ?? '');
   const [searchText, setSearchText] = useState('');
@@ -200,16 +193,14 @@ const LookupModal = ({
 
         {/* Table */}
         <div className="flex-1 overflow-auto custom-scrollbar">
-          <table className="min-w-[920px] w-full text-left border-collapse">
-            <thead className="sticky top-0 z-20 bg-gray-50 text-gray-700 border-b border-gray-100">
-              <tr className="text-base font-semibold">
+          <table className="w-full text-left border-collapse">
+            <thead className="sticky top-0 z-20">
+              <tr className="bg-gray-50 text-base font-semibold text-gray-400 uppercase tracking-widest border-b border-gray-100">
                 <th className="px-6 py-4 w-20 text-center">ลำดับ</th>
                 {columns.map((col) => (
                   <th 
                     key={col.key} 
-                    className={`px-6 py-4 ${searchColumn === col.key ? 'bg-orange-100 text-orange-700' : ''} ${
-                      col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''
-                    }`}
+                    className={`px-6 py-4 ${searchColumn === col.key ? 'bg-orange-100 text-orange-700' : ''}`}
                     style={col.width ? { width: col.width } : undefined}
                   >
                     {col.label}
@@ -218,16 +209,7 @@ const LookupModal = ({
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50 bg-white">
-              {isLoading ? (
-                <tr>
-                  <td colSpan={columns.length + 1} className="px-6 py-24 text-center">
-                    <div className="flex flex-col items-center gap-3">
-                      <div className="w-12 h-12 border-4 border-orange-200 border-t-orange-500 rounded-full animate-spin" />
-                      <p className="text-gray-400 font-semibold text-sm tracking-tight uppercase">กำลังโหลดข้อมูล...</p>
-                    </div>
-                  </td>
-                </tr>
-              ) : lazy && !hasSearched ? (
+              {lazy && !hasSearched ? (
                 <tr>
                   <td colSpan={columns.length + 1} className="px-6 py-24 text-center">
                     <div className="flex flex-col items-center gap-3">
@@ -266,11 +248,9 @@ const LookupModal = ({
                           searchColumn === col.key 
                             ? 'bg-orange-50/40 text-orange-600' 
                             : 'text-gray-700'
-                        } group-hover:text-orange-600 ${
-                          col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : ''
-                        }`}
+                        } group-hover:text-orange-600`}
                       >
-                        {col.render ? col.render(row[col.key], row) : String(row[col.key] ?? '')}
+                        {String(row[col.key] ?? '')}
                       </td>
                     ))}
                   </tr>
@@ -294,7 +274,7 @@ const LookupModal = ({
                   disabled={safePage <= 1}
                   className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-orange-500 disabled:opacity-30"
                 >
-                  <HiOutlineArrowsUpDown className="rotate-180" size={12} />
+                  <FaMagnifyingGlass className="rotate-180" size={12} />
                 </button>
                 <span className="text-sm font-semibold text-gray-700 min-w-[3rem] text-center">
                   {safePage} / {totalPages}
@@ -304,7 +284,7 @@ const LookupModal = ({
                   disabled={safePage >= totalPages}
                   className="w-8 h-8 flex items-center justify-center rounded-lg text-gray-400 hover:bg-gray-100 hover:text-orange-500 disabled:opacity-30"
                 >
-                  <HiOutlineArrowsUpDown size={12} />
+                  <FaMagnifyingGlass size={12} />
                 </button>
               </div>
             )}

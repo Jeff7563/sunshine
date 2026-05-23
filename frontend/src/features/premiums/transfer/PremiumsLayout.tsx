@@ -4,7 +4,7 @@
  */
 
 
-import { Link, Outlet, useLocation } from 'react-router-dom';
+import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
 import {
   TbGift,
   TbClock,
@@ -21,9 +21,10 @@ import {
   TbArrowsRightLeft,
 } from 'react-icons/tb';
 import type { IconType } from 'react-icons';
-import WarehouseStatusPage from '../gift-spare/pages/WarehouseStatusPage';
+import WarehouseStatusPage from '../gift-spare/warehouse-status/WarehouseStatusPage';
 import InTransitItemsPage from './in-transit/InTransitItemsPage';
 import { SummaryCard } from '@/features/stock/components';
+import { FeatureCard, PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 import { TbSum, TbActivity, TbAlertTriangle } from 'react-icons/tb';
 interface SubMenuItem {
   path: string;
@@ -117,6 +118,7 @@ const premiumMenuItems: NavMenuItem[] = [
 
 const PremiumsLayout = () => {
   const location = useLocation();
+  const navigate = useNavigate();
 
   const isMenuActive = (item: NavMenuItem) => {
     if (item.path && location.pathname === item.path) return true;
@@ -176,11 +178,11 @@ const PremiumsLayout = () => {
                 <activeItem.icon className="w-6 h-6 text-orange-500" />
               </div>
               <div className="flex flex-col gap-1">
-                <h1 className="text-xl font-semibold text-gray-900 tracking-tight leading-none">
+                <PageTitle className="text-xl font-semibold text-gray-900 tracking-tight leading-none">
                   {activeItem.id === 'dashboard' || activeItem.id === 'stock-mgmt-more'
                     ? 'จัดการสต็อกของแถม + อะไหล่'
                     : `จัดการสต็อก${activeItem.label}`}
-                </h1>
+                </PageTitle>
                 <nav className="flex items-center text-sm text-gray-400 font-bold uppercase tracking-[0.15em]">
                   <span>พรีเมียม</span>
                   <span className="mx-2 text-gray-300">/</span>
@@ -240,44 +242,30 @@ const PremiumsLayout = () => {
                     const isSectionOnPage = (isWarehouseStatus || isInTransit) && location.pathname === '/premiums/warehouse-status';
                     const targetId = isWarehouseStatus ? 'warehouse-status-section' : 'in-transit-section';
 
-                    const handleClick = (e: React.MouseEvent) => {
+                    const handleClick = () => {
                       if (isSectionOnPage) {
-                        e.preventDefault();
                         const element = document.getElementById(targetId);
                         if (element) {
                           element.scrollIntoView({ behavior: 'smooth', block: 'start' });
                         }
+                      } else {
+                        navigate(child.path);
                       }
                     };
 
                     return (
-                      <Link
+                      <FeatureCard
                         key={child.path}
-                        to={child.path}
+                        icon={ChildIcon}
+                        title={child.label}
+                        description={
+                          isSectionOnPage
+                            ? 'คลิกเพื่อเลื่อนไปดูข้อมูลสถานะสต็อกในหน้านี้'
+                            : `บันทึกข้อมูลและจัดการรายการ ${child.label} เข้าสู่ระบบพรีเมียม`
+                        }
+                        variant="accent"
                         onClick={handleClick}
-                        className="group flex flex-col p-8 bg-gradient-to-br from-orange-50/50 to-white border border-orange-100 rounded-[2.5rem] hover:border-orange-300 hover:shadow-2xl hover:shadow-orange-900/5 transition-all duration-300 relative overflow-hidden shadow-sm"
-                      >
-                        {/* Decorative background element */}
-                        <div className="absolute top-0 right-0 w-32 h-32 bg-orange-50/50 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2 opacity-0 group-hover:opacity-100 transition-opacity" />
-
-                        <div className="flex items-center gap-4 mb-6 relative z-10">
-                          <div className="p-3.5 bg-orange-100 text-orange-600 rounded-2xl shadow-inner border border-orange-200 group-hover:bg-orange-600 group-hover:text-white transition-all duration-300">
-                            <ChildIcon size={24} />
-                          </div>
-                          <div className="flex flex-col">
-                            <h4 className="text-lg font-black text-gray-800 leading-tight group-hover:text-orange-700 transition-colors">{child.label}</h4>
-                            <span className="text-[10px] font-black text-orange-600/60 uppercase tracking-[0.2em] mt-1 group-hover:text-orange-600 transition-colors">Quick Entry</span>
-                          </div>
-                        </div>
-
-                        <div className="relative z-10">
-                          <p className="text-[13px] font-bold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">
-                            {isSectionOnPage
-                              ? 'คลิกเพื่อเลื่อนไปดูข้อมูลสถานะสต็อกในหน้านี้'
-                              : `บันทึกข้อมูลและจัดการรายการ ${child.label} เข้าสู่ระบบพรีเมียม`}
-                          </p>
-                        </div>
-                      </Link>
+                      />
                     );
                   })}
                 </div>

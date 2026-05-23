@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbBookmark, TbPlus, TbEdit, TbTrash } from 'react-icons/tb';
-import { DashboardMainTable, SearchBar } from '@/components';
+import { DashboardMainTable, SearchBar, PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 import { Brand } from '../types';
 
 interface BrandHistoryProps {
@@ -31,11 +31,11 @@ const BrandHistory: React.FC<BrandHistoryProps> = ({
                         <TbBookmark size={32} />
                     </div>
                     <div>
-                        <h1 className="text-2xl font-bold text-gray-950 tracking-tight">Setup ยี่ห้อสินค้า</h1>
-                        <p className="text-sm font-semibold text-gray-400 mt-1 uppercase tracking-widest opacity-80">PRODUCT BRAND CONFIGURATION</p>
+                        <PageTitle className="text-2xl font-bold text-gray-950 tracking-tight">Setup ยี่ห้อสินค้า</PageTitle>
+                        <BodyText className="text-sm font-semibold text-gray-400 mt-1 uppercase tracking-widest opacity-80">PRODUCT BRAND CONFIGURATION</BodyText>
                     </div>
                 </div>
-                <button 
+                <button
                     onClick={onNew}
                     className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 text-white rounded-xl font-bold text-sm hover:bg-orange-600 transition-all shadow-lg shadow-orange-200/50 active:scale-95"
                 >
@@ -45,7 +45,7 @@ const BrandHistory: React.FC<BrandHistoryProps> = ({
 
             {/* Table Section */}
             <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden">
-                <DashboardMainTable 
+                <DashboardMainTable
                     title="รายชื่อยี่ห้อสินค้า"
                     icon={TbBookmark}
                     data={brands.filter(b => b.name.toLowerCase().includes(search.toLowerCase()) || String(b.id).toLowerCase().includes(search.toLowerCase()))}
@@ -54,10 +54,10 @@ const BrandHistory: React.FC<BrandHistoryProps> = ({
                         { header: 'ชื่อยี่ห้อสินค้า', key: 'name', className: 'font-bold text-slate-700' },
                         { header: 'แก้ไขล่าสุดโดย', key: 'updatedUser', width: '200px', align: 'center' },
                         { header: 'วันที่แก้ไข', key: 'updatedDate', width: '200px', align: 'center' },
-                        { 
-                            header: 'จัดการ', 
-                            key: 'actions', 
-                            width: '120px', 
+                        {
+                            header: 'จัดการ',
+                            key: 'actions',
+                            width: '120px',
                             align: 'center',
                             render: (item: any) => (
                                 <div className="flex justify-center gap-2">
@@ -73,7 +73,7 @@ const BrandHistory: React.FC<BrandHistoryProps> = ({
                     ]}
                     headerActions={
                         <div className="relative w-full md:w-96">
-                            <SearchBar 
+                            <SearchBar
                                 value={search}
                                 onChange={(val) => setSearch(val)}
                                 placeholder="ค้นหารหัส หรือ ชื่อยี่ห้อ..."

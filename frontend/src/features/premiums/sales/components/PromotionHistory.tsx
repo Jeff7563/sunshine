@@ -1,10 +1,15 @@
-/**
- * คอมโพเนนต์ประวัติแคมเปญ (Promotion History)
- * ทำหน้าที่แสดงรายการแคมเปญโปรโมชันทั้งหมดที่มีในระบบพร้อมสถานะการใช้งาน
- */
 import React from 'react';
-import { TbTarget, TbHistory, TbPlus, TbSearch } from 'react-icons/tb';
-import { PromotionConfig } from '../uiPromotionData';
+import { TbDiscount, TbPlus, TbHistory, TbTarget, TbClock, TbCheck, TbAlertCircle } from 'react-icons/tb';
+import { PromotionConfig } from '../types';
+
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
+import { 
+    DashboardMainTable, 
+    SearchBar, 
+    SummaryCard,
+    PremiumsPageHeader
+} from '../../components';
 
 interface PromotionHistoryProps {
     promotions: PromotionConfig[];
@@ -26,92 +31,114 @@ const PromotionHistory: React.FC<PromotionHistoryProps> = ({
     getStatus
 }) => {
     return (
-        <div className="min-h-screen bg-gray-50/50 -mt-6 -mx-6 px-8 py-8 animate-in fade-in duration-500 space-y-8">
-            <div className="flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-                <div className="flex items-center gap-5">
-                    <div className="p-4 bg-orange-600 text-white rounded-lg shadow-xl shadow-orange-600/10">
-                        <TbTarget size={32} />
-                    </div>
-                    <div>
-                        <h1 className="text-2xl font-bold text-gray-800 tracking-normal">Promotion Hub</h1>
-                        <p className="text-xs font-semibold text-gray-400 uppercase tracking-widest mt-0.5">จัดการแคมเปญโปรโมชันและส่วนลด</p>
-                    </div>
-                </div>
-                <div className="flex gap-3">
-                    <button 
-                        onClick={onHistory}
-                        className="flex items-center gap-2 px-6 py-3 bg-white border border-gray-300 text-gray-600 rounded font-bold hover:bg-gray-50 transition-all active:scale-95"
+        <div className="p-8 bg-white min-h-screen font-sans space-y-8">
+            <div className="max-w-[1600px] mx-auto space-y-8">
+                
+                {/* Header Section */}
+                <div className="px-4">
+                    <PremiumsPageHeader 
+                        icon={TbDiscount} 
+                        title="Promotion Hub" 
+                        onBack={() => window.history.back()}
+                        breadcrumbs={[
+                            { label: 'พรีเมียม / ของแถม' },
+                            { label: 'โปรโมชันการขาย', active: true }
+                        ]} 
                     >
-                        <TbHistory size={20} /> ประวัติการใช้สิทธิ์
-                    </button>
-                    <button 
-                        onClick={onNew}
-                        className="flex items-center gap-2 px-8 py-3 bg-orange-600 text-white rounded font-bold shadow-lg shadow-orange-600/20 hover:bg-orange-700 transition-all active:scale-95 tracking-wide"
-                    >
-                        <TbPlus size={20} /> สร้างแคมเปญใหม่
-                    </button>
-                </div>
-            </div>
-
-            <section className="bg-white rounded-lg border border-gray-200 shadow-sm overflow-hidden">
-                <div className="p-6 border-b border-gray-50 flex flex-col md:flex-row md:items-center justify-between gap-4">
-                    <h3 className="font-bold text-gray-800 flex items-center gap-2">
-                        <div className="w-1 h-5 bg-orange-500 rounded-full" /> แคมเปญทั้งหมด
-                    </h3>
-                    <div className="relative w-80">
-                        <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
-                        <input
-                            value={search}
-                            onChange={(e) => setSearch(e.target.value)}
-                            placeholder="ค้นหาชื่อแคมเปญ..."
-                            className="w-full pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-lg text-sm focus:bg-white focus:ring-2 focus:ring-orange-100 focus:border-orange-500 outline-none transition-all"
-                        />
-                    </div>
+                        <button 
+                            onClick={onHistory}
+                            className="flex-1 md:flex-none flex items-center justify-center gap-3 px-6 py-3.5 bg-white border border-slate-200 text-slate-600 rounded-2xl font-bold text-sm hover:bg-slate-50 transition-all active:scale-95 group"
+                        >
+                            <TbHistory size={20} className="text-slate-400 group-hover:-rotate-12 transition-transform" /> ประวัติการใช้สิทธิ์
+                        </button>
+                        <button 
+                            onClick={onNew}
+                            className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-500 transition-all  active:scale-95 group"
+                        >
+                            <TbPlus size={20} className="group-hover:rotate-90 transition-transform duration-300" />
+                            สร้างแคมเปญใหม่
+                        </button>
+                    </PremiumsPageHeader>
                 </div>
 
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left">
-                        <thead className="bg-gray-50 text-[11px] font-bold text-gray-500 uppercase tracking-wider">
-                            <tr>
-                                <th className="px-6 py-4">ชื่อแคมเปญ</th>
-                                <th className="px-6 py-4 text-center">ประเภท</th>
-                                <th className="px-6 py-4 text-center">เริ่ม - สิ้นสุด</th>
-                                <th className="px-6 py-4 text-center">สาขา/กลุ่มเป้าหมาย</th>
-                                <th className="px-6 py-4 text-right">สิทธิประโยชน์</th>
-                                <th className="px-6 py-4 text-center">สถานะ</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-100 text-sm">
-                            {promotions.filter(p => p.name.toLowerCase().includes(search.toLowerCase())).map((p) => {
+                {/* Summary Cards */}
+                <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
+                    <SummaryCard label="แคมเปญทั้งหมด" value={promotions.length.toString()} unit="แคมเปญ" icon={TbTarget} color="blue" />
+                    <SummaryCard label="กำลังใช้งาน" value={promotions.filter(p => getStatus(p.startDate, p.endDate).label === 'ใช้งานอยู่').length.toString()} unit="แคมเปญ" icon={TbCheck} color="emerald" />
+                    <SummaryCard label="เร็วๆ นี้" value={promotions.filter(p => getStatus(p.startDate, p.endDate).label === 'เร็วๆ นี้').length.toString()} unit="แคมเปญ" icon={TbClock} color="amber" />
+                    <SummaryCard label="หมดอายุ" value={promotions.filter(p => getStatus(p.startDate, p.endDate).label === 'หมดอายุ').length.toString()} unit="แคมเปญ" icon={TbAlertCircle} color="red" />
+                </div>
+
+                {/* Main Table */}
+                <DashboardMainTable 
+                    title="แคมเปญทั้งหมด"
+                    subtitle="All Sales Promotions"
+                    icon={TbTarget}
+                    data={promotions.filter(p => p.name.toLowerCase().includes(search.toLowerCase()))}
+                    columns={[
+                        { 
+                            header: 'ชื่อแคมเปญ', 
+                            key: 'name', 
+                            className: 'text-orange-600 font-black tracking-tight group-hover:underline',
+                            width: '25%'
+                        },
+                        { 
+                            header: 'ประเภท', 
+                            render: (p: any) => (
+                                <span className={`px-3 py-1 rounded-full text-[10px] font-black border uppercase tracking-widest ${p.type === 'discount' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'bg-orange-50 text-orange-600 border-orange-100'}`}>
+                                    {p.type === 'discount' ? 'ส่วนลด' : 'ซื้อแถม'}
+                                </span>
+                            ),
+                            align: 'center',
+                            width: '15%'
+                        },
+                        { 
+                            header: 'เริ่ม - สิ้นสุด', 
+                            render: (p: any) => `${p.startDate} - ${p.endDate}`,
+                            align: 'center',
+                            width: '20%'
+                        },
+                        { 
+                            header: 'สาขา/กลุ่มเป้าหมาย', 
+                            render: (p: any) => (
+                                <div className="text-center">
+                                    <BodyText className="text-xs font-bold text-slate-700 tracking-wide">{p.branch}</BodyText>
+                                    <BodyText className="text-[10px] text-slate-400 font-medium tracking-wide mt-0.5">{p.customerGroup}</BodyText>
+                                </div>
+                            ),
+                            align: 'center',
+                            width: '20%'
+                        },
+                        { 
+                            header: 'สถานะ', 
+                            render: (p: any) => {
                                 const status = getStatus(p.startDate, p.endDate);
+                                let badgeColor = 'bg-slate-50 text-slate-500 border-slate-200';
+                                if (status.label === 'ใช้งานอยู่') badgeColor = 'bg-emerald-50 text-emerald-600 border-emerald-100';
+                                if (status.label === 'เร็วๆ นี้') badgeColor = 'bg-blue-50 text-blue-600 border-blue-100';
+                                
                                 return (
-                                    <tr key={p.id} className="hover:bg-orange-50/20 transition-colors group cursor-pointer" onClick={() => onSelect(p)}>
-                                        <td className="px-6 py-4 font-semibold text-orange-600 group-hover:underline tracking-wide">{p.name}</td>
-                                        <td className="px-6 py-4 text-center">
-                                            <span className={`px-2 py-1 rounded text-[10px] font-bold border uppercase tracking-widest ${p.type === 'discount' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'bg-orange-50 text-orange-600 border-orange-100'}`}>
-                                                {p.type === 'discount' ? 'ส่วนลด' : 'ซื้อแถม'}
-                                            </span>
-                                        </td>
-                                        <td className="px-6 py-4 text-gray-500 text-center font-medium tracking-wide">{p.startDate} - {p.endDate}</td>
-                                        <td className="px-6 py-4 text-center">
-                                            <p className="text-xs font-semibold text-gray-700 tracking-wide">{p.branch}</p>
-                                            <p className="text-[10px] text-gray-400 tracking-wide">{p.customerGroup}</p>
-                                        </td>
-                                        <td className="px-6 py-4 text-right font-bold text-gray-800 tracking-wide">
-                                            {p.type === 'discount' ? `${p.discountPercent}% OFF` : 'Free Gift'}
-                                        </td>
-                                        <td className="px-6 py-4 text-center">
-                                            <span className={`px-3 py-1 rounded-full text-[11px] font-bold border tracking-widest ${status.color}`}>
-                                                {status.label}
-                                            </span>
-                                        </td>
-                                    </tr>
+                                    <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border shadow-sm ${badgeColor}`}>
+                                        {status.label}
+                                    </span>
                                 );
-                            })}
-                        </tbody>
-                    </table>
-                </div>
-            </section>
+                            },
+                            align: 'center',
+                            width: '20%'
+                        }
+                    ]}
+                    headerActions={
+                        <div className="relative w-full md:w-96">
+                            <SearchBar 
+                                value={search}
+                                onChange={(val: string) => setSearch(val)}
+                                placeholder="ค้นหาชื่อแคมเปญ..."
+                            />
+                        </div>
+                    }
+                    onRowClick={(r: any) => onSelect(r)}
+                />
+            </div>
         </div>
     );
 };
