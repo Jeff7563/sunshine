@@ -1,21 +1,7 @@
 import React from 'react';
-import { TbArrowBackUp, TbX, TbSearch } from 'react-icons/tb';
-import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
-
-
-interface ReturnRecord {
-    id: number;
-    docNo: string;
-    date: string;
-    time: string;
-    itemCode: string;
-    itemName: string;
-    invoiceNo: string;
-    returnQty: number;
-    amount: number;
-    status: string;
-    customerName?: string;
-}
+import { TbArrowBackUp, TbX, TbSearch } from 'react-icons/tb';
+import { BodyText } from '@/features/premiums/components';
+import type { ReturnRecord } from '../constants';
 
 interface ReturnInquiryModalProps {
     isOpen: boolean;
@@ -43,7 +29,7 @@ const ReturnInquiryModal: React.FC<ReturnInquiryModalProps> = ({
     return (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-8">
             <div className="absolute inset-0 bg-slate-900/80 backdrop-blur-md" onClick={onClose} />
-            <div className="relative w-full max-w-6xl bg-white rounded-[2.5rem] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 text-left">
+            <div className="relative w-full max-w-6xl bg-white rounded-[2.5rem] shadow-2xl overflow-hidden text-left">
                 {/* Dark Header */}
                 <div className="flex items-center justify-between px-10 py-8 bg-slate-900">
                     <div className="flex items-center gap-5">
@@ -121,7 +107,7 @@ const ReturnInquiryModal: React.FC<ReturnInquiryModalProps> = ({
                                                 <span className="text-[10px] text-slate-400 font-black uppercase tracking-widest">{p.time}</span>
                                             </div>
                                         </td>
-                                        <td className={`px-8 py-6 font-bold ${searchType === 'customer' ? 'text-orange-600' : 'text-slate-800'}`}>สาวมข. ผมททอง</td>
+                                        <td className={`px-8 py-6 font-bold ${searchType === 'customer' ? 'text-orange-600' : 'text-slate-800'}`}>{p.customerName ?? '-'}</td>
                                         <td className="px-8 py-6 text-right font-black text-slate-900 text-lg tracking-tight">฿{p.amount.toLocaleString()}</td>
                                     </tr>
                                 ))}

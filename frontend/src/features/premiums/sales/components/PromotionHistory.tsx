@@ -1,6 +1,7 @@
 import React from 'react';
 import { TbDiscount, TbPlus, TbHistory, TbTarget, TbClock, TbCheck, TbAlertCircle } from 'react-icons/tb';
-import { PromotionConfig } from '../types';
+import { PromotionConfig } from '../types';
+
 import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
 import { 
@@ -46,13 +47,13 @@ const PromotionHistory: React.FC<PromotionHistoryProps> = ({
                     >
                         <button 
                             onClick={onHistory}
-                            className="flex-1 md:flex-none flex items-center justify-center gap-3 px-6 py-3.5 bg-white border border-slate-200 text-slate-600 rounded-2xl font-bold text-sm hover:bg-slate-50 transition-all shadow-sm active:scale-95 group"
+                            className="flex-1 md:flex-none flex items-center justify-center gap-3 px-6 py-3.5 bg-white border border-slate-200 text-slate-600 rounded-2xl font-bold text-sm hover:bg-slate-50 transition-all active:scale-95 group"
                         >
                             <TbHistory size={20} className="text-slate-400 group-hover:-rotate-12 transition-transform" /> ประวัติการใช้สิทธิ์
                         </button>
                         <button 
                             onClick={onNew}
-                            className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95 group"
+                            className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-500 transition-all  active:scale-95 group"
                         >
                             <TbPlus size={20} className="group-hover:rotate-90 transition-transform duration-300" />
                             สร้างแคมเปญใหม่

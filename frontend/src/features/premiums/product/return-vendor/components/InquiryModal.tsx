@@ -1,5 +1,5 @@
 import React from 'react';
-import { TbPlus, TbSearch, TbTruckReturn, TbX } from 'react-icons/tb';
+import { TbPlus, TbSearch, TbTruckReturn, TbX } from 'react-icons/tb';
 import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
 
@@ -27,7 +27,7 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({
     return (
         <div className="fixed inset-0 z-[110] flex items-center justify-center p-8">
             <div className="absolute inset-0 bg-slate-900/70 backdrop-blur-sm" onClick={onClose} />
-            <div className="relative w-full max-w-5xl bg-white rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+            <div className="relative w-full max-w-5xl bg-white rounded-2xl shadow-2xl overflow-hidden">
                 {/* Dark Header */}
                 <div className="flex items-center justify-between px-8 py-6 bg-[#1a1a1a]">
                     <div className="flex items-center gap-4">

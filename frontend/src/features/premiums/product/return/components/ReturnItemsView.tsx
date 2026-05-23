@@ -1,23 +1,109 @@
+/**
+ * รายการสินค้าคืน — DashboardMainTable
+ */
 import React from 'react';
-import { TbPlus, TbLayoutGrid } from 'react-icons/tb';
-import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+import { TbFileText, TbPlus } from 'react-icons/tb';
+import { DashboardMainTable } from '@/features/premiums/components';
 
+export interface ReturnLineItem {
+    id: number;
+    itemCode: string;
+    itemName: string;
+    returnQty: number;
+    unitPrice: number;
+    amount: number;
+    condition: string;
+}
 
-const ReturnItemsView: React.FC = () => {
+interface ReturnItemsViewProps {
+    items: ReturnLineItem[];
+    onAddItem: () => void;
+}
+
+const ReturnItemsView: React.FC<ReturnItemsViewProps> = ({ items, onAddItem }) => {
+    const totalAmount = items.reduce((s, it) => s + it.amount, 0);
+    const totalQty = items.reduce((s, it) => s + it.returnQty, 0);
+
     return (
-        <div className="bg-white rounded-[3rem] border border-slate-100 p-24 text-center shadow-sm space-y-8 animate-in fade-in duration-700">
-            <div className="w-24 h-24 bg-slate-50 rounded-[2rem] flex items-center justify-center text-slate-200 mx-auto border border-slate-100 shadow-inner">
-                <TbLayoutGrid size={48} />
-            </div>
-            <div className="space-y-3">
-                <h3 className="text-2xl font-black text-slate-800 tracking-tight uppercase">รายการสินค้าคืน / สินค้าเปลี่ยน</h3>
-                <BodyText className="text-sm font-bold text-slate-400 max-w-sm mx-auto italic leading-relaxed">ระบบจัดการรายการสินค้าอะไหล่และของแถมที่รับคืนหรือขอเปลี่ยนจากลูกค้า</BodyText>
-            </div>
-            <div className="pt-4">
-                <button className="flex items-center gap-3 px-10 py-4 bg-orange-600 text-white rounded-2xl font-black text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95 mx-auto">
-                    <TbPlus size={22} /> เพิ่มรายการสินค้า
+        <div className="w-full flex flex-col flex-1 min-h-0">
+        <DashboardMainTable
+            title="รายการสินค้าคืน / สินค้าเปลี่ยน"
+            subtitle="RETURN & EXCHANGE ITEMS"
+            icon={TbFileText}
+            data={items}
+            emptyMessage="ยังไม่มีรายการสินค้า กรุณาเพิ่มรายการ"
+            columns={[
+                {
+                    header: 'ลำดับ',
+                    render: (_item, index) => <span className="text-slate-400">{index + 1}</span>,
+                    width: '70px',
+                    align: 'center',
+                },
+                {
+                    header: 'รหัส / รายการ',
+                    render: (item: ReturnLineItem) => (
+                        <div>
+                            <div className="text-orange-600 font-bold text-sm">{item.itemCode}</div>
+                            <div className="text-xs text-slate-400 font-semibold mt-0.5">{item.itemName}</div>
+                        </div>
+                    ),
+                },
+                {
+                    header: 'จำนวนคืน',
+                    render: (item: ReturnLineItem) => (
+                        <span className="font-bold text-slate-900">{item.returnQty}</span>
+                    ),
+                    align: 'center',
+                    width: '100px',
+                },
+                {
+                    header: 'สภาพสินค้า',
+                    key: 'condition',
+                    width: '140px',
+                },
+                {
+                    header: 'ราคา/หน่วย',
+                    render: (item: ReturnLineItem) => (
+                        <span className="text-slate-500">฿{item.unitPrice.toLocaleString()}</span>
+                    ),
+                    align: 'right',
+                    width: '120px',
+                },
+                {
+                    header: 'มูลค่า',
+                    render: (item: ReturnLineItem) => (
+                        <span className="font-bold text-orange-600">฿{item.amount.toLocaleString()}</span>
+                    ),
+                    align: 'right',
+                    width: '120px',
+                },
+            ]}
+            headerActions={
+                <button
+                    type="button"
+                    onClick={onAddItem}
+                    className="flex items-center gap-2 px-6 py-2.5 bg-orange-500 text-white rounded-xl text-sm font-bold hover:bg-black transition-all shadow-sm"
+                >
+                    <TbPlus size={18} /> เพิ่มรายการสินค้า
                 </button>
-            </div>
+            }
+            footer={
+                items.length > 0 ? (
+                    <div className="bg-slate-50/50 border-t border-slate-100 px-8 py-5 flex flex-col md:flex-row md:items-center md:justify-end gap-4 md:gap-10">
+                        <div className="flex items-center gap-3">
+                            <span className="text-xs font-bold uppercase tracking-widest text-slate-400">จำนวนคืนรวม</span>
+                            <span className="text-lg font-black text-slate-800">{totalQty}</span>
+                        </div>
+                        <div className="flex items-center gap-3">
+                            <span className="text-xs font-bold uppercase tracking-widest text-slate-400">มูลค่ารวม</span>
+                            <span className="text-xl font-black text-orange-600">
+                                ฿{totalAmount.toLocaleString()}
+                            </span>
+                        </div>
+                    </div>
+                ) : null
+            }
+        />
         </div>
     );
 };
