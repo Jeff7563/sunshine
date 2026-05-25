@@ -4,6 +4,7 @@
 
 export * from './auth';
 export * from './og';
+export * from './pr';
 export * from './pd';
 export * from './th';
 export * from './ctm';
