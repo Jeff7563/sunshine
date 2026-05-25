@@ -1,14 +1,15 @@
+import { LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, ActionSpeedDial } from '@/components';
 import { useState, useMemo } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { TbPackageImport, TbFileDescription, TbTrash } from 'react-icons/tb';
+import { TbPackageImport, TbFileDescription } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
 
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
-import { LookupModal, InquiryButton  } from '@/components';
-import { ScrollToTop, StickyFormHeader  } from '@/components';
-import { ActionSpeedDial  } from '@/components';
+
+
+
 import { DashboardMainTable } from '@/components/data-display';
 import type { ColumnDefinition  } from '@/components';
 import type { BranchItem } from '@/features/parameters/setup-organization/branch/types';
@@ -18,7 +19,7 @@ import { useTransferForm } from '../hooks/useTransferForm';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import type { TransferReceivingFormData, TransferReceivingVehicle, StockTransferItem } from '../types';
 
-import { ReceivingHeaderForm } from '@/components';
+import ReceivingHeaderForm from '../components/ReceivingHeaderForm';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 
@@ -67,10 +68,6 @@ const TransferReceivingPage = () => {
       setVehicles([]);
       setActiveTab('header');
     });
-  };
-
-  const handleDelete = (id: number) => {
-    setVehicles(prev => prev.filter(v => v.id !== id));
   };
 
   const handleSubmit = async () => {
@@ -159,9 +156,8 @@ const TransferReceivingPage = () => {
       <div className="flex flex-col h-full bg-white">
         <StickyFormHeader
           title="บันทึกรับเข้าสินค้าจากการโอนย้าย" icon={TbPackageImport}
-          breadcrumbs={[{ label: 'Stock' }, { label: 'Transfer' }, { label: 'Receiving', active: true }]}
           onBack={() => navigate('/stock/transfer')} onSave={handleSubmit}
-          onExit={() => navigate('/stock/transfer')} onNew={handleNew}
+          onNew={handleNew}
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
           saveLabel="บันทึกรับรถโอน"
@@ -221,8 +217,7 @@ const TransferReceivingPage = () => {
             <ReceivingHeaderForm
               formData={formData} handleInputChange={handleInputChange} setModal={setModal}
               activeBranches={activeBranches} activeWarehouses={filteredWarehouses}
-              userName={userName}
-            />
+              />
           ) : (
             <div className="p-8 w-full">
               <DashboardMainTable<TransferReceivingVehicle>

@@ -1,3 +1,4 @@
+import { LookupModal, PageHeader, ScrollToTop } from '@/components';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
@@ -6,8 +7,8 @@ import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbDownload, TbFo
 import { useStockTransfer } from '../../../tf/stock-transfer/hooks/useStockTransfer';
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { LookupModal  } from '@/components';
-import { PageHeader, ScrollToTop  } from '@/components';
+
+
 import { DashboardMainTable } from '@/components/data-display';
 import type { Account } from '@/features/auth/types';
 import { StockTransferItem, TransferVehicle } from '../../../tf/stock-transfer/types';
@@ -24,7 +25,30 @@ interface InTransitVehicle extends TransferVehicle {
 import { stockReportApi } from '../services/reportApi';
 import { createAuditEntry } from '../../../utils/auditLogger';
 
-// ... (other types)
+const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
+const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1 block';
+
+const LookupInput = ({ label, value, onClick, id }: { label: string; value: string; onClick: () => void; id?: string }) => (
+  <div className="flex flex-col group/field">
+    <label htmlFor={id} className={labelCls}>{label}</label>
+    <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
+      <input 
+        id={id}
+        readOnly 
+        value={value} 
+        placeholder="-- ทั้งหมด --" 
+        onClick={onClick} 
+        className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent" 
+      />
+      <button 
+        onClick={onClick}
+        className="px-4 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-colors"
+      >
+        <TbFolder size={20} />
+      </button>
+    </div>
+  </div>
+);
 
 const ReportInTransitPage = () => {
   const navigate = useNavigate();
@@ -123,30 +147,6 @@ const ReportInTransitPage = () => {
 
   const paginatedInTransit = processedData.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
-  const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
-  const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
-
-  const LookupInput = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
-    <div className="flex flex-col group/field">
-      <label className={labelCls}>{label}</label>
-      <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
-        <input 
-          readOnly 
-          value={value} 
-          placeholder="-- ทั้งหมด --" 
-          onClick={onClick} 
-          className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent" 
-        />
-        <button 
-          onClick={onClick}
-          className="px-4 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-colors"
-        >
-          <TbFolder size={20} />
-        </button>
-      </div>
-    </div>
-  );
-
   return (
     <div className="flex flex-col h-full bg-white overflow-hidden relative">
       {/* Loading Overlay */}
@@ -170,7 +170,7 @@ const ReportInTransitPage = () => {
           <button onClick={handleExportExcel} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
             <TbDownload size={18} className="text-gray-400" /> Export Excel
           </button>
-          <button onClick={() => window.print()} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
+          <button onClick={() => globalThis.print()} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
             <TbPrinter size={18} className="text-gray-400" /> Print
           </button>
           <button 
@@ -190,12 +190,12 @@ const ReportInTransitPage = () => {
           
           <div className="grid grid-cols-2 gap-5">
             {/* Row 1 */}
-            <LookupInput label="จากสาขา" value={filters.from_branch_name} onClick={() => setModal('from_branch', true)} />
-            <LookupInput label="ให้สาขา" value={filters.to_branch_name} onClick={() => setModal('to_branch', true)} />
+            <LookupInput label="จากสาขา" id="from_branch_id" value={filters.from_branch_name} onClick={() => setModal('from_branch', true)} />
+            <LookupInput label="ให้สาขา" id="to_branch_id" value={filters.to_branch_name} onClick={() => setModal('to_branch', true)} />
 
             {/* Row 2 */}
-            <div className="space-y-2"><label className={labelCls}>จากวันที่</label><input type="date" value={filters.date_from} onChange={(e) => setFilters(p => ({ ...p, date_from: e.target.value }))} className={inputCls} /></div>
-            <div className="space-y-2"><label className={labelCls}>ถึงวันที่</label><input type="date" value={filters.date_to} onChange={(e) => setFilters(p => ({ ...p, date_to: e.target.value }))} className={inputCls} /></div>
+            <div className="space-y-2"><label htmlFor="date_from" className={labelCls}>จากวันที่</label><input id="date_from" type="date" value={filters.date_from} onChange={(e) => setFilters(p => ({ ...p, date_from: e.target.value }))} className={inputCls} /></div>
+            <div className="space-y-2"><label htmlFor="date_to" className={labelCls}>ถึงวันที่</label><input id="date_to" type="date" value={filters.date_to} onChange={(e) => setFilters(p => ({ ...p, date_to: e.target.value }))} className={inputCls} /></div>
           </div>
 
           <p className="text-[11px] font-bold text-gray-400 italic">**การเลือก ค่าเริ่มต้นไม่ต้องมีวันที่</p>
@@ -279,8 +279,8 @@ const ReportInTransitPage = () => {
           
           {/* การวางแนว */}
           <div className="space-y-3">
-            <label className="text-base font-semibold text-gray-700 ml-1">การวางแนวพิมพ์</label>
-            <div className="grid grid-cols-1 gap-2">
+            <label id="print-orientation-label" className="text-base font-semibold text-gray-700 ml-1">การวางแนวพิมพ์</label>
+            <div className="grid grid-cols-1 gap-2" role="group" aria-labelledby="print-orientation-label">
               {[
                 { val: 'horizontal', label: 'แนวนอน' },
                 { val: 'vertical', label: 'แนวตั้ง' }
@@ -308,8 +308,8 @@ const ReportInTransitPage = () => {
           
           {processedData.length > 0 && (
             <div className="space-y-3">
-              <label className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">สรุปข้อมูล</label>
-              <div className="bg-gray-950 rounded-2xl border border-gray-800 p-5 space-y-4 shadow-xl">
+              <label id="summary-label" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">สรุปข้อมูล</label>
+              <div className="bg-gray-950 rounded-2xl border border-gray-800 p-5 space-y-4 shadow-xl" role="region" aria-labelledby="summary-label">
                 <div className="flex justify-between items-center">
                   <span className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">In-Transit</span>
                   <div className="flex items-baseline gap-1">

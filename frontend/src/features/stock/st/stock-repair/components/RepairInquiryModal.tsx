@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
 import { FaRegFileExcel } from 'react-icons/fa6';
-import { TbBuildingWarehouse, TbCalendarSearch, TbFileDescription, TbX } from 'react-icons/tb';
-import { Modal } from '@/components';
+import { TbBuildingWarehouse, TbFileDescription, TbX } from 'react-icons/tb';
+import ModalFrame from '@/components/ui/Modal/ModalFrame';
 import type { StockRepairItem } from '../types';
 
 interface RepairInquiryModalProps {
@@ -28,13 +28,13 @@ const RepairInquiryModal = ({ isOpen, onClose, data, onSelect }: RepairInquiryMo
     }, { cost: 0, vat: 0, total: 0 });
   }, [filteredData]);
 
+  if (!isOpen) return null;
+
   return (
-    <Modal
-      open={isOpen}
+    <ModalFrame
       onClose={onClose}
       title="สอบถามรายการซ่อมรถยนต์ (Inquiry)"
-      maxWidth="max-w-[1400px]"
-      icon={<TbCalendarSearch size={24} />}
+      maxWidth="6xl"
     >
       <div className="flex flex-col h-full bg-white">
         {/* Search Header - V4 Style */}
@@ -151,7 +151,7 @@ const RepairInquiryModal = ({ isOpen, onClose, data, onSelect }: RepairInquiryMo
           </div>
         </div>
       </div>
-    </Modal>
+    </ModalFrame>
   );
 };
 

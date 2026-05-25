@@ -19,6 +19,7 @@ export interface FormTableProps<T> {
   data: T[];
   emptyContent?: React.ReactNode;
   footer?: React.ReactNode;
+  rowClassName?: (item: T, index: number) => string;
 }
 
 const FormTable = <T extends any>({
@@ -28,7 +29,8 @@ const FormTable = <T extends any>({
   columns,
   data,
   emptyContent,
-  footer
+  footer,
+  rowClassName
 }: FormTableProps<T>) => {
   return (
     <section className="bg-white rounded-xl border border-gray-100 overflow-hidden shadow-xl shadow-gray-200/40 transition-all flex flex-col">
@@ -81,7 +83,7 @@ const FormTable = <T extends any>({
                 {data.map((item, rowIdx) => (
                   <tr
                     key={rowIdx}
-                    className="border-b border-gray-100 last:border-b-0 hover:bg-gray-50/50 transition-colors cursor-default"
+                    className={`border-b border-gray-100 last:border-b-0 hover:bg-gray-50/50 transition-colors cursor-default ${rowClassName ? rowClassName(item, rowIdx) : ''}`}
                   >
                     {columns.map((col, colIdx) => (
                       <td

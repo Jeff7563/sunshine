@@ -126,8 +126,8 @@ const RepairPartsTable = ({
         icon={TbFileDescription}
         columns={columns}
         data={repairLines}
-        rowClassName={(line, idx) => selectedIndices.includes(idx) ? 'bg-orange-50/30' : ''}
-        emptyState={
+        rowClassName={(_, idx) => selectedIndices.includes(idx) ? 'bg-orange-50/30' : ''}
+        emptyContent={
           <div className="py-20 flex flex-col items-center justify-center">
             <div className="p-5 bg-gray-50 rounded-full border border-gray-100 shadow-inner mb-4">
               <TbTools className="w-8 h-8 text-gray-300" />

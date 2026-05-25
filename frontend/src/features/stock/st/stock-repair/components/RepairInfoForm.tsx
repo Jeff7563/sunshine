@@ -1,6 +1,5 @@
 import { TbTools, TbUpload } from 'react-icons/tb';
-import { InputField, FormSection, Button, PageTitle } from '@/components';
-import { LookupInput  } from '@/components';
+import { InputField, FormSection, Button, PageTitle, LookupField } from '@/components';
 import type { StockRepairFormData, BranchItem, VehicleGrade } from '../types';
 
 interface RepairInfoFormProps {
@@ -103,7 +102,7 @@ const RepairInfoForm = ({
           required
         />
 
-        <LookupInput
+        <LookupField
           label="สาขาที่รับงาน *"
           value={branches.find((b: BranchItem) => b.branch_id === formData.branch_id)?.branch_name ?? ''}
           onClick={() => !isReadOnly && setBranchModalOpen(true)}
@@ -112,10 +111,10 @@ const RepairInfoForm = ({
           placeholder="เลือกสาขาที่รับงาน..."
         />
 
-        <LookupInput
+        <LookupField
           label="หมายเลขตัวถัง (CHASSIS NO.) *"
           value={formData.chassis_no}
-          onChange={e => setFormData({ ...formData, chassis_no: e.target.value.toUpperCase() })}
+
           onClick={() => !isReadOnly && setChassisModalOpen(true)}
           disabled={isReadOnly}
           required
@@ -198,14 +197,14 @@ const RepairInfoForm = ({
       </FormSection>
 
       <FormSection title="ผู้รับผิดชอบ และ การตั้งค่าภาษี" cols={3}>
-        <LookupInput
+        <LookupField
           label="ผู้บันทึก"
           value={staffDisplay}
           onClick={() => !isReadOnly && setStaffModalOpen(true)}
           disabled={isReadOnly}
           placeholder="เลือกผู้บันทึก..."
         />
-        <LookupInput
+        <LookupField
           label="ช่างประจำงาน"
           value={mechanicDisplay}
           onClick={() => !isReadOnly && setMechanicModalOpen(true)}

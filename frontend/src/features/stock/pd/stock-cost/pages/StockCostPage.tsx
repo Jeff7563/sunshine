@@ -14,12 +14,12 @@ import {
   DateFilterValue
 } from '../../../components';
 import { useStockCostForm } from '../hooks/useStockCostForm';
-import { CostInformationForm } from '@/components';
-import { CostVehicleForm } from '@/components';
-import { CostLookupModals } from '@/components';
-import { PurchaseTaxReportSetup } from '@/components';
-import { PurchaseTaxReportView } from '@/components';
-import { CostDashboard } from '@/components';
+import CostInformationForm from '../components/CostInformationForm';
+import CostVehicleForm from '../components/CostVehicleForm';
+import CostLookupModals from '../components/CostLookupModals';
+import PurchaseTaxReportSetup from '../components/PurchaseTaxReportSetup';
+import PurchaseTaxReportView from '../components/PurchaseTaxReportView';
+import CostDashboard from '../components/CostDashboard';
 import type { PurchaseTaxReportFilter } from '../types';
 import type { BranchItem } from '../../../types';
 
@@ -178,7 +178,7 @@ const StockCostPage = () => {
           <CostInformationForm formData={formData} setFormData={setFormData} branches={branches} uiEmployees={uiEmployees}
             openReceiveModal={() => setModalOpen('receive', true)} setBranchModalOpen={() => setModalOpen('branch', true)}
             setEmployeeModalOpen={() => setModalOpen('employee', true)} setCreditorModalOpen={() => setModalOpen('creditor', true)}
-            dueDate={dueDate as string} editingId={editingId} userName={userName} isReadOnly={isCancelled} />
+            dueDate={dueDate as string} isReadOnly={formData.status !== 'pending'} />
         ) : (
           <CostVehicleForm vehicleList={vehicleList} vatRate={formData.vat_rate} isReadOnly={isCancelled}
             handleVehicleCostChange={handleVehicleCostChange}
@@ -214,7 +214,7 @@ const StockCostPage = () => {
       <div className="p-8">
         <PurchaseTaxReportSetup branches={branches} creditors={creditorOptions}
           onBack={() => { setReportFilters(null); setReportView(false); }}
-          onViewReport={filters => { setReportFilters(filters); setReportView(true); }} />
+          onViewReport={(filters: PurchaseTaxReportFilter) => { setReportFilters(filters); setReportView(true); }} />
       </div>
     </div>
   );

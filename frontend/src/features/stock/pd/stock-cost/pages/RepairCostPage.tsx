@@ -6,7 +6,7 @@ import { TbFileDescription, TbCurrencyBaht, TbTools } from 'react-icons/tb';
 import { useRepairCost } from '../hooks/useRepairCost';
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { LookupModal, InquiryButton, PageHeader, SearchBar, ActionSpeedDial, StickyFormHeader, SummaryCard } from '../../../components';
-import { FormInput, LookupInput, FormSelect  } from '@/components';
+import { FormInput, FormSelect, LookupInput } from '../../../components/FormElements';
 import type { RepairCostFormData, RepairPartItem, RepairCostItem } from '../repair-types';
 import type { BranchItem } from '../../../types';
 import { Alert } from '@/utils/sweetalert';
@@ -183,7 +183,7 @@ const RepairCostPage = () => {
                       label="วันที่บันทึก *" 
                       type="date" 
                       value={formData.record_date} 
-                      onChange={e => setFormData({...formData, record_date: e.target.value})} 
+                      onChange={(e: any) => setFormData({...formData, record_date: e.target.value})} 
                       className="bg-orange-50/20 border-orange-100" 
                     />
                     <LookupInput 

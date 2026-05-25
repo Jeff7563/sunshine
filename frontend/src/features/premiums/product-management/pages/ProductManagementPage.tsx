@@ -58,10 +58,10 @@ const INITIAL_PRODUCTS: Product[] = [
 ];
 
 // Import Modular Components
-import { Header } from '@/components';
-import { FilterBar } from '@/components';
-import { ProductTable } from '@/components';
-import { ProductModal } from '@/components';
+import Header from '../components/Header';
+import FilterBar from '../components/FilterBar';
+import ProductTable from '../components/ProductTable';
+import ProductModal from '../components/ProductModal';
 
 const ProductManagementPage = ({ onBack }: { onBack?: () => void }) => {
     // --- State Management ---
@@ -83,7 +83,7 @@ const ProductManagementPage = ({ onBack }: { onBack?: () => void }) => {
             const matchCategory = filterCategory === 'All' || p.category === filterCategory;
             
             // Search by price (if input is a number)
-            const priceSearch = !isNaN(Number(search)) && search !== '' ? 
+            const priceSearch = !Number.isNaN(Number(search)) && search !== '' ? 
                                 p.retailPrice <= Number(search) || p.specialPrice <= Number(search) : true;
 
             return matchSearch && matchCategory && priceSearch;
@@ -91,24 +91,23 @@ const ProductManagementPage = ({ onBack }: { onBack?: () => void }) => {
     }, [products, search, filterCategory]);
 
     // --- Actions ---
-    const handleDelete = (id: number) => {
+    const handleDelete = async (id: number) => {
         if (role !== 'Admin') {
             void Swal.fire('ไม่มีสิทธิ์', 'เฉพาะ Admin เท่านั้นที่สามารถลบสินค้าได้', 'error');
             return;
         }
-        void Swal.fire({
+        const res = await Swal.fire({
             title: 'ยืนยันการลบ?',
             text: 'ข้อมูลสินค้าจะหายไปจากระบบทันที',
             icon: 'warning',
             showCancelButton: true,
             confirmButtonColor: '#ef4444',
             confirmButtonText: 'ลบรายการ'
-        }).then(res => {
-            if (res.isConfirmed) {
-                setProducts(prev => prev.filter(p => p.id !== id));
-                void Swal.fire('สำเร็จ', 'ลบข้อมูลเรียบร้อย', 'success');
-            }
         });
+        if (res.isConfirmed) {
+            setProducts(prev => prev.filter(p => p.id !== id));
+            void Swal.fire('สำเร็จ', 'ลบข้อมูลเรียบร้อย', 'success');
+        }
     };
 
     const handleSave = () => {

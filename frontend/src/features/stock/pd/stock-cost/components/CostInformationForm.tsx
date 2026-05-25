@@ -14,8 +14,6 @@ interface CostInformationFormProps {
   setCreditorModalOpen: () => void;
   dueDate: string;
   isReadOnly?: boolean;
-  editingId?: number | null;
-  userName?: string;
 }
 
 const DateInput = ({ value, onChange, disabled, placeholder = "วว/ดด/ปปปป", formatDisplayDate }: any) => {

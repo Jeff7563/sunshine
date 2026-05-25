@@ -10,7 +10,7 @@ import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/u
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { trackChanges, createAuditEntry } from '@/features/stock/utils/auditLogger';
 import type { StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem, StockReceiveItem } from '../types';
-import type { ImportedFileInfo  } from '@/components';
+import { type ImportedFileInfo } from '../components/ReceiveTabContent';
 import { DateFilterValue } from '@/components/data-display';
 
 const currentYear = new Date().getFullYear();
@@ -126,7 +126,7 @@ export const useStockReceiveForm = () => {
       const newId = generateDocumentNumber('SR', branchCode);
       
       // Update only if it's empty or the branch/month changed (ensures running number can update)
-      if (!formData.receive_id || !formData.receive_id.startsWith(newId.substring(0, newId.length - 5))) {
+      if (!formData.receive_id?.startsWith(newId.substring(0, newId.length - 5))) {
         setFormData(prev => ({ ...prev, receive_id: newId }));
       }
     }
@@ -149,40 +149,39 @@ export const useStockReceiveForm = () => {
     const chassis = (vehicleForm.chassis_no || '').trim().toUpperCase();
     if (!chassis) {
       setChassisStatus(null);
-    } else {
-      // 1. Check in current vehicleList (unsaved rows in form)
-      const inCurrentList = vehicleList.some(v => v.id !== editingVehicleId && v.chassis_no.toUpperCase() === chassis);
-      if (inCurrentList) {
-        setChassisStatus('duplicate-unsold');
-      } else {
-        // 2. Check in master database
-        const existing = masterVehicles.find((v: MasterVehicle) => v.chassis_no.toUpperCase() === chassis);
-        if (!existing) {
-          setChassisStatus(null);
-        } else {
-          // If editing an existing receive document, exclude own vehicles from duplicate trigger
-          const isOwnVehicle = editingId && existing.receive_id === formData.receive_id;
-          if (isOwnVehicle) {
-            setChassisStatus(null);
-          } else {
-            // Check if the associated bill is cancelled
-            const assocBill = allItems.find(item => item.receive_id === existing.receive_id);
-            const isBillCancelled = assocBill && assocBill.status === 'cancelled';
-            
-            if (isBillCancelled) {
-              setChassisStatus(null);
-            } else {
-              const isSold = !!existing.contract_no;
-              if (!isSold) {
-                setChassisStatus('duplicate-unsold');
-              } else {
-                setChassisStatus('duplicate-sold');
-              }
-            }
-          }
-        }
-      }
+      return;
     }
+    
+    // 1. Check in current vehicleList (unsaved rows in form)
+    const inCurrentList = vehicleList.some(v => v.id !== editingVehicleId && v.chassis_no.toUpperCase() === chassis);
+    if (inCurrentList) {
+      setChassisStatus('duplicate-unsold');
+      return;
+    }
+    
+    // 2. Check in master database
+    const existing = masterVehicles.find((v: MasterVehicle) => v.chassis_no.toUpperCase() === chassis);
+    if (!existing) {
+      setChassisStatus(null);
+      return;
+    }
+    
+    // If editing an existing receive document, exclude own vehicles from duplicate trigger
+    const isOwnVehicle = editingId && existing.receive_id === formData.receive_id;
+    if (isOwnVehicle) {
+      setChassisStatus(null);
+      return;
+    }
+    
+    // Check if the associated bill is cancelled
+    const assocBill = allItems.find(item => item.receive_id === existing.receive_id);
+    if (assocBill?.status === 'cancelled') {
+      setChassisStatus(null);
+      return;
+    }
+    
+    const isSold = !!existing.contract_no;
+    setChassisStatus(isSold ? 'duplicate-sold' : 'duplicate-unsold');
   }, [vehicleForm.chassis_no, vehicleList, editingVehicleId, masterVehicles, editingId, formData.receive_id, allItems]);
 
   // ── Real-time Engine Duplicate Check ──
@@ -190,46 +189,45 @@ export const useStockReceiveForm = () => {
     const engine = (vehicleForm.engine_no || '').trim().toUpperCase();
     if (!engine) {
       setEngineStatus(null);
-    } else {
-      // 1. Check in current vehicleList (unsaved rows in form)
-      const inCurrentList = vehicleList.some(v => v.id !== editingVehicleId && v.engine_no.toUpperCase() === engine);
-      if (inCurrentList) {
-        setEngineStatus('duplicate-unsold');
-      } else {
-        // 2. Check in master database
-        const existing = masterVehicles.find((v: MasterVehicle) => v.engine_no?.toUpperCase() === engine);
-        if (!existing) {
-          setEngineStatus(null);
-        } else {
-          // If editing an existing receive document, exclude own vehicles from duplicate trigger
-          const isOwnVehicle = editingId && existing.receive_id === formData.receive_id;
-          if (isOwnVehicle) {
-            setEngineStatus(null);
-          } else {
-            // Check if the associated bill is cancelled
-            const assocBill = allItems.find(item => item.receive_id === existing.receive_id);
-            const isBillCancelled = assocBill && assocBill.status === 'cancelled';
-            
-            if (isBillCancelled) {
-              setEngineStatus(null);
-            } else {
-              const isSold = !!existing.contract_no;
-              if (!isSold) {
-                setEngineStatus('duplicate-unsold');
-              } else {
-                setEngineStatus('duplicate-sold');
-              }
-            }
-          }
-        }
-      }
+      return;
     }
+    
+    // 1. Check in current vehicleList (unsaved rows in form)
+    const inCurrentList = vehicleList.some(v => v.id !== editingVehicleId && v.engine_no.toUpperCase() === engine);
+    if (inCurrentList) {
+      setEngineStatus('duplicate-unsold');
+      return;
+    }
+    
+    // 2. Check in master database
+    const existing = masterVehicles.find((v: MasterVehicle) => v.engine_no?.toUpperCase() === engine);
+    if (!existing) {
+      setEngineStatus(null);
+      return;
+    }
+    
+    // If editing an existing receive document, exclude own vehicles from duplicate trigger
+    const isOwnVehicle = editingId && existing.receive_id === formData.receive_id;
+    if (isOwnVehicle) {
+      setEngineStatus(null);
+      return;
+    }
+    
+    // Check if the associated bill is cancelled
+    const assocBill = allItems.find(item => item.receive_id === existing.receive_id);
+    if (assocBill?.status === 'cancelled') {
+      setEngineStatus(null);
+      return;
+    }
+    
+    const isSold = !!existing.contract_no;
+    setEngineStatus(isSold ? 'duplicate-sold' : 'duplicate-unsold');
   }, [vehicleForm.engine_no, vehicleList, editingVehicleId, masterVehicles, editingId, formData.receive_id, allItems]);
 
   useEffect(() => {
     if (formData.receive_date) {
       const receiveDate = new Date(formData.receive_date);
-      if (isNaN(receiveDate.getTime())) return;
+      if (Number.isNaN(receiveDate.getTime())) return;
       const today = new Date();
       receiveDate.setHours(0, 0, 0, 0);
       today.setHours(0, 0, 0, 0);
@@ -354,10 +352,8 @@ export const useStockReceiveForm = () => {
       if (vehicleForm.stock_status !== 'พร้อมขาย') {
         setVehicleForm(prev => ({ ...prev, stock_status: 'พร้อมขาย' }));
       }
-    } else {
-      if (vehicleForm.stock_status !== 'In Stock') {
-        setVehicleForm(prev => ({ ...prev, stock_status: 'In Stock' }));
-      }
+    } else if (vehicleForm.stock_status !== 'In Stock') {
+      setVehicleForm(prev => ({ ...prev, stock_status: 'In Stock' }));
     }
   }, [vehicleForm.current_status, formData.source_from]);
 
@@ -366,9 +362,7 @@ export const useStockReceiveForm = () => {
     const errors: ReceiveFormErrors = {};
     if (!formData.branch_id) errors.branch_id = 'กรุณาเลือกสาขาที่รับสินค้า';
     
-    if (!formData.receive_date) {
-      errors.receive_date = 'กรุณาระบุวันรับ';
-    } else {
+    if (formData.receive_date) {
       // Validation: Check not backdated more than 3 days
       const receiveDate = new Date(formData.receive_date);
       receiveDate.setHours(0, 0, 0, 0);
@@ -384,6 +378,8 @@ export const useStockReceiveForm = () => {
       if (diffTime < 0) {
         errors.receive_date = 'ไม่อนุญาตให้บันทึกรับรถล่วงหน้า';
       }
+    } else {
+      errors.receive_date = 'กรุณาระบุวันรับ';
     }
 
     if (!formData.receive_id.trim()) errors.receive_id = 'กรุณาระบุเลขรับ';
@@ -507,7 +503,7 @@ export const useStockReceiveForm = () => {
 
     // 🛡️ SYNC BACK TO HEADER: If header invoice details are empty, populate them from the first vehicle that has them
     let finalFormData = { ...formData };
-    if (!finalFormData.invoice_no || !finalFormData.invoice_no.trim()) {
+    if (!finalFormData.invoice_no?.trim()) {
       const sampleVehicle = vehicleData.find(v => v.tax_invoice_no || v.invoice_no);
       if (sampleVehicle) {
         finalFormData.invoice_no = sampleVehicle.tax_invoice_no || sampleVehicle.invoice_no || '';
@@ -587,14 +583,11 @@ export const useStockReceiveForm = () => {
       v.chassis_no.toUpperCase() === chassis || v.engine_no?.toUpperCase() === engine
     );
 
-    if (existsInMaster && !editingId) {
-       const isSold = !!existsInMaster.contract_no;
-       if (!isSold) {
-          const type = existsInMaster.chassis_no.toUpperCase() === chassis ? 'เลขตัวถัง' : 'เลขเครื่อง';
-          const val = existsInMaster.chassis_no.toUpperCase() === chassis ? chassis : engine;
-          Alert.error(`${type}มีในระบบแล้ว`, `${type} ${val} มีอยู่ในสต็อกหลักแล้วและยังไม่ได้ขาย`);
-          return;
-       }
+    if (existsInMaster && !editingId && !existsInMaster.contract_no) {
+       const type = existsInMaster.chassis_no.toUpperCase() === chassis ? 'เลขตัวถัง' : 'เลขเครื่อง';
+       const val = existsInMaster.chassis_no.toUpperCase() === chassis ? chassis : engine;
+       Alert.error(`${type}มีในระบบแล้ว`, `${type} ${val} มีอยู่ในสต็อกหลักแล้วและยังไม่ได้ขาย`);
+       return;
     }
 
     // ✅ Everything OK -> Add or Update the row

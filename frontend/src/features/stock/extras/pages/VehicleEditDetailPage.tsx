@@ -7,8 +7,8 @@ import { useState, useRef, useCallback } from 'react';
 import { TbEdit, TbLayoutColumns, TbCar, TbFileText, TbSettings } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { StickyFormHeader, LookupModal, ScrollToTop, ContractPreviewModal, AuditLogTimeline } from '../../components';
-import { FormInput, LookupInput, FormSelect, SidebarSection, SidebarButton  } from '@/components';
-// import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
+import { FormInput, LookupInput, FormSelect, SidebarSection, SidebarButton  } from '@/features/stock/components/FormElements';
+
 import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
 import { trackChanges, createAuditEntry } from '../../utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -62,8 +62,15 @@ const VehicleEditDetailPage = () => {
   const { brands, models, colors } = useSetupProduct();
   const { data: employees } = useEmployee();
   const auth = useAuth();
-  const account = auth?.account as Account | null;
-  const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
+  const account = auth?.account;
+  let userName = 'แอดมินระบบ';
+  if (account) {
+    if (account.acc_fname) {
+      userName = `${account.acc_fname} ${account.acc_lname}`;
+    } else {
+      userName = account.display_name || account.acc_user || 'User';
+    }
+  }
 
   const [formData, setFormData] = useState<VehicleEditDetailFormData>({
     ...emptyForm,
@@ -74,7 +81,7 @@ const VehicleEditDetailPage = () => {
   });
 
   // Requirement #49: เก็บข้อมูลดั้งเดิมเพื่อใช้ทำ Audit Log Comparison
-  const [originalData, setOriginalData] = useState<any | null>(null);
+  const [originalData, setOriginalData] = useState<any>(null);
 
   const [modals, setModals] = useState({ chassis: false, brand: false, model: false, type: false, color: false, receiver: false, contract: false });
   const setModal = useCallback((k: keyof typeof modals, v: boolean) => setModals(p => ({ ...p, [k]: v })), []);
@@ -136,7 +143,7 @@ const VehicleEditDetailPage = () => {
         try {
           // 🔗 Sync with Master Vehicle
           await upsertVehicle({
-            ...(originalData || {}),
+            ...originalData,
             vehicle_id: originalData?.vehicle_id, // 🔑 ล็อค ID เดิมไว้กันงอกคันใหม่
             chassis_no: formData.chassis_no,
             engine_no: formData.engine_no,
@@ -152,11 +159,12 @@ const VehicleEditDetailPage = () => {
             mileage: Number(formData.mileage),
             new_engine_no: formData.new_engine_no,
             updated_at: new Date().toISOString()
-          } as any);
+          });
 
           Alert.success('บันทึกข้อมูลเรียบร้อย', 'ข้อมูลรายละเอียดรถถูกอัปเดตและบันทึกประวัติการแก้ไขแล้ว');
-          window.history.back();
+          globalThis.history.back();
         } catch (error) {
+          console.error('Failed to save vehicle details:', error);
           Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลรถได้ กรุณาลองใหม่อีกครั้ง');
         }
       }
@@ -204,6 +212,25 @@ const VehicleEditDetailPage = () => {
     e: React.ChangeEvent<HTMLInputElement | HTMLSelectElement | HTMLTextAreaElement>
   ) => setFormData(p => ({ ...p, [field]: e.target.value }));
 
+  let recordDateDisplay = '--';
+  if (formData.chassis_no) {
+    if (originalData?.updated_at) {
+      recordDateDisplay = formatMetaDate(originalData.updated_at);
+    } else {
+      recordDateDisplay = formatMetaDate(new Date().toISOString());
+    }
+  }
+
+  let receiverDisplay = '';
+  if (formData.receiver_code) {
+    const emp = employees?.find(e => e.employee_code === formData.receiver_code);
+    if (emp) {
+      receiverDisplay = `${formData.receiver_code} - ${emp.first_name} ${emp.last_name}`;
+    } else {
+      receiverDisplay = formData.receiver_code;
+    }
+  }
+
   return (
     <div className="relative min-h-screen bg-[#fcfdfe] text-slate-900 antialiased overflow-hidden flex flex-col h-full">
       <div ref={scrollRef} className="flex flex-col h-full overflow-y-auto pb-20">
@@ -212,13 +239,11 @@ const VehicleEditDetailPage = () => {
         <StickyFormHeader
           title="แก้ไขรายละเอียดรถ"
           icon={TbEdit}
-          breadcrumbs={[{ label: 'Stock' }, { label: 'Extras' }, { label: 'Edit Detail', active: true }]}
-          onBack={() => window.history.back()}
+          onBack={() => globalThis.history.back()}
           onSave={handleSubmit}
-          onExit={() => window.history.back()}
           onNew={handleNew}
           recorderName={userName} 
-          recordDate={formData.chassis_no ? (originalData?.updated_at ? formatMetaDate(originalData.updated_at) : formatMetaDate(new Date().toISOString())) : '--'}
+          recordDate={recordDateDisplay}
           docNo={formData.chassis_no || '--'}
           docLabel="CHASSIS NO."
           saveLabel="ยืนยันการแก้ไข"
@@ -273,10 +298,10 @@ const VehicleEditDetailPage = () => {
                       <FormInput label="วันที่ขาย" type="date" value={formData.sale_date} onChange={handleChange('sale_date')} />
                     </div>
                     <div className="grid grid-cols-2 gap-5">
-                      <FormInput label="เลขที่สัญญา" value={formData.contract_no} onChange={handleChange('contract_no')} onBlur={(e) => handleSearchByField('contract_no', e.target.value)} />
+                      <FormInput label="เลขที่สัญญา" value={formData.contract_no} onChange={handleChange('contract_no')} onBlur={(e: any) => handleSearchByField('contract_no', e.target.value)} />
                       <LookupInput 
                         label="รหัสผู้รับรถ" 
-                        value={formData.receiver_code ? `${formData.receiver_code}${employees?.find(e => e.employee_code === formData.receiver_code) ? ` - ${employees.find(e => e.employee_code === formData.receiver_code)?.first_name} ${employees.find(e => e.employee_code === formData.receiver_code)?.last_name}` : ''}` : ''} 
+                        value={receiverDisplay} 
                         onClick={() => setModal('receiver', true)} 
                       />
                     </div>

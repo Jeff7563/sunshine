@@ -1,20 +1,21 @@
+import { LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, ActionSpeedDial } from '@/components';
 import { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbTools } from 'react-icons/tb';
 import { useStockRepair } from '../hooks/useStockRepair';
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import { LookupModal, InquiryButton  } from '@/components';
-import { ScrollToTop, StickyFormHeader  } from '@/components';
-import { ActionSpeedDial  } from '@/components';
+
+
+
 import type { DateFilterValue } from '@/components';
 import { VoidModal, VoidInformationBanner } from '../../../components';
 import type { StockRepairItem, StockRepairFormData, RepairLineFormData, AuthAccount, RepairStatus } from '../types';
 import type { BranchItem } from '@/features/stock/types';
 import { Alert } from '@/utils/sweetalert';
-import { RepairInfoForm } from '@/components';
-import { RepairPartsTable } from '@/components';
-import { RepairInquiryView } from '@/components';
-import { RepairDashboard } from '@/components';
+import RepairInfoForm from '../components/RepairInfoForm';
+import RepairPartsTable from '../components/RepairPartsTable';
+import RepairInquiryView from '../components/RepairInquiryView';
+import RepairDashboard from '../components/RepairDashboard';
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
 import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
 import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
@@ -240,7 +241,6 @@ const StockRepairPage = () => {
               setStaffModalOpen={() => setModalOpen('staff', true)} 
               setMechanicModalOpen={() => setModalOpen('mechanic', true)} 
               setChassisModalOpen={() => setModalOpen('chassis', true)} 
-              userName={userName}
               onImportExcel={handleImportExcel}
               isReadOnly={isReadOnly}
             />
@@ -258,7 +258,7 @@ const StockRepairPage = () => {
         searchTerm={searchTerm} 
         setSearchTerm={setSearchTerm}
         statusFilter={statusFilter} 
-        setStatusFilter={(s) => { setStatusFilter(s); setPage(1); }}
+        setStatusFilter={(s: any) => { setStatusFilter(s); setPage(1); }}
         dateFilterVal={dateFilterVal}
         setDateFilterVal={setDateFilterVal}
         currentPage={page} 

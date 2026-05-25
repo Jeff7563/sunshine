@@ -1,8 +1,8 @@
 import React from 'react';
 import Swal from 'sweetalert2';
 import { LuSave, LuSettings } from 'react-icons/lu';
-import { DocumentCodesTable } from '@/components';
-import { TabsBar } from '@/components';
+import DocumentCodesTable from '../components/DocumentCodesTable';
+import TabsBar from '../components/TabsBar';
 import type { TabId } from '../types';
 import { useNumberSetup } from '../hooks/useNumberSetup';
 

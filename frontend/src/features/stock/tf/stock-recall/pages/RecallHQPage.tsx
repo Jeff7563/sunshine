@@ -10,8 +10,8 @@ import type { BranchItem } from '../../../types';
 import type { Account } from '@/features/auth/types';
 import type { RecallVehicle, RecallFormData, RecallHistoryItem } from '../types';
 
-import { RecallFormHeader } from '@/components';
-import { RecallStockTable } from '@/components';
+import RecallFormHeader from '../components/RecallFormHeader';
+import RecallStockTable from '../components/RecallStockTable';
 
 import { useStockRecall } from '../hooks/useStockRecall';
 import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
@@ -307,10 +307,8 @@ const RecallHQPage = () => {
     <div className="flex-1 flex flex-col min-h-0 bg-gray-50/20">
       <StickyFormHeader
         title="เรียกเก็บรถ" icon={TbArrowBackUp}
-        breadcrumbs={[{ label: 'Stock' }, { label: 'Recall', active: true }]}
         onBack={() => setViewMode('dashboard')} 
         onSave={isCancelled ? undefined : handleSave} 
-        onExit={() => setViewMode('dashboard')}
         onVoid={(!isNew && !isCancelled) ? () => setModal('void', true) : undefined}
         voidLabel="ปิดใบเรียกเก็บ" isNew={isNew}
         recorderName={form.created_by || userName || '-'}

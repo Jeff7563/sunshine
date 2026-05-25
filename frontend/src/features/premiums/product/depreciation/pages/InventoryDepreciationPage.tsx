@@ -21,10 +21,10 @@ const DEPRECIATION_PRODUCTS = [
 ];
 
 // Import Modular Components
-import { DepreciationHistory } from '@/components';
-import { DepreciationForm } from '@/components';
-import { DepreciationItems } from '@/components';
-import { InquiryModal } from '@/components';
+import DepreciationHistory from '../components/DepreciationHistory';
+import DepreciationForm from '../components/DepreciationForm';
+import DepreciationItems from '../components/DepreciationItems';
+import InquiryModal from '../components/InquiryModal';
 
 const InventoryDepreciationPage = () => {
     // Navigation State: 'list' or 'entry'
@@ -91,15 +91,9 @@ const InventoryDepreciationPage = () => {
             <StickyFormHeader 
                 title="บันทึกค่าเสื่อมสภาพสินค้า (Inventory Depreciation)"
                 icon={TbTrendingDown}
-                breadcrumbs={[
-                    { label: 'พรีเมียม / ของแถม' },
-                    { label: 'ตัดค่าเสื่อมสินค้า', onClick: () => setView('list') },
-                    { label: 'แบบฟอร์มบันทึก', active: true }
-                ]}
                 onBack={() => setView('list')}
                 onSave={submitDepreciation}
                 onInquiry={() => setShowInquiryModal(true)}
-                onExit={() => setView('list')}
                 onNew={() => {}} 
                 recorderName="SP137 (แอดมิน)"
                 recordDate="29 เม.ย. 2569"

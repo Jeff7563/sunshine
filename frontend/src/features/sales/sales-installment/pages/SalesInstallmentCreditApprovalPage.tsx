@@ -5,11 +5,16 @@ import {
   type SalesInstallmentCreditRequestFormData,
 } from '../type';
 
-import { Card, CardHeader, Field, UnitInput, Divider, StatusBadge,
-  inputCls, readonlyCls, searchBtn, primaryBtn, dangerBtn, tableActionBtn 
- } from '@/components';
+import { Card, CardHeader, Field, UnitInput, Divider, StatusBadge } from '../../components/SalesUI';
 
 // --- Table tokens -------------------------------------------------------------
+const inputCls = "w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 outline-none transition-all hover:border-orange-500 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10";
+const readonlyCls = "w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-500 outline-none";
+const primaryBtn = "flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-2.5 text-sm font-bold text-white transition-all hover:bg-orange-600 active:scale-95";
+const dangerBtn = "flex items-center gap-2 rounded-xl border-2 border-red-200 bg-red-50 px-6 py-2.5 text-sm font-bold text-red-600 transition-all hover:bg-red-100 active:scale-95";
+const searchBtn = "flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3 text-sm font-bold text-white transition-all hover:bg-orange-600 active:scale-95 shadow-lg shadow-orange-200";
+const tableActionBtn = "w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-bold text-gray-600 transition-all hover:border-orange-500 hover:text-orange-600 active:scale-95";
+
 const thCls =
   'py-3 px-5 text-left text-[11px] font-bold uppercase tracking-widest text-gray-400 border-b border-orange-100 bg-gray-50';
 const tdCls = 'py-2.5 px-5 text-sm text-gray-700 border-b border-gray-50';
@@ -76,7 +81,7 @@ export default function SalesInstallmentCreditApprovalPage() {
     key: K, value: SalesInstallmentCreditRequestFormData[K]
   ) => setFormData((prev) => ({ ...prev, [key]: value }));
 
-  const selectedRow = rows.find((r) => r.id === selectedId) ?? null;
+  const selectedRow = rows.find((r: any) => r.id === selectedId) ?? null;
 
   useEffect(() => {
     if (!selectedRow) return;
@@ -95,27 +100,27 @@ export default function SalesInstallmentCreditApprovalPage() {
   }, [selectedRow]);
 
   const handleSearch = () => {
-    let filtered = UI_ROWS;
+    let filtered = rows;
 
     // 1. Credit Request Number filter
     if (filterCreditNo) {
-      filtered = filtered.filter((r) =>
+      filtered = filtered.filter((r: any) =>
         r.creditRequestNo.toLowerCase().includes(filterCreditNo.toLowerCase())
       );
     }
 
     // 2. Customer Name filter
     if (filterCustomerName) {
-      filtered = filtered.filter((r) =>
+      filtered = filtered.filter((r: any) =>
         r.customerName.toLowerCase().includes(filterCustomerName.toLowerCase())
       );
     }
 
     // 3. Status filter
     if (filterStatus === 'WLP') {
-      filtered = filtered.filter((r) => ['W', 'L', 'P'].includes(r.status as string));
+      filtered = filtered.filter((r: any) => ['W', 'L', 'P'].includes(r.status as string));
     } else if (filterStatus) {
-      filtered = filtered.filter((r) => r.status === filterStatus);
+      filtered = filtered.filter((r: any) => r.status === filterStatus);
     }
 
     // 4. Date filter (optional - depends on format, currently ui is dd/mm/yyyy)
@@ -172,7 +177,7 @@ export default function SalesInstallmentCreditApprovalPage() {
                 type="date"
                 className={inputCls}
                 value={filterDateFrom}
-                onChange={(e) => setFilterDateFrom(e.target.value)}
+                onChange={(e: any) => setFilterDateFrom(e.target.value)}
               />
             </Field>
           </div>
@@ -185,7 +190,7 @@ export default function SalesInstallmentCreditApprovalPage() {
                   className={inputCls + ' rounded-r-none border-r-0 shadow-none'}
                   placeholder="?????..."
                   value={filterCustomerCode}
-                  onChange={(e) => setFilterCustomerCode(e.target.value)}
+                  onChange={(e: any) => setFilterCustomerCode(e.target.value)}
                 />
                 <button className="h-10 shrink-0 rounded-r-xl border border-l-0 border-orange-500 bg-orange-500 px-3 text-white hover:bg-orange-600 transition-colors">
                   <FaMagnifyingGlass size={14} />
@@ -196,7 +201,7 @@ export default function SalesInstallmentCreditApprovalPage() {
               <input
                 className={inputCls}
                 value={filterCustomerName}
-                onChange={(e) => setFilterCustomerName(e.target.value)}
+                onChange={(e: any) => setFilterCustomerName(e.target.value)}
               />
             </Field>
             <Field label="????????????????????" className="col-span-3">
@@ -204,7 +209,7 @@ export default function SalesInstallmentCreditApprovalPage() {
                 className={inputCls}
                 placeholder="IY-241100001"
                 value={filterCreditNo}
-                onChange={(e) => setFilterCreditNo(e.target.value)}
+                onChange={(e: any) => setFilterCreditNo(e.target.value)}
               />
             </Field>
           </div>
@@ -346,7 +351,7 @@ export default function SalesInstallmentCreditApprovalPage() {
                     <input
                       className={inputCls}
                       value={formData.productType}
-                      onChange={(e) => setField('productType', e.target.value)}
+                      onChange={(e: any) => setField('productType', e.target.value)}
                     />
                   </Field>
                   <div className="grid grid-cols-2 gap-4">
@@ -354,14 +359,14 @@ export default function SalesInstallmentCreditApprovalPage() {
                       <input
                         className={inputCls}
                         value={formData.brand}
-                        onChange={(e) => setField('brand', e.target.value)}
+                        onChange={(e: any) => setField('brand', e.target.value)}
                       />
                     </Field>
                     <Field label="????????">
                       <input
                         className={inputCls}
                         value={formData.model}
-                        onChange={(e) => setField('model', e.target.value)}
+                        onChange={(e: any) => setField('model', e.target.value)}
                       />
                     </Field>
                   </div>
@@ -370,21 +375,21 @@ export default function SalesInstallmentCreditApprovalPage() {
                       <input
                         className={inputCls}
                         value={formData.variant}
-                        onChange={(e) => setField('variant', e.target.value)}
+                        onChange={(e: any) => setField('variant', e.target.value)}
                       />
                     </Field>
                     <Field label="??">
                       <input
                         className={inputCls}
                         value={formData.color}
-                        onChange={(e) => setField('color', e.target.value)}
+                        onChange={(e: any) => setField('color', e.target.value)}
                       />
                     </Field>
                     <Field label="????">
                       <input
                         className={inputCls}
                         value={formData.size}
-                        onChange={(e) => setField('size', e.target.value)}
+                        onChange={(e: any) => setField('size', e.target.value)}
                       />
                     </Field>
                   </div>
@@ -393,7 +398,7 @@ export default function SalesInstallmentCreditApprovalPage() {
                     <input
                       className={inputCls}
                       value={formData.vehicleUser}
-                      onChange={(e) => setField('vehicleUser', e.target.value)}
+                      onChange={(e: any) => setField('vehicleUser', e.target.value)}
                     />
                   </Field>
                   <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
@@ -426,14 +431,14 @@ export default function SalesInstallmentCreditApprovalPage() {
                       <UnitInput
                         type="number" placeholder="0" unit="???"
                         value={formData.cashPriceWithVat}
-                        onChange={(e) => setField('cashPriceWithVat', Number(e.target.value || 0))}
+                        onChange={(e: any) => setField('cashPriceWithVat', Number(e.target.value || 0))}
                       />
                     </Field>
                     <Field label="???????????? VAT" required>
                       <UnitInput
                         type="number" placeholder="0" unit="???"
                         value={formData.downPaymentWithVat}
-                        onChange={(e) => setField('downPaymentWithVat', Number(e.target.value || 0))}
+                        onChange={(e: any) => setField('downPaymentWithVat', Number(e.target.value || 0))}
                       />
                     </Field>
                     <Field label="????????????? VAT">
@@ -455,21 +460,21 @@ export default function SalesInstallmentCreditApprovalPage() {
                       <UnitInput
                         type="number" placeholder="0" unit="?????"
                         value={formData.installmentMonths}
-                        onChange={(e) => setField('installmentMonths', Number(e.target.value || 0))}
+                        onChange={(e: any) => setField('installmentMonths', Number(e.target.value || 0))}
                       />
                     </Field>
                     <Field label="????????" required>
                       <UnitInput
                         type="number" placeholder="0" unit="???"
                         value={formData.installmentTerms}
-                        onChange={(e) => setField('installmentTerms', Number(e.target.value || 0))}
+                        onChange={(e: any) => setField('installmentTerms', Number(e.target.value || 0))}
                       />
                     </Field>
                     <Field label="???????????????????" required>
                       <UnitInput
                         type="number" placeholder="0" unit="?????"
                         value={formData.interestRate}
-                        onChange={(e) => setField('interestRate', Number(e.target.value || 0))}
+                        onChange={(e: any) => setField('interestRate', Number(e.target.value || 0))}
                       />
                     </Field>
                   </div>
@@ -501,14 +506,14 @@ export default function SalesInstallmentCreditApprovalPage() {
                       <UnitInput
                         type="number" placeholder="0" unit="????????"
                         value={formData.lateFeeRate}
-                        onChange={(e) => setField('lateFeeRate', Number(e.target.value || 0))}
+                        onChange={(e: any) => setField('lateFeeRate', Number(e.target.value || 0))}
                       />
                     </Field>
                     <Field label="????????????????????" required>
                       <UnitInput
                         type="number" placeholder="0" unit="???"
                         value={formData.gracePeriodDays}
-                        onChange={(e) => setField('gracePeriodDays', Number(e.target.value || 0))}
+                        onChange={(e: any) => setField('gracePeriodDays', Number(e.target.value || 0))}
                       />
                     </Field>
                   </div>

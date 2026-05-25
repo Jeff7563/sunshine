@@ -9,17 +9,15 @@ import { useSetupWarehouse } from '@/features/parameters/setup-organization/ware
 import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
 import type { BranchItem } from '@/features/parameters/setup-organization/branch/types';
 import type { WarehouseItem } from '@/features/parameters/setup-organization/warehouse/types';
-import { InquiryButton, LookupModal  } from '@/components';
-import { ScrollToTop, StickyFormHeader  } from '@/components';
-import { ActionSpeedDial  } from '@/components';
+import { InquiryButton, LookupModal, ScrollToTop, StickyFormHeader, ActionSpeedDial } from '@/components';
 
 import { useTransferForm } from '../hooks/useTransferForm';
 import { useTransferVehicles } from '../hooks/useTransferVehicles';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import type { TransferWarehouseFormData, TransferWarehouseVehicle } from '../types';
 
-import { WarehouseTransferHeaderForm } from '@/components';
-import { TransferVehicleSelection } from '@/components';
+import WarehouseTransferHeaderForm from '../components/WarehouseTransferHeaderForm';
+import TransferVehicleSelection from '../../../../../components/forms/TransferVehicleSelection';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 
@@ -47,6 +45,29 @@ const formatMetaDate = (dateStr?: string) => {
       hour: '2-digit', minute: '2-digit'
     });
   } catch { return dateStr; }
+};
+
+const calculateCurrentInventory = (masterVehicles: TransferWarehouseVehicle[], savedItems: any[]) => {
+  return masterVehicles.map(v => {
+    let currentStatus = 'PS';
+    let currentWarehouse = v.from_warehouse_id;
+
+    savedItems.forEach(item => {
+      const vehicleInDoc = item.vehicles?.find((iv: any) => iv.id === v.id);
+      if (vehicleInDoc) {
+        if (item.status === 'pending' || item.status === 'approved') {
+          currentStatus = 'รอโอนย้าย';
+        } else if (item.status === 'completed') {
+          currentWarehouse = item.to_warehouse_id;
+          currentStatus = 'PS';
+        } else if (item.status === 'cancelled') {
+          currentStatus = 'PS';
+        }
+      }
+    });
+
+    return { ...v, from_warehouse_id: currentWarehouse, transfer_status: currentStatus };
+  });
 };
 
 const TransferWarehousePage = () => {
@@ -78,26 +99,7 @@ const TransferWarehousePage = () => {
 
   useEffect(() => {
     if (formData.from_warehouse_id > 0) {
-      const currentInventory = MASTER_VEHICLES.map(v => {
-        let currentStatus = 'PS';
-        let currentWarehouse = v.from_warehouse_id;
-
-        savedItems.forEach(item => {
-          const vehicleInDoc = item.vehicles?.find(iv => iv.id === v.id);
-          if (vehicleInDoc) {
-            if (item.status === 'pending' || item.status === 'approved') {
-              currentStatus = 'รอโอนย้าย';
-            } else if (item.status === 'completed') {
-              currentWarehouse = item.to_warehouse_id;
-              currentStatus = 'PS';
-            } else if (item.status === 'cancelled') {
-              currentStatus = 'PS';
-            }
-          }
-        });
-
-        return { ...v, from_warehouse_id: currentWarehouse, transfer_status: currentStatus };
-      });
+      const currentInventory = calculateCurrentInventory(MASTER_VEHICLES, savedItems);
 
       const availableInWarehouse = currentInventory.filter(v => v.from_warehouse_id === formData.from_warehouse_id);
       setSourceVehicles(availableInWarehouse);
@@ -172,9 +174,8 @@ const TransferWarehousePage = () => {
     <div className="relative min-h-0 flex flex-col h-full bg-white overflow-hidden">
       <StickyFormHeader
         title="บันทึกการโอนย้ายสินค้าระหว่างคลัง" icon={TbBuildingWarehouse}
-        breadcrumbs={[{ label: 'ระบบโอนย้าย' }, { label: 'รายการประวัติ', onClick: () => navigate('/stock/transfer') }, { label: 'โอนย้ายคลังภายใน', active: true }]}
         onBack={() => navigate('/stock/transfer')} onSave={handleSubmit}
-        onExit={() => navigate('/stock/transfer')} onNew={() => handleNew(false)}
+        onNew={() => handleNew(false)}
         recorderName={formData.created_by || userName || '-'}
         recordDate={formatMetaDate(formData.created_date) || '-'}
         docNo={formData.transfer_no || '--'} docLabel="เลขที่เอกสาร" saveLabel="บันทึกข้อมูล"
@@ -209,7 +210,6 @@ const TransferWarehousePage = () => {
             <WarehouseTransferHeaderForm
               formData={formData} handleInputChange={handleInputChange} setModal={setModal}
               activeBranches={activeBranches} branchWarehouses={branchWarehouses}
-              userName={userName}
             />
           ) : (
             <TransferVehicleSelection

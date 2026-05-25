@@ -3,15 +3,13 @@ import { Alert } from '@/utils/sweetalert';
 
 import { TbBuildingWarehouse, TbFileDescription, TbReceiptTax } from 'react-icons/tb';
 import { VoidInformationBanner } from '@/features/stock/components';
-import { ScrollToTop, StickyFormHeader  } from '@/components';
-import { InquiryButton  } from '@/components';
-import { ActionSpeedDial  } from '@/components';
+import { ScrollToTop, StickyFormHeader, InquiryButton, ActionSpeedDial } from '@/components';
 import { formatDate } from '@/utils/format';
-import { ReceiveTabContent } from '@/components';
-import { VehicleTabContent } from '@/components';
-import { ReceiveLookupModals } from '@/components';
-import { RetroactiveTaxInvoiceContent } from '@/components';
-import { ReceiveDashboard } from '@/components';
+import ReceiveTabContent from '../components/ReceiveTabContent';
+import VehicleTabContent from '../components/VehicleTabContent';
+import ReceiveLookupModals from '../components/ReceiveLookupModals';
+import RetroactiveTaxInvoiceContent from '../components/RetroactiveTaxInvoiceContent';
+import ReceiveDashboard from '../components/ReceiveDashboard';
 import { useStockReceiveForm } from '../hooks/useStockReceiveForm';
 import type { BranchItem } from '@/features/parameters/setup-organization/branch/types';
 import type { WarehouseItem } from '@/features/parameters/setup-organization/warehouse/types';
@@ -32,7 +30,7 @@ const StockReceivePage = () => {
     handleImportExcel, handleCancelImport,
     handleChassisBlur, handleEngineBlur,
     importedFile, chassisStatus, engineStatus,
-    validateForm, userName, fetchItems
+    userName, fetchItems
   } = useStockReceiveForm();
 
 
@@ -145,8 +143,7 @@ const StockReceivePage = () => {
 
 
 
-  const inputClass = 'w-full px-4 py-2.5 bg-white border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all font-semibold';
-  const labelClass = 'text-sm font-semibold text-gray-700 mb-1.5 block';
+
 
   const formatMetaDate = (dateStr?: string) => {
     if (!dateStr) return '-';
@@ -169,8 +166,8 @@ const StockReceivePage = () => {
         resetForm();
       }
     };
-    window.addEventListener('pathname-click', handleNavClick);
-    return () => window.removeEventListener('pathname-click', handleNavClick);
+    globalThis.addEventListener('pathname-click', handleNavClick);
+    return () => globalThis.removeEventListener('pathname-click', handleNavClick);
   }, [setIsFormOpen, setIsRetroModalOpen, resetForm]);
 
   // 🔄 REFRESH: เมื่อปิดหน้าจอใบกำกับภาษีย้อนหลัง ให้ดึงข้อมูลใหม่เพื่อไม่ให้ข้อมูลในตาราง Dashboard สับสน/Stale
@@ -191,10 +188,8 @@ const StockReceivePage = () => {
               <StickyFormHeader
                 title="บันทึกรับรถเข้าสต็อก"
                 icon={TbBuildingWarehouse}
-                breadcrumbs={[{ label: 'Stock' }, { label: 'Receive' }, { label: 'Form', active: true }]}
                 onBack={() => { resetForm(); setIsFormOpen(false); }}
                 onSave={formData.status === 'pending' ? handleSave : undefined}
-                onExit={() => setIsFormOpen(false)}
                 onNew={() => handleNew(false)}
                 recorderName={formData.created_by || userName || '-'}
                 recordDate={formatMetaDate(formData.created_date) || '-'}
@@ -269,14 +264,11 @@ const StockReceivePage = () => {
                     <ReceiveTabContent
                       formData={formData} setFormData={setFormData}
                       activeBranches={activeBranches} activeWarehouses={activeWarehouses} creditorOptions={creditorOptions}
-                      inputClass={inputClass} labelClass={labelClass}
                       onOpenBranchModal={() => setModalOpen('branch', true)}
                       onOpenCreditorModal={() => setModalOpen('creditor', true)}
                       onOpenWarehouseModal={() => setModalOpen('warehouse', true)}
-                      onCancel={() => { resetForm(); setIsFormOpen(false); }}
-                      onNext={() => validateForm() && setActiveTab('vehicles')}
                       errors={receiveErrors}
-                      onClearError={(field) => setReceiveErrors((prev) => ({ ...prev, [field]: undefined }))}
+                      onClearError={(field: string) => setReceiveErrors((prev) => ({ ...prev, [field]: undefined }))}
                       onImportExcel={handleImportExcel}
                       onCancelImport={handleCancelImport}
                       importedFile={importedFile}
@@ -296,7 +288,6 @@ const StockReceivePage = () => {
                         return invoices;
                       })}
                       editingItemId={editingId}
-                      userName={userName}
                     />
                   </div>
                 ) : (
@@ -321,7 +312,7 @@ const StockReceivePage = () => {
                         }
                         setVehicleForm(prev => ({ ...prev, chassis_no: '', engine_no: '', license_plate: '' }));
                       }}
-                      onEditVehicle={handleEditVehicle} onDeleteVehicle={(id) => setVehicleList(prev => prev.filter(v => v.id !== id))}
+                      onEditVehicle={handleEditVehicle} onDeleteVehicle={(id: number) => setVehicleList(prev => prev.filter(v => v.id !== id))}
                       onCancelEditVehicle={() => { setEditingVehicleId(null); setVehicleForm(prev => ({ ...prev, chassis_no: '', engine_no: '', license_plate: '' })); }}
                     />
                   </div>
@@ -338,10 +329,8 @@ const StockReceivePage = () => {
               <StickyFormHeader
                 title="ใบกำกับภาษีย้อนหลัง"
                 icon={TbReceiptTax}
-                breadcrumbs={[{ label: 'Stock' }, { label: 'Receive' }, { label: 'Retroactive' }]}
                 onBack={() => setIsRetroModalOpen(false)}
                 onSave={() => retroRef.current?.handleSave()}
-                onExit={() => setIsRetroModalOpen(false)}
                 recorderName={userName}
                 recordDate={formatDate(new Date())}
                 docNo="--"

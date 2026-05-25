@@ -1,6 +1,6 @@
-import { TbShieldCheck } from 'react-icons/tb';
-import { FormField } from '@/components';
-import { BodyText } from '@/components';
+
+
+import { FormField, BodyText } from '@/components';
 import type { TransferApprovalItem } from '../types';
 
 interface ApprovalReviewHeaderProps {

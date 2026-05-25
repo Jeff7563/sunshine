@@ -73,7 +73,7 @@ export const createAuditEntry = (
     localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(updatedLogs));
     
     // แจ้งเตือนระบบ Monitor ว่ามี Audit ใหม่ (เผื่อใช้ Real-time ในอนาคต)
-    window.dispatchEvent(new CustomEvent('system-audit-updated', { detail: newEntry }));
+    globalThis.dispatchEvent(new CustomEvent('system-audit-updated', { detail: newEntry }));
   } catch (error) {
     console.error('Failed to save Audit Log:', error);
   }
@@ -97,5 +97,5 @@ export const getAuditLogs = (): AuditActionLog[] => {
  */
 export const clearAuditLogs = () => {
   localStorage.removeItem(AUDIT_STORAGE_KEY);
-  window.dispatchEvent(new CustomEvent('system-audit-updated'));
+  globalThis.dispatchEvent(new CustomEvent('system-audit-updated'));
 };

@@ -19,7 +19,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
 
   const [vehicleInfo, setVehicleInfo] = useState<any>(null);
   const [transferHistory, setTransferHistory] = useState<any[]>([]);
-  const { vehicles, isLoading: isVehiclesLoading } = useVehicleMaster();
+  const { vehicles } = useVehicleMaster();
 
   const handleSearch = (value?: string) => {
     const q = (value || searchValue).toUpperCase();

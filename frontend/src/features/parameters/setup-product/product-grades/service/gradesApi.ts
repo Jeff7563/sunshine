@@ -1,5 +1,5 @@
-﻿import type {
 import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
+import type {
 	GradeApiPayload,
 	GradeApiResponse,
 	GradeFormData,
@@ -7,6 +7,7 @@ import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
 } from '../types';
 
 const mapGradeFromApi = (item: GradeApiResponse): GradeItem => ({
+	id: item.grade_id,
 	grade_id: item.grade_id,
 	grade_name: item.grade_name,
 	grade_description: item.grade_description ?? '',
@@ -47,8 +48,8 @@ export const gradesApi = {
 		return mapGradeFromApi(data);
 	},
 
-	create: async (form: GradeFormData, categoryId: number): Promise<GradeItem> => {
-		const payload = mapPayloadToApi(form, categoryId);
+	create: async (form: GradeFormData): Promise<GradeItem> => {
+		const payload = mapPayloadToApi(form);
 		const res = await fetch(`${API_URL}/products/groups`, {
 			method: 'POST',
 			headers: getHeaders(),
@@ -63,8 +64,8 @@ export const gradesApi = {
 		return mapGradeFromApi(data);
 	},
 
-	update: async (id: number, form: GradeFormData, categoryId: number): Promise<GradeItem> => {
-		const payload = mapPayloadToApi(form, categoryId);
+	update: async (id: number, form: GradeFormData): Promise<GradeItem> => {
+		const payload = mapPayloadToApi(form);
 		const res = await fetch(`${API_URL}/products/groups/${id}`, {
 			method: 'PUT',
 			headers: getHeaders(),

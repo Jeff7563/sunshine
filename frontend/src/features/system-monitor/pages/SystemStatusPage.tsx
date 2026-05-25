@@ -1,14 +1,14 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { FaSyncAlt, FaShieldAlt, FaBug, FaTrash, FaExclamationCircle, FaChevronRight, FaChevronLeft } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
-import { StatusCard } from '@/components';
 import { healthAPI, HealthStatus } from '../services/healthApi';
 import { healthService } from '../services/healthService';
 import { logger, SystemLog } from '../../../utils/logger';
 import { MODULE_CONFIGS } from '../configs/moduleConfigs';
-import { useAlerts  } from '@/components';
-import { StatSummary } from '@/components';
-import { LogDetailView } from '@/components';
+import StatusCard from '../components/StatusCard';
+import { useAlerts } from '../components/AlertProvider';
+import StatSummary from '../components/StatSummary';
+import LogDetailView from '../components/LogDetailView';
 
 const SystemStatusPage: React.FC = () => {
   const navigate = useNavigate();

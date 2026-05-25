@@ -1,12 +1,11 @@
+import { LookupModal, LookupField, PageHeader, ScrollToTop, ActionSpeedDial } from '@/components';
 import { useState } from 'react';
 import { FaPrint } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import type { BranchItem } from '@/features/stock/types';
-import { LookupModal, LookupField  } from '@/components';
-import { PageHeader, ScrollToTop  } from '@/components';
-import { ActionSpeedDial  } from '@/components';
+
 import { Alert } from '@/utils/sweetalert';
 import { formatDate } from '@/utils/format';
 
@@ -89,7 +88,7 @@ const TransferReportCheckPage = () => {
               className={`${inputClass} font-bold text-gray-700`} />
           </div>
           <div className="flex items-end justify-end">
-            <button onClick={() => window.print()}
+            <button onClick={() => globalThis.print()}
               className="w-full lg:w-auto bg-orange-500 text-white px-10 py-3.5 rounded-2xl text-sm font-bold shadow-xl shadow-orange-500/20 hover:bg-orange-600 transition-all flex items-center justify-center gap-3 active:scale-95 border border-orange-400">
               <FaPrint size={18} /> พิมพ์รายงาน / บันทึก (Print Report)
             </button>

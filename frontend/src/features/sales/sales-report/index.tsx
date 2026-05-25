@@ -1,4 +1,4 @@
-﻿import {
+import {
   TbArrowsTransferDown,
   TbChartBar,
   TbCurrencyBaht,
@@ -21,7 +21,7 @@
   TbClockHour4,
 } from 'react-icons/tb';
 import { Link } from 'react-router-dom';
-import { ScrollToTop } from '../../../stock/components';
+import { ScrollToTop } from '@/components';
 
 type ReportItem = {
   title: string;

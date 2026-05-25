@@ -1,5 +1,5 @@
-﻿import type {
 import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
+import type {
 	PriceApiCreateIds,
 	PriceApiPayload,
 	PriceApiResponse,

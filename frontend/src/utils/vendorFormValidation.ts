@@ -26,7 +26,7 @@ export const validateVendorForm = (
   const trimmedTaxId = formData.tax_id.trim();
   const trimmedBranchNo = formData.branch_no.trim();
   const creditTermDays =
-    formData.credit_term_days === '' ? 0 : Number(formData.credit_term_days);
+    (formData.credit_term_days as any) === '' ? 0 : Number(formData.credit_term_days || 0);
 
   if (!trimmedVendorName) {
     errors.vendor_name = "กรุณาระบุชื่อเจ้าหนี้ / บริษัท";

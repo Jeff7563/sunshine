@@ -9,11 +9,15 @@ import {
 } from '../type';
 import { LookupModal, LookupField } from '../../../stock/components';
 
-import { Card, CardHeader, Field, UnitInput, Divider, 
-  inputCls, readonlyCls, primaryBtn, secondaryBtn, ghostBtn, tableActionBtn 
- } from '@/components';
+import { Card, CardHeader, Field, UnitInput, Divider } from '../../components/SalesUI';
 
 // ─── Table tokens (V4) ────────────────────────────────────────────────────────
+const inputCls = "w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 outline-none transition-all hover:border-orange-500 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10";
+const readonlyCls = "w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-500 outline-none";
+const primaryBtn = "flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-2.5 text-sm font-bold text-white transition-all hover:bg-orange-600 active:scale-95";
+const secondaryBtn = "flex items-center gap-2 rounded-xl border-2 border-orange-200 bg-orange-50 px-6 py-2.5 text-sm font-bold text-orange-600 transition-all hover:bg-orange-100 active:scale-95";
+const ghostBtn = "flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-6 py-2.5 text-sm font-bold text-gray-600 transition-all hover:bg-gray-50 active:scale-95";
+const tableActionBtn = "w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-bold text-gray-600 transition-all hover:border-orange-500 hover:text-orange-600 active:scale-95";
 const thCls =
   'py-3 px-5 text-left text-[11px] font-bold uppercase tracking-widest text-gray-400 border-b border-orange-100 bg-gray-50';
 const tdCls = 'py-2 px-5 text-sm text-gray-700 border-b border-gray-50';

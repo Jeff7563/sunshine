@@ -54,14 +54,14 @@ export const useRepairCost = () => {
     const vatAmount = partsWithId.reduce((sum, item) => sum + item.item_vat, 0);
 
     setItems(prev => prev.map(item => 
-      item.id !== id ? item : { 
+      item.id === id ? { 
         ...item, 
         ...data, 
         items: partsWithId,
         goods_value: goodsValue,
         vat_amount: vatAmount,
         net_total: goodsValue + vatAmount
-      }
+      } : item
     ));
   }, []);
 

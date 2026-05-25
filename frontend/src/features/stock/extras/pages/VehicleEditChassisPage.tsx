@@ -1,8 +1,9 @@
 import { useState, useRef } from 'react';
 import { TbReplace, TbCar, TbFolder, TbFileText, TbNotes, TbArrowDown } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import { StickyFormHeader, LookupModal, ScrollToTop, ContractPreviewModal } from '../../components';
-import { FormInput, SidebarSection  } from '@/components';
+import { StickyFormHeader, LookupModal, ScrollToTop } from '@/components';
+import { ContractPreviewModal, FormInput, SidebarSection } from '../../components';
+
 import { createAuditEntry } from '../../utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { VehicleEditChassisFormData } from '../types';
@@ -189,7 +190,7 @@ const VehicleEditChassisPage = () => {
                               <FormInput
                                  label="เลขตัวถังใหม่"
                                  value={formData.chassis_no_new}
-                                 onChange={e => setFormData(p => ({ ...p, chassis_no_new: e.target.value.toUpperCase() }))}
+                                 onChange={(e: any) => setFormData(p => ({ ...p, chassis_no_new: e.target.value.toUpperCase() }))}
                                  className={`font-bold ${
                                     vehicles.some(v => v.chassis_no === formData.chassis_no_new && v.chassis_no !== formData.chassis_no_old)
                                        ? 'border-2 border-red-500 bg-red-50 text-red-700 focus:border-red-600'
