@@ -1,0 +1,7 @@
+﻿// RegionAPI: Module exports
+// File: ctm\ctm_career\index.ts
+// Purpose: Re-export API, hooks, and types for convenient imports.
+
+export * from './types';
+export * from './api';
+export * from './hook';

@@ -27,7 +27,7 @@ const toCtmGradeRecord = (item: BackendCtmGrade): CtmGradeRecord => ({
 export const ctmGradeAPI = {
   listGrades: async (): Promise<CtmGradeRecord[]> => {
     const res = await requestJson<ApiResponse<BackendCtmGrade[]> | BackendCtmGrade[]>(
-      '/ctm/customer-grades',
+      '/api/ctm/customer-grades',
       { method: 'GET' },
       'Failed to fetch customer grades'
     );
@@ -36,7 +36,7 @@ export const ctmGradeAPI = {
 
   createGrade: async (payload: CtmGradeUpsertPayload): Promise<CtmGradeRecord> => {
     const res = await requestJson<ApiResponse<BackendCtmGrade> | BackendCtmGrade>(
-      '/ctm/customer-grades',
+      '/api/ctm/customer-grades',
       {
         method: 'POST',
         body: JSON.stringify(payload),
@@ -50,7 +50,7 @@ export const ctmGradeAPI = {
 
   updateGrade: async (id: number, payload: CtmGradeUpsertPayload): Promise<CtmGradeRecord> => {
     const res = await requestJson<ApiResponse<BackendCtmGrade> | BackendCtmGrade>(
-      `/ctm/customer-grades/${id}`,
+      `/api/ctm/customer-grades/${id}`,
       {
         method: 'PUT',
         body: JSON.stringify(payload),
@@ -64,7 +64,7 @@ export const ctmGradeAPI = {
 
   deleteGrade: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/ctm/customer-grades/${id}`,
+      `/api/ctm/customer-grades/${id}`,
       { method: 'DELETE' },
       'Failed to delete customer grade'
     );

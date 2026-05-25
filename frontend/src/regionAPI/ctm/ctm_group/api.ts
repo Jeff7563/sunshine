@@ -25,7 +25,7 @@ const toCtmGroupRecord = (item: BackendCtmGroup): CtmGroupRecord => ({
 export const ctmGroupAPI = {
   listGroups: async (): Promise<CtmGroupRecord[]> => {
     const res = await requestJson<ApiResponse<BackendCtmGroup[]> | BackendCtmGroup[]>(
-      '/ctm/customer-groups',
+      '/api/ctm/customer-groups',
       { method: 'GET' },
       'Failed to fetch customer groups'
     );
@@ -34,7 +34,7 @@ export const ctmGroupAPI = {
 
   createGroup: async (payload: CtmGroupUpsertPayload): Promise<CtmGroupRecord> => {
     const res = await requestJson<ApiResponse<BackendCtmGroup> | BackendCtmGroup>(
-      '/ctm/customer-groups',
+      '/api/ctm/customer-groups',
       {
         method: 'POST',
         body: JSON.stringify(payload),
@@ -48,7 +48,7 @@ export const ctmGroupAPI = {
 
   updateGroup: async (id: number, payload: CtmGroupUpsertPayload): Promise<CtmGroupRecord> => {
     const res = await requestJson<ApiResponse<BackendCtmGroup> | BackendCtmGroup>(
-      `/ctm/customer-groups/${id}`,
+      `/api/ctm/customer-groups/${id}`,
       {
         method: 'PUT',
         body: JSON.stringify(payload),
@@ -62,7 +62,7 @@ export const ctmGroupAPI = {
 
   deleteGroup: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/ctm/customer-groups/${id}`,
+      `/api/ctm/customer-groups/${id}`,
       { method: 'DELETE' },
       'Failed to delete customer group'
     );

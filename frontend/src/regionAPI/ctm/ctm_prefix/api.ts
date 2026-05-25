@@ -25,7 +25,7 @@ const toCtmPrefixRecord = (item: BackendCtmPrefix): CtmPrefixRecord => ({
 export const ctmPrefixAPI = {
   listPrefixes: async (): Promise<CtmPrefixRecord[]> => {
     const res = await requestJson<ApiResponse<BackendCtmPrefix[]> | BackendCtmPrefix[]>(
-      '/ctm/name-prefixes',
+      '/api/ctm/name-prefixes',
       { method: 'GET' },
       'Failed to fetch customer name prefixes'
     );
@@ -34,7 +34,7 @@ export const ctmPrefixAPI = {
 
   createPrefix: async (payload: CtmPrefixUpsertPayload): Promise<CtmPrefixRecord> => {
     const res = await requestJson<ApiResponse<BackendCtmPrefix> | BackendCtmPrefix>(
-      '/ctm/name-prefixes',
+      '/api/ctm/name-prefixes',
       {
         method: 'POST',
         body: JSON.stringify(payload),
@@ -48,7 +48,7 @@ export const ctmPrefixAPI = {
 
   updatePrefix: async (id: number, payload: CtmPrefixUpsertPayload): Promise<CtmPrefixRecord> => {
     const res = await requestJson<ApiResponse<BackendCtmPrefix> | BackendCtmPrefix>(
-      `/ctm/name-prefixes/${id}`,
+      `/api/ctm/name-prefixes/${id}`,
       {
         method: 'PUT',
         body: JSON.stringify(payload),
@@ -62,7 +62,7 @@ export const ctmPrefixAPI = {
 
   deletePrefix: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/ctm/name-prefixes/${id}`,
+      `/api/ctm/name-prefixes/${id}`,
       { method: 'DELETE' },
       'Failed to delete customer name prefix'
     );

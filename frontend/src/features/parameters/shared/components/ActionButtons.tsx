@@ -2,7 +2,7 @@ import { TbEdit, TbTrash } from 'react-icons/tb';
 
 interface ActionButtonsProps {
   onEdit: () => void;
-  onDelete: () => void;
+  onDelete?: () => void;
 }
 
 
@@ -15,13 +15,15 @@ const ActionButtons = ({ onEdit, onDelete }: ActionButtonsProps) => (
     >
       <TbEdit className="w-4 h-4" />
     </button>
-    <button
-      onClick={onDelete}
-      className="p-2 rounded-lg text-red-500 hover:bg-red-50 hover:text-red-600 transition-colors"
-      title="ลบ"
-    >
-      <TbTrash className="w-4 h-4" />
-    </button>
+    {onDelete && (
+      <button
+        onClick={onDelete}
+        className="p-2 rounded-lg text-red-500 hover:bg-red-50 hover:text-red-600 transition-colors"
+        title="ลบ"
+      >
+        <TbTrash className="w-4 h-4" />
+      </button>
+    )}
   </div>
 );
 

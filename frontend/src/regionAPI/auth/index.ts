@@ -64,6 +64,8 @@ const toAccount = (payload: BackendProfileResponse | null | undefined): Account 
     acc_id: payload.acc_id ?? null,
     ukh_id: payload.ukh_id ?? null,
     dep_id: payload.dep_id ?? null,
+    branch_id: payload.branch_id ?? undefined,
+    branch_name: payload.branch_name ?? undefined,
     acc_user: payload.acc_user ?? null,
     acc_fname: payload.acc_fname ?? null,
     acc_lname: payload.acc_lname ?? null,
@@ -71,7 +73,6 @@ const toAccount = (payload: BackendProfileResponse | null | undefined): Account 
     department: payload.department ?? null,
     department_key: payload.department_key ?? undefined,
     role_codes: Array.isArray(payload.role_codes) ? payload.role_codes : [],
-    modules: payload.modules,
   };
 };
 
@@ -217,6 +218,8 @@ const login = async (credentials: LoginCredentials): Promise<AuthSession> => {
         acc_user: loginResponse.user.username,
         acc_fname: loginResponse.user.first_name ?? null,
         acc_lname: loginResponse.user.last_name ?? null,
+        branch_id: loginResponse.user.branch_id ?? undefined,
+        branch_name: loginResponse.user.branch_name ?? undefined,
         role_codes: Array.isArray(loginResponse.role_codes) ? normalizeRoleCodes(loginResponse.role_codes) : [],
       };
     }

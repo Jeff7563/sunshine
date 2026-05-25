@@ -2,7 +2,7 @@ import { useState, useEffect, useContext, createContext } from 'react';
 import type { Account, LoginCredentials, UserModule } from '@/regionAPI/auth/types';
 import { authRegionAPI } from '@/regionAPI/auth';
 import { hasAdminRole } from '@/regionAPI/auth/roleCodes';
-import { useLocalStorage } from '../../../hooks/useLocalStorage';
+import { setAuthTokenResolver } from '@/regionAPI/shared';
 
 type PermissionAction = keyof UserModule['permissions'];
 
@@ -20,10 +20,24 @@ interface AuthContextType {
   isAdmin: () => boolean;
 }
 
+const isExpectedUnauthenticatedError = (error: unknown): boolean => {
+  if (!(error instanceof Error)) {
+    return false;
+  }
+
+  const message = error.message.toLowerCase();
+  return (
+    message.includes('unauthorized') ||
+    message.includes('missing authorization header') ||
+    message.includes('auth cookie') ||
+    message.includes('token revoked')
+  );
+};
+
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [token, setToken] = useLocalStorage<string | null>('token', null);
+  const [token, setToken] = useState<string | null>(null);
   const [account, setAccount] = useState<Account | null>(null);
   const [modules, setModules] = useState<UserModule[]>([]);
   const [roleCodes, setRoleCodes] = useState<string[]>([]);
@@ -40,16 +54,31 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     clearSessionState();
   };
 
-  // โหลด profile เมื่อมี token (รีเฟรชหน้า) — ไม่ยิง intranet; แผนกมาจาก JWT ใน response
   useEffect(() => {
+    setAuthTokenResolver(() => token);
+    return () => {
+      setAuthTokenResolver(null);
+    };
+  }, [token]);
+
+  useEffect(() => {
+    const handleClearAuth = () => {
+      clearAuthState();
+    };
+
+    window.addEventListener('auth:clear', handleClearAuth);
+    return () => {
+      window.removeEventListener('auth:clear', handleClearAuth);
+    };
+  }, []);
+
+  // โหลด profile/session ตอนเริ่มแอป และทุกครั้งที่ token เปลี่ยน
+  // รองรับทั้ง Bearer token และ HttpOnly cookie session
+  useEffect(() => {
+    let isMounted = true;
+
     const loadAccount = async () => {
       setLoading(true);
-
-      if (!token) {
-        clearSessionState();
-        setLoading(false);
-        return;
-      }
 
       try {
         const [account, session] = await Promise.all([
@@ -57,7 +86,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           authRegionAPI.getAccessibleSession(),
         ]);
 
-        if (account) {
+        if (!isMounted) return;
+
+        if (account?.acc_id) {
           setAccount(account);
           setModules(session.modules || []);
           setRoleCodes(session.roleCodes || []);
@@ -65,13 +96,23 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           clearAuthState();
         }
       } catch (error) {
-        console.error('Failed to load account:', error);
+        if (!isMounted) return;
+        if (!isExpectedUnauthenticatedError(error)) {
+          console.error('Failed to load account:', error);
+        }
         clearAuthState();
       }
-      setLoading(false);
+
+      if (isMounted) {
+        setLoading(false);
+      }
     };
 
     loadAccount();
+
+    return () => {
+      isMounted = false;
+    };
   }, [token]);
 
   const login = async (credentials: LoginCredentials) => {
@@ -134,7 +175,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     token,
     modules,
     roleCodes,
-    isAuthenticated: !!token,
+    isAuthenticated: !!account?.acc_id,
     loading,
     login,
     logout,

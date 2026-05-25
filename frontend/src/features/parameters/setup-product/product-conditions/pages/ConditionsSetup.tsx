@@ -1,4 +1,5 @@
 import { FaShieldHalved } from 'react-icons/fa6';
+import { useEffect } from 'react';
 import FormInput from '@/features/parameters/shared/components/FormInput';
 import FormSection from '@/features/parameters/shared/components/FormSection';
 import IsActive from '../../../shared/components/IsActive';
@@ -9,19 +10,26 @@ import SetupPageHeader from '../../shared/components/SetupPageHeader';
 import SetupAddButton from '../../shared/components/SetupAddButton';
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
+import { usePdProductCondition } from '@/regionAPI/pd';
 import type { ConditionItem, ConditionFormData } from '../types';
 import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+
+const INITIAL_CONDITION_FORM: ConditionFormData = {
+  cond_name: '',
+  is_active: true,
+};
 
 const ConditionsSetup = () => {
   const {
     editingId, showForm, setShowForm,
     searchTerm, setSearchTerm,
     formData, updateField,
+    setItems,
     pagination,
     handleSubmit, handleEdit, handleDelete, resetForm,
   } = useSetupCrud<ConditionItem, ConditionFormData>({
-    initialData: UI_CONDITIONS as any,
-    initialForm: INITIAL_CONDITION_FORM as any,
+    initialData: [],
+    initialForm: INITIAL_CONDITION_FORM,
     searchFields: ['cond_id', 'cond_name'],
     toFormData: (item) => ({
       cond_name: item.cond_name,
@@ -33,6 +41,19 @@ const ConditionsSetup = () => {
     deleteConfirmText: '???????????????????????????????????',
     entityLabel: '?????????',
   });
+
+  const { data: conditionRows } = usePdProductCondition();
+
+  useEffect(() => {
+    setItems(
+      conditionRows.map((row) => ({
+        id: row.id,
+        cond_id: row.id,
+        cond_name: row.name,
+        is_active: true,
+      }))
+    );
+  }, [conditionRows, setItems]);
 
   const columns: ColumnDefinition<ConditionItem>[] = [
     {

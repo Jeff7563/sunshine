@@ -1,4 +1,5 @@
 import { FaRulerCombined } from "react-icons/fa6";
+import { useEffect } from "react";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "../../../shared/components/IsActive";
@@ -9,8 +10,15 @@ import SetupAddButton from "../../shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
+import { usePdProductSize } from "@/regionAPI/pd";
 import type { SizeItem, SizeFormData } from "../types";
 import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+
+const INITIAL_SIZE_FORM: SizeFormData = {
+  size_cc: "",
+  remark: "",
+  is_active: true,
+};
 
 
 const SizeSetup = () => {
@@ -22,14 +30,15 @@ const SizeSetup = () => {
     setSearchTerm,
     formData,
     updateField,
+    setItems,
     pagination,
     handleSubmit,
     handleEdit,
     handleDelete,
     resetForm,
   } = useSetupCrud<SizeItem, SizeFormData>({
-    initialData: UI_SIZES as any,
-    initialForm: INITIAL_SIZE_FORM as any,
+    initialData: [],
+    initialForm: INITIAL_SIZE_FORM,
     idField: "size_id",
     searchFields: ["size_id", "size_cc", "remark"],
     toFormData: (item) => ({
@@ -48,6 +57,20 @@ const SizeSetup = () => {
     deleteConfirmText: "??????????????????????????????",
     entityLabel: "???????????????",
   });
+
+  const { data: sizeRows } = usePdProductSize();
+
+  useEffect(() => {
+    setItems(
+      sizeRows.map((row) => ({
+        id: row.id,
+        size_id: row.id,
+        size_cc: row.name,
+        remark: "",
+        is_active: true,
+      }))
+    );
+  }, [sizeRows, setItems]);
 
   const columns: ColumnDefinition<SizeItem>[] = [
     {
