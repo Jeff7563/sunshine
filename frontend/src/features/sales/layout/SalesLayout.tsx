@@ -3,11 +3,9 @@ import { Link, Outlet, useLocation } from 'react-router-dom';
 import {
   TbReceipt,
   TbHistory,
-  TbShoppingCart,
   TbChevronDown,
   TbChevronRight,
   TbFileReport,
-  TbStatusChange,
   TbArrowsShuffle,
   TbSettings,
 } from 'react-icons/tb';
@@ -102,7 +100,7 @@ const salesMenuItems: NavMenuItem[] = [
   label: 'เครื่องมืออื่น ๆ',
   icon: TbSettings,
   children: [
-    { path: '#', label: 'สร้าง Dawnpay กรณียกเลิกใบเสร็จ' },
+    { path: '/sales/tools/dawnpay', label: 'สร้าง Dawnpay กรณียกเลิกใบเสร็จ' },
     { path: '#', label: 'แก้ไขต้นทุนขายส่ง' },
     { path: '#', label: 'ปรับปรุง EFRATE' },
   

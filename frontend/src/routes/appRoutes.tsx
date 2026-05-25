@@ -6,7 +6,6 @@ import Login from '@/features/auth/components/Login';
 import { Dashboard } from '@/features/dashboard';
 import { MotorcycleList } from '@/features/motorcycles';
 import ParametersPage from '@/features/parameters/pages/ParametersPage';
-import { ParametersDynamicRouteFallback } from '@/features/parameters';
 import ProductSetup from '@/features/parameters/setup-product/product-type/pages/ProductSetup';
 import BrandSetup from '@/features/parameters/setup-product/product-brand/pages/BrandSetup';
 import ModelSetup from '@/features/parameters/setup-product/product-model/pages/ModelSetup';
@@ -160,6 +159,8 @@ import {
 } from '@/features/premiums/reports/PremiumReports';
 import PremiumReportsOverview from '@/features/premiums/reports/PremiumReportsOverview';
 import RBACWorkspace from '@/features/rbac/page';
+import { DawnpayPage } from '@/features/sales/sales-tools/dawnpay';
+import StandardPriceChange from '@/features/parameters/setup-product/product-standard-price/pages/StandardPriceChange';
 
 const AppRoutes = () => {
   return (
@@ -260,6 +261,7 @@ const AppRoutes = () => {
           <Route path="setup-finance/cashier" element={<Navigate to="/parameters/setup-finance/cashier/register" replace />} />
           <Route path="setup-finance/cashier/register" element={<CashierRegisterPage />} />
           <Route path="setup-organization/company-license" element={<CompanyLicensePage />} />
+          <Route path="setup-product/standard-price-change" element={<StandardPriceChange />} />
 
         </Route>
 
@@ -381,6 +383,7 @@ const AppRoutes = () => {
           <Route path="sales-report/sale-other/equipment-gift" element={<OtherEquipmentReport />} />
           <Route path="sales-report/sale-other/moved-out" element={<OtherLogoutReport />} />
           <Route path="sales-report/sale-other/status-report" element={<OtherStatusReport />} />
+          <Route path="tools/dawnpay" element={<DawnpayPage />} />
 
 
         </Route>
