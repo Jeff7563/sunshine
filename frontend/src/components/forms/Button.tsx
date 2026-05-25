@@ -1,3 +1,15 @@
+
+//// Reusable Button Component
+//// ใช้เป็นปุ่มกลางของระบบที่สามารถนำกลับมาใช้ซ้ำได้
+//// รองรับ:
+//// - หลายสี (primary, secondary, danger, success ฯลฯ)
+//// - หลายขนาด (sm, md, lg)
+//// - ใส่ icon ซ้าย/ขวา
+//// - ปุ่มเต็มความกว้าง (fullWidth)
+//// - disabled state
+//// - custom className เพิ่มเติม
+//// ใช้ React.forwardRef เพื่อรองรับการส่ง ref จาก component ภายนอก
+
 import React from 'react';
 import { IconType } from 'react-icons';
 

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { TbX, TbBuildingSkyscraper } from "react-icons/tb";
-import AddDataButton from "../../../shared/components/AddDataButton";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaBuilding } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -184,7 +184,7 @@ const DepartmentPage = () => {
         />
       </div>
       {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
     </>
   );
@@ -256,13 +256,13 @@ const DepartmentPage = () => {
           <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
             <button
               onClick={handleSubmit}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+              className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-orange-200/50"
             >
               {editingId !== null ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
             </button>
             <button
               onClick={resetForm}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+              className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all active:scale-95"
             >
               <TbX className="w-4 h-4" />
               ยกเลิก

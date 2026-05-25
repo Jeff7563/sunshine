@@ -5,7 +5,7 @@ import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "../../../shared/components/IsActive";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import { DashboardMainTable } from '@/components';
-import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import ActionButtons from "../../../shared/components/ActionButtons";
@@ -264,7 +264,7 @@ const BrandSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา รหัสยี่ห้อ, ชื่อยี่ห้อ, หมายเหตุ..."
             />
-            {!showForm && editingId === null && <AddDataButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
           </>
         }
         pagination={{

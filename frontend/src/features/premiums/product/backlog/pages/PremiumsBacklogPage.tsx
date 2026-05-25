@@ -1,6 +1,6 @@
 /**
  * หน้า "บันทึกจ่ายค้างของแถม" (Backlog Gift Distribution Page) - V4 Standard (Split View)
- * ไฟล์นี้เป็นไฟล์หลักที่ควบคุมการเปลี่ยนหน้าจอระหว่าง รายการประวัติ (Summary) และ ฟอร์มบันทึก (Entry)
+ * ไฟล์นี้เป็นไฟล์หลักที่ควบคุมการเปลี่ยนหน้าจอระหว่างรายการ รายการประวัติ (Summary) และ ฟอร์มบันทึก (Entry)
  */
 import React, { useState, useEffect } from 'react';
 import Swal from 'sweetalert2';

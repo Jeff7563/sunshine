@@ -19,7 +19,8 @@ interface ReceiveDocument {
 }
 
 const RetroactiveTaxInvoicePage = () => {
-  useAuth();
+  const { account } = useAuth();
+  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
   const { items } = useStockReceive();
   const [searchType, setSearchType] = useState<'receive_id' | 'chassis_no'>('receive_id');
   const [searchValue, setSearchValue] = useState('');
@@ -230,6 +231,7 @@ const RetroactiveTaxInvoicePage = () => {
                  onToggleSelect={toggleSelect}
                  onToggleSelectAll={toggleSelectAll}
                  onUpdateField={updateVehicleField}
+                 onSave={handleSave}
                  allSelected={allSelected}
                />
             </div>

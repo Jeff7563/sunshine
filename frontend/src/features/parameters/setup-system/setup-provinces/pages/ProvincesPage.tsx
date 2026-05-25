@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { TbX, TbMap2 } from "react-icons/tb";
-import AddDataButton from "../../../shared/components/AddDataButton";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaMapLocation } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 import { LookupInput } from '@/components';
@@ -227,7 +227,7 @@ const ProvincesPage = () => {
   const headerActions = (
     <>
       {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
       <div className="w-80">
         <SearchFilter

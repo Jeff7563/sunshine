@@ -13,7 +13,9 @@ import { DashboardMainTable } from '@/components';
 import type { ColumnDefinition  } from '@/components';
 import IsActive from "@/features/parameters/shared/components/IsActive";
 import ActionButtons from "../../../shared/components/ActionButtons";
-import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
+import SetupAddButton from "../../../shared/components/SetupAddButton";
+import { validateForm, insuranceCompanySchema } from "@/utils/validation";
+
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
@@ -27,10 +29,10 @@ const defaultFormData: InsuranceCompanyFormData = {
   insurverse_tax_id: "",
   insurverse_organization_type: "head-office",
   insurverse_branch_no: "00000",
-  insurverse_commission_insurance_pct: 0,
-  insurverse_commission_compulsory_pct: 0,
-  insurverse_commission_insurance_sales_pct: 0,
-  insurverse_commission_compulsory_sales_pct: 0,
+  insurverse_commission_insurance_pct: '',
+  insurverse_commission_compulsory_pct: '',
+  insurverse_commission_insurance_sales_pct: '',
+  insurverse_commission_compulsory_sales_pct: '',
   insurverse_remark: "",
   insurverse_is_active: true,
 };
@@ -149,13 +151,14 @@ const InsuranceSetup = () => {
   ];
 
   const handleSubmit = async () => {
-    if (
-      !formData.insurverse_company_code ||
-      !formData.insurverse_company_name
-    ) {
+    const errors = validateForm(insuranceCompanySchema, formData);
+    if (Object.keys(errors).length > 0) {
+      const firstError = Object.values(errors).find(
+        (err) => typeof err === "string",
+      );
       await Alert.warning(
         "ข้อมูลไม่ครบถ้วน",
-        "กรุณากรอกข้อมูลที่จำเป็นทั้งหมด",
+        (firstError as string) || "กรุณาตรวจสอบข้อมูลที่กรอก",
       );
       return;
     }
@@ -219,7 +222,7 @@ const InsuranceSetup = () => {
         />
       </div>
       {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
     </>
   );
@@ -274,6 +277,8 @@ const InsuranceSetup = () => {
                 })
               }
             />
+          </div>
+          <div className="lg:col-span-2 lg:col-start-1">
             <FormInput
               label="ที่อยู่ 2"
               placeholder="ที่อยู่ 2"
@@ -295,6 +300,21 @@ const InsuranceSetup = () => {
                   insurverse_phone_number1: String(value),
                 })
               }
+              allowDigitsOnly
+              maxLength={10}
+            />
+            <FormInput
+              label="เบอร์โทร 2"
+              placeholder="เบอร์โทรศัพท์สำรอง"
+              value={formData.insurverse_phone_number2}
+              onChange={(value) =>
+                setFormData({
+                  ...formData,
+                  insurverse_phone_number2: String(value),
+                })
+              }
+              allowDigitsOnly
+              maxLength={10}
             />
             <FormInput
               label="เลขประจำตัวภาษี"
@@ -303,6 +323,8 @@ const InsuranceSetup = () => {
               onChange={(value) =>
                 setFormData({ ...formData, insurverse_tax_id: String(value) })
               }
+              allowDigitsOnly
+              maxLength={13}
             />
             <FormInput
               label="คอมมิชชันประกันภัยสมัครใจ %"
@@ -390,13 +412,13 @@ const InsuranceSetup = () => {
             </button>
             <button
               onClick={resetForm}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+              className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all active:scale-95"
             >
               <TbX className="w-4 h-4" />
               ยกเลิก
             </button>
           </div>
-        </FormSection>
+      </FormSection>
       )}
 
       <DashboardMainTable

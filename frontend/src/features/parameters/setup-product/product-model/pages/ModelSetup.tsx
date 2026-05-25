@@ -6,7 +6,7 @@ import IsActive from '../../../shared/components/IsActive';
 import { DashboardMainTable } from '@/components';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
-import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import SearchFilter from '../../../shared/components/SearchFilter';
@@ -232,7 +232,7 @@ const ModelSetup = () => {
         headerActions={
           <>
             <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหา model_id, model_name, brand_id..." />
-            {!showForm && editingId === null && <AddDataButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
           </>
         }
         pagination={{

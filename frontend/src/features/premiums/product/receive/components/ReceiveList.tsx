@@ -6,7 +6,7 @@ import React from 'react';
 import { 
     TbTruckDelivery, TbPlus, TbDownload, TbFileText, TbEdit, TbX 
 } from 'react-icons/tb';
-import { PageHeader, DashboardMainTable, ScrollToTop, SearchBar } from '@/features/stock/components';
+import { PageHeader, DashboardMainTable, ScrollToTop, SearchBar } from '@/features/premiums/components';
 
 interface ReceiveListProps {
     records: any[];

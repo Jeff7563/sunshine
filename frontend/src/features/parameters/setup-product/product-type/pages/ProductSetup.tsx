@@ -1,16 +1,17 @@
 import { FaPencil } from 'react-icons/fa6';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import FormSection from '../../../../parameters/shared/components/FormSection';
 import FormInput from '../../../shared/components/FormInput';
 import IsActive from '../../../shared/components/IsActive';
 import { DashboardMainTable } from '@/components';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
-import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import type { ProductTypeItem, ProductTypeFormData } from '../types';
-import { typeApi } from '../services/type-api/typeApi';
+import { usePdProductType } from '@/regionAPI/pd/pd_product_type/hook';
+import type { PdProductTypeUpsertPayload } from '@/regionAPI/pd/pd_product_type/types';
 import type { ColumnDefinition } from '@/components';
 import { Alert } from '@/utils/sweetalert';
 import { usePagination } from '@/shared';
@@ -22,10 +23,30 @@ const INITIAL_PRODUCT_TYPE_FORM: ProductTypeFormData = {
   is_active: true,
 };
 
+const toProductTypeItem = (row: { category_id: number; category_name: string; remark?: string; is_active: boolean }): ProductTypeItem => ({
+  id: row.category_id,
+  category_id: row.category_id,
+  category_name: row.category_name,
+  remark: row.remark,
+  is_active: row.is_active,
+});
+
+const toApiPayload = (form: ProductTypeFormData): PdProductTypeUpsertPayload => ({
+  name: form.category_name,
+  remark: form.remark,
+  is_active: form.is_active,
+});
+
 const ProductSetup = () => {
-  const [items, setItems] = useState<ProductTypeItem[]>([]);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
+  const {
+    data: typeRows,
+    loading,
+    error,
+    createProductType,
+    updateProductType,
+    deleteProductType,
+  } = usePdProductType();
+  const items = typeRows.map(toProductTypeItem);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -43,26 +64,6 @@ const ProductSetup = () => {
     resetDeps: [searchTerm],
   });
 
-  // Fetch data on mount
-  useEffect(() => {
-    const fetchData = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const data = await typeApi.getAll();
-        setItems(data);
-      } catch (err) {
-        console.error('Error fetching product types:', err);
-        setError('ไม่สามารถดึงข้อมูลประเภทสินค้าได้');
-        Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถดึงข้อมูลประเภทสินค้าได้');
-      } finally {
-        setLoading(false);
-      }
-    };
-
-    fetchData();
-  }, []);
-
   const handleSubmit = async () => {
     if (!formData.category_name) {
       Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกชื่อประเภทสินค้า');
@@ -71,14 +72,10 @@ const ProductSetup = () => {
 
     try {
       if (editingId !== null) {
-        const updatedItem = await typeApi.update(editingId, formData);
-        setItems((prev) =>
-          prev.map((item) => (item.category_id === editingId ? updatedItem : item))
-        );
+        await updateProductType(editingId, toApiPayload(formData));
         Alert.success('อัพเดตสำเร็จ', 'ประเภทสินค้าถูกอัพเดตเรียบร้อยแล้ว');
       } else {
-        const newItem = await typeApi.create(formData);
-        setItems((prev) => [...prev, newItem]);
+        await createProductType(toApiPayload(formData));
         Alert.success('บันทึกสำเร็จ', 'ประเภทสินค้าถูกบันทึกเรียบร้อยแล้ว');
       }
       resetForm();
@@ -103,8 +100,7 @@ const ProductSetup = () => {
     Alert.confirmDelete('คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?', 'ยืนยันการลบ').then(async (result) => {
       if (result.isConfirmed) {
         try {
-          await typeApi.delete(id);
-          setItems((prev) => prev.filter((item) => item.category_id !== id));
+          await deleteProductType(id);
           Alert.success('ลบสำเร็จ', 'ประเภทสินค้าถูกลบเรียบร้อยแล้ว');
         } catch (err) {
           console.error('Error deleting product type:', err);
@@ -227,7 +223,7 @@ const ProductSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหารหัส, ชื่อประเภท, หมายเหตุ..."
             />
-            {!showForm && editingId === null && <AddDataButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
           </>
         }
         pagination={{

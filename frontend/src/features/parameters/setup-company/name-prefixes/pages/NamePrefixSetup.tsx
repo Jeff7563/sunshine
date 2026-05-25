@@ -13,7 +13,7 @@ import { DashboardMainTable } from '@/components';
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "../../../shared/components/ActionButtons";
 import { useCtmPrefix } from "@/regionAPI";
-import AddDataButton from "../../../shared/components/AddDataButton";
+import SetupAddButton from "../../../shared/components/SetupAddButton";
 
 const INITIAL_NAME_PREFIX_FORM = { code: "", name: "", remark: "", is_active: true };
 
@@ -56,7 +56,10 @@ const NamePrefixSetup = () => {
   const paginatedItems = useMemo(() => {
     const startIndex = (currentPage - 1) * pageSize;
     const endIndex = startIndex + pageSize;
-    return filteredItems.slice(startIndex, endIndex);
+    return filteredItems.slice(startIndex, endIndex).map((item) => ({
+      ...item,
+      remark: item.remark ?? null,
+    })) as NamePrefix[];
   }, [filteredItems, currentPage, pageSize]);
 
   const columns: ColumnDefinition<NamePrefix>[] = [
@@ -165,7 +168,7 @@ const NamePrefixSetup = () => {
         />
       </div>
       {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
     </>
   );
@@ -222,13 +225,13 @@ const NamePrefixSetup = () => {
             </button>
             <button
               onClick={resetForm}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+              className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all active:scale-95"
             >
               <TbX className="w-4 h-4" />
               ยกเลิก
             </button>
           </div>
-        </FormSection>
+      </FormSection>
       )}
 
       <DashboardMainTable<NamePrefix>

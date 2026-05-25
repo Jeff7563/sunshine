@@ -10,7 +10,9 @@ const INITIAL_MOVEMENT_FILTERS = { dateFrom: '', dateTo: '', branch: 'all', cate
 const MOVEMENT_DATA_UI_ONLY: any[] = [];
 import MovementReportHeader from './components/MovementReportHeader';
 import MovementReportFilters from './components/MovementReportFilters';
-import MovementReportTable from './components/MovementReportTable';
+import MovementReportTable from './components/MovementReportTable';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 const MovementReport = () => {
     // --- State สำหรับเก็บค่าตัวกรองข้อมูล (Filter States) ---
@@ -41,7 +43,7 @@ const MovementReport = () => {
                             <TbTable size={48} />
                         </div>
                         <h3 className="text-2xl font-bold text-gray-800">พร้อมประมวลผลข้อมูล</h3>
-                        <p className="text-sm text-gray-400 font-semibold leading-relaxed">กรุณาตรวจสอบเงื่อนไขข้างต้นให้ถูกต้อง จากนั้นกดปุ่ม "ประมวลผล" เพื่อดูประวัติการเคลื่อนไหวของสินค้า</p>
+                        <BodyText className="text-sm text-gray-400 font-semibold leading-relaxed">กรุณาตรวจสอบเงื่อนไขข้างต้นให้ถูกต้อง จากนั้นกดปุ่ม "ประมวลผล" เพื่อดูประวัติการเคลื่อนไหวของสินค้า</BodyText>
                     </div>
                 </div>
             )}

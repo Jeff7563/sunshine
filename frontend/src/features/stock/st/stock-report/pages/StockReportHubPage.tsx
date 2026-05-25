@@ -7,6 +7,7 @@ import {
   TbHistory, 
   TbTableExport, 
   TbChartBar,
+  TbSearch,
   TbClockHour4,
   TbClipboardText
 } from 'react-icons/tb';

@@ -5,8 +5,8 @@ import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbFilter, TbUser, TbTableExport, TbFolder } from 'react-icons/tb';
 import { useStockReceive } from '../../../pd/stock-receive/hooks/useStockReceive';
-import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useSetupProduct } from '@/features/parameters/setup-product';
+import { useStockBranch } from '@/features/stock/stock-branch/hooks/useStockBranch';
+import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 
 
@@ -24,11 +24,11 @@ const ReportInventoryExcelPage = () => {
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
   const { items } = useStockReceive();
-  const { items: branches } = useSetupBranch();
-  const { brands, models, colors } = useSetupProduct();
+  const { items: branches } = useStockBranch();
+  const { brands, models, colors } = useMotorcycleCategories();
   const auth = useAuth();
   const account = auth?.account as Account | null;
-  const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
+  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
 
   const [filters, setFilters] = useState({
     storage_status: '', storage_status_name: '',

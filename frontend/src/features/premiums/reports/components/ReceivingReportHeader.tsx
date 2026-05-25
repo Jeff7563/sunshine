@@ -4,7 +4,9 @@
  */
 import React from 'react';
 import { TbReceipt, TbLock, TbScreenShare } from 'react-icons/tb';
-import { FaFileExcel, FaFilePdf } from 'react-icons/fa';
+import { FaFileExcel, FaFilePdf } from 'react-icons/fa';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface ReceivingReportHeaderProps {
     onProcess: () => void;
@@ -19,8 +21,8 @@ const ReceivingReportHeader: React.FC<ReceivingReportHeaderProps> = ({ onProcess
                         <TbReceipt size={36} />
                     </div>
                     <div>
-                        <h2 className="text-2xl font-bold text-gray-800">รายงานการรับสินค้า</h2>
-                        <p className="mt-1 text-sm font-semibold text-gray-400">Goods Receiving Analysis</p>
+                        <SectionTitle className="text-2xl font-bold text-gray-800">รายงานการรับสินค้า</SectionTitle>
+                        <BodyText className="mt-1 text-sm font-semibold text-gray-400">Goods Receiving Analysis</BodyText>
                     </div>
                 </div>
                 
@@ -30,8 +32,8 @@ const ReceivingReportHeader: React.FC<ReceivingReportHeaderProps> = ({ onProcess
                             <TbLock size={20} />
                         </div>
                         <div>
-                            <p className="text-sm font-semibold text-emerald-500">สิทธิ์การเข้าถึง</p>
-                            <p className="text-base font-semibold text-emerald-700 mt-0.5">ผู้จัดการ / แอดมิน</p>
+                            <BodyText className="text-sm font-semibold text-emerald-500">สิทธิ์การเข้าถึง</BodyText>
+                            <BodyText className="text-base font-semibold text-emerald-700 mt-0.5">ผู้จัดการ / แอดมิน</BodyText>
                         </div>
                     </div>
 

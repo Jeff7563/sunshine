@@ -1,13 +1,16 @@
-import { useState } from 'react';
-import { TbFolder } from 'react-icons/tb';
-import LookupModal, { type LookupColumn } from './LookupModal';
+//// Lookup Input Component
+//// ใช้สำหรับค้นหาและเลือกข้อมูลผ่าน Lookup Modal
+//// โดยมี input field สำหรับแสดงค่าที่เลือก และปุ่มเปิด popup ค้นหาข้อมูล
+
+import { useState } from "react";
+import { TbFolder } from "react-icons/tb";
+import LookupModal, { type LookupColumn } from "./LookupModal";
 
 interface LookupInputProps<T extends object> {
   label: string;
   placeholder: string;
   value: string;
-  displayValue?: string;
-  displayKey?: string;
+  displayValue: string;
   onChange: (value: string) => void;
   onSelect: (item: T) => void;
   lookupColumns: LookupColumn[];
@@ -20,12 +23,11 @@ interface LookupInputProps<T extends object> {
   selectOnRowClick?: boolean;
 }
 
-const LookupInput = <T extends object,>({
+const LookupInput = <T extends object>({
   label,
   placeholder,
   value,
   displayValue,
-  displayKey,
   onChange,
   onSelect,
   lookupColumns,
@@ -42,12 +44,10 @@ const LookupInput = <T extends object,>({
     onSelect(item);
     if (displayKey) {
       const displaySource = item as Record<string, unknown>;
-      setInternalDisplayValue(String(displaySource[displayKey] ?? ''));
+      setInternalDisplayValue(String(displaySource[displayKey] ?? ""));
     }
     setShowModal(false);
   };
-
-  const inputDisplayValue = displayValue ?? internalDisplayValue ?? value;
 
   return (
     <div>
@@ -59,7 +59,7 @@ const LookupInput = <T extends object,>({
         <input
           type="text"
           placeholder={placeholder}
-          value={inputDisplayValue}
+          value={displayValue || value}
           onChange={(e) => onChange(e.target.value)}
           className="flex-grow pl-4 py-2.5 rounded-l-xl border border-gray-200 border-r-0 text-sm focus:ring-0 focus:border-gray-300 outline-none transition-all"
         />

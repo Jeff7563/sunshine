@@ -38,5 +38,3 @@ export const stockInquiryApi = {
     return mapFromBackend(row);
   },
 };
-
-export default stockInquiryApi;

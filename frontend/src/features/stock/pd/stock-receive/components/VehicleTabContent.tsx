@@ -72,7 +72,6 @@ const VehicleTabContent = ({
           onEditVehicle={isReadOnly ? () => { } : onEditVehicle}
           onDeleteVehicle={isReadOnly ? () => { } : onDeleteVehicle}
           isReadOnly={isReadOnly}
-          defaultCondition={receiveCondition}
         />
       </div>
     </div>

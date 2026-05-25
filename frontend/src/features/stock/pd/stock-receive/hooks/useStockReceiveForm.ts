@@ -24,7 +24,7 @@ const emptyReceiveForm: StockReceiveFormData = {
   source_from: '',
   status: 'pending', remark: '',
   created_by: 'ผู้ดูแลระบบ',
-  created_date: new Date().toISOString(),
+  created_date: new Date().toISOString().split('T')[0],
 };
 
 const emptyVehicleForm: ReceiveVehicleFormData = {
@@ -63,8 +63,6 @@ export const useStockReceiveForm = () => {
     ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'ไม่ระบุ'
     : 'ไม่ระบุ';
 
-  const { generateDocumentNumber } = useDocumentGenerator();
-
   // === State ===
   const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState<'receive' | 'vehicles'>('receive');
@@ -88,8 +86,6 @@ export const useStockReceiveForm = () => {
     model: false,
     color: false,
     storage: false,
-    vehicle: false,
-    import: false,
   });
 
   const setModalOpen = (key: keyof typeof modals, isOpen: boolean) => {
@@ -118,19 +114,21 @@ export const useStockReceiveForm = () => {
     }
   }, [isFormOpen, refreshMasterVehicles]);
 
-  // Logic: Auto Generate Receive ID if empty or branch changes
+  // Logic: Auto Generate Receive ID if empty
   useEffect(() => {
-    if (isFormOpen && !editingId) {
-      const branchInfo = branches.find(b => b.id === formData.branch_id);
-      const branchCode = branchInfo?.branch_code || 'B01';
-      const newId = generateDocumentNumber('SR', branchCode);
+    if (isFormOpen && !editingId && !formData.receive_id) {
+      const now = new Date();
+      const dd = String(now.getDate()).padStart(2, '0');
+      const mm = String(now.getMonth() + 1).padStart(2, '0');
+      const yyyy = String(now.getFullYear());
+      const prefix = `REC-${dd}${mm}${yyyy}-`;
       
       // Update only if it's empty or the branch/month changed (ensures running number can update)
       if (!formData.receive_id?.startsWith(newId.substring(0, newId.length - 5))) {
         setFormData(prev => ({ ...prev, receive_id: newId }));
       }
     }
-  }, [isFormOpen, editingId, formData.branch_id, branches, generateDocumentNumber]);
+  }, [isFormOpen, editingId, formData.receive_id, items]);
 
   // === Effects ===
   useEffect(() => {
@@ -349,13 +347,13 @@ export const useStockReceiveForm = () => {
 
     // กฎเดิม: ถ้าไม่ใช่พร้อมขาย ให้ดูที่เกรดขาออก
     if (vehicleForm.current_status && vehicleForm.current_status !== '') {
-      if (vehicleForm.stock_status !== 'พร้อมขาย') {
-        setVehicleForm(prev => ({ ...prev, stock_status: 'พร้อมขาย' }));
+      if (vehicleForm.stock_status !== 'Ready for Sale') {
+        setVehicleForm(prev => ({ ...prev, stock_status: 'Ready for Sale' }));
       }
     } else if (vehicleForm.stock_status !== 'In Stock') {
       setVehicleForm(prev => ({ ...prev, stock_status: 'In Stock' }));
     }
-  }, [vehicleForm.current_status, formData.source_from]);
+  }, [vehicleForm.current_status]);
 
   // === Handlers ===
   const validateForm = () => {
@@ -389,11 +387,10 @@ export const useStockReceiveForm = () => {
   };
 
   const resetForm = () => {
-    const now = new Date().toISOString();
-    setFormData({ ...emptyReceiveForm, created_by: userName, created_date: now });
+    setFormData({ ...emptyReceiveForm, created_by: userName });
     setOriginalData(null);
     setVehicleList([]);
-    setVehicleForm({ ...emptyVehicleForm, created_by: userName, created_date: now });
+    setVehicleForm({ ...emptyVehicleForm, created_by: userName });
     setEditingId(null);
     setEditingVehicleId(null);
     setReceiveErrors({});
@@ -838,7 +835,7 @@ export const useStockReceiveForm = () => {
         ...v,
         receive_id: formData.receive_id,
         receive_date: formData.receive_date,
-        branch_name: branches.find((b: BranchItem) => b.branch_id === formData.branch_id)?.branch_name || '',
+        branch_name: branches.find(b => b.id === formData.branch_id)?.branch_name || '',
         condition: formData.condition || 'รถใหม่',
       }));
       exportToExcel(dataToExport, `stock_receive_${formData.receive_id || 'new'}.xlsx`);

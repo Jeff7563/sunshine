@@ -1,4 +1,4 @@
-import { FaListUl, FaPencil, FaTrash } from 'react-icons/fa6';
+﻿import { FaListUl, FaPencil, FaTrash } from 'react-icons/fa6';
 import { Pagination } from '@/features/stock/components';
 import { formatDate } from '@/features/stock/utils/formatDate';
 import { Alert } from '@/utils/sweetalert';
@@ -10,6 +10,7 @@ interface ReceiveMainTableProps {
   selectedReceiveId: number | null;
   setSelectedReceiveId: (id: number | null) => void;
   onEdit: (item: StockReceiveItem) => void;
+  onDelete: (id: number) => void;
   onCancelRequest: (id: number, reason: string) => void;
   statusBadge: (status: string) => React.ReactNode;
   branches: { id: number; branch_name: string }[];
@@ -27,6 +28,7 @@ const ReceiveMainTable = ({
   selectedReceiveId,
   setSelectedReceiveId,
   onEdit,
+  onDelete,
   onCancelRequest,
   statusBadge,
   branches,
@@ -39,21 +41,21 @@ const ReceiveMainTable = ({
 }: ReceiveMainTableProps) => {
   const handleCancelClick = (item: StockReceiveItem) => {
     Alert.fire({
-      title: 'ระบุเหตุผลการยกเลิกใบรับรถ',
+      title: 'เธฃเธฐเธเธธเน€เธซเธ•เธธเธเธฅเธเธฒเธฃเธขเธเน€เธฅเธดเธเนเธเธฃเธฑเธเธฃเธ–',
       input: 'text',
-      inputPlaceholder: 'กรอกเหตุผลที่ต้องการยกเลิก...',
+      inputPlaceholder: 'เธเธฃเธญเธเน€เธซเธ•เธธเธเธฅเธ—เธตเนเธ•เนเธญเธเธเธฒเธฃเธขเธเน€เธฅเธดเธ...',
       showCancelButton: true,
-      confirmButtonText: 'ยืนยันยกเลิก',
-      cancelButtonText: 'ปิด',
+      confirmButtonText: 'เธขเธทเธเธขเธฑเธเธขเธเน€เธฅเธดเธ',
+      cancelButtonText: 'เธเธดเธ”',
       confirmButtonColor: '#ef4444',
       inputValidator: (value) => {
-        if (!value) return 'กรุณาระบุเหตุผลการยกเลิก';
+        if (!value) return 'เธเธฃเธธเธ“เธฒเธฃเธฐเธเธธเน€เธซเธ•เธธเธเธฅเธเธฒเธฃเธขเธเน€เธฅเธดเธ';
         return null;
       }
     }).then((result) => {
       if (result.isConfirmed) {
         onCancelRequest(item.id, result.value);
-        Alert.success('ยกเลิกใบรับรถเรียบร้อยแล้ว');
+        Alert.success('เธขเธเน€เธฅเธดเธเนเธเธฃเธฑเธเธฃเธ–เน€เธฃเธตเธขเธเธฃเนเธญเธขเนเธฅเนเธง');
       }
     });
   };
@@ -61,29 +63,29 @@ const ReceiveMainTable = ({
     <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
       <div className="p-6 border-b border-gray-50 flex items-center justify-between">
         <h3 className="font-semibold flex items-center gap-2 text-gray-700">
-          <FaListUl className="text-accent-500 w-4 h-4" />รายการใบรับรถเข้า
+          <FaListUl className="text-accent-500 w-4 h-4" />เธฃเธฒเธขเธเธฒเธฃเนเธเธฃเธฑเธเธฃเธ–เน€เธเนเธฒ
         </h3>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-left">
           <thead className="bg-gray-50 text-gray-500 text-xs uppercase tracking-wider">
             <tr>
-              <th className="px-6 py-4 font-semibold">เลขที่รับ / ใบกำกับ</th>
-              <th className="px-6 py-4 font-semibold">วันที่รับ</th>
-              <th className="px-6 py-4 font-semibold">สาขา</th>
-              <th className="px-6 py-4 font-semibold">เจ้าหนี้</th>
-              <th className="px-6 py-4 font-semibold">เลขที่ใบส่ง</th>
-              <th className="px-6 py-4 font-semibold">คลัง</th>
-              <th className="px-6 py-4 font-semibold text-center">จำนวนคัน</th>
-              <th className="px-6 py-4 font-semibold text-center">สถานะ</th>
-              <th className="px-6 py-4 font-semibold text-right">เครื่องมือ</th>
+              <th className="px-6 py-4 font-semibold">เน€เธฅเธเธ—เธตเนเธฃเธฑเธ / เนเธเธเธณเธเธฑเธ</th>
+              <th className="px-6 py-4 font-semibold">เธงเธฑเธเธ—เธตเนเธฃเธฑเธ</th>
+              <th className="px-6 py-4 font-semibold">เธชเธฒเธเธฒ</th>
+              <th className="px-6 py-4 font-semibold">เน€เธเนเธฒเธซเธเธตเน</th>
+              <th className="px-6 py-4 font-semibold">เน€เธฅเธเธ—เธตเนเนเธเธชเนเธ</th>
+              <th className="px-6 py-4 font-semibold">เธเธฅเธฑเธ</th>
+              <th className="px-6 py-4 font-semibold text-center">เธเธณเธเธงเธเธเธฑเธ</th>
+              <th className="px-6 py-4 font-semibold text-center">เธชเธ–เธฒเธเธฐ</th>
+              <th className="px-6 py-4 font-semibold text-right">เน€เธเธฃเธทเนเธญเธเธกเธทเธญ</th>
             </tr>
           </thead>
           <tbody className="divide-y divide-gray-100 text-sm">
             {filteredItems.length === 0 ? (
               <tr>
                 <td colSpan={9} className="px-6 py-8 text-center text-gray-400">
-                  ไม่พบข้อมูล
+                  เนเธกเนเธเธเธเนเธญเธกเธนเธฅ
                 </td>
               </tr>
             ) : (
@@ -98,9 +100,9 @@ const ReceiveMainTable = ({
                     onClick={() => setSelectedReceiveId(item.id)}
                     className={`group transition-all cursor-pointer ${
                       selectedReceiveId === item.id ? 'bg-accent-50' : 'bg-white hover:bg-gray-50'
-                    } ${isCancelled ? 'border-l-[6px] border-red-500 opacity-60 bg-red-50/10 grayscale-[0.2]' : ''}`}
+                    } ${isCancelled ? 'opacity-60' : ''}`}
                   >
-                    <td className="px-6 py-4">
+                    <td className={`px-6 py-4 ${isCancelled ? 'border-l-4 border-red-400' : 'border-l-4 border-transparent'}`}>
                       <div className="flex flex-col">
                         <span className="font-semibold text-gray-800">{item.receive_id}</span>
                         <div className="flex gap-1.5 mt-1">
@@ -108,11 +110,11 @@ const ReceiveMainTable = ({
                             {item.condition}
                           </span>
                           <span className="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded-lg text-[10px] font-bold border border-indigo-100 uppercase tracking-tight">
-                            {item.source_from || 'พร้อมขาย'}
+                            {item.source_from || 'เธเธฃเนเธญเธกเธเธฒเธข'}
                           </span>
                         </div>
                       </div>
-                      <div className="text-[10px] text-gray-400 mt-1">โดย: {item.created_by || 'system'}</div>
+                      <div className="text-[10px] text-gray-400 mt-1">เนเธ”เธข: {item.created_by || 'system'}</div>
                       {item.invoice_no && (
                         <div className="flex items-center gap-1 mt-1 text-[10px] font-semibold text-blue-600 bg-blue-50 px-1.5 py-0.5 rounded w-fit border border-blue-100">
                           INV: {item.invoice_no}
@@ -120,7 +122,7 @@ const ReceiveMainTable = ({
                       )}
                       {item.cancel_reason && (
                         <div className="mt-1 text-[10px] text-red-500 font-semibold bg-red-50 px-1.5 py-0.5 rounded border border-red-100 inline-block">
-                          ยกเลิก: {item.cancel_reason} ({item.cancelled_by})
+                          เธขเธเน€เธฅเธดเธ: {item.cancel_reason} ({item.cancelled_by})
                         </div>
                       )}
                     </td>
@@ -136,7 +138,7 @@ const ReceiveMainTable = ({
                     <td className="px-6 py-4 text-gray-600">{warehouseName}</td>
                     <td className="px-6 py-4 text-center">
                       <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full text-xs font-semibold">
-                        {item.vehicles.length} คัน
+                        {item.vehicles.length} เธเธฑเธ
                       </span>
                     </td>
                     <td className="px-6 py-4 text-center">
@@ -154,7 +156,7 @@ const ReceiveMainTable = ({
                                 onEdit(item);
                               }}
                               className="w-8 h-8 rounded-lg flex items-center justify-center bg-blue-50 text-blue-600 hover:bg-blue-100"
-                              title="แก้ไข"
+                              title="เนเธเนเนเธ"
                             >
                               <FaPencil className="w-3 h-3" />
                             </button>
@@ -164,7 +166,7 @@ const ReceiveMainTable = ({
                                 handleCancelClick(item);
                               }}
                               className="w-8 h-8 rounded-lg flex items-center justify-center bg-red-50 text-red-600 hover:bg-red-100"
-                              title="ยกเลิกใบรับรถ"
+                              title="เธขเธเน€เธฅเธดเธเนเธเธฃเธฑเธเธฃเธ–"
                             >
                               <FaTrash className="w-3 h-3" />
                             </button>

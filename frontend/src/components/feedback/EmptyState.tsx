@@ -1,3 +1,15 @@
+//// Empty State Component
+//// ใช้แสดงหน้าว่างเมื่อไม่มีข้อมูลในระบบ
+//// รองรับ:
+//// - แสดง icon
+//// - แสดง title และ description
+//// - ปุ่ม action สำหรับเพิ่มข้อมูลใหม่
+//// - custom action callback
+//// เหมาะสำหรับ:
+//// - หน้ารายการข้อมูลว่าง
+//// - หน้าค้นหาไม่พบข้อมูล
+//// - หน้าเริ่มต้นก่อนมีข้อมูลในระบบ
+
 import React from 'react';
 import { TbBox } from 'react-icons/tb';
 import { FaPlus } from 'react-icons/fa6';

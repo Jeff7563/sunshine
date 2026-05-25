@@ -1,3 +1,7 @@
+//// Search Bar Component
+//// ช่องค้นหาพร้อมไอคอนค้นหา สำหรับใช้กรองหรือค้นหาข้อมูลภายในหน้าเว็บ
+//// เช่น ตารางข้อมูล รายการสินค้า หรือข้อมูลต่าง ๆ
+
 import { FaMagnifyingGlass } from 'react-icons/fa6';
 
 interface SearchBarProps {
@@ -8,7 +12,13 @@ interface SearchBarProps {
   isTransparent?: boolean;
 }
 
-const SearchBar = ({ value, onChange, placeholder = 'ค้นหา...', width = 'w-80', isTransparent = false }: SearchBarProps) => (
+const SearchBar = ({
+  value,
+  onChange,
+  placeholder = 'ค้นหา...',
+  width = 'w-80',
+  isTransparent = false,
+}: SearchBarProps) => (
   <div className="relative">
     <input
       type="text"

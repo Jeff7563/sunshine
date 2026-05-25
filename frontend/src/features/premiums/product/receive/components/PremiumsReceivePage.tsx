@@ -22,7 +22,8 @@ import {
     ProductLookupModal,
     ItemModal,
     BranchModal,
-    EmployeeModal
+    EmployeeModal,
+    POModal
 } from './ReceiveModals';
 
 // Constants & uis
@@ -48,6 +49,7 @@ const PremiumsReceivePage = () => {
     const [showItemModal, setShowItemModal] = useState(false);
     const [showBranchModal, setShowBranchModal] = useState(false);
     const [showEmployeeModal, setShowEmployeeModal] = useState(false);
+    const [showPOModal, setShowPOModal] = useState(false);
 
     // Search States
     const [search, setSearch] = useState('');
@@ -58,6 +60,7 @@ const PremiumsReceivePage = () => {
     const [productSearch, setProductSearch] = useState('');
     const [branchSearch, setBranchSearch] = useState('');
     const [employeeSearch, setEmployeeSearch] = useState('');
+    const [poSearch, setPOSearch] = useState('');
 
     // Data States
     const [records, setRecords] = useState<any[]>([
@@ -148,6 +151,32 @@ const PremiumsReceivePage = () => {
     };
 
     const submitReceive = () => {
+        const requiredFields = [
+            { key: 'branch', label: 'สาขาที่รับสินค้า' },
+            { key: 'poNo', label: 'เลขที่ P/O' },
+            { key: 'employee', label: 'พนักงานรับ' },
+            { key: 'warehouseCode', label: 'รหัสคลัง' },
+            { key: 'deliveryNote', label: 'เลขที่ใบส่งของ' },
+            { key: 'receiveDate', label: 'วันที่รับสินค้า' },
+            { key: 'supplierCode', label: 'รหัสเจ้าหนี้' },
+        ];
+
+        const missingFields = requiredFields
+            .filter((field) => !String(form[field.key as keyof typeof form] ?? '').trim())
+            .map((field) => field.label);
+
+        if (missingFields.length > 0) {
+            setReceiveTab('receive');
+            void Swal.fire({
+                title: 'กรอกข้อมูลไม่ครบ',
+                html: `กรุณากรอกข้อมูลที่จำเป็นให้ครบก่อนบันทึก<br/><span class="text-slate-500 text-sm">${missingFields.join(', ')}</span>`,
+                icon: 'warning',
+                confirmButtonColor: '#f97316',
+                confirmButtonText: 'รับทราบ'
+            });
+            return;
+        }
+
         if (items.length === 0) {
             void Swal.fire('คำเตือน', 'กรุณาเพิ่มรายการสินค้าอย่างน้อย 1 รายการ', 'warning');
             return;
@@ -279,6 +308,7 @@ const PremiumsReceivePage = () => {
                     onLookupWarehouse={() => { setWarehouseSearch(''); setShowWarehouseModal(true); }}
                     onLookupBranch={() => { setBranchSearch(''); setShowBranchModal(true); }}
                     onLookupEmployee={() => { setEmployeeSearch(''); setShowEmployeeModal(true); }}
+                    onLookupPO={() => { setPOSearch(''); setShowPOModal(true); }}
                     onImportExcel={handleImportExcel}
                     onEditItem={(item) => {
                         setPendingLineProduct(null);
@@ -396,6 +426,25 @@ const PremiumsReceivePage = () => {
                 onSelect={(emp: any) => {
                     setForm({ ...form, employee: emp.code });
                     setShowEmployeeModal(false);
+                }}
+            />
+
+            <POModal
+                show={showPOModal}
+                onClose={() => setShowPOModal(false)}
+                search={poSearch}
+                setSearch={setPOSearch}
+                poNumbers={[]}
+                onSelect={(po) => {
+                    setForm({ ...form, poNo: po.no });
+                    setShowPOModal(false);
+                    void Swal.fire({
+                        title: 'ดึงข้อมูลจาก P/O สำเร็จ',
+                        text: `เลขที่ ${po.no} จาก ${po.supplier}`,
+                        icon: 'success',
+                        timer: 1500,
+                        showConfirmButton: false
+                    });
                 }}
             />
         </>

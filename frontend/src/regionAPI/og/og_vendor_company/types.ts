@@ -26,7 +26,7 @@ export interface OgVendorCompanyUpsertPayload {
 	address: string;
 	phone_no: string;
 	email: string;
-	credit_term_days: number;
+	credit_term_days: number | '';
 	vendor_type: 'goods' | 'service' | 'goods_service';
 	account_code: string;
 	customer_ref_id: string;

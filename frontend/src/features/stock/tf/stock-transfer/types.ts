@@ -1,3 +1,4 @@
+import type { StockStatus } from '../types';
 
 /**
  * 🏍️ SUNSHINE MOTORCYCLE BASE TYPES
@@ -81,17 +82,17 @@ export interface StockTransferItem {
 // ========================================
 // 🔄 LEGACY COMPATIBILITY (จะค่อยๆ ทยอยเปลี่ยนออก)
 // ========================================
-export type TransferBranchFormData = Omit<StockTransferItem, 'id' | 'vehicles' | 'transfer_type'> & {
+export type TransferBranchFormData = Omit<StockTransferItem, 'id' | 'vehicles' | 'status' | 'transfer_type'> & {
   carrier_id1?: string;
   carrier_id2?: string;
 };
-export type TransferWarehouseFormData = Omit<StockTransferItem, 'id' | 'vehicles' | 'transfer_type' | 'to_branch_id'>;
+export type TransferWarehouseFormData = Omit<StockTransferItem, 'id' | 'vehicles' | 'status' | 'transfer_type' | 'to_branch_id'>;
 export interface TransferReceivingFormData {
   transfer_date: string;
   transfer_no: string;
   receive_date: string;
-  from_branch_id: number;
-  to_branch_id: number;
+  dispatch_branch_id: number;
+  receiving_branch_id: number;
   to_warehouse_id: number;
   sender_staff_id: string;
   receiver_staff_id: string;
@@ -150,5 +151,4 @@ export type { TransferApprovalItem, TransferApprovalVehicle } from '../../types'
 export type TransferWarehouseVehicle = TransferVehicle;
 export type TransferReceivingVehicle = TransferVehicle;
 export type TransferBranchVehicle = TransferVehicle;
-export type TransferVehicleItem = TransferVehicle;
 

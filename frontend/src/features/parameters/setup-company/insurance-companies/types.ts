@@ -10,10 +10,10 @@ export interface InsuranceCompanyBase {
   insurverse_tax_id: string;
   insurverse_organization_type: OrganizationType;
   insurverse_branch_no: string;
-  insurverse_commission_insurance_pct: number;
-  insurverse_commission_compulsory_pct: number;
-  insurverse_commission_insurance_sales_pct: number;
-  insurverse_commission_compulsory_sales_pct: number;
+  insurverse_commission_insurance_pct: number | '';
+  insurverse_commission_compulsory_pct: number | '';
+  insurverse_commission_insurance_sales_pct: number | '';
+  insurverse_commission_compulsory_sales_pct: number | '';
   insurverse_remark: string;
   insurverse_is_active: boolean;
 }

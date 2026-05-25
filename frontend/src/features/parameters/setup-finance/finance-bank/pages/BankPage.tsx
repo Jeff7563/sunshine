@@ -10,7 +10,7 @@ import { DashboardMainTable } from '@/components';
 import type { ColumnDefinition  } from '@/components';
 import SetupFormActions from "../../../setup-product/shared/components/SetupFormActions";
 import type { BankItem } from "../types";
-import AddDataButton from "../../../shared/components/AddDataButton";
+import SetupAddButton from "../../../shared/components/SetupAddButton";
 
 const BankPage = () => {
   const editingId = null;
@@ -126,7 +126,7 @@ const BankPage = () => {
               placeholder="ค้นหารหัส, ชื่อธนาคาร..."
             />
             {!showForm && editingId === null && (
-              <AddDataButton onClick={() => setShowForm(true)} />
+              <SetupAddButton onClick={() => setShowForm(true)} />
             )}
           </>
         }

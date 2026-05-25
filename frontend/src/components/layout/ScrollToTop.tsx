@@ -1,5 +1,9 @@
-import React, { useState, useEffect } from 'react';
-import { TbArrowUp } from 'react-icons/tb';
+//// Scroll To Top Component
+//// ใช้สำหรับแสดงปุ่มเลื่อนกลับขึ้นด้านบนของหน้า
+//// โดยปุ่มจะแสดงอัตโนมัติเมื่อผู้ใช้ scroll ลงมาจากด้านบน
+
+import React, { useState, useEffect } from "react";
+import { TbArrowUp } from "react-icons/tb";
 
 interface ScrollToTopProps {
   containerRef?: React.RefObject<HTMLDivElement>;
@@ -11,9 +15,10 @@ export const ScrollToTop: React.FC<ScrollToTopProps> = ({ containerRef }) => {
   useEffect(() => {
     const toggleVisibility = () => {
       const refScroll = containerRef?.current?.scrollTop || 0;
-      const windowScroll = window.pageYOffset || document.documentElement.scrollTop;
+      const windowScroll =
+        window.pageYOffset || document.documentElement.scrollTop;
       const scrollY = Math.max(refScroll, windowScroll);
-      
+
       if (scrollY > 100) {
         setIsVisible(true);
       } else {
@@ -21,18 +26,20 @@ export const ScrollToTop: React.FC<ScrollToTopProps> = ({ containerRef }) => {
       }
     };
 
-    window.addEventListener('scroll', toggleVisibility, { passive: true });
+    window.addEventListener("scroll", toggleVisibility, { passive: true });
     const currentContainer = containerRef?.current;
     if (currentContainer) {
-      currentContainer.addEventListener('scroll', toggleVisibility, { passive: true });
+      currentContainer.addEventListener("scroll", toggleVisibility, {
+        passive: true,
+      });
     }
 
     toggleVisibility();
 
     return () => {
-      window.removeEventListener('scroll', toggleVisibility);
+      window.removeEventListener("scroll", toggleVisibility);
       if (currentContainer) {
-        currentContainer.removeEventListener('scroll', toggleVisibility);
+        currentContainer.removeEventListener("scroll", toggleVisibility);
       }
     };
   }, [containerRef, containerRef?.current]);
@@ -45,14 +52,14 @@ export const ScrollToTop: React.FC<ScrollToTopProps> = ({ containerRef }) => {
     if (containerRef?.current) {
       containerRef.current.scrollTo({
         top: 0,
-        behavior: 'smooth',
+        behavior: "smooth",
       });
     }
-    
+
     // Also scroll the window to be absolutely sure
     window.scrollTo({
       top: 0,
-      behavior: 'smooth',
+      behavior: "smooth",
     });
   };
 

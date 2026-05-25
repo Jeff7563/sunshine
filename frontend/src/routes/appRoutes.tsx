@@ -1,4 +1,4 @@
-import { Routes, Route, Navigate } from 'react-router-dom';
+﻿import { Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from '@/layouts';
 import { ProtectedRoute, ProtectedModuleRoute } from '@/features/auth';
 import AdminRoute from '@/features/auth/components/AdminRoute';
@@ -6,6 +6,7 @@ import Login from '@/features/auth/components/Login';
 import { Dashboard } from '@/features/dashboard';
 import { MotorcycleList } from '@/features/motorcycles';
 import ParametersPage from '@/features/parameters/pages/ParametersPage';
+import { ParametersDynamicRouteFallback } from '@/features/parameters';
 import ProductSetup from '@/features/parameters/setup-product/product-type/pages/ProductSetup';
 import BrandSetup from '@/features/parameters/setup-product/product-brand/pages/BrandSetup';
 import ModelSetup from '@/features/parameters/setup-product/product-model/pages/ModelSetup';
@@ -127,28 +128,24 @@ import OtherLogoutReport from '@/features/sales/sales-report/pages/ReportOther/O
 import OtherStatusReport from '@/features/sales/sales-report/pages/ReportOther/OtherStatusReport';
 
 import { FinanceLayout, FinancePaymentPage } from '@/features/finance';
-import { ProvincesPage } from '@/features/parameters/setup-system/setup-provinces';
-import DistrictPage from '@/features/parameters/setup-system/setup-district';
-import SubDistrictPage from '@/features/parameters/setup-system/setup-sub-district';
+
 import SalesCalculatePage from '@/features/sales/components/salepricecalculator';
 import CheckOrderReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport';
 import SalesPromotionPage from '@/features/premiums/sales/SalesPromotionPage';
 import ProductSalesPage from '@/features/premiums/sales/ProductSalesPage';
-import GiftSpareStockPage from '@/features/premiums/gift-spare/dashboard/pages/GiftSpareStock';
+import GiftSpareStockPage from '@/features/premiums/gift-spare/stock/GiftSpareStockPage';
 import PremiumsLayout from '@/features/premiums/transfer/PremiumsLayout';
 import PremiumsReceivePage from '@/features/premiums/product/receive/pages/PremiumsReceivePage';
 import WarehouseTransferPage from '@/features/premiums/transfer/warehouse/WarehouseTransferPage';
 import InTransitItemsPage from '@/features/premiums/transfer/in-transit/InTransitItemsPage';
-import PremiumsReturnPage from '@/features/premiums/gift-spare/pages/PremiumsReturnPage';
-
-import PremiumsWithdrawalPage from '@/features/premiums/gift-spare/pages/PremiumsWithdrawalPage';
-
-import PremiumsPriceUpdatePage from '@/features/premiums/gift-spare/pages/PremiumsPriceUpdatePage';
+import PremiumsReturnPage from '@/features/premiums/product/return/PremiumsReturnPage';
+import PremiumsWithdrawalPage from '@/features/premiums/gift-spare/withdrawal/PremiumsWithdrawalPage';
+import PremiumsPriceUpdatePage from '@/features/premiums/product/price-update/PremiumsPriceUpdatePage';
 import InventoryDepreciationPage from '@/features/premiums/product/depreciation/pages/InventoryDepreciationPage';
-import PremiumsReturnVendorPage from '@/features/premiums/gift-spare/pages/PremiumsReturnVendorPage';
+import PremiumsReturnVendorPage from '@/features/premiums/product/return-vendor/PremiumsReturnVendorPage';
 import PremiumsReceivedCostPage from '@/features/premiums/product/received-cost/pages/PremiumsReceivedCostPage';
-
-import PremiumsRetroactiveTaxPage from '@/features/premiums/gift-spare/pages/PremiumsRetroactiveTaxPage';
+import PremiumsRetroactiveTaxPage from '@/features/premiums/product/retroactive-tax/PremiumsRetroactiveTaxPage';
+import WarehouseStatusPage from '@/features/premiums/gift-spare/warehouse-status/pages/WarehouseStatusPage';
 import { BrandSetupPage, ProductGroupSetupPage, ProductMasterPage, ProductBranchSetupPage } from '@/features/premiums/setup';
 import {
   ReceiveReportPage,
@@ -264,9 +261,7 @@ const AppRoutes = () => {
           <Route path="setup-finance/cashier" element={<Navigate to="/parameters/setup-finance/cashier/register" replace />} />
           <Route path="setup-finance/cashier/register" element={<CashierRegisterPage />} />
           <Route path="setup-organization/company-license" element={<CompanyLicensePage />} />
-          <Route path="setup-system/provinces" element={<ProvincesPage />} />
-          <Route path="setup-system/districts" element={<DistrictPage />} />
-          <Route path="setup-system/sub-districts" element={<SubDistrictPage />} />
+
         </Route>
 
         <Route path="menu-management" element={<MenuManagement />} />
@@ -329,6 +324,9 @@ const AppRoutes = () => {
           <Route path="report/transfer-excel" element={<ReportTransferExcelPage />} />
           <Route path="report/cancel-log" element={<ReportCancelLogPage />} />
           <Route path="extras" element={<StockExtrasDashboard />} />
+          <Route path="extras/cancel-log" element={<ReportCancelLogPage />} />
+          <Route path="extras/design-standard" element={<StockDesignStandardV4 />} />
+          <Route path="design-standard-v4" element={<StockDesignStandardV4 />} />
           <Route path="inquiry" element={<StockInquiryPage />} />
         </Route>
 
@@ -438,7 +436,7 @@ const AppRoutes = () => {
           <Route index element={<GiftSpareStockPage />} />
           <Route path="receive" element={<PremiumsReceivePage />} />
           <Route path="sales" element={<ProductSalesPage />} />
-          <Route path="warehouse-status" element={<></>} />
+          <Route path="warehouse-status" element={<WarehouseStatusPage />} />
           <Route path="transfer" element={<WarehouseTransferPage />} />
           <Route path="in-transit" element={<InTransitItemsPage />} />
           <Route path="return-exchange" element={<PremiumsReturnPage />} />

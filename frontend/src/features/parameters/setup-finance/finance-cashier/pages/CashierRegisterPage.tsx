@@ -12,7 +12,7 @@ import { useSetupCrud } from '../../../setup-product/shared/hooks/useSetupCrud';
 import SetupFormActions from '../../../setup-product/shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import type { CashierRegisterItem, CashierRegisterFormData, BranchLookup } from '../types';
-import AddDataButton from '../../../shared/components/AddDataButton';
+import SetupAddButton from '../../../shared/components/SetupAddButton';
 
 const UI_CASHIERS: CashierRegisterItem[] = [];
 const INITIAL_CASHIER_FORM: CashierRegisterFormData = {
@@ -188,7 +188,7 @@ const CashierRegisterPage = () => {
               placeholder="ค้นหารหัส, ชื่อแคชเชียร์, สาขา..."
             />
             {!showForm && editingId === null && (
-              <AddDataButton onClick={() => setShowForm(true)} />
+              <SetupAddButton onClick={() => setShowForm(true)} />
             )}
           </>
         }

@@ -13,7 +13,7 @@ import { DashboardMainTable } from '@/components';
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "../../../shared/components/ActionButtons";
 import { useCtmGrade } from "@/regionAPI";
-import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
+import SetupAddButton from "../../../shared/components/SetupAddButton";
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
@@ -190,7 +190,7 @@ const CustomerGradeSetup = () => {
         />
       </div>
       {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
     </>
   );

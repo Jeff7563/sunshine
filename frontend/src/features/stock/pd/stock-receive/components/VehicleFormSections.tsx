@@ -217,9 +217,9 @@ const VehicleFormSections = ({
               <span className="absolute right-4 bottom-[11px] text-xs font-bold text-emerald-600 opacity-60 uppercase tracking-widest pointer-events-none">THB</span>
             </div>
             {vehicleForm.sale_price_vat > 0 && (
-              <div className="flex justify-end gap-5 px-1 mt-2">
-                <span className="text-base font-semibold text-slate-500 uppercase tracking-tight">Net: {(vehicleForm.sale_price_vat / 1.07).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
-                <span className="text-base font-semibold text-emerald-600 uppercase tracking-tight">VAT: {(vehicleForm.sale_price_vat - (vehicleForm.sale_price_vat / 1.07)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+              <div className="flex justify-end gap-3 px-1 mt-1">
+                <span className="text-xs font-bold text-slate-400 uppercase tracking-tighter">Net: {(vehicleForm.sale_price_vat / 1.07).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
+                <span className="text-xs font-bold text-emerald-500/60 uppercase tracking-tighter">VAT: {(vehicleForm.sale_price_vat - (vehicleForm.sale_price_vat / 1.07)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</span>
               </div>
             )}
           </div>

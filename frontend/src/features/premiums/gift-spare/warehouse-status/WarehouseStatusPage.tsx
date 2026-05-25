@@ -9,12 +9,12 @@
  * 5. ฟังก์ชันกรองข้อมูลตามประเภทสินค้าและระดับความสำคัญของสต็อก
  */
 import React, { useState } from 'react';
-import Swal from 'sweetalert2';
 import { WarehouseStock } from './types';
-import { 
-    WarehouseListView, 
-    WarehouseDetailView, 
-    WarehouseAddView 
+import { fireWarehouseAlert } from './alertTheme';
+import {
+    WarehouseListView,
+    WarehouseDetailView,
+    WarehouseAddView
 } from './components';
 
 interface WarehouseStatusPageProps {
@@ -67,7 +67,7 @@ const WarehouseStatusPage: React.FC<WarehouseStatusPageProps> = ({ onBack }) => 
 
     const handleSaveWarehouse = (nw: WarehouseStock) => {
         setWarehouses([...warehouses, nw]);
-        void Swal.fire({ title: 'สำเร็จ', text: 'เพิ่มคลังสินค้าใหม่เรียบร้อยแล้ว', icon: 'success', confirmButtonColor: '#ea580c' });
+        void fireWarehouseAlert({ title: 'สำเร็จ', text: 'เพิ่มคลังสินค้าใหม่เรียบร้อยแล้ว', icon: 'success', confirmButtonText: 'ตกลง' });
         setView('list');
     };
 

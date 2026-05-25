@@ -14,7 +14,8 @@ import ActionButtons from '../../../shared/components/ActionButtons';
 import type { CustomerGroupItem, CustomerGroupFormState } from '../types';
 import type { ColumnDefinition  } from '@/components';
 import { useCtmGroup } from '@/regionAPI';
-import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
+import SetupAddButton from '../../../shared/components/SetupAddButton';
+import { validateForm, customerGroupSchema } from "../../../../../utils/validation";
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
@@ -114,9 +115,19 @@ const CustomerGroupSetup = () => {
     },
   ];
 
-  const validateForm = (): boolean => {
-    if (!formData.group_code.trim() || !formData.group_name.trim()) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสกลุ่มและชื่อกลุ่ม");
+  const validateFormData = (): boolean => {
+    const errors = validateForm(customerGroupSchema, {
+      ...formData,
+      discount: typeof formData.discount === "string" ? parseFloat(formData.discount) : formData.discount,
+    });
+    if (Object.keys(errors).length > 0) {
+      const firstError = Object.values(errors).find(
+        (err) => typeof err === "string",
+      );
+      Alert.warning(
+        "ข้อมูลไม่ครบถ้วน",
+        (firstError as string) || "กรุณาตรวจสอบข้อมูลที่กรอก",
+      );
       return false;
     }
     return true;
@@ -129,7 +140,7 @@ const CustomerGroupSetup = () => {
   };
 
   const handleSubmit = async () => {
-    if (!validateForm()) return;
+    if (!validateFormData()) return;
 
     setIsSaving(true);
     try {
@@ -203,7 +214,7 @@ const CustomerGroupSetup = () => {
         placeholder="ค้นหารหัสกลุ่ม, ชื่อกลุ่ม..."
       />
       {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
     </>
   );

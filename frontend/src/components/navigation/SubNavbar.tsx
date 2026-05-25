@@ -1,11 +1,9 @@
-/**
- * SubNavbar — Premium unified sub-navigation header capsule
- * McLaren Color System: White 70% / Orange 20% / Black 5% / Gray 5%
- */
+//   เมนูนำทางย่อย (Sub Navigation Bar) สำหรับสลับหน้าในแต่ละ Module
+//   ใช้ร่วมกับ react-router-dom เพื่อเปลี่ยน route ภายในระบบ
 
-import React from 'react';
-import { Link, useLocation } from 'react-router-dom';
-import { IconType } from 'react-icons';
+import React from "react";
+import { Link, useLocation } from "react-router-dom";
+import { IconType } from "react-icons";
 
 export interface SubNavbarItem {
   id: string;
@@ -30,7 +28,7 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId, title }) => {
         <div className="flex items-center gap-3 px-6 bg-gray-950 text-white shrink-0 border-r border-gray-900 select-none">
           <div className="w-1 h-4 bg-orange-500 rounded-full shrink-0" />
           <h3 className="font-bold text-xs tracking-wider uppercase truncate">
-            {title || 'ระบบจัดการสต็อก'}
+            {title || "ระบบจัดการสต็อก"}
           </h3>
         </div>
 
@@ -47,7 +45,9 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId, title }) => {
                   onClick={() => {
                     if (location.pathname === item.path) {
                       window.dispatchEvent(
-                        new CustomEvent('pathname-click', { detail: { path: item.path } })
+                        new CustomEvent("pathname-click", {
+                          detail: { path: item.path },
+                        }),
                       );
                     }
                   }}
@@ -55,13 +55,13 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId, title }) => {
                     flex items-center gap-1.5 px-4 py-3.5
                     transition-colors duration-150 text-[13px] font-semibold whitespace-nowrap
                     group relative outline-none select-none
-                    ${active ? 'text-orange-600' : 'text-gray-400 hover:text-gray-900'}
+                    ${active ? "text-orange-600" : "text-gray-400 hover:text-gray-900"}
                   `}
                 >
                   <Icon
                     className={`
                       w-[18px] h-[18px] flex-shrink-0 transition-colors duration-150
-                      ${active ? 'text-orange-500' : 'text-gray-300 group-hover:text-gray-500'}
+                      ${active ? "text-orange-500" : "text-gray-300 group-hover:text-gray-500"}
                     `}
                   />
                   <span>{item.label}</span>

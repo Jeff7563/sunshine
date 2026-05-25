@@ -19,7 +19,7 @@ import {
 } from "@/mocks";
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 
 const getPaymentCodeDisplay = (code: string): string => {
@@ -313,7 +313,7 @@ const PaymentTypeSetup = () => {
         placeholder="ค้นหารหัสกลุ่ม, ชื่อกลุ่ม..."
       />
       {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
     </>
   );

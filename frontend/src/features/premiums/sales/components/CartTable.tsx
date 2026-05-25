@@ -6,6 +6,9 @@ import React from 'react';
 import { TbLayoutGrid, TbTrash } from 'react-icons/tb';
 import { SaleItem } from '../types';
 
+import { BodyText } from '@/features/premiums/components';
+
+
 interface CartTableProps {
     cart: SaleItem[];
     onRemove: (id: string) => void;
@@ -13,22 +16,22 @@ interface CartTableProps {
 
 const CartTable: React.FC<CartTableProps> = ({ cart, onRemove }) => {
     return (
-        <div className="bg-white rounded-[40px] border border-slate-200 shadow-sm overflow-hidden flex flex-col min-h-[500px]">
-            <div className="px-10 py-8 bg-slate-50/50 border-b border-slate-100 flex justify-between items-center">
+        <div className="overflow-hidden flex flex-col min-h-[500px]">
+            <div className="px-10 py-8 bg-[#0A0A0A] border-b-2 border-orange-500 flex justify-between items-center">
                 <div className="flex items-center gap-4">
-                    <div className="p-2 bg-white rounded-xl shadow-sm text-orange-600 border border-orange-100">
+                    <div className="p-2 bg-white/10 rounded-xl text-orange-400">
                         <TbLayoutGrid size={24} />
                     </div>
                     <div>
-                        <h3 className="text-xl font-bold text-slate-800 uppercase tracking-tight">รายการสินค้าในตะกร้า</h3>
-                        <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Itemized Sales List</p>
+                        <h3 className="text-xl font-bold text-white uppercase tracking-tight">รายการสินค้าในตะกร้า</h3>
+                        <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Itemized Sales List</BodyText>
                     </div>
                 </div>
-                <span className="bg-orange-600 text-white px-5 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider shadow-lg shadow-orange-200">{cart.length} รายการ</span>
+                <span className="bg-orange-600 text-white px-5 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider">{cart.length} รายการ</span>
             </div>
             <div className="flex-1 overflow-auto">
                 <table className="w-full text-left">
-                    <thead className="bg-slate-50/30 text-slate-400 text-[10px] font-bold uppercase tracking-wider border-b border-slate-100 sticky top-0 bg-white z-10">
+                    <thead className="bg-gray-50 text-gray-500 text-[10px] font-bold uppercase tracking-wider border-b border-gray-200 sticky top-0 z-10">
                         <tr>
                             <th className="px-10 py-5">ลำดับ</th>
                             <th className="px-6 py-5">รหัสสินค้า</th>
@@ -64,7 +67,7 @@ const CartTable: React.FC<CartTableProps> = ({ cart, onRemove }) => {
                                         <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center border border-slate-100">
                                             <TbLayoutGrid size={40} className="opacity-20" />
                                         </div>
-                                        <p className="text-sm font-bold uppercase tracking-[0.2em] italic text-slate-300">ยังไม่มีรายการสินค้าในตะกร้า</p>
+                                        <BodyText className="text-sm font-bold uppercase tracking-[0.2em] italic text-slate-300">ยังไม่มีรายการสินค้าในตะกร้า</BodyText>
                                     </div>
                                 </td>
                             </tr>

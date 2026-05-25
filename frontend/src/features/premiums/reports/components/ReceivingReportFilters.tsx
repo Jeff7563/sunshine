@@ -3,7 +3,9 @@
  * ทำหน้าที่แสดงฟอร์มระบุเงื่อนไขการค้นหารายการรับเข้า เช่น ผู้จำหน่าย เลขที่เอกสาร เป็นต้น
  */
 import React from 'react';
-import { TbFilter, TbFolder, TbCalendar, TbTruck, TbSearch, TbBuilding, TbUser } from 'react-icons/tb';
+import { TbFilter, TbFolder, TbCalendar, TbTruck, TbSearch, TbBuilding, TbUser } from 'react-icons/tb';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface ReceivingReportFiltersProps {
     filters: any;
@@ -42,8 +44,8 @@ const ReceivingReportFilters: React.FC<ReceivingReportFiltersProps> = ({
                             <TbFilter size={20} />
                         </div>
                         <div>
-                            <h2 className="text-xl font-semibold text-gray-800">เงื่อนไขการตรวจสอบข้อมูล</h2>
-                            <p className="text-sm font-semibold text-gray-400 mt-0.5">RECEIVING PARAMETERS</p>
+                            <SectionTitle className="text-xl font-semibold text-gray-800">เงื่อนไขการตรวจสอบข้อมูล</SectionTitle>
+                            <BodyText className="text-sm font-semibold text-gray-400 mt-0.5">RECEIVING PARAMETERS</BodyText>
                         </div>
                     </div>
 
@@ -110,12 +112,12 @@ const ReceivingReportFilters: React.FC<ReceivingReportFiltersProps> = ({
                 <div className="bg-white rounded-[32px] border border-gray-100 p-8 shadow-sm h-full">
                     <div className="flex items-center gap-3 mb-6">
                         <TbFilter className="text-blue-500" />
-                        <h2 className="text-base font-semibold text-gray-800">ตัวกรองเพิ่มเติม</h2>
+                        <SectionTitle className="text-base font-semibold text-gray-800">ตัวกรองเพิ่มเติม</SectionTitle>
                     </div>
                     
                     <div className="space-y-6">
                         <div className="space-y-3">
-                            <p className="text-sm font-semibold text-gray-400 ml-1">ประเภทการรับเข้า (Type)</p>
+                            <BodyText className="text-sm font-semibold text-gray-400 ml-1">ประเภทการรับเข้า (Type)</BodyText>
                             <div className="flex flex-col gap-2">
                                 {[
                                     { id: 'all', label: 'ทั้งหมด' },
@@ -140,9 +142,9 @@ const ReceivingReportFilters: React.FC<ReceivingReportFiltersProps> = ({
                             <TbUser className="text-emerald-500" />
                             <span className="text-sm font-semibold text-emerald-700">เจ้าหน้าที่ผู้เรียกรายงาน</span>
                         </div>
-                        <p className="text-base font-semibold text-emerald-800">
+                        <BodyText className="text-base font-semibold text-emerald-800">
                             แอดมินระบบ (Administrator)
-                        </p>
+                        </BodyText>
                     </div>
                 </div>
             </div>

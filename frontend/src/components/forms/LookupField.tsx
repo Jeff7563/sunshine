@@ -1,3 +1,7 @@
+//// Lookup Field Component
+//// ใช้สำหรับเลือกข้อมูลผ่าน Lookup Modal
+//// โดยจะแสดงเป็น input แบบ readonly พร้อมปุ่มค้นหา/เลือกข้อมูล
+
 import { TbFolder } from 'react-icons/tb';
 
 interface LookupFieldProps {

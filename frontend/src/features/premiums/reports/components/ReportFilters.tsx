@@ -3,7 +3,9 @@
  * สำหรับใช้งานในรายงานย่อยหรือแม่แบบรายงานพรีเมียมทั่วไป
  */
 import React from 'react';
-import { TbFilter, TbSearch, TbCalendar, TbBox } from 'react-icons/tb';
+import { TbFilter, TbSearch, TbCalendar, TbBox } from 'react-icons/tb';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface ReportFiltersProps {
     type: string;
@@ -58,7 +60,7 @@ const ReportFilters: React.FC<ReportFiltersProps> = ({ type, search, setSearch }
                     <div className="flex flex-wrap items-end justify-between gap-6 pt-6 border-t border-gray-100">
                         <div className="flex gap-10">
                             <div className="space-y-3">
-                                <p className="text-sm font-semibold text-gray-400 ml-1">ต้องการรายงานเฉพาะ</p>
+                                <BodyText className="text-sm font-semibold text-gray-400 ml-1">ต้องการรายงานเฉพาะ</BodyText>
                                 <div className="flex flex-wrap gap-5">
                                     {['ทั้งหมด', 'Stock > 0', 'Stock < 0', 'Stock = 0'].map(opt => (
                                         <label key={opt} className="flex items-center gap-3 cursor-pointer group">
@@ -69,7 +71,7 @@ const ReportFilters: React.FC<ReportFiltersProps> = ({ type, search, setSearch }
                                 </div>
                             </div>
                             <div className="space-y-3 border-l border-gray-100 pl-10">
-                                <p className="text-sm font-semibold text-gray-400 ml-1">เรียงลำดับข้อมูลตาม</p>
+                                <BodyText className="text-sm font-semibold text-gray-400 ml-1">เรียงลำดับข้อมูลตาม</BodyText>
                                 <div className="flex flex-wrap gap-5">
                                     {['รหัสสินค้า', 'กลุ่มสินค้า', 'ที่เก็บสินค้า'].map(opt => (
                                         <label key={opt} className="flex items-center gap-3 cursor-pointer group">

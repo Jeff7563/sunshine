@@ -5,7 +5,7 @@ import IsActive from '../../../shared/components/IsActive';
 import { DashboardMainTable } from '@/components';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
-import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import { LookupInput } from '@/components';
@@ -171,7 +171,7 @@ const SubModelSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา sub_model_id, ชื่อรุ่นย่อย, model_id..."
             />
-            {!showForm && editingId === null && <AddDataButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
           </>
         }
         pagination={{

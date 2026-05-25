@@ -6,7 +6,7 @@ import IsActive from "../../../shared/components/IsActive";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import { DashboardMainTable } from '@/components';
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
-import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import type { ColumnDefinition  } from '@/components';
@@ -197,7 +197,7 @@ const ConditionsSetup = () => {
         headerActions={
           <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
             <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหา Cond ID, ชื่อสภาพพาหนะ..." />
-            {!showForm && editingId === null && <AddDataButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
           </div>
         }
         pagination={{

@@ -1,11 +1,11 @@
 ﻿import { useEffect, useMemo, useState } from 'react';
-import Sidebar from './components/Sidebar';
-import UsersTab from './components/UsersTab';
-import RolesTab from './components/RolesTab';
-import ModulesTab from './components/ModulesTab';
-import ResourcesTab from './components/ResourcesTab';
-import ActionsTab from './components/ActionsTab';
-import MatrixTab from './components/MatrixTab';
+import Sidebar from './Sidebar';
+import UsersTab from './UsersTab';
+import RolesTab from './RolesTab';
+import ModulesTab from './ModulesTab';
+import ResourcesTab from './ResourcesTab';
+import ActionsTab from './ActionsTab';
+import MatrixTab from './MatrixTab';
 import api from '@/regionAPI/http';
 const Page = () => {
   const [activeTab, setActiveTab] = useState('users');
@@ -237,81 +237,91 @@ const Page = () => {
   };
 
   return (
-    <div className="min-h-screen bg-zinc-50">
-      <div className="w-full px-4 md:px-6 xl:px-8 py-6 flex flex-col md:flex-row gap-6">
-        <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
+    <div className= "min-h-screen bg-zinc-50" >
+    <div className="w-full px-4 md:px-6 xl:px-8 py-6 flex flex-col md:flex-row gap-6" >
+      <Sidebar activeTab={ activeTab } setActiveTab = { setActiveTab } />
 
-        <section className="flex-1 rounded-2xl border border-zinc-200 bg-white p-5 md:p-6 shadow-sm">
-          {activeTab === 'users' && (
-            <UsersTab
-              users={users}
-              roles={roles}
-              selectedUser={selectedUser}
-              setSelectedUser={setSelectedUser}
-              handleSaveUserRoles={handleSaveUserRoles}
-              actions={actions}
-              resources={resources}
-              api={api}
-            />
+        <section className="flex-1 rounded-2xl border border-zinc-200 bg-white p-5 md:p-6 shadow-sm" >
+          { activeTab === 'users' && (
+          <UsersTab
+            users={ users }
+            roles = { roles }
+            selectedUser = { selectedUser }
+            setSelectedUser = { setSelectedUser }
+            handleSaveUserRoles = { handleSaveUserRoles }
+            actions = { actions }
+            resources = { resources }
+            api = { api }
+                  />
+         )}
+
+{
+  activeTab === 'roles' && (
+    <RolesTab
+            roles={ roles }
+            handleCreateRole = { handleCreateRole }
+            handleDeleteRole = { handleDeleteRole }
+            setMatrixSelectedRole = {(roleId) => setMatrixSelectedRole(roleId)
+}
+  setActiveTab = { setActiveTab }
+  newRole = { newRole }
+  setNewRole = { setNewRole }
+  />
           )}
 
-          {activeTab === 'roles' && (
-            <RolesTab
-              roles={roles}
-              handleCreateRole={handleCreateRole}
-              handleDeleteRole={handleDeleteRole}
-              setMatrixSelectedRole={(roleId) => setMatrixSelectedRole(roleId)}
-              setActiveTab={setActiveTab}
-              newRole={newRole}
-              setNewRole={setNewRole}
-            />
-          )}
+{
+  activeTab === 'modules' && (
+    <ModulesTab
+              modules={ modules }
+  newModule = { newModule }
+  setNewModule = { setNewModule }
+  handleCreateModule = { handleCreateModule }
+  handleDeleteModule = { handleDeleteModule }
+    />
+          )
+}
 
-          {activeTab === 'modules' && (
-            <ModulesTab
-              modules={modules}
-              newModule={newModule}
-              setNewModule={setNewModule}
-              handleCreateModule={handleCreateModule}
-              handleDeleteModule={handleDeleteModule}
-            />
-          )}
+{
+  activeTab === 'resources' && (
+    <ResourcesTab
+              modules={ modules }
+  resources = { resources }
+  resourceTree = { resourceTree }
+  newResource = { newResource }
+  setNewResource = { setNewResource }
+  handleCreateResource = { handleCreateResource }
+  handleDeleteResource = { handleDeleteResource }
+    />
+          )
+}
 
-          {activeTab === 'resources' && (
-            <ResourcesTab
-              modules={modules}
-              resources={resources}
-              resourceTree={resourceTree}
-              newResource={newResource}
-              setNewResource={setNewResource}
-              handleCreateResource={handleCreateResource}
-              handleDeleteResource={handleDeleteResource}
-            />
-          )}
+{
+  activeTab === 'actions' && (
+    <ActionsTab
+              actions={ actions }
+  newAction = { newAction }
+  setNewAction = { setNewAction }
+  handleCreateAction = { handleCreateAction }
+  handleDeleteAction = { handleDeleteAction }
+    />
+          )
+}
 
-          {activeTab === 'actions' && (
-            <ActionsTab
-              actions={actions}
-              newAction={newAction}
-              setNewAction={setNewAction}
-              handleCreateAction={handleCreateAction}
-              handleDeleteAction={handleDeleteAction}
-            />
-          )}
+{
+  activeTab === 'matrix' && (
+    <MatrixTab
+              matrixSelectedRole={ matrixSelectedRole }
+  setMatrixSelectedRole = { setMatrixSelectedRole }
+  roles = { roles }
+  matrixData = { matrixData }
+  handleMatrixUpdate = { handleMatrixUpdate }
+    />
+          )
+}
 
-          {activeTab === 'matrix' && (
-            <MatrixTab
-              matrixSelectedRole={matrixSelectedRole}
-              setMatrixSelectedRole={setMatrixSelectedRole}
-              roles={roles}
-              matrixData={matrixData}
-              handleMatrixUpdate={handleMatrixUpdate}
-            />
-          )}
-
-        </section>
-      </div>
-    </div>
+</section>
+  </div>
+  </div>
   );
 };
 

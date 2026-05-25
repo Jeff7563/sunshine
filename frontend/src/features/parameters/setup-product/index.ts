@@ -16,9 +16,8 @@ export { StatusSetup } from "./product-status";
 export { default as StatusBadge } from "./shared/components/StatusBadge";
 export { default as ActionButtons } from "../shared/components/ActionButtons";
 export { default as SetupPageHeader } from "./shared/components/SetupPageHeader";
-export { default as SetupAddButton } from "./shared/components/SetupAddButton";
+export { default as SetupAddButton } from "../shared/components/SetupAddButton";
 export { default as SetupFormActions } from "./shared/components/SetupFormActions";
-export { default as SetupTableSection } from "./shared/components/SetupTableSection";
 
 // Export shared hook
 export { useSetupCrud } from "./shared/hooks/useSetupCrud";
@@ -34,6 +33,10 @@ export type { StyleItem, StyleFormData } from "./product-style/types";
 export type { ColorItem, ColorFormData } from "./product-color/types";
 export type { SizeItem, SizeFormData } from "./product-size/types";
 export type { PriceItem, PriceFormData } from "./product-price/types";
+export type {
+  ConditionItem,
+  ConditionFormData,
+} from "./product-conditions/types";
 export type { GradeItem, GradeFormData } from "./product-grades/types";
 export type { StatusItem, StatusFormData } from "./product-status/types";
 export type {

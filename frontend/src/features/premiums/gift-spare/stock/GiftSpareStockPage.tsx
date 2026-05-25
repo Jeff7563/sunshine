@@ -14,19 +14,18 @@ import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
 
 // Sub-components
-import GiftSpareDashboard from '../dashboard/GiftSpareDashboard';
+import GiftSpareDashboard from '../depreciation/dashboard/GiftSpareDashboard';
 import StockForms from './StockForms';
 import ProductSalesPage from '../../sales/ProductSalesPage';
 import ProductManagementPage from '../../product-management/pages/ProductManagementPage';
 import OrderTrackingPage from '../pages/OrderTrackingPage';
-import WarehouseStatusPage from '../pages/WarehouseStatusPage';
-// import PremiumsAdjustmentPage from '@/features/premiums/gift-spare/';
-// import { PremiumsAdjustmentPage } from '@/features/premiums/gift-spare/';
+import WarehouseStatusPage from '../warehouse-status/WarehouseStatusPage';
+import PremiumsAdjustmentPage from '../../product/adjustment/pages/PremiumsAdjustmentPage';
 
 // Constants & Types
 import { INITIAL_ITEMS, GiftStockItem } from './constants';
 import { parseGiftSpareHubView, syncGiftSpareHubToUrl, type GiftSpareHubView } from '../giftSpareHubView';
-import { applyGiftSpareQuickAction, type GiftSpareDashboardAction } from '../dashboard/quickActions';
+import { applyGiftSpareQuickAction, type GiftSpareDashboardAction } from '../depreciation/dashboard/quickActions';
 
 const GiftSpareStockPage = () => {
     const navigate = useNavigate();

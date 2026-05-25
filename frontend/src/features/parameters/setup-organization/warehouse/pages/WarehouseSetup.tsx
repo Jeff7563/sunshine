@@ -11,7 +11,7 @@ import { LookupInput } from '@/components';
 import type { ColumnDefinition  } from '@/components';
 
 import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
-import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SetupFormActions from "@/features/parameters/setup-product/shared/components/SetupFormActions";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
@@ -229,7 +229,7 @@ const WarehouseSetup = () => {
               placeholder="ค้นหาด้วยรหัส, ชื่อ, สาขา..."
             />
             {!showForm && editingId === null && (
-              <AddDataButton onClick={() => setShowForm(true)} />
+              <SetupAddButton onClick={() => setShowForm(true)} />
             )}
           </>
         }

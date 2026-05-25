@@ -1,18 +1,11 @@
 ﻿// Sales Booking API Service
-import { SalesOrderItem, SalesOrderFormData } from '../types';
-import { API_URL } from '@/regionAPI/pd';
-
-const getAuthToken = () => {
-  return localStorage.getItem('token') || '';
-};
+import { SalesBookingItem as SalesOrderItem, SalesOrderFormData } from '../types';
+import { API_URL, getHeaders } from '@/regionAPI/pd';
 
 export const salesBookingApi = {
   getAll: async (): Promise<SalesOrderItem[]> => {
     const response = await fetch(`${API_URL}/sales/orders`, {
-      headers: {
-        'Authorization': `Bearer ${getAuthToken()}`,
-        'Content-Type': 'application/json',
-      },
+      headers: getHeaders(),
     });
     if (!response.ok) throw new Error('Failed to fetch sales orders');
     return response.json();
@@ -20,10 +13,7 @@ export const salesBookingApi = {
 
   getById: async (id: number): Promise<SalesOrderItem> => {
     const response = await fetch(`${API_URL}/sales/orders/${id}`, {
-      headers: {
-        'Authorization': `Bearer ${getAuthToken()}`,
-        'Content-Type': 'application/json',
-      },
+      headers: getHeaders(),
     });
     if (!response.ok) throw new Error('Failed to fetch sales order');
     return response.json();
@@ -31,10 +21,7 @@ export const salesBookingApi = {
 
   getByCode: async (code: string): Promise<SalesOrderItem> => {
     const response = await fetch(`${API_URL}/sales/orders/code/${code}`, {
-      headers: {
-        'Authorization': `Bearer ${getAuthToken()}`,
-        'Content-Type': 'application/json',
-      },
+      headers: getHeaders(),
     });
     if (!response.ok) throw new Error('Failed to fetch sales order');
     return response.json();
@@ -43,10 +30,7 @@ export const salesBookingApi = {
   create: async (data: SalesOrderFormData): Promise<SalesOrderItem> => {
     const response = await fetch(`${API_URL}/sales/orders`, {
       method: 'POST',
-      headers: {
-        'Authorization': `Bearer ${getAuthToken()}`,
-        'Content-Type': 'application/json',
-      },
+      headers: getHeaders(),
       body: JSON.stringify(data),
     });
     if (!response.ok) throw new Error('Failed to create sales order');
@@ -56,10 +40,7 @@ export const salesBookingApi = {
   update: async (id: number, data: Partial<SalesOrderFormData>): Promise<SalesOrderItem> => {
     const response = await fetch(`${API_URL}/sales/orders/${id}`, {
       method: 'PUT',
-      headers: {
-        'Authorization': `Bearer ${getAuthToken()}`,
-        'Content-Type': 'application/json',
-      },
+      headers: getHeaders(),
       body: JSON.stringify(data),
     });
     if (!response.ok) throw new Error('Failed to update sales order');
@@ -69,20 +50,14 @@ export const salesBookingApi = {
   delete: async (id: number): Promise<void> => {
     const response = await fetch(`${API_URL}/sales/orders/${id}`, {
       method: 'DELETE',
-      headers: {
-        'Authorization': `Bearer ${getAuthToken()}`,
-        'Content-Type': 'application/json',
-      },
+      headers: getHeaders(),
     });
     if (!response.ok) throw new Error('Failed to delete sales order');
   },
 
   searchStockVehicles: async (searchTerm: string) => {
     const response = await fetch(`${API_URL}/stock/vehicles/available?search=${searchTerm}`, {
-      headers: {
-        'Authorization': `Bearer ${getAuthToken()}`,
-        'Content-Type': 'application/json',
-      },
+      headers: getHeaders(),
     });
     if (!response.ok) throw new Error('Failed to search vehicles');
     return response.json();

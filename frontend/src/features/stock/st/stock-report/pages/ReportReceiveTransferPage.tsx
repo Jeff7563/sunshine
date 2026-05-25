@@ -5,14 +5,13 @@ import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbDownload, TbFolder } from 'react-icons/tb';
 import { useStockTransfer } from '../../../tf/stock-transfer/hooks/useStockTransfer';
-import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import { useSetupWarehouse } from '../../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
+import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupWarehouse as useStockWarehouse } from '../../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { DashboardMainTable } from '@/components/data-display';
 import { usePagination } from '../../../hooks/usePagination';
 import type { Account } from '@/features/auth/types';
 import type { StockTransferItem } from '../../../tf/stock-transfer/types';
-
 
 type DataTypeFilter = 'vehicle' | 'equipment';
 type PrintType = 'horizontal' | 'vertical';
@@ -40,11 +39,11 @@ const ReportReceiveTransferPage = () => {
     setCurrentPage, setPageSize,
   } = usePagination(processedData);
   const { items } = useStockTransfer();
-  const { items: branches } = useSetupBranch();
-  const { items: warehouses } = useSetupWarehouse();
+  const { items: branches } = useStockBranch();
+  const { items: warehouses } = useStockWarehouse();
   const auth = useAuth();
   const account = auth?.account as Account | null;
-  const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
+  const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
 
   const [filters, setFilters] = useState({
     from_branch_id: '', from_branch_name: '',
@@ -106,14 +105,14 @@ const ReportReceiveTransferPage = () => {
     <div className="flex flex-col group/field">
       <label className={labelCls}>{label}</label>
       <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
-        <input 
-          readOnly 
-          value={value} 
-          placeholder="-- ทั้งหมด --" 
-          onClick={onClick} 
-          className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent" 
+        <input
+          readOnly
+          value={value}
+          placeholder="-- ทั้งหมด --"
+          onClick={onClick}
+          className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent"
         />
-        <button 
+        <button
           onClick={onClick}
           className="px-4 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-colors"
         >
@@ -143,11 +142,11 @@ const ReportReceiveTransferPage = () => {
           <button onClick={() => globalThis.print()} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
             <TbPrinter size={18} className="text-gray-400" /> Print
           </button>
-          <button 
+          <button
             onClick={() => {
               setShowResults(true);
               setShouldScroll(true);
-            }} 
+            }}
             className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all  shadow-xl shadow-orange-200/50"
           >
             <TbPlayerPlay size={18} /> ประมวลผลหน้าจอ
@@ -265,14 +264,13 @@ const ReportReceiveTransferPage = () => {
                 { val: 'vehicle', label: 'โอนย้ายรถ' },
                 { val: 'equipment', label: 'โอนย้ายอุปกรณ์' }
               ].map(({ val, label }) => (
-                <button 
-                  key={val} 
-                  onClick={() => setDataType(val as DataTypeFilter)} 
-                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
-                    dataType === val 
-                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl' 
+                <button
+                  key={val}
+                  onClick={() => setDataType(val as DataTypeFilter)}
+                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${dataType === val
+                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
                       : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
-                  }`}
+                    }`}
                 >
                   {dataType === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
                   {label}
@@ -289,14 +287,13 @@ const ReportReceiveTransferPage = () => {
                 { val: 'horizontal', label: 'แนวนอน' },
                 { val: 'vertical', label: 'แนวตั้ง' }
               ].map(({ val, label }) => (
-                <button 
-                  key={val} 
-                  onClick={() => setPrintType(val as PrintType)} 
-                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
-                    printType === val 
-                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl' 
+                <button
+                  key={val}
+                  onClick={() => setPrintType(val as PrintType)}
+                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${printType === val
+                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
                       : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
-                  }`}
+                    }`}
                 >
                   {printType === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
                   {label}

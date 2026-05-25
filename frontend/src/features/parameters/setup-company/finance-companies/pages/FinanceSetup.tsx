@@ -13,7 +13,7 @@ import { DashboardMainTable } from '@/components';
 import type { ColumnDefinition  } from '@/components';
 import type { CommissionCalculationMethod } from '../types';
 import ActionButtons from '../../../shared/components/ActionButtons';
-import AddDataButton from '../../../shared/components/AddDataButton';
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import IsActive from '../../../shared/components/IsActive';
 import { financeCompanyApi } from '../services/financeCompanyApi';
 import { validateFinanceCompanyForm } from '../../../../../utils/vendorFormValidation';
@@ -283,7 +283,7 @@ const FinanceSetup = () => {
         />
       </div>
       {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
     </>
   );

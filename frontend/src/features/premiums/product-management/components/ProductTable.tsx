@@ -1,22 +1,8 @@
 import React from 'react';
 import { TbBox, TbBolt, TbTicket, TbTags, TbEdit, TbTrash } from 'react-icons/tb';
+import { Product } from '../types';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
-interface Product {
-    id: number;
-    name: string;
-    sku: string;
-    category: string;
-    description: string;
-    stock: number;
-    retailPrice: number;
-    specialPrice: number;
-    couponDiscount: number;
-    isFlashSale: boolean;
-    bundlePromotion: string;
-    color: string;
-    size: string;
-    orderStatus: 'pending' | 'processing' | 'shipped' | 'none';
-}
 
 interface ProductTableProps {
     products: Product[];
@@ -47,7 +33,7 @@ const ProductTable: React.FC<ProductTableProps> = ({ products, onEdit, onDelete 
                                             <TbBox size={24} />
                                         </div>
                                         <div>
-                                            <p className="text-base font-bold text-gray-800">{p.name}</p>
+                                            <BodyText className="text-base font-bold text-gray-800">{p.name}</BodyText>
                                             <div className="flex items-center gap-2 mt-1">
                                                 <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">{p.sku}</span>
                                                 <span className="w-1 h-1 rounded-full bg-gray-300" />
@@ -58,8 +44,8 @@ const ProductTable: React.FC<ProductTableProps> = ({ products, onEdit, onDelete 
                                 </td>
                                 <td className="px-6 py-6">
                                     <div className="space-y-1">
-                                        <p className="text-sm font-bold text-gray-800">฿{p.specialPrice.toLocaleString()} <span className="text-xs text-gray-400 line-through ml-1">฿{p.retailPrice.toLocaleString()}</span></p>
-                                        <p className={`text-xs font-bold ${p.stock < 50 ? 'text-rose-500' : 'text-emerald-500'}`}>คงเหลือ: {p.stock} ชิ้น</p>
+                                        <BodyText className="text-sm font-bold text-gray-800">฿{p.specialPrice.toLocaleString()} <span className="text-xs text-gray-400 line-through ml-1">฿{p.retailPrice.toLocaleString()}</span></BodyText>
+                                        <BodyText className={`text-xs font-bold ${p.stock < 50 ? 'text-rose-500' : 'text-emerald-500'}`}>คงเหลือ: {p.stock} ชิ้น</BodyText>
                                     </div>
                                 </td>
                                 <td className="px-6 py-6">

@@ -1,13 +1,33 @@
 /**
- * DashboardMainTable — ERP-style data table with column dividers & date filter
- * McLaren Color System: White 70% / Orange 20% / Black 5% / Gray 5%
+ * Dashboard Main Table Component
  *
- * Features:
- *  - Column dividers เพื่ออ่านง่าย
- *  - Date filter icon (ปฏิทิน) ใน header → เลือก from/to + น้อยกว่า/มากกว่า
- *  - Header แบบ Dark bar (bg-[#0A0A0A]) สอดคล้อง McLaren
- *  - Pagination built-in
+ * ใช้สำหรับแสดงตารางข้อมูลหลักของระบบในรูปแบบ ERP Dashboard
+ * รองรับฟีเจอร์ครบสำหรับหน้าจัดการข้อมูล เช่น
+ *
+ * - ตารางแสดงข้อมูลแบบ dynamic columns
+ * - ระบบค้นหา (Search)
+ * - ระบบเรียงข้อมูล (Sorting)
+ * - ระบบแบ่งหน้า (Pagination)
+ * - Date Filter แบบ Sidebar
+ * - Header Actions / ปุ่มเพิ่มเติม
+ * - Loading Skeleton
+ * - Empty State
+ * - Error Alert
+ * - Row Click
+ * - Custom Row Style
+ *
+ * UI Theme:
+ * - McLaren Design System
+ * - White / Orange / Black / Gray
+ *
+ * เหมาะสำหรับ:
+ * - หน้ารายการข้อมูล
+ * - หน้าจัดการเอกสาร
+ * - หน้ารายการรถ / stock / borrow / complaint
+ * - ERP Dashboard Table
  */
+
+
 
 import React, { useState, useEffect } from 'react';
 import { IconType } from 'react-icons';
@@ -69,7 +89,6 @@ export interface DashboardMainTableProps<T> {
   columns: ColumnDefinition<T>[];
   data: T[];
   loading?: boolean;
-  error?: string | null;
   emptyMessage?: string;
   onRowClick?: (item: T) => void;
 

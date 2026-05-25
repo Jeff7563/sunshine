@@ -1,16 +1,17 @@
-import React from 'react';
-import { TbBan, TbInfoCircle } from 'react-icons/tb';
+import React, { useState, useEffect } from 'react';
+import { TbBan, TbClockHour4, TbInfoCircle } from 'react-icons/tb';
 
 interface VoidInformationBannerProps {
   reason?: string;
   cancelledBy?: string;
-  recordDate?: string;
+  /** ISO timestamp of when the document was cancelled — used for the 24-hour countdown */
+  createdDate?: string;
 }
 
 export const VoidInformationBanner: React.FC<VoidInformationBannerProps> = ({
   reason,
   cancelledBy,
-  recordDate
+  createdDate
 }) => {
 
 
@@ -38,25 +39,10 @@ export const VoidInformationBanner: React.FC<VoidInformationBannerProps> = ({
 
 
 
-      {/* Cancelled By & Date */}
-      <div className="text-right pl-6 hidden md:block min-w-[140px] shrink-0 border-l border-white/10 ml-4">
+      {/* Cancelled By */}
+      <div className="text-right pl-6 hidden md:block min-w-[120px] shrink-0">
         <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">ยกเลิกโดย</p>
-        <p className="text-base font-bold text-white leading-tight mb-2">{cancelledBy || 'ไม่ระบุชื่อ'}</p>
-        {recordDate && (
-          <>
-            <p className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">เมื่อวันที่</p>
-            <p className="text-sm font-bold text-red-500 leading-tight">
-              {new Date(recordDate).toLocaleString('th-TH', { 
-                year: 'numeric', 
-                month: '2-digit', 
-                day: '2-digit',
-                hour: '2-digit',
-                minute: '2-digit',
-                hour12: false
-              }).replace(',', '')}
-            </p>
-          </>
-        )}
+        <p className="text-base font-bold text-white leading-tight">{cancelledBy || 'ไม่ระบุชื่อ'}</p>
       </div>
     </div>
   );

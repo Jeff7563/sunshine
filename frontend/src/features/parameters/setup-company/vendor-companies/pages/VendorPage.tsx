@@ -11,7 +11,7 @@ import FormSection from "../../../shared/components/FormSection";
 import FormInput from "../../../shared/components/FormInput";
 import { DashboardMainTable } from "@/components";
 import IsActive from "@/features/parameters/shared/components/IsActive";
-import AddDataButton from "@/features/parameters/shared/components/AddDataButton";
+import SetupAddButton from "../../../shared/components/SetupAddButton";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import { useVendorCompany } from "@/regionAPI";
 import { LookupInput  } from '@/components';
@@ -27,6 +27,7 @@ import {
   customersApi,
   type CustomerLookupItem,
 } from "../services/customersApi";
+import { validateForm, vendorCompanySchema, type VendorFormErrors } from "../../../../../utils/validation";
 
 const VENDOR_TYPE_OPTIONS = [
   ///เปลี่ยนเป็น นิติบุคคล หรือ บุคคลธรรมดา T_T
@@ -45,10 +46,10 @@ const CUSTOMER_COLUMNS: LookupColumn[] = [
 ];
 
 const PAYMENT_METHOD_OPTIONS = [
-  { value: "cash", label: "เงินสด" },
-  { value: "transfer", label: "เงินโอน" },
-  { value: "cheque", label: "เช็ค" },
-  { value: "credit", label: "เครดิต" },
+  { value: 'cash', label: 'เงินสด' },
+  { value: 'transfer', label: 'เงินโอน' },
+  { value: 'cheque', label: 'เช็ค' },
+  { value: 'credit', label: 'เครดิต' },
 ] as const;
 
 const defaultFormData: VendorCompanyFormData = {
@@ -69,24 +70,6 @@ const defaultFormData: VendorCompanyFormData = {
 };
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
-
-type VendorFormErrors = Partial<Record<keyof VendorCompanyFormData, string>>;
-
-const validateVendorForm = (data: VendorCompanyFormData): VendorFormErrors => {
-  const errors: VendorFormErrors = {};
-
-  if (!data.vendor_name.trim()) errors.vendor_name = "กรุณาระบุชื่อผู้ขาย";
-  if (!data.phone_no.trim()) errors.phone_no = "กรุณาระบุเบอร์โทรศัพท์";
-  if (!data.vendor_type) errors.vendor_type = "กรุณาเลือกประเภทผู้ขาย";
-  if (!data.default_payment_method) {
-    errors.default_payment_method = "กรุณาเลือกวิธีการชำระเงิน";
-  }
-  if (data.org_type === "branch" && !data.branch_no.trim()) {
-    errors.branch_no = "กรุณาระบุรหัสสาขา";
-  }
-
-  return errors;
-};
 
 const VendorPage = () => {
   const {
@@ -233,7 +216,7 @@ const VendorPage = () => {
   ];
 
   const handleSubmit = async () => {
-    const errors = validateVendorForm(formData);
+    const errors = validateForm(vendorCompanySchema, formData);
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
       const firstError = Object.values(errors).find(
@@ -243,11 +226,6 @@ const VendorPage = () => {
         "ข้อมูลไม่ครบถ้วน",
         (firstError as string) || "กรุณาตรวจสอบข้อมูลที่กรอก",
       );
-      return;
-    }
-
-    if (formData.org_type === "branch" && !formData.branch_no) {
-      await Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสสาขา");
       return;
     }
 
@@ -274,14 +252,14 @@ const VendorPage = () => {
 
   const handleEdit = (item: VendorCompany) => {
     setEditingId(item.vendor_id);
-    // Ensure all fields have fallback values
+  
     setFormData({
       vendor_name: item.vendor_name || "",
       address: item.address || "",
       phone_no: item.phone_no || "",
       email: item.email || "",
       credit_term_days: item.credit_term_days || 0,
-      vendor_type: item.vendor_type || "goods",
+      vendor_type: item.vendor_type || "company",
       account_code: item.account_code || "",
       customer_ref_id: item.customer_ref_id || "",
       tax_id: item.tax_id || "",
@@ -320,8 +298,19 @@ const VendorPage = () => {
     setShowForm(false);
   };
 
+
+
   const headerActions = (
     <>
+      {!showForm && editingId === null && (
+        <button
+          onClick={() => setShowForm(true)}
+          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+        >
+          <TbPlus className="w-4 h-4" />
+          เพิ่มผู้ขาย
+        </button>
+      )}
       <div className="w-80">
         <SearchFilter
           value={searchTerm}
@@ -330,7 +319,7 @@ const VendorPage = () => {
         />
       </div>
       {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
     </>
   );
@@ -362,26 +351,27 @@ const VendorPage = () => {
           )}
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+            {/* Row 1 */}
             <FormInput
               label="ชื่อเจ้าหนี้ / บริษัท"
               placeholder="ระบุชื่อบริษัท / เจ้าหนี้"
               value={formData.vendor_name}
-              onChange={(value) =>
-                setFormData({ ...formData, vendor_name: String(value) })
-              }
+              onChange={(value) => setFormData({ ...formData, vendor_name: String(value) })}
               required
             />
             <FormInput
               label="เบอร์โทรศัพท์"
-              placeholder="เช่น 02-555-1234"
+              placeholder="ระบุเบอร์โทรศัพท์"
               type="tel"
               value={formData.phone_no}
-              onChange={(value) =>
-                setFormData({ ...formData, phone_no: String(value) })
-              }
+              onChange={(value) => setFormData({ ...formData, phone_no: String(value) })}
               required
+              allowDigitsOnly
+              maxLength={10}
             />
-            <div className="md:col-span-2">
+
+            {/* Address full width */}
+            <div className="md:col-span-2 lg:col-span-3">
               <FormInput
                 label="ที่อยู่"
                 placeholder="ระบุที่อยู่"
@@ -393,6 +383,8 @@ const VendorPage = () => {
                 }
               />
             </div>
+
+            {/* Row 3 */}
             <FormInput
               label="E-mail"
               placeholder="example@vendor.com"
@@ -401,6 +393,7 @@ const VendorPage = () => {
               onChange={(value) =>
                 setFormData({ ...formData, email: String(value) })
               }
+              allowNoThai
             />
             <FormInput
               label="เครดิต (วัน)"
@@ -428,7 +421,6 @@ const VendorPage = () => {
               lookupColumns={ACCOUNT_COLUMNS}
               lookupData={accountLookupData}
               lookupTitle="ค้นหารหัสบัญชี"
-              displayKey="account_name"
             />
             <LookupInput
               label="รหัสด้านลูกหนี้"
@@ -455,6 +447,8 @@ const VendorPage = () => {
               onChange={(value) =>
                 setFormData({ ...formData, tax_id: String(value) })
               }
+              allowDigitsOnly
+              maxLength={13}
             />
             <div className="md:col-span-2 lg:col-span-3">
               <span className="block text-sm font-medium text-gray-700">
@@ -510,13 +504,13 @@ const VendorPage = () => {
           <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
             <button
               onClick={handleSubmit}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+              className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-orange-200/50"
             >
               {editingId ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
             </button>
             <button
               onClick={resetForm}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+              className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all active:scale-95"
             >
               <TbX className="w-4 h-4" />
               ยกเลิก
