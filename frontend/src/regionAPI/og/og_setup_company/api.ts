@@ -24,6 +24,7 @@ const toOgSetupCompanyRecord = (item: BackendOgSetupCompany): OgSetupCompanyReco
 	phone_number: item.OgPhoneNumber ?? '',
 	tax_id: item.OgTaxId ?? '',
 	email: item.OgEmail ?? '',
+	is_active: true
 });
 
 const toOgSetupCompanyBackendPayload = (payload: OgSetupCompanyUpsertPayload) => ({
