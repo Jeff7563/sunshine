@@ -58,16 +58,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     };
   }, []);
 
-  // โหลด profile เมื่อมี token (รีเฟรชหน้า) — ไม่ยิง intranet; แผนกมาจาก JWT ใน response
+  // โหลด profile/session ตอนเริ่มแอป และทุกครั้งที่ token เปลี่ยน
+  // รองรับทั้ง Bearer token และ HttpOnly cookie session
   useEffect(() => {
+    let isMounted = true;
+
     const loadAccount = async () => {
       setLoading(true);
-
-      if (!token) {
-        clearSessionState();
-        setLoading(false);
-        return;
-      }
 
       try {
         const [account, session] = await Promise.all([
@@ -75,7 +72,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           authRegionAPI.getAccessibleSession(),
         ]);
 
-        if (account) {
+        if (!isMounted) return;
+
+        if (account?.acc_id) {
           setAccount(account);
           setModules(session.modules || []);
           setRoleCodes(session.roleCodes || []);
@@ -83,13 +82,21 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           clearAuthState();
         }
       } catch (error) {
+        if (!isMounted) return;
         console.error('Failed to load account:', error);
         clearAuthState();
       }
-      setLoading(false);
+
+      if (isMounted) {
+        setLoading(false);
+      }
     };
 
     loadAccount();
+
+    return () => {
+      isMounted = false;
+    };
   }, [token]);
 
   const login = async (credentials: LoginCredentials) => {
@@ -152,7 +159,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     token,
     modules,
     roleCodes,
-    isAuthenticated: !!token,
+    isAuthenticated: !!account?.acc_id,
     loading,
     login,
     logout,
