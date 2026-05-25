@@ -2,8 +2,8 @@ import { useState } from "react";
 import { FaFileInvoice, FaXmark, FaCheck } from "react-icons/fa6";
 import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
 import FormSection from "@/features/parameters/shared/components/FormSection";
-import LookupInput from "@/components/LookupInput";
-import type { LookupColumn } from "@/components/LookupModal";
+import LookupInput from "@/components/forms/LookupInput";
+import type { LookupColumn } from "@/components/forms/LookupModal";
 import { Alert } from "@/utils/sweetalert";
 import type { DawnpayContract, DawnpayFormData } from "../types";
 

@@ -4,8 +4,8 @@ import { TbX, TbBuildingBank, TbFolder } from "react-icons/tb";
 import { FaBuildingColumns } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
-import DashboardMainTable from "../../../../../components/DashboardMainTable";
-import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import DashboardMainTable from "@/components/data-display/DashboardMainTable";
+import type { ColumnDefinition } from "@/components/data-display/DashboardMainTable";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import FormInput from "../../../shared/components/FormInput";
 import FormSection from "../../../shared/components/FormSection";
