@@ -122,6 +122,7 @@ export const useStockReceiveForm = () => {
       const mm = String(now.getMonth() + 1).padStart(2, '0');
       const yyyy = String(now.getFullYear());
       const prefix = `REC-${dd}${mm}${yyyy}-`;
+      const newId = `${prefix}${String(items.length + 1).padStart(4, '0')}`;
       
       // Update only if it's empty or the branch/month changed (ensures running number can update)
       if (!formData.receive_id?.startsWith(newId.substring(0, newId.length - 5))) {

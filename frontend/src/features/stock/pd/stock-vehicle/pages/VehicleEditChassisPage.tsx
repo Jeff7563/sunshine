@@ -2,12 +2,12 @@ import { useState, useRef } from 'react';
 import { TbReplace, TbCar, TbFolder, TbFileText, TbNotes, TbArrowDown } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { StickyFormHeader, LookupModal, ScrollToTop } from '@/components';
-import { ContractPreviewModal, FormInput, SidebarSection } from '../../components';
+import { ContractPreviewModal, FormInput, SidebarSection } from '../../../components';
 
-import { createAuditEntry } from '../../utils/auditLogger';
+import { createAuditEntry } from '../../../utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { VehicleEditChassisFormData } from '../types';
-import { useVehicleMaster } from '../../hooks/useVehicleMaster';
+import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
 
 const emptyForm: VehicleEditChassisFormData = {
    chassis_no_old: '', chassis_no_new: '',

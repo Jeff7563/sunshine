@@ -6,13 +6,13 @@
 import { useState, useRef, useCallback } from 'react';
 import { TbEdit, TbLayoutColumns, TbCar, TbFileText, TbSettings } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import { StickyFormHeader, LookupModal, ScrollToTop, ContractPreviewModal, AuditLogTimeline } from '../../components';
+import { StickyFormHeader, LookupModal, ScrollToTop, ContractPreviewModal, AuditLogTimeline } from '../../../components';
 import { FormInput, LookupInput, FormSelect, SidebarSection, SidebarButton  } from '@/features/stock/components/FormElements';
 
 import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
-import { trackChanges, createAuditEntry } from '../../utils/auditLogger';
+import { trackChanges, createAuditEntry } from '../../../utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { useVehicleMaster } from '../../hooks/useVehicleMaster';
+import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
 import type { Account } from '@/features/auth/types';
 import type {
   VehicleEditDetailFormData,
@@ -21,8 +21,8 @@ import type {
   ColorItem,
   EmployeeItem
 } from '../types';
-import type { MasterVehicle } from '../../types';
-import { useSetupProduct } from '../../../parameters/setup-product/shared/hooks/useSetupProduct'
+import type { MasterVehicle } from '../../../types';
+import { useSetupProduct } from '../../../../parameters/setup-product/shared/hooks/useSetupProduct'
 
 const emptyForm: VehicleEditDetailFormData = {
   chassis_no: '', engine_no: '', brand: '', model: '', type_code: '',

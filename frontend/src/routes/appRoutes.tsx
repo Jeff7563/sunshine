@@ -1,4 +1,4 @@
-﻿import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from '@/layouts';
 import { ProtectedRoute, ProtectedModuleRoute } from '@/features/auth';
 import AdminRoute from '@/features/auth/components/AdminRoute';
@@ -45,7 +45,6 @@ import {
   TransferImportPage,
   TransferReportCheckPage,
   TransferReportAccountPage,
-  StockInquiryPage,
   TransferApprovalPage,
   VehicleEditDetailPage,
   VehicleEditChassisPage,
@@ -327,7 +326,7 @@ const AppRoutes = () => {
           <Route path="extras/cancel-log" element={<ReportCancelLogPage />} />
           <Route path="extras/design-standard" element={<StockDesignStandardV4 />} />
           <Route path="design-standard-v4" element={<StockDesignStandardV4 />} />
-          <Route path="inquiry" element={<StockInquiryPage />} />
+          <Route path="inquiry" element={<Navigate to="/inquiry-dashboard" replace />} />
         </Route>
 
         {/* Sales Management */}

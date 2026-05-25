@@ -5,8 +5,8 @@ import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbFilter, TbUser, TbTableExport, TbFolder } from 'react-icons/tb';
 import { useStockTransfer } from '../../../tf/stock-transfer/hooks/useStockTransfer';
-import { useStockBranch } from '@/features/stock/stock-branch/hooks/useStockBranch';
-import { useStockWarehouse } from '@/features/stock/stock-warehouse/hooks/useStockWarehouse';
+import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupWarehouse as useStockWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 
 import type { Account } from '@/features/auth/types';

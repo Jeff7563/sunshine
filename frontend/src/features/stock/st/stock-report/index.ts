@@ -9,3 +9,4 @@ export { default as StockReportHubPage } from './pages/StockReportHubPage';
 export { default as ReportReceiveExcelPage } from './pages/ReportReceiveExcelPage';
 export { default as ReportInventoryExcelPage } from './pages/ReportInventoryExcelPage';
 export { default as ReportTransferExcelPage } from './pages/ReportTransferExcelPage';
+export { default as ReportCancelLogPage } from './pages/ReportCancelLogPage';
