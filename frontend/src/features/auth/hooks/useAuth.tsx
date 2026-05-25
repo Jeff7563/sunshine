@@ -24,7 +24,12 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [token, setToken] = useState<string | null>(null);
+  const [token, setToken] = useState<string | null>(() => {
+    if (typeof window !== 'undefined') {
+      return window.localStorage.getItem('token');
+    }
+    return null;
+  });
   const [account, setAccount] = useState<Account | null>(null);
   const [modules, setModules] = useState<UserModule[]>([]);
   const [roleCodes, setRoleCodes] = useState<string[]>([]);
@@ -37,6 +42,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const clearAuthState = () => {
+    if (typeof window !== 'undefined') {
+      window.localStorage.removeItem('token');
+    }
     setToken(null);
     clearSessionState();
   };
@@ -97,6 +105,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     try {
       const result = await authRegionAPI.login(credentials);
       const { token, account, modules, roleCodes } = result;
+      
+      if (typeof window !== 'undefined' && token) {
+        window.localStorage.setItem('token', token);
+      }
+      
       setToken(token);
       setAccount(account);
       setModules(modules || []);

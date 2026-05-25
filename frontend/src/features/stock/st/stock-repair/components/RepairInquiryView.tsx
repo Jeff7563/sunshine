@@ -501,13 +501,18 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
         onClose={() => setIsDetailModalOpen(false)}
         onSelect={() => { }}
         title={`รายละเอียดการซ่อม: ${selectedJob?.job_no}`}
-        data={(selectedJob as any)?.repair_items || []}
+        data={((selectedJob as any)?.repair_items || []).map((item: any) => ({
+          ...item,
+          unit_cost: Number(item.unit_cost || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 }),
+          item_vat: Number(item.item_vat || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 }),
+          total_inc_vat: Number(item.total_inc_vat || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })
+        }))}
         columns={[
           { label: 'รายการอะไหล่ / ค่าแรง', key: 'item_name', width: '400px' },
-          { label: 'จำนวน', key: 'quantity', width: '80px', align: 'center' },
-          { label: 'ราคา/หน่วย', key: 'unit_cost', align: 'right', render: (val) => val.toLocaleString('th-TH', { minimumFractionDigits: 2 }) },
-          { label: 'VAT', key: 'item_vat', align: 'right', render: (val) => val.toLocaleString('th-TH', { minimumFractionDigits: 2 }) },
-          { label: 'ยอดรวม', key: 'total_inc_vat', align: 'right', render: (val) => <span className="font-bold text-orange-600">{val.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span> },
+          { label: 'จำนวน', key: 'quantity', width: '80px' },
+          { label: 'ราคา/หน่วย', key: 'unit_cost' },
+          { label: 'VAT', key: 'item_vat' },
+          { label: 'ยอดรวม', key: 'total_inc_vat' },
         ]}
       />
 
@@ -515,7 +520,6 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
       <LookupModal
         open={isLookupOpen}
         onClose={() => setIsLookupOpen(false)}
-        isLoading={isVehiclesLoading}
         onSelect={(item: any) => {
           const val = searchType === 'chassis_no' ? item.chassis_no : item.contract_no;
           setSearchValue(val);

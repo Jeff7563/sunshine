@@ -1,4 +1,4 @@
-﻿import { useState, useEffect } from 'react';
+import { useState, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { useStockCost } from '../hooks/useStockCost';
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
@@ -36,7 +36,7 @@ const emptyCostForm: StockCostFormData = {
 
 export const useStockCostForm = () => {
   const { items, addItem, updateItem, deleteItem, requestCancel } = useStockCost();
-  const { items: branches } = useStockBranch();
+  const { items: branches } = useSetupBranch();
   const { items: receiveItems } = useStockReceive();
   const { items: employees } = useEmployee();
   const { account } = useAuth();

@@ -14,8 +14,8 @@ import { stockReportApi } from '../services/reportApi';
 import { createAuditEntry } from '../../../utils/auditLogger';
 import { usePagination } from '../../../hooks/usePagination';
 import type { Account } from '@/features/auth/types';
-import type { StockBranch } from '../../stock-branch/types';
-import type { StockWarehouse } from '../../stock-warehouse/types';
+import type { BranchItem as StockBranch } from '@/features/stock/types';
+import type { WarehouseItem as StockWarehouse } from '@/features/stock/types';
 import type { MotorcycleBrand, MotorcycleModel, MotorcycleColor } from '@/features/motorcycles/types';
 
 interface CreditorItem {

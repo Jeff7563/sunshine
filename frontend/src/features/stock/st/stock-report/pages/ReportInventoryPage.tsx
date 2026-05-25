@@ -12,8 +12,8 @@ import { DashboardMainTable } from '@/components/data-display';
 import { usePagination } from '../../../hooks/usePagination';
 import { StockReceiveItem } from '../../../pd/stock-receive/types';
 import type { Account } from '@/features/auth/types';
-import type { StockBranch } from '../../stock-branch/types';
-import type { StockWarehouse } from '../../stock-warehouse/types';
+import type { BranchItem as StockBranch } from '@/features/stock/types';
+import type { WarehouseItem as StockWarehouse } from '@/features/stock/types';
 import type { MotorcycleBrand, MotorcycleModel, MotorcycleColor } from '@/features/motorcycles/types';
 
 interface CreditorItem {

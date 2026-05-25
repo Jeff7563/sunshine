@@ -1,7 +1,8 @@
 ﻿import { useState, useCallback } from 'react';
 import { useLocalStorage } from '@/hooks/useLocalStorage';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import type { StockReceiveItem, StockReceiveFormData, ReceiveVehicleFormData } from '../types';
+import type { StockReceiveItem, StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem } from '../types';
+import { MOCK_RECEIVE_ITEMS } from '@/mocks/stockData';
 import { stockReceiveApi } from '../services/receiveApi';
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
 import { Alert } from '@/utils/sweetalert';
@@ -24,7 +25,7 @@ export const useStockReceive = () => {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
-  const { bulkUpsertVehicles, deleteVehicle } = useVehicleMaster(); // ๐€ เนเธเนเธฃเธฐเธเธเธเธฑเธเธ—เธถเธเนเธฅเธฐเธฅเธเธเนเธญเธกเธนเธฅเธฃเธ–เนเธ Master
+  const { upsertVehicle, bulkUpsertVehicles, deleteVehicle } = useVehicleMaster(); // ๐€ เนเธเนเธฃเธฐเธเธเธเธฑเธเธ—เธถเธเนเธฅเธฐเธฅเธเธเนเธญเธกเธนเธฅเธฃเธ–เนเธ Master
   const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'เนเธญเธ”เธกเธดเธเธฃเธฐเธเธ';
 
   /**
@@ -66,9 +67,9 @@ export const useStockReceive = () => {
     try {
       await new Promise(resolve => setTimeout(resolve, 800));
       const now = new Date().toISOString();
-      const vehicles: ReceiveVehicleItem[] = vehicleList.map((v) => ({
+      const vehicles: ReceiveVehicleItem[] = vehicleList.map((v, idx) => ({
         ...v,
-        id: nextVehicleId++,
+        id: Date.now() + idx,
         created_by: account?.acc_user || 'system',
         created_date: now,
       }));
@@ -118,7 +119,7 @@ export const useStockReceive = () => {
       await new Promise(resolve => setTimeout(resolve, 800));
       setStoredItems((prev) =>
         prev.map((item) =>
-          item.id === id ? { ...item, ...data, vehicles: vehicleList.map(v => ({ ...v, id: nextVehicleId++ })) } : item
+          item.id === id ? { ...item, ...data, vehicles: vehicleList.map((v, idx) => ({ ...v, id: v.id ?? Date.now() + idx })) } : item
         )
       );
       Alert.success('เนเธเนเนเธเธเนเธญเธกเธนเธฅเธชเธณเน€เธฃเนเธ');
