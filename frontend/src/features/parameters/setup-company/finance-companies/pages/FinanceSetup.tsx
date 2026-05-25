@@ -16,137 +16,13 @@ import { filterItems } from "../../../shared/utils/filterUtils";
 import LookupModal from "../../../../../components/LookupModal";
 import {
   useFinanceCompanySetup,
+  useCompanySetup,
+  useVendorCompany,
   type OgSetupFinanceCompanyRecord,
   type OgSetupFinanceCompanyUpsertPayload,
+  type OgSetupCompanyRecord,
+  type OgVendorCompanyRecord,
 } from "@/regionAPI";
-
-// ข้อมูลบัญชีลูกหนี้ (mock data - ควรดึงจาก API จริง)
-const DEBTOR_ACCOUNTS = [
-  {
-    id: 1,
-    account_code: "112101",
-    account_name: "ลูกหนี้การค้ารับเช็ค",
-    account_type: "ลูกหนี้",
-  },
-  {
-    id: 2,
-    account_code: "112102",
-    account_name: "ลูกหนี้การค้ารับเงินสด",
-    account_type: "ลูกหนี้",
-  },
-  {
-    id: 3,
-    account_code: "112103",
-    account_name: "ลูกหนี้ตัวแทนจำหน่าย",
-    account_type: "ลูกหนี้",
-  },
-  {
-    id: 4,
-    account_code: "112104",
-    account_name: "ลูกหนี้ค้างชำระ",
-    account_type: "ลูกหนี้",
-  },
-  {
-    id: 5,
-    account_code: "112105",
-    account_name: "ลูกหนี้บัญชีรับเช็ค",
-    account_type: "ลูกหนี้",
-  },
-  {
-    id: 6,
-    account_code: "112201",
-    account_name: "ลูกหนี้ภายในกลุ่ม",
-    account_type: "ลูกหนี้",
-  },
-  {
-    id: 7,
-    account_code: "112202",
-    account_name: "ลูกหนี้บุคคลธรรมดา",
-    account_type: "ลูกหนี้",
-  },
-  {
-    id: 8,
-    account_code: "112203",
-    account_name: "ลูกหนี้อื่นๆ",
-    account_type: "ลูกหนี้",
-  },
-  {
-    id: 9,
-    account_code: "212101",
-    account_name: "ลูกหนี้สินเชื่อรถยนต์",
-    account_type: "สินเชื่อ",
-  },
-  {
-    id: 10,
-    account_code: "212102",
-    account_name: "ลูกหนี้สินเชื่อจักรยานยนต์",
-    account_type: "สินเชื่อ",
-  },
-];
-
-// ข้อมูลรหัสบริษัท (mock data - ควรดึงจาก API จริง)
-const COMPANY_CODES = [
-  {
-    id: 1,
-    company_code: "FIN001",
-    company_name: "ไทยประกันภัย",
-    company_type: "บริษัทไฟแนนซ์",
-  },
-  {
-    id: 2,
-    company_code: "FIN002",
-    company_name: "เงินติดล้อไทย",
-    company_type: "บริษัทไฟแนนซ์",
-  },
-  {
-    id: 3,
-    company_code: "FIN003",
-    company_name: "รถเมล์ไทยฟินานซ์",
-    company_type: "บริษัทไฟแนนซ์",
-  },
-  {
-    id: 4,
-    company_code: "FIN004",
-    company_name: "ศุภาลัย เฟอร์ติส",
-    company_type: "บริษัทไฟแนนซ์",
-  },
-  {
-    id: 5,
-    company_code: "FIN005",
-    company_name: "มิตซูบิชิ เฟอร์ติส",
-    company_type: "บริษัทไฟแนนซ์",
-  },
-  {
-    id: 6,
-    company_code: "FIN006",
-    company_name: "ฟอร์ด เฟอร์ติส",
-    company_type: "บริษัทไฟแนนซ์",
-  },
-  {
-    id: 7,
-    company_code: "FIN007",
-    company_name: "ฮอนด้า เฟอร์ติส",
-    company_type: "บริษัทไฟแนนซ์",
-  },
-  {
-    id: 8,
-    company_code: "FIN008",
-    company_name: "โตโยต้า เฟอร์ติส",
-    company_type: "บริษัทไฟแนนซ์",
-  },
-  {
-    id: 9,
-    company_code: "FIN009",
-    company_name: "อีซูซุ เฟอร์ติส",
-    company_type: "บริษัทไฟแนนซ์",
-  },
-  {
-    id: 10,
-    company_code: "FIN010",
-    company_name: "นิสสัน เฟอร์ติส",
-    company_type: "บริษัทไฟแนนซ์",
-  },
-];
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
@@ -174,6 +50,9 @@ const FinanceSetup = () => {
     updateFinanceCompanySetup,
     deleteFinanceCompanySetup,
   } = useFinanceCompanySetup();
+
+  const { data: companyList } = useCompanySetup();
+  const { data: vendorList } = useVendorCompany();
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
     useState<OgSetupFinanceCompanyUpsertPayload>(defaultFormData);
@@ -190,12 +69,12 @@ const FinanceSetup = () => {
 
   const debtorLookupColumns = [
     { key: "account_code", label: "รหัสบัญชี", width: "30%" },
-    { key: "account_name", label: "ชื่อบัญชี", width: "50%" },
-    { key: "account_type", label: "ประเภท", width: "20%" },
+    { key: "vendor_name", label: "ชื่อบัญชี", width: "50%" },
+    { key: "vendor_type", label: "ประเภท", width: "20%" },
   ];
 
   const companyCodeLookupColumns = [
-    { key: "company_code", label: "รหัสบริษัท", width: "40%" },
+    { key: "license_key", label: "รหัสบริษัท", width: "40%" },
     { key: "company_name", label: "ชื่อบริษัท", width: "60%" },
   ];
 
@@ -336,22 +215,25 @@ const FinanceSetup = () => {
 
   const handleEdit = (item: OgSetupFinanceCompanyRecord) => {
     setEditingId(item.id ?? null);
-    const debtorAccount = DEBTOR_ACCOUNTS.find(
-      (d) => d.account_code === item.debtor_account_code,
+
+    const debtorAccount = vendorList.find(
+      (v) => v.account_code === item.debtor_account_code,
     );
     setDebtorDisplayValue(
       debtorAccount
-        ? `${debtorAccount.account_code} - ${debtorAccount.account_name}`
-        : item.debtor_account_code,
+        ? `${debtorAccount.account_code} - ${debtorAccount.vendor_name}`
+        : item.debtor_account_code || "",
     );
-    const companyCode = COMPANY_CODES.find(
-      (c) => c.company_code === item.company_code,
+
+    const companyCode = companyList.find(
+      (c) => c.license_key === item.company_code,
     );
     setCompanyCodeDisplayValue(
       companyCode
-        ? `${companyCode.company_code} - ${companyCode.company_name}`
+        ? `${companyCode.license_key} - ${companyCode.company_name}`
         : item.company_code,
     );
+
     setFormData({
       company_code: item.company_code,
       company_name: item.company_name,
@@ -370,25 +252,19 @@ const FinanceSetup = () => {
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
-  const handleDebtorAccountSelect = (item: {
-    account_code: string;
-    account_name: string;
-  }) => {
+  const handleDebtorAccountSelect = (item: OgVendorCompanyRecord) => {
     setFormData({ ...formData, debtor_account_code: item.account_code });
-    setDebtorDisplayValue(`${item.account_code} - ${item.account_name}`);
+    setDebtorDisplayValue(`${item.account_code} - ${item.vendor_name}`);
     setShowDebtorLookup(false);
   };
 
-  const handleCompanyCodeSelect = (item: {
-    company_code: string;
-    company_name: string;
-  }) => {
+  const handleCompanyCodeSelect = (item: OgSetupCompanyRecord) => {
     setFormData({
       ...formData,
-      company_code: item.company_code,
+      company_code: item.license_key,
       company_name: item.company_name,
     });
-    setCompanyCodeDisplayValue(`${item.company_code} `);
+    setCompanyCodeDisplayValue(`${item.license_key} - ${item.company_name}`);
     setShowCompanyCodeLookup(false);
   };
 
@@ -646,7 +522,7 @@ const FinanceSetup = () => {
         open={showDebtorLookup}
         title="ค้นหาบัญชีลูกหนี้"
         columns={debtorLookupColumns}
-        data={DEBTOR_ACCOUNTS}
+        data={vendorList}
         onSelect={handleDebtorAccountSelect}
         onClose={() => setShowDebtorLookup(false)}
         lazy={false}
@@ -657,7 +533,7 @@ const FinanceSetup = () => {
         open={showCompanyCodeLookup}
         title="ค้นหารหัสบริษัท"
         columns={companyCodeLookupColumns}
-        data={COMPANY_CODES}
+        data={companyList}
         onSelect={handleCompanyCodeSelect}
         onClose={() => setShowCompanyCodeLookup(false)}
         lazy={false}
