@@ -20,6 +20,20 @@ interface AuthContextType {
   isAdmin: () => boolean;
 }
 
+const isExpectedUnauthenticatedError = (error: unknown): boolean => {
+  if (!(error instanceof Error)) {
+    return false;
+  }
+
+  const message = error.message.toLowerCase();
+  return (
+    message.includes('unauthorized') ||
+    message.includes('missing authorization header') ||
+    message.includes('auth cookie') ||
+    message.includes('token revoked')
+  );
+};
+
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
@@ -83,7 +97,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
         }
       } catch (error) {
         if (!isMounted) return;
-        console.error('Failed to load account:', error);
+        if (!isExpectedUnauthenticatedError(error)) {
+          console.error('Failed to load account:', error);
+        }
         clearAuthState();
       }
 
