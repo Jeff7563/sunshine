@@ -160,6 +160,7 @@ import {
 import PremiumReportsOverview from '@/features/premiums/reports/PremiumReportsOverview';
 import RBACWorkspace from '@/features/rbac/page';
 import { DawnpayPage } from '@/features/sales/sales-tools/dawnpay';
+import StandardPriceChange from '@/features/parameters/setup-product/product-standard-price/pages/StandardPriceChange';
 
 const AppRoutes = () => {
   return (
@@ -260,6 +261,7 @@ const AppRoutes = () => {
           <Route path="setup-finance/cashier" element={<Navigate to="/parameters/setup-finance/cashier/register" replace />} />
           <Route path="setup-finance/cashier/register" element={<CashierRegisterPage />} />
           <Route path="setup-organization/company-license" element={<CompanyLicensePage />} />
+          <Route path="setup-product/standard-price-change" element={<StandardPriceChange />} />
 
         </Route>
 
