@@ -38,14 +38,10 @@ const LookupInput = <T extends object>({
   selectOnRowClick = false,
 }: LookupInputProps<T>) => {
   const [showModal, setShowModal] = useState(false);
-  const [internalDisplayValue, setInternalDisplayValue] = useState('');
+  // const [internalDisplayValue, setInternalDisplayValue] = useState('');
 
   const handleLookupSelect = (item: T) => {
     onSelect(item);
-    if (displayKey) {
-      const displaySource = item as Record<string, unknown>;
-      setInternalDisplayValue(String(displaySource[displayKey] ?? ""));
-    }
     setShowModal(false);
   };
 
