@@ -2,7 +2,8 @@ import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbReportAnalytics, TbDownload, TbPlayerPlay, TbHistory, TbUser, TbFilter } from 'react-icons/tb';
-import { PageHeader, DashboardMainTable, ScrollToTop } from '@/components';
+import { PageHeader, ScrollToTop  } from '@/components';
+import { DashboardMainTable } from '@/components/data-display';
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 

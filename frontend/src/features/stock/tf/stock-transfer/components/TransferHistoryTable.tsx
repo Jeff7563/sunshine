@@ -1,16 +1,19 @@
-﻿import { TbFileDescription, TbSearch } from 'react-icons/tb';
+import { TbFileDescription, TbSearch } from 'react-icons/tb';
 import { FaPencil } from 'react-icons/fa6';
 import { SearchBar, DashboardMainTable } from '@/features/stock/components';
+import { DateFilterValue, InquiryButton } from '@/components';
 
 import type { BranchItem, WarehouseItem } from '@/features/stock/types';
 import type { StockTransferItem } from '../types';
 
 interface TransferHistoryTableProps {
   items: StockTransferItem[];
-  branches?: any[];
-  warehouses?: any[];
+  branches?: BranchItem[];
+  warehouses?: WarehouseItem[];
   searchTerm: string;
   setSearchTerm: (v: string) => void;
+  dateFilterVal: DateFilterValue;
+  setDateFilterVal: (v: DateFilterValue) => void;
   currentPage: number;
   pageSize: number;
   onPageChange: (p: number) => void;
@@ -24,6 +27,8 @@ const TransferHistoryTable = ({
   warehouses,
   searchTerm,
   setSearchTerm,
+  dateFilterVal,
+  setDateFilterVal,
   currentPage,
   pageSize,
   onPageChange,
@@ -32,41 +37,62 @@ const TransferHistoryTable = ({
 }: TransferHistoryTableProps) => {
   return (
     <DashboardMainTable
-      title="เธฃเธฒเธขเธเธฒเธฃเธเธฃเธฐเธงเธฑเธ•เธดเธเธฒเธฃเนเธญเธเธขเนเธฒเธข"
+      title="รายการประวัติการโอนย้าย"
       icon={TbFileDescription}
+      dateFilter={{
+        value: dateFilterVal,
+        onChange: setDateFilterVal,
+        label: 'กรองวันที่'
+      }}
       headerActions={
-        <div className="flex items-center gap-4">
-          <select
-            className="bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-700 outline-none focus:border-orange-500 shadow-sm"
+        <>
+          <select 
+            className="bg-white border border-gray-200 rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-700 outline-none focus:border-orange-500 shadow-sm shrink-0"
             value={searchTerm.startsWith('type:') ? searchTerm.split(':')[1] : ''}
             onChange={(e) => setSearchTerm(e.target.value ? `type:${e.target.value}` : '')}
           >
-            <option value="">เธ—เธธเธเธเธฃเธฐเน€เธ เธ—</option>
-            <option value="branch">เนเธญเธเธ•เนเธฒเธเธชเธฒเธเธฒ</option>
-            <option value="warehouse">เนเธญเธเธเธฅเธฑเธ</option>
-            <option value="receiving">เธฃเธฑเธเน€เธเนเธฒเนเธญเธเธขเนเธฒเธข</option>
-            <option value="approval">เธฃเธญเธญเธเธธเธกเธฑเธ•เธด</option>
+            <option value="">ทุกประเภท</option>
+            <option value="branch">โอนต่างสาขา</option>
+            <option value="warehouse">โอนคลัง</option>
+            <option value="receiving">รับเข้าโอนย้าย</option>
+            <option value="approval">รออนุมัติ</option>
           </select>
-          <SearchBar value={searchTerm.startsWith('type:') ? '' : searchTerm} onChange={setSearchTerm} placeholder="เธเนเธเธซเธฒเน€เธฅเธเธ—เธตเนเนเธญเธ, เธชเธฒเธเธฒ..." />
-        </div>
+          <InquiryButton
+            title="สอบถามใบโอนย้ายรถ"
+            columns={[
+              { key: 'transfer_no', label: 'เลขที่ใบโอนย้าย' },
+              { key: 'transfer_date', label: 'วันที่โอนย้าย' },
+              { key: 'from_branch_name', label: 'สาขาต้นทาง' },
+              { key: 'to_branch_name', label: 'สาขาปลายทาง' },
+              { key: 'vehicle_count', label: 'จำนวนรถ' },
+              { key: 'status', label: 'สถานะ' }
+            ]}
+            data={items.map((i) => ({
+              ...i,
+              from_branch_name: branches?.find(b => b.id === i.from_branch_id)?.branch_name || '-',
+              to_branch_name: branches?.find(b => b.id === i.to_branch_id)?.branch_name || '-',
+              vehicle_count: `${i.vehicles?.length || 0} คัน`
+            }))}
+            onSelect={onRowClick}
+          />
+          <SearchBar value={searchTerm.startsWith('type:') ? '' : searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลขที่โอน, สาขา..." />
+        </>
       }
       data={items}
       onRowClick={onRowClick}
       columns={[
-        {
-          header: 'เธเธฃเธฐเน€เธ เธ—',
+        { 
+          header: 'ประเภท', 
           key: 'transfer_type',
           render: (item) => {
             const types: Record<string, { label: string, color: string }> = {
-              branch: { label: 'เนเธญเธเธ•เนเธฒเธเธชเธฒเธเธฒ', color: 'bg-blue-50 text-blue-600 border-blue-200' },
-              warehouse: { label: 'เนเธญเธเธเธฅเธฑเธ', color: 'bg-purple-50 text-purple-600 border-purple-200' },
-              receiving: { label: 'เธฃเธฑเธเน€เธเนเธฒเนเธญเธเธขเนเธฒเธข', color: 'bg-emerald-50 text-emerald-600 border-emerald-200' },
-              approval: { label: 'เธฃเธญเธญเธเธธเธกเธฑเธ•เธด', color: 'bg-amber-50 text-amber-600 border-amber-200' }
+              branch: { label: 'โอนต่างสาขา', color: 'bg-blue-50 text-blue-600 border-blue-200' },
+              warehouse: { label: 'โอนคลัง', color: 'bg-purple-50 text-purple-600 border-purple-200' },
+              receiving: { label: 'รับเข้าโอนย้าย', color: 'bg-emerald-50 text-emerald-600 border-emerald-200' },
+              approval: { label: 'รออนุมัติ', color: 'bg-amber-50 text-amber-600 border-amber-200' }
             };
             const config = types[item.transfer_type || 'branch'] || types.branch;
-            if (!config) {
-              throw new Error('Config is undefined');
-            }
+            if (!config) return null;
             return (
               <span className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-widest border shadow-sm ${config.color}`}>
                 {config.label}
@@ -74,14 +100,14 @@ const TransferHistoryTable = ({
             );
           }
         },
-        { header: 'เน€เธฅเธเธ—เธตเนเนเธเนเธญเธเธขเนเธฒเธข', key: 'transfer_no', render: (item) => <span className="text-base font-bold text-orange-600 tracking-tight">{item.transfer_no}</span> },
-        { header: 'เธงเธฑเธเธ—เธตเนเธเธฑเธเธ—เธถเธ', key: 'transfer_date', align: 'center', render: (item) => <span className="text-base font-semibold text-gray-950 tabular-nums">{item.transfer_date}</span> },
-        {
-          header: 'เธชเธฒเธเธฒเธ•เนเธเธ—เธฒเธ',
+        { header: 'เลขที่ใบโอนย้าย', key: 'transfer_no', render: (item) => <span className="text-base font-bold text-orange-600 tracking-tight">{item.transfer_no}</span> },
+        { header: 'วันที่บันทึก', key: 'transfer_date', align: 'center', render: (item) => <span className="text-base font-semibold text-gray-950 tabular-nums">{item.transfer_date}</span> },
+        { 
+          header: 'สาขาต้นทาง', 
           key: 'from_branch_id',
           render: (item) => {
-            const branch = branches?.find(b => b.branch_id === item.from_branch_id || b.id === item.from_branch_id);
-            const wh = warehouses?.find(w => w.id === item.from_warehouse_id);
+            const branch = branches?.find((b: BranchItem) => b.branch_id === item.from_branch_id || b.id === item.from_branch_id);
+            const wh = warehouses?.find((w: WarehouseItem) => w.id === item.from_warehouse_id);
             return (
               <div className="flex flex-col">
                 <span className="text-sm font-semibold text-gray-950">{branch?.branch_name || '-'}</span>
@@ -90,12 +116,12 @@ const TransferHistoryTable = ({
             );
           }
         },
-        {
-          header: 'เธชเธฒเธเธฒเธเธฅเธฒเธขเธ—เธฒเธ',
+        { 
+          header: 'สาขาปลายทาง', 
           key: 'to_branch_id',
           render: (item) => {
-            const branch = branches?.find(b => b.branch_id === item.to_branch_id || b.id === item.to_branch_id);
-            const wh = warehouses?.find(w => w.id === item.to_warehouse_id);
+            const branch = branches?.find((b: BranchItem) => b.branch_id === item.to_branch_id || b.id === item.to_branch_id);
+            const wh = warehouses?.find((w: WarehouseItem) => w.id === item.to_warehouse_id);
             return (
               <div className="flex flex-col">
                 <span className="text-sm font-semibold text-gray-950">{branch?.branch_name || '-'}</span>
@@ -105,12 +131,12 @@ const TransferHistoryTable = ({
           }
         },
         {
-          header: 'เธเธณเธเธงเธเธฃเธ–',
+          header: 'จำนวนรถ',
           align: 'center',
-          render: (item) => <span className="bg-gray-50 text-gray-950 px-3 py-1 rounded-lg text-sm font-bold border border-gray-200 shadow-sm">{item.vehicles?.length || 0} เธเธฑเธ</span>
+          render: (item) => <span className="bg-gray-50 text-gray-950 px-3 py-1 rounded-lg text-sm font-bold border border-gray-200 shadow-sm">{item.vehicles?.length || 0} คัน</span>
         },
         {
-          header: 'เธชเธ–เธฒเธเธฐ',
+          header: 'สถานะ',
           align: 'center',
           render: (item) => {
             const configs: Record<string, string> = {
@@ -120,10 +146,10 @@ const TransferHistoryTable = ({
               cancelled: 'bg-red-50 text-red-600 border-red-200',
             };
             const labels: Record<string, string> = {
-              pending: 'เธฃเธญเธญเธเธธเธกเธฑเธ•เธด',
-              approved: 'เธญเธเธธเธกเธฑเธ•เธดเนเธฅเนเธง',
-              completed: 'เธชเธณเน€เธฃเนเธ',
-              cancelled: 'เธขเธเน€เธฅเธดเธ',
+              pending: 'รออนุมัติ',
+              approved: 'อนุมัติแล้ว',
+              completed: 'สำเร็จ',
+              cancelled: 'ยกเลิก',
             };
             const status = item.status || 'pending';
             return (
@@ -134,24 +160,25 @@ const TransferHistoryTable = ({
           }
         },
         {
-          header: 'เน€เธเธฃเธทเนเธญเธเธกเธทเธญ',
+          header: 'เครื่องมือ',
           align: 'center',
           render: (item) => (
             <div className="flex justify-center gap-2">
-              <button
-                onClick={e => { e.stopPropagation(); onRowClick(item); }}
-                className={`w-10 h-10 rounded-xl flex items-center justify-center border-2 transition-all group/btn ${item.status === 'completed'
-                  ? 'bg-slate-900 border-slate-900 text-white hover:bg-slate-800 hover:border-slate-800 shadow-md'
-                  : item.status === 'cancelled'
-                    ? 'bg-slate-900 border-slate-900 text-white hover:bg-red-600 hover:border-red-600 shadow-md'
-                    : 'bg-white border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg'
-                  }`}
+              <button 
+                onClick={e => { e.stopPropagation(); onRowClick(item); }} 
+                className={`w-10 h-10 rounded-xl flex items-center justify-center border-2 transition-all group/btn ${
+                  item.status === 'completed'
+                    ? 'bg-slate-900 border-slate-900 text-white hover:bg-slate-800 hover:border-slate-800 shadow-md'
+                    : item.status === 'cancelled'
+                      ? 'bg-slate-900 border-slate-900 text-white hover:bg-red-600 hover:border-red-600 shadow-md'
+                      : 'bg-white border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg'
+                }`}
                 title={
                   item.status === 'completed'
-                    ? 'เธ”เธนเธฃเธฒเธขเธฅเธฐเน€เธญเธตเธขเธ” (เธชเธณเน€เธฃเนเธเนเธฅเนเธง)'
+                    ? 'ดูรายละเอียด (สำเร็จแล้ว)'
                     : item.status === 'cancelled'
-                      ? 'เธ”เธนเธฃเธฒเธขเธฅเธฐเน€เธญเธตเธขเธ” (เธขเธเน€เธฅเธดเธเนเธฅเนเธง)'
-                      : 'เนเธเนเนเธ/เธ”เธนเธเนเธญเธกเธนเธฅ'
+                      ? 'ดูรายละเอียด (ยกเลิกแล้ว)'
+                      : 'แก้ไข/ดูข้อมูล'
                 }
               >
                 {item.status === 'completed' || item.status === 'cancelled' ? (
@@ -164,9 +191,9 @@ const TransferHistoryTable = ({
           )
         }
       ]}
-      getRowStyle={(item) =>
-        item.status === 'cancelled'
-          ? 'border-l-[6px] border-l-red-500 bg-red-50/10 opacity-70 transition-all grayscale-[0.3]'
+      getRowStyle={(item) => 
+        item.status === 'cancelled' 
+          ? 'bg-red-50/10 opacity-70 transition-all grayscale-[0.3]' 
           : ''
       }
       pagination={{

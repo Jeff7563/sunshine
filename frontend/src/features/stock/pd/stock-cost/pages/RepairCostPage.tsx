@@ -6,7 +6,7 @@ import { TbFileDescription, TbCurrencyBaht, TbTools } from 'react-icons/tb';
 import { useRepairCost } from '../hooks/useRepairCost';
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { LookupModal, InquiryButton, PageHeader, SearchBar, ActionSpeedDial, StickyFormHeader, SummaryCard } from '../../../components';
-import { FormInput, LookupInput, FormSelect } from '../../../components/FormElements';
+import { FormInput, FormSelect, LookupInput } from '../../../components/FormElements';
 import type { RepairCostFormData, RepairPartItem, RepairCostItem } from '../repair-types';
 import type { BranchItem } from '../../../types';
 import { Alert } from '@/utils/sweetalert';
@@ -137,9 +137,8 @@ const RepairCostPage = () => {
         <div className="flex flex-col min-h-full bg-white relative">
           <StickyFormHeader
             title="บันทึกต้นทุนค่าซ่อมรถ" icon={TbTools}
-            breadcrumbs={[{ label: 'Stock' }, { label: 'Repair Cost' }, { label: 'Form', active: true }]}
             onBack={() => setIsFormOpen(false)} onSave={handleSubmit}
-            onExit={() => setIsFormOpen(false)} onNew={() => handleNewRepairEntry(false)}
+            onNew={() => handleNewRepairEntry(false)}
             recorderName={formData.staff_id || userName || '-'}
             recordDate={formData.record_date || '-'}
             docNo={formData.job_no || '--'} docLabel="Job No." saveLabel="บันทึกข้อมูลงานซ่อม"
@@ -184,7 +183,7 @@ const RepairCostPage = () => {
                       label="วันที่บันทึก *" 
                       type="date" 
                       value={formData.record_date} 
-                      onChange={e => setFormData({...formData, record_date: e.target.value})} 
+                      onChange={(e: any) => setFormData({...formData, record_date: e.target.value})} 
                       className="bg-orange-50/20 border-orange-100" 
                     />
                     <LookupInput 

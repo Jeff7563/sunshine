@@ -51,7 +51,7 @@ export const exportToExcel = (data: Partial<ReceiveVehicleItem>[], fileName: str
   const exportData = data.map((item) => {
     const row: any = {};
     Object.entries(EXCEL_FIELD_MAP).forEach(([header, key]) => {
-      let value = (item as any)[key as string];
+      let value = (item as any)[key];
       
       // Transform boolean/enum if needed
       if (key === 'vehicle_condition') {
@@ -71,9 +71,6 @@ export const exportToExcel = (data: Partial<ReceiveVehicleItem>[], fileName: str
   XLSX.writeFile(workbook, fileName);
 };
 
-/**
- * Generic Export to Excel
- */
 export const exportRawToExcel = (data: any[], fileName: string = 'export.xlsx', sheetName: string = 'Data') => {
   const worksheet = XLSX.utils.json_to_sheet(data);
   const workbook = XLSX.utils.book_new();
@@ -81,150 +78,122 @@ export const exportRawToExcel = (data: any[], fileName: string = 'export.xlsx', 
   XLSX.writeFile(workbook, fileName);
 };
 
-/**
- * Helper to parse Excel dates (both serial numbers and strings) to YYYY-MM-DD format
- */
+const handleDateObj = (val: Date): string => {
+  if (!Number.isNaN(val.getTime())) {
+    const shifted = new Date(val.getTime() + 12 * 60 * 60 * 1000);
+    const year = shifted.getUTCFullYear();
+    const month = String(shifted.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(shifted.getUTCDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+  return '';
+};
+
+const handleSerialNum = (val: number): string => {
+  const date = new Date((val - 25569) * 86400 * 1000);
+  if (!Number.isNaN(date.getTime())) {
+    const year = date.getUTCFullYear();
+    const month = String(date.getUTCMonth() + 1).padStart(2, '0');
+    const day = String(date.getUTCDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+  return '';
+};
+
+const handleStringDate = (trimmed: string): string => {
+  if (/^\d+(\.\d+)?$/.test(trimmed)) {
+    return handleSerialNum(Number(trimmed));
+  }
+  const parts = trimmed.split('/');
+  if (parts.length === 3 && parts[0] && parts[1] && parts[2]) {
+    const d = Number.parseInt(parts[0], 10);
+    const m = Number.parseInt(parts[1], 10) - 1;
+    let y = Number.parseInt(parts[2], 10);
+    if (y > 2400) y = y - 543;
+    const date = new Date(y, m, d);
+    if (!Number.isNaN(date.getTime())) {
+      const year = date.getFullYear();
+      const month = String(date.getMonth() + 1).padStart(2, '0');
+      const day = String(date.getDate()).padStart(2, '0');
+      return `${year}-${month}-${day}`;
+    }
+  }
+  const parsed = new Date(trimmed);
+  if (!Number.isNaN(parsed.getTime())) {
+    const year = parsed.getFullYear();
+    const month = String(parsed.getMonth() + 1).padStart(2, '0');
+    const day = String(parsed.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+  return '';
+};
+
 export const parseExcelDate = (val: any): string => {
   if (val === undefined || val === null) return '';
-  
-  if (val instanceof Date) {
-    if (!isNaN(val.getTime())) {
-      // 🚨 12-Hour UTC Shift Algorithm: Add 12 hours to push any local/UTC midnight to the correct calendar day UTC
-      const shifted = new Date(val.getTime() + 12 * 60 * 60 * 1000);
-      const year = shifted.getUTCFullYear();
-      const month = String(shifted.getUTCMonth() + 1).padStart(2, '0');
-      const day = String(shifted.getUTCDate()).padStart(2, '0');
-      return `${year}-${month}-${day}`;
-    }
-  }
-  
-  if (typeof val === 'number') {
-    // Excel serial dates represent midnight UTC, so use UTC methods here!
-    const date = new Date((val - 25569) * 86400 * 1000);
-    if (!isNaN(date.getTime())) {
-      const year = date.getUTCFullYear();
-      const month = String(date.getUTCMonth() + 1).padStart(2, '0');
-      const day = String(date.getUTCDate()).padStart(2, '0');
-      return `${year}-${month}-${day}`;
-    }
-  }
-  
+  if (val instanceof Date) return handleDateObj(val) || String(val);
+  if (typeof val === 'number') return handleSerialNum(val) || String(val);
   if (typeof val === 'string') {
     const trimmed = val.trim();
     if (!trimmed) return '';
-    
-    // Check if the string itself is a serial number
-    if (/^\d+(\.\d+)?$/.test(trimmed)) {
-      const num = Number(trimmed);
-      const date = new Date((num - 25569) * 86400 * 1000);
-      if (!isNaN(date.getTime())) {
-        const year = date.getUTCFullYear();
-        const month = String(date.getUTCMonth() + 1).padStart(2, '0');
-        const day = String(date.getUTCDate()).padStart(2, '0');
-        return `${year}-${month}-${day}`;
-      }
-    }
-
-    // Try parsing standard DD/MM/YYYY or D/M/YYYY
-    const parts = trimmed.split('/');
-    if (parts.length === 3) {
-      const d = parseInt(parts[0], 10);
-      const m = parseInt(parts[1], 10) - 1; // 0-indexed month
-      let y = parseInt(parts[2], 10);
-      
-      // Handle Buddhist era (e.g. 2567 -> 2024)
-      if (y > 2400) {
-        y = y - 543;
-      }
-      
-      const date = new Date(y, m, d);
-      if (!isNaN(date.getTime())) {
-        const year = date.getFullYear();
-        const month = String(date.getMonth() + 1).padStart(2, '0');
-        const day = String(date.getDate()).padStart(2, '0');
-        return `${year}-${month}-${day}`;
-      }
-    }
-    
-    const parsed = new Date(trimmed);
-    if (!isNaN(parsed.getTime())) {
-      const year = parsed.getFullYear();
-      const month = String(parsed.getMonth() + 1).padStart(2, '0');
-      const day = String(parsed.getDate()).padStart(2, '0');
-      return `${year}-${month}-${day}`;
-    }
+    return handleStringDate(trimmed) || trimmed;
   }
-  
   return String(val);
 };
 
-/**
- * Import data from Excel
- */
-export const importFromExcel = (file: File): Promise<ReceiveVehicleItem[]> => {
-  return new Promise((resolve, reject) => {
-    const reader = new FileReader();
-
-    reader.onload = (e) => {
-      try {
-        const data = e.target?.result;
-        const workbook = XLSX.read(data, { type: 'binary', cellDates: true });
-        const sheetName = workbook.SheetNames[0];
-        const worksheet = workbook.Sheets[sheetName];
-        const jsonData = XLSX.utils.sheet_to_json(worksheet);
-
-        // Map Thai headers back to keys
-        const importedItems: ReceiveVehicleItem[] = jsonData.map((row: any, idx) => {
-          const item: any = { 
-            id: Date.now() + idx,
-            chassis_no: '',
-            engine_no: '',
-            license_plate: '',
-            brand: '',
-            model_desc: '',
-            sub_model: '',
-            color: '',
-            type_code: '',
-            engine_size: 0,
-            manufacture_year: 0,
-            mileage: 0,
-            location: '',
-            sale_price_vat: 0
-          };
-          
-          Object.entries(EXCEL_FIELD_MAP).forEach(([header, key]) => {
-            let value = row[header];
-            
-            // Clean/Transform values
-            if ([
-              'engine_size', 'manufacture_year', 'mileage', 'sale_price_vat',
-              'cost_before_vat', 'cost_vat', 'cost_total',
-              'repair_before_vat', 'repair_vat', 'repair_total',
-              'total_before_vat', 'total_vat', 'total_cost'
-            ].includes(key as string)) {
-              value = Number(value) || 0;
-            } else if ([
-              'receive_date', 'invoice_date', 'tax_invoice_date',
-              'transfer_date', 'registration_date', 'credit_note_date'
-            ].includes(key as string)) {
-              value = parseExcelDate(value);
-            }
-            
-            if (value !== undefined) {
-              item[key as string] = value;
-            }
-          });
-          
-          return item as ReceiveVehicleItem;
-        });
-
-        resolve(importedItems);
-      } catch (error) {
-        reject(error);
-      }
-    };
-
-    reader.onerror = (error) => reject(error);
-    reader.readAsBinaryString(file);
+const mapExcelRow = (row: any, idx: number): ReceiveVehicleItem => {
+  const item: any = { 
+    id: Date.now() + idx,
+    chassis_no: '',
+    engine_no: '',
+    license_plate: '',
+    brand: '',
+    model_desc: '',
+    sub_model: '',
+    color: '',
+    type_code: '',
+    engine_size: 0,
+    manufacture_year: 0,
+    mileage: 0,
+    location: '',
+    sale_price_vat: 0
+  };
+  
+  Object.entries(EXCEL_FIELD_MAP).forEach(([header, key]) => {
+    let value = row[header];
+    
+    if ([
+      'engine_size', 'manufacture_year', 'mileage', 'sale_price_vat',
+      'cost_before_vat', 'cost_vat', 'cost_total',
+      'repair_before_vat', 'repair_vat', 'repair_total',
+      'total_before_vat', 'total_vat', 'total_cost'
+    ].includes(key)) {
+      value = Number(value) || 0;
+    } else if ([
+      'receive_date', 'invoice_date', 'tax_invoice_date',
+      'transfer_date', 'registration_date', 'credit_note_date'
+    ].includes(key)) {
+      value = parseExcelDate(value);
+    }
+    
+    if (value !== undefined) {
+      item[key] = value;
+    }
   });
+  
+  return item as ReceiveVehicleItem;
+};
+
+export const importFromExcel = async (file: File): Promise<ReceiveVehicleItem[]> => {
+  try {
+    const arrayBuffer = await file.arrayBuffer();
+    const workbook = XLSX.read(arrayBuffer, { type: 'array', cellDates: true });
+    const sheetName = workbook.SheetNames[0];
+    if (!sheetName) throw new Error('Excel file must have at least one sheet');
+    const worksheet = workbook.Sheets[sheetName];
+    const jsonData = XLSX.utils.sheet_to_json(worksheet as any);
+
+    return jsonData.map((row, idx) => mapExcelRow(row, idx));
+  } catch (error) {
+    throw error instanceof Error ? error : new Error(String(error));
+  }
 };

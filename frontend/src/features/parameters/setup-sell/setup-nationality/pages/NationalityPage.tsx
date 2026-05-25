@@ -9,12 +9,12 @@ import IsActive from "../../../shared/components/IsActive";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
-import DashboardMainTable from "../../../../../components/DashboardMainTable";
+import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
 import { useNationality } from "../hooks/useNationality";
 import { nationalityApi } from "../services/nationalityApi";
 import type { NationalityItem, NationalityFormData } from "../types";
-import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 const defaultFormData: NationalityFormData = {

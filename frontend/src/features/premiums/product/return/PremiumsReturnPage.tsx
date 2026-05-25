@@ -5,8 +5,7 @@
 import React, { useState } from 'react';
 import Swal from 'sweetalert2';
 import { TbArrowBackUp, TbFileText, TbLayoutGrid } from 'react-icons/tb';
-import LookupModal, { type LookupColumn } from '@/components/LookupModal';
-import { ScrollToTop, StickyFormHeader } from '@/features/premiums/components';
+import { LookupModal, ScrollToTop, StickyFormHeader, type LookupColumn } from '@/features/premiums/components';
 import { MOCK_WAREHOUSES } from '@/features/premiums/mockData';
 
 import ReturnHistory from './components/ReturnHistory';

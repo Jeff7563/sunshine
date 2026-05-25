@@ -52,41 +52,50 @@ export const trackChanges = (
   return changes;
 };
 
+const AUDIT_STORAGE_KEY = 'SYSTEM_AUDIT_LOGS';
+
 /**
- * สร้าง Object สำหรับ Audit Action Log
+ * สร้าง Object และบันทึก Audit Action Log ลง Storage
  */
 export const createAuditEntry = (
   params: Omit<AuditActionLog, 'log_id' | 'performed_at'>
 ): AuditActionLog => {
-  return {
+  const newEntry: AuditActionLog = {
     ...params,
-    // ✅ [FIXED P0] เปลี่ยน substr() เป็น substring() เพราะ substr() ถูก deprecated ใน ES2015+
     log_id: `LOG-${Date.now()}-${Math.random().toString(36).substring(2, 11)}`,
     performed_at: new Date().toISOString(),
   };
-};
 
-/**
- * ล้างข้อมูล Audit Logs ทั้งหมดจาก localStorage
- */
-export const clearAuditLogs = (): void => {
   try {
-    localStorage.removeItem('audit_logs');
-    console.log('[AuditLogger] Audit logs cleared successfully');
+    const existingLogs = JSON.parse(localStorage.getItem(AUDIT_STORAGE_KEY) || '[]');
+    // เก็บไว้ 2000 รายการล่าสุด
+    const updatedLogs = [newEntry, ...existingLogs].slice(0, 2000);
+    localStorage.setItem(AUDIT_STORAGE_KEY, JSON.stringify(updatedLogs));
+    
+    // แจ้งเตือนระบบ Monitor ว่ามี Audit ใหม่ (เผื่อใช้ Real-time ในอนาคต)
+    globalThis.dispatchEvent(new CustomEvent('system-audit-updated', { detail: newEntry }));
   } catch (error) {
-    console.error('[AuditLogger] Failed to clear audit logs:', error);
+    console.error('Failed to save Audit Log:', error);
   }
+
+  return newEntry;
 };
 
 /**
- * ดึงข้อมูล Audit Logs ทั้งหมดจาก localStorage
+ * ดึงข้อมูล Audit Logs ทั้งหมด
  */
 export const getAuditLogs = (): AuditActionLog[] => {
   try {
-    const logs = localStorage.getItem('audit_logs');
-    return logs ? JSON.parse(logs) : [];
-  } catch (error) {
-    console.error('[AuditLogger] Failed to get audit logs:', error);
+    return JSON.parse(localStorage.getItem(AUDIT_STORAGE_KEY) || '[]');
+  } catch {
     return [];
   }
+};
+
+/**
+ * ล้างข้อมูล Audit Logs (Dev Utility)
+ */
+export const clearAuditLogs = () => {
+  localStorage.removeItem(AUDIT_STORAGE_KEY);
+  globalThis.dispatchEvent(new CustomEvent('system-audit-updated'));
 };

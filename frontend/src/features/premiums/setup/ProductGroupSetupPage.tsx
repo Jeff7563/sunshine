@@ -3,11 +3,11 @@
  * ทำหน้าที่จัดการข้อมูลกลุ่มสินค้า (Category) และการเชื่อมโยงทางบัญชีสำหรับสินค้าพรีเมียมและอะไหล่
  */
 import { useState } from 'react';
-import {
+import { 
     TbLayoutGrid
 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
-import { StickyFormHeader, ScrollToTop } from '@/features/premiums/components';
+import { StickyFormHeader, ScrollToTop  } from '@/components';
 
 // Import ui Data & Components
 import type { ProductGroup } from './types';
@@ -59,7 +59,7 @@ const ProductGroupSetupPage = () => {
     if (view === 'list') {
         return (
             <div className="p-8 bg-[#f8fafc] min-h-screen font-sans">
-                <ProductGroupHistory
+                <ProductGroupHistory 
                     groups={groups}
                     search={search}
                     setSearch={setSearch}
@@ -81,7 +81,7 @@ const ProductGroupSetupPage = () => {
 
     return (
         <div className="bg-[#f8fafc] min-h-screen font-sans">
-            <StickyFormHeader
+            <StickyFormHeader 
                 title="Setup กลุ่มสินค้า"
                 icon={TbLayoutGrid}
                 breadcrumbs={[

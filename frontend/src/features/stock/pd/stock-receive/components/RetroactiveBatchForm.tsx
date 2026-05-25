@@ -1,4 +1,4 @@
-import { TbFileInvoice } from 'react-icons/tb';
+
 import { FaCheck, FaRotate } from 'react-icons/fa6';
 import { FormInput } from '@/features/stock/components/FormElements';
 
@@ -13,13 +13,13 @@ interface RetroactiveBatchFormProps {
     invoice_date: string;
     invoice_issuer_name: string;
   }>>;
-  onApplyAll: () => void;
-  onApplySelected: () => void;
-  someSelected: boolean;
-  totalVehicles: number;
-  selectedCount: number;
-  labelCls: string;
-  inputCls: string;
+  onApplyAll?: () => void;
+  onApplySelected?: () => void;
+  someSelected?: boolean;
+  totalVehicles?: number;
+  selectedCount?: number;
+  labelCls?: string;
+  inputCls?: string;
 }
 
 const RetroactiveBatchForm = ({
@@ -31,68 +31,67 @@ const RetroactiveBatchForm = ({
   totalVehicles,
   selectedCount,
   labelCls,
-  inputCls
+  inputCls,
 }: RetroactiveBatchFormProps) => {
+  const finalLabelCls = labelCls || "block text-sm font-bold text-gray-700 tracking-tight";
+  const finalInputCls = inputCls || "w-full rounded-xl border border-gray-100 bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all shadow-sm";
+
   return (
-    <section className="rounded-[2.5rem] border border-gray-100 bg-white overflow-hidden shadow-sm">
-      <div className="bg-gray-950 px-10 py-6 border-b-2 border-orange-500 flex items-center gap-4 relative z-10">
-        <div className="p-2 bg-gray-900 border border-gray-800 text-orange-500 rounded-xl shadow-inner">
-          <TbFileInvoice size={24} />
-        </div>
-        <div>
-          <h3 className="text-xl font-semibold text-white tracking-tight uppercase">จัดการข้อมูลใบกำกับภาษีแบบกลุ่ม</h3>
-          <p className="text-sm font-semibold text-gray-500 uppercase tracking-widest mt-0.5">Bulk Invoice Assignment</p>
-        </div>
+    <div className="flex flex-col gap-4">
+      <div className="space-y-1.5 group/field text-left">
+        <label htmlFor="invoice_no" className={finalLabelCls}>เลขที่ใบกำกับภาษี <span className="text-orange-500 ml-1">*</span></label>
+        <input
+          id="invoice_no"
+          value={batchForm.invoice_no}
+          onChange={(e) => setBatchForm((p) => ({ ...p, invoice_no: e.target.value }))}
+          className={finalInputCls}
+          placeholder="เช่น INV-2604001"
+        />
       </div>
-
-      <div className="p-10 grid grid-cols-1 md:grid-cols-3 gap-8 relative z-10">
-        <div className="space-y-2 group/field">
-          <label className={labelCls}>เลขที่ใบกำกับภาษี <span className="text-orange-500 font-black">*</span></label>
-          <input
-            value={batchForm.invoice_no}
-            onChange={(e) => setBatchForm((p) => ({ ...p, invoice_no: e.target.value }))}
-            className={inputCls}
-            placeholder="เช่น INV-2604001"
-          />
-        </div>
-        <div className="space-y-2">
-          <label className={labelCls}>วันที่ใบกำกับ</label>
-          <input
-            type="date"
-            value={batchForm.invoice_date}
-            onChange={(e) => setBatchForm((p) => ({ ...p, invoice_date: e.target.value }))}
-            className={inputCls}
-          />
-        </div>
-        <div className="space-y-2">
-          <label className={labelCls}>ผู้ออกใบกำกับ</label>
-          <input
-            value={batchForm.invoice_issuer_name}
-            onChange={(e) => setBatchForm((p) => ({ ...p, invoice_issuer_name: e.target.value }))}
-            className={inputCls}
-            placeholder="กรณีไม่ตรงกับเจ้าหนี้"
-          />
-        </div>
+      <FormInput
+        label="วันที่ใบกำกับ"
+        type="date"
+        value={batchForm.invoice_date}
+        onChange={(e: any) => setBatchForm((p) => ({ ...p, invoice_date: e.target.value }))}
+        className={finalInputCls}
+      />
+      <div className="space-y-1.5 text-left">
+        <label htmlFor="invoice_issuer_name" className={finalLabelCls}>ผู้ออกใบกำกับ</label>
+        <input
+          id="invoice_issuer_name"
+          value={batchForm.invoice_issuer_name}
+          onChange={(e) => setBatchForm((p) => ({ ...p, invoice_issuer_name: e.target.value }))}
+          className={finalInputCls}
+          placeholder="กรณีไม่ตรงกับเจ้าหนี้"
+        />
       </div>
-
-      <div className="flex flex-wrap gap-4 px-10 pb-10 relative z-10">
-        <button
-          onClick={onApplyAll}
-          className="flex items-center gap-3 px-10 py-3.5 rounded-2xl text-base font-semibold bg-orange-500 hover:bg-orange-600 text-white border border-orange-400 transition-all  shadow-lg shadow-orange-200/50"
-        >
-          <FaRotate className="w-4 h-4" />
-          อัปเดตทั้งบิล ({totalVehicles} รายการ)
-        </button>
-        <button
-          onClick={onApplySelected}
-          disabled={!someSelected}
-          className="flex items-center gap-3 px-10 py-3.5 rounded-2xl text-base font-semibold bg-gray-50 hover:bg-gray-100 text-gray-500 border border-gray-200 transition-all disabled:opacity-40 disabled:cursor-not-allowed "
-        >
-          <FaCheck className="w-4 h-4" />
-          อัปเดตเฉพาะคันที่เลือก ({selectedCount})
-        </button>
-      </div>
-    </section>
+      
+      {(onApplyAll || onApplySelected) && (
+        <div className="flex flex-col gap-2 mt-4 pt-4 border-t border-gray-100">
+          {onApplySelected && (
+            <button
+              onClick={onApplySelected}
+              disabled={!someSelected}
+              className={`flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-[13px] transition-all border ${
+                someSelected
+                  ? 'bg-orange-50 text-orange-600 border-orange-200 hover:bg-orange-100'
+                  : 'bg-gray-50 text-gray-400 border-gray-200 cursor-not-allowed'
+              }`}
+            >
+              <FaCheck size={14} /> อัปเดตเฉพาะคันที่เลือก ({selectedCount || 0})
+            </button>
+          )}
+          {onApplyAll && (
+            <button
+              onClick={onApplyAll}
+              className="flex items-center justify-center gap-2 py-2.5 rounded-xl font-bold text-[13px] transition-all bg-gray-900 text-white hover:bg-black border border-gray-800"
+            >
+              <FaRotate size={14} /> อัปเดตทั้งบิล ({totalVehicles || 0} คัน)
+            </button>
+          )}
+        </div>
+      )}
+    </div>
   );
 };
 

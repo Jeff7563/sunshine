@@ -12,7 +12,7 @@ import {
   TbClipboardText
 } from 'react-icons/tb';
 import { Link } from 'react-router-dom';
-import { ScrollToTop } from '@/components';
+import { ScrollToTop  } from '@/components';
 
 type ReportItem = {
   title: string;

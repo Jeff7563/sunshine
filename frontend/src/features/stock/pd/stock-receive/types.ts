@@ -1,4 +1,4 @@
-import type { StockStatus } from '../types';
+import type { StockStatus } from '../../types';
 
 // === รายการเลขถัง (Tab รายการเลขถัง) ===
 export interface ReceiveVehicleItem {

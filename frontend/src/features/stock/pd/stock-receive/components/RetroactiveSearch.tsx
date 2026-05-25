@@ -21,76 +21,80 @@ const RetroactiveSearch = ({
   onImportExcel
 }: RetroactiveSearchProps) => {
   return (
-    <section className="bg-white rounded-[2.5rem] border border-gray-100 overflow-hidden shadow-sm">
-      <div className="p-8 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-        
-        {/* Left: Search Type Selection */}
-        <div className="flex flex-col gap-4">
-          <div className="flex items-center gap-3">
-             <div className="p-2 bg-gray-50 text-gray-400 rounded-xl border border-gray-100"><FaListUl size={18} /></div>
-             <h3 className="text-xl font-semibold text-gray-900 tracking-tight">ค้นหาเอกสารรับเข้า</h3>
-          </div>
-          <div className="flex items-center gap-2 bg-gray-100 p-1.5 rounded-[1.25rem] w-fit">
-            <button
-              onClick={() => setSearchType('receive_id')}
-              className={`px-6 py-2 rounded-xl text-sm font-semibold transition-all ${
-                searchType === 'receive_id'
-                  ? 'bg-white text-orange-600 border border-orange-100 shadow-sm'
-                  : 'text-gray-400 hover:text-gray-600'
-              }`}
-            >
-              เลขที่รับเข้า
-            </button>
-            <button
-              onClick={() => setSearchType('chassis_no')}
-              className={`px-6 py-2 rounded-xl text-sm font-semibold transition-all ${
-                searchType === 'chassis_no'
-                  ? 'bg-white text-orange-600 border border-orange-100 shadow-sm'
-                  : 'text-gray-400 hover:text-gray-600'
-              }`}
-            >
-              หมายเลขตัวถัง
-            </button>
-          </div>
+    <section className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-2 border-b border-gray-100 mb-6">
+      {/* Title */}
+      <div className="flex items-center gap-3 shrink-0">
+        <div className="p-2.5 bg-orange-100 text-orange-600 rounded-xl">
+          <FaListUl size={18} />
+        </div>
+        <div>
+          <h3 className="text-xl font-bold text-gray-800 tracking-tight">ค้นหาเอกสารรับเข้า</h3>
+        </div>
+      </div>
+
+      {/* Controls */}
+      <div className="flex flex-col sm:flex-row items-center gap-3 flex-1 lg:justify-end">
+        <div className="flex bg-white p-1 rounded-xl border border-gray-200 w-full sm:w-fit shadow-sm shrink-0">
+          <button
+            onClick={() => setSearchType('receive_id')}
+            className={`flex-1 sm:flex-none px-5 py-2 rounded-lg text-sm font-bold transition-all ${
+              searchType === 'receive_id'
+                ? 'bg-orange-50 text-orange-600 border border-orange-100'
+                : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+            }`}
+          >
+            เลขที่รับเข้า
+          </button>
+          <button
+            onClick={() => setSearchType('chassis_no')}
+            className={`flex-1 sm:flex-none px-5 py-2 rounded-lg text-sm font-bold transition-all ${
+              searchType === 'chassis_no'
+                ? 'bg-orange-50 text-orange-600 border border-orange-100'
+                : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'
+            }`}
+          >
+            หมายเลขตัวถัง
+          </button>
         </div>
 
-        {/* Right: Search Input & Actions */}
-        <div className="flex flex-wrap items-center gap-4">
-          <div className="relative group/field">
-            <input 
-              type="text" 
-              value={searchValue} 
+        <div className="flex items-center gap-2 w-full sm:w-auto">
+          <div className="relative w-full sm:max-w-xs group">
+            <input
+              type="text"
+              placeholder={searchType === 'receive_id' ? 'ระบุเลขที่รับเข้า...' : 'ระบุหมายเลขตัวถัง...'}
+              className="w-full pl-4 pr-12 py-2.5 bg-white border border-gray-200 rounded-xl text-base font-bold text-gray-800 placeholder:text-gray-400 placeholder:font-medium focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all shadow-sm"
+              value={searchValue}
               onChange={(e) => setSearchValue(e.target.value)}
               onKeyDown={(e) => e.key === 'Enter' && onSearch()}
-              placeholder={searchType === 'receive_id' ? 'ระบุเลขที่รับเข้า...' : 'ระบุ VIN 17 หลัก...'} 
-              className="bg-white border-2 border-gray-100 pl-6 pr-24 py-4 rounded-[1.5rem] text-sm font-semibold text-gray-800 w-full sm:w-[400px] outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all  placeholder:text-gray-300 shadow-sm group-hover/field:border-orange-200"
             />
-            <div className="absolute right-2.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+            <div className="absolute right-1 top-1/2 -translate-y-1/2 flex items-center gap-1">
               {onLookup && (
-                <button 
+                <button
                   onClick={onLookup}
-                  className="w-10 h-10 bg-gray-50 text-gray-400 rounded-xl flex items-center justify-center hover:bg-white hover:text-orange-500 transition-all  border border-gray-100 hover:border-orange-300 shadow-sm"
+                  className="w-8 h-8 text-gray-400 hover:text-orange-500 rounded-lg flex items-center justify-center transition-all hover:bg-orange-50"
                   title="Lookup ข้อมูล"
                 >
-                  <FaListUl size={16} />
+                  <FaListUl size={14} />
                 </button>
               )}
-              <button 
+              <button
                 onClick={onSearch}
-                className="w-10 h-10 bg-orange-500 text-white rounded-xl flex items-center justify-center hover:bg-orange-600 transition-all  border border-orange-400 shadow-lg shadow-orange-200/50"
+                className="w-8 h-8 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition-all shadow-sm active:scale-95 flex items-center justify-center"
                 title="ค้นหา"
               >
-                <FaMagnifyingGlass size={16} />
+                <FaMagnifyingGlass size={14} />
               </button>
             </div>
           </div>
-          
+
           {onImportExcel && (
-            <button 
+            <button
               onClick={onImportExcel}
-              className="bg-white text-gray-500 px-6 py-4 rounded-[1.5rem] text-base font-semibold border-2 border-gray-100 hover:bg-gray-50 hover:border-orange-200 transition-all flex items-center gap-3  shadow-sm"
+              className="px-4 py-2 bg-white text-gray-600 border border-gray-200 hover:bg-gray-50 hover:border-emerald-200 hover:text-emerald-700 text-sm font-bold rounded-xl flex items-center gap-2 transition-all shadow-sm h-[42px]"
+              title="Import Excel"
             >
-              <FaRegFileExcel size={18} className="text-emerald-600" /> Import Excel
+              <FaRegFileExcel size={16} className="text-emerald-500" />
+              <span className="hidden sm:inline">Import</span>
             </button>
           )}
         </div>

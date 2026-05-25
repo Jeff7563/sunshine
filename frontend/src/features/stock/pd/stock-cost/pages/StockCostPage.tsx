@@ -131,46 +131,41 @@ const StockCostPage = () => {
     setVehicleList(prev => prev.map(v => v.id === id ? { ...v, cost_price: val } : v));
   };
 
-  const renderContent = () => {
-    switch (viewMode) {
-      case 'cost':
-        return (
-          <div className="flex flex-col h-full bg-white">
-            <StickyFormHeader
-              title="บันทึกต้นทุนมอเตอร์ไซค์" icon={TbCurrencyBaht}
-              breadcrumbs={[{ label: 'Stock' }, { label: 'Cost' }, { label: 'Form', active: true }]}
-              onBack={() => { resetForm(); setIsFormOpen(false); }} 
-              onSave={isCancelled ? () => {} : handleSave}
-              onExit={() => setIsFormOpen(false)} 
-              onNew={() => handleNew(false)}
-              onVoid={(!editingId || isCancelled) ? undefined : () => handleOpenVoidModal(editingId)}
-              recorderName={formData.created_by || userName || '-'}
-              recordDate={formatMetaDate(formData.created_date) || '-'}
-              docNo={formData.cost_code || '--'} docLabel="Cost ID" saveLabel="บันทึกข้อมูล"
-              leftActions={
-                <InquiryButton title="สอบถามเอกสารต้นทุน"
-                  columns={[{ key: 'cost_code', label: 'เลขที่ต้นทุน' }, { key: 'receive_ref_no', label: 'เลขใบรับ' }, { key: 'creditor_name', label: 'ผู้จำหน่าย' }]}
-                  data={items} onSelect={handleEdit} />
-              }
-            />
-            <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
-              <button type="button" onClick={() => setActiveTab('cost')} className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'cost' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
-                <div className="flex items-center gap-2"><TbCurrencyBaht size={18} /> ข้อมูลต้นทุนหลัก</div>
-              </button>
-              <button type="button" onClick={() => setActiveTab('vehicles')} className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'vehicles' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
-                <div className="flex items-center gap-2">
-                  <TbFileDescription size={18} /> รายการเลขถังรถ
-                  {vehicleList.length > 0 && <span className="bg-gray-100 text-gray-500 rounded text-[10px] px-1.5 py-0.5 ml-1">{vehicleList.length}</span>}
-                </div>
-              </button>
-              <div className="flex-1" />
-              <div className="flex items-center pr-10">
-                <span className="px-3 py-1 bg-orange-50 border border-orange-100 rounded-lg text-[10px] font-bold text-orange-600 uppercase tracking-widest italic">
-                  {editingId ? `Edit / ${formData.cost_code}` : 'New Transaction'}
-                </span>
-              </div>
-            </div>
-            <div className="flex-1 min-h-0 bg-transparent p-8">
+  const renderCostForm = () => (
+    <div className="flex flex-col h-full bg-white">
+      <StickyFormHeader
+        title="บันทึกต้นทุนมอเตอร์ไซค์" icon={TbCurrencyBaht}
+        onBack={() => { resetForm(); setIsFormOpen(false); }} 
+        onSave={isCancelled ? () => {} : handleSave}
+        onNew={() => handleNew(false)}
+        onVoid={(!editingId || isCancelled) ? undefined : () => handleOpenVoidModal(editingId)}
+        recorderName={formData.created_by || userName || '-'}
+        recordDate={formatMetaDate(formData.created_date) || '-'}
+        docNo={formData.cost_code || '--'} docLabel="Cost ID" saveLabel="บันทึกข้อมูล"
+        leftActions={
+          <InquiryButton title="สอบถามเอกสารต้นทุน"
+            columns={[{ key: 'cost_code', label: 'เลขที่ต้นทุน' }, { key: 'receive_ref_no', label: 'เลขใบรับ' }, { key: 'creditor_name', label: 'ผู้จำหน่าย' }]}
+            data={items} onSelect={handleEdit} />
+        }
+      />
+      <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
+        <button type="button" onClick={() => setActiveTab('cost')} className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'cost' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
+          <div className="flex items-center gap-2"><TbCurrencyBaht size={18} /> ข้อมูลต้นทุนหลัก</div>
+        </button>
+        <button type="button" onClick={() => setActiveTab('vehicles')} className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'vehicles' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
+          <div className="flex items-center gap-2">
+            <TbFileDescription size={18} /> รายการเลขถังรถ
+            {vehicleList.length > 0 && <span className="bg-gray-100 text-gray-500 rounded text-[10px] px-1.5 py-0.5 ml-1">{vehicleList.length}</span>}
+          </div>
+        </button>
+        <div className="flex-1" />
+        <div className="flex items-center pr-10">
+          <span className="px-3 py-1 bg-orange-50 border border-orange-100 rounded-lg text-[10px] font-bold text-orange-600 uppercase tracking-widest italic">
+            {editingId ? `Edit / ${formData.cost_code}` : 'New Transaction'}
+          </span>
+        </div>
+      </div>
+      <div className="flex-1 min-h-0 bg-transparent p-8">
         {isCancelled && savedItem && (
           <VoidInformationBanner 
             reason={savedItem.cancel_reason || formData.cancel_reason} 
@@ -179,66 +174,70 @@ const StockCostPage = () => {
           />
         )}
 
-              {activeTab === 'cost' ? (
-                <CostInformationForm formData={formData} setFormData={setFormData} branches={branches} uiEmployees={uiEmployees}
-                  openReceiveModal={() => setModalOpen('receive', true)} setBranchModalOpen={() => setModalOpen('branch', true)}
-                  setEmployeeModalOpen={() => setModalOpen('employee', true)} setCreditorModalOpen={() => setModalOpen('creditor', true)}
-                  dueDate={dueDate as string} editingId={editingId} userName={userName} isReadOnly={isCancelled} />
-              ) : (
-                <CostVehicleForm vehicleList={vehicleList} vatRate={formData.vat_rate} isReadOnly={isCancelled}
-                  handleVehicleCostChange={handleVehicleCostChange}
-                  amountBeforeTaxValue={amountBeforeTaxValue} vatAmountValue={vatAmountValue} totalAmountIncTaxValue={totalAmountIncTaxValue} />
-              )}
-            </div>
-          </div>
-        );
+        {activeTab === 'cost' ? (
+          <CostInformationForm formData={formData} setFormData={setFormData} branches={branches} uiEmployees={uiEmployees}
+            openReceiveModal={() => setModalOpen('receive', true)} setBranchModalOpen={() => setModalOpen('branch', true)}
+            setEmployeeModalOpen={() => setModalOpen('employee', true)} setCreditorModalOpen={() => setModalOpen('creditor', true)}
+            dueDate={dueDate as string} isReadOnly={formData.status !== 'pending'} />
+        ) : (
+          <CostVehicleForm vehicleList={vehicleList} vatRate={formData.vat_rate} isReadOnly={isCancelled}
+            handleVehicleCostChange={handleVehicleCostChange}
+            amountBeforeTaxValue={amountBeforeTaxValue} vatAmountValue={vatAmountValue} totalAmountIncTaxValue={totalAmountIncTaxValue} />
+        )}
+      </div>
+    </div>
+  );
 
-      case 'report_view':
-        return (
-          <PurchaseTaxReportView
-            filters={reportFilters!} onBack={() => { setReportView(false); setReportFilters(null); }}
-            branchName={branches.find((b: BranchItem) => b.branch_id === reportFilters?.branch_id)?.branch_name || 'ทุกสาขา'}
-            data={items.filter(item => {
-              if (!reportFilters) return false;
-              const itemDate = item.tax_invoice_date || item.record_date;
-              return (!reportFilters.date_from || itemDate >= reportFilters.date_from) &&
-                (!reportFilters.date_to || itemDate <= reportFilters.date_to) &&
-                (reportFilters.branch_id === 0 || item.branch_id === reportFilters.branch_id) &&
-                (!reportFilters.creditor_code || item.supplier_id === reportFilters.creditor_code) &&
-                item.status === 'recorded';
-            })} />
-        );
+  const renderReportViewMode = () => (
+    <PurchaseTaxReportView
+      filters={reportFilters!} onBack={() => { setReportView(false); setReportFilters(null); }}
+      branchName={branches.find((b: BranchItem) => b.branch_id === reportFilters?.branch_id)?.branch_name || 'ทุกสาขา'}
+      data={items.filter(item => {
+        if (!reportFilters) return false;
+        const itemDate = item.tax_invoice_date || item.record_date;
+        return (!reportFilters.date_from || itemDate >= reportFilters.date_from) &&
+          (!reportFilters.date_to || itemDate <= reportFilters.date_to) &&
+          (reportFilters.branch_id === 0 || item.branch_id === reportFilters.branch_id) &&
+          (!reportFilters.creditor_code || item.supplier_id === reportFilters.creditor_code) &&
+          item.status === 'recorded';
+      })} />
+  );
 
-      case 'report_setup':
-        return (
-          <div>
-            <div className="bg-white px-8 py-5 border-b border-gray-100 flex items-center justify-between">
-              <div className="flex items-center gap-4">
-                <button onClick={() => { setReportFilters(null); setReportView(false); }} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all"><TbArrowLeft size={16} /></button>
-                <PageHeader icon={TbReceiptTax} title="ตั้งค่ารายงานภาษีซื้อ" breadcrumbs={[{ label: 'Cost' }, { label: 'Report Set up' }]} />
-              </div>
-            </div>
-            <div className="p-8">
-              <PurchaseTaxReportSetup branches={branches} creditors={creditorOptions}
-                onBack={() => { setReportFilters(null); setReportView(false); }}
-                onViewReport={filters => { setReportFilters(filters); setReportView(true); }} />
-            </div>
-          </div>
-        );
+  const renderReportSetupMode = () => (
+    <div>
+      <div className="bg-white px-8 py-5 border-b border-gray-100 flex items-center justify-between">
+        <div className="flex items-center gap-4">
+          <button onClick={() => { setReportFilters(null); setReportView(false); }} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all"><TbArrowLeft size={16} /></button>
+          <PageHeader icon={TbReceiptTax} title="ตั้งค่ารายงานภาษีซื้อ" breadcrumbs={[{ label: 'Cost' }, { label: 'Report Set up' }]} />
+        </div>
+      </div>
+      <div className="p-8">
+        <PurchaseTaxReportSetup branches={branches} creditors={creditorOptions}
+          onBack={() => { setReportFilters(null); setReportView(false); }}
+          onViewReport={(filters: PurchaseTaxReportFilter) => { setReportFilters(filters); setReportView(true); }} />
+      </div>
+    </div>
+  );
 
-      default:
-        return (
-          <CostDashboard
-            items={items} filteredItems={filteredItems} paginatedItems={paginatedItems}
-            branches={branches} searchTerm={searchTerm} setSearchTerm={setSearchTerm}
-            statusFilter={statusFilter} setStatusFilter={setStatusFilter}
-            dateFilterVal={dateFilterVal} setDateFilterVal={setDateFilterVal}
-            currentPage={currentPage} setCurrentPage={setCurrentPage}
-            pageSize={pageSize} setPageSize={setPageSize}
-            onNew={() => handleNew(true)} onEdit={handleEdit}
-            onRequestCancel={handleOpenVoidModal}
-          />
-        );
+  const renderDashboardMode = () => (
+    <CostDashboard
+      items={items} filteredItems={filteredItems} paginatedItems={paginatedItems}
+      branches={branches} searchTerm={searchTerm} setSearchTerm={setSearchTerm}
+      statusFilter={statusFilter} setStatusFilter={setStatusFilter}
+      dateFilterVal={dateFilterVal} setDateFilterVal={setDateFilterVal}
+      currentPage={currentPage} setCurrentPage={setCurrentPage}
+      pageSize={pageSize} setPageSize={setPageSize}
+      onNew={() => handleNew(true)} onEdit={handleEdit}
+      onRequestCancel={handleOpenVoidModal}
+    />
+  );
+
+  const renderContent = () => {
+    switch (viewMode) {
+      case 'cost': return renderCostForm();
+      case 'report_view': return renderReportViewMode();
+      case 'report_setup': return renderReportSetupMode();
+      default: return renderDashboardMode();
     }
   };
 

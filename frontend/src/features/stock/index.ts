@@ -18,7 +18,6 @@ export {
   ReportTransferExcelPage,
   StockReportHubPage
 } from './st/stock-report';
-export { StockInquiryPage } from './st/stock-inquiry';
 export { RecallHQPage } from './tf/stock-recall';
 
 // Shared types re-exported for cross-module use

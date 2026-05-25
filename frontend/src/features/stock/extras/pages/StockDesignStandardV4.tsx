@@ -4,6 +4,7 @@
  * Tabbed & Simplified Playground for Developers
  */
 
+import { PageHeader, ScrollToTop, StickyFormHeader, LookupModal, LookupField, InputField, SegmentedControl, FormCard, FormSection, FormField, Button, InquiryButton, SearchBar, EmptyState, Skeleton, ActionSpeedDial, SubNavbar, TableSkeleton, DateFilterValue } from '@/components';
 import React, { useState } from 'react';
 import {
   TbPalette,
@@ -24,35 +25,10 @@ import {
 import { Alert } from '@/utils/sweetalert';
 
 // นำเข้า Shared Components ส่วนกลาง
-import {
-  PageHeader,
-  DashboardMainTable,
-  SummaryCard,
-  StatusBadge,
-  LookupModal,
-  LookupField,
-  InputField,
-  SegmentedControl,
-  ScrollToTop,
-  EmptyState,
-  StickyFormHeader,
-  ActionSpeedDial,
-  Skeleton,
-  TableSkeleton,
-  PageTitle,
-  SectionTitle,
-  BodyText,
-  SubNavbar,
-  FormCard,
-  FormSection,
-  FormField,
-  Button,
-  FeatureCard,
-  InquiryButton,
-  SearchBar
-} from '@/components';
+import { DashboardMainTable, SummaryCard, StatusBadge, PageTitle, SectionTitle, BodyText, FeatureCard } from '@/components/data-display';
 
-import { DateFilterValue } from '@/components/DashboardMainTable';
+
+
 
 // ─── HELPER: CODE PREVIEW CARD ────────────────────────────────────────────────
 interface CodePlaygroundProps {
@@ -368,7 +344,7 @@ const StockDesignStandardV4 = () => {
                     </div>
                   </div>
                 }
-                code={`import { PageTitle, SectionTitle, BodyText } from '@/components';
+                code={`import { PageTitle, SectionTitle, BodyText } from '@/components/data-display';
 
 // 1. หัวข้อหลักของหน้าจอ (h1 - 24px)
 <PageTitle>การจัดการสต็อกและคลังสินค้า</PageTitle>
@@ -400,7 +376,7 @@ const StockDesignStandardV4 = () => {
                   />
                 </div>
               }
-              code={`import { SubNavbar } from '@/components';
+              code={`
 import { TbBuildingWarehouse, TbCurrencyBaht, TbArrowsTransferDown } from 'react-icons/tb';
 
 const menuItems = [
@@ -424,14 +400,10 @@ return (
               filePath="src/components/StickyFormHeader.tsx"
               description="ใช้สำหรับการทำหน้าจอบันทึกข้อมูลแบบฟอร์ม เพื่อแสดงหัวข้อฟอร์มแบบตรึงติดขอบบน พร้อมปุ่ม ย้อนกลับ / บันทึกข้อมูล / เริ่มรายการใหม่"
               preview={
-                <div className="border border-gray-100 rounded-xl overflow-hidden bg-white shadow-sm p-1.5 text-left w-full">
+                <div className="w-full bg-gray-50/50 p-4 rounded-xl relative">
                   <StickyFormHeader
                     title="ฟอร์มบันทึกรายการโอนย้ายรถยนต์"
                     icon={TbTools}
-                    breadcrumbs={[
-                      { label: 'สต๊อกสินค้า' },
-                      { label: 'รายการโอนย้าย', active: true },
-                    ]}
                     onBack={() => Alert.info('กดย้อนกลับ', 'ระบบพร้อมย้อนกลับไปหน้าก่อนหน้า')}
                     recorderName="คุณ ณัฐภัทร ใจกว้าง"
                     recordDate="19/05/2026 16:24"
@@ -440,16 +412,12 @@ return (
                   />
                 </div>
               }
-              code={`import { StickyFormHeader } from '@/components';
+              code={`
 import { TbTools } from 'react-icons/tb';
 
 <StickyFormHeader
   title="ฟอร์มบันทึกรายการโอนย้ายรถยนต์"
   icon={TbTools}
-  breadcrumbs={[
-    { label: 'สต๊อกสินค้า' },
-    { label: 'รายการโอนย้าย', active: true },
-  ]}
   recorderName="คุณ ณัฐภัทร ใจกว้าง"
   recordDate="19/05/2026 16:24"
   onSave={handleSave}
@@ -474,7 +442,7 @@ import { TbTools } from 'react-icons/tb';
                   </div>
                 </div>
               }
-              code={`import { ActionSpeedDial } from '@/components';
+              code={`
 
 // เมื่อติดตั้งแล้วจะลอยขึ้นมุมล่างซ้ายโดยอัตโนมัติ
 <ActionSpeedDial
@@ -516,7 +484,7 @@ import { TbTools } from 'react-icons/tb';
                   />
                 </div>
               }
-              code={`import { SummaryCard } from '@/components';
+              code={`import { SummaryCard } from '@/components/data-display';
 import { TbMotorbike, TbTools } from 'react-icons/tb';
 
 // 1. การ์ดแสดงผลสถานะหลัก Active
@@ -619,7 +587,8 @@ import { TbMotorbike, TbTools } from 'react-icons/tb';
                     <span>สังเกตวิธีการใช้ฟอนต์ตัวเลขและจัดรูปแบบสถานะผ่าน prop render ในแต่ละคอลัมน์</span>
                   </div>
                 }
-                code={`import { DashboardMainTable, StatusBadge, SearchBar, InquiryButton } from '@/components';
+                code={`import { DashboardMainTable, StatusBadge } from '@/components/data-display';
+
 import { TbMotorbike } from 'react-icons/tb';
 
 const columns = [
@@ -710,7 +679,7 @@ return (
                   </div>
                 </div>
               }
-              code={`import { StatusBadge } from '@/components';
+              code={`import { StatusBadge } from '@/components/data-display';
 
 <StatusBadge status="pending" />   // สีเหลืองอำพัน รอดำเนินการ
 <StatusBadge status="completed" /> // สีเขียวมรกต ยืนยันการรับเสร็จสิ้น
@@ -755,7 +724,7 @@ return (
                   />
                 </div>
               }
-              code={`import { InputField } from '@/components';
+              code={`
 
 // 1. ช่องกรอกข้อมูลปกติพร้อมระบบ Validation
 const [warehouseName, setWarehouseName] = useState('');
@@ -802,7 +771,7 @@ const [error, setError] = useState('');
                   </div>
                 </div>
               }
-              code={`import { SegmentedControl } from '@/components';
+              code={`
 import { useState } from 'react';
 
 const [carType, setCarType] = useState('new');
@@ -855,7 +824,7 @@ const [carType, setCarType] = useState('new');
                 </div>
               }
               code={`import { useState } from 'react';
-import { LookupField, LookupModal } from '@/components';
+
 
 const [openLookup, setOpenLookup] = useState(false);
 const [carCode, setCarCode] = useState('');
@@ -905,7 +874,7 @@ return (
                   </div>
                 </div>
               }
-              code={`import { Button } from '@/components';
+              code={`
 import { TbUpload, TbPlus, TbDeviceFloppy } from 'react-icons/tb';
 
 // 1. ปุ่มสีเขียว
@@ -956,7 +925,7 @@ import { TbUpload, TbPlus, TbDeviceFloppy } from 'react-icons/tb';
                   </div>
                 </div>
               }
-              code={`import { FeatureCard } from '@/components';
+              code={`import { FeatureCard } from '@/components/data-display';
 import { TbBuildingWarehouse } from 'react-icons/tb';
 
 <FeatureCard 
@@ -981,7 +950,7 @@ import { TbBuildingWarehouse } from 'react-icons/tb';
                   />
                 </div>
               }
-              code={`import { EmptyState } from '@/components';
+              code={`
 
 <EmptyState
   description="ขณะนี้ไม่มีข้อมูลสินค้าในสต็อกค้างอยู่ กรุณากดสร้างใหม่เพื่อเริ่มกรอก..."
@@ -1008,7 +977,7 @@ import { TbBuildingWarehouse } from 'react-icons/tb';
                   </div>
                 </div>
               }
-              code={`import { Skeleton, TableSkeleton } from '@/components';
+              code={`
 
 // 1. โครงเปล่าป้ายกลมหรือกล่องรูป
 <Skeleton className="w-10 h-10 rounded-lg" />
@@ -1112,7 +1081,7 @@ import { TbBuildingWarehouse } from 'react-icons/tb';
                   </FormCard>
                 </div>
               }
-              code={`import { FormCard, FormSection, FormField } from '@/components';
+              code={`
 import { TbMotorbike } from 'react-icons/tb';
 
 return (

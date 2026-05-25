@@ -45,14 +45,12 @@ const RepairDashboard = ({
           description="เปิด JOB ใหม่และระบุรายการอะไหล่ที่ใช้สำหรับรถแต่ละคัน (Key-in หรือ Import Excel)"
           icon={FaPlus}
           onClick={onNew}
-          color="orange"
         />
         <FeatureCard
           title="สอบถามรายการซ่อมแต่ละคัน"
           description="ค้นหาประวัติการซ่อมและเบิกอะไหล่แยกตามหมายเลขตัวถัง"
           icon={FaMagnifyingGlass}
           onClick={onOpenInquiry}
-          color="orange"
         />
       </div>
 

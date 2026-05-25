@@ -1,9 +1,12 @@
+import { LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, ActionSpeedDial } from '@/components';
 import { useState, useMemo, useEffect } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbTools } from 'react-icons/tb';
 import { useStockRepair } from '../hooks/useStockRepair';
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import { LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, ActionSpeedDial } from '@/components';
+
+
+
 import type { DateFilterValue } from '@/components';
 import { VoidModal, VoidInformationBanner } from '../../../components';
 import type { StockRepairItem, StockRepairFormData, RepairLineFormData, AuthAccount, RepairStatus } from '../types';
@@ -195,9 +198,8 @@ const StockRepairPage = () => {
       <div className="flex flex-col h-full bg-white">
         <StickyFormHeader
           title="บันทึกต้นทุนซ่อม" icon={TbTools}
-          breadcrumbs={[{ label: 'Stock' }, { label: 'Repair' }, { label: 'Form', active: true }]}
           onBack={() => setViewMode('dashboard')} onSave={isReadOnly ? undefined : handleSubmit}
-          onExit={() => setViewMode('dashboard')} onNew={() => handleNew(false)}
+          onNew={() => handleNew(false)}
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
           docNo={formData.job_no || '--'} docLabel="เลขที่ JOB" saveLabel="บันทึกงานซ่อม"
@@ -239,7 +241,6 @@ const StockRepairPage = () => {
               setStaffModalOpen={() => setModalOpen('staff', true)} 
               setMechanicModalOpen={() => setModalOpen('mechanic', true)} 
               setChassisModalOpen={() => setModalOpen('chassis', true)} 
-              userName={userName}
               onImportExcel={handleImportExcel}
               isReadOnly={isReadOnly}
             />
@@ -257,7 +258,7 @@ const StockRepairPage = () => {
         searchTerm={searchTerm} 
         setSearchTerm={setSearchTerm}
         statusFilter={statusFilter} 
-        setStatusFilter={(s) => { setStatusFilter(s); setPage(1); }}
+        setStatusFilter={(s: any) => { setStatusFilter(s); setPage(1); }}
         dateFilterVal={dateFilterVal}
         setDateFilterVal={setDateFilterVal}
         currentPage={page} 

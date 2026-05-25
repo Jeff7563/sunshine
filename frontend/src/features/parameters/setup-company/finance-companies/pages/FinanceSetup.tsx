@@ -13,7 +13,7 @@ import SearchFilter from "../../../shared/components/SearchFilter";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import SetupAddButton from "../../../shared/components/SetupAddButton";
 import { filterItems } from "../../../shared/utils/filterUtils";
-import LookupModal from "../../../../../components/LookupModal";
+import LookupModal from "@/components/forms/LookupModal";
 import {
   useFinanceCompanySetup,
   useCompanySetup,

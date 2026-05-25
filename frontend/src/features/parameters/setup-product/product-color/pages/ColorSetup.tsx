@@ -1,77 +1,139 @@
 import { FaPalette } from "react-icons/fa6";
-import { useEffect } from "react";
+import { useState, useMemo } from "react";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "../../../shared/components/IsActive";
-import DashboardMainTable from "../../../../../components/DashboardMainTable";
-import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
+import { DashboardMainTable } from '@/components';
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
-import SetupAddButton from "../../../shared/components/SetupAddButton";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
-import { usePdProductColor } from "@/regionAPI/pd";
-import type { ColorItem, ColorFormData } from "../types";
-import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import type { ColumnDefinition  } from '@/components';
+import { usePdProductColor } from "@/regionAPI/pd/pd_product_color/hook";
+import type { PdProductColorUpsertPayload } from "@/regionAPI/pd/pd_product_color/types";
+import { Alert } from "../../../../../utils/sweetalert";
+import { usePagination } from "../../../../../shared";
+
+// Local UI types (mapped from regionAPI)
+interface ColorFormData {
+  color_name: string;
+  remark: string;
+  is_active: boolean;
+}
+
+interface ColorItem {
+  id: number;
+  color_id: number;
+  color_name: string;
+  remark?: string;
+  isActive?: boolean;
+  is_active?: boolean;
+}
 
 const INITIAL_COLOR_FORM: ColorFormData = {
-  id: 0,
   color_name: "",
   remark: "",
   is_active: true,
 };
 
+// map backend response -> UI format
+const mapToColorItem = (item: { id: number; name: string }): ColorItem => ({
+  id: item.id,
+  color_id: item.id,
+  color_name: item.name,
+});
+
+// map UI form -> backend payload
+const mapToApiPayload = (form: ColorFormData): PdProductColorUpsertPayload => ({
+  name: form.color_name,
+  remark: form.remark || undefined,
+  is_active: form.is_active,
+});
+
+
 const ColorSetup = () => {
-  const {
-    editingId,
-    showForm,
-    setShowForm,
-    searchTerm,
-    setSearchTerm,
-    formData,
-    updateField,
-    setItems,
-    pagination,
-    handleSubmit,
-    handleEdit,
-    handleDelete,
-    resetForm,
-  } = useSetupCrud<ColorItem, ColorFormData>({
-    initialData: [],
-    initialForm: INITIAL_COLOR_FORM,
-    searchFields: ["color_id", "color_name", "remark"],
-    toFormData: (item) => ({
-      id: item.id,
+  const { data: apiData, createColor, updateColor, deleteColor } = usePdProductColor();
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [formData, setFormData] = useState<ColorFormData>(INITIAL_COLOR_FORM);
+
+  const items = useMemo(() => apiData.map(mapToColorItem), [apiData]);
+
+  const searchFields: (keyof ColorItem)[] = ["color_id", "color_name", "remark"];
+
+  const filteredItems = useMemo(() => {
+    if (!searchTerm) return items;
+    const term = searchTerm.toLowerCase();
+    return items.filter((item: ColorItem) =>
+      searchFields.some((field) => {
+        const value = item[field];
+        return typeof value === "string" && value.toLowerCase().includes(term);
+      })
+    );
+  }, [items, searchTerm, searchFields]);
+
+  const pagination = usePagination({
+    items: filteredItems,
+    pageSize: 10,
+    resetDeps: [searchTerm],
+  });
+
+  const updateField = <K extends keyof ColorFormData>(key: K, value: ColorFormData[K]) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const resetForm = () => {
+    setFormData(INITIAL_COLOR_FORM);
+    setEditingId(null);
+    setShowForm(false);
+  };
+
+  const handleEdit = (item: ColorItem) => {
+    setEditingId(item.id);
+    setFormData({
       color_name: item.color_name,
       remark: item.remark ?? "",
       is_active: item.is_active ?? item.isActive !== false,
-    }),
-    toItem: (form, id) => ({
-      id,
-      color_id: id,
-      color_name: form.color_name,
-      remark: form.remark,
-      isActive: form.is_active,
-      is_active: form.is_active,
-    }),
-    validate: (form) => (!form.color_name ? "กรุณาระบุชื่อสี" : null),
-    deleteConfirmText: "คุณต้องการลบข้อมูลนี้หรือไม่?",
-    entityLabel: "สี",
-  });
+    });
+    setShowForm(true);
+    document.getElementById("form-section")?.scrollIntoView({ behavior: "smooth" });
+  };
 
-  const { data: colorRows } = usePdProductColor();
+  const handleSubmit = async () => {
+    if (!formData.color_name) {
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อสี");
+      return;
+    }
 
-  useEffect(() => {
-    setItems(
-      colorRows.map((row) => ({
-        id: row.id,
-        color_id: row.id,
-        color_name: row.name,
-        remark: "",
-        is_active: true,
-      })),
-    );
-  }, [colorRows, setItems]);
+    try {
+      const payload = mapToApiPayload(formData);
+      if (editingId !== null) {
+        await updateColor(editingId, payload);
+        Alert.success("อัพเดตสำเร็จ", "สีถูกอัพเดตเรียบร้อยแล้ว");
+      } else {
+        await createColor(payload);
+        Alert.success("บันทึกสำเร็จ", "สีถูกบันทึกเรียบร้อยแล้ว");
+      }
+      resetForm();
+    } catch (err) {
+      Alert.error("เกิดข้อผิดพลาด", editingId !== null ? "ไม่สามารถอัพเดตสีได้" : "ไม่สามารถบันทึกสีได้");
+    }
+  };
+
+  const handleDelete = (id: number) => {
+    Alert.confirmDelete("คุณแน่ใจหรือไม่ที่จะลบสีนี้?", "ยืนยันการลบ").then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          await deleteColor(id);
+          Alert.success("ลบสำเร็จ", "สีถูกลบเรียบร้อยแล้ว");
+        } catch (error) {
+          Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถลบสีได้");
+        }
+      }
+    });
+  };
 
   const columns: ColumnDefinition<ColorItem>[] = [
     {
@@ -98,7 +160,7 @@ const ColorSetup = () => {
             item.isActive !== false ? "text-green-600" : "text-red-600"
           }
         >
-          {item.isActive !== false ? "ใช้งาน" : "ไม่ใช้งาน"}
+          {item.isActive !== false ? "เปิด" : "ปิด"}
         </span>
       ),
     },
@@ -119,8 +181,8 @@ const ColorSetup = () => {
     <div className="space-y-6">
       <div className="flex items-center justify-between">
         <SetupPageHeader
-          title="ตั้งค่าสี"
-          subtitle="จัดการข้อมูลสีสินค้า ประเภทของสีที่ใช้กับสินค้า"
+          title="สีรถ"
+          subtitle="จัดการข้อมูลสีรถจักรยานยนต์ทั้งหมด"
           icon={FaPalette}
         />
       </div>
@@ -128,39 +190,33 @@ const ColorSetup = () => {
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
-          title={editingId !== null ? "แก้ไขข้อมูลสี" : "เพิ่มข้อมูลสีใหม่"}
+          title={editingId !== null ? "แก้ไขข้อมูลสีรถ" : "เพิ่มสีรถใหม่"}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
-  
-            <div>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <FormInput
+              label="ชื่อสี"
+              placeholder="เช่น สีแดง"
+              required
+              value={formData.color_name}
+              onChange={(v) => updateField("color_name", v as string)}
+            />
+            <div className="md:col-span-2">
               <FormInput
-                label="ชื่อสี"
-                placeholder="เช่น แดง น้ำเงิน"
-                required
-                value={formData.color_name}
-                onChange={(v) => updateField("color_name", v as string)}
-              />
-            </div>
-
-          
-            <div>
-              <FormInput
-                label="หมายเหตุ / เพิ่มเติม"
-                placeholder="ใส่ข้อมูลเพิ่มเติมเกี่ยวกับสีสินค้า..."
+                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
+                placeholder="ระบุหมายเหตุหรือรายละเอียดเพิ่มเติม..."
                 value={formData.remark}
+                type="textarea"
+                rows={2}
                 onChange={(v) => updateField("remark", v as string)}
               />
             </div>
-
-          
-            <div className="flex items-center h-11 ">
-              <IsActive
-                value={formData.is_active}
-                onChange={(v) => updateField("is_active", v)}
-              />
-            </div>
           </div>
-
+          <div className="mt-4">
+            <IsActive
+              value={formData.is_active}
+              onChange={(v) => updateField("is_active", v)}
+            />
+          </div>
           <SetupFormActions
             editingId={editingId}
             onCancel={resetForm}
@@ -170,12 +226,12 @@ const ColorSetup = () => {
       )}
 
       <DashboardMainTable<ColorItem>
-        title="รายการข้อมูลสีสินค้าทั้งหมด"
-        subtitle="สี"
+        title="รายการข้อมูลสีรถ"
+        subtitle="สีรถทั้งหมด"
         icon={FaPalette}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ยังไม่มีข้อมูล"}
+        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูลสีรถ"}
         headerActions={
           <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
             <SearchFilter

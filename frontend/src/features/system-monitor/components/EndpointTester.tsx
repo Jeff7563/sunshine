@@ -129,18 +129,24 @@ const EndpointTester: React.FC<EndpointTesterProps> = ({
                     <div className="space-y-3">
                       <h5 className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Response Diagnostic</h5>
                       <div className={`p-4 rounded-xl border min-h-[160px] font-mono text-xs font-bold transition-all ${getStatusClass(result?.status)}`}>
-                        {result?.loading ? (
-                          <div className="flex items-center justify-center h-full py-8">
-                            <FaSyncAlt className="animate-spin text-2xl text-orange-400" />
-                          </div>
-                        ) : result?.response ? (
-                          <pre className="whitespace-pre-wrap">{JSON.stringify(result.response, null, 2)}</pre>
-                        ) : (
-                          <div className="flex flex-col items-center justify-center h-full py-8 gap-2 opacity-40 text-center">
-                            <FaFlask className="text-2xl" />
-                            <p>Ready to Test</p>
-                          </div>
-                        )}
+                        {(() => {
+                          if (result?.loading) {
+                            return (
+                              <div className="flex items-center justify-center h-full py-8">
+                                <FaSyncAlt className="animate-spin text-2xl text-orange-400" />
+                              </div>
+                            );
+                          }
+                          if (result?.response) {
+                            return <pre className="whitespace-pre-wrap">{JSON.stringify(result.response, null, 2)}</pre>;
+                          }
+                          return (
+                            <div className="flex flex-col items-center justify-center h-full py-8 gap-2 opacity-40 text-center">
+                              <FaFlask className="text-2xl" />
+                              <p>Ready to Test</p>
+                            </div>
+                          );
+                        })()}
                       </div>
                     </div>
                   </div>

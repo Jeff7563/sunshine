@@ -13,7 +13,7 @@ import { MdOutlineBookmarkAdd } from 'react-icons/md';
 import { useSalesAgent } from '../hooks/useSalesAgent';
 import { LookupField, LookupModal, Pagination, SearchBar, InquiryButton, PageHeader, ScrollToTop } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
-import { DashboardMainTable } from '@/components';
+import { DashboardMainTable } from '@/components/data-display';
 
 // ─── Shared Styles ─────────────────────────────────────────────────────────────
 

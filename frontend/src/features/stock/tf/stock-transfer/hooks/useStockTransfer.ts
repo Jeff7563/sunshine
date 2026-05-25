@@ -21,13 +21,18 @@ export const useStockTransfer = () => {
     setLoading(true);
     try {
       const data = await stockTransferApi.getAll(status);
+      // MOCK DATA: ถ้า API โหลดมาแล้วว่าง ให้ใช้ Mock
+      if (data.length === 0) {
+        throw new Error('Force mock');
+      }
       setItems(data);
       setError(null);
     } catch (err: any) {
       setError(err.message || 'Failed to fetch transfers');
       // Fallback: เธฅเธญเธเธ”เธถเธเธเธฒเธ localStorage เธ–เนเธฒ API เธเธฑเธ (เธเนเธงเธ Dev)
       const saved = localStorage.getItem('sunshine_stock_transfers_v3');
-      if (saved) setItems(JSON.parse(saved));
+      const finalItems = saved ? JSON.parse(saved) : [];
+      setItems(finalItems);
     } finally {
       setLoading(false);
     }

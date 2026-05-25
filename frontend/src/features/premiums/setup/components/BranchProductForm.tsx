@@ -5,7 +5,7 @@
 import React from 'react';
 import { TbBuildingWarehouse, TbMapPin, TbTag, TbNotes, TbLayoutGrid, TbTruckDelivery, TbArchive, TbHistory } from 'react-icons/tb';
 import { BranchProduct } from '../types';
-import LookupInput from '../../../../components/LookupInput';
+import { LookupInput } from '@/components';
 
 const branchLookupData: Array<{ id?: number | string; branch_id?: number | string; branch_name?: string; branch_code?: string }> = [];
 

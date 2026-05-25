@@ -5,7 +5,7 @@
 import React, { useState } from 'react';
 import { TbTruckDelivery, TbFileText, TbSearch } from 'react-icons/tb';
 import Swal from 'sweetalert2';
-import LookupModal from '@/components/LookupModal';
+import { LookupModal } from '@/features/premiums/components';
 import { StickyFormHeader } from '@/features/premiums/components';
 
 import TrackingSearch from './TrackingSearch';

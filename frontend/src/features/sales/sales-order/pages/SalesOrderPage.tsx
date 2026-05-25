@@ -8,7 +8,7 @@ import { FaTimes } from 'react-icons/fa';
 import {
   TbReceipt2, TbUser, TbTool, TbCurrencyBaht,
   TbFileText, TbShield, TbReportMoney, TbGift,
-  TbSearch,
+  
   TbActivity,
   TbReceipt,
   TbCar,
@@ -18,12 +18,14 @@ import {
 import { MdOutlineBookmarkAdd } from 'react-icons/md';
 import Swal from 'sweetalert2';
 import { useSalesOrder } from '../hook/useSalesOrder';
-import { LookupField, LookupModal, Pagination, SearchBar, InquiryButton, PageHeader, ScrollToTop } from '../../../stock/components';
+import { LookupField, LookupModal, SearchBar, InquiryButton, PageHeader, ScrollToTop } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
 import { useSetupBranch } from '../../../parameters';
 import type { SalesAccessoryItem  } from '../types';
-import { DashboardMainTable, ActionSpeedDial , ActionType} from '@/components';
+import { DashboardMainTable } from '@/components/data-display';
+import { ActionSpeedDial  } from '@/components';
+import { ActionType } from '@/components';
 import { useNavigate } from 'react-router-dom'
  
 
@@ -156,7 +158,7 @@ const SalesOrderPage = () => {
   const [cashPaymentRowIdx, setCashPaymentRowIdx] = useState<number>(0);
 
   // ── statusFilter State ─────────────────────────────────────────────────────────
-  const [statusFilter, setStatusFilter] = useState<'all' | 'pending' | 'completed'>('all');
+  const [statusFilter] = useState<'all' | 'pending' | 'completed'>('all');
 
   // ── Lookup Modal State ──────────────────────────────────────────────────────
   const [branchModalOpen, setBranchModalOpen] = useState(false);
@@ -1469,7 +1471,7 @@ const SalesOrderPage = () => {
       />
 
       <ActionSpeedDial
-        actions={['tax_invoice','delivery_note','equipment','approval_sale','tex_dll']}
+        actions={['tax_invoice','delivery_note','equipment','approval_sale','tax_dll']}
        onAction={(action: ActionType) => {
   if (action === 'tax_invoice') {
     Swal.fire({ title: 'ใบกำกับภาษี', text: 'กำลังสร้างใบกำกับ', icon: 'info' });
@@ -1479,7 +1481,7 @@ const SalesOrderPage = () => {
     Swal.fire({ title: 'ใบเบิกอุปกรณ์', text: 'กำลังสร้างใบเบิก', icon: 'info' });
   } else if (action === 'approval_sale') {
     Swal.fire({ title: 'ใบอนุมัติการขาย', text: 'กำลังสร้างใบอนุมัติ', icon: 'info' });
-  } else if (action === 'tex_dll') {
+  } else if (action === 'tax_dll') {
     Swal.fire({ title: 'Tax DLL', text: 'กำลังประมวลผล', icon: 'info' });
   }
 }}

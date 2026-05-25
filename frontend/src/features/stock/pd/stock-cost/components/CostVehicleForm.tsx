@@ -1,6 +1,6 @@
 import { TbFileDescription, TbInfoCircle } from 'react-icons/tb';
 import { FormTable } from '@/components';
-import type { ColumnDefinition } from '@/components/FormTable';
+import type { ColumnDefinition  } from '@/components';
 import type { CostVehicleItem } from '../types';
 
 interface CostVehicleFormProps {

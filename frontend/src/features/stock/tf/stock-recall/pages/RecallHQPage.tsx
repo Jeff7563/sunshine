@@ -6,7 +6,7 @@ import { Alert } from '@/utils/sweetalert';
 import { createAuditEntry } from '../../../utils/auditLogger';
 import { LookupModal, VoidModal, ScrollToTop, SearchBar, StickyFormHeader, DashboardMainTable, SummaryCard, ActionSpeedDial, VoidInformationBanner } from '../../../components';
 import { useStockRecall } from '../hooks/useStockRecall';
-import { useStockBranch } from '../../../stock-branch/hooks/useStockBranch';
+import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
 import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
 import type { Account } from '@/features/auth/types';
@@ -304,10 +304,8 @@ const RecallHQPage = () => {
     <div className="flex-1 flex flex-col min-h-0 bg-gray-50/20">
       <StickyFormHeader
         title="เรียกเก็บรถ" icon={TbArrowBackUp}
-        breadcrumbs={[{ label: 'Stock' }, { label: 'Recall', active: true }]}
         onBack={() => setViewMode('dashboard')} 
         onSave={isCancelled ? undefined : handleSave} 
-        onExit={() => setViewMode('dashboard')}
         onVoid={(!isNew && !isCancelled) ? () => setModal('void', true) : undefined}
         voidLabel="ปิดใบเรียกเก็บ" isNew={isNew}
         recorderName={form.created_by || userName || '-'}

@@ -147,7 +147,7 @@ export interface CancellationLogEntry {
 }
 
 // Re-exports for standardized module access
-export type { TransferApprovalItem, TransferApprovalVehicle } from '../types';
+export type { TransferApprovalItem, TransferApprovalVehicle } from '../../types';
 export type TransferWarehouseVehicle = TransferVehicle;
 export type TransferReceivingVehicle = TransferVehicle;
 export type TransferBranchVehicle = TransferVehicle;

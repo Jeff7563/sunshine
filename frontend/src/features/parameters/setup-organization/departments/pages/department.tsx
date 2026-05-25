@@ -15,8 +15,8 @@ import type { DepartmentResult } from "../hooks";
 import IsActive from "../../../shared/components/IsActive";
 import type { DepartmentFormData } from "../types";
 import { DEPT_INITIAL_FORM, ORG_TYPE_OPTIONS } from "../types";
-import DashboardMainTable from "../../../../../components/DashboardMainTable";
-import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import { DashboardMainTable } from '@/components';
+import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];

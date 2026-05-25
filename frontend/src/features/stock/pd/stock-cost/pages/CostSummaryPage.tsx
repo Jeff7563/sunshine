@@ -2,7 +2,7 @@ import { useState, useMemo } from 'react';
 import { FaMagnifyingGlass, FaPrint, FaFileExport } from 'react-icons/fa6';
 import { TbReportMoney } from 'react-icons/tb';
 import { useStockCost } from '../hooks/useStockCost';
-import { useStockBranch } from '../../stock-branch/hooks/useStockBranch';
+import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import type { PurchaseTaxReportFilter } from '../types';
 import { LookupModal, LookupField, PageHeader } from '../../components';
 import { formatDate } from '../../utils/formatDate';

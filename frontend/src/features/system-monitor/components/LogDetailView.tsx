@@ -60,7 +60,7 @@ const LogDetailView: React.FC<LogDetailViewProps> = ({ selectedLog, relatedLogs,
           {selectedLog.details?.stack ? (
             selectedLog.details.stack.split('\n').map((line: string, i: number) => (
               <div
-                key={i}
+                key={`${line.trim().substring(0, 50)}-${i}`}
                 className={`font-mono text-[11px] break-all leading-relaxed ${i === 0 ? 'text-red-400 font-semibold' : 'text-gray-400 opacity-80'
                   }`}
               >

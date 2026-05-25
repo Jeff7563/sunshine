@@ -1,8 +1,9 @@
 import { useState, useRef } from 'react';
 import { TbReplace, TbCar, TbFolder, TbFileText, TbNotes, TbArrowDown } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import { StickyFormHeader, LookupModal, ScrollToTop, ContractPreviewModal } from '../../components';
-import { FormInput, SidebarSection } from '../../components/FormElements';
+import { StickyFormHeader, LookupModal, ScrollToTop } from '@/components';
+import { ContractPreviewModal, FormInput, SidebarSection } from '../../components';
+
 import { createAuditEntry } from '../../utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { VehicleEditChassisFormData } from '../types';
@@ -145,10 +146,8 @@ const VehicleEditChassisPage = () => {
             <StickyFormHeader
                title="แก้ไขหมายเลขตัวถัง"
                icon={TbReplace}
-               breadcrumbs={[{ label: 'Stock' }, { label: 'Extras' }, { label: 'Edit Chassis', active: true }]}
                onBack={() => globalThis.history.back()}
                onSave={handleSubmit}
-               onExit={() => globalThis.history.back()}
                onNew={handleNew}
                recorderName="แอดมินระบบ"
                recordDate="11 พ.ค. 2569 07:00"
@@ -191,7 +190,7 @@ const VehicleEditChassisPage = () => {
                               <FormInput
                                  label="เลขตัวถังใหม่"
                                  value={formData.chassis_no_new}
-                                 onChange={e => setFormData(p => ({ ...p, chassis_no_new: e.target.value.toUpperCase() }))}
+                                 onChange={(e: any) => setFormData(p => ({ ...p, chassis_no_new: e.target.value.toUpperCase() }))}
                                  className={`font-bold ${
                                     vehicles.some(v => v.chassis_no === formData.chassis_no_new && v.chassis_no !== formData.chassis_no_old)
                                        ? 'border-2 border-red-500 bg-red-50 text-red-700 focus:border-red-600'

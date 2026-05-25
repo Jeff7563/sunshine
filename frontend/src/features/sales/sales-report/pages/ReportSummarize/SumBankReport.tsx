@@ -8,11 +8,15 @@ import {
 } from 'react-icons/tb';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
-import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
+import { LookupModal  } from '@/components';
+import { PageHeader, ScrollToTop  } from '@/components';
+import { DashboardMainTable } from '@/components/data-display';
 import { usePagination } from '@/features/stock/hooks/usePagination';
 
 
 // ─── Types ────────────────────────────────────────────────────────────────────
+
+const UI_CAR_RESERVATIONS: any[] = [];
 
 type PrinterType = 'laser' | 'dot_matrix';
 type BookingSource = 'all' | 'ipad' | 'general';

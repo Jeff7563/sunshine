@@ -3,7 +3,7 @@ import { useEffect } from "react";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "../../../shared/components/IsActive";
-import DashboardMainTable from "../../../../../components/DashboardMainTable";
+import { DashboardMainTable } from '@/components';
 import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
@@ -12,7 +12,7 @@ import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import { usePdProductGrade } from "@/regionAPI/pd";
 import type { GradeItem, GradeFormData } from "../types";
-import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import type { ColumnDefinition  } from '@/components';
 
 const INITIAL_GRADE_FORM: GradeFormData = {
   grade_name: "",

@@ -3,7 +3,7 @@ import { FaMagnifyingGlass } from 'react-icons/fa6';
 import { useInquiry } from '../../hooks/useInquiry';
 import type { InquiryResultItem } from '../../types';
 
-import LookupModal from '../../components/LookupModal';
+import { LookupModal } from '@/components';
 import ContentTabs from '../components/ContentTabs';
 import type { VehicleStockData, LookupColumn } from '../components/ContentTabs';
 import { mapToVehicleStockData } from '../utils/vehicleDataMapper';

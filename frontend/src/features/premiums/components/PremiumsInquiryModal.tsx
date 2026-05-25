@@ -4,7 +4,7 @@
 import React, { useMemo } from 'react';
 import type { IconType } from 'react-icons';
 import { TbSearch, TbX } from 'react-icons/tb';
-import { BodyText } from '@/components/Typography';
+import { BodyText } from '@/components/data-display/Typography';
 
 export interface InquirySearchOption {
     value: string;
