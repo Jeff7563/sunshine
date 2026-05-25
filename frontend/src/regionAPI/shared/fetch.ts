@@ -12,6 +12,7 @@ export const requestJson = async <T>(
 ): Promise<T> => {
   const res = await fetch(`${API_URL}${endpoint}`, {
     ...options,
+    credentials: 'include',
     headers: {
       ...getHeaders(),
       ...(options.headers || {}),

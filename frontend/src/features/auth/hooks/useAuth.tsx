@@ -1,10 +1,14 @@
-import { useState, useEffect, useContext, createContext } from 'react';
-import type { Account, LoginCredentials, UserModule } from '@/regionAPI/auth/types';
-import { authRegionAPI } from '@/regionAPI/auth';
-import { hasAdminRole } from '@/regionAPI/auth/roleCodes';
-import { useLocalStorage } from '../../../hooks/useLocalStorage';
+import { useState, useEffect, useContext, createContext } from "react";
+import type {
+  Account,
+  LoginCredentials,
+  UserModule,
+} from "@/regionAPI/auth/types";
+import { authRegionAPI } from "@/regionAPI/auth";
+import { hasAdminRole } from "@/regionAPI/auth/roleCodes";
+import { useLocalStorage } from "../../../hooks/useLocalStorage";
 
-type PermissionAction = keyof UserModule['permissions'];
+type PermissionAction = keyof UserModule["permissions"];
 
 interface AuthContextType {
   account: Account | null;
@@ -13,7 +17,9 @@ interface AuthContextType {
   roleCodes: string[];
   isAuthenticated: boolean;
   loading: boolean;
-  login: (credentials: LoginCredentials) => Promise<{ success: boolean; error?: string }>;
+  login: (
+    credentials: LoginCredentials,
+  ) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
   hasPermission: (menuPath: string, action?: PermissionAction) => boolean;
@@ -23,7 +29,7 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [token, setToken] = useLocalStorage<string | null>('token', null);
+  const [token, setToken] = useLocalStorage<string | null>("token", null);
   const [account, setAccount] = useState<Account | null>(null);
   const [modules, setModules] = useState<UserModule[]>([]);
   const [roleCodes, setRoleCodes] = useState<string[]>([]);
@@ -65,7 +71,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           clearAuthState();
         }
       } catch (error) {
-        console.error('Failed to load account:', error);
+        console.error("Failed to load account:", error);
         clearAuthState();
       }
       setLoading(false);
@@ -86,7 +92,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     } catch (error: unknown) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Login failed',
+        error: error instanceof Error ? error.message : "Login failed",
       };
     }
   };
@@ -110,11 +116,14 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setModules(session.modules || []);
       setRoleCodes(session.roleCodes || []);
     } catch (error) {
-      console.error('Failed to refresh user:', error);
+      console.error("Failed to refresh user:", error);
     }
   };
 
-  const hasPermission = (modulePath: string, action: PermissionAction = 'view'): boolean => {
+  const hasPermission = (
+    modulePath: string,
+    action: PermissionAction = "view",
+  ): boolean => {
     if (modules.length === 0) {
       return false;
     }
@@ -143,17 +152,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     isAdmin,
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error('useAuth must be used within AuthProvider');
+    throw new Error("useAuth must be used within AuthProvider");
   }
   return context;
 };
