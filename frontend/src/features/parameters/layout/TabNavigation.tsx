@@ -202,6 +202,7 @@ const parametersMenuItems: NavMenuItem[] = [
     icon: TbPackage,
     children: [
       { path: "/parameters/setup-system/setup-unit", label: "หน่วยนับ" },
+      {path: "/parameters/setup-system/setup-vat", label: "ภาษีมูลค่าเพิ่ม (VAT)"},
     ],
   },
   {

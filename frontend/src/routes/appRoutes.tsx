@@ -165,6 +165,7 @@ import TransmissionPage from '@/features/parameters/setup-product/setup-transmis
 import { CommissionPage } from '@/features/parameters/setup-sell/setup-commission';
 import { DownPaymentPage } from '@/features/parameters/setup-sell/setup-down-payment';
 import UnitPage from '@/features/parameters/setup-system/setup-unit/pages/UnitPage';
+import VatPage from '@/features/parameters/setup-system/setup-vat/pages/VatPage';
 
 const AppRoutes = () => {
   return (
@@ -272,6 +273,7 @@ const AppRoutes = () => {
           <Route path="setup-sell/setup-commission" element={<CommissionPage />} />
           <Route path="setup-sell/setup-down-payment" element={<DownPaymentPage />} />
           <Route path="setup-system/setup-unit" element={<UnitPage />} />
+          <Route path="setup-system/setup-vat" element={<VatPage />} />
         </Route>
 
         <Route path="menu-management" element={<MenuManagement />} />
