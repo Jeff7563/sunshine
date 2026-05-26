@@ -1,22 +1,24 @@
 import { useMemo, useState } from 'react';
 import {
-	FaFloppyDisk, FaPlus, FaTrash,
-	FaPencil, FaCircleCheck, FaArrowLeft,
+	FaPlus, FaTrash,
+	FaPencil, FaCircleCheck,
 } from 'react-icons/fa6';
 import {
 	TbReceipt2, TbUser, TbCurrencyBaht,
-	TbFileText, TbShield, TbReportMoney, TbGift, TbCalendarSearch, TbUserCircle,
+	TbFileText, TbShield, TbReportMoney, TbGift, TbActivity
 } from 'react-icons/tb';
 import { MdOutlineBookmarkAdd } from 'react-icons/md';
 import Swal from 'sweetalert2';
-import { LookupField, SearchBar, PageHeader, LookupModal } from '../../../stock/components';
+import { LookupField, SearchBar, LookupModal } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
 import { useSetupBranch } from '../../../parameters';
 import type { SalesFinanceAccessoryItem, SalesFinanceFormData, SalesFinanceItem, SalesFinancePaymentItem } from '../types';
-import { DashboardMainTable, StatusBadge } from '@/components/data-display';
-import { FormField as Field } from '@/components';
-import { CollapsibleSection, inputCls } from '../../components/SalesUI';
+import { DashboardMainTable, StatusBadge, FeatureCard, SummaryCard } from '@/components/data-display';
+import { PageTitle, SectionTitle } from '@/components/data-display/Typography';
+import { FormField as Field, FormSection, StickyFormHeader, LineTabs, InputField, ActionSpeedDial, ActionType } from '@/components';
+import ScrollToTop from '@/components/layout/ScrollToTop';
+import { inputCls } from '../../components/SalesUI';
 const emptyAccessory: Omit<SalesFinanceAccessoryItem, 'id'> = {
 	code: '',
 	name: '',
@@ -319,73 +321,60 @@ const SalesFinancePage = () => {
 	const renderContent = () => {
 		if (viewMode === 'dashboard') {
 			return (
-				<div className="space-y-6">
-					<section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 overflow-hidden relative">
-						<div className="absolute top-0 right-0 w-64 h-64 bg-accent-50 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/2" />
-						<div className="relative z-10">
-							<div className="flex items-center gap-3 mb-6">
-								<div className="p-3 bg-accent-50 rounded-xl border border-accent-100 text-accent-600 shadow-sm">
-									<TbReceipt2 size={28} />
-								</div>
-								<div>
-									  <h2 className="text-2xl font-semibold text-gray-800 tracking-tight">การจัดการบันทึกการขายไฟแนนซ์</h2>
-									<p className="mt-1 text-sm font-medium text-gray-500">
-										ศูนย์กลางการบันทึกใบขายไฟแนนซ์, เพิ่มรายการอุปกรณ์ และตรวจสอบสถานะการขายปัจจุบัน
-									</p>
-								</div>
+				<div className="space-y-6 p-8">
+					{/* Hero / Quick Actions */}
+					<section className="space-y-4">
+						<div className="flex items-center gap-3">
+							<div className="p-2.5 bg-accent-50 rounded-lg border border-accent-100 text-accent-600 shadow-sm">
+								<TbReceipt2 size={22} />
 							</div>
+							<div>
+								<PageTitle>การจัดการบันทึกการขายไฟแนนซ์</PageTitle>
+							</div>
+						</div>
 
-							<h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-1">
-								รายการบันทึกด่วน (Quick Actions)
-							</h3>
-							<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-								<button
-									onClick={openNew}
-									className="text-left rounded-xl border border-accent-100 bg-gradient-to-br from-accent-50 to-white px-5 py-5 hover:border-accent-300 hover:shadow-md transition-all active:scale-[0.98] group"
-								>
-									<div className="flex items-center gap-3 mb-3">
-										<div className="p-2.5 bg-accent-100 text-accent-700 rounded-lg group-hover:bg-accent-500 group-hover:text-white transition-colors shadow-inner border border-accent-200 group-hover:border-accent-600">
-											<MdOutlineBookmarkAdd size={18} />
-										</div>
-										<p className="font-semibold text-gray-800 text-[15px] group-hover:text-accent-700 transition-colors">
-											บันทึกการขายไฟแนนซ์ใหม่
-										</p>
-									</div>
-									<p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">
-										สร้างใบขายไฟแนนซ์ใหม่ กรอกข้อมูลลูกค้า รายละเอียดอุปกรณ์ และเงื่อนไขการขายต่างๆ
-									</p>
-								</button>
-							</div>
+						<SectionTitle className="pt-2 px-1">รายการบันทึกด่วน</SectionTitle>
+						<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+							<FeatureCard
+								icon={MdOutlineBookmarkAdd}
+								title="บันทึกการขายไฟแนนซ์ใหม่"
+								description="สร้างใบขายไฟแนนซ์ใหม่ กรอกข้อมูลลูกค้า รายละเอียดอุปกรณ์ และเงื่อนไขการขายต่างๆ"
+								variant="accent"
+								onClick={openNew}
+							/>
 						</div>
 					</section>
 
 					{/* ── Summary Cards ── */}
 					<section className="grid grid-cols-1 md:grid-cols-4 gap-4">
-						<div className="bg-white rounded-2xl shadow-sm border border-blue-100 p-5 flex flex-col justify-center items-center text-center relative overflow-hidden">
-							<div className="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-full blur-2xl opacity-60 -translate-y-1/2 translate-x-1/2" />
-							<p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest relative z-10">Total Bookings</p>
-							<p className="text-3xl font-medium text-blue-600 mt-2 relative z-10">
-								{filteredItems.length} <span className="text-base font-medium text-blue-300 italic ml-1">รายการ</span>
-							</p>
-						</div>
-						<div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col justify-center items-center text-center">
-							<p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest">มูลค่ารวม</p>
-							<p className="text-3xl font-medium text-gray-800 mt-2">
-								฿{filteredItems.reduce((s, i) => s + (i.grand_total ?? 0), 0).toLocaleString()}
-							</p>
-						</div>
-						<div className="bg-white rounded-2xl shadow-sm border border-green-100 p-5 flex flex-col justify-center items-center text-center">
-							<p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest">COMPLETED / เสร็จสิ้น</p>
-							<p className="text-3xl font-medium text-green-600 mt-2">
-								{filteredItems.filter(i => i.status === 'completed').length} <span className="text-base font-medium text-green-300 italic ml-1">รายการ</span>
-							</p>
-						</div>
-						<div className="bg-white rounded-2xl shadow-sm border border-accent-100 p-5 flex flex-col justify-center items-center text-center">
-							<p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest">PROCESSING / รอดำเนินการ</p>
-							<p className="text-3xl font-medium text-accent-600 mt-2">
-								{filteredItems.filter(i => i.status === 'pending').length} <span className="text-base font-medium text-accent-300 italic ml-1">รายการ</span>
-							</p>
-						</div>
+						<SummaryCard
+							icon={TbFileText}
+							label="Total Bookings"
+							value={filteredItems.length}
+							unit="รายการ"
+							color="gray"
+						/>
+						<SummaryCard
+							icon={TbCurrencyBaht}
+							label="มูลค่ารวม"
+							value={filteredItems.reduce((s: number, i: any) => s + (i.grand_total ?? 0), 0).toLocaleString()}
+							unit="บาท"
+							color="blue"
+						/>
+						<SummaryCard
+							icon={FaCircleCheck}
+							label="COMPLETED / เสร็จสิ้น"
+							value={filteredItems.filter(i => i.status === 'completed').length}
+							unit="รายการ"
+							color="emerald"
+						/>
+						<SummaryCard
+							icon={TbActivity}
+							label="PROCESSING / รอดำเนินการ"
+							value={filteredItems.filter(i => i.status === 'pending').length}
+							unit="รายการ"
+							color="amber"
+						/>
 					</section>
 
 					 
@@ -508,104 +497,32 @@ const SalesFinancePage = () => {
 			);
 		}
 
+		const TABS = [
+			{ id: 'customer', label: 'รายละเอียดผู้ซื้อรถ', icon: TbUser },
+			{ id: 'accessories', label: 'อุปกรณ์ & ของแถม', icon: TbGift, badge: accessories.length },
+			{ id: 'pricing', label: 'สรุปการขายไฟแนนซ์', icon: TbCurrencyBaht },
+			{ id: 'activities', label: 'กิจกรรม & ประกัน', icon: TbShield },
+			{ id: 'payment', label: 'สรุปรายการเก็บเงิน', icon: TbReportMoney, badge: paymentItems.length },
+		];
+
 		return (
-			<div className="flex flex-col h-full min-h-0 bg-gray-50/30">
-				<div className="sticky top-0 z-62 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm">
-					<div className="flex-1 flex items-center gap-3">
-						<div className="flex items-center gap-2 pr-4 border-r border-gray-100">
-							<button
-								onClick={() => setViewMode('dashboard')}
-								className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all active:scale-90"
-							>
-								<FaArrowLeft size={16} />
-							</button>
-							<PageHeader
-								icon={TbReceipt2}
-								title="บันทึกการขายไฟแนนซ์"
-								breadcrumbs={[{ label: 'Sales' }, { label: 'Finance', active: true }]}
-							/>
-						</div>
+			<div className="flex flex-col h-full bg-white">
+				<StickyFormHeader
+					title="บันทึกการขายไฟแนนซ์"
+					icon={TbReceipt2}
+					onBack={() => setViewMode('dashboard')}
+					onNew={openNew}
+					onSave={handleSave}
+					saveLabel="บันทึกการขาย"
+					recorderName="-"
+					recordDate={formData.contractDate || '-'}
+					docNo={formData.saleDocumentNo || '--'}
+					docLabel="Finance No."
+					isNew={!editingId}
+				/>
 
-						<button
-							type="button"
-							onClick={openNew}
-							className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-semibold text-blue-700 flex items-center gap-2 transition-all active:scale-95"
-						>
-							<div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-semibold text-[10px] text-blue-700 shadow-sm">+</div>
-							เริ่มรายการใหม่
-						</button>
-					</div>
-
-					<div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50 shadow-inner">
-						<div className="flex items-center gap-3">
-							<div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 shadow-sm">
-								<TbUserCircle size={18} />
-							</div>
-							<div className="flex flex-col">
-								<span className="text-[10px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">ผู้บันทึก</span>
-								<span className="text-[12px] font-semibold text-gray-700">-</span>
-							</div>
-						</div>
-						<div className="w-px h-6 bg-gray-200/50" />
-						<div className="flex items-center gap-3">
-							<div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 shadow-sm">
-								<TbCalendarSearch size={18} />
-							</div>
-							<div className="flex flex-col">
-								<span className="text-[10px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">วันที่สัญญา</span>
-								<span className="text-[12px] font-semibold text-gray-700">{formData.contractDate || '-'}</span>
-							</div>
-						</div>
-					</div>
-
-					<div className="flex items-center gap-2">
-						<div className="hidden lg:flex flex-col items-end mr-4">
-							<span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest leading-none">Finance No.</span>
-							<span className="text-[14px] font-medium text-gray-700 tracking-tight leading-none mt-1">{formData.saleDocumentNo || '--'}</span>
-						</div>
-						<div className="w-px h-6 bg-gray-200 mx-2" />
-						<button
-							type="button"
-							onClick={handleSave}
-							className="whitespace-nowrap px-8 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-medium flex items-center gap-2 transition-all active:scale-95 border border-emerald-500"
-						>
-							<FaFloppyDisk className="w-4 h-4" /> บันทึกการขาย
-						</button>
-						<button
-							type="button"
-							onClick={() => { resetForm(); setViewMode('dashboard'); }}
-							className="whitespace-nowrap px-6 py-2.5 border border-rose-100 rounded-xl hover:bg-rose-500 hover:text-white bg-rose-50 text-[13px] font-medium text-rose-500 transition-all active:scale-95 shadow-sm"
-						>
-							ออก
-						</button>
-					</div>
-				</div>
-
-				<div className="sticky top-[73px] z-40 flex border-b border-gray-200 bg-white px-2 pt-2 overflow-x-auto">
-					{[
-						{ key: 'customer', label: 'รายละเอียดผู้ซื้อรถ', icon: <TbUser className="w-4 h-4 opacity-80" /> },
-						{ key: 'accessories', label: 'อุปกรณ์ & ของแถม', icon: <TbGift className="w-4 h-4 opacity-80" />, count: accessories.length },
-						{ key: 'pricing', label: 'สรุปการขายไฟแนนซ์', icon: <TbCurrencyBaht className="สรุปการขายไฟแนนซ์" /> },
-						{ key: 'activities', label: 'กิจกรรม & ประกัน', icon: <TbShield className="w-4 h-4 opacity-80" /> },
-						{ key: 'payment', label: 'สรุปรายการเก็บเงิน', icon: <TbReportMoney className="w-4 h-4 opacity-80" />, count: paymentItems.length },
-					].map((tab) => (
-						<button
-							key={tab.key}
-							onClick={() => setActiveTab(tab.key as any)}
-							className={`flex items-center gap-2 px-6 py-3 text-sm font-bold transition-all border-b-2 rounded-t-lg whitespace-nowrap ${activeTab === tab.key
-								? 'border-accent-500 bg-accent-50/80 text-accent-700'
-								: 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
-								}`}
-						>
-							{tab.icon} {tab.label}
-							{tab.count !== undefined && tab.count > 0 && (
-								<span className="bg-accent-500 font-black text-white text-[10px] rounded px-1.5 py-0.5 shadow-sm">
-									{tab.count}
-								</span>
-							)}
-						</button>
-					))}
-					<div className="flex-1" />
+				<div className="bg-white px-8 border-b border-gray-100 sticky top-[73px] z-20 flex items-center justify-between shrink-0">
+					<LineTabs tabs={TABS} activeTab={activeTab} onChange={(id) => setActiveTab(id as any)} />
 					<div className="pr-4 py-3 flex items-center shrink-0">
 						<span className="px-3 py-1 bg-amber-50 border border-amber-200 rounded-md text-[11px] font-black text-amber-600 uppercase shadow-sm">
 							{editingId ? `Edit / ${formData.saleDocumentNo ?? ''}` : 'New Record'}
@@ -613,47 +530,40 @@ const SalesFinancePage = () => {
 					</div>
 				</div>
 
-				<div className="flex-1 min-h-0 overflow-y-auto p-5 space-y-4">
+				<div className="flex-1 min-h-0 overflow-y-auto bg-gray-50/30 p-8 space-y-4">
+
 					{activeTab === 'customer' && (
-						<CollapsibleSection
-							title="ผู้ซื้อและสินค้า"
-							subtitle="ข้อมูลสาขา วันทำสัญญา ลูกค้า และรายละเอียดสินค้า"
-							icon={<TbUser className="w-4 h-4" />}
-							defaultOpen
-						>
-							<div className="space-y-6">
+						<>
+
 
 								{/* กลุ่ม 1: ข้อมูลเอกสาร */}
-								<div>
-									<p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">ข้อมูลเอกสาร</p>
-									<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
+								<FormSection title="ข้อมูลเอกสาร">
+
 										<Field label="ทำสัญญาขายที่สาขา">
 											<LookupField label="" value={activeBranches.find((b) => b.branch_id === formData.branch_id)?.branch_name ?? ''} placeholder="เลือกสาขา" onClick={() => setBranchModalOpen(true)} />
 										</Field>
 										<Field label="วันทำสัญญา *">
-											<input type="date" className={inputCls} value={formData.contractDate ?? ''} onChange={(e) => setField('contractDate', e.target.value)} />
+											<InputField hideLabel type="date" value={formData.contractDate ?? ''} onChange={(e) => setField('contractDate', e.target.value)} />
 										</Field>
 										<Field label="เลขที่ใบจอง">
 											<LookupField label="" value={formData.bookingNo ?? ''} placeholder="เลือกใบจอง" onClick={() => setBookingModalOpen(true)} />
 										</Field>
 										<Field label="เลขที่สัญญา">
-											<input className={inputCls} value={formData.saleDocumentNo ?? ''} onChange={(e) => setField('saleDocumentNo', e.target.value)} />
+											<InputField hideLabel value={formData.saleDocumentNo ?? ''} onChange={(e) => setField('saleDocumentNo', e.target.value)} />
 										</Field>
 										<Field label="เลขที่ใบอนุมัติ">
-											<input className={inputCls} value={formData.creditApprovalNo ?? ''} onChange={(e) => setField('creditApprovalNo', e.target.value)} />
+											<InputField hideLabel value={formData.creditApprovalNo ?? ''} onChange={(e) => setField('creditApprovalNo', e.target.value)} />
 										</Field>
 										<Field label="เลขที่ใบเสนอราคา">
 											<LookupField label="" value={formData.quotationNo ?? ''} placeholder="เลือกใบเสนอราคา" onClick={() => setQuotationModalOpen(true)} />
 										</Field>
-									</div>
-								</div>
+									</FormSection>
 
-								<div className="border-t border-dashed border-gray-200" />
+								
 
 								{/* กลุ่ม 2: ข้อมูลลูกค้า */}
-								<div>
-									<p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">ข้อมูลลูกค้า</p>
-									<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
+								<FormSection title="ข้อมูลลูกค้า">
+
 										<Field label="รหัสลูกค้า">
 											<LookupField label="" value={formData.customerId ?? ''} placeholder="เลือกลูกค้า" onClick={() => setCustomerModalOpen(true)} />
 										</Field>
@@ -662,20 +572,18 @@ const SalesFinancePage = () => {
 										</Field>
 										<div className="hidden lg:block" />
 										<Field label="ชื่อจริง *">
-											<input type="text" className={inputCls} placeholder="ชื่อจริง" value={formData.firstName ?? ''} onChange={(e) => setField('firstName', e.target.value)} />
+											<InputField hideLabel type="text" placeholder="ชื่อจริง" value={formData.firstName ?? ''} onChange={(e) => setField('firstName', e.target.value)} />
 										</Field>
 										<Field label="นามสกุล *">
-											<input type="text" className={inputCls} placeholder="นามสกุล" value={formData.lastName ?? ''} onChange={(e) => setField('lastName', e.target.value)} />
+											<InputField hideLabel type="text" placeholder="นามสกุล" value={formData.lastName ?? ''} onChange={(e) => setField('lastName', e.target.value)} />
 										</Field>
-									</div>
-								</div>
+									</FormSection>
 
-								<div className="border-t border-dashed border-gray-200" />
+								
 
 								{/* กลุ่ม 3: ข้อมูลสินค้า */}
-								<div>
-									<p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">ข้อมูลสินค้า</p>
-									<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
+								<FormSection title="ข้อมูลสินค้า">
+
 										<Field label="เลขตัวถัง">
 											<LookupField
 												label=""
@@ -685,25 +593,23 @@ const SalesFinancePage = () => {
 											/>
 										</Field>
 										<Field label="ทะเบียน">
-											<input type="text" className={inputCls} value={formData.licensePlate ?? ''} onChange={(e) => setField('licensePlate', e.target.value)} placeholder="ทะเบียนรถ" />
+											<InputField hideLabel type="text" value={formData.licensePlate ?? ''} onChange={(e) => setField('licensePlate', e.target.value)} placeholder="ทะเบียนรถ" />
 										</Field>
 										<Field label="รหัสสินค้า">
-											<input className={inputCls} value={formData.productCode ?? ''} onChange={(e) => setField('productCode', e.target.value)} />
+											<InputField hideLabel value={formData.productCode ?? ''} onChange={(e) => setField('productCode', e.target.value)} />
 										</Field>
 										<Field label="รหัสคลังสินค้า">
 											<LookupField label="" value={(formData as any).warehouse_code ?? ''} placeholder="เลือกคลังสินค้า" onClick={() => { }} />
 										</Field>
-									</div>
-								</div>
+									</FormSection>
 
-								<div className="border-t border-dashed border-gray-200" />
+								
 
 								{/* กลุ่ม 4: ตัวเลือกการขาย */}
-								<div>
-									<p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">ตัวเลือกการขาย</p>
-									<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
+								<FormSection title="ตัวเลือกการขาย">
+
 										<Field label="อัตรา VAT (%)">
-											<input type="number" className={inputCls} value={formData.vatRate ?? 7} onChange={(e) => setField('vatRate', Number(e.target.value))} />
+											<InputField hideLabel type="number" value={formData.vatRate ?? 7} onChange={(e) => setField('vatRate', Number(e.target.value))} />
 										</Field>
 										<Field label="รูปแบบการป้อนจำนวนเงิน">
 											<div className="flex items-center gap-6 h-[42px]">
@@ -723,25 +629,18 @@ const SalesFinancePage = () => {
 											</div>
 											<div className="w-20">
 												<Field label="ที่อยู่พิมพ์">
-													<input type="text" className={`${inputCls} text-center`} value={formData.printAddress ?? '1'} maxLength={1} onChange={(e) => setField('printAddress', e.target.value)} />
+													<InputField hideLabel type="text" className={`${inputCls} text-center`} value={formData.printAddress ?? '1'} maxLength={1} onChange={(e) => setField('printAddress', e.target.value)} />
 												</Field>
 											</div>
 										</div>
-									</div>
-								</div>
+									</FormSection>
 
-							</div>
-						</CollapsibleSection>
+							</>
 					)}
 
 					{activeTab === 'accessories' && (
-						<CollapsibleSection
-							title="รายละเอียดอุปกรณ์และของแถม"
-							subtitle="เพิ่มอุปกรณ์ภายในและภายนอก"
-							icon={<TbGift className="w-4 h-4" />}
-							badge={accessories.length > 0 ? `${accessories.length} รายการ` : undefined}
-							defaultOpen
-						>
+						<FormSection title="รายละเอียดอุปกรณ์และของแถม" cols={1}>
+
 							<div className="bg-gray-50 rounded-xl p-4 mb-4">
 								<p className="text-xs font-bold text-gray-500 uppercase tracking-wide mb-3">เพิ่มรายการใหม่</p>
 								<div className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3">
@@ -777,12 +676,12 @@ const SalesFinancePage = () => {
 								</div>
 							</div>
 
-						</CollapsibleSection>
+						</FormSection>
 					)}
 
 					{activeTab === 'pricing' && (
-						<CollapsibleSection title="ราคาสินค้า" subtitle="ราคา ส่วนลด เงินดาวน์ และราคาสุทธิ" icon={<TbCurrencyBaht className="w-4 h-4" />} defaultOpen>
-							<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-4">
+						<FormSection title="ราคาสินค้า" cols={4}>
+
 
 								<Field label="ราคาขายมาตรฐาน">
 									<input type="number" min={0} className={inputCls} value={formData.standardPrice ?? 0} onChange={(e) => setField('standardPrice', Number(e.target.value) || 0)} />
@@ -822,23 +721,22 @@ const SalesFinancePage = () => {
 								</Field>
 
 								<Field label="เลขที่กรมธรรม์ พ.ร.บ.">
-									<input className={inputCls} value={formData.pratimaPolicyNo ?? ''} onChange={(e) => setField('pratimaPolicyNo', e.target.value)} />
+									<InputField hideLabel value={formData.pratimaPolicyNo ?? ''} onChange={(e) => setField('pratimaPolicyNo', e.target.value)} />
 								</Field>
 
 								<Field label="เลขที่กรมธรรม์ ประกัน">
-									<input className={inputCls} value={formData.insurancePolicyNo ?? ''} onChange={(e) => setField('insurancePolicyNo', e.target.value)} />
+									<InputField hideLabel value={formData.insurancePolicyNo ?? ''} onChange={(e) => setField('insurancePolicyNo', e.target.value)} />
 								</Field>
 
 								<Field label="เลขที่ใบกำกับ">
-									<input className={inputCls} value={formData.invoiceNumber ?? ''} onChange={(e) => setField('invoiceNumber', e.target.value)} />
+									<InputField hideLabel value={formData.invoiceNumber ?? ''} onChange={(e) => setField('invoiceNumber', e.target.value)} />
 								</Field>
-							</div>
-						</CollapsibleSection>
+							</FormSection>
 					)}
 
 					{activeTab === 'activities' && (
-						<CollapsibleSection title="กิจกรรมและเอกสาร" subtitle="กิจกรรมการขาย เลขที่เอกสาร และการรับเอกสาร" icon={<TbFileText className="w-4 h-4" />} defaultOpen>
-							<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
+						<FormSection title="กิจกรรมและเอกสาร">
+
 								<Field label="รหัสพนักงานขาย">
 									<LookupField label="" value={formData.salespersonId ?? ''} placeholder="เลือกพนักงานขาย" onClick={() => setSalespersonModalOpen(true)} />
 								</Field>
@@ -852,14 +750,13 @@ const SalesFinancePage = () => {
 									<LookupField label="" value={formData.paymentMethod ?? ''} placeholder="เลือกวิธีการชำระเงิน" onClick={() => setPaymentMethodModalOpen(true)} />
 								</Field>
 								<Field label="หมายเหตุ">
-									<input className={inputCls} value={formData.remark ?? ''} onChange={(e) => setField('remark', e.target.value)} />
+									<InputField hideLabel value={formData.remark ?? ''} onChange={(e) => setField('remark', e.target.value)} />
 								</Field>
-							</div>
-						</CollapsibleSection>
+							</FormSection>
 					)}
 
 					{activeTab === 'payment' && (
-						<CollapsibleSection title="สรุปรายการเก็บเงิน" subtitle="ยอดรวมทั้งหมดและยอดที่ต้องชำระ" icon={<TbReportMoney className="w-4 h-4" />} defaultOpen>
+						<FormSection title="สรุปรายการเก็บเงิน" cols={1}>
 							<div className="flex justify-end mb-3">
 								<button
 									type="button"
@@ -883,11 +780,11 @@ const SalesFinancePage = () => {
 										{(formData.paymentItems ?? []).map((row: any, idx: any) => (
 											<tr key={row.id} className="hover:bg-gray-50/60 group transition-colors">
 												<td className="px-4 py-2.5">
-													<input type="text" className={inputCls} placeholder="ชำระค่า..." value={row.paidBy}
+													<InputField hideLabel type="text" placeholder="ชำระค่า..." value={row.paidBy}
 														onChange={(e) => updatePaymentItem(idx, 'paidBy', e.target.value)} />
 												</td>
 												<td className="px-4 py-2.5">
-													<input type="text" className={inputCls} placeholder="รายการ..." value={row.label}
+													<InputField hideLabel type="text" placeholder="รายการ..." value={row.label}
 														onChange={(e) => updatePaymentItem(idx, 'label', e.target.value)} />
 												</td>
 												<td className="px-4 py-2.5 text-center">
@@ -895,11 +792,11 @@ const SalesFinancePage = () => {
 														onChange={(e) => updatePaymentItem(idx, 'hasTax', e.target.checked)} />
 												</td>
 												<td className="px-4 py-2.5">
-													<input type="number" min={0} className={`${inputCls} text-right`} value={row.amount}
+													<InputField hideLabel type="number" min={0} className={`${inputCls} text-right`} value={row.amount}
 														onChange={(e) => updatePaymentItem(idx, 'amount', Number(e.target.value) || 0)} />
 												</td>
 												<td className="px-4 py-2.5">
-													<input type="number" min={0} className={`${inputCls} text-right`} value={row.discount}
+													<InputField hideLabel type="number" min={0} className={`${inputCls} text-right`} value={row.discount}
 														onChange={(e) => updatePaymentItem(idx, 'discount', Number(e.target.value) || 0)} />
 												</td>
 												<td className="px-4 py-2.5">
@@ -918,36 +815,31 @@ const SalesFinancePage = () => {
 							<p className="mt-3 text-xs text-gray-400 text-center">
 								⚠️ โปรดตรวจสอบรายการที่ต้องเก็บเงินจากลูกค้าก่อนบันทึก หลังจากบันทึกการขายแล้วจะไม่สามารถแก้ไขได้
 							</p>
-						</CollapsibleSection>
+						</FormSection>
 						
 					)}
 
 					
 				</div>
 
-				<div className="bg-gray-100 px-6 py-4 border-t border-gray-200 flex flex-wrap gap-2 justify-between shrink-0">
-					<div className="flex items-center gap-2">
-						<button type="button" className="w-10 h-10 border border-gray-300 rounded-lg hover:bg-white bg-gray-50 flex items-center justify-center transition-colors">
-							<TbFileText className="text-gray-600 w-5 h-5" />
-						</button>
-					</div>
-					<div className="flex items-center gap-2">
-						<button type="button" onClick={() => { resetForm(); setActiveTab('customer'); }} className="px-6 py-2 border border-blue-200 rounded-lg bg-blue-50 hover:bg-blue-100 text-sm font-bold text-blue-700 flex items-center gap-2 transition-colors">
-							<span className="text-blue-500 font-bold text-base leading-none">+</span> เริ่มรายการใหม่
-						</button>
-						<button type="button" onClick={handleSave} className="px-8 py-2 bg-gradient-to-br from-emerald-500 to-emerald-600 text-white rounded-lg hover:from-emerald-600 hover:to-emerald-700 text-sm font-bold flex items-center gap-2 shadow-md shadow-emerald-200 transition-all hover:-translate-y-0.5">
-							<FaFloppyDisk className="w-3.5 h-3.5" /> บันทึกข้อมูล
-						</button>
-						<div className="w-[1px] h-6 bg-gray-300 mx-2" />
-						<button type="button" onClick={() => { resetForm(); setViewMode('dashboard'); }} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-white bg-gray-50 text-sm font-bold text-gray-700 transition-colors">
-							ยกเลิก
-						</button>
-						<button type="button" onClick={() => setViewMode('dashboard')} className="px-6 py-2 border border-gray-300 rounded-lg hover:bg-rose-50 hover:text-rose-700 hover:border-rose-200 bg-white text-sm font-bold text-gray-700 transition-all">
-							ออก
-						</button>
-					</div>
-				</div>
+				<ActionSpeedDial
+					actions={['tax_invoice', 'delivery_note', 'equipment', 'approval_sale', 'tax_dll']}
+					onAction={(action: ActionType) => {
+						if (action === 'tax_invoice') {
+							Swal.fire({ title: 'ใบกำกับภาษี', text: 'กำลังสร้างใบกำกับ', icon: 'info' });
+						} else if (action === 'delivery_note') {
+							Swal.fire({ title: 'ใบส่งมอบ', text: 'กำลังสร้างใบส่งมอบ', icon: 'info' });
+						} else if (action === 'equipment') {
+							Swal.fire({ title: 'ใบเบิกอุปกรณ์', text: 'กำลังสร้างใบเบิก', icon: 'info' });
+						} else if (action === 'approval_sale') {
+							Swal.fire({ title: 'ใบอนุมัติการขาย', text: 'กำลังสร้างใบอนุมัติ', icon: 'info' });
+						} else if (action === 'tax_dll') {
+							Swal.fire({ title: 'Tax DLL', text: 'กำลังประมวลผล', icon: 'info' });
+						}
+					}}
+				/>
 				
+				<ScrollToTop />
 			</div>
 
 			
