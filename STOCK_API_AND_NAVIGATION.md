@@ -68,4 +68,4 @@
 | **คลังสินค้า (Warehouses)** | `parameters/setup-organization/warehouse` |
 | **ยี่ห้อ/รุ่น/สี (Product)** | `parameters/setup-product` |
 | **พนักงาน (Employee)** | `parameters/setup-organization/employees` |
-.
+...
