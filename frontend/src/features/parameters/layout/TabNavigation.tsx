@@ -192,6 +192,7 @@ const parametersMenuItems: NavMenuItem[] = [
         path: "/parameters/setup-sell/setup-document-attachments",
         label: "เอกสารแนบ",
       },
+      { path: "/parameters/setup-sell/setup-commission", label: "ค่าคอมมิชชัน" },
     ],
   },
   {
