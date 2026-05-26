@@ -99,7 +99,6 @@ import { SalesFinancePage } from '@/features/sales/sales-finance';
 import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage } from '@/features/sales/sales-installment';
 import { SalesAgentPage } from '@/features/sales/sales-agent';
 import CustomerPage from '@/features/sales/customer/pages/Customerpage';
-import Mrr from '@/features/sales/components/mrr';
 import { SalesReport } from '@/features/sales/sales-report/pages/SalesReportPage';
 
 import BookingReservationReport from '@/features/sales/sales-report/pages/ReportBooking/BookingReservationReport';
@@ -350,7 +349,6 @@ const AppRoutes = () => {
           <Route path="edit-installment" element={<SalesEditInstallmentPage />} />
           <Route path="agents" element={<SalesAgentPage />} />
           <Route path="customers/new" element={<CustomerPage />} />
-          <Route path="mrr" element={<Mrr />} />
           <Route path="calculate" element={<SalesCalculatePage />} />
           <Route path="history" element={<SalesHistoryPage />} />
           <Route path="report" element={<SalesReport />} />

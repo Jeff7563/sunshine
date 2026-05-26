@@ -2,11 +2,11 @@ import React, { useState } from 'react';
 import { FaChevronDown } from 'react-icons/fa6';
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
-export const labelCls = 'block mb-1.5 text-sm font-semibold text-gray-700';
+export const labelCls = 'text-sm font-bold text-gray-700 block mb-1';
 export const inputCls =
-  'h-10 w-full rounded-xl border border-gray-200 bg-white px-4 text-sm text-gray-800 outline-none transition-all focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 placeholder:text-gray-300 shadow-sm';
-export const readonlyCls =
-  'h-10 w-full rounded-xl border border-gray-100 bg-gray-50 px-4 text-sm text-gray-500 outline-none cursor-not-allowed font-medium';
+  'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all text-[15px] font-medium';
+export const readOnlyCls =
+  'w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-500 text-[15px] font-medium cursor-default select-none';
 export const searchBtn =
   'inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-orange-200/50 hover:bg-orange-600 transition-all active:scale-[0.98]';
 export const primaryBtn =
