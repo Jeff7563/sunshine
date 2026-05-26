@@ -196,6 +196,14 @@ const parametersMenuItems: NavMenuItem[] = [
       { path: "/parameters/setup-sell/setup-down-payment", label: "เงินดาวน์" },
     ],
   },
+ {
+    id: "system-setup",
+    label: "Setup ระบบ",
+    icon: TbPackage,
+    children: [
+      { path: "/parameters/setup-system/setup-unit", label: "หน่วยนับ" },
+    ],
+  },
   {
     id: "number-setup",
     label: "Setup เลขที่เอกสาร",

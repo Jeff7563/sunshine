@@ -164,6 +164,7 @@ import  GiftStockPage  from '@/features/parameters/setup-gift/pages/GiftStockPag
 import TransmissionPage from '@/features/parameters/setup-product/setup-transmission/pages/TransmissionPage';
 import { CommissionPage } from '@/features/parameters/setup-sell/setup-commission';
 import { DownPaymentPage } from '@/features/parameters/setup-sell/setup-down-payment';
+import UnitPage from '@/features/parameters/setup-system/setup-unit/pages/UnitPage';
 
 const AppRoutes = () => {
   return (
@@ -270,6 +271,7 @@ const AppRoutes = () => {
           <Route path="setup-product/transmission" element={<TransmissionPage />} />
           <Route path="setup-sell/setup-commission" element={<CommissionPage />} />
           <Route path="setup-sell/setup-down-payment" element={<DownPaymentPage />} />
+          <Route path="setup-system/setup-unit" element={<UnitPage />} />
         </Route>
 
         <Route path="menu-management" element={<MenuManagement />} />
