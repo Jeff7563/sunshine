@@ -6,6 +6,7 @@ import {
   TbPackage,
   TbChevronDown,
   TbMapPin,
+  TbGift,
 } from "react-icons/tb";
 
 interface SubMenuItem {
@@ -197,6 +198,14 @@ const parametersMenuItems: NavMenuItem[] = [
     label: "Setup เลขที่เอกสาร",
     icon: TbPackage,
     path: "/parameters/setup-number",
+  },
+  {
+    id: "gift-setup",
+    label: "Setup ของแถม",
+    icon: TbGift,
+    children: [
+      { path: "/parameters/setup-gift/gift-stock", label: "สต็อกของแถม" },
+    ],
   },
 ];
 
