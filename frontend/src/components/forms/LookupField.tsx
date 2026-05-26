@@ -32,7 +32,11 @@ const LookupField = ({
         {label} {required && <span className="text-rose-500">*</span>}
       </label>
     )}
-    <div className="flex group">
+    <div className={`flex rounded-xl overflow-hidden border transition-all shadow-sm ${
+      disabled 
+        ? 'border-gray-100 bg-gray-50' 
+        : 'border-gray-200 focus-within:border-orange-500 bg-white'
+    }`}>
       {/* Text input — read only */}
       <input
         type="text"
@@ -41,11 +45,10 @@ const LookupField = ({
         placeholder={placeholder ?? 'คลิกเพื่อเลือก...'}
         onClick={disabled ? undefined : onClick}
         className={customClass ?? `
-          flex-1 px-3 py-2.5 rounded-l-lg border border-r-0 border-gray-200
-          text-sm font-normal text-gray-800 outline-none transition-all truncate
+          w-full px-4 py-2.5 text-sm font-semibold outline-none truncate transition-all
           ${disabled
-            ? 'bg-gray-50 cursor-not-allowed text-gray-400'
-            : 'bg-white cursor-pointer hover:bg-gray-50 focus:border-orange-400 focus:ring-2 focus:ring-orange-500/10'
+            ? 'bg-transparent cursor-not-allowed text-gray-400'
+            : 'bg-transparent cursor-pointer text-gray-800'
           }
         `}
       />
@@ -54,13 +57,15 @@ const LookupField = ({
         type="button"
         onClick={disabled ? undefined : onClick}
         disabled={disabled}
-        className="
-          px-4 py-2.5 rounded-r-lg border border-orange-500 bg-orange-500 text-white
-          hover:bg-orange-600 hover:border-orange-600 transition-all flex items-center justify-center
-          disabled:opacity-30 disabled:cursor-not-allowed active:scale-95 shrink-0
-        "
+        className={`
+          w-12 flex items-center justify-center shrink-0 transition-colors
+          ${disabled
+            ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+            : 'bg-orange-500 text-white hover:bg-orange-600 active:bg-orange-700 cursor-pointer'
+          }
+        `}
       >
-        <TbFolder size={18} />
+        <TbFolder size={20} />
       </button>
     </div>
   </div>

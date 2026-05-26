@@ -4,7 +4,11 @@
  * Tabbed & Simplified Playground for Developers
  */
 
-import { PageHeader, ScrollToTop, StickyFormHeader, LookupModal, LookupField, InputField, SegmentedControl, FormCard, FormSection, FormField, Button, InquiryButton, SearchBar, EmptyState, Skeleton, ActionSpeedDial, SubNavbar, TableSkeleton, DateFilterValue } from '@/components';
+import { PageHeader, ScrollToTop, StickyFormHeader } from '@/components/layout';
+import { LookupModal, LookupField, InputField, SegmentedControl, FormCard, FormSection, FormField, Button, InquiryButton, SearchBar } from '@/components/forms';
+import { EmptyState, Skeleton, TableSkeleton } from '@/components/feedback';
+import { ActionSpeedDial, SubNavbar, LineTabs } from '@/components/navigation';
+import { DateFilterValue } from '@/components/data-display';
 import React, { useState } from 'react';
 import {
   TbPalette,
@@ -12,6 +16,7 @@ import {
   TbCopy,
   TbCheck,
   TbInfoCircle,
+  TbFileDescription,
   TbMotorbike,
   TbTools,
   TbGridDots,
@@ -105,6 +110,7 @@ const CodePlayground: React.FC<CodePlaygroundProps> = ({ title, description, pre
 const StockDesignStandardV4 = () => {
   // ── Tab Management State ──
   const [activeTab, setActiveTab] = useState<'theme' | 'navigation' | 'data' | 'inputs' | 'layouts'>('theme');
+  const [activeLineTab, setActiveLineTab] = useState('receive');
 
   // ── States for playground interactive demos ──
   const [activeBadgeStatus, setActiveBadgeStatus] = useState<string>('pending');
@@ -392,6 +398,39 @@ return (
     title="ระบบจัดการสต็อก" // ข้อความคงที่ด้านซ้าย ไม่มีการยืดหดย่อขยายขณะเปลี่ยนแท็บ
   />
 );`}
+            />
+
+            {/* LineTabs */}
+            <CodePlayground
+              title="LineTabs (แถบเมนูชนิดเส้นขีดล่าง)"
+              filePath="src/components/navigation/LineTabs.tsx"
+              description="แถบเมนูย่อยสำหรับการสลับมุมมองหรือขั้นตอนการกรอกฟอร์ม มาพร้อมขีดล่างสีส้มและรองรับการแสดงตัวเลขกำกับ (Badge)"
+              preview={
+                <div className="w-full bg-gray-50/50 p-4 rounded-xl relative overflow-hidden">
+                  <LineTabs
+                    activeTab={activeLineTab}
+                    onChange={setActiveLineTab}
+                    tabs={[
+                      { id: 'receive', label: 'ข้อมูลบิลรับสินค้า', icon: TbBuildingWarehouse },
+                      { id: 'vehicles', label: 'รายการเลขตัวถังมวลรถ', icon: TbFileDescription, badge: 5 },
+                    ]}
+                  />
+                </div>
+              }
+              code={`
+import { LineTabs } from '@/components/navigation';
+import { TbBuildingWarehouse, TbFileDescription } from 'react-icons/tb';
+
+const [activeTab, setActiveTab] = useState('receive');
+
+<LineTabs
+  activeTab={activeTab}
+  onChange={setActiveTab}
+  tabs={[
+    { id: 'receive', label: 'ข้อมูลบิลรับสินค้า', icon: TbBuildingWarehouse },
+    { id: 'vehicles', label: 'รายการเลขตัวถังมวลรถ', icon: TbFileDescription, badge: 5 },
+  ]}
+/>`}
             />
 
             {/* StickyFormHeader */}

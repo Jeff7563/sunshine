@@ -62,6 +62,7 @@ import {
   ReportInventoryExcelPage,
   ReportTransferExcelPage,
   StockDesignStandardV4,
+  StockExtrasHubPage,
 } from '@/features/stock';
 import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, VehicleStockQueryPage, InquirySellableStockPage, InquiryInTransitPage } from '@/features/inquiry';
 import TabNavigation from '@/features/inquiry/layout/TabNavigation';
@@ -98,7 +99,6 @@ import { SalesFinancePage } from '@/features/sales/sales-finance';
 import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage } from '@/features/sales/sales-installment';
 import { SalesAgentPage } from '@/features/sales/sales-agent';
 import CustomerPage from '@/features/sales/customer/pages/Customerpage';
-import Mrr from '@/features/sales/components/mrr';
 import { SalesReport } from '@/features/sales/sales-report/pages/SalesReportPage';
 
 import BookingReservationReport from '@/features/sales/sales-report/pages/ReportBooking/BookingReservationReport';
@@ -339,6 +339,7 @@ const AppRoutes = () => {
           <Route path="report/receive-excel" element={<ReportReceiveExcelPage />} />
           <Route path="report/transfer-excel" element={<ReportTransferExcelPage />} />
           <Route path="report/cancel-log" element={<ReportCancelLogPage />} />
+          <Route path="extras" element={<StockExtrasHubPage />} />
           <Route path="extras/cancel-log" element={<ReportCancelLogPage />} />
           <Route path="extras/design-standard" element={<StockDesignStandardV4 />} />
           <Route path="design-standard-v4" element={<StockDesignStandardV4 />} />
@@ -364,7 +365,6 @@ const AppRoutes = () => {
           <Route path="edit-installment" element={<SalesEditInstallmentPage />} />
           <Route path="agents" element={<SalesAgentPage />} />
           <Route path="customers/new" element={<CustomerPage />} />
-          <Route path="mrr" element={<Mrr />} />
           <Route path="calculate" element={<SalesCalculatePage />} />
           <Route path="history" element={<SalesHistoryPage />} />
           <Route path="report" element={<SalesReport />} />

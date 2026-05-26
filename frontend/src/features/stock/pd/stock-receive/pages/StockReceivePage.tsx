@@ -3,7 +3,7 @@ import { Alert } from '@/utils/sweetalert';
 
 import { TbBuildingWarehouse, TbFileDescription, TbReceiptTax } from 'react-icons/tb';
 import { VoidInformationBanner } from '@/features/stock/components';
-import { ScrollToTop, StickyFormHeader, InquiryButton, ActionSpeedDial } from '@/components';
+import { ScrollToTop, StickyFormHeader, InquiryButton, ActionSpeedDial, LineTabs } from '@/components';
 import { formatDate } from '@/utils/format';
 import ReceiveTabContent from '../components/ReceiveTabContent';
 import VehicleTabContent from '../components/VehicleTabContent';
@@ -215,39 +215,28 @@ const StockReceivePage = () => {
                 }
               />
 
-              <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('receive')}
-                  className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'receive' ? 'text-orange-600 border-orange-500 font-semibold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}
-                >
-                  <div className="flex items-center gap-2">
-                    <TbBuildingWarehouse size={18} />
-                    ข้อมูลบิลรับสินค้า
-                  </div>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setActiveTab('vehicles')}
-                  className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'vehicles' ? 'text-orange-600 border-orange-500 font-semibold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}
-                >
-                  <div className="flex items-center gap-2">
-                    <TbFileDescription size={18} />
-                    รายการเลขถังมวลรถ
-                    {vehicleList.length > 0 && (
-                      <span className="bg-gray-100 text-gray-500 rounded text-sm font-semibold px-1.5 py-0.5 ml-1">
-                        {vehicleList.length}
-                      </span>
-                    )}
-                  </div>
-                </button>
-                <div className="flex-1" />
-                <div className="flex items-center pr-10">
+              <LineTabs
+                activeTab={activeTab}
+                onChange={setActiveTab}
+                tabs={[
+                  {
+                    id: 'receive',
+                    label: 'ข้อมูลบิลรับสินค้า',
+                    icon: TbBuildingWarehouse,
+                  },
+                  {
+                    id: 'vehicles',
+                    label: 'รายการเลขถังมวลรถ',
+                    icon: TbFileDescription,
+                    badge: vehicleList.length > 0 ? vehicleList.length : undefined,
+                  },
+                ]}
+                rightContent={
                   <span className="px-3 py-1 bg-orange-50 border border-orange-100 rounded-lg text-sm font-semibold text-orange-600 uppercase tracking-widest italic">
                     {editingId ? `View Mode / ${formData.receive_id}` : 'New Transaction'}
                   </span>
-                </div>
-              </div>
+                }
+              />
 
               <div className="flex-1 min-h-0 bg-gray-50/30 p-8">
                 {/* ── Void Information Banner (Global for all tabs) ── */}
