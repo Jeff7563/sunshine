@@ -164,8 +164,8 @@ const CommissionPage = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="รายการข้อมูลที่บันทึกแล้ว"
-        subtitle="ตั้งค่าค่าคอมมิชชัน"
+        title="setup ค่าคอมมิชชัน"
+        subtitle="กำหนดค่าคอมมิชชันสำหรับแต่ละรุ่นรถ"
         icon={FaMoneyBillWave}
       />
 
