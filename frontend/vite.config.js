@@ -19,6 +19,14 @@ export default defineConfig(({ mode }) => {
       port: 3009,
       host: true,
       proxy: {
+        '/api/report': {
+          target: backendURL,
+          changeOrigin: true,
+        },
+        '/api/report-builder': {
+          target: backendURL,
+          changeOrigin: true,
+        },
         '/api': {
           target: backendURL,
           changeOrigin: true,

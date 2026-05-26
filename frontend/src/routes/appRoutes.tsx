@@ -143,6 +143,7 @@ import {
 } from '@/features/premiums/reports/PremiumReports';
 import PremiumReportsOverview from '@/features/premiums/reports/PremiumReportsOverview';
 import RBACWorkspace from '@/features/rbac/page';
+import { ReportBuilderPage } from '@/features/report-builder';
 
 const AppRoutes = () => {
   return (
@@ -152,6 +153,7 @@ const AppRoutes = () => {
         path="/login"
         element={<Login />}
       />
+      <Route path="/report-builder" element={<ReportBuilderPage />} />
 
       {/* Protected Routes - require login */}
       <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
