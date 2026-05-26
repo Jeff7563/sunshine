@@ -1,6 +1,6 @@
 // Stock module entry point - v2
 export { StockLayout } from './layout';
-export { VehicleEditDetailPage, VehicleEditChassisPage, StockDesignStandardV4 } from './pd/stock-vehicle/pages';
+export { VehicleEditDetailPage, VehicleEditChassisPage, StockDesignStandardV4, StockExtrasHubPage } from './pd/stock-extras/pages';
 export { StockReceivePage, RetroactiveTaxInvoicePage } from './pd/stock-receive';
 export { StockCostPage } from './pd/stock-cost';
 export { StockRepairPage, RepairHistoryPage } from './st/stock-repair';

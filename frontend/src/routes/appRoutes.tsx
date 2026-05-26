@@ -62,6 +62,7 @@ import {
   ReportInventoryExcelPage,
   ReportTransferExcelPage,
   StockDesignStandardV4,
+  StockExtrasHubPage,
 } from '@/features/stock';
 import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, VehicleStockQueryPage, InquirySellableStockPage, InquiryInTransitPage } from '@/features/inquiry';
 import TabNavigation from '@/features/inquiry/layout/TabNavigation';
@@ -323,6 +324,7 @@ const AppRoutes = () => {
           <Route path="report/receive-excel" element={<ReportReceiveExcelPage />} />
           <Route path="report/transfer-excel" element={<ReportTransferExcelPage />} />
           <Route path="report/cancel-log" element={<ReportCancelLogPage />} />
+          <Route path="extras" element={<StockExtrasHubPage />} />
           <Route path="extras/cancel-log" element={<ReportCancelLogPage />} />
           <Route path="extras/design-standard" element={<StockDesignStandardV4 />} />
           <Route path="design-standard-v4" element={<StockDesignStandardV4 />} />
