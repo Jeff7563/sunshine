@@ -167,6 +167,7 @@ import { DownPaymentPage } from '@/features/parameters/setup-sell/setup-down-pay
 import UnitPage from '@/features/parameters/setup-system/setup-unit/pages/UnitPage';
 import VatPage from '@/features/parameters/setup-system/setup-vat/pages/VatPage';
 import VehicleSourcePage from '@/features/parameters/setup-product/product-vehicle-source/pages/vehicleSourcePage';
+import SalesTypePage from '@/features/parameters/setup-sell/setup-sales-types/pages/SalesTypePage';
 
 const AppRoutes = () => {
   return (
@@ -276,6 +277,7 @@ const AppRoutes = () => {
           <Route path="setup-system/setup-unit" element={<UnitPage />} />
           <Route path="setup-system/setup-vat" element={<VatPage />} />
           <Route path="setup-product/vehicle-source" element={<VehicleSourcePage />} />
+          <Route path="setup-sell/setup-sales-types" element={<SalesTypePage />} /> 
         </Route>
 
         <Route path="menu-management" element={<MenuManagement />} />

@@ -195,6 +195,7 @@ const parametersMenuItems: NavMenuItem[] = [
       },
       { path: "/parameters/setup-sell/setup-commission", label: "ค่าคอมมิชชัน" },
       { path: "/parameters/setup-sell/setup-down-payment", label: "เงินดาวน์" },
+      { path: "/parameters/setup-sell/setup-sales-types", label: "ประเภทการขาย" },
     ],
   },
  {
