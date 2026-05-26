@@ -71,7 +71,7 @@ export const UnitInput = ({
     <input
       {...props}
       readOnly={readOnly}
-      className={readOnly ? readonlyCls : inputCls}
+      className={readOnly ? readOnlyCls : inputCls}
       style={{ paddingRight: 46 }}
     />
     <span className="pointer-events-none absolute right-3 text-[11px] font-bold uppercase text-gray-400 group-focus-within:text-orange-500 transition-colors">

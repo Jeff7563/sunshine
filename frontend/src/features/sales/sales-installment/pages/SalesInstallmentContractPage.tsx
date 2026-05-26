@@ -21,9 +21,11 @@ import { InquiryButton, SearchBar } from '../../../stock/components';
 import { LookupModal, LookupField, ScrollToTop } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
-import { DashboardMainTable } from '@/components/data-display';
+import { DashboardMainTable, StatusBadge, FeatureCard, SummaryCard, PageTitle, SectionTitle, BodyText } from '@/components/data-display';
 import { FormField as Field } from '@/components';
-import { StatusBadge } from '@/components/data-display';
+import { SubNavbar, LineTabs } from '@/components/navigation';
+import StickyFormHeader from '@/components/layout/StickyFormHeader';
+import { InputField, Button } from '@/components/forms';
 import { CollapsibleSection, inputCls, readOnlyCls } from '../../components/SalesUI';
 
 import type {
@@ -437,144 +439,37 @@ const SalesInstallmentContractPage = () => {
           <div className="animate-in slide-in-from-bottom-4 duration-500">
             <div className="flex flex-col h-full bg-white">
 
-              {/* ── Sticky Header ── */}
-              <div className="sticky top-0 z-62 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm">
-                <div className="flex-1 flex items-center gap-3">
-                  <div className="flex items-center gap-2 pr-4 border-r border-gray-100">
-                    <button
-                      onClick={() => setViewMode('dashboard')}
-                      className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all active:scale-90"
-                    >
-                      <FaArrowLeft size={16} />
-                    </button>
-                    <div className="flex items-center gap-2">
-                      <div className="p-2 bg-accent-50 rounded-lg border border-accent-100 text-accent-600">
-                        <TbReceipt2 size={18} />
-                      </div>
-                      <div>
-                        <p className="text-sm font-black text-gray-800 leading-none">บันทึกสัญญาเช่าซื้อ</p>
-                        <p className="text-[10px] text-gray-400 mt-0.5">Installment Contract</p>
-                      </div>
-                    </div>
-                  </div>
+              {/* ── Sticky Form Header ── */}
+              <StickyFormHeader
+                title="บันทึกสัญญาเช่าซื้อ"
+                icon={TbFileText}
+                onBack={() => setViewMode('dashboard')}
+                onSave={handleSubmit}
+                onNew={resetForm}
+                isNew={!editingId}
+                saveLabel="บันทึกสัญญา"
+                docNo={formData.contract_no}
+                docLabel="CONTRACT NO."
+                recorderName={formData.first_name ? `${formData.prefix}${formData.first_name} ${formData.last_name}` : '-'}
+                recordDate={formData.contract_date}
+              />
 
-                  <button
-                    type="button"
-                    onClick={() => openNew(false)}
-                    className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-semibold text-blue-700 flex items-center gap-2 transition-all active:scale-95"
-                  >
-                    <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-semibold text-[10px] text-blue-700 shadow-sm">+</div>
-                    เริ่มรายการใหม่
-                  </button>
-
-                  <InquiryButton
-                    title="สอบถามสัญญาเช่าซื้อ"
-                    columns={[
-                      { key: 'contract_no', label: 'เลขที่สัญญา' },
-                      { key: 'contract_date_display', label: 'วันที่ทำสัญญา' },
-                      { key: 'full_name', label: 'ชื่อลูกค้า' },
-                      { key: 'vehicle_display', label: 'รถ' },
-                      { key: 'salesperson_code', label: 'พนักงานขาย' },
-                    ]}
-                    data={inquiryRows}
-                    selectedRowId={selectedId}
-                    selectOnRowClick
-                    onSelect={(row) => openEdit(row.id as number)}
-                    customTrigger={(onClick) => (
-                      <button
-                        type="button"
-                        onClick={onClick}
-                        className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl hover:bg-indigo-50 bg-white text-[13px] font-semibold text-indigo-700 flex items-center gap-2 transition-all active:scale-95"
-                      >
-                        <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-semibold text-[10px] text-indigo-500 shadow-sm">?</div>
-                        สอบถาม
-                      </button>
-                    )}
-                  />
-                </div>
-
-                {/* Meta info */}
-                <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50 shadow-inner">
-                  <div className="flex items-center gap-3">
-                    <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 shadow-sm">
-                      <TbUserCircle size={18} />
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-[10px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">ลูกค้า</span>
-                      <span className="text-[12px] font-semibold text-gray-700">
-                        {formData.first_name ? `${formData.prefix}${formData.first_name} ${formData.last_name}` : '-'}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="w-px h-6 bg-gray-200/50" />
-                  <div className="flex items-center gap-3">
-                    <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 shadow-sm">
-                      <TbCalendarSearch size={18} />
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-[10px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">วันที่ทำสัญญา</span>
-                      <span className="text-[12px] font-semibold text-gray-700">{formData.contract_date || '-'}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Actions */}
-                <div className="flex items-center gap-2">
-                  <div className="hidden lg:flex flex-col items-end mr-2">
-                    <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest leading-none">Contract No.</span>
-                    <span className="text-[14px] font-medium text-gray-700 tracking-tight leading-none mt-1">{formData.contract_no || '--'}</span>
-                  </div>
-                  <div className="w-px h-6 bg-gray-200 mx-2" />
-                  <button
-                    type="button"
-                    onClick={handleSubmit}
-                    className="whitespace-nowrap px-8 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-medium flex items-center gap-2 transition-all active:scale-95 border border-emerald-500"
-                  >
-                    <FaFloppyDisk className="w-4 h-4" /> บันทึกสัญญา
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('dashboard')}
-                    className="whitespace-nowrap px-6 py-2.5 border border-rose-100 rounded-xl hover:bg-rose-500 hover:text-white bg-rose-50 text-[13px] font-medium text-rose-500 transition-all active:scale-95 shadow-sm"
-                  >
-                    ออก
-                  </button>
-                </div>
-              </div>
-
-              {/* ── Sticky Tab Bar ── */}
-              <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0 overflow-x-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
-                <div className="flex shrink-0">
-                  {tabs.map((tab) => (
-                    <button
-                      key={tab.key}
-                      onClick={() => setActiveTab(tab.key as ActiveTab)}
-                      className={`flex items-center gap-2 px-5 py-3.5 text-sm font-bold transition-all border-b-2 rounded-t-lg whitespace-nowrap ${activeTab === tab.key
-                        ? 'border-accent-500 bg-accent-50/80 text-accent-700'
-                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
-                        }`}
-                    >
-                      {tab.icon} {tab.label}
-                      {'count' in tab && tab.count > 0 && (
-                        <span className="bg-accent-500 font-black text-white text-[10px] rounded px-1.5 py-0.5 shadow-sm">
-                          {tab.count}
-                        </span>
-                      )}
-                      {'badge' in tab && tab.badge && (
-                        <span className="bg-blue-100 text-blue-600 text-[10px] font-bold rounded px-1.5 py-0.5">
-                          {tab.badge}
-                        </span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex-1" />
-                <div className="flex items-center px-4 shrink-0">
+              {/* ── LineTabs ── */}
+              <LineTabs
+                tabs={tabs.map((t) => ({
+                  id: t.key,
+                  label: t.label,
+                  icon: t.icon.type,
+                  badge: 'count' in t ? t.count : 'badge' in t ? t.badge : undefined,
+                })) as any}
+                activeTab={activeTab}
+                onChange={(id) => setActiveTab(id as ActiveTab)}
+                rightContent={
                   <span className="px-3 py-1 bg-amber-50 border border-amber-100 rounded-lg text-[10px] font-medium text-amber-600 uppercase tracking-widest shadow-sm">
                     {editingId ? `Edit / ${formData.contract_no}` : 'New Record'}
                   </span>
-                </div>
-              </div>
+                }
+              />
 
               {/* ── Tab Content ── */}
               <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-4">
@@ -1119,10 +1014,10 @@ const SalesInstallmentContractPage = () => {
 
             {/* Dashboard Header */}
             <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 overflow-hidden relative">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-accent-50 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/2" />
+              <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/2" />
               <div className="relative z-10">
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="p-3 bg-accent-50 rounded-xl border border-accent-100 text-accent-600 shadow-sm">
+                  <div className="p-3 bg-orange-50 rounded-xl border border-accent-100 text-orange-600 shadow-sm">
                     <TbReceipt2 size={28} />
                   </div>
                   <div>
@@ -1133,51 +1028,49 @@ const SalesInstallmentContractPage = () => {
                   </div>
                 </div>
 
-                <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน  (Quick Actions)</h3>
+                <SectionTitle className="mb-4 px-1">รายการบันทึกด่วน  (Quick Actions)</SectionTitle>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-                  <button
-                    onClick={() => openNew(true)}
-                    className="text-left rounded-xl border border-accent-100 bg-gradient-to-br from-accent-50 to-white px-5 py-5 hover:border-accent-300 hover:shadow-md transition-all active:scale-[0.98] group"
-                  >
-                    <div className="flex items-center gap-3 mb-3">
-                      <div className="p-2.5 bg-accent-100 text-accent-700 rounded-lg group-hover:bg-accent-500 group-hover:text-white transition-colors shadow-inner border border-accent-200 group-hover:border-accent-600">
-                        <MdOutlinePostAdd size={18} />
-                      </div>
-                      <p className="font-semibold text-gray-800 text-[15px] group-hover:text-accent-700 transition-colors">
-                        บันทึกสัญญาเช่าซื้อใหม่
-                      </p>
-                    </div>
-                    <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">
-                      สร้างสัญญาเช่าซื้อใหม่ ระบุข้อมูลลูกค้า รถ แผนการผ่อนชำระ
-                    </p>
-                  </button>
+                  <FeatureCard
+                    icon={MdOutlinePostAdd}
+                    title="บันทึกสัญญาเช่าซื้อใหม่"
+                    description="สร้างสัญญาเช่าซื้อใหม่ ระบุข้อมูลลูกค้า รถ แผนการผ่อนชำระ"
+                    variant="accent"
+                    onClick={() => { resetForm(); setViewMode('contract_form'); }}
+                  />
                 </div>
               </div>
             </section>
 
             {/* Summary Stat Cards */}
             <section className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col justify-center items-center text-center relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-24 h-24 bg-accent-50 rounded-full blur-2xl opacity-60 -translate-y-1/2 translate-x-1/2" />
-                <p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest relative z-10">Total Sales Records</p>
-                <p className="text-3xl font-medium text-accent-600 mt-2 relative z-10">{filteredItems.length} <span className="text-base font-medium text-accent-300 italic ml-1">รายการ</span></p>
-              </div>
-              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col justify-center items-center text-center relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-20 h-20 bg-blue-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2" />
-                <p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest relative z-10">มูลค่ารวมทั้งหมด</p>
-                <p className="text-2xl font-medium text-blue-600 mt-2 relative z-10">
-                  ฿{filteredItems.reduce((s: number, i: any) => s + (i.grand_total ?? 0), 0).toLocaleString()}
-                </p>    </div>
-              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col justify-center items-center text-center relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-20 h-20 bg-emerald-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2" />
-                <p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest relative z-10">COMPLETED / เสร็จสิ้น</p>
-                <p className="text-3xl font-medium text-emerald-600 mt-2 relative z-10">{filteredItems.filter((i: any) => i.status === 'completed').length} <span className="text-base font-medium text-emerald-300 italic ml-1">รายการ</span></p>
-              </div>
-              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col justify-center items-center text-center relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-20 h-20 bg-amber-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2" />
-                <p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest relative z-10">PROCESSING / รอดำเนินการ</p>
-                <p className="text-3xl font-medium text-amber-600 mt-2 relative z-10">{filteredItems.filter((i: any) => i.status === 'pending' || !i.status).length} <span className="text-base font-medium text-amber-300 italic ml-1">รายการ</span></p>
-              </div>
+              <SummaryCard
+                icon={TbFileText}
+                label="Total Sales Records"
+                value={filteredItems.length}
+                unit="รายการ"
+                color="orange"
+              />
+              <SummaryCard
+                icon={TbReportMoney}
+                label="มูลค่ารวมทั้งหมด"
+                value={filteredItems.reduce((s, i) => s + (i.grand_total ?? 0), 0).toLocaleString()}
+                unit="฿"
+                color="blue"
+              />
+              <SummaryCard
+                icon={FaCircleCheck}
+                label="COMPLETED / เสร็จสิ้น"
+                value={filteredItems.filter((i) => i.status === 'completed').length}
+                unit="รายการ"
+                color="emerald"
+              />
+              <SummaryCard
+                icon={TbReceipt2}
+                label="PROCESSING / รอดำเนินการ"
+                value={filteredItems.filter((i) => i.status === 'pending' || !i.status).length}
+                unit="รายการ"
+                color="amber"
+              />
             </section>
 
             {/* Data Table */}
