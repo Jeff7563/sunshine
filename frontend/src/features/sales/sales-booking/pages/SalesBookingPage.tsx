@@ -16,8 +16,9 @@ import { InquiryButton, SearchBar, PageHeader, ScrollToTop } from '../../../stoc
 import { LookupModal, LookupField } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
-import { DashboardMainTable } from '@/components/data-display';
-import { ActionSpeedDial  } from '@/components';
+import { DashboardMainTable, StatusBadge } from '@/components/data-display';
+import { ActionSpeedDial, FormField as Field } from '@/components';
+import { CollapsibleSection } from '../../components/SalesUI';
 import type { SalesBookingFormData, SalesAccessoryItem } from '../../types';
 import { useNavigate } from 'react-router-dom'
 import {
@@ -35,9 +36,6 @@ import {
   type CustomerDetailMockup,
 } from './SalesBookingPage.mock';
 import {
-  CollapsibleSection,
-  Field,
-  StatusBadge,
   inputCls,
   labelCls,
   readOnlyCls,

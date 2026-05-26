@@ -1,4 +1,5 @@
-import React from 'react';
+import React, { useState } from 'react';
+import { FaChevronDown } from 'react-icons/fa6';
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
 export const labelCls = 'block mb-1.5 text-sm font-semibold text-gray-700';
@@ -91,3 +92,58 @@ export const StatusBadge = ({ label, color, status }: { label: string; color: st
     <span className="opacity-70">{label}</span>
   </span>
 );
+
+export const CollapsibleSection = ({
+  title,
+  subtitle,
+  icon,
+  badge,
+  defaultOpen = true,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  icon: React.ReactNode;
+  badge?: string;
+  defaultOpen?: boolean;
+  children: React.ReactNode;
+}) => {
+  const [open, setOpen] = useState(defaultOpen);
+
+  return (
+    <div className="border border-gray-200 rounded-xl overflow-hidden bg-white">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-gray-50/70 transition-colors group"
+      >
+        <div className="flex items-center gap-3">
+          <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-gray-100 text-gray-500 group-hover:bg-gray-200 transition-colors text-sm">
+            {icon}
+          </span>
+          <div>
+            <p className="text-sm font-bold text-gray-800">{title}</p>
+            {subtitle && <p className="text-xs text-gray-400 mt-0.5">{subtitle}</p>}
+          </div>
+          {badge && (
+            <span className="ml-1 px-2 py-0.5 rounded-full bg-orange-100 text-orange-600 text-xs font-bold border border-orange-200">
+              {badge}
+            </span>
+          )}
+        </div>
+        <FaChevronDown
+          className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${
+            open ? 'rotate-180' : ''
+          }`}
+        />
+      </button>
+      <div
+        className={`transition-all duration-200 ease-in-out ${
+          open ? 'opacity-100' : 'max-h-0 overflow-hidden opacity-0'
+        }`}
+      >
+        <div className="border-t border-gray-100 px-5 py-5">{children}</div>
+      </div>
+    </div>
+  );
+};
