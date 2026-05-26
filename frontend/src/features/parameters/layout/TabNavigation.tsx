@@ -41,6 +41,7 @@ const parametersMenuItems: NavMenuItem[] = [
       { path: "/parameters/setup-product/price", label: "ราคามาตรฐาน" },
       { path: "/parameters/setup-product/standard-price-change", label: "การเปลี่ยนราคามาตรฐาน" },
       { path: "/parameters/setup-product/transmission", label: "ระบบเกียร์/ออโต้" },
+      { path: "/parameters/setup-product/vehicle-source", label: "แหล่งที่มาของรถ" },
     ],
   },
   {
