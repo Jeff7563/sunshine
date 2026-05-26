@@ -1,23 +1,21 @@
-import { useEffect, useMemo, useState } from 'react';
+import { useMemo, useState } from 'react';
 import {
 	FaFloppyDisk, FaPlus, FaTrash,
-	FaPencil, FaCircleCheck, FaChevronDown, FaArrowLeft,
+	FaPencil, FaCircleCheck, FaArrowLeft,
 } from 'react-icons/fa6';
-import { FaTimes } from 'react-icons/fa';
 import {
-	TbReceipt2, TbUser, TbTool, TbCurrencyBaht,
+	TbReceipt2, TbUser, TbCurrencyBaht,
 	TbFileText, TbShield, TbReportMoney, TbGift, TbCalendarSearch, TbUserCircle,
 } from 'react-icons/tb';
 import { MdOutlineBookmarkAdd } from 'react-icons/md';
 import Swal from 'sweetalert2';
-import { LookupField, LookupModal, Pagination, SearchBar, InquiryButton, PageHeader } from '../../../stock/components';
+import { LookupField, SearchBar, PageHeader, LookupModal } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
 import { useSetupBranch } from '../../../parameters';
-import type { SalesFinanceAccessoryItem, SalesFinanceFormData, SalesFinanceItem, SalesFinancePaymentItem } from '../type';
-import { DashboardMainTable } from '@/components/data-display';
+import type { SalesFinanceAccessoryItem, SalesFinanceFormData, SalesFinanceItem, SalesFinancePaymentItem } from '../types';
+import { DashboardMainTable, StatusBadge } from '@/components/data-display';
 import { FormField as Field } from '@/components';
-import { StatusBadge } from '@/components/data-display';
 import { CollapsibleSection, inputCls } from '../../components/SalesUI';
 const emptyAccessory: Omit<SalesFinanceAccessoryItem, 'id'> = {
 	code: '',
@@ -85,6 +83,17 @@ const emptyForm = (): SalesFinanceFormData => ({
 	insuranceDocumentNo: '',
 	insuranceAmount: 0,
 	insuranceCost: 0,
+	financeName: '',
+	vehicleName: '',
+	insuranceProvider: '',
+	partner: '',
+	bankName: '',
+	distributorName: '',
+	salesUserName: '',
+	financeTermName: '',
+	deliveryDate: '',
+	referenceDocumentNo: '',
+	balance: 0,
 	paymentItems: [emptyPaymentItem()],
 	standardPrice: 0,
 	accessoryPrice: 0,
@@ -113,6 +122,7 @@ const buildItem = (payload: SalesFinanceFormData, id: number, status: SalesFinan
 		status,
 		netVehiclePrice,
 		balance: Math.max(netVehiclePrice - paid, 0),
+		grand_total: payload.grand_total ?? 0,
 		customerName: `${payload.firstName} ${payload.lastName}`.trim(),
 	};
 };
@@ -145,7 +155,6 @@ const SalesFinancePage = () => {
 	const [activeTab, setActiveTab] = useState<'customer' | 'accessories' | 'pricing' | 'activities' | 'payment'>('customer');
 	const [editingId, setEditingId] = useState<number | null>(null);
 	const [searchTerm, setSearchTerm] = useState('');
-	const [, setSelectedOrderId] = useState<number | null>(null);
 	const [newAcc, setNewAcc] = useState<Omit<SalesFinanceAccessoryItem, 'id'>>({ ...emptyAccessory });
 
 	const [branchModalOpen, setBranchModalOpen] = useState(false);
@@ -175,8 +184,6 @@ const SalesFinancePage = () => {
 		usePagination(filteredItems);
 
 	const accessories = formData.accessories ?? [];
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	const accessoryTotal = accessories.reduce((sum: any, a: any) => sum + (a.unit_price * a.quantity - a.discount), 0);
 	const paymentItems = formData.paymentItems ?? [];
 	const activeBranches = branches.filter((b) => b.is_active);
 
@@ -205,7 +212,6 @@ const SalesFinancePage = () => {
 		if (!item) return;
 		setEditingId(id);
 		setFormData({ ...item });
-		setSelectedOrderId(id);
 		setActiveTab('customer');
 		setViewMode('finance_form');
 	};
@@ -278,21 +284,19 @@ const SalesFinancePage = () => {
 		setNewAcc({ ...emptyAccessory });
 	};
 
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	const removeAccessory = (id: number) => {
-		setField('accessories', accessories.filter((a: any) => a.id !== id));
+	const updatePaymentItem = (idx: number, key: keyof SalesFinancePaymentItem, value: any) => {
+		setField('paymentItems', (formData.paymentItems ?? []).map((item: any, i: number) => 
+			i === idx ? { ...item, [key]: value } : item
+		));
 	};
 
-	// eslint-disable-next-line @typescript-eslint/no-unused-vars
-	const inquiryRows = filteredItems.map((item) => ({
-		...item,
-		contract_date_display: formatDate(item.contractDate),
-		full_name: item.customerName,
-	}));
+	const removePaymentItem = (idx: number) => {
+		setField('paymentItems', (formData.paymentItems ?? []).filter((_: any, i: number) => i !== idx));
+	};
 
 	const branchLookupData = activeBranches.map((b: any) => ({
-		id: b.id,
-		branch_code: b.branch_code ?? `BR-${b.id}`,
+		id: b.branch_id,
+		branch_code: b.branch_code ?? `BR-${b.branch_id}`,
 		branch_name: b.branch_name,
 	}));
 	const bookingLookupData = Array.from(new Set(items.map((item) => item.bookingNo).filter(Boolean))).map((bookingNo) => ({ bookingNo }));
@@ -624,7 +628,7 @@ const SalesFinancePage = () => {
 									<p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">ข้อมูลเอกสาร</p>
 									<div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
 										<Field label="ทำสัญญาขายที่สาขา">
-											<LookupField label="" value={activeBranches.find((b) => b.id === formData.branch_id)?.branch_name ?? ''} placeholder="เลือกสาขา" onClick={() => setBranchModalOpen(true)} />
+											<LookupField label="" value={activeBranches.find((b) => b.branch_id === formData.branch_id)?.branch_name ?? ''} placeholder="เลือกสาขา" onClick={() => setBranchModalOpen(true)} />
 										</Field>
 										<Field label="วันทำสัญญา *">
 											<input type="date" className={inputCls} value={formData.contractDate ?? ''} onChange={(e) => setField('contractDate', e.target.value)} />
@@ -705,7 +709,7 @@ const SalesFinancePage = () => {
 											<div className="flex items-center gap-6 h-[42px]">
 												{['include', 'exclude'].map((v) => (
 													<label key={v} className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
-														<input type="radio" name="vatType" value={v} checked={formData.vatType === v} onChange={() => setField('vatType', v)} className="accent-gray-800" />
+														<input type="radio" name="vatType" value={v} checked={formData.vatType === v} onChange={() => setField('vatType', v as 'include' | 'exclude')} className="accent-gray-800" />
 														{v === 'include' ? 'รวม VAT' : 'แยก VAT'}
 													</label>
 												))}
@@ -880,36 +884,26 @@ const SalesFinancePage = () => {
 											<tr key={row.id} className="hover:bg-gray-50/60 group transition-colors">
 												<td className="px-4 py-2.5">
 													<input type="text" className={inputCls} placeholder="ชำระค่า..." value={row.paidBy}
-														onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item: any, i: any) =>
-															i === idx ? { ...item, paidBy: e.target.value } : item
-														))} />
+														onChange={(e) => updatePaymentItem(idx, 'paidBy', e.target.value)} />
 												</td>
 												<td className="px-4 py-2.5">
 													<input type="text" className={inputCls} placeholder="รายการ..." value={row.label}
-														onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item: any, i: any) =>
-															i === idx ? { ...item, label: e.target.value } : item
-														))} />
+														onChange={(e) => updatePaymentItem(idx, 'label', e.target.value)} />
 												</td>
 												<td className="px-4 py-2.5 text-center">
 													<input type="checkbox" checked={row.hasTax} className="w-4 h-4 accent-gray-800 cursor-pointer"
-														onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item: any, i: any) =>
-															i === idx ? { ...item, hasTax: e.target.checked } : item
-														))} />
+														onChange={(e) => updatePaymentItem(idx, 'hasTax', e.target.checked)} />
 												</td>
 												<td className="px-4 py-2.5">
 													<input type="number" min={0} className={`${inputCls} text-right`} value={row.amount}
-														onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item: any, i: any) =>
-															i === idx ? { ...item, amount: Number(e.target.value) || 0 } : item
-														))} />
+														onChange={(e) => updatePaymentItem(idx, 'amount', Number(e.target.value) || 0)} />
 												</td>
 												<td className="px-4 py-2.5">
 													<input type="number" min={0} className={`${inputCls} text-right`} value={row.discount}
-														onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item: any, i: any) =>
-															i === idx ? { ...item, discount: Number(e.target.value) || 0 } : item
-														))} />
+														onChange={(e) => updatePaymentItem(idx, 'discount', Number(e.target.value) || 0)} />
 												</td>
 												<td className="px-4 py-2.5">
-													<button type="button" onClick={() => setField('paymentItems', (formData.paymentItems ?? []).filter((_: any, i: any) => i !== idx))}
+													<button type="button" onClick={() => removePaymentItem(idx)}
 														className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all">
 														<FaTrash className="w-3.5 h-3.5" />
 													</button>

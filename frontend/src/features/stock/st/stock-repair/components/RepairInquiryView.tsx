@@ -39,7 +39,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
   const [selectedJob, setSelectedJob] = useState<RepairInquiryItem | null>(null);
   const [isDetailModalOpen, setIsDetailModalOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { vehicles, isLoading: isVehiclesLoading } = useVehicleMaster();
+  const { vehicles } = useVehicleMaster();
   const { items: allRepairItems } = useStockRepair();
 
 

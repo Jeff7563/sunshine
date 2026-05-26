@@ -66,9 +66,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       clearAuthState();
     };
 
-    window.addEventListener('auth:clear', handleClearAuth);
+    globalThis.addEventListener('auth:clear', handleClearAuth);
     return () => {
-      window.removeEventListener('auth:clear', handleClearAuth);
+      globalThis.removeEventListener('auth:clear', handleClearAuth);
     };
   }, []);
 
