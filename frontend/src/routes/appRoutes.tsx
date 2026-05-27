@@ -74,6 +74,7 @@ import { CareersPage } from '@/features/parameters/setup-scoring/setup-career';
 import { ResidentialTypesPage } from '@/features/parameters/setup-scoring/setup-residential';
 import InquiryDashboard from '@/pages/InquiryDashboard';
 import { IdentificationCardsPage } from '@/features/parameters/setup-sell/setup-identification-cards';
+import { ReportBuilderPage } from '@/features/report-builder';
 import { IncomeRangesPage } from '@/features/parameters/setup-scoring/setup-income';
 import { AgeRangesPage } from '@/features/parameters/setup-scoring/setup-age-ranges';
 import MaritalStatusesPage from '@/features/parameters/setup-scoring/setup-marital-statuses/pages/maritalStatusesPage';
@@ -160,7 +161,7 @@ import PremiumReportsOverview from '@/features/premiums/reports/PremiumReportsOv
 import RBACWorkspace from '@/features/rbac/page';
 import { DawnpayPage } from '@/features/sales/sales-tools/dawnpay';
 import StandardPriceChange from '@/features/parameters/setup-product/product-standard-price/pages/StandardPriceChange';
-import  GiftStockPage  from '@/features/parameters/setup-gift/gift-stock/pages/GiftStockPage';
+import GiftStockPage from '@/features/parameters/setup-gift/gift-stock/pages/GiftStockPage';
 import ProductMasterList from '@/features/parameters/setup-gift/product-master-list/pages/ProductMasterList';
 import TransmissionPage from '@/features/parameters/setup-product/setup-transmission/pages/TransmissionPage';
 import { CommissionPage } from '@/features/parameters/setup-sell/setup-commission';
@@ -280,7 +281,7 @@ const AppRoutes = () => {
           <Route path="setup-system/setup-unit" element={<UnitPage />} />
           <Route path="setup-system/setup-vat" element={<VatPage />} />
           <Route path="setup-product/vehicle-source" element={<VehicleSourcePage />} />
-          <Route path="setup-sell/setup-sales-types" element={<SalesTypePage />} /> 
+          <Route path="setup-sell/setup-sales-types" element={<SalesTypePage />} />
           <Route path="setup-gift/product-master-list" element={<ProductMasterList />} />
           <Route path="setup-gift/branch-product-master" element={<BranchProductPage />} />
         </Route>
@@ -289,220 +290,219 @@ const AppRoutes = () => {
         <Route path="setup-product" element={<ParametersPage />} />
         <Route path="setup-gift/product-master-list" element={<ProductMasterList />} />
         <Route path="setup-gift/branch-product-master" element={<BranchProductPage />} />
-      </Route>}
-      
-        <Route
-          path="system-status"
-          element={
-            <AdminRoute>
-              <SystemStatusPage />
-            </AdminRoute>
-          }
-        />
-        <Route
-          path="system-status/modules"
-          element={
-            <AdminRoute>
-              <ModuleHealthPage />
-            </AdminRoute>
-          }
-        />
-
-        {/* Stock Management */}
-        <Route
-          path="stock"
-          element={
-            <ProtectedModuleRoute>
-              <StockLayout />
-            </ProtectedModuleRoute>
-          }
-        >
-          <Route index element={<Navigate to="/stock/receive" replace />} />
-          <Route path="receive" element={<StockReceivePage />} />
-          <Route path="receive/tax-invoice" element={<RetroactiveTaxInvoicePage />} />
-          <Route path="cost" element={<StockCostPage />} />
-          <Route path="repair" element={<StockRepairPage />} />
-          <Route path="repair/history" element={<RepairHistoryPage />} />
-          <Route path="transfer" element={<StockTransferPage />} />
-          <Route path="transfer/warehouse" element={<TransferWarehousePage />} />
-          <Route path="transfer/receiving" element={<TransferReceivingPage />} />
-          <Route path="transfer/history" element={<TransferHistoryPage />} />
-          <Route path="transfer/import" element={<TransferImportPage />} />
-          <Route path="transfer/approval" element={<TransferApprovalPage />} />
-          <Route path="vehicle-edit/detail" element={<VehicleEditDetailPage />} />
-          <Route path="vehicle-edit/chassis" element={<VehicleEditChassisPage />} />
-          <Route path="recall" element={<RecallHQPage />} />
-          <Route path="report" element={<StockReportHubPage />} />
-          <Route path="report/transfer-check" element={<TransferReportCheckPage />} />
-          <Route path="report/transfer-account" element={<TransferReportAccountPage />} />
-          <Route path="report/receive-transfer" element={<ReportReceiveTransferPage />} />
-          <Route path="report/transfer-chassis" element={<ReportTransferByChassisPage />} />
-          <Route path="report/transfer-warehouse" element={<ReportTransferWarehousePage />} />
-          <Route path="report/in-transit" element={<ReportInTransitPage />} />
-          <Route path="report/receive-cost" element={<ReportReceiveCostPage />} />
-          <Route path="report/inventory" element={<ReportInventoryPage />} />
-          <Route path="report/inventory-excel" element={<ReportInventoryExcelPage />} />
-          <Route path="report/receive-summary" element={<ReportReceiveSummaryPage />} />
-          <Route path="report/receive-excel" element={<ReportReceiveExcelPage />} />
-          <Route path="report/transfer-excel" element={<ReportTransferExcelPage />} />
-          <Route path="report/cancel-log" element={<ReportCancelLogPage />} />
-          <Route path="extras" element={<StockExtrasHubPage />} />
-          <Route path="extras/cancel-log" element={<ReportCancelLogPage />} />
-          <Route path="extras/design-standard" element={<StockDesignStandardV4 />} />
-          <Route path="design-standard-v4" element={<StockDesignStandardV4 />} />
-          <Route path="inquiry" element={<Navigate to="/inquiry-dashboard" replace />} />
-        </Route>
-
-        {/* Sales Management */}
-        <Route
-          path="sales"
-          element={
-            <ProtectedModuleRoute>
-              <SalesLayout />
-            </ProtectedModuleRoute>
-          }
-        >
-          <Route index element={<Navigate to="/sales/booking" replace />} />
-          <Route path="booking" element={<SalesBookingPage />} />
-          <Route path="order" element={<SalesOrderPage />} />
-          <Route path="finance" element={<SalesFinancePage />} />
-          <Route path="installment/credit-request" element={<SalesInstallmentCreditRequestPage />} />
-          <Route path="installment/credit-approval" element={<SalesInstallmentCreditApprovalPage />} />
-          <Route path="installment/contract" element={<SalesInstallmentContractPage />} />
-          <Route path="edit-installment" element={<SalesEditInstallmentPage />} />
-          <Route path="agents" element={<SalesAgentPage />} />
-          <Route path="customers/new" element={<CustomerPage />} />
-          <Route path="calculate" element={<SalesCalculatePage />} />
-          <Route path="history" element={<SalesHistoryPage />} />
-          <Route path="report" element={<SalesReport />} />
-
-          {/* Sales Report */}
-          <Route path="sales-report/booking/received" element={<BookingReservationReport />} />
-          <Route path="sales-report/booking/no-chassis" element={<BookingNoChassisReport />} />
-          <Route path="sales-report/booking/reserved" element={<BookingReservedReport />} />
-          <Route path="sales-report/booking/unsold" element={<BookingUnsoldReport />} />
-
-          <Route path="sales-report/sale-check" element={<CheckOrderReport />} />
-          <Route path="sales-report/sale-check/order" element={<CheckOrderReport />} />
-          <Route path="sales-report/sale-check/agent" element={<CheckAgentReport />} />
-          <Route path="sales-report/sale-check/finance" element={<CheckFinanceReport />} />
-          <Route path="sales-report/sale-check/guarantor" element={<CheckGuarantorReport />} />
-          <Route path="sales-report/sale-check/installment" element={<CheckInstallmentReport />} />
-
-          <Route path="sales-report/sale-account/agent" element={<AuditAgentReport />} />
-          <Route path="sales-report/sale-account/finance" element={<AuditFinanceReport />} />
-          <Route path="sales-report/sale-account/installment" element={<AuditInstallmentReport />} />
-          <Route path="sales-report/sale-account/cash-credit" element={<AuditOrderReport />} />
-
-          <Route path="sales-report/contract-summary/bank" element={<SumBankReport />} />
-          <Route path="sales-report/contract-summary/monthly-income" element={<SumIncomeReport />} />
-
-          <Route path="sales-report/customer-history" element={<CustomerHistoryReport />} />
-          <Route path="sales-report/customer-change-id" element={<CustomerPassReport />} />
-
-          <Route path="sales-report/sale-other/approve" element={<OtherApproveReport />} />
-          <Route path="sales-report/sale-other/equipment-gift" element={<OtherEquipmentReport />} />
-          <Route path="sales-report/sale-other/moved-out" element={<OtherLogoutReport />} />
-          <Route path="sales-report/sale-other/status-report" element={<OtherStatusReport />} />
-          <Route path="tools/dawnpay" element={<DawnpayPage />} />
-
-
-        </Route>
-
-        {/* Finance Management */}
-        <Route
-          path="finance"
-          element={
-            <ProtectedModuleRoute>
-              <FinanceLayout />
-            </ProtectedModuleRoute>
-          }
-        >
-          <Route index element={<Navigate to="/finance/payment" replace />} />
-          <Route path="payment" element={<FinancePaymentPage />} />
-        </Route>
-
-        {/* Inquiry */}
-        <Route
-          path="inquiry-dashboard"
-          element={
-            <ProtectedModuleRoute>
-              <InquiryDashboard />
-            </ProtectedModuleRoute>
-          }
-        />
-        <Route
-          path="inquiry"
-          element={
-            <ProtectedModuleRoute>
-              <TabNavigation />
-            </ProtectedModuleRoute>
-          }
-        >
-          <Route index element={<InquiryByConditionsPage />} />
-          <Route path="by-receiving-date" element={<InquiryByReceivingDatePage />} />
-          <Route path="stock-on-date" element={<StockOnDatePage />} />
-          <Route path="vehicle-stock" element={<VehicleStockQueryPage />} />
-          <Route path="sellable-stock" element={<InquirySellableStockPage />} />
-          <Route path="in-transit" element={<InquiryInTransitPage />} />
-        </Route>
-
-        {/* Premiums Section */}
-        <Route
-          path="premiums"
-          element={
-            <ProtectedModuleRoute>
-              <PremiumsLayout />
-            </ProtectedModuleRoute>
-          }
-        >
-          <Route index element={<GiftSpareStockPage />} />
-          <Route path="receive" element={<PremiumsReceivePage />} />
-          <Route path="sales" element={<ProductSalesPage />} />
-          <Route path="warehouse-status" element={<WarehouseStatusPage />} />
-          <Route path="transfer" element={<WarehouseTransferPage />} />
-          <Route path="in-transit" element={<InTransitItemsPage />} />
-          <Route path="return-exchange" element={<PremiumsReturnPage />} />
-          <Route path="return-vendor" element={<PremiumsReturnVendorPage />} />
-          {/* <Route path="adjustment" element={<PremiumsAdjustmentPage />} /> */}
-          <Route path="withdrawal" element={<PremiumsWithdrawalPage />} />
-          {/* <Route path="backlog" element={<PremiumsBacklogPage />} /> */}
-          <Route path="depreciation" element={<InventoryDepreciationPage />} />
-          <Route path="price-update" element={<PremiumsPriceUpdatePage />} />
-          <Route path="received-cost" element={<PremiumsReceivedCostPage />} />
-          {/* <Route path="repair-cost" element={<PremiumsRepairCostPage />} /> */}
-          <Route path="backdated-tax" element={<PremiumsRetroactiveTaxPage />} />
-          <Route path="promotions" element={<SalesPromotionPage />} />
-          <Route path="setup/brands" element={<BrandSetupPage />} />
-          <Route path="setup/product-groups" element={<ProductGroupSetupPage />} />
-          <Route path="setup/product-master" element={<ProductMasterPage />} />
-          <Route path="setup/product-branch" element={<ProductBranchSetupPage />} />
-          <Route path="reports">
-            <Route index element={<PremiumReportsOverview />} />
-            <Route path="receive" element={<ReceiveReportPage />} />
-            <Route path="stock-balance" element={<StockBalanceReportPage />} />
-            <Route path="movement" element={<MovementReportPage />} />
-            <Route path="transfer" element={<TransferReportPage />} />
-            <Route path="giveaway-trade" element={<GiveawayTradeReportPage />} />
-            <Route path="giveaway-sales" element={<GiveawaySalesReportPage />} />
-            <Route path="return-exchange" element={<ReturnExchangeReportPage />} />
-            <Route path="adjustment" element={<AdjustmentReportPage />} />
-            <Route path="non-moving" element={<NonMovingReportPage />} />
-            <Route path="promotion-performance" element={<PromotionPerformanceReportPage />} />
-          </Route>
-        </Route>
-
-        {/* RBAC Workspace Routes */}
-        <Route path="permissions" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-        <Route path="set-template" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-        <Route path="menu-management" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-        <Route path="rbac/menus" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-        <Route path="accounts" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-        <Route path="route-policies" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-        <Route path="system-operations" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-        <Route path="rbac" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
-        <Route path="rbac/api-tools" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
       </Route>
+
+      <Route
+        path="system-status"
+        element={
+          <AdminRoute>
+            <SystemStatusPage />
+          </AdminRoute>
+        }
+      />
+      <Route
+        path="system-status/modules"
+        element={
+          <AdminRoute>
+            <ModuleHealthPage />
+          </AdminRoute>
+        }
+      />
+
+      {/* Stock Management */}
+      <Route
+        path="stock"
+        element={
+          <ProtectedModuleRoute>
+            <StockLayout />
+          </ProtectedModuleRoute>
+        }
+      >
+        <Route index element={<Navigate to="/stock/receive" replace />} />
+        <Route path="receive" element={<StockReceivePage />} />
+        <Route path="receive/tax-invoice" element={<RetroactiveTaxInvoicePage />} />
+        <Route path="cost" element={<StockCostPage />} />
+        <Route path="repair" element={<StockRepairPage />} />
+        <Route path="repair/history" element={<RepairHistoryPage />} />
+        <Route path="transfer" element={<StockTransferPage />} />
+        <Route path="transfer/warehouse" element={<TransferWarehousePage />} />
+        <Route path="transfer/receiving" element={<TransferReceivingPage />} />
+        <Route path="transfer/history" element={<TransferHistoryPage />} />
+        <Route path="transfer/import" element={<TransferImportPage />} />
+        <Route path="transfer/approval" element={<TransferApprovalPage />} />
+        <Route path="vehicle-edit/detail" element={<VehicleEditDetailPage />} />
+        <Route path="vehicle-edit/chassis" element={<VehicleEditChassisPage />} />
+        <Route path="recall" element={<RecallHQPage />} />
+        <Route path="report" element={<StockReportHubPage />} />
+        <Route path="report/transfer-check" element={<TransferReportCheckPage />} />
+        <Route path="report/transfer-account" element={<TransferReportAccountPage />} />
+        <Route path="report/receive-transfer" element={<ReportReceiveTransferPage />} />
+        <Route path="report/transfer-chassis" element={<ReportTransferByChassisPage />} />
+        <Route path="report/transfer-warehouse" element={<ReportTransferWarehousePage />} />
+        <Route path="report/in-transit" element={<ReportInTransitPage />} />
+        <Route path="report/receive-cost" element={<ReportReceiveCostPage />} />
+        <Route path="report/inventory" element={<ReportInventoryPage />} />
+        <Route path="report/inventory-excel" element={<ReportInventoryExcelPage />} />
+        <Route path="report/receive-summary" element={<ReportReceiveSummaryPage />} />
+        <Route path="report/receive-excel" element={<ReportReceiveExcelPage />} />
+        <Route path="report/transfer-excel" element={<ReportTransferExcelPage />} />
+        <Route path="report/cancel-log" element={<ReportCancelLogPage />} />
+        <Route path="extras" element={<StockExtrasHubPage />} />
+        <Route path="extras/cancel-log" element={<ReportCancelLogPage />} />
+        <Route path="extras/design-standard" element={<StockDesignStandardV4 />} />
+        <Route path="design-standard-v4" element={<StockDesignStandardV4 />} />
+        <Route path="inquiry" element={<Navigate to="/inquiry-dashboard" replace />} />
+      </Route>
+
+      {/* Sales Management */}
+      <Route
+        path="sales"
+        element={
+          <ProtectedModuleRoute>
+            <SalesLayout />
+          </ProtectedModuleRoute>
+        }
+      >
+        <Route index element={<Navigate to="/sales/booking" replace />} />
+        <Route path="booking" element={<SalesBookingPage />} />
+        <Route path="order" element={<SalesOrderPage />} />
+        <Route path="finance" element={<SalesFinancePage />} />
+        <Route path="installment/credit-request" element={<SalesInstallmentCreditRequestPage />} />
+        <Route path="installment/credit-approval" element={<SalesInstallmentCreditApprovalPage />} />
+        <Route path="installment/contract" element={<SalesInstallmentContractPage />} />
+        <Route path="edit-installment" element={<SalesEditInstallmentPage />} />
+        <Route path="agents" element={<SalesAgentPage />} />
+        <Route path="customers/new" element={<CustomerPage />} />
+        <Route path="calculate" element={<SalesCalculatePage />} />
+        <Route path="history" element={<SalesHistoryPage />} />
+        <Route path="report" element={<SalesReport />} />
+
+        {/* Sales Report */}
+        <Route path="sales-report/booking/received" element={<BookingReservationReport />} />
+        <Route path="sales-report/booking/no-chassis" element={<BookingNoChassisReport />} />
+        <Route path="sales-report/booking/reserved" element={<BookingReservedReport />} />
+        <Route path="sales-report/booking/unsold" element={<BookingUnsoldReport />} />
+
+        <Route path="sales-report/sale-check" element={<CheckOrderReport />} />
+        <Route path="sales-report/sale-check/order" element={<CheckOrderReport />} />
+        <Route path="sales-report/sale-check/agent" element={<CheckAgentReport />} />
+        <Route path="sales-report/sale-check/finance" element={<CheckFinanceReport />} />
+        <Route path="sales-report/sale-check/guarantor" element={<CheckGuarantorReport />} />
+        <Route path="sales-report/sale-check/installment" element={<CheckInstallmentReport />} />
+
+        <Route path="sales-report/sale-account/agent" element={<AuditAgentReport />} />
+        <Route path="sales-report/sale-account/finance" element={<AuditFinanceReport />} />
+        <Route path="sales-report/sale-account/installment" element={<AuditInstallmentReport />} />
+        <Route path="sales-report/sale-account/cash-credit" element={<AuditOrderReport />} />
+
+        <Route path="sales-report/contract-summary/bank" element={<SumBankReport />} />
+        <Route path="sales-report/contract-summary/monthly-income" element={<SumIncomeReport />} />
+
+        <Route path="sales-report/customer-history" element={<CustomerHistoryReport />} />
+        <Route path="sales-report/customer-change-id" element={<CustomerPassReport />} />
+
+        <Route path="sales-report/sale-other/approve" element={<OtherApproveReport />} />
+        <Route path="sales-report/sale-other/equipment-gift" element={<OtherEquipmentReport />} />
+        <Route path="sales-report/sale-other/moved-out" element={<OtherLogoutReport />} />
+        <Route path="sales-report/sale-other/status-report" element={<OtherStatusReport />} />
+        <Route path="tools/dawnpay" element={<DawnpayPage />} />
+
+
+      </Route>
+
+      {/* Finance Management */}
+      <Route
+        path="finance"
+        element={
+          <ProtectedModuleRoute>
+            <FinanceLayout />
+          </ProtectedModuleRoute>
+        }
+      >
+        <Route index element={<Navigate to="/finance/payment" replace />} />
+        <Route path="payment" element={<FinancePaymentPage />} />
+      </Route>
+
+      {/* Inquiry */}
+      <Route
+        path="inquiry-dashboard"
+        element={
+          <ProtectedModuleRoute>
+            <InquiryDashboard />
+          </ProtectedModuleRoute>
+        }
+      />
+      <Route
+        path="inquiry"
+        element={
+          <ProtectedModuleRoute>
+            <TabNavigation />
+          </ProtectedModuleRoute>
+        }
+      >
+        <Route index element={<InquiryByConditionsPage />} />
+        <Route path="by-receiving-date" element={<InquiryByReceivingDatePage />} />
+        <Route path="stock-on-date" element={<StockOnDatePage />} />
+        <Route path="vehicle-stock" element={<VehicleStockQueryPage />} />
+        <Route path="sellable-stock" element={<InquirySellableStockPage />} />
+        <Route path="in-transit" element={<InquiryInTransitPage />} />
+      </Route>
+
+      {/* Premiums Section */}
+      <Route
+        path="premiums"
+        element={
+          <ProtectedModuleRoute>
+            <PremiumsLayout />
+          </ProtectedModuleRoute>
+        }
+      >
+        <Route index element={<GiftSpareStockPage />} />
+        <Route path="receive" element={<PremiumsReceivePage />} />
+        <Route path="sales" element={<ProductSalesPage />} />
+        <Route path="warehouse-status" element={<WarehouseStatusPage />} />
+        <Route path="transfer" element={<WarehouseTransferPage />} />
+        <Route path="in-transit" element={<InTransitItemsPage />} />
+        <Route path="return-exchange" element={<PremiumsReturnPage />} />
+        <Route path="return-vendor" element={<PremiumsReturnVendorPage />} />
+        {/* <Route path="adjustment" element={<PremiumsAdjustmentPage />} /> */}
+        <Route path="withdrawal" element={<PremiumsWithdrawalPage />} />
+        {/* <Route path="backlog" element={<PremiumsBacklogPage />} /> */}
+        <Route path="depreciation" element={<InventoryDepreciationPage />} />
+        <Route path="price-update" element={<PremiumsPriceUpdatePage />} />
+        <Route path="received-cost" element={<PremiumsReceivedCostPage />} />
+        {/* <Route path="repair-cost" element={<PremiumsRepairCostPage />} /> */}
+        <Route path="backdated-tax" element={<PremiumsRetroactiveTaxPage />} />
+        <Route path="promotions" element={<SalesPromotionPage />} />
+        <Route path="setup/brands" element={<BrandSetupPage />} />
+        <Route path="setup/product-groups" element={<ProductGroupSetupPage />} />
+        <Route path="setup/product-master" element={<ProductMasterPage />} />
+        <Route path="setup/product-branch" element={<ProductBranchSetupPage />} />
+        <Route path="reports">
+          <Route index element={<PremiumReportsOverview />} />
+          <Route path="receive" element={<ReceiveReportPage />} />
+          <Route path="stock-balance" element={<StockBalanceReportPage />} />
+          <Route path="movement" element={<MovementReportPage />} />
+          <Route path="transfer" element={<TransferReportPage />} />
+          <Route path="giveaway-trade" element={<GiveawayTradeReportPage />} />
+          <Route path="giveaway-sales" element={<GiveawaySalesReportPage />} />
+          <Route path="return-exchange" element={<ReturnExchangeReportPage />} />
+          <Route path="adjustment" element={<AdjustmentReportPage />} />
+          <Route path="non-moving" element={<NonMovingReportPage />} />
+          <Route path="promotion-performance" element={<PromotionPerformanceReportPage />} />
+        </Route>
+      </Route>
+
+      {/* RBAC Workspace Routes */}
+      <Route path="permissions" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
+      <Route path="set-template" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
+      <Route path="menu-management" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
+      <Route path="rbac/menus" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
+      <Route path="accounts" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
+      <Route path="route-policies" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
+      <Route path="system-operations" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
+      <Route path="rbac" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
+      <Route path="rbac/api-tools" element={<ProtectedModuleRoute><RBACWorkspace /></ProtectedModuleRoute>} />
 
       {/* 404 Route */}
       <Route path="*" element={<Navigate to="/dashboard" replace />} />
