@@ -3,7 +3,7 @@ import type {
   SalesInstallmentContractFormData,
   SalesInstallmentContractItem,
 } from '../type';
-import { MOCK_SALES_CONTRACTS as UI_SALES_CONTRACTS } from '@/mocks/sales';
+import { MOCK_SALES_CONTRACTS as UI_SALES_CONTRACTS } from '@/features/sales/mocks';
 
 let nextId = 100;
 
@@ -28,7 +28,7 @@ export const useSalesInstallmentContract = () => {
         item.last_name?.toLowerCase().includes(lower) ||
         item.id_card_no?.toLowerCase().includes(lower) ||
         item.chassis_no?.toLowerCase().includes(lower);
-      
+
       return matchSearch;
     });
   }, [items, searchTerm]);
@@ -67,14 +67,14 @@ export const useSalesInstallmentContract = () => {
     );
   };
 
-  return { 
-    items, 
-    filteredItems, 
-    searchTerm, 
-    setSearchTerm, 
-    addItem, 
-    updateItem, 
-    deleteItem, 
-    completeItem 
+  return {
+    items,
+    filteredItems,
+    searchTerm,
+    setSearchTerm,
+    addItem,
+    updateItem,
+    deleteItem,
+    completeItem
   };
 };

@@ -2,4 +2,5 @@ export * from './parameters';
 export * from './organization';
 export * from './partners';
 export * from './premiums';
-export * from './sales';
+// sales mocks moved into the sales feature folder
+export * from '../features/sales/mocks';
