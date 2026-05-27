@@ -105,9 +105,9 @@ const MonthlyIncomeRecordPage = () => {
                             </div>
                             <div className="space-y-1">
                                 <label className="text-xs font-semibold text-gray-700">ประจำเดือน</label>
-                                <input
-                                    value={form.month}
-                                    onChange={(e) => handleChange('month', e.target.value)}
+                                    <input
+                                        value={form.month}
+                                        onChange={(e) => handleChange('month', e.target.value)}
                                     className="h-12 w-full rounded-xl border border-gray-300 bg-slate-50 px-4 text-sm text-gray-900 outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10"
                                     placeholder="MM"
                                 />
