@@ -73,6 +73,5 @@ const LookupField = ({
       </div>
     </div>
   );
-};
 
 export default LookupField;

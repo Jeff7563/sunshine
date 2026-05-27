@@ -89,7 +89,6 @@ export function FilterView({
                             </Field>
 
                             <Field label="เลขตัวถัง">
-                            <Field label="เลขตัวถัง">
                                 <LookupField
                                     value={filter.chassis_no || ''}
                                     placeholder="คลิกเพื่อเลือกเลขตัวถัง"
