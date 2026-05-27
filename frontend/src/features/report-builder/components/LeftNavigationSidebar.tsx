@@ -117,7 +117,7 @@ const LeftNavigationSidebar = ({
                       <div
                         key={element.id}
                         style={{
-                          border: selectedElementId === element.id ? '1px solid #6a7fa1' : '1px solid #c4ccd8',
+                          border: selectedElementId === element.id ? '1px solid #0b3fbe' : '1px solid rgba(111,79,49,0.12)',
                           background: selectedElementId === element.id ? '#e7eef8' : '#ffffff',
                           padding: 6,
                         }}

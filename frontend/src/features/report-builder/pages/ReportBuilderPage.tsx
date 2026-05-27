@@ -2,7 +2,6 @@ import { useEffect, useRef, useState } from 'react';
 import LeftNavigationSidebar from '../components/LeftNavigationSidebar';
 import ReportRibbon from '../components/ReportRibbon';
 import ReportWorkspacePanel from '../components/ReportWorkspacePanel';
-import RightPropertiesSidebar from '../components/RightPropertiesSidebar';
 import { useAuth } from '@/features/auth';
 import { useAutoTimeTick } from '../hooks/useAutoTimeTick';
 import { useDocImageLibrary } from '../hooks/useDocImageLibrary';
@@ -201,10 +200,10 @@ const ReportBuilderPage = () => {
   };
 
   return (
-    <div style={{ minHeight: '100vh', background: '#edf2f8', padding: 10 }}>
+    <div style={{ minHeight: '100vh', background: '#edf2f8', padding: 10, fontFamily: 'Segoe UI, Tahoma, sans-serif' }}>
       <div style={{ marginBottom: 10, ...panelStyle, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <strong style={{ fontSize: 14 }}>ERP Report Builder</strong>
-        <div style={{ fontSize: 12, color: '#445268' }}>Ribbon mode</div>
+        <strong style={{ fontSize: 14, color: '#1f2a37' }}>ERP Report Builder</strong>
+        <div style={{ fontSize: 12, color: '#445268' }}>{pages.length} pages | {layers.length} layers</div>
       </div>
 
       <ReportRibbon
@@ -254,9 +253,16 @@ const ReportBuilderPage = () => {
         updateSelectedTableRows={updateSelectedTableRows}
         updateSelectedTableColumns={updateSelectedTableColumns}
         resizeSelectedTableByStructure={resizeSelectedTableByStructure}
+        patchNumber={patchNumber}
+        updateSelectedTableFromText={updateSelectedTableFromText}
+        layers={layers}
+        settings={settings}
+        widthCm={widthCm}
+        heightCm={heightCm}
+        setPageLayout={setPageLayout}
       />
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(220px, 280px) minmax(0, 1fr) minmax(280px, 360px)', gap: 10, alignItems: 'start' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(220px, 280px) minmax(0, 1fr)', gap: 10, alignItems: 'start' }}>
         <LeftNavigationSidebar
           pages={pages}
           activePageId={activePageId}
@@ -325,21 +331,6 @@ const ReportBuilderPage = () => {
           addGuide={addGuide}
           removeGuide={removeGuide}
           clearGuides={clearGuides}
-        />
-
-        <RightPropertiesSidebar
-          settings={settings}
-          layers={layers}
-          selectedElement={selectedElement}
-          widthCm={widthCm}
-          heightCm={heightCm}
-          textEditorRef={textEditorRef}
-          setPageLayout={setPageLayout}
-          patchNumber={patchNumber}
-          updateSelectedElement={updateSelectedElement}
-          updateSelectedTableRows={updateSelectedTableRows}
-          updateSelectedTableColumns={updateSelectedTableColumns}
-          updateSelectedTableFromText={updateSelectedTableFromText}
         />
       </div>
     </div>

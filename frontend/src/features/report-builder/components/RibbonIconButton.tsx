@@ -11,8 +11,8 @@ export const ribbonIconGridStyle: CSSProperties = {
 };
 
 const ribbonIconButtonBaseStyle: CSSProperties = {
-  border: '1px solid #c4ccd8',
-  background: '#ffffff',
+  border: '1px solid #bfc8d6',
+  background: 'linear-gradient(180deg, #ffffff 0%, #f0f4fa 100%)',
   color: '#1f2a37',
   display: 'grid',
   placeItems: 'center',
@@ -20,17 +20,23 @@ const ribbonIconButtonBaseStyle: CSSProperties = {
   cursor: 'pointer',
   padding: '4px 6px',
   minWidth: 46,
+  borderRadius: 2,
 };
 
 const getRibbonIconButtonStyle = (density: RibbonDensity, active?: boolean): CSSProperties => ({
   ...ribbonIconButtonBaseStyle,
   minHeight: density === 'compact' ? 36 : 44,
-  ...(active ? { background: '#e7eef8', borderColor: '#6a7fa1' } : null),
+  ...(active ? {
+    background: '#e7eef8',
+    borderColor: '#7e96bb',
+    color: '#1b2e4e',
+  } : null),
 });
 
 const ribbonIconLabelStyle: CSSProperties = {
   fontSize: 10,
   lineHeight: 1,
+  fontWeight: 500,
 };
 
 interface RibbonIconButtonProps {

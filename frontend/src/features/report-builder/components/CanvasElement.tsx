@@ -4,7 +4,14 @@ import type Konva from 'konva';
 import useImage from 'use-image';
 import type { ReportElement } from '../types/schema';
 import { formatTextContent, getTextFontStyle } from '../utils/textFormatting';
-import { getTrackOffsets, normalizeTableCellData, normalizeTableLayout } from '../utils/tableUtils';
+import {
+  getTableRowType,
+} from '../utils/tableBorderPresets';
+import {
+  createReportTableViewModel,
+  getCoveringMergedCell,
+  getTableStyleKey,
+} from '../utils/tableElementViewModel';
 
 interface CanvasElementProps {
   element: ReportElement;
@@ -105,51 +112,42 @@ const CanvasElement = ({
   }
 
   if (element.type === 'table') {
-    const tableLayout = normalizeTableLayout(
-      element.rows,
-      element.columns,
-      element.width,
-      element.height,
-      element.columnWidths,
-      element.rowHeights,
-    );
-    const { rows, columns, columnWidths, rowHeights } = tableLayout;
-    const columnOffsets = getTrackOffsets(columnWidths);
-    const rowOffsets = getTrackOffsets(rowHeights);
-    const tableWidth = columnOffsets[columnOffsets.length - 1] ?? element.width;
-    const tableHeight = rowOffsets[rowOffsets.length - 1] ?? element.height;
-    const headerHeight = element.showHeader ? rowHeights[0] ?? 0 : 0;
-    const cellData = normalizeTableCellData(element.cellData, rows, columns);
-    const cellFills = element.cellFills ?? {};
-    const cellBolds = element.cellBolds ?? {};
-    const cellItalics = element.cellItalics ?? {};
-    const cellUnderlines = element.cellUnderlines ?? {};
-    const cellTextAligns = element.cellTextAligns ?? {};
-    const cellVerticalAligns = element.cellVerticalAligns ?? {};
-    const mergedCells = (element.mergedCells ?? [])
-      .filter((cell) => cell.rowSpan > 1 || cell.colSpan > 1)
-      .map((cell) => {
-        const row = Math.max(0, Math.min(rows - 1, Math.floor(cell.row)));
-        const col = Math.max(0, Math.min(columns - 1, Math.floor(cell.col)));
-        const maxRowSpan = rows - row;
-        const maxColSpan = columns - col;
-        const rowSpan = Math.max(1, Math.min(maxRowSpan, Math.floor(cell.rowSpan)));
-        const colSpan = Math.max(1, Math.min(maxColSpan, Math.floor(cell.colSpan)));
-        return { row, col, rowSpan, colSpan };
-      });
-    const lineHitWidth = Math.max(12, element.strokeWidth * 6);
-    const resizeHitWidth = Math.max(12, element.strokeWidth * 8);
-
-    const getCoveringMerge = (rowIndex: number, colIndex: number) => {
-      return mergedCells.find((merge) => (
-        rowIndex >= merge.row
-        && rowIndex < merge.row + merge.rowSpan
-        && colIndex >= merge.col
-        && colIndex < merge.col + merge.colSpan
-      ));
-    };
-
-    const getCellStyleKey = (row: number, col: number): string => `${row}:${col}`;
+    const {
+      borderPreset,
+      borderDash,
+      baseStrokeWidth,
+      strongRuleWidth,
+      thickBottomWidth,
+      strongRows,
+      borderFlags,
+      rows,
+      columns,
+      columnWidths,
+      rowHeights,
+      width: tableWidth,
+      height: tableHeight,
+      columnOffsets,
+      rowOffsets,
+      headerHeight,
+      cellData,
+      cellFills,
+      cellBolds,
+      cellItalics,
+      cellUnderlines,
+      cellTextAligns,
+      cellVerticalAligns,
+      mergedCells,
+    } = createReportTableViewModel(element);
+    const {
+      showOuterTop,
+      showOuterBottom,
+      showOuterLeft,
+      showOuterRight,
+      showInnerVertical,
+      showInnerHorizontal,
+    } = borderFlags;
+    const lineHitWidth = Math.max(12, Math.max(1, baseStrokeWidth) * 6);
+    const resizeHitWidth = Math.max(12, Math.max(1, baseStrokeWidth) * 8);
 
     const selectedBounds = selectedTableRange ? {
       startRow: Math.min(selectedTableRange.startRow, selectedTableRange.endRow),
@@ -165,6 +163,11 @@ const CanvasElement = ({
       }
     };
 
+    const handleWidth = 34;
+    const handleHeight = 16;
+    const handleX = Math.max(0, tableWidth - handleWidth - 2);
+    const handleY = 2;
+
     return (
       <Group {...sharedProps} draggable={!locked}>
         <Rect
@@ -173,8 +176,7 @@ const CanvasElement = ({
           width={tableWidth}
           height={tableHeight}
           fill={element.cellFill}
-          stroke={element.stroke}
-          strokeWidth={element.strokeWidth}
+          strokeEnabled={false}
         />
         {element.showHeader ? (
           <Rect
@@ -186,39 +188,85 @@ const CanvasElement = ({
           />
         ) : null}
 
-        {Array.from({ length: columns - 1 }).map((_, index) => {
+        {showInnerVertical ? Array.from({ length: columns - 1 }).map((_, index) => {
           const x = columnOffsets[index + 1] ?? 0;
           return (
             <Line
               key={`table-v-${element.id}-${index}`}
               points={[x, 0, x, tableHeight]}
               stroke={element.stroke}
-              strokeWidth={element.strokeWidth}
+              strokeWidth={baseStrokeWidth}
+              dash={borderDash}
               hitStrokeWidth={lineHitWidth}
             />
           );
-        })}
+        }) : null}
 
-        {Array.from({ length: rows - 1 }).map((_, index) => {
+        {showInnerHorizontal ? Array.from({ length: rows - 1 }).map((_, index) => {
           const y = rowOffsets[index + 1] ?? 0;
+          const rowIndex = index;
+          const strokeWidth = strongRows.has(rowIndex) ? strongRuleWidth : baseStrokeWidth;
           return (
             <Line
               key={`table-h-${element.id}-${index}`}
               points={[0, y, tableWidth, y]}
               stroke={element.stroke}
-              strokeWidth={element.strokeWidth}
+              strokeWidth={strokeWidth}
+              dash={borderDash}
               hitStrokeWidth={lineHitWidth}
             />
           );
-        })}
+        }) : null}
+
+        {showOuterTop ? (
+          <Line
+            key={`table-top-${element.id}`}
+            points={[0, 0, tableWidth, 0]}
+            stroke={element.stroke}
+            strokeWidth={baseStrokeWidth}
+            dash={borderDash}
+            hitStrokeWidth={lineHitWidth}
+          />
+        ) : null}
+        {showOuterBottom ? (
+          <Line
+            key={`table-bottom-${element.id}`}
+            points={[0, tableHeight, tableWidth, tableHeight]}
+            stroke={element.stroke}
+            strokeWidth={borderPreset === 'topThickBottom' ? thickBottomWidth : baseStrokeWidth}
+            dash={borderDash}
+            hitStrokeWidth={lineHitWidth}
+          />
+        ) : null}
+        {showOuterLeft ? (
+          <Line
+            key={`table-left-${element.id}`}
+            points={[0, 0, 0, tableHeight]}
+            stroke={element.stroke}
+            strokeWidth={baseStrokeWidth}
+            dash={borderDash}
+            hitStrokeWidth={lineHitWidth}
+          />
+        ) : null}
+        {showOuterRight ? (
+          <Line
+            key={`table-right-${element.id}`}
+            points={[tableWidth, 0, tableWidth, tableHeight]}
+            stroke={element.stroke}
+            strokeWidth={baseStrokeWidth}
+            dash={borderDash}
+            hitStrokeWidth={lineHitWidth}
+          />
+        ) : null}
 
         {mergedCells.map((merge, index) => {
           const x = columnOffsets[merge.col] ?? 0;
           const y = rowOffsets[merge.row] ?? 0;
           const width = (columnOffsets[merge.col + merge.colSpan] ?? x) - x;
           const height = (rowOffsets[merge.row + merge.rowSpan] ?? y) - y;
-          const styleKey = getCellStyleKey(merge.row, merge.col);
-          const defaultFill = element.showHeader && merge.row === 0 ? element.headerFill : element.cellFill;
+          const styleKey = getTableStyleKey(merge.row, merge.col);
+          const mergeRowType = getTableRowType(element, merge.row);
+          const defaultFill = mergeRowType === 'header' ? element.headerFill : element.cellFill;
           const fill = cellFills[styleKey] ?? defaultFill;
 
           return (
@@ -229,8 +277,9 @@ const CanvasElement = ({
               width={width}
               height={height}
               fill={fill}
-              stroke={element.stroke}
-              strokeWidth={element.strokeWidth}
+              stroke={borderPreset === 'all' ? element.stroke : undefined}
+              strokeWidth={borderPreset === 'all' ? baseStrokeWidth : 0}
+              dash={borderPreset === 'all' ? borderDash : undefined}
               listening={false}
             />
           );
@@ -238,7 +287,7 @@ const CanvasElement = ({
 
         {Array.from({ length: rows }).flatMap((_, rowIndex) =>
           Array.from({ length: columns }).map((__, colIndex) => {
-            const merge = getCoveringMerge(rowIndex, colIndex);
+            const merge = getCoveringMergedCell(mergedCells, rowIndex, colIndex);
             if (merge && (merge.row !== rowIndex || merge.col !== colIndex)) {
               return null;
             }
@@ -255,10 +304,13 @@ const CanvasElement = ({
               : (rowHeights[rowIndex] ?? 0);
             const sourceRow = merge ? merge.row : rowIndex;
             const sourceCol = merge ? merge.col : colIndex;
-            const styleKey = getCellStyleKey(sourceRow, sourceCol);
-            const defaultFill = element.showHeader && sourceRow === 0 ? element.headerFill : element.cellFill;
+            const sourceRowType = getTableRowType(element, sourceRow);
+            const styleKey = getTableStyleKey(sourceRow, sourceCol);
+            const defaultFill = sourceRowType === 'header' ? element.headerFill : element.cellFill;
             const customFill = cellFills[styleKey];
-            const cellBold = cellBolds[styleKey] ?? element.bold;
+            const rowBold = sourceRowType === 'header' || sourceRowType === 'subtotal' || sourceRowType === 'total';
+            const baseBold = rowBold || Boolean(element.bold);
+            const cellBold = cellBolds[styleKey] ?? baseBold;
             const cellItalic = cellItalics[styleKey] ?? element.italic;
             const cellUnderline = cellUnderlines[styleKey] ?? element.underline;
             const textAlign = cellTextAligns[styleKey] ?? 'left';
@@ -347,6 +399,43 @@ const CanvasElement = ({
             );
           }),
         )}
+
+        {!locked ? (
+          <Group
+            x={handleX}
+            y={handleY}
+            onMouseEnter={(event) => setStageCursor(event.target, 'move')}
+            onMouseLeave={(event) => setStageCursor(event.target, 'default')}
+            onMouseDown={(event) => {
+              // Keep bubbling so Konva group drag starts immediately from this handle.
+              event.cancelBubble = false;
+              setSelectedElementId(element.id);
+            }}
+          >
+            <Rect
+              width={handleWidth}
+              height={handleHeight}
+              fill="rgba(47, 128, 237, 0.15)"
+              stroke="#2f80ed"
+              strokeWidth={1}
+              cornerRadius={3}
+            />
+            <Text
+              x={0}
+              y={2}
+              width={handleWidth}
+              height={handleHeight}
+              text="MOVE"
+              align="center"
+              verticalAlign="middle"
+              fontSize={9}
+              fontFamily="Tahoma"
+              fontStyle="bold"
+              fill="#1b4f8f"
+              listening={false}
+            />
+          </Group>
+        ) : null}
 
         {!locked ? (
           <>
