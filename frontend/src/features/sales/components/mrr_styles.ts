@@ -1,2 +1,5 @@
-export const inputCls = "w-full h-[42px] px-3.5 bg-gray-50 border border-gray-200 rounded-xl text-sm font-semibold text-gray-800 placeholder:text-gray-400 focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all hover:bg-white shadow-sm";
-export const readOnlyCls = "w-full h-[42px] px-3.5 bg-gray-100 border border-gray-200 rounded-xl text-sm font-semibold text-gray-500 cursor-not-allowed";
+// Style tokens used by MRR components (fallbacks)
+
+export const inputCls = 'w-full px-4 py-2 rounded-xl border border-gray-200 outline-none';
+export const readOnlyCls = 'w-full px-4 py-2 rounded-xl border border-gray-100 bg-gray-50 text-gray-500';
+export const labelCls = 'text-sm font-semibold text-gray-700 ml-1 mb-1';

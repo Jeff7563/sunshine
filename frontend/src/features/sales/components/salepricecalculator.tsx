@@ -9,9 +9,9 @@ import ActionSpeedDial from '@/components/navigation/ActionSpeedDial';
 // ─────────────────────────────────────────────
 // Types
 // ─────────────────────────────────────────────
-type InterestMode    = 'per_month' | 'per_year';
-type PriceCalcMode   = 'include_vat' | 'exclude_vat';
-type RoundingMode    = 'none' | 'round_1' | 'round_5' | 'round_10';
+type InterestMode = 'per_month' | 'per_year';
+type PriceCalcMode = 'include_vat' | 'exclude_vat';
+type RoundingMode = 'none' | 'round_1' | 'round_5' | 'round_10';
 
 interface FormState {
   sale_price_incl_vat:   number;
@@ -32,11 +32,11 @@ interface FormState {
 }
 
 interface CalcResult {
-  down_incl_vat:           number;
-  down_excl_vat:           number;
-  customer_balance_incl:   number;
-  interest_rate_yearly:    number;
-  interest_rate_monthly:   number;
+  down_incl_vat: number;
+  down_excl_vat: number;
+  customer_balance_incl: number;
+  interest_rate_yearly: number;
+  interest_rate_monthly: number;
   sale_price_installment_excl: number;
   installment_excl_vat:    number;
   installment_incl_vat:    number;
@@ -54,10 +54,10 @@ const fmt = (n: number, dec = 2) =>
 
 function applyRounding(value: number, mode: RoundingMode): number {
   switch (mode) {
-    case 'round_1':  return Math.round(value);
-    case 'round_5':  return Math.round(value / 5) * 5;
+    case 'round_1': return Math.round(value);
+    case 'round_5': return Math.round(value / 5) * 5;
     case 'round_10': return Math.round(value / 10) * 10;
-    default:         return value;
+    default: return value;
   }
 }
 
@@ -86,22 +86,22 @@ function calculate(f: FormState): CalcResult {
   const installmentRounding = applyRounding(installmentIncl, f.rounding_mode);
 
   const principalExcl = f.customer_balance_excl;
-  const tax           = f.customer_balance_excl * vatRate;
+  const tax = f.customer_balance_excl * vatRate;
   const contractTotal = salePriceInstallmentExcl * (1 + vatRate);
 
   return {
-    down_incl_vat:               downInclVat,
-    down_excl_vat:               downExcl,
-    customer_balance_incl:       customerBalanceIncl,
-    interest_rate_yearly:        interestYearly,
-    interest_rate_monthly:       interestMonthly,
+    down_incl_vat: downInclVat,
+    down_excl_vat: downExcl,
+    customer_balance_incl: customerBalanceIncl,
+    interest_rate_yearly: interestYearly,
+    interest_rate_monthly: interestMonthly,
     sale_price_installment_excl: salePriceInstallmentExcl,
-    installment_excl_vat:        installmentExcl,
-    installment_incl_vat:        installmentIncl,
-    installment_rounding:        installmentRounding,
-    principal_excl_vat:          principalExcl,
+    installment_excl_vat: installmentExcl,
+    installment_incl_vat: installmentIncl,
+    installment_rounding: installmentRounding,
+    principal_excl_vat: principalExcl,
     tax,
-    contract_total:              contractTotal,
+    contract_total: contractTotal,
   };
 }
 

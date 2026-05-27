@@ -1,6 +1,6 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
-import SalesEditInstallmentModal from './SalesEditInstallment';
+import SalesEditInstallmentModal, { ContractFormData } from './SalesEditInstallment';
 
 
 const SalesEditInstallmentPage = () => {
@@ -16,15 +16,10 @@ const SalesEditInstallmentPage = () => {
   };
 
   // Handle save from modal
-  const handleSave = (data: any) => {
-    // TODO: Call API to save data
+  const handleSave = (data: ContractFormData) => {
+    // TODO: Replace mock save with real API call
     console.log('Save contract data:', data);
   };
-
-  // Auto open modal when page loads
-  useEffect(() => {
-    setIsModalOpen(true);
-  }, []);
 
   return (
     <div className="min-h-screen">

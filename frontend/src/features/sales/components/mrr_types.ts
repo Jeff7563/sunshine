@@ -1,3 +1,6 @@
+// เล็กๆ สำหรับโมดูล MRR types (stub)
+// ถ้าต้องการรายละเอียดเพิ่มเติม ให้ย้ายมาแก้จากแหล่งข้อมูลจริง
+
 export interface MrrData {
   [key: string]: any;
 }

@@ -5,7 +5,7 @@
 import { TbFolder } from 'react-icons/tb';
 
 interface LookupFieldProps {
-  label: string;
+  label?: string;
   value: string;
   placeholder?: string;
   required?: boolean;
@@ -50,28 +50,29 @@ const LookupField = ({
         className={customClass ?? `
           w-full px-4 py-2.5 text-sm font-semibold outline-none truncate transition-all
           ${disabled
-            ? 'bg-transparent cursor-not-allowed text-gray-400'
-            : 'bg-transparent cursor-pointer text-gray-800'
-          }
+              ? 'bg-transparent cursor-not-allowed text-gray-400'
+              : 'bg-transparent cursor-pointer text-gray-800'
+            }
         `}
-      />
-      {/* Lookup button */}
-      <button
-        type="button"
-        onClick={disabled ? undefined : onClick}
-        disabled={disabled}
-        className={`
+        />
+        {/* Lookup button */}
+        <button
+          type="button"
+          onClick={disabled ? undefined : onClick}
+          disabled={disabled}
+          className={`
           w-12 flex items-center justify-center shrink-0 transition-colors
           ${disabled
-            ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-            : 'bg-orange-500 text-white hover:bg-orange-600 active:bg-orange-700 cursor-pointer'
-          }
+              ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+              : 'bg-orange-500 text-white hover:bg-orange-600 active:bg-orange-700 cursor-pointer'
+            }
         `}
-      >
-        <TbFolder size={20} />
-      </button>
+        >
+          <TbFolder size={20} />
+        </button>
+      </div>
     </div>
-  </div>
-);
+  );
+};
 
 export default LookupField;

@@ -1,4 +1,4 @@
-import { useState, useEffect, useContext, createContext, useMemo } from 'react';
+import { useState, useEffect, useContext, createContext } from 'react';
 import type { Account, LoginCredentials, UserModule } from '@/regionAPI/auth/types';
 import { authRegionAPI } from '@/regionAPI/auth';
 import { hasAdminRole } from '@/regionAPI/auth/roleCodes';
@@ -66,9 +66,9 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       clearAuthState();
     };
 
-    globalThis.addEventListener('auth:clear', handleClearAuth);
+    window.addEventListener('auth:clear', handleClearAuth);
     return () => {
-      globalThis.removeEventListener('auth:clear', handleClearAuth);
+      window.removeEventListener('auth:clear', handleClearAuth);
     };
   }, []);
 
@@ -170,7 +170,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return hasAdminRole(roleCodes);
   };
 
-  const value: AuthContextType = useMemo(() => ({
+  const value: AuthContextType = {
     account,
     token,
     modules,
@@ -182,8 +182,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     refreshUser,
     hasPermission,
     isAdmin,
-    // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [account, token, modules, roleCodes, loading]);
+  };
 
   return (
     <AuthContext.Provider value={value}>

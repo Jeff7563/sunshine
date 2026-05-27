@@ -1,11 +1,14 @@
-import { useEffect, useRef, useState } from 'react';
-import { createPortal } from 'react-dom';
+// ไฟล์: Customerpage.tsx
+// คำอธิบาย: หน้า Customer - จัดการข้อมูลลูกค้า
+// - แสดงรายการลูกค้า (ค้นหา, pagination)
+// - เปิดฟอร์มเพิ่ม/แก้ไขลูกค้าใน modal
+// - ใช้ hook `useCustomer` เป็นแหล่งข้อมูล (CRUD จำลองจาก mock)
+
+import { useRef, useState } from 'react';
 import {
   FaPencil,
   FaTrash,
-  
 } from 'react-icons/fa6';
-import { FaTimes } from 'react-icons/fa';
 import {
   TbUser,
   TbUsers,
@@ -22,202 +25,32 @@ import {
 import { MdOutlinePersonAdd } from 'react-icons/md';
 import Swal from 'sweetalert2';
 import { useCustomer } from '../hook/Usecustomer';
-import { InquiryButton, SearchBar, Pagination, LookupModal, LookupField } from '../../../stock/components';
+import { emptyForm, PREFIX_OPTIONS, GENDER_OPTIONS, CUSTOMER_TYPE_OPTIONS, CUSTOMER_GROUP_OPTIONS } from '../mocks/customer.mock';
+import CustomerModal from './CustomerModal';
+import { InquiryButton, SearchBar } from '../../../stock/components';
+import { Pagination, LookupModal, LookupField } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
 import type { CustomerFormData } from '../type';
 import { FormField as Field } from '@/components';
 import { StatusBadge } from '@/components/data-display';
-import { CollapsibleSection, inputCls,  } from '../../components/SalesUI';
-// ─── Options ───────────────────────────────────────────────────────────────────
-
-const PREFIX_OPTIONS = [
-  { code: 'นาย', name: 'นาย' },
-  { code: 'นาง', name: 'นาง' },
-  { code: 'นางสาว', name: 'นางสาว' },
-];
-
-const GENDER_OPTIONS = [
-  { code: 'ชาย', name: 'ชาย' },
-  { code: 'หญิง', name: 'หญิง' },
-  { code: 'ไม่ระบุ', name: 'ไม่ระบุ' },
-];
-
-const CUSTOMER_TYPE_OPTIONS = [
-  { code: 'บุคคลธรรมดา', name: 'บุคคลธรรมดา' },
-  { code: 'นิติบุคคล', name: 'นิติบุคคล' },
-];
-
-const CUSTOMER_GROUP_OPTIONS = [
-  { code: 'ลูกค้าทั่วไป', name: 'ลูกค้าทั่วไป' },
-  { code: 'ลูกค้า VIP', name: 'ลูกค้า VIP' },
-  { code: 'ลูกค้าองค์กร', name: 'ลูกค้าองค์กร' },
-];
-
-// ─── Empty Form ────────────────────────────────────────────────────────────────
-
-const emptyForm: CustomerFormData = {
-  customer_code: '',
-  registered_date: new Date().toISOString().split('T')[0] ?? '',
-  branch_id: 0,
-  branch_name: '',
-  prefix: '',
-  first_name: '',
-  last_name: '',
-  nickname: '',
-  id_card: '',
-  birth_date: '',
-  age: 0,
-  phone: '',
-  email: '',
-  gender: '',
-  occupation: '',
-  profile_image: '',
-  id_card_type: '',
-  // address
-  address_no: '',
-  moo: '',
-  village: '',
-  soi: '',
-  road: '',
-  sub_district: '',
-  district: '',
-  province: '',
-  postal_code: '',
-  // crm
-  customer_type: '',
-  customer_group: '',
-  credit_limit: 0,
-  salesperson_code: '',
-  referral_code: '',
-  line_id: '',
-  facebook: '',
-  remark: '',
-  // other
-  debtor_code: '',
-  id_card_number: '',
-  id_card_issued_by: '',
-  id_card_issued_date: '',
-  id_card_expiry_date: '',
-  nationality: '',
-  occupation_code: '',
-  occupation_name: '',
-  workplace: '',
-  membership_number: '',
-  monthly_income: 0,
-  special_income: 0,
-  status: 'active',
-  credit_term: 0,
-  fax: '',
-  contact_person: '',
-  max_points: 0,
-  approved_points: 0,
-  points_earned: 0,
-  // new fields
-  address_seq: 0,
-  subdistrict_code: '',
-  subdistrict: '',
-  district_code: '',
-  province_code: '',
-  address_remark: '',
-  marital_status: '',
-  education_level: '',
-// @ts-expect-error   number_of_children: '',
-  email1: '',
-  email2: '',
-  driving_license_number: '',
-  family_income: 0,
-  residence_code: '',
-  residence_name: '',
-  job_position: '',
-  spouse_birth_date: '',
-  child1_birth_date: '',
-  child2_birth_date: '',
-  child3_birth_date: '',
-  child4_birth_date: '',
-  customer_grade: '',
-  spouse_prefix: '',
-  spouse_name: '',
-  spouse_last_name: '',
-  spouse_id_card: '',
-  interested_car_brand: '',
-  interested_car_model: '',
-  interested_car_variant: '',
-  interested_car_color: '',
-  interested_car_interior_color: '',
-  interested_car_roof_color: '',
-  interested_car_booking_date: '',
-  interested_car_purchase_date: '',
-  interested_car_accessories: '',
-  interested_car_remark: '',
-};
+import { CollapsibleSection, inputCls } from '../../components/SalesUI';
+// constants and empty form are moved to ../mocks/customer.mock.ts
 
 // ─── Modal Wrapper ─────────────────────────────────────────────────────────────
 
-interface ModalProps {
-  title: string;
-  open: boolean;
-  onClose: () => void;
-  children: React.ReactNode;
-  maxWidth?: string;
-}
-
-const Modal = ({ title, open, onClose, children, maxWidth = 'max-w-2xl' }: ModalProps) => {
-  useEffect(() => {
-    if (!open) return undefined;
-    const html = document.documentElement;
-    const body = document.body;
-    const prevHtmlOverflow = html.style.overflow;
-    const prevBodyOverflow = body.style.overflow;
-    const prevBodyOverscroll = body.style.overscrollBehavior;
-    html.style.overflow = 'hidden';
-    body.style.overflow = 'hidden';
-    body.style.overscrollBehavior = 'none';
-    return () => {
-      html.style.overflow = prevHtmlOverflow;
-      body.style.overflow = prevBodyOverflow;
-      body.style.overscrollBehavior = prevBodyOverscroll;
-    };
-  }, [open]);
-
-  if (!open) return null;
-  return createPortal(
-    <div className="fixed inset-0 z-[10000] flex items-center justify-center p-4">
-      <div className="absolute inset-0 bg-black/40" onClick={onClose} /> {/* NOSONAR */}
-      <section
-        onWheel={(e) => e.stopPropagation()}
-        className={`relative w-full ${maxWidth} rounded-2xl bg-white border border-gray-100 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col`}
-      >
-        <header className="px-5 py-4 border-b border-gray-100 flex items-center justify-between shrink-0 bg-gray-50">
-          <h3 className="text-lg font-black text-gray-800 flex items-center gap-2">
-            <TbUsers className="text-accent-500 w-5 h-5" /> {title}
-          </h3>
-          <button
-            onClick={onClose}
-            className="w-8 h-8 rounded-lg hover:bg-white border border-transparent hover:border-gray-200 shadow-sm transition-all flex items-center justify-center text-gray-500 bg-gray-100"
-          >
-            <FaTimes />
-          </button>
-        </header>
-        <div className="flex-1 min-h-0 overflow-y-auto overscroll-contain">
-          {children}
-        </div>
-      </section>
-    </div>,
-    document.body
-  );
-};
+// Modal implementation extracted to CustomerModal.tsx
 
 // ─── Main Component ────────────────────────────────────────────────────────────
 
 const CustomerPage = () => {
-  const { 
-    filteredItems, 
-    searchTerm, 
-    setSearchTerm, 
-    addItem, 
-    updateItem, 
-    deleteItem 
+  const {
+    filteredItems,
+    searchTerm,
+    setSearchTerm,
+    addItem,
+    updateItem,
+    deleteItem
   } = useCustomer();
 
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -269,7 +102,7 @@ const CustomerPage = () => {
     const item = filteredItems.find((i) => i.id === id);
     if (!item) return;
     setEditingId(id);
-    
+
     // Create a form data object with all fields from item
     const newFormData: CustomerFormData = { ...emptyForm };
     Object.keys(emptyForm).forEach((key) => {
@@ -278,7 +111,7 @@ const CustomerPage = () => {
         (newFormData as any)[k] = item[k];
       }
     });
-    
+
     setFormData(newFormData);
     setSelectedCustomerId(id);
     setActiveTab('profile');
@@ -532,7 +365,7 @@ const CustomerPage = () => {
       </section>
 
       {/* 🪄 Popup Modal Form */}
-      <Modal
+      <CustomerModal
         title="บันทึกข้อมูลลูกค้า"
         open={isFormOpen}
         onClose={() => setIsFormOpen(false)}
@@ -646,18 +479,18 @@ const CustomerPage = () => {
                         placeholder="CUST-001"
                       />
                     </Field>
-                     <Field htmlFor="cust_field_3" label="เลขอนุมัติเครดิต">
-                      <input id="cust_field_3"
+                    <Field label="เลขอนุมัติเครดิต">
+                      <input
                         type="text"
                         value={formData.credit_limit ? formData.credit_limit.toString() : ''}
                         onChange={(e) => set({ credit_limit: Number(e.target.value) })}
                         className={inputCls}
                         placeholder="0"
-                      
+
                       />
                     </Field>
-                     <Field htmlFor="cust_field_4" label="เกรดลูกค้า">
-                      <LookupField id="cust_field_4"
+                    <Field label="เกรดลูกค้า">
+                      <LookupField
                         label=""
                         value={formData.customer_grade}
                         placeholder="เลือกเกรดลูกค้า"
@@ -690,17 +523,17 @@ const CustomerPage = () => {
                         placeholder="นามสกุล"
                       />
                     </Field>
-                      <Field htmlFor="cust_field_8" label="ประเภทบุคคล">
-                        <select id="cust_field_8"
-                          value={formData.customer_type}
-                          onChange={(e) => set({ customer_type: e.target.value })}
-                          className={inputCls}
-                        >
-                          <option value="">เลือกประเภท</option>
-                          <option value="บุคคลธรรมดา">บุคคลธรรมดา</option>
-                          <option value="นิติบุคคล">นิติบุคคล</option>
-                        </select>
-                     
+                    <Field label="ประเภทบุคคล">
+                      <select
+                        value={formData.customer_type}
+                        onChange={(e) => set({ customer_type: e.target.value })}
+                        className={inputCls}
+                      >
+                        <option value="">เลือกประเภท</option>
+                        <option value="บุคคลธรรมดา">บุคคลธรรมดา</option>
+                        <option value="นิติบุคคล">นิติบุคคล</option>
+                      </select>
+
                     </Field>
                     <Field htmlFor="cust_field_9" label="รหัสบัญชีลูกหนี้">
                       <input id="cust_field_9"
@@ -709,7 +542,7 @@ const CustomerPage = () => {
                         onChange={(e) => set({ debtor_code: e.target.value })}
                         className={inputCls}
                         placeholder="รหัสบัญชีลูกหนี้"
-                        
+
                       />
                     </Field>
                     <Field htmlFor="cust_field_10" label="เลขบัตรประชาชน *">
@@ -725,101 +558,101 @@ const CustomerPage = () => {
                         />
                       </div>
                     </Field>
-                      <Field htmlFor="cust_field_11" label="ชื่อเล่น">
-                        <input id="cust_field_11"
-                          type="text"
-                          value={formData.nickname}
-                          onChange={(e) => set({ nickname: e.target.value })}
-                          className={inputCls}
-                          placeholder="ชื่อเล่น"
-                        />
-                      </Field>
-                       <Field htmlFor="cust_field_12" label="วันเกิด">
-                        <input id="cust_field_12"
-                          type="date"
-                          value={formData.birth_date}
-                          onChange={(e) => set({ birth_date: e.target.value })}
-                          className={inputCls}
-                          placeholder="วันเกิด"
-                        />
-                      </Field>
-                      <Field htmlFor="cust_field_13" label="บัตรประจำตัว">
-                        <select id="cust_field_13"
-                          value={formData.id_card_type}
-                          onChange={(e) => set({ id_card_type: e.target.value })}
-                          className={inputCls}
-                        >
-                          <option value="">เลือกประเภทบัตร</option>
-                          <option value="บัตรประชาชน">บัตรประชาชน</option>
-                          <option value="บัตรข้าราชการหรือรัฐวิสาหกิจ">บัตรข้าราชการ/รัฐวิสาหกิจ</option>
-                          <option value="ทะเบียนการค้า">ทะเบียนการค้า</option>
-                          <option value="ใบต่างด้าว">ใบต่างด้าว</option>
-                          <option value="ใบรับคำขอมีบัตร">ใบรับคำขอมีบัตร</option>
-                          <option value="ไม่ระบุ">ไม่ระบุ</option>
-                          <option value="อื่น ๆ">อื่น ๆ</option>
-                        </select>
-                      </Field>
+                    <Field label="ชื่อเล่น">
+                      <input
+                        type="text"
+                        value={formData.nickname}
+                        onChange={(e) => set({ nickname: e.target.value })}
+                        className={inputCls}
+                        placeholder="ชื่อเล่น"
+                      />
+                    </Field>
+                    <Field label="วันเกิด">
+                      <input
+                        type="date"
+                        value={formData.birth_date}
+                        onChange={(e) => set({ birth_date: e.target.value })}
+                        className={inputCls}
+                        placeholder="วันเกิด"
+                      />
+                    </Field>
+                    <Field label="บัตรประจำตัว">
+                      <select
+                        value={formData.id_card_type}
+                        onChange={(e) => set({ id_card_type: e.target.value })}
+                        className={inputCls}
+                      >
+                        <option value="">เลือกประเภทบัตร</option>
+                        <option value="บัตรประชาชน">บัตรประชาชน</option>
+                        <option value="บัตรข้าราชการหรือรัฐวิสาหกิจ">บัตรข้าราชการ/รัฐวิสาหกิจ</option>
+                        <option value="ทะเบียนการค้า">ทะเบียนการค้า</option>
+                        <option value="ใบต่างด้าว">ใบต่างด้าว</option>
+                        <option value="ใบรับคำขอมีบัตร">ใบรับคำขอมีบัตร</option>
+                        <option value="ไม่ระบุ">ไม่ระบุ</option>
+                        <option value="อื่น ๆ">อื่น ๆ</option>
+                      </select>
+                    </Field>
 
-                       <Field htmlFor="cust_field_14" label="เลขที่บัตร">
-                        <input id="cust_field_14"
-                          type="text"
-                          value={formData.id_card_number}
-                          onChange={(e) => set({ id_card_number: e.target.value })}
-                          className={inputCls}
-                          placeholder="เลขที่บัตร"
-                        />
-                      </Field>
-                         <Field htmlFor="cust_field_15" label="ออกโดย">
-                        <input id="cust_field_15"
-                          type="text"
-                          value={formData.id_card_issued_by}
-                          onChange={(e) => set({ id_card_issued_by: e.target.value })}
-                          className={inputCls}
-                          placeholder="ออกโดย"
-                        />              
-                      </Field>
-                      <Field htmlFor="cust_field_16" label="วันที่ออกบัตร">
-                        <input id="cust_field_16"
-                          type="date"
-                          value={formData.id_card_issued_date}
-                          onChange={(e) => set({ id_card_issued_date: e.target.value })}
-                          className={inputCls}
-                          placeholder="วันที่ออกบัตร"
-                        />              
-                      </Field>
-                       <Field htmlFor="cust_field_17" label="บัตรหมดอายุ">
-                        <input id="cust_field_17"
-                          type="date"
-                          value={formData.id_card_expiry_date}
-                          onChange={(e) => set({ id_card_expiry_date: e.target.value })}
-                          className={inputCls}
-                          placeholder="บัตรหมดอายุ"
-                        />          
-                      </Field>
-                       <Field htmlFor="cust_field_18" label="สัญชาติ">
-                       <select id="cust_field_18"
-                          value={formData.nationality}
-                          onChange={(e) => set({ nationality: e.target.value })}
-                          className={inputCls}
-                        >
-                          <option value="">เลือกสัญชาติ</option>
-                          <option value="ไทย">ไทย</option>
-                          <option value="จีน">จีน</option>
-                          <option value="ลาว">ลาว</option>
-                          <option value="เขมร">เขมร</option>
-                          <option value="มาเลเซีย">มาเลเซีย</option>
-                          <option value="พม่า">พม่า</option>
-                         
-                        </select>
-                      </Field>
+                    <Field label="เลขที่บัตร">
+                      <input
+                        type="text"
+                        value={formData.id_card_number}
+                        onChange={(e) => set({ id_card_number: e.target.value })}
+                        className={inputCls}
+                        placeholder="เลขที่บัตร"
+                      />
+                    </Field>
+                    <Field label="ออกโดย">
+                      <input
+                        type="text"
+                        value={formData.id_card_issued_by}
+                        onChange={(e) => set({ id_card_issued_by: e.target.value })}
+                        className={inputCls}
+                        placeholder="ออกโดย"
+                      />
+                    </Field>
+                    <Field label="วันที่ออกบัตร">
+                      <input
+                        type="date"
+                        value={formData.id_card_issued_date}
+                        onChange={(e) => set({ id_card_issued_date: e.target.value })}
+                        className={inputCls}
+                        placeholder="วันที่ออกบัตร"
+                      />
+                    </Field>
+                    <Field label="บัตรหมดอายุ">
+                      <input
+                        type="date"
+                        value={formData.id_card_expiry_date}
+                        onChange={(e) => set({ id_card_expiry_date: e.target.value })}
+                        className={inputCls}
+                        placeholder="บัตรหมดอายุ"
+                      />
+                    </Field>
+                    <Field label="สัญชาติ">
+                      <select
+                        value={formData.nationality}
+                        onChange={(e) => set({ nationality: e.target.value })}
+                        className={inputCls}
+                      >
+                        <option value="">เลือกสัญชาติ</option>
+                        <option value="ไทย">ไทย</option>
+                        <option value="จีน">จีน</option>
+                        <option value="ลาว">ลาว</option>
+                        <option value="เขมร">เขมร</option>
+                        <option value="มาเลเซีย">มาเลเซีย</option>
+                        <option value="พม่า">พม่า</option>
 
-                       <Field htmlFor="cust_field_19" label="รหัสอาชีพ">
-                        <LookupField id="cust_field_19"
-                          label=""
-                          value={formData.occupation_code}
-                          placeholder="เลือกอาชีพ"
-                          onClick={() => setOccupationModalOpen(true)}
-                        />
+                      </select>
+                    </Field>
+
+                    <Field label="รหัสอาชีพ">
+                      <LookupField
+                        label=""
+                        value={formData.occupation_code}
+                        placeholder="เลือกอาชีพ"
+                        onClick={() => setOccupationModalOpen(true)}
+                      />
                     </Field>
                     <Field htmlFor="cust_field_20" label="ชื่ออาชีพ">
                       <input id="cust_field_20"
@@ -830,8 +663,8 @@ const CustomerPage = () => {
                         placeholder="ชื่ออาชีพ"
                       />
                     </Field>
-                     <Field htmlFor="cust_field_21" label="อายุ">
-                     <input id="cust_field_21"
+                    <Field label="อายุ">
+                      <input
                         type="number"
                         value={formData.age || ''}
                         onChange={(e) => set({ age: Number(e.target.value) })}
@@ -841,18 +674,18 @@ const CustomerPage = () => {
                         max={150}
                       />
                     </Field>
-                     <Field htmlFor="cust_field_22" label="ที่ทำงาน">
-                     <input id="cust_field_22"
+                    <Field label="ที่ทำงาน">
+                      <input
                         type="text"
                         value={formData.workplace}
                         onChange={(e) => set({ workplace: e.target.value })}
                         className={inputCls}
                         placeholder="ที่ทำงาน"
-                 
+
                       />
                     </Field>
-                    <Field htmlFor="cust_field_23" label="วงเงินสินเชื่อ">
-                     <input id="cust_field_23"
+                    <Field label="วงเงินสินเชื่อ">
+                      <input
                         type="number"
                         value={formData.credit_limit ? formData.credit_limit.toString() : ''}
                         onChange={(e) => set({ credit_limit: Number(e.target.value) })}
@@ -860,28 +693,28 @@ const CustomerPage = () => {
                         placeholder="0"
                       />
                     </Field>
-                     <Field htmlFor="cust_field_24" label="เลขที่สมาชิก">
-                     <input id="cust_field_24"
-                        type="text" 
+                    <Field label="เลขที่สมาชิก">
+                      <input
+                        type="text"
                         value={formData.membership_number}
                         onChange={(e) => set({ membership_number: e.target.value })}
                         className={inputCls}
                         placeholder="เลขที่สมาชิก"
-                 
+
                       />
                     </Field>
-                    <Field htmlFor="cust_field_25" label="เลขที่สมาชิก">
-                     <input id="cust_field_25"
-                        type="text" 
+                    <Field label="เลขที่สมาชิก">
+                      <input
+                        type="text"
                         value={formData.membership_number}
                         onChange={(e) => set({ membership_number: e.target.value })}
                         className={inputCls}
                         placeholder="เลขที่สมาชิก"
-                 
+
                       />
                     </Field>
-                       <Field htmlFor="cust_field_26" label="รายได้ต่อเดือน">
-                      <input id="cust_field_26"
+                    <Field label="รายได้ต่อเดือน">
+                      <input
                         type="number"
                         value={formData.monthly_income ? formData.monthly_income.toString() : ''}
                         onChange={(e) => set({ monthly_income: Number(e.target.value) })}
@@ -889,8 +722,8 @@ const CustomerPage = () => {
                         placeholder="รายได้ต่อเดือน"
                       />
                     </Field>
-                     <Field htmlFor="cust_field_27" label="รายได้พิเศษต่อปี">
-                      <input id="cust_field_27"
+                    <Field label="รายได้พิเศษต่อปี">
+                      <input
                         type="number"
                         value={formData.special_income ? formData.special_income.toString() : ''}
                         onChange={(e) => set({ special_income: Number(e.target.value) })}
@@ -898,8 +731,8 @@ const CustomerPage = () => {
                         placeholder="รายได้พิเศษต่อปี"
                       />
                     </Field>
-                    
-                    <Field htmlFor="cust_field_28" label="โทรศัพท์">
+
+                    <Field label="โทรศัพท์">
                       <div className="relative">
                         <TbPhone className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
                         <input id="cust_field_28"
@@ -920,13 +753,13 @@ const CustomerPage = () => {
                       >
                         <option value="customerNew">N : ลูกค้าใหม่</option>
                         <option value="customerOld">O : ลูกค้าเก่า</option>
-                        
+
                       </select>
                     </Field>
 
-                    
-                    <Field htmlFor="cust_field_30" label="จำนวนวันเครดิต">
-                      <input id="cust_field_30"
+
+                    <Field label="จำนวนวันเครดิต">
+                      <input
                         type="number"
                         value={formData.credit_term ? formData.credit_term.toString() : ''}
                         onChange={(e) => set({ credit_term: Number(e.target.value) })}
@@ -942,61 +775,61 @@ const CustomerPage = () => {
                         onChange={(e) => set({ branch_name: e.target.value })}
                         className={inputCls}
                         placeholder="ที่สาขา"
-                      /> 
+                      />
                     </Field>
 
-                      <Field htmlFor="cust_field_32" label="Fax">
-                      <input id="cust_field_32"
+                    <Field label="Fax">
+                      <input
                         type="text"
                         value={formData.fax}
                         onChange={(e) => set({ fax: e.target.value })}
                         className={inputCls}
                         placeholder="Fax"
-                      /> 
+                      />
                     </Field>
-                    
-                    <Field htmlFor="cust_field_33" label="ผู้ติดต่อ">
-                      <input id="cust_field_33"
+
+                    <Field label="ผู้ติดต่อ">
+                      <input
                         type="text"
                         value={formData.contact_person}
                         onChange={(e) => set({ contact_person: e.target.value })}
                         className={inputCls}
                         placeholder="ผู้ติดต่อ"
-                      /> 
+                      />
                     </Field>
 
-                        <Field htmlFor="cust_field_34" label="คะแนนสูงสุด">
-                      <input id="cust_field_34"
+                    <Field label="คะแนนสูงสุด">
+                      <input
                         type="number"
                         value={formData.max_points ? formData.max_points.toString() : ''}
                         onChange={(e) => set({ max_points: Number(e.target.value) })}
                         className={inputCls}
                         placeholder="คะแนนสูงสุด"
-                      /> 
+                      />
                     </Field>
 
-                       <Field htmlFor="cust_field_35" label="คะแนนที่สามารถอนุมัติ">
-                      <input id="cust_field_35"
+                    <Field label="คะแนนที่สามารถอนุมัติ">
+                      <input
                         type="number"
                         value={formData.approved_points ? formData.approved_points.toString() : ''}
                         onChange={(e) => set({ approved_points: Number(e.target.value) })}
                         className={inputCls}
                         placeholder="คะแนนที่สามารถอนุมัติ"
-                      /> 
+                      />
                     </Field>
 
-                     <Field htmlFor="cust_field_36" label="คะแนนที่ได้">
-                      <input id="cust_field_36"
+                    <Field label="คะแนนที่ได้">
+                      <input
                         type="number"
                         value={formData.points_earned ? formData.points_earned.toString() : ''}
                         onChange={(e) => set({ points_earned: Number(e.target.value) })}
                         className={inputCls}
                         placeholder="คะแนนที่ได้"
-                      /> 
+                      />
                     </Field>
 
- 
-                    <Field htmlFor="cust_field_37" label="หมายเหตุ">
+
+                    <Field label="หมายเหตุ">
                       <textarea
                         value={formData.remark}
                         onChange={(e) => set({ remark: e.target.value })}
@@ -1018,8 +851,8 @@ const CustomerPage = () => {
                 defaultOpen
               >
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
-                 
-                
+
+
                   <Field label="ลำดับที่อยู่">
                     <input id="cust_field_37"
                       type="number"
@@ -1039,8 +872,8 @@ const CustomerPage = () => {
                       placeholder="123/45"
                     />
                   </Field>
-                   <Field htmlFor="cust_field_39" label="ซอย">
-                    <input id="cust_field_39"
+                  <Field label="ซอย">
+                    <input
                       type="text"
                       value={formData.soi}
                       onChange={(e) => set({ soi: e.target.value })}
@@ -1048,8 +881,8 @@ const CustomerPage = () => {
                       placeholder="ซอย"
                     />
                   </Field>
-                   <Field htmlFor="cust_field_40" label="ถนน">
-                    <input id="cust_field_40"
+                  <Field label="ถนน">
+                    <input
                       type="text"
                       value={formData.road}
                       onChange={(e) => set({ road: e.target.value })}
@@ -1057,9 +890,9 @@ const CustomerPage = () => {
                       placeholder="ถนน"
                     />
                   </Field>
-                  
-                  <Field htmlFor="cust_field_41" label="หมู่บ้าน">
-                    <input id="cust_field_41"
+
+                  <Field label="หมู่บ้าน">
+                    <input
                       type="text"
                       value={formData.village}
                       onChange={(e) => set({ village: e.target.value })}
@@ -1067,17 +900,17 @@ const CustomerPage = () => {
                       placeholder="ชื่อหมู่บ้าน/อาคาร"
                     />
                   </Field>
-          
-                  <Field htmlFor="cust_field_42" label="รหัสตำบล">
-                    <LookupField id="cust_field_42"
+
+                  <Field label="รหัสตำบล">
+                    <LookupField
                       label=""
                       value={formData.subdistrict_code}
                       placeholder="เลือกตำบล"
                       onClick={() => setSubdistrictModalOpen(true)}
                     />
                   </Field>
-                   <Field htmlFor="cust_field_43" label="ชื่อตำบล">
-                    <input id="cust_field_43"
+                  <Field label="ชื่อตำบล">
+                    <input
                       type="text"
                       value={formData.subdistrict}
                       onChange={(e) => set({ subdistrict: e.target.value })}
@@ -1085,8 +918,8 @@ const CustomerPage = () => {
                       placeholder="ชื่อตำบล"
                     />
                   </Field>
-                     <Field htmlFor="cust_field_44" label="รหัสอำเภอ">
-                    <LookupField id="cust_field_44"
+                  <Field label="รหัสอำเภอ">
+                    <LookupField
                       label=""
                       value={formData.district_code}
                       placeholder="เลือกอำเภอ"
@@ -1102,8 +935,8 @@ const CustomerPage = () => {
                       placeholder="ชื่ออำเภอ"
                     />
                   </Field>
-                      <Field htmlFor="cust_field_46" label="รหัสจังหวัด">
-                    <LookupField id="cust_field_46"
+                  <Field label="รหัสจังหวัด">
+                    <LookupField
                       label=""
                       value={formData.province_code}
                       placeholder="เลือกจังหวัด"
@@ -1119,9 +952,9 @@ const CustomerPage = () => {
                       placeholder="ชื่อจังหวัด"
                     />
                   </Field>
-                  
-                  <Field htmlFor="cust_field_48" label="รหัสไปรษณีย์">
-                    <input id="cust_field_48"
+
+                  <Field label="รหัสไปรษณีย์">
+                    <input
                       type="text"
                       value={formData.postal_code}
                       onChange={(e) => set({ postal_code: e.target.value.replace(/\D/g, '').slice(0, 5) })}
@@ -1140,8 +973,8 @@ const CustomerPage = () => {
                       maxLength={10}
                     />
                   </Field>
-                   <Field htmlFor="cust_field_50" label="Fax">
-                    <input id="cust_field_50"
+                  <Field label="Fax">
+                    <input
                       type="text"
                       value={formData.fax}
                       onChange={(e) => set({ fax: e.target.value })}
@@ -1149,18 +982,18 @@ const CustomerPage = () => {
                       placeholder="Fax"
                     />
                   </Field>
-                       <Field htmlFor="cust_field_51" label="หมายเหตุ">
+                  <Field label="หมายเหตุ">
                     <textarea
                       value={formData.address_remark}
                       onChange={(e) => set({ address_remark: e.target.value })}
                       className={`${inputCls} resize-none h-20`}
                       placeholder="หมายเหตุเพิ่มเติมเกี่ยวกับที่อยู่ เช่น จุดสังเกต หรือข้อมูลสำคัญอื่น ๆ"
                     />
-                    
+
                   </Field>
-                  
+
                 </div>
-                
+
               </CollapsibleSection>
             )}
 
@@ -1195,8 +1028,8 @@ const CustomerPage = () => {
                       />
                     </Field>
 
-                      <Field htmlFor="cust_field_53" label="ระดับการศึกษา">
-                      <select id="cust_field_53"
+                    <Field label="ระดับการศึกษา">
+                      <select
                         value={formData.education_level}
                         onChange={(e) => set({ education_level: e.target.value })}
                         className={inputCls}
@@ -1204,8 +1037,8 @@ const CustomerPage = () => {
                         <option value="">เลือกระดับการศึกษา</option>
                         <option value="ประถมศึกษา">ประถมศึกษา</option>
                         <option value="มัธยมศึกษา">มัธยมศึกษา</option>
-                         <option value="ปวช.">ปวช.</option>
-                         <option value="ปวส.">ปวส.</option>
+                        <option value="ปวช.">ปวช.</option>
+                        <option value="ปวส.">ปวส.</option>
                         <option value="ปริญญาตรี">ปริญญาตรี</option>
                         <option value="ปริญญาโท">ปริญญาโท</option>
                         <option value="ปริญญาเอก">ปริญญาเอก</option>
@@ -1215,8 +1048,8 @@ const CustomerPage = () => {
                     <Field htmlFor="cust_field_54" label="จำนวนบุตร">
                       <input id="cust_field_54"
                         type="number"
-                        value={formData.number_of_children || ''}
-// @ts-expect-error                         onChange={(e) => set({ number_of_children: e.target.value })}
+                        value={formData.number_of_children || 0}
+                        onChange={(e) => set({ number_of_children: Number(e.target.value) || 0 })}
                         className={inputCls}
                         placeholder="0"
                         min={0}
@@ -1233,8 +1066,8 @@ const CustomerPage = () => {
                       />
                     </Field>
 
-                      <Field htmlFor="cust_field_56" label="อีเมล์2">
-                      <input id="cust_field_56"
+                    <Field label="อีเมล์2">
+                      <input
                         type="email"
                         value={formData.email2 || ''}
                         onChange={(e) => set({ email2: e.target.value })}
@@ -1253,18 +1086,18 @@ const CustomerPage = () => {
                       />
                     </Field>
 
-                         <Field htmlFor="cust_field_58" label="รายได้/ครอบครัว">
-                      <input id="cust_field_58"
+                    <Field label="รายได้/ครอบครัว">
+                      <input
                         type="number"
                         value={formData.family_income ? formData.family_income.toString() : ''}
                         onChange={(e) => set({ family_income: Number(e.target.value) })}
                         className={inputCls}
-                        placeholder="รายได้ต่อครอบครัว" 
+                        placeholder="รายได้ต่อครอบครัว"
                       /><span className="text-[10px] text-gray-400 mt-1">บาท</span>
                     </Field>
 
-                        <Field htmlFor="cust_field_59" label="รหัสที่อยู่อาศัย">
-                      <LookupField id="cust_field_59"
+                    <Field label="รหัสที่อยู่อาศัย">
+                      <LookupField
                         label=""
                         value={formData.residence_code}
                         placeholder="เลือกที่อยู่อาศัย"
@@ -1272,8 +1105,8 @@ const CustomerPage = () => {
                       />
                     </Field>
 
-                        <Field htmlFor="cust_field_60" label="ชื่อที่อยู่อาศัย">
-                      <input id="cust_field_60"
+                    <Field label="ชื่อที่อยู่อาศัย">
+                      <input
                         type="text"
                         value={formData.residence_name}
                         onChange={(e) => set({ residence_name: e.target.value })}
@@ -1282,8 +1115,8 @@ const CustomerPage = () => {
                       />
                     </Field>
 
-                         <Field htmlFor="cust_field_61" label="ชื่อสถานที่ทำงาน">
-                      <input id="cust_field_61"
+                    <Field label="ชื่อสถานที่ทำงาน">
+                      <input
                         type="text"
                         value={formData.workplace}
                         onChange={(e) => set({ workplace: e.target.value })}
@@ -1291,8 +1124,8 @@ const CustomerPage = () => {
                         placeholder="ชื่อสถานที่ทำงาน"
                       />
                     </Field>
-                         <Field htmlFor="cust_field_62" label="ตำแหน่งงาน">
-                      <input id="cust_field_62"
+                    <Field label="ตำแหน่งงาน">
+                      <input
                         type="text"
                         value={formData.job_position}
                         onChange={(e) => set({ job_position: e.target.value })}
@@ -1309,9 +1142,9 @@ const CustomerPage = () => {
                   icon={<TbCalendar className="w-4 h-4" />}
                   defaultOpen={false}
                 >
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">     
-                    <Field htmlFor="cust_field_63" label="วันเกิดคู่สมรส">
-                      <input id="cust_field_63"
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
+                    <Field label="วันเกิดคู่สมรส">
+                      <input
                         type="date"
                         value={formData.spouse_birth_date}
                         onChange={(e) => set({ spouse_birth_date: e.target.value })}
@@ -1328,8 +1161,8 @@ const CustomerPage = () => {
                         placeholder="วันเกิดบุตรคนที่ 1"
                       />
                     </Field>
-                       <Field htmlFor="cust_field_65" label="วันเกิดบุตรคนที่ 2">
-                      <input id="cust_field_65"
+                    <Field label="วันเกิดบุตรคนที่ 2">
+                      <input
                         type="date"
                         value={formData.child2_birth_date}
                         onChange={(e) => set({ child2_birth_date: e.target.value })}
@@ -1337,44 +1170,44 @@ const CustomerPage = () => {
                         placeholder="วันเกิดบุตรคนที่ 2"
                       />
                     </Field>
-                          <Field htmlFor="cust_field_66" label="วันเกิดบุตรคนที่ 3">
-                      <input id="cust_field_66"
+                    <Field label="วันเกิดบุตรคนที่ 3">
+                      <input
                         type="date"
                         value={formData.child3_birth_date}
                         onChange={(e) => set({ child3_birth_date: e.target.value })}
                         className={inputCls}
                         placeholder="วันเกิดบุตรคนที่ 3"
-                      />  
-                      </Field>
-                    <Field htmlFor="cust_field_67" label="วันเกิดบุตรคนที่ 4">
-                      <input id="cust_field_67"
+                      />
+                    </Field>
+                    <Field label="วันเกิดบุตรคนที่ 4">
+                      <input
                         type="date"
                         value={formData.child4_birth_date}
                         onChange={(e) => set({ child4_birth_date: e.target.value })}
                         className={inputCls}
                         placeholder="วันเกิดบุตรคนที่ 4"
-                      />  
-                      </Field>
+                      />
+                    </Field>
                   </div>
                 </CollapsibleSection>
 
-                 <CollapsibleSection
+                <CollapsibleSection
                   title="รายลเอียดคู่สมรส"
                   subtitle="ข้อมูลเกี่ยวกับคู่สมรส"
                   icon={<TbCalendar className="w-4 h-4" />}
                   defaultOpen={false}
                 >
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">    
-                     <Field htmlFor="cust_field_68" label="คำนำหน้า">
-                      <LookupField id="cust_field_68"
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
+                    <Field label="คำนำหน้า">
+                      <LookupField
                         label=""
                         value={formData.spouse_prefix}
                         placeholder="เลือกคำนำหน้าคู่สมรส"
                         onClick={() => setSpousePrefixModalOpen(true)}
                       />
-                    </Field> 
-                    <Field htmlFor="cust_field_69" label="ชื่อคู่สมรส">
-                      <input id="cust_field_69"
+                    </Field>
+                    <Field label="ชื่อคู่สมรส">
+                      <input
                         type="text"
                         value={formData.spouse_name}
                         onChange={(e) => set({ spouse_name: e.target.value })}
@@ -1382,8 +1215,8 @@ const CustomerPage = () => {
                         placeholder="ชื่อคู่สมรส"
                       />
                     </Field>
-                       <Field htmlFor="cust_field_70" label="นามสกุลคู่สมรส">
-                      <input id="cust_field_70"
+                    <Field label="นามสกุลคู่สมรส">
+                      <input
                         type="text"
                         value={formData.spouse_last_name}
                         onChange={(e) => set({ spouse_last_name: e.target.value })}
@@ -1391,8 +1224,8 @@ const CustomerPage = () => {
                         placeholder="นามสกุลคู่สมรส"
                       />
                     </Field>
-                      <Field htmlFor="cust_field_71" label="เลขที่บัตรประชาชน">
-                      <input id="cust_field_71"
+                    <Field label="เลขที่บัตรประชาชน">
+                      <input
                         type="text"
                         value={formData.spouse_id_card}
                         onChange={(e) => set({ spouse_id_card: e.target.value.replace(/\D/g, '').slice(0, 13) })}
@@ -1404,63 +1237,63 @@ const CustomerPage = () => {
                   </div>
                 </CollapsibleSection>
 
-                 <CollapsibleSection
+                <CollapsibleSection
                   title="ข้อมูลที่คาดว่าจะซื้อ"
                   subtitle="ข้อมูลเกี่ยวกับสินค้าที่ลูกค้าคาดว่าจะซื้อ เช่น ประเภทสินค้า หรือช่วงราคาที่สนใจ"
                   icon={<TbShoppingCart className="w-4 h-4" />}
                   defaultOpen={false}
                 >
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">    
-                     <Field htmlFor="cust_field_72" label="ยี่ห้อรถ">
-                      <LookupField id="cust_field_72"
+                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
+                    <Field label="ยี่ห้อรถ">
+                      <LookupField
                         label=""
                         value={formData.interested_car_brand}
                         placeholder="เลือกยี่ห้อรถที่สนใจ"
                         onClick={() => setInterestedCarBrandModalOpen(true)}
                       />
-                    </Field> 
-                    <Field htmlFor="cust_field_73" label="รุ่นรถ">
-                      <LookupField id="cust_field_73"
+                    </Field>
+                    <Field label="รุ่นรถ">
+                      <LookupField
                         label=""
                         value={formData.interested_car_model}
                         placeholder="เลือกรุ่นรถที่สนใจ"
                         onClick={() => setInterestedCarModelModalOpen(true)}
                       />
                     </Field>
-                       <Field htmlFor="cust_field_74" label="แบบรถ">
-                      <LookupField id="cust_field_74"
+                    <Field label="แบบรถ">
+                      <LookupField
                         label=""
                         value={formData.interested_car_variant}
                         placeholder="เลือกแบบรถที่สนใจ"
                         onClick={() => setInterestedCarVariantModalOpen(true)}
                       />
                     </Field>
-                              <Field htmlFor="cust_field_75" label="สีภายนอก">
-                      <LookupField id="cust_field_75"
+                    <Field label="สีภายนอก">
+                      <LookupField
                         label=""
                         value={formData.interested_car_color}
                         placeholder="เลือกสีภายนอกที่สนใจ"
                         onClick={() => setInterestedCarColorModalOpen(true)}
                       />
                     </Field>
-                             <Field htmlFor="cust_field_76" label="สีภายใน">
-                      <LookupField id="cust_field_76"
+                    <Field label="สีภายใน">
+                      <LookupField
                         label=""
                         value={formData.interested_car_interior_color}
                         placeholder="เลือกสีภายในที่สนใจ"
                         onClick={() => setInterestedCarInteriorColorModalOpen(true)}
                       />
                     </Field>
-                      <Field htmlFor="cust_field_77" label="สีหลังคา">
-                      <LookupField id="cust_field_77"
+                    <Field label="สีหลังคา">
+                      <LookupField
                         label=""
                         value={formData.interested_car_roof_color}
                         placeholder="เลือกสีหลังคาที่สนใจ"
                         onClick={() => setInterestedCarRoofColorModalOpen(true)}
                       />
                     </Field>
-                     <Field htmlFor="cust_field_78" label="วันที่จอง">
-                      <input id="cust_field_78"
+                    <Field label="วันที่จอง">
+                      <input
                         type="date"
                         value={formData.interested_car_booking_date}
                         onChange={(e) => set({ interested_car_booking_date: e.target.value })}
@@ -1468,8 +1301,8 @@ const CustomerPage = () => {
                         placeholder="วันที่คาดว่าจะจอง"
                       />
                     </Field>
-                      <Field htmlFor="cust_field_79" label="วันที่ซื้อ">
-                      <input id="cust_field_79"
+                    <Field label="วันที่ซื้อ">
+                      <input
                         type="date"
                         value={formData.interested_car_purchase_date}
                         onChange={(e) => set({ interested_car_purchase_date: e.target.value })}
@@ -1477,15 +1310,15 @@ const CustomerPage = () => {
                         placeholder="วันที่คาดว่าจะซื้อ"
                       />
                     </Field>
-                      <Field label="Accessories">
+                    <Field label="Accessories">
                       <textarea
                         value={formData.interested_car_accessories}
                         onChange={(e) => set({ interested_car_accessories: e.target.value })}
                         className={`${inputCls} resize-none h-20`}
-                         
+
                       />
                     </Field>
-                     <Field label="Remark">
+                    <Field label="Remark">
                       <textarea
                         value={formData.interested_car_remark}
                         onChange={(e) => set({ interested_car_remark: e.target.value })}
@@ -1499,7 +1332,7 @@ const CustomerPage = () => {
 
           </div>
 
-          
+
 
           {/* Bottom Action Bar */}
           <div className="bg-gray-100 px-6 py-4 border-t border-gray-200 flex flex-wrap gap-2 justify-between shrink-0">
@@ -1571,7 +1404,7 @@ const CustomerPage = () => {
             </div>
           </div>
         </div>
-      </Modal>
+      </CustomerModal>
 
       {/* Lookup Modals */}
       <LookupModal

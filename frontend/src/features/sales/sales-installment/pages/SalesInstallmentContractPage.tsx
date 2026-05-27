@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  FaPlus, FaTrash, FaPencil, FaCircleCheck,   
+  FaPlus, FaTrash, FaPencil, FaCircleCheck,
 } from 'react-icons/fa6';
 
 import {
@@ -9,21 +9,19 @@ import {
   TbFile,
   TbFile3D,
   TbReportMoney,
-  
-  
 } from 'react-icons/tb';
 import { MdOutlinePostAdd } from 'react-icons/md';
 import Swal from 'sweetalert2';
 
 import { useSalesInstallmentContract } from '../hook/useSalesInstallmentContract';
 import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import {  SearchBar } from '../../../stock/components';
+import { SearchBar } from '../../../stock/components';
 import { LookupModal, LookupField, ScrollToTop } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
-import { DashboardMainTable, StatusBadge, FeatureCard, SummaryCard,  SectionTitle,  } from '@/components/data-display';
+import { DashboardMainTable, StatusBadge, FeatureCard, SummaryCard, SectionTitle } from '@/components/data-display';
 import { FormField as Field } from '@/components';
-import {  LineTabs } from '@/components/navigation';
+import { LineTabs } from '@/components/navigation';
 import StickyFormHeader from '@/components/layout/StickyFormHeader';
 
 import { CollapsibleSection, inputCls, readOnlyCls } from '../../components/SalesUI';
@@ -217,7 +215,6 @@ const SalesInstallmentContractPage = () => {
   const [viewMode, setViewMode] = useState<ViewMode>('dashboard');
   const [activeTab, setActiveTab] = useState<ActiveTab>('customer');
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [selectedId, setSelectedId] = useState<number | null>(null);
   const [formData, setFormData] = useState<SalesInstallmentContractFormData>({ ...emptyForm });
   const [newAcc, setNewAcc] = useState<Omit<SalesAccessoryItem, 'id'>>({ ...emptyAccessory });
   const [selectedG, setSelectedG] = useState<number | null>(null);
@@ -323,30 +320,12 @@ const SalesInstallmentContractPage = () => {
     Swal.fire({ title, text, icon });
 
   // ── Open New / Edit ───────────────────────────────────────────────────────────
-  const openNew = (isQuick = false) => {
-    const doNew = () => {
-      resetForm();
-      setActiveTab('customer');
-      setViewMode('contract_form');
-    };
-    if (isQuick) { doNew(); return; }
-    Swal.fire({
-      title: 'เริ่มรายการใหม่?',
-      text: 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonText: 'ยืนยัน',
-      cancelButtonText: 'ยกเลิก',
-    }).then((r) => { if (r.isConfirmed) doNew(); });
-  };
-
   const openEdit = (id: number) => {
     const item = items.find((i) => i.id === id);
     if (!item) return;
     setEditingId(id);
     const { id: _id, status, grand_total, ...rest } = item;
     setFormData(rest);
-    setSelectedId(id);
     setActiveTab('customer');
     setViewMode('contract_form');
   };
@@ -395,13 +374,6 @@ const SalesInstallmentContractPage = () => {
   };
 
   // ── Inquiry Row Helpers ───────────────────────────────────────────────────────
-  const inquiryRows = filteredItems.map((item) => ({
-    ...item,
-    contract_date_display: formatDate(item.contract_date),
-    full_name: `${item.prefix}${item.first_name} ${item.last_name}`,
-    vehicle_display: `${item.brand} ${item.model}`,
-  }));
-
   // ── Lookup Data ───────────────────────────────────────────────────────────────
   const customerLookupData = Array.from(
     new Map(
@@ -767,7 +739,7 @@ const SalesInstallmentContractPage = () => {
                           <input type="text" value={formData.salesperson_name} onChange={(e) => set({ salesperson_name: e.target.value })} className={inputCls} placeholder="ชื่อพนักงานขาย" />
                         </Field>
                         <Field label="รหัสกิจกรรมการขาย">
-                          <LookupField label="" value={formData.sales_activity_code} placeholder="เลือกกิจกรรมการขาย" onClick={() => {}} />
+                          <LookupField label="" value={formData.sales_activity_code} placeholder="เลือกกิจกรรมการขาย" onClick={() => { }} />
                         </Field>
                         <Field label="ชื่อกิจกรรมการขาย">
                           <input type="text" value={formData.sales_activity_name} onChange={(e) => set({ sales_activity_name: e.target.value })} className={inputCls} placeholder="ชื่อกิจกรรมการขาย" />
@@ -1203,9 +1175,9 @@ const SalesInstallmentContractPage = () => {
       <LookupModal
         open={branchModalOpen} title="เลือกสาขา"
         columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }]}
-        data={activeBranches.map((b: any) => ({ id: b.id, branch_code: b.branch_code ?? `BR-${b.id}`, branch_name: b.branch_name }))}
+        data={activeBranches.map((b: any) => ({ branch_id: b.branch_id, branch_code: b.branch_code ?? `BR-${b.branch_id}`, branch_name: b.branch_name }))}
         onClose={() => setBranchModalOpen(false)}
-        onSelect={(row) => { set({ branch_id: Number(row.id ?? 0) }); setBranchModalOpen(false); }}
+        onSelect={(row) => { set({ branch_id: Number(row.branch_id ?? 0) }); setBranchModalOpen(false); }}
       />
       <LookupModal
         open={customerModalOpen} title="เลือกลูกค้า"

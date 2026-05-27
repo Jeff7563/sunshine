@@ -1,10 +1,10 @@
-// Main data table showing cost and income side-by-side
+// ไฟล์: datatable.tsx
+// คำอธิบาย: คอมโพเนนต์ตารางข้อมูลหลัก จัดวางตารางต้นทุนและรายได้เคียงกัน
+// - ห่อ `CostTable` และ `IncomeTable` เพื่อแสดงมุมมอง P&L แบบคู่
 
-import { MrrData } from './mrr_types';
+import { MrrData, RowDef } from './mrr_types.ts';
 import { CostTable } from './costtable';
 import { IncomeTable } from './incometable';
-
-type RowDef = { label: string; field: keyof MrrData; readOnly?: boolean } | null;
 
 interface DataTableProps {
   data: MrrData;

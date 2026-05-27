@@ -1,3 +1,6 @@
+// หน้านี้แสดงรายงานการรับจองรถ
+// นำเข้า LookupModal, PageHeader, ScrollToTop, DashboardMainTable จาก @/components
+
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { LookupInput, SidebarToggle } from '../../../components';
 import { useNavigate } from 'react-router-dom';

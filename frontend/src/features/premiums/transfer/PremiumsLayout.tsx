@@ -23,6 +23,7 @@ import {
 import type { IconType } from 'react-icons';
 import WarehouseStatusPage from '../gift-spare/warehouse-status/WarehouseStatusPage';
 import InTransitItemsPage from './in-transit/InTransitItemsPage';
+import ProductManagementPage from '@/features/premiums/product-management/pages/ProductManagementPage';
 import { SummaryCard } from '@/features/stock/components';
 import { FeatureCard, PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 import { TbSum, TbActivity, TbAlertTriangle } from 'react-icons/tb';
@@ -120,6 +121,10 @@ const PremiumsLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
 
+  // อ่าน query string เพื่อรองรับการแสดงมุมมองพิเศษ เช่น ?view=management
+  const query = new URLSearchParams(location.search);
+  const viewMode = query.get('view') || '';
+
   const isMenuActive = (item: NavMenuItem) => {
     if (item.path && location.pathname === item.path) return true;
     return item.children?.some((child) => location.pathname === child.path) ?? false;
@@ -170,7 +175,12 @@ const PremiumsLayout = () => {
 
       <div className="min-w-0">
         {/* ตรวจสอบว่าเป็นหน้าหลักของหมวดหมู่หรือไม่ (Category Landing View) */}
-        {activeItem && activeItem.children && (location.pathname === activeItem.path || location.pathname === '/premiums') ? (
+        {viewMode === 'management' ? (
+          // โหมดจัดการสินค้าแบบเต็มหน้าจอ (ใช้ ?view=management)
+          <div className="p-6">
+            <ProductManagementPage onBack={() => navigate('/premiums')} />
+          </div>
+        ) : activeItem && activeItem.children && (location.pathname === activeItem.path || location.pathname === '/premiums') ? (
           <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
             {/* Header Section (Icon, Title, Breadcrumbs) */}
             <div className="flex items-center gap-4 px-4">
