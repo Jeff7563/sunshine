@@ -4,6 +4,7 @@ import { useModule } from '../../../hooks';
 import { normalizeRoleCodes } from '@/regionAPI/auth/roleCodes';
 import { useAuth } from '../hooks/useAuth';
 import AuthLoadingScreen from './AuthLoadingScreen';
+import { isAuthBypassEnabled } from '../authBypass';
 
 interface ProtectedModuleRouteProps {
   children: ReactNode;
@@ -22,6 +23,10 @@ const normalizePath = (path: string): string => {
  * ถ้าไม่มีสิทธิ์เข้าถึงโมดูลนี้ จะแสดงหน้า 403
  */
 export const ProtectedModuleRoute = ({ children }: ProtectedModuleRouteProps) => {
+  if (isAuthBypassEnabled()) {
+    return <>{children}</>;
+  }
+
   const { modules, loading, error } = useModule();
   const { logout, roleCodes } = useAuth();
   const location = useLocation();

@@ -3,6 +3,7 @@ import type { Account, LoginCredentials, UserModule } from '@/regionAPI/auth/typ
 import { authRegionAPI } from '@/regionAPI/auth';
 import { hasAdminRole } from '@/regionAPI/auth/roleCodes';
 import { setAuthTokenResolver } from '@/regionAPI/shared';
+import { getBypassAccount, isAuthBypassEnabled } from '../authBypass';
 
 type PermissionAction = keyof UserModule['permissions'];
 
@@ -37,6 +38,7 @@ const isExpectedUnauthenticatedError = (error: unknown): boolean => {
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
+  const bypassAuth = isAuthBypassEnabled();
   const [token, setToken] = useState<string | null>(null);
   const [account, setAccount] = useState<Account | null>(null);
   const [modules, setModules] = useState<UserModule[]>([]);
@@ -79,6 +81,17 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     let isMounted = true;
 
     const loadAccount = async () => {
+      if (bypassAuth) {
+        if (!isMounted) return;
+        const bypassAccount = getBypassAccount();
+        setToken(null);
+        setAccount(bypassAccount);
+        setModules([]);
+        setRoleCodes(bypassAccount.role_codes || []);
+        setLoading(false);
+        return;
+      }
+
       setLoading(true);
 
       try {
@@ -117,10 +130,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, [token]);
 
   const login = async (credentials: LoginCredentials) => {
+    if (bypassAuth) {
+      const bypassAccount = getBypassAccount();
+      setToken(null);
+      setAccount(bypassAccount);
+      setModules([]);
+      setRoleCodes(bypassAccount.role_codes || []);
+      return { success: true };
+    }
+
     try {
       const result = await authRegionAPI.login(credentials);
-      const { token, account, modules, roleCodes } = result;
-      setToken(token);
+      const { account, modules, roleCodes } = result;
+      setToken(null);
       setAccount(account);
       setModules(modules || []);
       setRoleCodes(roleCodes || []);
@@ -134,6 +156,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const logout = async () => {
+    if (bypassAuth) {
+      clearAuthState();
+      return;
+    }
+
     try {
       await authRegionAPI.logout();
     } catch {
@@ -143,6 +170,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const refreshUser = async () => {
+    if (bypassAuth) {
+      return;
+    }
+
     try {
       const [account, session] = await Promise.all([
         authRegionAPI.getProfile(),
@@ -157,6 +188,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const hasPermission = (modulePath: string, action: PermissionAction = 'view'): boolean => {
+    if (bypassAuth) {
+      return true;
+    }
+
     if (modules.length === 0) {
       return false;
     }
@@ -168,6 +203,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const isAdmin = (): boolean => {
+    if (bypassAuth) {
+      return true;
+    }
+
     return hasAdminRole(roleCodes);
   };
 
@@ -176,7 +215,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     token,
     modules,
     roleCodes,
-    isAuthenticated: !!account?.acc_id,
+    isAuthenticated: bypassAuth ? true : !!account?.acc_id,
     loading,
     login,
     logout,

@@ -29,8 +29,7 @@ export default defineConfig(({ mode }) => {
         },
         '/api': {
           target: backendURL,
-          changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/api/, '')
+          changeOrigin: true
         },
         '/intra-api': {
           target: intraBaseURL,
