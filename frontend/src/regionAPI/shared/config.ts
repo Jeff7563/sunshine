@@ -7,7 +7,15 @@ export const setAuthTokenResolver = (resolver: AuthTokenResolver | null): void =
 };
 
 const resolveBackendURL = (): string => {
+  const isDev = Boolean((import.meta as { env?: { DEV?: boolean } }).env?.DEV);
   const envURL = (import.meta as { env?: { VITE_BACKEND_URL?: string } }).env?.VITE_BACKEND_URL;
+
+  // In dev, call same-origin /api and let Vite proxy forward requests.
+  // This preserves auth cookies for browser requests.
+  if (isDev) {
+    return '';
+  }
+
   if (!envURL) {
     throw new Error('Missing VITE_BACKEND_URL in frontend .env');
   }
