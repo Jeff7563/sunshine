@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, useMemo } from 'react';
+import { LookupInput, SidebarToggle } from '../../../components';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from "@/features/stock/utils/excelUtils";
 import { FaArrowLeft } from 'react-icons/fa6';
@@ -8,8 +9,7 @@ import {
 } from 'react-icons/tb';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
-import { LookupModal  } from '@/components';
-import { PageHeader, ScrollToTop  } from '@/components';
+import { LookupModal, PageHeader, ScrollToTop } from '@/components';
 import { DashboardMainTable } from '@/components/data-display';
 import { usePagination } from '@/features/stock/hooks/usePagination';
 
@@ -56,7 +56,7 @@ const CheckOrderReportRow = () => {
   const { items: branches } = useSetupBranch();
   const { brands, models, colors } = useMotorcycleCategories();
   // const auth = useAuth();
-  // const account = auth?.account as Account | null;
+  // const account = auth?.account as Account | undefined;
   // const userName = account ? `${account.acc_fname} ${account.acc_lname}` : '??????????';
 
   // --- Filter state ----------------------------------------------------------
@@ -131,76 +131,15 @@ const CheckOrderReportRow = () => {
     'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
   const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
 
-  // --- Sub-components --------------------------------------------------------
-  const LookupInput = ({
-    label, value, onClick,
-  }: { label: string; value: string; onClick: () => void }) => (
-    <div className="flex flex-col group/field">
-      <label className={labelCls}>{label}</label>
-      <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
-        <input
-          readOnly
-          value={value}
-          placeholder="-- ??????? --"
-          onClick={onClick}
-          className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent"
-        />
-        <button
-          onClick={onClick}
-          className="px-4 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-colors"
-        >
-          <TbFolder size={20} />
-        </button>
-      </div>
-    </div>
-  );
-
   // --- Sidebar option groups -------------------------------------------------
   const printerOptions: { val: PrinterType; label: string }[] = [
     { val: 'laser', label: 'Laser Print' },
     { val: 'dot_matrix', label: 'Dot Matrix' },
   ];
 
-  /* 
-  const sortOptions: { val: SortType; label: string }[] = [
-    { val: 'booking_no', label: '?????????????' },
-    { val: 'model_color', label: '???????????? ??? ??' },
-  ];
-  */
+  
 
-  /* 
-  const bookingSourceOptions: { val: BookingSource; label: string; icon: any }[] = [
-    { val: 'all', label: '???????', icon: TbChartBar },
-    { val: 'ipad', label: 'IPAD', icon: TbDeviceIpad },
-    { val: 'general', label: '??????', icon: TbDeviceDesktop },
-  ];
-  */
-
-  // --- Sidebar toggle button renderer ---------------------------------------
-  const SidebarToggle = <T extends string>({
-    value, options, onChange,
-  }: {
-    value: T;
-    options: { val: T; label: string; icon?: any }[];
-    onChange: (v: T) => void;
-  }) => (
-    <div className="grid grid-cols-1 gap-2">
-      {options.map(({ val, label, icon: Icon }) => (
-        <button
-          key={val}
-          onClick={() => onChange(val)}
-          className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${value === val
-              ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
-              : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
-            }`}
-        >
-          {value === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
-          {Icon && <Icon size={16} />}
-          {label}
-        </button>
-      ))}
-    </div>
-  );
+  
 
   // --- Render ----------------------------------------------------------------
   return (
@@ -234,9 +173,9 @@ const CheckOrderReportRow = () => {
             <TbDownload size={18} className="text-gray-400" /> Export Excel
           </button>
 
-          {/* Print � screen version triggers window.print(); for paper use printType */}
+          {/* Print � screen version triggers globalThis.print(); for paper use printType */}
           <button
-            onClick={() => window.print()}
+            onClick={() => globalThis.print()}
             className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all shadow-sm"
           >
             <TbPrinter size={18} className="text-gray-400" /> Print
@@ -263,130 +202,14 @@ const CheckOrderReportRow = () => {
           <div className="grid grid-cols-2 gap-5">
 
             {/* Row 1 � Branch & Sales code */}
-            <LookupInput
-              label="????????"
-              value={filters.branch_id}
-              onClick={() => setModal('branch', true)}
-            />
-            <div className="space-y-2 flex flex-col group/field">
-              <label className={labelCls}>??????????????</label>
-              <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
-                <input
-                  type="text"
-                  value={filters.sales_code}
-                  placeholder="-- ??????? --"
-                  onChange={(e) => setFilters((p) => ({ ...p, sales_code: e.target.value }))}
-                  className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none bg-transparent"
-                />
-                <button
-                  onClick={() => setModal('sales', true)}
-                  className="px-4 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-colors"
-                >
-                  <TbFolder size={20} />
-                </button>
-              </div>
-            </div>
-
-            {/* Row 2 � Date range */}
-            <div className="space-y-2">
-              <label className={labelCls}>????????? (???)</label>
-              <input
-                type="date"
-                value={filters.date_from}
-                onChange={(e) => setFilters((p) => ({ ...p, date_from: e.target.value }))}
-                className={inputCls}
-              />
-            </div>
-            <div className="space-y-2">
-              <label className={labelCls}>????????????</label>
-              <input
-                type="date"
-                value={filters.date_to}
-                onChange={(e) => setFilters((p) => ({ ...p, date_to: e.target.value }))}
-                className={inputCls}
-              />
-            </div>
-
-            <LookupInput
-
-              label="?????????????"
-              value={filters.payment_type_name}
-              onClick={() => setModal('payment_type', true)}
-            />
-
-            <LookupInput
-              label="?????????????"
-              value={filters.payment_type_name} //?????????/
-              onClick={() => setModal('payment_type', true)}
-            />
-
-            <LookupInput
-              label="?????????????"
-              value={filters.payment_type_name} //?????????/
-              onClick={() => setModal('payment_type', true)}
-            />
-
-            <LookupInput
-              label="???????????"
-              value={filters.payment_type_name} //?????????/
-              onClick={() => setModal('payment_type', true)}
-            />
-
-            <LookupInput
-              label="?????"
-              value={filters.payment_type_name} //?????????/
-              onClick={() => setModal('payment_type', true)}
-            />
-
+            
+            
+            
+            
             {/* Row 3 � Product type & Brand */}
-            <LookupInput
-              label="????????????"
-              value={filters.product_type_name}
-              onClick={() => setModal('product_type', true)}
-            />
-            <LookupInput
-              label="??????"
-              value={filters.brand_name}
-              onClick={() => setModal('brand', true)}
-            />
-
-            {/* Row 4 � Model & Type */}
-            <LookupInput
-              label="????"
-              value={filters.model_name}
-              onClick={() => setModal('model', true)}
-            />
-            <LookupInput
-              label="???"
-              value={filters.type_code_name}
-              onClick={() => setModal('type_code', true)}
-            />
-
-            {/* Row 5 � Color (half row) */}
-            <LookupInput
-              label="??"
-              value={filters.color_name}
-              onClick={() => setModal('color', true)}
-            />
-
-            <LookupInput
-              label="???????????????"
-              value={filters.color_name} //?????????
-              onClick={() => setModal('color', true)}
-            />
-
-            <LookupInput
-              label="????"
-              value={filters.color_name} //?????????
-              onClick={() => setModal('color', true)}
-            />
-
-            <LookupInput
-              label="???????"
-              value={filters.color_name} //?????????
-              onClick={() => setModal('color', true)}
-            />
-
+            
+            
+            
 
 
             <div /> {/* spacer */}
@@ -518,33 +341,9 @@ const CheckOrderReportRow = () => {
 
 
           {/* ?????????*/}
-          <div className="???????">
-            <label className="text-base font-semibold text-gray-700 ml-1">???????</label>
-            <SidebarToggle
-              value={printerType}
-              options={printerOptions}
-              onChange={setPrinterType}
-            />
-          </div>
-          {/* ?????????*/}
-          <div className="????????????????">
-            <label className="text-base font-semibold text-gray-700 ml-1">????????????????</label>
-            <SidebarToggle
-              value={printerType}
-              options={printerOptions}
-              onChange={setPrinterType}
-            />
-          </div>
-          {/* ?????????*/}
-          <div className="????????????">
-            <label className="text-base font-semibold text-gray-700 ml-1">????????????</label>
-            <SidebarToggle
-              value={printerType}
-              options={printerOptions}
-              onChange={setPrinterType}
-            />
-          </div>
-          {/* Printer type */}
+                    {/* ?????????*/}
+                    {/* ?????????*/}
+                    {/* Printer type */}
           <div className="space-y-3">
             <label className="text-base font-semibold text-gray-700 ml-1">??????????????????</label>
             <SidebarToggle

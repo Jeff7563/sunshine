@@ -10,7 +10,7 @@ interface NumFieldProps {
     readOnly?: boolean;
 }
 
-export function NumField({ value, onChange, readOnly = false }: NumFieldProps) {
+export function NumField({ value, onChange, readOnly = false }: Readonly<NumFieldProps>) {
     const [raw, setRaw] = useState('');
     const [editing, setEditing] = useState(false);
 
@@ -24,15 +24,20 @@ export function NumField({ value, onChange, readOnly = false }: NumFieldProps) {
         );
     }
 
+    const getDisplayValue = () => {
+        if (editing) return raw;
+        return value === 0 ? '' : fmt(value);
+    };
+
     return (
         <input
             className={inputCls + ' text-right tabular-nums'}
-            value={editing ? raw : (value === 0 ? '' : fmt(value))}
+            value={getDisplayValue()}
             onFocus={() => { setEditing(true); setRaw(value === 0 ? '' : String(value)); }}
             onChange={e => setRaw(e.target.value)}
             onBlur={() => {
                 setEditing(false);
-                onChange?.(parseFloat(raw.replace(/,/g, '')) || 0);
+                onChange?.(Number.parseFloat(raw.replace(/,/g, '')) || 0);
             }}
             placeholder="0.00"
         />

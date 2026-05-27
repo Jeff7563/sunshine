@@ -13,6 +13,7 @@ interface LookupFieldProps {
   onClick: () => void;
   hideLabel?: boolean;
   customClass?: string;
+  id?: string;
 }
 
 /** Read-only input with search button — opens LookupModal */
@@ -25,10 +26,11 @@ const LookupField = ({
   onClick,
   hideLabel = false,
   customClass,
+  id,
 }: LookupFieldProps) => (
   <div className={hideLabel ? '' : 'flex flex-col gap-1.5'}>
     {!hideLabel && (
-      <label className="text-xs font-medium text-gray-500 uppercase tracking-wide px-0.5">
+      <label htmlFor={id} className="text-xs font-medium text-gray-500 uppercase tracking-wide px-0.5">
         {label} {required && <span className="text-rose-500">*</span>}
       </label>
     )}
@@ -39,6 +41,7 @@ const LookupField = ({
     }`}>
       {/* Text input — read only */}
       <input
+        id={id}
         type="text"
         readOnly
         value={value}

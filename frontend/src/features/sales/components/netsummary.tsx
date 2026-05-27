@@ -1,6 +1,6 @@
 // Net P&L summary section component
 
-import { fmt } from './mrr.utils';
+import { fmt } from './mrr_utils';
 
 interface NetSummaryProps {
     totalCost: number;
@@ -8,7 +8,7 @@ interface NetSummaryProps {
     netPL: number;
 }
 
-export function NetSummary({ totalCost, totalIncome, netPL }: NetSummaryProps) {
+export function NetSummary({ totalCost, totalIncome, netPL }: Readonly<NetSummaryProps>) {
     const isProfit = netPL >= 0;
 
     return (

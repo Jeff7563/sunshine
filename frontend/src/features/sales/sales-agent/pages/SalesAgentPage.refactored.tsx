@@ -10,7 +10,7 @@ import { useState } from 'react';
 import { useSalesAgent } from '../hooks/useSalesAgent';
 import { FormView } from './SalesAgent.FormView';
 import { DashboardView } from './SalesAgent.DashboardView';
-import { ViewMode, type TabKey as TabKeyType } from './SalesAgent.constants';
+import { ViewMode } from './SalesAgent.constants';
 import { ScrollToTop } from '../../../stock/components';
 
 /**
@@ -24,8 +24,10 @@ import { ScrollToTop } from '../../../stock/components';
 const SalesAgentPage = () => {
   // ─── ข้อมูลจาก Hook ───────────────────────────────────
   const {
-    formview,
+
     formData,
+    setField,
+    activeTab,
     setActiveTab,
     editingId,
     searchTerm,
@@ -94,7 +96,7 @@ const SalesAgentPage = () => {
   const handleNew = () => {
     openNew();
     setViewMode('agent_form');
-    setActiveTab('customer' as TabKeyType);
+    setActiveTab('customer');
   };
 
   /**
@@ -103,7 +105,7 @@ const SalesAgentPage = () => {
   const handleEdit = (id: number) => {
     openEdit(id);
     setViewMode('agent_form');
-    setActiveTab('customer' as TabKeyType);
+    setActiveTab('customer');
   };
 
   /**
@@ -130,10 +132,8 @@ const SalesAgentPage = () => {
         <DashboardView
           filteredItems={filteredItems}
           paginatedItems={paginatedItems}
-          inquiryRows={inquiryRows}
           searchTerm={searchTerm}
           setSearchTerm={setSearchTerm}
-          selectedOrderId={selectedOrderId}
           currentPage={currentPage}
           pageSize={pageSize}
           totalItems={totalItems}
@@ -150,7 +150,9 @@ const SalesAgentPage = () => {
       {viewMode === 'agent_form' && (
         <FormView
           formData={formData}
-          setActiveTab={(tab) => setActiveTab(tab as TabKeyType)}
+          setField={setField as any}
+          activeTab={activeTab as any}
+          setActiveTab={(tab) => setActiveTab(tab as any)}
           editingId={editingId}
           inquiryRows={inquiryRows}
           selectedOrderId={selectedOrderId}
@@ -163,16 +165,16 @@ const SalesAgentPage = () => {
           setBranchModalOpen={setBranchModalOpen}
           bookingModalOpen={bookingModalOpen}
           setBookingModalOpen={setBookingModalOpen}
-          quotationModalOpen={quotationModalOpen}
-          setQuotationModalOpen={setQuotationModalOpen}
+          
+          
           customerModalOpen={customerModalOpen}
           setCustomerModalOpen={setCustomerModalOpen}
           prefixModalOpen={prefixModalOpen}
           setPrefixModalOpen={setPrefixModalOpen}
-          chassisModalOpen={chassisModalOpen}
-          setChassisModalOpen={setChassisModalOpen}
-          licensePlateModalOpen={licensePlateModalOpen}
-          setLicensePlateModalOpen={setLicensePlateModalOpen}
+          
+          
+          
+          
           paymentMethodModalOpen={paymentMethodModalOpen}
           setPaymentMethodModalOpen={setPaymentMethodModalOpen}
           salespersonModalOpen={salespersonModalOpen}
@@ -184,11 +186,11 @@ const SalesAgentPage = () => {
           // Lookup data
           branchLookupData={branchLookupData}
           bookingLookupData={bookingLookupData}
-          quotationLookupData={quotationLookupData}
+          
           customerLookupData={customerLookupData}
           prefixLookupData={prefixLookupData}
-          chassisLookupData={chassisLookupData}
-          licensePlateLookupData={licensePlateLookupData}
+          
+          
           paymentMethodLookupData={paymentMethodLookupData}
           salespersonLookupData={salespersonLookupData}
           salesActivityLookupData={salesActivityLookupData}

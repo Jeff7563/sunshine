@@ -81,9 +81,9 @@ const labelCls = 'text-sm font-bold text-gray-700 block mb-1';
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
-const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
+const Field = ({ label, children, htmlFor }: { label: string; children: React.ReactNode; htmlFor?: string }) => (
   <div>
-    <label className={labelCls}>{label}</label>
+    <label htmlFor={htmlFor} className={labelCls}>{label}</label>
     {children}
   </div>
 );
@@ -92,13 +92,16 @@ const LookupInput = ({
   value,
   onChange,
   placeholder,
+  id,
 }: {
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
+  id?: string;
 }) => (
   <div className="flex gap-1">
     <input
+      id={id}
       type="text"
       value={value}
       onChange={(e) => onChange(e.target.value)}
@@ -255,20 +258,20 @@ const SalesEditInstallmentModal = ({
                   <TbFileText className="w-3.5 h-3.5" /> ข้อมูลเอกสาร
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-3">
-                  <Field label="สัญญาเลขที่">
-                    <input type="text" className={inputCls} value={formData.contract_no}
+                  <Field label="สัญญาเลขที่" htmlFor="contract_no">
+                    <input id="contract_no" type="text" className={inputCls} value={formData.contract_no}
                       onChange={(e) => set('contract_no', e.target.value)} placeholder="CNT-XXXX-XXXX" />
                   </Field>
-                  <Field label="สาขา">
-                    <input type="text" className={inputCls} value={formData.branch}
+                  <Field label="สาขา" htmlFor="branch">
+                    <input id="branch" type="text" className={inputCls} value={formData.branch}
                       onChange={(e) => set('branch', e.target.value)} />
                   </Field>
-                  <Field label="เลขที่ใบจอง">
-                    <input type="text" className={inputCls} value={formData.booking_no}
+                  <Field label="เลขที่ใบจอง" htmlFor="booking_no">
+                    <input id="booking_no" type="text" className={inputCls} value={formData.booking_no}
                       onChange={(e) => set('booking_no', e.target.value)} placeholder="BK-XXXX-XXXX" />
                   </Field>
-                  <Field label="วันทำสัญญา">
-                    <input type="date" className={inputCls} value={formData.contract_date}
+                  <Field label="วันทำสัญญา" htmlFor="contract_date">
+                    <input id="contract_date" type="date" className={inputCls} value={formData.contract_date}
                       onChange={(e) => set('contract_date', e.target.value)} />
                   </Field>
                 </div>
@@ -280,20 +283,20 @@ const SalesEditInstallmentModal = ({
                   <TbUser className="w-3.5 h-3.5" /> ข้อมูลลูกค้า
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-3">
-                  <Field label="รหัสลูกค้า">
-                    <input type="text" className={inputCls} value={formData.customer_code}
+                  <Field label="รหัสลูกค้า" htmlFor="customer_code">
+                    <input id="customer_code" type="text" className={inputCls} value={formData.customer_code}
                       onChange={(e) => set('customer_code', e.target.value)} />
                   </Field>
-                  <Field label="คำนำหน้า">
-                    <input type="text" className={inputCls} value={formData.prefix}
+                  <Field label="คำนำหน้า" htmlFor="prefix">
+                    <input id="prefix" type="text" className={inputCls} value={formData.prefix}
                       onChange={(e) => set('prefix', e.target.value)} placeholder="นาย / นาง / นางสาว" />
                   </Field>
-                  <Field label="ชื่อจริง">
-                    <input type="text" className={inputCls} value={formData.first_name}
+                  <Field label="ชื่อจริง" htmlFor="first_name">
+                    <input id="first_name" type="text" className={inputCls} value={formData.first_name}
                       onChange={(e) => set('first_name', e.target.value)} />
                   </Field>
-                  <Field label="นามสกุล">
-                    <input type="text" className={inputCls} value={formData.last_name}
+                  <Field label="นามสกุล" htmlFor="last_name">
+                    <input id="last_name" type="text" className={inputCls} value={formData.last_name}
                       onChange={(e) => set('last_name', e.target.value)} />
                   </Field>
                 </div>
@@ -305,20 +308,20 @@ const SalesEditInstallmentModal = ({
                   <TbCurrencyBaht className="w-3.5 h-3.5" /> ข้อมูลราคา
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-3">
-                  <Field label="เลขตัวถัง">
-                    <input type="text" className={inputCls} value={formData.chassis_no}
+                  <Field label="เลขตัวถัง" htmlFor="chassis_no">
+                    <input id="chassis_no" type="text" className={inputCls} value={formData.chassis_no}
                       onChange={(e) => set('chassis_no', e.target.value)} />
                   </Field>
-                  <Field label="ชำระเงินแล้ว">
-                    <input type="text" className={inputCls} value={formData.paid_amount}
+                  <Field label="ชำระเงินแล้ว" htmlFor="paid_amount">
+                    <input id="paid_amount" type="text" className={inputCls} value={formData.paid_amount}
                       onChange={(e) => set('paid_amount', e.target.value)} />
                   </Field>
-                  <Field label="ราคาขาย">
-                    <input type="text" className={inputCls} value={formData.sale_price}
+                  <Field label="ราคาขาย" htmlFor="sale_price">
+                    <input id="sale_price" type="text" className={inputCls} value={formData.sale_price}
                       onChange={(e) => set('sale_price', e.target.value)} />
                   </Field>
-                  <Field label="ราคาขายหน้าร้าน">
-                    <input type="text" className={inputCls} value={formData.shop_price}
+                  <Field label="ราคาขายหน้าร้าน" htmlFor="shop_price">
+                    <input id="shop_price" type="text" className={inputCls} value={formData.shop_price}
                       onChange={(e) => set('shop_price', e.target.value)} />
                   </Field>
                 </div>
@@ -355,28 +358,28 @@ const SalesEditInstallmentModal = ({
 
                   {/* Lookup fields 3-col */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-3">
-                    <Field label="สถานะสัญญา">
-                      <LookupInput value={formData.contract_status}
+                    <Field label="สถานะสัญญา" htmlFor="contract_status">
+                      <LookupInput id="contract_status" value={formData.contract_status}
                         onChange={(v) => set('contract_status', v)} placeholder="เลือกสถานะ" />
                     </Field>
-                    <Field label="Checker">
-                      <LookupInput value={formData.checker_code}
+                    <Field label="Checker" htmlFor="checker_code">
+                      <LookupInput id="checker_code" value={formData.checker_code}
                         onChange={(v) => set('checker_code', v)} />
                     </Field>
-                    <Field label="กิจกรรมการขาย">
-                      <LookupInput value={formData.sales_activity_code}
+                    <Field label="กิจกรรมการขาย" htmlFor="sales_activity_code">
+                      <LookupInput id="sales_activity_code" value={formData.sales_activity_code}
                         onChange={(v) => set('sales_activity_code', v)} />
                     </Field>
-                    <Field label="พนักงานเก็บเงิน">
-                      <LookupInput value={formData.collector_code}
+                    <Field label="พนักงานเก็บเงิน" htmlFor="collector_code">
+                      <LookupInput id="collector_code" value={formData.collector_code}
                         onChange={(v) => set('collector_code', v)} />
                     </Field>
-                    <Field label="วิธีการชำระค่างวด">
-                      <LookupInput value={formData.payment_method_code}
+                    <Field label="วิธีการชำระค่างวด" htmlFor="payment_method_code">
+                      <LookupInput id="payment_method_code" value={formData.payment_method_code}
                         onChange={(v) => set('payment_method_code', v)} />
                     </Field>
-                    <Field label="พนักงานขาย">
-                      <LookupInput value={formData.salesperson_code}
+                    <Field label="พนักงานขาย" htmlFor="salesperson_code">
+                      <LookupInput id="salesperson_code" value={formData.salesperson_code}
                         onChange={(v) => set('salesperson_code', v)} />
                     </Field>
                   </div>
@@ -384,23 +387,23 @@ const SalesEditInstallmentModal = ({
                   {/* Numeric inline row */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-4 gap-y-3">
                     <div>
-                      <label className={labelCls}>อัตราเบี้ยปรับล่าช้า</label>
+                      <label htmlFor="late_penalty_rate" className={labelCls}>อัตราเบี้ยปรับล่าช้า</label>
                       <div className="flex items-center gap-2">
-                        <input type="text" className={inputCls} value={formData.late_penalty_rate}
+                        <input id="late_penalty_rate" type="text" className={inputCls} value={formData.late_penalty_rate}
                           onChange={(e) => set('late_penalty_rate', e.target.value)} style={{ maxWidth: 100 }} />
                         <span className="text-sm text-gray-500 whitespace-nowrap">% ต่อเดือน</span>
                       </div>
                     </div>
                     <div>
-                      <label className={labelCls}>ชำระล่าช้าได้ไม่เกิน</label>
+                      <label htmlFor="late_grace_days" className={labelCls}>ชำระล่าช้าได้ไม่เกิน</label>
                       <div className="flex items-center gap-2">
-                        <input type="text" className={inputCls} value={formData.late_grace_days}
+                        <input id="late_grace_days" type="text" className={inputCls} value={formData.late_grace_days}
                           onChange={(e) => set('late_grace_days', e.target.value)} style={{ maxWidth: 100 }} />
                         <span className="text-sm text-gray-500 whitespace-nowrap">วัน</span>
                       </div>
                     </div>
-                    <Field label="รหัสลูกค้า">
-                      <LookupInput value={formData.customer_code_tab}
+                    <Field label="รหัสลูกค้า" htmlFor="customer_code_tab">
+                      <LookupInput id="customer_code_tab" value={formData.customer_code_tab}
                         onChange={(v) => set('customer_code_tab', v)} />
                     </Field>
                   </div>
@@ -446,8 +449,9 @@ const SalesEditInstallmentModal = ({
                   </div>
 
                   {/* หมายเหตุ */}
-                  <Field label="หมายเหตุ">
+                  <Field label="หมายเหตุ" htmlFor="remark">
                     <textarea
+                      id="remark"
                       rows={3}
                       className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all text-[15px] font-medium resize-none"
                       value={formData.remark}

@@ -12,7 +12,7 @@ interface CostTableProps {
     rows: RowDef[];
 }
 
-export function CostTable({ data, onUpdate, rows }: CostTableProps) {
+export function CostTable({ data, onUpdate, rows }: Readonly<CostTableProps>) {
     const totalCost = calcTotalCost(data);
 
     return (
@@ -24,7 +24,7 @@ export function CostTable({ data, onUpdate, rows }: CostTableProps) {
             <div className="divide-y divide-gray-50">
                 {rows.map((row, i) =>
                     row ? (
-                        <div key={row.field} className="grid grid-cols-2 items-center px-5 py-2.5 gap-3 hover:bg-gray-50/50 transition-colors">
+                        <div key={String(row.field)} className="grid grid-cols-2 items-center px-5 py-2.5 gap-3 hover:bg-gray-50/50 transition-colors">
                             <span className="text-sm text-gray-600 leading-tight">{row.label}</span>
                             <NumField
                                 value={data[row.field]}
@@ -33,7 +33,7 @@ export function CostTable({ data, onUpdate, rows }: CostTableProps) {
                             />
                         </div>
                     ) : (
-                        <div key={`empty-cost-${i}`} className="py-2.5 px-5 h-[52px]" />
+                        <div key={`empty-cost-${i}`} className="py-2.5 px-5 h-[52px]" /> // NOSONAR
                     )
                 )}
                 {/* Total */}

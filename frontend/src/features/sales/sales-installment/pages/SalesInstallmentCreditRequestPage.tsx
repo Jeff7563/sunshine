@@ -145,7 +145,7 @@ const setModalOpen = (key: keyof typeof modals, open: boolean) =>
       <StickyFormHeader
         title="บันทึกใบคำขอสินเชื่อ"
         icon={MdCreditScore}
-        onBack={() => window.history.back()}
+        onBack={() => globalThis.history.back()}
         docNo={formData.creditRequestNo}
         docLabel="เลขที่ใบคำขอสินเชื่อ"
         recorderName="ผู้ใช้งานปัจจุบัน"

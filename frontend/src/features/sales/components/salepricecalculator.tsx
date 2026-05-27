@@ -1,5 +1,5 @@
 import React, { useState, useCallback } from 'react';
-import { TbCalculator, TbPrinter, TbX, TbFileInvoice, TbFolder } from 'react-icons/tb';
+import { TbCalculator,     } from 'react-icons/tb';
 import StickyFormHeader from '@/components/layout/StickyFormHeader';
 import { SectionTitle } from '@/components/data-display/Typography';
 import Button from '@/components/forms/Button';
@@ -110,9 +110,9 @@ function calculate(f: FormState): CalcResult {
 // ─────────────────────────────────────────────
 function NumInput({
   value, onChange, readOnly = false, placeholder = '0.00',
-}: {
+}: Readonly<{
   value: number; onChange?: (v: number) => void; readOnly?: boolean; placeholder?: string;
-}) {
+}>) {
   const [raw, setRaw]         = useState('');
   const [editing, setEditing] = useState(false);
 
@@ -122,22 +122,29 @@ function NumInput({
 
   if (readOnly) return <input readOnly className={cls} value={value === 0 ? '' : fmt(value)} />;
 
+  let displayValue = '';
+  if (editing) {
+    displayValue = raw;
+  } else {
+    displayValue = value === 0 ? '' : fmt(value);
+  }
+
   return (
     <input
       className={cls}
-      value={editing ? raw : (value === 0 ? '' : fmt(value))}
+      value={displayValue}
       placeholder={placeholder}
       onFocus={() => { setEditing(true); setRaw(value === 0 ? '' : String(value)); }}
       onChange={e => setRaw(e.target.value)}
       onBlur={() => {
         setEditing(false);
-        onChange?.(parseFloat(raw.replace(/,/g, '')) || 0);
+        onChange?.(Number.parseFloat(raw.replace(/,/g, '')) || 0);
       }}
     />
   );
 }
 
-function Field({ label, children, unit }: { label: string; children: React.ReactNode; unit?: string }) {
+function Field({ label, children, unit }: Readonly<{ label: string; children: React.ReactNode; unit?: string }>) {
   return (
     <div className="flex flex-col gap-1.5">
       <label className="text-xs font-bold text-gray-500 uppercase px-0.5 tracking-wide">
@@ -153,7 +160,7 @@ function Field({ label, children, unit }: { label: string; children: React.React
   );
 }
 
-function ResultCard({ label, value }: { label: string; value: number }) {
+function ResultCard({ label, value }: Readonly<{ label: string; value: number }>) {
   return (
     <div className="group p-4 flex flex-col justify-between rounded-xl border border-gray-100 bg-white transition-all duration-300 hover:bg-orange-500 hover:border-orange-500 hover:shadow-md cursor-default">
       <span className="text-xs font-bold uppercase tracking-wide mb-2 transition-colors text-gray-500 group-hover:text-orange-100">{label}</span>
@@ -200,6 +207,7 @@ const SalePriceCalculator = () => {
       <StickyFormHeader 
         title="คำนวณค่างวดและราคาขาย" 
         icon={TbCalculator}
+        onBack={() => globalThis.history.back()}
         extraActions={
           <div className="flex items-center gap-2">
             <Button type="button" variant="outline" size="md" onClick={handleClear}>
@@ -421,11 +429,11 @@ const SalePriceCalculator = () => {
         onAction={(action) => {
           if (action === 'print_form') {
             console.log('พิมพ์ Form');
-            // TODO: Implement print
+            globalThis.print();
           }
           if (action === 'print_estimate') {
             console.log('พิมพ์ใบประเมินราคา');
-            // TODO: Implement print estimate
+            globalThis.print();
           }
         }}
       />

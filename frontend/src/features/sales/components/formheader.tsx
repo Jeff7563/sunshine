@@ -2,8 +2,7 @@
 
 import { TbReportMoney, TbArrowLeft } from 'react-icons/tb';
 import { FaFloppyDisk } from 'react-icons/fa6';
-import { MrrFilter } from './mrr_types';
-import { MONTH_NAMES } from './mrr_types';
+import { MrrFilter, MONTH_NAMES } from './mrr_types';
 
 interface FormHeaderProps {
     filter: MrrFilter;
@@ -11,7 +10,7 @@ interface FormHeaderProps {
     onSave: () => void;
 }
 
-export function FormHeader({ filter, onBack, onSave }: FormHeaderProps) {
+export function FormHeader({ filter, onBack, onSave }: Readonly<FormHeaderProps>) {
     return (
         <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 overflow-hidden relative">
             <div className="absolute top-0 right-0 w-64 h-64 bg-accent-50 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/2" />
@@ -25,8 +24,8 @@ export function FormHeader({ filter, onBack, onSave }: FormHeaderProps) {
                         <p className="mt-0.5 text-sm font-medium text-gray-500">
                             ????: <strong>{filter.branch_code || '–'}</strong>
                             &nbsp;|&nbsp; ?????: <strong>{MONTH_NAMES[filter.month]}/{filter.year}</strong>
-                            {filter.contract_no && <>&nbsp;|&nbsp; ?????: <strong>{filter.contract_no}</strong></>}
-                            {filter.chassis_no && <>&nbsp;|&nbsp; ??????: <strong>{filter.chassis_no}</strong></>}
+                            {filter.contract_no && <>&nbsp;|&nbsp; สัญญา: <strong>{filter.contract_no}</strong></>}
+                            {filter.chassis_no && <>&nbsp;|&nbsp; เลขตัวถัง: <strong>{filter.chassis_no}</strong></>}
                         </p>
                     </div>
                 </div>

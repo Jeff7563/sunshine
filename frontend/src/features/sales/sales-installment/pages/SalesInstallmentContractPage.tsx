@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  FaPlus, FaTrash, FaPencil, FaCircleCheck, FaChevronDown, FaArrowLeft, FaFloppyDisk,
+  FaPlus, FaTrash, FaPencil, FaCircleCheck,   
 } from 'react-icons/fa6';
 
 import {
@@ -9,23 +9,23 @@ import {
   TbFile,
   TbFile3D,
   TbReportMoney,
-  TbUserCircle,
-  TbCalendarSearch,
+  
+  
 } from 'react-icons/tb';
 import { MdOutlinePostAdd } from 'react-icons/md';
 import Swal from 'sweetalert2';
 
 import { useSalesInstallmentContract } from '../hook/useSalesInstallmentContract';
 import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import { InquiryButton, SearchBar } from '../../../stock/components';
+import {  SearchBar } from '../../../stock/components';
 import { LookupModal, LookupField, ScrollToTop } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
-import { DashboardMainTable, StatusBadge, FeatureCard, SummaryCard, PageTitle, SectionTitle, BodyText } from '@/components/data-display';
+import { DashboardMainTable, StatusBadge, FeatureCard, SummaryCard,  SectionTitle,  } from '@/components/data-display';
 import { FormField as Field } from '@/components';
-import { SubNavbar, LineTabs } from '@/components/navigation';
+import {  LineTabs } from '@/components/navigation';
 import StickyFormHeader from '@/components/layout/StickyFormHeader';
-import { InputField, Button } from '@/components/forms';
+
 import { CollapsibleSection, inputCls, readOnlyCls } from '../../components/SalesUI';
 
 import type {
