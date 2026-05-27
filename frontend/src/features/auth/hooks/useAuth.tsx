@@ -56,6 +56,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   useEffect(() => {
     setAuthTokenResolver(() => token);
+
     return () => {
       setAuthTokenResolver(null);
     };

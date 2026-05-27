@@ -3,6 +3,9 @@ export const clearAuthSession = (): void => {
     return;
   }
 
+  window.sessionStorage.removeItem('uiukh_auth_token');
+  window.sessionStorage.removeItem('currentAccount');
+  window.sessionStorage.removeItem('userMenus');
   window.localStorage.removeItem('uiukh_auth_token');
   window.localStorage.removeItem('currentAccount');
   window.localStorage.removeItem('userMenus');

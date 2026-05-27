@@ -1,5 +1,24 @@
 import axios from 'axios';
-import { getStoredToken, clearStoredAuth } from '../utils';
+
+const AUTH_TOKEN_KEY = 'uiukh_auth_token';
+
+const getStoredToken = (): string | null => {
+  if (typeof window === 'undefined') {
+    return null;
+  }
+
+  const sessionToken = window.sessionStorage.getItem(AUTH_TOKEN_KEY);
+  if (sessionToken && sessionToken.trim().length > 0) {
+    return sessionToken;
+  }
+
+  const legacyToken = window.localStorage.getItem(AUTH_TOKEN_KEY);
+  if (legacyToken && legacyToken.trim().length > 0) {
+    return legacyToken;
+  }
+
+  return null;
+};
 
 // ฟังก์ชันดึง URL ของ Backend จาก Environment Variables
 const getBackendURL = (): string => {
@@ -20,6 +39,7 @@ const getBackendURL = (): string => {
 // สร้าง Instance ของ Axios
 const api = axios.create({
   baseURL: getBackendURL(),
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -45,15 +65,11 @@ api.interceptors.response.use(
     return response;
   },
   (error) => {
-    // TODO: เปิด redirect กลับมาเมื่อ backend พร้อม
-    // ถ้าพบ 401 ให้ส่งกลับไปหน้า Login
-    // if (error.response && error.response.status === 401) {
-    //   clearStoredAuth();
-    //   // ไม่ redirect ทันทีถ้าอยู่ในหน้า Login อยู่แล้ว เพื่อป้องกัน loop
-    //   if (!window.location.pathname.includes('/login')) {
-    //     window.location.href = '/login';
-    //   }
-    // }
+    if (error.response && error.response.status === 401 && typeof window !== 'undefined') {
+      window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
+      window.localStorage.removeItem(AUTH_TOKEN_KEY);
+      window.dispatchEvent(new Event('auth:clear'));
+    }
     
     // ดึง Error Message จาก Backend ถ้ามี (รองรับทั้ง { error } และ { message })
     const message =
