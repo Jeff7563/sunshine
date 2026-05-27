@@ -22,7 +22,6 @@ export const GuarantorProfileTab: React.FC<GuarantorProfileTabProps> = ({ isLoad
       <DashboardMainTable
         title="ประวัติผู้ค้ำประกัน"
         icon={MdHistory}
-        isWhiteHeader={true}
         loading={isLoading}
         columns={[
           { header: 'NO.', render: (_, idx) => <span className="font-bold text-gray-400">{idx + 1}</span>, align: 'center', width: '60px' },

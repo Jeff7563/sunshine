@@ -23,7 +23,6 @@ export const CanceledAccountTab: React.FC<{ isLoading?: boolean }> = ({ isLoadin
       <DashboardMainTable
         title="บัญชีที่เลิกใช้แล้ว"
         icon={MdCancel}
-        isWhiteHeader={true}
         loading={isLoading}
         columns={[
           { header: 'No.', render: (_, idx) => <span className="font-bold text-gray-400">{idx + 1}</span>, align: 'center', width: '60px' },

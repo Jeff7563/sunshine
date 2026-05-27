@@ -72,13 +72,12 @@ const salesMenuItems: NavMenuItem[] = [
   label: 'สอบถามข้อมูล',
   icon: TbReceipt,
   children: [
-    { path: '/sales/sales-inquiry/customer-history', label: 'ประวัติลูกค้า' },
-    { path: '/sales/sales-inquiry/guarantor-history', label: 'ประวัติผู้ค้ำประกัน' },
-    { path: '#', label: 'สอบถามกลุ่มลูกค้า' },
-    { path: '#', label: 'สอบถามสัญญาที่ถูกยกเเลิก' },
-    { path: '#', label: 'ข้อมูลที่ย้ายออกจากระบบแล้ว' },
+      { path: '/sales/sales-inquiry/customer-history', label: 'ประวัติลูกค้า' },
+      { path: '/sales/sales-inquiry/guarantor-history', label: 'ประวัติผู้ค้ำประกัน' },
+      { path: '/sales/sales-inquiry/customer-group', label: 'สอบถามกลุ่มลูกค้า' },
+      { path: '/sales/sales-inquiry/canceled-contract', label: 'สอบถามสัญญาที่ถูกยกเลิก' },
+      { path: '/sales/sales-inquiry/moved-system-data', label: 'ข้อมูลที่ย้ายออกจากระบบแล้ว' },
     { path: '/sales/calculate', label: 'คำนวณค่างวดและราคาขาย' },
-
   ],
 },
 

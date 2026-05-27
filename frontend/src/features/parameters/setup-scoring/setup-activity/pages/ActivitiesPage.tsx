@@ -15,7 +15,7 @@ import { activityApi } from "../services/activityApi";
 import type { ActivityFormData, ActivityItem } from "../types";
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import DatePicker from '@/components/DatePicker';
+import { DatePicker } from '@/components/forms';
 import SearchFilter from "../../../shared/components/SearchFilter";
 
 

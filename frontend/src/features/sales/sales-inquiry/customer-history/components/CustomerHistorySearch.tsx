@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { LookupField, LookupModal } from '@/components';
-import DatePicker from '@/components/DatePicker';
+import { DatePicker } from '@/components/forms';
 import { FaCalendarAlt } from 'react-icons/fa';
 
 const Card = ({ children, className = '' }: any) => (

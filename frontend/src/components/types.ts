@@ -19,7 +19,8 @@ export type ActionType =
   | 'equipment'          // ใบเบิกอุปกรณ์
   | 'approval_sale'      // ใบอนุมัติการขาย
   | 'lease_agreement'    // หนังสือสัญญาเช่าซื้อ
-  | 'print_card';        // พิมพ์การ์ด
+  | 'print_card'         // พิมพ์การ์ด
+  | 'print_estimate';    // พิมพ์ใบประเมินราคา
 
 export interface ActionOption {
   id: ActionType;
@@ -41,4 +42,5 @@ export const DOCUMENT_ACTIONS: ActionOption[] = [
   { id: 'approval_sale', label: 'ใบอนุมัติการขาย', icon: TbFileInvoice, color: 'bg-purple-500' },
   { id: 'lease_agreement', label: 'หนังสือสัญญาเช่าซื้อ', icon: TbFileInvoice, color: 'bg-cyan-600' },
   { id: 'print_card', label: 'พิมพ์การ์ด', icon: TbPrinter, color: 'bg-pink-500' },
+  { id: 'print_estimate', label: 'พิมพ์ใบประเมินราคา', icon: TbFileInvoice, color: 'bg-yellow-500' },
 ];

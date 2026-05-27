@@ -35,7 +35,6 @@ export const PurchasedAccountTab: React.FC<{ isLoading?: boolean }> = ({ isLoadi
       <DashboardMainTable
         title="บัญชีที่ซื้อ"
         icon={MdShoppingCart}
-        isWhiteHeader={true}
         loading={isLoading}
         columns={[
           { header: 'No.', render: (_, idx) => <span className="font-bold text-gray-400">{idx + 1}</span>, align: 'center', width: '60px' },

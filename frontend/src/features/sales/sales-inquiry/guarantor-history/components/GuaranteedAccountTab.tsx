@@ -17,7 +17,6 @@ export const GuaranteedAccountTab: React.FC<GuaranteedAccountTabProps> = ({ isLo
       <DashboardMainTable
         title="บัญชีที่ค้ำประกัน"
         icon={MdAccountBalanceWallet}
-        isWhiteHeader={true}
         loading={isLoading}
         columns={[
           { header: 'NO.', render: (_, idx) => <span className="font-bold text-gray-400">{idx + 1}</span>, align: 'center', width: '60px' },
