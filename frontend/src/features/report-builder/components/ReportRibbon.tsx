@@ -13,6 +13,7 @@ import {
   LuFileOutput as FileOutput,
   LuFilePlus2 as FilePlus2,
   LuHash as Hash,
+  LuImages as Images,
   LuImagePlus as ImagePlus,
   LuIndentDecrease as IndentDecrease,
   LuIndentIncrease as IndentIncrease,
@@ -30,7 +31,6 @@ import {
   LuTrash2 as Trash2,
   LuType as Type,
   LuUndo2 as Undo2,
-  LuUpload as Upload,
 } from 'react-icons/lu';
 import type { ReportElement, ReportTextListType } from '../types/schema';
 import { TEXT_FONT_OPTIONS } from '../pages/builderOptions';
@@ -64,8 +64,20 @@ interface ReportRibbonProps {
   addRect: () => void;
   addText: (initialText?: string) => void;
   addTable: (rows?: number, columns?: number) => void;
-  addImageByPrompt: () => void;
-  uploadImageFromFile: (file: File) => void;
+  imageLibrary: Array<{
+    id: number;
+    fileName: string;
+    mimeType: string;
+    fileSize: number;
+    previewUrl: string;
+  }>;
+  imageLibraryLoading: boolean;
+  imageLibraryError: string | null;
+  imageLibraryUploading: boolean;
+  imageLibraryUploadError: string | null;
+  reloadImageLibrary: () => void;
+  uploadImageToLibrary: (file: File) => void | Promise<void>;
+  addImageFromLibrary: (src: string) => void;
   insertPageNumber: () => void;
   insertCurrentDate: () => void;
   insertCurrentTime: () => void;
@@ -107,8 +119,14 @@ const ReportRibbon = ({
   addRect,
   addText,
   addTable,
-  addImageByPrompt,
-  uploadImageFromFile,
+  imageLibrary,
+  imageLibraryLoading,
+  imageLibraryError,
+  imageLibraryUploading,
+  imageLibraryUploadError,
+  reloadImageLibrary,
+  uploadImageToLibrary,
+  addImageFromLibrary,
   insertPageNumber,
   insertCurrentDate,
   insertCurrentTime,
@@ -145,7 +163,8 @@ const ReportRibbon = ({
   const [tableCellUnderlineInput, setTableCellUnderlineInput] = useState(false);
   const [tableCellTextAlignInput, setTableCellTextAlignInput] = useState<'left' | 'center' | 'right'>('left');
   const [tableCellVerticalAlignInput, setTableCellVerticalAlignInput] = useState<'top' | 'middle' | 'bottom'>('middle');
-  const fileInputRef = useRef<HTMLInputElement | null>(null);
+  const [showImageLibrary, setShowImageLibrary] = useState(false);
+  const modalFileInputRef = useRef<HTMLInputElement | null>(null);
   const ribbonDensity: RibbonDensity = 'compact';
 
   const addTableFromPicker = () => {
@@ -223,8 +242,7 @@ const ReportRibbon = ({
     { key: 'add-date', title: 'Insert auto current date', label: 'Date', icon: <CalendarDays size={16} />, onClick: insertCurrentDate },
     { key: 'add-time', title: 'Insert auto current time', label: 'Time', icon: <Clock3 size={16} />, onClick: insertCurrentTime },
     { key: 'add-table', title: 'Add table 4x4', label: 'Table', icon: <LayoutGrid size={16} />, onClick: () => addTable(4, 4) },
-    { key: 'add-image', title: 'Add image by URL', label: 'Image', icon: <ImagePlus size={16} />, onClick: addImageByPrompt },
-    { key: 'upload-image', title: 'Upload image file', label: 'Upload', icon: <Upload size={16} />, onClick: () => fileInputRef.current?.click() },
+    { key: 'open-image-library', title: 'Open image library', label: 'Library', icon: <Images size={16} />, onClick: () => setShowImageLibrary((prev) => !prev), active: showImageLibrary },
     { key: 'page-number', title: 'Insert page number', label: 'Page#', icon: <Hash size={16} />, onClick: insertPageNumber },
     { key: 'toggle-snap', title: snapToGrid ? 'Turn snap off' : 'Turn snap on', label: 'Snap', icon: <Magnet size={16} />, onClick: () => setSnapToGrid(!snapToGrid), active: snapToGrid },
   ];
@@ -340,19 +358,6 @@ const ReportRibbon = ({
                   density={ribbonDensity}
                 />
               ))}
-              <input
-                ref={fileInputRef}
-                type="file"
-                accept="image/*"
-                style={{ display: 'none' }}
-                onChange={(event) => {
-                  const file = event.target.files?.[0];
-                  if (file) {
-                    uploadImageFromFile(file);
-                  }
-                  event.currentTarget.value = '';
-                }}
-              />
             </div>
             <div style={{ marginTop: 8, display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap' }}>
               <span style={{ fontSize: 11, color: '#526075' }}>Table size</span>
@@ -718,6 +723,100 @@ const ReportRibbon = ({
           </div>
         </div>
       </div>
+
+      {showImageLibrary ? (
+        <div
+          style={{
+            position: 'fixed',
+            inset: 0,
+            background: 'rgba(15, 23, 42, 0.45)',
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: 16,
+            zIndex: 1300,
+          }}
+          onClick={() => setShowImageLibrary(false)}
+        >
+          <div
+            style={{
+              width: 'min(980px, 100%)',
+              maxHeight: '85vh',
+              overflow: 'hidden',
+              background: '#ffffff',
+              border: '1px solid #c4ccd8',
+              boxShadow: '0 16px 44px rgba(15, 23, 42, 0.24)',
+              display: 'grid',
+              gridTemplateRows: 'auto 1fr',
+            }}
+            onClick={(event) => event.stopPropagation()}
+          >
+            <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: 8, padding: '10px 12px', borderBottom: '1px solid #d4dbe6' }}>
+              <strong style={{ fontSize: 14, color: '#1f2a37' }}>คลังภาพ</strong>
+              <div style={{ display: 'flex', gap: 6 }}>
+                <button style={buttonStyle} onClick={reloadImageLibrary}>Refresh</button>
+                <button style={activeButtonStyle} onClick={() => setShowImageLibrary(false)}>Close</button>
+              </div>
+            </div>
+
+            <div style={{ padding: 12, overflow: 'auto' }}>
+              <div style={{ marginBottom: 10, display: 'flex', gap: 8, alignItems: 'center', flexWrap: 'wrap' }}>
+                <button
+                  style={buttonStyle}
+                  onClick={() => modalFileInputRef.current?.click()}
+                  disabled={imageLibraryUploading}
+                >
+                  {imageLibraryUploading ? 'Uploading...' : 'Upload Image'}
+                </button>
+                <input
+                  ref={modalFileInputRef}
+                  type="file"
+                  accept="image/*"
+                  style={{ display: 'none' }}
+                  onChange={(event) => {
+                    const file = event.target.files?.[0];
+                    if (file) {
+                      void uploadImageToLibrary(file);
+                    }
+                    event.currentTarget.value = '';
+                  }}
+                />
+              </div>
+
+              {imageLibraryLoading ? <p style={{ margin: 0, fontSize: 13, color: '#526075' }}>กำลังโหลดรูปจาก backend...</p> : null}
+              {imageLibraryError ? <p style={{ margin: '4px 0 0', fontSize: 13, color: '#8f1e1e' }}>{imageLibraryError}</p> : null}
+              {imageLibraryUploadError ? <p style={{ margin: '4px 0 0', fontSize: 13, color: '#8f1e1e' }}>{imageLibraryUploadError}</p> : null}
+              {!imageLibraryLoading && !imageLibraryError && imageLibrary.length === 0 ? (
+                <p style={{ margin: 0, fontSize: 13, color: '#526075' }}>ยังไม่มีรูปในคลังภาพ</p>
+              ) : null}
+
+              <div style={{ marginTop: 8, display: 'grid', gridTemplateColumns: 'repeat(auto-fill, minmax(140px, 1fr))', gap: 8 }}>
+                {imageLibrary.map((image) => (
+                  <div key={image.id} style={{ border: '1px solid #c4ccd8', background: '#ffffff', padding: 6 }}>
+                    <img
+                      src={image.previewUrl}
+                      alt={image.fileName}
+                      loading="lazy"
+                      style={{ width: '100%', height: 88, objectFit: 'cover', border: '1px solid #d4dbe6', background: '#f3f6fb' }}
+                    />
+                    <div style={{ marginTop: 5, fontSize: 11, color: '#526075', wordBreak: 'break-word' }}>{image.fileName}</div>
+                    <div style={{ marginTop: 2, fontSize: 10, color: '#708096' }}>{image.mimeType} | {Math.max(0.1, image.fileSize / 1024).toFixed(1)} KB</div>
+                    <button
+                      style={{ ...buttonStyle, width: '100%', marginTop: 6, padding: '5px 6px', fontSize: 11 }}
+                      onClick={() => {
+                        addImageFromLibrary(image.previewUrl);
+                        setShowImageLibrary(false);
+                      }}
+                    >
+                      แทรกรูป
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </div>
+        </div>
+      ) : null}
     </section>
   );
 };
