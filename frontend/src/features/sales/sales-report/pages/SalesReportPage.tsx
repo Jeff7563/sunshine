@@ -1,3 +1,7 @@
+// หน้านี้เป็นหน้ารวมรายงานการขาย แสดงเมนูเลือกหมวดรายงานต่างๆ
+// นำเข้า ScrollToTop จาก ../../../stock/components
+// นำเข้าไอคอนจาก react-icons/tb และ Link จาก react-router-dom
+
 import {
   TbArrowsTransferDown,
   TbChartBar,

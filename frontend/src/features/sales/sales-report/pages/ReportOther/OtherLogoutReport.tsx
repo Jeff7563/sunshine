@@ -1,3 +1,6 @@
+// หน้านี้แสดงรายงานการยกเลิกรายการหรือออกจากระบบ
+// นำเข้า LookupModal, PageHeader, ScrollToTop, DashboardMainTable จาก @/components
+
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from "@/features/stock/utils/excelUtils";
