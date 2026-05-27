@@ -521,7 +521,7 @@ const SalesFinancePage = () => {
 					isNew={!editingId}
 				/>
 
-				<div className="bg-white px-8 border-b border-gray-100 sticky top-[73px] z-20 flex items-center justify-between shrink-0">
+				<div className="bg-white px-8 border-b border-gray-100 sticky top-[97px] z-20 flex items-center justify-between shrink-0">
 					<LineTabs tabs={TABS} activeTab={activeTab} onChange={(id) => setActiveTab(id as any)} />
 					<div className="pr-4 py-3 flex items-center shrink-0">
 						<span className="px-3 py-1 bg-amber-50 border border-amber-200 rounded-md text-[11px] font-black text-amber-600 uppercase shadow-sm">

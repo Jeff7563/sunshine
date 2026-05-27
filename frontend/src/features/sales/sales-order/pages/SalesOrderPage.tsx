@@ -316,7 +316,7 @@ const SalesOrderPage = () => {
         />
 
         {/* ── Tabs ── */}
-        <div className="bg-white px-8 border-b border-gray-100 sticky top-[73px] z-20 flex items-center justify-between shrink-0">
+        <div className="bg-white px-8 border-b border-gray-100 sticky top-[97px] z-20 flex items-center justify-between shrink-0">
           <LineTabs
             tabs={[
               { id: 'customer', label: 'ผู้ซื้อและสินค้า', icon: TbUser },

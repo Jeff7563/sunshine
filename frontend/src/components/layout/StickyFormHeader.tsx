@@ -33,6 +33,7 @@ interface StickyFormHeaderProps {
   extraActions?: React.ReactNode;
   leftActions?: React.ReactNode;
   topOffset?: string;
+  sticky?: boolean;
 }
 
 const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
@@ -52,10 +53,11 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
   saveLabel = 'บันทึกข้อมูล',
   extraActions,
   leftActions,
-  topOffset = 'top-0',
+  topOffset = 'top-[97px]',
+  sticky = true,
 }) => {
   return (
-    <div className={`sticky ${topOffset} z-50 bg-transparent px-6 py-3 flex items-center justify-between gap-4 shrink-0`}>
+    <div className={`${sticky ? `sticky ${topOffset}` : 'relative'} z-30 bg-transparent px-6 py-3 flex items-center justify-between gap-4 shrink-0`}>
 
       {/* ── Left: Back + Header + Meta ───────────────────────────────────────── */}
       <div className="flex items-center gap-4 min-w-0">

@@ -94,6 +94,8 @@ import { BankPage } from '@/features/parameters/setup-finance/finance-bank';
 import PassBookPage from '@/features/parameters/setup-finance/finance-passbook/pages/PassBookPage';
 import { ReturnedCheckReasonPage } from '@/features/parameters/setup-finance/finance-returned-check-reason';
 import { CashierRegisterPage } from '@/features/parameters/setup-finance/finance-cashier';
+import { CustomerHistoryPage } from '@/features/sales/sales-inquiry/customer-history';
+import { GuarantorHistoryPage } from '@/features/sales/sales-inquiry/guarantor-history';
 import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage } from '@/features/sales';
 import { SalesFinancePage } from '@/features/sales/sales-finance';
 import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage } from '@/features/sales/sales-installment';
@@ -351,6 +353,8 @@ const AppRoutes = () => {
           <Route path="customers/new" element={<CustomerPage />} />
           <Route path="calculate" element={<SalesCalculatePage />} />
           <Route path="history" element={<SalesHistoryPage />} />
+          <Route path="sales-inquiry/customer-history" element={<CustomerHistoryPage />} />
+          <Route path="sales-inquiry/guarantor-history" element={<GuarantorHistoryPage />} />
           <Route path="report" element={<SalesReport />} />
 
           {/* Sales Report */}
