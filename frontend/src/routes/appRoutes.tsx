@@ -160,7 +160,8 @@ import PremiumReportsOverview from '@/features/premiums/reports/PremiumReportsOv
 import RBACWorkspace from '@/features/rbac/page';
 import { DawnpayPage } from '@/features/sales/sales-tools/dawnpay';
 import StandardPriceChange from '@/features/parameters/setup-product/product-standard-price/pages/StandardPriceChange';
-import  GiftStockPage  from '@/features/parameters/setup-gift/pages/GiftStockPage';
+import  GiftStockPage  from '@/features/parameters/setup-gift/gift-stock/pages/GiftStockPage';
+import ProductMasterList from '@/features/parameters/setup-gift/product-master-list/pages/ProductMasterList';
 import TransmissionPage from '@/features/parameters/setup-product/setup-transmission/pages/TransmissionPage';
 import { CommissionPage } from '@/features/parameters/setup-sell/setup-commission';
 import { DownPaymentPage } from '@/features/parameters/setup-sell/setup-down-payment';
@@ -278,6 +279,7 @@ const AppRoutes = () => {
           <Route path="setup-system/setup-vat" element={<VatPage />} />
           <Route path="setup-product/vehicle-source" element={<VehicleSourcePage />} />
           <Route path="setup-sell/setup-sales-types" element={<SalesTypePage />} /> 
+          <Route path="setup-gift/product-master-list" element={<ProductMasterList />} />
         </Route>
 
         <Route path="menu-management" element={<MenuManagement />} />

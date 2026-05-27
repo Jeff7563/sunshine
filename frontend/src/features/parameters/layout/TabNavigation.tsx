@@ -219,6 +219,7 @@ const parametersMenuItems: NavMenuItem[] = [
     icon: TbGift,
     children: [
       { path: "/parameters/setup-gift/gift-stock", label: "สต็อกของแถม" },
+      { path: "/parameters/setup-gift/product-master-list", label: "แฟ้มสินค้าหลัก" },
     ],
   },
 ];
