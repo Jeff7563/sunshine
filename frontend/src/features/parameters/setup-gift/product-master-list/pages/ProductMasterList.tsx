@@ -46,8 +46,15 @@ type BrandLookupItem = {
   brand_name: string;
 };
 
+type UnitLookupItem = {
+  unit_id: number;
+  unit_th: string;
+  unit_en: string;
+};
+
 const categoryLookupData: CategoryLookupItem[] = [];
 const brandLookupData: BrandLookupItem[] = [];
+const unitLookupData: UnitLookupItem[] = [];
 
 const getCategoryDisplay = (categoryId: number) => {
   if (!categoryId) return "";
@@ -63,6 +70,13 @@ const getBrandDisplay = (brandId: number) => {
   const selected = brandLookupData.find((item) => item.brand_id === brandId);
   if (!selected) return String(brandId);
   return `${selected.brand_id} - ${selected.brand_name}`;
+};
+
+const getUnitDisplay = (unitTh: string) => {
+  if (!unitTh) return "";
+  const selected = unitLookupData.find((item) => item.unit_th === unitTh);
+  if (!selected) return unitTh;
+  return `${selected.unit_id} - ${selected.unit_th}`;
 };
 
 const ProductMasterList = () => {
@@ -330,11 +344,19 @@ const ProductMasterList = () => {
                 required
               />
 
-              <FormInput
+              <LookupInput
                 label="หน่วยนับ - ไทย"
-                placeholder="เช่น ชิ้น, แพ็ค, กล่อง..."
-                value={formData.unit_th}
+                placeholder="เลือกหน่วยนับ..."
+                value={formData.unit_th ?? ""}
+                displayValue={getUnitDisplay(formData.unit_th ?? "")}
                 onChange={(v) => updateField("unit_th", v as string)}
+                onSelect={(item) => updateField("unit_th", (item as UnitLookupItem).unit_th)}
+                lookupColumns={[
+                  { key: "unit_id", label: "Unit ID", width: "30%" },
+                  { key: "unit_th", label: "หน่วยนับ", width: "70%" },
+                ]}
+                lookupData={unitLookupData as unknown as Record<string, unknown>[]}
+                lookupTitle="เลือกหน่วยนับ"
                 required
               />
 
