@@ -236,7 +236,7 @@ const SalesInstallmentContractPage = () => {
   const [leaseTermModalOpen, setLeaseTermModalOpen] = useState(false);
   const [productTypeModalOpen, setProductTypeModalOpen] = useState(false);
   const [vehicleStatusModalOpen, setVehicleStatusModalOpen] = useState(false);
-  // const [salesActivityModalOpen, setSalesActivityModalOpen] = useState(false);
+
 
   const activeBranches = branches.filter((b) => b.is_active);
 
@@ -436,7 +436,11 @@ const SalesInstallmentContractPage = () => {
                   id: t.key,
                   label: t.label,
                   icon: t.icon.type,
-                  badge: 'count' in t ? t.count : 'badge' in t ? t.badge : undefined,
+                  badge: (() => {
+                    if ('count' in t) return (t as any).count;
+                    if ('badge' in t) return (t as any).badge;
+                    return undefined;
+                  })(),
                 })) as any}
                 activeTab={activeTab}
                 onChange={(id) => setActiveTab(id as ActiveTab)}
@@ -463,7 +467,7 @@ const SalesInstallmentContractPage = () => {
                         <Field label="ทำสัญญาขายที่สาขา*">
                           <LookupField
                             label=""
-                            value={activeBranches.find((b) => b.id === formData.branch_id)?.branch_name ?? ''}
+                            value={activeBranches.find((b) => b.branch_id === formData.branch_id)?.branch_name ?? ''}
                             placeholder="เลือกสาขา"
                             onClick={() => setBranchModalOpen(true)}
                           />

@@ -10,6 +10,8 @@ import { Field } from './SalesUI';
 import { LookupField } from './lookupfield';
 import { inputCls } from './mrr_styles.ts';
 
+const DEFAULT_MONTH = new Date().getMonth() + 1;
+
 interface FilterViewProps {
     filter: MrrFilter;
     loading: boolean;
