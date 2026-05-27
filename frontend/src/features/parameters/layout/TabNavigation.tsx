@@ -6,6 +6,7 @@ import {
   TbPackage,
   TbChevronDown,
   TbMapPin,
+  TbGift,
 } from "react-icons/tb";
 
 interface SubMenuItem {
@@ -39,6 +40,8 @@ const parametersMenuItems: NavMenuItem[] = [
       { path: "/parameters/setup-product/status", label: "สถานะสินค้า" },
       { path: "/parameters/setup-product/price", label: "ราคามาตรฐาน" },
       { path: "/parameters/setup-product/standard-price-change", label: "การเปลี่ยนราคามาตรฐาน" },
+      { path: "/parameters/setup-product/transmission", label: "ระบบเกียร์/ออโต้" },
+      { path: "/parameters/setup-product/vehicle-source", label: "แหล่งที่มาของรถ" },
     ],
   },
   {
@@ -190,6 +193,18 @@ const parametersMenuItems: NavMenuItem[] = [
         path: "/parameters/setup-sell/setup-document-attachments",
         label: "เอกสารแนบ",
       },
+      { path: "/parameters/setup-sell/setup-commission", label: "ค่าคอมมิชชัน" },
+      { path: "/parameters/setup-sell/setup-down-payment", label: "เงินดาวน์" },
+      { path: "/parameters/setup-sell/setup-sales-types", label: "ประเภทการขาย" },
+    ],
+  },
+ {
+    id: "system-setup",
+    label: "Setup ระบบ",
+    icon: TbPackage,
+    children: [
+      { path: "/parameters/setup-system/setup-unit", label: "หน่วยนับ" },
+      {path: "/parameters/setup-system/setup-vat", label: "ภาษีมูลค่าเพิ่ม (VAT)"},
     ],
   },
   {
@@ -197,6 +212,16 @@ const parametersMenuItems: NavMenuItem[] = [
     label: "Setup เลขที่เอกสาร",
     icon: TbPackage,
     path: "/parameters/setup-number",
+  },
+  {
+    id: "gift-setup",
+    label: "Setup ของแถม",
+    icon: TbGift,
+    children: [
+      { path: "/parameters/setup-gift/gift-stock", label: "สต็อกของแถม" },
+      { path: "/parameters/setup-gift/product-master-list", label: "แฟ้มสินค้าหลัก" },
+      { path: "/parameters/setup-gift/branch-product-master", label: "แฟ้มสินค้าเฉพาะสาขาที่ระบุ" },
+    ],
   },
 ];
 

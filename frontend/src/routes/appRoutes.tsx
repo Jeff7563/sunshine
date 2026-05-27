@@ -165,6 +165,16 @@ import PremiumReportsOverview from '@/features/premiums/reports/PremiumReportsOv
 import RBACWorkspace from '@/features/rbac/page';
 import { DawnpayPage } from '@/features/sales/sales-tools/dawnpay';
 import StandardPriceChange from '@/features/parameters/setup-product/product-standard-price/pages/StandardPriceChange';
+import  GiftStockPage  from '@/features/parameters/setup-gift/gift-stock/pages/GiftStockPage';
+import ProductMasterList from '@/features/parameters/setup-gift/product-master-list/pages/ProductMasterList';
+import TransmissionPage from '@/features/parameters/setup-product/setup-transmission/pages/TransmissionPage';
+import { CommissionPage } from '@/features/parameters/setup-sell/setup-commission';
+import { DownPaymentPage } from '@/features/parameters/setup-sell/setup-down-payment';
+import UnitPage from '@/features/parameters/setup-system/setup-unit/pages/UnitPage';
+import VatPage from '@/features/parameters/setup-system/setup-vat/pages/VatPage';
+import VehicleSourcePage from '@/features/parameters/setup-product/product-vehicle-source/pages/vehicleSourcePage';
+import SalesTypePage from '@/features/parameters/setup-sell/setup-sales-types/pages/SalesTypePage';
+import BranchProductPage from '@/features/parameters/setup-gift/branch-product-master/pages/BranchProductPage';
 
 const AppRoutes = () => {
   return (
@@ -266,7 +276,17 @@ const AppRoutes = () => {
           <Route path="setup-finance/cashier/register" element={<CashierRegisterPage />} />
           <Route path="setup-organization/company-license" element={<CompanyLicensePage />} />
           <Route path="setup-product/standard-price-change" element={<StandardPriceChange />} />
-
+          <Route path="setup-gift" element={<Navigate to="/parameters/setup-gift/gift-stock" replace />} />
+          <Route path="setup-gift/gift-stock" element={<GiftStockPage />} />
+          <Route path="setup-product/transmission" element={<TransmissionPage />} />
+          <Route path="setup-sell/setup-commission" element={<CommissionPage />} />
+          <Route path="setup-sell/setup-down-payment" element={<DownPaymentPage />} />
+          <Route path="setup-system/setup-unit" element={<UnitPage />} />
+          <Route path="setup-system/setup-vat" element={<VatPage />} />
+          <Route path="setup-product/vehicle-source" element={<VehicleSourcePage />} />
+          <Route path="setup-sell/setup-sales-types" element={<SalesTypePage />} /> 
+          <Route path="setup-gift/product-master-list" element={<ProductMasterList />} />
+          <Route path="setup-gift/branch-product-master" element={<BranchProductPage />} />
         </Route>
 
         <Route path="menu-management" element={<MenuManagement />} />
