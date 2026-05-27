@@ -1,8 +1,10 @@
-// NumField component for editable number inputs
+// ไฟล์: numfield.tsx
+// คำอธิบาย: ฟิลด์ตัวเลขที่สามารถแก้ไขได้ พร้อมการฟอร์แมต/อ่านค่าแบบ tabular
+// - รองรับโหมดอ่านอย่างเดียว (readOnly) และการแก้ไขแบบเน้นตัวเลข
 
 import { useState } from 'react';
-import { inputCls, readOnlyCls } from './mrr_styles';
-import { fmt } from './mrr_utils';
+import { inputCls, readOnlyCls } from './mrr_styles.ts';
+import { fmt } from './mrr_utils.ts';
 
 interface NumFieldProps {
     value: number;

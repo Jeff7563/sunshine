@@ -1,8 +1,10 @@
-// LookupField component for searchable dropdown selections
+// ไฟล์: lookupfield.tsx
+// คำอธิบาย: ฟิลด์ค้นหา/เลือกแบบเลื่อนลง (lookup)
+// - เปิด dropdown แบบ modal เล็ก ๆ ให้ค้นหาและเลือกค่าได้จากรายการ
 
 import { useState } from 'react';
 import { FaChevronDown } from 'react-icons/fa6';
-import { inputCls } from './mrr_styles';
+import { inputCls } from './mrr_styles.ts';
 
 interface LookupFieldProps {
     value: string;
@@ -34,14 +36,14 @@ export function LookupField({ value, placeholder, options, onSelect }: LookupFie
                             <input
                                 autoFocus
                                 className="w-full h-8 px-3 text-sm bg-gray-50 border border-gray-200 rounded-lg outline-none focus:border-accent-400"
-                                placeholder="?????..."
+                                placeholder="ค้นหา..."
                                 value={q}
                                 onChange={e => setQ(e.target.value)}
                             />
                         </div>
                         <div className="max-h-48 overflow-y-auto">
                             {filtered.length === 0
-                                ? <p className="px-4 py-3 text-sm text-gray-400 text-center">???????????</p>
+                                ? <p className="px-4 py-3 text-sm text-gray-400 text-center">ไม่พบข้อมูล</p>
                                 : filtered.map(o => (
                                     <div
                                         key={o}

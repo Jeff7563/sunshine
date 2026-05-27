@@ -4,6 +4,11 @@ import { FaTimes, FaSave, FaSearch } from 'react-icons/fa';
 import { TbFileText, TbUser, TbCurrencyBaht, TbEdit, TbCar } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import { InquiryButton } from '../../../stock/components';
+import {
+  MOCK_SALES_INSTALLMENT_CONTRACT,
+  MOCK_SALES_INSTALLMENT_INQUIRY_ROWS,
+  SalesEditInstallmentInquiryRow,
+} from '../mockData';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -14,7 +19,7 @@ interface SalesEditInstallmentModalProps {
   onSave?: (data: ContractFormData) => void;
 }
 
-interface ContractFormData {
+export interface ContractFormData {
   // Header (always visible)
   contract_no: string;
   branch: string;
@@ -125,10 +130,10 @@ const SalesEditInstallmentModal = ({
   const [formData, setFormData] = useState<ContractFormData>(emptyForm);
   const [activeTab, setActiveTab] = useState<'edit' | 'debtors'>('edit');
   const [isLoading, setIsLoading] = useState(false);
-  const [inquiryRows, setInquiryRows] = useState<any[]>([]);
+  const [inquiryRows, setInquiryRows] = useState<SalesEditInstallmentInquiryRow[]>([]);
   const [selectedInquiryId, setSelectedInquiryId] = useState<number | null>(null);
 
-  // Lock scroll
+  // Lock the page scroll when the modal is open
   useEffect(() => {
     if (!open) return undefined;
     const html = document.documentElement;
@@ -143,31 +148,13 @@ const SalesEditInstallmentModal = ({
     };
   }, [open]);
 
-  // Load data
+  // Fetch mock data when the modal opens with a contract id
   useEffect(() => {
     if (open && contractId) {
       setIsLoading(true);
       setTimeout(() => {
-        setFormData({
-          ...emptyForm,
-          contract_no: 'CNT-2564-0001',
-          branch: 'สำนักงานใหญ่',
-          customer_code: 'C-001234',
-          chassis_no: 'MH1ABCD123456789',
-          prefix: 'นาย',
-          first_name: 'สมชาย',
-          last_name: 'วงศ์สกุล',
-          booking_no: 'BK-2564-0001',
-          contract_date: '2024-01-15',
-          paid_amount: '85000',
-          sale_price: '89000',
-          shop_price: '92000',
-        });
-        setInquiryRows([
-          { id: 1, contract_no: 'CNT-2564-0001', contract_date: '2024-01-15', full_name: 'นายสมชาย วงศ์สกุล', chassis_no: 'MH1ABCD123456789', status: 'ปกติ' },
-          { id: 2, contract_no: 'CNT-2564-0002', contract_date: '2024-02-10', full_name: 'นางสาวมาลี รักดี',   chassis_no: 'MH1EFGH987654321', status: 'ปิดบัญชี' },
-          { id: 3, contract_no: 'CNT-2564-0003', contract_date: '2024-03-05', full_name: 'นายวิชัย สุขใจ',     chassis_no: 'MH1IJKL111222333', status: 'ปกติ' },
-        ]);
+        setFormData({ ...emptyForm, ...MOCK_SALES_INSTALLMENT_CONTRACT });
+        setInquiryRows(MOCK_SALES_INSTALLMENT_INQUIRY_ROWS);
         setIsLoading(false);
       }, 400);
     } else if (open) {
@@ -328,17 +315,16 @@ const SalesEditInstallmentModal = ({
             {/* ── Tabs ── */}
             <div className="flex border-b border-gray-200 bg-white px-2 pt-2">
               {[
-                { id: 'edit',    label: 'แก้ไขสัญญาเช่าซื้อ',      icon: <TbEdit className="w-4 h-4 opacity-80" /> },
-                { id: 'debtors', label: 'แสดงลูกหนี้อื่นค้างชำระ', icon: <TbCar  className="w-4 h-4 opacity-80" /> },
+                { id: 'edit', label: 'แก้ไขสัญญาเช่าซื้อ', icon: <TbEdit className="w-4 h-4 opacity-80" /> },
+                { id: 'debtors', label: 'แสดงลูกหนี้อื่นค้างชำระ', icon: <TbCar className="w-4 h-4 opacity-80" /> },
               ].map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as 'edit' | 'debtors')}
-                  className={`flex items-center gap-2 px-6 py-3 text-sm font-bold transition-all border-b-2 rounded-t-lg whitespace-nowrap ${
-                    activeTab === tab.id
+                  className={`flex items-center gap-2 px-6 py-3 text-sm font-bold transition-all border-b-2 rounded-t-lg whitespace-nowrap ${activeTab === tab.id
                       ? 'border-accent-500 bg-accent-50/80 text-accent-700'
                       : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
-                  }`}
+                    }`}
                 >
                   {tab.icon}
                   {tab.label}
@@ -411,7 +397,7 @@ const SalesEditInstallmentModal = ({
                       <p className="text-sm font-bold text-gray-700 mb-3">การคำนวณเบี้ยปรับ</p>
                       <div className="space-y-2">
                         {([
-                          { val: 'mrr',     label: 'ตามอัตรา MRR+ค่าคงที่' },
+                          { val: 'mrr', label: 'ตามอัตรา MRR+ค่าคงที่' },
                           { val: 'monthly', label: 'ตามอัตราเบี้ยปรับต่อเดือน' },
                         ] as const).map(({ val, label }) => (
                           <label key={val} className="flex items-center gap-2.5 text-sm text-gray-700 cursor-pointer">
@@ -430,8 +416,8 @@ const SalesEditInstallmentModal = ({
                       <div className="space-y-2">
                         {([
                           { val: 'pct_remaining', label: 'จาก % ส่วนลดของยอดคงเหลือ (สคบ)' },
-                          { val: 'pct_total',     label: 'จาก % ส่วนลดของยอดผ่อนทั้งหมด (วิธีเดิม)' },
-                          { val: 'pct_monthly',   label: 'จาก % ส่วนลดต่อเดือน (HP DOS)' },
+                          { val: 'pct_total', label: 'จาก % ส่วนลดของยอดผ่อนทั้งหมด (วิธีเดิม)' },
+                          { val: 'pct_monthly', label: 'จาก % ส่วนลดต่อเดือน (HP DOS)' },
                         ] as const).map(({ val, label }) => (
                           <label key={val} className="flex items-center gap-2.5 text-sm text-gray-700 cursor-pointer">
                             <input type="radio" name="discount_calc"
@@ -457,50 +443,50 @@ const SalesEditInstallmentModal = ({
                 </div>
               )}
               {/* Tab: ลูกหนี้อื่นค้างชำระ */}
-             {activeTab === 'debtors' && (
-              
-  <div className="p-5 bg-gray-50/60 space-y-4">
-          <p className="text-sm font-medium text-gray-700">
-          ลูกหนี้อื่นค้างชำระ (ที่จะต้องโอนให้ลูกค้าใหม่)
-        </p>
-    <div className="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">  
-      {/* Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm text-left">
-          <thead className="bg-gray-100 text-gray-600">
-            <tr>
-              <th className="px-3 py-2">#</th>
-              <th className="px-3 py-2">เลขที่ค้างหนี้</th>
-              <th className="px-3 py-2">วันที่ค้างหนี้</th>
-              <th className="px-3 py-2">เลขที่สัญญา</th>
-              <th className="px-3 py-2">รหัสลูกค้า</th>
-              <th className="px-3 py-2">ชำระค่า</th>
-              <th className="px-3 py-2 text-right">จำนวนเงิน</th>
-              <th className="px-3 py-2 text-right">ค้างชำระ</th>
-            </tr>
-          </thead>
+              {activeTab === 'debtors' && (
 
-          <tbody>
-            {/* Empty State */}
-            <tr>
-              <td colSpan={8}>
-                <div className="py-14 text-center">
-                  <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gray-100 mb-3">
-                    <TbCar className="w-6 h-6 text-gray-400" />
-                  </div>
-                  <p className="text-sm text-gray-400">
-                    ไม่พบลูกหนี้อื่นค้างชำระ
+                <div className="p-5 bg-gray-50/60 space-y-4">
+                  <p className="text-sm font-medium text-gray-700">
+                    ลูกหนี้อื่นค้างชำระ (ที่จะต้องโอนให้ลูกค้าใหม่)
                   </p>
+                  <div className="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+                    {/* Table */}
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm text-left">
+                        <thead className="bg-gray-100 text-gray-600">
+                          <tr>
+                            <th className="px-3 py-2">#</th>
+                            <th className="px-3 py-2">เลขที่ค้างหนี้</th>
+                            <th className="px-3 py-2">วันที่ค้างหนี้</th>
+                            <th className="px-3 py-2">เลขที่สัญญา</th>
+                            <th className="px-3 py-2">รหัสลูกค้า</th>
+                            <th className="px-3 py-2">ชำระค่า</th>
+                            <th className="px-3 py-2 text-right">จำนวนเงิน</th>
+                            <th className="px-3 py-2 text-right">ค้างชำระ</th>
+                          </tr>
+                        </thead>
+
+                        <tbody>
+                          {/* Empty State */}
+                          <tr>
+                            <td colSpan={8}>
+                              <div className="py-14 text-center">
+                                <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gray-100 mb-3">
+                                  <TbCar className="w-6 h-6 text-gray-400" />
+                                </div>
+                                <p className="text-sm text-gray-400">
+                                  ไม่พบลูกหนี้อื่นค้างชำระ
+                                </p>
+                              </div>
+                            </td>
+                          </tr>
+
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
                 </div>
-              </td>
-            </tr>
-           
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-)}
+              )}
             </div>
           </div>
         )}
@@ -511,11 +497,11 @@ const SalesEditInstallmentModal = ({
             <InquiryButton
               title="สอบถามสัญญาเช่าซื้อ"
               columns={[
-                { key: 'contract_no',    label: 'เลขที่สัญญา' },
-                { key: 'contract_date',  label: 'วันทำสัญญา' },
-                { key: 'full_name',      label: 'ชื่อลูกค้า' },
-                { key: 'chassis_no',     label: 'เลขตัวถัง' },
-                { key: 'status',         label: 'สถานะ' },
+                { key: 'contract_no', label: 'เลขที่สัญญา' },
+                { key: 'contract_date', label: 'วันทำสัญญา' },
+                { key: 'full_name', label: 'ชื่อลูกค้า' },
+                { key: 'chassis_no', label: 'เลขตัวถัง' },
+                { key: 'status', label: 'สถานะ' },
               ]}
               data={inquiryRows}
               selectedRowId={selectedInquiryId}
@@ -524,9 +510,9 @@ const SalesEditInstallmentModal = ({
                 setSelectedInquiryId(row.id as number);
                 setFormData((prev) => ({
                   ...prev,
-                  contract_no:   String(row.contract_no   ?? ''),
+                  contract_no: String(row.contract_no ?? ''),
                   contract_date: String(row.contract_date ?? ''),
-                  chassis_no:    String(row.chassis_no    ?? ''),
+                  chassis_no: String(row.chassis_no ?? ''),
                 }));
               }}
             />

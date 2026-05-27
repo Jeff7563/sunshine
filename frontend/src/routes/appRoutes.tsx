@@ -279,7 +279,7 @@ const AppRoutes = () => {
           <Route path="setup-system/setup-unit" element={<UnitPage />} />
           <Route path="setup-system/setup-vat" element={<VatPage />} />
           <Route path="setup-product/vehicle-source" element={<VehicleSourcePage />} />
-          <Route path="setup-sell/setup-sales-types" element={<SalesTypePage />} /> 
+          <Route path="setup-sell/setup-sales-types" element={<SalesTypePage />} />
         </Route>
 
         <Route path="menu-management" element={<MenuManagement />} />
