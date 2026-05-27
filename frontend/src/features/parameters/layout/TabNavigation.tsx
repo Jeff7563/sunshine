@@ -220,6 +220,7 @@ const parametersMenuItems: NavMenuItem[] = [
     children: [
       { path: "/parameters/setup-gift/gift-stock", label: "สต็อกของแถม" },
       { path: "/parameters/setup-gift/product-master-list", label: "แฟ้มสินค้าหลัก" },
+      { path: "/parameters/setup-gift/branch-product-master", label: "แฟ้มสินค้าเฉพาะสาขาที่ระบุ" },
     ],
   },
 ];

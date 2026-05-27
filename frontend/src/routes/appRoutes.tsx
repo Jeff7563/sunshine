@@ -169,6 +169,7 @@ import UnitPage from '@/features/parameters/setup-system/setup-unit/pages/UnitPa
 import VatPage from '@/features/parameters/setup-system/setup-vat/pages/VatPage';
 import VehicleSourcePage from '@/features/parameters/setup-product/product-vehicle-source/pages/vehicleSourcePage';
 import SalesTypePage from '@/features/parameters/setup-sell/setup-sales-types/pages/SalesTypePage';
+import BranchProductPage from '@/features/parameters/setup-gift/branch-product-master/pages/BranchProductPage';
 
 const AppRoutes = () => {
   return (
@@ -280,6 +281,7 @@ const AppRoutes = () => {
           <Route path="setup-product/vehicle-source" element={<VehicleSourcePage />} />
           <Route path="setup-sell/setup-sales-types" element={<SalesTypePage />} /> 
           <Route path="setup-gift/product-master-list" element={<ProductMasterList />} />
+          <Route path="setup-gift/branch-product-master" element={<BranchProductPage />} />
         </Route>
 
         <Route path="menu-management" element={<MenuManagement />} />
