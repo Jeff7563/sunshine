@@ -2,7 +2,8 @@ import { useState, useRef, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbFilter, TbPrinter, TbDownload, TbUser, TbPlayerPlay, TbHistory, TbChartBar } from 'react-icons/tb';
-import { PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
+import { PageHeader, ScrollToTop  } from '@/components';
+import { DashboardMainTable } from '@/components/data-display';
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { Account } from '@/features/auth/types';
@@ -19,7 +20,10 @@ interface CancelLogItem {
   cancel_reason: string;  // ????????????
   doc_type: string;       // ???????????? (Receive, Transfer, etc)
 }
-
+const UI_CANCEL_LOGS: CancelLogItem[] = [
+  { id: 1, cancel_date: '2024-05-15', cancelled_by: 'ADMIN', ref_doc_no: 'TRF-001', doc_date: '2024-05-10', chassis_no: 'MLH-12345', amount: 50000, contract_no: 'CON-001', cancel_reason: 'ผิดสาขา', doc_type: 'STOCK_TRANSFER' },
+  { id: 2, cancel_date: '2024-05-16', cancelled_by: 'STAFF', ref_doc_no: 'RCV-002', doc_date: '2024-05-12', chassis_no: 'MLH-67890', amount: 45000, contract_no: 'CON-002', cancel_reason: 'สีผิด', doc_type: 'STOCK_RECEIVE' }
+];
 
 const ReportStockCancellationPage = () => {
   const navigate = useNavigate();
@@ -87,7 +91,7 @@ const ReportStockCancellationPage = () => {
           <button onClick={() => exportRawToExcel(filteredLogs, 'StockCancellationReport.xlsx')} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all shadow-sm">
             <TbDownload size={18} className="text-gray-400" /> Export Excel
           </button>
-          <button onClick={() => window.print()} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all shadow-sm">
+          <button onClick={() => globalThis.print()} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all shadow-sm">
             <TbPrinter size={18} className="text-gray-400" /> Print
           </button>
           <button 

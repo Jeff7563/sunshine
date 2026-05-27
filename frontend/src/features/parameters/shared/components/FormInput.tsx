@@ -9,6 +9,9 @@ interface FormInputProps {
   readOnly?: boolean;
   rows?: number;
   options?: Array<{ value: string | number; label: string }>;
+  allowDigitsOnly?: boolean; // อนุญาตให้กรอกแค่ตัวเลขเท่านั้น
+  maxLength?: number; // จำกัดจำนวนตัวอักษร
+  allowNoThai?: boolean; // ห้ามกรอกอักษรไทย (สำหรับ email)
 }
 
 const FormInput = ({
@@ -22,9 +25,28 @@ const FormInput = ({
   readOnly = false,
   rows = 1,
   options = [],
+  allowDigitsOnly = false,
+  maxLength,
+  allowNoThai = false,
 }: FormInputProps) => {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
-    const inputValue = e.target.value;
+    let inputValue = e.target.value;
+
+    // Filter input for digits only
+    if (allowDigitsOnly) {
+      inputValue = inputValue.replace(/\D/g, '');
+    }
+
+    // Filter Thai characters
+    if (allowNoThai) {
+      inputValue = inputValue.replace(/[ก-ฺเ-๏]/g, '');
+    }
+
+    // Apply maxLength
+    if (maxLength !== undefined && inputValue.length > maxLength) {
+      inputValue = inputValue.slice(0, maxLength);
+    }
+
     if (type === 'number') {
       onChange(inputValue === '' ? '' : parseFloat(inputValue));
     } else {
@@ -44,7 +66,7 @@ const FormInput = ({
           onChange={handleChange}
           disabled={disabled}
           readOnly={readOnly}
-          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all resize-none disabled:bg-gray-50 disabled:text-gray-500 text-sm"
+          className="w-6/12 px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all resize-none disabled:bg-gray-50 disabled:text-gray-500 text-sm"
           placeholder={placeholder}
         />
       ) : type === 'select' ? (
@@ -66,6 +88,33 @@ const FormInput = ({
           value={value}
           onChange={handleChange}
           onWheel={(e) => e.currentTarget.blur()} // ป้องกันไม่ให้ค่าเปลี่ยนเมื่อเลื่อนเมาส์
+          onInput={(e) => {
+            const input = e.target as HTMLInputElement;
+            // Block non-digit input on paste
+            if (allowDigitsOnly) {
+              input.value = input.value.replace(/\D/g, '');
+            }
+            // Block Thai characters on paste
+            if (allowNoThai) {
+              input.value = input.value.replace(/[ก-ฺเ-๏]/g, '');
+            }
+          }}
+          onPaste={(e) => {
+            if (allowNoThai) {
+              e.preventDefault();
+              const text = e.clipboardData.getData('text');
+              const filteredText = text.replace(/[ก-ฺเ-๏]/g, '');
+              const input = e.target as HTMLInputElement;
+              const start = input.selectionStart ?? 0;
+              const end = input.selectionEnd ?? 0;
+              const newValue = input.value.slice(0, start) + filteredText + input.value.slice(end);
+              input.value = newValue;
+              input.selectionStart = input.selectionEnd = start + filteredText.length;
+            }
+          }}
+          inputMode={allowDigitsOnly ? 'numeric' : type === 'number' ? 'numeric' : type === 'email' ? 'email' : 'text'}
+          pattern={allowDigitsOnly ? '[0-9]*' : undefined}
+          maxLength={maxLength}
           disabled={disabled}
           readOnly={readOnly}
           className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all disabled:bg-gray-50 disabled:text-gray-500 text-sm"

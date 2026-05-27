@@ -22,7 +22,7 @@ import {
 import { MdOutlinePayment } from 'react-icons/md';
 import Swal from 'sweetalert2';
 import type { PaymentFormData, PaymentItem, PaymentLine, PaymentMethod, PaymentDocumentType } from '../type';
-import { LookupField } from '@/components';
+import { LookupField  } from '@/components';
 
 // ─── ui hook ─────────────────────────────────────────────────────────────────
 const useFinancePayment = () => {

@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { TbX, TbCalendarEvent } from "react-icons/tb";
-import AddDataButton from "../../../shared/components/AddDataButton";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -8,32 +8,46 @@ import FormInput from "../../../shared/components/FormInput";
 import IsActive from "../../../shared/components/IsActive";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
-import DashboardMainTable from "../../../../../components/DashboardMainTable";
+import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
 import { useActivity } from "../hooks/useActivity";
 import { activityApi } from "../services/activityApi";
 import type { ActivityFormData, ActivityItem } from "../types";
-import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import DatePicker from '@/components/DatePicker';
+import SearchFilter from "../../../shared/components/SearchFilter";
 
-const defaultFormData: ActivityFormData = {
+
+  const getTodayString = () => {
+    const today = new Date();
+    const yyyy = today.getFullYear();
+    const mm = String(today.getMonth() + 1).padStart(2, "0");
+    const dd = String(today.getDate()).padStart(2, "0");
+    return `${yyyy}-${mm}-${dd}`;
+  };
+
+const defaultFormData = (): ActivityFormData => ({
   activity_code: "",
   name: "",
   description: "",
-  start_time: "",
-  end_time: "",
+  start_date: getTodayString(),
+  end_date: "",
   is_active: true,
-};
+});
 
 const ActivitiesPage = () => {
   const { data, loading } = useActivity();
   const [items, setItems] = useState<ActivityItem[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<ActivityFormData>(defaultFormData);
-  const [searchTerm] = useState("");
+  const [formData, setFormData] = useState<ActivityFormData>(defaultFormData());
+  const [searchTerm, setSearchTerm] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const formSectionRef = useRef<HTMLDivElement>(null);
+  
+  
+  
 
   const filteredItems = useMemo(
     () =>
@@ -71,11 +85,11 @@ const ActivitiesPage = () => {
       width: "15%",
       render: (item) => (
         <span className="text-sm text-gray-600">
-          {item.start_time} - {item.end_time}
+          {item.start_date} - {item.end_date}
         </span>
       ),
     },
-        {
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -89,7 +103,7 @@ const ActivitiesPage = () => {
         </span>
       ),
     },
-        {
+    {
       header: "จัดการ",
       align: "center",
       width: "15%",
@@ -106,8 +120,8 @@ const ActivitiesPage = () => {
     if (
       !formData.activity_code.trim() ||
       !formData.name.trim() ||
-      !formData.start_time ||
-      !formData.end_time
+      !formData.start_date ||
+      !formData.end_date
     ) {
       Alert.warning(
         "ข้อมูลไม่ครบถ้วน",
@@ -119,7 +133,7 @@ const ActivitiesPage = () => {
   };
 
   const resetForm = () => {
-    setFormData(defaultFormData);
+    setFormData(defaultFormData());
     setEditingId(null);
     setShowForm(false);
   };
@@ -164,8 +178,8 @@ const ActivitiesPage = () => {
       activity_code: item.activity_code,
       name: item.name,
       description: item.description,
-      start_time: item.start_time,
-      end_time: item.end_time,
+      start_date: item.start_date,
+      end_date: item.end_date,
       is_active: item.is_active ?? true,
     });
     setShowForm(true);
@@ -195,11 +209,20 @@ const ActivitiesPage = () => {
 
   const headerActions = (
     <>
+    <div className="w-80">
+        <SearchFilter
+          value={searchTerm}
+          onChange={setSearchTerm}
+          placeholder="ค้นหารหัส, ชื่อบริษัท..."
+        />
+      </div>
       {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
     </>
   );
+
+
 
   return (
     <div className="space-y-6">
@@ -217,52 +240,73 @@ const ActivitiesPage = () => {
           }
           icon={TbCalendarEvent}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <FormInput
-              label="รหัสกิจกรรม"
-              placeholder="ระบุรหัสกิจกรรม"
-              value={formData.activity_code}
-              onChange={(value) =>
-                setFormData({ ...formData, activity_code: String(value) })
-              }
-              required
-            />
-            <FormInput
-              label="ชื่อ"
-              placeholder="ระบุชื่อกิจกรรม"
-              value={formData.name}
-              onChange={(value) =>
-                setFormData({ ...formData, name: String(value) })
-              }
-              required
-            />
-            <FormInput
-              label="ช่วงเวลาเริ่ม"
-              type="time"
-              value={formData.start_time}
-              onChange={(value) =>
-                setFormData({ ...formData, start_time: String(value) })
-              }
-              required
-            />
-            <FormInput
-              label="ช่วงเวลาสิ้นสุด"
-              type="time"
-              value={formData.end_time}
-              onChange={(value) =>
-                setFormData({ ...formData, end_time: String(value) })
-              }
-              required
-            />
-            <FormInput
-              label="คำอธิบาย"
-              placeholder="ระบุคำอธิบาย"
-              value={formData.description}
-              onChange={(value) =>
-                setFormData({ ...formData, description: String(value) })
-              }
-            />
-            <div className="flex items-center">
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end relative pb-40">
+            {/* แถวที่ 1 คอลัมน์ 1: รหัสกิจกรรม */}
+            <div>
+              <FormInput
+                label="รหัสกิจกรรม"
+                placeholder="ระบุรหัสกิจกรรม"
+                value={formData.activity_code}
+                onChange={(value) =>
+                  setFormData({ ...formData, activity_code: String(value) })
+                }
+                required
+              />
+            </div>
+
+      
+            <div>
+              <FormInput
+                label="ชื่อ"
+                placeholder="ระบุชื่อกิจกรรม"
+                value={formData.name}
+                onChange={(value) =>
+                  setFormData({ ...formData, name: String(value) })
+                }
+                required
+              />
+            </div>
+
+            <div className="relative">
+              <DatePicker
+                label="วันที่เริ่มกิจกรรม"
+                value={formData.start_date}
+                onChange={(value) =>
+                  setFormData({ ...formData, start_date: value })
+                }
+                required
+              />
+            </div>
+
+  
+            <div className="relative">
+              <DatePicker
+                label="วันที่สิ้นสุดกิจกรรม"
+                value={formData.end_date}
+                onChange={(value) => {
+                  if (formData.start_date && value < formData.start_date) {
+                    Alert.error("วันที่สิ้นสุดต้องอยู่หลังวันที่เริ่มต้น");
+                    return;
+                  }
+                  setFormData({ ...formData, end_date: value });
+                }}
+                required
+              />
+            </div>
+
+            <div className="lg:col-span-3">
+              <FormInput
+                label="คำอธิบาย"
+                placeholder="ระบุคำอธิบาย"
+                value={formData.description}
+                onChange={(value) =>
+                  setFormData({ ...formData, description: String(value) })
+                }
+              />
+            </div>
+
+           
+            <div className="flex items-center h-11 ">
               <IsActive
                 value={Boolean(formData.is_active ?? true)}
                 onChange={(v) => setFormData({ ...formData, is_active: v })}

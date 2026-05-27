@@ -1,21 +1,21 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { TbX, TbSpeakerphone } from "react-icons/tb";
-import AddDataButton from "../../../shared/components/AddDataButton";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
-import LookupInput from "../../../../../components/LookupInput";
-import type { LookupColumn } from "../../../../../components/LookupModal";
+import { LookupInput } from '@/components';
+import type { LookupColumn  } from '@/components';
 
 import FormInput from "../../../shared/components/FormInput";
 import IsActive from "../../../shared/components/IsActive";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
-import DashboardMainTable from "../../../../../components/DashboardMainTable";
+import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
 import { useCampaign } from "../hooks/useCampaign";
 import { campaignApi } from "../services/campaignApi";
 import type { CampaignFormData, CampaignItem } from "../types";
-import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import type { ColumnDefinition  } from '@/components';
 import { MOCK_CAMPAIGNS as CAMPAIGN_LOOKUP_DATA } from "@/mocks";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
@@ -223,7 +223,7 @@ const CampaignsPage = () => {
   const headerActions = (
     <>
       {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
     </>
   );

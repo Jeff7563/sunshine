@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { TbX, TbBuildingSkyscraper } from "react-icons/tb";
-import AddDataButton from "../../../shared/components/AddDataButton";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaBuilding } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -15,8 +15,8 @@ import type { DepartmentResult } from "../hooks";
 import IsActive from "../../../shared/components/IsActive";
 import type { DepartmentFormData } from "../types";
 import { DEPT_INITIAL_FORM, ORG_TYPE_OPTIONS } from "../types";
-import DashboardMainTable from "../../../../../components/DashboardMainTable";
-import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import { DashboardMainTable } from '@/components';
+import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
@@ -184,7 +184,7 @@ const DepartmentPage = () => {
         />
       </div>
       {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
     </>
   );

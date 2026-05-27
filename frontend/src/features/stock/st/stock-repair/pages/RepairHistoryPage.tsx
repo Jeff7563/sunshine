@@ -1,3 +1,4 @@
+import { PageHeader, ScrollToTop, LookupModal } from '@/components';
 import { useState, useMemo, useRef } from 'react';
 import { FaRegFileExcel } from 'react-icons/fa6';
 import { TbTools, TbFileCheck, TbCurrencyBaht, TbBuildingWarehouse, TbHistory, TbSearch } from 'react-icons/tb';
@@ -5,7 +6,9 @@ import * as XLSX from 'xlsx';
 import { Alert } from '@/utils/sweetalert';
 import { useStockRepair } from '../hooks/useStockRepair';
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
-import { PageHeader, LookupModal, DashboardMainTable, ScrollToTop } from '@/components';
+
+
+import { DashboardMainTable } from '@/components/data-display';
 import { formatDate } from '../../../utils/formatDate';
 import { usePagination } from '../../../hooks/usePagination';
 import type { StockRepairItem, RepairLineItem } from '../types';
@@ -34,11 +37,8 @@ const RepairHistoryPage = () => {
   const handleFileImport = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (!file) return;
-    const reader = new FileReader();
-    reader.onload = (event) => {
+    file.arrayBuffer().then((data) => {
       try {
-        const data = event.target?.result;
-        if (!data) return;
         const workbook = XLSX.read(data, { type: 'array' });
         const firstSheetName = workbook.SheetNames[0];
         if (!firstSheetName) return;
@@ -50,7 +50,7 @@ const RepairHistoryPage = () => {
           const subtotal = Number(row.cost) || 0;
           return addItem({
             record_no: '', job_no: String(row.job_no || `IMP-${Date.now()}-${index}`),
-            record_date: new Date().toISOString().split('T')[0], branch_id: 1, chassis_no: String(row.chassis_no || ''),
+            record_date: new Date().toISOString().split('T')[0] ?? '', branch_id: 1, chassis_no: String(row.chassis_no || ''),
             brand: String(row.brand || ''), model_name: String(row.model || ''), model_desc: String(row.model || ''), sub_model: '', color: '', license_plate: '', type_code: '', engine_size: '', condition: 'รถใหม่',
             staff_id: 'SYSTEM', mechanic_id: 'M001', vat_rate: 7, current_status: 'pending', created_by: 'SYSTEM', created_date: new Date().toISOString()
           }, [{ item_name: 'นำเข้าจาก Excel', quantity: 1, unit_cost: subtotal, item_vat: subtotal * 0.07, total_inc_vat: subtotal * 1.07 }]);
@@ -62,8 +62,10 @@ const RepairHistoryPage = () => {
           Alert.error('ข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้ทั้งหมด');
         });
       } catch (error) { console.error(error); Alert.error('ข้อผิดพลาด', 'รูปแบบไฟล์ไม่ถูกต้อง'); }
-    };
-    reader.readAsArrayBuffer(file);
+    }).catch((error) => {
+      console.error(error);
+      Alert.error('ข้อผิดพลาด', 'ไม่สามารถอ่านไฟล์ได้');
+    });
     e.target.value = '';
   };
 

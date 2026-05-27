@@ -3,6 +3,7 @@
 // Purpose: Common helper utilities for API communication and typed responses.
 
 import { API_URL, getHeaders, parseError } from './config';
+import { clearAuthSession } from './authSession';
 
 export const requestJson = async <T>(
   endpoint: string,
@@ -11,6 +12,7 @@ export const requestJson = async <T>(
 ): Promise<T> => {
   const res = await fetch(`${API_URL}${endpoint}`, {
     ...options,
+    credentials: 'include',
     headers: {
       ...getHeaders(),
       ...(options.headers || {}),
@@ -18,6 +20,9 @@ export const requestJson = async <T>(
   });
 
   if (!res.ok) {
+    if (res.status === 401) {
+      clearAuthSession();
+    }
     throw new Error(await parseError(res, fallbackMessage));
   }
 

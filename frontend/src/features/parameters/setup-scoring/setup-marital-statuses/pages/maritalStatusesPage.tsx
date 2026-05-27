@@ -1,13 +1,13 @@
 import React, { useState } from "react";
 import { FiSave, FiEdit2, FiList } from "react-icons/fi";
 import { TbSettings, TbX } from "react-icons/tb";
-import AddDataButton from "../../../shared/components/AddDataButton";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import FormInput from "../../../shared/components/FormInput";
 import IsActive from "../../../shared/components/IsActive";
 import { useMaritalStatus } from "../hooks/useMaritalStatus";
 import SetupPageHeader from "@/features/parameters/setup-product/shared/components/SetupPageHeader";
-import { DashboardMainTable } from "@/components";
-import type { ColumnDefinition } from "@/components/DashboardMainTable";
+import { DashboardMainTable } from '@/components/data-display';
+import type { ColumnDefinition  } from '@/components';
 import type { MaritalStatus } from "../types";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
@@ -51,7 +51,7 @@ const MaritalStatusPage: React.FC = () => {
         placeholder="ค้นหาคำอธิบายสถานภาพ..."
       />
       {!showForm && !isEditing && (
-        <AddDataButton onClick={() => setShowForm(true)} />
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
     </>
   );

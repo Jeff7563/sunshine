@@ -1,0 +1,172 @@
+import { z } from "zod";
+
+// ==================== Reusable Core Validation Rules (Fixed & Clean) ====================
+const THAI_CHAR_REGEX = /[ก-ฺเ-๏]/;
+const DIGITS_ONLY_REGEX = /^\d+$/;
+
+// 1. กฎสำหรับ เบอร์โทรศัพท์ (บังคับกรอก)
+const requiredPhoneNumber = z
+  .string()
+  .min(1, "กรุณาระบุเบอร์โทรศัพท์")
+  .max(10, "เบอร์โทรศัพท์ต้องไม่เกิน 10 หลัก")
+  .regex(DIGITS_ONLY_REGEX, "กรอกได้แค่ตัวเลขเท่านั้น")
+  .startsWith("0", "เบอร์โทรศัพท์ต้องเริ่มต้นด้วยเลข 0"); // ✨ แก้ไขตรงนี้ให้ถูกต้องตามมาตรฐาน Zod
+
+// 2. กฎสำหรับ เบอร์โทรศัพท์ (ไม่บังคับกรอก - รองรับทั้งค่าว่าง สตริงว่าง และ undefined)
+const optionalPhoneNumber = z
+  .string()
+  .optional()
+  .or(z.literal(""))
+  .refine((val) => !val || val === "" || DIGITS_ONLY_REGEX.test(val), "กรอกได้แค่ตัวเลขเท่านั้น")
+  .refine((val) => !val || val === "" || val.length <= 10, "เบอร์โทรศัพท์ต้องไม่เกิน 10 หลัก")
+  .refine((val) => !val || val === "" || val.startsWith("0"), "เบอร์โทรศัพท์ต้องเริ่มต้นด้วยเลข 0");
+
+// 3. กฎสำหรับ เลขประจำตัวผู้เสียภาษี (ไม่บังคับกรอก - รองรับสตริงว่าง)
+const optionalTaxId = z
+  .string()
+  .optional()
+  .or(z.literal(""))
+  .refine((val) => !val || val === "" || DIGITS_ONLY_REGEX.test(val), "กรอกได้แค่ตัวเลขเท่านั้น");
+
+// 4. กฎสำหรับ อีเมล (บังคับกรอก และห้ามมีภาษาไทย)
+const requiredEmail = z
+  .string()
+  .min(1, "กรุณาระบุอีเมล")
+  .regex(/^[^\s@]+@[^\s@]+\.[^\s@]+$/, "รูปแบบอีเมลไม่ถูกต้อง")
+  .refine((val) => !THAI_CHAR_REGEX.test(val), {
+    message: "อีเมลต้องไม่มีพยัญชนะหรือสระภาษาไทย",
+  });
+
+// 5. กฎสำหรับ อีเมล (ไม่บังคับกรอก - เป็นค่าว่างได้ แต่ถ้ากรอกต้องถูกต้องและไม่มีภาษาไทย)
+const optionalEmail = z
+  .string()
+  .optional()
+  .or(z.literal(""))
+  .refine((val) => !val || val === "" || /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(val), "รูปแบบอีเมลไม่ถูกต้อง")
+  .refine((val) => !val || val === "" || !THAI_CHAR_REGEX.test(val), {
+    message: "อีเมลต้องไม่มีพยัญชนะหรือสระภาษาไทย",
+  });
+
+// ==================== Form Schemas (เรียกใช้งานกฎส่วนกลาง) ====================
+
+// 1. User Form Schema
+export const userFormSchema = z.object({
+  citizenId: z
+    .string()
+    .min(1, "กรุณาระบุเลขบัตรประชาชน")
+    .max(13, "เลขบัตรประชาชนต้องไม่เกิน 13 หลัก")
+    .regex(DIGITS_ONLY_REGEX, "กรอกได้แค่ตัวเลขเท่านั้น"),
+  phoneNumber: requiredPhoneNumber,
+  taxId: z
+    .string()
+    .min(1, "กรุณาระบุเลขประจำตัวผู้เสียภาษี")
+    .regex(DIGITS_ONLY_REGEX, "กรอกได้แค่ตัวเลขเท่านั้น"),
+  email: requiredEmail,
+});
+export type UserFormData = z.infer<typeof userFormSchema>;
+
+// 2. Company Profile Form Schema
+export const companyProfileSchema = z.object({
+  license_key: z.string().min(1, "กรุณาระบุ License Key"),
+  company_name: z.string().min(1, "กรุณาระบุชื่อบริษัท"),
+  phone_number: requiredPhoneNumber,
+  address_line: z.string().optional(),
+  tax_id: optionalTaxId,
+  email: requiredEmail,
+  is_active: z.boolean(),
+});
+export type CompanyProfileFormData = z.infer<typeof companyProfileSchema>;
+
+// 3. Insurance Company Form Schema
+export const insuranceCompanySchema = z.object({
+  insurverse_company_code: z.string().min(1, "กรุณาระบุรหัสบริษัท"),
+  insurverse_company_name: z.string().min(1, "กรุณาระบุชื่อบริษัท"),
+  insurverse_address_line1: z.string().optional(),
+  insurverse_address_line2: z.string().optional(),
+  insurverse_phone_number1: optionalPhoneNumber,
+  insurverse_phone_number2: optionalPhoneNumber,
+  insurverse_tax_id: optionalTaxId,
+  insurverse_organization_type: z.enum(["head-office", "branch"]),
+  insurverse_branch_no: z.string().optional(),
+  insurverse_commission_compulsory_pct: z.number().optional(),
+  insurverse_commission_insurance_pct: z.number().optional(),
+  insurverse_commission_insurance_sales_pct: z.number().optional(),
+  insurverse_commission_compulsory_sales_pct: z.number().optional(),
+  insurverse_remark: z.string().optional(),
+  insurverse_is_active: z.boolean(),
+});
+export type InsuranceCompanyFormData = z.infer<typeof insuranceCompanySchema>;
+
+// 4. Finance Company Form Schema
+export const financeCompanySchema = z.object({
+  financeCode: z.string().min(1, "กรุณาระบุรหัสไฟแนนซ์"),
+  financeName: z.string().min(1, "กรุณาระบุชื่อไฟแนนซ์"),
+  address1: z.string().optional(),
+  address2: z.string().optional(),
+  phone: requiredPhoneNumber,
+  financeCommission: z.number().optional(),
+  compulsoryInsuranceCommission: z.number().optional(),
+  salesStaffCommission: z.number().optional(),
+  compulsoryInsuranceSalesStaffCommission: z.number().optional(),
+  debtorAccountCode: z.string().optional(),
+  taxId: optionalTaxId,
+  organizationType: z.enum(["head-office", "branch"]),
+  branch: z.string().optional(),
+  commissionCalculationMethod: z.enum(["installment-years", "fix-years"]),
+  fixYears: z.number().optional(),
+  isActive: z.boolean(),
+});
+export type FinanceCompanyFormData = z.infer<typeof financeCompanySchema>;
+
+// 5. Customer Group Form Schema
+export const customerGroupSchema = z.object({
+  group_code: z.string().min(1, "กรุณาระบุรหัสกลุ่ม"),
+  group_name: z.string().min(1, "กรุณาระบุชื่อกลุ่ม"),
+  discount: z.number().optional(),
+  is_active: z.boolean(),
+});
+export type CustomerGroupFormData = z.infer<typeof customerGroupSchema>;
+
+// 6. Vendor Company Form Schema
+export const vendorCompanySchema = z.object({
+  vendor_name: z.string().min(1, "กรุณาระบุชื่อเจ้าหนี้/บริษัท"),
+  address: z.string().optional(),
+  phone_no: requiredPhoneNumber,
+  email: optionalEmail,
+  credit_term_days: z.number().optional(),
+  vendor_type: z.enum(["company", "individual"]),
+  account_code: z.string().optional(),
+  customer_ref_id: z.string().optional(),
+  tax_id: optionalTaxId,
+  org_type: z.enum(["head-office", "branch"]),
+  branch_no: z.string().optional(),
+  default_payment_method: z.enum(["cash", "transfer", "cheque", "credit"]),
+  remark: z.string().optional(),
+  is_active: z.boolean(),
+});
+export type VendorCompanyFormData = z.infer<typeof vendorCompanySchema>;
+
+// ==================== Global Validation Function ====================
+
+/**
+ * ฟังก์ชันกลางสำหรับรัน Validate ได้ทุก Schema
+ */
+export const validateForm = (
+  schema: z.ZodSchema,
+  data: unknown,
+): Record<string, string> => {
+  const result = schema.safeParse(data);
+
+  if (!result.success) {
+    const errors: Record<string, string> = {};
+    result.error.issues.forEach((error) => {
+      if (error.path.length > 0) {
+        const fieldName = error.path[0] as string;
+        errors[fieldName] = error.message;
+      }
+    });
+    return errors;
+  }
+
+  return {};
+};

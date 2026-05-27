@@ -1,4 +1,4 @@
-﻿import { Routes, Route, Navigate } from 'react-router-dom';
+import { Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from '@/layouts';
 import { ProtectedRoute, ProtectedModuleRoute } from '@/features/auth';
 import AdminRoute from '@/features/auth/components/AdminRoute';
@@ -6,7 +6,6 @@ import Login from '@/features/auth/components/Login';
 import { Dashboard } from '@/features/dashboard';
 import { MotorcycleList } from '@/features/motorcycles';
 import ParametersPage from '@/features/parameters/pages/ParametersPage';
-import { ParametersDynamicRouteFallback } from '@/features/parameters';
 import ProductSetup from '@/features/parameters/setup-product/product-type/pages/ProductSetup';
 import BrandSetup from '@/features/parameters/setup-product/product-brand/pages/BrandSetup';
 import ModelSetup from '@/features/parameters/setup-product/product-model/pages/ModelSetup';
@@ -45,7 +44,6 @@ import {
   TransferImportPage,
   TransferReportCheckPage,
   TransferReportAccountPage,
-  StockInquiryPage,
   TransferApprovalPage,
   VehicleEditDetailPage,
   VehicleEditChassisPage,
@@ -60,11 +58,11 @@ import {
   ReportTransferByChassisPage,
   ReportTransferWarehousePage,
   StockReportHubPage,
-  StockExtrasDashboard,
   ReportReceiveExcelPage,
   ReportInventoryExcelPage,
   ReportTransferExcelPage,
   StockDesignStandardV4,
+  StockExtrasHubPage,
 } from '@/features/stock';
 import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, VehicleStockQueryPage, InquirySellableStockPage, InquiryInTransitPage } from '@/features/inquiry';
 import TabNavigation from '@/features/inquiry/layout/TabNavigation';
@@ -101,7 +99,6 @@ import { SalesFinancePage } from '@/features/sales/sales-finance';
 import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage } from '@/features/sales/sales-installment';
 import { SalesAgentPage } from '@/features/sales/sales-agent';
 import CustomerPage from '@/features/sales/customer/pages/Customerpage';
-import Mrr from '@/features/sales/components/mrr';
 import { SalesReport } from '@/features/sales/sales-report/pages/SalesReportPage';
 
 import BookingReservationReport from '@/features/sales/sales-report/pages/ReportBooking/BookingReservationReport';
@@ -128,9 +125,7 @@ import OtherLogoutReport from '@/features/sales/sales-report/pages/ReportOther/O
 import OtherStatusReport from '@/features/sales/sales-report/pages/ReportOther/OtherStatusReport';
 
 import { FinanceLayout, FinancePaymentPage } from '@/features/finance';
-import { ProvincesPage } from '@/features/parameters/setup-system/setup-provinces';
-import DistrictPage from '@/features/parameters/setup-system/setup-district';
-import SubDistrictPage from '@/features/parameters/setup-system/setup-sub-district';
+
 import SalesCalculatePage from '@/features/sales/components/salepricecalculator';
 import CheckOrderReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport';
 import SalesPromotionPage from '@/features/premiums/sales/SalesPromotionPage';
@@ -163,6 +158,16 @@ import {
 } from '@/features/premiums/reports/PremiumReports';
 import PremiumReportsOverview from '@/features/premiums/reports/PremiumReportsOverview';
 import RBACWorkspace from '@/features/rbac/page';
+import { DawnpayPage } from '@/features/sales/sales-tools/dawnpay';
+import StandardPriceChange from '@/features/parameters/setup-product/product-standard-price/pages/StandardPriceChange';
+import  GiftStockPage  from '@/features/parameters/setup-gift/pages/GiftStockPage';
+import TransmissionPage from '@/features/parameters/setup-product/setup-transmission/pages/TransmissionPage';
+import { CommissionPage } from '@/features/parameters/setup-sell/setup-commission';
+import { DownPaymentPage } from '@/features/parameters/setup-sell/setup-down-payment';
+import UnitPage from '@/features/parameters/setup-system/setup-unit/pages/UnitPage';
+import VatPage from '@/features/parameters/setup-system/setup-vat/pages/VatPage';
+import VehicleSourcePage from '@/features/parameters/setup-product/product-vehicle-source/pages/vehicleSourcePage';
+import SalesTypePage from '@/features/parameters/setup-sell/setup-sales-types/pages/SalesTypePage';
 
 const AppRoutes = () => {
   return (
@@ -263,10 +268,16 @@ const AppRoutes = () => {
           <Route path="setup-finance/cashier" element={<Navigate to="/parameters/setup-finance/cashier/register" replace />} />
           <Route path="setup-finance/cashier/register" element={<CashierRegisterPage />} />
           <Route path="setup-organization/company-license" element={<CompanyLicensePage />} />
-          <Route path="setup-system/provinces" element={<ProvincesPage />} />
-          <Route path="setup-system/districts" element={<DistrictPage />} />
-          <Route path="setup-system/sub-districts" element={<SubDistrictPage />} />
-          <Route path="*" element={<ParametersDynamicRouteFallback />} />
+          <Route path="setup-product/standard-price-change" element={<StandardPriceChange />} />
+          <Route path="setup-gift" element={<Navigate to="/parameters/setup-gift/gift-stock" replace />} />
+          <Route path="setup-gift/gift-stock" element={<GiftStockPage />} />
+          <Route path="setup-product/transmission" element={<TransmissionPage />} />
+          <Route path="setup-sell/setup-commission" element={<CommissionPage />} />
+          <Route path="setup-sell/setup-down-payment" element={<DownPaymentPage />} />
+          <Route path="setup-system/setup-unit" element={<UnitPage />} />
+          <Route path="setup-system/setup-vat" element={<VatPage />} />
+          <Route path="setup-product/vehicle-source" element={<VehicleSourcePage />} />
+          <Route path="setup-sell/setup-sales-types" element={<SalesTypePage />} /> 
         </Route>
 
         <Route path="menu-management" element={<MenuManagement />} />
@@ -328,11 +339,11 @@ const AppRoutes = () => {
           <Route path="report/receive-excel" element={<ReportReceiveExcelPage />} />
           <Route path="report/transfer-excel" element={<ReportTransferExcelPage />} />
           <Route path="report/cancel-log" element={<ReportCancelLogPage />} />
-          <Route path="extras" element={<StockExtrasDashboard />} />
+          <Route path="extras" element={<StockExtrasHubPage />} />
           <Route path="extras/cancel-log" element={<ReportCancelLogPage />} />
           <Route path="extras/design-standard" element={<StockDesignStandardV4 />} />
           <Route path="design-standard-v4" element={<StockDesignStandardV4 />} />
-          <Route path="inquiry" element={<StockInquiryPage />} />
+          <Route path="inquiry" element={<Navigate to="/inquiry-dashboard" replace />} />
         </Route>
 
         {/* Sales Management */}
@@ -354,7 +365,6 @@ const AppRoutes = () => {
           <Route path="edit-installment" element={<SalesEditInstallmentPage />} />
           <Route path="agents" element={<SalesAgentPage />} />
           <Route path="customers/new" element={<CustomerPage />} />
-          <Route path="mrr" element={<Mrr />} />
           <Route path="calculate" element={<SalesCalculatePage />} />
           <Route path="history" element={<SalesHistoryPage />} />
           <Route path="report" element={<SalesReport />} />
@@ -387,6 +397,7 @@ const AppRoutes = () => {
           <Route path="sales-report/sale-other/equipment-gift" element={<OtherEquipmentReport />} />
           <Route path="sales-report/sale-other/moved-out" element={<OtherLogoutReport />} />
           <Route path="sales-report/sale-other/status-report" element={<OtherStatusReport />} />
+          <Route path="tools/dawnpay" element={<DawnpayPage />} />
 
 
         </Route>

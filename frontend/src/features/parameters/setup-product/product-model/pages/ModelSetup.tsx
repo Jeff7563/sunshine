@@ -1,17 +1,15 @@
 import { FaSitemap } from 'react-icons/fa6';
-import { useEffect } from 'react';
 import FormInput from '@/features/parameters/shared/components/FormInput';
 import FormSection from '@/features/parameters/shared/components/FormSection';
-import LookupInput from '../../../../../components/LookupInput';
+import { LookupInput } from '@/components';
 import IsActive from '../../../shared/components/IsActive';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
+import { DashboardMainTable } from '@/components';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
-import SetupAddButton from '../../shared/components/SetupAddButton';
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import SearchFilter from '../../../shared/components/SearchFilter';
-import { usePdProductModel } from '@/regionAPI/pd';
 import type { ModelItem, ModelFormData } from '../types';
 const MODEL_INITIAL_FORM: ModelFormData = {
   model_name: '',
@@ -21,7 +19,7 @@ const MODEL_INITIAL_FORM: ModelFormData = {
   model_year: new Date().getFullYear(),
   is_active: true,
 };
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import type { ColumnDefinition } from '@/components';
 
 type BrandLookupItem = {
   brand_id: number;
@@ -46,7 +44,6 @@ const ModelSetup = () => {
     setSearchTerm,
     formData,
     updateField,
-    setItems,
     pagination,
     handleSubmit,
     handleEdit,
@@ -85,22 +82,6 @@ const ModelSetup = () => {
     // NOTE: hook will use modalApi when configured internally; if it defaults to ui mode, this still fixes errors
   });
 
-  const { data: modelRows } = usePdProductModel();
-
-  useEffect(() => {
-    setItems(
-      modelRows.map((row) => ({
-        model_id: row.id,
-        model_name: row.name,
-        secondary_model_name: '',
-        brand_id: 0,
-        remark: '',
-        model_year: new Date().getFullYear(),
-        is_active: true,
-      }))
-    );
-  }, [modelRows, setItems]);
-
   const columns: ColumnDefinition<ModelItem>[] = [
     {
       header: 'Model ID',
@@ -131,13 +112,17 @@ const ModelSetup = () => {
       key: 'model_year',
       render: (item) => item.model_year || '-',
     },
-    {
-      header: 'สถานะ',
-      align: 'center',
-      width: '120px',
+        {
+      header: "สถานะ",
+      align: "center",
+      width: "10%",
       render: (item) => (
-        <span className={item.is_active ?? item.isActive !== false ? 'text-green-600' : 'text-red-600'}>
-          {item.is_active ?? item.isActive !== false ? 'เปิด' : 'ปิด'}
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.is_active !== false ? "เปิด" : "ปิด"}
         </span>
       ),
     },
@@ -159,8 +144,8 @@ const ModelSetup = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="รุ่นสินค้าหลัก"
-        subtitle="จัดการข้อมูลรุ่นสินค้าหลัก"
+        title="รายการข้อมูลที่บันทึกแล้ว"
+        subtitle="รุ่นสินค้าหลัก"
         icon={FaSitemap}
       />
 
@@ -232,8 +217,8 @@ const ModelSetup = () => {
       )}
 
       <DashboardMainTable<any>
-        title="รายการรุ่นสินค้าหลักทั้งหมด"
-        subtitle="จัดการข้อมูลรุ่นสินค้าหลัก"
+        title="รายการข้อมูลที่บันทึกแล้ว"
+        subtitle="รุ่นสินค้าหลัก"
         icon={FaSitemap}
         columns={columns}
         data={pagination.pagedItems}

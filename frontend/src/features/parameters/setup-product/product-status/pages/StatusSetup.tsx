@@ -2,14 +2,14 @@ import { FaFlag } from 'react-icons/fa6';
 import { useEffect } from 'react';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import IsActive from '../../../shared/components/IsActive';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
+import { DashboardMainTable } from '@/components';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
-import SetupAddButton from '../../shared/components/SetupAddButton';
+import SetupAddButton from '../../../shared/components/SetupAddButton';
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import type { StatusItem, StatusFormData } from '../types';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import type { ColumnDefinition  } from '@/components';
 import FormSection from '../../../shared/components/FormSection';
 import FormInput from '../../../shared/components/FormInput';
 import { usePdProductStatus } from '@/regionAPI/pd';
@@ -116,10 +116,11 @@ const StatusSetup = () => {
               value={formData.warehouse_id}
               onChange={(v) => updateField('warehouse_id', Number(v))}
             />
+            <div className="mt-4 flex items-center h-11">
+              <IsActive value={formData.is_active} onChange={(v) => updateField('is_active', v)} />
+            </div>
           </div>
-          <div className="mt-4">
-            <IsActive value={formData.is_active} onChange={(v) => updateField('is_active', v)} />
-          </div>
+          
           <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit} />
         </FormSection>
       )}

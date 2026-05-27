@@ -7,7 +7,7 @@ import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import * as XLSX from 'xlsx';
 import { TbClipboardList, TbFileText } from 'react-icons/tb';
-import LookupModal, { type LookupColumn } from '@/components/LookupModal';
+import { LookupModal, type LookupColumn } from '@/features/premiums/components';
 import { ScrollToTop, StickyFormHeader } from '@/features/premiums/components';
 
 import WithdrawalHistory from './components/WithdrawalHistory';

@@ -24,4 +24,4 @@ export * from './inquiry-in-transit';
 
 // Shared types and components
 export * from './types';
-export { default as LookupInput } from '../../components/LookupInput';
+export { LookupInput } from '@/components';

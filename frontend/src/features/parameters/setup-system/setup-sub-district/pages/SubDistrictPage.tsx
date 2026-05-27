@@ -1,17 +1,17 @@
 import { useEffect, useMemo, useState, useRef } from "react";
 import { TbX, TbMap2 } from "react-icons/tb";
-import AddDataButton from "../../../shared/components/AddDataButton";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaMapLocation } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
-import LookupInput from "../../../../../components/LookupInput";
-import type { LookupColumn } from "../../../../../components/LookupModal";
+import { LookupInput } from '@/components';
+import type { LookupColumn  } from '@/components';
 
 import FormInput from "../../../shared/components/FormInput";
 import IsActive from "../../../shared/components/IsActive";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
-import DashboardMainTable from "../../../../../components/DashboardMainTable";
+import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
 import { provinceApi } from "../../setup-provinces/services/provinceApi";
 import { districtApi } from "../../setup-district/services/districtApi";
@@ -19,7 +19,7 @@ import { subDistrictApi } from "../services/subDistrictApi";
 import type { SubDistrictFormData, SubDistrictItem } from "../types";
 import type { ProvinceItem } from "../../setup-provinces/types";
 import type { DistrictItem } from "../../setup-district/types";
-import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 const defaultFormData: SubDistrictFormData = {
@@ -433,7 +433,7 @@ const SubDistrictPage = () => {
   const headerActions = (
     <>
       {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
       <div className="w-80">
         <SearchFilter

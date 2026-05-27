@@ -1,6 +1,5 @@
 import { TbTools, TbUpload } from 'react-icons/tb';
-import { InputField, FormCard, FormSection, Button } from '@/components';
-import { LookupInput } from '../../../components/FormElements';
+import { InputField, FormSection, Button, PageTitle, LookupField } from '@/components';
 import type { StockRepairFormData, BranchItem, VehicleGrade } from '../types';
 
 interface RepairInfoFormProps {
@@ -12,7 +11,6 @@ interface RepairInfoFormProps {
   setMechanicModalOpen: (open: boolean) => void;
   setChassisModalOpen: (open: boolean) => void;
   onImportExcel: (e: React.ChangeEvent<HTMLInputElement>) => void;
-  userName: string;
   isReadOnly?: boolean;
 }
 
@@ -34,11 +32,28 @@ const RepairInfoForm = ({
     { id: 'C', label: 'เกรด C', color: 'bg-amber-500 shadow-amber-100' },
   ];
 
+  let staffDisplay = '';
+  if (formData.staff_id) {
+    staffDisplay = formData.staff_name ? `[${formData.staff_id}] ${formData.staff_name}` : formData.staff_id;
+  }
+
+  let mechanicDisplay = '';
+  if (formData.mechanic_id) {
+    mechanicDisplay = formData.mechanic_name ? `[${formData.mechanic_id}] ${formData.mechanic_name}` : formData.mechanic_id;
+  }
+
   return (
-    <FormCard
-      title="บันทึกข้อมูลเอกสารรับซ่อมรถ"
-      icon={TbTools}
-      headerActions={
+    <div className="bg-transparent flex flex-col gap-6">
+      <section className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-2">
+        <div className="flex items-center gap-3 shrink-0">
+          <div className="p-2.5 bg-orange-100 text-orange-600 rounded-xl">
+            <TbTools size={24} />
+          </div>
+          <div>
+            <PageTitle>บันทึกข้อมูลเอกสารรับซ่อมรถ</PageTitle>
+          </div>
+        </div>
+
         <div className="flex items-center gap-4">
           <input
             id="repair-excel-import"
@@ -58,8 +73,9 @@ const RepairInfoForm = ({
             </Button>
           )}
         </div>
-      }
-    >
+      </section>
+      
+      <div className={`space-y-10 pt-4 ${isReadOnly ? 'pointer-events-none' : ''}`}>
       <FormSection title="ข้อมูลงานซ่อมรถ" cols={3}>
         <InputField
           label="เลขที่ JOB (Auto-run)"
@@ -86,7 +102,7 @@ const RepairInfoForm = ({
           required
         />
 
-        <LookupInput
+        <LookupField
           label="สาขาที่รับงาน *"
           value={branches.find((b: BranchItem) => b.branch_id === formData.branch_id)?.branch_name ?? ''}
           onClick={() => !isReadOnly && setBranchModalOpen(true)}
@@ -95,10 +111,10 @@ const RepairInfoForm = ({
           placeholder="เลือกสาขาที่รับงาน..."
         />
 
-        <LookupInput
+        <LookupField
           label="หมายเลขตัวถัง (CHASSIS NO.) *"
           value={formData.chassis_no}
-          onChange={e => setFormData({ ...formData, chassis_no: e.target.value.toUpperCase() })}
+
           onClick={() => !isReadOnly && setChassisModalOpen(true)}
           disabled={isReadOnly}
           required
@@ -159,7 +175,7 @@ const RepairInfoForm = ({
         />
 
         <div className="md:col-span-1 space-y-2">
-          <label className="text-sm font-bold text-gray-700 block cursor-pointer">เกรดรถ (ขาออก)</label>
+          <span className="text-sm font-bold text-gray-700 block cursor-pointer">เกรดรถ (ขาออก)</span>
           <div className="bg-gray-50 p-1.5 rounded-xl flex items-center gap-1.5 border border-gray-100 shadow-inner h-10">
             {grades.map(g => (
               <button
@@ -167,7 +183,11 @@ const RepairInfoForm = ({
                 type="button"
                 disabled={isReadOnly}
                 onClick={() => setFormData({ ...formData, vehicle_grade: g.id })}
-                className={`flex-1 h-full rounded-lg text-xs font-bold transition-all ${formData.vehicle_grade === g.id ? `${g.color} text-white shadow-md scale-105` : 'text-gray-400 hover:text-gray-600'} ${isReadOnly ? 'opacity-80 cursor-not-allowed' : ''}`}
+                className={
+                  'flex-1 h-full rounded-lg text-xs font-bold transition-all ' +
+                  (formData.vehicle_grade === g.id ? g.color + ' text-white shadow-md scale-105' : 'text-gray-400 hover:text-gray-600') +
+                  (isReadOnly ? ' opacity-80 cursor-not-allowed' : '')
+                }
               >
                 {g.label}
               </button>
@@ -177,23 +197,23 @@ const RepairInfoForm = ({
       </FormSection>
 
       <FormSection title="ผู้รับผิดชอบ และ การตั้งค่าภาษี" cols={3}>
-        <LookupInput
+        <LookupField
           label="ผู้บันทึก"
-          value={formData.staff_id ? (formData.staff_name ? `[${formData.staff_id}] ${formData.staff_name}` : formData.staff_id) : ''}
+          value={staffDisplay}
           onClick={() => !isReadOnly && setStaffModalOpen(true)}
           disabled={isReadOnly}
           placeholder="เลือกผู้บันทึก..."
         />
-        <LookupInput
+        <LookupField
           label="ช่างประจำงาน"
-          value={formData.mechanic_id ? (formData.mechanic_name ? `[${formData.mechanic_id}] ${formData.mechanic_name}` : formData.mechanic_id) : ''}
+          value={mechanicDisplay}
           onClick={() => !isReadOnly && setMechanicModalOpen(true)}
           disabled={isReadOnly}
           placeholder="เลือกช่างประจำงาน..."
         />
         
         <div className="space-y-2">
-          <label className="text-sm font-bold text-gray-700 block cursor-pointer">อัตรา VAT (%)</label>
+          <span className="text-sm font-bold text-gray-700 block cursor-pointer">อัตรา VAT (%)</span>
           <div className="flex p-1 bg-white border border-gray-200 rounded-xl shadow-inner h-10">
             {[0, 7].map((rate) => (
               <button
@@ -212,7 +232,8 @@ const RepairInfoForm = ({
           </div>
         </div>
       </FormSection>
-    </FormCard>
+      </div>
+    </div>
   );
 };
 

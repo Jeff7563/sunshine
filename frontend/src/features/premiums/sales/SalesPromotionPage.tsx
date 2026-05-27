@@ -4,7 +4,7 @@
  */
 import { useState } from 'react';
 import Swal from 'sweetalert2';
-import { ScrollToTop } from '@/features/premiums/components';
+import { ScrollToTop  } from '@/components';
 
 // Import ui Data & Components
 import type { PromotionConfig } from './types';
@@ -32,7 +32,7 @@ const SalesPromotionPage = () => {
     const [showInquiryModal, setShowInquiryModal] = useState(false);
     const [inquirySearch, setInquirySearch] = useState('');
     const [inquiryType, setInquiryType] = useState<'promotion' | 'product'>('promotion');
-
+    
     // Data State
     const [promotions, setPromotions] = useState<PromotionConfig[]>(PROMOTIONS_UI_ONLY);
     const [saleRecords] = useState(SALE_RECORDS_UI_ONLY);
@@ -41,10 +41,10 @@ const SalesPromotionPage = () => {
 
     const submitPromotion = () => {
         if (!form.name || form.products.length === 0) {
-            void Swal.fire({
-                title: 'ข้อมูลไม่ครบ',
-                text: 'กรุณาระบุชื่อแคมเปญและสินค้าที่เข้าร่วม',
-                icon: 'warning',
+            void Swal.fire({ 
+                title: 'ข้อมูลไม่ครบ', 
+                text: 'กรุณาระบุชื่อแคมเปญและสินค้าที่เข้าร่วม', 
+                icon: 'warning', 
                 confirmButtonColor: '#ea580c',
                 customClass: { popup: 'rounded-[2rem]' }
             });
@@ -79,7 +79,7 @@ const SalesPromotionPage = () => {
     return (
         <div className="bg-gray-50/50 min-h-screen font-sans">
             {view === 'list' && (
-                <PromotionHistory
+                <PromotionHistory 
                     promotions={promotions}
                     search={search}
                     setSearch={setSearch}
@@ -102,7 +102,7 @@ const SalesPromotionPage = () => {
             )}
 
             {view === 'history' && (
-                <PromotionUsageHistory
+                <PromotionUsageHistory 
                     saleRecords={saleRecords}
                     promotions={promotions}
                     onBack={() => setView('list')}
@@ -111,7 +111,7 @@ const SalesPromotionPage = () => {
 
             {view === 'entry' && (
                 <div className="p-6">
-                    <PromotionForm
+                    <PromotionForm 
                         form={form}
                         setForm={setForm}
                         entryTab={entryTab}
@@ -124,7 +124,7 @@ const SalesPromotionPage = () => {
                 </div>
             )}
 
-            <PromotionInquiryModal
+            <PromotionInquiryModal 
                 show={showInquiryModal}
                 onClose={() => setShowInquiryModal(false)}
                 inquiryType={inquiryType}
@@ -141,11 +141,11 @@ const SalesPromotionPage = () => {
                     setShowInquiryModal(false);
                 }}
                 onSelectProduct={(p) => {
-                    if (entryTab === 'products') setForm({ ...form, products: [...form.products, p.code] });
+                    if(entryTab === 'products') setForm({...form, products: [...form.products, p.code]}); 
                     setShowInquiryModal(false);
                 }}
             />
-
+            
             <ScrollToTop />
         </div>
     );

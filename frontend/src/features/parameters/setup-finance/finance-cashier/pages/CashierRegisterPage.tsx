@@ -5,14 +5,14 @@ import IsActive from '../../../shared/components/IsActive';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
-import LookupInput from '../../../../../components/LookupInput';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import { DashboardMainTable } from '@/components';
+import { LookupInput } from '@/components';
+import type { ColumnDefinition  } from '@/components';
 import { useSetupCrud } from '../../../setup-product/shared/hooks/useSetupCrud';
 import SetupFormActions from '../../../setup-product/shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import type { CashierRegisterItem, CashierRegisterFormData, BranchLookup } from '../types';
-import AddDataButton from '../../../shared/components/AddDataButton';
+import SetupAddButton from '../../../shared/components/SetupAddButton';
 
 const UI_CASHIERS: CashierRegisterItem[] = [];
 const INITIAL_CASHIER_FORM: CashierRegisterFormData = {
@@ -188,7 +188,7 @@ const CashierRegisterPage = () => {
               placeholder="ค้นหารหัส, ชื่อแคชเชียร์, สาขา..."
             />
             {!showForm && editingId === null && (
-              <AddDataButton onClick={() => setShowForm(true)} />
+              <SetupAddButton onClick={() => setShowForm(true)} />
             )}
           </>
         }

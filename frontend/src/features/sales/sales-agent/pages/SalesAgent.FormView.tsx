@@ -9,7 +9,8 @@ import { useState, useRef, Dispatch, SetStateAction } from 'react';
 import { TbReceipt2, TbUser, TbReportMoney, TbFileText, TbUserCircle, TbCalendarSearch, TbPrinter } from 'react-icons/tb';
 import { FaFloppyDisk, FaArrowLeft, FaPlus, FaTrash } from 'react-icons/fa6';
 import { PageHeader, LookupField, LookupModal, InquiryButton } from '../../../stock/components';
-import { CollapsibleSection, Field } from './SalesAgent.components';
+import { FormField as Field } from '@/components';
+import { CollapsibleSection } from '../../components/SalesUI';
 import { inputCls, readOnlyCls, fmt, calculateVAT, TAB_DEFINITIONS, TabKey } from './SalesAgent.constants';
 
 interface FormViewProps {

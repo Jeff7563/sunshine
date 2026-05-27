@@ -3,14 +3,14 @@
  * ทำหน้าที่จัดการและอัปเดตราคาขายของสินค้าพรีเมียมและอะไหล่แบบหลายระดับ
  */
 import React, { useState } from 'react';
-import {
+import { 
     TbCurrencyDollar,
     TbInfoCircle
 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 
 // Standard Components
-import { ScrollToTop, StickyFormHeader, PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+import { ScrollToTop, StickyFormHeader  } from '@/components';
 
 const PRICE_UPDATE_HISTORY = [
     { docNo: 'PRC-26040004', date: '2026-04-25', staff: 'SP137', count: 1, status: 'U' as const },
@@ -63,7 +63,7 @@ const PremiumsPriceUpdatePage: React.FC = () => {
     if (view === 'list') {
         return (
             <div className="p-8 bg-[#f8fafc] min-h-screen font-sans space-y-8">
-                <PriceUpdateHistory
+                <PriceUpdateHistory 
                     records={PRICE_UPDATE_HISTORY}
                     search={search}
                     setSearch={setSearch}
@@ -78,7 +78,7 @@ const PremiumsPriceUpdatePage: React.FC = () => {
     // --- VIEW: ENTRY (COMBINED FORM) ---
     return (
         <div className="bg-[#f8fafc] min-h-screen font-sans">
-            <StickyFormHeader
+            <StickyFormHeader 
                 title="บันทึกราคาขายใหม่ (Pricing Record)"
                 icon={TbCurrencyDollar}
                 breadcrumbs={[
@@ -89,7 +89,7 @@ const PremiumsPriceUpdatePage: React.FC = () => {
                 onBack={() => setView('list')}
                 onSave={submitPriceUpdate}
                 onExit={() => setView('list')}
-                onNew={() => { }}
+                onNew={() => {}}
                 recorderName="SP137 (แอดมิน)"
                 recordDate="25 เม.ย. 2569"
                 docNo="PRC-26040004"
@@ -106,7 +106,7 @@ const PremiumsPriceUpdatePage: React.FC = () => {
 
                 <div className="flex items-center justify-center gap-4 opacity-30 py-4">
                     <TbInfoCircle className="text-slate-400" size={20} />
-                    <BodyText className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Premium Multi-Level Pricing Module • Sunshine System V4</BodyText>
+                    <p className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em]">Premium Multi-Level Pricing Module • Sunshine System V4</p>
                 </div>
             </main>
             <ScrollToTop />

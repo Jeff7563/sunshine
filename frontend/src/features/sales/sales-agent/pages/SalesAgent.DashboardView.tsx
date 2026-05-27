@@ -10,7 +10,7 @@ import { MdOutlineBookmarkAdd } from 'react-icons/md';
 import { FaPencil, FaCircleCheck, FaTrash } from 'react-icons/fa6';
 import { PageHeader, SearchBar, InquiryButton, DashboardMainTable, Pagination } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
-import { StatusBadge } from './SalesAgent.components';
+import { StatusBadge } from '@/components/data-display';
 
 interface DashboardViewProps {
   filteredItems: any[];

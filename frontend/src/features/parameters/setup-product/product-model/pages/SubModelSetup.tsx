@@ -1,19 +1,17 @@
-﻿import { FaSitemap } from 'react-icons/fa6';
-import { useEffect } from 'react';
+import { FaSitemap } from 'react-icons/fa6';
 import FormInput from '@/features/parameters/shared/components/FormInput';
 import FormSection from '@/features/parameters/shared/components/FormSection';
 import IsActive from '../../../shared/components/IsActive';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
+import { DashboardMainTable } from '@/components';
 import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
-import SetupAddButton from '../../shared/components/SetupAddButton';
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
-import LookupInput from '../../../../../components/LookupInput';
+import { LookupInput } from '@/components';
 import SearchFilter from '../../../shared/components/SearchFilter';
-import { usePdProductSubmodel } from '@/regionAPI/pd';
 import type { SubModelItem, SubModelFormData } from '../types';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import type { ColumnDefinition } from '@/components';
 
 const modelLookupData: Array<{ model_id: number; model_name: string }> = [];
 const INITIAL_SUB_MODEL_FORM: SubModelFormData = {
@@ -39,7 +37,6 @@ const SubModelSetup = () => {
     setSearchTerm,
     formData,
     updateField,
-    setItems,
     pagination,
     handleSubmit,
     handleEdit,
@@ -70,20 +67,6 @@ const SubModelSetup = () => {
     entityLabel: 'รุ่นสินค้าย่อย',
   });
 
-  const { data: submodelRows } = usePdProductSubmodel();
-
-  useEffect(() => {
-    setItems(
-      submodelRows.map((row) => ({
-        sub_model_id: row.id,
-        sub_model_name: row.name,
-        model_id: 0,
-        remark: '',
-        is_active: true,
-      }))
-    );
-  }, [submodelRows, setItems]);
-
   const columns: ColumnDefinition<SubModelItem>[] = [
     { header: 'Sub Model ID', key: 'sub_model_id', width: '14%' },
     { header: 'Sub Model Name', key: 'sub_model_name' },
@@ -93,13 +76,17 @@ const SubModelSetup = () => {
       render: (item) => getModelDisplay(item.model_id),
     },
     { header: 'Remark', key: 'remark', render: (item) => item.remark || '-' },
-    {
-      header: 'สถานะ',
-      align: 'center',
-      width: '120px',
+        {
+      header: "สถานะ",
+      align: "center",
+      width: "10%",
       render: (item) => (
-        <span className={item.is_active ?? item.isActive !== false ? 'text-green-600' : 'text-red-600'}>
-          {item.is_active ?? item.isActive !== false ? 'เปิด' : 'ปิด'}
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.is_active !== false ? "เปิด" : "ปิด"}
         </span>
       ),
     },

@@ -1,7 +1,7 @@
 import { useState, useEffect } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import SalesEditInstallmentModal from './SalesEditInstallment';
-import type { SalesInstallmentContractFormData } from '../type';
+
 
 const SalesEditInstallmentPage = () => {
   const navigate = useNavigate();
@@ -16,7 +16,7 @@ const SalesEditInstallmentPage = () => {
   };
 
   // Handle save from modal
-  const handleSave = (data: SalesInstallmentContractFormData) => {
+  const handleSave = (data: any) => {
     // TODO: Call API to save data
     console.log('Save contract data:', data);
   };

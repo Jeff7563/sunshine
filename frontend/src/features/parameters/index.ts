@@ -36,11 +36,6 @@ export { default as PassBookPage } from './setup-finance/finance-passbook/pages/
 export { default as ReturnedCheckReasonPage } from './setup-finance/finance-returned-check-reason/pages/ReturnedCheckReasonPage';
 export { default as CashierRegisterPage } from './setup-finance/finance-cashier/pages/CashierRegisterPage';
 
-// Re-exports setup-system
-export { default as ProvincesPage } from './setup-system/setup-provinces/pages/ProvincesPage';
-export { default as DistrictPage } from './setup-system/setup-district/pages/DistrictPage';
-export { default as SubDistrictPage } from './setup-system/setup-sub-district/pages/SubDistrictPage';
-
 // Re-exports setup-scoring
 export * from './setup-scoring/setup-career';
 export * from './setup-scoring/setup-residential';

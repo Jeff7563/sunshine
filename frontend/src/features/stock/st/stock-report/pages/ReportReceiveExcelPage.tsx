@@ -1,13 +1,14 @@
+import { LookupModal, PageHeader, ScrollToTop } from '@/components';
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
 import { TbFilter, TbUser, TbTableExport, TbFolder } from 'react-icons/tb';
 import { useStockReceive } from '../../../pd/stock-receive/hooks/useStockReceive';
-import { useStockBranch } from '@/features/stock/stock-branch/hooks/useStockBranch';
+import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { LookupModal, PageHeader, ScrollToTop } from '@/components';
+
 import type { Account } from '@/features/auth/types';
 import { StockReceiveItem, ReceiveVehicleItem } from '../../../pd/stock-receive/types';
 
@@ -54,9 +55,9 @@ const ReportReceiveExcelPage = () => {
     if (filters.brand_name && !v.brand?.toLowerCase().includes(filters.brand_name.toLowerCase())) return false;
     if (filters.model_name && !v.model_desc.toLowerCase().includes(filters.model_name.toLowerCase())) return false;
     if (filters.color && !v.color?.toLowerCase().includes(filters.color_name.toLowerCase())) return false;
-    if (filters.engine_size_min && parseFloat(filters.engine_size_min) > 0) {
+    if (filters.engine_size_min && Number.parseFloat(filters.engine_size_min) > 0) {
       const sizeMatch = v.model_desc?.match(/\d+/);
-      if (sizeMatch && parseInt(sizeMatch[0]) < parseInt(filters.engine_size_min)) return false;
+      if (sizeMatch && Number.parseInt(sizeMatch[0]) < Number.parseInt(filters.engine_size_min)) return false;
     }
     return true;
   });

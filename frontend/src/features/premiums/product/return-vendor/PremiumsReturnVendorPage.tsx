@@ -4,7 +4,7 @@
  */
 import React, { useState, useMemo } from 'react';
 import Swal from 'sweetalert2';
-import LookupModal, { type LookupColumn } from '@/components/LookupModal';
+import { LookupModal, type LookupColumn } from '@/features/premiums/components';
 import { MOCK_BRANCHES, MOCK_EMPLOYEES, MOCK_SUPPLIERS } from '@/features/premiums/mockData';
 
 import { ReturnVendorSummary } from './components/ReturnVendorSummary';

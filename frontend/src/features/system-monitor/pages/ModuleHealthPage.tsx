@@ -5,7 +5,7 @@ import api from '@/regionAPI/http';
 import { logger, SystemLog } from '../../../utils/logger';
 import { healthService } from '../services/healthService';
 import { MODULE_CONFIGS } from '../configs/moduleConfigs';
-import { AuditEntry } from '../components/AuditTimeline';
+import type { AuditEntry } from '../components/AuditTimeline';
 import { getAuditLogs } from '../../stock/utils/auditLogger';
 import Swal from 'sweetalert2';
 import EndpointTester from '../components/EndpointTester';

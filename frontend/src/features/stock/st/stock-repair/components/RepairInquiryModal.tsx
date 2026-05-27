@@ -1,7 +1,7 @@
 import { useState, useMemo } from 'react';
-import { FaMagnifyingGlass, FaRegFileExcel } from 'react-icons/fa6';
-import { TbBuildingWarehouse, TbCalendarSearch, TbFileDescription, TbX } from 'react-icons/tb';
-import Modal from '../../../components/Modal';
+import { FaRegFileExcel } from 'react-icons/fa6';
+import { TbBuildingWarehouse, TbFileDescription, TbX } from 'react-icons/tb';
+import ModalFrame from '@/components/ui/Modal/ModalFrame';
 import type { StockRepairItem } from '../types';
 
 interface RepairInquiryModalProps {
@@ -28,23 +28,24 @@ const RepairInquiryModal = ({ isOpen, onClose, data, onSelect }: RepairInquiryMo
     }, { cost: 0, vat: 0, total: 0 });
   }, [filteredData]);
 
+  if (!isOpen) return null;
+
   return (
-    <Modal
-      open={isOpen}
+    <ModalFrame
       onClose={onClose}
       title="สอบถามรายการซ่อมรถยนต์ (Inquiry)"
-      maxWidth="max-w-[1400px]"
-      icon={<TbCalendarSearch size={24} />}
+      maxWidth="6xl"
     >
       <div className="flex flex-col h-full bg-white">
         {/* Search Header - V4 Style */}
         <div className="px-10 py-6 bg-gray-50/50 border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-6 shrink-0">
           <div className="flex items-center gap-8">
             <div>
-              <label className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-1.5 block px-1">ค้นหาจากหมายเลขตัวถัง / Search Chassis</label>
+              <label htmlFor="search-chassis" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-1.5 block px-1">ค้นหาจากหมายเลขตัวถัง / Search Chassis</label>
               <div className="relative group/input">
                 <TbBuildingWarehouse className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within/input:text-orange-500 transition-colors" size={18} />
                 <input
+                  id="search-chassis"
                   type="text"
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -151,7 +152,7 @@ const RepairInquiryModal = ({ isOpen, onClose, data, onSelect }: RepairInquiryMo
           </div>
         </div>
       </div>
-    </Modal>
+    </ModalFrame>
   );
 };
 

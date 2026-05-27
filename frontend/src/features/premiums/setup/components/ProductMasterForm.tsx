@@ -5,7 +5,7 @@
 import React from 'react';
 import { TbTag, TbLayoutGrid, TbBuildingWarehouse, TbNotes, TbArchive, TbHistory, TbBox } from 'react-icons/tb';
 import { ProductMaster } from '../types';
-import LookupInput from '../../../../components/LookupInput';
+import { LookupInput } from '@/components';
 
 const groupLookupData: Array<{ id?: number | string; group_code?: string; group_name?: string }> = [];
 const brandLookupData: Array<{ id?: number | string; brand_id?: number | string; brand_name?: string }> = [];

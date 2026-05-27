@@ -1,21 +1,24 @@
-import { useState, useMemo, useEffect } from 'react';
-import { TbPlus, TbX, TbBuildingStore } from 'react-icons/tb';
-import { FaStore } from 'react-icons/fa6';
-import { Alert } from '../../../../../utils/sweetalert';
-import SearchFilter from '../../../shared/components/SearchFilter';
-import { filterItems } from '../../../shared/utils/filterUtils';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
-import type { LookupColumn } from '../../../../../components/LookupModal';
-import SetupPageHeader from '../../../shared/components/SetupPageHeader';
-import FormSection from '../../../shared/components/FormSection';
-import FormInput from '../../../shared/components/FormInput';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
-import IsActive from '@/features/parameters/shared/components/IsActive';
-import AddDataButton from '@/features/parameters/shared/components/AddDataButton';
-import ActionButtons from '../../../shared/components/ActionButtons';
-import { useVendorCompany } from '@/regionAPI';
-import { LookupInput } from '@/components';
-import type { OgVendorCompanyRecord as VendorCompany, OgVendorCompanyUpsertPayload as VendorCompanyFormData } from '@/regionAPI';
+import { useState, useMemo, useEffect } from "react";
+import { TbX, TbBuildingStore } from "react-icons/tb";
+import { FaStore } from "react-icons/fa6";
+import { Alert } from "../../../../../utils/sweetalert";
+import SearchFilter from "../../../shared/components/SearchFilter";
+import { filterItems } from "../../../shared/utils/filterUtils";
+import type { ColumnDefinition } from "@/components";
+import type { LookupColumn } from "@/components/forms/LookupModal";
+import SetupPageHeader from "../../../shared/components/SetupPageHeader";
+import FormSection from "../../../shared/components/FormSection";
+import FormInput from "../../../shared/components/FormInput";
+import { DashboardMainTable } from "@/components";
+import IsActive from "@/features/parameters/shared/components/IsActive";
+import SetupAddButton from "../../../shared/components/SetupAddButton";
+import ActionButtons from "../../../shared/components/ActionButtons";
+import { useVendorCompany } from "@/regionAPI";
+import { LookupInput  } from '@/components';
+import type {
+  OgVendorCompanyRecord as VendorCompany,
+  OgVendorCompanyUpsertPayload as VendorCompanyFormData,
+} from "@/regionAPI";
 import {
   chartOfAccountsApi,
   type ChartOfAccountLookupItem,
@@ -24,6 +27,7 @@ import {
   customersApi,
   type CustomerLookupItem,
 } from "../services/customersApi";
+import { validateForm, vendorCompanySchema, type VendorFormErrors } from "../../../../../utils/validation";
 
 const VENDOR_TYPE_OPTIONS = [
   ///เปลี่ยนเป็น นิติบุคคล หรือ บุคคลธรรมดา T_T
@@ -66,24 +70,6 @@ const defaultFormData: VendorCompanyFormData = {
 };
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
-
-type VendorFormErrors = Partial<Record<keyof VendorCompanyFormData, string>>;
-
-const validateVendorForm = (data: VendorCompanyFormData): VendorFormErrors => {
-  const errors: VendorFormErrors = {};
-
-  if (!data.vendor_name.trim()) errors.vendor_name = "กรุณาระบุชื่อผู้ขาย";
-  if (!data.phone_no.trim()) errors.phone_no = "กรุณาระบุเบอร์โทรศัพท์";
-  if (!data.vendor_type) errors.vendor_type = "กรุณาเลือกประเภทผู้ขาย";
-  if (!data.default_payment_method) {
-    errors.default_payment_method = "กรุณาเลือกวิธีการชำระเงิน";
-  }
-  if (data.org_type === "branch" && !data.branch_no.trim()) {
-    errors.branch_no = "กรุณาระบุรหัสสาขา";
-  }
-
-  return errors;
-};
 
 const VendorPage = () => {
   const {
@@ -230,7 +216,7 @@ const VendorPage = () => {
   ];
 
   const handleSubmit = async () => {
-    const errors = validateVendorForm(formData);
+    const errors = validateForm(vendorCompanySchema, formData);
     if (Object.keys(errors).length > 0) {
       setFormErrors(errors);
       const firstError = Object.values(errors).find(
@@ -240,11 +226,6 @@ const VendorPage = () => {
         "ข้อมูลไม่ครบถ้วน",
         (firstError as string) || "กรุณาตรวจสอบข้อมูลที่กรอก",
       );
-      return;
-    }
-
-    if (formData.org_type === "branch" && !formData.branch_no) {
-      await Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสสาขา");
       return;
     }
 
@@ -271,14 +252,14 @@ const VendorPage = () => {
 
   const handleEdit = (item: VendorCompany) => {
     setEditingId(item.vendor_id);
-    // Ensure all fields have fallback values
+  
     setFormData({
       vendor_name: item.vendor_name || "",
       address: item.address || "",
       phone_no: item.phone_no || "",
       email: item.email || "",
       credit_term_days: item.credit_term_days || 0,
-      vendor_type: item.vendor_type || "goods",
+      vendor_type: item.vendor_type || "company",
       account_code: item.account_code || "",
       customer_ref_id: item.customer_ref_id || "",
       tax_id: item.tax_id || "",
@@ -338,7 +319,7 @@ const VendorPage = () => {
         />
       </div>
       {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
     </>
   );
@@ -385,6 +366,8 @@ const VendorPage = () => {
               value={formData.phone_no}
               onChange={(value) => setFormData({ ...formData, phone_no: String(value) })}
               required
+              allowDigitsOnly
+              maxLength={10}
             />
 
             {/* Address full width */}
@@ -407,7 +390,10 @@ const VendorPage = () => {
               placeholder="example@vendor.com"
               type="email"
               value={formData.email}
-              onChange={(value) => setFormData({ ...formData, email: String(value) })}
+              onChange={(value) =>
+                setFormData({ ...formData, email: String(value) })
+              }
+              allowNoThai
             />
             <FormInput
               label="เครดิต (วัน)"
@@ -461,6 +447,8 @@ const VendorPage = () => {
               onChange={(value) =>
                 setFormData({ ...formData, tax_id: String(value) })
               }
+              allowDigitsOnly
+              maxLength={13}
             />
             <div className="md:col-span-2 lg:col-span-3">
               <span className="block text-sm font-medium text-gray-700">

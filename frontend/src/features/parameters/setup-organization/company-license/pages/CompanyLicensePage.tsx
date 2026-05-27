@@ -1,6 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from "react";
 import { TbX, TbShieldCheck } from "react-icons/tb";
-import AddDataButton from "../../../shared/components/AddDataButton";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaCertificate } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -13,8 +13,8 @@ import type {
   SoftwareLicenseCompany,
   SoftwareLicenseCompanyFormData,
 } from "../types";
-import DashboardMainTable from "../../../../../components/DashboardMainTable";
-import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import { DashboardMainTable } from '@/components';
+import type { ColumnDefinition  } from '@/components';
 import IsActive from "@/features/parameters/shared/components/IsActive";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
@@ -192,7 +192,7 @@ const CompanyLicensePage = () => {
         />
       </div>
       {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
     </>
   );

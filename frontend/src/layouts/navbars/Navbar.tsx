@@ -185,7 +185,9 @@ const Navbar = ({ account, handleLogout }: NavbarProps) => {
                             </div>
                             <div className="flex flex-col leading-tight">
                                 <span className="max-w-[120px] truncate text-[11px] font-semibold text-zinc-800">{account?.acc_fname || 'User'}</span>
-                                <span className="text-[9px] text-zinc-500 uppercase tracking-wider">DEP {departmentKey}</span>
+                                <span className="text-[9px] text-zinc-500 uppercase tracking-wider">
+                                    DEP {departmentKey} {account?.branch_name && `| สาขา ${account.branch_name}`}
+                                </span>
                             </div>
                             <div className="h-6 w-px bg-zinc-300" />
                             <div className="flex max-w-[180px] items-center gap-1 flex-wrap">
@@ -292,7 +294,9 @@ const Navbar = ({ account, handleLogout }: NavbarProps) => {
                         <div className="pt-1 border-t border-zinc-200 flex items-center justify-between">
                             <div className="text-[10px] text-zinc-500">
                                 <p className="font-semibold text-zinc-800">{account?.acc_fname || 'User'}</p>
-                                <p className="uppercase tracking-wider">DEP {departmentKey}</p>
+                                <p className="uppercase tracking-wider">
+                                    DEP {departmentKey} {account?.branch_name && `| สาขา ${account.branch_name}`}
+                                </p>
                             </div>
                             <button
                                 type="button"

@@ -3,18 +3,19 @@ import { TbX, TbBuilding } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
-import AddDataButton from '../../../shared/components/AddDataButton';
+import SetupAddButton from '../../../shared/components/SetupAddButton';
 import FormInput from '../../../shared/components/FormInput';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import FormSection from '../../../shared/components/FormSection';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import IsActive from '../../../shared/components/IsActive';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
+import { DashboardMainTable } from '@/components';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import { useCompanySetup } from '@/regionAPI';
 import type { OgSetupCompanyUpsertPayload as CompanySetupFormData, OgSetupCompanyRecord as CompanyProfileItem } from '@/regionAPI';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import type { ColumnDefinition  } from '@/components';
 import ActionButtons from '../../../shared/components/ActionButtons';
+import { validateForm, companyProfileSchema } from "../../../../../utils/validation";
 
 
 const defaultFormData: CompanySetupFormData = {
@@ -127,29 +128,18 @@ const SetupCompanyPage = () => {
     },
   ];
 
-  const validateForm = () => {
-    if (
-      !formData.license_key.trim() ||
-      !formData.company_name.trim() ||
-      !formData.phone_number.trim() ||
-      !formData.email.trim()
-    ) {
+  const validateFormData = () => {
+    const errors = validateForm(companyProfileSchema, formData);
+    if (Object.keys(errors).length > 0) {
+      const firstError = Object.values(errors).find(
+        (err) => typeof err === "string",
+      );
       Alert.warning(
         "ข้อมูลไม่ครบถ้วน",
-        "กรุณากรอก License Key, ชื่อบริษัท, เบอร์โทรศัพท์ และ E-mail",
+        (firstError as string) || "กรุณาตรวจสอบข้อมูลที่กรอก",
       );
       return false;
     }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email)) {
-      Alert.warning(
-        "E-mail ไม่ถูกต้อง",
-        "กรุณากรอกอีเมลให้ถูกต้อง เช่น example@company.com",
-      );
-      return false;
-    }
-
     return true;
   };
 
@@ -160,7 +150,7 @@ const SetupCompanyPage = () => {
   };
 
   const handleSubmit = async () => {
-    if (!validateForm()) return;
+    if (!validateFormData()) return;
 
     setIsSaving(true);
     try {
@@ -233,7 +223,7 @@ const SetupCompanyPage = () => {
         />
       </div>
       {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
     </>
   );
@@ -282,6 +272,8 @@ const SetupCompanyPage = () => {
                 setFormData({ ...formData, phone_number: String(value) })
               }
               required
+              allowDigitsOnly
+              maxLength={10}
             />
             <div className="md:col-span-2 lg:col-span-3">
               <FormInput
@@ -298,6 +290,7 @@ const SetupCompanyPage = () => {
               placeholder="ระบุเลขประจำตัวผู้เสียภาษี"
               value={formData.tax_id ?? ''}
               onChange={(value) => setFormData({ ...formData, tax_id: String(value) })}
+              allowDigitsOnly
             />
             <FormInput
               label="E-mail"
@@ -308,6 +301,7 @@ const SetupCompanyPage = () => {
                 setFormData({ ...formData, email: String(value) })
               }
               required
+              allowNoThai
             />
           </div>
 

@@ -1,6 +1,6 @@
 ﻿import { useEffect, useMemo, useState } from "react";
 import { TbX, TbUsers } from "react-icons/tb";
-import AddDataButton from "../../../shared/components/AddDataButton";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -14,8 +14,8 @@ import { employeeApi } from "../services/employeeApi";
 import type { EmployeeFormData, EmployeeResult } from "../types";
 import IsActive from "../../../shared/components/IsActive";
 import { formatDateDMY } from "../../../../../utils/format";
-import DashboardMainTable from "../../../../../components/DashboardMainTable";
-import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import { DashboardMainTable } from '@/components';
+import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 const ROLE_OPTIONS = [
@@ -125,7 +125,7 @@ const EmployeePage = () => {
       width: "12%",
       render: (item) => formatDateDMY(item.joined_date),
     },
-        {
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -139,7 +139,7 @@ const EmployeePage = () => {
         </span>
       ),
     },
-        {
+    {
       header: "จัดการ",
       align: "center",
       width: "8%",
@@ -269,7 +269,7 @@ const EmployeePage = () => {
         placeholder="ค้นหารหัส, ชื่อ, นามสกุล, Username..."
       />
       {!showForm && editingId === null && (
-        <AddDataButton onClick={() => setShowForm(true)} />
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
     </>
   );
@@ -316,9 +316,6 @@ const EmployeePage = () => {
                           setField("joined_date", String(value))
                         }
                       />
-                      <p className="text-xs text-gray-500">
-                        แสดงผล: {formatDateDMY(formData.joined_date)}
-                      </p>
                     </div>
 
                     <FormInput
@@ -365,7 +362,7 @@ const EmployeePage = () => {
                     />
 
                     <FormInput
-                      label="รหัวสาขา"
+                      label="รหัสสาขา"
                       placeholder="ระบุรหัสสาขา"
                       type="number"
                       value={formData.branch_id}
@@ -383,9 +380,6 @@ const EmployeePage = () => {
                           setField("closed_date", String(value))
                         }
                       />
-                      <p className="text-xs text-gray-500">
-                        แสดงผล: {formatDateDMY(formData.closed_date)}
-                      </p>
                     </div>
 
                     <div className="md:col-span-2 xl:col-span-3">
@@ -427,7 +421,9 @@ const EmployeePage = () => {
                         required={editingId === null}
                         type="password"
                         value={formData.password}
-                        onChange={(value) => setField("password", String(value))}
+                        onChange={(value) =>
+                          setField("password", String(value))
+                        }
                         placeholder={
                           editingId !== null
                             ? "เว้นว่างเพื่อคงรหัสเดิม"

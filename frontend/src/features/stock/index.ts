@@ -1,6 +1,6 @@
 // Stock module entry point - v2
 export { StockLayout } from './layout';
-export { StockExtrasDashboard, VehicleEditDetailPage, VehicleEditChassisPage, ReportCancelLogPage, StockDesignStandardV4 } from './extras';
+export { VehicleEditDetailPage, VehicleEditChassisPage, StockDesignStandardV4, StockExtrasHubPage } from './pd/stock-extras/pages';
 export { StockReceivePage, RetroactiveTaxInvoicePage } from './pd/stock-receive';
 export { StockCostPage } from './pd/stock-cost';
 export { StockRepairPage, RepairHistoryPage } from './st/stock-repair';
@@ -16,9 +16,9 @@ export {
   ReportReceiveExcelPage,
   ReportInventoryExcelPage,
   ReportTransferExcelPage,
-  StockReportHubPage
+  StockReportHubPage,
+  ReportCancelLogPage
 } from './st/stock-report';
-export { StockInquiryPage } from './st/stock-inquiry';
 export { RecallHQPage } from './tf/stock-recall';
 
 // Shared types re-exported for cross-module use

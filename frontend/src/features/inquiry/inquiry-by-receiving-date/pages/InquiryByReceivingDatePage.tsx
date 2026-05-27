@@ -4,9 +4,9 @@ import * as XLSX from 'xlsx';
 import { useInquiryByReceivingDate } from '../hooks/useInquiryByReceivingDate';
 import { inquiryByReceivingDateApi } from '../services/inquiryByReceivingDateApi';
 import type { InquiryByReceivingDateResultItem } from '../types';
-import type { LookupColumn } from '../../../../components/LookupModal';
-import LookupInput from '../../../../components/LookupInput';
-import Pagination from '../../../../components/Pagination';
+import type { LookupColumn  } from '@/components';
+import { LookupInput } from '@/components';
+import { Pagination } from '@/components';
 import { ModalFrame } from '../../../../components/ui/Modal';
 import { formatDateDMY } from '../../../../utils/format';
 

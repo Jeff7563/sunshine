@@ -60,6 +60,7 @@ export interface Account {
   email?: string;
   group_com_id_acc?: number;
   branch_id?: number;
+  branch_name?: string;
   position_id?: number;
   id_card?: string;
   acc_sex?: string;
@@ -103,6 +104,8 @@ export interface LoginPayload {
     username: string;
     first_name?: string | null;
     last_name?: string | null;
+    branch_id?: number | null;
+    branch_name?: string | null;
   };
 }
 
@@ -121,6 +124,8 @@ export interface BackendProfileResponse {
   acc_id?: number | null;
   ukh_id?: number | null;
   dep_id?: number | null;
+  branch_id?: number | null;
+  branch_name?: string | null;
   acc_user?: string | null;
   acc_fname?: string | null;
   acc_lname?: string | null;

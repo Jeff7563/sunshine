@@ -20,6 +20,16 @@ export const stockRepairApi = {
   create: async (data: any) => {
     const res = await api.post<ApiResponse<any>>('/stock/repairs', data);
     return res.data?.data;
+  },
+
+  update: async (id: number | string, data: any) => {
+    const res = await api.put<ApiResponse<any>>(`/stock/repairs/${id}`, data);
+    return res.data?.data;
+  },
+
+  delete: async (id: number | string) => {
+    const res = await api.delete<ApiResponse<any>>(`/stock/repairs/${id}`);
+    return res.data?.data;
   }
 };
 

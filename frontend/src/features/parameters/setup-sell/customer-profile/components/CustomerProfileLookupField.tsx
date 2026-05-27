@@ -1,6 +1,6 @@
 
-import LookupInput from '../../../../../components/LookupInput';
-import type { LookupColumn } from '../../../../../components/LookupModal';
+import { LookupInput } from '@/components';
+import type { LookupColumn  } from '@/components';
 import { getLookupDisplay } from '../utils/customerProfileUtils';
 
 type LookupRecord = Record<string, unknown>;

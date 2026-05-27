@@ -1,3 +1,4 @@
+import { LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, ActionSpeedDial } from '@/components';
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
@@ -8,7 +9,10 @@ import { useSetupBranch } from '@/features/parameters/setup-organization/branch/
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
 import type { BranchItem } from '@/features/parameters/setup-organization/branch/types';
 import type { WarehouseItem } from '@/features/parameters/setup-organization/warehouse/types';
-import { LookupModal, ScrollToTop, StickyFormHeader, InquiryButton, ActionSpeedDial } from '@/components';
+
+
+
+import { DateFilterValue } from '@/components/data-display';
 import { VoidInformationBanner } from '@/features/stock/components';
 import { useTransferForm } from '../hooks/useTransferForm';
 import { useTransferVehicles } from '../hooks/useTransferVehicles';
@@ -17,7 +21,7 @@ import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
 import type { TransferBranchFormData, TransferBranchVehicle, StockTransferItem, TransferVehicle } from '../types';
 import TransferHeaderForm from '../components/TransferHeaderForm';
 import WarehouseTransferHeaderForm from '../components/WarehouseTransferHeaderForm';
-import TransferVehicleSelection from '../components/TransferVehicleSelection';
+import TransferVehicleSelection from '../../../../../components/forms/TransferVehicleSelection';
 import TransferDashboard from '../components/TransferDashboard';
 import TransferInquiryView from '../components/TransferInquiryView';
 
@@ -58,6 +62,11 @@ const StockTransferPage = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [statusFilter, setStatusFilter] = useState('all');
+  const [dateFilterVal, setDateFilterVal] = useState<DateFilterValue>({
+    mode: 'range',
+    from: today,
+    to: today,
+  });
 
   const { formData, setFormData, modals, setModal, handleInputChange, resetForm, confirmReset, editingId, setEditingId } = useTransferForm<TransferBranchFormData & { transfer_type?: 'branch' | 'warehouse' | 'receiving' | 'approval' }, Record<string, boolean>>(emptyForm, {
     fromBranch: false, fromWarehouse: false, toBranch: false, toWarehouse: false,
@@ -76,8 +85,20 @@ const StockTransferPage = () => {
         (i.to_branch_name || '').toLowerCase().includes(historySearchTerm.toLowerCase());
     }
     const matchesStatus = statusFilter === 'all' || i.status === statusFilter;
-    return matchesSearch && matchesStatus;
-  }), [savedItems, historySearchTerm, statusFilter]);
+    
+    // Date Filtering
+    let matchesDate = true;
+    if (dateFilterVal.mode === 'range' && dateFilterVal.from && dateFilterVal.to) {
+      const receiveDate = i.transfer_date || '';
+      matchesDate = receiveDate >= dateFilterVal.from && receiveDate <= dateFilterVal.to;
+    } else if (dateFilterVal.mode === 'lt' && dateFilterVal.value) {
+      matchesDate = (i.transfer_date || '') < dateFilterVal.value;
+    } else if (dateFilterVal.mode === 'gt' && dateFilterVal.value) {
+      matchesDate = (i.transfer_date || '') > dateFilterVal.value;
+    }
+
+    return matchesSearch && matchesStatus && matchesDate;
+  }), [savedItems, historySearchTerm, statusFilter, dateFilterVal]);
 
   const paginatedHistory = useMemo(() => filteredHistory.slice((currentPage - 1) * pageSize, currentPage * pageSize), [filteredHistory, currentPage, pageSize]);
 
@@ -127,7 +148,7 @@ const StockTransferPage = () => {
         const warehouseIdNum = Number(v.from_warehouse_id);
         const selectedIdNum = Number(formData.from_warehouse_id);
         
-        const matchesId = !isNaN(warehouseIdNum) && warehouseIdNum === selectedIdNum;
+        const matchesId = !Number.isNaN(warehouseIdNum) && warehouseIdNum === selectedIdNum;
         const matchesCode = selectedWh && v.from_warehouse_id?.toString() === selectedWh.warehouse_code;
         
         return matchesId || matchesCode;
@@ -183,10 +204,8 @@ const StockTransferPage = () => {
         <StickyFormHeader
           title={formData.transfer_type === 'warehouse' ? 'รายละเอียดการโอนย้ายคลังภายใน' : 'บันทึกการโอนย้ายรถออกจากสาขา'} 
           icon={formData.transfer_type === 'warehouse' ? TbBuildingWarehouse : TbArrowsTransferDown}
-          breadcrumbs={[{ label: 'Stock' }, { label: 'Transfer', active: true }]}
           onBack={() => setViewMode('dashboard')} 
           onSave={isCancelled ? undefined : () => { handleSubmit(); }}
-          onExit={() => setViewMode('dashboard')} 
           onNew={() => handleNew(false)}
           onVoid={(!editingId || isCancelled) ? undefined : () => Alert.info('Coming Soon', 'ระบบยกเลิกแจ้งย้ายกำลังอยู่ระหว่างพัฒนา')}
           recorderName={formData.created_by || userName || '-'}
@@ -233,17 +252,16 @@ const StockTransferPage = () => {
               <WarehouseTransferHeaderForm 
                 formData={formData as any} 
                 handleInputChange={handleInputChange} 
-                setModal={(key, val) => {
+                setModal={(key: string, val: boolean) => {
                   if (key === 'branch') setModal('fromBranch', val);
                   else setModal(key, val);
                 }} 
                 activeBranches={activeBranches} 
                 branchWarehouses={warehouses.filter((w: WarehouseItem) => w.is_active && (formData.from_branch_id === 0 || w.branch_id === formData.from_branch_id))}
-                userName={userName} 
                 isReadOnly={isCancelled || formData.status === 'completed'}
               />
             ) : (
-              <TransferHeaderForm formData={formData} handleInputChange={handleInputChange} setModal={setModal} activeBranches={activeBranches} fromWarehouses={fromWarehouses} toWarehouses={toWarehouses} userName={userName} isReadOnly={isCancelled || formData.status === 'completed'} />
+              <TransferHeaderForm formData={formData} handleInputChange={handleInputChange} setModal={setModal} activeBranches={activeBranches} fromWarehouses={fromWarehouses} toWarehouses={toWarehouses} isReadOnly={isCancelled || formData.status === 'completed'} />
             )
           ) : (
             <TransferVehicleSelection sourceVehicles={filteredSource} targetVehicles={targetVehicles} selectedSourceIds={selectedSourceIds} selectedTargetIds={selectedTargetIds} searchTerm={stockSearchTerm} onSearchChange={setStockSearchTerm} onToggleSource={toggleSource} onToggleTarget={toggleTarget} onMoveToTarget={moveToTarget} onMoveToSource={moveToSource} warehouses={warehouses} fromWarehouseName={warehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name} toWarehouseName={warehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name} isReadOnly={isCancelled || formData.status === 'completed'} />
@@ -261,16 +279,18 @@ const StockTransferPage = () => {
         <ActionSpeedDial actions={['transfer_form']} onAction={action => { if (action === 'transfer_form') Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด'); }} />
       </div>
     );
+
     return (
       <TransferDashboard
         savedItems={savedItems} paginatedHistory={paginatedHistory}
         branches={branches} warehouses={warehouses}
         statusFilter={statusFilter} setStatusFilter={setStatusFilter}
         historySearchTerm={historySearchTerm} setHistorySearchTerm={setHistorySearchTerm}
+        dateFilterVal={dateFilterVal} setDateFilterVal={setDateFilterVal}
         currentPage={currentPage} setCurrentPage={setCurrentPage}
         pageSize={pageSize} setPageSize={setPageSize}
         onNew={() => handleNew(true)}
-        onRowClick={item => {
+        onRowClick={(item: any) => {
           setFormData(item); setEditingId(item.id);
           setTargetVehicles(item.vehicles?.map((v: any) => ({ ...v, model_desc: v.model, engine_size: v.cc?.toString(), type_code: v.type })) || []);
           setViewMode('form');

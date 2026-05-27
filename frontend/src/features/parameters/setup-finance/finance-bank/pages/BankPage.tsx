@@ -6,11 +6,11 @@ import IsActive from "../../../shared/components/IsActive";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
-import DashboardMainTable from "../../../../../components/DashboardMainTable";
-import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import { DashboardMainTable } from '@/components';
+import type { ColumnDefinition  } from '@/components';
 import SetupFormActions from "../../../setup-product/shared/components/SetupFormActions";
 import type { BankItem } from "../types";
-import AddDataButton from "../../../shared/components/AddDataButton";
+import SetupAddButton from "../../../shared/components/SetupAddButton";
 
 const BankPage = () => {
   const editingId = null;
@@ -126,7 +126,7 @@ const BankPage = () => {
               placeholder="ค้นหารหัส, ชื่อธนาคาร..."
             />
             {!showForm && editingId === null && (
-              <AddDataButton onClick={() => setShowForm(true)} />
+              <SetupAddButton onClick={() => setShowForm(true)} />
             )}
           </>
         }

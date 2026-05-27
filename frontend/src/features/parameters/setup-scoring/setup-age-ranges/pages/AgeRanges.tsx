@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { TbX, TbCalendarUser } from "react-icons/tb";
-import AddDataButton from "../../../shared/components/AddDataButton";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -9,7 +9,7 @@ import IsActive from "../../../shared/components/IsActive";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
-import DashboardMainTable from "../../../../../components/DashboardMainTable";
+import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
 import { useAgeRange } from "../hooks/useAgeRange";
 import { ageRangeApi } from "../services/ageRangeApi";
@@ -18,7 +18,7 @@ import type {
   AgeRangeFormData,
   AgeRangeFormState,
 } from "../types";
-import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 const defaultFormData: AgeRangeFormState = {
@@ -352,7 +352,7 @@ const AgeRanges = () => {
               placeholder="ค้นหารหัสกลุ่มอายุ..."
             />
             {!showForm && editingId === null && (
-              <AddDataButton onClick={() => setShowForm(true)} />
+              <SetupAddButton onClick={() => setShowForm(true)} />
             )}
           </>
         }

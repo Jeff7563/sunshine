@@ -1,10 +1,12 @@
+import { PageHeader, LookupModal } from '@/components';
 import { useState } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbFileInvoice, TbReceipt } from 'react-icons/tb';
 import { FaFloppyDisk } from 'react-icons/fa6';
 import { Alert } from '@/utils/sweetalert';
 import { useStockReceive } from '../hooks/useStockReceive';
-import { PageHeader, LookupModal } from '@/components';
+
+
 import RetroactiveSearch from '../components/RetroactiveSearch';
 import RetroactiveBatchForm from '../components/RetroactiveBatchForm';
 import RetroactiveVehicleTable, { type InvoiceVehicle } from '../components/RetroactiveVehicleTable';
@@ -23,8 +25,31 @@ const RetroactiveTaxInvoicePage = () => {
   const [searchType, setSearchType] = useState<'receive_id' | 'chassis_no'>('receive_id');
   const [searchValue, setSearchValue] = useState('');
   const [isLookupOpen, setIsLookupOpen] = useState(false);
-  const [receiveDoc, setReceiveDoc] = useState<ReceiveDocument | null>(null);
-  const [vehicles, setVehicles] = useState<InvoiceVehicle[]>([]);
+  const [receiveDoc, setReceiveDoc] = useState<ReceiveDocument | null>({
+    receive_id: 'RC-202605-001',
+    receive_date: '2026-05-22',
+    invoice_issuer_name: 'บจก. เอพี ฮอนด้า'
+  });
+  const [vehicles, setVehicles] = useState<InvoiceVehicle[]>([
+    {
+      id: 1,
+      chassis_no: 'MLHJA123456789',
+      model_name: 'WAVE 110i',
+      invoice_no: '',
+      invoice_date: '',
+      invoice_issuer_name: 'บจก. เอพี ฮอนด้า',
+      selected: false
+    },
+    {
+      id: 2,
+      chassis_no: 'MLHJA987654321',
+      model_name: 'PCX 160',
+      invoice_no: '',
+      invoice_date: '',
+      invoice_issuer_name: 'บจก. เอพี ฮอนด้า',
+      selected: false
+    }
+  ]);
 
   const [batchForm, setBatchForm] = useState({
     invoice_no: '',

@@ -4,16 +4,13 @@
  */
 import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
-import {
-    TbBuildingStore, TbFileText, TbReceipt
+import { 
+    TbBuildingStore, TbFileText, TbLayoutGrid, TbReceipt
 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
-import { StickyFormHeader, BodyText } from '@/features/premiums/components';
+import { StickyFormHeader  } from '@/components';
 
-// Import Mock Data & Types
-import {
-    MOCK_BRANCHES, MOCK_EMPLOYEES, MOCK_PO_NUMBERS
-} from '../mockData';
+// Import ui Data & Types
 import type { SaleItem, Product, InquiryRecord } from './types';
 const PRODUCTS_UI_ONLY: Product[] = [];
 const CUSTOMERS_UI_ONLY: any[] = [];
@@ -26,7 +23,6 @@ import SalesSummary from './components/SalesSummary';
 import ProductSearchModal from './components/ProductSearchModal';
 import CustomerSearchModal from './components/CustomerSearchModal';
 import InquiryModal from './components/InquiryModal';
-import { BranchModal, StaffModal, POModal } from './components/BranchStaffPOModals';
 
 interface ProductSalesPageProps {
     onBack?: () => void;
@@ -36,7 +32,7 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
     const navigate = useNavigate();
     const [activeTab, setActiveTab] = useState<'form' | 'items' | 'vendor'>('form');
     const [cart, setCart] = useState<SaleItem[]>([]);
-
+    
     // Main Form State
     const [headerForm, setHeaderForm] = useState({
         customerName: 'สมชาย สายลม',
@@ -49,8 +45,7 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
         isItemDiscountBaht: true,
         remark: '',
         branch: 'RT',
-        salesPerson: 'SP137',
-        poNo: ''
+        salesPerson: 'SP137'
     });
 
     const [entryForm, setEntryForm] = useState({
@@ -67,18 +62,11 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
     // UI States
     const [isProductSearchOpen, setIsProductSearchOpen] = useState(false);
     const [isCustomerSearchOpen, setIsCustomerSearchOpen] = useState(false);
-    const [isBranchModalOpen, setIsBranchModalOpen] = useState(false);
-    const [isStaffModalOpen, setIsStaffModalOpen] = useState(false);
-    const [isPOModalOpen, setIsPOModalOpen] = useState(false);
-
     const [showInquiryModal, setShowInquiryModal] = useState(false);
     const [inquirySearch, setInquirySearch] = useState('');
     const [inquirySearchType, setInquirySearchType] = useState('docNo');
     const [productSearchQuery, setProductSearchQuery] = useState('');
     const [customerSearchQuery, setCustomerSearchQuery] = useState('');
-    const [branchSearchQuery, setBranchSearchQuery] = useState('');
-    const [staffSearchQuery, setStaffSearchQuery] = useState('');
-    const [poSearchQuery, setPOSearchQuery] = useState('');
     const [productSearchResults, setProductSearchResults] = useState<Product[]>([]);
 
     // Handlers
@@ -94,7 +82,7 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
         const found = PRODUCTS_UI_ONLY.find(p => p.code === code);
         if (found) {
             setEntryForm(prev => ({
-                ...prev, code, name: found.name, price: found.price, category: found.category, cost: found.cost, stock: found.stock
+                ...prev, code, name: found.name, price: found.price, category: found.category, cost: found.cost, stock: found.stock 
             }));
         } else {
             setEntryForm(prev => ({ ...prev, code, name: '', price: 0, cost: 0, stock: 0 }));
@@ -131,7 +119,7 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
     return (
         <>
             <div className="flex flex-col min-h-screen bg-[#f8fafc] font-sans">
-                <StickyFormHeader
+                <StickyFormHeader 
                     title="บันทึกขายสินค้า / บริการหน้าร้าน"
                     icon={TbReceipt}
                     onBack={handleBack}
@@ -165,8 +153,7 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                             isItemDiscountBaht: true,
                             remark: '',
                             branch: 'RT',
-                            salesPerson: 'SP137',
-                            poNo: ''
+                            salesPerson: 'SP137'
                         });
                     }}
                     onInquiry={() => setShowInquiryModal(true)}
@@ -174,8 +161,6 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                     recordDate={headerForm.saleDate}
                     docNo={headerForm.invoiceNo}
                     docLabel="เลขที่ใบกำกับ/ใบเสร็จ"
-                    newButtonClassName="px-4 py-2 bg-orange-500 hover:bg-black text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors"
-                    saveButtonClassName="px-5 py-2 bg-orange-500 hover:bg-black text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
                     topOffset="top-[64px]"
                     breadcrumbs={[
                         { label: 'พรีเมียม / ของแถม' },
@@ -185,33 +170,32 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                 />
 
                 {/* Navigation Tabs */}
-                <div className="flex gap-8 px-10 border-b border-gray-200">
+                <div className="flex gap-8 px-14 border-b border-slate-200 bg-white shadow-sm">
                     {[
-                        { id: 'form', label: 'ฟอร์มการขาย', icon: TbReceipt },
-                        { id: 'items', label: 'รายการในตะกร้า', icon: TbFileText },
+                        { id: 'form', label: 'ฟอร์มการขาย', icon: TbFileText },
+                        { id: 'items', label: 'รายการในตะกร้า', icon: TbLayoutGrid, count: cart.length },
                         { id: 'vendor', label: 'ผู้จัดจำหน่าย', icon: TbBuildingStore }
                     ].map(tab => (
-                        <button
+                        <button 
                             key={tab.id}
-                            type="button"
-                            onClick={() => {
-                                setActiveTab(tab.id as any);
-                                window.scrollTo({ top: 0, behavior: 'smooth' });
-                            }}
+                            onClick={() => setActiveTab(tab.id as any)}
                             className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${activeTab === tab.id ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                         >
                             <tab.icon size={20} />
                             {tab.label}
+                            {tab.count !== undefined && <span className="ml-1 bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full text-[10px]">{tab.count}</span>}
                         </button>
                     ))}
                 </div>
 
                 {/* Main Content Area */}
                 <main className="flex-1 p-10 overflow-auto">
-                    {activeTab === 'form' ? (
-                        <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
-                            <div className="lg:col-span-8">
-                                <SalesForm
+                    <div className="max-w-[1600px] mx-auto grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                        
+                        {/* Left Section: Form / Cart */}
+                        <div className="lg:col-span-8 flex flex-col gap-8">
+                            {activeTab === 'form' ? (
+                                <SalesForm 
                                     headerForm={headerForm}
                                     setHeaderForm={setHeaderForm}
                                     entryForm={entryForm}
@@ -223,43 +207,37 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                                         setIsProductSearchOpen(true);
                                     }}
                                     onCustomerSearch={() => setIsCustomerSearchOpen(true)}
-                                    onBranchSearch={() => { setBranchSearchQuery(''); setIsBranchModalOpen(true); }}
-                                    onPOSearch={() => { setPOSearchQuery(''); setIsPOModalOpen(true); }}
-                                    onStaffSearch={() => { setStaffSearchQuery(''); setIsStaffModalOpen(true); }}
                                     addToCart={addToCart}
                                 />
-                            </div>
-
-                            <div className="lg:col-span-4">
-                                <SalesSummary
-                                    headerForm={headerForm}
-                                    setHeaderForm={setHeaderForm}
-                                    cart={cart}
-                                    onCustomerSearch={() => setIsCustomerSearchOpen(true)}
-                                />
-                            </div>
-                        </div>
-                    ) : (
-                        <div className="w-full space-y-8">
-                            {activeTab === 'items' ? (
-                                <CartTable
+                            ) : activeTab === 'items' ? (
+                                <CartTable 
                                     cart={cart}
                                     onRemove={(id) => setCart(cart.filter(c => c.id !== id))}
                                 />
                             ) : (
-                                <div className="py-16 text-center">
-                                    <TbBuildingStore size={72} className="mx-auto text-slate-200 mb-4" />
+                                <div className="bg-white rounded-[40px] border border-slate-200 shadow-sm p-24 text-center">
+                                    <TbBuildingStore size={100} className="mx-auto text-slate-100 mb-6" />
                                     <h3 className="text-2xl font-bold text-slate-800 mb-2 tracking-tight">ข้อมูลผู้จัดจำหน่าย</h3>
-                                    <BodyText className="text-sm text-slate-400 font-bold max-w-xs mx-auto tracking-wide">กรุณาเลือกรหัสสินค้าเพื่อตรวจสอบข้อมูลผู้จำหน่ายหลัก</BodyText>
+                                    <p className="text-sm text-slate-400 font-bold max-w-xs mx-auto italic underline decoration-slate-200 underline-offset-4 tracking-wide">กรุณาเลือกรหัสสินค้าเพื่อตรวจสอบข้อมูลผู้จำหน่ายหลัก</p>
                                 </div>
                             )}
                         </div>
-                    )}
+
+                        {/* Right Section: Summary */}
+                        <div className="lg:col-span-4 flex flex-col gap-10">
+                            <SalesSummary 
+                                headerForm={headerForm}
+                                setHeaderForm={setHeaderForm}
+                                cart={cart}
+                                onCustomerSearch={() => setIsCustomerSearchOpen(true)}
+                            />
+                        </div>
+                    </div>
                 </main>
             </div>
 
             {/* Modals */}
-            <ProductSearchModal
+            <ProductSearchModal 
                 isOpen={isProductSearchOpen}
                 onClose={() => setIsProductSearchOpen(false)}
                 searchQuery={productSearchQuery}
@@ -269,16 +247,16 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                 handleCodeChange={handleCodeChange}
             />
 
-            <CustomerSearchModal
+            <CustomerSearchModal 
                 isOpen={isCustomerSearchOpen}
                 onClose={() => setIsCustomerSearchOpen(false)}
                 searchQuery={customerSearchQuery}
                 setSearchQuery={setCustomerSearchQuery}
                 customers={CUSTOMERS_UI_ONLY}
-                onSelect={(customer) => setHeaderForm({ ...headerForm, customerId: customer.id, customerName: customer.name })}
+                onSelect={(customer) => setHeaderForm({...headerForm, customerId: customer.id, customerName: customer.name})}
             />
 
-            <InquiryModal
+            <InquiryModal 
                 isOpen={showInquiryModal}
                 onClose={() => setShowInquiryModal(false)}
                 searchQuery={inquirySearch}
@@ -295,33 +273,6 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                     }));
                     setShowInquiryModal(false);
                 }}
-            />
-
-            <BranchModal
-                isOpen={isBranchModalOpen}
-                onClose={() => setIsBranchModalOpen(false)}
-                searchQuery={branchSearchQuery}
-                setSearchQuery={setBranchSearchQuery}
-                branches={MOCK_BRANCHES}
-                onSelect={(b) => setHeaderForm({ ...headerForm, branch: b.code })}
-            />
-
-            <StaffModal
-                isOpen={isStaffModalOpen}
-                onClose={() => setIsStaffModalOpen(false)}
-                searchQuery={staffSearchQuery}
-                setSearchQuery={setStaffSearchQuery}
-                staffs={MOCK_EMPLOYEES}
-                onSelect={(s) => setHeaderForm({ ...headerForm, salesPerson: s.code })}
-            />
-
-            <POModal
-                isOpen={isPOModalOpen}
-                onClose={() => setIsPOModalOpen(false)}
-                searchQuery={poSearchQuery}
-                setSearchQuery={setPOSearchQuery}
-                poNumbers={MOCK_PO_NUMBERS}
-                onSelect={(po) => setHeaderForm({ ...headerForm, poNo: po.no })}
             />
         </>
     );

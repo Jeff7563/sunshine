@@ -10,7 +10,7 @@ export interface OgVendorCompanyRecord {
 	phone_no: string;
 	email: string;
 	credit_term_days: number;
-	vendor_type: 'goods' | 'service' | 'goods_service';
+	vendor_type: 'goods' | 'service' | 'goods_service'; /// จริงๆ ต้องเป็น นิติบุคล หรือ บุคคลธรรมดา
 	account_code: string;
 	customer_ref_id: string;
 	tax_id: string;
@@ -26,8 +26,8 @@ export interface OgVendorCompanyUpsertPayload {
 	address: string;
 	phone_no: string;
 	email: string;
-	credit_term_days: number;
-	vendor_type: 'goods' | 'service' | 'goods_service';
+	credit_term_days: number | '';
+	vendor_type: 'goods' | 'service' | 'goods_service';  /// จริงๆ ต้องเป็น นิติบุคล หรือ บุคคลธรรมดา
 	account_code: string;
 	customer_ref_id: string;
 	tax_id: string;

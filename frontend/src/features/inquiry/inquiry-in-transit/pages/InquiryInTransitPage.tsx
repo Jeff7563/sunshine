@@ -2,9 +2,9 @@ import { useState, useEffect } from 'react';
 import { FaMagnifyingGlass, FaRotateLeft, FaEye } from 'react-icons/fa6';
 import { useInquiryInTransit, type InquiryInTransitResult } from '../hooks/useInquiryInTransit';
 import { inquiryInTransitApi } from '../services/inquiryInTransitApi';
-import type { LookupColumn } from '../../../../components/LookupModal';
-import LookupInput from '../../../../components/LookupInput';
-import Pagination from '../../../../components/Pagination';
+import type { LookupColumn  } from '@/components';
+import { LookupInput } from '@/components';
+import { Pagination } from '@/components';
 import { ModalFrame } from '../../../../components/ui/Modal';
 import { formatDateDMY } from '../../../../utils/format';
 

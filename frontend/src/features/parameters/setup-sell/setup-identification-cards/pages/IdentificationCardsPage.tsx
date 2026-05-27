@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState } from "react";
 import { TbX, TbId } from "react-icons/tb";
-import AddDataButton from "../../../shared/components/AddDataButton";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -9,7 +9,7 @@ import IsActive from "../../../shared/components/IsActive";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
-import DashboardMainTable from "../../../../../components/DashboardMainTable";
+import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
 import { useIdentificationCard } from "../hooks/useIdentificationCard";
 import { identificationCardApi } from "../services/identificationCardApi";
@@ -17,7 +17,7 @@ import type {
   IdentificationCardFormData,
   IdentificationCardItem,
 } from "../types";
-import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 const defaultFormData: IdentificationCardFormData = {
@@ -231,7 +231,7 @@ const IdentificationCardsPage = () => {
               placeholder="ค้นหาชื่อบัตรประจำตัว..."
             />
             {!showForm && editingId === null && (
-              <AddDataButton onClick={() => setShowForm(true)} />
+              <SetupAddButton onClick={() => setShowForm(true)} />
             )}
           </>
         }

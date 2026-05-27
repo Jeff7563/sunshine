@@ -1,9 +1,8 @@
-import { useState, useEffect, useContext, createContext } from 'react';
+import { useState, useEffect, useContext, createContext, useMemo } from 'react';
 import type { Account, LoginCredentials, UserModule } from '@/regionAPI/auth/types';
 import { authRegionAPI } from '@/regionAPI/auth';
 import { hasAdminRole } from '@/regionAPI/auth/roleCodes';
 import { setAuthTokenResolver } from '@/regionAPI/shared';
-import { getEffectiveRoleCodes } from '@/shared/devAccess';
 
 type PermissionAction = keyof UserModule['permissions'];
 
@@ -20,6 +19,20 @@ interface AuthContextType {
   hasPermission: (menuPath: string, action?: PermissionAction) => boolean;
   isAdmin: () => boolean;
 }
+
+const isExpectedUnauthenticatedError = (error: unknown): boolean => {
+  if (!(error instanceof Error)) {
+    return false;
+  }
+
+  const message = error.message.toLowerCase();
+  return (
+    message.includes('unauthorized') ||
+    message.includes('missing authorization header') ||
+    message.includes('auth cookie') ||
+    message.includes('token revoked')
+  );
+};
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
@@ -53,22 +66,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       clearAuthState();
     };
 
-    window.addEventListener('auth:clear', handleClearAuth);
+    globalThis.addEventListener('auth:clear', handleClearAuth);
     return () => {
-      window.removeEventListener('auth:clear', handleClearAuth);
+      globalThis.removeEventListener('auth:clear', handleClearAuth);
     };
   }, []);
 
-  // โหลด profile เมื่อมี token (รีเฟรชหน้า) — ไม่ยิง intranet; แผนกมาจาก JWT ใน response
+  // โหลด profile/session ตอนเริ่มแอป และทุกครั้งที่ token เปลี่ยน
+  // รองรับทั้ง Bearer token และ HttpOnly cookie session
   useEffect(() => {
+    let isMounted = true;
+
     const loadAccount = async () => {
       setLoading(true);
-
-      if (!token) {
-        clearSessionState();
-        setLoading(false);
-        return;
-      }
 
       try {
         const [account, session] = await Promise.all([
@@ -76,21 +86,33 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           authRegionAPI.getAccessibleSession(),
         ]);
 
-        if (account) {
+        if (!isMounted) return;
+
+        if (account?.acc_id) {
           setAccount(account);
           setModules(session.modules || []);
-          setRoleCodes(getEffectiveRoleCodes(session.roleCodes));
+          setRoleCodes(session.roleCodes || []);
         } else {
           clearAuthState();
         }
       } catch (error) {
-        console.error('Failed to load account:', error);
+        if (!isMounted) return;
+        if (!isExpectedUnauthenticatedError(error)) {
+          console.error('Failed to load account:', error);
+        }
         clearAuthState();
       }
-      setLoading(false);
+
+      if (isMounted) {
+        setLoading(false);
+      }
     };
 
     loadAccount();
+
+    return () => {
+      isMounted = false;
+    };
   }, [token]);
 
   const login = async (credentials: LoginCredentials) => {
@@ -100,7 +122,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setToken(token);
       setAccount(account);
       setModules(modules || []);
-      setRoleCodes(getEffectiveRoleCodes(roleCodes));
+      setRoleCodes(roleCodes || []);
       return { success: true };
     } catch (error: unknown) {
       return {
@@ -127,33 +149,41 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       ]);
       setAccount(account);
       setModules(session.modules || []);
-      setRoleCodes(getEffectiveRoleCodes(session.roleCodes));
+      setRoleCodes(session.roleCodes || []);
     } catch (error) {
       console.error('Failed to refresh user:', error);
     }
   };
 
   const hasPermission = (modulePath: string, action: PermissionAction = 'view'): boolean => {
-    return true;
+    if (modules.length === 0) {
+      return false;
+    }
+
+    const targetModule = modules.find((m) => m.path === modulePath);
+    if (!targetModule) return false;
+
+    return Boolean(targetModule.permissions[action]);
   };
 
   const isAdmin = (): boolean => {
     return hasAdminRole(roleCodes);
   };
 
-  const value: AuthContextType = {
+  const value: AuthContextType = useMemo(() => ({
     account,
     token,
     modules,
     roleCodes,
-    isAuthenticated: !!token,
+    isAuthenticated: !!account?.acc_id,
     loading,
     login,
     logout,
     refreshUser,
     hasPermission,
     isAdmin,
-  };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }), [account, token, modules, roleCodes, loading]);
 
   return (
     <AuthContext.Provider value={value}>
