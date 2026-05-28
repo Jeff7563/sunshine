@@ -33,15 +33,17 @@ export const Card = ({ children, className = '' }: { children: React.ReactNode; 
   </div>
 );
 
-export const CardHeader = ({ title, count }: { title: string; count?: number }) => (
-  <div className="flex items-center justify-between bg-gray-950 px-6 py-4">
+export const CardHeader = ({ title, count, children }: { title: string; count?: number; children?: React.ReactNode }) => (
+  <div className="flex items-center justify-between border-b border-gray-100 bg-white px-6 py-4">
     <div className="flex items-center gap-3">
-      <div className="h-5 w-1 rounded-full bg-orange-500" />
-      <h3 className="text-sm font-bold uppercase tracking-widest text-white">{title}</h3>
+      <h3 className="text-[15px] font-bold text-gray-800 tracking-wide">{title}</h3>
     </div>
-    {count !== undefined && (
-      <span className="text-xs font-bold text-gray-400">{count} รายการ</span>
-    )}
+    <div className="flex items-center gap-3">
+      {children}
+      {count !== undefined && (
+        <span className="text-xs font-bold text-orange-600 bg-orange-50 border border-orange-100 px-2.5 py-1 rounded-lg shadow-sm">{count} รายการ</span>
+      )}
+    </div>
   </div>
 );
 

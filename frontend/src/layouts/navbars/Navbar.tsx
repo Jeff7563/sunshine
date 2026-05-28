@@ -81,7 +81,7 @@ const Navbar = ({ account, handleLogout }: NavbarProps) => {
     };
 
     return (
-        <nav className="sticky top-0 z-50 border-b border-zinc-200/80 bg-white/75 backdrop-blur-xl supports-[backdrop-filter]:bg-white/60">
+        <nav className="sticky top-0 z-[200] border-b border-zinc-200/80 bg-white/75 backdrop-blur-xl supports-[backdrop-filter]:bg-white/60">
             
 
             <div className="w-full px-3 md:px-4 py-2.5">

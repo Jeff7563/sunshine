@@ -23,6 +23,7 @@ import type { SalesAccessoryItem } from '../types';
 import SalesOrderDashboard from './SalesOrderDashboard';
 import SalesOrderForm from './SalesOrderForm';
 import { emptyAccessory } from '../mocks/SalesOrderPage.mock';
+import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 
 const SalesOrderPage = () => {
     const {
@@ -39,6 +40,8 @@ const SalesOrderPage = () => {
     const [viewMode, setViewMode] = useState<'dashboard' | 'sales_form'>('dashboard');
     const [newAcc, setNewAcc] = useState<Omit<SalesAccessoryItem, 'id'>>({ ...emptyAccessory });
     const [searchTerm, setSearchTerm] = useState('');
+    const { items: branches } = useSetupBranch();
+    const activeBranches = branches.filter((b) => b.is_active);
 
     const filteredItems = useMemo(() =>
         items.filter((item) => {
