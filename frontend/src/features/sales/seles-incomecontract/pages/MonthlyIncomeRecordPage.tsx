@@ -12,6 +12,7 @@ import {
     TbChevronLeft,
     TbChevronRight,
 } from 'react-icons/tb';
+import { toast } from 'sonner';
 import { StickyFormHeader } from '@/components/layout';
 import { Button } from '@/components/forms';
 import { DashboardMainTable } from '../../../stock/components';
@@ -379,17 +380,27 @@ const defaultForm = {
     customerName: '',
     month: '',
     year: '',
+    // Costs (Left Column)
     purchaseCost: 0,
     financingCost: 0,
     giftCost: 0,
-    serviceCost: 0,
+    registrationCost: 0,
+    repairCost: 0,
     otherCost: 0,
+    operationCostCar: 0,
+    salesCommission: 0,
+    debtCollectionCost: 0,
+    otherOperationCost: 0,
+    externalCommission: 0,
+    
+    // Revenues (Right Column)
     revenueSale: 0,
     revenueInterest: 0,
     revenuePenalty: 0,
     revenueCollection: 0,
     revenueRegistration: 0,
     revenueInsurance: 0,
+    revenueAct: 0,
     revenuePromotion: 0,
     revenueOther: 0,
 };
@@ -403,6 +414,7 @@ const MonthlyIncomeRecordPage = () => {
     const [branchPickerOpen, setBranchPickerOpen] = useState(false);
     const [contractPickerOpen, setContractPickerOpen] = useState(false);
     const [inquiryOpen, setInquiryOpen] = useState(false);
+    const [printModalOpen, setPrintModalOpen] = useState(false);
     const [inquirySearchField, setInquirySearchField] = useState('contractNo');
     const [inquirySearchTerm, setInquirySearchTerm] = useState('');
 
@@ -424,39 +436,49 @@ const MonthlyIncomeRecordPage = () => {
             purchaseCost: c.purchaseCost,
             financingCost: c.financingCost,
             giftCost: c.giftCost,
-            serviceCost: c.serviceCost,
+            registrationCost: 0,
+            repairCost: 0,
             otherCost: c.otherCost,
+            operationCostCar: 0,
+            salesCommission: 0,
+            debtCollectionCost: 0,
+            otherOperationCost: 0,
+            externalCommission: 0,
             revenueSale: c.revenueSale,
             revenueInterest: c.revenueInterest,
             revenuePenalty: c.revenuePenalty,
             revenueCollection: c.revenueCollection,
             revenueRegistration: c.revenueRegistration,
             revenueInsurance: c.revenueInsurance,
+            revenueAct: 0,
             revenuePromotion: c.revenuePromotion,
             revenueOther: c.revenueOther,
         }));
     };
 
     const totalCost = useMemo(
-        () => form.purchaseCost + form.financingCost + form.giftCost + form.serviceCost + form.otherCost,
+        () => form.purchaseCost + form.financingCost + form.giftCost + form.registrationCost + form.repairCost + form.otherCost + form.operationCostCar + form.salesCommission + form.debtCollectionCost + form.otherOperationCost + form.externalCommission,
         [form],
     );
 
     const totalRevenue = useMemo(
-        () => form.revenueSale + form.revenueInterest + form.revenuePenalty + form.revenueCollection + form.revenueRegistration + form.revenueInsurance + form.revenuePromotion + form.revenueOther,
+        () => form.revenueSale + form.revenueInterest + form.revenuePenalty + form.revenueCollection + form.revenueRegistration + form.revenueInsurance + form.revenueAct + form.revenuePromotion + form.revenueOther,
         [form],
     );
 
     const handleChange = (key: keyof MonthlyIncomeForm, value: string | number) => {
         setForm((prev) => ({
             ...prev,
-            [key]: typeof value === 'string' && key !== 'month' && key !== 'year' && key !== 'branch' && key !== 'contractNo' && key !== 'chassisNo' && key !== 'customerName' ? Number(value) : value,
+            [key]: typeof value === 'string' && !['month', 'year', 'branch', 'contractNo', 'chassisNo', 'customerName'].includes(key) ? Number(value) : value,
         }));
     };
 
-    const handleSave = () => {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    };
+
+
+  const handleSave = () => {
+    window.scrollTo({ top: 0, behavior: 'smooth' });
+    toast.success('บันทึกสำเร็จ');
+  };
 
     const handleReset = () => {
         setForm({ ...defaultForm });
@@ -467,8 +489,8 @@ const MonthlyIncomeRecordPage = () => {
     };
 
     return (
-        <div className="min-h-screen bg-gray-50 pb-20 print:bg-white">
-            <div className="max-w-[1600px] mx-auto px-6 py-8 space-y-8">
+        <div className="min-h-screen bg-white pb-20 print:bg-white">
+            <div className="w-full p-6 space-y-8">
                 <StickyFormHeader
                     title="บันทึกสรุปรายได้ประจำเดือนรายสัญญา"
                     icon={TbReceipt}
@@ -485,15 +507,7 @@ const MonthlyIncomeRecordPage = () => {
 
                 <div className="space-y-8">
                     <div className="grid gap-6">
-                        <div className="flex flex-wrap items-center gap-3 rounded-3xl bg-orange-50 p-4 text-sm text-orange-800">
-                            <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-100 text-orange-700">
-                                <TbFolder className="h-5 w-5" />
-                            </span>
-                            <div>
-                                <p className="font-semibold">ข้อมูลสัญญา</p>
-                                <p className="text-xs text-orange-700/80">กรอกข้อมูลบันทึกสัญญาก่อนพิมพ์การ์ด</p>
-                            </div>
-                        </div>
+
                         <div className="grid gap-3 sm:grid-cols-[1.8fr_0.9fr_0.9fr_1.8fr_1.2fr]">
                             {/* รหัสสาขา */}
                             <div className="space-y-1.5">
@@ -573,68 +587,57 @@ const MonthlyIncomeRecordPage = () => {
 
                         <div className="grid gap-6 lg:grid-cols-2">
                             <div className="space-y-4 rounded-3xl border border-gray-200 bg-slate-50 p-4">
-                                <div className="grid gap-3">
-                                    <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr] items-center">
-                                        <div className="text-sm text-gray-700">ต้นทุนซื้อรถ</div>
-                                        <input
-                                            type="text"
-                                            inputMode="decimal"
-                                            value={form.purchaseCost}
-                                            onChange={(e) => handleChange('purchaseCost', e.target.value)}
-                                            className="h-12 w-full rounded-xl border border-gray-300 bg-amber-50 px-4 text-sm outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10"
-                                            placeholder="0.00"
-                                        />
+                                <div className="grid grid-cols-2 gap-4">
+                                    <div className="grid gap-3">
+                                        <div className="grid gap-2 sm:grid-cols-[1.4fr_1fr] items-center">
+                                            <div className="text-[11px] font-semibold text-gray-700 text-right pr-2">ต้นทุนซื้อรถ</div>
+                                            <input type="text" inputMode="decimal" value={form.purchaseCost} onChange={(e) => handleChange('purchaseCost', e.target.value)} className="h-9 w-full rounded-lg border border-gray-300 bg-amber-50 px-3 text-xs outline-none focus:border-orange-500 text-right" placeholder="0.00" />
+                                        </div>
+                                        <div className="grid gap-2 sm:grid-cols-[1.4fr_1fr] items-center">
+                                            <div className="text-[11px] font-semibold text-gray-700 text-right pr-2">ดอกเบี้ยจอดรถ</div>
+                                            <input type="text" inputMode="decimal" value={form.financingCost} onChange={(e) => handleChange('financingCost', e.target.value)} className="h-9 w-full rounded-lg border border-gray-300 bg-white px-3 text-xs outline-none focus:border-orange-500 text-right" placeholder="0.00" />
+                                        </div>
+                                        <div className="grid gap-2 sm:grid-cols-[1.4fr_1fr] items-center">
+                                            <div className="text-[11px] font-semibold text-gray-700 text-right pr-2">ต้นทุนของแถม</div>
+                                            <input type="text" inputMode="decimal" value={form.giftCost} onChange={(e) => handleChange('giftCost', e.target.value)} className="h-9 w-full rounded-lg border border-gray-300 bg-white px-3 text-xs outline-none focus:border-orange-500 text-right" placeholder="0.00" />
+                                        </div>
+                                        <div className="grid gap-2 sm:grid-cols-[1.4fr_1fr] items-center">
+                                            <div className="text-[11px] font-semibold text-gray-700 text-right pr-2">ต้นทุนการจดทะเบียน</div>
+                                            <input type="text" inputMode="decimal" value={form.registrationCost} onChange={(e) => handleChange('registrationCost', e.target.value)} className="h-9 w-full rounded-lg border border-gray-300 bg-white px-3 text-xs outline-none focus:border-orange-500 text-right" placeholder="0.00" />
+                                        </div>
+                                        <div className="grid gap-2 sm:grid-cols-[1.4fr_1fr] items-center">
+                                            <div className="text-[11px] font-semibold text-gray-700 text-right pr-2">ต้นทุนค่าซ่อม</div>
+                                            <input type="text" inputMode="decimal" value={form.repairCost} onChange={(e) => handleChange('repairCost', e.target.value)} className="h-9 w-full rounded-lg border border-gray-300 bg-white px-3 text-xs outline-none focus:border-orange-500 text-right" placeholder="0.00" />
+                                        </div>
+                                        <div className="grid gap-2 sm:grid-cols-[1.4fr_1fr] items-center">
+                                            <div className="text-[11px] font-semibold text-gray-700 text-right pr-2">ค่าใช้จ่ายอื่นๆ</div>
+                                            <input type="text" inputMode="decimal" value={form.otherCost} onChange={(e) => handleChange('otherCost', e.target.value)} className="h-9 w-full rounded-lg border border-gray-300 bg-white px-3 text-xs outline-none focus:border-orange-500 text-right" placeholder="0.00" />
+                                        </div>
                                     </div>
-                                    <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr] items-center">
-                                        <div className="text-sm text-gray-700">ดอกเบี้ยจอดรถ</div>
-                                        <input
-                                            type="text"
-                                            inputMode="decimal"
-                                            value={form.financingCost}
-                                            onChange={(e) => handleChange('financingCost', e.target.value)}
-                                            className="h-12 w-full rounded-xl border border-gray-300 bg-slate-100 px-4 text-sm outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10"
-                                            placeholder="0.00"
-                                        />
-                                    </div>
-                                    <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr] items-center">
-                                        <div className="text-sm text-gray-700">ต้นทุนของแถม</div>
-                                        <input
-                                            type="text"
-                                            inputMode="decimal"
-                                            value={form.giftCost}
-                                            onChange={(e) => handleChange('giftCost', e.target.value)}
-                                            className="h-12 w-full rounded-xl border border-gray-300 bg-slate-100 px-4 text-sm outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10"
-                                            placeholder="0.00"
-                                        />
-                                    </div>
-                                    <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr] items-center">
-                                        <div className="text-sm text-gray-700">ต้นทุนการดำเนินการ</div>
-                                        <input
-                                            type="text"
-                                            inputMode="decimal"
-                                            value={form.serviceCost}
-                                            onChange={(e) => handleChange('serviceCost', e.target.value)}
-                                            className="h-12 w-full rounded-xl border border-gray-300 bg-amber-50 px-4 text-sm outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10"
-                                            placeholder="0.00"
-                                        />
-                                    </div>
-                                    <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr] items-center">
-                                        <div className="text-sm text-gray-700">ค่าใช้จ่ายอื่นๆ</div>
-                                        <input
-                                            type="text"
-                                            inputMode="decimal"
-                                            value={form.otherCost}
-                                            onChange={(e) => handleChange('otherCost', e.target.value)}
-                                            className="h-12 w-full rounded-xl border border-gray-300 bg-slate-100 px-4 text-sm outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10"
-                                            placeholder="0.00"
-                                        />
-                                    </div>
-                                </div>
-                                <div className="rounded-3xl border border-gray-200 bg-white p-4">
-                                    <div className="grid gap-2 text-sm text-gray-700">
-                                        <div className="flex items-center justify-between">
-                                            <span>รวมต้นทุน</span>
-                                            <span className="font-semibold">฿{formatCurrency(totalCost)}</span>
+                                    <div className="grid gap-3">
+                                        <div className="grid gap-2 sm:grid-cols-[1.4fr_1fr] items-center">
+                                            <div className="text-[11px] font-semibold text-gray-700 leading-tight text-right pr-2">ต้นทุนค่าดำเนินการ<br/>ในการซื้อรถ</div>
+                                            <input type="text" inputMode="decimal" value={form.operationCostCar} onChange={(e) => handleChange('operationCostCar', e.target.value)} className="h-9 w-full rounded-lg border border-gray-300 bg-white px-3 text-xs outline-none focus:border-orange-500 text-right" placeholder="0.00" />
+                                        </div>
+                                        <div className="grid gap-2 sm:grid-cols-[1.4fr_1fr] items-center">
+                                            <div className="text-[11px] font-semibold text-gray-700 text-right pr-2">ค่าคอมพนักงานขาย</div>
+                                            <input type="text" inputMode="decimal" value={form.salesCommission} onChange={(e) => handleChange('salesCommission', e.target.value)} className="h-9 w-full rounded-lg border border-gray-300 bg-amber-50 px-3 text-xs outline-none focus:border-orange-500 text-right" placeholder="0.00" />
+                                        </div>
+                                        <div className="grid gap-2 sm:grid-cols-[1.4fr_1fr] items-center">
+                                            <div className="text-[11px] font-semibold text-gray-700 leading-tight text-right pr-2">ต้นทุนการติดตามหนี้</div>
+                                            <input type="text" inputMode="decimal" value={form.debtCollectionCost} onChange={(e) => handleChange('debtCollectionCost', e.target.value)} className="h-9 w-full rounded-lg border border-gray-300 bg-white px-3 text-xs outline-none focus:border-orange-500 text-right" placeholder="0.00" />
+                                        </div>
+                                        <div className="grid gap-2 sm:grid-cols-[1.4fr_1fr] items-center">
+                                            <div className="text-[11px] font-semibold text-gray-700 leading-tight text-right pr-2">ต้นทุนค่าดำเนินการอื่นๆ</div>
+                                            <input type="text" inputMode="decimal" value={form.otherOperationCost} onChange={(e) => handleChange('otherOperationCost', e.target.value)} className="h-9 w-full rounded-lg border border-gray-300 bg-white px-3 text-xs outline-none focus:border-orange-500 text-right" placeholder="0.00" />
+                                        </div>
+                                        <div className="grid gap-2 sm:grid-cols-[1.4fr_1fr] items-center">
+                                            <div className="text-[11px] font-semibold text-gray-700 leading-tight text-right pr-2">ค่าคอมบุคคลภายนอก</div>
+                                            <input type="text" inputMode="decimal" value={form.externalCommission} onChange={(e) => handleChange('externalCommission', e.target.value)} className="h-9 w-full rounded-lg border border-gray-300 bg-amber-50 px-3 text-xs outline-none focus:border-orange-500 text-right" placeholder="0.00" />
+                                        </div>
+                                        <div className="grid gap-2 sm:grid-cols-[1.4fr_1fr] items-center mt-2">
+                                            <div className="text-xs font-bold text-gray-800 text-right pr-2">รวม(ต้นทุน)</div>
+                                            <div className="h-9 w-full rounded-lg border border-gray-300 bg-amber-50 px-3 text-sm font-bold flex items-center justify-end text-slate-800">{formatCurrency(totalCost)}</div>
                                         </div>
                                     </div>
                                 </div>
@@ -643,107 +646,51 @@ const MonthlyIncomeRecordPage = () => {
                             <div className="space-y-4 rounded-3xl border border-gray-200 bg-slate-50 p-4">
                                 <div className="grid gap-3">
                                     <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr] items-center">
-                                        <div className="text-sm text-gray-700">รายได้จากการขายรถ</div>
-                                        <input
-                                            type="text"
-                                            inputMode="decimal"
-                                            value={form.revenueSale}
-                                            onChange={(e) => handleChange('revenueSale', e.target.value)}
-                                            className="h-12 w-full rounded-xl border border-gray-300 bg-amber-50 px-4 text-sm outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10"
-                                            placeholder="0.00"
-                                        />
+                                        <div className="text-[11px] font-semibold text-gray-700 text-right pr-2">รายได้จากการขายรถ</div>
+                                        <input type="text" inputMode="decimal" value={form.revenueSale} onChange={(e) => handleChange('revenueSale', e.target.value)} className="h-9 w-full rounded-lg border border-gray-300 bg-amber-50 px-3 text-xs outline-none focus:border-orange-500 text-right" placeholder="0.00" />
                                     </div>
                                     <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr] items-center">
-                                        <div className="text-sm text-gray-700">รายได้จากดอกเบี้ยค้างจ่าย</div>
-                                        <input
-                                            type="text"
-                                            inputMode="decimal"
-                                            value={form.revenueInterest}
-                                            onChange={(e) => handleChange('revenueInterest', e.target.value)}
-                                            className="h-12 w-full rounded-xl border border-gray-300 bg-slate-100 px-4 text-sm outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10"
-                                            placeholder="0.00"
-                                        />
+                                        <div className="text-[11px] font-semibold text-gray-700 text-right pr-2">รายได้จากดอกเบี้ยค่างวด</div>
+                                        <input type="text" inputMode="decimal" value={form.revenueInterest} onChange={(e) => handleChange('revenueInterest', e.target.value)} className="h-9 w-full rounded-lg border border-gray-300 bg-white px-3 text-xs outline-none focus:border-orange-500 text-right" placeholder="0.00" />
                                     </div>
                                     <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr] items-center">
-                                        <div className="text-sm text-gray-700">รายได้จากเบี้ยปรับ</div>
-                                        <input
-                                            type="text"
-                                            inputMode="decimal"
-                                            value={form.revenuePenalty}
-                                            onChange={(e) => handleChange('revenuePenalty', e.target.value)}
-                                            className="h-12 w-full rounded-xl border border-gray-300 bg-slate-100 px-4 text-sm outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10"
-                                            placeholder="0.00"
-                                        />
+                                        <div className="text-[11px] font-semibold text-gray-700 text-right pr-2">รายได้จากเบี้ยปรับ</div>
+                                        <input type="text" inputMode="decimal" value={form.revenuePenalty} onChange={(e) => handleChange('revenuePenalty', e.target.value)} className="h-9 w-full rounded-lg border border-gray-300 bg-white px-3 text-xs outline-none focus:border-orange-500 text-right" placeholder="0.00" />
                                     </div>
                                     <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr] items-center">
-                                        <div className="text-sm text-gray-700">รายได้ค่าติดตามหนี้</div>
-                                        <input
-                                            type="text"
-                                            inputMode="decimal"
-                                            value={form.revenueCollection}
-                                            onChange={(e) => handleChange('revenueCollection', e.target.value)}
-                                            className="h-12 w-full rounded-xl border border-gray-300 bg-amber-50 px-4 text-sm outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10"
-                                            placeholder="0.00"
-                                        />
+                                        <div className="text-[11px] font-semibold text-gray-700 text-right pr-2">รายได้ค่าติดตามหนี้</div>
+                                        <input type="text" inputMode="decimal" value={form.revenueCollection} onChange={(e) => handleChange('revenueCollection', e.target.value)} className="h-9 w-full rounded-lg border border-gray-300 bg-amber-50 px-3 text-xs outline-none focus:border-orange-500 text-right" placeholder="0.00" />
                                     </div>
                                     <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr] items-center">
-                                        <div className="text-sm text-gray-700">รายได้ค่าทะเบียน</div>
-                                        <input
-                                            type="text"
-                                            inputMode="decimal"
-                                            value={form.revenueRegistration}
-                                            onChange={(e) => handleChange('revenueRegistration', e.target.value)}
-                                            className="h-12 w-full rounded-xl border border-gray-300 bg-slate-100 px-4 text-sm outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10"
-                                            placeholder="0.00"
-                                        />
+                                        <div className="text-[11px] font-semibold text-gray-700 text-right pr-2">รายได้ค่าทะเบียน</div>
+                                        <input type="text" inputMode="decimal" value={form.revenueRegistration} onChange={(e) => handleChange('revenueRegistration', e.target.value)} className="h-9 w-full rounded-lg border border-gray-300 bg-white px-3 text-xs outline-none focus:border-orange-500 text-right" placeholder="0.00" />
                                     </div>
                                     <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr] items-center">
-                                        <div className="text-sm text-gray-700">รายได้ค่าคอมประกันภัย</div>
-                                        <input
-                                            type="text"
-                                            inputMode="decimal"
-                                            value={form.revenueInsurance}
-                                            onChange={(e) => handleChange('revenueInsurance', e.target.value)}
-                                            className="h-12 w-full rounded-xl border border-gray-300 bg-slate-100 px-4 text-sm outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10"
-                                            placeholder="0.00"
-                                        />
+                                        <div className="text-[11px] font-semibold text-gray-700 text-right pr-2">รายได้ค่าคอมประกันภัย</div>
+                                        <input type="text" inputMode="decimal" value={form.revenueInsurance} onChange={(e) => handleChange('revenueInsurance', e.target.value)} className="h-9 w-full rounded-lg border border-gray-300 bg-white px-3 text-xs outline-none focus:border-orange-500 text-right" placeholder="0.00" />
                                     </div>
                                     <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr] items-center">
-                                        <div className="text-sm text-gray-700">รายได้ค่าคอม พรบ.</div>
-                                        <input
-                                            type="text"
-                                            inputMode="decimal"
-                                            value={form.revenuePromotion}
-                                            onChange={(e) => handleChange('revenuePromotion', e.target.value)}
-                                            className="h-12 w-full rounded-xl border border-gray-300 bg-slate-100 px-4 text-sm outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10"
-                                            placeholder="0.00"
-                                        />
+                                        <div className="text-[11px] font-semibold text-gray-700 text-right pr-2">รายได้ค่าคอม พรบ.</div>
+                                        <input type="text" inputMode="decimal" value={form.revenueAct} onChange={(e) => handleChange('revenueAct', e.target.value)} className="h-9 w-full rounded-lg border border-gray-300 bg-white px-3 text-xs outline-none focus:border-orange-500 text-right" placeholder="0.00" />
                                     </div>
                                     <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr] items-center">
-                                        <div className="text-sm text-gray-700">รายได้อื่นๆ</div>
-                                        <input
-                                            type="text"
-                                            inputMode="decimal"
-                                            value={form.revenueOther}
-                                            onChange={(e) => handleChange('revenueOther', e.target.value)}
-                                            className="h-12 w-full rounded-xl border border-gray-300 bg-slate-100 px-4 text-sm outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10"
-                                            placeholder="0.00"
-                                        />
+                                        <div className="text-[11px] font-semibold text-gray-700 text-right pr-2">รายได้ส่งเสริมการขายจากบริษัทแม่</div>
+                                        <input type="text" inputMode="decimal" value={form.revenuePromotion} onChange={(e) => handleChange('revenuePromotion', e.target.value)} className="h-9 w-full rounded-lg border border-gray-300 bg-white px-3 text-xs outline-none focus:border-orange-500 text-right" placeholder="0.00" />
                                     </div>
-                                </div>
-                                <div className="rounded-3xl border border-gray-200 bg-white p-4">
-                                    <div className="grid gap-2 text-sm text-gray-700">
-                                        <div className="flex items-center justify-between">
-                                            <span>รวมรายได้</span>
-                                            <span className="font-semibold">฿{formatCurrency(totalRevenue)}</span>
-                                        </div>
+                                    <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr] items-center">
+                                        <div className="text-[11px] font-semibold text-gray-700 text-right pr-2">รายได้อื่นๆ</div>
+                                        <input type="text" inputMode="decimal" value={form.revenueOther} onChange={(e) => handleChange('revenueOther', e.target.value)} className="h-9 w-full rounded-lg border border-gray-300 bg-white px-3 text-xs outline-none focus:border-orange-500 text-right" placeholder="0.00" />
+                                    </div>
+                                    <div className="grid gap-3 sm:grid-cols-[1.4fr_1fr] items-center mt-2">
+                                        <div className="text-xs font-bold text-gray-800 text-right pr-2">รวม(รายได้)</div>
+                                        <div className="h-9 w-full rounded-lg border border-gray-300 bg-amber-50 px-3 text-sm font-bold flex items-center justify-end text-slate-800">{formatCurrency(totalRevenue)}</div>
                                     </div>
                                 </div>
                             </div>
                         </div>
                         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
                             <div className="flex flex-wrap gap-3">
-                                <Button type="button" onClick={() => window.print()} className="w-full sm:w-auto bg-pink-500 hover:bg-pink-600 text-white">
+                                <Button type="button" onClick={() => setPrintModalOpen(true)} className="w-full sm:w-auto bg-pink-500 hover:bg-pink-600 text-white">
                                     <TbPrinter className="mr-2 h-4 w-4" /> พิมพ์การ์ด
                                 </Button>
                             </div>
@@ -838,6 +785,73 @@ const MonthlyIncomeRecordPage = () => {
                                     },
                                 ]}
                             />
+                        </div>
+                    </div>
+                </div>
+            )}
+
+            {printModalOpen && (
+                <div className="fixed inset-0 z-[60] flex items-center justify-center p-4">
+                    <div className="fixed inset-0 bg-slate-900/50 backdrop-blur-sm" onClick={() => setPrintModalOpen(false)} />
+                    <div className="relative z-10 w-full max-w-md overflow-hidden flex flex-col bg-[#f0f0f0] rounded border border-gray-300 shadow-2xl font-sans">
+                        {/* Windows-like Header */}
+                        <div className="bg-blue-600 text-white px-3 py-2 flex items-center justify-between cursor-move">
+                            <div className="text-sm font-bold flex items-center gap-2">
+                                <span className="inline-flex items-center justify-center bg-white text-blue-600 w-4 h-4 text-[10px] font-black">H</span>
+                                การ์ดการขายรายตัว
+                            </div>
+                            <button onClick={() => setPrintModalOpen(false)} className="hover:bg-red-500 hover:text-white px-2 py-0.5 rounded transition-colors text-white/80">
+                                <TbX className="h-4 w-4" />
+                            </button>
+                        </div>
+                        
+                        <div className="p-6 pb-4 bg-[#f0f0f0]">
+                            <div className="grid gap-3 max-w-[340px] mx-auto">
+                                <div className="grid grid-cols-[100px_1fr] items-center gap-2">
+                                    <label className="text-sm text-gray-800 text-right">สาขา</label>
+                                    <input type="text" readOnly value={form.branch} className="w-full border border-gray-300 bg-white px-2 py-1 text-sm outline-none focus:border-blue-500" />
+                                </div>
+                                <div className="grid grid-cols-[100px_1fr] items-center gap-2">
+                                    <label className="text-sm text-gray-800 text-right">เลขสัญญา</label>
+                                    <input type="text" readOnly value={form.contractNo} className="w-full border border-gray-300 bg-white px-2 py-1 text-sm outline-none focus:border-blue-500" />
+                                </div>
+                                <div className="grid grid-cols-[100px_1fr] items-center gap-2">
+                                    <label className="text-sm text-gray-800 text-right">ชื่อ-นามสกุล</label>
+                                    <input type="text" readOnly value={form.customerName} className="w-full border border-gray-300 bg-white px-2 py-1 text-sm outline-none focus:border-blue-500" />
+                                </div>
+                                <div className="grid grid-cols-[100px_1fr] items-center gap-2">
+                                    <label className="text-sm text-gray-800 text-right">เลขตัวถัง</label>
+                                    <input type="text" readOnly value={form.chassisNo} className="w-full border border-gray-300 bg-white px-2 py-1 text-sm outline-none focus:border-blue-500" />
+                                </div>
+                                <div className="grid grid-cols-[100px_1fr_100px_1fr] items-center gap-2">
+                                    <label className="text-sm text-gray-800 text-right">เดือน</label>
+                                    <input type="text" readOnly value={form.month} className="w-full border border-gray-300 bg-white px-2 py-1 text-sm outline-none focus:border-blue-500" />
+                                    <label className="text-sm text-gray-800 text-right">ปี</label>
+                                    <input type="text" readOnly value={form.year} className="w-full border border-gray-300 bg-white px-2 py-1 text-sm outline-none focus:border-blue-500" />
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="bg-[#f0f0f0] px-4 py-4 mt-8 flex flex-wrap gap-2 justify-between items-end border-t border-gray-200">
+                            <div className="flex gap-2">
+                                <button type="button" disabled className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 border border-gray-300 text-gray-400 text-sm opacity-60">
+                                    ปรับฟอร์ม
+                                </button>
+                                <button type="button" disabled className="flex items-center gap-1.5 px-3 py-1.5 bg-gray-100 border border-gray-300 text-gray-400 text-sm opacity-60">
+                                    สร้างฟอร์ม
+                                </button>
+                            </div>
+                            <div className="flex gap-2">
+                                <button type="button" onClick={() => window.print()} className="flex items-center gap-1.5 px-4 py-1.5 bg-gray-100 border border-gray-400 hover:bg-gray-200 text-gray-800 text-sm font-semibold active:bg-gray-300">
+                                    <TbPrinter className="h-4 w-4" /> Print
+                                </button>
+                                <button type="button" className="flex items-center gap-1.5 px-4 py-1.5 bg-gray-100 border border-gray-400 hover:bg-gray-200 text-gray-800 text-sm font-semibold active:bg-gray-300">
+                                    Screen
+                                </button>
+                                <button type="button" onClick={() => setPrintModalOpen(false)} className="flex items-center gap-1.5 px-4 py-1.5 bg-gray-100 border border-gray-400 hover:bg-gray-200 text-gray-800 text-sm font-semibold active:bg-gray-300">
+                                    <TbX className="h-4 w-4" /> Close
+                                </button>
+                            </div>
                         </div>
                     </div>
                 </div>
