@@ -38,7 +38,7 @@ export const PageTitle: React.FC<TextProps> = ({ children, as, className = '', .
   const Tag = as ?? 'h1';
   return React.createElement(
     Tag,
-    { className: `text-2xl font-bold text-gray-900 leading-tight tracking-tight ${className}`.trim(), ...props },
+    { className: `text-2xl font-semibold text-gray-900 leading-tight tracking-tight ${className}`.trim(), ...props },
     children
   );
 };
@@ -50,7 +50,7 @@ export const SectionTitle: React.FC<TextProps> = ({ children, as, className = ''
   const Tag = as ?? 'h2';
   return React.createElement(
     Tag,
-    { className: `text-xl font-semibold text-gray-800 leading-snug ${className}`.trim(), ...props },
+    { className: `text-xl font-medium text-gray-800 leading-snug ${className}`.trim(), ...props },
     children
   );
 };
@@ -62,7 +62,7 @@ export const BodyText: React.FC<TextProps> = ({ children, as, className = '', ..
   const Tag = as ?? 'p';
   return React.createElement(
     Tag,
-    { className: `text-base font-semibold text-gray-700 ${className}`.trim(), ...props },
+    { className: `text-base font-normal text-gray-700 ${className}`.trim(), ...props },
     children
   );
 };

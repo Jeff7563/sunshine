@@ -4,7 +4,7 @@
 
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
-import { FaMagnifyingGlass, FaXmark } from 'react-icons/fa6';
+import { FaMagnifyingGlass, FaXmark, FaSort, FaSortUp, FaSortDown } from 'react-icons/fa6';
 import { TbFolder } from 'react-icons/tb';
 
 export interface LookupColumn {
@@ -50,6 +50,7 @@ const LookupModal = ({
   const [selectedIdx, setSelectedIdx] = useState<number | null>(null);
   const [hasSearched, setHasSearched] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
+  const [sortConfig, setSortConfig] = useState<{ key: string; direction: 'asc' | 'desc' } | null>(null);
   const searchRef = useRef<HTMLInputElement>(null);
 
   // Reset state when modal opens
@@ -59,6 +60,7 @@ const LookupModal = ({
       setSearchColumn(columns[0]?.key ?? '');
       setHasSearched(false);
       setCurrentPage(1);
+      setSortConfig(null);
       setTimeout(() => searchRef.current?.focus(), 100);
     }
   }, [open, columns]);
@@ -67,12 +69,27 @@ const LookupModal = ({
     // In lazy mode, don't show data until user has searched
     if (lazy && !hasSearched) return [];
     if (!data) return [];
-    if (!searchText) return data;
-    return data.filter((row) => {
-      const val = String(row[searchColumn] ?? '').toLowerCase();
-      return val.includes(searchText.toLowerCase());
-    });
-  }, [data, searchColumn, searchText, lazy, hasSearched]);
+    
+    let result = [...data];
+    if (searchText) {
+      result = result.filter((row) => {
+        const val = String(row[searchColumn] ?? '').toLowerCase();
+        return val.includes(searchText.toLowerCase());
+      });
+    }
+
+    if (sortConfig) {
+      result.sort((a, b) => {
+        const aVal = String(a[sortConfig.key] ?? '').toLowerCase();
+        const bVal = String(b[sortConfig.key] ?? '').toLowerCase();
+        if (aVal < bVal) return sortConfig.direction === 'asc' ? -1 : 1;
+        if (aVal > bVal) return sortConfig.direction === 'asc' ? 1 : -1;
+        return 0;
+      });
+    }
+
+    return result;
+  }, [data, searchColumn, searchText, lazy, hasSearched, sortConfig]);
 
   // Pagination
   const totalItems = (filtered || []).length;
@@ -98,6 +115,17 @@ const LookupModal = ({
     setHasSearched(true);
     setSelectedIdx(null);
     setCurrentPage(1);
+  };
+
+  const handleSort = (key: string) => {
+    let direction: 'asc' | 'desc' = 'asc';
+    if (sortConfig && sortConfig.key === key && sortConfig.direction === 'asc') {
+      direction = 'desc';
+    } else if (sortConfig && sortConfig.key === key && sortConfig.direction === 'desc') {
+      setSortConfig(null);
+      return;
+    }
+    setSortConfig({ key, direction });
   };
 
   const handleConfirm = () => {
@@ -134,7 +162,7 @@ const LookupModal = ({
       />
 
       {/* Modal - Exact V4 uiup Style */}
-      <div className="relative z-10 w-full max-w-[1000px] bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
+      <div className="relative z-10 w-full max-w-[1200px] bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         
         {/* Header */}
         <div className="bg-gray-950 px-8 py-5 flex items-center justify-between border-b-2 border-orange-500 shrink-0">
@@ -181,10 +209,10 @@ const LookupModal = ({
           </div>
           <button 
             onClick={handleSearch}
-            className={`px-8 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 shadow-lg ${
+            className={`px-8 py-2.5 rounded-xl text-sm font-semibold flex items-center gap-2 ${
               searchText.trim()
-                ? 'bg-orange-500 text-white border border-orange-500 shadow-orange-200'
-                : 'bg-white border-2 border-gray-200 text-gray-500 hover:bg-orange-500 hover:border-orange-500 hover:text-white shadow-none hover:shadow-orange-200'
+                ? 'bg-orange-500 text-white border border-orange-500'
+                : 'bg-white border-2 border-gray-200 text-gray-500 hover:bg-orange-500 hover:border-orange-500 hover:text-white'
             }`}
           >
             <FaMagnifyingGlass size={18} /> ค้นหา
@@ -195,15 +223,25 @@ const LookupModal = ({
         <div className="flex-1 overflow-auto custom-scrollbar">
           <table className="w-full text-left border-collapse">
             <thead className="sticky top-0 z-20">
-              <tr className="bg-gray-50 text-base font-semibold text-gray-400 uppercase tracking-widest border-b border-gray-100">
+              <tr className="bg-gray-50 text-sm font-medium text-gray-500 uppercase tracking-wider border-b border-gray-100">
                 <th className="px-6 py-4 w-20 text-center">ลำดับ</th>
                 {columns.map((col) => (
                   <th 
                     key={col.key} 
-                    className={`px-6 py-4 ${searchColumn === col.key ? 'bg-orange-100 text-orange-700' : ''}`}
+                    className={`px-6 py-4 cursor-pointer whitespace-nowrap hover:bg-gray-100 transition-colors ${searchColumn === col.key ? 'bg-orange-100 text-orange-700' : ''}`}
                     style={col.width ? { width: col.width } : undefined}
+                    onClick={() => handleSort(col.key)}
                   >
-                    {col.label}
+                    <div className="flex items-center gap-1.5">
+                      {col.label}
+                      <span className="text-gray-400 flex flex-col justify-center text-[10px]">
+                        {sortConfig?.key === col.key ? (
+                          sortConfig.direction === 'asc' ? <FaSortUp className="text-orange-500 text-sm" /> : <FaSortDown className="text-orange-500 text-sm" />
+                        ) : (
+                          <FaSort className="opacity-30 text-sm" />
+                        )}
+                      </span>
+                    </div>
                   </th>
                 ))}
               </tr>
@@ -238,13 +276,13 @@ const LookupModal = ({
                         : 'hover:bg-orange-50/50'
                     }`}
                   >
-                    <td className="px-6 py-4 text-sm text-gray-400 font-semibold text-center tabular-nums">
+                    <td className="px-6 py-4 text-sm text-gray-400 font-semibold text-center tabular-nums whitespace-nowrap">
                       {(safePage - 1) * PAGE_SIZE + idx + 1}
                     </td>
                     {columns.map((col) => (
                       <td 
                         key={col.key} 
-                        className={`px-6 py-4 text-sm font-semibold ${
+                        className={`px-6 py-4 text-sm font-semibold whitespace-nowrap ${
                           searchColumn === col.key 
                             ? 'bg-orange-50/40 text-orange-600' 
                             : 'text-gray-700'
@@ -300,9 +338,9 @@ const LookupModal = ({
             <button 
               onClick={handleConfirm}
               disabled={selectedIdx === null}
-              className={`px-10 py-2.5 rounded-xl text-base font-semibold shadow-lg ${
+              className={`px-10 py-2.5 rounded-xl text-base font-semibold ${
                 selectedIdx !== null
-                  ? 'bg-orange-500 text-white shadow-orange-200 border border-orange-400'
+                  ? 'bg-orange-500 text-white border border-orange-400'
                   : 'bg-orange-200 text-white cursor-not-allowed'
               }`}
             >
