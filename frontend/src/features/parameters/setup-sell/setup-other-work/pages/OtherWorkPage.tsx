@@ -4,7 +4,7 @@ import SetupAddButton from "@/features/parameters/shared/components/SetupAddButt
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 import { LookupInput } from '@/components';
-import type { LookupColumn  } from '@/components';
+import type { LookupColumn } from '@/components/forms/LookupModal';
 
 import FormInput from '../../../shared/components/FormInput';
 import IsActive from '../../../shared/components/IsActive';

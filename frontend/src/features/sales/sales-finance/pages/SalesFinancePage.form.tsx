@@ -1,6 +1,7 @@
-﻿import { useMemo, useState } from 'react';
-import { FaFloppyDisk, FaPlus } from 'react-icons/fa6';
+import { useMemo, useState } from 'react';
+import { FaFloppyDisk, FaPlus, FaInfo, FaX } from 'react-icons/fa6';
 import { PageHeader, LookupField, LookupModal, InputField, Button } from '@/components';
+import OtherWorkPage from '../../../parameters/setup-sell/setup-other-work/pages/OtherWorkPage';
 import { Field } from './SalesFinancePage.helpers';
 import { emptyAccessory } from './SalesFinancePage.mock';
 import type { SalesFinanceFormData, SalesFinanceItem, SalesFinanceAccessoryItem } from '../types';
@@ -44,6 +45,8 @@ export const SalesFinanceForm = ({
     const [distributorModalOpen, setDistributorModalOpen] = useState(false);
     const [userModalOpen, setUserModalOpen] = useState(false);
     const [financeTermModalOpen, setFinanceTermModalOpen] = useState(false);
+    const [detailModalOpen, setDetailModalOpen] = useState(false);
+    const [otherWorkModalOpen, setOtherWorkModalOpen] = useState(false);
 
     const selectedBranch = useMemo(
         () => activeBranches.find((branch) => branch.branch_id === formData.branch_id) ?? null,
@@ -165,7 +168,7 @@ export const SalesFinanceForm = ({
                         />
                     </div>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_auto] gap-4 items-end">
                         <LookupField
                             label="ไฟแนนซ์"
                             value={formData.financeName ?? ''}
@@ -178,6 +181,17 @@ export const SalesFinanceForm = ({
                             onClick={() => setVehicleModalOpen(true)}
                             placeholder="เลือกสินค้า"
                         />
+                        <div className="pb-1">
+                          <Button
+                              type="button"
+                              variant="secondary"
+                              className="bg-orangeUKH text-white flex items-center gap-2 h-10 px-4"
+                              onClick={() => setDetailModalOpen(true)}
+                          >
+                              <FaInfo className="w-4 h-4" />
+                              รายละเอียด
+                          </Button>
+                        </div>
                     </div>
 
                     <div className="space-y-4">
@@ -477,6 +491,15 @@ export const SalesFinanceForm = ({
                             />
                         </Field>
                     </div>
+                    
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className="bg-orangeUKH text-white w-full py-3 text-base shadow-sm mt-4 hover:opacity-90 active:scale-95 transition-all"
+                      onClick={() => setOtherWorkModalOpen(true)}
+                    >
+                      งานนอก + ของแถมอื่น ๆ
+                    </Button>
                 </aside>
             </div>
 
@@ -608,6 +631,56 @@ export const SalesFinanceForm = ({
                     setFinanceTermModalOpen(false);
                 }}
             />
+
+            {detailModalOpen && (
+              <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-[60]">
+                <div className="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden">
+                  <div className="flex justify-between items-center p-6 border-b border-gray-100">
+                    <h2 className="text-xl font-bold text-gray-800">รายละเอียดทรัพย์สิน</h2>
+                    <button type="button" onClick={() => setDetailModalOpen(false)} className="text-gray-400 hover:text-gray-600 transition-colors">
+                      <FaX className="w-5 h-5" />
+                    </button>
+                  </div>
+                  <div className="p-6">
+                    <div className="grid grid-cols-2 gap-y-3 gap-x-6 text-sm">
+                      <div className="flex flex-col"><span className="text-gray-500 font-medium">เลขตัวถัง</span><span className="text-gray-900">—</span></div>
+                      <div className="flex flex-col"><span className="text-gray-500 font-medium">ยี่ห้อ</span><span className="text-gray-900">—</span></div>
+                      <div className="flex flex-col"><span className="text-gray-500 font-medium">แบบ</span><span className="text-gray-900">—</span></div>
+                      <div className="flex flex-col"><span className="text-gray-500 font-medium">ขนาด(ซีซี)</span><span className="text-gray-900">—</span></div>
+                      <div className="flex flex-col"><span className="text-gray-500 font-medium">เลขอ้างอิง</span><span className="text-gray-900">—</span></div>
+                      <div className="flex flex-col"><span className="text-gray-500 font-medium">สาขา</span><span className="text-gray-900">—</span></div>
+                      <div className="flex flex-col"><span className="text-gray-500 font-medium">เลขเครื่องยนต์</span><span className="text-gray-900">—</span></div>
+                      <div className="flex flex-col"><span className="text-gray-500 font-medium">รุ่น</span><span className="text-gray-900">—</span></div>
+                      <div className="flex flex-col"><span className="text-gray-500 font-medium">สี</span><span className="text-gray-900">—</span></div>
+                      <div className="flex flex-col"><span className="text-gray-500 font-medium">สถานะ (N,O)</span><span className="text-gray-900">—</span></div>
+                      <div className="flex flex-col"><span className="text-gray-500 font-medium">เลขกุญแจ</span><span className="text-gray-900">—</span></div>
+                      <div className="flex flex-col"><span className="text-gray-500 font-medium">ราคาขายH</span><span className="text-gray-900">—</span></div>
+                    </div>
+                  </div>
+                  <div className="p-6 border-t border-gray-100 bg-gray-50 flex justify-end">
+                    <Button variant="secondary" onClick={() => setDetailModalOpen(false)}>
+                      ปิด
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {otherWorkModalOpen && (
+              <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-[60]">
+                <div className="bg-white rounded-2xl shadow-xl max-w-[90vw] w-full max-h-[90vh] overflow-y-auto overflow-x-hidden relative">
+                  <div className="sticky top-0 z-10 flex justify-between items-center p-6 border-b border-gray-100 bg-white">
+                    <h2 className="text-xl font-bold text-gray-800">งานนอก + ของแถมอื่น ๆ</h2>
+                    <button type="button" onClick={() => setOtherWorkModalOpen(false)} className="text-gray-400 hover:text-gray-600 transition-colors">
+                      <FaX className="w-5 h-5" />
+                    </button>
+                  </div>
+                  <div className="p-6">
+                    <OtherWorkPage />
+                  </div>
+                </div>
+              </div>
+            )}
         </div>
     );
 };
