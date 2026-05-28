@@ -3,12 +3,12 @@
  * ทำหน้าที่แสดงแบบฟอร์มสำหรับสร้างหรือแก้ไขแคมเปญโปรโมชัน
  */
 import React from 'react';
-import { TbPlus, TbCheck, TbDiscount, TbAdjustments, TbPackage, TbReceipt } from 'react-icons/tb';
+import { TbPlus, TbCheck, TbDiscount, TbAdjustments, TbPackage, TbReceipt, TbX } from 'react-icons/tb';
 import { StickyFormHeader, LookupField } from '../../components';
-import { PromotionConfig, PromotionType } from '../types';
+import { PromotionConfig } from '../types';
 import { PRODUCT_OPTIONS, MOCK_BRANCHES, MOCK_CUSTOMER_GROUPS } from '@/mocks';
-import { PromotionBranchModal, CustomerGroupModal } from './PromotionSelectionModals';
-import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+import { PromotionBranchModal, CustomerGroupModal } from './PromotionSelectionModals';
+import { BodyText } from '@/features/premiums/components';
 
 
 interface PromotionFormProps {
@@ -36,28 +36,24 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
     const [showGroupModal, setShowGroupModal] = React.useState(false);
 
     return (
-        <div className="bg-[#f8fafc] min-h-screen font-sans -m-6">
-            <StickyFormHeader 
-                title={selectedPromo ? 'แก้ไขแคมเปญโปรโมชัน' : 'สร้างแคมเปญโปรโมชันใหม่'}
-                icon={TbDiscount}
-                breadcrumbs={[
-                    { label: 'พรีเมียม / ของแถม' },
-                    { label: 'โปรโมชันการขาย', onClick: onBack },
-                    { label: selectedPromo ? 'แก้ไขแคมเปญ' : 'สร้างแคมเปญ', active: true }
-                ]}
-                onBack={onBack}
-                onSave={onSubmit}
-                onInquiry={onInquiry}
-                onExit={onBack}
-                onNew={() => setForm({ name: '', products: [], type: 'discount', startDate: '', endDate: '', minPurchase: 0, discountPercent: 0, branch: '', customerGroup: '' })} 
-                recorderName="SP137 (แอดมิน)"
-                recordDate={new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' })}
-                docNo={selectedPromo ? `PRM-${selectedPromo.id}` : 'NEW-PROMO'}
-                docLabel="รหัสโปรโมชัน"
-                topOffset="top-[64px]"
-            />
+    <div className="bg-[#f8fafc] min-h-screen flex flex-col font-sans">
+  <div className="border border-white rounded-[2rem] bg-white p-4">
+    <StickyFormHeader 
+        title={selectedPromo ? 'แก้ไขแคมเปญโปรโมชัน' : 'สร้างแคมเปญโปรโมชันใหม่'}
+        icon={TbDiscount}
+        onBack={onBack}
+        onSave={onSubmit}
+        onInquiry={onInquiry}
+        onNew={() => setForm({ name: '', products: [], type: 'discount', startDate: '', endDate: '', minPurchase: 0, discountPercent: 0, branches: [], branchCondition: 'all', customerGroups: [], groupCondition: 'all', vehicleBrands: [], motorcycleTypes: [], paymentTypes: [] })} 
+        recorderName="SP137 (แอดมิน)"
+        recordDate={new Date().toLocaleDateString('th-TH', { year: 'numeric', month: 'short', day: 'numeric' })}
+        docNo={selectedPromo ? `PRM-${selectedPromo.id}` : 'NEW-PROMO'}
+        docLabel="รหัสโปรโมชัน"
+        topOffset="top-[64px]"
+    />
+  </div>
 
-            <main className="max-w-[1600px] mx-auto p-10 pt-6 space-y-10">
+            <main className="w-full p-6 space-y-6">
                 {/* Navigation Tabs */}
                 <div className="flex gap-10 px-16 bg-white border-b border-slate-100 rounded-t-[3rem] shadow-sm">
                     <button 
@@ -75,130 +71,161 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                 </div>
 
                 {entryTab === 'info' ? (
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
-                        <div className="lg:col-span-8">
-                            <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-xl shadow-slate-200/50 p-12 relative overflow-hidden h-full">
-                                <div className="flex items-center gap-4 mb-10 pb-6 border-b border-slate-50 relative z-10">
-                                    <div className="w-1.5 h-8 bg-orange-500 rounded-full shadow-[0_0_15px_rgba(249,115,22,0.4)]" />
-                                    <div className="flex flex-col">
-                                        <h3 className="text-xl font-black text-slate-800 tracking-tight uppercase">ข้อมูลพื้นฐานโปรโมชัน</h3>
-                                        <BodyText className="text-[10px] font-black text-slate-400 uppercase tracking-widest mt-0.5">Campaign Details & Conditions</BodyText>
-                                    </div>
-                                </div>
-
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-10 relative z-10">
-                                    <div className="flex flex-col gap-2 col-span-1 md:col-span-2">
-                                        <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest px-1">ชื่อแคมเปญ</label>
-                                        <input 
-                                            value={form.name} 
-                                            onChange={(e) => setForm({...form, name: e.target.value})} 
-                                            placeholder="เช่น Summer Sale ลดท้าลมร้อน..." 
-                                            className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-[2rem] text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-8 focus:ring-orange-500/5 focus:border-orange-500 transition-all shadow-inner placeholder:text-slate-300"
-                                        />
-                                    </div>
-
-                                    <LookupField 
-                                        label="สาขาที่ร่วม (Branch)" 
-                                        value={form.branch || 'ทุกสาขา'} 
-                                        onClick={() => setShowBranchModal(true)} 
-                                    />
-                                    <LookupField 
-                                        label="กลุ่มลูกค้า (Customer Group)" 
-                                        value={form.customerGroup || 'ลูกค้าทั่วไป'} 
-                                        onClick={() => setShowGroupModal(true)} 
-                                    />
-
-                                    <div className="flex flex-col gap-2">
-                                        <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest px-1">วันที่เริ่ม (Start Date)</label>
-                                        <input 
-                                            type="date" 
-                                            value={form.startDate} 
-                                            onChange={(e) => setForm({...form, startDate: e.target.value})} 
-                                            className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-[2rem] text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-8 focus:ring-orange-500/5 focus:border-orange-500 transition-all shadow-inner"
-                                        />
-                                    </div>
-                                    <div className="flex flex-col gap-2">
-                                        <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest px-1">วันที่สิ้นสุด (End Date)</label>
-                                        <input 
-                                            type="date" 
-                                            value={form.endDate} 
-                                            onChange={(e) => setForm({...form, endDate: e.target.value})} 
-                                            className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-[2rem] text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-8 focus:ring-orange-500/5 focus:border-orange-500 transition-all shadow-inner"
-                                        />
-                                    </div>
-                                    <div className="flex flex-col gap-2">
-                                        <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest px-1">ซื้อขั้นต่ำ (Min Purchase - ฿)</label>
-                                        <input 
-                                            type="number" 
-                                            value={form.minPurchase} 
-                                            onChange={(e) => setForm({...form, minPurchase: Number(e.target.value)})} 
-                                            className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-[2rem] text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-8 focus:ring-orange-500/5 focus:border-orange-500 transition-all shadow-inner"
-                                        />
-                                    </div>
-                                    <div className="flex flex-col gap-2">
-                                        <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest px-1">ส่วนลด (Discount - %)</label>
-                                        <input 
-                                            type="number" 
-                                            value={form.discountPercent} 
-                                            onChange={(e) => setForm({...form, discountPercent: Number(e.target.value)})} 
-                                            className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-[2rem] text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-8 focus:ring-orange-500/5 focus:border-orange-500 transition-all shadow-inner"
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-
-                        <div className="lg:col-span-4">
-                            <div className="bg-[#fffbf2] rounded-[3rem] p-10 border border-orange-100 shadow-xl shadow-orange-100/30 relative overflow-hidden h-full group flex flex-col justify-between">
-                                <div className="absolute top-0 right-0 p-10 text-orange-100 group-hover:scale-125 transition-transform duration-1000 opacity-40 pointer-events-none">
-                                    <TbDiscount size={160} />
-                                </div>
-                                
-                                <div className="relative z-10 space-y-10">
-                                    <div className="flex items-center gap-4">
-                                        <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center text-orange-500 shadow-lg shadow-orange-100 border border-orange-50">
-                                            <TbReceipt size={24} />
-                                        </div>
-                                        <h4 className="text-lg font-black tracking-tight uppercase text-orange-800">สรุปเงื่อนไข</h4>
-                                    </div>
-
-                                    <div className="space-y-4">
-                                        <BodyText className="text-[10px] font-black text-orange-400 uppercase tracking-widest px-1">ประเภทโปรโมชัน</BodyText>
-                                        <div className="grid grid-cols-2 gap-2 p-1.5 bg-white rounded-[2rem] border border-orange-100 shadow-inner">
-                                            {(['discount', 'buy-gift'] as PromotionType[]).map(t => (
-                                                <button 
-                                                    key={t}
-                                                    onClick={() => setForm({...form, type: t})}
-                                                    className={`flex items-center justify-center py-4 rounded-[1.5rem] text-xs font-black uppercase tracking-widest transition-all ${form.type === t ? 'bg-orange-500 text-white shadow-lg shadow-orange-200 scale-105 z-10' : 'text-orange-300 hover:text-orange-400'}`}
-                                                >
-                                                    {t === 'discount' ? 'ส่วนลด' : 'ซื้อแถม'}
-                                                </button>
-                                            ))}
-                                        </div>
-                                    </div>
-
-                                    <div className="space-y-6 pt-6 border-t border-orange-100">
-                                        <div className="flex justify-between items-end">
-                                            <div className="flex flex-col">
-                                                <span className="text-[10px] font-black text-orange-400 uppercase tracking-widest mb-1">สถานะแคมเปญ</span>
-                                                <span className="px-4 py-1.5 bg-white text-orange-500 border border-orange-100 rounded-full text-xs font-black uppercase tracking-widest shadow-sm inline-block w-max">รอดำเนินการ</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                    
-                                    <div className="pt-2">
-                                        <BodyText className="text-[10px] font-black text-orange-400 uppercase tracking-widest px-1 mb-2">เงื่อนไขเพิ่มเติม</BodyText>
-                                        <textarea 
-                                            className="w-full h-32 px-6 py-4 bg-white/80 border border-orange-100 rounded-[2rem] text-sm font-bold text-orange-900 placeholder:text-orange-200 outline-none focus:ring-8 focus:ring-orange-500/5 focus:border-orange-500 transition-all resize-none shadow-inner" 
-                                            placeholder="ระบุรายละเอียด เช่น เฉพาะเงินสดเท่านั้น..."
-                                        />
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+    <div className="flex flex-col gap-6">
+        <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest px-1">ชื่อแคมเปญ</label>
+        <input 
+            value={form.name} 
+            onChange={(e) => setForm({...form, name: e.target.value})} 
+            placeholder="เช่น Summer Sale ลดท้าลมร้อน..." 
+            className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-[2rem] text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-8 focus:ring-orange-500/5 focus:border-orange-500 transition-all shadow-inner placeholder:text-slate-300"
+        />
+        <div className="flex flex-col gap-2">
+            <div className="flex justify-between items-center px-1">
+                <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest">สาขาที่ร่วม</label>
+                <select 
+                    className="text-[10px] font-black text-slate-500 bg-transparent outline-none cursor-pointer"
+                    value={form.branchCondition || 'all'}
+                    onChange={(e) => setForm({...form, branchCondition: e.target.value, branches: []})}
+                >
+                    <option value="all">ทุกสาขา (All)</option>
+                    <option value="include">เฉพาะสาขาที่เลือก (Include)</option>
+                    <option value="exclude">ยกเว้นสาขาที่เลือก (Exclude)</option>
+                </select>
+            </div>
+            <div className={`transition-all flex flex-col gap-2 ${(!form.branchCondition || form.branchCondition === 'all') ? 'opacity-50 pointer-events-none' : ''}`}>
+                <LookupField 
+                    label="" 
+                    value={(!form.branchCondition || form.branchCondition === 'all') ? 'ทุกสาขา' : 'คลิกเพื่อเพิ่มสาขา...'} 
+                    onClick={() => form.branchCondition !== 'all' && setShowBranchModal(true)} 
+                />
+                {form.branches?.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-1">
+                        {form.branches.map((b: string) => (
+                            <span key={b} className="flex items-center gap-1.5 px-3 py-1.5 bg-orange-50 border border-orange-100 text-orange-700 text-xs font-bold rounded-full shadow-sm">
+                                {b}
+                                <button onClick={() => setForm({...form, branches: form.branches.filter((x: string) => x !== b)})} className="hover:text-red-500 transition-colors p-0.5 rounded-full hover:bg-orange-100">
+                                    <TbX size={12} />
+                                </button>
+                            </span>
+                        ))}
                     </div>
-                ) : (
-                    <div className="bg-white rounded-[3rem] border border-slate-100 shadow-xl shadow-slate-200/50 p-12 animate-in slide-in-from-bottom-4 duration-500">
+                )}
+            </div>
+        </div>
+        <div className="flex flex-col gap-2">
+            <div className="flex justify-between items-center px-1">
+                <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest">กลุ่มลูกค้า</label>
+                <select 
+                    className="text-[10px] font-black text-slate-500 bg-transparent outline-none cursor-pointer"
+                    value={form.groupCondition || 'all'}
+                    onChange={(e) => setForm({...form, groupCondition: e.target.value, customerGroups: []})}
+                >
+                    <option value="all">ทุกกลุ่ม (All)</option>
+                    <option value="include">เฉพาะกลุ่มที่เลือก (Include)</option>
+                    <option value="exclude">ยกเว้นกลุ่มที่เลือก (Exclude)</option>
+                </select>
+            </div>
+            <div className={`transition-all flex flex-col gap-2 ${(!form.groupCondition || form.groupCondition === 'all') ? 'opacity-50 pointer-events-none' : ''}`}>
+                <LookupField 
+                    label="" 
+                    value={(!form.groupCondition || form.groupCondition === 'all') ? 'ทุกกลุ่มลูกค้า' : 'คลิกเพื่อเพิ่มกลุ่ม...'} 
+                    onClick={() => form.groupCondition !== 'all' && setShowGroupModal(true)} 
+                />
+                {form.customerGroups?.length > 0 && (
+                    <div className="flex flex-wrap gap-2 mt-1">
+                        {form.customerGroups.map((b: string) => (
+                            <span key={b} className="flex items-center gap-1.5 px-3 py-1.5 bg-orange-50 border border-orange-100 text-orange-700 text-xs font-bold rounded-full shadow-sm">
+                                {b}
+                                <button onClick={() => setForm({...form, customerGroups: form.customerGroups.filter((x: string) => x !== b)})} className="hover:text-red-500 transition-colors p-0.5 rounded-full hover:bg-orange-100">
+                                    <TbX size={12} />
+                                </button>
+                            </span>
+                        ))}
+                    </div>
+                )}
+            </div>
+        </div>
+        {/* Vehicle Categories */}
+        <div className="flex flex-col gap-3 col-span-1 md:col-span-2 mt-2">
+            <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest px-1">เงื่อนไขรถที่ร่วมรายการ</label>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 bg-slate-50 rounded-2xl border border-slate-100">
+                <div className="flex flex-col gap-2">
+                    <label className="text-[10px] font-bold text-slate-500 mb-1">ยี่ห้อรถ (Brands)</label>
+                    {['Honda', 'Yamaha', 'Vespa', 'GPX'].map(brand => (
+                        <label key={brand} className="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" checked={form.vehicleBrands?.includes(brand) || false} onChange={(e) => {
+                                const newBrands = e.target.checked ? [...(form.vehicleBrands||[]), brand] : (form.vehicleBrands||[]).filter((b:string) => b !== brand);
+                                setForm({...form, vehicleBrands: newBrands});
+                            }} className="w-4 h-4 text-orange-500 rounded" />
+                            <span className="text-sm font-semibold text-slate-700">{brand}</span>
+                        </label>
+                    ))}
+                </div>
+                <div className="flex flex-col gap-2">
+                    <label className="text-[10px] font-bold text-slate-500 mb-1">ประเภทรถ (Motorcycle Types)</label>
+                    {['รถออโต้', 'รถเกียร์', 'รถไฟฟ้า'].map(type => (
+                        <label key={type} className="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" checked={form.motorcycleTypes?.includes(type) || false} onChange={(e) => {
+                                const newTypes = e.target.checked ? [...(form.motorcycleTypes||[]), type] : (form.motorcycleTypes||[]).filter((t:string) => t !== type);
+                                setForm({...form, motorcycleTypes: newTypes});
+                            }} className="w-4 h-4 text-orange-500 rounded" />
+                            <span className="text-sm font-semibold text-slate-700">{type}</span>
+                        </label>
+                    ))}
+                </div>
+                <div className="flex flex-col gap-2">
+                    <label className="text-[10px] font-bold text-slate-500 mb-1">เงื่อนไขการชำระเงิน (Payment)</label>
+                    {['เงินสด', 'เงินผ่อน'].map(type => (
+                        <label key={type} className="flex items-center gap-2 cursor-pointer">
+                            <input type="checkbox" checked={form.paymentTypes?.includes(type) || false} onChange={(e) => {
+                                const newTypes = e.target.checked ? [...(form.paymentTypes||[]), type] : (form.paymentTypes||[]).filter((t:string) => t !== type);
+                                setForm({...form, paymentTypes: newTypes});
+                            }} className="w-4 h-4 text-orange-500 rounded" />
+                            <span className="text-sm font-semibold text-slate-700">{type}</span>
+                        </label>
+                    ))}
+                </div>
+            </div>
+        </div>
+        <div className="flex flex-col gap-2">
+            <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest px-1">วันที่เริ่ม (Start Date)</label>
+            <input 
+                type="date" 
+                value={form.startDate} 
+                onChange={(e) => setForm({...form, startDate: e.target.value})} 
+                className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-[2rem] text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-8 focus:ring-orange-500/5 focus:border-orange-500 transition-all shadow-inner"
+            />
+        </div>
+        <div className="flex flex-col gap-2">
+            <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest px-1">วันที่สิ้นสุด (End Date)</label>
+            <input 
+                type="date" 
+                value={form.endDate} 
+                onChange={(e) => setForm({...form, endDate: e.target.value})} 
+                className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-[2rem] text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-8 focus:ring-orange-500/5 focus:border-orange-500 transition-all shadow-inner"
+            />
+        </div>
+        <div className="flex flex-col gap-2">
+            <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest px-1">ซื้อขั้นต่ำ (Min Purchase - ฿)</label>
+            <input 
+                type="number" 
+                value={form.minPurchase} 
+                onChange={(e) => setForm({...form, minPurchase: Number(e.target.value)})} 
+                className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-[2rem] text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-8 focus:ring-orange-500/5 focus:border-orange-500 transition-all shadow-inner"
+            />
+        </div>
+        <div className="flex flex-col gap-2">
+            <label className="text-[11px] font-black text-slate-400 uppercase tracking-widest px-1">ส่วนลด (Discount - %)</label>
+            <input 
+                type="number" 
+                value={form.discountPercent} 
+                onChange={(e) => setForm({...form, discountPercent: Number(e.target.value)})} 
+                className="w-full px-6 py-4 bg-slate-50 border border-slate-200 rounded-[2rem] text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-8 focus:ring-orange-500/5 focus:border-orange-500 transition-all shadow-inner"
+            />
+        </div>
+    </div>
+) : (
+                    <div className="p-12 animate-in slide-in-from-bottom-4 duration-500">
                         <div className="flex justify-between items-center mb-10 pb-6 border-b border-slate-50">
                             <div className="flex items-center gap-4">
                                 <div className="w-1.5 h-8 bg-orange-500 rounded-full shadow-[0_0_15px_rgba(249,115,22,0.4)]" />
@@ -235,8 +262,10 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                 onClose={() => setShowBranchModal(false)}
                 items={MOCK_BRANCHES}
                 onSelect={(val) => {
-                    setForm({...form, branch: val});
-                    setShowBranchModal(false);
+                    const currentBranches = form.branches || [];
+                    if (!currentBranches.includes(val)) {
+                        setForm({...form, branches: [...currentBranches, val]});
+                    }
                 }}
             />
 
@@ -245,8 +274,10 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                 onClose={() => setShowGroupModal(false)}
                 items={MOCK_CUSTOMER_GROUPS}
                 onSelect={(val) => {
-                    setForm({...form, customerGroup: val});
-                    setShowGroupModal(false);
+                    const currentGroups = form.customerGroups || [];
+                    if (!currentGroups.includes(val)) {
+                        setForm({...form, customerGroups: [...currentGroups, val]});
+                    }
                 }}
             />
         </div>

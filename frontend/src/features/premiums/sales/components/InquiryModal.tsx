@@ -2,10 +2,12 @@
  * คอมโพเนนต์หน้าต่างสอบถามข้อมูล (Inquiry Modal)
  * ทำหน้าที่แสดงหน้าต่างสำหรับค้นหาประวัติการขายหรือใบเสร็จรับเงิน
  */
+// Updated imports for InquiryModal
 import React from 'react';
 import { TbX, TbSearch, TbFolder } from 'react-icons/tb';
-import { InquiryRecord } from '../types';
-import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+import { InquiryRecord } from '../types';
+import { BodyText } from '@/features/premiums/components';
+
 
 
 interface InquiryModalProps {
@@ -106,7 +108,7 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                                         <td className={`px-6 py-5 font-bold ${searchType === 'docNo' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-800'}`}>{r.docNo}</td>
                                         <td className={`px-6 py-5 font-medium ${searchType === 'date' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-500'}`}>{r.date}</td>
                                         <td className={`px-6 py-5 font-bold ${searchType === 'customer' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-800'}`}>{r.customer}</td>
-                                        <td className="px-6 py-5 text-right font-black text-slate-900">฿{r.total.toLocaleString()}</td>
+                                        <td className="px-6 py-5 text-right font-black text-slate-900">฿{r.amount.toLocaleString()}</td>
                                     </tr>
                                 ))}
                             </tbody>
