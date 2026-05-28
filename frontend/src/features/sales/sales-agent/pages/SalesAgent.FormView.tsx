@@ -5,13 +5,13 @@
  * Form view for editing sales agent records with tabs
  */
 
-import { useState, useRef, Dispatch, SetStateAction } from 'react';
+import React from 'react';
 import { TbReceipt2, TbUser, TbReportMoney, TbFileText, TbUserCircle, TbCalendarSearch, TbPrinter } from 'react-icons/tb';
 import { FaFloppyDisk, FaArrowLeft, FaPlus, FaTrash } from 'react-icons/fa6';
-import { PageHeader, LookupField, LookupModal, InquiryButton } from '../../../stock/components';
+import { PageHeader, LookupField, InquiryButton } from '../../../stock/components';
 import { FormField as Field } from '@/components';
 import { CollapsibleSection } from '../../components/SalesUI';
-import { inputCls, readOnlyCls, fmt, calculateVAT, TAB_DEFINITIONS, TabKey } from './SalesAgent.constants';
+import { fmt, calculateVAT, TAB_DEFINITIONS, TabKey } from './SalesAgent.constants';
 
 interface FormViewProps {
   formData: any;
@@ -30,16 +30,12 @@ interface FormViewProps {
   setBranchModalOpen: (open: boolean) => void;
   bookingModalOpen: boolean;
   setBookingModalOpen: (open: boolean) => void;
-  quotationModalOpen: boolean;
-  setQuotationModalOpen: (open: boolean) => void;
+
   customerModalOpen: boolean;
   setCustomerModalOpen: (open: boolean) => void;
   prefixModalOpen: boolean;
   setPrefixModalOpen: (open: boolean) => void;
-  chassisModalOpen: boolean;
-  setChassisModalOpen: (open: boolean) => void;
-  licensePlateModalOpen: boolean;
-  setLicensePlateModalOpen: (open: boolean) => void;
+
   paymentMethodModalOpen: boolean;
   setPaymentMethodModalOpen: (open: boolean) => void;
   salespersonModalOpen: boolean;
@@ -51,11 +47,8 @@ interface FormViewProps {
   // Lookup data
   branchLookupData: any[];
   bookingLookupData: any[];
-  quotationLookupData: any[];
   customerLookupData: any[];
   prefixLookupData: any[];
-  chassisLookupData: any[];
-  licensePlateLookupData: any[];
   paymentMethodLookupData: any[];
   salespersonLookupData: any[];
   salesActivityLookupData: any[];
@@ -70,6 +63,10 @@ interface FormViewProps {
 /**
  * มุมมองแบบฟอร์มสำหรับแก้ไขบันทึกการขาย พร้อมแท็บสำหรับกลุ่มข้อมูลต่างๆ
  */
+const inputCls = 'w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 transition-all';
+const readOnlyCls = 'w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2 text-sm font-semibold text-gray-500 cursor-not-allowed';
+
+// eslint-disable-next-line @typescript-eslint/no-unused-vars
 export const FormView = ({
   formData,
   setField,
@@ -82,7 +79,7 @@ export const FormView = ({
   paymentItems,
   importExcelRef,
   handleExcelImportChange,
-  branchModalOpen,
+  /* branchModalOpen */
   setBranchModalOpen,
   bookingModalOpen,
   setBookingModalOpen,
@@ -157,7 +154,7 @@ export const FormView = ({
               data={inquiryRows}
               selectedRowId={selectedOrderId}
               selectOnRowClick
-              onSelect={(row) => onEdit(row.id as number)}
+              onSelect={(row) => onEdit(row.id)}
               customTrigger={(onClick) => (
                 <button
                   type="button"
@@ -184,7 +181,7 @@ export const FormView = ({
                   ผู้บันทึก
                 </span>
                 <span className="text-[12px] font-semibold text-gray-700">
-                  {(formData as any).created_by || '-'}
+                  {formData.created_by || '-'}
                 </span>
               </div>
             </div>
@@ -240,7 +237,7 @@ export const FormView = ({
         </div>
 
         {/* ─── แถบแท็บ ─── */}
-        <div className="sticky top-[62px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
+        <div className="sticky top-[62px] z-20 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
           {tabs.map(({ key, label, icon, color, badge }) => {
             const isActive = activeTab === key;
             const colorMap = {
@@ -797,10 +794,7 @@ const PaymentSummary = ({
       ? Math.round((totalSalePrice / (1 + vatRate / 100)) * 100) / 100
       : totalSalePrice;
   const totalVat = Math.round((totalProductValue * vatRate) / 100 * 100) / 100;
-  const totalIncVat =
-    formData.vatType === 'include'
-      ? totalSalePrice
-      : Math.round((totalSalePrice + totalVat) * 100) / 100;
+  
 
   const summaryFields = [
     { label: 'เลขที่ใบกำกับ', field: 'taxInvoiceNo', type: 'text', value: formData.taxInvoiceNo ?? '', isInput: true },

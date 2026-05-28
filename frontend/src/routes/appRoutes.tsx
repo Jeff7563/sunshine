@@ -74,6 +74,7 @@ import { CareersPage } from '@/features/parameters/setup-scoring/setup-career';
 import { ResidentialTypesPage } from '@/features/parameters/setup-scoring/setup-residential';
 import InquiryDashboard from '@/pages/InquiryDashboard';
 import { IdentificationCardsPage } from '@/features/parameters/setup-sell/setup-identification-cards';
+import { ReportBuilderPage } from '@/features/report-builder';
 import { IncomeRangesPage } from '@/features/parameters/setup-scoring/setup-income';
 import { AgeRangesPage } from '@/features/parameters/setup-scoring/setup-age-ranges';
 import MaritalStatusesPage from '@/features/parameters/setup-scoring/setup-marital-statuses/pages/maritalStatusesPage';
@@ -94,10 +95,16 @@ import { BankPage } from '@/features/parameters/setup-finance/finance-bank';
 import PassBookPage from '@/features/parameters/setup-finance/finance-passbook/pages/PassBookPage';
 import { ReturnedCheckReasonPage } from '@/features/parameters/setup-finance/finance-returned-check-reason';
 import { CashierRegisterPage } from '@/features/parameters/setup-finance/finance-cashier';
+import { MovedSystemDataPage } from '@/features/sales/sales-inquiry/moved-system-data/pages/MovedSystemDataPage';
+import { CustomerHistoryPage } from '@/features/sales/sales-inquiry/customer-history';
+import { GuarantorHistoryPage } from '@/features/sales/sales-inquiry/guarantor-history';
+import { CustomerGroupPage } from '@/features/sales/sales-inquiry/customer-group/pages/CustomerGroupPage';
+import { CanceledContractPage } from '@/features/sales/sales-inquiry/canceled-contract/pages/CanceledContractPage';
 import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage } from '@/features/sales';
 import { SalesFinancePage } from '@/features/sales/sales-finance';
 import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage } from '@/features/sales/sales-installment';
 import { SalesAgentPage } from '@/features/sales/sales-agent';
+import MonthlyIncomeRecordPage from '@/features/sales/seles-incomecontract/pages/MonthlyIncomeRecordPage';
 import CustomerPage from '@/features/sales/customer/pages/Customerpage';
 import { SalesReport } from '@/features/sales/sales-report/pages/SalesReportPage';
 
@@ -160,7 +167,7 @@ import PremiumReportsOverview from '@/features/premiums/reports/PremiumReportsOv
 import RBACWorkspace from '@/features/rbac/page';
 import { DawnpayPage } from '@/features/sales/sales-tools/dawnpay';
 import StandardPriceChange from '@/features/parameters/setup-product/product-standard-price/pages/StandardPriceChange';
-import  GiftStockPage  from '@/features/parameters/setup-gift/gift-stock/pages/GiftStockPage';
+import GiftStockPage from '@/features/parameters/setup-gift/gift-stock/pages/GiftStockPage';
 import ProductMasterList from '@/features/parameters/setup-gift/product-master-list/pages/ProductMasterList';
 import TransmissionPage from '@/features/parameters/setup-product/setup-transmission/pages/TransmissionPage';
 import { CommissionPage } from '@/features/parameters/setup-sell/setup-commission';
@@ -180,6 +187,7 @@ const AppRoutes = () => {
         path="/login"
         element={<Login />}
       />
+      <Route path="/report-builder" element={<ReportBuilderPage />} />
 
       {/* Public Playground Route */}
       <Route
@@ -280,7 +288,7 @@ const AppRoutes = () => {
           <Route path="setup-system/setup-unit" element={<UnitPage />} />
           <Route path="setup-system/setup-vat" element={<VatPage />} />
           <Route path="setup-product/vehicle-source" element={<VehicleSourcePage />} />
-          <Route path="setup-sell/setup-sales-types" element={<SalesTypePage />} /> 
+          <Route path="setup-sell/setup-sales-types" element={<SalesTypePage />} />
           <Route path="setup-gift/product-master-list" element={<ProductMasterList />} />
           <Route path="setup-gift/branch-product-master" element={<BranchProductPage />} />
         </Route>
@@ -368,10 +376,16 @@ const AppRoutes = () => {
           <Route path="installment/credit-approval" element={<SalesInstallmentCreditApprovalPage />} />
           <Route path="installment/contract" element={<SalesInstallmentContractPage />} />
           <Route path="edit-installment" element={<SalesEditInstallmentPage />} />
+          <Route path="mrr" element={<MonthlyIncomeRecordPage />} />
           <Route path="agents" element={<SalesAgentPage />} />
           <Route path="customers/new" element={<CustomerPage />} />
           <Route path="calculate" element={<SalesCalculatePage />} />
           <Route path="history" element={<SalesHistoryPage />} />
+          <Route path="sales-inquiry/customer-history" element={<CustomerHistoryPage />} />
+          <Route path="sales-inquiry/guarantor-history" element={<GuarantorHistoryPage />} />
+          <Route path="sales-inquiry/customer-group" element={<CustomerGroupPage />} />
+          <Route path="sales-inquiry/canceled-contract" element={<CanceledContractPage />} />
+          <Route path="sales-inquiry/moved-system-data" element={<MovedSystemDataPage />} />
           <Route path="report" element={<SalesReport />} />
 
           {/* Sales Report */}

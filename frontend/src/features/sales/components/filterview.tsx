@@ -1,12 +1,16 @@
-// Filter/Search view component
+// ไฟล์: filterview.tsx
+// คำอธิบาย: มุมมองสำหรับกรองและค้นหาข้อมูล (Filter/Search)
+// - ประกอบด้วยฟิลด์ค้นหา เช่น สาขา เดือน ปี และตัวเลือกอื่นๆ
+// - ใช้ร่วมกับตาราง MRR เพื่อจำกัดผลลัพธ์ที่แสดง
 
-import { useState } from 'react';
+
 import { TbReportMoney, TbSearch } from 'react-icons/tb';
-import { MrrFilter } from './mrr_types';
-import { CONTRACT_OPTIONS, CHASSIS_OPTIONS, MONTHS, MONTH_NAMES, DEFAULT_MONTH, DEFAULT_YEAR } from './mrr_types';
-import { Field } from './field';
+import { MrrFilter, CONTRACT_OPTIONS, CHASSIS_OPTIONS, MONTHS, MONTH_NAMES } from './mrr_types';
+import { Field } from './SalesUI';
 import { LookupField } from './lookupfield';
-import { inputCls } from './mrr_styles';
+import { inputCls } from './mrr_styles.ts';
+
+const DEFAULT_MONTH = new Date().getMonth() + 1;
 
 interface FilterViewProps {
     filter: MrrFilter;
@@ -24,7 +28,7 @@ export function FilterView({
     onSearch,
     onReset,
     onViewChange,
-}: FilterViewProps) {
+}: Readonly<FilterViewProps>) {
     return (
         <div className="space-y-6">
             <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 overflow-hidden relative">
@@ -35,63 +39,63 @@ export function FilterView({
                             <TbReportMoney size={28} />
                         </div>
                         <div>
-                            <h2 className="text-2xl font-black text-gray-800">????????????????????????????</h2>
+                            <h2 className="text-2xl font-black text-gray-800">รายงานรายได้ประจำเดือน (MRR)</h2>
                             <p className="mt-1 text-sm font-medium text-gray-500">
-                                Monthly Revenue Report (MRR) – ?????????????????? <strong>????</strong> ?????????????
+                                Monthly Revenue Report (MRR) – รายงานสรุปยอดรายได้ประจำเดือนและแนวโน้มการขาย
                             </p>
                         </div>
                     </div>
 
                     <div className="bg-white-100 border border-white-200 rounded-2xl p-6">
-                        <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-5">????????????????</h3>
+                        <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-5">ตัวกรอง</h3>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
-                            <Field label="???????? *">
+                            <Field label="สาขาที่ขาย *">
                                 <LookupField
-                                    value={filter.branch_code}
-                                    placeholder="??????????????????"
+                                    value={filter.branch_code || ''}
+                                    placeholder="คลิกเพื่อเลือกสาขา"
                                     options={['BKK001', 'BKK002', 'CNX001', 'HKT001']}
-                                    onSelect={(v) => onFilterChange('branch_code', v)}
+                                    onSelect={(v) => onFilterChange('branch_code', v || '')}
                                 />
                             </Field>
 
-                            <Field label="??????????">
+                            <Field label="เดือนที่ขาย">
                                 <select
                                     className={inputCls}
-                                    value={filter.month}
+                                    value={String(filter.month ?? DEFAULT_MONTH)}
                                     onChange={e => onFilterChange('month', e.target.value)}
                                 >
-                                    {MONTHS.map(m => (
+                                    {MONTHS.map((m: number) => (
                                         <option key={m} value={m}>{MONTH_NAMES[m]}</option>
                                     ))}
                                 </select>
                             </Field>
 
-                            <Field label="???????">
+                            <Field label="ปีที่ขาย">
                                 <input
                                     className={inputCls}
-                                    value={filter.year}
+                                    value={filter.year ?? ''}
                                     onChange={e => onFilterChange('year', e.target.value)}
-                                    placeholder="?? ?.?."
+                                    placeholder="ปี ค.ศ."
                                     maxLength={4}
                                 />
                             </Field>
 
-                            <Field label="???????????">
+                            <Field label="เลขที่เอกสาร">
                                 <LookupField
-                                    value={filter.contract_no}
-                                    placeholder="???????????????????"
+                                    value={filter.contract_no || ''}
+                                    placeholder="คลิกเพื่อเลือกเอกสาร"
                                     options={CONTRACT_OPTIONS}
-                                    onSelect={(v) => onFilterChange('contract_no', v)}
+                                    onSelect={(v) => onFilterChange('contract_no', v || '')}
                                 />
                             </Field>
 
-                            <Field label="?????????">
+                            <Field label="เลขตัวถัง">
                                 <LookupField
-                                    value={filter.chassis_no}
-                                    placeholder="????????????????????"
+                                    value={filter.chassis_no || ''}
+                                    placeholder="คลิกเพื่อเลือกเลขตัวถัง"
                                     options={CHASSIS_OPTIONS}
-                                    onSelect={(v) => onFilterChange('chassis_no', v)}
+                                    onSelect={(v) => onFilterChange('chassis_no', v || '')}
                                 />
                             </Field>
                         </div>
@@ -101,7 +105,7 @@ export function FilterView({
                                 onClick={() => onViewChange('form')}
                                 className="px-5 py-2 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all active:scale-95"
                             >
-                                ??????????
+                                แสดงฟอร์ม
                             </button>
                             <div className="flex items-center gap-3">
                                 <button
@@ -113,15 +117,15 @@ export function FilterView({
                                         ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
                                         : <TbSearch size={16} />
                                     }
-                                    ????
+                                    ค้นหา
                                 </button>
                                 <button
                                     type="button"
                                     onClick={onReset}
                                     className="px-5 py-2 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all active:scale-95"
                                 >
-                                    <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-semibold text-[10px] text-indigo-500">?</div>
-                                    ??????
+                                    <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-semibold text-[10px] text-indigo-500">R</div>
+                                    รีเซ็ต
                                 </button>
                             </div>
                         </div>

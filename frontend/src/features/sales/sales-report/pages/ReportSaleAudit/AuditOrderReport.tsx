@@ -1,4 +1,8 @@
+// หน้านี้แสดงรายงานการตรวจสอบคำสั่งซื้อ
+// นำเข้า LookupModal, PageHeader, ScrollToTop, DashboardMainTable จาก @/components
+
 import { useState, useRef, useEffect, useMemo } from 'react';
+import { LookupInput, SidebarToggle } from '../../../components';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from "@/features/stock/utils/excelUtils";
 import { FaArrowLeft } from 'react-icons/fa6';
@@ -10,8 +14,7 @@ import {
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { LookupModal  } from '@/components';
-import { PageHeader, ScrollToTop  } from '@/components';
+import { LookupModal, PageHeader, ScrollToTop } from '@/components';
 import { DashboardMainTable } from '@/components/data-display';
 import { usePagination } from '@/features/stock/hooks/usePagination';
 import type { Account } from '@/features/auth/types';
@@ -56,7 +59,7 @@ const BookingUnsoldReport = () => {
   const { items: branches } = useSetupBranch();
   const { brands, models, colors } = useMotorcycleCategories();
   const auth = useAuth();
-  const account = auth?.account as Account | null;
+  const account = auth?.account as Account | undefined;
   const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'à¹à¸­à¸”à¸¡à¸´à¸™à¸£à¸°à¸šà¸š';
 
   // â”€â”€â”€ Filter state â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
@@ -109,29 +112,6 @@ const BookingUnsoldReport = () => {
   const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
 
   // â”€â”€â”€ Sub-components â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  const LookupInput = ({
-    label, value, onClick,
-  }: { label: string; value: string; onClick: () => void }) => (
-    <div className="flex flex-col group/field">
-      <label className={labelCls}>{label}</label>
-      <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
-        <input
-          readOnly
-          value={value}
-          placeholder="-- à¸—à¸±à¹‰à¸‡à¸«à¸¡à¸” --"
-          onClick={onClick}
-          className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent"
-        />
-        <button
-          onClick={onClick}
-          className="px-4 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-colors"
-        >
-          <TbFolder size={20} />
-        </button>
-      </div>
-    </div>
-  );
-
   // â”€â”€â”€ Sidebar option groups â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   const printerOptions: { val: PrinterType; label: string }[] = [
     { val: 'laser', label: 'Laser Print' },
@@ -150,31 +130,6 @@ const BookingUnsoldReport = () => {
   ];
 
   // â”€â”€â”€ Sidebar toggle button renderer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
-  const SidebarToggle = <T extends string>({
-    value, options, onChange,
-  }: {
-    value: T;
-    options: { val: T; label: string; icon?: any }[];
-    onChange: (v: T) => void;
-  }) => (
-    <div className="grid grid-cols-1 gap-2">
-      {options.map(({ val, label, icon: Icon }) => (
-        <button
-          key={val}
-          onClick={() => onChange(val)}
-          className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${value === val
-              ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
-              : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
-            }`}
-        >
-          {value === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
-          {Icon && <Icon size={16} />}
-          {label}
-        </button>
-      ))}
-    </div>
-  );
-
   // â”€â”€â”€ Render â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   return (
     <div className="flex flex-col h-full bg-white overflow-hidden">
@@ -207,9 +162,9 @@ const BookingUnsoldReport = () => {
             <TbDownload size={18} className="text-gray-400" /> Export Excel
           </button>
 
-          {/* Print â€” screen version triggers window.print(); for paper use printType */}
+          {/* Print â€” screen version triggers globalThis.print(); for paper use printType */}
           <button
-            onClick={() => window.print()}
+            onClick={() => globalThis.print()}
             className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all shadow-sm"
           >
             <TbPrinter size={18} className="text-gray-400" /> Print

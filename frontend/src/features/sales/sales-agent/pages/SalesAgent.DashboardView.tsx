@@ -5,20 +5,18 @@
  * Dashboard view showing sales records and quick actions
  */
 
-import { TbReceipt2, TbPrinter } from 'react-icons/tb';
+import { TbReceipt2 } from 'react-icons/tb';
 import { MdOutlineBookmarkAdd } from 'react-icons/md';
 import { FaPencil, FaCircleCheck, FaTrash } from 'react-icons/fa6';
-import { PageHeader, SearchBar, InquiryButton, DashboardMainTable, Pagination } from '../../../stock/components';
+import { SearchBar, DashboardMainTable, Pagination } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
 import { StatusBadge } from '@/components/data-display';
 
 interface DashboardViewProps {
   filteredItems: any[];
   paginatedItems: any[];
-  inquiryRows: any[];
   searchTerm: string;
   setSearchTerm: (term: string) => void;
-  selectedOrderId: number | null;
   currentPage: number;
   pageSize: number;
   totalItems: number;
@@ -36,10 +34,8 @@ interface DashboardViewProps {
 export const DashboardView = ({
   filteredItems,
   paginatedItems,
-  inquiryRows,
   searchTerm,
   setSearchTerm,
-  selectedOrderId,
   currentPage,
   pageSize,
   totalItems,

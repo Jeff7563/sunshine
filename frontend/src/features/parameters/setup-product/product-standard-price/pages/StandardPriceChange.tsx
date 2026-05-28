@@ -35,7 +35,7 @@ const STANDARD_PRICE_CHANGE_INITIAL_FORM: StandardPriceChangeFormData = {
 };
 
 import type { ColumnDefinition } from "@/components";
-import DatePicker from "@/components/DatePicker";
+import { DatePicker } from "@/components/forms";
 
 // Mock lookup data - ในการใช้งานจริงจะดึงจาก API
 const brandLookupData: LookupBrandItem[] = [];

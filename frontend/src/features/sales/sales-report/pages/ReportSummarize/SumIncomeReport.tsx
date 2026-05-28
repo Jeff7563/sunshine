@@ -1,4 +1,8 @@
+// หน้านี้แสดงรายงานสรุปรายได้
+// นำเข้า LookupModal, PageHeader, ScrollToTop, DashboardMainTable จาก @/components
+
 import { useState, useRef, useEffect, useMemo } from 'react';
+import { LookupInput, SidebarToggle } from '../../../components';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from "@/features/stock/utils/excelUtils";
 import { FaArrowLeft } from 'react-icons/fa6';
@@ -38,6 +42,96 @@ interface CarReservationRow {
   deposit_amount: number;
   status: string;
   payment_type: string;
+}
+
+function getTableColumns(currentPage: number, pageSize: number): any[] {
+  return [
+    {
+      header: '#',
+      width: '60px',
+      align: 'center',
+      render: (_: any, idx: number) => (
+        <span className="text-gray-400 font-bold">
+          {(currentPage - 1) * pageSize + idx + 1}
+        </span>
+      ),
+    },
+    {
+      header: 'เลขที่ใบจอง',
+      key: 'booking_no',
+      render: (row: any) => (
+        <span className="text-orange-600 font-bold tracking-tight">{row.booking_no}</span>
+      ),
+    },
+    {
+      header: 'วันที่จอง',
+      key: 'booking_date',
+      render: (row: any) => (
+        <span className="text-gray-700 font-bold tabular-nums">{row.booking_date}</span>
+      ),
+    },
+    {
+      header: 'สาขา',
+      key: 'branch_name',
+      render: (row: any) => <span className="text-gray-950 font-bold">{row.branch_name}</span>,
+    },
+    {
+      header: 'พนักงานขาย',
+      key: 'sales_name',
+      render: (row: any) => <span className="text-gray-950 font-bold">{row.sales_name}</span>,
+    },
+    {
+      header: 'ลูกค้า',
+      key: 'customer_name',
+      render: (row: any) => <span className="text-gray-950 font-bold">{row.customer_name}</span>,
+    },
+    {
+      header: 'ยี่ห้อ / รุ่น / สี',
+      render: (row: any) => (
+        <div className="flex flex-col">
+          <span className="text-gray-950 font-bold">{row.brand_name} {row.model_name}</span>
+          <span className="text-gray-400 text-[12px] font-semibold">{row.type_name} · {row.color_name}</span>
+        </div>
+      ),
+    },
+    {
+      header: 'แหล่งจอง',
+      align: 'center',
+      render: (row: any) => (
+        <span className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest ${row.booking_source === 'ipad'
+            ? 'bg-blue-50 text-blue-600 border border-blue-200'
+            : 'bg-gray-50 text-gray-500 border border-gray-200'
+          }`}>
+          {row.booking_source === 'ipad' ? 'IPAD' : 'ทั่วไป'}
+        </span>
+      ),
+    },
+    {
+      header: 'เงินจอง',
+      align: 'right',
+      render: (row: any) => (
+        <span className="text-gray-950 font-bold tabular-nums">
+          {(row.deposit_amount || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+        </span>
+      ),
+    },
+  ];
+}
+
+function filterReservations(rows: CarReservationRow[], filters: any) {
+  return rows.filter((row) => {
+    if (filters.branch_id && row.branch_name !== filters.branch_name) return false;
+    if (filters.sales_code && !row.sales_code.toLowerCase().includes(filters.sales_code.toLowerCase())) return false;
+    if (filters.date_from && row.booking_date < filters.date_from) return false;
+    if (filters.date_to && row.booking_date > filters.date_to) return false;
+    if (filters.brand && row.brand_name !== filters.brand_name) return false;
+    if (filters.model && row.model_name !== filters.model_name) return false;
+    if (filters.type_code && row.type_name !== filters.type_code_name) return false;
+    if (filters.color && row.color_name !== filters.color_name) return false;
+    if (filters.product_type && row.product_type !== filters.product_type_name) return false;
+    if (filters.payment_type && row.payment_type !== filters.payment_type_name) return false;
+    return true;
+  });
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -131,30 +225,6 @@ const CheckOrderReportRow = () => {
     'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
   const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
 
-  // ─── Sub-components ────────────────────────────────────────────────────────
-  const LookupInput = ({
-    label, value, onClick,
-  }: { label: string; value: string; onClick: () => void }) => (
-    <div className="flex flex-col group/field">
-      <label className={labelCls}>{label}</label>
-      <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
-        <input
-          readOnly
-          value={value}
-          placeholder="-- ทั้งหมด --"
-          onClick={onClick}
-          className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent"
-        />
-        <button
-          onClick={onClick}
-          className="px-4 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-colors"
-        >
-          <TbFolder size={20} />
-        </button>
-      </div>
-    </div>
-  );
-
   // ─── Sidebar option groups ─────────────────────────────────────────────────
   const printerOptions: { val: PrinterType; label: string }[] = [
     { val: 'laser', label: 'Laser Print' },
@@ -175,32 +245,6 @@ const CheckOrderReportRow = () => {
     { val: 'general', label: 'ทั่วไป', icon: TbDeviceDesktop },
   ];
   */
-
-  // ─── Sidebar toggle button renderer ───────────────────────────────────────
-  const SidebarToggle = <T extends string>({
-    value, options, onChange,
-  }: {
-    value: T;
-    options: { val: T; label: string; icon?: any }[];
-    onChange: (v: T) => void;
-  }) => (
-    <div className="grid grid-cols-1 gap-2">
-      {options.map(({ val, label, icon: Icon }) => (
-        <button
-          key={val}
-          onClick={() => onChange(val)}
-          className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${value === val
-              ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
-              : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
-            }`}
-        >
-          {value === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
-          {Icon && <Icon size={16} />}
-          {label}
-        </button>
-      ))}
-    </div>
-  );
 
   // ─── Render ────────────────────────────────────────────────────────────────
   return (
@@ -234,9 +278,9 @@ const CheckOrderReportRow = () => {
             <TbDownload size={18} className="text-gray-400" /> Export Excel
           </button>
 
-          {/* Print — screen version triggers window.print(); for paper use printType */}
+          {/* Print — screen version triggers globalThis.print(); for paper use printType */}
           <button
-            onClick={() => window.print()}
+            onClick={() => globalThis.print()}
             className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all shadow-sm"
           >
             <TbPrinter size={18} className="text-gray-400" /> Print
@@ -269,9 +313,10 @@ const CheckOrderReportRow = () => {
               onClick={() => setModal('branch', true)}
             />
             <div className="space-y-2 flex flex-col group/field">
-              <label className={labelCls}>รหัสพนักงานขาย</label>
+              <label className={labelCls} htmlFor="sales_code">รหัสพนักงานขาย</label>
               <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
                 <input
+                  id="sales_code"
                   type="text"
                   value={filters.sales_code}
                   placeholder="-- ทั้งหมด --"
@@ -289,8 +334,9 @@ const CheckOrderReportRow = () => {
 
             {/* Row 2 — Date range */}
             <div className="space-y-2">
-              <label className={labelCls}>วันที่จอง (จาก)</label>
+              <label className={labelCls} htmlFor="date_from">วันที่จอง (จาก)</label>
               <input
+                id="date_from"
                 type="date"
                 value={filters.date_from}
                 onChange={(e) => setFilters((p) => ({ ...p, date_from: e.target.value }))}
@@ -298,8 +344,9 @@ const CheckOrderReportRow = () => {
               />
             </div>
             <div className="space-y-2">
-              <label className={labelCls}>ถึงวันที่จอง</label>
+              <label className={labelCls} htmlFor="date_to">ถึงวันที่จอง</label>
               <input
+                id="date_to"
                 type="date"
                 value={filters.date_to}
                 onChange={(e) => setFilters((p) => ({ ...p, date_to: e.target.value }))}
@@ -546,7 +593,7 @@ const CheckOrderReportRow = () => {
           </div>
           {/* Printer type */}
           <div className="space-y-3">
-            <label className="text-base font-semibold text-gray-700 ml-1">ประเภทเครื่องพิมพ์</label>
+            <div className="text-base font-semibold text-gray-700 ml-1">ประเภทเครื่องพิมพ์</div>
             <SidebarToggle
               value={printerType}
               options={printerOptions}
@@ -558,7 +605,7 @@ const CheckOrderReportRow = () => {
           {/* Live summary (before running) */}
           {summaryRows.length > 0 && (
             <div className="space-y-2">
-              <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">สรุปผล</label>
+              <div className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">สรุปผล</div>
               <div className="bg-gray-50 rounded-2xl border border-gray-100 p-4 space-y-3 shadow-inner">
                 <div className="flex justify-between items-center">
                   <span className="text-[12px] font-bold text-gray-400">รายการจอง</span>

@@ -8,6 +8,9 @@ import {
 
 import { Card, CardHeader, Field, UnitInput, Divider, StatusBadge } from '../../components/SalesUI';
 import { PageTitle } from '@/components/data-display/Typography';
+import StickyFormHeader from '@/components/layout/StickyFormHeader';
+import { LineTabs } from '@/components/navigation/LineTabs';
+import { InputField, Button } from '@/components/forms';
 
 // --- Table tokens -------------------------------------------------------------
 const inputCls = "w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 outline-none transition-all hover:border-orange-500 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10";
@@ -133,33 +136,24 @@ export default function SalesInstallmentCreditApprovalPage() {
     setSelectedId(null);
   };
 
-  const tabs: { key: TabKey; label: string }[] = [
-    { key: 'list',      label: 'รายการขออนุมัติสินเชื่อ' },
-    { key: 'finance',   label: 'รายละเอียดสินเชื่อ' },
-    { key: 'guarantor', label: 'ผู้ค้ำประกัน' },
-    { key: 'history',   label: 'ประวัติการขอสินเชื่อ' },
-    { key: 'result',    label: 'ผลพิจารณา' },
+  const tabs = [
+    { id: 'list',      label: 'รายการขออนุมัติสินเชื่อ' },
+    { id: 'finance',   label: 'รายละเอียดสินเชื่อ' },
+    { id: 'guarantor', label: 'ผู้ค้ำประกัน' },
+    { id: 'history',   label: 'ประวัติการขอสินเชื่อ' },
+    { id: 'result',    label: 'ผลพิจารณา' },
   ];
 
   return (
     <div className="space-y-6">
 
-      {/* -- Page Header ---------------------------------------------------- */}
-      <div className="flex items-center gap-4">
-        <div className="flex h-12 w-12 shrink-0 items-center justify-center rounded-2xl bg-orange-100 text-orange-600">
-          <TbClipboardCheck className="h-6 w-6" />
-        </div>
-        <div>
-          <PageTitle>อนุมัติใบคำขอสินเชื่อ</PageTitle>
-          <div className="mt-0.5 flex items-center gap-1.5 text-xs font-bold uppercase text-gray-400">
-            <span>สต็อก</span>
-            <span className="text-gray-300">�</span>
-            <span>ขายผ่อน</span>
-            <span className="text-gray-300">�</span>
-            <span className="text-orange-500">อนุมัติใบคำขอสินเชื่อ</span>
-          </div>
-        </div>
-      </div>
+      {/* -- Sticky Form Header --------------------------------------------- */}
+      <StickyFormHeader
+        title="อนุมัติใบคำขอสินเชื่อ"
+        icon={TbClipboardCheck}
+        onBack={() => window.history.back()}
+        topOffset="top-[97px]"
+      />
 
       {/* -- Filter Card ----------------------------------------------------- */}
       <Card>
@@ -250,25 +244,12 @@ export default function SalesInstallmentCreditApprovalPage() {
 
       {/* -- Results Card ---------------------------------------------------- */}
       <Card className="overflow-hidden">
-        {/* V4 Tab Bar */}
-        <div className="flex items-center border-b border-gray-100 px-2">
-          {tabs.map((t) => (
-            <button
-              key={t.key}
-              onClick={() => setActiveTab(t.key)}
-              className={`relative px-5 py-4 text-sm font-bold transition-all whitespace-nowrap ${
-                activeTab === t.key
-                  ? 'text-orange-600'
-                  : 'text-gray-400 hover:text-gray-600'
-              }`}
-            >
-              {t.label}
-              {activeTab === t.key && (
-                <span className="absolute bottom-0 left-0 right-0 h-0.5 rounded-full bg-orange-500" />
-              )}
-            </button>
-          ))}
-        </div>
+        {/* LineTabs */}
+        <LineTabs
+          tabs={tabs}
+          activeTab={activeTab}
+          onChange={(id) => setActiveTab(id as TabKey)}
+        />
 
         {/* -- TAB: รายการขออนุมัติสินเชื่อ ----------------------------------- */}
         {activeTab === 'list' && (

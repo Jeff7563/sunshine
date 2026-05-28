@@ -8,6 +8,7 @@ import {
   type SalesInstallmentGuarantor,
 } from '../type';
 import { LookupModal, LookupField } from '../../../stock/components';
+import StickyFormHeader from '@/components/layout/StickyFormHeader';
 
 import { Card, CardHeader, Field, UnitInput, Divider } from '../../components/SalesUI';
 
@@ -24,39 +25,6 @@ const tdCls = 'py-2 px-5 text-sm text-gray-700 border-b border-gray-50';
 const inlineInput =
   'h-8 w-full rounded-lg border border-transparent bg-transparent px-2 text-sm text-gray-700 outline-none focus:border-orange-200 focus:bg-orange-50/30 placeholder:text-gray-300 transition-all';
 
-let _gid = 1;
-let _cid = 1;
-
-function TableRow<T extends { id: number }>({
-  row, idx, selected, onSelect, columns, onChange,
-}: {
-  row: T;
-  idx: number;
-  selected: boolean;
-  onSelect: () => void;
-  columns: { key: keyof T; placeholder: string }[];
-  onChange: (id: number, key: keyof T, val: string) => void;
-}) {
-  return (
-    <tr
-      onClick={onSelect}
-      className={`cursor-pointer transition-colors ${selected ? 'bg-orange-50/60' : 'hover:bg-orange-50/40'}`}
-    >
-      <td className={tdCls + ' w-10 text-center text-xs font-bold text-gray-400'}>{idx + 1}</td>
-      {columns.map((col) => (
-        <td key={String(col.key)} className={tdCls}>
-          <input
-            value={String(row[col.key])}
-            onChange={(e) => onChange(row.id, col.key, e.target.value)}
-            onClick={(e) => e.stopPropagation()}
-            className={inlineInput}
-            placeholder={col.placeholder}
-          />
-        </td>
-      ))}
-    </tr>
-  );
-}
 // ─── OPTIONS ────────────────────────────────────────────────────
 const PRODUCT_TYPE_OPTIONS = [
   { code: 'รถจักรยานยนต์', name: 'รถจักรยานยนต์' },
@@ -173,30 +141,29 @@ const setModalOpen = (key: keyof typeof modals, open: boolean) =>
   return (
     <div className="space-y-6">
 
-      {/* ── Page Header ──────────────────────────────────────────────────── */}
-      <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-        <div className="flex items-center gap-4">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-500 text-white shadow-lg shadow-orange-200/50">
-            <MdCreditScore size={30} />
-          </div>
-          <div>
-            <h1 className="text-2xl font-bold tracking-tight text-gray-800">
-              บันทึกใบคำขอสินเชื่อ
-            </h1>
-            <div className="mt-0.5 flex items-center gap-1.5 text-xs font-bold uppercase text-gray-400">
-              <span>สต็อก</span>
-              <span className="text-gray-300">›</span>
-              <span>ขายผ่อน</span>
-              <span className="text-gray-300">›</span>
-              <span className="text-orange-500">ใบคำขอสินเชื่อ</span>
+      {/* ── Sticky Form Header ──────────────────────────────────────────── */}
+      <StickyFormHeader
+        title="บันทึกใบคำขอสินเชื่อ"
+        icon={MdCreditScore}
+        onBack={() => globalThis.history.back()}
+        docNo={formData.creditRequestNo}
+        docLabel="เลขที่ใบคำขอสินเชื่อ"
+        recorderName="ผู้ใช้งานปัจจุบัน"
+        recordDate={formData.requestDate || '-'}
+        extraActions={
+          <div className="flex gap-3 items-center w-full justify-between">
+            <button className={ghostBtn}>ยกเลิก</button>
+            <div className="flex gap-3">
+              <button onClick={() => setActiveTab('guarantor')} className={secondaryBtn}>
+                ระบุผู้ค้าประกัน →
+              </button>
+              <button className={primaryBtn}>
+                <FaFloppyDisk /> บันทึกข้อมูล
+              </button>
             </div>
           </div>
-        </div>
-        {/* Global save — V4 top-right pattern */}
-        <div className="flex gap-3">
-          <button className={ghostBtn}>ยกเลิก</button>
-        </div>
-      </div>
+        }
+      />
 
       {/* ── Request Info Card ─────────────────────────────────────────────── */}
       <Card>
@@ -534,18 +501,7 @@ const setModalOpen = (key: keyof typeof modals, open: boolean) =>
                 </div>
               </div>
 
-              {/* Actions */}
-              <div className="flex items-center justify-between border-t border-gray-200 pt-4">
-                <button className={ghostBtn}>ยกเลิก</button>
-                <div className="flex gap-3">
-                  <button onClick={() => setActiveTab('guarantor')} className={secondaryBtn}>
-                    ระบุผู้ค้าประกัน →
-                  </button>
-                  <button className={primaryBtn}>
-                    <FaFloppyDisk /> บันทึกข้อมูล
-                  </button>
-                </div>
-              </div>
+              
             </>
           )}
 
@@ -676,18 +632,7 @@ const setModalOpen = (key: keyof typeof modals, open: boolean) =>
                 </div>
               </Card>
 
-              {/* Actions */}
-              <div className="flex items-center justify-between border-t border-gray-200 pt-4">
-                <button onClick={() => setActiveTab('price')} className={ghostBtn}>
-                  ← ย้อนกลับคำนวณราคาขาย
-                </button>
-                <div className="flex gap-3">
-                  <button className={ghostBtn}>ยกเลิก</button>
-                  <button className={primaryBtn}>
-                    <FaFloppyDisk /> บันทึกข้อมูล
-                  </button>
-                </div>
-              </div>
+              
             </>
           )}
 <LookupModal

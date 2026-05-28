@@ -1,3 +1,5 @@
+// types for Customer feature
+// คำอธิบาย: นิยามชนิดข้อมูลของฟอร์มและรายการลูกค้า
 export interface CustomerFormData {
   customer_code: string;
   registered_date: string;
@@ -49,50 +51,50 @@ export interface CustomerFormData {
   monthly_income: number;
   special_income: number;
   status: string;
-  credit_term   : number;
+  credit_term: number;
   fax: string;
   contact_person: string;
   max_points: number;
   approved_points: number;
   points_earned: number;
   //
-  address_seq : number;
-  subdistrict_code : string;
-  subdistrict : string;
-  district_code  : string;
-  province_code : string;
-  address_remark  : string;
-  marital_status : string;
-  education_level  : string;
-  number_of_children : number;
-  email1  : string;
-  email2  : string;
-  driving_license_number : string;
-  family_income  : number;
-  residence_code : string;
-  residence_name : string;
-  job_position : string;
-  spouse_birth_date  : string;
-  child1_birth_date  : string;
-  child2_birth_date  : string;
-  child3_birth_date  : string;
-  child4_birth_date  : string;
-  customer_grade : string;
-//
-spouse_prefix : string;
-spouse_name : string;
-spouse_last_name  : string;
-spouse_id_card : string;
-interested_car_brand : string;
-interested_car_model : string;
-interested_car_variant : string;
-interested_car_color : string;
-interested_car_interior_color : string;
-interested_car_roof_color : string;
-interested_car_booking_date : string;
-interested_car_purchase_date : string;
-interested_car_accessories : string;
-interested_car_remark : string;
+  address_seq: number;
+  subdistrict_code: string;
+  subdistrict: string;
+  district_code: string;
+  province_code: string;
+  address_remark: string;
+  marital_status: string;
+  education_level: string;
+  number_of_children: number;
+  email1: string;
+  email2: string;
+  driving_license_number: string;
+  family_income: number;
+  residence_code: string;
+  residence_name: string;
+  job_position: string;
+  spouse_birth_date: string;
+  child1_birth_date: string;
+  child2_birth_date: string;
+  child3_birth_date: string;
+  child4_birth_date: string;
+  customer_grade: string;
+  //
+  spouse_prefix: string;
+  spouse_name: string;
+  spouse_last_name: string;
+  spouse_id_card: string;
+  interested_car_brand: string;
+  interested_car_model: string;
+  interested_car_variant: string;
+  interested_car_color: string;
+  interested_car_interior_color: string;
+  interested_car_roof_color: string;
+  interested_car_booking_date: string;
+  interested_car_purchase_date: string;
+  interested_car_accessories: string;
+  interested_car_remark: string;
 }
 
 export interface CustomerItem extends CustomerFormData {

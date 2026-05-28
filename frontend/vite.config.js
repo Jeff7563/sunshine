@@ -6,6 +6,7 @@ import path from 'path'
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
   const backendURL = env.VITE_BACKEND_URL || 'http://localhost:3008'
+  const intraBaseURL = env.VITE_INTRA_BASE_URL || 'https://intra.ungkuiheng.com'
 
   return {
     plugins: [react()],
@@ -20,10 +21,24 @@ export default defineConfig(({ mode }) => {
       port: 3009,
       host: true,
       proxy: {
+        '/api/report': {
+          target: backendURL,
+          changeOrigin: true,
+        },
+        '/api/report-builder': {
+          target: backendURL,
+          changeOrigin: true,
+        },
         '/api': {
           target: backendURL,
           changeOrigin: true,
           rewrite: (path) => path.replace(/^\/api/, '')
+        },
+        '/intra-api': {
+          target: intraBaseURL,
+          changeOrigin: true,
+          secure: false,
+          rewrite: (path) => path.replace(/^\/intra-api/, '')
         }
       }
     },

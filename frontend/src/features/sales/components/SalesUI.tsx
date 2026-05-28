@@ -1,3 +1,8 @@
+// ไฟล์: SalesUI.tsx
+// คำอธิบาย: ชุด UI primitives และ tokens สำหรับส่วน Sales
+// - รวม design tokens เช่น `inputCls`, ปุ่ม และคอมโพเนนต์เล็กๆ ที่ใช้ซ้ำ
+// - ใช้เป็น library ภายในฟีเจอร์ sales เพื่อให้ส่วนอื่นๆ เรียกใช้ได้ง่าย
+
 import React, { useState } from 'react';
 import { FaChevronDown } from 'react-icons/fa6';
 
@@ -132,15 +137,13 @@ export const CollapsibleSection = ({
           )}
         </div>
         <FaChevronDown
-          className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${
-            open ? 'rotate-180' : ''
-          }`}
+          className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''
+            }`}
         />
       </button>
       <div
-        className={`transition-all duration-200 ease-in-out ${
-          open ? 'opacity-100' : 'max-h-0 overflow-hidden opacity-0'
-        }`}
+        className={`transition-all duration-200 ease-in-out ${open ? 'opacity-100' : 'max-h-0 overflow-hidden opacity-0'
+          }`}
       >
         <div className="border-t border-gray-100 px-5 py-5">{children}</div>
       </div>

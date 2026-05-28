@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  FaPlus, FaTrash, FaPencil, FaCircleCheck, FaChevronDown, FaArrowLeft, FaFloppyDisk,
+  FaPlus, FaTrash, FaPencil, FaCircleCheck,
 } from 'react-icons/fa6';
 
 import {
@@ -9,23 +9,21 @@ import {
   TbFile,
   TbFile3D,
   TbReportMoney,
-  TbUserCircle,
-  TbCalendarSearch,
 } from 'react-icons/tb';
 import { MdOutlinePostAdd } from 'react-icons/md';
 import Swal from 'sweetalert2';
 
 import { useSalesInstallmentContract } from '../hook/useSalesInstallmentContract';
 import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import { InquiryButton, SearchBar } from '../../../stock/components';
+import { SearchBar } from '../../../stock/components';
 import { LookupModal, LookupField, ScrollToTop } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
-import { DashboardMainTable, StatusBadge, FeatureCard, SummaryCard, PageTitle, SectionTitle, BodyText } from '@/components/data-display';
+import { DashboardMainTable, StatusBadge, FeatureCard, SummaryCard, SectionTitle } from '@/components/data-display';
 import { FormField as Field } from '@/components';
-import { SubNavbar, LineTabs } from '@/components/navigation';
+import { LineTabs } from '@/components/navigation';
 import StickyFormHeader from '@/components/layout/StickyFormHeader';
-import { InputField, Button } from '@/components/forms';
+
 import { CollapsibleSection, inputCls, readOnlyCls } from '../../components/SalesUI';
 
 import type {
@@ -50,16 +48,16 @@ const SectionLabel = ({ children }: { children: React.ReactNode }) => (
   <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-accent-500">{children}</p>
 );
 
-function TableRow<T extends { id: number }>({
-  row, idx, selected, onSelect, columns, onChange,
-}: {
+function TableRow<T extends { id: number }>(props: Readonly<{
   row: T;
   idx: number;
   selected: boolean;
   onSelect: () => void;
   columns: { key: keyof T; placeholder: string }[];
   onChange: (id: number, key: keyof T, val: string) => void;
-}) {
+}>) {
+  const { row, idx, selected, onSelect, columns, onChange } = props;
+
   return (
     <tr
       onClick={onSelect}
@@ -217,7 +215,6 @@ const SalesInstallmentContractPage = () => {
   const [viewMode, setViewMode] = useState<ViewMode>('dashboard');
   const [activeTab, setActiveTab] = useState<ActiveTab>('customer');
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [selectedId, setSelectedId] = useState<number | null>(null);
   const [formData, setFormData] = useState<SalesInstallmentContractFormData>({ ...emptyForm });
   const [newAcc, setNewAcc] = useState<Omit<SalesAccessoryItem, 'id'>>({ ...emptyAccessory });
   const [selectedG, setSelectedG] = useState<number | null>(null);
@@ -239,7 +236,7 @@ const SalesInstallmentContractPage = () => {
   const [leaseTermModalOpen, setLeaseTermModalOpen] = useState(false);
   const [productTypeModalOpen, setProductTypeModalOpen] = useState(false);
   const [vehicleStatusModalOpen, setVehicleStatusModalOpen] = useState(false);
-  // const [salesActivityModalOpen, setSalesActivityModalOpen] = useState(false);
+
 
   const activeBranches = branches.filter((b) => b.is_active);
 
@@ -323,30 +320,12 @@ const SalesInstallmentContractPage = () => {
     Swal.fire({ title, text, icon });
 
   // ── Open New / Edit ───────────────────────────────────────────────────────────
-  const openNew = (isQuick = false) => {
-    const doNew = () => {
-      resetForm();
-      setActiveTab('customer');
-      setViewMode('contract_form');
-    };
-    if (isQuick) { doNew(); return; }
-    Swal.fire({
-      title: 'เริ่มรายการใหม่?',
-      text: 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonText: 'ยืนยัน',
-      cancelButtonText: 'ยกเลิก',
-    }).then((r) => { if (r.isConfirmed) doNew(); });
-  };
-
   const openEdit = (id: number) => {
     const item = items.find((i) => i.id === id);
     if (!item) return;
     setEditingId(id);
     const { id: _id, status, grand_total, ...rest } = item;
     setFormData(rest);
-    setSelectedId(id);
     setActiveTab('customer');
     setViewMode('contract_form');
   };
@@ -395,13 +374,6 @@ const SalesInstallmentContractPage = () => {
   };
 
   // ── Inquiry Row Helpers ───────────────────────────────────────────────────────
-  const inquiryRows = filteredItems.map((item) => ({
-    ...item,
-    contract_date_display: formatDate(item.contract_date),
-    full_name: `${item.prefix}${item.first_name} ${item.last_name}`,
-    vehicle_display: `${item.brand} ${item.model}`,
-  }));
-
   // ── Lookup Data ───────────────────────────────────────────────────────────────
   const customerLookupData = Array.from(
     new Map(
@@ -429,6 +401,10 @@ const SalesInstallmentContractPage = () => {
   ] as const;
 
   // ─── Render content by viewMode ───────────────────────────────────────────────
+
+  const updatePaymentItem = (idx: number, key: string, val: any) => {
+    setField('paymentItems', (formData.paymentItems ?? []).map((item: any, i: number) => i === idx ? { ...item, [key]: val } : item));
+  };
   const renderContent = () => {
     switch (viewMode) {
       // ════════════════════════════════════════════════════════════════════════
@@ -460,7 +436,11 @@ const SalesInstallmentContractPage = () => {
                   id: t.key,
                   label: t.label,
                   icon: t.icon.type,
-                  badge: 'count' in t ? t.count : 'badge' in t ? t.badge : undefined,
+                  badge: (() => {
+                    if ('count' in t) return (t as any).count;
+                    if ('badge' in t) return (t as any).badge;
+                    return undefined;
+                  })(),
                 })) as any}
                 activeTab={activeTab}
                 onChange={(id) => setActiveTab(id as ActiveTab)}
@@ -487,7 +467,7 @@ const SalesInstallmentContractPage = () => {
                         <Field label="ทำสัญญาขายที่สาขา*">
                           <LookupField
                             label=""
-                            value={activeBranches.find((b) => b.id === formData.branch_id)?.branch_name ?? ''}
+                            value={activeBranches.find((b) => b.branch_id === formData.branch_id)?.branch_name ?? ''}
                             placeholder="เลือกสาขา"
                             onClick={() => setBranchModalOpen(true)}
                           />
@@ -767,7 +747,7 @@ const SalesInstallmentContractPage = () => {
                           <input type="text" value={formData.salesperson_name} onChange={(e) => set({ salesperson_name: e.target.value })} className={inputCls} placeholder="ชื่อพนักงานขาย" />
                         </Field>
                         <Field label="รหัสกิจกรรมการขาย">
-                          <LookupField label="" value={formData.sales_activity_code} placeholder="เลือกกิจกรรมการขาย" onClick={() => {}} />
+                          <LookupField label="" value={formData.sales_activity_code} placeholder="เลือกกิจกรรมการขาย" onClick={() => { }} />
                         </Field>
                         <Field label="ชื่อกิจกรรมการขาย">
                           <input type="text" value={formData.sales_activity_name} onChange={(e) => set({ sales_activity_name: e.target.value })} className={inputCls} placeholder="ชื่อกิจกรรมการขาย" />
@@ -955,26 +935,26 @@ const SalesInstallmentContractPage = () => {
                             <tr key={row.id} className="hover:bg-gray-50/60 group transition-colors">
                               <td className="px-4 py-2.5">
                                 <input type="text" className={inputCls} placeholder="ชำระค่า..." value={row.paidBy}
-                                  onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item, i) => i === idx ? { ...item, paidBy: e.target.value } : item))} />
+                                  onChange={(e) => updatePaymentItem(idx, 'paidBy', e.target.value)} />
                               </td>
                               <td className="px-4 py-2.5">
                                 <input type="text" className={inputCls} placeholder="รายการ..." value={row.label}
-                                  onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item, i) => i === idx ? { ...item, label: e.target.value } : item))} />
+                                  onChange={(e) => updatePaymentItem(idx, 'label', e.target.value)} />
                               </td>
                               <td className="px-4 py-2.5 text-center">
                                 <input type="checkbox" checked={row.hasTax} className="w-4 h-4 accent-gray-800 cursor-pointer"
-                                  onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item, i) => i === idx ? { ...item, hasTax: e.target.checked } : item))} />
+                                  onChange={(e) => updatePaymentItem(idx, 'hasTax', e.target.checked)} />
                               </td>
                               <td className="px-4 py-2.5">
                                 <input type="number" min={0} className={`${inputCls} text-right`} value={row.amount}
-                                  onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item, i) => i === idx ? { ...item, amount: Number(e.target.value) || 0 } : item))} />
+                                  onChange={(e) => updatePaymentItem(idx, 'amount', Number(e.target.value) || 0)} />
                               </td>
                               <td className="px-4 py-2.5">
                                 <input type="number" min={0} className={`${inputCls} text-right`} value={row.discount}
-                                  onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item, i) => i === idx ? { ...item, discount: Number(e.target.value) || 0 } : item))} />
+                                  onChange={(e) => updatePaymentItem(idx, 'discount', Number(e.target.value) || 0)} />
                               </td>
                               <td className="px-4 py-2.5">
-                                <button type="button" onClick={() => setField('paymentItems', (formData.paymentItems ?? []).filter((_, i) => i !== idx))}
+                                <button type="button" onClick={() => setField('paymentItems', (formData.paymentItems ?? []).filter((_: any, i: number) => i !== idx))}
                                   className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all">
                                   <FaTrash className="w-3.5 h-3.5" />
                                 </button>
@@ -1203,9 +1183,9 @@ const SalesInstallmentContractPage = () => {
       <LookupModal
         open={branchModalOpen} title="เลือกสาขา"
         columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }]}
-        data={activeBranches.map((b: any) => ({ id: b.id, branch_code: b.branch_code ?? `BR-${b.id}`, branch_name: b.branch_name }))}
+        data={activeBranches.map((b: any) => ({ branch_id: b.branch_id, branch_code: b.branch_code ?? `BR-${b.branch_id}`, branch_name: b.branch_name }))}
         onClose={() => setBranchModalOpen(false)}
-        onSelect={(row) => { set({ branch_id: Number(row.id ?? 0) }); setBranchModalOpen(false); }}
+        onSelect={(row) => { set({ branch_id: Number(row.branch_id ?? 0) }); setBranchModalOpen(false); }}
       />
       <LookupModal
         open={customerModalOpen} title="เลือกลูกค้า"

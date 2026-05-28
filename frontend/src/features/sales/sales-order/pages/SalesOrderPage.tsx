@@ -18,220 +18,93 @@ import {
 import { MdOutlineBookmarkAdd } from 'react-icons/md';
 import Swal from 'sweetalert2';
 import { useSalesOrder } from '../hook/useSalesOrder';
-import { LookupField, LookupModal, SearchBar, InquiryButton, PageHeader, ScrollToTop } from '../../../stock/components';
-import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
-import { useSetupBranch } from '../../../parameters';
-import type { SalesAccessoryItem  } from '../types';
-import { DashboardMainTable, StatusBadge, FeatureCard, SummaryCard } from '@/components/data-display';
-import { PageTitle, SectionTitle, BodyText } from '@/components/data-display/Typography';
-import { ActionSpeedDial, FormField as Field, FormSection, InputField, Button, ActionType } from '@/components';
-import { StickyFormHeader } from '@/components/layout';
-import { LineTabs, SubNavbar } from '@/components/navigation';
-import { CollapsibleSection } from '../../components/SalesUI';
-import { useNavigate } from 'react-router-dom'
- 
-
-
-// ─── Shared Styles ─────────────────────────────────────────────────────────────
-
-const inputCls =
-  'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all text-[15px] font-medium';
-const labelCls = 'text-sm font-bold text-gray-700 block mb-1';
-const readOnlyCls = 'w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-500 text-[15px] font-medium cursor-default select-none';
-
-// ─── Empty Accessory ───────────────────────────────────────────────────────────
-
-const emptyAccessory: Omit<SalesAccessoryItem, 'id'> = {
-  code: '',
-  name: '',
-  is_gift: 'N',
-  quantity: 1,
-  unit_price: 0,
-  discount: 0,
-  source: 'internal',
-};
-
-const CASH_PAYMENT_OPTIONS = [
-  { code: 'CASH', name: 'เงินสด' },
-  { code: 'TRANSFER', name: 'เงินโอน' },
-  { code: 'CREDIT_CARD', name: 'บัตรเครดิต' },
-  { code: 'DEBIT_CARD', name: 'บัตรเดบิต' },
-  { code: 'CHEQUE', name: 'เช็ค' },
-  { code: 'QR', name: 'QR Code' },
-];
-
-
-
-// ══════════════════════════════════════════════════════════════════════════════
-// MAIN COMPONENT
-// ══════════════════════════════════════════════════════════════════════════════
+import type { SalesAccessoryItem } from '../types';
+import SalesOrderDashboard from './SalesOrderDashboard';
+import SalesOrderForm from './SalesOrderForm';
+import { emptyAccessory } from '../mocks/SalesOrderPage.mock';
 
 const SalesOrderPage = () => {
-  const navigate = useNavigate()
-  const {
-    formData,
-    setField,
-    resetForm,
-    submitOrder,
-    items, addItem, updateItem, deleteItem, completeItem,
-  } = useSalesOrder();
+    const {
+        formData,
+        setField,
+        resetForm,
+        submitOrder,
+        items,
+        addItem,
+        deleteItem,
+        completeItem,
+    } = useSalesOrder();
 
-  const { items: branches } = useSetupBranch();
+    const [viewMode, setViewMode] = useState<'dashboard' | 'sales_form'>('dashboard');
+    const [newAcc, setNewAcc] = useState<Omit<SalesAccessoryItem, 'id'>>({ ...emptyAccessory });
+    const [searchTerm, setSearchTerm] = useState('');
 
-  // ── View / Navigation State ─────────────────────────────────────────────────
-  const [viewMode, setViewMode] = useState<'dashboard' | 'sales_form'>('dashboard');
-  const [activeTab, setActiveTab] = useState<'customer' | 'accessories' | 'pricing' | 'activities' | 'insurance' | 'payment'>('customer');
-  const [editingId, setEditingId] = useState<number | null>(null);
+    const filteredItems = useMemo(() =>
+        items.filter((item) => {
+            const q = searchTerm.toLowerCase();
+            return (
+                (item.order_code ?? '').toLowerCase().includes(q) ||
+                (item.first_name ?? '').toLowerCase().includes(q) ||
+                (item.last_name ?? '').toLowerCase().includes(q) ||
+                (item.salesperson_code ?? '').toLowerCase().includes(q)
+            );
+        }),
+        [items, searchTerm],
+    );
 
-  // ── Dashboard State ─────────────────────────────────────────────────────────
-  const [searchTerm, setSearchTerm] = useState('');
-  const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null);
+    const { currentPage, pageSize, paginatedItems, setCurrentPage, setPageSize } = usePagination(filteredItems);
 
-  // ── Form-only State ─────────────────────────────────────────────────────────
-  const [newAcc, setNewAcc] = useState<Omit<SalesAccessoryItem, 'id'>>({ ...emptyAccessory });
+    const fireOnTop = (title: string, text: string, icon: 'warning' | 'success') => Swal.fire({ title, text, icon });
 
-  // ── Popup State ─────────────────────────────────────────────────────────────
-  const [customerDetailOpen, setCustomerDetailOpen] = useState(false);
-  const [chassisDetailOpen, setChassisDetailOpen] = useState(false);
-  const [pricingDetailOpen, setPricingDetailOpen] = useState(false);
-  const [cashPaymentOpen, setCashPaymentOpen] = useState(false);
-  const [cashPaymentRowIdx, setCashPaymentRowIdx] = useState<number>(0);
+    const resetAndGoForm = () => {
+        resetForm();
+        setNewAcc({ ...emptyAccessory });
+        setViewMode('sales_form');
+    };
 
-  // ── statusFilter State ─────────────────────────────────────────────────────────
-  const [statusFilter] = useState<'all' | 'pending' | 'completed'>('all');
+    const handleNew = (isQuick = false) => {
+        if (isQuick) { resetAndGoForm(); return; }
+        Swal.fire({
+            title: 'เริ่มรายการใหม่?',
+            text: 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonText: 'ยืนยัน',
+            cancelButtonText: 'ยกเลิก',
+        }).then((r) => { if (r.isConfirmed) resetAndGoForm(); });
+    };
 
-  // ── Lookup Modal State ──────────────────────────────────────────────────────
-  const [branchModalOpen, setBranchModalOpen] = useState(false);
-  const [bookingModalOpen, setBookingModalOpen] = useState(false);
-  const [quotationModalOpen, setQuotationModalOpen] = useState(false);
-  const [customerModalOpen, setCustomerModalOpen] = useState(false);
-  const [prefixModalOpen, setPrefixModalOpen] = useState(false);
-  const [chassisModalOpen, setChassisModalOpen] = useState(false);
-  const [paymentMethodModalOpen, setPaymentMethodModalOpen] = useState(false);
-  const [salespersonModalOpen, setSalespersonModalOpen] = useState(false);
-  const [salesActivityModalOpen, setSalesActivityModalOpen] = useState(false);
-  const [referrerModalOpen, setReferrerModalOpen] = useState(false);
+    const handleEdit = (id: number) => {
+        const item = (items as any[]).find((i: any) => i.id === id);
+        if (!item) return;
+        // keep it simple: open form (hook may populate form from selection elsewhere)
+        setViewMode('sales_form');
+    };
 
-  // ── Derived ─────────────────────────────────────────────────────────────────
-  const activeBranches = branches.filter((b) => b.is_active);
-  const accessories: SalesAccessoryItem[] = formData.accessories ?? [];
-  const paymentItems: any[] = formData.paymentItems ?? [
-    { id: Date.now(), paidBy: '', label: '', hasTax: false, amount: 0, discount: 0 },
-  ];
+    const handleSave = () => {
+        if (!formData.contractDate) { fireOnTop('ข้อมูลไม่ครบ', 'กรุณาระบุวันทำสัญญา', 'warning'); return; }
+        if (!formData.firstName || !formData.lastName) { fireOnTop('ข้อมูลไม่ครบ', 'กรุณากรอกชื่อ-นามสกุลลูกค้า', 'warning'); return; }
+        const payload = submitOrder();
+        if (addItem) { addItem(payload); fireOnTop('สำเร็จ', 'บันทึกรายการขายสดเรียบร้อย', 'success'); }
+        setViewMode('dashboard');
+    };
 
-  const filteredItems = useMemo(() =>
-  items.filter((item) => {
-    const matchSearch =
-      (item.order_code ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (item.first_name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (item.last_name ?? '').toLowerCase().includes(searchTerm.toLowerCase()) ||
-      (item.salesperson_code ?? '').toLowerCase().includes(searchTerm.toLowerCase());
+    const handleDelete = async (id: number) => {
+        const r = await Swal.fire({ title: 'ยืนยันการยกเลิก', text: 'ต้องการยกเลิกรายการขายสดนี้?', icon: 'warning', showCancelButton: true, confirmButtonText: 'ยกเลิก' });
+        if (r.isConfirmed && deleteItem) { deleteItem(id); Swal.fire('ยกเลิกแล้ว', '', 'success'); }
+    };
 
-    const matchStatus = statusFilter === 'all' || item.status === statusFilter;
-    return matchSearch && matchStatus;
-  }),
-  [items, searchTerm, statusFilter],
-);
+    const handleComplete = async (id: number) => {
+        const r = await Swal.fire({ title: 'ยืนยันการปิดการขาย', text: 'ต้องการปิดรายการขายสดนี้?', icon: 'question', showCancelButton: true, confirmButtonText: 'ปิดการขาย' });
+        if (r.isConfirmed && completeItem) { completeItem(id); Swal.fire('สำเร็จ', 'ปิดรายการขายสดเรียบร้อย', 'success'); }
+    };
 
-  const { currentPage, pageSize, paginatedItems, totalItems, setCurrentPage, setPageSize } =
-    usePagination(filteredItems);
-
-  const accessoryTotal = accessories.reduce(
-    (sum, a) => sum + (a.unit_price * a.quantity - a.discount), 0,
-  );
-
-  const giftTotal = accessories.filter(a => a.is_gift === 'Y').reduce((s, a) => s + (a.unit_price * a.quantity - a.discount), 0);
-  const nonGiftTotal = accessories.filter(a => a.is_gift !== 'Y').reduce((s, a) => s + (a.unit_price * a.quantity - a.discount), 0);
-  const giftVat = giftTotal * ((formData.vatRate ?? 7) / 100);
-  const paidOnBehalf = nonGiftTotal;
-  const totalWithGift = giftTotal + nonGiftTotal;
-
-  const vehicleNet = (formData.vehiclePrice ?? 0) - (formData.cashDiscount ?? 0);
-  const grandTotal = vehicleNet + accessoryTotal;
-
-  // ── Helpers ─────────────────────────────────────────────────────────────────
-  const fireOnTop = (title: string, text: string, icon: 'warning' | 'success') =>
-    Swal.fire({ title, text, icon });
-
-  const resetAndGoForm = () => {
-    resetForm();
-    setEditingId(null);
-    setActiveTab('customer');
-    setNewAcc({ ...emptyAccessory });
-    setViewMode('sales_form');
-  };
-
-  // ── Handlers ────────────────────────────────────────────────────────────────
-
-  const handleNew = (isQuickAction = false) => {
-    if (isQuickAction) { resetAndGoForm(); return; }
-    Swal.fire({
-      title: 'เริ่มรายการใหม่?',
-      text: 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonText: 'ยืนยัน',
-      cancelButtonText: 'ยกเลิก',
-    }).then((r) => { if (r.isConfirmed) resetAndGoForm(); });
-  };
-
-  const handleEdit = (id: number) => {
-    const item = (items as any[]).find((i: any) => i.id === id);
-    if (!item) return;
-    setEditingId(id);
-    setSelectedOrderId(id);
-    setActiveTab('customer');
-    setNewAcc({ ...emptyAccessory });
-    setViewMode('sales_form');
-  };
-
-  const handleSave = () => {
-    if (!formData.contractDate) {
-      fireOnTop('ข้อมูลไม่ครบ', 'กรุณาระบุวันทำสัญญา', 'warning'); return;
-    }
-    if (!formData.firstName || !formData.lastName) {
-      fireOnTop('ข้อมูลไม่ครบ', 'กรุณากรอกชื่อ-นามสกุลลูกค้า', 'warning'); return;
-    }
-    const payload = submitOrder();
-    if (editingId && updateItem) {
-      updateItem(editingId, payload);
-      fireOnTop('สำเร็จ', 'แก้ไขรายการขายสดเรียบร้อย', 'success');
-    } else if (addItem) {
-      addItem(payload);
-      fireOnTop('สำเร็จ', 'บันทึกรายการขายสดเรียบร้อย', 'success');
-    } else {
-      fireOnTop('สำเร็จ', 'บันทึกรายการขายสดเรียบร้อย (uiup)', 'success');
-    }
-    setViewMode('dashboard');
-  };
-
-  const handleDelete = async (id: number) => {
-    const r = await Swal.fire({
-      title: 'ยืนยันการยกเลิก', text: 'ต้องการยกเลิกรายการขายสดนี้?', icon: 'warning',
-      showCancelButton: true, confirmButtonColor: '#ef4444', cancelButtonColor: '#6b7280',
-      confirmButtonText: 'ยกเลิกรายการ', cancelButtonText: 'ไม่',
-    });
-    if (r.isConfirmed && deleteItem) { deleteItem(id); Swal.fire('ยกเลิกแล้ว', '', 'success'); }
-  };
-
-  const handleComplete = async (id: number) => {
-    const r = await Swal.fire({
-      title: 'ยืนยันการปิดการขาย', text: 'ต้องการปิดรายการขายสดนี้?', icon: 'question',
-      showCancelButton: true, confirmButtonColor: '#10b981', cancelButtonColor: '#6b7280',
-      confirmButtonText: 'ปิดการขาย', cancelButtonText: 'ยกเลิก',
-    });
-    if (r.isConfirmed && completeItem) { completeItem(id); Swal.fire('สำเร็จ', 'ปิดรายการขายสดเรียบร้อย', 'success'); }
-  };
-
-  const addAccessory = (source: 'internal' | 'external') => {
-    if (!newAcc.code || !newAcc.name) {
-      fireOnTop('ข้อมูลไม่ครบ', 'กรุณากรอกรหัสและชื่ออุปกรณ์', 'warning');
-      return;
-    }
-    setField('accessories', [...accessories, { ...newAcc, id: Date.now(), source }]);
-    setNewAcc({ ...emptyAccessory });
-  };
+    const addAccessory = (source: 'internal' | 'external') => {
+        if (!newAcc.code || !newAcc.name) { fireOnTop('ข้อมูลไม่ครบ', 'กรุณากรอกรหัสและชื่ออุปกรณ์', 'warning'); return; }
+        setField('accessories', [...(formData.accessories ?? []), { ...newAcc, id: Date.now(), source }]);
+        setNewAcc({ ...emptyAccessory });
+    };
 
   const removeAccessory = (id: number) =>
     setField('accessories', accessories.filter((a) => a.id !== id));
@@ -316,7 +189,7 @@ const SalesOrderPage = () => {
         />
 
         {/* ── Tabs ── */}
-        <div className="bg-white px-8 border-b border-gray-100 sticky top-[73px] z-20 flex items-center justify-between shrink-0">
+        <div className="bg-white px-8 border-b border-gray-100 sticky top-[97px] z-20 flex items-center justify-between shrink-0">
           <LineTabs
             tabs={[
               { id: 'customer', label: 'ผู้ซื้อและสินค้า', icon: TbUser },
@@ -1045,224 +918,39 @@ const SalesOrderPage = () => {
   // ROOT RENDER
   // ════════════════════════════════════════════════════════════════════════════
 
-  return (
-    <div className="relative min-h-0">
-      {viewMode === 'sales_form' ? renderFormView() : renderDashboard()}
-
-      {/* Lookup Modals */}
-      <LookupModal open={branchModalOpen} title="เลือกสาขา" columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branchLookupData} onClose={() => setBranchModalOpen(false)} onSelect={(row) => { setField('branch_id', Number(row.id ?? 0)); setBranchModalOpen(false); }} />
-      <LookupModal open={bookingModalOpen} title="เลือกใบจอง" columns={[{ key: 'bookingNo', label: 'เลขที่ใบจอง' }]} data={bookingLookupData} onClose={() => setBookingModalOpen(false)} onSelect={(row) => { setField('bookingNo', String(row.bookingNo ?? '')); setBookingModalOpen(false); }} />
-      <LookupModal open={quotationModalOpen} title="เลือกใบเสนอราคา" columns={[{ key: 'quotationNo', label: 'เลขที่ใบเสนอราคา' }]} data={quotationLookupData} onClose={() => setQuotationModalOpen(false)} onSelect={(row) => { setField('quotationNo', String(row.quotationNo ?? '')); setQuotationModalOpen(false); }} />
-      <LookupModal open={customerModalOpen} title="เลือกลูกค้า" columns={[{ key: 'customerCode', label: 'รหัสลูกค้า' }, { key: 'customerName', label: 'ชื่อลูกค้า' }]} data={customerLookupData} onClose={() => setCustomerModalOpen(false)} onSelect={(row) => { setField('customerId', String(row.customerCode ?? '')); setCustomerModalOpen(false); }} />
-      <LookupModal open={prefixModalOpen} title="เลือกคำนำหน้า" columns={[{ key: 'prefix', label: 'คำนำหน้า' }]} data={prefixLookupData} onClose={() => setPrefixModalOpen(false)} onSelect={(row) => { setField('prefix', String(row.prefix ?? '')); setPrefixModalOpen(false); }} />
-      <LookupModal open={chassisModalOpen} title="เลือกเลขตัวถัง" columns={[{ key: 'chassisNo', label: 'เลขตัวถัง' }]} data={chassisLookupData} onClose={() => setChassisModalOpen(false)} onSelect={(row) => { setField('chassisNo', String(row.chassisNo ?? '')); setChassisModalOpen(false); }} />
-      <LookupModal open={paymentMethodModalOpen} title="เลือกวิธีการชำระเงิน" columns={[{ key: 'paymentMethod', label: 'วิธีการชำระเงิน' }]} data={paymentMethodLookupData} onClose={() => setPaymentMethodModalOpen(false)} onSelect={(row) => { setField('paymentMethod', String(row.paymentMethod ?? '')); setPaymentMethodModalOpen(false); }} />
-      <LookupModal open={salespersonModalOpen} title="เลือกพนักงานขาย" columns={[{ key: 'salespersonId', label: 'รหัสพนักงานขาย' }]} data={salespersonLookupData} onClose={() => setSalespersonModalOpen(false)} onSelect={(row) => { setField('salespersonId', String(row.salespersonId ?? '')); setSalespersonModalOpen(false); }} />
-      <LookupModal open={salesActivityModalOpen} title="เลือกกิจกรรมการขาย" columns={[{ key: 'salesActivity', label: 'กิจกรรมการขาย' }]} data={salesActivityLookupData} onClose={() => setSalesActivityModalOpen(false)} onSelect={(row) => { setField('salesActivity', String(row.salesActivity ?? '')); setSalesActivityModalOpen(false); }} />
-      <LookupModal open={referrerModalOpen} title="เลือกผู้แนะนำการซื้อ" columns={[{ key: 'referrer', label: 'ผู้แนะนำการซื้อ' }]} data={referrerLookupData} onClose={() => setReferrerModalOpen(false)} onSelect={(row) => { setField('referrer', String(row.referrer ?? '')); setReferrerModalOpen(false); }} />
-
-      {/* ── Popup: รายละเอียดลูกค้า ── */}
-      {customerDetailOpen && (
-        <div className="fixed inset-0 z-[120] bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
-          <div className="w-full max-w-3xl bg-white rounded-2xl border border-gray-100 shadow-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-              <div>
-                <h3 className="text-lg font-bold text-gray-800">รายละเอียดลูกค้า</h3>
-                <p className="text-xs text-gray-400 mt-0.5">ข้อมูลรายละเอียดชื่อและที่อยู่สำหรับการแสดงผลอย่างเดียว</p>
-              </div>
-              <button type="button" onClick={() => setCustomerDetailOpen(false)} className="w-9 h-9 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-500 flex items-center justify-center transition-colors">
-                <FaTimes />
-              </button>
-            </div>
-            <div className="p-6 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
-              <Field label="คำนำหน้า">
-                <div className={readOnlyCls}>{formData.prefix || 'นาย'}</div>
-              </Field>
-              <Field label="ชื่อ">
-                <div className={readOnlyCls}>{formData.firstName || 'ระบบ'}</div>
-              </Field>
-              <Field label="นามสกุล">
-                <div className={readOnlyCls}>{formData.lastName || 'ณ อึ้งกุ่ยเฮง'}</div>
-              </Field>
-              <div className="sm:col-span-2 lg:col-span-3">
-                <Field label="ที่อยู่">
-                  <div className={readOnlyCls}>123/4 หมู่ 5 ซอยลาดกระบัง 87</div>
-                </Field>
-              </div>
-              <Field label="ตำบล">
-                <div className={readOnlyCls}>คลองสองต้นนุ่น</div>
-              </Field>
-              <Field label="อำเภอ">
-                <div className={readOnlyCls}>วังทองหลาง</div>
-              </Field>
-              <Field label="จังหวัด">
-                <div className={readOnlyCls}>กรุงเทพมหานคร</div>
-              </Field>
-              <Field label="รหัสไปรษณีย์">
-                <div className={readOnlyCls}>10310</div>
-              </Field>
-              <Field label="เบอร์โทรศัพท์">
-                <div className={readOnlyCls}>081-234-5678</div>
-              </Field>
-            </div>
-            <div className="px-6 py-4 border-t border-gray-100 bg-gray-50 flex justify-end">
-              <button type="button" onClick={() => setCustomerDetailOpen(false)} className="px-5 py-2 rounded-lg border border-gray-300 bg-white text-gray-700 text-sm font-semibold hover:bg-gray-100 transition-colors">
-                ปิด
-              </button>
-            </div>
-          </div>
+    return (
+        <div className="relative min-h-0">
+            {viewMode === 'sales_form' ? (
+                <SalesOrderForm
+                    formData={formData}
+                    onChangeField={(k: string, v: any) => setField(k as any, v)}
+                    accessories={formData.accessories ?? []}
+                    newAccessory={newAcc}
+                    setNewAccessory={setNewAcc}
+                    addAccessory={addAccessory}
+                    removeAccessory={removeAccessory}
+                    onBack={() => setViewMode('dashboard')}
+                    handleSave={handleSave}
+                />
+            ) : (
+                <SalesOrderDashboard
+                    paginatedItems={paginatedItems}
+                    filteredItems={filteredItems}
+                    currentPage={currentPage}
+                    pageSize={pageSize}
+                    totalItems={filteredItems.length}
+                    setCurrentPage={setCurrentPage}
+                    setPageSize={setPageSize}
+                    searchTerm={searchTerm}
+                    setSearchTerm={setSearchTerm}
+                    handleNew={(open: boolean) => { if (open) resetAndGoForm(); else handleNew(false); }}
+                    handleEdit={(id: number) => handleEdit(id)}
+                    handleComplete={handleComplete}
+                    handleDelete={handleDelete}
+                />
+            )}
         </div>
-      )}
-
-      {/* ── Popup: รายละเอียดตัวถัง ── */}
-      {chassisDetailOpen && (
-        <div className="fixed inset-0 z-[120] bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
-          <div className="w-full max-w-lg bg-white rounded-2xl border border-gray-100 shadow-2xl overflow-hidden">
-            <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-              <div>
-                <h3 className="text-lg font-bold text-gray-800">รายละเอียดตัวถัง</h3>
-                <p className="text-xs text-gray-400 mt-0.5">ข้อมูลรถจากเลขตัวถัง: {formData.chassisNo || '—'}</p>
-              </div>
-              <button type="button" onClick={() => setChassisDetailOpen(false)} className="w-9 h-9 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-500 flex items-center justify-center transition-colors">
-                <FaTimes />
-              </button>
-            </div>
-            <div className="p-6 grid grid-cols-2 gap-4">
-              <Field label="ยี่ห้อ">
-                <div className={readOnlyCls}>Honda</div>
-              </Field>
-              <Field label="รุ่น">
-                <div className={readOnlyCls}>CB150R</div>
-              </Field>
-              <Field label="ประเภทรถ">
-                <div className={readOnlyCls}>รถนักบิด</div>
-              </Field>
-              <Field label="สี">
-                <div className={readOnlyCls}>ดำ</div>
-              </Field>
-              <Field label="ขนาด (cc)">
-                <div className={readOnlyCls}>150 cc</div>
-              </Field>
-              <Field label="ทะเบียน">
-                <div className={readOnlyCls}>{(formData as any).licensePlate || 'ทบ 2563'}</div>
-              </Field>
-              <div className="col-span-2">
-                <Field label="ราคามาตรฐาน">
-                  <div className={`${readOnlyCls} font-bold text-gray-800`}>฿{(formData.vehiclePrice ?? 0).toLocaleString()}</div>
-                </Field>
-              </div>
-            </div>
-            <div className="px-6 py-4 border-t border-gray-100 bg-gray-50 flex justify-end">
-              <button type="button" onClick={() => setChassisDetailOpen(false)} className="px-5 py-2 rounded-lg border border-gray-300 bg-white text-gray-700 text-sm font-semibold hover:bg-gray-100 transition-colors">
-                ปิด
-              </button>
-            </div>
-          </div>
-        </div>
-      )}
-
-      {/* ── Popup: รายละเอียดราคาขายสด ── */}
-{pricingDetailOpen && (
-  <div className="fixed inset-0 z-[120] bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
-    <div className="w-full max-w-2xl bg-white rounded-2xl border border-gray-100 shadow-2xl overflow-hidden">
-      <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-        <div>
-          <h3 className="text-lg font-bold text-gray-800">รายละเอียดราคาขายสด</h3>
-          <p className="text-xs text-gray-400 mt-0.5">สรุปราคาและส่วนลดทั้งหมด</p>
-        </div>
-        <button type="button" onClick={() => setPricingDetailOpen(false)} className="w-9 h-9 rounded-lg border border-gray-200 hover:bg-gray-50 text-gray-500 flex items-center justify-center transition-colors">
-          <FaTimes />
-        </button>
-      </div>
-
-      <div className="p-6">
-        <table className="w-full border-collapse text-sm">
-          <thead>
-            <tr>
-              <th className="border border-gray-200 px-3 py-2 text-left font-semibold text-gray-600 bg-gray-50"></th>
-              <th className="border border-gray-200 px-3 py-2 text-right font-semibold text-gray-600 bg-gray-50">ยอดเงินรวมภาษี</th>
-              <th className="border border-gray-200 px-3 py-2 text-right font-semibold text-gray-600 bg-gray-50">มูลค่าสินค้า</th>
-              <th className="border border-gray-200 px-3 py-2 text-right font-semibold text-gray-600 bg-gray-50">ภาษีมูลค่าเพิ่ม</th>
-            </tr>
-          </thead>
-          <tbody>
-            {(() => {
-              const vatRate = (formData.vatRate ?? 7) / 100;
-              const calcVat = (total: number) => ({ total, base: total / (1 + vatRate), vat: total - total / (1 + vatRate) });
-
-              const grandTotalWithVat = grandTotal * (1 + vatRate);
-              const accessoryTotalWithVat = accessoryTotal * (1 + vatRate);
-              const cashDiscountWithVat = (formData.cashDiscount ?? 0) * (1 + vatRate);
-
-              const rows = [
-                { label: 'ราคาขายรวมอุปกรณ์', ...calcVat(grandTotalWithVat) },
-                { label: 'ราคาอุปกรณ์เสริม', ...calcVat(accessoryTotalWithVat) },
-                { label: 'เงินจอง', ...calcVat(0) },
-                { label: 'ยอดคงเหลือ', ...calcVat(grandTotalWithVat) },
-                { label: 'ยอดลดหนี้', ...calcVat(cashDiscountWithVat) },
-              ];
-
-              return rows.map(({ label, total, base, vat }) => (
-                <tr key={label} className="hover:bg-gray-50 transition-colors">
-                  <td className="border border-gray-200 px-3 py-2 text-gray-700">{label}</td>
-                  <td className="border border-gray-200 px-3 py-2 text-right tabular-nums text-gray-800">
-                    {total === 0 ? '0.00' : total.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-                  </td>
-                  <td className="border border-gray-200 px-3 py-2 text-right tabular-nums text-gray-800">
-                    {base === 0 ? '0.00' : base.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-                  </td>
-                  <td className="border border-gray-200 px-3 py-2 text-right tabular-nums text-gray-800">
-                    {vat === 0 ? '0.00' : vat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-                  </td>
-                </tr>
-              ));
-            })()}
-          </tbody>
-        </table>
-      </div>
-
-      <div className="px-6 py-4 border-t border-gray-100 bg-gray-50 flex justify-end">
-        <button type="button" onClick={() => setPricingDetailOpen(false)} className="px-5 py-2 rounded-lg border border-gray-300 bg-white text-gray-700 text-sm font-semibold hover:bg-gray-100 transition-colors">
-          ปิด
-        </button>
-      </div>
-    </div>
-  </div>
-)}
-
-      {/* ── LookupModal: เลือกประเภทชำระค่า ── */}
-      <LookupModal
-        open={cashPaymentOpen}
-        title="เลือกประเภทชำระค่า"
-        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ประเภทชำระ' }]}
-        data={CASH_PAYMENT_OPTIONS}
-        onClose={() => setCashPaymentOpen(false)}
-        onSelect={(row) => {
-          setField('paymentItems', (formData.paymentItems ?? []).map((item, i) => i === cashPaymentRowIdx ? { ...item, paidBy: String(row.name ?? '') } : item));
-          setCashPaymentOpen(false);
-        }}
-      />
-
-      <ActionSpeedDial
-        actions={['tax_invoice','delivery_note','equipment','approval_sale','tax_dll']}
-       onAction={(action: ActionType) => {
-  if (action === 'tax_invoice') {
-    Swal.fire({ title: 'ใบกำกับภาษี', text: 'กำลังสร้างใบกำกับ', icon: 'info' });
-  } else if (action === 'delivery_note') {
-    Swal.fire({ title: 'ใบส่งมอบ', text: 'กำลังสร้างใบส่งมอบ', icon: 'info' });
-  } else if (action === 'equipment') {
-    Swal.fire({ title: 'ใบเบิกอุปกรณ์', text: 'กำลังสร้างใบเบิก', icon: 'info' });
-  } else if (action === 'approval_sale') {
-    Swal.fire({ title: 'ใบอนุมัติการขาย', text: 'กำลังสร้างใบอนุมัติ', icon: 'info' });
-  } else if (action === 'tax_dll') {
-    Swal.fire({ title: 'Tax DLL', text: 'กำลังประมวลผล', icon: 'info' });
-  }
-}}
-      />
-
-      <ScrollToTop />
-    </div>
-  );
+    );
 };
 
 export default SalesOrderPage;

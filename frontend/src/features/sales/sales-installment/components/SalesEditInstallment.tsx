@@ -4,6 +4,11 @@ import { FaTimes, FaSave, FaSearch } from 'react-icons/fa';
 import { TbFileText, TbUser, TbCurrencyBaht, TbEdit, TbCar } from 'react-icons/tb';
 import Swal from 'sweetalert2';
 import { InquiryButton } from '../../../stock/components';
+import {
+  MOCK_SALES_INSTALLMENT_CONTRACT,
+  MOCK_SALES_INSTALLMENT_INQUIRY_ROWS,
+  SalesEditInstallmentInquiryRow,
+} from '../mockData';
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -14,7 +19,7 @@ interface SalesEditInstallmentModalProps {
   onSave?: (data: ContractFormData) => void;
 }
 
-interface ContractFormData {
+export interface ContractFormData {
   // Header (always visible)
   contract_no: string;
   branch: string;
@@ -81,9 +86,9 @@ const labelCls = 'text-sm font-bold text-gray-700 block mb-1';
 
 // ─── Sub-components ───────────────────────────────────────────────────────────
 
-const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
+const Field = ({ label, children, htmlFor }: { label: string; children: React.ReactNode; htmlFor?: string }) => (
   <div>
-    <label className={labelCls}>{label}</label>
+    <label htmlFor={htmlFor} className={labelCls}>{label}</label>
     {children}
   </div>
 );
@@ -92,13 +97,16 @@ const LookupInput = ({
   value,
   onChange,
   placeholder,
+  id,
 }: {
   value: string;
   onChange: (v: string) => void;
   placeholder?: string;
+  id?: string;
 }) => (
   <div className="flex gap-1">
     <input
+      id={id}
       type="text"
       value={value}
       onChange={(e) => onChange(e.target.value)}
@@ -125,10 +133,10 @@ const SalesEditInstallmentModal = ({
   const [formData, setFormData] = useState<ContractFormData>(emptyForm);
   const [activeTab, setActiveTab] = useState<'edit' | 'debtors'>('edit');
   const [isLoading, setIsLoading] = useState(false);
-  const [inquiryRows, setInquiryRows] = useState<any[]>([]);
+  const [inquiryRows, setInquiryRows] = useState<SalesEditInstallmentInquiryRow[]>([]);
   const [selectedInquiryId, setSelectedInquiryId] = useState<number | null>(null);
 
-  // Lock scroll
+  // Lock the page scroll when the modal is open
   useEffect(() => {
     if (!open) return undefined;
     const html = document.documentElement;
@@ -143,31 +151,13 @@ const SalesEditInstallmentModal = ({
     };
   }, [open]);
 
-  // Load data
+  // Fetch mock data when the modal opens with a contract id
   useEffect(() => {
     if (open && contractId) {
       setIsLoading(true);
       setTimeout(() => {
-        setFormData({
-          ...emptyForm,
-          contract_no: 'CNT-2564-0001',
-          branch: 'สำนักงานใหญ่',
-          customer_code: 'C-001234',
-          chassis_no: 'MH1ABCD123456789',
-          prefix: 'นาย',
-          first_name: 'สมชาย',
-          last_name: 'วงศ์สกุล',
-          booking_no: 'BK-2564-0001',
-          contract_date: '2024-01-15',
-          paid_amount: '85000',
-          sale_price: '89000',
-          shop_price: '92000',
-        });
-        setInquiryRows([
-          { id: 1, contract_no: 'CNT-2564-0001', contract_date: '2024-01-15', full_name: 'นายสมชาย วงศ์สกุล', chassis_no: 'MH1ABCD123456789', status: 'ปกติ' },
-          { id: 2, contract_no: 'CNT-2564-0002', contract_date: '2024-02-10', full_name: 'นางสาวมาลี รักดี',   chassis_no: 'MH1EFGH987654321', status: 'ปิดบัญชี' },
-          { id: 3, contract_no: 'CNT-2564-0003', contract_date: '2024-03-05', full_name: 'นายวิชัย สุขใจ',     chassis_no: 'MH1IJKL111222333', status: 'ปกติ' },
-        ]);
+        setFormData({ ...emptyForm, ...MOCK_SALES_INSTALLMENT_CONTRACT });
+        setInquiryRows(MOCK_SALES_INSTALLMENT_INQUIRY_ROWS);
         setIsLoading(false);
       }, 400);
     } else if (open) {
@@ -255,20 +245,20 @@ const SalesEditInstallmentModal = ({
                   <TbFileText className="w-3.5 h-3.5" /> ข้อมูลเอกสาร
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-3">
-                  <Field label="สัญญาเลขที่">
-                    <input type="text" className={inputCls} value={formData.contract_no}
+                  <Field label="สัญญาเลขที่" htmlFor="contract_no">
+                    <input id="contract_no" type="text" className={inputCls} value={formData.contract_no}
                       onChange={(e) => set('contract_no', e.target.value)} placeholder="CNT-XXXX-XXXX" />
                   </Field>
-                  <Field label="สาขา">
-                    <input type="text" className={inputCls} value={formData.branch}
+                  <Field label="สาขา" htmlFor="branch">
+                    <input id="branch" type="text" className={inputCls} value={formData.branch}
                       onChange={(e) => set('branch', e.target.value)} />
                   </Field>
-                  <Field label="เลขที่ใบจอง">
-                    <input type="text" className={inputCls} value={formData.booking_no}
+                  <Field label="เลขที่ใบจอง" htmlFor="booking_no">
+                    <input id="booking_no" type="text" className={inputCls} value={formData.booking_no}
                       onChange={(e) => set('booking_no', e.target.value)} placeholder="BK-XXXX-XXXX" />
                   </Field>
-                  <Field label="วันทำสัญญา">
-                    <input type="date" className={inputCls} value={formData.contract_date}
+                  <Field label="วันทำสัญญา" htmlFor="contract_date">
+                    <input id="contract_date" type="date" className={inputCls} value={formData.contract_date}
                       onChange={(e) => set('contract_date', e.target.value)} />
                   </Field>
                 </div>
@@ -280,20 +270,20 @@ const SalesEditInstallmentModal = ({
                   <TbUser className="w-3.5 h-3.5" /> ข้อมูลลูกค้า
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-3">
-                  <Field label="รหัสลูกค้า">
-                    <input type="text" className={inputCls} value={formData.customer_code}
+                  <Field label="รหัสลูกค้า" htmlFor="customer_code">
+                    <input id="customer_code" type="text" className={inputCls} value={formData.customer_code}
                       onChange={(e) => set('customer_code', e.target.value)} />
                   </Field>
-                  <Field label="คำนำหน้า">
-                    <input type="text" className={inputCls} value={formData.prefix}
+                  <Field label="คำนำหน้า" htmlFor="prefix">
+                    <input id="prefix" type="text" className={inputCls} value={formData.prefix}
                       onChange={(e) => set('prefix', e.target.value)} placeholder="นาย / นาง / นางสาว" />
                   </Field>
-                  <Field label="ชื่อจริง">
-                    <input type="text" className={inputCls} value={formData.first_name}
+                  <Field label="ชื่อจริง" htmlFor="first_name">
+                    <input id="first_name" type="text" className={inputCls} value={formData.first_name}
                       onChange={(e) => set('first_name', e.target.value)} />
                   </Field>
-                  <Field label="นามสกุล">
-                    <input type="text" className={inputCls} value={formData.last_name}
+                  <Field label="นามสกุล" htmlFor="last_name">
+                    <input id="last_name" type="text" className={inputCls} value={formData.last_name}
                       onChange={(e) => set('last_name', e.target.value)} />
                   </Field>
                 </div>
@@ -305,20 +295,20 @@ const SalesEditInstallmentModal = ({
                   <TbCurrencyBaht className="w-3.5 h-3.5" /> ข้อมูลราคา
                 </p>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-4 gap-y-3">
-                  <Field label="เลขตัวถัง">
-                    <input type="text" className={inputCls} value={formData.chassis_no}
+                  <Field label="เลขตัวถัง" htmlFor="chassis_no">
+                    <input id="chassis_no" type="text" className={inputCls} value={formData.chassis_no}
                       onChange={(e) => set('chassis_no', e.target.value)} />
                   </Field>
-                  <Field label="ชำระเงินแล้ว">
-                    <input type="text" className={inputCls} value={formData.paid_amount}
+                  <Field label="ชำระเงินแล้ว" htmlFor="paid_amount">
+                    <input id="paid_amount" type="text" className={inputCls} value={formData.paid_amount}
                       onChange={(e) => set('paid_amount', e.target.value)} />
                   </Field>
-                  <Field label="ราคาขาย">
-                    <input type="text" className={inputCls} value={formData.sale_price}
+                  <Field label="ราคาขาย" htmlFor="sale_price">
+                    <input id="sale_price" type="text" className={inputCls} value={formData.sale_price}
                       onChange={(e) => set('sale_price', e.target.value)} />
                   </Field>
-                  <Field label="ราคาขายหน้าร้าน">
-                    <input type="text" className={inputCls} value={formData.shop_price}
+                  <Field label="ราคาขายหน้าร้าน" htmlFor="shop_price">
+                    <input id="shop_price" type="text" className={inputCls} value={formData.shop_price}
                       onChange={(e) => set('shop_price', e.target.value)} />
                   </Field>
                 </div>
@@ -328,17 +318,16 @@ const SalesEditInstallmentModal = ({
             {/* ── Tabs ── */}
             <div className="flex border-b border-gray-200 bg-white px-2 pt-2">
               {[
-                { id: 'edit',    label: 'แก้ไขสัญญาเช่าซื้อ',      icon: <TbEdit className="w-4 h-4 opacity-80" /> },
-                { id: 'debtors', label: 'แสดงลูกหนี้อื่นค้างชำระ', icon: <TbCar  className="w-4 h-4 opacity-80" /> },
+                { id: 'edit', label: 'แก้ไขสัญญาเช่าซื้อ', icon: <TbEdit className="w-4 h-4 opacity-80" /> },
+                { id: 'debtors', label: 'แสดงลูกหนี้อื่นค้างชำระ', icon: <TbCar className="w-4 h-4 opacity-80" /> },
               ].map((tab) => (
                 <button
                   key={tab.id}
                   onClick={() => setActiveTab(tab.id as 'edit' | 'debtors')}
-                  className={`flex items-center gap-2 px-6 py-3 text-sm font-bold transition-all border-b-2 rounded-t-lg whitespace-nowrap ${
-                    activeTab === tab.id
+                  className={`flex items-center gap-2 px-6 py-3 text-sm font-bold transition-all border-b-2 rounded-t-lg whitespace-nowrap ${activeTab === tab.id
                       ? 'border-accent-500 bg-accent-50/80 text-accent-700'
                       : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
-                  }`}
+                    }`}
                 >
                   {tab.icon}
                   {tab.label}
@@ -355,28 +344,28 @@ const SalesEditInstallmentModal = ({
 
                   {/* Lookup fields 3-col */}
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-4 gap-y-3">
-                    <Field label="สถานะสัญญา">
-                      <LookupInput value={formData.contract_status}
+                    <Field label="สถานะสัญญา" htmlFor="contract_status">
+                      <LookupInput id="contract_status" value={formData.contract_status}
                         onChange={(v) => set('contract_status', v)} placeholder="เลือกสถานะ" />
                     </Field>
-                    <Field label="Checker">
-                      <LookupInput value={formData.checker_code}
+                    <Field label="Checker" htmlFor="checker_code">
+                      <LookupInput id="checker_code" value={formData.checker_code}
                         onChange={(v) => set('checker_code', v)} />
                     </Field>
-                    <Field label="กิจกรรมการขาย">
-                      <LookupInput value={formData.sales_activity_code}
+                    <Field label="กิจกรรมการขาย" htmlFor="sales_activity_code">
+                      <LookupInput id="sales_activity_code" value={formData.sales_activity_code}
                         onChange={(v) => set('sales_activity_code', v)} />
                     </Field>
-                    <Field label="พนักงานเก็บเงิน">
-                      <LookupInput value={formData.collector_code}
+                    <Field label="พนักงานเก็บเงิน" htmlFor="collector_code">
+                      <LookupInput id="collector_code" value={formData.collector_code}
                         onChange={(v) => set('collector_code', v)} />
                     </Field>
-                    <Field label="วิธีการชำระค่างวด">
-                      <LookupInput value={formData.payment_method_code}
+                    <Field label="วิธีการชำระค่างวด" htmlFor="payment_method_code">
+                      <LookupInput id="payment_method_code" value={formData.payment_method_code}
                         onChange={(v) => set('payment_method_code', v)} />
                     </Field>
-                    <Field label="พนักงานขาย">
-                      <LookupInput value={formData.salesperson_code}
+                    <Field label="พนักงานขาย" htmlFor="salesperson_code">
+                      <LookupInput id="salesperson_code" value={formData.salesperson_code}
                         onChange={(v) => set('salesperson_code', v)} />
                     </Field>
                   </div>
@@ -384,23 +373,23 @@ const SalesEditInstallmentModal = ({
                   {/* Numeric inline row */}
                   <div className="grid grid-cols-1 sm:grid-cols-3 gap-x-4 gap-y-3">
                     <div>
-                      <label className={labelCls}>อัตราเบี้ยปรับล่าช้า</label>
+                      <label htmlFor="late_penalty_rate" className={labelCls}>อัตราเบี้ยปรับล่าช้า</label>
                       <div className="flex items-center gap-2">
-                        <input type="text" className={inputCls} value={formData.late_penalty_rate}
+                        <input id="late_penalty_rate" type="text" className={inputCls} value={formData.late_penalty_rate}
                           onChange={(e) => set('late_penalty_rate', e.target.value)} style={{ maxWidth: 100 }} />
                         <span className="text-sm text-gray-500 whitespace-nowrap">% ต่อเดือน</span>
                       </div>
                     </div>
                     <div>
-                      <label className={labelCls}>ชำระล่าช้าได้ไม่เกิน</label>
+                      <label htmlFor="late_grace_days" className={labelCls}>ชำระล่าช้าได้ไม่เกิน</label>
                       <div className="flex items-center gap-2">
-                        <input type="text" className={inputCls} value={formData.late_grace_days}
+                        <input id="late_grace_days" type="text" className={inputCls} value={formData.late_grace_days}
                           onChange={(e) => set('late_grace_days', e.target.value)} style={{ maxWidth: 100 }} />
                         <span className="text-sm text-gray-500 whitespace-nowrap">วัน</span>
                       </div>
                     </div>
-                    <Field label="รหัสลูกค้า">
-                      <LookupInput value={formData.customer_code_tab}
+                    <Field label="รหัสลูกค้า" htmlFor="customer_code_tab">
+                      <LookupInput id="customer_code_tab" value={formData.customer_code_tab}
                         onChange={(v) => set('customer_code_tab', v)} />
                     </Field>
                   </div>
@@ -411,7 +400,7 @@ const SalesEditInstallmentModal = ({
                       <p className="text-sm font-bold text-gray-700 mb-3">การคำนวณเบี้ยปรับ</p>
                       <div className="space-y-2">
                         {([
-                          { val: 'mrr',     label: 'ตามอัตรา MRR+ค่าคงที่' },
+                          { val: 'mrr', label: 'ตามอัตรา MRR+ค่าคงที่' },
                           { val: 'monthly', label: 'ตามอัตราเบี้ยปรับต่อเดือน' },
                         ] as const).map(({ val, label }) => (
                           <label key={val} className="flex items-center gap-2.5 text-sm text-gray-700 cursor-pointer">
@@ -430,8 +419,8 @@ const SalesEditInstallmentModal = ({
                       <div className="space-y-2">
                         {([
                           { val: 'pct_remaining', label: 'จาก % ส่วนลดของยอดคงเหลือ (สคบ)' },
-                          { val: 'pct_total',     label: 'จาก % ส่วนลดของยอดผ่อนทั้งหมด (วิธีเดิม)' },
-                          { val: 'pct_monthly',   label: 'จาก % ส่วนลดต่อเดือน (HP DOS)' },
+                          { val: 'pct_total', label: 'จาก % ส่วนลดของยอดผ่อนทั้งหมด (วิธีเดิม)' },
+                          { val: 'pct_monthly', label: 'จาก % ส่วนลดต่อเดือน (HP DOS)' },
                         ] as const).map(({ val, label }) => (
                           <label key={val} className="flex items-center gap-2.5 text-sm text-gray-700 cursor-pointer">
                             <input type="radio" name="discount_calc"
@@ -446,8 +435,9 @@ const SalesEditInstallmentModal = ({
                   </div>
 
                   {/* หมายเหตุ */}
-                  <Field label="หมายเหตุ">
+                  <Field label="หมายเหตุ" htmlFor="remark">
                     <textarea
+                      id="remark"
                       rows={3}
                       className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all text-[15px] font-medium resize-none"
                       value={formData.remark}
@@ -457,50 +447,50 @@ const SalesEditInstallmentModal = ({
                 </div>
               )}
               {/* Tab: ลูกหนี้อื่นค้างชำระ */}
-             {activeTab === 'debtors' && (
-              
-  <div className="p-5 bg-gray-50/60 space-y-4">
-          <p className="text-sm font-medium text-gray-700">
-          ลูกหนี้อื่นค้างชำระ (ที่จะต้องโอนให้ลูกค้าใหม่)
-        </p>
-    <div className="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">  
-      {/* Table */}
-      <div className="overflow-x-auto">
-        <table className="w-full text-sm text-left">
-          <thead className="bg-gray-100 text-gray-600">
-            <tr>
-              <th className="px-3 py-2">#</th>
-              <th className="px-3 py-2">เลขที่ค้างหนี้</th>
-              <th className="px-3 py-2">วันที่ค้างหนี้</th>
-              <th className="px-3 py-2">เลขที่สัญญา</th>
-              <th className="px-3 py-2">รหัสลูกค้า</th>
-              <th className="px-3 py-2">ชำระค่า</th>
-              <th className="px-3 py-2 text-right">จำนวนเงิน</th>
-              <th className="px-3 py-2 text-right">ค้างชำระ</th>
-            </tr>
-          </thead>
+              {activeTab === 'debtors' && (
 
-          <tbody>
-            {/* Empty State */}
-            <tr>
-              <td colSpan={8}>
-                <div className="py-14 text-center">
-                  <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gray-100 mb-3">
-                    <TbCar className="w-6 h-6 text-gray-400" />
-                  </div>
-                  <p className="text-sm text-gray-400">
-                    ไม่พบลูกหนี้อื่นค้างชำระ
+                <div className="p-5 bg-gray-50/60 space-y-4">
+                  <p className="text-sm font-medium text-gray-700">
+                    ลูกหนี้อื่นค้างชำระ (ที่จะต้องโอนให้ลูกค้าใหม่)
                   </p>
+                  <div className="rounded-2xl border border-gray-200 bg-white shadow-sm overflow-hidden">
+                    {/* Table */}
+                    <div className="overflow-x-auto">
+                      <table className="w-full text-sm text-left">
+                        <thead className="bg-gray-100 text-gray-600">
+                          <tr>
+                            <th className="px-3 py-2">#</th>
+                            <th className="px-3 py-2">เลขที่ค้างหนี้</th>
+                            <th className="px-3 py-2">วันที่ค้างหนี้</th>
+                            <th className="px-3 py-2">เลขที่สัญญา</th>
+                            <th className="px-3 py-2">รหัสลูกค้า</th>
+                            <th className="px-3 py-2">ชำระค่า</th>
+                            <th className="px-3 py-2 text-right">จำนวนเงิน</th>
+                            <th className="px-3 py-2 text-right">ค้างชำระ</th>
+                          </tr>
+                        </thead>
+
+                        <tbody>
+                          {/* Empty State */}
+                          <tr>
+                            <td colSpan={8}>
+                              <div className="py-14 text-center">
+                                <div className="inline-flex items-center justify-center w-12 h-12 rounded-2xl bg-gray-100 mb-3">
+                                  <TbCar className="w-6 h-6 text-gray-400" />
+                                </div>
+                                <p className="text-sm text-gray-400">
+                                  ไม่พบลูกหนี้อื่นค้างชำระ
+                                </p>
+                              </div>
+                            </td>
+                          </tr>
+
+                        </tbody>
+                      </table>
+                    </div>
+                  </div>
                 </div>
-              </td>
-            </tr>
-           
-          </tbody>
-        </table>
-      </div>
-    </div>
-  </div>
-)}
+              )}
             </div>
           </div>
         )}
@@ -511,11 +501,11 @@ const SalesEditInstallmentModal = ({
             <InquiryButton
               title="สอบถามสัญญาเช่าซื้อ"
               columns={[
-                { key: 'contract_no',    label: 'เลขที่สัญญา' },
-                { key: 'contract_date',  label: 'วันทำสัญญา' },
-                { key: 'full_name',      label: 'ชื่อลูกค้า' },
-                { key: 'chassis_no',     label: 'เลขตัวถัง' },
-                { key: 'status',         label: 'สถานะ' },
+                { key: 'contract_no', label: 'เลขที่สัญญา' },
+                { key: 'contract_date', label: 'วันทำสัญญา' },
+                { key: 'full_name', label: 'ชื่อลูกค้า' },
+                { key: 'chassis_no', label: 'เลขตัวถัง' },
+                { key: 'status', label: 'สถานะ' },
               ]}
               data={inquiryRows}
               selectedRowId={selectedInquiryId}
@@ -524,9 +514,9 @@ const SalesEditInstallmentModal = ({
                 setSelectedInquiryId(row.id as number);
                 setFormData((prev) => ({
                   ...prev,
-                  contract_no:   String(row.contract_no   ?? ''),
+                  contract_no: String(row.contract_no ?? ''),
                   contract_date: String(row.contract_date ?? ''),
-                  chassis_no:    String(row.chassis_no    ?? ''),
+                  chassis_no: String(row.chassis_no ?? ''),
                 }));
               }}
             />
