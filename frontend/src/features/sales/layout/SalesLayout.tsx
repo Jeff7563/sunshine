@@ -49,9 +49,9 @@ const salesMenuItems: NavMenuItem[] = [
 
     //ยังไม่ทำ
     {
-      label: 'ย้ายข้อมูลลออกจากระบบงาน',
+      label: 'ย้ายข้อมูลออกจากระบบงาน',
       children: [
-        { path: '#', label: 'บันทึกย้ายข้อมูล' },    
+        { path: '/sales/sales-transfer/moved-system-data', label: 'บันทึกย้ายข้อมูล' },    
       ],
     },
     {
@@ -90,7 +90,7 @@ const salesMenuItems: NavMenuItem[] = [
     id: 'history',
     label: 'ประวัติการขายทั้งหมด',
     icon: TbHistory,
-    path: '#',
+    path: '/sales/all-history',
   },
 
            //ยังไม่ทำ tools
@@ -100,7 +100,7 @@ const salesMenuItems: NavMenuItem[] = [
   icon: TbSettings,
   children: [
     { path: '/sales/tools/dawnpay', label: 'สร้าง Dawnpay กรณียกเลิกใบเสร็จ' },
-    { path: '#', label: 'แก้ไขต้นทุนขายส่ง' },
+    { path: '/sales/tools/wholesale-cost-adjustment', label: 'แก้ไขต้นทุนขายส่ง' },
     { path: '#', label: 'ปรับปรุง EFRATE' },
   
 

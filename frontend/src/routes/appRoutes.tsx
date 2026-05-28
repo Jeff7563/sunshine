@@ -96,6 +96,7 @@ import PassBookPage from '@/features/parameters/setup-finance/finance-passbook/p
 import { ReturnedCheckReasonPage } from '@/features/parameters/setup-finance/finance-returned-check-reason';
 import { CashierRegisterPage } from '@/features/parameters/setup-finance/finance-cashier';
 import { MovedSystemDataPage } from '@/features/sales/sales-inquiry/moved-system-data/pages/MovedSystemDataPage';
+import MoveDataRecordPage from '@/features/sales/sales-transfer/pages/MoveDataRecordPage';
 import { CustomerHistoryPage } from '@/features/sales/sales-inquiry/customer-history';
 import { GuarantorHistoryPage } from '@/features/sales/sales-inquiry/guarantor-history';
 import { CustomerGroupPage } from '@/features/sales/sales-inquiry/customer-group/pages/CustomerGroupPage';
@@ -178,6 +179,8 @@ import VatPage from '@/features/parameters/setup-system/setup-vat/pages/VatPage'
 import VehicleSourcePage from '@/features/parameters/setup-product/product-vehicle-source/pages/vehicleSourcePage';
 import SalesTypePage from '@/features/parameters/setup-sell/setup-sales-types/pages/SalesTypePage';
 import BranchProductPage from '@/features/parameters/setup-gift/branch-product-master/pages/BranchProductPage';
+import WholesaleCostAdjustmentPage from '@/features/sales/sales-tools/wholesale/pages/WholesaleCostAdjustment';
+import AllHistoryPage from '@/features/sales/sales-all-history';
 
 const AppRoutes = () => {
   return (
@@ -387,6 +390,7 @@ const AppRoutes = () => {
           <Route path="sales-inquiry/customer-group" element={<CustomerGroupPage />} />
           <Route path="sales-inquiry/canceled-contract" element={<CanceledContractPage />} />
           <Route path="sales-inquiry/moved-system-data" element={<MovedSystemDataPage />} />
+          <Route path="sales-transfer/moved-system-data" element={<MoveDataRecordPage />} />
           <Route path="report" element={<SalesReport />} />
 
           {/* Sales Report */}
@@ -418,6 +422,8 @@ const AppRoutes = () => {
           <Route path="sales-report/sale-other/moved-out" element={<OtherLogoutReport />} />
           <Route path="sales-report/sale-other/status-report" element={<OtherStatusReport />} />
           <Route path="tools/dawnpay" element={<DawnpayPage />} />
+          <Route path="tools/wholesale-cost-adjustment" element={<WholesaleCostAdjustmentPage />} />
+          <Route path="all-history" element={<AllHistoryPage />} />
 
 
         </Route>
