@@ -7,7 +7,7 @@ import {
     TbLayoutGrid
 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
-import { StickyFormHeader, ScrollToTop } from '@/components';
+import { StickyFormHeader, ScrollToTop  } from '@/components';
 
 // Import ui Data & Components
 import type { ProductGroup } from './types';

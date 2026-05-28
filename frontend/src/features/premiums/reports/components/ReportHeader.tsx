@@ -4,7 +4,9 @@
  */
 import React from 'react';
 import { TbFileAnalytics, TbLockOpen } from 'react-icons/tb';
-import { FaFilePdf, FaFileExcel } from 'react-icons/fa';
+import { FaFilePdf, FaFileExcel } from 'react-icons/fa';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface ReportHeaderProps {
     title: string;
@@ -20,8 +22,8 @@ const ReportHeader: React.FC<ReportHeaderProps> = ({ title, description }) => {
                         <TbFileAnalytics size={36} />
                     </div>
                     <div>
-                        <h2 className="text-2xl font-bold text-gray-800">{title}</h2>
-                        <p className="mt-1 text-sm font-semibold text-gray-400">{description}</p>
+                        <SectionTitle className="text-2xl font-bold text-gray-800">{title}</SectionTitle>
+                        <BodyText className="mt-1 text-sm font-semibold text-gray-400">{description}</BodyText>
                     </div>
                 </div>
                 
@@ -31,8 +33,8 @@ const ReportHeader: React.FC<ReportHeaderProps> = ({ title, description }) => {
                             <TbLockOpen size={20} />
                         </div>
                         <div>
-                            <p className="text-sm font-semibold text-emerald-500">สิทธิ์การเข้าถึง</p>
-                            <p className="text-base font-semibold text-emerald-700 mt-0.5">ผู้จัดการ / แอดมิน</p>
+                            <BodyText className="text-sm font-semibold text-emerald-500">สิทธิ์การเข้าถึง</BodyText>
+                            <BodyText className="text-base font-semibold text-emerald-700 mt-0.5">ผู้จัดการ / แอดมิน</BodyText>
                         </div>
                     </div>
 

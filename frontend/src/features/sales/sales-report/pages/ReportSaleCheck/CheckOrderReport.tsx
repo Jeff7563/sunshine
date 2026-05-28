@@ -1,3 +1,6 @@
+// หน้านี้แสดงรายงานการตรวจสอบคำสั่งซื้อ
+// นำเข้า LookupModal, PageHeader, ScrollToTop, DashboardMainTable จาก @/components
+
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from "@/features/stock/utils/excelUtils";
@@ -8,11 +11,15 @@ import {
 } from 'react-icons/tb';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
-import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
+import { LookupModal  } from '@/components';
+import { PageHeader, ScrollToTop  } from '@/components';
+import { DashboardMainTable } from '@/components/data-display';
 import { usePagination } from '@/features/stock/hooks/usePagination';
 
 
 // --- Types --------------------------------------------------------------------
+
+const UI_CAR_RESERVATIONS: any[] = [];
 
 type PrinterType = 'laser' | 'dot_matrix';
 type BookingSource = 'all' | 'ipad' | 'general';
@@ -185,11 +192,10 @@ const CheckOrderReportRow = () => {
         <button
           key={val}
           onClick={() => onChange(val)}
-          className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
-            value === val
+          className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${value === val
               ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
               : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
-          }`}
+            }`}
         >
           {value === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
           {Icon && <Icon size={16} />}
@@ -306,31 +312,31 @@ const CheckOrderReportRow = () => {
 
             <LookupInput
 
-             label="?????????????"
+              label="?????????????"
               value={filters.payment_type_name}
               onClick={() => setModal('payment_type', true)}
             />
 
-              <LookupInput
-             label="?????????????"
-              value={filters.payment_type_name} //?????????/
-              onClick={() => setModal('payment_type', true)}
-            />
-          
-              <LookupInput
-             label="?????????????"
+            <LookupInput
+              label="?????????????"
               value={filters.payment_type_name} //?????????/
               onClick={() => setModal('payment_type', true)}
             />
 
-                  <LookupInput
-             label="???????????"
+            <LookupInput
+              label="?????????????"
               value={filters.payment_type_name} //?????????/
               onClick={() => setModal('payment_type', true)}
             />
 
-                <LookupInput
-             label="?????"
+            <LookupInput
+              label="???????????"
+              value={filters.payment_type_name} //?????????/
+              onClick={() => setModal('payment_type', true)}
+            />
+
+            <LookupInput
+              label="?????"
               value={filters.payment_type_name} //?????????/
               onClick={() => setModal('payment_type', true)}
             />
@@ -366,19 +372,19 @@ const CheckOrderReportRow = () => {
               onClick={() => setModal('color', true)}
             />
 
-              <LookupInput
+            <LookupInput
               label="???????????????"
               value={filters.color_name} //?????????
               onClick={() => setModal('color', true)}
             />
 
-              <LookupInput
+            <LookupInput
               label="????"
               value={filters.color_name} //?????????
               onClick={() => setModal('color', true)}
             />
 
-               <LookupInput
+            <LookupInput
               label="???????"
               value={filters.color_name} //?????????
               onClick={() => setModal('color', true)}
@@ -450,11 +456,10 @@ const CheckOrderReportRow = () => {
                     header: '????????',
                     align: 'center',
                     render: (row) => (
-                      <span className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest ${
-                        row.booking_source === 'ipad'
+                      <span className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest ${row.booking_source === 'ipad'
                           ? 'bg-blue-50 text-blue-600 border border-blue-200'
                           : 'bg-gray-50 text-gray-500 border border-gray-200'
-                      }`}>
+                        }`}>
                         {row.booking_source === 'ipad' ? 'IPAD' : '??????'}
                       </span>
                     ),
@@ -515,17 +520,17 @@ const CheckOrderReportRow = () => {
 
 
 
-    {/* ?????????*/}
+          {/* ?????????*/}
           <div className="???????">
             <label className="text-base font-semibold text-gray-700 ml-1">???????</label>
             <SidebarToggle
               value={printerType}
-              options={printerOptions} 
+              options={printerOptions}
               onChange={setPrinterType}
-            /> 
-          </div> 
-{/* ?????????*/}
-            <div className="????????????????">
+            />
+          </div>
+          {/* ?????????*/}
+          <div className="????????????????">
             <label className="text-base font-semibold text-gray-700 ml-1">????????????????</label>
             <SidebarToggle
               value={printerType}
@@ -533,8 +538,8 @@ const CheckOrderReportRow = () => {
               onChange={setPrinterType}
             />
           </div>
-{/* ?????????*/}
-                <div className="????????????">
+          {/* ?????????*/}
+          <div className="????????????">
             <label className="text-base font-semibold text-gray-700 ml-1">????????????</label>
             <SidebarToggle
               value={printerType}

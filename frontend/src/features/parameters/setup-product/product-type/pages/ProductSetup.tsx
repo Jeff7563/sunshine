@@ -1,19 +1,20 @@
 import { FaPencil } from 'react-icons/fa6';
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import FormSection from '../../../../parameters/shared/components/FormSection';
 import FormInput from '../../../shared/components/FormInput';
 import IsActive from '../../../shared/components/IsActive';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
+import { DashboardMainTable } from '@/components';
 import SetupPageHeader from '../../shared/components/SetupPageHeader';
-import SetupAddButton from '../../shared/components/SetupAddButton';
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import SearchFilter from '../../../shared/components/SearchFilter';
 import type { ProductTypeItem, ProductTypeFormData } from '../types';
-import { usePdProductType, type PdProductTypeRecord, type PdProductTypeUpsertPayload } from '@/regionAPI/pd';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
-import { Alert } from '../../../../../utils/sweetalert';
-import { usePagination } from '../../../../../shared';
+import { usePdProductType } from '@/regionAPI/pd/pd_product_type/hook';
+import type { PdProductTypeUpsertPayload } from '@/regionAPI/pd/pd_product_type/types';
+import type { ColumnDefinition } from '@/components';
+import { Alert } from '@/utils/sweetalert';
+import { usePagination } from '@/shared';
 import { filterItems } from '../../../shared/utils/filterUtils';
 
 const INITIAL_PRODUCT_TYPE_FORM: ProductTypeFormData = {
@@ -22,23 +23,30 @@ const INITIAL_PRODUCT_TYPE_FORM: ProductTypeFormData = {
   is_active: true,
 };
 
-const mapTypeFromApi = (item: PdProductTypeRecord): ProductTypeItem => ({
-  id: item.category_id,
-  category_id: item.category_id,
-  category_name: item.category_name,
-  remark: item.remark ?? '',
-  is_active: item.is_active,
+const toProductTypeItem = (row: { category_id: number; category_name: string; remark?: string; is_active: boolean }): ProductTypeItem => ({
+  id: row.category_id,
+  category_id: row.category_id,
+  category_name: row.category_name,
+  remark: row.remark,
+  is_active: row.is_active,
 });
 
-const mapPayloadToApi = (form: ProductTypeFormData): PdProductTypeUpsertPayload => ({
+const toApiPayload = (form: ProductTypeFormData): PdProductTypeUpsertPayload => ({
   name: form.category_name,
   remark: form.remark,
   is_active: form.is_active,
 });
 
 const ProductSetup = () => {
-  const { data, loading, error, createProductType, updateProductType, deleteProductType } = usePdProductType();
-  const items = useMemo(() => data.map(mapTypeFromApi), [data]);
+  const {
+    data: typeRows,
+    loading,
+    error,
+    createProductType,
+    updateProductType,
+    deleteProductType,
+  } = usePdProductType();
+  const items = typeRows.map(toProductTypeItem);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
@@ -64,10 +72,10 @@ const ProductSetup = () => {
 
     try {
       if (editingId !== null) {
-        await updateProductType(editingId, mapPayloadToApi(formData));
+        await updateProductType(editingId, toApiPayload(formData));
         Alert.success('อัพเดตสำเร็จ', 'ประเภทสินค้าถูกอัพเดตเรียบร้อยแล้ว');
       } else {
-        await createProductType(mapPayloadToApi(formData));
+        await createProductType(toApiPayload(formData));
         Alert.success('บันทึกสำเร็จ', 'ประเภทสินค้าถูกบันทึกเรียบร้อยแล้ว');
       }
       resetForm();
@@ -125,13 +133,17 @@ const ProductSetup = () => {
       key: 'remark',
       render: (item) => item.remark || '-',
     },
-    {
-      header: 'สถานะ',
-      align: 'center',
-      width: '150px',
+        {
+      header: "สถานะ",
+      align: "center",
+      width: "10%",
       render: (item) => (
-        <span className={item.is_active !== false ? 'text-green-600' : 'text-red-600'}>
-          {item.is_active !== false ? 'เปิด' : 'ปิด'}
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.is_active !== false ? "เปิด" : "ปิด"}
         </span>
       ),
     },

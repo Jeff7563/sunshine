@@ -1,10 +1,10 @@
 // Stock module entry point - v2
 export { StockLayout } from './layout';
-export { StockExtrasDashboard, VehicleEditDetailPage, VehicleEditChassisPage, ReportCancelLogPage, StockDesignSystemPage, StockDesignStandardV4 } from './extras';
-export { StockReceivePage, RetroactiveTaxInvoicePage } from './stock-receive';
-export { StockCostPage } from './stock-cost';
-export { StockRepairPage, RepairHistoryPage } from './stock-repair';
-export { StockTransferPage, TransferWarehousePage, TransferReceivingPage, TransferHistoryPage, TransferImportPage, TransferReportCheckPage, TransferReportAccountPage, TransferApprovalPage } from './stock-transfer';
+export { VehicleEditDetailPage, VehicleEditChassisPage, StockDesignStandardV4, StockExtrasHubPage } from './pd/stock-extras/pages';
+export { StockReceivePage, RetroactiveTaxInvoicePage } from './pd/stock-receive';
+export { StockCostPage } from './pd/stock-cost';
+export { StockRepairPage, RepairHistoryPage } from './st/stock-repair';
+export { StockTransferPage, TransferWarehousePage, TransferReceivingPage, TransferHistoryPage, TransferImportPage, TransferReportCheckPage, TransferReportAccountPage, TransferApprovalPage } from './tf/stock-transfer';
 export {
   ReportReceiveTransferPage,
   ReportTransferByChassisPage,
@@ -16,10 +16,10 @@ export {
   ReportReceiveExcelPage,
   ReportInventoryExcelPage,
   ReportTransferExcelPage,
-  StockReportHubPage
-} from './stock-report';
-export { StockInquiryPage } from './stock-inquiry';
-export { RecallHQPage } from './stock-recall';
+  StockReportHubPage,
+  ReportCancelLogPage
+} from './st/stock-report';
+export { RecallHQPage } from './tf/stock-recall';
 
 // Shared types re-exported for cross-module use
 export type { BranchItem, BranchFormData, WarehouseItem, WarehouseFormData } from './types';

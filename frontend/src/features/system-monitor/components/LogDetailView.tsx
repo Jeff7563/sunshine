@@ -60,7 +60,7 @@ const LogDetailView: React.FC<LogDetailViewProps> = ({ selectedLog, relatedLogs,
           {selectedLog.details?.stack ? (
             selectedLog.details.stack.split('\n').map((line: string, i: number) => (
               <div
-                key={i}
+                key={`${line.trim().substring(0, 50)}-${i}`}
                 className={`font-mono text-[11px] break-all leading-relaxed ${i === 0 ? 'text-red-400 font-semibold' : 'text-gray-400 opacity-80'
                   }`}
               >
@@ -112,9 +112,10 @@ const LogDetailView: React.FC<LogDetailViewProps> = ({ selectedLog, relatedLogs,
           {relatedLogs.slice(0, 10).map((rel: any) => {
             const isSelected = String(rel.id) === String(selectedLog.id);
             return (
-              <div
+              <button
+                type="button"
                 key={rel.id}
-                className="pl-8 relative group cursor-pointer"
+                className="w-full text-left pl-8 relative group cursor-pointer focus:outline-none bg-transparent border-none p-0"
                 onClick={() => onSelectLog?.(rel)}
               >
                 {/* Dot Indicator */}
@@ -147,7 +148,7 @@ const LogDetailView: React.FC<LogDetailViewProps> = ({ selectedLog, relatedLogs,
                     )}
                   </div>
                 </div>
-              </div>
+              </button>
             );
           })}
         </div>

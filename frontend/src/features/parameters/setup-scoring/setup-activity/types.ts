@@ -2,8 +2,8 @@ export interface ActivityFormData {
   activity_code: string;
   name: string;
   description: string;
-  start_time: string;
-  end_time: string;
+  start_date: string;
+  end_date: string;
   is_active?: boolean;
 }
 

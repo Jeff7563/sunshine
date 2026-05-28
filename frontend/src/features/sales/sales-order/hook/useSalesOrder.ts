@@ -1,3 +1,8 @@
+// Hook: useSalesOrder
+// คำอธิบาย: บริหาร state และ logic ของฟอร์มการขายสด
+// - ให้การจัดการฟิลด์, อุปกรณ์, ของขวัญ, รายการชำระเงิน และรายการทั้งหมด
+// - คืนค่า helper functions สำหรับการเพิ่ม/แก้ไข/ลบ/ปิดการขาย
+
 import { useMemo, useState } from 'react';
 import type {
   SalesAccessoryItem,
@@ -52,7 +57,7 @@ const INITIAL_FORM: SalesOrderFormData = {
   invoiceNumber: '',
   invoiceDate: '',
   taxInvoiceNo: '',
-  
+
   taxInvoiceDate: '',
   releaseDocumentNo: '',
   releaseNo: '',
@@ -152,12 +157,12 @@ const INITIAL_FORM: SalesOrderFormData = {
   grand_total: 0,
   salesperson_code: '',
 
-    // -- ????????? --
+  // -- ????????? --
   booking_code: '',
   booking_date: '',
 
-  
-  
+
+
 };
 
 // --- Helpers -------------------------------------------------------------------

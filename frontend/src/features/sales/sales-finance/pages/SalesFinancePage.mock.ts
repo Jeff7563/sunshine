@@ -1,0 +1,121 @@
+// ไฟล์นี้เก็บค่า default และ mock data ของ SalesFinancePage
+// เช่น ค่า empty form, ค่า empty accessory และตัวอย่างรายการเริ่มต้น
+import { buildItem } from './SalesFinancePage.utils';
+import type { SalesFinanceAccessoryItem, SalesFinanceFormData, SalesFinanceItem, SalesFinancePaymentItem } from '../types';
+
+export const emptyAccessory: Omit<SalesFinanceAccessoryItem, 'id'> = {
+    code: '',
+    name: '',
+    is_gift: 'N',
+    quantity: 1,
+    unit_price: 0,
+    discount: 0,
+    source: 'internal',
+};
+
+export const emptyPaymentItem = (): SalesFinancePaymentItem => ({
+    id: Date.now(),
+    paidBy: '',
+    label: '',
+    hasTax: false,
+    amount: 0,
+    discount: 0,
+});
+
+export const emptyForm = (): SalesFinanceFormData => ({
+    accessories: [],
+    branch_id: 0,
+    contractDate: new Date().toISOString().split('T')[0] ?? '',
+    bookingNo: '',
+    creditApprovalNo: '',
+    quotationNo: '',
+    saleDocumentNo: '',
+    referenceDocumentNo: '',
+    customerId: '',
+    customerCode: '',
+    prefix: '',
+    firstName: '',
+    lastName: '',
+    customerName: '',
+    financeName: '',
+    vehicleName: '',
+    insuranceProvider: '',
+    partner: '',
+    bankName: '',
+    distributorName: '',
+    salesUserName: '',
+    financeTermName: '',
+    deliveryDate: '',
+    chassisNo: '',
+    licensePlate: '',
+    productCode: '',
+    vatRate: 7,
+    saleType: 'cash',
+    vatType: 'include',
+    paymentMethod: '',
+    printAddress: '1',
+    vehiclePrice: 0,
+    balance: 0,
+    cashDiscount: 0,
+    invoiceNumber: '',
+    invoiceDate: '',
+    creditTerm: 0,
+    dueDate: '',
+    salespersonId: '',
+    salespersonCommission: 0,
+    releaseDocumentNo: '',
+    releaseDate: '',
+    externalCommission: 0,
+    giftValue: 0,
+    otherExpenses: 0,
+    debitNoteNo: '',
+    debitNoteAmount: 0,
+    salesActivity: '',
+    referrer: '',
+    remark: '',
+    prorateDocumentNo: '',
+    insurancePolicyNo: '',
+    prorateAmount: 0,
+    prorateCost: 0,
+    insuranceDocumentNo: '',
+    insuranceAmount: 0,
+    insuranceCost: 0,
+    paymentItems: [emptyPaymentItem()],
+    standardPrice: 0,
+    accessoryPrice: 0,
+    financeCommission: 0,
+    salesCommission: 0,
+    netVehiclePrice: 0,
+    downPayment: 0,
+    pratimaPolicyNo: '',
+    pratimaAmount: 0,
+    pratimaCost: 0,
+});
+
+const defaultSamplePayload: SalesFinanceFormData = {
+    ...emptyForm(),
+    saleDocumentNo: 'SF-2026-0001',
+    customerCode: 'CUST-0001',
+    customerId: 'CUST-0001',
+    firstName: 'สมชาย',
+    lastName: 'ใจดี',
+    customerName: 'สมชาย ใจดี',
+    productCode: 'MC-HONDA-W125',
+    vehiclePrice: 58500,
+    paymentItems: [
+        {
+            id: 1,
+            paidBy: 'เงินดาวน์',
+            label: 'ดาวน์หน้าร้าน',
+            hasTax: false,
+            amount: 10000,
+            discount: 0,
+        },
+    ],
+};
+
+export const initialSalesFinanceItems: SalesFinanceItem[] = [
+    buildItem(defaultSamplePayload, 1, 'pending'),
+];
+
+export type { SalesFinanceAccessoryItem, SalesFinanceFormData, SalesFinancePaymentItem };

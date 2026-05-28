@@ -6,7 +6,7 @@ import {
   TbPackage,
   TbChevronDown,
   TbMapPin,
-  TbFileSad,
+  TbGift,
 } from "react-icons/tb";
 
 interface SubMenuItem {
@@ -35,10 +35,13 @@ const parametersMenuItems: NavMenuItem[] = [
       { path: "/parameters/setup-product/style", label: "แบบสินค้า" },
       { path: "/parameters/setup-product/color", label: "สี" },
       { path: "/parameters/setup-product/size", label: "ขนาด" },
-      { path: "/parameters/setup-product/price", label: "ราคามาตรฐาน" },
       { path: "/parameters/setup-product/conditions", label: "สภาพสินค้า" },
       { path: "/parameters/setup-product/grades", label: "เกรดสินค้า" },
       { path: "/parameters/setup-product/status", label: "สถานะสินค้า" },
+      { path: "/parameters/setup-product/price", label: "ราคามาตรฐาน" },
+      { path: "/parameters/setup-product/standard-price-change", label: "การเปลี่ยนราคามาตรฐาน" },
+      { path: "/parameters/setup-product/transmission", label: "ระบบเกียร์/ออโต้" },
+      { path: "/parameters/setup-product/vehicle-source", label: "แหล่งที่มาของรถ" },
     ],
   },
   {
@@ -59,14 +62,14 @@ const parametersMenuItems: NavMenuItem[] = [
         label: "บริษัทไฟแนนซ์",
       },
 
-      // {
-      //   path: "/parameters/setup-company/vendor-companies",
-      //   label: "บริษัทเจ้าหนี้",
-      // },
       {
-        path: "/parameters/setup-company/creditor-profiles",
-        label: "ประวัติเจ้าหนี้",
+        path: "/parameters/setup-company/vendor-companies",
+        label: "บริษัทเจ้าหนี้",
       },
+      // {
+      //   path: "/parameters/setup-company/creditor-profiles",
+      //   label: "ประวัติเจ้าหนี้",
+      // },
       {
         path: "/parameters/setup-company/name-prefixes",
         label: "คำนำหน้าชื่อ",
@@ -92,7 +95,7 @@ const parametersMenuItems: NavMenuItem[] = [
       },
       {
         path: "/parameters/setup-finance/payment-items",
-        label: "รายการการชำระเงิน",
+        label: "ชำระเงินค่า",
       },
       { path: "/parameters/setup-finance/bank", label: "ธนาคาร" },
       { path: "/parameters/setup-finance/passbook", label: "สมุดบัญชีนำฝาก" },
@@ -116,18 +119,10 @@ const parametersMenuItems: NavMenuItem[] = [
       { path: "/parameters/setup-organization/warehouse", label: "คลังสินค้า" },
       { path: "/parameters/setup-organization/departments", label: "แผนก" },
       { path: "/parameters/setup-organization/employees", label: "พนักงาน" },
-      {path: "/parameters/setup-organization/company-license", label: "บริษัทลิขสิทธิ์" },
-    ],
-  },
-
-  {
-    id: "System-setup",
-    label: "Setup ทั่วไป",
-    icon: TbMapPin,
-    children: [
-      { path: "/parameters/setup-system/provinces", label: "จังหวัด" },
-      { path: "/parameters/setup-system/districts", label: "อำเภอ" },
-      { path: "/parameters/setup-system/sub-districts", label: "ตำบล" },
+      {
+        path: "/parameters/setup-organization/company-license",
+        label: "บริษัทลิขสิทธิ์",
+      },
     ],
   },
 
@@ -153,7 +148,10 @@ const parametersMenuItems: NavMenuItem[] = [
         path: "/parameters/setup-scoring/collaterals",
         label: "หลักทรัพย์และคะแนน",
       },
-      { path: "/parameters/setup-scoring/activities", label: "กิจกรรมและคะแนน" },
+      {
+        path: "/parameters/setup-scoring/activities",
+        label: "กิจกรรมและคะแนน",
+      },
       {
         path: "/parameters/setup-scoring/residential-types",
         label: "ลักษณะที่อยู่อาศัย",
@@ -171,12 +169,15 @@ const parametersMenuItems: NavMenuItem[] = [
         label: "ข้อมูลลูกค้า",
       },
       { path: "/parameters/setup-sell/nationality", label: "สัญชาติ" },
-
+      { path: "/parameters/setup-sell/careers", label: "อาชีพ" },
+      {
+        path: "/parameters/setup-sell/residential-types",
+        label: "ลักษณะที่อยู่อาศัย",
+      },
       {
         path: "/parameters/setup-sell/identification-cards",
         label: "บัตรประจำตัว",
       },
-
       { path: "/parameters/setup-sell/campaigns", label: "แคมเปญ" },
       { path: "/parameters/setup-sell/contract-statuses", label: "สถานะสัญญา" },
       { path: "/parameters/setup-sell/collection-zones", label: "โซนตามหนี้" },
@@ -192,10 +193,18 @@ const parametersMenuItems: NavMenuItem[] = [
         path: "/parameters/setup-sell/setup-document-attachments",
         label: "เอกสารแนบ",
       },
-      {
-        path: "/parameters/setup-sell/deposit-types",
-        label: "ประเภทเงินมัดจำ",
-      },
+      { path: "/parameters/setup-sell/setup-commission", label: "ค่าคอมมิชชัน" },
+      { path: "/parameters/setup-sell/setup-down-payment", label: "เงินดาวน์" },
+      { path: "/parameters/setup-sell/setup-sales-types", label: "ประเภทการขาย" },
+    ],
+  },
+ {
+    id: "system-setup",
+    label: "Setup ระบบ",
+    icon: TbPackage,
+    children: [
+      { path: "/parameters/setup-system/setup-unit", label: "หน่วยนับ" },
+      {path: "/parameters/setup-system/setup-vat", label: "ภาษีมูลค่าเพิ่ม (VAT)"},
     ],
   },
   {
@@ -205,10 +214,14 @@ const parametersMenuItems: NavMenuItem[] = [
     path: "/parameters/setup-number",
   },
   {
-    id: "rejection-reason-setup",
-    label: "Setup เหตุผลการปฏิเสธ",
-    icon: TbFileSad,
-    path: "/parameters/setup-rejection-reasons",
+    id: "gift-setup",
+    label: "Setup ของแถม",
+    icon: TbGift,
+    children: [
+      { path: "/parameters/setup-gift/gift-stock", label: "สต็อกของแถม" },
+      { path: "/parameters/setup-gift/product-master-list", label: "แฟ้มสินค้าหลัก" },
+      { path: "/parameters/setup-gift/branch-product-master", label: "แฟ้มสินค้าเฉพาะสาขาที่ระบุ" },
+    ],
   },
 ];
 
@@ -218,24 +231,6 @@ const TabNavigation = () => {
   const menuRefs = useRef<Record<string, HTMLLIElement | null>>({});
   const dropdownRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-
-  const getActivePageInfo = () => {
-    for (const item of parametersMenuItems) {
-      if (item.children) {
-        const activeChild = item.children.find(
-          (child) => location.pathname === child.path
-        );
-        if (activeChild) {
-          return { label: activeChild.label, icon: item.icon };
-        }
-      } else if (location.pathname === item.path) {
-        return { label: item.label, icon: item.icon };
-      }
-    }
-    return null;
-  };
-
-  const activePageInfo = getActivePageInfo();
 
   const isMenuActive = (item: NavMenuItem) => {
     if (item.path) return location.pathname === item.path;
@@ -271,19 +266,6 @@ const TabNavigation = () => {
 
   return (
     <div className="space-y-6">
-      {/* Page Header */}
-      {activePageInfo && (
-        <div className="flex items-center gap-3 pb-1 border-b border-gray-100">
-          <div className="p-2 bg-orange-50 rounded-xl">
-            {activePageInfo.icon && <activePageInfo.icon className="w-5 h-5 text-orangeUKH" />}
-          </div>
-          <div>
-            <h2 className="text-lg font-bold text-gray-800">{activePageInfo.label}</h2>
-            <p className="text-xs text-gray-400">จัดการข้อมูล{activePageInfo.label}</p>
-          </div>
-        </div>
-      )}
-
       {/* Parameters Top Navigation Bar */}
       <nav className="bg-white rounded-2xl shadow-sm border border-gray-100 relative z-[40]">
         <div className="flex items-center">

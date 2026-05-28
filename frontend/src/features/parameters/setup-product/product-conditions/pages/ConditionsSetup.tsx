@@ -1,122 +1,204 @@
-import { FaShieldHalved } from 'react-icons/fa6';
-import { useEffect } from 'react';
-import FormInput from '@/features/parameters/shared/components/FormInput';
-import FormSection from '@/features/parameters/shared/components/FormSection';
-import IsActive from '../../../shared/components/IsActive';
-import SearchFilter from '../../../shared/components/SearchFilter';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
-import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
-import SetupPageHeader from '../../shared/components/SetupPageHeader';
-import SetupAddButton from '../../shared/components/SetupAddButton';
-import SetupFormActions from '../../shared/components/SetupFormActions';
-import ActionButtons from '../../../shared/components/ActionButtons';
-import { usePdProductCondition } from '@/regionAPI/pd';
-import type { ConditionItem, ConditionFormData } from '../types';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import { FaShieldHalved } from "react-icons/fa6";
+import { useState, useMemo } from "react";
+import FormInput from "@/features/parameters/shared/components/FormInput";
+import FormSection from "@/features/parameters/shared/components/FormSection";
+import IsActive from "../../../shared/components/IsActive";
+import SearchFilter from "../../../shared/components/SearchFilter";
+import { DashboardMainTable } from '@/components';
+import SetupPageHeader from "../../shared/components/SetupPageHeader";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
+import SetupFormActions from "../../shared/components/SetupFormActions";
+import ActionButtons from "../../../shared/components/ActionButtons";
+import type { ColumnDefinition  } from '@/components';
+import { usePdProductCondition } from "@/regionAPI/pd/pd_product_condition/hook";
+import type { PdProductConditionUpsertPayload } from "@/regionAPI/pd/pd_product_condition/types";
+import { Alert } from "../../../../../utils/sweetalert";
+import { usePagination } from "../../../../../shared";
+
+// Local UI types (mapped from regionAPI)
+interface ConditionItem {
+  id: number;
+  cond_id: number;
+  cond_name: string;
+  isActive?: boolean;
+  is_active?: boolean;
+}
+
+interface ConditionFormData {
+  cond_name: string;
+  is_active: boolean;
+}
 
 const INITIAL_CONDITION_FORM: ConditionFormData = {
-  cond_name: '',
+  cond_name: "",
   is_active: true,
 };
 
+// Map backend response -> UI format
+const mapToConditionItem = (item: { id: number; name: string; is_active?: boolean }): ConditionItem => ({
+  id: item.id,
+  cond_id: item.id,
+  cond_name: item.name,
+  is_active: item.is_active,
+  isActive: item.is_active,
+});
+
+// Map UI form -> backend payload
+const mapToApiPayload = (form: ConditionFormData): PdProductConditionUpsertPayload => ({
+  name: form.cond_name,
+  is_active: form.is_active,
+});
+
 const ConditionsSetup = () => {
-  const {
-    editingId, showForm, setShowForm,
-    searchTerm, setSearchTerm,
-    formData, updateField,
-    setItems,
-    pagination,
-    handleSubmit, handleEdit, handleDelete, resetForm,
-  } = useSetupCrud<ConditionItem, ConditionFormData>({
-    initialData: [],
-    initialForm: INITIAL_CONDITION_FORM,
-    searchFields: ['cond_id', 'cond_name'],
-    toFormData: (item) => ({
-      cond_name: item.cond_name,
-      is_active: item.is_active ?? item.isActive !== false,
-    }),
-    toItem: (form, id) => ({ id, cond_id: id, cond_name: form.cond_name, isActive: form.is_active, is_active: form.is_active }),
-    validate: (form) => (!form.cond_name ? '??????????????????????' : null),
-    idField: 'cond_id',
-    deleteConfirmText: '???????????????????????????????????',
-    entityLabel: '?????????',
+  const { data: apiData, createCondition, updateCondition, deleteCondition } = usePdProductCondition();
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [formData, setFormData] = useState<ConditionFormData>(INITIAL_CONDITION_FORM);
+
+  const items = useMemo(() => apiData.map(mapToConditionItem), [apiData]);
+
+  const searchFields: (keyof ConditionItem)[] = ["cond_id", "cond_name"];
+
+  const filteredItems = useMemo(() => {
+    if (!searchTerm) return items;
+    const term = searchTerm.toLowerCase();
+    return items.filter((item: ConditionItem) =>
+      searchFields.some((field) => {
+        const value = item[field];
+        return typeof value === "string" && value.toLowerCase().includes(term);
+      })
+    );
+  }, [items, searchTerm, searchFields]);
+
+  const pagination = usePagination({
+    items: filteredItems,
+    pageSize: 10,
+    resetDeps: [searchTerm],
   });
 
-  const { data: conditionRows } = usePdProductCondition();
+  const updateField = <K extends keyof ConditionFormData>(key: K, value: ConditionFormData[K]) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
+  };
 
-  useEffect(() => {
-    setItems(
-      conditionRows.map((row) => ({
-        id: row.id,
-        cond_id: row.id,
-        cond_name: row.name,
-        is_active: true,
-      }))
-    );
-  }, [conditionRows, setItems]);
+  const resetForm = () => {
+    setFormData(INITIAL_CONDITION_FORM);
+    setEditingId(null);
+    setShowForm(false);
+  };
+
+  const handleEdit = (item: ConditionItem) => {
+    setEditingId(item.id);
+    setFormData({
+      cond_name: item.cond_name,
+      is_active: item.is_active ?? item.isActive !== false,
+    });
+    setShowForm(true);
+    document.getElementById("form-section")?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleSubmit = async () => {
+    if (!formData.cond_name) {
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อสภาพพาหนะ");
+      return;
+    }
+
+    try {
+      const payload = mapToApiPayload(formData);
+      if (editingId !== null) {
+        await updateCondition(editingId, payload);
+        Alert.success("อัพเดตสำเร็จ", "สภาพถูกอัพเดตเรียบร้อยแล้ว");
+      } else {
+        await createCondition(payload);
+        Alert.success("บันทึกสำเร็จ", "สภาพถูกบันทึกเรียบร้อยแล้ว");
+      }
+      resetForm();
+    } catch (err) {
+      Alert.error("เกิดข้อผิดพลาด", editingId !== null ? "ไม่สามารถอัพเดตสภาพได้" : "ไม่สามารถบันทึกสภาพได้");
+    }
+  };
+
+  const handleDelete = (id: number) => {
+    Alert.confirmDelete("คุณแน่ใจหรือไม่ที่จะลบสภาพพาหนะนี้?", "ยืนยันการลบ").then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          await deleteCondition(id);
+          Alert.success("ลบสำเร็จ", "สภาพถูกลบเรียบร้อยแล้ว");
+        } catch (error) {
+          Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถลบสภาพได้");
+        }
+      }
+    });
+  };
 
   const columns: ColumnDefinition<ConditionItem>[] = [
     {
-      header: 'Cond ID',
-      key: 'cond_id',
-      width: '30%',
+      header: "Cond ID",
+      key: "cond_id",
+      width: "30%",
     },
     {
-      header: '?????????????',
-      key: 'cond_name',
+      header: "ชื่อสภาพพาหนะ",
+      key: "cond_name",
     },
     {
-      header: '?????',
-      align: 'center',
-      width: '150px',
+      header: "สถานะ",
+      align: "center",
+      width: "10%",
       render: (item) => (
-        <span className={item.is_active ?? item.isActive !== false ? 'text-green-600' : 'text-red-600'}>
-          {item.is_active ?? item.isActive !== false ? '????' : '???'}
+        <span
+          className={
+            item.isActive !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.isActive !== false ? "เปิด" : "ปิด"}
         </span>
       ),
     },
     {
-      header: '??????',
-      align: 'center',
-      width: '120px',
+      header: "จัดการ",
+      align: "center",
+      width: "120px",
       render: (item) => (
-        <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.cond_id)} />
+        <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.id)} />
       ),
     },
   ];
 
   return (
     <div className="space-y-6">
-      <SetupPageHeader title="?????????" subtitle="?????????????????????????????????" icon={FaShieldHalved} />
+      <SetupPageHeader title="สภาพพาหนะ" subtitle="จัดการข้อมูลสภาพพาหนะที่ใช้ในระบบ" icon={FaShieldHalved} />
 
       {(showForm || editingId !== null) && (
-        <FormSection id="form-section" title={editingId !== null ? '???????????' : '????????????????????'}>
+        <FormSection id="form-section" title={editingId !== null ? "แก้ไขสภาพพาหนะ" : "เพิ่มสภาพพาหนะใหม่"}>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
-              label="?????????????" placeholder="???? ?????????" required
+              label="ชื่อสภาพพาหนะ"
+              placeholder="เช่น สภาพดี"
+              required
               value={formData.cond_name}
-              onChange={(v) => updateField('cond_name', v as string)}
+              onChange={(v) => updateField("cond_name", v as string)}
             />
           </div>
           <div className="mt-4">
-            <IsActive value={formData.is_active} onChange={(v) => updateField('is_active', v)} />
+            <IsActive value={formData.is_active} onChange={(v) => updateField("is_active", v)} />
           </div>
           <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit} />
         </FormSection>
       )}
 
       <DashboardMainTable<ConditionItem>
-        title="?????????????????????????"
-        subtitle="?????????"
+        title="รายการสภาพพาหนะ"
+        subtitle="สภาพพาหนะทั้งหมด"
         icon={FaShieldHalved}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage={searchTerm ? '???????????????????' : '???????????'}
+        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
         headerActions={
-          <>
-            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="????? Cond ID, ?????????????..." />
+          <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหา Cond ID, ชื่อสภาพพาหนะ..." />
             {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
-          </>
+          </div>
         }
         pagination={{
           currentPage: pagination.currentPage,

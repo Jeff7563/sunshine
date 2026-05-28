@@ -1,6 +1,10 @@
+// Hook: useCustomer
+// คำอธิบาย: จัดการข้อมูลลูกค้า (mocked)
+// - ให้รายการลูกค้า, ตัวกรองค้นหา และฟังก์ชัน CRUD ที่ใช้บนหน้า Customer
+
 import { useState, useMemo } from 'react';
 import type { CustomerFormData, CustomerItem } from '../type';
-
+import { MOCK_CUSTOMERS as UI_CUSTOMERS } from '@/mocks/partners';
 
 // --- Hook ----------------------------------------------------------------------
 
@@ -19,7 +23,7 @@ export const useCustomer = () => {
         item.id_card_no?.toLowerCase().includes(lower) ||
         item.phone?.toLowerCase().includes(lower) ||
         item.customer_code?.toLowerCase().includes(lower);
-      
+
       return matchSearch;
     });
   }, [items, searchTerm]);
@@ -66,15 +70,15 @@ export const useCustomer = () => {
     );
   };
 
-  return { 
-    items, 
-    filteredItems, 
-    searchTerm, 
-    setSearchTerm, 
-    loading, 
-    error, 
-    addItem, 
-    updateItem, 
-    deleteItem 
+  return {
+    items,
+    filteredItems,
+    searchTerm,
+    setSearchTerm,
+    loading,
+    error,
+    addItem,
+    updateItem,
+    deleteItem
   };
 };

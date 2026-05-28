@@ -6,6 +6,7 @@ export interface ResidentialTypeFormData {
 }
 
 export interface ResidentialTypeResult {
+	id?: number | string;
 	residential_type_code: string;
 	residential_type_description: string;
 	score: number;

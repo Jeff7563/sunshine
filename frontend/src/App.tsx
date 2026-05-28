@@ -1,5 +1,5 @@
 // Main Application Entry Point
-// Main App Component
+// Main App Componenttt
 
 import { BrowserRouter as Router } from 'react-router-dom';
 import { Toaster } from 'sonner';
@@ -21,4 +21,3 @@ function App() {
 }
 
 export default App;
-// edit from antigravity

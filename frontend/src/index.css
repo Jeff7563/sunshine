@@ -1,12 +1,34 @@
-﻿@tailwind base;
+@tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 body {
-  font-family: 'Kanit', sans-serif;
+	font-family: 'Kanit', sans-serif;
 }
 
-/* Scrollbar Hide Utility */
+/* ─── Typography Utility Classes ─────────────────────────────────────────────
+ * ใช้งาน: <h1 className="ui-title">ชื่อหน้า</h1>
+ *          <h2 className="ui-section">หัวหมวด</h2>
+ *          <p className="ui-body">ข้อความทั่วไป</p>
+ */
+@layer components {
+  /* หัวข้อใหญ่หลัก — ชื่อหน้า / Dashboard / Feature name */
+  .ui-title {
+    @apply text-2xl font-bold text-gray-900 leading-tight tracking-tight;
+  }
+
+  /* หัวข้อรองลงมา — หัวหมวด / Section / หัว Card ใหญ่ */
+  .ui-section {
+    @apply text-xl font-semibold text-gray-800 leading-snug;
+  }
+
+  /* ข้อความทั่วไป — Label / Card / ปุ่ม / cell ตาราง */
+  .ui-body {
+    @apply text-base font-semibold text-gray-700;
+  }
+}
+
+/* ─── Scrollbar Hide Utility ─────────────────────────────────────────────────*/
 @layer utilities {
   .scrollbar-hide::-webkit-scrollbar {
     display: none;
@@ -16,12 +38,14 @@ body {
     scrollbar-width: none;
   }
 }
+
 .no-scrollbar {
-	-ms-overflow-style: none;
-	scrollbar-width: none;
+  -ms-overflow-style: none;
+  scrollbar-width: none;
 }
 
 .no-scrollbar::-webkit-scrollbar {
-	display: none;
+  display: none;
 }
+
 

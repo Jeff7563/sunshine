@@ -1,5 +1,6 @@
 import { useState, useMemo } from 'react';
 import type { SalesBookingFormData, SalesBookingItem } from '../../types';
+import { MOCK_SALES_BOOKINGS as UI_ITEMS } from '@/features/sales/mocks';
 
 // --- ui seed data ------------------------------------------------------------
 
@@ -35,7 +36,7 @@ export const useSalesBooking = () => {
         item.salesperson_code?.toLowerCase().includes(lower) ||
         item.vehicle?.chassis_no?.toLowerCase().includes(lower) ||
         item.sale_code?.toLowerCase().includes(lower);
-      
+
       return matchSearch;
     });
   }, [items, searchTerm]);
@@ -79,14 +80,14 @@ export const useSalesBooking = () => {
     );
   };
 
-  return { 
-    items, 
-    filteredItems, 
-    searchTerm, 
-    setSearchTerm, 
-    addItem, 
-    updateItem, 
-    deleteItem, 
-    completeItem 
+  return {
+    items,
+    filteredItems,
+    searchTerm,
+    setSearchTerm,
+    addItem,
+    updateItem,
+    deleteItem,
+    completeItem
   };
-};
+};

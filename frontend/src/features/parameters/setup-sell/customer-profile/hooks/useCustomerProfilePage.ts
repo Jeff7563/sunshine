@@ -9,6 +9,7 @@ import type {
   CustomerProfileTab,
   PersonSearchFields,
 } from "../types";
+import { CUSTOMER_LOOKUP_DATA } from "../mocks/lookupData";
 import { mapCustomerLookupToForm } from "../utils/customerLookupMapper";
 import { calculateAgeFromBirthday } from "../utils/customerProfileUtils";
 
@@ -145,9 +146,8 @@ export const useCustomerProfilePage = () => {
     customerProfileApi.getInitialForm(),
   );
   const [profileId, setProfileId] = useState<number | null>(null);
-  const [loading, setLoading] = useState(false);
   const [saving, setSaving] = useState(false);
-  const [error, setError] = useState<string | null>(null);
+  const [, setError] = useState<string | null>(null);
 
   // Person tab: independent state
   const [personSearch, setPersonSearch] = useState<PersonSearchFields>(

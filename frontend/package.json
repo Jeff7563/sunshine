@@ -29,6 +29,7 @@
     "use-image": "^1.1.1",
     "usehooks-ts": "^3.1.1",
     "xlsx": "^0.18.5",
+    "zod": "^4.4.3",
     "zustand": "^5.0.8"
   },
   "devDependencies": {

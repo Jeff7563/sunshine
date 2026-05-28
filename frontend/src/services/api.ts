@@ -1,24 +1,6 @@
 import axios from 'axios';
-
-const AUTH_TOKEN_KEY = 'uiukh_auth_token';
-
-const getStoredToken = (): string | null => {
-  if (typeof window === 'undefined') {
-    return null;
-  }
-
-  const sessionToken = window.sessionStorage.getItem(AUTH_TOKEN_KEY);
-  if (sessionToken && sessionToken.trim().length > 0) {
-    return sessionToken;
-  }
-
-  const legacyToken = window.localStorage.getItem(AUTH_TOKEN_KEY);
-  if (legacyToken && legacyToken.trim().length > 0) {
-    return legacyToken;
-  }
-
-  return null;
-};
+import { getStoredToken } from '@/regionAPI/shared/authSession';
+import { logger } from '../utils/logger';
 
 // ฟังก์ชันดึง URL ของ Backend จาก Environment Variables
 const getBackendURL = (): string => {
@@ -65,20 +47,34 @@ api.interceptors.response.use(
     return response;
   },
   (error) => {
-    if (error.response && error.response.status === 401 && typeof window !== 'undefined') {
-      window.sessionStorage.removeItem(AUTH_TOKEN_KEY);
-      window.localStorage.removeItem(AUTH_TOKEN_KEY);
-      window.dispatchEvent(new Event('auth:clear'));
+    // ปิด redirect ชั่วคราวเพื่อให้เทสหน้าจอได้แม้ไม่มี Token หรือ API ตอบ 401
+    if (error.response && error.response.status === 401) {
+      console.warn('401 Unauthorized detected, but redirect is disabled for testing.');
+      // TODO: เปิด redirect กลับมาเมื่อ backend พร้อม
+      // clearStoredAuth();
+      // if (!window.location.pathname.includes('/login')) {
+      //   window.location.href = '/login';
+      // }
     }
-    
-    // ดึง Error Message จาก Backend ถ้ามี (รองรับทั้ง { error } และ { message })
+
     const message =
       error.response?.data?.error ||
       error.response?.data?.message ||
       error.response?.data?.data?.message ||
       error.message ||
       'Something went wrong';
-    return Promise.reject(new Error(message));
+
+    const normalizedError = new Error(message) as Error & {
+      status?: number;
+      response?: unknown;
+    };
+    normalizedError.status = error.response?.status;
+    normalizedError.response = error.response;
+
+    // บันทึกลง System Log อัตโนมัติ
+    logger.log(normalizedError);
+
+    return Promise.reject(normalizedError);
   }
 );
 

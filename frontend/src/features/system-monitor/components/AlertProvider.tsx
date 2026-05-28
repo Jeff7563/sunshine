@@ -1,4 +1,4 @@
-import React, { createContext, useContext, useState, useEffect, useCallback } from 'react';
+import React, { createContext, useContext, useState, useEffect, useCallback, useMemo } from 'react';
 import { SystemLog } from '../../../utils/logger';
 
 interface Alert {
@@ -57,12 +57,14 @@ export const AlertProvider: React.FC<{ children: React.ReactNode }> = ({ childre
       addAlert(log);
     };
 
-    window.addEventListener('system-log-updated', handleNewLog);
-    return () => window.removeEventListener('system-log-updated', handleNewLog);
+    globalThis.addEventListener('system-log-updated', handleNewLog);
+    return () => globalThis.removeEventListener('system-log-updated', handleNewLog);
   }, [addAlert]);
 
+  const value = useMemo(() => ({ alerts, removeAlert, hasCriticalError, clearCriticalState }), [alerts, removeAlert, hasCriticalError, clearCriticalState]);
+
   return (
-    <AlertContext.Provider value={{ alerts, removeAlert, hasCriticalError, clearCriticalState }}>
+    <AlertContext.Provider value={value}>
       {children}
     </AlertContext.Provider>
   );

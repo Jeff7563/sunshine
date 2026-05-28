@@ -1,24 +1,27 @@
-import { TbBuildingWarehouse } from 'react-icons/tb';
-import { FaWarehouse } from 'react-icons/fa6';
+import { TbBuildingWarehouse } from "react-icons/tb";
+import { FaWarehouse } from "react-icons/fa6";
 
-import FormInput from '../../../shared/components/FormInput';
-import FormSection from '../../../shared/components/FormSection';
-import SearchFilter from '../../../shared/components/SearchFilter';
-import SetupPageHeader from '../../../shared/components/SetupPageHeader';
-import IsActive from '../../../shared/components/IsActive';
-import DashboardMainTable from '@/components/DashboardMainTable';
-import LookupInput from '@/components/LookupInput';
-import type { ColumnDefinition } from '@/components/DashboardMainTable';
+import FormInput from "../../../shared/components/FormInput";
+import FormSection from "../../../shared/components/FormSection";
+import SearchFilter from "../../../shared/components/SearchFilter";
+import SetupPageHeader from "../../../shared/components/SetupPageHeader";
+import IsActive from "../../../shared/components/IsActive";
+import { DashboardMainTable } from '@/components';
+import { LookupInput } from '@/components';
+import type { ColumnDefinition  } from '@/components';
 
-import { useSetupCrud } from '@/features/parameters/setup-product/shared/hooks/useSetupCrud';
-import SetupAddButton from '@/features/parameters/setup-product/shared/components/SetupAddButton';
-import SetupFormActions from '@/features/parameters/setup-product/shared/components/SetupFormActions';
-import ActionButtons from '@/features/parameters/shared/components/ActionButtons';
+import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
+import SetupFormActions from "@/features/parameters/setup-product/shared/components/SetupFormActions";
+import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
-import type { WarehouseItem, WarehouseFormData } from '../types';
-import type { BranchItem } from '@/features/parameters/setup-organization/branch/types';
-
-
+import type { WarehouseItem, WarehouseFormData } from "../types";
+import type { BranchItem } from "@/features/parameters/setup-organization/branch/types";
+import {
+  MOCK_WAREHOUSES,
+  MOCK_BRANCHES,
+  INITIAL_WAREHOUSE_FORM,
+} from "@/mocks";
 
 const WarehouseSetup = () => {
   const {
@@ -35,16 +38,16 @@ const WarehouseSetup = () => {
     handleDelete,
     resetForm,
   } = useSetupCrud<WarehouseItem, WarehouseFormData>({
-    initialData: UI_WAREHOUSES as any,
+    initialData: MOCK_WAREHOUSES as any,
     initialForm: INITIAL_WAREHOUSE_FORM as any,
-    idField: 'id',
-    searchFields: ['warehouse_code', 'warehouse_name', 'branch_name'],
+    idField: "id",
+    searchFields: ["warehouse_code", "warehouse_name", "branch_name"],
     toFormData: (item: WarehouseItem) => ({
       branch_id: item.branch_id,
       warehouse_code: item.warehouse_code,
       warehouse_name: item.warehouse_name,
-      warehouse_type: item.warehouse_type || 'available_for_sale',
-      remarks: item.remarks ?? '',
+      warehouse_type: item.warehouse_type || "available_for_sale",
+      remarks: item.remarks ?? "",
       is_active: item.is_active ?? true,
     }),
     toItem: (form: WarehouseFormData, id: number) => ({
@@ -54,48 +57,63 @@ const WarehouseSetup = () => {
       warehouse_name: form.warehouse_name,
       warehouse_type: form.warehouse_type,
       is_active: form.is_active ?? true,
-      branch_name: UI_BRANCHES.find((b: BranchItem) => b.branch_id === Number(form.branch_id))?.branch_name || '???????????',
+      branch_name:
+        MOCK_BRANCHES.find(
+          (b: BranchItem) => b.branch_id === Number(form.branch_id),
+        )?.branch_name || "ไม่ทราบสาขา",
     }),
-    validate: (form: WarehouseFormData) => (!form.branch_id || !form.warehouse_code ? '?????????????????????????????' : null),
-    deleteConfirmText: '????????????????????????????????????',
-    entityLabel: '??????????',
+    validate: (form: WarehouseFormData) =>
+      !form.branch_id || !form.warehouse_code
+        ? "กรุณาเลือกสาขาและระบุรหัสคลัง"
+        : null,
+    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบคลังสินค้านี้?",
+    entityLabel: "คลังสินค้า",
   });
 
   const columns: ColumnDefinition<WarehouseItem>[] = [
     {
-      header: '????????',
-      key: 'warehouse_code',
-      width: '15%',
+      header: "รหัสคลัง",
+      key: "warehouse_code",
+      width: "15%",
     },
     {
-      header: '??????????????',
-      key: 'warehouse_name',
-      width: '25%',
+      header: "ชื่อคลังสินค้า",
+      key: "warehouse_name",
+      width: "25%",
     },
     {
-      header: '?????????????',
-      key: 'branch_name',
-      width: '25%',
-      render: (item: WarehouseItem) => item.branch_name || '-',
+      header: "สาขาที่สังกัด",
+      key: "branch_name",
+      width: "25%",
+      render: (item: WarehouseItem) => item.branch_name || "-",
     },
     {
-      header: '??????????',
-      key: 'warehouse_type',
-      width: '15%',
-      render: (item: WarehouseItem) => (item.warehouse_type === 'available_for_sale' ? '????????' : '???????????????'),
+      header: "ประเภทคลัง",
+      key: "warehouse_type",
+      width: "15%",
+      render: (item: WarehouseItem) =>
+        item.warehouse_type === "available_for_sale"
+          ? "พร้อมขาย"
+          : "จัดเก็บเท่านั้น",
     },
     {
-      header: '?????',
-      align: 'center',
-      width: '120px',
+      header: "สถานะ",
+      align: "center",
+      width: "120px",
       render: (item: WarehouseItem) => (
-        <IsActive value={!!item.is_active} onChange={() => {}} />
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.is_active !== false ? "เปิด" : "ปิด"}
+        </span>
       ),
     },
     {
-      header: '??????',
-      align: 'center',
-      width: '120px',
+      header: "จัดการ",
+      align: "center",
+      width: "120px",
       render: (item: WarehouseItem) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
@@ -106,70 +124,86 @@ const WarehouseSetup = () => {
   ];
 
   const getBranchDisplay = (branchId: number | string) => {
-    const branch = UI_BRANCHES.find((b: BranchItem) => b.branch_id === Number(branchId));
-    return branch ? `${branch.branch_code} - ${branch.branch_name}` : '';
+    const branch = MOCK_BRANCHES.find(
+      (b: BranchItem) => b.branch_id === Number(branchId),
+    );
+    return branch ? `${branch.branch_code} - ${branch.branch_name}` : "";
   };
 
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="????????????????"
-        subtitle="???????????????????????????????????????????"
+        title="ตั้งค่าคลังสินค้า"
+        subtitle="จัดการและตั้งค่าข้อมูลคลังสินค้าของคุณ"
         icon={FaWarehouse}
       />
 
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
-          title={editingId !== null ? '?????????????????????' : '???????????????????'}
+          title={
+            editingId !== null ? "แก้ไขข้อมูลคลังสินค้า" : "เพิ่มคลังสินค้าใหม่"
+          }
           icon={TbBuildingWarehouse}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <LookupInput
-              label="????"
-              placeholder="?????????..."
+              label="สาขา"
+              placeholder="เลือกสาขา..."
               required
               value={String(formData.branch_id)}
               displayValue={getBranchDisplay(formData.branch_id)}
-              onSelect={(item: any) => updateField('branch_id', item.branch_id)}
+              onSelect={(item: any) => updateField("branch_id", item.branch_id)}
               onChange={() => {}}
-              lookupTitle="?????????"
+              lookupTitle="สาขา"
               lookupColumns={[
-                { key: 'branch_code', label: '????????', width: '30%' },
-                { key: 'branch_name', label: '????????', width: '70%' }
+                { key: "branch_code", label: "รหัสสาขา", width: "30%" },
+                { key: "branch_name", label: "ชื่อสาขา", width: "70%" },
               ]}
-              lookupData={UI_BRANCHES as any}
+              lookupData={MOCK_BRANCHES as any}
             />
             <FormInput
-              label="????????"
-              placeholder="???? W01"
+              label="รหัสคลัง"
+              placeholder="เช่น W01"
               required
               value={formData.warehouse_code}
-              onChange={(v: string | number | boolean) => updateField('warehouse_code', v as string)}
+              onChange={(v: string | number | boolean) =>
+                updateField("warehouse_code", v as string)
+              }
             />
             <FormInput
-              label="??????????????"
-              placeholder="???? ???????????????"
+              label="ชื่อคลังสินค้า"
+              placeholder="เช่น คลัง 1"
               required
               value={formData.warehouse_name}
-              onChange={(v: string | number | boolean) => updateField('warehouse_name', v as string)}
+              onChange={(v: string | number | boolean) =>
+                updateField("warehouse_name", v as string)
+              }
             />
-             <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium text-gray-700">??????????</label>
+            <div className="flex flex-col gap-2">
+              <label className="text-sm font-medium text-gray-700">
+                ประเภทคลัง
+              </label>
               <select
                 className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:ring-2 focus:ring-orangeUKH transition-all"
                 value={formData.warehouse_type}
-                onChange={(e) => updateField('warehouse_type', e.target.value as any)}
+                onChange={(e) =>
+                  updateField("warehouse_type", e.target.value as any)
+                }
               >
-                <option value="available_for_sale">???????? (Available for Sale)</option>
-                <option value="storage_only">??????????????? (Storage Only)</option>
+                <option value="available_for_sale">
+                  พร้อมขาย (Available for Sale)
+                </option>
+                <option value="storage_only">
+                  จัดเก็บเท่านั้น (Storage Only)
+                </option>
               </select>
             </div>
           </div>
           <div className="mt-4">
             <IsActive
               value={!!formData.is_active}
-              onChange={(v: boolean) => updateField('is_active', v)}
+              onChange={(v: boolean) => updateField("is_active", v)}
             />
           </div>
           <SetupFormActions
@@ -181,20 +215,22 @@ const WarehouseSetup = () => {
       )}
 
       <DashboardMainTable<WarehouseItem>
-        title="????????????????"
-        subtitle="???????????????????????"
+        title="รายการคลังสินค้า"
+        subtitle="ข้อมูลคลังสินค้าทั้งหมด"
         icon={FaWarehouse}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage={searchTerm ? '???????????????????' : '???????????'}
+        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
         headerActions={
           <>
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
-              placeholder="?????????, ????????, ????..."
+              placeholder="ค้นหาด้วยรหัส, ชื่อ, สาขา..."
             />
-            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && (
+              <SetupAddButton onClick={() => setShowForm(true)} />
+            )}
           </>
         }
         pagination={{

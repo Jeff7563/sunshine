@@ -2,9 +2,13 @@
  * คอมโพเนนต์หน้าต่างสอบถามข้อมูล (Inquiry Modal)
  * ทำหน้าที่แสดงหน้าต่างสำหรับค้นหาประวัติการขายหรือใบเสร็จรับเงิน
  */
+// Updated imports for InquiryModal
 import React from 'react';
 import { TbX, TbSearch, TbFolder } from 'react-icons/tb';
 import { InquiryRecord } from '../types';
+import { BodyText } from '@/features/premiums/components';
+
+
 
 interface InquiryModalProps {
     isOpen: boolean;
@@ -41,7 +45,7 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                         </div>
                         <div>
                             <h3 className="text-lg font-bold text-white tracking-tight">สอบถามรายการขาย / ใบเสร็จ</h3>
-                            <p className="text-[11px] text-slate-400 mt-0.5">กรอกเงื่อนไข ค้นหา แล้วเลือกข้อมูลที่ต้องการ</p>
+                            <BodyText className="text-[11px] text-slate-400 mt-0.5">กรอกเงื่อนไข ค้นหา แล้วเลือกข้อมูลที่ต้องการ</BodyText>
                         </div>
                     </div>
                     <button onClick={onClose} className="text-slate-400 hover:text-white transition-colors p-1">
@@ -104,7 +108,7 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                                         <td className={`px-6 py-5 font-bold ${searchType === 'docNo' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-800'}`}>{r.docNo}</td>
                                         <td className={`px-6 py-5 font-medium ${searchType === 'date' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-500'}`}>{r.date}</td>
                                         <td className={`px-6 py-5 font-bold ${searchType === 'customer' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-800'}`}>{r.customer}</td>
-                                        <td className="px-6 py-5 text-right font-black text-slate-900">฿{r.total.toLocaleString()}</td>
+                                        <td className="px-6 py-5 text-right font-black text-slate-900">฿{r.amount.toLocaleString()}</td>
                                     </tr>
                                 ))}
                             </tbody>

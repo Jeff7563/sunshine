@@ -1,4 +1,4 @@
-﻿import api from '@/regionAPI/http';
+import api from '../../../../../services/api';
 import type { CreditorProfile, CreditorProfileFormData } from '../types';
 
 interface ApiResponse<T> {
@@ -82,4 +82,3 @@ export const creditorProfileApi = {
     await api.delete(`/og-creditor-profile/${id}`);
   },
 };
-

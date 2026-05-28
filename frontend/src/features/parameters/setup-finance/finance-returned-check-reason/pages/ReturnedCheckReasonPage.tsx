@@ -1,22 +1,25 @@
 import { useEffect, useMemo, useState, useRef } from "react";
-import { TbEdit, TbTrash, TbPlus, TbX } from "react-icons/tb";
+import { TbX } from "react-icons/tb";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaReceipt } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
-import LookupInput from "../../../../../components/LookupInput";
-import type { LookupColumn } from "../../../../../components/LookupModal";
+import { LookupInput } from '@/components';
+import type { LookupColumn  } from '@/components';
 
 import FormInput from "../../../shared/components/FormInput";
 import IsActive from "../../../shared/components/IsActive";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
-import DashboardMainTable from "../../../../../components/DashboardMainTable";
+import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
 import type {
   ReturnedCheckReasonFormData,
   ReturnedCheckReason,
 } from "../types";
-import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import type { ColumnDefinition  } from '@/components';
+import { MOCK_RETURNED_CHECK_REASONS as RETURNED_CHECK_REASON_MOCKS } from "@/mocks";
+import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 const RETURNED_CHECK_REASON_LOOKUP_DATA: any[] = [];
 
 const defaultFormData: ReturnedCheckReasonFormData = {
@@ -76,10 +79,10 @@ const ReturnedCheckReasonPage = () => {
   const fetchItems = async () => {
     setLoading(true);
     try {
-      // Use ui data
-      const mappedData = RETURNED_CHECK_REASON_MOCKS.map((item) => ({
+      // Use mock data and map id to returned_check_reason_id
+      const mappedData = RETURNED_CHECK_REASON_MOCKS.map((item: any) => ({
         ...item,
-        id: item.returned_check_reason_id,
+        returned_check_reason_id: item.id,
       }));
       setItems(mappedData);
     } catch (err) {
@@ -125,10 +128,14 @@ const ReturnedCheckReasonPage = () => {
     {
       header: "สถานะ",
       align: "center",
-      width: "150px",
+      width: "10%",
       render: (item) => (
-        <span className={item.is_active !== false ? 'text-green-600' : 'text-red-600'}>
-          {item.is_active !== false ? 'เปิด' : 'ปิด'}
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.is_active !== false ? "เปิด" : "ปิด"}
         </span>
       ),
     },
@@ -137,28 +144,10 @@ const ReturnedCheckReasonPage = () => {
       align: "center",
       width: "10%",
       render: (item) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(item.id);
-            }}
-            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
       ),
     },
   ];
@@ -183,7 +172,6 @@ const ReturnedCheckReasonPage = () => {
     setIsSaving(true);
     try {
       if (editingId !== null) {
-        // Update existing item
         setItems((prev) =>
           prev.map((item) =>
             item.id === editingId
@@ -268,15 +256,6 @@ const ReturnedCheckReasonPage = () => {
 
   const headerActions = (
     <>
-      {!showForm && editingId === null && (
-        <button
-          onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-        >
-          <TbPlus className="w-4 h-4" />
-          เพิ่มข้อมูล
-        </button>
-      )}
       <div className="w-80">
         <SearchFilter
           value={searchTerm}
@@ -284,20 +263,25 @@ const ReturnedCheckReasonPage = () => {
           placeholder="ค้นหารหัสการคืนเช็ค, คำนิยาม..."
         />
       </div>
+      {!showForm && editingId === null && (
+        <SetupAddButton onClick={() => setShowForm(true)} />
+      )}
     </>
   );
 
-const getReturnedCheckReasonDisplayValue = (code: string | null | undefined) => {
- 
-  if (!code) return '';
+  const getReturnedCheckReasonDisplayValue = (
+    code: string | null | undefined,
+  ) => {
+    if (!code) return "";
 
-  const data = RETURNED_CHECK_REASON_LOOKUP_DATA as unknown as ReturnedCheckReason[];
-  const reason = data.find((item) => String(item.returned_check_code) === String(code));
+    const data =
+      RETURNED_CHECK_REASON_LOOKUP_DATA as unknown as ReturnedCheckReason[];
+    const reason = data.find(
+      (item) => String(item.returned_check_code) === String(code),
+    );
 
-  return reason 
-    ? `${reason.returned_check_code} ` 
-    : code;
-};
+    return reason ? `${reason.returned_check_code} ` : code;
+  };
 
   return (
     <div className="space-y-6">
@@ -325,7 +309,9 @@ const getReturnedCheckReasonDisplayValue = (code: string | null | undefined) => 
               onChange={(value) =>
                 setFormData({ ...formData, returned_check_code: value })
               }
-              displayValue={getReturnedCheckReasonDisplayValue(formData.returned_check_code)}
+              displayValue={getReturnedCheckReasonDisplayValue(
+                formData.returned_check_code,
+              )}
               onSelect={(item) => {
                 setFormData({
                   ...formData,

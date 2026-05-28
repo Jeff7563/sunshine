@@ -1,6 +1,6 @@
 import { useState } from 'react';
 import {
-  FaPlus, FaTrash, FaPencil, FaCircleCheck, FaChevronDown, FaArrowLeft, FaFloppyDisk,
+  FaPlus, FaTrash, FaPencil, FaCircleCheck,
 } from 'react-icons/fa6';
 
 import {
@@ -9,19 +9,22 @@ import {
   TbFile,
   TbFile3D,
   TbReportMoney,
-  TbUserCircle,
-  TbCalendarSearch,
 } from 'react-icons/tb';
 import { MdOutlinePostAdd } from 'react-icons/md';
 import Swal from 'sweetalert2';
 
 import { useSalesInstallmentContract } from '../hook/useSalesInstallmentContract';
 import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-import { InquiryButton, SearchBar } from '../../../stock/components';
+import { SearchBar } from '../../../stock/components';
 import { LookupModal, LookupField, ScrollToTop } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
 import { usePagination } from '../../../stock/hooks/usePagination';
-import { DashboardMainTable } from '@/components';
+import { DashboardMainTable, StatusBadge, FeatureCard, SummaryCard, SectionTitle } from '@/components/data-display';
+import { FormField as Field } from '@/components';
+import { LineTabs } from '@/components/navigation';
+import StickyFormHeader from '@/components/layout/StickyFormHeader';
+import { InputField, Button } from '@/components/forms';
+import { CollapsibleSection, inputCls, readOnlyCls } from '../../components/SalesUI';
 
 import type {
   SalesInstallmentContractFormData,
@@ -202,83 +205,6 @@ const emptyAccessory: Omit<SalesAccessoryItem, 'id'> = {
 type ActiveTab = 'customer' | 'conditions' | 'vehicle' | 'accessories' | 'guarantees' | 'finance' | 'documents';
 type ViewMode = 'dashboard' | 'contract_form';
 
-// ─── Collapsible Section ───────────────────────────────────────────────────────
-
-interface CollapsibleSectionProps {
-  title: string;
-  subtitle?: string;
-  icon: React.ReactNode;
-  badge?: string;
-  defaultOpen?: boolean;
-  children: React.ReactNode;
-}
-
-const CollapsibleSection = ({
-  title, subtitle, icon, badge, defaultOpen = true, children,
-}: CollapsibleSectionProps) => {
-  const [open, setOpen] = useState(defaultOpen);
-  return (
-    <div className="border border-gray-200 rounded-xl overflow-hidden bg-white">
-      <button
-        type="button"
-        onClick={() => setOpen((v) => !v)}
-        className="w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-gray-50/70 transition-colors group"
-      >
-        <div className="flex items-center gap-3">
-          <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-gray-100 text-gray-500 group-hover:bg-gray-200 transition-colors text-sm">
-            {icon}
-          </span>
-          <div>
-            <p className="text-sm font-bold text-gray-800">{title}</p>
-            {subtitle && <p className="text-xs text-gray-400 mt-0.5">{subtitle}</p>}
-          </div>
-          {badge && (
-            <span className="ml-1 px-2 py-0.5 rounded-full bg-accent-100 text-accent-600 text-xs font-bold border border-accent-200">
-              {badge}
-            </span>
-          )}
-        </div>
-        <FaChevronDown
-          className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''}`}
-        />
-      </button>
-      <div className={`transition-all duration-200 ease-in-out ${open ? 'opacity-100' : 'max-h-0 overflow-hidden opacity-0'}`}>
-        <div className="border-t border-gray-100 px-5 py-5">{children}</div>
-      </div>
-    </div>
-  );
-};
-
-// ─── Shared Styles ─────────────────────────────────────────────────────────────
-
-const inputCls = 'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all text-[15px] font-medium';
-const readOnlyCls = 'w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-500 text-[15px] font-medium cursor-default select-none';
-const labelCls = 'text-sm font-bold text-gray-700 block mb-1';
-
-const Field = ({ label, children }: { label: string; children: React.ReactNode }) => (
-  <div>
-    <label className={labelCls}>{label}</label>
-    {children}
-  </div>
-);
-
-// ─── Status Badge ──────────────────────────────────────────────────────────────
-
-const StatusBadge = ({ status }: { status: string }) => {
-  const map: Record<string, { cls: string; label: string }> = {
-    pending: { cls: 'bg-accent-100 text-accent-600 border-accent-200', label: 'รอดำเนินการ' },
-    completed: { cls: 'bg-green-100 text-green-600 border-green-200', label: 'เสร็จสิ้น' },
-    cancelled: { cls: 'bg-red-100 text-red-500 border-red-200', label: 'ยกเลิก' },
-  };
-  const { cls, label } = map[status] ?? { cls: 'bg-gray-100 text-gray-500 border-gray-200', label: status };
-  return (
-    <span className={`px-3.5 py-1.5 rounded-full text-sm font-bold shadow-sm border ${cls}`}>
-      {label}
-    </span>
-  );
-};
-
-
 // ─── Main Component ────────────────────────────────────────────────────────────
 
 const SalesInstallmentContractPage = () => {
@@ -289,7 +215,6 @@ const SalesInstallmentContractPage = () => {
   const [viewMode, setViewMode] = useState<ViewMode>('dashboard');
   const [activeTab, setActiveTab] = useState<ActiveTab>('customer');
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [selectedId, setSelectedId] = useState<number | null>(null);
   const [formData, setFormData] = useState<SalesInstallmentContractFormData>({ ...emptyForm });
   const [newAcc, setNewAcc] = useState<Omit<SalesAccessoryItem, 'id'>>({ ...emptyAccessory });
   const [selectedG, setSelectedG] = useState<number | null>(null);
@@ -395,30 +320,12 @@ const SalesInstallmentContractPage = () => {
     Swal.fire({ title, text, icon });
 
   // ── Open New / Edit ───────────────────────────────────────────────────────────
-  const openNew = (isQuick = false) => {
-    const doNew = () => {
-      resetForm();
-      setActiveTab('customer');
-      setViewMode('contract_form');
-    };
-    if (isQuick) { doNew(); return; }
-    Swal.fire({
-      title: 'เริ่มรายการใหม่?',
-      text: 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonText: 'ยืนยัน',
-      cancelButtonText: 'ยกเลิก',
-    }).then((r) => { if (r.isConfirmed) doNew(); });
-  };
-
   const openEdit = (id: number) => {
     const item = items.find((i) => i.id === id);
     if (!item) return;
     setEditingId(id);
     const { id: _id, status, grand_total, ...rest } = item;
     setFormData(rest);
-    setSelectedId(id);
     setActiveTab('customer');
     setViewMode('contract_form');
   };
@@ -467,13 +374,6 @@ const SalesInstallmentContractPage = () => {
   };
 
   // ── Inquiry Row Helpers ───────────────────────────────────────────────────────
-  const inquiryRows = filteredItems.map((item) => ({
-    ...item,
-    contract_date_display: formatDate(item.contract_date),
-    full_name: `${item.prefix}${item.first_name} ${item.last_name}`,
-    vehicle_display: `${item.brand} ${item.model}`,
-  }));
-
   // ── Lookup Data ───────────────────────────────────────────────────────────────
   const customerLookupData = Array.from(
     new Map(
@@ -511,144 +411,37 @@ const SalesInstallmentContractPage = () => {
           <div className="animate-in slide-in-from-bottom-4 duration-500">
             <div className="flex flex-col h-full bg-white">
 
-              {/* ── Sticky Header ── */}
-              <div className="sticky top-0 z-62 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm">
-                <div className="flex-1 flex items-center gap-3">
-                  <div className="flex items-center gap-2 pr-4 border-r border-gray-100">
-                    <button
-                      onClick={() => setViewMode('dashboard')}
-                      className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all active:scale-90"
-                    >
-                      <FaArrowLeft size={16} />
-                    </button>
-                    <div className="flex items-center gap-2">
-                      <div className="p-2 bg-accent-50 rounded-lg border border-accent-100 text-accent-600">
-                        <TbReceipt2 size={18} />
-                      </div>
-                      <div>
-                        <p className="text-sm font-black text-gray-800 leading-none">บันทึกสัญญาเช่าซื้อ</p>
-                        <p className="text-[10px] text-gray-400 mt-0.5">Installment Contract</p>
-                      </div>
-                    </div>
-                  </div>
+              {/* ── Sticky Form Header ── */}
+              <StickyFormHeader
+                title="บันทึกสัญญาเช่าซื้อ"
+                icon={TbFileText}
+                onBack={() => setViewMode('dashboard')}
+                onSave={handleSubmit}
+                onNew={resetForm}
+                isNew={!editingId}
+                saveLabel="บันทึกสัญญา"
+                docNo={formData.contract_no}
+                docLabel="CONTRACT NO."
+                recorderName={formData.first_name ? `${formData.prefix}${formData.first_name} ${formData.last_name}` : '-'}
+                recordDate={formData.contract_date}
+              />
 
-                  <button
-                    type="button"
-                    onClick={() => openNew(false)}
-                    className="whitespace-nowrap px-4 py-2 border border-blue-200 rounded-xl bg-blue-50/50 hover:bg-blue-100 text-[13px] font-semibold text-blue-700 flex items-center gap-2 transition-all active:scale-95"
-                  >
-                    <div className="w-5 h-5 rounded-md bg-blue-200 flex items-center justify-center font-semibold text-[10px] text-blue-700 shadow-sm">+</div>
-                    เริ่มรายการใหม่
-                  </button>
-
-                  <InquiryButton
-                    title="สอบถามสัญญาเช่าซื้อ"
-                    columns={[
-                      { key: 'contract_no', label: 'เลขที่สัญญา' },
-                      { key: 'contract_date_display', label: 'วันที่ทำสัญญา' },
-                      { key: 'full_name', label: 'ชื่อลูกค้า' },
-                      { key: 'vehicle_display', label: 'รถ' },
-                      { key: 'salesperson_code', label: 'พนักงานขาย' },
-                    ]}
-                    data={inquiryRows}
-                    selectedRowId={selectedId}
-                    selectOnRowClick
-                    onSelect={(row) => openEdit(row.id as number)}
-                    customTrigger={(onClick) => (
-                      <button
-                        type="button"
-                        onClick={onClick}
-                        className="whitespace-nowrap px-4 py-2 border border-indigo-200 rounded-xl hover:bg-indigo-50 bg-white text-[13px] font-semibold text-indigo-700 flex items-center gap-2 transition-all active:scale-95"
-                      >
-                        <div className="w-5 h-5 rounded-md bg-indigo-50 flex items-center justify-center font-semibold text-[10px] text-indigo-500 shadow-sm">?</div>
-                        สอบถาม
-                      </button>
-                    )}
-                  />
-                </div>
-
-                {/* Meta info */}
-                <div className="hidden xl:flex items-center gap-6 shrink-0 mx-4 px-6 py-2 bg-gray-50/30 rounded-2xl border border-gray-100/50 shadow-inner">
-                  <div className="flex items-center gap-3">
-                    <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 shadow-sm">
-                      <TbUserCircle size={18} />
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-[10px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">ลูกค้า</span>
-                      <span className="text-[12px] font-semibold text-gray-700">
-                        {formData.first_name ? `${formData.prefix}${formData.first_name} ${formData.last_name}` : '-'}
-                      </span>
-                    </div>
-                  </div>
-                  <div className="w-px h-6 bg-gray-200/50" />
-                  <div className="flex items-center gap-3">
-                    <div className="p-1.5 bg-white rounded-lg border border-gray-100 text-gray-400 shadow-sm">
-                      <TbCalendarSearch size={18} />
-                    </div>
-                    <div className="flex flex-col">
-                      <span className="text-[10px] font-semibold text-gray-300 uppercase tracking-widest leading-none mb-0.5">วันที่ทำสัญญา</span>
-                      <span className="text-[12px] font-semibold text-gray-700">{formData.contract_date || '-'}</span>
-                    </div>
-                  </div>
-                </div>
-
-                {/* Actions */}
-                <div className="flex items-center gap-2">
-                  <div className="hidden lg:flex flex-col items-end mr-2">
-                    <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest leading-none">Contract No.</span>
-                    <span className="text-[14px] font-medium text-gray-700 tracking-tight leading-none mt-1">{formData.contract_no || '--'}</span>
-                  </div>
-                  <div className="w-px h-6 bg-gray-200 mx-2" />
-                  <button
-                    type="button"
-                    onClick={handleSubmit}
-                    className="whitespace-nowrap px-8 py-2.5 bg-emerald-600 text-white rounded-xl hover:bg-emerald-700 text-[13px] font-medium flex items-center gap-2 transition-all active:scale-95 border border-emerald-500"
-                  >
-                    <FaFloppyDisk className="w-4 h-4" /> บันทึกสัญญา
-                  </button>
-                  <button
-                    type="button"
-                    onClick={() => setViewMode('dashboard')}
-                    className="whitespace-nowrap px-6 py-2.5 border border-rose-100 rounded-xl hover:bg-rose-500 hover:text-white bg-rose-50 text-[13px] font-medium text-rose-500 transition-all active:scale-95 shadow-sm"
-                  >
-                    ออก
-                  </button>
-                </div>
-              </div>
-
-              {/* ── Sticky Tab Bar ── */}
-              <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0 overflow-x-auto scrollbar-thin scrollbar-thumb-gray-300 scrollbar-track-transparent">
-                <div className="flex shrink-0">
-                  {tabs.map((tab) => (
-                    <button
-                      key={tab.key}
-                      onClick={() => setActiveTab(tab.key as ActiveTab)}
-                      className={`flex items-center gap-2 px-5 py-3.5 text-sm font-bold transition-all border-b-2 rounded-t-lg whitespace-nowrap ${activeTab === tab.key
-                        ? 'border-accent-500 bg-accent-50/80 text-accent-700'
-                        : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
-                        }`}
-                    >
-                      {tab.icon} {tab.label}
-                      {'count' in tab && tab.count > 0 && (
-                        <span className="bg-accent-500 font-black text-white text-[10px] rounded px-1.5 py-0.5 shadow-sm">
-                          {tab.count}
-                        </span>
-                      )}
-                      {'badge' in tab && tab.badge && (
-                        <span className="bg-blue-100 text-blue-600 text-[10px] font-bold rounded px-1.5 py-0.5">
-                          {tab.badge}
-                        </span>
-                      )}
-                    </button>
-                  ))}
-                </div>
-                <div className="flex-1" />
-                <div className="flex items-center px-4 shrink-0">
+              {/* ── LineTabs ── */}
+              <LineTabs
+                tabs={tabs.map((t) => ({
+                  id: t.key,
+                  label: t.label,
+                  icon: t.icon.type,
+                  badge: 'count' in t ? t.count : 'badge' in t ? t.badge : undefined,
+                })) as any}
+                activeTab={activeTab}
+                onChange={(id) => setActiveTab(id as ActiveTab)}
+                rightContent={
                   <span className="px-3 py-1 bg-amber-50 border border-amber-100 rounded-lg text-[10px] font-medium text-amber-600 uppercase tracking-widest shadow-sm">
                     {editingId ? `Edit / ${formData.contract_no}` : 'New Record'}
                   </span>
-                </div>
-              </div>
+                }
+              />
 
               {/* ── Tab Content ── */}
               <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-4">
@@ -946,7 +739,7 @@ const SalesInstallmentContractPage = () => {
                           <input type="text" value={formData.salesperson_name} onChange={(e) => set({ salesperson_name: e.target.value })} className={inputCls} placeholder="ชื่อพนักงานขาย" />
                         </Field>
                         <Field label="รหัสกิจกรรมการขาย">
-                          <LookupField label="" value={formData.sales_activity_code} placeholder="เลือกกิจกรรมการขาย" onClick={() => {}} />
+                          <LookupField label="" value={formData.sales_activity_code} placeholder="เลือกกิจกรรมการขาย" onClick={() => { }} />
                         </Field>
                         <Field label="ชื่อกิจกรรมการขาย">
                           <input type="text" value={formData.sales_activity_name} onChange={(e) => set({ sales_activity_name: e.target.value })} className={inputCls} placeholder="ชื่อกิจกรรมการขาย" />
@@ -1193,10 +986,10 @@ const SalesInstallmentContractPage = () => {
 
             {/* Dashboard Header */}
             <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 overflow-hidden relative">
-              <div className="absolute top-0 right-0 w-64 h-64 bg-accent-50 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/2" />
+              <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/2" />
               <div className="relative z-10">
                 <div className="flex items-center gap-3 mb-6">
-                  <div className="p-3 bg-accent-50 rounded-xl border border-accent-100 text-accent-600 shadow-sm">
+                  <div className="p-3 bg-orange-50 rounded-xl border border-accent-100 text-orange-600 shadow-sm">
                     <TbReceipt2 size={28} />
                   </div>
                   <div>
@@ -1207,51 +1000,49 @@ const SalesInstallmentContractPage = () => {
                   </div>
                 </div>
 
-                <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-1">รายการบันทึกด่วน  (Quick Actions)</h3>
+                <SectionTitle className="mb-4 px-1">รายการบันทึกด่วน  (Quick Actions)</SectionTitle>
                 <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-                  <button
-                    onClick={() => openNew(true)}
-                    className="text-left rounded-xl border border-accent-100 bg-gradient-to-br from-accent-50 to-white px-5 py-5 hover:border-accent-300 hover:shadow-md transition-all active:scale-[0.98] group"
-                  >
-                    <div className="flex items-center gap-3 mb-3">
-                      <div className="p-2.5 bg-accent-100 text-accent-700 rounded-lg group-hover:bg-accent-500 group-hover:text-white transition-colors shadow-inner border border-accent-200 group-hover:border-accent-600">
-                        <MdOutlinePostAdd size={18} />
-                      </div>
-                      <p className="font-semibold text-gray-800 text-[15px] group-hover:text-accent-700 transition-colors">
-                        บันทึกสัญญาเช่าซื้อใหม่
-                      </p>
-                    </div>
-                    <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">
-                      สร้างสัญญาเช่าซื้อใหม่ ระบุข้อมูลลูกค้า รถ แผนการผ่อนชำระ
-                    </p>
-                  </button>
+                  <FeatureCard
+                    icon={MdOutlinePostAdd}
+                    title="บันทึกสัญญาเช่าซื้อใหม่"
+                    description="สร้างสัญญาเช่าซื้อใหม่ ระบุข้อมูลลูกค้า รถ แผนการผ่อนชำระ"
+                    variant="accent"
+                    onClick={() => { resetForm(); setViewMode('contract_form'); }}
+                  />
                 </div>
               </div>
             </section>
 
             {/* Summary Stat Cards */}
             <section className="grid grid-cols-1 md:grid-cols-4 gap-4">
-              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col justify-center items-center text-center relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-24 h-24 bg-accent-50 rounded-full blur-2xl opacity-60 -translate-y-1/2 translate-x-1/2" />
-                <p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest relative z-10">Total Sales Records</p>
-                <p className="text-3xl font-medium text-accent-600 mt-2 relative z-10">{filteredItems.length} <span className="text-base font-medium text-accent-300 italic ml-1">รายการ</span></p>
-              </div>
-              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col justify-center items-center text-center relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-20 h-20 bg-blue-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2" />
-                <p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest relative z-10">มูลค่ารวมทั้งหมด</p>
-                <p className="text-2xl font-medium text-blue-600 mt-2 relative z-10">
-                  ฿{filteredItems.reduce((s: number, i: any) => s + (i.grand_total ?? 0), 0).toLocaleString()}
-                </p>    </div>
-              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col justify-center items-center text-center relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-20 h-20 bg-emerald-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2" />
-                <p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest relative z-10">COMPLETED / เสร็จสิ้น</p>
-                <p className="text-3xl font-medium text-emerald-600 mt-2 relative z-10">{filteredItems.filter((i: any) => i.status === 'completed').length} <span className="text-base font-medium text-emerald-300 italic ml-1">รายการ</span></p>
-              </div>
-              <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col justify-center items-center text-center relative overflow-hidden">
-                <div className="absolute top-0 right-0 w-20 h-20 bg-amber-50 rounded-full blur-2xl opacity-40 -translate-y-1/2 translate-x-1/2" />
-                <p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest relative z-10">PROCESSING / รอดำเนินการ</p>
-                <p className="text-3xl font-medium text-amber-600 mt-2 relative z-10">{filteredItems.filter((i: any) => i.status === 'pending' || !i.status).length} <span className="text-base font-medium text-amber-300 italic ml-1">รายการ</span></p>
-              </div>
+              <SummaryCard
+                icon={TbFileText}
+                label="Total Sales Records"
+                value={filteredItems.length}
+                unit="รายการ"
+                color="orange"
+              />
+              <SummaryCard
+                icon={TbReportMoney}
+                label="มูลค่ารวมทั้งหมด"
+                value={filteredItems.reduce((s, i) => s + (i.grand_total ?? 0), 0).toLocaleString()}
+                unit="฿"
+                color="blue"
+              />
+              <SummaryCard
+                icon={FaCircleCheck}
+                label="COMPLETED / เสร็จสิ้น"
+                value={filteredItems.filter((i) => i.status === 'completed').length}
+                unit="รายการ"
+                color="emerald"
+              />
+              <SummaryCard
+                icon={TbReceipt2}
+                label="PROCESSING / รอดำเนินการ"
+                value={filteredItems.filter((i) => i.status === 'pending' || !i.status).length}
+                unit="รายการ"
+                color="amber"
+              />
             </section>
 
             {/* Data Table */}
@@ -1384,9 +1175,9 @@ const SalesInstallmentContractPage = () => {
       <LookupModal
         open={branchModalOpen} title="เลือกสาขา"
         columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }]}
-        data={activeBranches.map((b: any) => ({ id: b.id, branch_code: b.branch_code ?? `BR-${b.id}`, branch_name: b.branch_name }))}
+        data={activeBranches.map((b: any) => ({ branch_id: b.branch_id, branch_code: b.branch_code ?? `BR-${b.branch_id}`, branch_name: b.branch_name }))}
         onClose={() => setBranchModalOpen(false)}
-        onSelect={(row) => { set({ branch_id: Number(row.id ?? 0) }); setBranchModalOpen(false); }}
+        onSelect={(row) => { set({ branch_id: Number(row.branch_id ?? 0) }); setBranchModalOpen(false); }}
       />
       <LookupModal
         open={customerModalOpen} title="เลือกลูกค้า"

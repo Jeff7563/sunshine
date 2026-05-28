@@ -18,10 +18,10 @@ interface UsePaginationResult<T> {
 export function usePagination<T>(items: T[], options: UsePaginationOptions = {}): UsePaginationResult<T> {
   const { initialPageSize = 10 } = options;
   const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSizeState] = useState(initialPageSize);
+  const [size, setSize] = useState(initialPageSize);
 
   const totalItems = items.length;
-  const totalPages = Math.max(1, Math.ceil(totalItems / pageSize));
+  const totalPages = Math.max(1, Math.ceil(totalItems / size));
   const safePage = Math.min(currentPage, totalPages);
 
   // Auto-correct if currentPage goes out of range
@@ -32,12 +32,12 @@ export function usePagination<T>(items: T[], options: UsePaginationOptions = {})
   }, [totalPages, currentPage]);
 
   const paginatedItems = useMemo(() => {
-    const start = (safePage - 1) * pageSize;
-    return items.slice(start, start + pageSize);
-  }, [items, safePage, pageSize]);
+    const start = (safePage - 1) * size;
+    return items.slice(start, start + size);
+  }, [items, safePage, size]);
 
-  const setPageSize = useCallback((size: number) => {
-    setPageSizeState(size);
+  const setPageSize = useCallback((newSize: number) => {
+    setSize(newSize);
     setCurrentPage(1);
   }, []);
 
@@ -47,7 +47,7 @@ export function usePagination<T>(items: T[], options: UsePaginationOptions = {})
 
   return {
     currentPage: safePage,
-    pageSize,
+    pageSize: size,
     totalItems,
     totalPages,
     paginatedItems,

@@ -4,7 +4,9 @@
  */
 import React from 'react';
 import { TbBookmark, TbEdit, TbRefresh } from 'react-icons/tb';
-import { Brand } from '../types';
+import { Brand } from '../types';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 interface BrandFormProps {
     form: Brand;
@@ -40,8 +42,8 @@ const BrandForm: React.FC<BrandFormProps> = ({
                         <TbEdit size={32} />
                     </div>
                     <div>
-                        <h2 className="text-2xl font-bold text-slate-800 tracking-tight">ระบุข้อมูลยี่ห้อสินค้า</h2>
-                        <p className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1 italic">Brand Identification & Properties</p>
+                        <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">ระบุข้อมูลยี่ห้อสินค้า</SectionTitle>
+                        <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1 italic">Brand Identification & Properties</BodyText>
                     </div>
                 </div>
 
@@ -80,11 +82,11 @@ const BrandForm: React.FC<BrandFormProps> = ({
 
                 {/* Bottom Actions Helper */}
                 <div className="mt-20 pt-8 border-t border-slate-50 text-center">
-                    <p className="text-[10px] font-bold text-slate-300 uppercase tracking-[0.2em] italic flex items-center justify-center gap-3">
+                    <BodyText className="text-[10px] font-bold text-slate-300 uppercase tracking-[0.2em] italic flex items-center justify-center gap-3">
                         <span className="w-8 h-[1px] bg-slate-100" />
                         Please press "Save" to apply changes
                         <span className="w-8 h-[1px] bg-slate-100" />
-                    </p>
+                    </BodyText>
                 </div>
             </div>
         </div>

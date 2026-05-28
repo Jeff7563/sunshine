@@ -1,3 +1,6 @@
+// หน้านี้แสดงรายงานการตรวจสอบการเงิน
+// นำเข้า LookupModal, PageHeader, ScrollToTop, DashboardMainTable จาก @/components
+
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from "@/features/stock/utils/excelUtils";
@@ -7,10 +10,12 @@ import {
   TbUser, TbDownload, TbFolder, TbBookmarkPlus,
   TbSortAscending, TbDeviceIpad, TbDeviceDesktop,
 } from 'react-icons/tb';
-import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { LookupModal, PageHeader, ScrollToTop, DashboardMainTable } from '@/components';
+import { LookupModal  } from '@/components';
+import { PageHeader, ScrollToTop  } from '@/components';
+import { DashboardMainTable } from '@/components/data-display';
 import { usePagination } from '@/features/stock/hooks/usePagination';
 import type { Account } from '@/features/auth/types';
 
@@ -160,11 +165,10 @@ const BookingUnsoldReport = () => {
         <button
           key={val}
           onClick={() => onChange(val)}
-          className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
-            value === val
+          className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${value === val
               ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
               : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
-          }`}
+            }`}
         >
           {value === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
           {Icon && <Icon size={16} />}
@@ -373,11 +377,10 @@ const BookingUnsoldReport = () => {
                     header: 'à¹à¸«à¸¥à¹ˆà¸‡à¸ˆà¸­à¸‡',
                     align: 'center',
                     render: (row) => (
-                      <span className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest ${
-                        row.booking_source === 'ipad'
+                      <span className={`px-3 py-1 rounded-full text-[11px] font-bold uppercase tracking-widest ${row.booking_source === 'ipad'
                           ? 'bg-blue-50 text-blue-600 border border-blue-200'
                           : 'bg-gray-50 text-gray-500 border border-gray-200'
-                      }`}>
+                        }`}>
                         {row.booking_source === 'ipad' ? 'IPAD' : 'à¸—à¸±à¹ˆà¸§à¹„à¸›'}
                       </span>
                     ),

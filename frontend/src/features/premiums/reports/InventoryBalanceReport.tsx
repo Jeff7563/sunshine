@@ -10,7 +10,9 @@ const INITIAL_INVENTORY_FILTERS = { dateFrom: '', dateTo: '', branch: 'all', cat
 const INVENTORY_DATA_UI_ONLY: any[] = [];
 import InventoryReportHeader from './components/InventoryReportHeader';
 import InventoryReportFilters from './components/InventoryReportFilters';
-import InventoryReportTable from './components/InventoryReportTable';
+import InventoryReportTable from './components/InventoryReportTable';
+import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+
 
 const InventoryBalanceReport = () => {
     // --- State สำหรับเก็บค่าตัวกรอง (Filter States) ---
@@ -48,7 +50,7 @@ const InventoryBalanceReport = () => {
                             <TbTable size={48} />
                         </div>
                         <h3 className="text-2xl font-bold text-gray-800">พร้อมประมวลผลข้อมูล</h3>
-                        <p className="text-sm text-gray-400 font-semibold leading-relaxed">กรุณาตรวจสอบเงื่อนไขข้างต้นให้ถูกต้อง จากนั้นกดปุ่ม "ประมวลผล" เพื่อดูข้อมูลในรูปแบบตาราง</p>
+                        <BodyText className="text-sm text-gray-400 font-semibold leading-relaxed">กรุณาตรวจสอบเงื่อนไขข้างต้นให้ถูกต้อง จากนั้นกดปุ่ม "ประมวลผล" เพื่อดูข้อมูลในรูปแบบตาราง</BodyText>
                     </div>
                 </div>
             )}

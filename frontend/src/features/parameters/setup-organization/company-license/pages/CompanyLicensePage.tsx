@@ -1,5 +1,6 @@
 import { useState, useMemo, useRef, useEffect } from "react";
-import { TbEdit, TbTrash, TbPlus, TbX, TbShieldCheck } from "react-icons/tb";
+import { TbX, TbShieldCheck } from "react-icons/tb";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaCertificate } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -12,9 +13,10 @@ import type {
   SoftwareLicenseCompany,
   SoftwareLicenseCompanyFormData,
 } from "../types";
-import DashboardMainTable from "../../../../../components/DashboardMainTable";
-import type { ColumnDefinition } from "../../../../../components/DashboardMainTable";
+import { DashboardMainTable } from '@/components';
+import type { ColumnDefinition  } from '@/components';
 import IsActive from "@/features/parameters/shared/components/IsActive";
+import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
@@ -91,12 +93,14 @@ const CompanyLicensePage = () => {
     {
       header: "สถานะ",
       align: "center",
-      width: "8%",
-      render: (item: SoftwareLicenseCompany) => (
+      width: "10%",
+      render: (item) => (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.is_active ? "bg-green-100 text-green-800" : "bg-red-100 text-red-800"}`}
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
         >
-          {item.is_active ? "เปิดใช้งาน" : "ปิดใช้งาน"}
+          {item.is_active !== false ? "เปิด" : "ปิด"}
         </span>
       ),
     },
@@ -104,29 +108,11 @@ const CompanyLicensePage = () => {
       header: "จัดการ",
       align: "center",
       width: "10%",
-      render: (item: SoftwareLicenseCompany) => (
-        <div className="flex items-center justify-center gap-2">
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleEdit(item);
-            }}
-            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="แก้ไข"
-          >
-            <TbEdit className="w-4 h-4" />
-          </button>
-          <button
-            onClick={(e) => {
-              e.stopPropagation();
-              handleDelete(item.id);
-            }}
-            className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbTrash className="w-4 h-4" />
-          </button>
-        </div>
+      render: (item) => (
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
       ),
     },
   ];
@@ -198,15 +184,6 @@ const CompanyLicensePage = () => {
 
   const headerActions = (
     <>
-      {!showForm && editingId === null && (
-        <button
-          onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-        >
-          <TbPlus className="w-4 h-4" />
-          เพิ่มข้อมูล
-        </button>
-      )}
       <div className="w-80">
         <SearchFilter
           value={searchTerm}
@@ -214,6 +191,9 @@ const CompanyLicensePage = () => {
           placeholder="ค้นหาเลขลิขสิทธิ์, ชื่อบริษัท..."
         />
       </div>
+      {!showForm && editingId === null && (
+        <SetupAddButton onClick={() => setShowForm(true)} />
+      )}
     </>
   );
 

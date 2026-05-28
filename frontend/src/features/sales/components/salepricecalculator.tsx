@@ -1,48 +1,53 @@
+// ไฟล์: salepricecalculator.tsx
+// คำอธิบาย: เครื่องคำนวณราคาขายและผ่อนชำระ
+// - คำนวณยอดดาวน์ ยอดผ่อน งวดต่อเดือน ดอกเบี้ย และภาษี
+// - ใช้เป็นเครื่องมือช่วยขายสำหรับคำนวณแผนการชำระเงิน
+
 import { useState, useCallback } from 'react';
 import { TbCalculator, TbPrinter, TbX, TbFileInvoice, TbFolder } from 'react-icons/tb';
 
 // ─────────────────────────────────────────────
 // Types
 // ─────────────────────────────────────────────
-type InterestMode    = 'per_month' | 'per_year';
-type PriceCalcMode   = 'include_vat' | 'exclude_vat';
-type RoundingMode    = 'none' | 'round_1' | 'round_5' | 'round_10';
+type InterestMode = 'per_month' | 'per_year';
+type PriceCalcMode = 'include_vat' | 'exclude_vat';
+type RoundingMode = 'none' | 'round_1' | 'round_5' | 'round_10';
 
 interface FormState {
   // ราคาขาย
-  sale_price_incl_vat:   number;
-  sale_price_excl_vat:   number;
+  sale_price_incl_vat: number;
+  sale_price_excl_vat: number;
   customer_balance_excl: number;
-  installment_months:    number;  // ผ่อนจำนวน (เดือน)
-  installment_count:     number;  // ผ่อนจำนวน (งวด)
+  installment_months: number;  // ผ่อนจำนวน (เดือน)
+  installment_count: number;  // ผ่อนจำนวน (งวด)
   interest_rate_monthly: number;
-  interest_mode:         InterestMode;
-  price_calc_mode:       PriceCalcMode;
-  rounding_mode:         RoundingMode;
-  vat_rate:              number;
+  interest_mode: InterestMode;
+  price_calc_mode: PriceCalcMode;
+  rounding_mode: RoundingMode;
+  vat_rate: number;
 
   // รหัสรถ
-  vehicle_code:   string;
-  model_code:     string;
-  model_name:     string;
-  color:          string;
-  size:           string;
+  vehicle_code: string;
+  model_code: string;
+  model_name: string;
+  color: string;
+  size: string;
 }
 
 interface CalcResult {
-  down_incl_vat:           number;
-  down_excl_vat:           number;
-  customer_balance_incl:   number;
-  interest_rate_yearly:    number;
-  interest_rate_monthly:   number;
+  down_incl_vat: number;
+  down_excl_vat: number;
+  customer_balance_incl: number;
+  interest_rate_yearly: number;
+  interest_rate_monthly: number;
   sale_price_installment_excl: number;
-  installment_excl_vat:    number;
-  installment_incl_vat:    number;
-  installment_rounding:    number;
+  installment_excl_vat: number;
+  installment_incl_vat: number;
+  installment_rounding: number;
   // summary
-  principal_excl_vat:      number;
-  tax:                     number;
-  contract_total:          number;
+  principal_excl_vat: number;
+  tax: number;
+  contract_total: number;
 }
 
 // ─────────────────────────────────────────────
@@ -53,10 +58,10 @@ const fmt = (n: number, dec = 2) =>
 
 function applyRounding(value: number, mode: RoundingMode): number {
   switch (mode) {
-    case 'round_1':  return Math.round(value);
-    case 'round_5':  return Math.round(value / 5) * 5;
+    case 'round_1': return Math.round(value);
+    case 'round_5': return Math.round(value / 5) * 5;
     case 'round_10': return Math.round(value / 10) * 10;
-    default:         return value;
+    default: return value;
   }
 }
 
@@ -69,7 +74,7 @@ function calculate(f: FormState): CalcResult {
     : f.sale_price_excl_vat;
 
   // เงินดาวน์
-  const downExcl    = salePriceExcl - f.customer_balance_excl;
+  const downExcl = salePriceExcl - f.customer_balance_excl;
   const downInclVat = downExcl * (1 + vatRate);
 
   // ยอดลูกหนี้รวม VAT
@@ -92,22 +97,22 @@ function calculate(f: FormState): CalcResult {
 
   // สรุป
   const principalExcl = f.customer_balance_excl;
-  const tax           = f.customer_balance_excl * vatRate;
+  const tax = f.customer_balance_excl * vatRate;
   const contractTotal = salePriceInstallmentExcl * (1 + vatRate);
 
   return {
-    down_incl_vat:               downInclVat,
-    down_excl_vat:               downExcl,
-    customer_balance_incl:       customerBalanceIncl,
-    interest_rate_yearly:        interestYearly,
-    interest_rate_monthly:       interestMonthly,
+    down_incl_vat: downInclVat,
+    down_excl_vat: downExcl,
+    customer_balance_incl: customerBalanceIncl,
+    interest_rate_yearly: interestYearly,
+    interest_rate_monthly: interestMonthly,
     sale_price_installment_excl: salePriceInstallmentExcl,
-    installment_excl_vat:        installmentExcl,
-    installment_incl_vat:        installmentIncl,
-    installment_rounding:        installmentRounding,
-    principal_excl_vat:          principalExcl,
+    installment_excl_vat: installmentExcl,
+    installment_incl_vat: installmentIncl,
+    installment_rounding: installmentRounding,
+    principal_excl_vat: principalExcl,
     tax,
-    contract_total:              contractTotal,
+    contract_total: contractTotal,
   };
 }
 
@@ -128,7 +133,7 @@ function NumInput({
 }: {
   value: number; onChange?: (v: number) => void; readOnly?: boolean; placeholder?: string;
 }) {
-  const [raw, setRaw]         = useState('');
+  const [raw, setRaw] = useState('');
   const [editing, setEditing] = useState(false);
 
   if (readOnly) return <input readOnly className={readOnlyCls} value={value === 0 ? '' : fmt(value)} />;
@@ -175,21 +180,21 @@ function ResultRow({ label, value, unit = 'บาท', highlight = false }: {
 // ─────────────────────────────────────────────
 const SalePriceCalculator = () => {
   const [form, setForm] = useState<FormState>({
-    sale_price_incl_vat:   0,
-    sale_price_excl_vat:   0,
+    sale_price_incl_vat: 0,
+    sale_price_excl_vat: 0,
     customer_balance_excl: 0,
-    installment_months:    1,
-    installment_count:     1,
+    installment_months: 1,
+    installment_count: 1,
     interest_rate_monthly: 0,
-    interest_mode:         'per_year',
-    price_calc_mode:       'include_vat',
-    rounding_mode:         'none',
-    vat_rate:              7,
-    vehicle_code:          '',
-    model_code:            '',
-    model_name:            '',
-    color:                 '',
-    size:                  '',
+    interest_mode: 'per_year',
+    price_calc_mode: 'include_vat',
+    rounding_mode: 'none',
+    vat_rate: 7,
+    vehicle_code: '',
+    model_code: '',
+    model_name: '',
+    color: '',
+    size: '',
   });
 
   const [result, setResult] = useState<CalcResult | null>(null);
@@ -250,7 +255,7 @@ const SalePriceCalculator = () => {
           {/* เงินดาวน์ (ผลลัพธ์) */}
           <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-2">
             <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4">เงินดาวน์</p>
-            <ResultRow label="เงินดาวน์รวม VAT"  value={r?.down_incl_vat ?? 0} />
+            <ResultRow label="เงินดาวน์รวม VAT" value={r?.down_incl_vat ?? 0} />
             <ResultRow label="เงินดาวน์ก่อน VAT" value={r?.down_excl_vat ?? 0} />
             <ResultRow label="ยอดตั้งลูกหนี้รวม VAT" value={r?.customer_balance_incl ?? 0} />
           </section>
@@ -272,7 +277,7 @@ const SalePriceCalculator = () => {
               </Row>
               {/* Toggle: ต่อเดือน / ต่อปี */}
               <div className="mt-2 flex items-center gap-6 pl-[12.5rem]">
-                {(['per_month','per_year'] as InterestMode[]).map(mode => (
+                {(['per_month', 'per_year'] as InterestMode[]).map(mode => (
                   <label key={mode} className="flex items-center gap-1.5 cursor-pointer">
                     <input type="radio" name="interest_mode" checked={form.interest_mode === mode}
                       onChange={() => setF('interest_mode')(mode)}
@@ -326,10 +331,10 @@ const SalePriceCalculator = () => {
           {/* สรุปก่อนบันทึก */}
           <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-2">
             <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4">สรุป</p>
-            <ResultRow label="เงินต้นก่อน Vat"  value={r?.principal_excl_vat ?? 0} />
-            <ResultRow label="ภาษี"              value={r?.tax ?? 0} />
-            <ResultRow label="ตอกผลก่อน Vat"    value={r ? r.sale_price_installment_excl - form.customer_balance_excl : 0} />
-            <ResultRow label="รวมทั้งสัญญา"      value={r?.contract_total ?? 0} highlight />
+            <ResultRow label="เงินต้นก่อน Vat" value={r?.principal_excl_vat ?? 0} />
+            <ResultRow label="ภาษี" value={r?.tax ?? 0} />
+            <ResultRow label="ตอกผลก่อน Vat" value={r ? r.sale_price_installment_excl - form.customer_balance_excl : 0} />
+            <ResultRow label="รวมทั้งสัญญา" value={r?.contract_total ?? 0} highlight />
           </section>
 
           {/* ตัวเลือก */}
@@ -340,7 +345,7 @@ const SalePriceCalculator = () => {
               {/* อัตราดอกเบี้ย */}
               <div>
                 <p className="text-[12px] font-semibold text-gray-500 mb-2">อัตราดอกเบี้ย</p>
-                {(['per_month','per_year'] as InterestMode[]).map(mode => (
+                {(['per_month', 'per_year'] as InterestMode[]).map(mode => (
                   <label key={mode} className="flex items-center gap-2 cursor-pointer mb-1.5">
                     <input type="radio" name="interest_mode2" checked={form.interest_mode === mode}
                       onChange={() => setF('interest_mode')(mode)} className="accent-accent-500 w-3.5 h-3.5" />
@@ -352,7 +357,7 @@ const SalePriceCalculator = () => {
               {/* คำนวณราคา */}
               <div>
                 <p className="text-[12px] font-semibold text-gray-500 mb-2">คำนวณราคา</p>
-                {(['include_vat','exclude_vat'] as PriceCalcMode[]).map(mode => (
+                {(['include_vat', 'exclude_vat'] as PriceCalcMode[]).map(mode => (
                   <label key={mode} className="flex items-center gap-2 cursor-pointer mb-1.5">
                     <input type="radio" name="price_calc" checked={form.price_calc_mode === mode}
                       onChange={() => setF('price_calc_mode')(mode)} className="accent-accent-500 w-3.5 h-3.5" />
@@ -365,9 +370,9 @@ const SalePriceCalculator = () => {
               <div>
                 <p className="text-[12px] font-semibold text-gray-500 mb-2">ปัดทศนิยม</p>
                 {([
-                  { v: 'none',     label: 'ไม่ปัด' },
-                  { v: 'round_1',  label: 'ปัด 1 บาท' },
-                  { v: 'round_5',  label: 'ปัด 5 บาท' },
+                  { v: 'none', label: 'ไม่ปัด' },
+                  { v: 'round_1', label: 'ปัด 1 บาท' },
+                  { v: 'round_5', label: 'ปัด 5 บาท' },
                   { v: 'round_10', label: 'ปัด 10 บาท' },
                 ] as { v: RoundingMode; label: string }[]).map(({ v, label }) => (
                   <label key={v} className="flex items-center gap-2 cursor-pointer mb-1.5">
@@ -386,10 +391,10 @@ const SalePriceCalculator = () => {
 
             {[
               { label: 'รหัสยี่ห้อ', key: 'vehicle_code' as keyof FormState, icon: true },
-              { label: 'รหัสรุ่น',   key: 'model_code'   as keyof FormState },
-              { label: 'แบบ',        key: 'model_name'   as keyof FormState },
-              { label: 'สี',         key: 'color'        as keyof FormState },
-              { label: 'ขนาด',       key: 'size'         as keyof FormState },
+              { label: 'รหัสรุ่น', key: 'model_code' as keyof FormState },
+              { label: 'แบบ', key: 'model_name' as keyof FormState },
+              { label: 'สี', key: 'color' as keyof FormState },
+              { label: 'ขนาด', key: 'size' as keyof FormState },
             ].map(({ label, key, icon }) => (
               <Row key={key} label={label}>
                 <div className="relative">

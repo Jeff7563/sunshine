@@ -11,7 +11,7 @@ import React from 'react';
 import { 
     TbBox, TbSearch, TbDownload, TbPrinter 
 } from 'react-icons/tb';
-import { DashboardMainTable } from '@/features/stock/components';
+import { DashboardMainTable } from '@/features/premiums/components';
 import { GiftStockItem, STATUS_CONFIG } from './constants';
 
 interface StockTableProps {

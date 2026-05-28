@@ -1,11 +1,11 @@
 import React, { useState, useEffect, useMemo } from 'react';
 import { FaSyncAlt, FaShieldAlt, FaBug, FaTrash, FaExclamationCircle, FaChevronRight, FaChevronLeft } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
-import StatusCard from '../components/StatusCard';
 import { healthAPI, HealthStatus } from '../services/healthApi';
 import { healthService } from '../services/healthService';
 import { logger, SystemLog } from '../../../utils/logger';
 import { MODULE_CONFIGS } from '../configs/moduleConfigs';
+import StatusCard from '../components/StatusCard';
 import { useAlerts } from '../components/AlertProvider';
 import StatSummary from '../components/StatSummary';
 import LogDetailView from '../components/LogDetailView';
@@ -365,7 +365,7 @@ const SystemStatusPage: React.FC = () => {
                     </div>
                     <div className="text-left">
                       <p className="text-base font-semibold text-gray-800">{module.name.split(' (')[0]}</p>
-                      <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-tight">{module.id} Dashboard</p>
+                      <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-tight">แดชบอร์ด {module.id}</p>
                     </div>
                   </div>
                   <div className="text-orange-500 opacity-0 group-hover:opacity-100 transform translate-x-4 group-hover:translate-x-0 transition-all duration-300">
@@ -437,7 +437,7 @@ const SystemStatusPage: React.FC = () => {
                     onClick={exportLogs}
                     className="px-4 py-2 bg-blue-500 hover:bg-blue-600 text-white text-xs font-semibold rounded-xl flex items-center gap-2 transition-all active:scale-95"
                   >
-                    Export JSON
+                    ส่งออก JSON
                   </button>
                 </div>
               </div>

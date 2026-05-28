@@ -68,13 +68,13 @@ const LabMonitor: React.FC<LabMonitorProps> = ({
               onClick={() => setViewMode('incidents')}
               className={`px-4 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all ${viewMode === 'incidents' ? 'bg-red-500 text-white shadow-lg shadow-red-900/20' : 'text-gray-400 hover:text-gray-200'}`}
             >
-              Incident Logs
+              บันทึกเหตุการณ์
             </button>
             <button
               onClick={() => setViewMode('audits')}
               className={`px-4 py-1.5 rounded-lg text-xs font-semibold uppercase tracking-wider transition-all ${viewMode === 'audits' ? 'bg-blue-600 text-white shadow-lg shadow-blue-900/20' : 'text-gray-400 hover:text-gray-200'}`}
             >
-              Audit Feed
+              บันทึกการตรวจสอบ
             </button>
           </div>
         </div>
@@ -148,56 +148,75 @@ const LabMonitor: React.FC<LabMonitorProps> = ({
               <AuditTimeline entries={paginatedData} loading={loading} />
             ) : (
               <div className="flex-1">
-                {loading && currentData.length === 0 ? (
-                  <div className="p-20 flex flex-col items-center justify-center gap-4 text-gray-400 animate-fade-in">
-                    <FaSyncAlt className="text-3xl animate-spin text-orange-400" />
-                    <p className="text-xs font-semibold uppercase tracking-widest">Synchronizing Logs...</p>
-                  </div>
-                ) : currentData.length === 0 ? (
-                  <div className="p-16 text-center">
-                    <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
-                      <FaShieldAlt className="text-2xl text-gray-300" />
-                    </div>
-                    <p className="text-sm font-semibold text-gray-400 italic">ไม่พบข้อมูลความผิดพลาดในโมดูลนี้</p>
-                  </div>
-                ) : (
-                  <div className="divide-y divide-gray-100">
-                    {paginatedData.map((log: any) => (
-                      <button
-                        key={log.id}
-                        onClick={() => setSelectedLog(log)}
-                        className={`w-full text-left p-6 transition-all hover:bg-white flex items-center gap-5 relative ${selectedLog?.id === log.id ? 'bg-white border-l-4 border-red-500 z-10 shadow-sm' : ''}`}
-                      >
-                        <div className="relative">
-                          <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 font-black text-sm ${typeof log.status === 'number' && log.status >= 500 ? 'bg-red-100 text-red-600' : 'bg-orange-100 text-orange-600'}`}>
-                            {log.status}
-                          </div>
-                          {log.count > 1 && (
-                            <span className="absolute -top-2 -right-2 bg-red-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full animate-bounce shadow-lg shadow-red-200">
-                              x{log.count}
-                            </span>
-                          )}
+                {(() => {
+                  if (loading && currentData.length === 0) {
+                    return (
+                      <div className="p-20 flex flex-col items-center justify-center gap-4 text-gray-400 animate-fade-in">
+                        <FaSyncAlt className="text-3xl animate-spin text-orange-400" />
+                        <p className="text-xs font-semibold uppercase tracking-widest">Synchronizing Logs...</p>
+                      </div>
+                    );
+                  }
+                  if (currentData.length === 0) {
+                    return (
+                      <div className="p-16 text-center">
+                        <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-4">
+                          <FaShieldAlt className="text-2xl text-gray-300" />
                         </div>
-                        <div className="flex-1 min-w-0">
-                          <div className="flex justify-between items-start mb-1.5">
-                            <div className="flex items-center gap-2 flex-1 min-w-0">
-                              <span className={`text-[10px] font-semibold px-2 py-0.5 rounded uppercase tracking-wider shrink-0 ${log.severity === 'critical' ? 'bg-red-600 text-white' : log.severity === 'error' ? 'bg-orange-500 text-white' : log.severity === 'warning' ? 'bg-yellow-400 text-yellow-900' : 'bg-blue-500 text-white'}`}>
-                                {log.severity}
-                              </span>
-                              <span className="text-xs font-semibold px-2 py-0.5 bg-gray-100 text-gray-400 rounded-lg font-mono truncate max-w-[150px]">
-                                {log.path}
-                              </span>
+                        <p className="text-sm font-semibold text-gray-400 italic">ไม่พบข้อมูลความผิดพลาดในโมดูลนี้</p>
+                      </div>
+                    );
+                  }
+                  return (
+                    <div className="divide-y divide-gray-100">
+                      {paginatedData.map((log: any) => {
+                        let sevClass = 'bg-blue-500 text-white';
+                        if (log.severity === 'critical') sevClass = 'bg-red-600 text-white';
+                        else if (log.severity === 'error') sevClass = 'bg-orange-500 text-white';
+                        else if (log.severity === 'warning') sevClass = 'bg-yellow-400 text-yellow-900';
+
+                        const statusClass = typeof log.status === 'number' && log.status >= 500
+                          ? 'bg-red-100 text-red-600'
+                          : 'bg-orange-100 text-orange-600';
+
+                        return (
+                          <button
+                            key={log.id}
+                            onClick={() => setSelectedLog(log)}
+                            className={`w-full text-left p-6 transition-all hover:bg-white flex items-center gap-5 relative ${selectedLog?.id === log.id ? 'bg-white border-l-4 border-red-500 z-10 shadow-sm' : ''}`}
+                          >
+                            <div className="relative">
+                              <div className={`w-14 h-14 rounded-2xl flex items-center justify-center shrink-0 font-black text-sm ${statusClass}`}>
+                                {log.status}
+                              </div>
+                              {log.count > 1 && (
+                                <span className="absolute -top-2 -right-2 bg-red-600 text-white text-[9px] font-black px-2 py-0.5 rounded-full animate-bounce shadow-lg shadow-red-200">
+                                  x{log.count}
+                                </span>
+                              )}
                             </div>
-                            <span className="text-xs font-semibold text-gray-400 shrink-0 ml-2">
-                              {new Date(log.timestamp).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} น.
-                            </span>
-                          </div>
-                          <p className="text-sm font-semibold text-gray-800 truncate leading-tight">{log.message}</p>
-                        </div>
-                      </button>
-                    ))}
-                  </div>
-                )}
+                            <div className="flex-1 min-w-0">
+                              <div className="flex justify-between items-start mb-1.5">
+                                <div className="flex items-center gap-2 flex-1 min-w-0">
+                                  <span className={`text-[10px] font-semibold px-2 py-0.5 rounded uppercase tracking-wider shrink-0 ${sevClass}`}>
+                                    {log.severity}
+                                  </span>
+                                  <span className="text-xs font-semibold px-2 py-0.5 bg-gray-100 text-gray-400 rounded-lg font-mono truncate max-w-[150px]">
+                                    {log.path}
+                                  </span>
+                                </div>
+                                <span className="text-xs font-semibold text-gray-400 shrink-0 ml-2">
+                                  {new Date(log.timestamp).toLocaleTimeString('th-TH', { hour: '2-digit', minute: '2-digit' })} น.
+                                </span>
+                              </div>
+                              <p className="text-sm font-semibold text-gray-800 truncate leading-tight">{log.message}</p>
+                            </div>
+                          </button>
+                        );
+                      })}
+                    </div>
+                  );
+                })()}
               </div>
             )}
           </div>

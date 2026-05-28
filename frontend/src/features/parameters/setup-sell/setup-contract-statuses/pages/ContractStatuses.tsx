@@ -1,28 +1,36 @@
-﻿import { useEffect, useMemo, useState, useRef } from 'react';
-import { TbEdit, TbX, TbTrash, TbPlus, TbFileText } from 'react-icons/tb';
-import { FaListUl } from 'react-icons/fa6';
-import { Alert } from '../../../../../utils/sweetalert';
-import LookupInput from '../../../../../components/LookupInput';
-import type { LookupColumn } from '../../../../../components/LookupModal';
+import { useEffect, useMemo, useState, useRef } from "react";
+import { TbX, TbFileText } from "react-icons/tb";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
+import { FaListUl } from "react-icons/fa6";
+import { Alert } from "../../../../../utils/sweetalert";
+import { LookupInput } from '@/components';
+import type { LookupColumn  } from '@/components';
 
-import FormInput from '../../../shared/components/FormInput';
-import IsActive from '../../../shared/components/IsActive';
-import SetupPageHeader from '../../../shared/components/SetupPageHeader';
-import FormSection from '../../../shared/components/FormSection';
-import DashboardMainTable from '../../../../../components/DashboardMainTable';
-import { filterItems } from '../../../shared/utils/filterUtils';
-import { useContractStatus } from '../hooks/useContractStatus';
-import { contractStatusApi } from '../services/contractStatusApi';
-import type { ContractStatusFormData, ContractStatusItem } from '../types';
-import type { ColumnDefinition } from '../../../../../components/DashboardMainTable';
+import FormInput from "../../../shared/components/FormInput";
+import IsActive from "../../../shared/components/IsActive";
+import SetupPageHeader from "../../../shared/components/SetupPageHeader";
+import FormSection from "../../../shared/components/FormSection";
+import { DashboardMainTable } from '@/components';
+import { filterItems } from "../../../shared/utils/filterUtils";
+import { useContractStatus } from "../hooks/useContractStatus";
+import { contractStatusApi } from "../services/contractStatusApi";
+import type { ContractStatusFormData, ContractStatusItem } from "../types";
+import type { ColumnDefinition  } from '@/components';
+import { MOCK_CONTRACT_STATUSES } from "@/mocks";
+import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
-const DEFAULT_READONLY_CODE = 'STS_NORMAL';
-const DEFAULT_READONLY_DESCRIPTION = 'Status ป: Normal Debtor';
+const CONTRACT_STATUS_LOOKUP_DATA = MOCK_CONTRACT_STATUSES.map((status) => ({
+  ...status,
+  payment_notification: "notify" as const,
+}));
+
+const DEFAULT_READONLY_CODE = "STS_NORMAL";
+const DEFAULT_READONLY_DESCRIPTION = "Status ป: Normal Debtor";
 
 const defaultFormData: ContractStatusFormData = {
-  code: '',
-  description: '',
-  payment_notification: 'notify',
+  code: "",
+  description: "",
+  payment_notification: "notify",
   is_active: true,
 };
 
@@ -31,30 +39,37 @@ const ContractStatuses = () => {
   const [items, setItems] = useState<ContractStatusItem[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] = useState<ContractStatusFormData>(defaultFormData);
-  const [searchTerm] = useState('');
+  const [formData, setFormData] =
+    useState<ContractStatusFormData>(defaultFormData);
+  const [searchTerm] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
   const contractStatusLookupColumns: LookupColumn[] = [
-    { key: 'code', label: 'รหัสสถานะ' },
-    { key: 'description', label: 'คำอธิบายสถานะ' },
-    { key: 'payment_notification', label: 'การแจ้งเตือนการชำระเงิน' },
+    { key: "code", label: "รหัสสถานะ" },
+    { key: "description", label: "คำอธิบายสถานะ" },
+    { key: "payment_notification", label: "การแจ้งเตือนการชำระเงิน" },
   ];
 
-  const getContractStatusDisplay = (code: string, statusItems: ContractStatusItem[]): string => {
-    if (!code) return '';
+  const getContractStatusDisplay = (
+    code: string,
+    statusItems: ContractStatusItem[],
+  ): string => {
+    if (!code) return "";
     const selected = statusItems.find((item) => item.code === code);
     if (!selected) return code;
     return `${selected.code} - ${selected.description}`;
   };
 
   const getPaymentNotificationLabel = (value: string): string => {
-    return value === 'notify' ? 'แจ้งเตือน' : 'ไม่แจ้งเตือน';
+    return value === "notify" ? "แจ้งเตือน" : "ไม่แจ้งเตือน";
   };
 
   const isDefaultReadOnly = (item: ContractStatusItem): boolean => {
-    return item.code === DEFAULT_READONLY_CODE || item.description === DEFAULT_READONLY_DESCRIPTION;
+    return (
+      item.code === DEFAULT_READONLY_CODE ||
+      item.description === DEFAULT_READONLY_DESCRIPTION
+    );
   };
 
   const filteredItems = useMemo(
@@ -62,9 +77,9 @@ const ContractStatuses = () => {
       filterItems({
         items,
         searchTerm,
-        searchFields: ['code', 'description', 'payment_notification'],
+        searchFields: ["code", "description", "payment_notification"],
       }),
-    [items, searchTerm]
+    [items, searchTerm],
   );
 
   useEffect(() => {
@@ -73,88 +88,69 @@ const ContractStatuses = () => {
 
   const columns: ColumnDefinition<ContractStatusItem>[] = [
     {
-      header: 'รหัสสถานะสัญญา',
-      key: 'code',
-      width: '15%',
+      header: "รหัสสถานะสัญญา",
+      key: "code",
+      width: "15%",
     },
     {
-      header: 'คำอธิบายสถานะ',
-      key: 'description',
-      width: '30%',
+      header: "คำอธิบายสถานะ",
+      key: "description",
+      width: "30%",
       render: (item) =>
         isDefaultReadOnly(item) ? (
-          <span className="text-sm font-medium text-gray-800">{item.description}</span>
+          <span className="text-sm font-medium text-gray-800">
+            {item.description}
+          </span>
         ) : (
           item.description
         ),
     },
     {
-      header: 'การแจ้งเตือนการชำระเงิน',
-      align: 'center',
-      width: '20%',
+      header: "การแจ้งเตือนการชำระเงิน",
+      align: "center",
+      width: "20%",
       render: (item) => (
         <span
           className={`text-sm font-medium ${
-            item.payment_notification === 'notify' ? 'text-green-600' : 'text-gray-600'
+            item.payment_notification === "notify"
+              ? "text-green-600"
+              : "text-gray-600"
           }`}
         >
           {getPaymentNotificationLabel(item.payment_notification)}
         </span>
       ),
     },
-    {
-      header: 'สถานะ',
-      align: 'center',
-      width: '10%',
-      render: (item) =>
-        isDefaultReadOnly(item) ? (
-          <span className="text-sm font-medium text-green-600">เปิด</span>
-        ) : (
-          <div className="flex justify-center">
-            <IsActive
-              value={Boolean(item.is_active ?? true)}
-              onChange={(v) => !isDefaultReadOnly(item) && handleToggleActive(item.id, v)}
-            />
-          </div>
-        ),
+        {
+      header: "สถานะ",
+      align: "center",
+      width: "10%",
+      render: (item) => (
+        <span
+          className={
+            item.is_active !== false ? "text-green-600" : "text-red-600"
+          }
+        >
+          {item.is_active !== false ? "เปิด" : "ปิด"}
+        </span>
+      ),
     },
-    {
-      header: 'จัดการ',
-      align: 'center',
-      width: '15%',
-      render: (item) =>
-        isDefaultReadOnly(item) ? (
-          <span className="text-sm text-gray-400">-</span>
-        ) : (
-          <div className="flex items-center justify-center gap-2">
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                handleEdit(item);
-              }}
-              className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-              title="แก้ไข"
-            >
-              <TbEdit className="w-4 h-4" />
-            </button>
-            <button
-              onClick={(e) => {
-                e.stopPropagation();
-                handleDelete(item.id);
-              }}
-              className="p-2 rounded-lg bg-red-50 text-red-600 hover:bg-red-100 transition-colors"
-              title="ลบ"
-            >
-              <TbTrash className="w-4 h-4" />
-            </button>
-          </div>
-        ),
+        {
+      header: "จัดการ",
+      align: "center",
+      width: "15%",
+      render: (item) => (
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
+      ),
     },
   ];
 
   const validateForm = () => {
     if (!formData.code.trim() || !formData.description.trim()) {
-      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุรหัสสถานะและคำอธิบายสถานะ');
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณาระบุรหัสสถานะและคำอธิบายสถานะ");
       return false;
     }
     return true;
@@ -173,21 +169,30 @@ const ContractStatuses = () => {
     try {
       if (editingId !== null) {
         const updated = await contractStatusApi.update(editingId, formData);
-        setItems((prev) => prev.map((item) => (item.id === editingId ? updated : item)));
+        setItems((prev) =>
+          prev.map((item) => (item.id === editingId ? updated : item)),
+        );
       } else {
         const created = await contractStatusApi.create(formData);
         setItems((prev) => [...prev, created]);
       }
 
       await Alert.success(
-        editingId !== null ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
-        editingId !== null ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
+        editingId !== null ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
+        editingId !== null
+          ? "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว"
+          : "ข้อมูลถูกบันทึกเรียบร้อยแล้ว",
       );
 
       resetForm();
     } catch (err) {
-      console.error('Error saving contract status:', err);
-      await Alert.error('บันทึกไม่สำเร็จ', err instanceof Error ? err.message : 'ไม่สามารถบันทึกข้อมูลสถานะสัญญาได้');
+      console.error("Error saving contract status:", err);
+      await Alert.error(
+        "บันทึกไม่สำเร็จ",
+        err instanceof Error
+          ? err.message
+          : "ไม่สามารถบันทึกข้อมูลสถานะสัญญาได้",
+      );
     } finally {
       setIsSaving(false);
     }
@@ -195,7 +200,10 @@ const ContractStatuses = () => {
 
   const handleEdit = (item: ContractStatusItem) => {
     if (isDefaultReadOnly(item)) {
-      Alert.warning('ไม่สามารถแก้ไขได้', 'สถานะนี้เป็นค่าเริ่มต้นและไม่สามารถแก้ไขได้');
+      Alert.warning(
+        "ไม่สามารถแก้ไขได้",
+        "สถานะนี้เป็นค่าเริ่มต้นและไม่สามารถแก้ไขได้",
+      );
       return;
     }
     setEditingId(item.id);
@@ -206,71 +214,63 @@ const ContractStatuses = () => {
       is_active: item.is_active ?? true,
     });
     setShowForm(true);
-    formSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
-  };
-
-  const handleToggleActive = async (id: number, value: boolean) => {
-    const item = items.find((i) => i.id === id);
-    if (!item || isDefaultReadOnly(item)) return;
-
-    const payload: ContractStatusFormData = {
-      ...item,
-      is_active: value,
-    };
-
-    try {
-      const updated = await contractStatusApi.update(id, payload);
-      setItems((prev) => prev.map((it) => (it.id === id ? updated : it)));
-      await Alert.success('อัพเดตสถานะ', 'สถานะถูกอัพเดตเรียบร้อยแล้ว');
-    } catch (err) {
-      console.error('Error toggling active:', err);
-      await Alert.error('อัพเดตสถานะไม่สำเร็จ', err instanceof Error ? err.message : 'ไม่สามารถอัพเดตสถานะได้');
-    }
+    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleDelete = async (id: number) => {
     const item = items.find((i) => i.id === id);
     if (item && isDefaultReadOnly(item)) {
-      Alert.warning('ไม่สามารถลบได้', 'สถานะนี้เป็นค่าเริ่มต้นและไม่สามารถลบได้');
+      Alert.warning(
+        "ไม่สามารถลบได้",
+        "สถานะนี้เป็นค่าเริ่มต้นและไม่สามารถลบได้",
+      );
       return;
     }
 
-    const result = await Alert.confirmDelete('คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?', 'ยืนยันการลบ');
+    const result = await Alert.confirmDelete(
+      "คุณแน่ใจหรือไม่ที่จะลบข้อมูลนี้?",
+      "ยืนยันการลบ",
+    );
 
     if (!result.isConfirmed) return;
 
     try {
       await contractStatusApi.delete(id);
       setItems((prev) => prev.filter((item) => item.id !== id));
-      await Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
+      await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
     } catch (err) {
-      console.error('Error deleting contract status:', err);
-      await Alert.error('ลบไม่สำเร็จ', err instanceof Error ? err.message : 'ไม่สามารถลบข้อมูลสถานะสัญญาได้');
+      console.error("Error deleting contract status:", err);
+      await Alert.error(
+        "ลบไม่สำเร็จ",
+        err instanceof Error ? err.message : "ไม่สามารถลบข้อมูลสถานะสัญญาได้",
+      );
     }
   };
 
   const headerActions = (
     <>
       {!showForm && editingId === null && (
-        <button
-          onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-        >
-          <TbPlus className="w-4 h-4" />
-          เพิ่มข้อมูล
-        </button>
+        <SetupAddButton onClick={() => setShowForm(true)} />
       )}
     </>
   );
 
   return (
     <div className="space-y-6">
-      <SetupPageHeader title="สถานะสัญญา" subtitle="จัดการข้อมูลสถานะสัญญาที่ใช้ในระบบ" icon={TbFileText} />
+      <SetupPageHeader
+        title="สถานะสัญญา"
+        subtitle="จัดการข้อมูลสถานะสัญญาที่ใช้ในระบบ"
+        icon={TbFileText}
+      />
 
       {(showForm || editingId !== null) && (
         <FormSection
           ref={formSectionRef}
-          title={editingId !== null ? 'แก้ไขข้อมูลสถานะสัญญา' : 'เพิ่มข้อมูลสถานะสัญญาใหม่'}
+          title={
+            editingId !== null
+              ? "แก้ไขข้อมูลสถานะสัญญา"
+              : "เพิ่มข้อมูลสถานะสัญญาใหม่"
+          }
           icon={TbFileText}
         >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
@@ -283,9 +283,12 @@ const ContractStatuses = () => {
                 onSelect={(item) => {
                   setFormData({
                     ...formData,
-                    code: String(item.code ?? ''),
-                    description: String(item.description ?? ''),
-                    payment_notification: (item.payment_notification as 'notify' | 'do_not_notify') || 'notify',
+                    code: String(item.code ?? ""),
+                    description: String(item.description ?? ""),
+                    payment_notification:
+                      (item.payment_notification as
+                        | "notify"
+                        | "do_not_notify") || "notify",
                   });
                 }}
                 lookupColumns={contractStatusLookupColumns}
@@ -299,7 +302,9 @@ const ContractStatuses = () => {
               label="คำอธิบายสถานะ"
               placeholder="ระบุคำอธิบายสถานะ"
               value={formData.description}
-              onChange={(value) => setFormData({ ...formData, description: String(value) })}
+              onChange={(value) =>
+                setFormData({ ...formData, description: String(value) })
+              }
               required
             />
             <div className="space-y-3">
@@ -312,8 +317,15 @@ const ContractStatuses = () => {
                     type="radio"
                     name="paymentNotification"
                     value="notify"
-                    checked={formData.payment_notification === 'notify'}
-                    onChange={(e) => setFormData({ ...formData, payment_notification: e.target.value as 'notify' | 'do_not_notify' })}
+                    checked={formData.payment_notification === "notify"}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        payment_notification: e.target.value as
+                          | "notify"
+                          | "do_not_notify",
+                      })
+                    }
                     className="w-4 h-4 text-orangeUKH focus:ring-orange-500"
                   />
                   <span className="text-sm text-gray-700">แจ้งเตือน</span>
@@ -323,19 +335,31 @@ const ContractStatuses = () => {
                     type="radio"
                     name="paymentNotification"
                     value="do_not_notify"
-                    checked={formData.payment_notification === 'do_not_notify'}
-                    onChange={(e) => setFormData({ ...formData, payment_notification: e.target.value as 'notify' | 'do_not_notify' })}
+                    checked={formData.payment_notification === "do_not_notify"}
+                    onChange={(e) =>
+                      setFormData({
+                        ...formData,
+                        payment_notification: e.target.value as
+                          | "notify"
+                          | "do_not_notify",
+                      })
+                    }
                     className="w-4 h-4 text-orangeUKH focus:ring-orange-500"
                   />
                   <span className="text-sm text-gray-700">ไม่แจ้งเตือน</span>
                 </label>
                 <div>
-                    <span className="text-sm text-gray-500 italic">*สถานะ ป ลูกหนี้ปกติ เป็นค่า Default แก้ไม่ได้</span>
+                  <span className="text-sm text-gray-500 italic">
+                    *สถานะ ป ลูกหนี้ปกติ เป็นค่า Default แก้ไม่ได้
+                  </span>
                 </div>
               </div>
             </div>
             <div className="flex items-center">
-              <IsActive value={Boolean(formData.is_active ?? true)} onChange={(v) => setFormData({ ...formData, is_active: v })} />
+              <IsActive
+                value={Boolean(formData.is_active ?? true)}
+                onChange={(v) => setFormData({ ...formData, is_active: v })}
+              />
             </div>
           </div>
 
@@ -345,7 +369,11 @@ const ContractStatuses = () => {
               disabled={isSaving}
               className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
-              {isSaving ? 'กำลังบันทึก...' : (editingId !== null ? 'บันทธการแก้ไข' : 'บันทึกข้อมูล')}
+              {isSaving
+                ? "กำลังบันทึก..."
+                : editingId !== null
+                  ? "บันทธการแก้ไข"
+                  : "บันทึกข้อมูล"}
             </button>
             <button
               onClick={resetForm}

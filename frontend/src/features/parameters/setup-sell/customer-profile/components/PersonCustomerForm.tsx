@@ -1,7 +1,11 @@
-﻿import { TbUserSquareRounded, TbAlertTriangle } from 'react-icons/tb';
+import { TbUserSquareRounded, TbAlertTriangle } from "react-icons/tb";
 import { useState } from 'react';
 import type { CustomerProfileForm } from '../types';
-import { INPUT_CLS } from '../constants';
+import {
+    CUSTOMER_GRADE_LOOKUP_DATA,
+    CUSTOMER_GROUP_LOOKUP_DATA,
+    CUSTOMER_LOOKUP_DATA,
+} from '../mocks/lookupData';
 import FormInput from '../../../shared/components/FormInput';
 import CustomerProfileLookupField from './CustomerProfileLookupField';
 import SectionHeader from './SectionHeader';
@@ -62,21 +66,20 @@ const PersonCustomerForm = ({
             />
 
             {/* คำนำหน้า */}
-            <div className="space-y-1.5">
-                <label className="text-sm font-semibold text-gray-700">คำนำหน้า</label>
-                <select
-                    value={form.namePrefix}
-                    onChange={(e) => onFieldChange('namePrefix', e.target.value)}
-                    className={INPUT_CLS}
-                >
-                    <option value="" disabled>-- เลือก --</option>
-                    <option value="นาย">นาย</option>
-                    <option value="นาง">นาง</option>
-                    <option value="นางสาว">นางสาว</option>
-                    <option value="ดร.">ดร.</option>
-                    <option value="อื่นๆ">อื่นๆ</option>
-                </select>
-            </div>
+            <FormInput
+                label="คำนำหน้า"
+                type="select"
+                value={form.namePrefix}
+                onChange={(value) => onFieldChange('namePrefix', String(value))}
+                options={[
+                    { value: '', label: '-- เลือก --' },
+                    { value: 'นาย', label: 'นาย' },
+                    { value: 'นาง', label: 'นาง' },
+                    { value: 'นางสาว', label: 'นางสาว' },
+                    { value: 'ดร.', label: 'ดร.' },
+                    { value: 'อื่นๆ', label: 'อื่นๆ' },
+                ]}
+            />
 
             {/* ชื่อ */}
             <FormInput

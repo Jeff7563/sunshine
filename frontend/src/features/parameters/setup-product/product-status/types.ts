@@ -9,7 +9,7 @@ export interface StatusItem {
 
 export interface StatusFormData {
   status_name: string;
-  warehouse_id: string | number;
+  warehouse_id: number;
   is_active: boolean;
 }
 
