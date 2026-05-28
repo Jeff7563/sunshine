@@ -4,7 +4,6 @@ import {
   FeatureCard,
   PageTitle,
   SearchBar,
-  SectionTitle,
   type DateFilterValue,
 } from "@/components";
 import {
@@ -157,7 +156,7 @@ const AllHistoryPage = () => {
           </div>
         </div>
 
-        <SectionTitle className="pt-2 px-1">เลือกประเภทรายการขาย</SectionTitle>
+        
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
           {CATEGORY_CARDS.map((card) => (
             <FeatureCard
