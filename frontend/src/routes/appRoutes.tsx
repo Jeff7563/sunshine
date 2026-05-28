@@ -178,6 +178,7 @@ import VehicleSourcePage from '@/features/parameters/setup-product/product-vehic
 import SalesTypePage from '@/features/parameters/setup-sell/setup-sales-types/pages/SalesTypePage';
 import BranchProductPage from '@/features/parameters/setup-gift/branch-product-master/pages/BranchProductPage';
 import WholesaleCostAdjustmentPage from '@/features/sales/sales-tools/wholesale/pages/WholesaleCostAdjustment';
+import AllHistoryPage from '@/features/sales/sales-all-history/pages/AllHistoryPage';
 
 const AppRoutes = () => {
   return (
@@ -418,6 +419,7 @@ const AppRoutes = () => {
           <Route path="sales-report/sale-other/status-report" element={<OtherStatusReport />} />
           <Route path="tools/dawnpay" element={<DawnpayPage />} />
           <Route path="tools/wholesale-cost-adjustment" element={<WholesaleCostAdjustmentPage />} />
+          <Route path="all-history" element={<AllHistoryPage />} />
 
 
         </Route>

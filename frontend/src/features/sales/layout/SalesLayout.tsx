@@ -90,7 +90,7 @@ const salesMenuItems: NavMenuItem[] = [
     id: 'history',
     label: 'ประวัติการขายทั้งหมด',
     icon: TbHistory,
-    path: '#',
+    path: '/sales/all-history',
   },
 
            //ยังไม่ทำ tools
