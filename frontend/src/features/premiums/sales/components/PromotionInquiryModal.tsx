@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbSearch, TbX } from 'react-icons/tb';
-import { PromotionConfig, InquiryProduct } from '../uiPromotionData';
+import { PromotionConfig, InquiryProduct } from '../types';
 
 interface PromotionInquiryModalProps {
     show: boolean;
@@ -140,7 +140,7 @@ const PromotionInquiryModal: React.FC<PromotionInquiryModalProps> = ({
                                             <th className="px-6 py-6 bg-orange-50/60 text-orange-600">รหัสสินค้า / รายการ</th>
                                             <th className="px-6 py-6 text-center">ประเภท</th>
                                             <th className="px-6 py-6 text-right">คงเหลือ</th>
-                                            <th className="px-6 py-6 text-right">ต้นทุน</th>
+                                            <th className="px-6 py-6 text-right">ราคา</th>
                                         </tr>
                                     </thead>
                                     <tbody className="text-sm font-bold text-slate-700 divide-y divide-slate-50">

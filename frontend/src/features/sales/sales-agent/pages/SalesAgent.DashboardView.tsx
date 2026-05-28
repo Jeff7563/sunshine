@@ -34,8 +34,10 @@ interface DashboardViewProps {
 export const DashboardView = ({
   filteredItems,
   paginatedItems,
+  inquiryRows: _inquiryRows,
   searchTerm,
   setSearchTerm,
+  selectedOrderId: _selectedOrderId,
   currentPage,
   pageSize,
   totalItems,
