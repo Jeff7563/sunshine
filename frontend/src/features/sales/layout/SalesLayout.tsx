@@ -49,9 +49,9 @@ const salesMenuItems: NavMenuItem[] = [
 
     //ยังไม่ทำ
     {
-      label: 'ย้ายข้อมูลลออกจากระบบงาน',
+      label: 'ย้ายข้อมูลออกจากระบบงาน',
       children: [
-        { path: '#', label: 'บันทึกย้ายข้อมูล' },    
+        { path: '/sales/sales-transfer/moved-system-data', label: 'บันทึกย้ายข้อมูล' },    
       ],
     },
     {

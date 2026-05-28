@@ -106,6 +106,7 @@ export interface DashboardMainTableProps<T> {
   isWhiteHeader?: boolean;
   rowClassName?: (item: T) => string;
   getRowStyle?: (item: T) => string;
+  containerClassName?: string;
 }
 
 // ─── Helper for Custom DD/MM/YYYY Date Input ──────────────────────────────────
@@ -263,6 +264,7 @@ function DashboardMainTable<T extends { id?: number | string }>({
   error = null,
   rowClassName,
   getRowStyle,
+  containerClassName,
 }: Readonly<DashboardMainTableProps<T>>) {
   const Icon = icon;
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -310,7 +312,7 @@ function DashboardMainTable<T extends { id?: number | string }>({
   const activeDateLabel = dateFilter ? getFilterLabel(dateFilter.value) : null;
 
   return (
-    <section className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+    <section className={containerClassName ?? "bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm"}>
 
       {/* ── Header Bar ──────────────────────────────────────────────────────── */}
       <div className={`
