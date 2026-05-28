@@ -22,5 +22,5 @@ export const buildItem = (payload: SalesFinanceFormData, id: number, status: Sal
         grand_total: netVehiclePrice,
         balance: Math.max(netVehiclePrice - paid, 0),
         customerName,
-    } as SalesFinanceItem;
+    };
 };
