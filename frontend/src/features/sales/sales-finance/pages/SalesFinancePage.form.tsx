@@ -1,7 +1,6 @@
 import { useMemo, useState } from 'react';
 import { FaFloppyDisk, FaPlus } from 'react-icons/fa6';
-import { PageHeader, LookupField, LookupModal, InputField, Button } from '@/components';
-import { FormField as Field } from '@/components';
+import { PageHeader, LookupField, LookupModal, InputField, Button, FormField as Field } from '@/components';
 import { emptyAccessory } from './SalesFinancePage.mock';
 import type { SalesFinanceFormData, SalesFinanceItem, SalesFinanceAccessoryItem } from '../types';
 import type { BranchItem } from '../../../parameters/setup-organization/branch/types';
