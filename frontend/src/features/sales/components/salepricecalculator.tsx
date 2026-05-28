@@ -1,10 +1,10 @@
-// ไฟล์: salepricecalculator.tsx
-// คำอธิบาย: เครื่องคำนวณราคาขายและผ่อนชำระ
-// - คำนวณยอดดาวน์ ยอดผ่อน งวดต่อเดือน ดอกเบี้ย และภาษี
-// - ใช้เป็นเครื่องมือช่วยขายสำหรับคำนวณแผนการชำระเงิน
-
-import { useState, useCallback } from 'react';
-import { TbCalculator, TbPrinter, TbX, TbFileInvoice, TbFolder } from 'react-icons/tb';
+import React, { useState, useCallback } from 'react';
+import { TbCalculator,     } from 'react-icons/tb';
+import StickyFormHeader from '@/components/layout/StickyFormHeader';
+import { SectionTitle } from '@/components/data-display/Typography';
+import Button from '@/components/forms/Button';
+import { LookupField, LookupModal, SegmentedControl } from '@/components/forms';
+import ActionSpeedDial from '@/components/navigation/ActionSpeedDial';
 
 // ─────────────────────────────────────────────
 // Types
@@ -14,24 +14,21 @@ type PriceCalcMode = 'include_vat' | 'exclude_vat';
 type RoundingMode = 'none' | 'round_1' | 'round_5' | 'round_10';
 
 interface FormState {
-  // ราคาขาย
-  sale_price_incl_vat: number;
-  sale_price_excl_vat: number;
+  sale_price_incl_vat:   number;
+  sale_price_excl_vat:   number;
   customer_balance_excl: number;
-  installment_months: number;  // ผ่อนจำนวน (เดือน)
-  installment_count: number;  // ผ่อนจำนวน (งวด)
+  installment_months:    number;
+  installment_count:     number;
   interest_rate_monthly: number;
-  interest_mode: InterestMode;
-  price_calc_mode: PriceCalcMode;
-  rounding_mode: RoundingMode;
-  vat_rate: number;
-
-  // รหัสรถ
-  vehicle_code: string;
-  model_code: string;
-  model_name: string;
-  color: string;
-  size: string;
+  interest_mode:         InterestMode;
+  price_calc_mode:       PriceCalcMode;
+  rounding_mode:         RoundingMode;
+  vat_rate:              number;
+  vehicle_code:          string;
+  model_code:            string;
+  model_name:            string;
+  color:                 string;
+  size:                  string;
 }
 
 interface CalcResult {
@@ -41,13 +38,12 @@ interface CalcResult {
   interest_rate_yearly: number;
   interest_rate_monthly: number;
   sale_price_installment_excl: number;
-  installment_excl_vat: number;
-  installment_incl_vat: number;
-  installment_rounding: number;
-  // summary
-  principal_excl_vat: number;
-  tax: number;
-  contract_total: number;
+  installment_excl_vat:    number;
+  installment_incl_vat:    number;
+  installment_rounding:    number;
+  principal_excl_vat:      number;
+  tax:                     number;
+  contract_total:          number;
 }
 
 // ─────────────────────────────────────────────
@@ -68,34 +64,27 @@ function applyRounding(value: number, mode: RoundingMode): number {
 function calculate(f: FormState): CalcResult {
   const vatRate = f.vat_rate / 100;
 
-  // ราคาขายก่อน VAT
   const salePriceExcl = f.price_calc_mode === 'include_vat'
     ? f.sale_price_incl_vat / (1 + vatRate)
     : f.sale_price_excl_vat;
 
-  // เงินดาวน์
-  const downExcl = salePriceExcl - f.customer_balance_excl;
+  const downExcl    = salePriceExcl - f.customer_balance_excl;
   const downInclVat = downExcl * (1 + vatRate);
 
-  // ยอดลูกหนี้รวม VAT
   const customerBalanceIncl = f.customer_balance_excl * (1 + vatRate);
 
-  // อัตราดอกเบี้ย
   const interestMonthly = f.interest_mode === 'per_year'
     ? f.interest_rate_monthly / 12
     : f.interest_rate_monthly;
   const interestYearly = interestMonthly * 12;
 
-  // ราคาขายผ่อนก่อน Vat (flat interest)
   const totalInterest = f.customer_balance_excl * (interestMonthly / 100) * f.installment_count;
   const salePriceInstallmentExcl = f.customer_balance_excl + totalInterest;
 
-  // ผ่อนงวดละก่อน/รวม VAT
   const installmentExcl = salePriceInstallmentExcl / f.installment_count;
   const installmentIncl = installmentExcl * (1 + vatRate);
   const installmentRounding = applyRounding(installmentIncl, f.rounding_mode);
 
-  // สรุป
   const principalExcl = f.customer_balance_excl;
   const tax = f.customer_balance_excl * vatRate;
   const contractTotal = salePriceInstallmentExcl * (1 + vatRate);
@@ -117,84 +106,82 @@ function calculate(f: FormState): CalcResult {
 }
 
 // ─────────────────────────────────────────────
-// Style tokens (คงรูปแบบเดิมของโปรเจกต์)
-// ─────────────────────────────────────────────
-const inputCls =
-  'w-full px-3 py-2 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all text-[14px] font-medium text-right tabular-nums';
-const readOnlyCls =
-  'w-full px-3 py-2 rounded-xl border border-gray-100 bg-gray-50 text-gray-500 text-[14px] font-medium text-right tabular-nums cursor-default select-none';
-const labelCls = 'text-[13px] font-semibold text-gray-600 whitespace-nowrap';
-
-// ─────────────────────────────────────────────
-// Sub-components
+// Components
 // ─────────────────────────────────────────────
 function NumInput({
   value, onChange, readOnly = false, placeholder = '0.00',
-}: {
+}: Readonly<{
   value: number; onChange?: (v: number) => void; readOnly?: boolean; placeholder?: string;
-}) {
-  const [raw, setRaw] = useState('');
+}>) {
+  const [raw, setRaw]         = useState('');
   const [editing, setEditing] = useState(false);
 
-  if (readOnly) return <input readOnly className={readOnlyCls} value={value === 0 ? '' : fmt(value)} />;
+  const cls = readOnly 
+    ? 'w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2 text-sm font-semibold text-gray-500 text-right tabular-nums outline-none'
+    : 'w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 text-right tabular-nums outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 transition-all';
+
+  if (readOnly) return <input readOnly className={cls} value={value === 0 ? '' : fmt(value)} />;
+
+  let displayValue = '';
+  if (editing) {
+    displayValue = raw;
+  } else {
+    displayValue = value === 0 ? '' : fmt(value);
+  }
 
   return (
     <input
-      className={inputCls}
-      value={editing ? raw : (value === 0 ? '' : fmt(value))}
+      className={cls}
+      value={displayValue}
       placeholder={placeholder}
       onFocus={() => { setEditing(true); setRaw(value === 0 ? '' : String(value)); }}
       onChange={e => setRaw(e.target.value)}
       onBlur={() => {
         setEditing(false);
-        onChange?.(parseFloat(raw.replace(/,/g, '')) || 0);
+        onChange?.(Number.parseFloat(raw.replace(/,/g, '')) || 0);
       }}
     />
   );
 }
 
-function Row({ label, unit, children }: { label: string; unit?: string; children: React.ReactNode }) {
+function Field({ label, children, unit }: Readonly<{ label: string; children: React.ReactNode; unit?: string }>) {
   return (
-    <div className="flex items-center gap-2">
-      <span className={`${labelCls} w-48 shrink-0`}>{label}</span>
-      <div className="flex-1">{children}</div>
-      {unit && <span className="text-[12px] text-gray-400 shrink-0 w-6">{unit}</span>}
+    <div className="flex flex-col gap-1.5">
+      <label className="text-xs font-bold text-gray-500 uppercase px-0.5 tracking-wide">
+        {label}
+      </label>
+      <div className="flex items-center gap-2">
+        <div className="flex-1 min-w-0">
+          {children}
+        </div>
+        {unit && <span className="text-xs font-semibold text-gray-400 shrink-0 w-8">{unit}</span>}
+      </div>
     </div>
   );
 }
 
-function ResultRow({ label, value, unit = 'บาท', highlight = false }: {
-  label: string; value: number; unit?: string; highlight?: boolean;
-}) {
+function ResultCard({ label, value }: Readonly<{ label: string; value: number }>) {
   return (
-    <div className={`flex items-center gap-2 px-4 py-2 rounded-xl ${highlight ? 'bg-accent-50 border border-accent-100' : 'bg-gray-50'}`}>
-      <span className={`text-[13px] ${highlight ? 'font-bold text-accent-700' : 'font-medium text-gray-600'} flex-1`}>{label}</span>
-      <span className={`text-[14px] tabular-nums font-bold ${highlight ? 'text-accent-600' : 'text-gray-800'}`}>{fmt(value)}</span>
-      <span className="text-[12px] text-gray-400 w-6">{unit}</span>
+    <div className="group p-4 flex flex-col justify-between rounded-xl border border-gray-100 bg-white transition-all duration-300 hover:bg-orange-500 hover:border-orange-500 hover:shadow-md cursor-default">
+      <span className="text-xs font-bold uppercase tracking-wide mb-2 transition-colors text-gray-500 group-hover:text-orange-100">{label}</span>
+      <div className="text-2xl font-black tabular-nums tracking-tight transition-colors text-gray-800 group-hover:text-white">
+        {fmt(value)} <span className="text-sm font-medium transition-colors text-gray-400 group-hover:text-orange-200">บาท</span>
+      </div>
     </div>
   );
 }
 
 // ─────────────────────────────────────────────
-// Main Component
+// Main Page
 // ─────────────────────────────────────────────
 const SalePriceCalculator = () => {
+  const [isVehicleModalOpen, setIsVehicleModalOpen] = useState(false);
   const [form, setForm] = useState<FormState>({
-    sale_price_incl_vat: 0,
-    sale_price_excl_vat: 0,
-    customer_balance_excl: 0,
-    installment_months: 1,
-    installment_count: 1,
-    interest_rate_monthly: 0,
-    interest_mode: 'per_year',
-    price_calc_mode: 'include_vat',
-    rounding_mode: 'none',
-    vat_rate: 7,
-    vehicle_code: '',
-    model_code: '',
-    model_name: '',
-    color: '',
-    size: '',
+    sale_price_incl_vat:   0, sale_price_excl_vat:   0, customer_balance_excl: 0,
+    installment_months:    1, installment_count:     1, interest_rate_monthly: 0,
+    interest_mode:         'per_year', price_calc_mode: 'include_vat', rounding_mode: 'none',
+    vat_rate:              7,
+    vehicle_code: '', model_code: '', model_name: '', color: '', size: '',
   });
 
   const [result, setResult] = useState<CalcResult | null>(null);
@@ -206,9 +193,8 @@ const SalePriceCalculator = () => {
   const handleClear = () => {
     setForm(prev => ({
       ...prev,
-      sale_price_incl_vat: 0, sale_price_excl_vat: 0,
-      customer_balance_excl: 0, installment_months: 1,
-      installment_count: 1, interest_rate_monthly: 0,
+      sale_price_incl_vat: 0, sale_price_excl_vat: 0, customer_balance_excl: 0,
+      installment_months: 1, installment_count: 1, interest_rate_monthly: 0,
     }));
     setResult(null);
   };
@@ -216,232 +202,241 @@ const SalePriceCalculator = () => {
   const r = result;
 
   return (
-    <div className="space-y-5">
-
-      {/* ── Header ── */}
-      <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 relative overflow-hidden">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-accent-50 rounded-full blur-3xl opacity-40 -translate-y-1/2 translate-x-1/2" />
-        <div className="relative z-10 flex items-center gap-3">
-          <div className="p-3 bg-accent-50 rounded-xl border border-accent-100 text-accent-600 shadow-sm">
-            <TbCalculator size={28} />
+    <div className="flex flex-col min-h-screen bg-gray-50/50">
+      
+      <StickyFormHeader 
+        title="คำนวณค่างวดและราคาขาย" 
+        icon={TbCalculator}
+        onBack={() => globalThis.history.back()}
+        extraActions={
+          <div className="flex items-center gap-2">
+            <Button type="button" variant="outline" size="md" onClick={handleClear}>
+              ยกเลิก
+            </Button>
+            <Button type="button" variant="dark" size="md" onClick={handleCalc}>
+              คำนวณ
+            </Button>
           </div>
-          <div>
-            <h2 className="text-2xl font-black text-gray-800">คำนวณราคาขาย</h2>
-            <p className="mt-0.5 text-sm font-medium text-gray-500">กรอกข้อมูล แล้วกด <strong>คำนวณ</strong> เพื่อดูผลลัพธ์</p>
+        }
+      />
+
+      <div className="flex-1 p-6 space-y-6">
+
+        {/* ── 1. ข้อมูลรถ ── */}
+        <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm shadow-orange-100/50">
+          <SectionTitle className="mb-4 text-gray-800 border-b border-gray-100 pb-2">
+            ข้อมูลรถ
+          </SectionTitle>
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-6">
+            <div className="flex flex-col gap-1.5">
+              <LookupField
+                label="รหัสยี่ห้อ"
+                value={form.vehicle_code}
+                onClick={() => setIsVehicleModalOpen(true)}
+                placeholder="รหัสยี่ห้อ"
+              />
+              <LookupModal
+                open={isVehicleModalOpen}
+                title="ค้นหารหัสยี่ห้อ"
+                columns={[
+                  { key: 'id', label: 'รหัสยี่ห้อ', width: '30%' },
+                  { key: 'name', label: 'ชื่อยี่ห้อ', width: '70%' }
+                ]}
+                data={[
+                  { id: 'V-001', name: 'Honda' },
+                  { id: 'V-002', name: 'Yamaha' }
+                ]}
+                onSelect={(row) => {
+                  setF('vehicle_code')(row.id);
+                  setIsVehicleModalOpen(false);
+                }}
+                onClose={() => setIsVehicleModalOpen(false)}
+                displayKey="id"
+              />
+            </div>
+            <Field label="รหัสรุ่น">
+              <input className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 transition-all text-left"
+                value={form.model_code} onChange={e => setF('model_code')(e.target.value)} />
+            </Field>
+            <Field label="แบบ">
+              <input className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 transition-all text-left"
+                value={form.model_name} onChange={e => setF('model_name')(e.target.value)} />
+            </Field>
+            <Field label="สี">
+              <input className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 transition-all text-left"
+                value={form.color} onChange={e => setF('color')(e.target.value)} />
+            </Field>
+            <Field label="ขนาด">
+              <input className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 transition-all text-left"
+                value={form.size} onChange={e => setF('size')(e.target.value)} />
+            </Field>
           </div>
         </div>
-      </section>
 
-      <div className="grid grid-cols-1 xl:grid-cols-2 gap-5">
-
-        {/* ── ซ้าย: ราคาขาย / ผ่อน ── */}
-        <div className="space-y-5">
-
-          {/* ราคาขาย */}
-          <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
-            <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4">ราคาขาย</p>
-
-            <Row label="ราคาขายสดรวม VAT" unit="บาท">
-              <NumInput value={form.sale_price_incl_vat} onChange={v => setF('sale_price_incl_vat')(v)} />
-            </Row>
-            <Row label="ราคาขายสดก่อน VAT" unit="บาท">
-              <NumInput value={form.sale_price_excl_vat} onChange={v => setF('sale_price_excl_vat')(v)} />
-            </Row>
-            <Row label="ยอดตั้งลูกหนี้ก่อน VAT" unit="บาท">
-              <NumInput value={form.customer_balance_excl} onChange={v => setF('customer_balance_excl')(v)} />
-            </Row>
-          </section>
-
-          {/* เงินดาวน์ (ผลลัพธ์) */}
-          <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-2">
-            <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4">เงินดาวน์</p>
-            <ResultRow label="เงินดาวน์รวม VAT" value={r?.down_incl_vat ?? 0} />
-            <ResultRow label="เงินดาวน์ก่อน VAT" value={r?.down_excl_vat ?? 0} />
-            <ResultRow label="ยอดตั้งลูกหนี้รวม VAT" value={r?.customer_balance_incl ?? 0} />
-          </section>
-
-          {/* ผ่อน */}
-          <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
-            <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4">การผ่อนชำระ</p>
-
-            <Row label="ผ่อนจำนวน" unit="เดือน">
-              <NumInput value={form.installment_months} onChange={v => setF('installment_months')(Math.max(1, v))} />
-            </Row>
-            <Row label="ผ่อนจำนวน" unit="งวด">
-              <NumInput value={form.installment_count} onChange={v => setF('installment_count')(Math.max(1, v))} />
-            </Row>
-
-            <div className="border-t border-gray-100 pt-3">
-              <Row label="อัตราดอกเบี้ยร้อยละ">
-                <NumInput value={form.interest_rate_monthly} onChange={v => setF('interest_rate_monthly')(v)} placeholder="0" />
-              </Row>
-              {/* Toggle: ต่อเดือน / ต่อปี */}
-              <div className="mt-2 flex items-center gap-6 pl-[12.5rem]">
-                {(['per_month', 'per_year'] as InterestMode[]).map(mode => (
-                  <label key={mode} className="flex items-center gap-1.5 cursor-pointer">
-                    <input type="radio" name="interest_mode" checked={form.interest_mode === mode}
-                      onChange={() => setF('interest_mode')(mode)}
-                      className="accent-accent-500 w-3.5 h-3.5"
-                    />
-                    <span className="text-[13px] text-gray-600">{mode === 'per_month' ? 'ต่อเดือน' : 'ต่อปี'}</span>
-                  </label>
-                ))}
+        {/* ── 2. ข้อมูลการคำนวณ ── */}
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
+          
+          {/* ข้อมูลราคา */}
+          <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm shadow-orange-100/50">
+            <SectionTitle className="mb-4 text-gray-800 border-b border-gray-100 pb-2">
+              กำหนดราคา
+            </SectionTitle>
+            <div className="space-y-4 pr-6">
+              <Field label="ราคาขายสดรวม VAT" unit="บาท">
+                <NumInput value={form.sale_price_incl_vat} onChange={v => setF('sale_price_incl_vat')(v)} />
+              </Field>
+              <Field label="ราคาขายสดก่อน VAT" unit="บาท">
+                <NumInput value={form.sale_price_excl_vat} onChange={v => setF('sale_price_excl_vat')(v)} />
+              </Field>
+              <Field label="ยอดตั้งลูกหนี้ก่อน VAT" unit="บาท">
+                <NumInput value={form.customer_balance_excl} onChange={v => setF('customer_balance_excl')(v)} />
+              </Field>
+              <div className="pt-2 border-t border-gray-100">
+                <Field label="อัตรา Vat" unit="%">
+                  <NumInput value={form.vat_rate} onChange={v => setF('vat_rate')(v)} />
+                </Field>
               </div>
             </div>
+          </div>
 
-            <Row label="อัตราดอกเบี้ยร้อยละ" unit="ต่อปี">
-              <NumInput value={r?.interest_rate_yearly ?? 0} readOnly />
-            </Row>
-            <Row label="ดอกเบี้ยรวม" unit="บาท">
-              <NumInput
-                value={r ? r.sale_price_installment_excl - form.customer_balance_excl : 0}
-                readOnly
-              />
-            </Row>
-          </section>
-        </div>
+          {/* ข้อมูลการผ่อน */}
+          <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm shadow-orange-100/50">
+            <SectionTitle className="mb-4 text-gray-800 border-b border-gray-100 pb-2">
+              การผ่อนชำระ
+            </SectionTitle>
+            <div className="space-y-4 pr-6">
+              <div className="grid grid-cols-2 gap-4">
+                <Field label="ผ่อนจำนวน" unit="เดือน">
+                  <NumInput value={form.installment_months} onChange={v => setF('installment_months')(Math.max(1, v))} />
+                </Field>
+                <Field label="ผ่อนจำนวน" unit="งวด">
+                  <NumInput value={form.installment_count} onChange={v => setF('installment_count')(Math.max(1, v))} />
+                </Field>
+              </div>
+              <Field label="อัตราดอกเบี้ยร้อยละ">
+                <NumInput value={form.interest_rate_monthly} onChange={v => setF('interest_rate_monthly')(v)} placeholder="0" />
+              </Field>
+              
+              <div className="mt-2">
+                <SegmentedControl<InterestMode>
+                  options={[
+                    { label: 'ต่อเดือน', value: 'per_month' },
+                    { label: 'ต่อปี', value: 'per_year' }
+                  ]}
+                  value={form.interest_mode}
+                  onChange={setF('interest_mode')}
+                />
+              </div>
 
-        {/* ── ขวา: ผ่อนงวดละ / อัตรา VAT / ตัวเลือก / ข้อมูลรถ ── */}
-        <div className="space-y-5">
-
-          {/* ผ่อนงวดละ */}
-          <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
-            <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4">ผ่อนงวดละ</p>
-
-            <Row label="ราคาขายผ่อนก่อน Vat" unit="บาท">
-              <NumInput value={r?.sale_price_installment_excl ?? 0} readOnly />
-            </Row>
-            <Row label="ผ่อนงวดละก่อน Vat" unit="บาท">
-              <NumInput value={r?.installment_excl_vat ?? 0} readOnly />
-            </Row>
-            <Row label="ผ่อนงวดละรวม Vat" unit="บาท">
-              <NumInput value={r?.installment_incl_vat ?? 0} readOnly />
-            </Row>
-            <Row label="ผ่อนงวดละรวม Vat" unit="บาท">
-              <NumInput value={r?.installment_rounding ?? 0} readOnly />
-            </Row>
-
-            <div className="border-t border-gray-100 pt-3">
-              <Row label="อัตรา Vat" unit="%">
-                <NumInput value={form.vat_rate} onChange={v => setF('vat_rate')(v)} />
-              </Row>
+              <div className="pt-2">
+                <Field label="อัตราดอกเบี้ยร้อยละ ต่อปี" unit="%">
+                  <NumInput value={r?.interest_rate_yearly ?? 0} readOnly />
+                </Field>
+              </div>
             </div>
-          </section>
-
-          {/* สรุปก่อนบันทึก */}
-          <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-2">
-            <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4">สรุป</p>
-            <ResultRow label="เงินต้นก่อน Vat" value={r?.principal_excl_vat ?? 0} />
-            <ResultRow label="ภาษี" value={r?.tax ?? 0} />
-            <ResultRow label="ตอกผลก่อน Vat" value={r ? r.sale_price_installment_excl - form.customer_balance_excl : 0} />
-            <ResultRow label="รวมทั้งสัญญา" value={r?.contract_total ?? 0} highlight />
-          </section>
+          </div>
 
           {/* ตัวเลือก */}
-          <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5">
-            <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4">ตัวเลือก</p>
+          <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm shadow-orange-100/50">
+            <SectionTitle className="mb-4 text-gray-800 border-b border-gray-100 pb-2">
+              รูปแบบการคำนวณ
+            </SectionTitle>
+            
+            <div className="space-y-6 mt-2">
+              <SegmentedControl<PriceCalcMode>
+                label="คำนวณราคา"
+                options={[
+                  { label: 'รวม Vat', value: 'include_vat' },
+                  { label: 'แยก Vat', value: 'exclude_vat' }
+                ]}
+                value={form.price_calc_mode}
+                onChange={setF('price_calc_mode')}
+              />
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4">
-              {/* อัตราดอกเบี้ย */}
-              <div>
-                <p className="text-[12px] font-semibold text-gray-500 mb-2">อัตราดอกเบี้ย</p>
-                {(['per_month', 'per_year'] as InterestMode[]).map(mode => (
-                  <label key={mode} className="flex items-center gap-2 cursor-pointer mb-1.5">
-                    <input type="radio" name="interest_mode2" checked={form.interest_mode === mode}
-                      onChange={() => setF('interest_mode')(mode)} className="accent-accent-500 w-3.5 h-3.5" />
-                    <span className="text-[13px] text-gray-600">{mode === 'per_month' ? 'ต่อเดือน' : 'ต่อปี'}</span>
-                  </label>
-                ))}
-              </div>
-
-              {/* คำนวณราคา */}
-              <div>
-                <p className="text-[12px] font-semibold text-gray-500 mb-2">คำนวณราคา</p>
-                {(['include_vat', 'exclude_vat'] as PriceCalcMode[]).map(mode => (
-                  <label key={mode} className="flex items-center gap-2 cursor-pointer mb-1.5">
-                    <input type="radio" name="price_calc" checked={form.price_calc_mode === mode}
-                      onChange={() => setF('price_calc_mode')(mode)} className="accent-accent-500 w-3.5 h-3.5" />
-                    <span className="text-[13px] text-gray-600">{mode === 'include_vat' ? 'รวม Vat' : 'แยก Vat'}</span>
-                  </label>
-                ))}
-              </div>
-
-              {/* ปัดทศนิยม */}
-              <div>
-                <p className="text-[12px] font-semibold text-gray-500 mb-2">ปัดทศนิยม</p>
-                {([
-                  { v: 'none', label: 'ไม่ปัด' },
-                  { v: 'round_1', label: 'ปัด 1 บาท' },
-                  { v: 'round_5', label: 'ปัด 5 บาท' },
-                  { v: 'round_10', label: 'ปัด 10 บาท' },
-                ] as { v: RoundingMode; label: string }[]).map(({ v, label }) => (
-                  <label key={v} className="flex items-center gap-2 cursor-pointer mb-1.5">
-                    <input type="radio" name="rounding" checked={form.rounding_mode === v}
-                      onChange={() => setF('rounding_mode')(v)} className="accent-accent-500 w-3.5 h-3.5" />
-                    <span className="text-[13px] text-gray-600">{label}</span>
-                  </label>
-                ))}
-              </div>
+              <SegmentedControl<RoundingMode>
+                label="ปัดทศนิยมค่างวด"
+                options={[
+                  { label: 'ไม่ปัด', value: 'none' },
+                  { label: 'ปัด 1 บาท', value: 'round_1' },
+                  { label: 'ปัด 5 บาท', value: 'round_5' },
+                  { label: 'ปัด 10 บาท', value: 'round_10' }
+                ]}
+                value={form.rounding_mode}
+                onChange={setF('rounding_mode')}
+              />
             </div>
-          </section>
 
-          {/* ข้อมูลรถ */}
-          <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-5 space-y-3">
-            <p className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4">ข้อมูลรถ</p>
+          </div>
 
-            {[
-              { label: 'รหัสยี่ห้อ', key: 'vehicle_code' as keyof FormState, icon: true },
-              { label: 'รหัสรุ่น', key: 'model_code' as keyof FormState },
-              { label: 'แบบ', key: 'model_name' as keyof FormState },
-              { label: 'สี', key: 'color' as keyof FormState },
-              { label: 'ขนาด', key: 'size' as keyof FormState },
-            ].map(({ label, key, icon }) => (
-              <Row key={key} label={label}>
-                <div className="relative">
-                  <input
-                    className={`${inputCls} text-left${icon ? ' pr-10' : ''}`}
-                    value={form[key] as string}
-                    onChange={e => setF(key)(e.target.value as any)}
-                    placeholder={label}
-                  />
-                  {icon && (
-                    <span className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 cursor-pointer hover:text-accent-500 transition-colors">
-                      <TbFolder size={16} />
-                    </span>
-                  )}
-                </div>
-              </Row>
-            ))}
-          </section>
         </div>
+
+        {/* ── 3. ผลลัพธ์ ── */}
+        <div className="rounded-2xl border border-gray-100 bg-white shadow-sm shadow-orange-100/50 overflow-hidden">
+          <div className="p-6 bg-gradient-to-r from-orange-500 to-orange-600 text-white flex justify-between items-center">
+            <SectionTitle className="text-white">
+              ผลการคำนวณ
+            </SectionTitle>
+            <div className="text-3xl font-black tabular-nums tracking-tight">
+              <span className="text-orange-200 text-sm font-medium mr-2 uppercase">รวมทั้งสัญญา</span>
+              {fmt(r?.contract_total ?? 0)} <span className="text-lg font-medium">บาท</span>
+            </div>
+          </div>
+          
+          <div className="p-6 grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 bg-white">
+            
+            <div className="space-y-4">
+              <ResultCard label="เงินดาวน์รวม VAT" value={r?.down_incl_vat ?? 0} />
+              <ResultCard label="เงินดาวน์ก่อน VAT" value={r?.down_excl_vat ?? 0} />
+            </div>
+
+            <div className="flex flex-col gap-4">
+              <ResultCard label="ผ่อนงวดละรวม Vat (ปัดแล้ว)" value={r?.installment_rounding ?? 0} />
+              <ResultCard label="ผ่อนงวดละรวม Vat (ก่อนปัด)" value={r?.installment_incl_vat ?? 0} />
+            </div>
+
+            <div className="space-y-4">
+              <ResultCard label="ราคาขายผ่อนก่อน Vat" value={r?.sale_price_installment_excl ?? 0} />
+              <ResultCard label="ผ่อนงวดละก่อน Vat" value={r?.installment_excl_vat ?? 0} />
+            </div>
+
+            <div className="space-y-4">
+              <ResultCard label="ดอกผลก่อน Vat" value={r ? r.sale_price_installment_excl - form.customer_balance_excl : 0} />
+              <ResultCard label="ยอดตั้งลูกหนี้รวม VAT" value={r?.customer_balance_incl ?? 0} />
+            </div>
+
+          </div>
+          
+          {/* Summary Footer */}
+          <div className="px-6 py-4 bg-gray-50 border-t border-gray-100 flex items-center justify-between">
+             <div className="flex gap-8">
+               <div className="flex flex-col">
+                 <span className="text-xs font-bold text-gray-500 uppercase">เงินต้นก่อน Vat</span>
+                 <span className="text-lg font-black text-gray-800 tabular-nums">{fmt(r?.principal_excl_vat ?? 0)}</span>
+               </div>
+               <div className="flex flex-col">
+                 <span className="text-xs font-bold text-gray-500 uppercase">ภาษี</span>
+                 <span className="text-lg font-black text-gray-800 tabular-nums">{fmt(r?.tax ?? 0)}</span>
+               </div>
+             </div>
+          </div>
+
+        </div>
+
       </div>
-
-      {/* ── Action Bar ── */}
-      <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-4 flex items-center justify-between gap-3 flex-wrap">
-        <div className="flex items-center gap-3">
-          <button className="px-5 py-2.5 border border-gray-200 rounded-xl text-sm font-bold text-gray-600 flex items-center gap-2 hover:bg-gray-50 transition-all active:scale-95">
-            <TbPrinter size={16} /> พิมพ์
-          </button>
-          <button className="px-5 py-2.5 border border-gray-200 rounded-xl text-sm font-bold text-gray-600 flex items-center gap-2 hover:bg-gray-50 transition-all active:scale-95">
-            <TbFileInvoice size={16} /> พิมพ์ใบประเมินราคา
-          </button>
-        </div>
-        <div className="flex items-center gap-3">
-          <button
-            onClick={handleClear}
-            className="px-5 py-2.5 border border-rose-200 rounded-xl text-sm font-bold text-rose-500 flex items-center gap-2 hover:bg-rose-50 transition-all active:scale-95"
-          >
-            <TbX size={16} /> Cancel
-          </button>
-          <button
-            onClick={handleCalc}
-            className="px-8 py-2.5 bg-gradient-to-br from-accent-500 to-accent-600 text-white text-sm font-bold rounded-xl flex items-center gap-2 shadow-md shadow-accent-200 hover:-translate-y-0.5 active:scale-95 transition-all"
-          >
-            <TbCalculator size={16} /> คำนวณ
-          </button>
-        </div>
-      </section>
-
+      
+      <ActionSpeedDial 
+        actions={['print_form', 'print_estimate']} 
+        onAction={(action) => {
+          if (action === 'print_form') {
+            console.log('พิมพ์ Form');
+            globalThis.print();
+          }
+          if (action === 'print_estimate') {
+            console.log('พิมพ์ใบประเมินราคา');
+            globalThis.print();
+          }
+        }}
+      />
     </div>
   );
 };

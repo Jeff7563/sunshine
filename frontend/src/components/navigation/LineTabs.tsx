@@ -17,7 +17,7 @@ export interface LineTabsProps {
 
 export const LineTabs: React.FC<LineTabsProps> = ({ tabs, activeTab, onChange, rightContent }) => {
   return (
-    <div className="sticky top-[64px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
+    <div className="sticky top-[145px] z-20 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
       {tabs.map((tab) => {
         const isActive = activeTab === tab.id;
         const Icon = tab.icon;

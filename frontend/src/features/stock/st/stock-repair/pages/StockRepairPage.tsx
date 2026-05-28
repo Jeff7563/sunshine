@@ -216,7 +216,7 @@ const StockRepairPage = () => {
             recordDate={formData.cancelled_date} 
           />
         )}
-        <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
+        <div className="sticky top-[145px] z-20 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
           <button type="button" onClick={() => setActiveTab('info')} className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'info' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
             <div className="flex items-center gap-2"><TbTools size={18} /> ข้อมูลการซ่อม (Info)</div>
           </button>

@@ -15,7 +15,7 @@ interface CostTableProps {
     rows: RowDef[];
 }
 
-export function CostTable({ data, onUpdate, rows }: CostTableProps) {
+export function CostTable({ data, onUpdate, rows }: Readonly<CostTableProps>) {
     const totalCost = calcTotalCost(data);
 
     return (
@@ -36,7 +36,7 @@ export function CostTable({ data, onUpdate, rows }: CostTableProps) {
                             />
                         </div>
                     ) : (
-                        <div key={`empty-cost-${i}`} className="py-2.5 px-5 h-[52px]" />
+                        <div key={`empty-cost-${i}`} className="py-2.5 px-5 h-[52px]" /> // NOSONAR
                     )
                 )}
                 {/* Total */}

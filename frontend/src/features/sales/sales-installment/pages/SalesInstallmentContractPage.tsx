@@ -23,7 +23,7 @@ import { DashboardMainTable, StatusBadge, FeatureCard, SummaryCard, SectionTitle
 import { FormField as Field } from '@/components';
 import { LineTabs } from '@/components/navigation';
 import StickyFormHeader from '@/components/layout/StickyFormHeader';
-import { InputField, Button } from '@/components/forms';
+
 import { CollapsibleSection, inputCls, readOnlyCls } from '../../components/SalesUI';
 
 import type {
@@ -48,16 +48,16 @@ const SectionLabel = ({ children }: { children: React.ReactNode }) => (
   <p className="mb-3 text-[11px] font-bold uppercase tracking-wider text-accent-500">{children}</p>
 );
 
-function TableRow<T extends { id: number }>({
-  row, idx, selected, onSelect, columns, onChange,
-}: {
+function TableRow<T extends { id: number }>(props: Readonly<{
   row: T;
   idx: number;
   selected: boolean;
   onSelect: () => void;
   columns: { key: keyof T; placeholder: string }[];
   onChange: (id: number, key: keyof T, val: string) => void;
-}) {
+}>) {
+  const { row, idx, selected, onSelect, columns, onChange } = props;
+
   return (
     <tr
       onClick={onSelect}
@@ -236,7 +236,7 @@ const SalesInstallmentContractPage = () => {
   const [leaseTermModalOpen, setLeaseTermModalOpen] = useState(false);
   const [productTypeModalOpen, setProductTypeModalOpen] = useState(false);
   const [vehicleStatusModalOpen, setVehicleStatusModalOpen] = useState(false);
-  // const [salesActivityModalOpen, setSalesActivityModalOpen] = useState(false);
+
 
   const activeBranches = branches.filter((b) => b.is_active);
 
@@ -401,6 +401,10 @@ const SalesInstallmentContractPage = () => {
   ] as const;
 
   // ─── Render content by viewMode ───────────────────────────────────────────────
+
+  const updatePaymentItem = (idx: number, key: string, val: any) => {
+    setField('paymentItems', (formData.paymentItems ?? []).map((item: any, i: number) => i === idx ? { ...item, [key]: val } : item));
+  };
   const renderContent = () => {
     switch (viewMode) {
       // ════════════════════════════════════════════════════════════════════════
@@ -432,7 +436,11 @@ const SalesInstallmentContractPage = () => {
                   id: t.key,
                   label: t.label,
                   icon: t.icon.type,
-                  badge: 'count' in t ? t.count : 'badge' in t ? t.badge : undefined,
+                  badge: (() => {
+                    if ('count' in t) return (t as any).count;
+                    if ('badge' in t) return (t as any).badge;
+                    return undefined;
+                  })(),
                 })) as any}
                 activeTab={activeTab}
                 onChange={(id) => setActiveTab(id as ActiveTab)}
@@ -459,7 +467,7 @@ const SalesInstallmentContractPage = () => {
                         <Field label="ทำสัญญาขายที่สาขา*">
                           <LookupField
                             label=""
-                            value={activeBranches.find((b) => b.id === formData.branch_id)?.branch_name ?? ''}
+                            value={activeBranches.find((b) => b.branch_id === formData.branch_id)?.branch_name ?? ''}
                             placeholder="เลือกสาขา"
                             onClick={() => setBranchModalOpen(true)}
                           />
@@ -927,26 +935,26 @@ const SalesInstallmentContractPage = () => {
                             <tr key={row.id} className="hover:bg-gray-50/60 group transition-colors">
                               <td className="px-4 py-2.5">
                                 <input type="text" className={inputCls} placeholder="ชำระค่า..." value={row.paidBy}
-                                  onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item, i) => i === idx ? { ...item, paidBy: e.target.value } : item))} />
+                                  onChange={(e) => updatePaymentItem(idx, 'paidBy', e.target.value)} />
                               </td>
                               <td className="px-4 py-2.5">
                                 <input type="text" className={inputCls} placeholder="รายการ..." value={row.label}
-                                  onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item, i) => i === idx ? { ...item, label: e.target.value } : item))} />
+                                  onChange={(e) => updatePaymentItem(idx, 'label', e.target.value)} />
                               </td>
                               <td className="px-4 py-2.5 text-center">
                                 <input type="checkbox" checked={row.hasTax} className="w-4 h-4 accent-gray-800 cursor-pointer"
-                                  onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item, i) => i === idx ? { ...item, hasTax: e.target.checked } : item))} />
+                                  onChange={(e) => updatePaymentItem(idx, 'hasTax', e.target.checked)} />
                               </td>
                               <td className="px-4 py-2.5">
                                 <input type="number" min={0} className={`${inputCls} text-right`} value={row.amount}
-                                  onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item, i) => i === idx ? { ...item, amount: Number(e.target.value) || 0 } : item))} />
+                                  onChange={(e) => updatePaymentItem(idx, 'amount', Number(e.target.value) || 0)} />
                               </td>
                               <td className="px-4 py-2.5">
                                 <input type="number" min={0} className={`${inputCls} text-right`} value={row.discount}
-                                  onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item, i) => i === idx ? { ...item, discount: Number(e.target.value) || 0 } : item))} />
+                                  onChange={(e) => updatePaymentItem(idx, 'discount', Number(e.target.value) || 0)} />
                               </td>
                               <td className="px-4 py-2.5">
-                                <button type="button" onClick={() => setField('paymentItems', (formData.paymentItems ?? []).filter((_, i) => i !== idx))}
+                                <button type="button" onClick={() => setField('paymentItems', (formData.paymentItems ?? []).filter((_: any, i: number) => i !== idx))}
                                   className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all">
                                   <FaTrash className="w-3.5 h-3.5" />
                                 </button>

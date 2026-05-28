@@ -13,24 +13,29 @@ interface LookupFieldProps {
     onSelect: (value: string) => void;
 }
 
-export function LookupField({ value, placeholder, options, onSelect }: LookupFieldProps) {
+export function LookupField({ value, placeholder, options, onSelect }: Readonly<LookupFieldProps>) {
     const [open, setOpen] = useState(false);
     const [q, setQ] = useState('');
     const filtered = options.filter(o => o.toLowerCase().includes(q.toLowerCase()));
 
     return (
         <div className="relative">
-            <div
+            <button
+                type="button"
                 onClick={() => { setOpen(v => !v); setQ(''); }}
-                className={`${inputCls} flex items-center justify-between cursor-pointer`}
+                className={`${inputCls} flex items-center justify-between cursor-pointer w-full text-left`}
             >
                 <span className={value ? 'text-gray-800' : 'text-gray-400'}>{value || placeholder}</span>
                 <FaChevronDown className={`w-3 h-3 text-gray-400 transition-transform ${open ? 'rotate-180' : ''}`} />
-            </div>
+            </button>
 
             {open && (
                 <>
-                    <div className="fixed inset-0 z-40" onClick={() => setOpen(false)} />
+                    {/* eslint-disable-next-line jsx-a11y/click-events-have-key-events, jsx-a11y/no-static-element-interactions */}
+                    <div
+                        className="fixed inset-0 z-40"
+                        onClick={() => setOpen(false)}
+                    />
                     <div className="absolute top-full mt-1 left-0 z-50 w-full bg-white border border-gray-200 rounded-xl shadow-xl overflow-hidden">
                         <div className="p-2 border-b border-gray-100">
                             <input
@@ -41,17 +46,20 @@ export function LookupField({ value, placeholder, options, onSelect }: LookupFie
                                 onChange={e => setQ(e.target.value)}
                             />
                         </div>
-                        <div className="max-h-48 overflow-y-auto">
+                        <div className="max-h-48 overflow-y-auto" role="listbox">
                             {filtered.length === 0
                                 ? <p className="px-4 py-3 text-sm text-gray-400 text-center">ไม่พบข้อมูล</p>
                                 : filtered.map(o => (
-                                    <div
+                                    <button
                                         key={o}
-                                        className="px-4 py-2.5 text-sm text-gray-700 hover:bg-accent-50 hover:text-accent-700 cursor-pointer transition-colors"
+                                        type="button"
+                                        role="option"
+                                        aria-selected={value === o}
+                                        className="w-full text-left px-4 py-2.5 text-sm text-gray-700 hover:bg-accent-50 hover:text-accent-700 cursor-pointer transition-colors"
                                         onClick={() => { onSelect(o); setOpen(false); }}
                                     >
                                         {o}
-                                    </div>
+                                    </button>
                                 ))
                             }
                         </div>

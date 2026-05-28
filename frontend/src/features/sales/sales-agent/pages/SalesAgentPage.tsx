@@ -224,7 +224,7 @@ const SalesAgentPage = () => {
               </div>
 
               {/* ── Tab Bar ── */}
-              <div className="sticky top-[62px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
+              <div className="sticky top-[62px] z-20 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
                 {tabs.map(({ key, label, icon, color, badge }) => {
                   const isActive = activeTab === key;
                   const colorMap = {

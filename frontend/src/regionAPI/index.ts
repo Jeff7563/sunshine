@@ -10,5 +10,6 @@ export * from './vat';
 export * from './pd';
 export * from './th';
 export * from './ctm';
+export * from './stock';
 export { default as http } from './http';
 export * from './shared';

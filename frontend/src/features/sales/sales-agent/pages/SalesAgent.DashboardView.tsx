@@ -15,10 +15,8 @@ import { StatusBadge } from '@/components/data-display';
 interface DashboardViewProps {
   filteredItems: any[];
   paginatedItems: any[];
-  inquiryRows: any[];
   searchTerm: string;
   setSearchTerm: (term: string) => void;
-  selectedOrderId: number | null;
   currentPage: number;
   pageSize: number;
   totalItems: number;
@@ -36,10 +34,8 @@ interface DashboardViewProps {
 export const DashboardView = ({
   filteredItems,
   paginatedItems,
-  inquiryRows: _inquiryRows,
   searchTerm,
   setSearchTerm,
-  selectedOrderId: _selectedOrderId,
   currentPage,
   pageSize,
   totalItems,
