@@ -1,8 +1,6 @@
 import { useMemo, useState } from 'react';
-import { FaFloppyDisk, FaPlus, FaInfo, FaX } from 'react-icons/fa6';
-import { PageHeader, LookupField, LookupModal, InputField, Button } from '@/components';
-import OtherWorkPage from '../../../parameters/setup-sell/setup-other-work/pages/OtherWorkPage';
-import { Field } from './SalesFinancePage.helpers';
+import { FaFloppyDisk, FaPlus } from 'react-icons/fa6';
+import { PageHeader, LookupField, LookupModal, InputField, Button, FormField as Field } from '@/components';
 import { emptyAccessory } from './SalesFinancePage.mock';
 import type { SalesFinanceFormData, SalesFinanceItem, SalesFinanceAccessoryItem } from '../types';
 import type { BranchItem } from '../../../parameters/setup-organization/branch/types';

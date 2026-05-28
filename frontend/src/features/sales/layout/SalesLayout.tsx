@@ -218,9 +218,9 @@ const SalesLayout = () => {
   }, []);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 relative">
       {/* Sales Top Navigation Bar */}
-      <nav className="relative z-[40] bg-white rounded-2xl shadow-sm border border-gray-100">
+      <nav className="relative z-[100] bg-white rounded-2xl shadow-sm border border-gray-100">
         <div className="flex items-center">
           {/* Brand */}
 
@@ -246,11 +246,11 @@ const SalesLayout = () => {
                   key={item.id}
                   onMouseEnter={() => hasChildren ? handleMenuEnter(item.id) : undefined}
                   onMouseLeave={hasChildren ? handleMenuLeave : undefined}
-                  className="relative"
+                  className="relative z-50"
                 >
                   {hasChildren ? (
                     <div
-                      className={`flex items-center gap-1.5 px-3 py-3 transition-all  text-[13.5px] font-semibold whitespace-nowrap group relative
+                      className={`flex items-center gap-1.5 px-3 py-3 transition-all  text-[13.5px] font-semibold whitespace-nowrap group relative cursor-default
                         ${active
                           ? 'text-accent-700'
                           : 'text-gray-500 hover:text-gray-900'
@@ -286,7 +286,7 @@ const SalesLayout = () => {
                       ref={dropdownRef}
                       onMouseEnter={handleDropdownEnter}
                       onMouseLeave={handleDropdownLeave}
-                      className="absolute top-full left-0 z-50 pt-1"
+                      className="absolute top-full left-0 z-[100] pt-1"
                     >
                       <div className="bg-white rounded-xl shadow-xl border border-gray-100 py-2 w-max overflow-visible">
                         <div className="px-4 py-2 border-b border-gray-50">
@@ -306,7 +306,7 @@ const SalesLayout = () => {
       </nav>
 
       {/* Main Content Area */}
-      <div className="min-w-0">
+      <div className="relative z-0 min-w-0">
         <Outlet />
       </div>
     </div>
