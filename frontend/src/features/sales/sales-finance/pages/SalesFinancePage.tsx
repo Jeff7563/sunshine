@@ -132,17 +132,20 @@ export const SalesFinancePage = () => {
 	};
 
 	const columns = [
-		{ key: 'branch_name', label: 'สาขา' },
-		{ key: 'date', label: 'วันที่', render: (val: string) => formatDate(val) },
-		{ key: 'document_no', label: 'เลขที่เอกสาร' },
-		{ key: 'customerName', label: 'ลูกค้า' },
-		{ key: 'chassisNo', label: 'เลขตัวถัง' },
-		{ key: 'financeCompany', label: 'ไฟแนนซ์' },
+		{ key: 'branch_name', header: 'สาขา' },
+		{ key: 'date', header: 'วันที่', render: (item: any) => formatDate(item.date) },
+		{ key: 'document_no', header: 'เลขที่เอกสาร' },
+		{ key: 'customerName', header: 'ลูกค้า' },
+		{ key: 'chassisNo', header: 'เลขตัวถัง' },
+		{ key: 'financeCompany', header: 'ไฟแนนซ์' },
 		{
-			key: 'status', label: 'สถานะ', render: (val: string) => (
-				<StatusBadge status={val as any} />
+			key: 'status', header: 'สถานะ', render: (item: any) => (
+				<StatusBadge status={item.status as any} />
 			)
 		},
+		{
+			key: 'actions', header: 'จัดการ', align: 'center' as const, render: (item: any) => actions(item)
+		}
 	];
 
 	const actions = (row: any) => (
@@ -185,27 +188,23 @@ export const SalesFinancePage = () => {
 					</section>
 
 					<section className="space-y-4 pt-4">
-						<div className="flex flex-col sm:flex-row justify-between items-start sm:items-end gap-4 px-1">
-							<SectionTitle>รายการจัดไฟแนนซ์ทั้งหมด</SectionTitle>
-							<div className="w-full sm:w-72">
-								<SearchBar
-									value={searchTerm}
-									onChange={setSearchTerm}
-									placeholder="ค้นหาเอกสาร/ลูกค้า..."
-								/>
-							</div>
-						</div>
-
 						<DashboardMainTable
+							title="รายการจัดไฟแนนซ์ทั้งหมด"
+							icon={TbReceipt2}
+							searchConfig={{
+								value: searchTerm,
+								onChange: setSearchTerm,
+								placeholder: "ค้นหาเอกสาร/ลูกค้า..."
+							}}
 							columns={columns}
 							data={paginatedItems}
-							actions={actions}
-							currentPage={currentPage}
-							totalPages={totalPages}
-							onPageChange={setCurrentPage}
-							pageSize={pageSize}
-							onPageSizeChange={setPageSize}
-							totalItems={totalItems}
+							pagination={{
+								currentPage: currentPage,
+								totalItems: totalItems,
+								pageSize: pageSize,
+								onPageChange: setCurrentPage,
+								onPageSizeChange: setPageSize
+							}}
 						/>
 					</section>
 					<ActionSpeedDial actions={actionConfig} />
