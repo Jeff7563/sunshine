@@ -30,6 +30,7 @@ const toOgBranchRecord = (item: BackendOgBranch): OgBranchRecord => ({
   zone_name: item.ZoneName ?? '',
   province_id: item.ProvinceID ?? null,
   province_name: item.ProvinceName ?? '',
+
 });
 
 const buildQueryString = (params?: OgBranchListParams): string => {
