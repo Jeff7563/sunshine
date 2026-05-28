@@ -96,6 +96,7 @@ import PassBookPage from '@/features/parameters/setup-finance/finance-passbook/p
 import { ReturnedCheckReasonPage } from '@/features/parameters/setup-finance/finance-returned-check-reason';
 import { CashierRegisterPage } from '@/features/parameters/setup-finance/finance-cashier';
 import { MovedSystemDataPage } from '@/features/sales/sales-inquiry/moved-system-data/pages/MovedSystemDataPage';
+import MoveDataRecordPage from '@/features/sales/sales-transfer/pages/MoveDataRecordPage';
 import { CustomerHistoryPage } from '@/features/sales/sales-inquiry/customer-history';
 import { GuarantorHistoryPage } from '@/features/sales/sales-inquiry/guarantor-history';
 import { CustomerGroupPage } from '@/features/sales/sales-inquiry/customer-group/pages/CustomerGroupPage';
@@ -387,6 +388,7 @@ const AppRoutes = () => {
           <Route path="sales-inquiry/customer-group" element={<CustomerGroupPage />} />
           <Route path="sales-inquiry/canceled-contract" element={<CanceledContractPage />} />
           <Route path="sales-inquiry/moved-system-data" element={<MovedSystemDataPage />} />
+          <Route path="sales-transfer/moved-system-data" element={<MoveDataRecordPage />} />
           <Route path="report" element={<SalesReport />} />
 
           {/* Sales Report */}

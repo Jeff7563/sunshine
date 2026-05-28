@@ -14,7 +14,14 @@ const INITIAL_PROMOTION_FORM = {
     endDate: '',
     discountType: 'percent',
     discountValue: 0,
-    products: []
+    products: [],
+    branches: [],
+    branchCondition: 'all',
+    customerGroups: [],
+    groupCondition: 'all',
+    vehicleBrands: [],
+    motorcycleTypes: [],
+    paymentTypes: []
 };
 const PROMOTIONS_UI_ONLY: PromotionConfig[] = [];
 const SALE_RECORDS_UI_ONLY: any[] = [];

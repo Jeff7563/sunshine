@@ -10,7 +10,16 @@ export interface PromotionConfig {
   endDate: string;
   products: string[];
   branch: string;
+  branches?: string[];
+  branchCondition?: 'all' | 'include' | 'exclude';
+  isAllBranches?: boolean;
   customerGroup: string;
+  customerGroups?: string[];
+  groupCondition?: 'all' | 'include' | 'exclude';
+  isAllCustomerGroups?: boolean;
+  vehicleBrands?: string[];
+  motorcycleTypes?: string[];
+  paymentTypes?: string[];
 }
 
 export interface SaleRecord {
