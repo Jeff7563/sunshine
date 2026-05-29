@@ -12,7 +12,7 @@ export const NotesTab = ({ formData, setField, setModalOpen }: any) => {
         <p className="text-xs text-gray-500 mt-1">ข้อมูลเพิ่มเติมเกี่ยวกับการขาย หรือหมายเหตุอื่นๆ</p>
       </div>
       
-      <div className="grid gap-x-6 gap-y-4 max-w-2xl">
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
         <Field label="ยอดเงินตามใบลดหนี้">
           <NumField value={formData.creditNoteAmount ?? 0} onChange={(val) => setField('creditNoteAmount', val)} />
         </Field>
@@ -22,9 +22,11 @@ export const NotesTab = ({ formData, setField, setModalOpen }: any) => {
         <Field label="ผู้แนะนำการซื้อ">
           <LookupField label="" value={formData.referrer ?? ''} placeholder="เลือกผู้แนะนำการซื้อ" onClick={() => setModalOpen('referrerModalOpen', true)} />
         </Field>
-        <Field label="หมายเหตุอื่นๆ">
-          <textarea className={`${inputCls} h-32 resize-none py-3`} placeholder="หมายเหตุอื่นๆ..." value={formData.otherNotes ?? ''} onChange={(e) => setField('otherNotes', e.target.value)} />
-        </Field>
+        <div className="sm:col-span-2 lg:col-span-3">
+          <Field label="หมายเหตุอื่นๆ">
+            <textarea className={`${inputCls} h-32 resize-none py-3`} placeholder="หมายเหตุอื่นๆ..." value={formData.otherNotes ?? ''} onChange={(e) => setField('otherNotes', e.target.value)} />
+          </Field>
+        </div>
       </div>
     </div>
   );

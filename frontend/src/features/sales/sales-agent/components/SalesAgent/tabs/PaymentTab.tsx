@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { createPortal } from 'react-dom';
 import { inputCls, readOnlyCls } from '../../../../components/SalesUI';
 import { TbFileText, TbX } from 'react-icons/tb';
 import { FaPlus, FaTrash, FaEye } from 'react-icons/fa6';
@@ -16,8 +17,8 @@ const AssetDetailsModal = ({ open, onClose, data }: any) => {
     </div>
   );
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
+  return createPortal(
+    <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="bg-white rounded-3xl w-full max-w-2xl shadow-xl flex flex-col overflow-hidden">
         <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
           <h3 className="text-lg font-bold text-gray-900">รายละเอียดทรัพย์สิน</h3>
@@ -54,7 +55,8 @@ const AssetDetailsModal = ({ open, onClose, data }: any) => {
           </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 

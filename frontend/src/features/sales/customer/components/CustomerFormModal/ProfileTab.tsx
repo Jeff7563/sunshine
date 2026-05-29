@@ -4,6 +4,7 @@ import type { CustomerFormData } from '../../type';
 import { LookupField } from '../../../../stock/components';
 import { FormField as Field } from '@/components';
 import { CollapsibleSection, inputCls } from '../../../components/SalesUI';
+import { DatePicker } from '@/components/forms';
 
 
 interface ProfileTabProps {
