@@ -21,19 +21,19 @@ export const ActivitiesTab = ({
               <SectionTitle className="px-1">กิจกรรมและเอกสาร</SectionTitle>
                 <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
                   <Field label="ค่าคอมบุคคลนอก">
-                    <InputField hideLabel type="number" min={0} value={formData.externalCommission ?? 0} onChange={(e) => setField('externalCommission', Number(e.target.value) || 0)} />
+                    <InputField hideLabel type="text" min={0} value={formData.externalCommission ?? 0} onChange={(e) => setField('externalCommission', Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0)} />
                   </Field>
                   <Field label="ค่าของแถม">
-                    <InputField hideLabel type="number" min={0} value={formData.giftValue ?? 0} onChange={(e) => setField('giftValue', Number(e.target.value) || 0)} />
+                    <InputField hideLabel type="text" min={0} value={formData.giftValue ?? 0} onChange={(e) => setField('giftValue', Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0)} />
                   </Field>
                   <Field label="ค่าใช้จ่ายอื่นๆ">
-                    <InputField hideLabel type="number" min={0} value={formData.otherExpenses ?? 0} onChange={(e) => setField('otherExpenses', Number(e.target.value) || 0)} />
+                    <InputField hideLabel type="text" min={0} value={formData.otherExpenses ?? 0} onChange={(e) => setField('otherExpenses', Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0)} />
                   </Field>
                   <Field label="เลขที่ใบลดหนี้">
                     <InputField hideLabel disabled type="text" value={formData.debitNoteNo ?? ''} />
                   </Field>
                   <Field label="จำนวนเงินใบลดหนี้">
-                    <InputField hideLabel disabled type="number" value={formData.debitNoteAmount ?? 0} />
+                    <InputField hideLabel disabled type="text" value={formData.debitNoteAmount ?? 0} />
                   </Field>
                   <Field label="กิจกรรมการขาย">
                     <LookupField value={formData.salesActivity ?? ''} placeholder="เลือกกิจกรรมการขาย" onClick={() => setModal('salesActivity', true)} />

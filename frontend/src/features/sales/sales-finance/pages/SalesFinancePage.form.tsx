@@ -1,3 +1,4 @@
+import DatePicker from "@/components/forms/DatePicker";
 import { useMemo, useState } from 'react';
 import { FaFloppyDisk, FaPlus } from 'react-icons/fa6';
 import { PageHeader, LookupField, LookupModal, InputField, Button, FormField as Field } from '@/components';
@@ -134,10 +135,10 @@ export const SalesFinanceForm = ({
                 <div className="space-y-6">
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         <Field label="เลขที่สัญญา / Reference Document No.">
-                            <InputField
+                            <DatePicker
                                 placeholder="ระบุเลขที่สัญญา"
                                 value={formData.referenceDocumentNo ?? ''}
-                                onChange={(e) => setField('referenceDocumentNo', e.target.value)}
+                                onChange={(val) => setField('referenceDocumentNo', val)}
                             />
                         </Field>
                         <Field label="ชื่อ-สกุลลูกค้า">
@@ -210,16 +211,16 @@ export const SalesFinanceForm = ({
                                         </Field>
                                         <Field label="วันที่ทำสัญญา">
                                             <InputField
-                                                type="date"
+                                                
                                                 value={formData.contractDate ?? ''}
                                                 onChange={(e) => setField('contractDate', e.target.value)}
                                             />
                                         </Field>
                                         <Field label="วันที่ส่งมอบรถ">
-                                            <InputField
-                                                type="date"
+                                            <DatePicker
+                                                
                                                 value={formData.deliveryDate ?? ''}
-                                                onChange={(e) => setField('deliveryDate', e.target.value)}
+                                                onChange={(val) => setField('deliveryDate', val)}
                                             />
                                         </Field>
                                     </div>
@@ -247,16 +248,16 @@ export const SalesFinanceForm = ({
 
                                     <div className="grid grid-cols-2 xl:grid-cols-[120px_120px_1fr] gap-4">
                                         <InputField
-                                            type="number"
+                                            type="text"
                                             label="จำนวน"
                                             value={String(newAccessory.quantity ?? 1)}
-                                            onChange={(e) => setNewAccessory({ ...newAccessory, quantity: Number(e.target.value) })}
+                                            onChange={(e) => setNewAccessory({ ...newAccessory, quantity: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })}
                                         />
                                         <InputField
-                                            type="number"
+                                            type="text"
                                             label="ราคา"
                                             value={String(newAccessory.unit_price ?? 0)}
-                                            onChange={(e) => setNewAccessory({ ...newAccessory, unit_price: Number(e.target.value) })}
+                                            onChange={(e) => setNewAccessory({ ...newAccessory, unit_price: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })}
                                         />
                                         <Button onClick={addAccessory} className="min-w-[160px]">
                                             <FaPlus /> เพิ่มอุปกรณ์
@@ -302,16 +303,16 @@ export const SalesFinanceForm = ({
                                 <div className="grid gap-4">
                                     <Field label="ราคารถสุทธิ">
                                         <InputField
-                                            type="number"
+                                            type="text"
                                             value={String(formData.netVehiclePrice ?? 0)}
-                                            onChange={(e) => setField('netVehiclePrice', Number(e.target.value))}
+                                            onChange={(e) => setField('netVehiclePrice', Number(String(e.target.value).replace(/[^0-9.]/g, '')))}
                                         />
                                     </Field>
                                     <Field label="ยอดคงเหลือหลังชำระดาวน์">
                                         <InputField
-                                            type="number"
+                                            type="text"
                                             value={String(formData.balance ?? 0)}
-                                            onChange={(e) => setField('balance', Number(e.target.value))}
+                                            onChange={(e) => setField('balance', Number(String(e.target.value).replace(/[^0-9.]/g, '')))}
                                         />
                                     </Field>
                                     <Field label="รูปแบบการป้อนจำนวนเงิน">
@@ -408,19 +409,19 @@ export const SalesFinanceForm = ({
                                                         </td>
                                                         <td className="px-4 py-3">
                                                             <InputField
-                                                                type="number"
+                                                                type="text"
                                                                 value={String(row.amount ?? 0)}
                                                                 onChange={(e) => setField('paymentItems', paymentItems.map((item, i) =>
-                                                                    i === idx ? { ...item, amount: Number(e.target.value) } : item
+                                                                    i === idx ? { ...item, amount: Number(String(e.target.value).replace(/[^0-9.]/g, '')) } : item
                                                                 ))}
                                                             />
                                                         </td>
                                                         <td className="px-4 py-3">
                                                             <InputField
-                                                                type="number"
+                                                                type="text"
                                                                 value={String(row.discount ?? 0)}
                                                                 onChange={(e) => setField('paymentItems', paymentItems.map((item, i) =>
-                                                                    i === idx ? { ...item, discount: Number(e.target.value) } : item
+                                                                    i === idx ? { ...item, discount: Number(String(e.target.value).replace(/[^0-9.]/g, '')) } : item
                                                                 ))}
                                                             />
                                                         </td>

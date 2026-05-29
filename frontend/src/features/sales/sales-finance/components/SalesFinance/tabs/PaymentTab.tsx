@@ -2,7 +2,6 @@ import React from 'react';
 import { FormField as Field, SelectField, InputField } from '@/components/forms';
 import { LookupField } from '../../../../../stock/components';
 import { Button } from '@/components'
-import { InputField } from '@/components/forms'
 import { NumField } from '../../../../components';
 import { FaPlus, FaTrash } from 'react-icons/fa6';
 import { inputCls } from '../../../../components/SalesUI';
@@ -50,12 +49,12 @@ export const PaymentTab = ({
                       onChange={(e) => updatePaymentItem(idx, 'hasTax', e.target.checked)} />
                   </td>
                   <td className="px-4 py-2.5">
-                    <InputField hideLabel type="number" min={0} className={`${inputCls} text-right`} value={row.amount}
-                      onChange={(e) => updatePaymentItem(idx, 'amount', Number(e.target.value) || 0)} />
+                    <InputField hideLabel type="text" min={0} className={`${inputCls} text-right`} value={row.amount}
+                      onChange={(e) => updatePaymentItem(idx, 'amount', Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0)} />
                   </td>
                   <td className="px-4 py-2.5">
-                    <InputField hideLabel type="number" min={0} className={`${inputCls} text-right`} value={row.discount}
-                      onChange={(e) => updatePaymentItem(idx, 'discount', Number(e.target.value) || 0)} />
+                    <InputField hideLabel type="text" min={0} className={`${inputCls} text-right`} value={row.discount}
+                      onChange={(e) => updatePaymentItem(idx, 'discount', Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0)} />
                   </td>
                   <td className="px-4 py-2.5">
                     <button type="button" onClick={() => removePaymentItem(idx)}

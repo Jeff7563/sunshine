@@ -1,10 +1,9 @@
 import React from 'react';
 import { FormField as Field, InputField } from '@/components/forms';
 import { LookupField } from '../../../../../stock/components';
-import { CollapsibleSection, inputCls } from '../../../../components/SalesUI';
+import { CollapsibleSection, inputCls, readOnlyCls } from '../../../../components/SalesUI';
 import { TbReportMoney, TbFileText } from 'react-icons/tb';
 import { FaPlus, FaTrash } from 'react-icons/fa6';
-import { InputField } from '@/components/forms';
 import { NumField } from '../../../../components';
 
 export const PaymentTab = ({ formData, setField, setModalOpen, paymentItems, importExcelRef, handleExcelImportChange, updatePaymentItem, removePaymentItem, calculateItemTotals }: any) => {
@@ -69,11 +68,11 @@ export const PaymentTab = ({ formData, setField, setModalOpen, paymentItems, imp
                                 <tr key={row.id} className="hover:bg-gray-50/60 group transition-colors">
                                   <td className="px-3 py-2"><input type="text" className={inputCls} style={{ minWidth: '130px' }} placeholder="เลขตัวถัง..." value={row.chassisNo ?? ''} onChange={(e) => updateRow({ chassisNo: e.target.value })} /></td>
                                   <td className="px-3 py-2"><input type="text" className={inputCls} style={{ minWidth: '110px' }} placeholder="รหัสสินค้า..." value={row.productCode ?? ''} onChange={(e) => updateRow({ productCode: e.target.value })} /></td>
-                                  <td className="px-3 py-2"><input type="number" min={0} className={`${inputCls} text-right`} style={{ minWidth: '110px' }} value={row.salePrice ?? 0} onChange={(e) => updateRow({ salePrice: Number(e.target.value) || 0 })} /></td>
+                                  <td className="px-3 py-2"><input type="text" min={0} className={`${inputCls} text-right`} style={{ minWidth: '110px' }} value={row.salePrice ?? 0} onChange={(e) => updateRow({ salePrice: Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0 })} /></td>
                                   <td className="px-3 py-2"><div className={`${readOnlyCls} text-right tabular-nums`} style={{ minWidth: '110px' }}>{productValue.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
                                   <td className="px-3 py-2"><div className={`${readOnlyCls} text-right tabular-nums`} style={{ minWidth: '100px' }}>{vat.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
                                   <td className="px-3 py-2"><div className={`${readOnlyCls} text-right tabular-nums font-bold text-gray-700`} style={{ minWidth: '120px' }}>{salePriceIncVat.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
-                                  <td className="px-3 py-2"><input type="number" min={0} max={100} className={`${inputCls} text-right`} style={{ minWidth: '80px' }} value={row.vatRate ?? formData.vatRate ?? 7} onChange={(e) => updateRow({ vatRate: Number(e.target.value) || 0 })} /></td>
+                                  <td className="px-3 py-2"><input type="text" min={0} max={100} className={`${inputCls} text-right`} style={{ minWidth: '80px' }} value={row.vatRate ?? formData.vatRate ?? 7} onChange={(e) => updateRow({ vatRate: Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0 })} /></td>
                                   <td className="px-3 py-2"><input type="text" className={inputCls} style={{ minWidth: '120px' }} placeholder="หมายเหตุ..." value={row.remark ?? ''} onChange={(e) => updateRow({ remark: e.target.value })} /></td>
                                   <td className="px-3 py-2"><input type="text" className={inputCls} style={{ minWidth: '110px' }} placeholder="เลขที่ใบลดหนี้..." value={row.creditNote ?? ''} onChange={(e) => updateRow({ creditNote: e.target.value })} /></td>
                                   <td className="px-3 py-2">
@@ -124,7 +123,7 @@ export const PaymentTab = ({ formData, setField, setModalOpen, paymentItems, imp
                                       className={inputCls}
                                       value={sf.value}
                                       placeholder={sf.label}
-                                      onChange={(e) => setField(sf.field as any, sf.type === 'number' ? Number(e.target.value) || 0 : e.target.value)}
+                                      onChange={(e) => setField(sf.field as any, sf.type === 'number' ? Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0 : e.target.value)}
                                     />
                                   ) : (
                                     <div className={`${readOnlyCls} text-right tabular-nums font-bold text-gray-700`}>{sf.value}</div>

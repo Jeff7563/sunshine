@@ -86,15 +86,15 @@ export const CustomerHistorySearch: React.FC<CustomerHistorySearchProps> = ({ ac
                 </div>
                 <div>
                   <label className="mb-1.5 block text-xs font-bold text-gray-500">วงเงินเครดิต</label>
-                  <input type="number" className={inputCls} placeholder="0.00" />
+                  <input type="text" className={inputCls} placeholder="0.00" />
                 </div>
                 <div>
                   <label className="mb-1.5 block text-xs font-bold text-gray-500">ใช้ไปแล้ว</label>
-                  <input type="number" className={inputCls} placeholder="0.00" />
+                  <input type="text" className={inputCls} placeholder="0.00" />
                 </div>
                 <div>
                   <label className="mb-1.5 block text-xs font-bold text-gray-500">วงเงินคงเหลือ</label>
-                  <input type="number" className={readonlyCls} placeholder="0.00" readOnly />
+                  <input type="text" className={readonlyCls} placeholder="0.00" readOnly />
                 </div>
               </>
             )}

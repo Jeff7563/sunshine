@@ -50,19 +50,19 @@ export const VehicleTab = ({
 
                       <div className="border-t border-dashed border-gray-200 pt-4 grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
                         <Field label="ชำระเงินดาวน์แล้ว">
-                          <input type="number" value={formData.down_payment} min={0} onChange={(e) => set({ down_payment: Number(e.target.value) })} className={inputCls} />
+                          <input type="text" value={formData.down_payment} min={0} onChange={(e) => set({ down_payment: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />
                         </Field>
                         <Field label="รับชำระเงินแล้วทั้งหมด">
-                          <input type="number" value={formData.down_payment} min={0} onChange={(e) => set({ down_payment: Number(e.target.value) })} className={inputCls} />
+                          <input type="text" value={formData.down_payment} min={0} onChange={(e) => set({ down_payment: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />
                         </Field>
                         <Field label="ค่าคอมบุคคลนอก">
-                          <input type="number" value={formData.external_referrer_commission} min={0} onChange={(e) => set({ external_referrer_commission: Number(e.target.value) })} className={inputCls} />
+                          <input type="text" value={formData.external_referrer_commission} min={0} onChange={(e) => set({ external_referrer_commission: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />
                         </Field>
                         <Field label="ค่าของแถม">
-                          <input type="number" value={accessoryTotal} readOnly className={readOnlyCls} />
+                          <input type="text" value={accessoryTotal} readOnly className={readOnlyCls} />
                         </Field>
                         <Field label="ค่าใช้จ่ายอื่นๆ">
-                          <input type="number" value={formData.other_expenses} min={0} onChange={(e) => set({ other_expenses: Number(e.target.value) })} className={inputCls} />
+                          <input type="text" value={formData.other_expenses} min={0} onChange={(e) => set({ other_expenses: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} />
                         </Field>
                       </div>
 

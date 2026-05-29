@@ -202,11 +202,11 @@ export const ProfileTab = ({ formData, set, imageInputRef, handleImageUpload, mo
                     </Field>
 
                     <Field label="เลขที่บัตร">
-                      <input
+                      <DatePicker
                         type="text"
                         value={formData.id_card_number}
-                        onChange={(e) => set({ id_card_number: e.target.value })}
-                        className={inputCls}
+                        onChange={(val) => set({ id_card_number: val })}
+                        
                         placeholder="เลขที่บัตร"
                       />
                     </Field>
@@ -229,11 +229,11 @@ export const ProfileTab = ({ formData, set, imageInputRef, handleImageUpload, mo
                       />
                     </Field>
                     <Field label="บัตรหมดอายุ">
-                      <input
-                        type="date"
+                      <DatePicker
+                        
                         value={formData.id_card_expiry_date}
-                        onChange={(e) => set({ id_card_expiry_date: e.target.value })}
-                        className={inputCls}
+                        onChange={(val) => set({ id_card_expiry_date: val })}
+                        
                         placeholder="บัตรหมดอายุ"
                       />
                     </Field>
@@ -273,9 +273,9 @@ export const ProfileTab = ({ formData, set, imageInputRef, handleImageUpload, mo
                     </Field>
                     <Field label="อายุ">
                       <input
-                        type="number"
+                        type="text"
                         value={formData.age || ''}
-                        onChange={(e) => set({ age: Number(e.target.value) })}
+                        onChange={(e) => set({ age: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })}
                         className={inputCls}
                         placeholder="อายุ (ปี)"
                         min={0}
@@ -294,9 +294,9 @@ export const ProfileTab = ({ formData, set, imageInputRef, handleImageUpload, mo
                     </Field>
                     <Field label="วงเงินสินเชื่อ">
                       <input
-                        type="number"
+                        type="text"
                         value={formData.credit_limit ? formData.credit_limit.toString() : ''}
-                        onChange={(e) => set({ credit_limit: Number(e.target.value) })}
+                        onChange={(e) => set({ credit_limit: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })}
                         className={inputCls}
                         placeholder="0"
                       />
@@ -323,18 +323,18 @@ export const ProfileTab = ({ formData, set, imageInputRef, handleImageUpload, mo
                     </Field>
                     <Field label="รายได้ต่อเดือน">
                       <input
-                        type="number"
+                        type="text"
                         value={formData.monthly_income ? formData.monthly_income.toString() : ''}
-                        onChange={(e) => set({ monthly_income: Number(e.target.value) })}
+                        onChange={(e) => set({ monthly_income: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })}
                         className={inputCls}
                         placeholder="รายได้ต่อเดือน"
                       />
                     </Field>
                     <Field label="รายได้พิเศษต่อปี">
                       <input
-                        type="number"
+                        type="text"
                         value={formData.special_income ? formData.special_income.toString() : ''}
-                        onChange={(e) => set({ special_income: Number(e.target.value) })}
+                        onChange={(e) => set({ special_income: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })}
                         className={inputCls}
                         placeholder="รายได้พิเศษต่อปี"
                       />
@@ -368,9 +368,9 @@ export const ProfileTab = ({ formData, set, imageInputRef, handleImageUpload, mo
 
                     <Field label="จำนวนวันเครดิต">
                       <input
-                        type="number"
+                        type="text"
                         value={formData.credit_term ? formData.credit_term.toString() : ''}
-                        onChange={(e) => set({ credit_term: Number(e.target.value) })}
+                        onChange={(e) => set({ credit_term: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })}
                         className={inputCls}
                         placeholder="จำนวนวันเครดิต"
                       /><span className="text-[10px] text-gray-400 mt-1">วัน</span>
@@ -408,9 +408,9 @@ export const ProfileTab = ({ formData, set, imageInputRef, handleImageUpload, mo
 
                     <Field label="คะแนนสูงสุด">
                       <input
-                        type="number"
+                        type="text"
                         value={formData.max_points ? formData.max_points.toString() : ''}
-                        onChange={(e) => set({ max_points: Number(e.target.value) })}
+                        onChange={(e) => set({ max_points: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })}
                         className={inputCls}
                         placeholder="คะแนนสูงสุด"
                       />
@@ -418,9 +418,9 @@ export const ProfileTab = ({ formData, set, imageInputRef, handleImageUpload, mo
 
                     <Field label="คะแนนที่สามารถอนุมัติ">
                       <input
-                        type="number"
+                        type="text"
                         value={formData.approved_points ? formData.approved_points.toString() : ''}
-                        onChange={(e) => set({ approved_points: Number(e.target.value) })}
+                        onChange={(e) => set({ approved_points: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })}
                         className={inputCls}
                         placeholder="คะแนนที่สามารถอนุมัติ"
                       />
@@ -428,9 +428,9 @@ export const ProfileTab = ({ formData, set, imageInputRef, handleImageUpload, mo
 
                     <Field label="คะแนนที่ได้">
                       <input
-                        type="number"
+                        type="text"
                         value={formData.points_earned ? formData.points_earned.toString() : ''}
-                        onChange={(e) => set({ points_earned: Number(e.target.value) })}
+                        onChange={(e) => set({ points_earned: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })}
                         className={inputCls}
                         placeholder="คะแนนที่ได้"
                       />

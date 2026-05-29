@@ -1,3 +1,4 @@
+import DatePicker from "@/components/forms/DatePicker";
 import React, { useState, useRef, useEffect, ReactNode, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TbFolder, TbFilter, TbUser, TbBookmarkPlus } from 'react-icons/tb';
@@ -133,17 +134,17 @@ export const ReportPageTemplate = ({
               <div className="space-y-2 flex flex-col group/field">
                 <label className={labelCls} htmlFor="sales_code">รหัสพนักงานขาย</label>
                 <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
-                  <input
+                  <DatePicker
                     id="sales_code"
                     type="text"
                     value={filters.sales_code}
                     placeholder="-- ทั้งหมด --"
-                    onChange={(e) => setFilters((p) => ({ ...p, sales_code: e.target.value }))}
-                    className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none bg-transparent"
+                    onChange={(val) => setFilters((p) => ({ ...p, sales_code: val }))}
+                    
                   />
                   <button
                     onClick={() => setModal('sales', true)}
-                    className="px-4 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-colors"
+                    
                   >
                     <TbFolder size={20} />
                   </button>
@@ -151,24 +152,24 @@ export const ReportPageTemplate = ({
               </div>
 
               {/* Row 2 — Date range */}
-              <div className="space-y-2">
-                <label htmlFor="date_from" className={labelCls}>วันที่ (จาก)</label>
+              <div >
+                <label htmlFor="date_from" >วันที่ (จาก)</label>
                 <input
                   id="date_from"
-                  type="date"
+                  
                   value={filters.date_from}
                   onChange={(e) => setFilters((p) => ({ ...p, date_from: e.target.value }))}
-                  className={inputCls}
+                  
                 />
               </div>
               <div className="space-y-2">
                 <label htmlFor="date_to" className={labelCls}>ถึงวันที่</label>
-                <input
+                <DatePicker
                   id="date_to"
-                  type="date"
+                  
                   value={filters.date_to}
-                  onChange={(e) => setFilters((p) => ({ ...p, date_to: e.target.value }))}
-                  className={inputCls}
+                  onChange={(val) => setFilters((p) => ({ ...p, date_to: val }))}
+                  
                 />
               </div>
 

@@ -1,3 +1,4 @@
+import DatePicker from "@/components/forms/DatePicker";
 import React from 'react';
 import { TbAddressBook, TbCalendar, TbShoppingCart } from 'react-icons/tb';
 import type { CustomerFormData } from '../../type';
@@ -67,11 +68,11 @@ export const CrmTab = ({ formData, set, imageInputRef, handleImageUpload, modals
                     </Field>
 
                     <Field htmlFor="cust_field_54" label="จำนวนบุตร">
-                      <input id="cust_field_54"
-                        type="number"
+                      <DatePicker id="cust_field_54"
+                        type="text"
                         value={formData.number_of_children || 0}
-                        onChange={(e) => set({ number_of_children: Number(e.target.value) || 0 })}
-                        className={inputCls}
+                        onChange={(val) => set({ number_of_children: Number(String(val).replace(/[^0-9.]/g, '')) || 0 })}
+                        
                         placeholder="0"
                         min={0}
                       />
@@ -82,7 +83,7 @@ export const CrmTab = ({ formData, set, imageInputRef, handleImageUpload, modals
                         type="email"
                         value={formData.email1 || ''}
                         onChange={(e) => set({ email1: e.target.value })}
-                        className={inputCls}
+                        
                         placeholder="example@email.com"
                       />
                     </Field>
@@ -92,7 +93,7 @@ export const CrmTab = ({ formData, set, imageInputRef, handleImageUpload, modals
                         type="email"
                         value={formData.email2 || ''}
                         onChange={(e) => set({ email2: e.target.value })}
-                        className={inputCls}
+                        
                         placeholder="example@email.com"
                       />
                     </Field>
@@ -102,19 +103,19 @@ export const CrmTab = ({ formData, set, imageInputRef, handleImageUpload, modals
                         type="text"
                         value={formData.driving_license_number}
                         onChange={(e) => set({ driving_license_number: e.target.value })}
-                        className={inputCls}
+                        
                         placeholder="เลขที่ใบขับขี่"
                       />
                     </Field>
 
                     <Field label="รายได้/ครอบครัว">
                       <input
-                        type="number"
+                        type="text"
                         value={formData.family_income ? formData.family_income.toString() : ''}
-                        onChange={(e) => set({ family_income: Number(e.target.value) })}
-                        className={inputCls}
+                        onChange={(e) => set({ family_income: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })}
+                        
                         placeholder="รายได้ต่อครอบครัว"
-                      /><span className="text-[10px] text-gray-400 mt-1">บาท</span>
+                      /><span >บาท</span>
                     </Field>
 
                     <Field label="รหัสที่อยู่อาศัย">
@@ -131,7 +132,7 @@ export const CrmTab = ({ formData, set, imageInputRef, handleImageUpload, modals
                         type="text"
                         value={formData.residence_name}
                         onChange={(e) => set({ residence_name: e.target.value })}
-                        className={inputCls}
+                        
                         placeholder="ชื่อที่อยู่อาศัย"
                       />
                     </Field>
@@ -141,7 +142,7 @@ export const CrmTab = ({ formData, set, imageInputRef, handleImageUpload, modals
                         type="text"
                         value={formData.workplace}
                         onChange={(e) => set({ workplace: e.target.value })}
-                        className={inputCls}
+                        
                         placeholder="ชื่อสถานที่ทำงาน"
                       />
                     </Field>
@@ -150,7 +151,7 @@ export const CrmTab = ({ formData, set, imageInputRef, handleImageUpload, modals
                         type="text"
                         value={formData.job_position}
                         onChange={(e) => set({ job_position: e.target.value })}
-                        className={inputCls}
+                        
                         placeholder="ตำแหน่งงาน"
                       />
                     </Field>
@@ -160,52 +161,52 @@ export const CrmTab = ({ formData, set, imageInputRef, handleImageUpload, modals
                 <CollapsibleSection
                   title="วันเดือนปีเกิดครอบครัว"
                   subtitle="วันเกิดของสมาชิกในครอบครัว เช่น คู่สมรส และบุตร"
-                  icon={<TbCalendar className="w-4 h-4" />}
+                  icon={<TbCalendar  />}
                   defaultOpen={false}
                 >
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
+                  <div >
                     <Field label="วันเกิดคู่สมรส">
                       <input
-                        type="date"
+                        
                         value={formData.spouse_birth_date}
                         onChange={(e) => set({ spouse_birth_date: e.target.value })}
-                        className={inputCls}
+                        
                         placeholder="วันเกิดคู่สมรส"
                       />
                     </Field>
                     <Field htmlFor="cust_field_64" label="วันเกิดบุตรคนที่ 1">
-                      <input id="cust_field_64"
-                        type="date"
+                      <DatePicker id="cust_field_64"
+                        
                         value={formData.child1_birth_date}
-                        onChange={(e) => set({ child1_birth_date: e.target.value })}
-                        className={inputCls}
+                        onChange={(val) => set({ child1_birth_date: val })}
+                        
                         placeholder="วันเกิดบุตรคนที่ 1"
                       />
                     </Field>
                     <Field label="วันเกิดบุตรคนที่ 2">
-                      <input
-                        type="date"
+                      <DatePicker
+                        
                         value={formData.child2_birth_date}
-                        onChange={(e) => set({ child2_birth_date: e.target.value })}
-                        className={inputCls}
+                        onChange={(val) => set({ child2_birth_date: val })}
+                        
                         placeholder="วันเกิดบุตรคนที่ 2"
                       />
                     </Field>
                     <Field label="วันเกิดบุตรคนที่ 3">
-                      <input
-                        type="date"
+                      <DatePicker
+                        
                         value={formData.child3_birth_date}
-                        onChange={(e) => set({ child3_birth_date: e.target.value })}
-                        className={inputCls}
+                        onChange={(val) => set({ child3_birth_date: val })}
+                        
                         placeholder="วันเกิดบุตรคนที่ 3"
                       />
                     </Field>
                     <Field label="วันเกิดบุตรคนที่ 4">
-                      <input
-                        type="date"
+                      <DatePicker
+                        
                         value={formData.child4_birth_date}
-                        onChange={(e) => set({ child4_birth_date: e.target.value })}
-                        className={inputCls}
+                        onChange={(val) => set({ child4_birth_date: val })}
+                        
                         placeholder="วันเกิดบุตรคนที่ 4"
                       />
                     </Field>
@@ -228,11 +229,11 @@ export const CrmTab = ({ formData, set, imageInputRef, handleImageUpload, modals
                       />
                     </Field>
                     <Field label="ชื่อคู่สมรส">
-                      <input
+                      <DatePicker
                         type="text"
                         value={formData.spouse_name}
-                        onChange={(e) => set({ spouse_name: e.target.value })}
-                        className={inputCls}
+                        onChange={(val) => set({ spouse_name: val })}
+                        
                         placeholder="ชื่อคู่สมรส"
                       />
                     </Field>
@@ -241,7 +242,7 @@ export const CrmTab = ({ formData, set, imageInputRef, handleImageUpload, modals
                         type="text"
                         value={formData.spouse_last_name}
                         onChange={(e) => set({ spouse_last_name: e.target.value })}
-                        className={inputCls}
+                        
                         placeholder="นามสกุลคู่สมรส"
                       />
                     </Field>
@@ -250,7 +251,7 @@ export const CrmTab = ({ formData, set, imageInputRef, handleImageUpload, modals
                         type="text"
                         value={formData.spouse_id_card}
                         onChange={(e) => set({ spouse_id_card: e.target.value.replace(/\D/g, '').slice(0, 13) })}
-                        className={inputCls}
+                        
                         placeholder="X-XXXX-XXXXX-XX-X"
                         maxLength={13}
                       />
@@ -261,10 +262,10 @@ export const CrmTab = ({ formData, set, imageInputRef, handleImageUpload, modals
                 <CollapsibleSection
                   title="ข้อมูลที่คาดว่าจะซื้อ"
                   subtitle="ข้อมูลเกี่ยวกับสินค้าที่ลูกค้าคาดว่าจะซื้อ เช่น ประเภทสินค้า หรือช่วงราคาที่สนใจ"
-                  icon={<TbShoppingCart className="w-4 h-4" />}
+                  icon={<TbShoppingCart  />}
                   defaultOpen={false}
                 >
-                  <div className="grid grid-cols-1 sm:grid-cols-2 gap-x-5 gap-y-4">
+                  <div >
                     <Field label="ยี่ห้อรถ">
                       <LookupField
                         label=""
@@ -315,19 +316,19 @@ export const CrmTab = ({ formData, set, imageInputRef, handleImageUpload, modals
                     </Field>
                     <Field label="วันที่จอง">
                       <input
-                        type="date"
+                        
                         value={formData.interested_car_booking_date}
                         onChange={(e) => set({ interested_car_booking_date: e.target.value })}
-                        className={inputCls}
+                        
                         placeholder="วันที่คาดว่าจะจอง"
                       />
                     </Field>
                     <Field label="วันที่ซื้อ">
-                      <input
-                        type="date"
+                      <DatePicker
+                        
                         value={formData.interested_car_purchase_date}
-                        onChange={(e) => set({ interested_car_purchase_date: e.target.value })}
-                        className={inputCls}
+                        onChange={(val) => set({ interested_car_purchase_date: val })}
+                        
                         placeholder="วันที่คาดว่าจะซื้อ"
                       />
                     </Field>

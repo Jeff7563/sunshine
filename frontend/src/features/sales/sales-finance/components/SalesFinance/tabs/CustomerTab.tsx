@@ -1,3 +1,4 @@
+import DatePicker from "@/components/forms/DatePicker";
 import React from 'react';
 import { FormField as Field, SelectField, InputField } from '@/components/forms';
 import { LookupField } from '../../../../../stock/components';
@@ -17,7 +18,7 @@ export const CustomerTab = ({
           <LookupField label="" value={branches?.find((b: any) => b.branch_id === formData.branch_id)?.branch_name ?? ''} placeholder="เลือกสาขา" onClick={() => setModalOpen('branchModalOpen', true)} />
         </Field>
         <Field label="วันทำสัญญา *">
-          <InputField hideLabel type="date" value={formData.contractDate ?? ''} onChange={(e) => setField('contractDate', e.target.value)} />
+          <DatePicker   value={formData.contractDate ?? ''} onChange={(val) => setField('contractDate', val)} />
         </Field>
         <Field label="เลขที่ใบจอง">
           <LookupField label="" value={formData.bookingNo ?? ''} placeholder="เลือกใบจอง" onClick={() => setModalOpen('bookingModalOpen', true)} />
@@ -74,7 +75,7 @@ export const CustomerTab = ({
       {/* กลุ่ม 4: ตัวเลือกการขาย */}
       <FormSection title="ตัวเลือกการขาย">
         <Field label="อัตรา VAT (%)">
-          <InputField hideLabel type="number" value={formData.vatRate ?? 7} onChange={(e) => setField('vatRate', Number(e.target.value))} />
+          <InputField hideLabel type="text" value={formData.vatRate ?? 7} onChange={(e) => setField('vatRate', Number(String(e.target.value).replace(/[^0-9.]/g, '')))} />
         </Field>
         <Field label="รูปแบบการป้อนจำนวนเงิน">
           <div className="flex items-center gap-6 h-[42px]">

@@ -1,9 +1,9 @@
+import DatePicker from "@/components/forms/DatePicker";
 import React from 'react';
 import { FormField as Field, InputField } from '@/components/forms';
 import { LookupField } from '../../../../../stock/components';
 import { CollapsibleSection, inputCls, readOnlyCls } from '../../../../components/SalesUI';
 import { TbUser } from 'react-icons/tb';
-import { InputField } from '@/components/forms';
 import { NumField } from '../../../../components';
 
 export const CustomerTab = ({ formData, setField, setModalOpen, paymentItems, importExcelRef, handleExcelImportChange, updatePaymentItem, removePaymentItem, calculateItemTotals, activeBranches }: any) => {
@@ -23,13 +23,13 @@ export const CustomerTab = ({ formData, setField, setModalOpen, paymentItems, im
                           <p className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-3">ข้อมูลเอกสาร</p>
                           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-5 gap-y-4">
                             <Field label="ทำสัญญาขายที่สาขา">
-                              <LookupField label="" value={activeBranches.find((b) => b.id === formData.branch_id)?.branch_name ?? ''} placeholder="เลือกสาขา" onClick={() => setModalOpen('branchModalOpen', true)} />
+                              <LookupField label="" value={activeBranches.find((b: any) => b.id === formData.branch_id)?.branch_name ?? ''} placeholder="เลือกสาขา" onClick={() => setModalOpen('branchModalOpen', true)} />
                             </Field>
                             <Field label="เลขที่สัญญา">
-                              <InputField   value={formData.saleDocumentNo ?? ''} onChange={(val) => setField('saleDocumentNo', val)} />
+                              <DatePicker   value={formData.saleDocumentNo ?? ''} onChange={(val) => setField('saleDocumentNo', val)} />
                             </Field>
                             <Field label="วันทำสัญญา *">
-                              <input type="date" className={inputCls} value={formData.contractDate ?? ''} onChange={(e) => setField('contractDate', e.target.value)} />
+                              <input  className={inputCls} value={formData.contractDate ?? ''} onChange={(e) => setField('contractDate', e.target.value)} />
                             </Field>
                             <Field label="เลขที่ใบจอง">
                               <LookupField label="" value={formData.bookingNo ?? ''} placeholder="เลือกใบจอง" onClick={() => setModalOpen('bookingModalOpen', true)} />
@@ -38,7 +38,7 @@ export const CustomerTab = ({ formData, setField, setModalOpen, paymentItems, im
                               <LookupField label="" value={formData.customerCode ?? ''} placeholder="เลือกลูกค้า" onClick={() => setModalOpen('customerModalOpen', true)} />
                             </Field>
                             <Field label="เลขที่ใบอนุมัติ">
-                              <InputField   value={formData.approvalNo ?? ''} onChange={(val) => setField('approvalNo', val)} />
+                              <DatePicker   value={formData.approvalNo ?? ''} onChange={(val) => setField('approvalNo', val)} />
                             </Field>
                           </div>
                         </div>
@@ -91,7 +91,7 @@ export const CustomerTab = ({ formData, setField, setModalOpen, paymentItems, im
                               <NumField    value={formData.creditTerm ?? 0} onChange={(val) => setField('creditTerm', val)} />
                             </Field>
                             <Field label="วันที่ครบกำหนดชำระ">
-                              <input type="date" className={inputCls} value={formData.dueDate ?? ''} onChange={(e) => setField('dueDate', e.target.value)} />
+                              <input  className={inputCls} value={formData.dueDate ?? ''} onChange={(e) => setField('dueDate', e.target.value)} />
                             </Field>
                             <Field label="รหัสพนักงานขาย">
                               <LookupField label="" value={formData.salespersonId ?? ''} placeholder="เลือกพนักงานขาย" onClick={() => setModalOpen('salespersonModalOpen', true)} />
@@ -100,10 +100,10 @@ export const CustomerTab = ({ formData, setField, setModalOpen, paymentItems, im
                               <NumField    value={formData.commission ?? 0} onChange={(val) => setField('commission', val)} />
                             </Field>
                             <Field label="เลขที่ปล่อยรถ">
-                              <InputField    value={formData.releaseNo ?? ''} onChange={(val) => setField('releaseNo', val)} />
+                              <DatePicker    value={formData.releaseNo ?? ''} onChange={(val) => setField('releaseNo', val)} />
                             </Field>
                             <Field label="วันที่ปล่อยรถ">
-                              <input type="date" className={inputCls} value={formData.releaseDate ?? ''} onChange={(e) => setField('releaseDate', e.target.value)} />
+                              <input  className={inputCls} value={formData.releaseDate ?? ''} onChange={(e) => setField('releaseDate', e.target.value)} />
                             </Field>
                           </div>
                         </div>

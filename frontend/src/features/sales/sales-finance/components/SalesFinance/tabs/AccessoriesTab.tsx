@@ -62,10 +62,10 @@ export const AccessoriesTab = ({
                         </select>
                       </Field>
                       <Field label="จำนวน">
-                        <input type="number" value={newAcc.quantity} min={1} className={inputCls} onChange={(e) => setNewAcc({ ...newAcc, quantity: Number(e.target.value) })} />
+                        <input type="text" value={newAcc.quantity} min={1} className={inputCls} onChange={(e) => setNewAcc({ ...newAcc, quantity: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} />
                       </Field>
                       <Field label="ราคา">
-                        <input type="number" value={newAcc.unit_price} min={0} className={inputCls} onChange={(e) => setNewAcc({ ...newAcc, unit_price: Number(e.target.value) })} />
+                        <input type="text" value={newAcc.unit_price} min={0} className={inputCls} onChange={(e) => setNewAcc({ ...newAcc, unit_price: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} />
                       </Field>
                     </div>
                     <div className="flex gap-2">

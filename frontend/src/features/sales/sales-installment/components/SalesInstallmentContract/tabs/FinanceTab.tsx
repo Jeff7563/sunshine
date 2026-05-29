@@ -51,12 +51,12 @@ export const FinanceTab = ({
                                   onChange={(e) => updatePaymentItem(idx, 'hasTax', e.target.checked)} />
                               </td>
                               <td className="px-4 py-2.5">
-                                <input type="number" min={0} className={`${inputCls} text-right`} value={row.amount}
-                                  onChange={(e) => updatePaymentItem(idx, 'amount', Number(e.target.value) || 0)} />
+                                <input type="text" min={0} className={`${inputCls} text-right`} value={row.amount}
+                                  onChange={(e) => updatePaymentItem(idx, 'amount', Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0)} />
                               </td>
                               <td className="px-4 py-2.5">
-                                <input type="number" min={0} className={`${inputCls} text-right`} value={row.discount}
-                                  onChange={(e) => updatePaymentItem(idx, 'discount', Number(e.target.value) || 0)} />
+                                <input type="text" min={0} className={`${inputCls} text-right`} value={row.discount}
+                                  onChange={(e) => updatePaymentItem(idx, 'discount', Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0)} />
                               </td>
                               <td className="px-4 py-2.5">
                                 <button type="button" onClick={() => setField('paymentItems', (formData.paymentItems ?? []).filter((_: any, i: number) => i !== idx))}

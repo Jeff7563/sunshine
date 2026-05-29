@@ -1,3 +1,4 @@
+import DatePicker from "@/components/forms/DatePicker";
 import React from 'react';
 import { FormField as Field } from '@/components';
 import { CollapsibleSection, inputCls, readOnlyCls } from '../../../../components/SalesUI';
@@ -33,7 +34,7 @@ export const CustomerTab = ({
                           />
                         </Field>
                         <Field label="วันที่ทำสัญญา*">
-                          <input type="date" value={formData.contract_date} onChange={(e) => set({ contract_date: e.target.value })} className={inputCls} />
+                          <DatePicker  value={formData.contract_date} onChange={(val) => set({ contract_date: val })}  />
                         </Field>
                         <Field label="เลขที่ใบจอง">
                           <LookupField label="" value={formData.booking_no} placeholder="เลือกเลขที่ใบจอง" onClick={() => setModal('Booking', true)} />
@@ -73,7 +74,7 @@ export const CustomerTab = ({
                           </div>
                         </Field>
                         <Field label="อัตราภาษี (%)">
-                          <input type="number" value={formData.tax_rate} onChange={(e) => set({ tax_rate: Number(e.target.value) })} className={inputCls} min={0} max={100} step={0.5} />
+                          <input type="text" value={formData.tax_rate} onChange={(e) => set({ tax_rate: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} className={inputCls} min={0} max={100} step={0.5} />
                         </Field>
                         <Field label="ที่อยู่พิมพ์">
                           <input type="text" className={`${inputCls} text-center`} value={formData.printAddress ?? '1'} maxLength={1} onChange={(e) => set({ printAddress: e.target.value })} />

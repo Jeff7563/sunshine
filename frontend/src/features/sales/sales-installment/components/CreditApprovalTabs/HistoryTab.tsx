@@ -1,40 +1,25 @@
+import DataGrid, { DataGridColumn } from '../../../../../components/data-display/DataGrid';
+
 interface HistoryTabProps {
   searched: boolean;
 }
 
-const thCls = 'py-3 px-5 text-left text-[11px] font-bold uppercase tracking-widest text-gray-400 border-b border-orange-100 bg-gray-50';
-
 export function HistoryTab({ searched }: Readonly<HistoryTabProps>) {
+  const columns: DataGridColumn<any>[] = [
+    { header: 'เลขที่สัญญา', key: 'contractNo', align: 'left' },
+    { header: 'รหัสลูกค้า', key: 'customerCode', align: 'left' },
+    { header: 'สาขา', key: 'branch', align: 'left' },
+    { header: 'วันที่ขาย', key: 'saleDate', align: 'left' },
+    { header: 'ราคาขาย', key: 'salePrice', align: 'right' },
+    { header: 'ชำระแล้ว', key: 'paidAmount', align: 'right' },
+    { header: 'ลูกหนี้คงเหลือ', key: 'remainingDebt', align: 'right' },
+  ];
+
   return (
-    <div className="overflow-x-auto">
-      <table className="w-full">
-        <thead>
-          <tr>
-            <th className={thCls}>สถานะ</th>
-            <th className={thCls}>ชื่อ-นามสกุล</th>
-            <th className={thCls}>วันที่</th>
-            <th className={thCls}>ผู้ขอสินเชื่อ</th>
-            <th className={thCls + ' text-right'}>ยอดจัด (บาท)</th>
-            <th className={thCls + ' text-right'}>ดอกผล (บาท)</th>
-            <th className={thCls + ' text-right'}>ผ่อนงวดละ (บาท)</th>
-          </tr>
-        </thead>
-        <tbody>
-          {!searched ? (
-            <tr>
-              <td colSpan={7} className="py-16 text-center text-sm italic text-gray-300">
-                ไม่พบข้อมูล กรุณาค้นหา
-              </td>
-            </tr>
-          ) : (
-            <tr>
-              <td colSpan={7} className="py-16 text-center text-sm italic text-gray-300">
-                ไม่พบข้อมูล
-              </td>
-            </tr>
-          )}
-        </tbody>
-      </table>
-    </div>
+    <DataGrid
+      columns={columns}
+      data={[]}
+      emptyMessage={!searched ? 'ไม่พบข้อมูล กรุณาค้นหา' : 'ไม่พบข้อมูล'}
+    />
   );
 }
