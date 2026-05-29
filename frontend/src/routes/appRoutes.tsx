@@ -101,7 +101,7 @@ import { CustomerHistoryPage } from '@/features/sales/sales-inquiry/customer-his
 import { GuarantorHistoryPage } from '@/features/sales/sales-inquiry/guarantor-history';
 import { CustomerGroupPage } from '@/features/sales/sales-inquiry/customer-group/pages/CustomerGroupPage';
 import { CanceledContractPage } from '@/features/sales/sales-inquiry/canceled-contract/pages/CanceledContractPage';
-import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage } from '@/features/sales';
+import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage, SalesTransactionPage, SalesTransactionDetailPage } from '@/features/sales';
 import { SalesFinancePage } from '@/features/sales/sales-finance';
 import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage } from '@/features/sales/sales-installment';
 import { SalesAgentPage } from '@/features/sales/sales-agent';
@@ -385,6 +385,8 @@ const AppRoutes = () => {
           <Route path="customers/new" element={<CustomerPage />} />
           <Route path="calculate" element={<SalesCalculatePage />} />
           <Route path="history" element={<SalesHistoryPage />} />
+          <Route path="transaction" element={<SalesTransactionPage />} />
+          <Route path="transaction/:id" element={<SalesTransactionDetailPage />} />
           <Route path="sales-inquiry/customer-history" element={<CustomerHistoryPage />} />
           <Route path="sales-inquiry/guarantor-history" element={<GuarantorHistoryPage />} />
           <Route path="sales-inquiry/customer-group" element={<CustomerGroupPage />} />
