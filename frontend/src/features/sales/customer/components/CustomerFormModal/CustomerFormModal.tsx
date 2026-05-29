@@ -12,7 +12,7 @@ export const CustomerFormModal = ({
   inquiryRows, selectedCustomerId
 }: any) => {
   return (
-    <CustomerModal open={isFormOpen} onClose={() => setIsFormOpen(false)}>
+    <CustomerModal open={isFormOpen} onClose={() => setIsFormOpen(false)} title="ข้อมูลลูกค้า">
       <div className="flex flex-col h-full bg-gray-50/50">
         <div className="bg-white px-6 pt-5 pb-0 border-b border-gray-200 shrink-0">
           <div className="flex items-center gap-3 mb-4">
@@ -32,7 +32,7 @@ export const CustomerFormModal = ({
             ].map((tab) => (
               <button
                 key={tab.id}
-                onClick={() => setActiveTab(tab.id as 'profile'|'address'|'crm')}
+                onClick={() => setActiveTab(tab.id)}
                 className={`flex items-center gap-2 px-5 py-3 text-sm font-bold border-b-2 transition-all ${
                   activeTab === tab.id
                     ? 'border-accent-500 text-accent-700 bg-accent-50/50'

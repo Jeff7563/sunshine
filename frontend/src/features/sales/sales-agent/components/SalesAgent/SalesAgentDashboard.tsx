@@ -5,12 +5,13 @@
  * Dashboard view showing sales records and quick actions
  */
 
-import { TbReceipt2 } from 'react-icons/tb';
+import { TbReceipt2, TbFileInvoice, TbCheck, TbActivity } from 'react-icons/tb';
 import { MdOutlineBookmarkAdd } from 'react-icons/md';
 import { FaPencil, FaCircleCheck, FaTrash } from 'react-icons/fa6';
-import { SearchBar, DashboardMainTable, Pagination } from '../../../../stock/components';
+import { SearchBar, DashboardMainTable } from '../../../../stock/components';
 import { formatDate } from '../../../../stock/utils/formatDate';
-import { StatusBadge } from '@/components/data-display';
+import { StatusBadge, FeatureCard, SummaryCard } from '@/components/data-display';
+import { PageTitle, BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface SalesAgentDashboardProps {
   filteredItems: any[];
@@ -34,10 +35,8 @@ interface SalesAgentDashboardProps {
 export const SalesAgentDashboard = ({
   filteredItems,
   paginatedItems,
-  inquiryRows: _inquiryRows,
   searchTerm,
   setSearchTerm,
-  selectedOrderId: _selectedOrderId,
   currentPage,
   pageSize,
   totalItems,
@@ -50,103 +49,74 @@ export const SalesAgentDashboard = ({
 }: SalesAgentDashboardProps) => {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
-      {/* ─── ส่วนหัวและการกระทำด่วน ─── */}
-      <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 overflow-hidden relative">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-accent-50 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/2" />
-
-        <div className="relative z-10">
-          {/* ส่วนหัว */}
-          <div className="flex items-center gap-3 mb-6">
-            <div className="p-3 bg-accent-50 rounded-xl border border-accent-100 text-accent-600 shadow-sm">
-              <TbReceipt2 size={28} />
-            </div>
-            <div>
-              <h2 className="text-2xl font-semibold text-gray-800 tracking-tight">
-                บันทึกการขายเอเยนต์
-              </h2>
-              <p className="mt-1 text-sm font-medium text-gray-500">
-                ศูนย์กลางการบันทึกใบขายเอเยนต์, เพิ่มรายการอุปกรณ์ และตรวจสอบสถานะการขายปัจจุบัน
-              </p>
-            </div>
+      {/* ─── ส่วนหัว ─── */}
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+        <div className="flex items-center gap-3">
+          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white shadow-sm border border-gray-100">
+            <TbReceipt2 className="h-5 w-5 text-gray-700" />
           </div>
-
-          {/* การกระทำด่วน */}
-          <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-1">
-            รายการบันทึกด่วน (Quick Actions)
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-            <button
-              onClick={onNew}
-              className="text-left rounded-xl border border-accent-100 bg-gradient-to-br from-accent-50 to-white px-5 py-5 hover:border-accent-300 hover:shadow-md transition-all active:scale-[0.98] group"
-            >
-              <div className="flex items-center gap-3 mb-3">
-                <div className="p-2.5 bg-accent-100 text-accent-700 rounded-lg group-hover:bg-accent-500 group-hover:text-white transition-colors shadow-inner border border-accent-200 group-hover:border-accent-600">
-                  <MdOutlineBookmarkAdd size={18} />
-                </div>
-                <p className="font-semibold text-gray-800 text-[15px] group-hover:text-accent-700 transition-colors">
-                  บันทึกการขายส่งเอเยนต์
-                </p>
-              </div>
-              <p className="text-xs font-medium text-gray-500 leading-relaxed group-hover:text-gray-600">
-                สร้างใบขายเอเยนต์ใหม่ ระบุข้อมูลลูกค้า สินค้า และรายละเอียดการชำระเงิน
-              </p>
-            </button>
+          <div>
+            <PageTitle className="tracking-tight">
+              บันทึกการขายเอเยนต์
+            </PageTitle>
+            <BodyText className="text-gray-500 mt-0.5">
+              ศูนย์กลางการบันทึกใบขายเอเยนต์, เพิ่มรายการอุปกรณ์ และตรวจสอบสถานะการขายปัจจุบัน
+            </BodyText>
           </div>
         </div>
-      </section>
+      </div>
+
+      {/* ─── การกระทำด่วน ─── */}
+      <div className="space-y-4">
+        <SectionTitle className="text-gray-900 font-bold text-[15px] uppercase tracking-widest">
+          รายการบันทึกด่วน
+        </SectionTitle>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+          <FeatureCard
+            icon={MdOutlineBookmarkAdd}
+            title="บันทึกการขายส่งเอเยนต์"
+            description="สร้างใบขายเอเยนต์ใหม่ ระบุข้อมูลลูกค้า สินค้า และรายละเอียดการชำระเงิน"
+            onClick={onNew}
+            variant="accent"
+          />
+        </div>
+      </div>
 
       {/* ─── การ์ดสรุป ─── */}
-      <section className="grid grid-cols-1 md:grid-cols-4 gap-4">
-        {/* ทั้งหมด */}
-        <div className="bg-white rounded-2xl shadow-sm border border-blue-100 p-5 flex flex-col justify-center items-center text-center relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-24 h-24 bg-blue-50 rounded-full blur-2xl opacity-60 -translate-y-1/2 translate-x-1/2" />
-          <p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest relative z-10">
-            Total Documents
-          </p>
-          <p className="text-3xl font-medium text-blue-600 mt-2 relative z-10">
-            {filteredItems.length}{' '}
-            <span className="text-base font-medium text-blue-300 italic ml-1">รายการ</span>
-          </p>
-        </div>
-
-        {/* มูลค่ารวม */}
-        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-5 flex flex-col justify-center items-center text-center">
-          <p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest">
-            มูลค่ารวม
-          </p>
-          <p className="text-3xl font-medium text-gray-800 mt-2">
-            ฿{filteredItems
-              .reduce((s: number, i: any) => s + (i.netVehiclePrice ?? 0), 0)
-              .toLocaleString()}
-          </p>
-        </div>
-
-        {/* เสร็จสิ้น */}
-        <div className="bg-white rounded-2xl shadow-sm border border-green-100 p-5 flex flex-col justify-center items-center text-center">
-          <p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest">
-            COMPLETED / เสร็จสิ้น
-          </p>
-          <p className="text-3xl font-medium text-green-600 mt-2">
-            {filteredItems.filter((i: any) => i.status === 'completed').length}{' '}
-            <span className="text-base font-medium text-green-300 italic ml-1">รายการ</span>
-          </p>
-        </div>
-
-        {/* รอดำเนินการ */}
-        <div className="bg-white rounded-2xl shadow-sm border border-accent-100 p-5 flex flex-col justify-center items-center text-center">
-          <p className="text-[11px] font-medium text-gray-400 uppercase tracking-widest">
-            PROCESSING / รอดำเนินการ
-          </p>
-          <p className="text-3xl font-medium text-accent-600 mt-2">
-            {filteredItems.filter((i: any) => i.status === 'pending' || !i.status).length}{' '}
-            <span className="text-base font-medium text-accent-300 italic ml-1">รายการ</span>
-          </p>
-        </div>
-      </section>
+      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        <SummaryCard
+          icon={TbFileInvoice}
+          label="Total Documents"
+          value={filteredItems.length}
+          unit="รายการ"
+          color="blue"
+        />
+        <SummaryCard
+          icon={TbReceipt2}
+          label="มูลค่ารวม"
+          value={filteredItems.reduce((s: number, i: any) => s + (i.netVehiclePrice ?? 0), 0).toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+          unit="บาท"
+          color="orange"
+        />
+        <SummaryCard
+          icon={TbCheck}
+          label="COMPLETED / เสร็จสิ้น"
+          value={filteredItems.filter((i: any) => i.status === 'completed').length}
+          unit="รายการ"
+          color="emerald"
+        />
+        <SummaryCard
+          icon={TbActivity}
+          label="PROCESSING / รอดำเนินการ"
+          value={filteredItems.filter((i: any) => i.status === 'pending' || !i.status).length}
+          unit="รายการ"
+          color="amber"
+        />
+      </div>
 
       {/* ─── ตารางข้อมูล ─── */}
       <DashboardMainTable
-        title="รายการขายไฟแนนซ์ (Finance Documents)"
+        title="รายการขายเอเยนต์ (Agent Sales Documents)"
         icon={TbReceipt2}
         headerActions={
           <>
@@ -205,7 +175,7 @@ export const SalesAgentDashboard = ({
             width: '10%',
             render: (item) => (
               <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">
-                ฿{item.netVehiclePrice?.toLocaleString()}
+                ฿{item.netVehiclePrice?.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ?? '0.00'}
               </span>
             ),
           },
@@ -215,7 +185,7 @@ export const SalesAgentDashboard = ({
             width: '10%',
             render: (item) => (
               <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">
-                ฿{item.balance?.toLocaleString()}
+                ฿{item.balance?.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 }) ?? '0.00'}
               </span>
             ),
           },
@@ -276,17 +246,6 @@ export const SalesAgentDashboard = ({
           onPageSizeChange: setPageSize,
         }}
       />
-
-      {/* Pagination */}
-      <div className="mt-4">
-        <Pagination
-          currentPage={currentPage}
-          pageSize={pageSize}
-          totalItems={totalItems}
-          onPageChange={setCurrentPage}
-          onPageSizeChange={setPageSize}
-        />
-      </div>
     </div>
   );
 };

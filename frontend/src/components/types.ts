@@ -21,7 +21,8 @@ export type ActionType =
   | 'lease_agreement'    // หนังสือสัญญาเช่าซื้อ
   | 'print_card'         // พิมพ์การ์ด
   | 'print_estimate'     // พิมพ์ใบประเมินราคา
-  | 'installment_table'; // ตารางค่างวด
+  | 'installment_table' // ตารางค่างวด
+  | 'notes';             // หมายเหตุ
 
 export interface ActionOption {
   id: ActionType;
@@ -45,4 +46,5 @@ export const DOCUMENT_ACTIONS: ActionOption[] = [
   { id: 'print_card', label: 'พิมพ์การ์ด', icon: TbPrinter, color: 'bg-pink-500' },
   { id: 'print_estimate', label: 'พิมพ์ใบประเมินราคา', icon: TbFileInvoice, color: 'bg-yellow-500' },
   { id: 'installment_table', label: 'ตารางค่างวด', icon: TbFileInvoice, color: 'bg-indigo-500' },
+  { id: 'notes', label: 'หมายเหตุ', icon: TbFileInvoice, color: 'bg-gray-500' },
 ];
