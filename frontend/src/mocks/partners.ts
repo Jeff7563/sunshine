@@ -76,31 +76,6 @@ export const MOCK_INSURANCE_COMPANIES = [
   { id: 3, insurance_id: 'INS-003', insurance_name: 'กรุงเทพประกันภัย', is_active: true },
 ];
 
-export const MOCK_VENDORS = [
-  { 
-    id: 1, 
-    vendor_id: 1, 
-    vendor_name: 'บริษัท ขายดี จำกัด', 
-    address: '99/1 ถนนลาดพร้าว แขวงจอมพล เขตจตุจักร กรุงเทพฯ 10900',
-    phone_no: '02-123-4567',
-    tax_id: '1234567890123',
-    vendor_type: 'goods',
-    default_payment_method: 'cash',
-    is_active: true 
-  },
-  { 
-    id: 2, 
-    vendor_id: 2, 
-    vendor_name: 'หจก. บริการเยี่ยม', 
-    address: '55 หมู่ 4 ตำบลท่าทราย อำเภอเมือง จังหวัดนนทบุรี 11000',
-    phone_no: '081-999-8888',
-    tax_id: '9876543210987',
-    vendor_type: 'service',
-    default_payment_method: 'transfer',
-    is_active: true 
-  },
-];
-
 export const MOCK_CUSTOMER_GROUPS = [
   { id: 1, groupCode: 'G001', groupName: 'ลูกค้ารายย่อย',    discount: 0    },
   { id: 2, groupCode: 'G002', groupName: 'ลูกค้ารายใหญ่',    discount: 5.0  },
