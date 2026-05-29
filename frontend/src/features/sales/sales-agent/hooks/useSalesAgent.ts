@@ -3,7 +3,7 @@ import Swal from 'sweetalert2';
 import { usePagination } from '../../../stock/hooks/usePagination';
 import { formatDate } from '../../../stock/utils/formatDate';
 import { useSetupBranch } from '../../../parameters';
-import { useSalesOrder } from '../../sales-order/hook/useSalesOrder';
+import { useSalesOrder } from '../../sales-order/hooks/useSalesOrder';
 
 type SalesAgentTab = 'customer' | 'accessories' | 'pricing' | 'activities' | 'payment' | 'notes';
 
@@ -27,17 +27,19 @@ export const useSalesAgent = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [selectedOrderId, setSelectedOrderId] = useState<number | null>(null);
-  const [branchModalOpen, setBranchModalOpen] = useState(false);
-  const [bookingModalOpen, setBookingModalOpen] = useState(false);
-  const [quotationModalOpen, setQuotationModalOpen] = useState(false);
-  const [customerModalOpen, setCustomerModalOpen] = useState(false);
-  const [prefixModalOpen, setPrefixModalOpen] = useState(false);
-  const [chassisModalOpen, setChassisModalOpen] = useState(false);
-  const [licensePlateModalOpen, setLicensePlateModalOpen] = useState(false);
-  const [paymentMethodModalOpen, setPaymentMethodModalOpen] = useState(false);
-  const [salespersonModalOpen, setSalespersonModalOpen] = useState(false);
-  const [salesActivityModalOpen, setSalesActivityModalOpen] = useState(false);
-  const [referrerModalOpen, setReferrerModalOpen] = useState(false);
+  const [modalState, setModalState] = useState<Record<string, boolean>>({});
+  const setModalOpen = (modalName: string, isOpen: boolean) => setModalState(prev => ({ ...prev, [modalName]: isOpen }));
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
+  
   const importExcelRef = useRef<HTMLInputElement | null>(null);
 
   const activeBranches = branches.filter((b) => b.is_active);
@@ -334,28 +336,8 @@ export const useSalesAgent = () => {
     activeBranches,
     importExcelRef,
     handleExcelImportChange,
-    branchModalOpen,
-    setBranchModalOpen,
-    bookingModalOpen,
-    setBookingModalOpen,
-    quotationModalOpen,
-    setQuotationModalOpen,
-    customerModalOpen,
-    setCustomerModalOpen,
-    prefixModalOpen,
-    setPrefixModalOpen,
-    chassisModalOpen,
-    setChassisModalOpen,
-    licensePlateModalOpen,
-    setLicensePlateModalOpen,
-    paymentMethodModalOpen,
-    setPaymentMethodModalOpen,
-    salespersonModalOpen,
-    setSalespersonModalOpen,
-    salesActivityModalOpen,
-    setSalesActivityModalOpen,
-    referrerModalOpen,
-    setReferrerModalOpen,
+    
+    setModalOpen, modalState,
     inquiryRows,
     branchLookupData,
     bookingLookupData,

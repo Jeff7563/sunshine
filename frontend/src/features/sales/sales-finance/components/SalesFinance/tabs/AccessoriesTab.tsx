@@ -1,5 +1,7 @@
 import React from 'react';
-import { FormSection } from '@/components';
+import { FormSection } from '@/components'
+import { InputField } from '@/components/forms'
+import { NumField } from '../../../../components';
 import { FormField as Field } from '@/components/forms';
 import { FaPlus, FaTrash } from 'react-icons/fa6';
 import { inputCls } from '../../../../components/SalesUI';

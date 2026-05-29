@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { LookupField, LookupModal } from '@/components';
+import { LookupField, LookupModal } from '@/components'
+import { InputField } from '@/components/forms'
+import { NumField } from '../../../../components';
 import { DatePicker } from '@/components/forms';
 import { FaCalendarAlt } from 'react-icons/fa';
 
