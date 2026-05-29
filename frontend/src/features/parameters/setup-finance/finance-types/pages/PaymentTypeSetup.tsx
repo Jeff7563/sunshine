@@ -319,7 +319,7 @@ const PaymentTypeSetup = () => {
   );
 
   return (
-    <div className="space-y-6">
+    <div className="min-h-screen flex flex-col bg-gray-50">
       <SetupPageHeader
         title="ประเภทการชำระเงิน"
         subtitle="ตั้งค่าประเภทการชำระเงินและบัญชีที่เกี่ยวข้อง"
@@ -327,15 +327,17 @@ const PaymentTypeSetup = () => {
       />
 
       {(showForm || editingId !== null) && (
-        <FormSection
-          ref={formSectionRef}
-          title={
-            editingId !== null
-              ? "แก้ไขข้อมูลประเภทการชำระเงิน"
-              : "เพิ่มประเภทการชำระเงินใหม่"
-          }
-          icon={TbReceipt}
-        >
+        <div className="fixed inset-0 bg-gray-50 z-[60] flex flex-col w-screen h-screen overflow-hidden">
+          <div className="flex-1 overflow-auto p-4 md:p-8 w-full max-w-7xl mx-auto">
+            <FormSection
+              ref={formSectionRef}
+              title={
+                editingId !== null
+                  ? "แก้ไขข้อมูลประเภทการชำระเงิน"
+                  : "เพิ่มประเภทการชำระเงินใหม่"
+              }
+              icon={TbReceipt}
+            >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <div>
               <LookupInput
@@ -498,14 +500,19 @@ const PaymentTypeSetup = () => {
             </button>
           </div>
         </FormSection>
+          </div>
+        </div>
       )}
 
-      <DashboardMainTable
+      {/* Main table stays behind the overlay */}
+      <div className="flex-1 p-4">
+        <DashboardMainTable
         title="รายการประเภทการชำระเงิน"
         subtitle={`${filteredItems.length} รายการ`}
         icon={TbReceipt}
         columns={columns}
         data={paginatedItems}
+
         loading={false}
         headerActions={headerActions}
         pagination={{
@@ -520,6 +527,7 @@ const PaymentTypeSetup = () => {
           pageSizeOptions: PAGE_SIZE_OPTIONS,
         }}
       />
+      </div>
     </div>
   );
 };
