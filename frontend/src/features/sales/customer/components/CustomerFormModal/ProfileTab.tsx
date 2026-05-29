@@ -17,10 +17,8 @@ interface ProfileTabProps {
 }
 
 
-export const ProfileTab = ({ formData, set, imageInputRef, handleImageUpload, modals, setModal }: ProfileTabProps) => {
+export const ProfileTab = ({ formData, set, imageInputRef, handleImageUpload, setModal }: ProfileTabProps) => {
   return (
-    <>
-            
               <CollapsibleSection
                 title="ประวัติลูกค้า"
                 subtitle="ข้อมูลส่วนตัว รูปภาพ และข้อมูลติดต่อ"
@@ -31,7 +29,7 @@ export const ProfileTab = ({ formData, set, imageInputRef, handleImageUpload, mo
                   {/* Profile Image Upload */}
                   <div className="flex flex-col items-center gap-3 shrink-0">
                     <div // NOSONAR
-                      onClick={() => imageInputRef.current?.click()}
+                      onClick={() => imageInputRef?.current?.click()}
                       className="w-28 h-28 rounded-2xl border-2 border-dashed border-gray-300 hover:border-accent-400 bg-gray-50 hover:bg-accent-50/30 transition-all cursor-pointer flex flex-col items-center justify-center overflow-hidden group"
                     >
                       {formData.profile_image ? (
@@ -204,11 +202,8 @@ export const ProfileTab = ({ formData, set, imageInputRef, handleImageUpload, mo
 
                     <Field label="เลขที่บัตร">
                       <DatePicker
-                        type="text"
                         value={formData.id_card_number}
                         onChange={(val) => set({ id_card_number: val })}
-                        
-                        placeholder="เลขที่บัตร"
                       />
                     </Field>
                     <Field label="ออกโดย">
@@ -231,11 +226,8 @@ export const ProfileTab = ({ formData, set, imageInputRef, handleImageUpload, mo
                     </Field>
                     <Field label="บัตรหมดอายุ">
                       <DatePicker
-                        
                         value={formData.id_card_expiry_date}
                         onChange={(val) => set({ id_card_expiry_date: val })}
-                        
-                        placeholder="บัตรหมดอายุ"
                       />
                     </Field>
                     <Field label="สัญชาติ">
@@ -449,6 +441,5 @@ export const ProfileTab = ({ formData, set, imageInputRef, handleImageUpload, mo
                   </div>
                 </div>
               </CollapsibleSection>
-    </>
   );
 };

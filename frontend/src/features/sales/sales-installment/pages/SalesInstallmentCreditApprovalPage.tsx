@@ -87,7 +87,7 @@ export default function SalesInstallmentCreditApprovalPage() {
       <StickyFormHeader
         title="อนุมัติใบคำขอสินเชื่อ"
         icon={TbClipboardCheck}
-        onBack={() => window.history.back()}
+        onBack={() => globalThis.history.back()}
         topOffset="top-[97px]"
         extraActions={
           <button 

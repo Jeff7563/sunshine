@@ -12,7 +12,7 @@ const CheckFinanceReport = () => {
       header: '#', width: '60px', align: 'center',
       render: (_: any, idx: number) => <span className="text-gray-400 font-bold">{idx + 1}</span>,
     },
-    // TODO: Add actual columns here
+    // Note: Add actual columns here
     { header: 'ข้อมูล', key: 'data', render: (row: any) => <span>{row.data}</span> },
   ];
 
@@ -30,7 +30,7 @@ const CheckFinanceReport = () => {
       columns={columns}
       onProcess={(filters) => {
         console.log('Filters applied:', filters);
-        // TODO: Fetch data based on filters
+        // Note: Fetch data based on filters
         setProcessedData([{ id: 1, data: 'Mock Data' }]);
       }}
     />

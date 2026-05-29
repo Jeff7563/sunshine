@@ -5,17 +5,17 @@ import { TbFileText, TbX } from 'react-icons/tb';
 import { FaPlus, FaTrash, FaEye } from 'react-icons/fa6';
 import DatePicker from "@/components/forms/DatePicker";
 
+const DetailRow = ({ label, value }: { label: string, value: React.ReactNode }) => (
+  <div className="flex flex-col">
+    <span className="text-xs font-bold text-gray-500 mb-1">{label}</span>
+    <div className="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-900">
+      {value}
+    </div>
+  </div>
+);
+
 const AssetDetailsModal = ({ open, onClose, data }: any) => {
   if (!open) return null;
-
-  const DetailRow = ({ label, value }: { label: string, value: React.ReactNode }) => (
-    <div className="flex flex-col">
-      <span className="text-xs font-bold text-gray-500 mb-1">{label}</span>
-      <div className="w-full bg-gray-50 border border-gray-100 rounded-xl px-4 py-2.5 text-sm font-semibold text-gray-900">
-        {value}
-      </div>
-    </div>
-  );
 
   return createPortal(
     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
@@ -60,7 +60,7 @@ const AssetDetailsModal = ({ open, onClose, data }: any) => {
   );
 };
 
-export const PaymentTab = ({ formData, setField, paymentItems, importExcelRef, handleExcelImportChange }: any) => {
+export const PaymentTab = ({ formData, setField, importExcelRef, handleExcelImportChange }: any) => {
   const [selectedAsset, setSelectedAsset] = useState<any>(null);
   const gridInputCls = "w-full bg-transparent border-0 outline-none focus:ring-2 focus:ring-gray-300 rounded px-2 py-1.5 transition-shadow text-sm";
   const gridReadOnlyCls = "w-full bg-transparent px-2 py-1.5 text-sm";
@@ -174,19 +174,19 @@ export const PaymentTab = ({ formData, setField, paymentItems, importExcelRef, h
               {summaryFields.map((sf) => (
                 <div key={sf.label}>
                   <p className="text-xs font-bold text-gray-500 mb-1.5">{sf.label}</p>
-                  {sf.isInput ? (
-                    sf.type === 'date' ? (
-                      <DatePicker value={sf.value} onChange={(val) => setField(sf.field as any, val)} />
-                    ) : (
-                      <input
-                        type={sf.type}
-                        className={inputCls}
-                        value={sf.value}
-                        placeholder={sf.label}
-                        onChange={(e) => setField(sf.field as any, sf.type === 'number' ? Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0 : e.target.value)}
-                      />
-                    )
-                  ) : (
+                  {sf.isInput && sf.type === 'date' && (
+                    <DatePicker value={sf.value} onChange={(val) => setField(sf.field as any, val)} />
+                  )}
+                  {sf.isInput && sf.type !== 'date' && (
+                    <input
+                      type={sf.type}
+                      className={inputCls}
+                      value={sf.value}
+                      placeholder={sf.label}
+                      onChange={(e) => setField(sf.field as any, sf.type === 'number' ? Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0 : e.target.value)}
+                    />
+                  )}
+                  {!sf.isInput && (
                     <div className={`${readOnlyCls} text-right tabular-nums font-bold text-gray-900 bg-white`}>{sf.value}</div>
                   )}
                 </div>

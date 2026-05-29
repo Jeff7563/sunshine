@@ -1,21 +1,15 @@
-import React from 'react';
 import { useSalesAgent } from '../hooks/useSalesAgent';
 import { SalesAgentDashboard } from '../components/SalesAgent/SalesAgentDashboard';
 import { SalesAgentForm } from '../components/SalesAgent/SalesAgentForm';
-import { PageHeader } from '../../../stock/components';
 
 const SalesAgentPage = () => {
   const {
     formData,
     setField,
-    resetForm,
     activeTab,
     setActiveTab,
-    editingId,
     searchTerm,
     setSearchTerm,
-    selectedOrderId,
-    setSelectedOrderId,
     openNew,
     openEdit,
     handleSave,
@@ -32,10 +26,6 @@ const SalesAgentPage = () => {
     activeBranches,
     importExcelRef,
     handleExcelImportChange,
-    updatePaymentItem,
-    removePaymentItem,
-    calculateItemTotals,
-
     // Lookups
     branchLookupData,
     bookingLookupData,
@@ -63,7 +53,23 @@ const SalesAgentPage = () => {
 
   return (
     <>
-      {!isFormOpen ? (
+      {isFormOpen ? (
+        <SalesAgentForm
+          formData={formData}
+          setField={setField}
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          paymentItems={paymentItems}
+          importExcelRef={importExcelRef}
+          handleExcelImportChange={handleExcelImportChange}
+          modalStates={modalState}
+          setModalOpen={setModalOpen}
+          handleSave={handleSave}
+          setIsFormOpen={setIsFormOpen}
+          lookups={lookups}
+          activeBranches={activeBranches}
+        />
+      ) : (
         <div className="relative min-h-0 bg-gray-50/30 rounded-3xl p-6">
           <div className="mt-6">
             <SalesAgentDashboard
@@ -83,25 +89,6 @@ const SalesAgentPage = () => {
             />
           </div>
         </div>
-      ) : (
-        <SalesAgentForm
-          formData={formData}
-          setField={setField}
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-          paymentItems={paymentItems}
-          importExcelRef={importExcelRef}
-          handleExcelImportChange={handleExcelImportChange}
-          updatePaymentItem={updatePaymentItem}
-          removePaymentItem={removePaymentItem}
-          calculateItemTotals={calculateItemTotals}
-          modalStates={modalState}
-          setModalOpen={setModalOpen}
-          handleSave={handleSave}
-          setIsFormOpen={setIsFormOpen}
-          lookups={lookups}
-          activeBranches={activeBranches}
-        />
       )}
     </>
   );

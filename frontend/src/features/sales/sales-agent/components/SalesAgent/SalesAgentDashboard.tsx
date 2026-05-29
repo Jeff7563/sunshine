@@ -8,7 +8,7 @@
 import { TbReceipt2, TbFileInvoice, TbCheck, TbActivity } from 'react-icons/tb';
 import { MdOutlineBookmarkAdd } from 'react-icons/md';
 import { FaPencil, FaCircleCheck, FaTrash } from 'react-icons/fa6';
-import { SearchBar, DashboardMainTable, Pagination } from '../../../../stock/components';
+import { SearchBar, DashboardMainTable } from '../../../../stock/components';
 import { formatDate } from '../../../../stock/utils/formatDate';
 import { StatusBadge, FeatureCard, SummaryCard } from '@/components/data-display';
 import { PageTitle, BodyText, SectionTitle } from '@/components/data-display/Typography';
@@ -35,10 +35,8 @@ interface SalesAgentDashboardProps {
 export const SalesAgentDashboard = ({
   filteredItems,
   paginatedItems,
-  inquiryRows: _inquiryRows,
   searchTerm,
   setSearchTerm,
-  selectedOrderId: _selectedOrderId,
   currentPage,
   pageSize,
   totalItems,
