@@ -2,7 +2,8 @@ import React from 'react';
 import { FormSection } from '@/components/forms/FormLayout';
 import { FormField as Field, SelectField, InputField } from '@/components/forms';
 import { LookupField } from '../../../../../stock/components';
-import { inputCls, readOnlyCls } from '../../../../components/SalesUI';
+import { Button } from '@/components';
+import { inputCls, readOnlyCls, Divider, UnitInput } from '../../../../components/SalesUI';
 
 export const PriceTab = ({
   formData, setField, setModalOpen, roundOptions
@@ -68,10 +69,10 @@ export const PriceTab = ({
                     <div className="space-y-4">
                       <div className="grid grid-cols-2 gap-4">
                         <Field label="ราคาขายสดรวม VAT" required>
-                          <UnitInput type="number" placeholder="0" unit="บาท" />
+                          <UnitInput type="text" placeholder="0" unit="บาท" />
                         </Field>
                         <Field label="เงินดาวน์รวม VAT" required>
-                          <UnitInput type="number" placeholder="0" unit="บาท" />
+                          <UnitInput type="text" placeholder="0" unit="บาท" />
                         </Field>
                         <Field label="ราคาขายสดก่อน VAT">
                           <UnitInput placeholder="0" unit="บาท" readOnly />
@@ -89,13 +90,13 @@ export const PriceTab = ({
                       <Divider />
                       <div className="grid grid-cols-3 gap-4">
                         <Field label="ผ่อนจำนวน" required>
-                          <UnitInput type="number" placeholder="0" unit="เดือน" />
+                          <UnitInput type="text" placeholder="0" unit="เดือน" />
                         </Field>
                         <Field label="จำนวนงวด" required>
-                          <UnitInput type="number" placeholder="0" unit="งวด" />
+                          <UnitInput type="text" placeholder="0" unit="งวด" />
                         </Field>
                         <Field label="ดอกเบี้ยร้อยละ" required>
-                          <UnitInput type="number" placeholder="0" unit="ต่อปี" />
+                          <UnitInput type="text" placeholder="0" unit="ต่อปี" />
                         </Field>
                       </div>
                       <div className="grid grid-cols-2 gap-4">
@@ -123,10 +124,10 @@ export const PriceTab = ({
                           <UnitInput placeholder="7" unit="%" readOnly />
                         </Field>
                         <Field label="เบี้ยปรับล่าช้า" required>
-                          <UnitInput type="number" placeholder="0" unit="ต่อเดือน" />
+                          <UnitInput type="text" placeholder="0" unit="ต่อเดือน" />
                         </Field>
                         <Field label="ล่าช้าได้ไม่เกิน" required>
-                          <UnitInput type="number" placeholder="0" unit="วัน" />
+                          <UnitInput type="text" placeholder="0" unit="วัน" />
                         </Field>
                       </div>
                     </div>

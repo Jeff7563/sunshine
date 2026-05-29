@@ -8,11 +8,11 @@
 import { TbReceipt2 } from 'react-icons/tb';
 import { MdOutlineBookmarkAdd } from 'react-icons/md';
 import { FaPencil, FaCircleCheck, FaTrash } from 'react-icons/fa6';
-import { SearchBar, DashboardMainTable, Pagination } from '../../../stock/components';
-import { formatDate } from '../../../stock/utils/formatDate';
+import { SearchBar, DashboardMainTable, Pagination } from '../../../../stock/components';
+import { formatDate } from '../../../../stock/utils/formatDate';
 import { StatusBadge } from '@/components/data-display';
 
-interface DashboardViewProps {
+interface SalesAgentDashboardProps {
   filteredItems: any[];
   paginatedItems: any[];
   searchTerm: string;
@@ -31,7 +31,7 @@ interface DashboardViewProps {
 /**
  * แสดงลายการขายในแดชบอร์ด พร้อมการค้นหา ฟิลเตอร์ และการกระทำ
  */
-export const DashboardView = ({
+export const SalesAgentDashboard = ({
   filteredItems,
   paginatedItems,
   inquiryRows: _inquiryRows,
@@ -47,7 +47,7 @@ export const DashboardView = ({
   onEdit,
   onComplete,
   onDelete,
-}: DashboardViewProps) => {
+}: SalesAgentDashboardProps) => {
   return (
     <div className="space-y-6 animate-in fade-in duration-500">
       {/* ─── ส่วนหัวและการกระทำด่วน ─── */}

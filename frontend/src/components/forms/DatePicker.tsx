@@ -2,7 +2,7 @@ import { useState, useRef, useEffect } from 'react';
 import { FiCalendar, FiChevronLeft, FiChevronRight, FiChevronDown, FiChevronUp } from 'react-icons/fi';
 
 interface DatePickerProps {
-  label: string;
+  label?: string;
   value: string; // รับ-ส่งค่าเป็นรูปแบบสากล "YYYY-MM-DD" เช่น "2026-05-23"
   onChange: (value: string) => void;
   required?: boolean;
@@ -110,10 +110,10 @@ const DatePicker = ({ label, value, onChange, required = false }: DatePickerProp
   return (
     <div className="flex flex-col gap-1.5 w-full relative" ref={containerRef}>
       {/* Label */}
-      <label className="text-xs font-semibold text-gray-700 flex items-center gap-1">
+      {label && (<label className="text-xs font-semibold text-gray-700 flex items-center gap-1">
         {label}
         {required && <span className="text-red-500">*</span>}
-      </label>
+      </label>)}
 
       {/* กล่องอินพุตหน้าจอหลัก */}
       <div

@@ -51,37 +51,37 @@ export const VehicleTab = ({
                         <div className="w-20 shrink-0">
                           <InputField
                             label="จำนวน"
-                            type="number"
+                            type="text"
                             value={newAcc.quantity}
                             min={1}
-                            onChange={(e) => setNewAcc({ ...newAcc, quantity: Number(e.target.value) })}
+                            onChange={(e) => setNewAcc({ ...newAcc, quantity: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })}
                           />
                         </div>
 
                         <div className="w-28 shrink-0">
                           <InputField
                             label="ราคา/หน่วย"
-                            type="number"
+                            type="text"
                             value={newAcc.unit_price}
                             min={0}
-                            onChange={(e) => setNewAcc({ ...newAcc, unit_price: Number(e.target.value) })}
+                            onChange={(e) => setNewAcc({ ...newAcc, unit_price: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })}
                           />
                         </div>
 
                         <div className="w-24 shrink-0">
                           <InputField
                             label="ส่วนลด"
-                            type="number"
+                            type="text"
                             value={newAcc.discount}
                             min={0}
-                            onChange={(e) => setNewAcc({ ...newAcc, discount: Number(e.target.value) })}
+                            onChange={(e) => setNewAcc({ ...newAcc, discount: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })}
                           />
                         </div>
 
                         <div className="w-28 shrink-0">
                           <InputField
                             label="ยอดรวม"
-                            type="number"
+                            type="text"
                             value={newAcc.quantity * newAcc.unit_price - newAcc.discount}
                             disabled
                           />

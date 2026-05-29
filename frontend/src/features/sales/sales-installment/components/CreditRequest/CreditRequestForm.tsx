@@ -1,3 +1,4 @@
+import DatePicker from "@/components/forms/DatePicker";
 import React from 'react';
 import { MdCreditScore } from 'react-icons/md';
 import { FaFloppyDisk } from 'react-icons/fa6';
@@ -59,12 +60,12 @@ export const CreditRequestForm = ({
                 />
               </div>
               <Field label="ชื่อสาขา" className="col-span-8 lg:col-span-9">
-                <input className={readOnlyCls} value={formData.branchName} readOnly />
+                <DatePicker  value={formData.branchName} disabled={true}/>
               </Field>
             </div>
 
-            <div className="grid grid-cols-12 items-end gap-4">
-              <div className="col-span-4 lg:col-span-3">
+            <div >
+              <div >
                 <LookupField
                   label="รหัสลูกค้า"
                   required
@@ -72,20 +73,20 @@ export const CreditRequestForm = ({
                   onClick={() => setShowCustomerLookup(true)}
                 />
               </div>
-              <Field label="ชื่อลูกค้า" className="col-span-5 lg:col-span-6">
-                <input className={readOnlyCls} value={formData.customerName} readOnly />
+              <Field label="ชื่อลูกค้า" >
+                <input  value={formData.customerName} disabled={true}/>
               </Field>
-              <div className="col-span-3 lg:col-span-3 pb-0.5">
+              <div >
                 {formData.customerCode && (
-                  <Button variant="outline" size="sm" fullWidth className="!rounded-xl border-orange-500 text-orange-600 hover:bg-orange-50">
+                  <Button variant="outline" size="sm" fullWidth >
                     ข้อมูลลูกค้า
                   </Button>
                 )}
               </div>
             </div>
 
-            <div className="grid grid-cols-12 items-end gap-4">
-              <div className="col-span-4 lg:col-span-3">
+            <div >
+              <div >
                 <LookupField
                   label="พนักงานขาย"
                   required
@@ -93,23 +94,23 @@ export const CreditRequestForm = ({
                   onClick={() => setShowSalespersonLookup(true)}
                 />
               </div>
-              <Field label="ชื่อพนักงานขาย" className="col-span-8 lg:col-span-9">
-                <input className={readOnlyCls} value={formData.salespersonName} readOnly />
+              <Field label="ชื่อพนักงานขาย" >
+                <input  value={formData.salespersonName} disabled={true}/>
               </Field>
             </div>
           </div>
 
           {/* RIGHT COLUMN: Key Dates */}
-          <div className="lg:col-span-5">
-            <div className="rounded-2xl border border-gray-100 bg-gray-50/50 p-5 space-y-4">
+          <div >
+            <div >
               <Field label="วันที่ยื่นเรื่อง" required>
-                <input type="date" className={readOnlyCls} value={formData.requestDate} onChange={(e) => setField('requestDate', e.target.value)} />
+                <input   value={formData.requestDate} onChange={(val) => setField('requestDate', val)} />
               </Field>
               <Field label="วันที่อนุมัติ">
-                <input type="date" className={readOnlyCls} value={formData.approvalDate} onChange={(e) => setField('approvalDate', e.target.value)} />
+                <DatePicker   value={formData.approvalDate} onChange={(val) => setField('approvalDate', val)} />
               </Field>
               <Field label="วันที่ทำสัญญา">
-                <input type="date" className={readOnlyCls} value={formData.contractDate} readOnly />
+                <DatePicker   value={formData.contractDate} disabled={true}/>
               </Field>
             </div>
           </div>

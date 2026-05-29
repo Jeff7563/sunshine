@@ -9,6 +9,7 @@ export interface DataGridColumn<T> {
   className?: string | ((item: T) => string);
   headerClassName?: string;
   sortable?: boolean;
+  width?: string;
 }
 
 export interface DataGridProps<T> {
@@ -77,8 +78,8 @@ export default function DataGrid<T extends { id?: number | string }>({
               const isSortable = col.key && col.sortable !== false;
               const isCurrentSort = sortKey === col.key;
               
-              // Default to Blue Theme to match the Delphi system
-              const defaultHeaderCls = 'bg-[#dbeafe] text-[#1e3a8a] border-[#93c5fd] font-bold text-[13px] border-b border-r';
+              // Default to White-Gray Theme
+              const defaultHeaderCls = 'bg-gray-50 text-gray-600 border-gray-200 font-bold text-[13px] border-b border-r';
               const cls = col.headerClassName ?? defaultHeaderCls;
 
               return (
@@ -93,6 +94,7 @@ export default function DataGrid<T extends { id?: number | string }>({
                     ${col.align === 'center' ? 'text-center' : ''}
                     ${col.align === 'right' ? 'text-right' : ''}
                   `}
+                  style={{ width: col.width }}
                 >
                   <div className={`flex items-center gap-1 ${col.align === 'center' ? 'justify-center' : col.align === 'right' ? 'justify-end' : 'justify-start'}`}>
                     <span>{col.header}</span>

@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FormField as Field, FormSection, InputField } from '@/components';
+import DatePicker from '@/components/forms/DatePicker';
 import { CollapsibleSection, inputCls, readOnlyCls } from '../../../../components/SalesUI';
 import { LookupField } from '../../../../../stock/components';
 import { FaTrash, FaPlus } from 'react-icons/fa6';
@@ -25,9 +26,7 @@ export const BookerTab = ({
                       <Field label="เลขที่ใบจอง" required>
                         <InputField hideLabel disabled value={formData.booking_code} placeholder="18RV-2605000001" />
                       </Field>
-                      <Field label="วันที่รับจอง" required>
-                        <InputField hideLabel type="date" value={formData.booking_date} onChange={(e) => set({ booking_date: e.target.value })} />
-                      </Field>
+                      <DatePicker label="วันที่รับจอง" required value={formData.booking_date} onChange={(val) => set({ booking_date: val })} />
 
                       {/* รหัสลูกค้า (มีปุ่มพิเศษ) */}
                       <div className="flex flex-col gap-1.5">
@@ -108,17 +107,17 @@ export const BookerTab = ({
                         />
                       </Field>
                       <Field label="อัตราภาษี (%)">
-                        <InputField hideLabel type="number" value={formData.tax_rate} onChange={(e) => set({ tax_rate: Number(e.target.value) })} min={0} max={100} step={0.5} />
+                        <InputField hideLabel type="text" value={formData.tax_rate} onChange={(e) => set({ tax_rate: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} min={0} max={100} step={0.5} />
                       </Field>
                     </FormSection>
 
                     <FormSection title="ข้อมูลทางการเงิน">
-                      <Field label="เลขที่ใบกำกับ"><InputField hideLabel value={formData.invoice_no} disabled placeholder="เลขที่ใบกำกับ" /></Field>
-                      <Field label="วันที่ใบกำกับ"><InputField hideLabel value={formData.invoice_date} disabled placeholder="วันที่ใบกำกับ" /></Field>
-                      <Field label="เลขที่คืนเงินมัดจำ"><InputField hideLabel value={formData.refund_number} disabled placeholder="เลขที่คืนเงินมัดจำ" /></Field>
-                      <Field label="วันที่คืนเงินมัดจำ"><InputField hideLabel value={formData.deposit_refund_date} disabled placeholder="วันที่คืนเงินมัดจำ" /></Field>
-                      <Field label="เลขที่ใบลดจองหนี้"><InputField hideLabel value={formData.debt_reduction_number} disabled placeholder="เลขที่ใบลดจองหนี้" /></Field>
-                      <Field label="วันที่ลดจองหนี้"><InputField hideLabel value={formData.debt_reduction_date} disabled placeholder="วันที่ลดจองหนี้" /></Field>
+                      <Field label="เลขที่ใบกำกับ"><InputField hideLabel value={formData.invoice_no} onChange={(e) => set({ invoice_no: e.target.value })} placeholder="เลขที่ใบกำกับ" /></Field>
+                      <DatePicker label="วันที่ใบกำกับ" value={formData.invoice_date} onChange={(val) => set({ invoice_date: val })} />
+                      <Field label="เลขที่คืนเงินมัดจำ"><InputField hideLabel value={formData.refund_number} onChange={(e) => set({ refund_number: e.target.value })} placeholder="เลขที่คืนเงินมัดจำ" /></Field>
+                      <DatePicker label="วันที่คืนเงินมัดจำ" value={formData.deposit_refund_date} onChange={(val) => set({ deposit_refund_date: val })} />
+                      <Field label="เลขที่ใบลดจองหนี้"><InputField hideLabel value={formData.debt_reduction_number} onChange={(e) => set({ debt_reduction_number: e.target.value })} placeholder="เลขที่ใบลดจองหนี้" /></Field>
+                      <DatePicker label="วันที่ลดจองหนี้" value={formData.debt_reduction_date} onChange={(val) => set({ debt_reduction_date: val })} />
                     </FormSection>
                   </div>
     </>
