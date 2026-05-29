@@ -3,6 +3,7 @@
 
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { LookupInput, SidebarToggle } from '../../../components';
+import { SalesReportLayout } from '../../components';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from "@/features/stock/utils/excelUtils";
 import { FaArrowLeft } from 'react-icons/fa6';
@@ -132,64 +133,23 @@ const BookingUnsoldReport = () => {
   // â”€â”€â”€ Sidebar toggle button renderer â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   // â”€â”€â”€ Render â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€
   return (
-    <div className="flex flex-col h-full bg-white overflow-hidden">
-
-      {/* â”€â”€ Top Bar â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <div className="sticky top-0 z-10 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 shadow-sm">
-        <div className="flex-1 flex items-center gap-3">
-          <button
-            onClick={() => navigate('/sales/report')}
-            className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all border border-gray-100 shadow-inner"
-          >
-            <FaArrowLeft size={16} />
-          </button>
-          <PageHeader
-            icon={TbBookmarkPlus}
-            title="à¸£à¸²à¸¢à¸‡à¸²à¸™à¸à¸²à¸£à¸‚à¸²à¸¢à¸£à¸–à¸ˆà¸­à¸‡"
-            breadcrumbs={[
+    <SalesReportLayout
+      title="à¸£à¸²à¸¢à¸‡à¸²à¸™à¸à¸²à¸£à¸‚à¸²à¸¢à¸£à¸–à¸ˆà¸­à¸‡"
+      icon={TbBookmarkPlus}
+      breadcrumbs={[
               { label: 'à¸£à¸°à¸šà¸šà¸à¸²à¸£à¸‚à¸²à¸¢', onClick: () => navigate('/sales') },
               { label: 'à¸£à¸²à¸¢à¸‡à¸²à¸™', onClick: () => navigate('/sales/report') },
               { label: 'à¸£à¸²à¸¢à¸‡à¸²à¸™à¸à¸²à¸£à¸‚à¸²à¸¢à¸£à¸–à¸ˆà¸­à¸‡', active: true },
             ]}
-          />
-        </div>
-
-        <div className="flex items-center gap-3">
-          <button
-            onClick={() => exportRawToExcel(processedData, 'BookingUnsoldReport.xlsx')}
-            className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all shadow-sm"
-          >
-            <TbDownload size={18} className="text-gray-400" /> Export Excel
-          </button>
-
-          {/* Print â€” screen version triggers globalThis.print(); for paper use printType */}
-          <button
-            onClick={() => globalThis.print()}
-            className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all shadow-sm"
-          >
-            <TbPrinter size={18} className="text-gray-400" /> Print
-          </button>
-
-          <button
-            onClick={() => {
-              setProcessedData(summaryRows);
-              setShouldScroll(true);
-            }}
-            className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all shadow-xl shadow-orange-200/50"
-          >
-            <TbPlayerPlay size={18} /> à¸›à¸£à¸°à¸¡à¸§à¸¥à¸œà¸¥à¸«à¸™à¹‰à¸²à¸ˆà¸­
-          </button>
-        </div>
-      </div>
-
-      {/* â”€â”€ Main Content â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <div className="flex-1 flex gap-0 overflow-hidden">
-
-        {/* Left: Filter Form */}
-        <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 space-y-5 border-r border-gray-100">
-
+      onExport={() => exportRawToExcel(processedData, 'BookingUnsoldReport.xlsx')}
+      onProcess={() => {
+        setProcessedData(summaryRows);
+        setShouldScroll(true);
+      }}
+      scrollRef={scrollRef}
+      filterForm={
+        <>
           <div className="grid grid-cols-2 gap-5">
-
             {/* Row 1 â€” Branch & Sales code */}
             <LookupInput
               label="à¸ˆà¸­à¸‡à¸—à¸µà¹ˆà¸ªà¸²à¸‚à¸²"
@@ -267,8 +227,10 @@ const BookingUnsoldReport = () => {
             />
             <div /> {/* spacer */}
           </div>
-
-          {/* â”€â”€ Result Table â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
+        </>
+      }
+      resultContent={
+        <>
           {processedData.length > 0 && (
             <div ref={resultRef} className="mt-8 print-section">
               <DashboardMainTable
@@ -382,10 +344,10 @@ const BookingUnsoldReport = () => {
               />
             </div>
           )}
-        </div>
-
-        {/* â”€â”€ Right: Filter Panel â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-        <div className="w-[280px] shrink-0 overflow-y-auto p-6 space-y-6 bg-white border-l border-gray-100">
+        </>
+      }
+      rightPanel={
+        <>
           <div className="flex items-center gap-2">
             <TbFilter size={18} className="text-gray-400" />
             <h3 className="text-[14px] font-bold text-gray-700">à¸•à¸±à¸§à¸à¸£à¸­à¸‡à¸‚à¹‰à¸­à¸¡à¸¹à¸¥</h3>
@@ -453,11 +415,11 @@ const BookingUnsoldReport = () => {
               </div>
             </div>
           )}
-        </div>
-      </div>
-
-      {/* â”€â”€ Lookup Modals â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€â”€ */}
-      <LookupModal
+        </>
+      }
+      modals={
+        <>
+          <LookupModal
         open={modals.branch}
         title="à¹€à¸¥à¸·à¸­à¸à¸ªà¸²à¸‚à¸²"
         columns={[{ key: 'branch_code', label: 'à¸£à¸«à¸±à¸ª' }, { key: 'branch_name', label: 'à¸Šà¸·à¹ˆà¸­à¸ªà¸²à¸‚à¸²' }]}
@@ -540,7 +502,9 @@ const BookingUnsoldReport = () => {
       />
 
       <ScrollToTop containerRef={scrollRef} />
-    </div>
+        </>
+      }
+    />
   );
 };
 

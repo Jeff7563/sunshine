@@ -32,8 +32,9 @@
 import React, { useState, useEffect } from 'react';
 import { IconType } from 'react-icons';
 
-import { Button, SearchBar } from '../forms';
-import { Pagination } from '../navigation';
+import Button from '../forms/Button';
+import SearchBar from '../forms/SearchBar';
+import Pagination from '../navigation/Pagination';
 import { TbAlertCircle, TbCalendar, TbX, TbChevronDown, TbArrowUp, TbArrowDown, TbSelector, TbSearch } from 'react-icons/tb';
 
 // ─── Column Definition ────────────────────────────────────────────────────────

@@ -67,7 +67,7 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
   const recordDate = (propRecordDate === '-' || !propRecordDate) && isNew ? todayStr : propRecordDate || '-';
 
   return (
-    <div className={`${sticky ? `sticky ${topOffset}` : 'relative'} z-30 bg-transparent px-6 py-3 mb-4 flex items-center justify-between gap-4 shrink-0`}>
+    <div className={`${sticky ? `sticky ${topOffset}` : 'relative'} z-30 bg-transparent px-6 py-3 mb-8 flex items-center justify-between gap-4 shrink-0`}>
 
       {/* ── Left: Back + Header + Meta ───────────────────────────────────────── */}
       <div className="flex items-center gap-4 min-w-0">
@@ -126,7 +126,7 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
                 {docLabel}
               </BodyText>
               <BodyText as="span" className="text-sm font-extrabold text-gray-800 uppercase tracking-wide leading-none mt-1">
-                {docNo}
+                {docNo || '--'}
               </BodyText>
             </div>
           )}

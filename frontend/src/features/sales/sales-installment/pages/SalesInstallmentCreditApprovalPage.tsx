@@ -1,70 +1,23 @@
 import { useEffect, useState } from 'react';
-import { FaMagnifyingGlass } from 'react-icons/fa6';
-import { TbClipboardCheck, TbLock } from 'react-icons/tb';
+import { TbClipboardCheck } from 'react-icons/tb';
 import {
   createEmptySalesInstallmentCreditRequestForm,
   type SalesInstallmentCreditRequestFormData,
 } from '../type';
 
-import { Card, CardHeader, Field, UnitInput, Divider, StatusBadge } from '../../components/SalesUI';
-import { PageTitle } from '@/components/data-display/Typography';
+import { Card, StatusBadge } from '../../components/SalesUI';
 import StickyFormHeader from '@/components/layout/StickyFormHeader';
 import { LineTabs } from '@/components/navigation/LineTabs';
-import { InputField, Button } from '@/components/forms';
 
-// --- Table tokens -------------------------------------------------------------
-const inputCls = "w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 outline-none transition-all hover:border-orange-500 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10";
-const readonlyCls = "w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-500 outline-none";
-const primaryBtn = "flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-2.5 text-sm font-bold text-white transition-all hover:bg-orange-600 active:scale-95";
-const dangerBtn = "flex items-center gap-2 rounded-xl border-2 border-red-200 bg-red-50 px-6 py-2.5 text-sm font-bold text-red-600 transition-all hover:bg-red-100 active:scale-95";
-const searchBtn = "flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-3 text-sm font-bold text-white transition-all hover:bg-orange-600 active:scale-95 shadow-lg shadow-orange-200";
-const tableActionBtn = "w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-bold text-gray-600 transition-all hover:border-orange-500 hover:text-orange-600 active:scale-95";
+import type { CreditStatus, CreditRequestRow, TabKey } from '../components/CreditApprovalTabs/types';
+import { STATUS_CONFIG, STATUS_OPTIONS, CREDIT_APPROVAL_TABS } from '../components/CreditApprovalTabs/constants';
+import { CreditApprovalFilter } from '../components/CreditApprovalTabs/CreditApprovalFilter';
+import { ListTab } from '../components/CreditApprovalTabs/ListTab';
+import { FinanceTab } from '../components/CreditApprovalTabs/FinanceTab';
+import { GuarantorTab } from '../components/CreditApprovalTabs/GuarantorTab';
+import { HistoryTab } from '../components/CreditApprovalTabs/HistoryTab';
+import { ResultTab } from '../components/CreditApprovalTabs/ResultTab';
 
-const thCls =
-  'py-3 px-5 text-left text-[11px] font-bold uppercase tracking-widest text-gray-400 border-b border-orange-100 bg-gray-50';
-const tdCls = 'py-2.5 px-5 text-sm text-gray-700 border-b border-gray-50';
-
-// --- Types --------------------------------------------------------------------
-type CreditStatus = 'W' | 'P' | 'C' | 'R' | 'U' | 'L' | 'WLP';
-
-interface CreditRequestRow {
-  id: number;
-  branchCode: string;
-  creditRequestNo: string;
-  requestDate: string;
-  customerName: string;
-  amount: number;
-  salespersonId: string;
-  lockBy: string;
-  lock: boolean;
-  status: CreditStatus;
-}
-
-const STATUS_CONFIG: Record<CreditStatus, { label: string; color: string }> = {
-  W: { label: 'รอพิจารณา',      color: 'bg-amber-50 text-amber-600 border-amber-200' },
-  P: { label: 'อนุมัติ ผ่าน',    color: 'bg-emerald-50 text-emerald-600 border-emerald-200' },
-  C: { label: 'ทำสัญญาแล้ว',   color: 'bg-blue-50 text-blue-600 border-blue-200' },
-  R: { label: 'Reject',         color: 'bg-red-50 text-red-500 border-red-200' },
-  U: { label: 'ยกเลิก',         color: 'bg-gray-100 text-gray-500 border-gray-200' },
-  L: { label: 'Lock',           color: 'bg-purple-50 text-purple-600 border-purple-200' },
-  WLP: { label: 'W, L, P',      color: 'bg-purple-50 text-purple-600 border-purple-200' },
-};
-
-// --- ui data ----------------------------------------------------------------
-
-type TabKey = 'list' | 'finance' | 'guarantor' | 'history' | 'result';
-
-const STATUS_OPTIONS: { value: CreditStatus; label: string }[] = [
-  { value: 'W',   label: 'W : รอพิจารณา' },
-  { value: 'P',   label: 'P : อนุมัติ ผ่าน' },
-  { value: 'C',   label: 'C : ทำสัญญาแล้ว' },
-  { value: 'R',   label: 'R : Reject' },
-  { value: 'U',   label: 'U : ยกเลิก' },
-  { value: 'L',   label: 'L : Lock สินเชื่อ' },
-  { value: 'WLP', label: 'W,L,P : รอพิจารณา, Lock, อนุมัติ ผ่าน' },
-];
-
-// -----------------------------------------------------------------------------
 export default function SalesInstallmentCreditApprovalPage() {
   const [activeTab, setActiveTab]       = useState<TabKey>('list');
   const [selectedId, setSelectedId]     = useState<number | null>(null);
@@ -107,47 +60,29 @@ export default function SalesInstallmentCreditApprovalPage() {
   const handleSearch = () => {
     let filtered = rows;
 
-    // 1. Credit Request Number filter
     if (filterCreditNo) {
       filtered = filtered.filter((r: any) =>
         r.creditRequestNo.toLowerCase().includes(filterCreditNo.toLowerCase())
       );
     }
-
-    // 2. Customer Name filter
     if (filterCustomerName) {
       filtered = filtered.filter((r: any) =>
         r.customerName.toLowerCase().includes(filterCustomerName.toLowerCase())
       );
     }
-
-    // 3. Status filter
     if (filterStatus === 'WLP') {
       filtered = filtered.filter((r: any) => ['W', 'L', 'P'].includes(r.status as string));
     } else if (filterStatus) {
       filtered = filtered.filter((r: any) => r.status === filterStatus);
     }
 
-    // 4. Date filter (optional - depends on format, currently ui is dd/mm/yyyy)
-    // For now we prioritize string fields as they are most common for interactive testing
-
     setRows(filtered as any);
     setSearched(true);
     setSelectedId(null);
   };
 
-  const tabs = [
-    { id: 'list',      label: 'รายการขออนุมัติสินเชื่อ' },
-    { id: 'finance',   label: 'รายละเอียดสินเชื่อ' },
-    { id: 'guarantor', label: 'ผู้ค้ำประกัน' },
-    { id: 'history',   label: 'ประวัติการขอสินเชื่อ' },
-    { id: 'result',    label: 'ผลพิจารณา' },
-  ];
-
   return (
     <div className="space-y-6">
-
-      {/* -- Sticky Form Header --------------------------------------------- */}
       <StickyFormHeader
         title="อนุมัติใบคำขอสินเชื่อ"
         icon={TbClipboardCheck}
@@ -155,567 +90,46 @@ export default function SalesInstallmentCreditApprovalPage() {
         topOffset="top-[97px]"
       />
 
-      {/* -- Filter Card ----------------------------------------------------- */}
-      <Card>
-        <CardHeader title="ค้นหาใบคำขอสินเชื่อ" />
-        <div className="space-y-4 p-6">
+      <CreditApprovalFilter
+        filterDateFrom={filterDateFrom}
+        setFilterDateFrom={setFilterDateFrom}
+        filterCustomerCode={filterCustomerCode}
+        setFilterCustomerCode={setFilterCustomerCode}
+        filterCustomerName={filterCustomerName}
+        setFilterCustomerName={setFilterCustomerName}
+        filterCreditNo={filterCreditNo}
+        setFilterCreditNo={setFilterCreditNo}
+        filterStatus={filterStatus}
+        setFilterStatus={setFilterStatus}
+        onSearch={handleSearch}
+      />
 
-          {/* Row 1 */}
-          <div className="grid grid-cols-12 items-end gap-4">
-            <Field label="สาขา" className="col-span-2">
-              <input className={readonlyCls} value="01" readOnly />
-            </Field>
-            <Field label="ชื่อสาขา" className="col-span-4">
-              <input className={readonlyCls} value="สำนักงานใหญ่" readOnly />
-            </Field>
-            <Field label="วันที่ขอสินเชื่อ" className="col-span-3">
-              <input
-                type="date"
-                className={inputCls}
-                value={filterDateFrom}
-                onChange={(e: any) => setFilterDateFrom(e.target.value)}
-              />
-            </Field>
-          </div>
-
-          {/* Row 2 */}
-          <div className="grid grid-cols-12 items-end gap-4">
-            <Field label="รหัสลูกค้า" className="col-span-2">
-              <div className="flex">
-                <input
-                  className={inputCls + ' rounded-r-none border-r-0 shadow-none'}
-                  placeholder="ค้นหา..."
-                  value={filterCustomerCode}
-                  onChange={(e: any) => setFilterCustomerCode(e.target.value)}
-                />
-                <button className="h-10 shrink-0 rounded-r-xl border border-l-0 border-orange-500 bg-orange-500 px-3 text-white hover:bg-orange-600 transition-colors">
-                  <FaMagnifyingGlass size={14} />
-                </button>
-              </div>
-            </Field>
-            <Field label="ชื่อลูกค้า" className="col-span-4">
-              <input
-                className={inputCls}
-                value={filterCustomerName}
-                onChange={(e: any) => setFilterCustomerName(e.target.value)}
-              />
-            </Field>
-            <Field label="เลขที่ใบคำขอสินเชื่อ" className="col-span-3">
-              <input
-                className={inputCls}
-                placeholder="IY-241100001"
-                value={filterCreditNo}
-                onChange={(e: any) => setFilterCreditNo(e.target.value)}
-              />
-            </Field>
-          </div>
-
-          {/* Row 3 � Status radios + Search */}
-          <div className="flex flex-wrap items-end gap-4">
-            <div className="flex-1 rounded-xl border border-dashed border-orange-200 bg-orange-50/30 p-4">
-              <p className="mb-2 text-sm font-semibold text-gray-700">สถานะพิจารณา</p>
-              <div className="grid grid-cols-2 gap-x-8 gap-y-1 sm:grid-cols-4">
-                {STATUS_OPTIONS.map(({ value, label }) => (
-                  <label
-                    key={value}
-                    className="flex cursor-pointer items-center gap-2 py-0.5 text-sm font-medium text-gray-600"
-                  >
-                    <input
-                      type="radio"
-                      name="filterStatus"
-                      checked={filterStatus === value}
-                      onChange={() => setFilterStatus(value)}
-                      className="h-4 w-4 accent-orange-500"
-                    />
-                    <span className="font-bold text-orange-500">{value}</span>
-                    <span className="text-[12px] text-gray-500">
-                      {label.replace(/^[A-Z,]+ : /, '')}
-                    </span>
-                  </label>
-                ))}
-              </div>
-            </div>
-            <button onClick={handleSearch} className={searchBtn}>
-              <FaMagnifyingGlass size={14} /> ค้นหา
-            </button>
-          </div>
-        </div>
-      </Card>
-
-      {/* -- Results Card ---------------------------------------------------- */}
       <Card className="overflow-hidden">
-        {/* LineTabs */}
         <LineTabs
-          tabs={tabs}
+          tabs={CREDIT_APPROVAL_TABS}
           activeTab={activeTab}
           onChange={(id) => setActiveTab(id as TabKey)}
         />
 
-        {/* -- TAB: รายการขออนุมัติสินเชื่อ ----------------------------------- */}
         {activeTab === 'list' && (
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr>
-                  <th className={thCls}>สาขา</th>
-                  <th className={thCls}>เลขที่ใบคำขอสินเชื่อ</th>
-                  <th className={thCls}>วันที่ขอสินเชื่อ</th>
-                  <th className={thCls}>ชื่อ-นามสกุล</th>
-                  <th className={thCls + ' text-right'}>ยอดจัด (บาท)</th>
-                  <th className={thCls}>สถานะ</th>
-                  <th className={thCls}>Lock โดย</th>
-                  <th className={thCls + ' text-center'}>Lock</th>
-                  <th className={thCls + ' text-center'}>สถานะ</th>
-                </tr>
-              </thead>
-              <tbody>
-                {!searched && (
-                  <tr>
-                    <td colSpan={9} className="py-16 text-center text-sm italic text-gray-300">
-                      ไม่พบข้อมูล กรุณาค้นหา
-                    </td>
-                  </tr>
-                )}
-                {searched && rows.length === 0 && (
-                  <tr>
-                    <td colSpan={9} className="py-16 text-center text-sm italic text-gray-300">
-                      ไม่พบข้อมูล กรุณาค้นหา
-                    </td>
-                  </tr>
-                )}
-                {rows.map((row) => (
-                  <tr
-                    key={row.id}
-                    onClick={() => setSelectedId(row.id)}
-                    className={`cursor-pointer transition-colors ${
-                      selectedId === row.id ? 'bg-orange-50/60' : 'hover:bg-orange-50/40'
-                    }`}
-                  >
-                    <td className={tdCls}>{row.branchCode}</td>
-                    <td className={tdCls + ' font-semibold text-orange-600'}>{row.creditRequestNo}</td>
-                    <td className={tdCls}>{row.requestDate}</td>
-                    <td className={tdCls + ' font-medium'}>{row.customerName}</td>
-                    <td className={tdCls + ' text-right tabular-nums font-medium'}>
-                      {row.amount.toLocaleString('th-TH')}
-                    </td>
-                    <td className={tdCls}>{row.salespersonId}</td>
-                    <td className={tdCls + ' text-gray-400'}>{row.lockBy}</td>
-                    <td className={tdCls + ' text-center'}>
-                      {row.lock && (
-                        <span className="inline-flex items-center rounded-full border border-purple-200 bg-purple-50 px-2.5 py-0.5 text-[11px] font-bold text-purple-600">
-                          Lock
-                        </span>
-                      )}
-                    </td>
-                    <td className={tdCls + ' text-center'}>
-                      <StatusBadge 
-                        status={row.status} 
-                        label={STATUS_CONFIG[row.status]?.label || row.status} 
-                        color={STATUS_CONFIG[row.status]?.color || ''} 
-                      />
-                    </td>
-                  </tr>
-                ))}
-              </tbody>
-            </table>
-          </div>
+          <ListTab
+            rows={rows}
+            searched={searched}
+            selectedId={selectedId}
+            setSelectedId={setSelectedId}
+          />
         )}
 
-        {/* -- TAB: รายละเอียดสินเชื่อ ---------------------------------------- */}
         {activeTab === 'finance' && (
-          <div className="space-y-6 bg-gray-50/40 p-6">
-            <div className="grid grid-cols-1 gap-6 lg:grid-cols-2">
-
-              {/* Left � ???????????? */}
-              <Card>
-                <CardHeader title="ผู้ค้ำประกัน" />
-                <div className="space-y-4 p-6">
-                  <Field label="ประเภทสินค้า">
-                    <input
-                      className={inputCls}
-                      value={formData.productType}
-                      onChange={(e: any) => setField('productType', e.target.value)}
-                    />
-                  </Field>
-                  <div className="grid grid-cols-2 gap-4">
-                    <Field label="สถานะภาพรถ">
-                      <input
-                        className={inputCls}
-                        value={formData.brand}
-                        onChange={(e: any) => setField('brand', e.target.value)}
-                      />
-                    </Field>
-                    <Field label="หมายเหตุ">
-                      <input
-                        className={inputCls}
-                        value={formData.model}
-                        onChange={(e: any) => setField('model', e.target.value)}
-                      />
-                    </Field>
-                  </div>
-                  <div className="grid grid-cols-3 gap-4">
-                    <Field label="รุ่น">
-                      <input
-                        className={inputCls}
-                        value={formData.variant}
-                        onChange={(e: any) => setField('variant', e.target.value)}
-                      />
-                    </Field>
-                    <Field label="สี">
-                      <input
-                        className={inputCls}
-                        value={formData.color}
-                        onChange={(e: any) => setField('color', e.target.value)}
-                      />
-                    </Field>
-                    <Field label="ขนาด">
-                      <input
-                        className={inputCls}
-                        value={formData.size}
-                        onChange={(e: any) => setField('size', e.target.value)}
-                      />
-                    </Field>
-                  </div>
-                  <Divider />
-                  <Field label="หมายเหตุ">
-                    <input
-                      className={inputCls}
-                      value={formData.vehicleUser}
-                      onChange={(e: any) => setField('vehicleUser', e.target.value)}
-                    />
-                  </Field>
-                  <div className="rounded-xl border border-gray-100 bg-gray-50 p-4">
-                    <Field label="สถานะภาพรถ">
-                      <div className="mt-2 flex gap-6">
-                        {(['new', 'old'] as const).map((v) => (
-                          <label key={v} className="flex cursor-pointer items-center gap-2 text-sm font-bold text-gray-600">
-                            <input
-                              type="radio"
-                              name="carStatus"
-                              checked={formData.carStatus === v}
-                              onChange={() => setField('carStatus', v)}
-                              className="h-4 w-4 accent-orange-500"
-                            />
-                            {v === 'new' ? 'รถใหม่' : 'รถเก่า'}
-                          </label>
-                        ))}
-                      </div>
-                    </Field>
-                  </div>
-                </div>
-              </Card>
-
-              {/* Right � ?????????? */}
-              <Card>
-                <CardHeader title="หลักทรัพย์" />
-                <div className="space-y-4 p-6">
-                  <div className="grid grid-cols-2 gap-4">
-                    <Field label="ราคาขายสดรวม VAT" required>
-                      <UnitInput
-                        type="number" placeholder="0" unit="งวด"
-                        value={formData.cashPriceWithVat}
-                        onChange={(e: any) => setField('cashPriceWithVat', Number(e.target.value || 0))}
-                      />
-                    </Field>
-                    <Field label="ราคาขายสดรวม VAT" required>
-                      <UnitInput
-                        type="number" placeholder="0" unit="งวด"
-                        value={formData.downPaymentWithVat}
-                        onChange={(e: any) => setField('downPaymentWithVat', Number(e.target.value || 0))}
-                      />
-                    </Field>
-                    <Field label="ราคาขายสดก่อน VAT">
-                      <UnitInput value={formData.cashPriceBeforeVat} placeholder="0" unit="งวด" readOnly />
-                    </Field>
-                    <Field label="ราคาขายสดก่อน VAT">
-                      <UnitInput value={formData.downPaymentBeforeVat} placeholder="0" unit="งวด" readOnly />
-                    </Field>
-                    <Field label="ยอดตั้งลูกหนี้ก่อน VAT">
-                      <UnitInput value={formData.principalBeforeVat} placeholder="0" unit="งวด" readOnly />
-                    </Field>
-                    <Field label="ยอดตั้งลูกหนี้รวม VAT">
-                      <UnitInput value={formData.principalWithVat} placeholder="0" unit="งวด" readOnly />
-                    </Field>
-                  </div>
-                  <Divider />
-                  <div className="grid grid-cols-3 gap-4">
-                    <Field label="ผ่อนจำนวน" required>
-                      <UnitInput
-                        type="number" placeholder="0" unit="เดือน"
-                        value={formData.installmentMonths}
-                        onChange={(e: any) => setField('installmentMonths', Number(e.target.value || 0))}
-                      />
-                    </Field>
-                    <Field label="หมายเหตุ" required>
-                      <UnitInput
-                        type="number" placeholder="0" unit="งวด"
-                        value={formData.installmentTerms}
-                        onChange={(e: any) => setField('installmentTerms', Number(e.target.value || 0))}
-                      />
-                    </Field>
-                    <Field label="ดอกเบี้ยร้อยละ" required>
-                      <UnitInput
-                        type="number" placeholder="0" unit="เดือน"
-                        value={formData.interestRate}
-                        onChange={(e: any) => setField('interestRate', Number(e.target.value || 0))}
-                      />
-                    </Field>
-                  </div>
-                  <div className="grid grid-cols-2 gap-4">
-                    <Field label="พนักงานสินเชื่อ">
-                      <UnitInput value={formData.hirePurchaseInterestRate} placeholder="0" unit="ต่อเดือน" readOnly />
-                    </Field>
-                    <Field label="ดอกเบี้ยรวม">
-                      <UnitInput value={formData.totalInterest} placeholder="0" unit="งวด" readOnly />
-                    </Field>
-                    <Field label="ราคาขายผ่อนก่อน VAT">
-                      <UnitInput value={formData.installmentPriceBeforeVat} placeholder="0" unit="งวด" readOnly />
-                    </Field>
-                    <Field label="ราคาขายสดก่อน VAT">
-                      <UnitInput value={formData.installmentPerTermBeforeVat} placeholder="0" unit="งวด" readOnly />
-                    </Field>
-                    <Field label="ราคาขายผ่อนรวม VAT">
-                      <UnitInput value={formData.installmentPriceWithVat} placeholder="0" unit="งวด" readOnly />
-                    </Field>
-                    <Field label="ราคาขายสดรวม VAT">
-                      <UnitInput value={formData.installmentPerTermWithVat} placeholder="0" unit="งวด" readOnly />
-                    </Field>
-                  </div>
-                  <div className="grid grid-cols-3 gap-4">
-                    <Field label="อัตรา VAT">
-                      <UnitInput value={formData.vatRate} placeholder="7" unit="%" readOnly />
-                    </Field>
-                    <Field label="เลขที่ใบคำขอ" required>
-                      <UnitInput
-                        type="number" placeholder="0" unit="ต่อเดือน"
-                        value={formData.lateFeeRate}
-                        onChange={(e: any) => setField('lateFeeRate', Number(e.target.value || 0))}
-                      />
-                    </Field>
-                    <Field label="เลขที่ใบคำขอ" required>
-                      <UnitInput
-                        type="number" placeholder="0" unit="งวด"
-                        value={formData.gracePeriodDays}
-                        onChange={(e: any) => setField('gracePeriodDays', Number(e.target.value || 0))}
-                      />
-                    </Field>
-                  </div>
-                </div>
-              </Card>
-            </div>
-          </div>
+          <FinanceTab formData={formData} setField={setField} />
         )}
 
-        {/* -- TAB: ผู้ค้ำประกัน ------------------------------------------- */}
-        {activeTab === 'guarantor' && (
-          <div className="space-y-6 bg-gray-50/40 p-6">
+        {activeTab === 'guarantor' && <GuarantorTab />}
 
-            {/* ข้อมูลผู้ค้ำประกัน */}
-            <Card>
-              <CardHeader title="ผู้ค้ำประกัน" />
-              <div className="p-5">
-                <div className="flex gap-4">
-                  <div className="flex-1 overflow-hidden rounded-xl border border-gray-100">
-                    <table className="w-full">
-                      <thead>
-                        <tr>
-                          <th className={thCls} style={{ width: 44 }}>ลำดับ</th>
-                          <th className={thCls} style={{ width: 140 }}>
-                            <span className="mr-0.5 text-red-500">*</span>รหัสผู้ค้ำ
-                          </th>
-                          <th className={thCls}>ชื่อ-นามสกุล</th>
-                          <th className={thCls} style={{ width: 150 }}>
-                            <span className="mr-0.5 text-red-500">*</span>ความสัมพันธ์
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td colSpan={4} className="py-10 text-center text-sm italic text-gray-300">
-                            ไม่มีข้อมูลผู้ค้ำประกัน
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                  <div className="flex shrink-0 flex-col gap-2">
-                    <button className={tableActionBtn}>เพิ่มผู้ค้ำประกัน</button>
-                  </div>
-                  <div className="w-48 shrink-0">
-                    <button className="w-full rounded-xl border-2 border-orange-200 bg-orange-50 p-4 text-left text-sm font-semibold leading-relaxed text-orange-600 hover:bg-orange-100 transition-all">
-                      สอบถามยอดค้างชำระ<br />และรายละเอียดสัญญา
-                    </button>
-                  </div>
-                </div>
-              </div>
-            </Card>
+        {activeTab === 'history' && <HistoryTab searched={searched} />}
 
-            {/* ข้อมูลหลักทรัพย์ */}
-            <Card>
-              <CardHeader title="หลักทรัพย์" />
-              <div className="p-5">
-                <div className="flex gap-4">
-                  <div className="flex-1 overflow-hidden rounded-xl border border-gray-100">
-                    <table className="w-full">
-                      <thead>
-                        <tr>
-                          <th className={thCls} style={{ width: 44 }}>ลำดับ</th>
-                          <th className={thCls} style={{ width: 140 }}>
-                            <span className="mr-0.5 text-red-500">*</span>รหัสหลักทรัพย์
-                          </th>
-                          <th className={thCls}>ชื่อ-นามสกุล</th>
-                          <th className={thCls} style={{ width: 150 }}>
-                            <span className="mr-0.5 text-red-500">*</span>หมายเหตุ
-                          </th>
-                        </tr>
-                      </thead>
-                      <tbody>
-                        <tr>
-                          <td colSpan={4} className="py-10 text-center text-sm italic text-gray-300">
-                            ไม่มีข้อมูลหลักทรัพย์
-                          </td>
-                        </tr>
-                      </tbody>
-                    </table>
-                  </div>
-                  <div className="shrink-0">
-                    <button className={tableActionBtn}>รายละเอียด</button>
-                  </div>
-                </div>
-              </div>
-            </Card>
-          </div>
-        )}
+        {activeTab === 'result' && <ResultTab formData={formData} />}
 
-        {/* -- TAB: ผู้ค้ำประกัน ------------------------------------------- */}
-        {activeTab === 'history' && (
-          <div className="overflow-x-auto">
-            <table className="w-full">
-              <thead>
-                <tr>
-                  <th className={thCls}>สถานะ</th>
-                  <th className={thCls}>ชื่อ-นามสกุล</th>
-                  <th className={thCls}>วันที่</th>
-                  <th className={thCls}>ผู้ขอสินเชื่อ</th>
-                  <th className={thCls + ' text-right'}>ยอดจัด (บาท)</th>
-                  <th className={thCls + ' text-right'}>ดอกผล (บาท)</th>
-                  <th className={thCls + ' text-right'}>ผ่อนงวดละ (บาท)</th>
-                </tr>
-              </thead>
-              <tbody>
-                {!searched ? (
-                  <tr>
-                    <td colSpan={7} className="py-16 text-center text-sm italic text-gray-300">
-                      ไม่พบข้อมูล กรุณาค้นหา
-                    </td>
-                  </tr>
-                ) : (
-                  <tr>
-                    <td colSpan={7} className="py-16 text-center text-sm italic text-gray-300">
-                      ไม่พบข้อมูล
-                    </td>
-                  </tr>
-                )}
-              </tbody>
-            </table>
-          </div>
-        )}
-
-        {/* -- TAB: ผู้ค้ำประกัน -------------------------------------------- */}
-        {activeTab === 'result' && (
-          <div className="space-y-6 bg-gray-50/40 p-6">
-            <Card>
-              <CardHeader title="รายละเอียดการพิจารณา" />
-              <div className="p-6">
-                <div className="flex gap-6 items-start">
-
-                  {/* LEFT � Form */}
-                  <div className="flex-1 space-y-4">
-                    <div className="grid grid-cols-2 gap-4">
-                      <Field label="ไม่มีข้อมูลผู้ค้ำประกัน">
-                        <input className={inputCls} placeholder="100,000" />
-                      </Field>
-                      <Field label="สถานะภาพรถ">
-                        <input className={readonlyCls} placeholder="ไม่มีข้อมูลหลักทรัพย์?" readOnly />
-                      </Field>
-                      <Field label="ไม่มีข้อมูลหลักทรัพย์?">
-                        <div className="flex">
-                          <input
-                            className={inputCls + ' rounded-r-none border-r-0 shadow-none'}
-                            placeholder="S001"
-                          />
-                          <button className="h-10 shrink-0 rounded-r-xl border border-l-0 border-orange-500 bg-orange-500 px-3 text-white hover:bg-orange-600 transition-colors">
-                            <FaMagnifyingGlass size={14} />
-                          </button>
-                        </div>
-                      </Field>
-                      <Field label="ชื่อพนักงานพิจารณา">
-                        <input className={readonlyCls} placeholder="ชื่อพนักงาน" readOnly />
-                      </Field>
-                    </div>
-                    <Field label="หมายเหตุ">
-                      <textarea
-                        className={inputCls + ' py-2.5 resize-none'}
-                        style={{ height: 120 }}
-                        placeholder="ระบุเหตุผล..."
-                      />
-                    </Field>
-                  </div>
-
-                  {/* MIDDLE � Score card */}
-                  <div className="w-72 shrink-0">
-                    <Card>
-                      <CardHeader title="สถานะการอนุมัติ" />
-                      <div className="space-y-3 p-5">
-                        <Field label="พนักงานสินเชื่อ">
-                          <input className={inputCls} placeholder="รหัสพนักงาน" />
-                        </Field>
-                        <Field label="เลขที่ใบคำขอ">
-                          <input className={readonlyCls} value={formData.creditRequestNo || ''} readOnly />
-                        </Field>
-                        <Divider />
-                        {[
-                          { label: 'ยอดผ่อนต่องวด',             accent: false },
-                          { label: 'ไม่มีข้อมูลหลักทรัพย์',   accent: false },
-                          { label: 'สัดส่วนภาระหนี้ (%)',     accent: true  },
-                        ].map(({ label, accent }) => (
-                          <div key={label} className="flex items-center justify-between">
-                            <span className="text-sm font-medium text-gray-500">{label}</span>
-                            <input
-                              readOnly
-                              className={`w-20 rounded-xl border text-right text-sm font-bold px-3 py-1.5 outline-none ${
-                                accent
-                                  ? 'border-orange-300 bg-orange-50 text-orange-600'
-                                  : 'border-gray-100 bg-gray-50 text-gray-500'
-                              }`}
-                              value=""
-                            />
-                          </div>
-                        ))}
-                      </div>
-                    </Card>
-                  </div>
-
-                  {/* RIGHT � Action buttons */}
-                  <div className="flex w-52 shrink-0 flex-col gap-3">
-                    <button className={primaryBtn + ' w-full justify-center py-3'}>
-                      P อนุมัติ
-                    </button>
-                    <button className={dangerBtn + ' w-full justify-center py-3'}>
-                      R ไม่อนุมัติ
-                    </button>
-                    <button className="w-full rounded-xl border-2 border-orange-200 bg-orange-50 py-3 text-sm font-semibold leading-snug text-orange-600 hover:bg-orange-100 transition-all">
-                      สอบถามยอดค้างชำระ<br />และรายละเอียดสัญญา
-                    </button>
-                  </div>
-
-                </div>
-              </div>
-            </Card>
-          </div>
-        )}
-
-        {/* -- Footer Status Legend ---------------------------------------- */}
         <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 bg-gray-50/60 px-6 py-3">
           {STATUS_OPTIONS.slice(0, 6).map(({ value }) => (
             <StatusBadge 
