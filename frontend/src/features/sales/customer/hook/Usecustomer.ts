@@ -18,9 +18,9 @@ export const useCustomer = () => {
     const lower = searchTerm.toLowerCase();
     return items.filter((item) => {
       const matchSearch =
-        item.first_name.toLowerCase().includes(lower) ||
-        item.last_name.toLowerCase().includes(lower) ||
-        item.id_card_no?.toLowerCase().includes(lower) ||
+        item.first_name?.toLowerCase().includes(lower) ||
+        item.last_name?.toLowerCase().includes(lower) ||
+        item.id_card?.toLowerCase().includes(lower) ||
         item.phone?.toLowerCase().includes(lower) ||
         item.customer_code?.toLowerCase().includes(lower);
 

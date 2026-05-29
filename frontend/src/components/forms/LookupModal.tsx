@@ -37,8 +37,8 @@ const PAGE_SIZE = 10;
 const LookupModal = ({
   open,
   title,
-  columns,
-  data,
+  columns = [],
+  data = [],
   onSelect,
   onClose,
   lazy = false,

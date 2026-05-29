@@ -1,3 +1,4 @@
+import DatePicker from "@/components/forms/DatePicker";
 import React from 'react';
 import { FormSection } from '@/components/forms/FormLayout';
 import { FormField as Field } from '@/components';
@@ -34,43 +35,43 @@ export const PricingTab = ({
                 <div className="space-y-6">
                   <FormSection title="ราคาและส่วนลด" showDivider={false}>
                     <Field label="ราคาขายหน้าร้าน">
-                      <InputField hideLabel type="number" min={0} disabled value={formData.vehiclePrice ?? 0} />
+                      <DatePicker  type="text" min={0} disabled value={formData.vehiclePrice ?? 0} />
                     </Field>
                     <Field label="ราคาขายรถ">
-                      <InputField hideLabel type="number" min={0} value={formData.vehiclePrice ?? 0} onChange={(e) => setField('vehiclePrice', Number(e.target.value) || 0)} />
+                      <InputField  type="text" min={0} value={formData.vehiclePrice ?? 0} onChange={(val) => setField('vehiclePrice', Number(String(val).replace(/[^0-9.]/g, '')) || 0)} />
                     </Field>
                     <Field label="ราคาขายจริงรวมอุปกรณ์">
-                      <InputField hideLabel type="number" min={0} disabled value={(formData.vehiclePrice ?? 0) + accessoryTotal} />
+                      <InputField  type="text" min={0} disabled value={(formData.vehiclePrice ?? 0) + accessoryTotal} />
                     </Field>
                     <Field label="ส่วนลดเงินสด">
-                      <InputField hideLabel type="number" min={0} disabled value={formData.cashDiscount ?? 0} />
+                      <InputField  type="text" min={0} disabled value={formData.cashDiscount ?? 0} />
                     </Field>
                   </FormSection>
 
                   <FormSection title="ข้อมูลใบกำกับและพนักงานขาย">
                     <Field label="เลขที่ใบกำกับ">
-                      <InputField hideLabel type="text" disabled value={formData.invoiceNumber ?? ''} placeholder="—" />
+                      <InputField  type="text" disabled value={formData.invoiceNumber ?? ''} placeholder="—" />
                     </Field>
                     <Field label="วันที่ใบกำกับ">
-                      <InputField hideLabel type="text" disabled value={formData.invoiceDate ?? ''} placeholder="—" />
+                      <InputField  type="text" disabled value={formData.invoiceDate ?? ''} placeholder="—" />
                     </Field>
                     <Field label="เครดิต (วัน)">
-                      <InputField hideLabel type="number" min={0} value={formData.creditTerm ?? 0} onChange={(e) => setField('creditTerm', Number(e.target.value) || 0)} />
+                      <InputField  type="text" min={0} value={formData.creditTerm ?? 0} onChange={(e) => setField('creditTerm', Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0)} />
                     </Field>
                     <Field label="วันครบกำหนดชำระ">
-                      <InputField hideLabel type="date" value={formData.dueDate ?? ''} onChange={(e) => setField('dueDate', e.target.value)} />
+                      <InputField   value={formData.dueDate ?? ''} onChange={(e) => setField('dueDate', e.target.value)} />
                     </Field>
                     <Field label="รหัสพนักงานขาย">
                       <LookupField value={formData.salespersonId ?? ''} placeholder="เลือกพนักงานขาย" onClick={() => setModal('salesperson', true)} />
                     </Field>
                     <Field label="ค่าคอมพนักงานขาย">
-                      <InputField hideLabel type="number" min={0} value={formData.salespersonCommission ?? 0} onChange={(e) => setField('salespersonCommission', Number(e.target.value) || 0)} />
+                      <DatePicker  type="text" min={0} value={formData.salespersonCommission ?? 0} onChange={(val) => setField('salespersonCommission', Number(String(val).replace(/[^0-9.]/g, '')) || 0)} />
                     </Field>
                     <Field label="เลขที่ใบปล่อยรถ">
-                      <InputField hideLabel value={formData.releaseDocumentNo ?? ''} onChange={(e) => setField('releaseDocumentNo', e.target.value)} />
+                      <InputField  value={formData.releaseDocumentNo ?? ''} onChange={(e) => setField('releaseDocumentNo', e.target.value)} />
                     </Field>
                     <Field label="วันที่ปล่อยรถ">
-                      <InputField hideLabel type="date" value={formData.releaseDate ?? ''} onChange={(e) => setField('releaseDate', e.target.value)} />
+                      <InputField   value={formData.releaseDate ?? ''} onChange={(e) => setField('releaseDate', e.target.value)} />
                     </Field>
                   </FormSection>
                 </div>

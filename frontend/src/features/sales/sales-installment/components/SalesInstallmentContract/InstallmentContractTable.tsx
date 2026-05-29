@@ -49,64 +49,66 @@ export const InstallmentContractTable = ({
 
       {/* ── Dashboard Stats ── */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
-        <SummaryCard title="สัญญาเช่าซื้อทั้งหมด" value={filteredItems.length} subtitle="รายการ" icon={<TbReceipt2 className="w-5 h-5" />} color="blue" />
-        <SummaryCard title="สถานะ รอจัดไฟแนนซ์" value={filteredItems.filter((i: any) => i.status === 'รอจัดไฟแนนซ์').length} subtitle="รายการ" icon={<TbBuildingBank className="w-5 h-5" />} color="amber" />
-        <SummaryCard title="สถานะ อนุมัติแล้ว" value={filteredItems.filter((i: any) => i.status === 'อนุมัติแล้ว').length} subtitle="รายการ" icon={<FaCircleCheck className="w-4 h-4" />} color="emerald" />
-        <SummaryCard title="สัญญาที่ปิดแล้ว" value={filteredItems.filter((i: any) => i.status === 'ปิดสัญญาแล้ว').length} subtitle="รายการ" icon={<TbFileText className="w-5 h-5" />} color="gray" />
+        <SummaryCard label="สัญญาเช่าซื้อทั้งหมด" value={filteredItems.length} unit="รายการ" icon={TbReceipt2} color="blue" />
+        <SummaryCard label="สถานะ รอจัดไฟแนนซ์" value={filteredItems.filter((i: any) => i.status === 'รอจัดไฟแนนซ์').length} unit="รายการ" icon={TbBuildingBank} color="amber" />
+        <SummaryCard label="สถานะ อนุมัติแล้ว" value={filteredItems.filter((i: any) => i.status === 'อนุมัติแล้ว').length} unit="รายการ" icon={FaCircleCheck} color="emerald" />
+        <SummaryCard label="สัญญาที่ปิดแล้ว" value={filteredItems.filter((i: any) => i.status === 'ปิดสัญญาแล้ว').length} unit="รายการ" icon={TbFileText} color="gray" />
       </div>
 
       {/* ── Table Section ── */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 flex flex-col overflow-hidden">
-        <div className="p-4 border-b border-gray-100 flex flex-col md:flex-row items-center justify-between gap-4 bg-gray-50/50">
-          <SectionTitle icon={TbReceipt2} title="รายการสัญญาเช่าซื้อ" subtitle="ค้นหาและจัดการสัญญา" />
-          <div className="w-full md:w-80">
-            <SearchBar searchTerm={searchTerm} setSearchTerm={setSearchTerm} placeholder="ค้นหา เลขที่สัญญา, ชื่อลูกค้า..." />
-          </div>
-        </div>
-
-        <div className="flex-1 overflow-auto">
-          <DashboardMainTable
-            data={paginatedItems}
-            columns={[
-              { key: 'contract_no', label: 'เลขที่สัญญา', sortable: true },
-              { key: 'contract_date', label: 'วันที่ทำสัญญา', sortable: true, render: (v) => formatDate(String(v)) },
-              { key: 'branch_id', label: 'รหัสสาขา' },
-              { key: 'customer_id', label: 'รหัสลูกค้า' },
-              { key: 'customer', label: 'ชื่อลูกค้า', render: (_, row) => `${row.prefix}${row.first_name} ${row.last_name}` },
-              { key: 'chassis_no', label: 'เลขตัวถัง', render: (v) => <span className="font-mono text-gray-500">{v || '-'}</span> },
-              { key: 'monthly_installment', label: 'ค่างวด/เดือน', render: (v) => `฿${Number(v).toLocaleString()}` },
-              { key: 'status', label: 'สถานะ', render: (v) => (
-                  <StatusBadge status={String(v) as any} type={
-                    v === 'ร่าง' ? 'draft' :
-                    v === 'รอจัดไฟแนนซ์' ? 'warning' :
-                    v === 'อนุมัติแล้ว' ? 'success' :
-                    v === 'ส่งมอบแล้ว' ? 'info' :
-                    v === 'ปิดสัญญาแล้ว' ? 'default' : 'default'
-                  } />
-                )
-              },
-              { key: 'actions', label: '', align: 'right', render: (_, row) => (
-                  <div className="flex items-center justify-end gap-1">
-                    <button onClick={() => handleComplete(row.id as number)} className="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors" title="ปิดสัญญา">
-                      <FaCircleCheck className="w-4 h-4" />
-                    </button>
-                    <button onClick={() => openEdit(row.id as number)} className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="แก้ไข">
-                      <FaPencil className="w-4 h-4" />
-                    </button>
-                    <button onClick={() => handleDelete(row.id as number)} className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="ลบ">
-                      <FaTrash className="w-4 h-4" />
-                    </button>
-                  </div>
-                )
-              }
-            ]}
-            currentPage={currentPage}
-            pageSize={pageSize}
-            totalItems={totalItems}
-            onPageChange={setCurrentPage}
-            onPageSizeChange={setPageSize}
-          />
-        </div>
+      <div className="flex-1 overflow-auto rounded-2xl shadow-sm border border-gray-200">
+        <DashboardMainTable
+          title="รายการสัญญาเช่าซื้อ"
+          subtitle="ค้นหาและจัดการสัญญา"
+          icon={TbReceipt2}
+          isWhiteHeader={true}
+          searchConfig={{
+            value: searchTerm,
+            onChange: setSearchTerm,
+            placeholder: "ค้นหา เลขที่สัญญา, ชื่อลูกค้า..."
+          }}
+          data={paginatedItems}
+          columns={[
+            { key: 'contract_no', header: 'เลขที่สัญญา', sortable: true },
+            { key: 'contract_date', header: 'วันที่ทำสัญญา', sortable: true, render: (row: any) => formatDate(String(row.contract_date)) },
+            { key: 'branch_id', header: 'รหัสสาขา' },
+            { key: 'customer_id', header: 'รหัสลูกค้า' },
+            { key: 'customer', header: 'ชื่อลูกค้า', render: (row: any) => `${row.prefix || ''}${row.first_name || ''} ${row.last_name || ''}` },
+            { key: 'chassis_no', header: 'เลขตัวถัง', render: (row: any) => <span className="font-mono text-gray-500">{row.chassis_no || '-'}</span> },
+            { key: 'monthly_installment', header: 'ค่างวด/เดือน', render: (row: any) => `฿${Number(row.monthly_installment || 0).toLocaleString()}` },
+            { key: 'status', header: 'สถานะ', render: (row: any) => (
+                <StatusBadge status={String(row.status) as any} type={
+                  row.status === 'ร่าง' ? 'draft' :
+                  row.status === 'รอจัดไฟแนนซ์' ? 'warning' :
+                  row.status === 'อนุมัติแล้ว' ? 'success' :
+                  row.status === 'ส่งมอบแล้ว' ? 'info' :
+                  row.status === 'ปิดสัญญาแล้ว' ? 'default' : 'default'
+                } />
+              )
+            },
+            { key: 'actions', header: '', align: 'right', render: (row: any) => (
+                <div className="flex items-center justify-end gap-1">
+                  <button onClick={() => handleComplete(row.id as number)} className="p-1.5 text-emerald-600 hover:bg-emerald-50 rounded-lg transition-colors" title="ปิดสัญญา">
+                    <FaCircleCheck className="w-4 h-4" />
+                  </button>
+                  <button onClick={() => openEdit(row.id as number)} className="p-1.5 text-blue-600 hover:bg-blue-50 rounded-lg transition-colors" title="แก้ไข">
+                    <FaPencil className="w-4 h-4" />
+                  </button>
+                  <button onClick={() => handleDelete(row.id as number)} className="p-1.5 text-red-600 hover:bg-red-50 rounded-lg transition-colors" title="ลบ">
+                    <FaTrash className="w-4 h-4" />
+                  </button>
+                </div>
+              )
+            }
+          ]}
+          pagination={{
+            currentPage,
+            pageSize,
+            totalItems,
+            onPageChange: setCurrentPage,
+            onPageSizeChange: setPageSize
+          }}
+        />
       </div>
     </div>
   );

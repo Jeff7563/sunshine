@@ -1,6 +1,7 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { FormField as Field, FormSection, InputField } from '@/components';
+import DatePicker from '@/components/forms/DatePicker';
 import { CollapsibleSection, inputCls, readOnlyCls } from '../../../../components/SalesUI';
 import { LookupField } from '../../../../../stock/components';
 import { FaTrash, FaPlus } from 'react-icons/fa6';
@@ -70,20 +71,20 @@ export const DataCarTab = ({
                     </FormSection>
 
                     <FormSection title="ราคามาตรฐาน">
-                      <Field label="ราคารถมาตรฐาน"><InputField hideLabel type="number" value={formData.vehicle_price} min={0} onChange={(e) => set({ vehicle_price: Number(e.target.value) })} /></Field>
-                      <Field label="ราคาอุปกรณ์"><InputField hideLabel type="number" value={accessoryTotal} disabled /></Field>
-                      <Field label="ส่วนลดเงินสด"><InputField hideLabel type="number" value={accessoryTotal} disabled /></Field>
-                      <Field label="ราคาขาย+อุปกรณ์รวมภาษี"><InputField hideLabel type="number" value={formData.total_price} onChange={(e) => set({ total_price: Number(e.target.value) })} /></Field>
-                      <Field label="เงินจองรวมภาษี"><InputField hideLabel type="number" value={formData.total_price_vat} onChange={(e) => set({ total_price_vat: Number(e.target.value) })} /></Field>
-                      <Field label="ยอดคงเหลือ"><InputField hideLabel type="number" value={grandTotal} disabled /></Field>
+                      <Field label="ราคารถมาตรฐาน"><InputField hideLabel type="text" value={formData.vehicle_price} min={0} onChange={(e) => set({ vehicle_price: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} /></Field>
+                      <Field label="ราคาอุปกรณ์"><InputField hideLabel type="text" value={formData.accessory_price} onChange={(e) => set({ accessory_price: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} /></Field>
+                      <Field label="ส่วนลดเงินสด"><InputField hideLabel type="text" value={formData.cash_discount} onChange={(e) => set({ cash_discount: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} /></Field>
+                      <Field label="ราคาขาย+อุปกรณ์รวมภาษี"><InputField hideLabel type="text" value={formData.total_price} onChange={(e) => set({ total_price: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} /></Field>
+                      <Field label="เงินจองรวมภาษี"><InputField hideLabel type="text" value={formData.total_price_vat} onChange={(e) => set({ total_price_vat: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} /></Field>
+                      <Field label="ยอดคงเหลือ"><InputField hideLabel type="text" value={formData.remaining_balance} onChange={(e) => set({ remaining_balance: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} /></Field>
                     </FormSection>
 
                     <FormSection title="วันที่นัดรับรถและยอดค้างชำระ">
-                      <Field label="วันนัดรับรถ"><InputField hideLabel type="date" value={formData.booking_date} onChange={(e) => set({ booking_date: e.target.value })} /></Field>
-                      <Field label="วันรับรถจริง"><InputField hideLabel type="text" value={formData.booking_date_succeed} disabled placeholder=" " /></Field>
+                      <DatePicker label="วันนัดรับรถ" value={formData.booking_date} onChange={(val) => set({ booking_date: val })} />
+                      <DatePicker label="วันรับรถจริง" value={formData.booking_date_succeed} onChange={(val) => set({ booking_date_succeed: val })} />
                       <div></div>
-                      <Field label="ชำระเงินจองแล้ว"><InputField hideLabel type="number" value={grandTotal * 0.1} disabled /></Field>
-                      <Field label="ยอดค้างชำระ"><InputField hideLabel type="number" value={grandTotal - grandTotal * 0.1} disabled /></Field>
+                      <Field label="ชำระเงินจองแล้ว"><InputField hideLabel type="text" value={formData.booking_fee} onChange={(e) => set({ booking_fee: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} /></Field>
+                      <Field label="ยอดค้างชำระ"><InputField hideLabel type="text" value={formData.outstanding_balance} onChange={(e) => set({ outstanding_balance: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} /></Field>
                     </FormSection>
 
                     <FormSection title="ข้อมูลเพิ่มเติม">

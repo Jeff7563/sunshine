@@ -31,9 +31,9 @@ export const AddressTab = ({ formData, set, imageInputRef, handleImageUpload, mo
 
                   <Field label="ลำดับที่อยู่">
                     <input id="cust_field_37"
-                      type="number"
+                      type="text"
                       value={formData.address_seq || ''}
-                      onChange={(e) => set({ address_seq: Number(e.target.value) })}
+                      onChange={(e) => set({ address_seq: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })}
                       className={inputCls}
                       placeholder="1"
                       min={1}

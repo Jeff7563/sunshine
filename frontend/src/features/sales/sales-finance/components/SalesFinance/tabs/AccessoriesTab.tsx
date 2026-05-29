@@ -1,5 +1,7 @@
 import React from 'react';
-import { FormSection } from '@/components';
+import { FormSection } from '@/components'
+import { InputField } from '@/components/forms'
+import { NumField } from '../../../../components';
 import { FormField as Field } from '@/components/forms';
 import { FaPlus, FaTrash } from 'react-icons/fa6';
 import { inputCls } from '../../../../components/SalesUI';
@@ -60,10 +62,10 @@ export const AccessoriesTab = ({
                         </select>
                       </Field>
                       <Field label="จำนวน">
-                        <input type="number" value={newAcc.quantity} min={1} className={inputCls} onChange={(e) => setNewAcc({ ...newAcc, quantity: Number(e.target.value) })} />
+                        <input type="text" value={newAcc.quantity} min={1} className={inputCls} onChange={(e) => setNewAcc({ ...newAcc, quantity: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} />
                       </Field>
                       <Field label="ราคา">
-                        <input type="number" value={newAcc.unit_price} min={0} className={inputCls} onChange={(e) => setNewAcc({ ...newAcc, unit_price: Number(e.target.value) })} />
+                        <input type="text" value={newAcc.unit_price} min={0} className={inputCls} onChange={(e) => setNewAcc({ ...newAcc, unit_price: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} />
                       </Field>
                     </div>
                     <div className="flex gap-2">

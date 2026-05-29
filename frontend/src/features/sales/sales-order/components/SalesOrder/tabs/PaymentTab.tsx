@@ -51,12 +51,12 @@ export const PaymentTab = ({
                               onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item, i) => i === idx ? { ...item, hasTax: e.target.checked } : item))} />
                           </td>
                           <td className="px-4 py-2.5">
-                            <input type="number" min={0} className={`${inputCls} text-right`} value={row.amount}
-                              onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item, i) => i === idx ? { ...item, amount: Number(e.target.value) || 0 } : item))} />
+                            <input type="text" min={0} className={`${inputCls} text-right`} value={row.amount}
+                              onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item, i) => i === idx ? { ...item, amount: Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0 } : item))} />
                           </td>
                           <td className="px-4 py-2.5">
-                            <input type="number" min={0} className={`${inputCls} text-right`} value={row.discount}
-                              onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item, i) => i === idx ? { ...item, discount: Number(e.target.value) || 0 } : item))} />
+                            <input type="text" min={0} className={`${inputCls} text-right`} value={row.discount}
+                              onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item, i) => i === idx ? { ...item, discount: Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0 } : item))} />
                           </td>
                           <td className="px-4 py-2.5">
                             <button type="button"

@@ -1,3 +1,4 @@
+import DatePicker from "@/components/forms/DatePicker";
 import React from 'react';
 import { FormSection } from '@/components/forms/FormLayout';
 import { FormField as Field } from '@/components';
@@ -26,7 +27,7 @@ export const CustomerTab = ({
                     <LookupField value={activeBranches.find((b) => b.id === formData.branch_id)?.branch_name ?? ''} placeholder="เลือกสาขา" onClick={() => setModal('branch', true)} />
                   </Field>
                   <Field label="วันทำสัญญา" required>
-                    <InputField hideLabel type="date" value={formData.contractDate ?? ''} onChange={(e) => setField('contractDate', e.target.value)} />
+                    <DatePicker   value={formData.contractDate ?? ''} onChange={(val) => setField('contractDate', val)} />
                   </Field>
                   <Field label="เลขที่ใบจอง">
                     <LookupField value={formData.bookingNo ?? ''} placeholder="เลือกใบจอง" onClick={() => setModal('booking', true)} />
@@ -135,7 +136,7 @@ export const CustomerTab = ({
                   </Field>
 
                   <Field label="อัตราภาษี (%)">
-                    <InputField hideLabel type="number" value={formData.vatRate ?? 7} onChange={(e) => setField('vatRate', Number(e.target.value))} />
+                    <InputField hideLabel type="text" value={formData.vatRate ?? 7} onChange={(e) => setField('vatRate', Number(String(e.target.value).replace(/[^0-9.]/g, '')))} />
                   </Field>
                   <Field label="รหัสสินค้า">
                     <InputField hideLabel value={formData.productCode ?? ''} onChange={(e) => setField('productCode', e.target.value)} />

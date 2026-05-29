@@ -83,8 +83,7 @@ const salesMenuItems: NavMenuItem[] = [
 
     { id: 'report', label: 'รายงาน', icon: TbFileReport, path: '/sales/report' },
 
-          //ยังไม่ทำ activity ยังไม่รู้ว่าการรายงานการเคลื่อนไหวมีอะไรบ้าง
-    { id: 'activity', label: 'รายการความเคลื่อนไหว', icon: TbArrowsShuffle, path: '#' },
+    { id: 'activity', label: 'รายการความเคลื่อนไหว', icon: TbArrowsShuffle, path: '/sales/transaction' },
 
   {
     id: 'history',

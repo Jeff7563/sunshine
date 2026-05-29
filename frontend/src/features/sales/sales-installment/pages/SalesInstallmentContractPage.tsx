@@ -1,10 +1,10 @@
 import { useState } from 'react';
 import Swal from 'sweetalert2';
-import { useSalesInstallmentContract } from '../hook/useSalesInstallmentContract';
+import { useSalesInstallmentContract } from '../hooks/useSalesInstallmentContract';
 import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { usePagination } from '../../../stock/hooks/usePagination';
 
-import { useInstallmentContractForm, emptyAccessory } from '../hook/useInstallmentContractForm';
+import { useInstallmentContractForm, emptyAccessory } from '../hooks/useInstallmentContractForm';
 import { InstallmentContractTable } from '../components/SalesInstallmentContract/InstallmentContractTable';
 import { InstallmentContractForm } from '../components/SalesInstallmentContract/InstallmentContractForm';
 import { InstallmentLookupModals } from '../components/SalesInstallmentContract/InstallmentLookupModals';
