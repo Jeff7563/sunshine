@@ -39,16 +39,16 @@ export const AccessoriesTab = ({
                       </Field>
                     </div>
                     <div className="w-20 shrink-0">
-                      <InputField label="จำนวน" type="number" value={newAcc.quantity} min={1} onChange={(e) => setNewAcc({ ...newAcc, quantity: Number(e.target.value) })} wrapperClass="w-full" />
+                      <InputField label="จำนวน" type="text" value={newAcc.quantity} min={1} onChange={(e) => setNewAcc({ ...newAcc, quantity: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} wrapperClass="w-full" />
                     </div>
                     <div className="w-28 shrink-0">
-                      <InputField label="ราคา/หน่วย" type="number" value={newAcc.unit_price} min={0} onChange={(e) => setNewAcc({ ...newAcc, unit_price: Number(e.target.value) })} wrapperClass="w-full" />
+                      <InputField label="ราคา/หน่วย" type="text" value={newAcc.unit_price} min={0} onChange={(e) => setNewAcc({ ...newAcc, unit_price: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} wrapperClass="w-full" />
                     </div>
                     <div className="w-24 shrink-0">
-                      <InputField label="ส่วนลด" type="number" value={newAcc.discount} min={0} onChange={(e) => setNewAcc({ ...newAcc, discount: Number(e.target.value) })} wrapperClass="w-full" />
+                      <InputField label="ส่วนลด" type="text" value={newAcc.discount} min={0} onChange={(e) => setNewAcc({ ...newAcc, discount: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })} wrapperClass="w-full" />
                     </div>
                     <div className="w-28 shrink-0">
-                      <InputField label="ยอดรวม" type="number" value={newAcc.quantity * newAcc.unit_price - newAcc.discount} disabled wrapperClass="w-full" />
+                      <InputField label="ยอดรวม" type="text" value={newAcc.quantity * newAcc.unit_price - newAcc.discount} disabled wrapperClass="w-full" />
                     </div>
                   </div>
                   <div className="flex gap-2 mt-3 pt-3 border-t border-gray-200">

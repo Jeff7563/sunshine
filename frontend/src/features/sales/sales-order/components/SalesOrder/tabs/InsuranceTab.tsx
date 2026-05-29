@@ -29,10 +29,10 @@ export const InsuranceTab = ({
                     <InputField hideLabel disabled type="text" value={formData.proratePolicyNo ?? ''} placeholder="—" />
                   </Field>
                   <Field label="ยอดเงินแถม พ.ร.บ">
-                    <InputField hideLabel disabled type="number" value={formData.prorateAmount ?? 0} />
+                    <InputField hideLabel disabled type="text" value={formData.prorateAmount ?? 0} />
                   </Field>
                   <Field label="ต้นทุน พ.ร.บ">
-                    <InputField hideLabel disabled type="number" value={formData.prorateCost ?? 0} />
+                    <InputField hideLabel disabled type="text" value={formData.prorateCost ?? 0} />
                   </Field>
                 </div>
                 <p className="mt-3 text-xs text-gray-400 text-center font-medium">
@@ -50,10 +50,10 @@ export const InsuranceTab = ({
                     <InputField hideLabel disabled type="text" value={formData.insurancePolicyNo ?? ''} placeholder="—" />
                   </Field>
                   <Field label="ยอดเงินแถมประกัน">
-                    <InputField hideLabel disabled type="number" value={formData.insuranceAmount ?? 0} />
+                    <InputField hideLabel disabled type="text" value={formData.insuranceAmount ?? 0} />
                   </Field>
                   <Field label="ต้นทุนประกัน">
-                    <InputField hideLabel disabled type="number" value={formData.insuranceCost ?? 0} />
+                    <InputField hideLabel disabled type="text" value={formData.insuranceCost ?? 0} />
                   </Field>
                 </div>
                 <p className="mt-3 text-xs text-gray-400 text-center font-medium">

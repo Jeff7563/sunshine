@@ -1,8 +1,8 @@
 import React, { useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
-import { useSalesOrder } from '../hook/useSalesOrder';
-import { useSalesOrderForm } from '../hook/useSalesOrderForm';
+import { useSalesOrder } from '../hooks/useSalesOrder';
+import { useSalesOrderForm } from '../hooks/useSalesOrderForm';
 import { usePagination } from '../../../stock/hooks/usePagination';
 import SalesOrderDashboard from '../components/SalesOrderDashboard';
 import SalesOrderForm from '../components/SalesOrderForm';

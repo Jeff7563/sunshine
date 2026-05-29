@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { TbClipboardCheck } from 'react-icons/tb';
+import { FaMagnifyingGlass } from 'react-icons/fa6';
 import {
   createEmptySalesInstallmentCreditRequestForm,
   type SalesInstallmentCreditRequestFormData,
@@ -88,6 +89,15 @@ export default function SalesInstallmentCreditApprovalPage() {
         icon={TbClipboardCheck}
         onBack={() => window.history.back()}
         topOffset="top-[97px]"
+        extraActions={
+          <button 
+            onClick={handleSearch} 
+            className="flex items-center gap-2 h-10 px-5 rounded-xl bg-orange-500 text-white font-bold text-sm hover:bg-orange-600 transition-colors shadow-sm shadow-orange-500/20"
+          >
+            <FaMagnifyingGlass size={16} />
+            ค้นหา
+          </button>
+        }
       />
 
       <CreditApprovalFilter
@@ -106,6 +116,7 @@ export default function SalesInstallmentCreditApprovalPage() {
 
       <Card className="overflow-hidden">
         <LineTabs
+          className="!static !top-0"
           tabs={CREDIT_APPROVAL_TABS}
           activeTab={activeTab}
           onChange={(id) => setActiveTab(id as TabKey)}
@@ -128,7 +139,7 @@ export default function SalesInstallmentCreditApprovalPage() {
 
         {activeTab === 'history' && <HistoryTab searched={searched} />}
 
-        {activeTab === 'result' && <ResultTab formData={formData} />}
+        {activeTab === 'result' && <ResultTab formData={formData} setField={setField} />}
 
         <div className="flex flex-wrap items-center gap-2 border-t border-gray-100 bg-gray-50/60 px-6 py-3">
           {STATUS_OPTIONS.slice(0, 6).map(({ value }) => (

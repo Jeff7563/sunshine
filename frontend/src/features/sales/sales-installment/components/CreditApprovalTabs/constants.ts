@@ -22,10 +22,10 @@ export const STATUS_OPTIONS: { value: CreditStatus; label: string }[] = [
 
 export const CREDIT_APPROVAL_TABS = [
   { id: 'list',      label: 'รายการขออนุมัติสินเชื่อ' },
-  { id: 'finance',   label: 'รายละเอียดสินเชื่อ' },
+  { id: 'finance',   label: 'เงื่อนไขการเงิน' },
   { id: 'guarantor', label: 'ผู้ค้ำประกัน' },
-  { id: 'history',   label: 'ประวัติการขอสินเชื่อ' },
-  { id: 'result',    label: 'ผลพิจารณา' },
+  { id: 'history',   label: 'ประวัติการทำสัญญาของลูกค้ารายนี้' },
+  { id: 'result',    label: 'ผลการพิจารณา' },
 ];
 
 export const STYLES = {
