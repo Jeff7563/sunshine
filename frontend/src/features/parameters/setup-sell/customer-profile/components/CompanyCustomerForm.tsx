@@ -149,6 +149,7 @@ const CompanyCustomerForm = ({
                     value={form.idCardAddress}
                     onChange={(value) => onFieldChange('idCardAddress', String(value))}
                     placeholder="ระบุที่อยู่บริษัท / นิติบุคคล"
+                    error={errors?.idCardAddress}
                 />
             </div>
 
@@ -158,6 +159,7 @@ const CompanyCustomerForm = ({
                 value={form.contactPerson}
                 onChange={(value) => onFieldChange('contactPerson', String(value))}
                 placeholder="ระบุชื่อผู้ติดต่อ"
+                error={errors?.contactPerson}
             />
 
             {/* เบอร์โทรศัพท์ */}

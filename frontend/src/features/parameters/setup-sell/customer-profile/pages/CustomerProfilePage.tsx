@@ -22,6 +22,13 @@ const ENTITY_TABS = [
   { id: "company", label: "นิติบุคคล" },
 ];
 
+const buildAddressValidationContext = (
+  addressForm: ReturnType<typeof useCustomerAddressForm>,
+) => ({
+  currentAddress: addressForm.current,
+  selectedOrderKey: addressForm.selectedOrderKey,
+});
+
 const CustomerProfilePage = () => {
   const addressForm = useCustomerAddressForm();
   const {
@@ -87,7 +94,9 @@ const CustomerProfilePage = () => {
       return (
         <CustomerAddressTab
           addressForm={addressForm}
-          onNext={() => handleTabChange("crm", addressForm.addresses.length)}
+          onNext={() =>
+            handleTabChange("crm", buildAddressValidationContext(addressForm))
+          }
         />
       );
     }
@@ -96,7 +105,7 @@ const CustomerProfilePage = () => {
         <CustomerProfileCrmTab
           form={form}
           onFieldChange={setField}
-          onSave={() => handleSave(addressForm.addresses.length)}
+          onSave={() => handleSave(buildAddressValidationContext(addressForm))}
           saving={saving}
         />
       );
@@ -159,7 +168,7 @@ const CustomerProfilePage = () => {
                   onBirthdayChange={handlePersonBirthdayChange}
                   onNameChange={handlePersonNameChange}
                   onCustomerSelect={handlePersonCustomerSelect}
-                  onNext={() => handleTabChange("address", addressForm.addresses.length)}
+                  onNext={() => handleTabChange("address")}
                   disabled={isPersonBusy}
                 />
                 <CreditHistoryTable />
@@ -190,7 +199,7 @@ const CustomerProfilePage = () => {
                   onFieldChange={setCompanyField}
                   onNameChange={handleCompanyNameChange}
                   onCustomerSelect={handleCompanyCustomerSelect}
-                  onNext={() => handleTabChange("address", addressForm.addresses.length)}
+                  onNext={() => handleTabChange("address")}
                   disabled={isCompanyBusy}
                 />
                 <CreditHistoryTable />
@@ -214,7 +223,10 @@ const CustomerProfilePage = () => {
           activeTab={activeTab}
           onStepClick={(step) => {
             if (step.id !== "save") {
-              handleTabChange(step.id as any, addressForm.addresses.length);
+              handleTabChange(
+                step.id as any,
+                buildAddressValidationContext(addressForm),
+              );
             }
           }}
           completedSteps={completedSteps}

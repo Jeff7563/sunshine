@@ -1,12 +1,16 @@
 ﻿import { useCallback, useState } from "react";
 import { Alert } from "../../../../../utils/sweetalert";
 import {
+  customerProfileAddressSchema,
+  customerProfileCrmSchema,
   customerProfileCompanySchema,
   customerProfilePersonSchema,
   validateForm,
 } from "../../../../../utils/validation";
 import { customerProfileApi } from "../services/customerProfileApi";
 import type {
+  CustomerAddress,
+  CustomerAddressOrderKey,
   CompanySearchFields,
   CustomerEntityTab,
   CustomerProfileForm,
@@ -19,6 +23,88 @@ import { mapCustomerLookupToForm } from "../utils/customerLookupMapper";
 import { calculateAgeFromBirthday } from "../utils/customerProfileUtils";
 
 type CustomerFormErrorMap = Partial<Record<keyof CustomerProfileForm, string>>;
+
+type AddressValidationContext = {
+  currentAddress: CustomerAddress;
+  selectedOrderKey: CustomerAddressOrderKey | null;
+};
+
+const getPersonValidationPayload = (form: CustomerProfileForm) => ({
+  customerCode: form.customerCode,
+  namePrefix: form.namePrefix,
+  cardNumber: form.cardNumber === null ? "" : String(form.cardNumber),
+  firstName: form.firstName,
+  lastName: form.lastName,
+  customerGroup: form.customerGroup,
+  customerGrade: form.customerGrade,
+  birthday: form.birthday,
+  age: form.age,
+  religion: form.religion,
+  cardIssuedDate: form.cardIssuedDate,
+  cardExpiryDate: form.cardExpiryDate,
+  idCardAddress: form.idCardAddress,
+});
+
+const getCompanyValidationPayload = (form: CustomerProfileForm) => ({
+  customerCode: form.customerCode,
+  taxId: form.taxId === null ? "" : String(form.taxId),
+  fullName: form.fullName,
+  directorName: form.directorName,
+  customerGroup: form.customerGroup,
+  customerGrade: form.customerGrade,
+  idCardAddress: form.idCardAddress,
+  contactPerson: form.contactPerson,
+  mobilePhone: form.mobilePhone,
+  email: form.email,
+  companyType: form.companyType,
+  organizationType: form.organizationType,
+  branchCode: form.branchCode,
+});
+
+const getCrmValidationPayload = (form: CustomerProfileForm) => ({
+  gender: form.gender,
+  educationLevel: form.educationLevel,
+  email1: form.email1,
+  residenceType: form.residenceType,
+  workplaceName: form.workplaceName,
+  jobTitle: form.jobTitle,
+  maritalStatus: form.maritalStatus,
+  childrenCount: form.childrenCount,
+  driverLicenseNo: form.driverLicenseNo,
+  familyIncome: form.familyIncome,
+  spouseFirstName: form.spouseFirstName,
+  spouseLastName: form.spouseLastName,
+  spouseIdCard: form.spouseIdCard,
+  intendedBrand: form.intendedBrand,
+  intendedModel: form.intendedModel,
+  intendedVariant: form.intendedVariant,
+  intendedExteriorColor: form.intendedExteriorColor,
+  intendedInteriorColor: form.intendedInteriorColor,
+  intendedRoofColor: form.intendedRoofColor,
+  bookingDate: form.bookingDate,
+  purchaseDate: form.purchaseDate,
+  accessories: form.accessories,
+  crmRemark: form.crmRemark,
+});
+
+const getAddressValidationPayload = ({
+  currentAddress,
+  selectedOrderKey,
+}: AddressValidationContext) => ({
+  addressType: selectedOrderKey ?? "",
+  houseNo: currentAddress.houseNo,
+  soi: currentAddress.soi,
+  road: currentAddress.road,
+  village: currentAddress.village,
+  tambonName: currentAddress.tambonName,
+  amphurName: currentAddress.amphurName,
+  provinceName: currentAddress.provinceName,
+  zipCode: currentAddress.zipCode,
+  phone: currentAddress.phone,
+  remarks: currentAddress.remarks,
+  lat: currentAddress.lat,
+  lng: currentAddress.lng,
+});
 
 const INITIAL_PERSON_SEARCH: PersonSearchFields = {
   cardNumber: "" as unknown as number | null,
@@ -261,23 +347,25 @@ export const useCustomerProfilePage = () => {
     setPersonError,
     setPersonValidationErrors,
     (nextForm) =>
-      validateForm(customerProfilePersonSchema, {
-        customerCode: nextForm.customerCode,
-        cardNumber:
-          nextForm.cardNumber === null ? "" : String(nextForm.cardNumber),
-        firstName: nextForm.firstName,
-        lastName: nextForm.lastName,
-        customerGroup: nextForm.customerGroup,
-        customerGrade: nextForm.customerGrade,
-      }) as CustomerFormErrorMap,
+      validateForm(
+        customerProfilePersonSchema,
+        getPersonValidationPayload(nextForm),
+      ) as CustomerFormErrorMap,
     (nextForm) =>
       [
         nextForm.customerCode,
+        nextForm.namePrefix,
         nextForm.cardNumber === null ? "" : String(nextForm.cardNumber),
         nextForm.firstName,
         nextForm.lastName,
         nextForm.customerGroup,
         nextForm.customerGrade,
+        nextForm.birthday,
+        nextForm.age,
+        nextForm.religion,
+        nextForm.cardIssuedDate,
+        nextForm.cardExpiryDate,
+        nextForm.idCardAddress,
       ].every((value) => String(value ?? "").trim() === ""),
     setPersonForm,
     setPersonProfileId,
@@ -407,26 +495,20 @@ export const useCustomerProfilePage = () => {
     setCompanyError,
     setCompanyValidationErrors,
     (nextForm) =>
-      validateForm(customerProfileCompanySchema, {
-        customerCode: nextForm.customerCode,
-        taxId: nextForm.taxId === null ? "" : String(nextForm.taxId),
-        fullName: nextForm.fullName,
-        directorName: nextForm.directorName,
-        customerGroup: nextForm.customerGroup,
-        customerGrade: nextForm.customerGrade,
-        mobilePhone: nextForm.mobilePhone,
-        email: nextForm.email,
-        companyType: nextForm.companyType,
-        organizationType: nextForm.organizationType,
-        branchCode: nextForm.branchCode,
-      }) as CustomerFormErrorMap,
+      validateForm(
+        customerProfileCompanySchema,
+        getCompanyValidationPayload(nextForm),
+      ) as CustomerFormErrorMap,
     (nextForm) =>
       [
         nextForm.customerCode,
+        nextForm.taxId === null ? "" : String(nextForm.taxId),
         nextForm.fullName,
         nextForm.directorName,
         nextForm.customerGroup,
         nextForm.customerGrade,
+        nextForm.idCardAddress,
+        nextForm.contactPerson,
         nextForm.mobilePhone,
         nextForm.companyType,
       ].every((value) => String(value ?? "").trim() === ""),
@@ -521,30 +603,14 @@ export const useCustomerProfilePage = () => {
     const currentForm = entityTab === "person" ? personForm : companyForm;
     const validationErrors =
       entityTab === "person"
-        ? validateForm(customerProfilePersonSchema, {
-            customerCode: currentForm.customerCode,
-            cardNumber:
-              currentForm.cardNumber === null
-                ? ""
-                : String(currentForm.cardNumber),
-            firstName: currentForm.firstName,
-            lastName: currentForm.lastName,
-            customerGroup: currentForm.customerGroup,
-            customerGrade: currentForm.customerGrade,
-          })
-        : validateForm(customerProfileCompanySchema, {
-            customerCode: currentForm.customerCode,
-            taxId: currentForm.taxId === null ? "" : String(currentForm.taxId),
-            fullName: currentForm.fullName,
-            directorName: currentForm.directorName,
-            customerGroup: currentForm.customerGroup,
-            customerGrade: currentForm.customerGrade,
-            mobilePhone: currentForm.mobilePhone,
-            email: currentForm.email,
-            companyType: currentForm.companyType,
-            organizationType: currentForm.organizationType,
-            branchCode: currentForm.branchCode,
-          });
+        ? validateForm(
+            customerProfilePersonSchema,
+            getPersonValidationPayload(currentForm),
+          )
+        : validateForm(
+            customerProfileCompanySchema,
+            getCompanyValidationPayload(currentForm),
+          );
 
     if (Object.keys(validationErrors).length > 0) {
       if (entityTab === "person") {
@@ -565,20 +631,46 @@ export const useCustomerProfilePage = () => {
     setCompanyValidationErrors,
   ]);
 
-  const validateAddressTab = useCallback((_addressesLength: number): boolean => {
-    // No validation - always allow navigation
-    return true;
-  }, []);
+  const validateAddressTab = useCallback(
+    (context?: AddressValidationContext): boolean => {
+      if (!context) {
+        Alert.warning("ไม่พบข้อมูลที่อยู่สำหรับตรวจสอบ");
+        return false;
+      }
+
+      const validationErrors = validateForm(
+        customerProfileAddressSchema,
+        getAddressValidationPayload(context),
+      );
+
+      if (Object.keys(validationErrors).length > 0) {
+        const firstError =
+          Object.values(validationErrors)[0] ?? "ข้อมูลที่อยู่ไม่ถูกต้อง";
+        Alert.warning(firstError);
+        return false;
+      }
+
+      return true;
+    },
+    [],
+  );
 
   const validateCrmTab = useCallback((): boolean => {
-    if (!form.customerCode.trim()) {
-      Alert.warning("กรุณากรอกรหัสลูกค้า");
+    const validationErrors = validateForm(
+      customerProfileCrmSchema,
+      getCrmValidationPayload(form),
+    );
+
+    if (Object.keys(validationErrors).length > 0) {
+      const firstError = Object.values(validationErrors)[0] ?? "ข้อมูล CRM ไม่ถูกต้อง";
+      Alert.warning(firstError);
       return false;
     }
-    return true;
-  }, [form.customerCode]);
 
-  const validateAllTabs = useCallback((addressesLength: number): boolean => {
+    return true;
+  }, [form]);
+
+  const validateAllTabs = useCallback((addressContext?: AddressValidationContext): boolean => {
     // Validate Customer Profile tab
     if (!validateCustomerProfileTab()) {
       setActiveTab("history");
@@ -586,7 +678,7 @@ export const useCustomerProfilePage = () => {
     }
 
     // Validate Address tab
-    if (!validateAddressTab(addressesLength)) {
+    if (!validateAddressTab(addressContext)) {
       setActiveTab("address");
       return false;
     }
@@ -600,9 +692,9 @@ export const useCustomerProfilePage = () => {
     return true;
   }, [validateCustomerProfileTab, validateAddressTab, validateCrmTab]);
 
-  const handleSave = useCallback(async (addressesLength: number) => {
+  const handleSave = useCallback(async (addressContext?: AddressValidationContext) => {
     // Validate all tabs before saving
-    if (!validateAllTabs(addressesLength)) {
+    if (!validateAllTabs(addressContext)) {
       return false;
     }
 
@@ -655,7 +747,7 @@ export const useCustomerProfilePage = () => {
 
   // Mark step as completed when tab changes
   const handleTabChange = useCallback(
-    (tab: CustomerProfileTab, addressesLength?: number) => {
+    (tab: CustomerProfileTab, addressContext?: AddressValidationContext) => {
       // Mark current tab as completed if moving to a later tab
       const tabOrder: CustomerProfileTab[] = ["history", "address", "crm"];
       const currentIndex = tabOrder.indexOf(activeTab);
@@ -670,7 +762,7 @@ export const useCustomerProfilePage = () => {
           }
           setCompletedSteps((prev) => new Set(prev).add(activeTab));
         } else if (activeTab === "address") {
-          if (addressesLength !== undefined && !validateAddressTab(addressesLength)) {
+          if (!validateAddressTab(addressContext)) {
             // Validation failed, don't navigate
             return;
           }

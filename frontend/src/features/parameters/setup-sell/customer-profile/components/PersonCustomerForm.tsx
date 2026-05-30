@@ -92,6 +92,7 @@ const PersonCustomerForm = ({
                 ]}
                 data={NAME_PREFIX_LOOKUP_DATA}
                 title="ค้นหาคำนำหน้า"
+                error={errors?.namePrefix}
             />
 
             {/* ชื่อ */}
@@ -165,6 +166,7 @@ const PersonCustomerForm = ({
                 value={form.birthday}
                 onChange={(value) => onBirthdayChange(String(value))}
                 placeholder=""
+                error={errors?.birthday}
             />
 
             <FormInput
@@ -173,6 +175,7 @@ const PersonCustomerForm = ({
                 onChange={() => {}}
                 readOnly
                 placeholder="คำนวณจากวันเกิด"
+                error={errors?.age}
             />
 
             <FormInput
@@ -180,6 +183,7 @@ const PersonCustomerForm = ({
                 value={form.religion}
                 onChange={(value) => onFieldChange('religion', String(value))}
                 placeholder="ระบุศาสนา"
+                error={errors?.religion}
             />
 
             <FormInput
@@ -188,6 +192,7 @@ const PersonCustomerForm = ({
                 value={form.cardIssuedDate}
                 onChange={(value) => onFieldChange('cardIssuedDate', String(value))}
                 placeholder=""
+                error={errors?.cardIssuedDate}
             />
 
             <FormInput
@@ -196,6 +201,7 @@ const PersonCustomerForm = ({
                 value={form.cardExpiryDate}
                 onChange={(value) => onFieldChange('cardExpiryDate', String(value))}
                 placeholder=""
+                error={errors?.cardExpiryDate}
             />
 
             {/* ที่อยู่ตามบัตร */}
@@ -207,6 +213,7 @@ const PersonCustomerForm = ({
                     value={form.idCardAddress}
                     onChange={(value) => onFieldChange('idCardAddress', String(value))}
                     placeholder="ระบุที่อยู่ตามบัตรประชาชน"
+                    error={errors?.idCardAddress}
                 />
             </div>
 
