@@ -5,7 +5,7 @@ const THAI_CHAR_REGEX = /[ก-ฺเ-๏]/;
 const DIGITS_ONLY_REGEX = /^\d+$/;
 
 // 1. กฎสำหรับ เบอร์โทรศัพท์ (บังคับกรอก)
-const requiredPhoneNumber = z
+export const requiredPhoneNumber = z
   .string()
   .min(1, "กรุณาระบุเบอร์โทรศัพท์")
   .max(10, "เบอร์โทรศัพท์ต้องไม่เกิน 10 หลัก")

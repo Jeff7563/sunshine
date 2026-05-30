@@ -1,4 +1,4 @@
-import { TbUserSquareRounded, TbAlertTriangle, TbDeviceFloppy, TbLoader2 } from "react-icons/tb";
+import { TbUserSquareRounded, TbAlertTriangle, TbChevronRight } from "react-icons/tb";
 import { useState } from 'react';
 import {
   CUSTOMER_GRADE_LOOKUP_DATA,
@@ -18,8 +18,7 @@ interface PersonCustomerFormProps {
     onBirthdayChange: (birthday: string) => void;
     onNameChange: (field: 'firstName' | 'lastName', value: string) => void;
     onCustomerSelect: (item: Record<string, unknown>) => void;
-    onSave: () => boolean | void | Promise<boolean | void>;
-    saving?: boolean;
+    onNext?: () => void;
     disabled?: boolean;
 }
 
@@ -30,8 +29,7 @@ const PersonCustomerForm = ({
     onBirthdayChange,
     onNameChange,
     onCustomerSelect,
-    onSave,
-    saving = false,
+    onNext,
     disabled,
 }: PersonCustomerFormProps) => {
     const [selectedGradeItem, setSelectedGradeItem] = useState<Record<string, unknown> | null>(null);
@@ -212,16 +210,20 @@ const PersonCustomerForm = ({
                 />
             </div>
 
+            {/* Next button */}
             <div className="md:col-span-2 lg:col-span-3 flex justify-center pt-2">
-                <button
-                    type="button"
-                    onClick={onSave}
-                    disabled={saving || disabled}
-                    className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-200/60 transition-colors hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-orange-300"
-                >
-                    {saving ? <TbLoader2 className="animate-spin" size={18} /> : <TbDeviceFloppy size={18} />}
-                    <span>{saving ? 'กำลังบันทึกข้อมูล' : 'บันทึกข้อมูล'}</span>
-                </button>
+                {onNext && (
+                    <button
+                        type="button"
+                        onClick={onNext}
+                        disabled={disabled}
+                        className="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-medium text-white transition-all hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-orange-200 active:scale-95"
+                        title="ไปยังหน้าที่อยู่ลูกค้า"
+                    >
+                        <span>ถัดไป</span>
+                        <TbChevronRight size={18} />
+                    </button>
+                )}
             </div>
         </div>
     </section>

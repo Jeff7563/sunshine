@@ -3,7 +3,7 @@ import CustomerAddressTab from "../components/CustomerAddressTab";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import CustomerProfileCrmTab from "../components/CustomerProfileCrmTab";
 import CustomerProfileSidebar from "../components/CustomerProfileSidebar";
-import CustomerProfileTabs from "../components/CustomerProfileTabs";
+import CustomerProfileStepper from "../components/CustomerProfileStepper";
 
 import {
   PersonSearchBar,
@@ -13,16 +13,8 @@ import PersonCustomerForm from "../components/PersonCustomerForm";
 import CompanyCustomerForm from "../components/CompanyCustomerForm";
 import CreditHistoryTable from "../components/CreditHistoryTable";
 import { ModalFrame } from "../../../../../components/ui/Modal";
-import type { CustomerProfileTab } from "../types";
 import { useCustomerAddressForm } from "../hooks/useCustomerAddressForm";
 import { useCustomerProfilePage } from "../hooks/useCustomerProfilePage";
-
-const CUSTOMER_PROFILE_TABS: Array<{ id: CustomerProfileTab; label: string }> =
-  [
-    { id: "history", label: "ประวัติลูกค้า" },
-    { id: "address", label: "ที่อยู่ลูกค้า" },
-    { id: "crm", label: "ข้อมูลทั่วไป (CRM)" },
-  ];
 
 // Entity tabs inlined to avoid a separate component file
 const ENTITY_TABS = [
@@ -35,8 +27,9 @@ const CustomerProfilePage = () => {
   const {
     activeTab,
     entityTab,
-    setActiveTab,
+    handleTabChange,
     setEntityTab,
+    completedSteps,
 
     // CRM tab
     form,
@@ -54,7 +47,6 @@ const CustomerProfilePage = () => {
     handlePersonBirthdayChange,
     handlePersonNameChange,
     handlePersonCustomerSelect,
-    handlePersonSave,
     handlePersonSearch,
     handlePersonSearchReset,
     setPersonSearchField,
@@ -68,7 +60,6 @@ const CustomerProfilePage = () => {
     setCompanyField,
     handleCompanyNameChange,
     handleCompanyCustomerSelect,
-    handleCompanySave,
     handleCompanySearch,
     handleCompanySearchReset,
     setCompanySearchField,
@@ -93,14 +84,19 @@ const CustomerProfilePage = () => {
 
   const renderContent = () => {
     if (activeTab === "address") {
-      return <CustomerAddressTab addressForm={addressForm} />;
+      return (
+        <CustomerAddressTab
+          addressForm={addressForm}
+          onNext={() => handleTabChange("crm", addressForm.addresses.length)}
+        />
+      );
     }
     if (activeTab === "crm") {
       return (
         <CustomerProfileCrmTab
           form={form}
           onFieldChange={setField}
-          onSave={handleSave}
+          onSave={() => handleSave(addressForm.addresses.length)}
           saving={saving}
         />
       );
@@ -163,8 +159,7 @@ const CustomerProfilePage = () => {
                   onBirthdayChange={handlePersonBirthdayChange}
                   onNameChange={handlePersonNameChange}
                   onCustomerSelect={handlePersonCustomerSelect}
-                  onSave={handlePersonSave}
-                  saving={personSaving}
+                  onNext={() => handleTabChange("address", addressForm.addresses.length)}
                   disabled={isPersonBusy}
                 />
                 <CreditHistoryTable />
@@ -195,8 +190,7 @@ const CustomerProfilePage = () => {
                   onFieldChange={setCompanyField}
                   onNameChange={handleCompanyNameChange}
                   onCustomerSelect={handleCompanyCustomerSelect}
-                  onSave={handleCompanySave}
-                  saving={companySaving}
+                  onNext={() => handleTabChange("address", addressForm.addresses.length)}
                   disabled={isCompanyBusy}
                 />
                 <CreditHistoryTable />
@@ -216,10 +210,14 @@ const CustomerProfilePage = () => {
           subtitle="ค้นหาและจัดการข้อมูลลูกค้า"
           icon={TbUsers}
         />
-        <CustomerProfileTabs
+        <CustomerProfileStepper
           activeTab={activeTab}
-          tabs={CUSTOMER_PROFILE_TABS}
-          onChange={setActiveTab}
+          onStepClick={(step) => {
+            if (step.id !== "save") {
+              handleTabChange(step.id as any, addressForm.addresses.length);
+            }
+          }}
+          completedSteps={completedSteps}
         />
 
         {renderContent()}

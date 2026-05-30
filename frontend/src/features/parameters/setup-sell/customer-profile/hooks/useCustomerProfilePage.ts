@@ -170,6 +170,9 @@ export const useCustomerProfilePage = () => {
   const [activeTab, setActiveTab] = useState<CustomerProfileTab>("history");
   const [entityTab, setEntityTab] = useState<CustomerEntityTab>("person");
 
+  // Track completed steps for stepper
+  const [completedSteps, setCompletedSteps] = useState<Set<CustomerProfileTab>>(new Set());
+
   // CRM tab: independent state
   const [form, setForm] = useState<CustomerProfileForm>(() =>
     customerProfileApi.getInitialForm(),
@@ -513,20 +516,119 @@ export const useCustomerProfilePage = () => {
     setForm((prev) => ({ ...prev, [field]: value }));
   }, []);
 
-  const handleSave = useCallback(async () => {
-    if (!form.customerCode.trim()) {
-      await Alert.warning("กรุณาเลือกรหัสลูกค้าก่อนบันทึกข้อมูล");
+  // Validation functions for each tab
+  const validateCustomerProfileTab = useCallback((): boolean => {
+    const currentForm = entityTab === "person" ? personForm : companyForm;
+    const validationErrors =
+      entityTab === "person"
+        ? validateForm(customerProfilePersonSchema, {
+            customerCode: currentForm.customerCode,
+            cardNumber:
+              currentForm.cardNumber === null
+                ? ""
+                : String(currentForm.cardNumber),
+            firstName: currentForm.firstName,
+            lastName: currentForm.lastName,
+            customerGroup: currentForm.customerGroup,
+            customerGrade: currentForm.customerGrade,
+          })
+        : validateForm(customerProfileCompanySchema, {
+            customerCode: currentForm.customerCode,
+            taxId: currentForm.taxId === null ? "" : String(currentForm.taxId),
+            fullName: currentForm.fullName,
+            directorName: currentForm.directorName,
+            customerGroup: currentForm.customerGroup,
+            customerGrade: currentForm.customerGrade,
+            mobilePhone: currentForm.mobilePhone,
+            email: currentForm.email,
+            companyType: currentForm.companyType,
+            organizationType: currentForm.organizationType,
+            branchCode: currentForm.branchCode,
+          });
+
+    if (Object.keys(validationErrors).length > 0) {
+      if (entityTab === "person") {
+        setPersonValidationErrors(validationErrors as CustomerFormErrorMap);
+      } else {
+        setCompanyValidationErrors(validationErrors as CustomerFormErrorMap);
+      }
+      const firstError = Object.values(validationErrors)[0] ?? "ข้อมูลไม่ถูกต้อง";
+      Alert.warning(firstError);
       return false;
     }
+    return true;
+  }, [
+    entityTab,
+    personForm,
+    companyForm,
+    setPersonValidationErrors,
+    setCompanyValidationErrors,
+  ]);
+
+  const validateAddressTab = useCallback((_addressesLength: number): boolean => {
+    // No validation - always allow navigation
+    return true;
+  }, []);
+
+  const validateCrmTab = useCallback((): boolean => {
+    if (!form.customerCode.trim()) {
+      Alert.warning("กรุณากรอกรหัสลูกค้า");
+      return false;
+    }
+    return true;
+  }, [form.customerCode]);
+
+  const validateAllTabs = useCallback((addressesLength: number): boolean => {
+    // Validate Customer Profile tab
+    if (!validateCustomerProfileTab()) {
+      setActiveTab("history");
+      return false;
+    }
+
+    // Validate Address tab
+    if (!validateAddressTab(addressesLength)) {
+      setActiveTab("address");
+      return false;
+    }
+
+    // Validate CRM tab
+    if (!validateCrmTab()) {
+      setActiveTab("crm");
+      return false;
+    }
+
+    return true;
+  }, [validateCustomerProfileTab, validateAddressTab, validateCrmTab]);
+
+  const handleSave = useCallback(async (addressesLength: number) => {
+    // Validate all tabs before saving
+    if (!validateAllTabs(addressesLength)) {
+      return false;
+    }
+
     setSaving(true);
     setError(null);
     try {
+      // Merge all form data
+      const mergedForm: CustomerProfileForm = {
+        ...form,
+        ...(entityTab === "person" ? personForm : companyForm),
+      };
+
       const saved =
         profileId === null
-          ? await customerProfileApi.create(form)
-          : await customerProfileApi.update(profileId, form);
+          ? await customerProfileApi.create(mergedForm)
+          : await customerProfileApi.update(profileId, mergedForm);
+
+      // Update all forms with saved data
       setForm(mapProfileItemToForm(saved));
+      setPersonForm(mapProfileItemToForm(saved));
+      setCompanyForm(mapProfileItemToForm(saved));
       setProfileId(saved.id);
+
+      // Mark all steps as completed
+      setCompletedSteps(new Set(["history", "address", "crm"]));
+
       await Alert.success(
         profileId === null
           ? "บันทึกข้อมูลลูกค้าเรียบร้อย"
@@ -542,13 +644,51 @@ export const useCustomerProfilePage = () => {
     } finally {
       setSaving(false);
     }
-  }, [form, profileId]);
+  }, [
+    form,
+    personForm,
+    companyForm,
+    entityTab,
+    profileId,
+    validateAllTabs,
+  ]);
+
+  // Mark step as completed when tab changes
+  const handleTabChange = useCallback(
+    (tab: CustomerProfileTab, addressesLength?: number) => {
+      // Mark current tab as completed if moving to a later tab
+      const tabOrder: CustomerProfileTab[] = ["history", "address", "crm"];
+      const currentIndex = tabOrder.indexOf(activeTab);
+      const newIndex = tabOrder.indexOf(tab);
+
+      if (newIndex > currentIndex) {
+        // Validate before allowing navigation to next tab
+        if (activeTab === "history") {
+          if (!validateCustomerProfileTab()) {
+            // Validation failed, don't navigate
+            return;
+          }
+          setCompletedSteps((prev) => new Set(prev).add(activeTab));
+        } else if (activeTab === "address") {
+          if (addressesLength !== undefined && !validateAddressTab(addressesLength)) {
+            // Validation failed, don't navigate
+            return;
+          }
+          setCompletedSteps((prev) => new Set(prev).add(activeTab));
+        }
+      }
+
+      setActiveTab(tab);
+    },
+    [activeTab, validateCustomerProfileTab, validateAddressTab],
+  );
 
   return {
     activeTab,
     entityTab,
-    setActiveTab,
+    handleTabChange,
     setEntityTab,
+    completedSteps,
 
     // CRM tab
     form,
@@ -567,7 +707,6 @@ export const useCustomerProfilePage = () => {
     handlePersonBirthdayChange,
     handlePersonNameChange,
     handlePersonCustomerSelect,
-    handlePersonSave,
     handlePersonSearch,
     handlePersonSearchReset,
     setPersonSearchField,
@@ -582,9 +721,14 @@ export const useCustomerProfilePage = () => {
     setCompanyField,
     handleCompanyNameChange,
     handleCompanyCustomerSelect,
-    handleCompanySave,
     handleCompanySearch,
     handleCompanySearchReset,
     setCompanySearchField,
+
+    // Validation functions
+    validateCustomerProfileTab,
+    validateAddressTab,
+    validateCrmTab,
+    validateAllTabs,
   };
 };
