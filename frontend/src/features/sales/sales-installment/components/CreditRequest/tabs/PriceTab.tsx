@@ -75,16 +75,16 @@ export const PriceTab = ({
                           <UnitInput type="text" placeholder="0" unit="บาท" />
                         </Field>
                         <Field label="ราคาขายสดก่อน VAT">
-                          <UnitInput placeholder="0" unit="บาท" readOnly />
+                          <UnitInput placeholder="0" unit="บาท" />
                         </Field>
                         <Field label="เงินดาวน์ก่อน VAT">
-                          <UnitInput placeholder="0" unit="บาท" readOnly />
+                          <UnitInput placeholder="0" unit="บาท" />
                         </Field>
                         <Field label="ยอดตั้งลูกหนี้ก่อน VAT">
-                          <UnitInput placeholder="0" unit="บาท" readOnly />
+                          <UnitInput placeholder="0" unit="บาท" />
                         </Field>
                         <Field label="ยอดตั้งลูกหนี้รวม VAT">
-                          <UnitInput placeholder="0" unit="บาท" readOnly />
+                          <UnitInput placeholder="0" unit="บาท" />
                         </Field>
                       </div>
                       <Divider />
@@ -121,7 +121,7 @@ export const PriceTab = ({
                       </div>
                       <div className="grid grid-cols-3 gap-4">
                         <Field label="อัตรา VAT">
-                          <UnitInput placeholder="7" unit="%" readOnly />
+                          <UnitInput placeholder="7" unit="%" />
                         </Field>
                         <Field label="เบี้ยปรับล่าช้า" required>
                           <UnitInput type="text" placeholder="0" unit="ต่อเดือน" />

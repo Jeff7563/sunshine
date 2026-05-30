@@ -19,7 +19,7 @@ export const GuarantorTab = ({
                     <h3 className="text-base font-bold text-gray-800">รายชื่อผู้ค้ำประกัน</h3>
                     <span className="text-xs font-bold text-orange-600 bg-orange-50 border border-orange-100 px-2.5 py-1 rounded-lg shadow-sm">{guarantors.length} รายการ</span>
                   </div>
-                  <Button variant="primary" size="sm">
+                  <Button variant="primary">
                     สอบถามยอดค้างชำระและรายละเอียดสัญญา
                   </Button>
                 </div>

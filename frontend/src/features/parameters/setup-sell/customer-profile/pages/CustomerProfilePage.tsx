@@ -26,7 +26,12 @@ const ENTITY_TABS = [
     { id: 'company', label: 'นิติบุคคล' },
 ];
 
-const CustomerProfilePage = () => {
+// รับ prop `isModal` เพื่อซ่อน Header และ background เมื่อถูกเรียกจาก Modal
+interface CustomerProfilePageProps {
+    isModal?: boolean;
+}
+
+const CustomerProfilePage = ({ isModal = false }: CustomerProfilePageProps) => {
     const addressForm = useCustomerAddressForm();
     const {
         activeTab,
@@ -162,6 +167,29 @@ const CustomerProfilePage = () => {
         );
     };
 
+    // เมื่อถูกเรียกจาก Modal ให้ตัด Header และ background ออก เพื่อไม่ให้ซ้อนกัน
+    if (isModal) {
+        return (
+            <div className="space-y-4">
+                <CustomerProfileTabs activeTab={activeTab} tabs={CUSTOMER_PROFILE_TABS} onChange={setActiveTab} />
+
+                {renderContent()}
+
+                {addressForm.createModalOpen ? (
+                    <ModalFrame
+                        title="เพิ่มที่อยู่ลูกค้า"
+                        subtitle="เลือกประเภทที่อยู่ในฟอร์มได้ทันที โดยระบบจะตั้งค่าตามรายการที่เปิดมาล่าสุดให้ก่อน"
+                        maxWidth="7xl"
+                        onClose={addressForm.closeCreateModal}
+                    >
+                        <CustomerAddressTab addressForm={addressForm} variant="modal" />
+                    </ModalFrame>
+                ) : null}
+            </div>
+        );
+    }
+
+    // แสดงผลแบบเต็มหน้า (default สำหรับ Route ปกติ)
     return (
         <div className="min-h-screen bg-gray-50/50 pb-20">
             <div className="p-6 max-w-[1680px] mx-auto space-y-6">
