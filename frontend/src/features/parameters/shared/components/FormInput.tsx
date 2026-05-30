@@ -1,3 +1,6 @@
+import React from 'react';
+import DatePicker from '../../../../components/forms/DatePicker';
+
 interface FormInputProps {
   label: string;
   placeholder?: string;
@@ -82,6 +85,13 @@ const FormInput = ({
             </option>
           ))}
         </select>
+      ) : type === 'date' ? (
+        <DatePicker
+          value={String(value)}
+          onChange={(val) => onChange(val)}
+          required={required}
+          disabled={disabled || readOnly}
+        />
       ) : (
         <input
           type={type}

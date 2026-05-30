@@ -1,4 +1,4 @@
-﻿import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
+import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
 import type {
   CustomerProfileApiResponse,
   CustomerProfileForm,
@@ -30,6 +30,7 @@ const INITIAL_FORM: CustomerProfileForm = {
   cardIssuedDate: '',
   cardExpiryDate: '',
   nationality: 'ไทย',
+  religion: '',
   occupationCode: '',
   workplace: '',
   creditLimit: '',
