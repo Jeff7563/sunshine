@@ -69,7 +69,7 @@ const FormInput = ({
           onChange={handleChange}
           disabled={disabled}
           readOnly={readOnly}
-          className="w-6/12 px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all resize-none disabled:bg-gray-50 disabled:text-gray-500 text-sm"
+          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all resize-none disabled:bg-gray-50 disabled:text-gray-500 text-sm"
           placeholder={placeholder}
         />
       ) : type === 'select' ? (

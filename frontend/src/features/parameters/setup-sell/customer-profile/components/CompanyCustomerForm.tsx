@@ -1,8 +1,8 @@
 import { TbBuildingSkyscraper, TbAlertTriangle } from "react-icons/tb";
 import { useState } from 'react';
 import type { CustomerProfileForm } from '../types';
-import { COMPANY_TYPE_OPTIONS } from '../constants';
 import {
+    COMPANY_TYPE_LOOKUP_DATA,
     CUSTOMER_GRADE_LOOKUP_DATA,
     CUSTOMER_GROUP_LOOKUP_DATA,
     CUSTOMER_LOOKUP_DATA,
@@ -108,24 +108,20 @@ const CompanyCustomerForm = ({
             </div>
 
             {/* ชื่อ (บริษัท/นิติบุคคล) */}
-            <div className="md:col-span-2">
-                <FormInput
-                    label="ชื่อ (บริษัท / นิติบุคคล)"
-                    value={form.fullName}
-                    onChange={(value) => onFieldChange('fullName', String(value))}
-                    placeholder="ระบุชื่อบริษัท / นิติบุคคล"
-                />
-            </div>
+            <FormInput
+                label="ชื่อ (บริษัท / นิติบุคคล)"
+                value={form.fullName}
+                onChange={(value) => onFieldChange('fullName', String(value))}
+                placeholder="ระบุชื่อบริษัท / นิติบุคคล"
+            />
 
             {/* ชื่อกรรมการตามหนังสือรับรอง */}
-            <div className="lg:col-span-3">
-                <FormInput
-                    label="ชื่อกรรมการตามหนังสือรับรอง"
-                    value={form.directorName}
-                    onChange={(value) => onFieldChange('directorName', String(value))}
-                    placeholder="ระบุชื่อกรรมการตามหนังสือรับรอง"
-                />
-            </div>
+            <FormInput
+                label="ชื่อกรรมการตามหนังสือรับรอง"
+                value={form.directorName}
+                onChange={(value) => onFieldChange('directorName', String(value))}
+                placeholder="ระบุชื่อกรรมการตามหนังสือรับรอง"
+            />
 
             {/* ที่อยู่ */}
             <div className="md:col-span-2 lg:col-span-3">
@@ -166,21 +162,27 @@ const CompanyCustomerForm = ({
             />
 
             {/* ประเภทบริษัท */}
-            <FormInput
+            <CustomerProfileLookupField
                 label="ประเภทบริษัท"
-                type="select"
+                placeholder="เลือกประเภทบริษัท"
                 value={form.companyType}
+                valueKey="type_code"
+                labelKey="type_name"
                 onChange={(value) => onFieldChange('companyType', value as CustomerProfileForm['companyType'])}
-                options={[
-                    { value: '', label: '-- เลือกประเภทบริษัท --' },
-                    ...COMPANY_TYPE_OPTIONS.map((opt) => ({ value: opt.value, label: opt.label })),
+                onSelect={(item) => onFieldChange('companyType', (String(item.type_code ?? '') as CustomerProfileForm['companyType']))}
+                columns={[
+                    { key: 'type_code', label: 'รหัสประเภท', width: '150px' },
+                    { key: 'type_name', label: 'ประเภทบริษัท' },
                 ]}
+                data={COMPANY_TYPE_LOOKUP_DATA}
+                title="ค้นหาประเภทบริษัท"
+                selectOnRowClick
             />
 
             {/* ประเภทองค์กร */}
             <div className="space-y-1.5">
-                <label className="text-sm font-semibold text-gray-700">ประเภทองค์กร</label>
-                <div className="flex gap-4 items-center h-[42px] px-4 border border-gray-200 rounded-xl bg-white">
+                <label className="block text-sm font-semibold text-gray-700 leading-tight">ประเภทองค์กร</label>
+                <div className="flex gap-6 items-center px-4 py-2.5 border border-gray-200 rounded-xl bg-white">
                     <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
                         <input
                             type="radio"
@@ -192,7 +194,7 @@ const CompanyCustomerForm = ({
                             }}
                             className="h-4 w-4 text-orange-500 focus:ring-orange-500"
                         />
-                        สนญ.
+                        สำนักงานใหญ่
                     </label>
                     <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
                         <input
@@ -204,17 +206,19 @@ const CompanyCustomerForm = ({
                         />
                         สาขา
                     </label>
-                    {form.organizationType === 'branch' && (
-                        <FormInput
-                            label="รหัสสาขา"
-                            value={form.branchCode}
-                            onChange={(value) => onFieldChange('branchCode', String(value))}
-                            placeholder="รหัสสาขา"
-                            type="text"
-                        />
-                    )}
                 </div>
             </div>
+
+            {/* รหัสสาขา */}
+            {form.organizationType === 'branch' && (
+                <FormInput
+                    label="รหัสสาขา"
+                    value={form.branchCode}
+                    onChange={(value) => onFieldChange('branchCode', String(value))}
+                    placeholder="ระบุรหัสสาขา (เช่น 00001, 00002)"
+                    type="text"
+                />
+            )}
         </div>
     </section>
     );
