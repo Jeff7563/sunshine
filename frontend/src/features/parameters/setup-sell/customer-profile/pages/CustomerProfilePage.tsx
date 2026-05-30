@@ -72,6 +72,20 @@ const CustomerProfilePage = () => {
   const isPersonBusy = personLoading || personSaving;
   const isCompanyBusy = companyLoading || companySaving;
 
+  const currentForm = entityTab === "person" ? personForm : companyForm;
+  
+  const idCardData = {
+    idNumber: currentForm.cardNumber,
+    firstNameEN: currentForm.firstName,
+    lastNameEN: currentForm.lastName,
+    birthDateEN: currentForm.birthday,
+    religionEN: currentForm.religion || "",
+    addressEN: currentForm.idCardAddress,
+    issueDateEN: currentForm.cardIssuedDate,
+    govOfficerEN: currentForm.issuedBy,
+    expiryDateEN: currentForm.cardExpiryDate,
+  };
+
   const renderContent = () => {
     if (activeTab === "address") {
       return <CustomerAddressTab addressForm={addressForm} />;
@@ -132,6 +146,7 @@ const CustomerProfilePage = () => {
                 addressOrder={addressForm.addressOrder}
                 onAddressOrderChange={addressForm.handleAddressOrderChange}
                 onOpenAddressCreate={addressForm.openCreateModal}
+                idCardData={idCardData}
               />
 
             {/* <div className="grid grid-cols-1 gap-4 xl:grid-cols-[340px_1fr]"> */}
@@ -171,6 +186,7 @@ const CustomerProfilePage = () => {
                 addressOrder={addressForm.addressOrder}
                 onAddressOrderChange={addressForm.handleAddressOrderChange}
                 onOpenAddressCreate={addressForm.openCreateModal}
+                idCardData={idCardData}
               />
             </div>
           </div>

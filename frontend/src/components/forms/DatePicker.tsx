@@ -6,9 +6,10 @@ interface DatePickerProps {
   value: string; // รับ-ส่งค่าเป็นรูปแบบสากล "YYYY-MM-DD" เช่น "2026-05-23"
   onChange: (value: string) => void;
   required?: boolean;
+  disabled?: boolean;
 }
 
-const DatePicker = ({ label, value, onChange, required = false }: DatePickerProps) => {
+const DatePicker = ({ label, value, onChange, required = false, disabled = false }: DatePickerProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isYearMode, setIsYearMode] = useState(false); // 🌟 สเตทสำหรับสลับโหมดเลือกปี
   const containerRef = useRef<HTMLDivElement>(null);
@@ -117,10 +118,12 @@ const DatePicker = ({ label, value, onChange, required = false }: DatePickerProp
 
       {/* กล่องอินพุตหน้าจอหลัก */}
       <div
-        onClick={() => setIsOpen(!isOpen)}
+        onClick={() => {
+          if (!disabled) setIsOpen(!isOpen);
+        }}
         className={`flex items-center gap-3 h-11 w-full bg-white border ${
           isOpen ? 'border-orange-500 ring-2 ring-orange-100' : 'border-gray-200'
-        } rounded-xl px-4 shadow-sm cursor-pointer transition-all select-none`}
+        } ${disabled ? 'bg-gray-50 opacity-70 cursor-not-allowed' : 'cursor-pointer'} rounded-xl px-4 shadow-sm transition-all select-none`}
       >
         <FiCalendar className={`text-base ${isOpen ? 'text-orange-500' : 'text-gray-400'}`} />
         <span className={`text-sm font-medium ${value ? 'text-gray-800' : 'text-gray-400'}`}>
