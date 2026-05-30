@@ -3,7 +3,7 @@ import { FormField as Field } from '@/components';
 import { CollapsibleSection, inputCls, readOnlyCls } from '../../../../components/SalesUI';
 import { LookupField } from '../../../../../stock/components';
 import { FaTrash, FaPlus } from 'react-icons/fa6';
-import { TbUser, TbGift, TbCar, TbFile, TbFile3D, TbBuildingBank } from 'react-icons/tb';
+import { TbUser, TbGift, TbCar, TbFile, TbFile3D, TbBuildingBank, TbReportMoney } from 'react-icons/tb';
 
 export const FinanceTab = ({
   formData, set, activeBranches, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, grandTotal,
@@ -20,7 +20,7 @@ export const FinanceTab = ({
                     <div className="flex justify-end mb-3">
                       <button
                         type="button"
-                        onClick={() => setField('paymentItems', [...paymentItems, { id: Date.now(), paidBy: '', label: '', hasTax: false, amount: 0, discount: 0 }])}
+                        onClick={() => set('paymentItems', [...(formData.paymentItems || paymentItems || []), { id: Date.now(), paidBy: '', label: '', hasTax: false, amount: 0, discount: 0 }])}
                         className="inline-flex items-center gap-1.5 px-4 py-2 bg-gray-900 text-white text-xs font-bold rounded-lg hover:bg-gray-700 transition-colors"
                       >
                         <FaPlus className="w-3 h-3" /> เพิ่มรายการ
@@ -36,7 +36,7 @@ export const FinanceTab = ({
                           </tr>
                         </thead>
                         <tbody className="divide-y divide-gray-50">
-                          {(formData.paymentItems ?? []).map((row, idx) => (
+                          {(formData.paymentItems ?? []).map((row: any, idx: number) => (
                             <tr key={row.id} className="hover:bg-gray-50/60 group transition-colors">
                               <td className="px-4 py-2.5">
                                 <input type="text" className={inputCls} placeholder="ชำระค่า..." value={row.paidBy}
@@ -59,7 +59,7 @@ export const FinanceTab = ({
                                   onChange={(e) => updatePaymentItem(idx, 'discount', Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0)} />
                               </td>
                               <td className="px-4 py-2.5">
-                                <button type="button" onClick={() => setField('paymentItems', (formData.paymentItems ?? []).filter((_: any, i: number) => i !== idx))}
+                                <button type="button" onClick={() => set('paymentItems', (formData.paymentItems ?? []).filter((_: any, i: number) => i !== idx))}
                                   className="opacity-0 group-hover:opacity-100 p-1.5 rounded-lg text-gray-400 hover:text-red-500 hover:bg-red-50 transition-all">
                                   <FaTrash className="w-3.5 h-3.5" />
                                 </button>
