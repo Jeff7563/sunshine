@@ -1,0 +1,28 @@
+services:
+  frontend:
+    # ตั้งชื่อ Container ให้จำง่ายๆ
+    container_name: sunshine-frontend-prod
+
+    # กำหนดที่อยู่ของ Dockerfile ในการ Build
+    build:
+      # ระบุ context ให้ออกไปมองที่ root ของโฟลเดอร์ frontend/
+      context: ../frontend
+      # ระบุไฟล์ Dockerfile 
+      dockerfile: ../docker/frontend.dockerfile
+
+    # ---------------------------------------------------------
+    # การตั้งค่าพอร์ตและ Network (ที่สำคัญที่สุด)
+    # ---------------------------------------------------------
+    ports:
+      - "7777:3009"
+
+    # ---------------------------------------------------------
+    # การตั้งค่า Environment Variables (.env)
+    # ---------------------------------------------------------
+    # ดึงค่าตัวแปรสภาพแวดล้อมจากไฟล์ .env เข้าไปใน Container 
+    # ช่วยให้ Container รู้จักค่าที่สำคัญทั้งหมดได้อย่างถูกต้อง
+    env_file:
+      - ../frontend/.env
+
+    # ตั้งให้ Container เปิดอัตโนมัติเมื่อ Docker ถูก Restart
+    restart: unless-stopped

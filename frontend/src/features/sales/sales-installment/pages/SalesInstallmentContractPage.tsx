@@ -68,24 +68,28 @@ const SalesInstallmentContractPage = () => {
   const financeStaffLookupData = Array.from(new Set(items.map((i) => i.finance_staff_code).filter(Boolean))).map((v) => ({ finance_staff_code: v }));
 
   return (
-    <div className="relative min-h-0">
+    <>
       {viewMode === 'dashboard' ? (
-        <InstallmentContractTable
-          filteredItems={filteredItems}
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          currentPage={currentPage}
-          pageSize={pageSize}
-          paginatedItems={paginatedItems}
-          totalItems={totalItems}
-          setCurrentPage={setCurrentPage}
-          setPageSize={setPageSize}
-          resetForm={formMethods.resetForm}
-          setViewMode={setViewMode}
-          openEdit={formMethods.openEdit}
-          handleDelete={formMethods.handleDelete}
-          handleComplete={formMethods.handleComplete}
-        />
+        <div className="relative min-h-0 bg-gray-50/30 rounded-3xl p-6">
+          <div className="mt-6">
+            <InstallmentContractTable
+              filteredItems={filteredItems}
+              searchTerm={searchTerm}
+              setSearchTerm={setSearchTerm}
+              currentPage={currentPage}
+              pageSize={pageSize}
+              paginatedItems={paginatedItems}
+              totalItems={totalItems}
+              setCurrentPage={setCurrentPage}
+              setPageSize={setPageSize}
+              resetForm={formMethods.resetForm}
+              setViewMode={setViewMode}
+              openEdit={formMethods.openEdit}
+              handleDelete={formMethods.handleDelete}
+              handleComplete={formMethods.handleComplete}
+            />
+          </div>
+        </div>
       ) : (
         <InstallmentContractForm
           {...formMethods}
@@ -109,7 +113,7 @@ const SalesInstallmentContractPage = () => {
         financeStaffLookupData={financeStaffLookupData}
         activeBranches={activeBranches}
       />
-    </div>
+    </>
   );
 };
 
