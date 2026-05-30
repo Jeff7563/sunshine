@@ -4,6 +4,7 @@ import {
   CUSTOMER_GRADE_LOOKUP_DATA,
   CUSTOMER_GROUP_LOOKUP_DATA,
   CUSTOMER_LOOKUP_DATA,
+  NAME_PREFIX_LOOKUP_DATA,
 } from '../mocks/lookupData';
 import type { CustomerProfileForm } from '../types';
 import FormInput from '../../../shared/components/FormInput';
@@ -66,19 +67,20 @@ const PersonCustomerForm = ({
             />
 
             {/* คำนำหน้า */}
-            <FormInput
+            <CustomerProfileLookupField
                 label="คำนำหน้า"
-                type="select"
+                placeholder="เลือกคำนำหน้า"
                 value={form.namePrefix}
-                onChange={(value) => onFieldChange('namePrefix', String(value))}
-                options={[
-                    { value: '', label: '-- เลือก --' },
-                    { value: 'นาย', label: 'นาย' },
-                    { value: 'นาง', label: 'นาง' },
-                    { value: 'นางสาว', label: 'นางสาว' },
-                    { value: 'ดร.', label: 'ดร.' },
-                    { value: 'อื่นๆ', label: 'อื่นๆ' },
+                valueKey="prefix_code"
+                labelKey="prefix_name"
+                onChange={(value) => onFieldChange('namePrefix', value)}
+                onSelect={(item) => onFieldChange('namePrefix', String(item.prefix_code ?? ''))}
+                columns={[
+                    { key: 'prefix_code', label: 'รหัส', width: '120px' },
+                    { key: 'prefix_name', label: 'คำนำหน้า' },
                 ]}
+                data={NAME_PREFIX_LOOKUP_DATA}
+                title="ค้นหาคำนำหน้า"
             />
 
             {/* ชื่อ */}
