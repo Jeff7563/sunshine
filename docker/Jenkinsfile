@@ -52,10 +52,9 @@ pipeline {
         // 3. Stage Deploy: ป้องกันการนำ Branch ย่อยขึ้น Production
         stage('Deploy to Production') {
             when {
-                // ระบุว่าจะ Deploy เฉพาะเมื่อโค้ดมาจาก Branch 'main' หรือ 'master' เท่านั้น
+                // ระบุว่าจะ Deploy เฉพาะเมื่อโค้ดมาจาก Branch 'main' เท่านั้น
                 anyOf {
                     branch 'main'
-                    branch 'master'
                 }
             }
             steps {
@@ -68,12 +67,12 @@ pipeline {
     post {
         // 4. การแจ้งเตือน (Notifications) และการทำความสะอาด (Clean up)
         success {
-            echo "Deployment finished successfully! ✅"
+            echo "Deployment finished successfully! รอด สาธุ สาธุ สาธุ 🙏 ✅"
             // ตัวอย่าง: แจ้งเตือนเข้า Slack, Teams หรือ LINE Notify
             // sh "curl -X POST -H 'Authorization: Bearer <TOKEN>' -d 'message=Deploy Success' https://notify-api.line.me/api/notify"
         }
         failure {
-            echo "Deployment Failed! Please check the logs. ❌"
+            echo "Deployment Failed! มันเกิดอะไรขึ้นนนน ดู log. 😱 ❌"
             // แจ้งเตือนเมื่อพัง
         }
         always {
