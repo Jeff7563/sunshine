@@ -1,4 +1,4 @@
-import { TbUserSquareRounded, TbAlertTriangle } from "react-icons/tb";
+import { TbUserSquareRounded, TbAlertTriangle, TbDeviceFloppy, TbLoader2 } from "react-icons/tb";
 import { useState } from 'react';
 import {
   CUSTOMER_GRADE_LOOKUP_DATA,
@@ -13,19 +13,25 @@ import SectionHeader from './SectionHeader';
 
 interface PersonCustomerFormProps {
     form: CustomerProfileForm;
+    errors?: Partial<Record<keyof CustomerProfileForm, string>>;
     onFieldChange: <K extends keyof CustomerProfileForm>(field: K, value: CustomerProfileForm[K]) => void;
     onBirthdayChange: (birthday: string) => void;
     onNameChange: (field: 'firstName' | 'lastName', value: string) => void;
     onCustomerSelect: (item: Record<string, unknown>) => void;
+    onSave: () => boolean | void | Promise<boolean | void>;
+    saving?: boolean;
     disabled?: boolean;
 }
 
 const PersonCustomerForm = ({
     form,
+    errors,
     onFieldChange,
     onBirthdayChange,
     onNameChange,
     onCustomerSelect,
+    onSave,
+    saving = false,
     disabled,
 }: PersonCustomerFormProps) => {
     const [selectedGradeItem, setSelectedGradeItem] = useState<Record<string, unknown> | null>(null);
@@ -56,14 +62,21 @@ const PersonCustomerForm = ({
                 ]}
                 data={CUSTOMER_LOOKUP_DATA}
                 title="ค้นหารหัสลูกค้า"
+                error={errors?.customerCode}
             />
 
             {/* เลขที่บัตร */}
             <FormInput
                 label="เลขที่บัตร"
-                value={form.cardNumber}
-                onChange={(value) => onFieldChange('cardNumber', String(value))}
+                value={form.cardNumber ?? ''}
+                onChange={(value) => {
+                    const text = String(value);
+                    onFieldChange('cardNumber', text === '' ? null : Number(text));
+                }}
                 placeholder="ระบุเลขที่บัตร"
+                allowDigitsOnly
+                maxLength={13}
+                error={errors?.cardNumber}
             />
 
             {/* คำนำหน้า */}
@@ -89,6 +102,7 @@ const PersonCustomerForm = ({
                 value={form.firstName}
                 onChange={(value) => onNameChange('firstName', String(value))}
                 placeholder="ระบุชื่อ"
+                error={errors?.firstName}
             />
 
             {/* นามสกุล */}
@@ -97,6 +111,7 @@ const PersonCustomerForm = ({
                 value={form.lastName}
                 onChange={(value) => onNameChange('lastName', String(value))}
                 placeholder="ระบุนามสกุล"
+                error={errors?.lastName}
             />
 
             {/* กลุ่มลูกค้า */}
@@ -114,6 +129,7 @@ const PersonCustomerForm = ({
                 ]}
                 data={CUSTOMER_GROUP_LOOKUP_DATA}
                 title="ค้นหากลุ่มลูกค้า"
+                error={errors?.customerGroup}
             />
 
             {/* เกรดลูกค้า */}
@@ -135,6 +151,7 @@ const PersonCustomerForm = ({
                     ]}
                     data={CUSTOMER_GRADE_LOOKUP_DATA}
                     title="ค้นหาเกรดลูกค้า"
+                    error={errors?.customerGrade}
                 />
                 {isGradeRestricted && (
                     <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 px-3 py-2 rounded-lg">
@@ -193,6 +210,18 @@ const PersonCustomerForm = ({
                     onChange={(value) => onFieldChange('idCardAddress', String(value))}
                     placeholder="ระบุที่อยู่ตามบัตรประชาชน"
                 />
+            </div>
+
+            <div className="md:col-span-2 lg:col-span-3 flex justify-center pt-2">
+                <button
+                    type="button"
+                    onClick={onSave}
+                    disabled={saving || disabled}
+                    className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-200/60 transition-colors hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-orange-300"
+                >
+                    {saving ? <TbLoader2 className="animate-spin" size={18} /> : <TbDeviceFloppy size={18} />}
+                    <span>{saving ? 'กำลังบันทึกข้อมูล' : 'บันทึกข้อมูล'}</span>
+                </button>
             </div>
         </div>
     </section>

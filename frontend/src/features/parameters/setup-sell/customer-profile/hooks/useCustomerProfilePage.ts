@@ -1,5 +1,10 @@
 ﻿import { useCallback, useState } from "react";
 import { Alert } from "../../../../../utils/sweetalert";
+import {
+  customerProfileCompanySchema,
+  customerProfilePersonSchema,
+  validateForm,
+} from "../../../../../utils/validation";
 import { customerProfileApi } from "../services/customerProfileApi";
 import type {
   CompanySearchFields,
@@ -13,8 +18,10 @@ import { CUSTOMER_LOOKUP_DATA } from "../mocks/lookupData";
 import { mapCustomerLookupToForm } from "../utils/customerLookupMapper";
 import { calculateAgeFromBirthday } from "../utils/customerProfileUtils";
 
+type CustomerFormErrorMap = Partial<Record<keyof CustomerProfileForm, string>>;
+
 const INITIAL_PERSON_SEARCH: PersonSearchFields = {
-  cardNumber: "",
+  cardNumber: "" as unknown as number | null,
   firstName: "",
   lastName: "",
   customerGroup: "",
@@ -22,7 +29,7 @@ const INITIAL_PERSON_SEARCH: PersonSearchFields = {
 };
 
 const INITIAL_COMPANY_SEARCH: CompanySearchFields = {
-  taxId: "",
+  taxId: "" as unknown as number | null,
   companyName: "",
   directorName: "",
   customerGroup: "",
@@ -103,14 +110,26 @@ const createSaveHandler = (
   profileId: number | null,
   setSaving: (saving: boolean) => void,
   setError: (error: string | null) => void,
+  setValidationErrors: (errors: CustomerFormErrorMap) => void,
+  getValidationErrors: (form: CustomerProfileForm) => CustomerFormErrorMap,
+  isFormEmpty: (form: CustomerProfileForm) => boolean,
   setForm: (form: CustomerProfileForm) => void,
   setProfileId: (id: number | null) => void,
 ) =>
   useCallback(async () => {
-    if (!form.customerCode.trim()) {
-      await Alert.warning("กรุณาเลือกรหัสลูกค้าก่อนบันทึกข้อมูล");
+    const validationErrors = getValidationErrors(form);
+    if (Object.keys(validationErrors).length > 0) {
+      setValidationErrors(validationErrors);
+      if (isFormEmpty(form)) {
+        await Alert.warning("กรุณากรอกข้อมูล");
+      } else {
+        const firstError = Object.values(validationErrors)[0] ?? "ข้อมูลไม่ถูกต้อง";
+        await Alert.warning(firstError);
+      }
       return false;
     }
+
+    setValidationErrors({});
     setSaving(true);
     setError(null);
     try {
@@ -135,7 +154,17 @@ const createSaveHandler = (
     } finally {
       setSaving(false);
     }
-  }, [form, profileId, setSaving, setError, setForm, setProfileId]);
+  }, [
+    form,
+    profileId,
+    setSaving,
+    setError,
+    setValidationErrors,
+    getValidationErrors,
+    isFormEmpty,
+    setForm,
+    setProfileId,
+  ]);
 
 export const useCustomerProfilePage = () => {
   const [activeTab, setActiveTab] = useState<CustomerProfileTab>("history");
@@ -160,6 +189,8 @@ export const useCustomerProfilePage = () => {
   const [personLoading, setPersonLoading] = useState(false);
   const [personSaving, setPersonSaving] = useState(false);
   const [personError, setPersonError] = useState<string | null>(null);
+  const [personValidationErrors, setPersonValidationErrors] =
+    useState<CustomerFormErrorMap>({});
 
   // Company tab: independent state
   const [companySearch, setCompanySearch] = useState<CompanySearchFields>(
@@ -172,12 +203,15 @@ export const useCustomerProfilePage = () => {
   const [companyLoading, setCompanyLoading] = useState(false);
   const [companySaving, setCompanySaving] = useState(false);
   const [companyError, setCompanyError] = useState<string | null>(null);
+  const [companyValidationErrors, setCompanyValidationErrors] =
+    useState<CustomerFormErrorMap>({});
 
   // Person tab handlers
   const setPersonField = useCallback(function setPersonField<
     K extends keyof CustomerProfileForm,
   >(field: K, value: CustomerProfileForm[K]) {
     setPersonForm((prev) => ({ ...prev, [field]: value }));
+    setPersonValidationErrors((prev) => ({ ...prev, [field]: undefined }));
   }, []);
 
   const handlePersonBirthdayChange = useCallback((birthday: string) => {
@@ -186,6 +220,7 @@ export const useCustomerProfilePage = () => {
       birthday,
       age: calculateAgeFromBirthday(birthday),
     }));
+    setPersonValidationErrors((prev) => ({ ...prev, birthday: undefined }));
   }, []);
 
   const handlePersonNameChange = useCallback(
@@ -199,6 +234,7 @@ export const useCustomerProfilePage = () => {
           fullName: `${nextFirst} ${nextLast}`.trim(),
         };
       });
+      setPersonValidationErrors((prev) => ({ ...prev, [field]: undefined }));
     },
     [],
   );
@@ -220,6 +256,26 @@ export const useCustomerProfilePage = () => {
     personProfileId,
     setPersonSaving,
     setPersonError,
+    setPersonValidationErrors,
+    (nextForm) =>
+      validateForm(customerProfilePersonSchema, {
+        customerCode: nextForm.customerCode,
+        cardNumber:
+          nextForm.cardNumber === null ? "" : String(nextForm.cardNumber),
+        firstName: nextForm.firstName,
+        lastName: nextForm.lastName,
+        customerGroup: nextForm.customerGroup,
+        customerGrade: nextForm.customerGrade,
+      }) as CustomerFormErrorMap,
+    (nextForm) =>
+      [
+        nextForm.customerCode,
+        nextForm.cardNumber === null ? "" : String(nextForm.cardNumber),
+        nextForm.firstName,
+        nextForm.lastName,
+        nextForm.customerGroup,
+        nextForm.customerGrade,
+      ].every((value) => String(value ?? "").trim() === ""),
     setPersonForm,
     setPersonProfileId,
   );
@@ -234,8 +290,8 @@ export const useCustomerProfilePage = () => {
 
         const matchCardNumber =
           !personSearch.cardNumber ||
-          String(customer.card_number).includes(personSearch.cardNumber) ||
-          String(customer.customer_code).includes(personSearch.cardNumber);
+          String(customer.card_number).includes(String(personSearch.cardNumber)) || 
+          String(customer.customer_code).includes(String(personSearch.cardNumber));
 
         const matchFirstName =
           !personSearch.firstName ||
@@ -304,6 +360,7 @@ export const useCustomerProfilePage = () => {
     K extends keyof CustomerProfileForm,
   >(field: K, value: CustomerProfileForm[K]) {
     setCompanyForm((prev) => ({ ...prev, [field]: value }));
+    setCompanyValidationErrors((prev) => ({ ...prev, [field]: undefined }));
   }, []);
 
   const handleCompanyNameChange = useCallback((fullName: string) => {
@@ -325,6 +382,7 @@ export const useCustomerProfilePage = () => {
       firstName,
       lastName,
     }));
+    setCompanyValidationErrors((prev) => ({ ...prev, fullName: undefined }));
   }, []);
 
   const loadCompanyByCustomerCode = createLoadByCustomerCodeHandler(
@@ -344,6 +402,31 @@ export const useCustomerProfilePage = () => {
     companyProfileId,
     setCompanySaving,
     setCompanyError,
+    setCompanyValidationErrors,
+    (nextForm) =>
+      validateForm(customerProfileCompanySchema, {
+        customerCode: nextForm.customerCode,
+        taxId: nextForm.taxId === null ? "" : String(nextForm.taxId),
+        fullName: nextForm.fullName,
+        directorName: nextForm.directorName,
+        customerGroup: nextForm.customerGroup,
+        customerGrade: nextForm.customerGrade,
+        mobilePhone: nextForm.mobilePhone,
+        email: nextForm.email,
+        companyType: nextForm.companyType,
+        organizationType: nextForm.organizationType,
+        branchCode: nextForm.branchCode,
+      }) as CustomerFormErrorMap,
+    (nextForm) =>
+      [
+        nextForm.customerCode,
+        nextForm.fullName,
+        nextForm.directorName,
+        nextForm.customerGroup,
+        nextForm.customerGrade,
+        nextForm.mobilePhone,
+        nextForm.companyType,
+      ].every((value) => String(value ?? "").trim() === ""),
     setCompanyForm,
     setCompanyProfileId,
   );
@@ -358,8 +441,8 @@ export const useCustomerProfilePage = () => {
 
         const matchTaxId =
           !companySearch.taxId ||
-          String(customer.tax_id).includes(companySearch.taxId) ||
-          String(customer.customer_code).includes(companySearch.taxId);
+          String(customer.tax_id).includes(String(companySearch.taxId)) ||
+          String(customer.customer_code).includes(String(companySearch.taxId))  ;
 
         const matchCompanyName =
           !companySearch.companyName ||
@@ -477,6 +560,7 @@ export const useCustomerProfilePage = () => {
     personLoading,
     personSaving,
     personError,
+    personValidationErrors,
     personProfileId,
     personSearch,
     setPersonField,
@@ -492,6 +576,7 @@ export const useCustomerProfilePage = () => {
     companyLoading,
     companySaving,
     companyError,
+    companyValidationErrors,
     companyProfileId,
     companySearch,
     setCompanyField,

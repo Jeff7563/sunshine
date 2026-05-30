@@ -146,6 +146,47 @@ export const vendorCompanySchema = z.object({
 });
 export type VendorCompanyFormData = z.infer<typeof vendorCompanySchema>;
 
+// 7. Customer Profile (Person) Form Schema
+export const customerProfilePersonSchema = z.object({
+  customerCode: z.string().min(1, "กรุณาเลือกรหัสลูกค้า"),
+  cardNumber: z
+    .string()
+    .min(1, "กรุณาระบุเลขที่บัตร")
+    .max(13, "เลขที่บัตรต้องไม่เกิน 13 หลัก")
+    .regex(DIGITS_ONLY_REGEX, "กรอกได้แค่ตัวเลขเท่านั้น"),
+  firstName: z.string().min(1, "กรุณาระบุชื่อ"),
+  lastName: z.string().min(1, "กรุณาระบุนามสกุล"),
+  customerGroup: z.string().min(1, "กรุณาเลือกกลุ่มลูกค้า"),
+  customerGrade: z.string().min(1, "กรุณาเลือกเกรดลูกค้า"),
+});
+export type CustomerProfilePersonFormData = z.infer<typeof customerProfilePersonSchema>;
+
+// 8. Customer Profile (Company) Form Schema
+export const customerProfileCompanySchema = z
+  .object({
+    customerCode: z.string().min(1, "กรุณาเลือกรหัสลูกค้า"),
+    taxId: optionalTaxId,
+    fullName: z.string().min(1, "กรุณาระบุชื่อบริษัท / นิติบุคคล"),
+    directorName: z.string().min(1, "กรุณาระบุชื่อกรรมการตามหนังสือรับรอง"),
+    customerGroup: z.string().min(1, "กรุณาเลือกกลุ่มลูกค้า"),
+    customerGrade: z.string().min(1, "กรุณาเลือกเกรดลูกค้า"),
+    mobilePhone: requiredPhoneNumber,
+    email: optionalEmail,
+    companyType: z.string().min(1, "กรุณาเลือกประเภทบริษัท"),
+    organizationType: z.enum(["head-office", "branch"]),
+    branchCode: z.string().optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.organizationType === "branch" && !data.branchCode?.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["branchCode"],
+        message: "กรุณาระบุรหัสสาขา",
+      });
+    }
+  });
+export type CustomerProfileCompanyFormData = z.infer<typeof customerProfileCompanySchema>;
+
 // ==================== Global Validation Function ====================
 
 /**
@@ -162,7 +203,9 @@ export const validateForm = (
     result.error.issues.forEach((error) => {
       if (error.path.length > 0) {
         const fieldName = error.path[0] as string;
-        errors[fieldName] = error.message;
+        if (!errors[fieldName]) {
+          errors[fieldName] = error.message;
+        }
       }
     });
     return errors;

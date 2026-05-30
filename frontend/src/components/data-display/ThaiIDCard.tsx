@@ -1,7 +1,7 @@
 import React from 'react';
 
 export interface ThaiIDCardProps {
-  idNumber: string;
+  idNumber: string | number | null;
   firstNameEN: string;
   lastNameEN: string;
   birthDateEN: string;
@@ -27,13 +27,14 @@ export const ThaiIDCard: React.FC<ThaiIDCardProps> = ({
 }) => {
   
   // ฟังก์ชันสเปซซิ่งเลขบัตรประชาชนให้ตรงกับ Format บนบัตร (0 0000 00000 00 0)
-  const formatID = (num: string): string => {
-    const cleaned = num.replace(/\D/g, '');
+  const formatID = (num: string | number | null | undefined): string => {
+    const raw = num == null ? '' : String(num);
+    const cleaned = raw.replace(/\D/g, '');
     const match = cleaned.match(/^(\d{1})(\d{4})(\d{5})(\d{2})(\d{1})$/);
     if (match) {
       return `${match[1]} ${match[2]} ${match[3]} ${match[4]} ${match[5]}`;
     }
-    return num;
+    return raw;
   };
 
   const formatDateThaiBE = (dateStr: string): string => {
@@ -41,9 +42,12 @@ export const ThaiIDCard: React.FC<ThaiIDCardProps> = ({
     // รองรับรูปแบบ YYYY-MM-DD
     const parts = dateStr.split('-');
     if (parts.length === 3) {
-      const year = parseInt(parts[0], 10);
-      const monthIdx = parseInt(parts[1], 10) - 1;
-      const day = parseInt(parts[2], 10);
+      const [yearPart, monthPart, dayPart] = parts;
+      if (!yearPart || !monthPart || !dayPart) return dateStr;
+
+      const year = parseInt(yearPart, 10);
+      const monthIdx = parseInt(monthPart, 10) - 1;
+      const day = parseInt(dayPart, 10);
       const monthsTH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
       if (monthIdx >= 0 && monthIdx < 12 && !isNaN(year)) {
         // วัน เดือน ปี แบบไทย (e.g. 21 ม.ค. 2549)

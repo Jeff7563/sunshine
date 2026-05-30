@@ -4,8 +4,9 @@ import DatePicker from '../../../../components/forms/DatePicker';
 interface FormInputProps {
   label: string;
   placeholder?: string;
-  value: string | number;
-  onChange: (value: string | number) => void;
+  value: string | number | '';
+  onChange: (value: string | number | '') => void;
+  error?: string;
   required?: boolean;
   type?: 'text' | 'number' | 'email' | 'tel' | 'textarea' | 'date' | 'time' | 'password' | 'select';
   disabled?: boolean;
@@ -22,6 +23,7 @@ const FormInput = ({
   placeholder,
   value,
   onChange,
+  error,
   required = false,
   type = 'text',
   disabled = false,
@@ -51,7 +53,7 @@ const FormInput = ({
     }
 
     if (type === 'number') {
-      onChange(inputValue === '' ? '' : parseFloat(inputValue));
+      onChange(inputValue === '' ? '' : Number(inputValue));
     } else {
       onChange(inputValue);
     }
@@ -69,7 +71,7 @@ const FormInput = ({
           onChange={handleChange}
           disabled={disabled}
           readOnly={readOnly}
-          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all resize-none disabled:bg-gray-50 disabled:text-gray-500 text-sm"
+          className={`w-full px-4 py-2.5 rounded-xl border outline-none transition-all resize-none disabled:bg-gray-50 disabled:text-gray-500 text-sm ${error ? 'border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20' : 'border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20'}`}
           placeholder={placeholder}
         />
       ) : type === 'select' ? (
@@ -77,7 +79,7 @@ const FormInput = ({
           value={value}
           onChange={handleChange}
           disabled={disabled}
-          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all disabled:bg-gray-50 disabled:text-gray-500 text-sm bg-white"
+          className={`w-full px-4 py-2.5 rounded-xl border outline-none transition-all disabled:bg-gray-50 disabled:text-gray-500 text-sm bg-white ${error ? 'border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20' : 'border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20'}`}
         >
           {options.map((option) => (
             <option key={String(option.value)} value={option.value}>
@@ -110,10 +112,19 @@ const FormInput = ({
             }
           }}
           onPaste={(e) => {
-            if (allowNoThai) {
+            if (allowNoThai || allowDigitsOnly) {
               e.preventDefault();
               const text = e.clipboardData.getData('text');
-              const filteredText = text.replace(/[ก-ฺเ-๏]/g, '');
+              let filteredText = text;
+
+              if (allowNoThai) {
+                filteredText = filteredText.replace(/[ก-ฺเ-๏]/g, '');
+              }
+
+              if (allowDigitsOnly) {
+                filteredText = filteredText.replace(/\D/g, '');
+              }
+
               const input = e.target as HTMLInputElement;
               const start = input.selectionStart ?? 0;
               const end = input.selectionEnd ?? 0;
@@ -127,10 +138,11 @@ const FormInput = ({
           maxLength={maxLength}
           disabled={disabled}
           readOnly={readOnly}
-          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all disabled:bg-gray-50 disabled:text-gray-500 text-sm"
+          className={`w-full px-4 py-2.5 rounded-xl border outline-none transition-all disabled:bg-gray-50 disabled:text-gray-500 text-sm ${error ? 'border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20' : 'border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20'}`}
           placeholder={placeholder}
         />
       )}
+      {error ? <p className="text-xs text-red-600">{error}</p> : null}
     </div>
   );
 };

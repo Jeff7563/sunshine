@@ -1,4 +1,4 @@
-import { TbBuildingSkyscraper, TbAlertTriangle } from "react-icons/tb";
+import { TbBuildingSkyscraper, TbAlertTriangle, TbDeviceFloppy, TbLoader2 } from "react-icons/tb";
 import { useState } from 'react';
 import type { CustomerProfileForm } from '../types';
 import {
@@ -13,17 +13,23 @@ import SectionHeader from './SectionHeader';
 
 interface CompanyCustomerFormProps {
     form: CustomerProfileForm;
+    errors?: Partial<Record<keyof CustomerProfileForm, string>>;
     onFieldChange: <K extends keyof CustomerProfileForm>(field: K, value: CustomerProfileForm[K]) => void;
     onNameChange: (value: string) => void;
     onCustomerSelect: (item: Record<string, unknown>) => void;
+    onSave: () => boolean | void | Promise<boolean | void>;
+    saving?: boolean;
     disabled?: boolean;
 }
 
 const CompanyCustomerForm = ({
     form,
+    errors,
     onFieldChange,
     onNameChange,
     onCustomerSelect,
+    onSave,
+    saving = false,
     disabled,
 }: CompanyCustomerFormProps) => {
     const [selectedGradeItem, setSelectedGradeItem] = useState<Record<string, unknown> | null>(null);
@@ -54,14 +60,21 @@ const CompanyCustomerForm = ({
                 ]}
                 data={CUSTOMER_LOOKUP_DATA}
                 title="ค้นหารหัสลูกค้า"
+                error={errors?.customerCode}
             />
 
             {/* เลขประจำตัวผู้เสียภาษี */}
             <FormInput
                 label="เลขประจำตัวผู้เสียภาษี"
-                value={form.taxId}
-                onChange={(value) => onFieldChange('taxId', String(value))}
+                value={form.taxId ?? ''}
+                onChange={(value) => {
+                    const text = String(value);
+                    onFieldChange('taxId', text === '' ? null : Number(text));
+                }}
                 placeholder="ระบุเลขประจำตัวผู้เสียภาษี"
+                allowDigitsOnly
+                maxLength={13}
+                error={errors?.taxId}
             />
 
             {/* กลุ่มลูกค้า */}
@@ -79,6 +92,7 @@ const CompanyCustomerForm = ({
                 ]}
                 data={CUSTOMER_GROUP_LOOKUP_DATA}
                 title="ค้นหากลุ่มลูกค้า"
+                error={errors?.customerGroup}
             />
 
             {/* เกรดลูกค้า */}
@@ -100,6 +114,7 @@ const CompanyCustomerForm = ({
                     ]}
                     data={CUSTOMER_GRADE_LOOKUP_DATA}
                     title="ค้นหาเกรดลูกค้า"
+                    error={errors?.customerGrade}
                 />
                 {isGradeRestricted && (
                     <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 px-3 py-2 rounded-lg">
@@ -115,6 +130,7 @@ const CompanyCustomerForm = ({
                 value={form.fullName}
                 onChange={(value) => onNameChange(String(value))}
                 placeholder="ระบุชื่อบริษัท / นิติบุคคล"
+                error={errors?.fullName}
             />
 
             {/* ชื่อกรรมการตามหนังสือรับรอง */}
@@ -123,6 +139,7 @@ const CompanyCustomerForm = ({
                 value={form.directorName}
                 onChange={(value) => onFieldChange('directorName', String(value))}
                 placeholder="ระบุชื่อกรรมการตามหนังสือรับรอง"
+                error={errors?.directorName}
             />
 
             {/* ที่อยู่ */}
@@ -152,6 +169,9 @@ const CompanyCustomerForm = ({
                 value={form.mobilePhone}
                 onChange={(value) => onFieldChange('mobilePhone', String(value))}
                 placeholder="0X-XXX-XXXX"
+                allowDigitsOnly
+                maxLength={10}
+                error={errors?.mobilePhone}
             />
 
             {/* e-mail */}
@@ -161,6 +181,7 @@ const CompanyCustomerForm = ({
                 value={form.email}
                 onChange={(value) => onFieldChange('email', String(value))}
                 placeholder="ระบุ e-mail"
+                error={errors?.email}
             />
 
             {/* ประเภทบริษัท */}
@@ -179,6 +200,7 @@ const CompanyCustomerForm = ({
                 data={COMPANY_TYPE_LOOKUP_DATA}
                 title="ค้นหาประเภทบริษัท"
                 selectOnRowClick
+                error={errors?.companyType}
             />
 
             {/* ประเภทองค์กร */}
@@ -219,8 +241,21 @@ const CompanyCustomerForm = ({
                     onChange={(value) => onFieldChange('branchCode', String(value))}
                     placeholder="ระบุรหัสสาขา (เช่น 00001, 00002)"
                     type="text"
+                    error={errors?.branchCode}
                 />
             )}
+
+            <div className="md:col-span-2 lg:col-span-3 flex justify-center pt-2">
+                <button
+                    type="button"
+                    onClick={onSave}
+                    disabled={saving || disabled}
+                    className="inline-flex items-center gap-2 rounded-xl bg-orange-500 px-5 py-3 text-sm font-semibold text-white shadow-lg shadow-orange-200/60 transition-colors hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-orange-300"
+                >
+                    {saving ? <TbLoader2 className="animate-spin" size={18} /> : <TbDeviceFloppy size={18} />}
+                    <span>{saving ? 'กำลังบันทึกข้อมูล' : 'บันทึกข้อมูล'}</span>
+                </button>
+            </div>
         </div>
     </section>
     );

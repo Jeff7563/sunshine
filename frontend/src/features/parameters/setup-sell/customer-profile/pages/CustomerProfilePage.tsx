@@ -48,11 +48,13 @@ const CustomerProfilePage = () => {
     personForm,
     personLoading,
     personSaving,
+    personValidationErrors,
     personSearch,
     setPersonField,
     handlePersonBirthdayChange,
     handlePersonNameChange,
     handlePersonCustomerSelect,
+    handlePersonSave,
     handlePersonSearch,
     handlePersonSearchReset,
     setPersonSearchField,
@@ -61,10 +63,12 @@ const CustomerProfilePage = () => {
     companyForm,
     companyLoading,
     companySaving,
+    companyValidationErrors,
     companySearch,
     setCompanyField,
     handleCompanyNameChange,
     handleCompanyCustomerSelect,
+    handleCompanySave,
     handleCompanySearch,
     handleCompanySearchReset,
     setCompanySearchField,
@@ -154,10 +158,13 @@ const CustomerProfilePage = () => {
               <div className="space-y-4">
                 <PersonCustomerForm
                   form={personForm}
+                  errors={personValidationErrors}
                   onFieldChange={setPersonField}
                   onBirthdayChange={handlePersonBirthdayChange}
                   onNameChange={handlePersonNameChange}
                   onCustomerSelect={handlePersonCustomerSelect}
+                  onSave={handlePersonSave}
+                  saving={personSaving}
                   disabled={isPersonBusy}
                 />
                 <CreditHistoryTable />
@@ -184,9 +191,12 @@ const CustomerProfilePage = () => {
               <div className="space-y-4">
                 <CompanyCustomerForm
                   form={companyForm}
+                  errors={companyValidationErrors}
                   onFieldChange={setCompanyField}
                   onNameChange={handleCompanyNameChange}
                   onCustomerSelect={handleCompanyCustomerSelect}
+                  onSave={handleCompanySave}
+                  saving={companySaving}
                   disabled={isCompanyBusy}
                 />
                 <CreditHistoryTable />
