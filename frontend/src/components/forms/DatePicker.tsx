@@ -69,7 +69,7 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
           left: rect.left,
           zIndex: 99999,
         });
-      };
+      };  
       
       updatePosition();
       
@@ -168,7 +168,7 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
         onClick={() => {
           if (!disabled) setIsOpen(!isOpen);
         }}
-        className={`flex items-center gap-3 h-11 w-full bg-white border ${
+        className={`flex items-center gap-3 h-[42px] w-full bg-white border ${
           isOpen ? 'border-orange-500 ring-2 ring-orange-100' : 'border-gray-200'
         } ${disabled ? 'bg-gray-50 opacity-70 cursor-not-allowed' : 'cursor-pointer'} rounded-xl px-4 shadow-sm transition-all select-none`}
       >

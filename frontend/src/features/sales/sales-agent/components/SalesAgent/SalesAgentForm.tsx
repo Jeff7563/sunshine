@@ -4,6 +4,7 @@ import { CustomerTab } from './tabs/CustomerTab';
 import { PaymentTab } from './tabs/PaymentTab';
 import { NotesTab } from './tabs/NotesTab';
 import { AgentLookupModals } from './AgentLookupModals';
+import CustomerAddressModal from './CustomerAddressModal';
 import { StickyFormHeader } from '@/components/layout';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import ActionSpeedDial from '@/components/navigation/ActionSpeedDial';
@@ -82,6 +83,12 @@ export const SalesAgentForm = ({
       <AgentLookupModals
         modalStates={modalStates} setModalOpen={setModalOpen} setField={setField}
         {...lookups}
+      />
+      <CustomerAddressModal
+        open={modalStates.customerAddressModalOpen}
+        onClose={() => setModalOpen('customerAddressModalOpen', false)}
+        formData={formData}
+        setField={setField}
       />
     </div>
   );
