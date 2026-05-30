@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { TbCamera } from "react-icons/tb";
 import SectionHeader from "./SectionHeader";
 import { ThaiIDCard } from "../../../../../components/data-display/ThaiIDCard";
@@ -18,7 +17,7 @@ type CustomerProfileSidebarProps = {
   onOpenAddressCreate: (key?: CustomerAddressOrderKey) => void;
   // Optional: Pass ID card data from parent if available
   idCardData?: {
-    idNumber: string;
+    idNumber: string | number | null;
     firstNameEN: string;
     lastNameEN: string;
     birthDateEN: string;
@@ -37,7 +36,7 @@ const CustomerProfileSidebar = ({
   // State สำหรับเก็บข้อมูลบัตรประจำตัวประชาชน
   // สามารถดึงมาจาก props, API, หรือ form input ได้
   const userData = {
-    idNumber: idCardData?.idNumber || "",
+    idNumber: idCardData?.idNumber ?? "",
     firstNameEN: idCardData?.firstNameEN || "",
     lastNameEN: idCardData?.lastNameEN || "",
     birthDateEN: idCardData?.birthDateEN || "",

@@ -1,7 +1,16 @@
 ﻿import { useCallback, useState } from "react";
 import { Alert } from "../../../../../utils/sweetalert";
+import {
+  customerProfileAddressSchema,
+  customerProfileCrmSchema,
+  customerProfileCompanySchema,
+  customerProfilePersonSchema,
+  validateForm,
+} from "../../../../../utils/validation";
 import { customerProfileApi } from "../services/customerProfileApi";
 import type {
+  CustomerAddress,
+  CustomerAddressOrderKey,
   CompanySearchFields,
   CustomerEntityTab,
   CustomerProfileForm,
@@ -13,8 +22,92 @@ import { CUSTOMER_LOOKUP_DATA } from "../mocks/lookupData";
 import { mapCustomerLookupToForm } from "../utils/customerLookupMapper";
 import { calculateAgeFromBirthday } from "../utils/customerProfileUtils";
 
+type CustomerFormErrorMap = Partial<Record<keyof CustomerProfileForm, string>>;
+
+type AddressValidationContext = {
+  currentAddress: CustomerAddress;
+  selectedOrderKey: CustomerAddressOrderKey | null;
+};
+
+const getPersonValidationPayload = (form: CustomerProfileForm) => ({
+  customerCode: form.customerCode,
+  namePrefix: form.namePrefix,
+  cardNumber: form.cardNumber === null ? "" : String(form.cardNumber),
+  firstName: form.firstName,
+  lastName: form.lastName,
+  customerGroup: form.customerGroup,
+  customerGrade: form.customerGrade,
+  birthday: form.birthday,
+  age: form.age,
+  religion: form.religion,
+  cardIssuedDate: form.cardIssuedDate,
+  cardExpiryDate: form.cardExpiryDate,
+  idCardAddress: form.idCardAddress,
+});
+
+const getCompanyValidationPayload = (form: CustomerProfileForm) => ({
+  customerCode: form.customerCode,
+  taxId: form.taxId === null ? "" : String(form.taxId),
+  fullName: form.fullName,
+  directorName: form.directorName,
+  customerGroup: form.customerGroup,
+  customerGrade: form.customerGrade,
+  idCardAddress: form.idCardAddress,
+  contactPerson: form.contactPerson,
+  mobilePhone: form.mobilePhone,
+  email: form.email,
+  companyType: form.companyType,
+  organizationType: form.organizationType,
+  branchCode: form.branchCode,
+});
+
+const getCrmValidationPayload = (form: CustomerProfileForm) => ({
+  gender: form.gender,
+  educationLevel: form.educationLevel,
+  email1: form.email1,
+  residenceType: form.residenceType,
+  workplaceName: form.workplaceName,
+  jobTitle: form.jobTitle,
+  maritalStatus: form.maritalStatus,
+  childrenCount: form.childrenCount,
+  driverLicenseNo: form.driverLicenseNo,
+  familyIncome: form.familyIncome,
+  spouseFirstName: form.spouseFirstName,
+  spouseLastName: form.spouseLastName,
+  spouseIdCard: form.spouseIdCard,
+  intendedBrand: form.intendedBrand,
+  intendedModel: form.intendedModel,
+  intendedVariant: form.intendedVariant,
+  intendedExteriorColor: form.intendedExteriorColor,
+  intendedInteriorColor: form.intendedInteriorColor,
+  intendedRoofColor: form.intendedRoofColor,
+  bookingDate: form.bookingDate,
+  purchaseDate: form.purchaseDate,
+  accessories: form.accessories,
+  crmRemark: form.crmRemark,
+});
+
+const getAddressValidationPayload = ({
+  currentAddress,
+  selectedOrderKey,
+}: AddressValidationContext) => ({
+  addressType: selectedOrderKey ?? "",
+  houseNo: currentAddress.houseNo,
+  soi: currentAddress.soi,
+  road: currentAddress.road,
+  village: currentAddress.village,
+  tambonName: currentAddress.tambonName,
+  amphurName: currentAddress.amphurName,
+  provinceName: currentAddress.provinceName,
+  zipCode: currentAddress.zipCode,
+  phone: currentAddress.phone,
+  remarks: currentAddress.remarks,
+  lat: currentAddress.lat,
+  lng: currentAddress.lng,
+});
+
 const INITIAL_PERSON_SEARCH: PersonSearchFields = {
-  cardNumber: "",
+  cardNumber: "" as unknown as number | null,
   firstName: "",
   lastName: "",
   customerGroup: "",
@@ -22,7 +115,7 @@ const INITIAL_PERSON_SEARCH: PersonSearchFields = {
 };
 
 const INITIAL_COMPANY_SEARCH: CompanySearchFields = {
-  taxId: "",
+  taxId: "" as unknown as number | null,
   companyName: "",
   directorName: "",
   customerGroup: "",
@@ -103,14 +196,26 @@ const createSaveHandler = (
   profileId: number | null,
   setSaving: (saving: boolean) => void,
   setError: (error: string | null) => void,
+  setValidationErrors: (errors: CustomerFormErrorMap) => void,
+  getValidationErrors: (form: CustomerProfileForm) => CustomerFormErrorMap,
+  isFormEmpty: (form: CustomerProfileForm) => boolean,
   setForm: (form: CustomerProfileForm) => void,
   setProfileId: (id: number | null) => void,
 ) =>
   useCallback(async () => {
-    if (!form.customerCode.trim()) {
-      await Alert.warning("กรุณาเลือกรหัสลูกค้าก่อนบันทึกข้อมูล");
+    const validationErrors = getValidationErrors(form);
+    if (Object.keys(validationErrors).length > 0) {
+      setValidationErrors(validationErrors);
+      if (isFormEmpty(form)) {
+        await Alert.warning("กรุณากรอกข้อมูล");
+      } else {
+        const firstError = Object.values(validationErrors)[0] ?? "ข้อมูลไม่ถูกต้อง";
+        await Alert.warning(firstError);
+      }
       return false;
     }
+
+    setValidationErrors({});
     setSaving(true);
     setError(null);
     try {
@@ -135,11 +240,24 @@ const createSaveHandler = (
     } finally {
       setSaving(false);
     }
-  }, [form, profileId, setSaving, setError, setForm, setProfileId]);
+  }, [
+    form,
+    profileId,
+    setSaving,
+    setError,
+    setValidationErrors,
+    getValidationErrors,
+    isFormEmpty,
+    setForm,
+    setProfileId,
+  ]);
 
 export const useCustomerProfilePage = () => {
   const [activeTab, setActiveTab] = useState<CustomerProfileTab>("history");
   const [entityTab, setEntityTab] = useState<CustomerEntityTab>("person");
+
+  // Track completed steps for stepper
+  const [completedSteps, setCompletedSteps] = useState<Set<CustomerProfileTab>>(new Set());
 
   // CRM tab: independent state
   const [form, setForm] = useState<CustomerProfileForm>(() =>
@@ -160,6 +278,8 @@ export const useCustomerProfilePage = () => {
   const [personLoading, setPersonLoading] = useState(false);
   const [personSaving, setPersonSaving] = useState(false);
   const [personError, setPersonError] = useState<string | null>(null);
+  const [personValidationErrors, setPersonValidationErrors] =
+    useState<CustomerFormErrorMap>({});
 
   // Company tab: independent state
   const [companySearch, setCompanySearch] = useState<CompanySearchFields>(
@@ -172,12 +292,15 @@ export const useCustomerProfilePage = () => {
   const [companyLoading, setCompanyLoading] = useState(false);
   const [companySaving, setCompanySaving] = useState(false);
   const [companyError, setCompanyError] = useState<string | null>(null);
+  const [companyValidationErrors, setCompanyValidationErrors] =
+    useState<CustomerFormErrorMap>({});
 
   // Person tab handlers
   const setPersonField = useCallback(function setPersonField<
     K extends keyof CustomerProfileForm,
   >(field: K, value: CustomerProfileForm[K]) {
     setPersonForm((prev) => ({ ...prev, [field]: value }));
+    setPersonValidationErrors((prev) => ({ ...prev, [field]: undefined }));
   }, []);
 
   const handlePersonBirthdayChange = useCallback((birthday: string) => {
@@ -186,6 +309,7 @@ export const useCustomerProfilePage = () => {
       birthday,
       age: calculateAgeFromBirthday(birthday),
     }));
+    setPersonValidationErrors((prev) => ({ ...prev, birthday: undefined }));
   }, []);
 
   const handlePersonNameChange = useCallback(
@@ -199,6 +323,7 @@ export const useCustomerProfilePage = () => {
           fullName: `${nextFirst} ${nextLast}`.trim(),
         };
       });
+      setPersonValidationErrors((prev) => ({ ...prev, [field]: undefined }));
     },
     [],
   );
@@ -220,6 +345,28 @@ export const useCustomerProfilePage = () => {
     personProfileId,
     setPersonSaving,
     setPersonError,
+    setPersonValidationErrors,
+    (nextForm) =>
+      validateForm(
+        customerProfilePersonSchema,
+        getPersonValidationPayload(nextForm),
+      ) as CustomerFormErrorMap,
+    (nextForm) =>
+      [
+        nextForm.customerCode,
+        nextForm.namePrefix,
+        nextForm.cardNumber === null ? "" : String(nextForm.cardNumber),
+        nextForm.firstName,
+        nextForm.lastName,
+        nextForm.customerGroup,
+        nextForm.customerGrade,
+        nextForm.birthday,
+        nextForm.age,
+        nextForm.religion,
+        nextForm.cardIssuedDate,
+        nextForm.cardExpiryDate,
+        nextForm.idCardAddress,
+      ].every((value) => String(value ?? "").trim() === ""),
     setPersonForm,
     setPersonProfileId,
   );
@@ -234,8 +381,8 @@ export const useCustomerProfilePage = () => {
 
         const matchCardNumber =
           !personSearch.cardNumber ||
-          String(customer.card_number).includes(personSearch.cardNumber) ||
-          String(customer.customer_code).includes(personSearch.cardNumber);
+          String(customer.card_number).includes(String(personSearch.cardNumber)) || 
+          String(customer.customer_code).includes(String(personSearch.cardNumber));
 
         const matchFirstName =
           !personSearch.firstName ||
@@ -304,6 +451,29 @@ export const useCustomerProfilePage = () => {
     K extends keyof CustomerProfileForm,
   >(field: K, value: CustomerProfileForm[K]) {
     setCompanyForm((prev) => ({ ...prev, [field]: value }));
+    setCompanyValidationErrors((prev) => ({ ...prev, [field]: undefined }));
+  }, []);
+
+  const handleCompanyNameChange = useCallback((fullName: string) => {
+    // Split fullName into firstName/lastName for ThaiID card display
+    const parts = fullName.trim().split(' ');
+    let firstName = '';
+    let lastName = '';
+    if (parts.length > 0) {
+      if (parts.length === 1) {
+        firstName = parts[0]!;
+      } else {
+        firstName = parts.slice(0, -1).join(' ');
+        lastName = parts[parts.length - 1]!;
+      }
+    }
+    setCompanyForm((prev) => ({
+      ...prev,
+      fullName,
+      firstName,
+      lastName,
+    }));
+    setCompanyValidationErrors((prev) => ({ ...prev, fullName: undefined }));
   }, []);
 
   const loadCompanyByCustomerCode = createLoadByCustomerCodeHandler(
@@ -323,6 +493,25 @@ export const useCustomerProfilePage = () => {
     companyProfileId,
     setCompanySaving,
     setCompanyError,
+    setCompanyValidationErrors,
+    (nextForm) =>
+      validateForm(
+        customerProfileCompanySchema,
+        getCompanyValidationPayload(nextForm),
+      ) as CustomerFormErrorMap,
+    (nextForm) =>
+      [
+        nextForm.customerCode,
+        nextForm.taxId === null ? "" : String(nextForm.taxId),
+        nextForm.fullName,
+        nextForm.directorName,
+        nextForm.customerGroup,
+        nextForm.customerGrade,
+        nextForm.idCardAddress,
+        nextForm.contactPerson,
+        nextForm.mobilePhone,
+        nextForm.companyType,
+      ].every((value) => String(value ?? "").trim() === ""),
     setCompanyForm,
     setCompanyProfileId,
   );
@@ -337,8 +526,8 @@ export const useCustomerProfilePage = () => {
 
         const matchTaxId =
           !companySearch.taxId ||
-          String(customer.tax_id).includes(companySearch.taxId) ||
-          String(customer.customer_code).includes(companySearch.taxId);
+          String(customer.tax_id).includes(String(companySearch.taxId)) ||
+          String(customer.customer_code).includes(String(companySearch.taxId))  ;
 
         const matchCompanyName =
           !companySearch.companyName ||
@@ -409,20 +598,129 @@ export const useCustomerProfilePage = () => {
     setForm((prev) => ({ ...prev, [field]: value }));
   }, []);
 
-  const handleSave = useCallback(async () => {
-    if (!form.customerCode.trim()) {
-      await Alert.warning("กรุณาเลือกรหัสลูกค้าก่อนบันทึกข้อมูล");
+  // Validation functions for each tab
+  const validateCustomerProfileTab = useCallback((): boolean => {
+    const currentForm = entityTab === "person" ? personForm : companyForm;
+    const validationErrors =
+      entityTab === "person"
+        ? validateForm(
+            customerProfilePersonSchema,
+            getPersonValidationPayload(currentForm),
+          )
+        : validateForm(
+            customerProfileCompanySchema,
+            getCompanyValidationPayload(currentForm),
+          );
+
+    if (Object.keys(validationErrors).length > 0) {
+      if (entityTab === "person") {
+        setPersonValidationErrors(validationErrors as CustomerFormErrorMap);
+      } else {
+        setCompanyValidationErrors(validationErrors as CustomerFormErrorMap);
+      }
+      const firstError = Object.values(validationErrors)[0] ?? "ข้อมูลไม่ถูกต้อง";
+      Alert.warning(firstError);
       return false;
     }
+    return true;
+  }, [
+    entityTab,
+    personForm,
+    companyForm,
+    setPersonValidationErrors,
+    setCompanyValidationErrors,
+  ]);
+
+  const validateAddressTab = useCallback(
+    (context?: AddressValidationContext): boolean => {
+      if (!context) {
+        Alert.warning("ไม่พบข้อมูลที่อยู่สำหรับตรวจสอบ");
+        return false;
+      }
+
+      const validationErrors = validateForm(
+        customerProfileAddressSchema,
+        getAddressValidationPayload(context),
+      );
+
+      if (Object.keys(validationErrors).length > 0) {
+        const firstError =
+          Object.values(validationErrors)[0] ?? "ข้อมูลที่อยู่ไม่ถูกต้อง";
+        Alert.warning(firstError);
+        return false;
+      }
+
+      return true;
+    },
+    [],
+  );
+
+  const validateCrmTab = useCallback((): boolean => {
+    const validationErrors = validateForm(
+      customerProfileCrmSchema,
+      getCrmValidationPayload(form),
+    );
+
+    if (Object.keys(validationErrors).length > 0) {
+      const firstError = Object.values(validationErrors)[0] ?? "ข้อมูล CRM ไม่ถูกต้อง";
+      Alert.warning(firstError);
+      return false;
+    }
+
+    return true;
+  }, [form]);
+
+  const validateAllTabs = useCallback((addressContext?: AddressValidationContext): boolean => {
+    // Validate Customer Profile tab
+    if (!validateCustomerProfileTab()) {
+      setActiveTab("history");
+      return false;
+    }
+
+    // Validate Address tab
+    if (!validateAddressTab(addressContext)) {
+      setActiveTab("address");
+      return false;
+    }
+
+    // Validate CRM tab
+    if (!validateCrmTab()) {
+      setActiveTab("crm");
+      return false;
+    }
+
+    return true;
+  }, [validateCustomerProfileTab, validateAddressTab, validateCrmTab]);
+
+  const handleSave = useCallback(async (addressContext?: AddressValidationContext) => {
+    // Validate all tabs before saving
+    if (!validateAllTabs(addressContext)) {
+      return false;
+    }
+
     setSaving(true);
     setError(null);
     try {
+      // Merge all form data
+      const mergedForm: CustomerProfileForm = {
+        ...form,
+        ...(entityTab === "person" ? personForm : companyForm),
+      };
+
       const saved =
         profileId === null
-          ? await customerProfileApi.create(form)
-          : await customerProfileApi.update(profileId, form);
+          ? await customerProfileApi.create(mergedForm)
+          : await customerProfileApi.update(profileId, mergedForm);
+
+      // Update all forms with saved data
       setForm(mapProfileItemToForm(saved));
+      setPersonForm(mapProfileItemToForm(saved));
+      setCompanyForm(mapProfileItemToForm(saved));
       setProfileId(saved.id);
+
+      // Mark all steps as completed
+      setCompletedSteps(new Set(["history", "address", "crm"]));
+
       await Alert.success(
         profileId === null
           ? "บันทึกข้อมูลลูกค้าเรียบร้อย"
@@ -438,13 +736,51 @@ export const useCustomerProfilePage = () => {
     } finally {
       setSaving(false);
     }
-  }, [form, profileId]);
+  }, [
+    form,
+    personForm,
+    companyForm,
+    entityTab,
+    profileId,
+    validateAllTabs,
+  ]);
+
+  // Mark step as completed when tab changes
+  const handleTabChange = useCallback(
+    (tab: CustomerProfileTab, addressContext?: AddressValidationContext) => {
+      // Mark current tab as completed if moving to a later tab
+      const tabOrder: CustomerProfileTab[] = ["history", "address", "crm"];
+      const currentIndex = tabOrder.indexOf(activeTab);
+      const newIndex = tabOrder.indexOf(tab);
+
+      if (newIndex > currentIndex) {
+        // Validate before allowing navigation to next tab
+        if (activeTab === "history") {
+          if (!validateCustomerProfileTab()) {
+            // Validation failed, don't navigate
+            return;
+          }
+          setCompletedSteps((prev) => new Set(prev).add(activeTab));
+        } else if (activeTab === "address") {
+          if (!validateAddressTab(addressContext)) {
+            // Validation failed, don't navigate
+            return;
+          }
+          setCompletedSteps((prev) => new Set(prev).add(activeTab));
+        }
+      }
+
+      setActiveTab(tab);
+    },
+    [activeTab, validateCustomerProfileTab, validateAddressTab],
+  );
 
   return {
     activeTab,
     entityTab,
-    setActiveTab,
+    handleTabChange,
     setEntityTab,
+    completedSteps,
 
     // CRM tab
     form,
@@ -456,13 +792,13 @@ export const useCustomerProfilePage = () => {
     personLoading,
     personSaving,
     personError,
+    personValidationErrors,
     personProfileId,
     personSearch,
     setPersonField,
     handlePersonBirthdayChange,
     handlePersonNameChange,
     handlePersonCustomerSelect,
-    handlePersonSave,
     handlePersonSearch,
     handlePersonSearchReset,
     setPersonSearchField,
@@ -471,13 +807,20 @@ export const useCustomerProfilePage = () => {
     companyLoading,
     companySaving,
     companyError,
+    companyValidationErrors,
     companyProfileId,
     companySearch,
     setCompanyField,
+    handleCompanyNameChange,
     handleCompanyCustomerSelect,
-    handleCompanySave,
     handleCompanySearch,
     handleCompanySearchReset,
     setCompanySearchField,
+
+    // Validation functions
+    validateCustomerProfileTab,
+    validateAddressTab,
+    validateCrmTab,
+    validateAllTabs,
   };
 };

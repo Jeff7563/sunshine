@@ -3,7 +3,7 @@ import CustomerAddressTab from "../components/CustomerAddressTab";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import CustomerProfileCrmTab from "../components/CustomerProfileCrmTab";
 import CustomerProfileSidebar from "../components/CustomerProfileSidebar";
-import CustomerProfileTabs from "../components/CustomerProfileTabs";
+import CustomerProfileStepper from "../components/CustomerProfileStepper";
 
 import {
   PersonSearchBar,
@@ -13,16 +13,8 @@ import PersonCustomerForm from "../components/PersonCustomerForm";
 import CompanyCustomerForm from "../components/CompanyCustomerForm";
 import CreditHistoryTable from "../components/CreditHistoryTable";
 import { ModalFrame } from "../../../../../components/ui/Modal";
-import type { CustomerProfileTab } from "../types";
 import { useCustomerAddressForm } from "../hooks/useCustomerAddressForm";
 import { useCustomerProfilePage } from "../hooks/useCustomerProfilePage";
-
-const CUSTOMER_PROFILE_TABS: Array<{ id: CustomerProfileTab; label: string }> =
-  [
-    { id: "history", label: "ประวัติลูกค้า" },
-    { id: "address", label: "ที่อยู่ลูกค้า" },
-    { id: "crm", label: "ข้อมูลทั่วไป (CRM)" },
-  ];
 
 // Entity tabs inlined to avoid a separate component file
 const ENTITY_TABS = [
@@ -30,13 +22,21 @@ const ENTITY_TABS = [
   { id: "company", label: "นิติบุคคล" },
 ];
 
+const buildAddressValidationContext = (
+  addressForm: ReturnType<typeof useCustomerAddressForm>,
+) => ({
+  currentAddress: addressForm.current,
+  selectedOrderKey: addressForm.selectedOrderKey,
+});
+
 const CustomerProfilePage = () => {
   const addressForm = useCustomerAddressForm();
   const {
     activeTab,
     entityTab,
-    setActiveTab,
+    handleTabChange,
     setEntityTab,
+    completedSteps,
 
     // CRM tab
     form,
@@ -48,6 +48,7 @@ const CustomerProfilePage = () => {
     personForm,
     personLoading,
     personSaving,
+    personValidationErrors,
     personSearch,
     setPersonField,
     handlePersonBirthdayChange,
@@ -61,8 +62,10 @@ const CustomerProfilePage = () => {
     companyForm,
     companyLoading,
     companySaving,
+    companyValidationErrors,
     companySearch,
     setCompanyField,
+    handleCompanyNameChange,
     handleCompanyCustomerSelect,
     handleCompanySearch,
     handleCompanySearchReset,
@@ -73,9 +76,9 @@ const CustomerProfilePage = () => {
   const isCompanyBusy = companyLoading || companySaving;
 
   const currentForm = entityTab === "person" ? personForm : companyForm;
-  
+
   const idCardData = {
-    idNumber: currentForm.cardNumber,
+    idNumber: entityTab === "company" ? currentForm.taxId : currentForm.cardNumber,
     firstNameEN: currentForm.firstName,
     lastNameEN: currentForm.lastName,
     birthDateEN: currentForm.birthday,
@@ -88,14 +91,21 @@ const CustomerProfilePage = () => {
 
   const renderContent = () => {
     if (activeTab === "address") {
-      return <CustomerAddressTab addressForm={addressForm} />;
+      return (
+        <CustomerAddressTab
+          addressForm={addressForm}
+          onNext={() =>
+            handleTabChange("crm", buildAddressValidationContext(addressForm))
+          }
+        />
+      );
     }
     if (activeTab === "crm") {
       return (
         <CustomerProfileCrmTab
           form={form}
           onFieldChange={setField}
-          onSave={handleSave}
+          onSave={() => handleSave(buildAddressValidationContext(addressForm))}
           saving={saving}
         />
       );
@@ -153,10 +163,12 @@ const CustomerProfilePage = () => {
               <div className="space-y-4">
                 <PersonCustomerForm
                   form={personForm}
+                  errors={personValidationErrors}
                   onFieldChange={setPersonField}
                   onBirthdayChange={handlePersonBirthdayChange}
                   onNameChange={handlePersonNameChange}
                   onCustomerSelect={handlePersonCustomerSelect}
+                  onNext={() => handleTabChange("address")}
                   disabled={isPersonBusy}
                 />
                 <CreditHistoryTable />
@@ -171,24 +183,28 @@ const CustomerProfilePage = () => {
               onSearch={handleCompanySearch}
               onReset={handleCompanySearchReset}
             />
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_340px]">
-              <div className="space-y-4">
-                <CompanyCustomerForm
-                  form={companyForm}
-                  onFieldChange={setCompanyField}
-                  onCustomerSelect={handleCompanyCustomerSelect}
-                  disabled={isCompanyBusy}
-                />
-                <CreditHistoryTable />
-              </div>
-              <CustomerProfileSidebar
+
+            <CustomerProfileSidebar
                 addresses={addressForm.addresses}
                 addressOrder={addressForm.addressOrder}
                 onAddressOrderChange={addressForm.handleAddressOrderChange}
                 onOpenAddressCreate={addressForm.openCreateModal}
                 idCardData={idCardData}
               />
-            </div>
+            {/* <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_340px]"> */}
+              <div className="space-y-4">
+                <CompanyCustomerForm
+                  form={companyForm}
+                  errors={companyValidationErrors}
+                  onFieldChange={setCompanyField}
+                  onNameChange={handleCompanyNameChange}
+                  onCustomerSelect={handleCompanyCustomerSelect}
+                  onNext={() => handleTabChange("address")}
+                  disabled={isCompanyBusy}
+                />
+                <CreditHistoryTable />
+              </div>
+            {/* </div> */}
           </div>
         )}
       </div>
@@ -203,10 +219,17 @@ const CustomerProfilePage = () => {
           subtitle="ค้นหาและจัดการข้อมูลลูกค้า"
           icon={TbUsers}
         />
-        <CustomerProfileTabs
+        <CustomerProfileStepper
           activeTab={activeTab}
-          tabs={CUSTOMER_PROFILE_TABS}
-          onChange={setActiveTab}
+          onStepClick={(step) => {
+            if (step.id !== "save") {
+              handleTabChange(
+                step.id as any,
+                buildAddressValidationContext(addressForm),
+              );
+            }
+          }}
+          completedSteps={completedSteps}
         />
 
         {renderContent()}

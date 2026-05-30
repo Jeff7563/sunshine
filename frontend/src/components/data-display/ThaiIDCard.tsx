@@ -1,7 +1,8 @@
 import React from 'react';
+import thaiIdLogo from '../../assets/logo/ThaiID_logo.png';
 
 export interface ThaiIDCardProps {
-  idNumber: string;
+  idNumber: string | number | null;
   firstNameEN: string;
   lastNameEN: string;
   birthDateEN: string;
@@ -27,13 +28,14 @@ export const ThaiIDCard: React.FC<ThaiIDCardProps> = ({
 }) => {
   
   // ฟังก์ชันสเปซซิ่งเลขบัตรประชาชนให้ตรงกับ Format บนบัตร (0 0000 00000 00 0)
-  const formatID = (num: string): string => {
-    const cleaned = num.replace(/\D/g, '');
+  const formatID = (num: string | number | null | undefined): string => {
+    const raw = num == null ? '' : String(num);
+    const cleaned = raw.replace(/\D/g, '');
     const match = cleaned.match(/^(\d{1})(\d{4})(\d{5})(\d{2})(\d{1})$/);
     if (match) {
       return `${match[1]} ${match[2]} ${match[3]} ${match[4]} ${match[5]}`;
     }
-    return num;
+    return raw;
   };
 
   const formatDateThaiBE = (dateStr: string): string => {
@@ -41,9 +43,12 @@ export const ThaiIDCard: React.FC<ThaiIDCardProps> = ({
     // รองรับรูปแบบ YYYY-MM-DD
     const parts = dateStr.split('-');
     if (parts.length === 3) {
-      const year = parseInt(parts[0], 10);
-      const monthIdx = parseInt(parts[1], 10) - 1;
-      const day = parseInt(parts[2], 10);
+      const [yearPart, monthPart, dayPart] = parts;
+      if (!yearPart || !monthPart || !dayPart) return dateStr;
+
+      const year = parseInt(yearPart, 10);
+      const monthIdx = parseInt(monthPart, 10) - 1;
+      const day = parseInt(dayPart, 10);
       const monthsTH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
       if (monthIdx >= 0 && monthIdx < 12 && !isNaN(year)) {
         // วัน เดือน ปี แบบไทย (e.g. 21 ม.ค. 2549)
@@ -71,8 +76,8 @@ export const ThaiIDCard: React.FC<ThaiIDCardProps> = ({
       <div className="flex items-center justify-between relative z-10 pl-1">
         <div className="flex items-center space-x-5">
           {/* ตราครุฑพรีเมียมในวงกลม */}
-          <div className="w-21 h-21 bg-white/40 rounded-full p-0.5 border border-purple-400/30 flex items-center justify-center backdrop-blur-xs">
-            <div>ตราครุฑ</div>
+          <div className=" w-100 h-100 bg-white/100 rounded-full p-0.5 border border-purple-400/30flex items-center justify-center backdrop-blur-xs">
+            <img src={thaiIdLogo} alt="Thai ID Card Logo" className="w-16 h-16 object-contain" />
           </div>
 
           <div className="space-y-1">

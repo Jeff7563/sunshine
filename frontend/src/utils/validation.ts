@@ -4,13 +4,33 @@ import { z } from "zod";
 const THAI_CHAR_REGEX = /[ก-ฺเ-๏]/;
 const DIGITS_ONLY_REGEX = /^\d+$/;
 
+const requiredText = (message: string) => z.string().trim().min(1, message);
+
+const requiredDigitText = (
+  requiredMessage: string,
+  invalidMessage: string,
+  maxLengthMessage?: string,
+  maxLength?: number,
+) => {
+  let schema = requiredText(requiredMessage).regex(
+    DIGITS_ONLY_REGEX,
+    invalidMessage,
+  );
+
+  if (typeof maxLength === "number" && maxLengthMessage) {
+    schema = schema.max(maxLength, maxLengthMessage);
+  }
+
+  return schema;
+};
+
 // 1. กฎสำหรับ เบอร์โทรศัพท์ (บังคับกรอก)
-const requiredPhoneNumber = z
+export const requiredPhoneNumber = z
   .string()
   .min(1, "กรุณาระบุเบอร์โทรศัพท์")
   .max(10, "เบอร์โทรศัพท์ต้องไม่เกิน 10 หลัก")
   .regex(DIGITS_ONLY_REGEX, "กรอกได้แค่ตัวเลขเท่านั้น")
-  .startsWith("0", "เบอร์โทรศัพท์ต้องเริ่มต้นด้วยเลข 0"); // ✨ แก้ไขตรงนี้ให้ถูกต้องตามมาตรฐาน Zod
+  .startsWith("0", "เบอร์โทรศัพท์ต้องเริ่มต้นด้วยเลข 0"); // แก้ไขตรงนี้ให้ถูกต้องตามมาตรฐาน Zod
 
 // 2. กฎสำหรับ เบอร์โทรศัพท์ (ไม่บังคับกรอก - รองรับทั้งค่าว่าง สตริงว่าง และ undefined)
 const optionalPhoneNumber = z
@@ -146,6 +166,137 @@ export const vendorCompanySchema = z.object({
 });
 export type VendorCompanyFormData = z.infer<typeof vendorCompanySchema>;
 
+// 7. Customer Profile (Person) Form Schema
+export const customerProfilePersonSchema = z.object({
+  customerCode: z.string().min(1, "กรุณาเลือกรหัสลูกค้า"),
+  namePrefix: z.string().min(1, "กรุณาเลือกคำนำหน้า"),
+  cardNumber: z
+    .string()
+    .min(1, "กรุณาระบุเลขที่บัตร")
+    .max(13, "เลขที่บัตรต้องไม่เกิน 13 หลัก")
+    .regex(DIGITS_ONLY_REGEX, "กรอกได้แค่ตัวเลขเท่านั้น"),
+  firstName: z.string().min(1, "กรุณาระบุชื่อ"),
+  lastName: z.string().min(1, "กรุณาระบุนามสกุล"),
+  customerGroup: z.string().min(1, "กรุณาเลือกกลุ่มลูกค้า"),
+  customerGrade: z.string().min(1, "กรุณาเลือกเกรดลูกค้า"),
+  birthday: z.string().min(1, "กรุณาระบุวันเดือนปีเกิด"),
+  age: z.string().min(1, "กรุณาระบุอายุ"),
+  religion: z.string().min(1, "กรุณาระบุศาสนา"),
+  cardIssuedDate: z.string().min(1, "กรุณาระบุวันที่ออกบัตร"),
+  cardExpiryDate: z.string().min(1, "กรุณาระบุวันหมดอายุบัตร"),
+  idCardAddress: z.string().min(1, "กรุณาระบุที่อยู่ตามบัตร"),
+});
+export type CustomerProfilePersonFormData = z.infer<typeof customerProfilePersonSchema>;
+
+// 8. Customer Profile (Company) Form Schema
+export const customerProfileCompanySchema = z
+  .object({
+    customerCode: z.string().min(1, "กรุณาเลือกรหัสลูกค้า"),
+    taxId: requiredDigitText(
+      "กรุณาระบุเลขประจำตัวผู้เสียภาษี",
+      "กรอกได้แค่ตัวเลขเท่านั้น",
+      "เลขประจำตัวผู้เสียภาษีต้องไม่เกิน 13 หลัก",
+      13,
+    ),
+    fullName: z.string().min(1, "กรุณาระบุชื่อบริษัท / นิติบุคคล"),
+    directorName: z.string().min(1, "กรุณาระบุชื่อกรรมการตามหนังสือรับรอง"),
+    customerGroup: z.string().min(1, "กรุณาเลือกกลุ่มลูกค้า"),
+    customerGrade: z.string().min(1, "กรุณาเลือกเกรดลูกค้า"),
+    idCardAddress: z.string().min(1, "กรุณาระบุที่อยู่บริษัท / นิติบุคคล"),
+    contactPerson: z.string().min(1, "กรุณาระบุชื่อผู้ติดต่อ"),
+    mobilePhone: requiredPhoneNumber,
+    email: optionalEmail,
+    companyType: z.string().min(1, "กรุณาเลือกประเภทบริษัท"),
+    organizationType: z.enum(["head-office", "branch"]),
+    branchCode: z.string().optional(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.organizationType === "branch" && !data.branchCode?.trim()) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["branchCode"],
+        message: "กรุณาระบุรหัสสาขา",
+      });
+    }
+  });
+export type CustomerProfileCompanyFormData = z.infer<typeof customerProfileCompanySchema>;
+
+export const customerProfileCrmSchema = z.object({
+  gender: requiredText("กรุณาเลือกเพศ"),
+  educationLevel: requiredText("กรุณาเลือกระดับการศึกษา"),
+  email1: optionalEmail,
+  residenceType: requiredText("กรุณาเลือกลักษณะที่อยู่อาศัย"),
+  workplaceName: requiredText("กรุณาระบุชื่อสถานที่ทำงาน"),
+  jobTitle: requiredText("กรุณาระบุตำแหน่ง"),
+  maritalStatus: requiredText("กรุณาเลือกสถานะภาพสมรส"),
+  childrenCount: requiredText("กรุณาระบุจำนวนบุตร"),
+  driverLicenseNo: requiredText("กรุณาระบุเลขที่ใบขับขี่"),
+  familyIncome: requiredText("กรุณาระบุรายได้/ครอบครัว"),
+  spouseFirstName: requiredText("กรุณาระบุชื่อคู่สมรส"),
+  spouseLastName: requiredText("กรุณาระบุนามสกุลคู่สมรส"),
+  spouseIdCard: requiredDigitText(
+    "กรุณาระบุเลขที่บัตรประชาชนคู่สมรส",
+    "กรอกได้แค่ตัวเลขเท่านั้น",
+    "เลขที่บัตรประชาชนต้องไม่เกิน 13 หลัก",
+    13,
+  ),
+  intendedBrand: requiredText("กรุณาเลือกยี่ห้อรถ"),
+  intendedModel: requiredText("กรุณาเลือกรุ่นรถ"),
+  intendedVariant: requiredText("กรุณาเลือกแบบรถ"),
+  intendedExteriorColor: requiredText("กรุณาเลือกสีภายนอก"),
+  intendedInteriorColor: requiredText("กรุณาเลือกสีภายใน"),
+  intendedRoofColor: requiredText("กรุณาเลือกสีหลังคา"),
+  bookingDate: requiredText("กรุณาระบุวันที่จอง"),
+  purchaseDate: requiredText("กรุณาระบุวันที่ซื้อ"),
+  accessories: z.string().optional(),
+  crmRemark: z.string().optional(),
+});
+export type CustomerProfileCrmFormData = z.infer<typeof customerProfileCrmSchema>;
+
+export const customerProfileAddressSchema = z
+  .object({
+    addressType: requiredText("กรุณาเลือกการใช้งานที่อยู่"),
+    houseNo: requiredText("กรุณาระบุบ้านเลขที่"),
+    soi: z.string().optional(),
+    road: z.string().optional(),
+    village: requiredText("กรุณาระบุหมู่บ้าน / หมู่ที่"),
+    tambonName: requiredText("กรุณาเลือกตำบล"),
+    amphurName: requiredText("กรุณาเลือกอำเภอ"),
+    provinceName: requiredText("กรุณาเลือกจังหวัด"),
+    zipCode: requiredDigitText(
+      "กรุณาระบุรหัสไปรษณีย์",
+      "รหัสไปรษณีย์ต้องเป็นตัวเลขเท่านั้น",
+      "รหัสไปรษณีย์ต้องไม่เกิน 5 หลัก",
+      5,
+    ),
+    phone: requiredPhoneNumber,
+    remarks: z.string().optional(),
+    lat: z.number().nullable(),
+    lng: z.number().nullable(),
+  })
+  .superRefine((data, ctx) => {
+    if (data.addressType === "mailing") {
+      if (data.lat === null) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["lat"],
+          message: "กรุณาระบุ Latitude",
+        });
+      }
+
+      if (data.lng === null) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          path: ["lng"],
+          message: "กรุณาระบุ Longitude",
+        });
+      }
+    }
+  });
+export type CustomerProfileAddressFormData = z.infer<
+  typeof customerProfileAddressSchema
+>;
+
 // ==================== Global Validation Function ====================
 
 /**
@@ -162,7 +313,9 @@ export const validateForm = (
     result.error.issues.forEach((error) => {
       if (error.path.length > 0) {
         const fieldName = error.path[0] as string;
-        errors[fieldName] = error.message;
+        if (!errors[fieldName]) {
+          errors[fieldName] = error.message;
+        }
       }
     });
     return errors;

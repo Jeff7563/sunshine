@@ -186,6 +186,8 @@ const CustomerProfileCrmTab = ({ form, onFieldChange, onSave, saving = false }: 
                         value={form.spouseIdCard}
                         onChange={(value) => onFieldChange('spouseIdCard', String(value))}
                         placeholder="ระบุเลขบัตรประชาชน"
+                        allowDigitsOnly
+                        maxLength={13}
                     />
                 </div>
             </section>
