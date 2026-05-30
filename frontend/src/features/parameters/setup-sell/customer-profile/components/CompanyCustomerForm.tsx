@@ -14,6 +14,7 @@ import SectionHeader from './SectionHeader';
 interface CompanyCustomerFormProps {
     form: CustomerProfileForm;
     onFieldChange: <K extends keyof CustomerProfileForm>(field: K, value: CustomerProfileForm[K]) => void;
+    onNameChange: (value: string) => void;
     onCustomerSelect: (item: Record<string, unknown>) => void;
     disabled?: boolean;
 }
@@ -21,6 +22,7 @@ interface CompanyCustomerFormProps {
 const CompanyCustomerForm = ({
     form,
     onFieldChange,
+    onNameChange,
     onCustomerSelect,
     disabled,
 }: CompanyCustomerFormProps) => {
@@ -111,7 +113,7 @@ const CompanyCustomerForm = ({
             <FormInput
                 label="ชื่อ (บริษัท / นิติบุคคล)"
                 value={form.fullName}
-                onChange={(value) => onFieldChange('fullName', String(value))}
+                onChange={(value) => onNameChange(String(value))}
                 placeholder="ระบุชื่อบริษัท / นิติบุคคล"
             />
 

@@ -1,4 +1,3 @@
-import { useState } from "react";
 import { TbCamera } from "react-icons/tb";
 import SectionHeader from "./SectionHeader";
 import { ThaiIDCard } from "../../../../../components/data-display/ThaiIDCard";

@@ -63,6 +63,7 @@ const CustomerProfilePage = () => {
     companySaving,
     companySearch,
     setCompanyField,
+    handleCompanyNameChange,
     handleCompanyCustomerSelect,
     handleCompanySearch,
     handleCompanySearchReset,
@@ -73,9 +74,9 @@ const CustomerProfilePage = () => {
   const isCompanyBusy = companyLoading || companySaving;
 
   const currentForm = entityTab === "person" ? personForm : companyForm;
-  
+
   const idCardData = {
-    idNumber: currentForm.cardNumber,
+    idNumber: entityTab === "company" ? currentForm.taxId : currentForm.cardNumber,
     firstNameEN: currentForm.firstName,
     lastNameEN: currentForm.lastName,
     birthDateEN: currentForm.birthday,
@@ -177,12 +178,14 @@ const CustomerProfilePage = () => {
                 addressOrder={addressForm.addressOrder}
                 onAddressOrderChange={addressForm.handleAddressOrderChange}
                 onOpenAddressCreate={addressForm.openCreateModal}
+                idCardData={idCardData}
               />
             {/* <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_340px]"> */}
               <div className="space-y-4">
                 <CompanyCustomerForm
                   form={companyForm}
                   onFieldChange={setCompanyField}
+                  onNameChange={handleCompanyNameChange}
                   onCustomerSelect={handleCompanyCustomerSelect}
                   disabled={isCompanyBusy}
                 />

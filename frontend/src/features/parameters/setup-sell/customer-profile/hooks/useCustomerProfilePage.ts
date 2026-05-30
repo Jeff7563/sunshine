@@ -306,6 +306,27 @@ export const useCustomerProfilePage = () => {
     setCompanyForm((prev) => ({ ...prev, [field]: value }));
   }, []);
 
+  const handleCompanyNameChange = useCallback((fullName: string) => {
+    // Split fullName into firstName/lastName for ThaiID card display
+    const parts = fullName.trim().split(' ');
+    let firstName = '';
+    let lastName = '';
+    if (parts.length > 0) {
+      if (parts.length === 1) {
+        firstName = parts[0]!;
+      } else {
+        firstName = parts.slice(0, -1).join(' ');
+        lastName = parts[parts.length - 1]!;
+      }
+    }
+    setCompanyForm((prev) => ({
+      ...prev,
+      fullName,
+      firstName,
+      lastName,
+    }));
+  }, []);
+
   const loadCompanyByCustomerCode = createLoadByCustomerCodeHandler(
     setCompanyLoading,
     setCompanyError,
@@ -474,6 +495,7 @@ export const useCustomerProfilePage = () => {
     companyProfileId,
     companySearch,
     setCompanyField,
+    handleCompanyNameChange,
     handleCompanyCustomerSelect,
     handleCompanySave,
     handleCompanySearch,
