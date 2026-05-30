@@ -1,4 +1,5 @@
 import React from 'react';
+import thaiIdLogo from '../../assets/logo/ThaiID_logo.png';
 
 export interface ThaiIDCardProps {
   idNumber: string | number | null;
@@ -75,8 +76,8 @@ export const ThaiIDCard: React.FC<ThaiIDCardProps> = ({
       <div className="flex items-center justify-between relative z-10 pl-1">
         <div className="flex items-center space-x-5">
           {/* ตราครุฑพรีเมียมในวงกลม */}
-          <div className="w-21 h-21 bg-white/40 rounded-full p-0.5 border border-purple-400/30 flex items-center justify-center backdrop-blur-xs">
-            <div>ตราครุฑ</div>
+          <div className=" w-100 h-100 bg-white/100 rounded-full p-0.5 border border-purple-400/30flex items-center justify-center backdrop-blur-xs">
+            <img src={thaiIdLogo} alt="Thai ID Card Logo" className="w-16 h-16 object-contain" />
           </div>
 
           <div className="space-y-1">
