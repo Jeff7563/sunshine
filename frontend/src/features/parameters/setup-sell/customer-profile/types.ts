@@ -48,7 +48,7 @@ export type CustomerEntityTab = 'person' | 'company';
 export type CompanyType = 'บริษัทจำกัด' | 'ห้างหุ้นส่วน' | 'บริษัทมหาชนจำกัด' | 'หน่วยงานราชการ';
 
 export interface PersonSearchFields {
-    cardNumber: number | null;
+	cardNumber: string;
     firstName: string;
     lastName: string;
     customerGroup: string;
@@ -56,7 +56,7 @@ export interface PersonSearchFields {
 }
 
 export interface CompanySearchFields {
-    taxId: number | null;
+	taxId: string;
     companyName: string;
     directorName: string;
     customerGroup: string;
@@ -98,7 +98,6 @@ export interface CustomerProfileFormFields {
 	cardIssuedDate: string;
 	cardExpiryDate: string;
 	nationality: string;
-	religion: string;
 	occupationCode: string;
 	workplace: string;
 	creditLimit: string;
@@ -116,7 +115,6 @@ export interface CustomerProfileFormFields {
 	redeemableScore: string;
 	earnedScore: string;
 	remarks: string;
-	gender: string;
 	educationLevel: string;
 	email1: string;
 	email2: string;

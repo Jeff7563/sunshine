@@ -82,7 +82,6 @@ const CustomerProfilePage = () => {
     firstNameEN: currentForm.firstName,
     lastNameEN: currentForm.lastName,
     birthDateEN: currentForm.birthday,
-    religionEN: currentForm.religion || "",
     addressEN: currentForm.idCardAddress,
     issueDateEN: currentForm.cardIssuedDate,
     govOfficerEN: currentForm.issuedBy,

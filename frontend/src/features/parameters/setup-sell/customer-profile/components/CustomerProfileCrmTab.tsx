@@ -22,13 +22,6 @@ interface CustomerProfileCrmTabProps {
     saving?: boolean;
 }
 
-const genderOptions = [
-    { value: '', label: 'เลือกเพศ' },
-    { value: 'male', label: 'ชาย' },
-    { value: 'female', label: 'หญิง' },
-    { value: 'other', label: 'อื่น ๆ' },
-];
-
 const educationOptions = [
     { value: '', label: 'เลือกระดับการศึกษา' },
     { value: 'primary', label: 'ประถมศึกษา' },
@@ -67,12 +60,6 @@ const CustomerProfileCrmTab = ({ form, onFieldChange, onSave, saving = false }: 
             <section className="rounded-2xl border border-gray-200 shadow-sm overflow-hidden bg-white">
                 <SectionHeader title="ข้อมูลส่วนตัว" sub="กรอกรายละเอียดส่วนตัวของลูกค้า" icon={TbUserScan} />
                 <div className="grid grid-cols-1 gap-4 bg-white p-6 md:grid-cols-2 xl:grid-cols-3">
-                    <SelectField
-                        label="เพศ"
-                        value={form.gender}
-                        options={genderOptions}
-                        onChange={(value) => onFieldChange('gender', value)}
-                    />
                     <SelectField
                         label="ระดับการศึกษา"
                         value={form.educationLevel}
