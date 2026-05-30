@@ -156,7 +156,14 @@ const CustomerProfilePage = () => {
               onSearch={handleCompanySearch}
               onReset={handleCompanySearchReset}
             />
-            <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_340px]">
+
+            <CustomerProfileSidebar
+                addresses={addressForm.addresses}
+                addressOrder={addressForm.addressOrder}
+                onAddressOrderChange={addressForm.handleAddressOrderChange}
+                onOpenAddressCreate={addressForm.openCreateModal}
+              />
+            {/* <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_340px]"> */}
               <div className="space-y-4">
                 <CompanyCustomerForm
                   form={companyForm}
@@ -166,13 +173,7 @@ const CustomerProfilePage = () => {
                 />
                 <CreditHistoryTable />
               </div>
-              <CustomerProfileSidebar
-                addresses={addressForm.addresses}
-                addressOrder={addressForm.addressOrder}
-                onAddressOrderChange={addressForm.handleAddressOrderChange}
-                onOpenAddressCreate={addressForm.openCreateModal}
-              />
-            </div>
+            {/* </div> */}
           </div>
         )}
       </div>
