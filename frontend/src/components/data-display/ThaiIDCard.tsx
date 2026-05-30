@@ -36,6 +36,23 @@ export const ThaiIDCard: React.FC<ThaiIDCardProps> = ({
     return num;
   };
 
+  const formatDateThaiBE = (dateStr: string): string => {
+    if (!dateStr) return '';
+    // รองรับรูปแบบ YYYY-MM-DD
+    const parts = dateStr.split('-');
+    if (parts.length === 3) {
+      const year = parseInt(parts[0], 10);
+      const monthIdx = parseInt(parts[1], 10) - 1;
+      const day = parseInt(parts[2], 10);
+      const monthsTH = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+      if (monthIdx >= 0 && monthIdx < 12 && !isNaN(year)) {
+        // วัน เดือน ปี แบบไทย (e.g. 21 ม.ค. 2549)
+        return `${day} ${monthsTH[monthIdx]} ${year + 543}`;
+      }
+    }
+    return dateStr;
+  };
+
   return (
     <div className="relative w-[800px] h-[504px] bg-gradient-to-b from-[#bce2f3] via-[#e5f3f9] to-[#ffffff] rounded-2xl p-7 shadow-2xl border border-slate-300/60 select-none overflow-hidden font-sans text-slate-800">
       
@@ -111,7 +128,7 @@ export const ThaiIDCard: React.FC<ThaiIDCardProps> = ({
           {/* Date of Birth */}
           <div className="grid grid-cols-[147px_1fr] items-baseline">
             <span>Date of Birth</span>
-            <span className="text-slate-900 font-mono tracking-wide pl-2">{birthDateEN}</span>
+            <span className="text-slate-900 font-mono tracking-wide pl-2">{formatDateThaiBE(birthDateEN)}</span>
           </div>
 
           {/* Religion */}
@@ -173,7 +190,7 @@ export const ThaiIDCard: React.FC<ThaiIDCardProps> = ({
         
         {/* Date of Issue */}
         <div className="flex flex-col">
-          <span className="text-slate-900 font-mono tracking-wide leading-none">{issueDateEN}</span>
+          <span className="text-slate-900 font-mono tracking-wide leading-none">{formatDateThaiBE(issueDateEN)}</span>
           <span className="text-[#1e3a8a] text-[11px] font-bold uppercase mt-1 tracking-wider">Date of Issue</span>
         </div>
 
@@ -185,7 +202,7 @@ export const ThaiIDCard: React.FC<ThaiIDCardProps> = ({
 
         {/* Date of Expiry */}
         <div className="flex flex-col items-end">
-          <span className="text-slate-900 font-mono tracking-wide leading-none">{expiryDateEN}</span>
+          <span className="text-slate-900 font-mono tracking-wide leading-none">{formatDateThaiBE(expiryDateEN)}</span>
           <span className="text-[#1e3a8a] text-[11px] font-bold uppercase mt-1 tracking-wider">Date of Expiry</span>
         </div>
 

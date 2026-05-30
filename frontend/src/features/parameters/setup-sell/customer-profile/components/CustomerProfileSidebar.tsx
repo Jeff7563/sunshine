@@ -36,20 +36,18 @@ const CustomerProfileSidebar = ({
 }: CustomerProfileSidebarProps) => {
   // State สำหรับเก็บข้อมูลบัตรประจำตัวประชาชน
   // สามารถดึงมาจาก props, API, หรือ form input ได้
-  const [userData] = useState({
-    idNumber: idCardData?.idNumber || "1234567890123",
-    firstNameEN: idCardData?.firstNameEN || "SOMCHAI",
-    lastNameEN: idCardData?.lastNameEN || "DEEJAI",
-    birthDateEN: idCardData?.birthDateEN || "22 OCT 1995",
-    religionEN: idCardData?.religionEN || "BUDDHISM",
-    addressEN:
-      idCardData?.addressEN ||
-      "99/1 MOO 4, KHOK SA-AT SUB-DISTRICT, MUEANG DISTRICT, SAKON NAKHON 47000",
-    issueDateEN: idCardData?.issueDateEN || "12 MAR 2024",
-    govOfficerEN: idCardData?.govOfficerEN || "SAKON NAKHON O.",
-    expiryDateEN: idCardData?.expiryDateEN || "11 MAR 2033",
-    avatarUrl: idCardData?.avatarUrl || "", // ใส่ URL รูปจริงได้เลย
-  });
+  const userData = {
+    idNumber: idCardData?.idNumber || "",
+    firstNameEN: idCardData?.firstNameEN || "",
+    lastNameEN: idCardData?.lastNameEN || "",
+    birthDateEN: idCardData?.birthDateEN || "",
+    religionEN: idCardData?.religionEN || "",
+    addressEN: idCardData?.addressEN || "",
+    issueDateEN: idCardData?.issueDateEN || "",
+    govOfficerEN: idCardData?.govOfficerEN || "",
+    expiryDateEN: idCardData?.expiryDateEN || "",
+    avatarUrl: idCardData?.avatarUrl || "", 
+  };
 
   return (
     <div className="space-y-6">

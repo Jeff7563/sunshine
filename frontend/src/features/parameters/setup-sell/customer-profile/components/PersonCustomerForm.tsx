@@ -161,6 +161,13 @@ const PersonCustomerForm = ({
             />
 
             <FormInput
+                label="ศาสนา"
+                value={form.religion}
+                onChange={(value) => onFieldChange('religion', String(value))}
+                placeholder="ระบุศาสนา"
+            />
+
+            <FormInput
                 label="วันที่ออกบัตร"
                 type="date"
                 value={form.cardIssuedDate}
