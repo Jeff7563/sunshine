@@ -14,12 +14,12 @@ export const SalesFinanceForm = ({
   handleSubmit, setViewMode
 }: any) => {
   const tabs = [
-    { key: 'customer', label: 'ข้อมูลลูกค้าและรถ' },
-    { key: 'accessories', label: 'อุปกรณ์ตกแต่ง' },
-    { key: 'pricing', label: 'ราคาจัดไฟแนนซ์' },
-    { key: 'activities', label: 'กิจกรรมการขาย' },
-    { key: 'payment', label: 'การชำระเงิน' }
-  ] as const;
+    { id: 'customer', label: 'ข้อมูลลูกค้าและรถ' },
+    { id: 'accessories', label: 'อุปกรณ์ตกแต่ง' },
+    { id: 'pricing', label: 'ราคาจัดไฟแนนซ์' },
+    { id: 'activities', label: 'กิจกรรมการขาย' },
+    { id: 'payment', label: 'การชำระเงิน' }
+  ];
 
   const tabProps = {
     formData, setField, setModalOpen, newAcc, setNewAcc, addAccessory, removeAccessory
@@ -37,7 +37,7 @@ export const SalesFinanceForm = ({
 
       <LineTabs tabs={tabs} activeTab={activeTab} onChange={(k) => setActiveTab(k as any)} />
 
-      <FormSection className="w-full">
+      <FormSection className="w-full" showDivider={false}>
         <div className="p-6 w-full">
           {activeTab === 'customer' && <CustomerTab {...tabProps} />}
           {activeTab === 'accessories' && <AccessoriesTab {...tabProps} />}

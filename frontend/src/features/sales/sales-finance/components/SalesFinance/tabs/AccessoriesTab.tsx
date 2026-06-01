@@ -11,7 +11,7 @@ export const AccessoriesTab = ({
 }: any) => {
   return (
     <>
-      <FormSection title="อุปกรณ์ตกแต่งที่แถมให้ลูกค้า" cols={1}>
+      <FormSection title="อุปกรณ์ตกแต่งที่แถมให้ลูกค้า" cols={1} showDivider={false}>
         <div className="bg-white rounded-xl border border-gray-200 overflow-hidden">
           <table className="w-full text-sm">
             <thead>
