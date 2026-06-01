@@ -1,69 +1,296 @@
-import { FaMoneyBillWave } from 'react-icons/fa6';
-import FormInput from '@/features/parameters/shared/components/FormInput';
-import FormSection from '@/features/parameters/shared/components/FormSection';
-import IsActive from '../../../shared/components/IsActive';
-import { DashboardMainTable } from '@/components';
-import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
-import SetupPageHeader from '../../shared/components/SetupPageHeader';
+import { useState, useMemo } from "react";
+import { FaMoneyBillWave } from "react-icons/fa6";
+import FormInput from "@/features/parameters/shared/components/FormInput";
+import FormSection from "@/features/parameters/shared/components/FormSection";
+import IsActive from "@/features/parameters/shared/components/IsActive";
+import { DashboardMainTable } from "@/components";
+import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
-import SetupFormActions from '../../shared/components/SetupFormActions';
-import ActionButtons from '../../../shared/components/ActionButtons';
-import { LookupInput } from '@/components';
-import SearchFilter from '../../../shared/components/SearchFilter';
-import type { PriceItem, PriceFormData } from '../types';
-import type { ColumnDefinition  } from '@/components';
-import { MOCK_BRANDS, MOCK_MODELS, MOCK_COLORS, MOCK_SIZES, MOCK_PRICES, INITIAL_PRICE_FORM } from '@/mocks/parameters';
+import SetupFormActions from "../../shared/components/SetupFormActions";
+import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import { LookupInput } from "@/components";
+import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
+import { usePdProductPrice } from "@/regionAPI/pd/pd_product_price";
+import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand";
+import { usePdProductModel } from "@/regionAPI/pd/pd_product_model";
+import { usePdProductColor } from "@/regionAPI/pd/pd_product_color";
+import { usePdProductSize } from "@/regionAPI/pd/pd_product_size";
+import { usePdProductCondition } from "@/regionAPI/pd/pd_product_condition";
+import { usePdProductDesignStyle } from "@/regionAPI/pd/pd_product_design_style";
+import type { ColumnDefinition } from "@/components";
+import type {
+  PdProductPriceRecord,
+  PdProductPriceUpsertPayload,
+} from "@/regionAPI/pd/pd_product_price";
+import type { PdLookupItem } from "@/regionAPI/pd/pd_shared";
 
-const formatPrice = (price: number) => new Intl.NumberFormat('th-TH').format(price);
+// Local types for UI
+interface PriceItem {
+  id: number;
+  price_config_id: number;
+  cond_name: string;
+  brand_id: number;
+  model_id: number;
+  design_id: number;
+  color_id: number;
+  size_id: number;
+  cost_exclude_vat: number;
+  sale_include_vat: number;
+  remark?: string;
+  is_active: boolean;
+}
 
-const BRAND_LOOKUP_DATA = MOCK_BRANDS;
-const MODEL_LOOKUP_DATA = MOCK_MODELS;
-const COLOR_LOOKUP_DATA = MOCK_COLORS;
-const SIZE_LOOKUP_DATA = MOCK_SIZES;
+interface PriceFormData {
+  cond_name: string;
+  brand_id: number;
+  model_id: number;
+  design_id: number;
+  color_id: number;
+  size_id: number;
+  cost_exclude_vat: number | null;
+  sale_include_vat: number | null;
+  remark: string;
+  is_active: boolean;
+}
 
-const DESIGN_LOOKUP_DATA = [
-  { design_id: 1, design_name: 'STANDARD' },
-  { design_id: 2, design_name: 'SPORT' },
-];
+const INITIAL_PRICE_FORM: PriceFormData = {
+  cond_name: "",
+  brand_id: 0,
+  model_id: 0,
+  design_id: 0,
+  color_id: 0,
+  size_id: 0,
+  cost_exclude_vat: null,
+  sale_include_vat: null,
+  remark: "",
+  is_active: true,
+};
 
-const toInputValue = (value: number) => (value ? String(value) : '');
+// Lookup item types for type casting
+interface BrandLookupItem {
+  brand_id: number;
+  brand_name: string;
+}
+
+interface ModelLookupItem {
+  model_id: number;
+  model_name: string;
+}
+
+interface DesignLookupItem {
+  design_id: number;
+  design_name: string;
+}
+
+interface ColorLookupItem {
+  color_id: number;
+  color_name: string;
+}
+
+interface SizeLookupItem {
+  size_id: number;
+  size_cc: string;
+}
+
+interface ConditionLookupItem {
+  cond_id: number;
+  cond_name: string;
+}
+
+const formatPrice = (price: number) =>
+  new Intl.NumberFormat("th-TH").format(price);
+
+const toInputValue = (value: number) => (value ? String(value) : "");
 const toNumberOrZero = (value: string) => (value ? Number(value) : 0);
 
-const getDisplayValue = (
+const getDisplayValue = <T extends Record<string, unknown>>(
   value: number,
-  data: Record<string, unknown>[],
+  data: T[],
   idKey: string,
   nameKey: string,
 ) => {
-  if (!value) return '';
+  if (!value) return "";
   const selected = data.find((item) => Number(item[idKey] ?? 0) === value);
   if (!selected) return String(value);
-  return `${String(selected[idKey])} - ${String(selected[nameKey] ?? '')}`;
+  return `${String(selected[idKey])} - ${String(selected[nameKey] ?? "")}`;
 };
 
+// Convert API record to UI item
+const mapApiRecordToPriceItem = (
+  record: PdProductPriceRecord,
+  conditions: ConditionLookupItem[],
+): PriceItem => {
+  const condition = conditions.find((c) => c.cond_id === record.condition_id);
+  return {
+    id: record.price_id,
+    price_config_id: record.price_id,
+    cond_name: condition?.cond_name || String(record.condition_id || ""),
+    brand_id: record.brand_id || 0,
+    model_id: record.model_id || 0,
+    design_id: record.design_style_id || 0,
+    color_id: record.color_id || 0,
+    size_id: record.size_id || 0,
+    cost_exclude_vat: record.cost_price_ex_vat,
+    sale_include_vat: record.retail_price_inc_vat,
+    remark: record.remark,
+    is_active: true,
+  };
+};
 
+// Convert form data to API payload
+const mapFormDataToApiPayload = (
+  form: PriceFormData,
+): PdProductPriceUpsertPayload => ({
+  condition_id: form.cond_name ? Number(form.cond_name) : undefined,
+  brand_id: form.brand_id || undefined,
+  model_id: form.model_id || undefined,
+  design_style_id: form.design_id || undefined,
+  color_id: form.color_id || undefined,
+  size_id: form.size_id || undefined,
+  cost_price_ex_vat: form.cost_exclude_vat || 0,
+  retail_price_inc_vat: form.sale_include_vat || 0,
+  remark: form.remark,
+});
 
 const PriceSetup = () => {
+  // Main data hook
   const {
-    editingId,
-    showForm,
-    setShowForm,
-    searchTerm,
-    setSearchTerm,
-    formData,
-    updateField,
-    pagination,
-    handleSubmit,
-    handleEdit,
-    handleDelete,
-    resetForm,
-  } = useSetupCrud<PriceItem, PriceFormData>({
-    initialData: MOCK_PRICES,
-    initialForm: INITIAL_PRICE_FORM,
-    idField: 'price_config_id',
-    searchFields: ['price_config_id', 'cond_name', 'brand_id', 'model_id', 'design_id', 'color_id', 'size_id', 'remark'],
-    toFormData: (item) => ({
-      cond_name: item.cond_name,
+    data: apiData,
+    createPrice,
+    updatePrice,
+    deletePrice,
+  } = usePdProductPrice();
+
+  // Lookup data hooks
+  const { data: brandData = [] } = usePdProductBrand();
+  const { data: modelData = [] } = usePdProductModel();
+  const { data: colorData = [] } = usePdProductColor();
+  const { data: sizeData = [] } = usePdProductSize();
+  const { data: conditionData = [] } = usePdProductCondition();
+  const { data: designData = [] } = usePdProductDesignStyle();
+
+  // Transform lookup data to format needed by LookupInput (memoized)
+  const brandLookup = useMemo(
+    () =>
+      brandData.map((b: PdLookupItem) => ({
+        id: b.id,
+        name: b.name,
+        brand_id: b.id,
+        brand_name: b.name,
+        is_active: true,
+      })),
+    [brandData],
+  );
+
+  const modelLookup = useMemo(
+    () =>
+      modelData.map((m: PdLookupItem) => ({
+        id: m.id,
+        name: m.name,
+        model_id: m.id,
+        model_name: m.name,
+        is_active: true,
+      })),
+    [modelData],
+  );
+
+  const colorLookup = useMemo(
+    () =>
+      colorData.map((c: PdLookupItem) => ({
+        id: c.id,
+        name: c.name,
+        color_id: c.id,
+        color_name: c.name,
+        is_active: true,
+      })),
+    [colorData],
+  );
+
+  const sizeLookup = useMemo(
+    () =>
+      sizeData.map((s: PdLookupItem) => ({
+        id: s.id,
+        name: s.name,
+        size_id: s.id,
+        size_cc: s.name,
+      })),
+    [sizeData],
+  );
+
+  const conditionLookup = useMemo(
+    () =>
+      conditionData.map((c: PdLookupItem) => ({
+        id: c.id,
+        name: c.name,
+        cond_id: c.id,
+        cond_name: c.name,
+        is_active: true,
+      })),
+    [conditionData],
+  );
+
+  const designLookup = useMemo(
+    () =>
+      designData.map((d: PdLookupItem) => ({
+        id: d.id,
+        name: d.name,
+        design_id: d.id,
+        design_name: d.name,
+      })),
+    [designData],
+  );
+
+  // UI State
+  const [showForm, setShowForm] = useState(false);
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [formData, setFormData] = useState<PriceFormData>(INITIAL_PRICE_FORM);
+  const [currentPage, setCurrentPage] = useState(1);
+  const [submitError, setSubmitError] = useState<string | null>(null);
+
+  // Map API records to UI items (memoized)
+  const priceItems = useMemo(() => {
+    return apiData.map((record) =>
+      mapApiRecordToPriceItem(record, conditionLookup),
+    );
+  }, [apiData, conditionLookup]);
+
+  // Filter items based on search term (memoized)
+  const filteredItems = useMemo(() => {
+    return priceItems.filter((item) => {
+      if (!searchTerm) return true;
+      const searchLower = searchTerm.toLowerCase();
+      return (
+        String(item.price_config_id).includes(searchLower) ||
+        item.cond_name?.toLowerCase().includes(searchLower) ||
+        String(item.brand_id).includes(searchLower) ||
+        String(item.model_id).includes(searchLower) ||
+        String(item.design_id).includes(searchLower) ||
+        String(item.color_id).includes(searchLower) ||
+        String(item.size_id).includes(searchLower) ||
+        item.remark?.toLowerCase().includes(searchLower)
+      );
+    });
+  }, [priceItems, searchTerm]);
+
+  // Pagination
+  const pageSize = 10;
+  const totalItems = filteredItems.length;
+  const startIndex = (currentPage - 1) * pageSize;
+  const pagedItems = filteredItems.slice(startIndex, startIndex + pageSize);
+
+  // Reset form
+  const resetForm = () => {
+    setFormData(INITIAL_PRICE_FORM);
+    setEditingId(null);
+    setShowForm(false);
+    setSubmitError(null);
+  };
+
+  // Handle edit
+  const handleEdit = (item: PriceItem) => {
+    setFormData({
+      cond_name: String(item.cond_name),
       brand_id: item.brand_id,
       model_id: item.model_id,
       design_id: item.design_id,
@@ -71,183 +298,323 @@ const PriceSetup = () => {
       size_id: item.size_id,
       cost_exclude_vat: item.cost_exclude_vat,
       sale_include_vat: item.sale_include_vat,
-      remark: item.remark ?? '',
-      is_active: item.is_active ?? item.isActive !== false,
-    }),
-    toItem: (form, id) => ({
-      id,
-      price_config_id: id,
-      cond_name: form.cond_name,
-      brand_id: form.brand_id,
-      model_id: form.model_id,
-      design_id: form.design_id,
-      color_id: form.color_id,
-      size_id: form.size_id,
-      cost_exclude_vat: form.cost_exclude_vat,
-      sale_include_vat: form.sale_include_vat,
-      remark: form.remark,
-      isActive: form.is_active,
-      is_active: form.is_active,
-    }),
-    validate: (form) => (
-      !form.cond_name || !form.brand_id || !form.model_id || !form.design_id || !form.color_id || !form.size_id || !form.cost_exclude_vat || !form.sale_include_vat
-        ? 'กรุณากรอกข้อมูลให้ครบถ้วน'
-        : null
-    ),
-    deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบการตั้งค่าราคานี้?',
-    entityLabel: 'การตั้งค่าราคา',
-  });
+      remark: item.remark ?? "",
+      is_active: item.is_active,
+    });
+    setEditingId(item.price_config_id);
+    setShowForm(true);
+  };
+
+  // Handle delete
+  const handleDelete = async (id: number) => {
+    if (confirm("คุณแน่ใจหรือไม่ที่จะลบการตั้งค่าราคานี้?")) {
+      try {
+        await deletePrice(id);
+      } catch (err) {
+        console.error("Error deleting price:", err);
+        alert("เกิดข้อผิดพลาดในการลบข้อมูล");
+      }
+    }
+  };
+
+  // Handle submit
+  const handleSubmit = async () => {
+    // Validation
+    if (
+      !formData.cond_name ||
+      !formData.brand_id ||
+      !formData.model_id ||
+      !formData.design_id ||
+      !formData.color_id ||
+      !formData.size_id ||
+      !formData.cost_exclude_vat ||
+      !formData.sale_include_vat
+    ) {
+      setSubmitError("กรุณากรอกข้อมูลให้ครบถ้วน");
+      return;
+    }
+
+    try {
+      const payload = mapFormDataToApiPayload(formData);
+      if (editingId !== null) {
+        await updatePrice(editingId, payload);
+      } else {
+        await createPrice(payload);
+      }
+      resetForm();
+      setCurrentPage(1);
+    } catch (err) {
+      console.error("Error saving price:", err);
+      setSubmitError("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
+    }
+  };
+
+  // Update form field
+  const updateField = <K extends keyof PriceFormData>(
+    field: K,
+    value: PriceFormData[K],
+  ) => {
+    setFormData((prev: PriceFormData) => ({ ...prev, [field]: value }));
+    if (submitError) setSubmitError(null);
+  };
 
   const columns: ColumnDefinition<PriceItem>[] = [
     {
-      header: 'Price Config ID',
-      key: 'price_config_id',
-      width: '12%',
+      header: "Price Config ID",
+      key: "price_config_id",
+      width: "12%",
     },
     {
-      header: 'Condition',
-      key: 'cond_name',
+      header: "Condition",
+      key: "cond_name",
     },
     {
-      header: 'Brand ID',
-      key: 'brand_id',
+      header: "Brand ID",
+      key: "brand_id",
     },
     {
-      header: 'Model ID',
-      key: 'model_id',
+      header: "Model ID",
+      key: "model_id",
     },
     {
-      header: 'Design ID',
-      key: 'design_id',
+      header: "Design ID",
+      key: "design_id",
     },
     {
-      header: 'Color ID',
-      key: 'color_id',
+      header: "Color ID",
+      key: "color_id",
     },
     {
-      header: 'Size ID',
-      key: 'size_id',
+      header: "Size ID",
+      key: "size_id",
     },
     {
-      header: 'Cost Ex VAT',
-      key: 'cost_exclude_vat',
+      header: "Cost Ex VAT",
+      key: "cost_exclude_vat",
       render: (item) => formatPrice(item.cost_exclude_vat),
     },
     {
-      header: 'Sale Inc VAT',
-      key: 'sale_include_vat',
+      header: "Sale Inc VAT",
+      key: "sale_include_vat",
       render: (item) => formatPrice(item.sale_include_vat),
     },
     {
-      header: 'สถานะ',
-      key: 'is_active',
-      align: 'center',
-      width: '150px',
+      header: "สถานะ",
+      key: "is_active",
+      align: "center",
+      width: "150px",
       render: (item) => (
-        <span className={item.is_active ? 'text-green-600' : 'text-red-600'}>
-          {item.is_active ? 'เปิด' : 'ปิด'}
+        <span className={item.is_active ? "text-green-600" : "text-red-600"}>
+          {item.is_active ? "เปิด" : "ปิด"}
         </span>
       ),
     },
     {
-      header: 'จัดการ',
-      align: 'center',
-      width: '120px',
+      header: "จัดการ",
+      align: "center",
+      width: "120px",
       render: (item) => (
-        <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.price_config_id)} />
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.price_config_id)}
+        />
       ),
     },
   ];
 
   return (
     <div className="space-y-6">
-      <SetupPageHeader title="ตั้งค่าราคากลาง" subtitle="จัดการข้อมูลการตั้งค่าราคากลางสินค้า" icon={FaMoneyBillWave} />
+      <SetupPageHeader
+        title="ตั้งค่าราคากลาง"
+        subtitle="จัดการข้อมูลการตั้งค่าราคากลางสินค้า"
+        icon={FaMoneyBillWave}
+      />
 
       {(showForm || editingId !== null) && (
-        <FormSection id="form-section" title={editingId !== null ? 'แก้ไขการตั้งค่าราคากลาง' : 'เพิ่มการตั้งค่าราคากลางใหม่'}>
+        <FormSection
+          id="form-section"
+          title={
+            editingId !== null
+              ? "แก้ไขการตั้งค่าราคากลาง"
+              : "เพิ่มการตั้งค่าราคากลางใหม่"
+          }
+        >
+          {submitError && (
+            <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 rounded">
+              {submitError}
+            </div>
+          )}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <FormInput label="เงื่อนไข / สภาพรถ" placeholder="เช่น ใหม่, มือสอง" value={formData.cond_name} onChange={(v) => updateField('cond_name', v as string)} required />
+            <FormInput
+              label="เงื่อนไข / สภาพรถ"
+              placeholder="เช่น ใหม่, มือสอง"
+              value={formData.cond_name}
+              onChange={(v) => updateField("cond_name", v as string)}
+              required
+            />
             <LookupInput
               label="ยี่ห้อ"
               placeholder="ค้นหายี่ห้อ..."
               value={toInputValue(formData.brand_id)}
-              displayValue={getDisplayValue(formData.brand_id, BRAND_LOOKUP_DATA, 'brand_id', 'brand_name')}
-              onChange={(value) => updateField('brand_id', toNumberOrZero(value))}
-              onSelect={(item) => updateField('brand_id', Number(item.brand_id ?? 0))}
+              displayValue={getDisplayValue(
+                formData.brand_id,
+                brandLookup,
+                "brand_id",
+                "brand_name",
+              )}
+              onChange={(value) =>
+                updateField("brand_id", toNumberOrZero(value))
+              }
+              onSelect={(item) =>
+                updateField(
+                  "brand_id",
+                  Number((item as BrandLookupItem).brand_id ?? 0),
+                )
+              }
               lookupColumns={[
-                { key: 'brand_id', label: 'รหัสยี่ห้อ', width: '120px' },
-                { key: 'brand_name', label: 'ชื่อยี่ห้อ' },
+                { key: "brand_id", label: "รหัสยี่ห้อ", width: "120px" },
+                { key: "brand_name", label: "ชื่อยี่ห้อ" },
               ]}
-              lookupData={BRAND_LOOKUP_DATA}
+              lookupData={brandLookup}
               lookupTitle="เลือกยี่ห้อ"
             />
             <LookupInput
               label="รุ่น"
               placeholder="ค้นหารุ่น..."
               value={toInputValue(formData.model_id)}
-              displayValue={getDisplayValue(formData.model_id, MODEL_LOOKUP_DATA, 'model_id', 'model_name')}
-              onChange={(value) => updateField('model_id', toNumberOrZero(value))}
-              onSelect={(item) => updateField('model_id', Number(item.model_id ?? 0))}
+              displayValue={getDisplayValue(
+                formData.model_id,
+                modelLookup,
+                "model_id",
+                "model_name",
+              )}
+              onChange={(value) =>
+                updateField("model_id", toNumberOrZero(value))
+              }
+              onSelect={(item) =>
+                updateField(
+                  "model_id",
+                  Number((item as ModelLookupItem).model_id ?? 0),
+                )
+              }
               lookupColumns={[
-                { key: 'model_id', label: 'รหัสรุ่น', width: '120px' },
-                { key: 'model_name', label: 'ชื่อรุ่น' },
+                { key: "model_id", label: "รหัสรุ่น", width: "120px" },
+                { key: "model_name", label: "ชื่อรุ่น" },
               ]}
-              lookupData={MODEL_LOOKUP_DATA}
+              lookupData={modelLookup}
               lookupTitle="เลือกรุ่น"
             />
             <LookupInput
               label="สไตล์"
               placeholder="ค้นหาสไตล์..."
               value={toInputValue(formData.design_id)}
-              displayValue={getDisplayValue(formData.design_id, DESIGN_LOOKUP_DATA, 'design_id', 'design_name')}
-              onChange={(value) => updateField('design_id', toNumberOrZero(value))}
-              onSelect={(item) => updateField('design_id', Number(item.design_id ?? 0))}
+              displayValue={getDisplayValue(
+                formData.design_id,
+                designLookup,
+                "design_id",
+                "design_name",
+              )}
+              onChange={(value) =>
+                updateField("design_id", toNumberOrZero(value))
+              }
+              onSelect={(item) =>
+                updateField(
+                  "design_id",
+                  Number((item as DesignLookupItem).design_id ?? 0),
+                )
+              }
               lookupColumns={[
-                { key: 'design_id', label: 'รหัสสไตล์', width: '120px' },
-                { key: 'design_name', label: 'ชื่อสไตล์' },
+                { key: "design_id", label: "รหัสสไตล์", width: "120px" },
+                { key: "design_name", label: "ชื่อสไตล์" },
               ]}
-              lookupData={DESIGN_LOOKUP_DATA}
+              lookupData={designLookup}
               lookupTitle="เลือกสไตล์"
             />
             <LookupInput
               label="สี"
               placeholder="ค้นหาสี..."
               value={toInputValue(formData.color_id)}
-              displayValue={getDisplayValue(formData.color_id, COLOR_LOOKUP_DATA, 'color_id', 'color_name')}
-              onChange={(value) => updateField('color_id', toNumberOrZero(value))}
-              onSelect={(item) => updateField('color_id', Number(item.color_id ?? 0))}
+              displayValue={getDisplayValue(
+                formData.color_id,
+                colorLookup,
+                "color_id",
+                "color_name",
+              )}
+              onChange={(value) =>
+                updateField("color_id", toNumberOrZero(value))
+              }
+              onSelect={(item) =>
+                updateField(
+                  "color_id",
+                  Number((item as ColorLookupItem).color_id ?? 0),
+                )
+              }
               lookupColumns={[
-                { key: 'color_id', label: 'รหัสสี', width: '120px' },
-                { key: 'color_name', label: 'ชื่อสี' },
+                { key: "color_id", label: "รหัสสี", width: "120px" },
+                { key: "color_name", label: "ชื่อสี" },
               ]}
-              lookupData={COLOR_LOOKUP_DATA}
+              lookupData={colorLookup}
               lookupTitle="เลือกสี"
             />
             <LookupInput
               label="ขนาด (ซีซี)"
               placeholder="ค้นหาขนาด..."
               value={toInputValue(formData.size_id)}
-              displayValue={getDisplayValue(formData.size_id, SIZE_LOOKUP_DATA, 'size_id', 'size_cc')}
-              onChange={(value) => updateField('size_id', toNumberOrZero(value))}
-              onSelect={(item) => updateField('size_id', Number(item.size_id ?? 0))}
+              displayValue={getDisplayValue(
+                formData.size_id,
+                sizeLookup,
+                "size_id",
+                "size_cc",
+              )}
+              onChange={(value) =>
+                updateField("size_id", toNumberOrZero(value))
+              }
+              onSelect={(item) =>
+                updateField(
+                  "size_id",
+                  Number((item as SizeLookupItem).size_id ?? 0),
+                )
+              }
               lookupColumns={[
-                { key: 'size_id', label: 'รหัสขนาด', width: '120px' },
-                { key: 'size_cc', label: 'ขนาด (ซีซี)' },
+                { key: "size_id", label: "รหัสขนาด", width: "120px" },
+                { key: "size_cc", label: "ขนาด (ซีซี)" },
               ]}
-              lookupData={SIZE_LOOKUP_DATA}
+              lookupData={sizeLookup}
               lookupTitle="เลือกขนาด"
             />
-            <FormInput label="ราคาทุน (ไม่รวม VAT)" type="number" value={formData.cost_exclude_vat} onChange={(v) => updateField('cost_exclude_vat', Number(v))} required />
-            <FormInput label="ราคาขาย (รวม VAT)" type="number" value={formData.sale_include_vat} onChange={(v) => updateField('sale_include_vat', Number(v))} required />
-            <div className="md:col-span-2 lg:col-span-3">
-              <FormInput label="หมายเหตุ" placeholder="ระบุรายละเอียดเพิ่มเติม..." value={formData.remark} type="textarea" rows={2} onChange={(v) => updateField('remark', v as string)} />
-            </div>
+            <FormInput
+              label="ราคาทุน (ไม่รวม VAT)"
+              type="number"
+              value={formData.cost_exclude_vat ?? 0}
+              onChange={(v) => updateField("cost_exclude_vat", Number(v))}
+              required
+            />
+            <FormInput
+              label="ราคาขาย (รวม VAT)"
+              type="number"
+              value={formData.sale_include_vat ?? 0}
+              onChange={(v) => updateField("sale_include_vat", Number(v))}
+              required
+            />
+            <FormInput
+              label="หมายเหตุ"
+              placeholder="ระบุรายละเอียดเพิ่มเติม..."
+              value={formData.remark}
+              onChange={(v) => updateField("remark", v as string)}
+            />
           </div>
 
           <div className="mt-4">
-            <IsActive value={formData.is_active} onChange={(v) => updateField('is_active', v)} />
+            <IsActive
+              value={formData.is_active}
+              onChange={(v) => updateField("is_active", v)}
+            />
           </div>
-          <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit} />
+          <SetupFormActions
+            editingId={editingId}
+            onCancel={resetForm}
+            onSubmit={handleSubmit}
+          />
         </FormSection>
       )}
 
@@ -256,8 +623,8 @@ const PriceSetup = () => {
         subtitle="ข้อมูลราคากลางทั้งหมด"
         icon={FaMoneyBillWave}
         columns={columns}
-        data={pagination.pagedItems}
-        emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
+        data={pagedItems}
+        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
         headerActions={
           <>
             <SearchFilter
@@ -265,14 +632,16 @@ const PriceSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา Price Config ID, เงื่อนไข, ยี่ห้อ, รุ่น..."
             />
-            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && (
+              <SetupAddButton onClick={() => setShowForm(true)} />
+            )}
           </>
         }
         pagination={{
-          currentPage: pagination.currentPage,
-          totalItems: pagination.totalItems,
-          pageSize: 10,
-          onPageChange: pagination.setCurrentPage,
+          currentPage,
+          totalItems,
+          pageSize,
+          onPageChange: setCurrentPage,
           onPageSizeChange: () => {},
           pageSizeOptions: [10, 20, 50],
         }}

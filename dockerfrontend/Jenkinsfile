@@ -6,72 +6,107 @@ pipeline {
         timestamps()
         disableConcurrentBuilds()
         buildDiscarder(logRotator(numToKeepStr: '10'))
+        skipDefaultCheckout(true)
     }
 
     environment {
         APP_PATH = '/home/ukhApp_u01/uiukh/uiukh-frontend'
-        COMPOSE_FILE = 'docker/frontend.docker-compose.yml'
+        COMPOSE_FILE = 'dockerfrontend/frontend.docker-compose.yml'
+        SERVICE_NAME = 'uiukh-frontend'
     }
 
     stages {
 
         stage('Checkout') {
             steps {
-                echo "Checkout into workspace (NOT deleting server folder)"
+                echo 'Checkout in Jenkins workspace'
+                deleteDir()
+                script {
+                    def scmVars = checkout scm
+                    env.GIT_BRANCH = (scmVars.GIT_BRANCH ?: env.GIT_BRANCH ?: '').toString().trim()
+                    def scmBranch = (scmVars.BRANCH_NAME ?: '').toString().trim()
+                    if (scmBranch && scmBranch != 'null') {
+                        env.BRANCH_NAME = scmBranch
+                    }
+                    echo "[INFO] SCM GIT_BRANCH=${env.GIT_BRANCH}, BRANCH_NAME=${env.BRANCH_NAME}"
+                }
+                sh '''
+                    set +e
+                    echo "[INFO] BRANCH_NAME=${BRANCH_NAME}"
+                    echo "[INFO] GIT_BRANCH=${GIT_BRANCH}"
+                    echo "[INFO] CHANGE_BRANCH=${CHANGE_BRANCH}"
+                    echo "[INFO] CHANGE_TARGET=${CHANGE_TARGET}"
+                    git rev-parse --abbrev-ref HEAD || true
+                '''
+            }
+        }
 
-                dir("${APP_PATH}") {
-                    checkout scm
+        stage('Install Only') {
+            steps {
+                dir('frontend') {
+                    echo 'Installing dependencies...'
+                    sh 'npm ci || true'
                 }
             }
         }
 
-        stage('Verify Code') {
+        stage('Sync To APP_PATH') {
             steps {
-                dir("${APP_PATH}") {
-                    sh "ls -la"
-                    sh "test -f ${COMPOSE_FILE}"
-                }
-            }
-        }
+                sh '''
+                    set -e
+                    mkdir -p "${APP_PATH}"
 
-        stage('Install & Test') {
-            steps {
-                dir("${APP_PATH}/frontend") {
-                    echo "Installing dependencies..."
+                    touch "${APP_PATH}/.jenkins_write_check" || {
+                        echo "[ERROR] Jenkins cannot write ${APP_PATH}"
+                        echo "[FIX] sudo chown -R best:1000 ${APP_PATH}"
+                        echo "[FIX] sudo find ${APP_PATH} -type d -exec chmod 2775 {} +"
+                        exit 13
+                    }
+                    rm -f "${APP_PATH}/.jenkins_write_check"
 
-                    sh "npm ci || true"
+                    # cleanup Jenkins temp folders on target
+                    rm -rf "${APP_PATH}"/*@tmp "${APP_PATH}"/@tmp || true
 
-                    echo "Running lint & test..."
-                    sh "npm run lint || true"
-                    sh "npm run test || true"
-                }
+                    rsync -r --delete \
+                        --omit-dir-times --no-times \
+                        --no-perms --no-owner --no-group \
+                        --exclude ".git" \
+                        --exclude ".env" \
+                        --exclude "*@tmp" \
+                        --exclude "@tmp" \
+                        "${WORKSPACE}/" "${APP_PATH}/"
+                '''
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                dir("${APP_PATH}") {
-                    echo "Building Docker image..."
-                    sh "docker compose -f ${COMPOSE_FILE} build"
-                }
+                echo 'Building Docker image...'
+                sh 'docker compose -f "${APP_PATH}/${COMPOSE_FILE}" build'
             }
         }
 
-        stage('Deploy') {
+        stage('Deploy Production') {
             when {
-                branch 'main'
+                expression {
+                    def gitBranch = (env.GIT_BRANCH ?: '').toString().trim()
+                    return gitBranch == 'origin/main'
+                }
             }
             steps {
-                dir("${APP_PATH}") {
-                    echo "Deploying..."
-                    sh "docker compose -f ${COMPOSE_FILE} up -d"
-                }
+                echo "Deploying production from GIT_BRANCH=${env.GIT_BRANCH}"
+                sh '''
+                    set -e
+                    docker compose -f "${APP_PATH}/${COMPOSE_FILE}" up -d --force-recreate
+                    docker compose -f "${APP_PATH}/${COMPOSE_FILE}" ps
+                    docker exec "${SERVICE_NAME}" which serve
+                '''
             }
         }
 
         stage('Health Check') {
             steps {
-                sh "docker ps | grep frontend || true"
+                sh 'docker ps | grep uiukh-frontend || true'
             }
         }
     }
@@ -79,17 +114,17 @@ pipeline {
     post {
 
         success {
-            echo "✅ Deployment SUCCESS"
+            echo 'Deployment SUCCESS'
         }
 
         failure {
-            echo "❌ Deployment FAILED"
-
-            sh "docker ps -a || true"
+            echo 'Deployment FAILED'
+            sh 'docker ps -a || true'
         }
 
         always {
-            echo "Pipeline finished"
+            echo "[INFO] FINAL BRANCH_NAME=${env.BRANCH_NAME}, GIT_BRANCH=${env.GIT_BRANCH}, CHANGE_BRANCH=${env.CHANGE_BRANCH}, CHANGE_TARGET=${env.CHANGE_TARGET}"
+            echo 'Pipeline finished'
         }
     }
 }

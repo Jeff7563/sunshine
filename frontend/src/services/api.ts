@@ -21,6 +21,7 @@ const getBackendURL = (): string => {
 // สร้าง Instance ของ Axios
 const api = axios.create({
   baseURL: getBackendURL(),
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },

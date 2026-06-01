@@ -13,6 +13,18 @@ export type ReportPageFormat =
 export type ReportPresetPageFormat = Exclude<ReportPageFormat, 'Custom'>;
 export type ReportPageOrientation = 'portrait' | 'landscape';
 export type ReportTextListType = 'none' | 'bullet' | 'number' | 'check' | 'check-unchecked' | 'check-checked';
+export type ReportTableRowType = 'detail' | 'header' | 'subtotal' | 'total';
+export type ReportTableBorderPreset =
+  | 'none'
+  | 'all'
+  | 'outside'
+  | 'top'
+  | 'bottom'
+  | 'left'
+  | 'right'
+  | 'topBottom'
+  | 'topThickBottom';
+export type ReportTableBorderLineStyle = 'solid' | 'dashed' | 'dotted';
 
 export interface ReportPageSettings {
   width: number;
@@ -78,6 +90,13 @@ export interface ReportImageElement extends ReportElementBase {
 
 export interface ReportTableElement extends ReportElementBase {
   type: 'table';
+  borderPreset?: ReportTableBorderPreset;
+  borderLineStyle?: ReportTableBorderLineStyle;
+  borderMode?: 'full' | 'horizontal';
+  strongHorizontalRules?: number[];
+  strongRuleWidth?: number;
+  rowTypes?: Record<string, ReportTableRowType>;
+  repeatHeaderOnPrint?: boolean;
   rows: number;
   columns: number;
   cellData?: string[][];

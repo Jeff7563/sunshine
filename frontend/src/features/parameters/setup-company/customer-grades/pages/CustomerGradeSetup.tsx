@@ -8,9 +8,10 @@ import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import { filterItems } from "../../../shared/utils/filterUtils";
+import SegmentedControl from "@/components/forms/SegmentedControl";
 import type { CustomerGrade, CustomerGradeFormData } from "../types";
-import { DashboardMainTable } from '@/components';
-import type { ColumnDefinition  } from '@/components';
+import { DashboardMainTable } from "@/components";
+import type { ColumnDefinition } from "@/components";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import { useCtmGrade } from "@/regionAPI";
 import SetupAddButton from "../../../shared/components/SetupAddButton";
@@ -219,7 +220,7 @@ const CustomerGradeSetup = () => {
               }
               required
             />
-            <div className="lg:col-span-2">
+            <div>
               <FormInput
                 label="รายละเอียดเกรด"
                 placeholder="รายละเอียดเกณฑ์การจัดเกรดลูกค้า"
@@ -230,39 +231,7 @@ const CustomerGradeSetup = () => {
                 required
               />
             </div>
-            <div className="lg:col-span-3 space-y-1.5">
-              <label className="block text-sm font-medium text-gray-700">
-                อนุญาตวงเงินเครดิต
-              </label>
-              <div className="flex items-center gap-8">
-                <label className="flex items-center space-x-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="allow_credit"
-                    checked={formData.allow_credit}
-                    onChange={() =>
-                      setFormData({ ...formData, allow_credit: true })
-                    }
-                    className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
-                  />
-                  <span className="text-sm text-gray-700">อนุญาต</span>
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="allow_credit"
-                    checked={!formData.allow_credit}
-                    onChange={() =>
-                      setFormData({ ...formData, allow_credit: false })
-                    }
-                    className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
-                  />
-                  <span className="text-sm text-gray-700">ไม่อนุญาต</span>
-                </label>
-              </div>
-            </div>
-
-            <div className="lg:col-span-3">
+            <div >
               <FormInput
                 label="หมายเหตุ"
                 placeholder="หมายเหตุเพิ่มเติม (ถ้ามี)"
@@ -272,6 +241,18 @@ const CustomerGradeSetup = () => {
                 }
               />
             </div>
+            <SegmentedControl
+              
+              label="อนุญาตวงเงินเครดิต"
+              options={[
+                { label: "อนุญาต", value: "allow" },
+                { label: "ไม่อนุญาต", value: "deny" },
+              ]}
+              value={formData.allow_credit ? "allow" : "deny"}
+              onChange={(value) =>
+                setFormData({ ...formData, allow_credit: value === "allow" })
+              }
+            />
           </div>
 
           <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
