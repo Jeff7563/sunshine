@@ -49,6 +49,7 @@ pipeline {
                         --omit-dir-times --no-times \
                         --no-perms --no-owner --no-group \
                         --exclude ".git" \
+                        --exclude ".env" \
                         "${WORKSPACE}/" "${APP_PATH}/"
                 '''
             }
