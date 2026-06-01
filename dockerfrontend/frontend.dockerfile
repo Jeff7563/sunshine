@@ -9,9 +9,8 @@ RUN npm ci && \
     # [Maintainability] ลบแคช npm หลังจากติดตั้งเสร็จ เพื่อลดขนาด Image ไม่ให้บวม
     npm cache clean --force
 
-# คัดลอก Source Code และ .env จาก root
+# คัดลอก Source Code
 COPY --chown=node:node frontend/ .
-COPY --chown=node:node .env .env
 
 # รับค่า Vite env ตอน build (ถูกฝังลง bundle ตอน npm run build)
 ARG VITE_BACKEND_URL
