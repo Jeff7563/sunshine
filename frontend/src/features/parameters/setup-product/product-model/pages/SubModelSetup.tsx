@@ -122,7 +122,7 @@ const SubModelSetup = () => {
           id="form-section"
           title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <FormInput
               label="ชื่อรุ่นสินค้าย่อย"
               placeholder="เช่น CB150R Standard"
@@ -154,13 +154,11 @@ const SubModelSetup = () => {
               lookupTitle="เลือกรุ่นสินค้าหลัก"
             />
 
-            <div className="md:col-span-2">
+            <div>
               <FormInput
                 label="หมายเหตุ / รายละเอียดเพิ่มเติม"
                 placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับรุ่นสินค้าย่อยนี้..."
                 value={formData.remark}
-                type="textarea"
-                rows={2}
                 onChange={(v) => updateField("remark", v as string)}
               />
             </div>

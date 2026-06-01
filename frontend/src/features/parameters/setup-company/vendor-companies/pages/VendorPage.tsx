@@ -1,16 +1,16 @@
 import { useState, useMemo, useEffect } from "react";
-import { TbBuildingStore, TbFolder } from "react-icons/tb";
+import { TbBuildingStore } from "react-icons/tb";
 import { FaStore } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import { filterItems } from "../../../shared/utils/filterUtils";
 import type { ColumnDefinition } from "@/components";
 import type { LookupColumn } from "@/components/forms/LookupModal";
+import { LookupInput } from "@/components";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
 import FormInput from "../../../shared/components/FormInput";
 import { DashboardMainTable } from "@/components";
-import LookupModal from "@/components/forms/LookupModal";
 import IsActive from "@/features/parameters/shared/components/IsActive";
 import SetupAddButton from "../../../shared/components/SetupAddButton";
 import ActionButtons from "../../../shared/components/ActionButtons";
@@ -92,11 +92,6 @@ const VendorPage = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-
-  // Lookup modal states
-  const [showVendorLookup, setShowVendorLookup] = useState(false);
-  const [showAccountLookup, setShowAccountLookup] = useState(false);
-  const [showCustomerLookup, setShowCustomerLookup] = useState(false);
 
   const filteredItems = useMemo(
     () =>
@@ -269,7 +264,6 @@ const VendorPage = () => {
       tax_id: vendor.tax_id || "",
       address: vendor.address || "",
     });
-    setShowVendorLookup(false);
   };
 
   const handleAccountSelect = (account: any) => {
@@ -277,7 +271,6 @@ const VendorPage = () => {
       ...formData,
       account_code: String(account.account_code || ""),
     });
-    setShowAccountLookup(false);
   };
 
   const handleCustomerSelect = (customer: any) => {
@@ -285,7 +278,6 @@ const VendorPage = () => {
       ...formData,
       customer_ref_id: String(customer.customer_code || ""),
     });
-    setShowCustomerLookup(false);
   };
 
   const headerActions = (
@@ -330,27 +322,20 @@ const VendorPage = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
               <div>
-                <label className="block text-xs font-semibold text-gray-700 mb-1.5">
-                  ชื่อเจ้าหนี้ / บริษัท
-                </label>
-                <div className="flex w-full group shadow-sm rounded-xl overflow-hidden">
-                  <input
-                    type="text"
-                    placeholder="ระบุชื่อบริษัท / เจ้าหนี้"
-                    value={formData.vendor_name}
-                    onChange={(e) =>
-                      setFormData({ ...formData, vendor_name: e.target.value })
-                    }
-                    className="flex-grow h-11 pl-4 border border-gray-200 border-r-0 text-sm focus:ring-0 outline-none transition-all text-gray-700 placeholder-gray-400"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowVendorLookup(true)}
-                    className="bg-orange-500 hover:bg-orange-600 px-5 flex items-center justify-center text-white transition-all active:scale-95 border border-orange-500"
-                  >
-                    <TbFolder className="w-4 h-4" />
-                  </button>
-                </div>
+                <LookupInput
+                  label="ชื่อเจ้าหนี้ / บริษัท"
+                  placeholder="ระบุชื่อบริษัท / เจ้าหนี้"
+                  value={formData.vendor_name || ""}
+                  displayValue={formData.vendor_name || ""}
+                  onChange={(value) =>
+                    setFormData({ ...formData, vendor_name: String(value) })
+                  }
+                  onSelect={handleVendorSelect}
+                  lookupColumns={VENDOR_LOOKUP_COLUMNS}
+                  lookupData={items || []}
+                  lookupTitle="ค้นหาเจ้าหนี้"
+                  selectOnRowClick={true}
+                />
               </div>
 
               <div>
@@ -449,57 +434,45 @@ const VendorPage = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-end">
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                  รหัสบัญชี
-                </label>
-                <div className="flex w-full group">
-                  <input
-                    type="text"
-                    placeholder="ระบุรหัสบัญชี"
-                    value={formData.account_code}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        account_code: e.target.value,
-                      })
-                    }
-                    className="flex-grow pl-4 py-2.5 rounded-l-xl border border-gray-200 border-r-0 text-sm focus:ring-0 focus:border-gray-300 outline-none transition-all bg-gray-50 text-gray-700"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowAccountLookup(true)}
-                    className="bg-orangeUKH hover:bg-orange-600 px-5 flex items-center justify-center text-white rounded-r-xl transition-all active:scale-95 border border-orangeUKH"
-                  >
-                    <TbFolder className="w-4 h-4" />
-                  </button>
-                </div>
+                <LookupInput
+                  label="รหัสบัญชี"
+                  placeholder="ระบุรหัสบัญชี"
+                  value={formData.account_code || ""}
+                  displayValue={formData.account_code || ""}
+                  onChange={(value) =>
+                    setFormData({
+                      ...formData,
+                      account_code: String(value),
+                    })
+                  }
+                  onSelect={handleAccountSelect}
+                  lookupColumns={ACCOUNT_LOOKUP_COLUMNS}
+                  lookupData={[]}
+                  lookupTitle="ค้นหารหัสบัญชี"
+                  lazy={true}
+                  selectOnRowClick={true}
+                />
               </div>
 
               <div>
-                <label className="block text-sm font-medium text-gray-700 mb-1.5">
-                  รหัสด้านลูกหนี้
-                </label>
-                <div className="flex w-full group">
-                  <input
-                    type="text"
-                    placeholder="ระบุรหัสลูกหนี้"
-                    value={formData.customer_ref_id}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        customer_ref_id: e.target.value,
-                      })
-                    }
-                    className="flex-grow pl-4 py-2.5 rounded-l-xl border border-gray-200 border-r-0 text-sm focus:ring-0 focus:border-gray-300 outline-none transition-all bg-gray-50 text-gray-700"
-                  />
-                  <button
-                    type="button"
-                    onClick={() => setShowCustomerLookup(true)}
-                    className="bg-orangeUKH hover:bg-orange-600 px-5 flex items-center justify-center text-white rounded-r-xl transition-all active:scale-95 border border-orangeUKH"
-                  >
-                    <TbFolder className="w-4 h-4" />
-                  </button>
-                </div>
+                <LookupInput
+                  label="รหัสด้านลูกหนี้"
+                  placeholder="ระบุรหัสลูกหนี้"
+                  value={formData.customer_ref_id || ""}
+                  displayValue={formData.customer_ref_id || ""}
+                  onChange={(value) =>
+                    setFormData({
+                      ...formData,
+                      customer_ref_id: String(value),
+                    })
+                  }
+                  onSelect={handleCustomerSelect}
+                  lookupColumns={CUSTOMER_LOOKUP_COLUMNS}
+                  lookupData={[]}
+                  lookupTitle="ค้นหารหัสลูกหนี้"
+                  lazy={true}
+                  selectOnRowClick={true}
+                />
               </div>
 
               <div>
@@ -575,40 +548,6 @@ const VendorPage = () => {
         }}
       />
 
-      {/* Lookup Modals */}
-      <LookupModal
-        open={showVendorLookup}
-        title="ค้นหาเจ้าหนี้"
-        columns={VENDOR_LOOKUP_COLUMNS}
-        data={items || []}
-        onSelect={handleVendorSelect}
-        onClose={() => setShowVendorLookup(false)}
-        lazy={false}
-        selectOnRowClick={true}
-        selectedRowId={editingId}
-      />
-
-      <LookupModal
-        open={showAccountLookup}
-        title="ค้นหารหัสบัญชี"
-        columns={ACCOUNT_LOOKUP_COLUMNS}
-        data={[]}
-        onSelect={handleAccountSelect}
-        onClose={() => setShowAccountLookup(false)}
-        lazy={true}
-        selectOnRowClick={true}
-      />
-
-      <LookupModal
-        open={showCustomerLookup}
-        title="ค้นหารหัสลูกหนี้"
-        columns={CUSTOMER_LOOKUP_COLUMNS}
-        data={[]}
-        onSelect={handleCustomerSelect}
-        onClose={() => setShowCustomerLookup(false)}
-        lazy={true}
-        selectOnRowClick={true}
-      />
     </div>
   );
 };

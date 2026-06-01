@@ -235,7 +235,7 @@ const CustomerGroupSetup = () => {
           }
           icon={TbUsers}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             <FormInput
               label="รหัสกลุ่ม"
               placeholder="ระบุรหัสกลุ่มลูกค้า"

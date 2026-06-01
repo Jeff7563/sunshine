@@ -31,6 +31,7 @@ const Login = () => {
         });
       }
     } catch (err) {
+      console.error(err);
       toast.error('เกิดข้อผิดพลาด', {
         description: 'ไม่สามารถติดต่อเซิร์ฟเวอร์ได้ กรุณาลองใหม่อีกครั้ง',
       });
@@ -51,8 +52,9 @@ const Login = () => {
 
             <form onSubmit={handleSubmit} className="mt-8 space-y-5">
               <div>
-                <label className="mb-2 block text-sm font-medium text-[#1e2530]">UKHID</label>
+                <label htmlFor="username" className="mb-2 block text-sm font-medium text-[#1e2530]">UKHID</label>
                 <input
+                  id="username"
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
@@ -65,9 +67,10 @@ const Login = () => {
               </div>
 
               <div>
-                <label className="mb-2 block text-sm font-medium text-[#1e2530]">Password</label>
+                <label htmlFor="password" className="mb-2 block text-sm font-medium text-[#1e2530]">Password</label>
                 <div className="relative">
                   <input
+                    id="password"
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
@@ -90,10 +93,12 @@ const Login = () => {
               </div>
 
               <div className="flex items-center text-sm">
-                <label className="inline-flex items-center gap-2 text-[#4f5664]">
-                  <input type="checkbox" className="h-4 w-4 rounded border border-[#ccd2dc]" />
-                  Remember me
-                </label>
+                <div className="flex items-center gap-2">
+                  <input id="remember" type="checkbox" className="h-4 w-4 rounded border border-[#ccd2dc]" />
+                  <label htmlFor="remember" className="text-sm text-[#4f5664]">
+                    Remember me
+                  </label>
+                </div>
               </div>
 
               <button
