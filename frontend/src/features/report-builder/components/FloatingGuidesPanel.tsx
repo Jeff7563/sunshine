@@ -34,21 +34,22 @@ interface FloatingGuidesPanelProps {
 const panelStyle: CSSProperties = {
   background: '#ffffff',
   border: '1px solid #d0d7e2',
-  borderRadius: 0,
+  borderRadius: 2,
   padding: 10,
 };
 
 const inputStyle: CSSProperties = {
   width: '100%',
   border: '1px solid #c4ccd8',
-  borderRadius: 0,
+  borderRadius: 2,
   padding: '6px 8px',
   fontSize: 12,
+  background: '#ffffff',
 };
 
 const buttonStyle: CSSProperties = {
   border: '1px solid #c4ccd8',
-  borderRadius: 0,
+  borderRadius: 2,
   background: '#ffffff',
   color: '#1f2a37',
   padding: '6px 8px',

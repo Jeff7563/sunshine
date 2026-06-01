@@ -1,14 +1,17 @@
 services:
   frontend:
     # ตั้งชื่อ Container ให้จำง่ายๆ
-    container_name: sunshine-frontend-prod
+    container_name: uiukh-frontend
+
+    # ตั้งชื่อ image ให้ตรวจสอบเวอร์ชันได้ง่าย
+    image: sunshine-frontend-prod:latest
 
     # กำหนดที่อยู่ของ Dockerfile ในการ Build
     build:
-      # ระบุ context ให้ออกไปมองที่ root ของโฟลเดอร์ frontend/
-      context: ../frontend
+      # context ที่ root เพื่อให้ .env ถูก include เข้า build
+      context: ..
       # ระบุไฟล์ Dockerfile 
-      dockerfile: ../docker/frontend.dockerfile
+      dockerfile: dockerfrontend/frontend.dockerfile
 
     # ---------------------------------------------------------
     # การตั้งค่าพอร์ตและ Network (ที่สำคัญที่สุด)
@@ -22,7 +25,8 @@ services:
     # ดึงค่าตัวแปรสภาพแวดล้อมจากไฟล์ .env เข้าไปใน Container 
     # ช่วยให้ Container รู้จักค่าที่สำคัญทั้งหมดได้อย่างถูกต้อง
     env_file:
-      - ../frontend/.env
+      - ../.env
 
     # ตั้งให้ Container เปิดอัตโนมัติเมื่อ Docker ถูก Restart
     restart: unless-stopped
+

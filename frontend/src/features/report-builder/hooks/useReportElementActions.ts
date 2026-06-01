@@ -8,7 +8,6 @@ interface UseReportElementActionsOptions {
   pageCount: number;
   settings: ReportPageSettings;
   selectedElement: ReportElement | null;
-  addImage: (src: string) => void;
   addText: (initialText?: string) => void;
   duplicateSelectedElement: () => void;
   removeSelectedElement: () => void;
@@ -21,7 +20,6 @@ export const useReportElementActions = ({
   pageCount,
   settings,
   selectedElement,
-  addImage,
   addText,
   duplicateSelectedElement,
   removeSelectedElement,
@@ -39,25 +37,6 @@ export const useReportElementActions = ({
     }
 
     updateSelectedElement({ [field]: parsed } as Partial<ReportElement>);
-  };
-
-  const addImageByPrompt = () => {
-    const src = window.prompt('Image URL or /api path', 'https://picsum.photos/640/360');
-    if (!src) {
-      return;
-    }
-    addImage(src);
-  };
-
-  const uploadImageFromFile = (file: File) => {
-    const reader = new FileReader();
-    reader.onload = () => {
-      const result = reader.result;
-      if (typeof result === 'string') {
-        addImage(result);
-      }
-    };
-    reader.readAsDataURL(file);
   };
 
   const insertPageNumber = () => {
@@ -275,7 +254,6 @@ export const useReportElementActions = ({
   };
 
   return {
-    addImageByPrompt,
     duplicateElementById,
     insertCurrentDate,
     insertCurrentTime,
@@ -291,6 +269,5 @@ export const useReportElementActions = ({
     updateSelectedTableColumns,
     updateSelectedTableFromText,
     updateSelectedTableRows,
-    uploadImageFromFile,
   };
 };

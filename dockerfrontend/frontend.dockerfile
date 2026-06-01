@@ -1,18 +1,23 @@
 FROM node:26-alpine
 
 WORKDIR /app
+RUN chown node:node /app
 
 # คัดลอกไฟล์ package.json เพื่อติดตั้ง Dependencies
-COPY package*.json ./
+COPY --chown=node:node frontend/package*.json ./
 RUN npm ci && \
     # [Maintainability] ลบแคช npm หลังจากติดตั้งเสร็จ เพื่อลดขนาด Image ไม่ให้บวม
     npm cache clean --force
 
-# คัดลอก Source Code ทั้งหมด
-COPY . .
+# คัดลอก Source Code และ .env จาก root
+COPY --chown=node:node frontend/ .
+COPY --chown=node:node .env .env
 
 # สั่ง Build โค้ด
 RUN npm run build
+
+# ใช้ static server สำหรับ production เพื่อลดปัญหา permission จาก vite preview
+RUN npm install -g serve@14
 
 # ==============================================================================
 # Security & Maintainability Check
@@ -21,14 +26,11 @@ RUN npm run build
 # [Maintainability] ตั้งค่า Environment เป็น Production เพื่อให้แอปทำงานได้ประสิทธิภาพสูงสุด
 ENV NODE_ENV=production
 
-# [Security] คืนสิทธิ์โฟลเดอร์ทั้งหมดให้ user 'node' (แทนที่จะเป็น root)
-RUN chown -R node:node /app
-
 # [Security] สลับไปใช้ user 'node' (รันแบบ Non-root ป้องกันคนเจาะระบบแล้วได้สิทธิ์ root ของเครื่อง)
 USER node
 
 # [Maintainability] ระบุพอร์ตเพื่อให้ Document ชัดเจน
 EXPOSE 3009
 
-# รันแอปพลิเคชันด้วยคำสั่ง npm run start (ซึ่งผูกกับ vite preview ใน package.json ไว้แล้ว)
-CMD ["npm", "run", "start"]
+# รันไฟล์ที่ build แล้วจาก dist
+CMD ["serve", "-s", "dist", "-l", "3009"]
