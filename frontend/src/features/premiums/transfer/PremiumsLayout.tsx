@@ -138,7 +138,7 @@ const PremiumsLayout = () => {
   return (
     <div className="space-y-6">
       {/* Top Navigation Bar (Pill Style - ตามรูปภาพตัวอย่าง) */}
-      <nav className="bg-white rounded-full shadow-sm border border-gray-100 flex items-center h-14 overflow-hidden mb-6">
+      <nav className="bg-white rounded-full shadow-sm border border-gray-100 flex items-center h-14 overflow-hidden mx-8 mt-6 mb-4">
         {/* ส่วนแสดงหน้าปัจจุบัน (Dark Status Section) */}
         <div className="bg-[#0c111d] h-full flex items-center px-8 gap-4 min-w-[240px] shrink-0">
           <div className="w-1 h-5 bg-orange-500 rounded-full" />

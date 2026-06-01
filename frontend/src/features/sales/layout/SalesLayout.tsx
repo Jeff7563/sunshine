@@ -219,7 +219,7 @@ const SalesLayout = () => {
   return (
     <div className="space-y-6 relative">
       {/* Sales Top Navigation Bar */}
-      <nav className="relative z-[100] bg-white rounded-2xl shadow-sm border border-gray-100">
+      <nav className="relative z-[100] bg-white rounded-2xl shadow-sm border border-gray-100 mx-8 mt-6 mb-4">
         <div className="flex items-center">
           {/* Brand */}
 

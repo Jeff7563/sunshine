@@ -24,10 +24,7 @@ const HeroSection: React.FC = () => {
             {/* Real-time Stats */}
             <div className="grid grid-cols-3 gap-4 pt-10 border-t border-zinc-200 max-w-md mx-auto lg:mx-0">
               <div className="flex flex-col items-center text-center">
-                <div className="flex items-center justify-center gap-2 mb-1">
-                  <div className="w-2 h-2 rounded-full bg-emerald-500 animate-pulse"></div>
-                  <p className="text-2xl sm:text-3xl font-extrabold text-zinc-900">0</p>
-                </div>
+                <p className="text-2xl sm:text-3xl font-extrabold text-zinc-900 mb-1">0</p>
                 <p className="text-xs text-zinc-500">รถพร้อมขายทั้งหมด</p>
               </div>
               <div className="flex flex-col items-center text-center">
