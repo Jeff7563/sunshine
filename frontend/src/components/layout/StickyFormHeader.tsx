@@ -35,6 +35,7 @@ interface StickyFormHeaderProps {
   leftActions?: React.ReactNode;
   topOffset?: string;
   sticky?: boolean;
+  fullWidth?: boolean;
 }
 
 const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
@@ -56,18 +57,19 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
   leftActions,
   topOffset = 'top-[97px]',
   sticky = true,
+  fullWidth = false,
 }) => {
   const { account } = useAuth();
   const currentUserName = account ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() : '-';
-  
+
   // Format today's date in Thai (e.g. 27 พ.ค. 2569)
   const todayStr = new Date().toLocaleDateString('th-TH', { day: '2-digit', month: 'short', year: 'numeric' });
-  
+
   const recorderName = (propRecorderName === '-' || !propRecorderName) ? currentUserName || '-' : propRecorderName;
   const recordDate = (propRecordDate === '-' || !propRecordDate) && isNew ? todayStr : propRecordDate || '-';
 
   return (
-    <div className={`${sticky ? `sticky ${topOffset}` : 'relative'} z-30 bg-transparent px-6 py-3 mb-8 flex items-center justify-between gap-4 shrink-0`}>
+    <div className={`${sticky ? `sticky ${topOffset}` : 'relative'} z-30 bg-transparent ${fullWidth ? 'px-0' : 'px-6'} py-3 mb-8 flex items-center justify-between gap-4 shrink-0`}>
 
       {/* ── Left: Back + Header + Meta ───────────────────────────────────────── */}
       <div className="flex items-center gap-4 min-w-0">

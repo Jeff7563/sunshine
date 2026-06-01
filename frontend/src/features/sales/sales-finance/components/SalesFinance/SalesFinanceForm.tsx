@@ -26,8 +26,8 @@ export const SalesFinanceForm = ({
   };
 
   return (
-    <div className="space-y-6 pb-24 px-8 pt-8 max-w-7xl mx-auto">
-      <StickyFormHeader 
+    <div className="space-y-6 pb-24 px-0 pt-8 w-full max-w-full">
+      <StickyFormHeader
         title={formData.document_no ? `แก้ไขใบจัดไฟแนนซ์: ${formData.document_no}` : 'สร้างใบจัดไฟแนนซ์ใหม่'}
         onSave={handleSubmit}
         onCancel={() => setViewMode('dashboard')}
@@ -37,8 +37,8 @@ export const SalesFinanceForm = ({
 
       <LineTabs tabs={tabs} activeTab={activeTab} onChange={(k) => setActiveTab(k as any)} />
 
-      <FormSection>
-        <div className="p-6">
+      <FormSection className="w-full">
+        <div className="p-6 w-full">
           {activeTab === 'customer' && <CustomerTab {...tabProps} />}
           {activeTab === 'accessories' && <AccessoriesTab {...tabProps} />}
           {activeTab === 'pricing' && <PricingTab {...tabProps} />}

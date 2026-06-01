@@ -219,7 +219,7 @@ export const SalesFinancePage = () => {
 			)}
 
 			<FinanceLookupModals
-				modalStates={modalStates} setModalOpen={setModalOpen} setField={setField}
+				modalStates={modalStates} setModalOpen={setModalOpen} setField={setField} formData={formData}
 				branchLookupData={branchLookupData} bookingLookupData={bookingLookupData}
 				quotationLookupData={quotationLookupData} customerLookupData={customerLookupData}
 				prefixLookupData={prefixLookupData} chassisLookupData={chassisLookupData}

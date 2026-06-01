@@ -1,9 +1,9 @@
 import DatePicker from "@/components/forms/DatePicker";
 import React from 'react';
-import { FormField as Field, SelectField, InputField } from '@/components/forms';
-import { LookupField } from '../../../../../stock/components';
+import { FormField as Field, SelectField, InputField, LookupField } from '@/components/forms';
 import { Button } from '@/components';
 import { FaPlus, FaTrash } from 'react-icons/fa6';
+import { TbFileText } from 'react-icons/tb';
 import { inputCls } from '../../../../components/SalesUI';
 import { FormSection } from '@/components';
 
@@ -13,12 +13,12 @@ export const CustomerTab = ({
   return (
     <>
       {/* กลุ่ม 1: ข้อมูลเอกสาร */}
-      <FormSection title="ข้อมูลเอกสาร">
+      <FormSection title="ข้อมูลเอกสาร" cols={2}>
         <Field label="ทำสัญญาขายที่สาขา">
           <LookupField label="" value={branches?.find((b: any) => b.branch_id === formData.branch_id)?.branch_name ?? ''} placeholder="เลือกสาขา" onClick={() => setModalOpen('branchModalOpen', true)} />
         </Field>
         <Field label="วันทำสัญญา *">
-          <DatePicker   value={formData.contractDate ?? ''} onChange={(val) => setField('contractDate', val)} />
+          <DatePicker value={formData.contractDate ?? ''} onChange={(val) => setField('contractDate', val)} />
         </Field>
         <Field label="เลขที่ใบจอง">
           <LookupField label="" value={formData.bookingNo ?? ''} placeholder="เลือกใบจอง" onClick={() => setModalOpen('bookingModalOpen', true)} />
@@ -35,9 +35,16 @@ export const CustomerTab = ({
       </FormSection>
 
       {/* กลุ่ม 2: ข้อมูลลูกค้า */}
-      <FormSection title="ข้อมูลลูกค้า">
+      <FormSection title="ข้อมูลลูกค้า" cols={2}>
         <Field label="รหัสลูกค้า">
-          <LookupField label="" value={formData.customerId ?? ''} placeholder="เลือกลูกค้า" onClick={() => setModalOpen('customerModalOpen', true)} />
+          <div className="flex items-center gap-2">
+            <div className="flex-1">
+              <LookupField label="" value={formData.customerId ?? ''} placeholder="เลือกลูกค้า" onClick={() => setModalOpen('customerModalOpen', true)} />
+            </div>
+            <div>
+              <Button size="sm" variant="outline" title="รายละเอียดลูกค้า" onClick={() => setModalOpen('customerDetailModalOpen', true)} icon={TbFileText} className="w-9 h-8 p-0 justify-center" />
+            </div>
+          </div>
         </Field>
         <Field label="คำนำหน้า">
           <LookupField label="" value={formData.prefix ?? ''} placeholder="เลือกคำนำหน้า" onClick={() => setModalOpen('prefixModalOpen', true)} />
@@ -52,7 +59,7 @@ export const CustomerTab = ({
       </FormSection>
 
       {/* กลุ่ม 3: ข้อมูลสินค้า */}
-      <FormSection title="ข้อมูลสินค้า">
+      <FormSection title="ข้อมูลสินค้า" cols={2}>
         <Field label="เลขตัวถัง">
           <LookupField
             label=""
@@ -62,7 +69,14 @@ export const CustomerTab = ({
           />
         </Field>
         <Field label="ทะเบียน">
-          <InputField hideLabel type="text" value={formData.licensePlate ?? ''} onChange={(e) => setField('licensePlate', e.target.value)} placeholder="ทะเบียนรถ" />
+          <div className="flex items-center gap-2">
+            <div className="flex-1">
+              <InputField hideLabel type="text" value={formData.licensePlate ?? ''} onChange={(e) => setField('licensePlate', e.target.value)} placeholder="ทะเบียนรถ" />
+            </div>
+            <div>
+              <Button size="sm" variant="outline" title="รายละเอียดทะเบียน" onClick={() => setModalOpen('licenseDetailModalOpen', true)} icon={TbFileText} className="w-9 h-8 p-0 justify-center" />
+            </div>
+          </div>
         </Field>
         <Field label="รหัสสินค้า">
           <InputField hideLabel value={formData.productCode ?? ''} onChange={(e) => setField('productCode', e.target.value)} />
@@ -73,7 +87,7 @@ export const CustomerTab = ({
       </FormSection>
 
       {/* กลุ่ม 4: ตัวเลือกการขาย */}
-      <FormSection title="ตัวเลือกการขาย">
+      <FormSection title="ตัวเลือกการขาย" cols={2}>
         <Field label="อัตรา VAT (%)">
           <InputField hideLabel type="text" value={formData.vatRate ?? 7} onChange={(e) => setField('vatRate', Number(String(e.target.value).replace(/[^0-9.]/g, '')))} />
         </Field>
