@@ -3,13 +3,14 @@
 // - ประกอบด้วยฟิลด์ค้นหา เช่น สาขา เดือน ปี และตัวเลือกอื่นๆ
 // - ใช้ร่วมกับตาราง MRR เพื่อจำกัดผลลัพธ์ที่แสดง
 
-import { } from 'react';
+
 import { TbReportMoney, TbSearch } from 'react-icons/tb';
-import { MrrFilter } from './mrr_types.ts';
-import { CONTRACT_OPTIONS, CHASSIS_OPTIONS, MONTHS, MONTH_NAMES, DEFAULT_MONTH } from './mrr_types.ts';
-import { Field } from './field.tsx';
+import { MrrFilter, CONTRACT_OPTIONS, CHASSIS_OPTIONS, MONTHS, MONTH_NAMES } from './mrr_types';
+import { Field } from './SalesUI';
 import { LookupField } from './lookupfield';
 import { inputCls } from './mrr_styles.ts';
+
+const DEFAULT_MONTH = new Date().getMonth() + 1;
 
 interface FilterViewProps {
     filter: MrrFilter;
@@ -27,7 +28,7 @@ export function FilterView({
     onSearch,
     onReset,
     onViewChange,
-}: FilterViewProps) {
+}: Readonly<FilterViewProps>) {
     return (
         <div className="space-y-6">
             <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 overflow-hidden relative">
@@ -49,52 +50,52 @@ export function FilterView({
                         <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-5">ตัวกรอง</h3>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
-                            <Field label="สาขา *">
+                            <Field label="สาขาที่ขาย *">
                                 <LookupField
-                                    value={filter.branch_code ?? ''}
-                                    placeholder="เลือกสาขา"
+                                    value={filter.branch_code || ''}
+                                    placeholder="คลิกเพื่อเลือกสาขา"
                                     options={['BKK001', 'BKK002', 'CNX001', 'HKT001']}
-                                    onSelect={(v) => onFilterChange('branch_code', v)}
+                                    onSelect={(v) => onFilterChange('branch_code', v || '')}
                                 />
                             </Field>
 
-                            <Field label="เดือน">
+                            <Field label="เดือนที่ขาย">
                                 <select
                                     className={inputCls}
                                     value={String(filter.month ?? DEFAULT_MONTH)}
                                     onChange={e => onFilterChange('month', e.target.value)}
                                 >
                                     {MONTHS.map((m: number) => (
-                                        <option key={m} value={String(m)}>{MONTH_NAMES[m]}</option>
+                                        <option key={m} value={m}>{MONTH_NAMES[m]}</option>
                                     ))}
                                 </select>
                             </Field>
 
-                            <Field label="ปี">
+                            <Field label="ปีที่ขาย">
                                 <input
                                     className={inputCls}
                                     value={filter.year ?? ''}
                                     onChange={e => onFilterChange('year', e.target.value)}
-                                    placeholder="ปี (เช่น 2024)"
+                                    placeholder="ปี ค.ศ."
                                     maxLength={4}
                                 />
                             </Field>
 
-                            <Field label="เลขสัญญา">
+                            <Field label="เลขที่เอกสาร">
                                 <LookupField
-                                    value={filter.contract_no ?? ''}
-                                    placeholder="ค้นหาเลขสัญญา"
+                                    value={filter.contract_no || ''}
+                                    placeholder="คลิกเพื่อเลือกเอกสาร"
                                     options={CONTRACT_OPTIONS}
-                                    onSelect={(v) => onFilterChange('contract_no', v)}
+                                    onSelect={(v) => onFilterChange('contract_no', v || '')}
                                 />
                             </Field>
 
                             <Field label="เลขตัวถัง">
                                 <LookupField
-                                    value={filter.chassis_no ?? ''}
-                                    placeholder="ค้นหาเลขตัวถัง"
+                                    value={filter.chassis_no || ''}
+                                    placeholder="คลิกเพื่อเลือกเลขตัวถัง"
                                     options={CHASSIS_OPTIONS}
-                                    onSelect={(v) => onFilterChange('chassis_no', v)}
+                                    onSelect={(v) => onFilterChange('chassis_no', v || '')}
                                 />
                             </Field>
                         </div>

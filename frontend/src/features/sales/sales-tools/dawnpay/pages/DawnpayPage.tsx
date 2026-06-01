@@ -112,6 +112,12 @@ const DawnpayPage = () => {
     setIsProcessing(false);
   };
 
+  const getProgressText = () => {
+    if (isProcessing) return "กำลังดำเนินการ...";
+    if (progress > 0) return "เสร็จสิ้น";
+    return "รอดำเนินการ";
+  };
+
   return (
     <div className="space-y-6">
       <SetupPageHeader
@@ -135,7 +141,7 @@ const DawnpayPage = () => {
             displayValue={getContractDisplay(formData.contract_number)}
             onChange={(value) => updateField("contract_number", value)}
             onSelect={(item) =>
-              updateField("contract_number", String(item.contract_number ?? ""))
+              updateField("contract_number", String((item.contract_number as string) || ""))
             }
             lookupColumns={lookupColumns}
             lookupData={lookupData as unknown as Record<string, unknown>[]}
@@ -149,11 +155,7 @@ const DawnpayPage = () => {
           <div className="space-y-2">
             <div className="flex justify-between text-sm">
               <span className="font-semibold text-gray-600">
-                {isProcessing
-                  ? "กำลังดำเนินการ..."
-                  : progress > 0
-                    ? "เสร็จสิ้น"
-                    : "รอดำเนินการ"}
+                {getProgressText()}
               </span>
               <span className="font-semibold text-gray-600">{progress}%</span>
             </div>

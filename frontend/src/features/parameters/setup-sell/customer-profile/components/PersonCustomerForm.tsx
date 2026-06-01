@@ -1,30 +1,35 @@
-import { TbUserSquareRounded, TbAlertTriangle } from "react-icons/tb";
+import { TbUserSquareRounded, TbAlertTriangle, TbChevronRight } from "react-icons/tb";
 import { useState } from 'react';
-import type { CustomerProfileForm } from '../types';
 import {
-    CUSTOMER_GRADE_LOOKUP_DATA,
-    CUSTOMER_GROUP_LOOKUP_DATA,
-    CUSTOMER_LOOKUP_DATA,
+  CUSTOMER_GRADE_LOOKUP_DATA,
+  CUSTOMER_GROUP_LOOKUP_DATA,
+  CUSTOMER_LOOKUP_DATA,
+  NAME_PREFIX_LOOKUP_DATA,
 } from '../mocks/lookupData';
+import type { CustomerProfileForm } from '../types';
 import FormInput from '../../../shared/components/FormInput';
 import CustomerProfileLookupField from './CustomerProfileLookupField';
 import SectionHeader from './SectionHeader';
 
 interface PersonCustomerFormProps {
     form: CustomerProfileForm;
+    errors?: Partial<Record<keyof CustomerProfileForm, string>>;
     onFieldChange: <K extends keyof CustomerProfileForm>(field: K, value: CustomerProfileForm[K]) => void;
     onBirthdayChange: (birthday: string) => void;
     onNameChange: (field: 'firstName' | 'lastName', value: string) => void;
     onCustomerSelect: (item: Record<string, unknown>) => void;
+    onNext?: () => void;
     disabled?: boolean;
 }
 
 const PersonCustomerForm = ({
     form,
+    errors,
     onFieldChange,
     onBirthdayChange,
     onNameChange,
     onCustomerSelect,
+    onNext,
     disabled,
 }: PersonCustomerFormProps) => {
     const [selectedGradeItem, setSelectedGradeItem] = useState<Record<string, unknown> | null>(null);
@@ -55,30 +60,39 @@ const PersonCustomerForm = ({
                 ]}
                 data={CUSTOMER_LOOKUP_DATA}
                 title="ค้นหารหัสลูกค้า"
+                error={errors?.customerCode}
             />
 
             {/* เลขที่บัตร */}
             <FormInput
                 label="เลขที่บัตร"
-                value={form.cardNumber}
-                onChange={(value) => onFieldChange('cardNumber', String(value))}
+                value={form.cardNumber ?? ''}
+                onChange={(value) => {
+                    const text = String(value);
+                    onFieldChange('cardNumber', text === '' ? null : Number(text));
+                }}
                 placeholder="ระบุเลขที่บัตร"
+                allowDigitsOnly
+                maxLength={13}
+                error={errors?.cardNumber}
             />
 
             {/* คำนำหน้า */}
-            <FormInput
+            <CustomerProfileLookupField
                 label="คำนำหน้า"
-                type="select"
+                placeholder="เลือกคำนำหน้า"
                 value={form.namePrefix}
-                onChange={(value) => onFieldChange('namePrefix', String(value))}
-                options={[
-                    { value: '', label: '-- เลือก --' },
-                    { value: 'นาย', label: 'นาย' },
-                    { value: 'นาง', label: 'นาง' },
-                    { value: 'นางสาว', label: 'นางสาว' },
-                    { value: 'ดร.', label: 'ดร.' },
-                    { value: 'อื่นๆ', label: 'อื่นๆ' },
+                valueKey="prefix_code"
+                labelKey="prefix_name"
+                onChange={(value) => onFieldChange('namePrefix', value)}
+                onSelect={(item) => onFieldChange('namePrefix', String(item.prefix_code ?? ''))}
+                columns={[
+                    { key: 'prefix_code', label: 'รหัส', width: '120px' },
+                    { key: 'prefix_name', label: 'คำนำหน้า' },
                 ]}
+                data={NAME_PREFIX_LOOKUP_DATA}
+                title="ค้นหาคำนำหน้า"
+                error={errors?.namePrefix}
             />
 
             {/* ชื่อ */}
@@ -87,6 +101,7 @@ const PersonCustomerForm = ({
                 value={form.firstName}
                 onChange={(value) => onNameChange('firstName', String(value))}
                 placeholder="ระบุชื่อ"
+                error={errors?.firstName}
             />
 
             {/* นามสกุล */}
@@ -95,6 +110,7 @@ const PersonCustomerForm = ({
                 value={form.lastName}
                 onChange={(value) => onNameChange('lastName', String(value))}
                 placeholder="ระบุนามสกุล"
+                error={errors?.lastName}
             />
 
             {/* กลุ่มลูกค้า */}
@@ -112,6 +128,7 @@ const PersonCustomerForm = ({
                 ]}
                 data={CUSTOMER_GROUP_LOOKUP_DATA}
                 title="ค้นหากลุ่มลูกค้า"
+                error={errors?.customerGroup}
             />
 
             {/* เกรดลูกค้า */}
@@ -133,6 +150,7 @@ const PersonCustomerForm = ({
                     ]}
                     data={CUSTOMER_GRADE_LOOKUP_DATA}
                     title="ค้นหาเกรดลูกค้า"
+                    error={errors?.customerGrade}
                 />
                 {isGradeRestricted && (
                     <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 px-3 py-2 rounded-lg">
@@ -148,6 +166,7 @@ const PersonCustomerForm = ({
                 value={form.birthday}
                 onChange={(value) => onBirthdayChange(String(value))}
                 placeholder=""
+                error={errors?.birthday}
             />
 
             <FormInput
@@ -156,6 +175,7 @@ const PersonCustomerForm = ({
                 onChange={() => {}}
                 readOnly
                 placeholder="คำนวณจากวันเกิด"
+                error={errors?.age}
             />
 
             <FormInput
@@ -164,6 +184,7 @@ const PersonCustomerForm = ({
                 value={form.cardIssuedDate}
                 onChange={(value) => onFieldChange('cardIssuedDate', String(value))}
                 placeholder=""
+                error={errors?.cardIssuedDate}
             />
 
             <FormInput
@@ -172,6 +193,7 @@ const PersonCustomerForm = ({
                 value={form.cardExpiryDate}
                 onChange={(value) => onFieldChange('cardExpiryDate', String(value))}
                 placeholder=""
+                error={errors?.cardExpiryDate}
             />
 
             {/* ที่อยู่ตามบัตร */}
@@ -183,7 +205,24 @@ const PersonCustomerForm = ({
                     value={form.idCardAddress}
                     onChange={(value) => onFieldChange('idCardAddress', String(value))}
                     placeholder="ระบุที่อยู่ตามบัตรประชาชน"
+                    error={errors?.idCardAddress}
                 />
+            </div>
+
+            {/* Next button */}
+            <div className="md:col-span-2 lg:col-span-3 flex justify-center pt-2">
+                {onNext && (
+                    <button
+                        type="button"
+                        onClick={onNext}
+                        disabled={disabled}
+                        className="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-medium text-white transition-all hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-orange-200 active:scale-95"
+                        title="ไปยังหน้าที่อยู่ลูกค้า"
+                    >
+                        <span>ถัดไป</span>
+                        <TbChevronRight size={18} />
+                    </button>
+                )}
             </div>
         </div>
     </section>

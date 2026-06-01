@@ -10,7 +10,7 @@ interface NetSummaryProps {
     netPL: number;
 }
 
-export function NetSummary({ totalCost, totalIncome, netPL }: NetSummaryProps) {
+export function NetSummary({ totalCost, totalIncome, netPL }: Readonly<NetSummaryProps>) {
     const isProfit = netPL >= 0;
 
     return (

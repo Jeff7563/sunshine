@@ -49,7 +49,7 @@ const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(
           type={type}
           disabled={disabled}
           className={`
-            w-full px-4 py-2.5 rounded-xl border text-sm font-normal text-gray-800 outline-none transition-all
+            w-full h-[42px] px-4 rounded-xl border text-sm font-normal text-gray-800 outline-none transition-all
             placeholder:text-gray-300
             ${error
               ? 'border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/10'

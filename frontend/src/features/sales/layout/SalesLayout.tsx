@@ -49,9 +49,9 @@ const salesMenuItems: NavMenuItem[] = [
 
     //ยังไม่ทำ
     {
-      label: 'ย้ายข้อมูลลออกจากระบบงาน',
+      label: 'ย้ายข้อมูลออกจากระบบงาน',
       children: [
-        { path: '#', label: 'บันทึกย้ายข้อมูล' },    
+        { path: '/sales/sales-transfer/moved-system-data', label: 'บันทึกย้ายข้อมูล' },    
       ],
     },
     {
@@ -72,26 +72,24 @@ const salesMenuItems: NavMenuItem[] = [
   label: 'สอบถามข้อมูล',
   icon: TbReceipt,
   children: [
-    { path: '#', label: 'ประวัติลูกค้า' },
-    { path: '#', label: 'ประวัติผู้ค้ำประกัน' },
-    { path: '#', label: 'สอบถามกลุ่มลูกค้า' },
-    { path: '#', label: 'สอบถามสัญญาที่ถูกยกเเลิก' },
-    { path: '#', label: 'ข้อมูลที่ย้ายออกจากระบบแล้ว' },
+      { path: '/sales/sales-inquiry/customer-history', label: 'ประวัติลูกค้า' },
+      { path: '/sales/sales-inquiry/guarantor-history', label: 'ประวัติผู้ค้ำประกัน' },
+      { path: '/sales/sales-inquiry/customer-group', label: 'สอบถามกลุ่มลูกค้า' },
+      { path: '/sales/sales-inquiry/canceled-contract', label: 'สอบถามสัญญาที่ถูกยกเลิก' },
+      { path: '/sales/sales-inquiry/moved-system-data', label: 'ข้อมูลที่ย้ายออกจากระบบแล้ว' },
     { path: '/sales/calculate', label: 'คำนวณค่างวดและราคาขาย' },
-
   ],
 },
 
     { id: 'report', label: 'รายงาน', icon: TbFileReport, path: '/sales/report' },
 
-          //ยังไม่ทำ activity ยังไม่รู้ว่าการรายงานการเคลื่อนไหวมีอะไรบ้าง
-    { id: 'activity', label: 'รายการความเคลื่อนไหว', icon: TbArrowsShuffle, path: '#' },
+    { id: 'activity', label: 'รายการความเคลื่อนไหว', icon: TbArrowsShuffle, path: '/sales/transaction' },
 
   {
     id: 'history',
     label: 'ประวัติการขายทั้งหมด',
     icon: TbHistory,
-    path: '#',
+    path: '/sales/all-history',
   },
 
            //ยังไม่ทำ tools
@@ -101,7 +99,7 @@ const salesMenuItems: NavMenuItem[] = [
   icon: TbSettings,
   children: [
     { path: '/sales/tools/dawnpay', label: 'สร้าง Dawnpay กรณียกเลิกใบเสร็จ' },
-    { path: '#', label: 'แก้ไขต้นทุนขายส่ง' },
+    { path: '/sales/tools/wholesale-cost-adjustment', label: 'แก้ไขต้นทุนขายส่ง' },
     { path: '#', label: 'ปรับปรุง EFRATE' },
   
 
@@ -219,9 +217,9 @@ const SalesLayout = () => {
   }, []);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 relative">
       {/* Sales Top Navigation Bar */}
-      <nav className="bg-white rounded-2xl shadow-sm border border-gray-100">
+      <nav className="relative z-[100] bg-white rounded-2xl shadow-sm border border-gray-100">
         <div className="flex items-center">
           {/* Brand */}
 
@@ -247,11 +245,11 @@ const SalesLayout = () => {
                   key={item.id}
                   onMouseEnter={() => hasChildren ? handleMenuEnter(item.id) : undefined}
                   onMouseLeave={hasChildren ? handleMenuLeave : undefined}
-                  className="relative"
+                  className="relative z-50"
                 >
                   {hasChildren ? (
                     <div
-                      className={`flex items-center gap-1.5 px-3 py-3 transition-all  text-[13.5px] font-semibold whitespace-nowrap group relative
+                      className={`flex items-center gap-1.5 px-3 py-3 transition-all  text-[13.5px] font-semibold whitespace-nowrap group relative cursor-default
                         ${active
                           ? 'text-accent-700'
                           : 'text-gray-500 hover:text-gray-900'
@@ -287,7 +285,7 @@ const SalesLayout = () => {
                       ref={dropdownRef}
                       onMouseEnter={handleDropdownEnter}
                       onMouseLeave={handleDropdownLeave}
-                      className="absolute top-full left-0 z-50 pt-1"
+                      className="absolute top-full left-0 z-[100] pt-1"
                     >
                       <div className="bg-white rounded-xl shadow-xl border border-gray-100 py-2 w-max overflow-visible">
                         <div className="px-4 py-2 border-b border-gray-50">
@@ -307,7 +305,7 @@ const SalesLayout = () => {
       </nav>
 
       {/* Main Content Area */}
-      <div className="min-w-0">
+      <div className="relative z-0 min-w-0">
         <Outlet />
       </div>
     </div>

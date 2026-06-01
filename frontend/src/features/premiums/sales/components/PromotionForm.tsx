@@ -3,12 +3,13 @@
  * ทำหน้าที่แสดงแบบฟอร์มสำหรับสร้างหรือแก้ไขแคมเปญโปรโมชัน
  */
 import React from 'react';
-import { TbPlus, TbCheck, TbDiscount, TbAdjustments, TbPackage, TbReceipt, TbX } from 'react-icons/tb';
+import { TbDiscount, TbBuildingWarehouse, TbFileDescription, TbX, TbPlus, TbCheck } from 'react-icons/tb';
 import { StickyFormHeader, LookupField } from '../../components';
 import { PromotionConfig } from '../types';
 import { PRODUCT_OPTIONS, MOCK_BRANCHES, MOCK_CUSTOMER_GROUPS } from '@/mocks';
 import { PromotionBranchModal, CustomerGroupModal } from './PromotionSelectionModals';
 import { BodyText } from '@/features/premiums/components';
+import { LineTabs } from '@/components/navigation';
 
 
 interface PromotionFormProps {
@@ -55,20 +56,15 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
 
             <main className="w-full p-6 space-y-6">
                 {/* Navigation Tabs */}
-                <div className="flex gap-10 px-16 bg-white border-b border-slate-100 rounded-t-[3rem] shadow-sm">
-                    <button 
-                        onClick={() => setEntryTab('info')}
-                        className={`flex items-center gap-3 py-6 text-[11px] font-black uppercase tracking-widest border-b-4 transition-all ${entryTab === 'info' ? 'text-orange-600 border-orange-500' : 'text-slate-400 border-transparent hover:text-slate-500'}`}
-                    >
-                        <TbAdjustments size={20} /> ข้อกำหนดแคมเปญ
-                    </button>
-                    <button 
-                        onClick={() => setEntryTab('products')}
-                        className={`flex items-center gap-3 py-6 text-[11px] font-black uppercase tracking-widest border-b-4 transition-all ${entryTab === 'products' ? 'text-orange-600 border-orange-500' : 'text-slate-400 border-transparent hover:text-slate-500'}`}
-                    >
-                        <TbPackage size={20} /> สินค้าที่ร่วมรายการ
-                    </button>
-                </div>
+                <LineTabs
+  tabs={[
+    { id: 'info', label: 'ข้อมูลบิลรับสินค้า', icon: TbBuildingWarehouse },
+    { id: 'products', label: 'รายการเลขตัวถังมวลรถ', icon: TbFileDescription, badge: 5 },
+  ]}
+  activeTab={entryTab}
+  onChange={setEntryTab}
+/>
+
 
                 {entryTab === 'info' ? (
     <div className="flex flex-col gap-6">

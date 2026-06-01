@@ -1,6 +1,6 @@
 
 import { LookupInput } from '@/components';
-import type { LookupColumn  } from '@/components';
+import type { LookupColumn  } from '@/components/forms/LookupModal';
 import { getLookupDisplay } from '../utils/customerProfileUtils';
 
 type LookupRecord = Record<string, unknown>;
@@ -17,6 +17,7 @@ interface CustomerProfileLookupFieldProps {
     title: string;
     onChange: (value: string) => void;
     onSelect: (item: LookupRecord) => void;
+    error?: string;
     /** lazy mode: ไม่แสดงข้อมูลจนกว่าจะกดค้นหา (ป้องกัน data overload) */
     lazy?: boolean;
     /** เลือกจากการคลิกแถวครั้งเดียวแล้วปิด modal ทันที */
@@ -35,6 +36,7 @@ const CustomerProfileLookupField = ({
     title,
     onChange,
     onSelect,
+    error,
     lazy = false,
     selectOnRowClick = false,
 }: CustomerProfileLookupFieldProps) => (
@@ -52,6 +54,7 @@ const CustomerProfileLookupField = ({
             lazy={lazy}
             selectOnRowClick={selectOnRowClick}
         />
+        {error ? <p className="text-xs text-red-600">{error}</p> : null}
     </div>
 );
 

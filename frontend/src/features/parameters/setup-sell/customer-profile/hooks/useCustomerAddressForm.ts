@@ -1,5 +1,6 @@
 ﻿import { useCallback, useEffect, useMemo, useState } from 'react';
 import { Alert } from '../../../../../utils/sweetalert';
+import { requiredPhoneNumber } from '../../../../../utils/validation';
 import type { CustomerAddress, CustomerAddressOrderItem, CustomerAddressOrderKey, ThaiTambon } from '../types';
 import { THAI_ADDRESS_DATA } from '../mocks/addressData';
 
@@ -171,6 +172,12 @@ export const useCustomerAddressForm = () => {
 
     const handleSave = useCallback(async () => {
         if (!hasUnsavedChanges) {
+            return false;
+        }
+
+        const phoneValidation = requiredPhoneNumber.safeParse(draftAddress.phone);
+        if (!phoneValidation.success) {
+            await Alert.error(phoneValidation.error.issues[0]?.message ?? 'เบอร์โทรศัพท์ไม่ถูกต้อง');
             return false;
         }
 

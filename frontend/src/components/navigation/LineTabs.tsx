@@ -13,11 +13,12 @@ export interface LineTabsProps {
   activeTab: string;
   onChange: (tabId: string) => void;
   rightContent?: React.ReactNode;
+  className?: string;
 }
 
-export const LineTabs: React.FC<LineTabsProps> = ({ tabs, activeTab, onChange, rightContent }) => {
+export const LineTabs: React.FC<LineTabsProps> = ({ tabs, activeTab, onChange, rightContent, className = '' }) => {
   return (
-    <div className="sticky top-[73px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
+    <div className={`sticky top-[64px] z-40 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0 ${className}`}>
       {tabs.map((tab) => {
         const isActive = activeTab === tab.id;
         const Icon = tab.icon;

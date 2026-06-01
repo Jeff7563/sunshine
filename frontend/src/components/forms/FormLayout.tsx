@@ -120,6 +120,8 @@ export interface FormFieldProps {
   error?: string;
   /** Optional layout grid width (colspan) on desktop */
   colSpan?: 1 | 2 | 3 | 4;
+  /** ID of the input element to associate with the label */
+  htmlFor?: string;
   /** Interactive input control child (e.g. <input>, <select>, <LookupInput>) */
   children: React.ReactNode;
   /** Extra CSS classes */
@@ -135,6 +137,7 @@ export const FormField: React.FC<FormFieldProps> = ({
   required = false,
   error,
   colSpan,
+  htmlFor,
   children,
   className = '',
 }) => {
@@ -150,7 +153,7 @@ export const FormField: React.FC<FormFieldProps> = ({
   return (
     <div className={`space-y-1.5 text-left ${spanClass} ${className}`}>
       <div className="flex items-center justify-between min-h-[24px]">
-        <BodyText as="label" className="text-sm font-bold text-gray-700 block cursor-pointer">
+        <BodyText as="label" htmlFor={htmlFor} className="text-sm font-bold text-gray-700 block cursor-pointer">
           {label}
           {required && <span className="text-rose-500 ml-1">*</span>}
         </BodyText>

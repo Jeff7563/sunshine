@@ -246,6 +246,16 @@ export const CUSTOMER_GROUP_LOOKUP_DATA: Record<string, unknown>[] = [
   { group_code: 'Government', group_name: 'หน่วยงานราชการ' },
 ];
 
+export const COMPANY_TYPE_LOOKUP_DATA: Record<string, unknown>[] = [
+  { type_code: 'บริษัทจำกัด', type_name: 'บริษัทจำกัด' },
+  { type_code: 'ห้างหุ้นส่วนจำกัด', type_name: 'ห้างหุ้นส่วนจำกัด' },
+  { type_code: 'บริษัทมหาชนจำกัด', type_name: 'บริษัทมหาชนจำกัด' },
+  { type_code: 'ห้างหุ้นส่วน', type_name: 'ห้างหุ้นส่วน' },
+  { type_code: 'หน่วยงานราชการ', type_name: 'หน่วยงานราชการ' },
+  { type_code: 'ร้านค้า', type_name: 'ร้านค้า / ห้างร้าน' },
+  { type_code: 'อื่นๆ', type_name: 'อื่นๆ' },
+];
+
 export const CUSTOMER_GRADE_LOOKUP_DATA: Record<string, unknown>[] = [
   { grade_code: 'A', grade_name: 'เกรด A (VIP)', loan_restricted: false },
   { grade_code: 'B', grade_name: 'เกรด B (Good)', loan_restricted: false },
@@ -388,12 +398,6 @@ export const CARD_TYPE_LOOKUP_DATA: Record<string, unknown>[] = [
   { card_code: 'PASSPORT', card_name: 'พาสปอร์ต' },
   { card_code: 'WORK_PERMIT', card_name: 'ใบอนุญาตทำงาน' },
   { card_code: 'OTHER', card_name: 'อื่นๆ' },
-];
-
-export const GENDER_LOOKUP_DATA: Record<string, unknown>[] = [
-  { gender_code: 'M', gender_name: 'ชาย' },
-  { gender_code: 'F', gender_name: 'หญิง' },
-  { gender_code: 'O', gender_name: 'อื่นๆ' },
 ];
 
 export const NAME_PREFIX_LOOKUP_DATA: Record<string, unknown>[] = [

@@ -113,67 +113,74 @@ const CashierRegisterPage = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="min-h-screen flex flex-col bg-gray-50">
       <SetupPageHeader
         title="ทะเบียนแคชเชียร์"
         subtitle="Setup ข้อมูลทะเบียนแคชเชียร์ - จัดการข้อมูลทะเบียนแคชเชียร์"
         icon={FaCashRegister}
       />
 
+      {/* Full‑screen overlay for the form */}
       {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={editingId !== null ? 'แก้ไขข้อมูลแคชเชียร์' : 'เพิ่มข้อมูลแคชเชียร์ใหม่'}
-          icon={TbCash}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <LookupInput
-              label="สาขา"
-              placeholder="เลือกสาขา..."
-              required
-              value={String(formData.branch_id)}
-              displayValue={getBranchDisplay(formData.branch_id)}
-              onSelect={(item) =>
-                updateField("branch_id", String((item as any).branch_id))
-              }
-              onChange={() => {}}
-              lookupTitle="ค้นหาสาขา"
-              lookupColumns={[
-                { key: 'branch_code', label: 'รหัสสาขา', width: '30%' },
-                { key: 'branch_name', label: 'ชื่อสาขา', width: '70%' }
-              ]}
-              lookupData={UI_BRANCHES as any}
-            />
-            <FormInput
-              label="รหัสแคชเชียร์"
-              placeholder="เช่น CS01"
-              required
-              value={formData.register_id}
-              onChange={(v) => updateField("register_id", v as string)}
-            />
-            <FormInput
-              label="ชื่อแคชเชียร์"
-              placeholder="ระบุชื่อแคชเชียร์"
-              required
-              value={formData.register_name}
-              onChange={(v) => updateField("register_name", v as string)}
-            />
+        <div className="fixed inset-0 bg-gray-50 z-[60] flex flex-col w-screen h-screen overflow-hidden">
+          <div className="flex-1 overflow-auto p-4 md:p-8 w-full max-w-7xl mx-auto">
+            <FormSection
+              id="form-section"
+              title={editingId !== null ? 'แก้ไขข้อมูลแคชเชียร์' : 'เพิ่มข้อมูลแคชเชียร์ใหม่'}
+              icon={TbCash}
+            >
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <LookupInput
+                  label="สาขา"
+                  placeholder="เลือกสาขา..."
+                  required
+                  value={String(formData.branch_id)}
+                  displayValue={getBranchDisplay(formData.branch_id)}
+                  onSelect={(item) =>
+                    updateField("branch_id", String((item as any).branch_id))
+                  }
+                  onChange={() => {}}
+                  lookupTitle="ค้นหาสาขา"
+                  lookupColumns={[
+                    { key: 'branch_code', label: 'รหัสสาขา', width: '30%' },
+                    { key: 'branch_name', label: 'ชื่อสาขา', width: '70%' }
+                  ]}
+                  lookupData={UI_BRANCHES as any}
+                />
+                <FormInput
+                  label="รหัสแคชเชียร์"
+                  placeholder="เช่น CS01"
+                  required
+                  value={formData.register_id}
+                  onChange={(v) => updateField("register_id", v as string)}
+                />
+                <FormInput
+                  label="ชื่อแคชเชียร์"
+                  placeholder="ระบุชื่อแคชเชียร์"
+                  required
+                  value={formData.register_name}
+                  onChange={(v) => updateField("register_name", v as string)}
+                />
+              </div>
+              <div className="mt-4 flex justify-between items-center border-t pt-4 px-4 pb-4">
+                <IsActive
+                  value={!!formData.is_active}
+                  onChange={(v) => updateField("is_active", v)}
+                />
+                <SetupFormActions
+                  editingId={editingId}
+                  onCancel={resetForm}
+                  onSubmit={handleSubmit}
+                />
+              </div>
+            </FormSection>
           </div>
-          <div className="mt-4">
-            <IsActive
-              value={!!formData.is_active}
-              onChange={(v) => updateField("is_active", v)}
-            />
-          </div>
-          <SetupFormActions
-            editingId={editingId}
-            onCancel={resetForm}
-            onSubmit={handleSubmit}
-          />
-        </FormSection>
+        </div>
       )}
 
-      <DashboardMainTable<CashierRegisterItem>
+      {/* Main table stays behind the overlay */}
+      <div className="flex-1 p-4">
+        <DashboardMainTable<CashierRegisterItem>
         title="รายการทะเบียนแคชเชียร์"
         subtitle="รายการข้อมูลทะเบียนแคชเชียร์"
         icon={TbList}
@@ -201,6 +208,7 @@ const CashierRegisterPage = () => {
           pageSizeOptions: [10, 20, 50],
         }}
       />
+      </div>
     </div>
   );
 };

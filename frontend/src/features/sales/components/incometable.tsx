@@ -14,7 +14,7 @@ interface IncomeTableProps {
     rows: RowDef[];
 }
 
-export function IncomeTable({ data, onUpdate, rows }: IncomeTableProps) {
+export function IncomeTable({ data, onUpdate, rows }: Readonly<IncomeTableProps>) {
     const totalIncome = calcTotalIncome(data);
 
     return (
@@ -24,7 +24,7 @@ export function IncomeTable({ data, onUpdate, rows }: IncomeTableProps) {
                 <p className="text-xs text-emerald-500 mt-0.5">รายละเอียดรายได้และแหล่งที่มาของรายรับ</p>
             </div>
             <div className="divide-y divide-gray-50">
-                {rows.map((row, i) =>
+                {rows.map((row) =>
                     row ? (
                         <div key={String(row.field)} className="grid grid-cols-2 items-center px-5 py-2.5 gap-3 hover:bg-gray-50/50 transition-colors">
                             <span className="text-sm text-gray-600 leading-tight">{row.label}</span>
@@ -35,7 +35,7 @@ export function IncomeTable({ data, onUpdate, rows }: IncomeTableProps) {
                             />
                         </div>
                     ) : (
-                        <div key={`empty-income-${i}`} className="py-2.5 px-5 h-[52px]" />
+                        <div key={crypto.randomUUID()} className="py-2.5 px-5 h-[52px]" />
                     )
                 )}
                 {/* Total */}

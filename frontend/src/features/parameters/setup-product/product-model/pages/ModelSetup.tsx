@@ -84,31 +84,31 @@ const ModelSetup = () => {
 
   const columns: ColumnDefinition<ModelItem>[] = [
     {
-      header: 'Model ID',
+      header: 'รหัสรุ่นหลัก',
       key: 'model_id',
       width: '12%',
     },
     {
-      header: 'Model Name',
+      header: 'ชื่อรุ่นหลัก',
       key: 'model_name',
     },
     {
-      header: 'Secondary Model Name',
+      header: 'ชื่อรุ่นรอง',
       key: 'secondary_model_name',
       render: (item) => item.secondary_model_name || '-',
     },
     {
-      header: 'Brand ID',
+      header: 'รหัสยี่ห้อสินค้า',
       key: 'brand_id',
       render: (item) => getBrandDisplay(item.brand_id),
     },
     {
-      header: 'Remark',
+      header: 'หมายเหตุ',
       key: 'remark',
       render: (item) => item.remark || '-',
     },
     {
-      header: 'Model Year',
+      header: 'รุ่นปี',
       key: 'model_year',
       render: (item) => item.model_year || '-',
     },
@@ -144,8 +144,8 @@ const ModelSetup = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="รายการข้อมูลที่บันทึกแล้ว"
-        subtitle="รุ่นสินค้าหลัก"
+        title="รุ่นสินค้าหลัก"
+        subtitle="จัดการข้อมูลรุ่นสินค้าหลักที่ใช้ในระบบ"
         icon={FaSitemap}
       />
 
@@ -217,16 +217,11 @@ const ModelSetup = () => {
       )}
 
       <DashboardMainTable<any>
-        title="รายการข้อมูลที่บันทึกแล้ว"
-        subtitle="รุ่นสินค้าหลัก"
+        title="รุ่นสินค้าหลัก"
+        subtitle="จัดการข้อมูลรุ่นสินค้าหลักที่ใช้ในระบบ"
         icon={FaSitemap}
         columns={columns}
         data={pagination.pagedItems}
-
-
-
-
-
         emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
 
         headerActions={

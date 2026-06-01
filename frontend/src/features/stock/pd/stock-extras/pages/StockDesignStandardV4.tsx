@@ -5,7 +5,7 @@
  */
 
 import { PageHeader, ScrollToTop, StickyFormHeader } from '@/components/layout';
-import { LookupModal, LookupField, InputField, SegmentedControl, FormCard, FormSection, FormField, Button, InquiryButton, SearchBar } from '@/components/forms';
+import { LookupModal, LookupField, InputField, SegmentedControl, FormCard, FormSection, FormField, Button, InquiryButton, SearchBar, DatePicker } from '@/components/forms';
 import { EmptyState, Skeleton, TableSkeleton } from '@/components/feedback';
 import { ActionSpeedDial, SubNavbar, LineTabs } from '@/components/navigation';
 import { DateFilterValue } from '@/components/data-display';
@@ -132,6 +132,7 @@ const StockDesignStandardV4 = () => {
   // Plain Input State
   const [plainInputValue, setPlainInputValue] = useState('');
   const [plainInputError, setPlainInputError] = useState('');
+  const [datePickerValue, setDatePickerValue] = useState('');
 
   // SegmentedControl State
   const [segmentedValue, setSegmentedValue] = useState<string>('new');
@@ -678,6 +679,45 @@ return (
               />
             </div>
 
+            {/* FeatureCard Showcase */}
+            <CodePlayground
+              title="FeatureCard (ปุ่มเมนูหลักขนาดใหญ่)"
+              filePath="src/components/data-display/FeatureCard.tsx"
+              description="ปุ่มเข้าสู่ฟังก์ชันการทำงานหลัก เหมาะสำหรับวางบนหน้า Dashboard หรือหน้าแรกของแต่ละ Module"
+              preview={
+                <div className="flex flex-wrap gap-4 items-center w-full max-w-2xl bg-gray-50 p-4 border border-gray-100 rounded-xl text-left">
+                  <div className="w-64">
+                    <FeatureCard 
+                      variant="accent" 
+                      icon={TbBuildingWarehouse} 
+                      title="บันทึกรับรถเข้าสต็อก" 
+                      description="ลงทะเบียนรับรถใหม่เข้าสู่ระบบ พร้อมจัดเก็บประวัติแยกตามดีลเลอร์" 
+                      onClick={() => Alert.info('คลิก', 'เข้าสู่หน้ารับรถ')} 
+                    />
+                  </div>
+                  <div className="w-64">
+                    <FeatureCard 
+                      variant="default" 
+                      icon={TbInfoCircle} 
+                      title="รายงานสรุป" 
+                      description="ดูรายงานและสถิติภาพรวมทั้งหมด" 
+                      onClick={() => Alert.info('คลิก', 'เข้าสู่หน้ารายงาน')} 
+                    />
+                  </div>
+                </div>
+              }
+              code={`import { FeatureCard } from '@/components/data-display';
+import { TbBuildingWarehouse } from 'react-icons/tb';
+
+<FeatureCard 
+  variant="accent" // 'accent' = สีส้ม, 'default' = สีขาว
+  icon={TbBuildingWarehouse} 
+  title="บันทึกรับรถเข้าสต็อก" 
+  description="ลงทะเบียนรับรถใหม่เข้าสู่ระบบ พร้อมจัดเก็บประวัติแยกตามดีลเลอร์" 
+  onClick={() => console.log("ไปหน้าบันทึก")} 
+/>`}
+            />
+
             {/* StatusBadges Showcase */}
             <CodePlayground
               title="StatusBadge (ป้ายแสดงผลสถานะกระบวนการ)"
@@ -783,6 +823,42 @@ const [error, setError] = useState('');
   label="คลังสินค้าคงคลัง"
   value="คลังสำนักงานใหญ่ (HQ)"
   disabled
+/>`}
+            />
+
+            {/* DatePicker Showcase */}
+            <CodePlayground
+              title="DatePicker (ปฏิทินเลือกวันที่)"
+              filePath="src/components/forms/DatePicker.tsx"
+              description="ปฏิทินเลือกวันที่แบบ Custom รองรับการเลือกปี พ.ศ. พร้อมระบบเปลี่ยนเดือน/ปี แบบครบวงจร ดีไซน์สวยงามขอบส้มเข้าชุด"
+              preview={
+                <div className="space-y-4 text-left w-full max-w-[400px]">
+                  <DatePicker
+                    label="วันที่ขาย / รับสินค้า"
+                    value={datePickerValue}
+                    onChange={(val) => setDatePickerValue(val)}
+                    required
+                  />
+                  {datePickerValue && (
+                    <div className="p-3 bg-gray-50 border border-gray-100 rounded-xl text-center">
+                      <BodyText className="text-[11px] font-semibold text-gray-500">
+                        ค่าที่ส่งไป API (YYYY-MM-DD): <span className="text-orange-500 font-extrabold">{datePickerValue}</span>
+                      </BodyText>
+                    </div>
+                  )}
+                </div>
+              }
+              code={`
+import { useState } from 'react';
+import { DatePicker } from '@/components/forms';
+
+const [date, setDate] = useState('');
+
+<DatePicker
+  label="วันที่ขาย / รับสินค้า"
+  value={date}
+  onChange={(val) => setDate(val)}
+  required
 />`}
             />
 
@@ -935,45 +1011,6 @@ import { TbUpload, TbPlus, TbDeviceFloppy } from 'react-icons/tb';
 <Button variant="dark">
   พิมพ์เอกสาร
 </Button>`}
-            />
-
-            {/* FeatureCard Showcase */}
-            <CodePlayground
-              title="FeatureCard (ปุ่มเมนูหลักขนาดใหญ่)"
-              filePath="src/components/FeatureCard.tsx"
-              description="ปุ่มเข้าสู่ฟังก์ชันการทำงานหลัก เหมาะสำหรับวางบนหน้า Dashboard หรือหน้าแรกของแต่ละ Module"
-              preview={
-                <div className="flex flex-wrap gap-4 items-center w-full max-w-2xl bg-gray-50 p-4 border border-gray-100 rounded-xl">
-                  <div className="w-64">
-                    <FeatureCard 
-                      variant="accent" 
-                      icon={TbBuildingWarehouse} 
-                      title="บันทึกรับรถเข้าสต็อก" 
-                      description="ลงทะเบียนรับรถใหม่เข้าสู่ระบบ พร้อมจัดเก็บประวัติแยกตามดีลเลอร์" 
-                      onClick={() => Alert.info('คลิก', 'เข้าสู่หน้ารับรถ')} 
-                    />
-                  </div>
-                  <div className="w-64">
-                    <FeatureCard 
-                      variant="default" 
-                      icon={TbInfoCircle} 
-                      title="รายงานสรุป" 
-                      description="ดูรายงานและสถิติภาพรวมทั้งหมด" 
-                      onClick={() => Alert.info('คลิก', 'เข้าสู่หน้ารายงาน')} 
-                    />
-                  </div>
-                </div>
-              }
-              code={`import { FeatureCard } from '@/components/data-display';
-import { TbBuildingWarehouse } from 'react-icons/tb';
-
-<FeatureCard 
-  variant="accent" // 'accent' = สีส้ม, 'default' = สีขาว
-  icon={TbBuildingWarehouse} 
-  title="บันทึกรับรถเข้าสต็อก" 
-  description="ลงทะเบียนรับรถใหม่เข้าสู่ระบบ พร้อมจัดเก็บประวัติแยกตามดีลเลอร์" 
-  onClick={() => console.log("ไปหน้าบันทึก")} 
-/>`}
             />
 
             {/* EmptyState Showcase */}

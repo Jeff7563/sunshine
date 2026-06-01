@@ -1,28 +1,28 @@
-import { FaSitemap } from 'react-icons/fa6';
-import FormInput from '@/features/parameters/shared/components/FormInput';
-import FormSection from '@/features/parameters/shared/components/FormSection';
-import IsActive from '../../../shared/components/IsActive';
-import { DashboardMainTable } from '@/components';
-import { useSetupCrud } from '../../shared/hooks/useSetupCrud';
-import SetupPageHeader from '../../shared/components/SetupPageHeader';
+import { FaSitemap } from "react-icons/fa6";
+import FormInput from "@/features/parameters/shared/components/FormInput";
+import FormSection from "@/features/parameters/shared/components/FormSection";
+import IsActive from "../../../shared/components/IsActive";
+import { DashboardMainTable } from "@/components";
+import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
+import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
-import SetupFormActions from '../../shared/components/SetupFormActions';
-import ActionButtons from '../../../shared/components/ActionButtons';
-import { LookupInput } from '@/components';
-import SearchFilter from '../../../shared/components/SearchFilter';
-import type { SubModelItem, SubModelFormData } from '../types';
-import type { ColumnDefinition } from '@/components';
+import SetupFormActions from "../../shared/components/SetupFormActions";
+import ActionButtons from "../../../shared/components/ActionButtons";
+import { LookupInput } from "@/components";
+import SearchFilter from "../../../shared/components/SearchFilter";
+import type { SubModelItem, SubModelFormData } from "../types";
+import type { ColumnDefinition } from "@/components";
 
 const modelLookupData: Array<{ model_id: number; model_name: string }> = [];
 const INITIAL_SUB_MODEL_FORM: SubModelFormData = {
-  sub_model_name: '',
+  sub_model_name: "",
   model_id: 0,
-  remark: '',
+  remark: "",
   is_active: true,
 };
 
 const getModelDisplay = (modelId: number) => {
-  if (!modelId) return '';
+  if (!modelId) return "";
   const selected = modelLookupData.find((item) => item.model_id === modelId);
   if (!selected) return String(modelId);
   return `${selected.model_id} - ${selected.model_name}`;
@@ -45,38 +45,42 @@ const SubModelSetup = () => {
   } = useSetupCrud<SubModelItem, SubModelFormData>({
     initialData: [],
     initialForm: INITIAL_SUB_MODEL_FORM,
-    idField: 'sub_model_id',
-    searchFields: ['sub_model_id', 'sub_model_name', 'model_id', 'remark'],
+    idField: "sub_model_id",
+    searchFields: ["sub_model_id", "sub_model_name", "model_id", "remark"],
     toFormData: (item) => ({
       sub_model_name: item.sub_model_name,
       model_id: item.model_id,
-      remark: item.remark ?? '',
+      remark: item.remark ?? "",
       is_active: item.is_active ?? item.isActive !== false,
     }),
     toItem: (form, id) => ({
       sub_model_id: id,
       sub_model_name: form.sub_model_name,
       model_id: form.model_id,
-      model_name: modelLookupData.find((m) => m.model_id === form.model_id)?.model_name,
+      model_name: modelLookupData.find((m) => m.model_id === form.model_id)
+        ?.model_name,
       remark: form.remark,
       isActive: form.is_active,
       is_active: form.is_active,
     }),
-    validate: (form) => (!form.sub_model_name || !form.model_id ? 'กรุณากรอกชื่อรุ่นย่อย และเลือกรุ่นหลัก' : null),
-    deleteConfirmText: 'คุณแน่ใจหรือไม่ที่จะลบรุ่นสินค้าย่อยนี้?',
-    entityLabel: 'รุ่นสินค้าย่อย',
+    validate: (form) =>
+      !form.sub_model_name || !form.model_id
+        ? "กรุณากรอกชื่อรุ่นย่อย และเลือกรุ่นหลัก"
+        : null,
+    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบรุ่นสินค้าย่อยนี้?",
+    entityLabel: "รุ่นสินค้าย่อย",
   });
 
   const columns: ColumnDefinition<SubModelItem>[] = [
-    { header: 'Sub Model ID', key: 'sub_model_id', width: '14%' },
-    { header: 'Sub Model Name', key: 'sub_model_name' },
+    { header: "รหัสรุ่นสินค้ารอง", key: "sub_model_id", width: "14%" },
+    { header: "ชื่อรุ่นสินค้าย่อย", key: "sub_model_name" },
     {
-      header: 'Model',
-      key: 'model_id',
+      header: "รุ่นสินค้าหลัก",
+      key: "model_id",
       render: (item) => getModelDisplay(item.model_id),
     },
-    { header: 'Remark', key: 'remark', render: (item) => item.remark || '-' },
-        {
+    { header: "หมายเหตุ", key: "remark", render: (item) => item.remark || "-" },
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -91,12 +95,15 @@ const SubModelSetup = () => {
       ),
     },
     {
-      header: 'จัดการ',
-      align: 'center',
-      width: '120px',
+      header: "จัดการ",
+      align: "center",
+      width: "120px",
       render: (item) => (
         <div className="flex items-center justify-center gap-2">
-          <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.sub_model_id)} />
+          <ActionButtons
+            onEdit={() => handleEdit(item)}
+            onDelete={() => handleDelete(item.sub_model_id)}
+          />
         </div>
       ),
     },
@@ -104,16 +111,23 @@ const SubModelSetup = () => {
 
   return (
     <div className="space-y-6">
-      <SetupPageHeader title="รุ่นสินค้าย่อย" subtitle="จัดการข้อมูลรุ่นสินค้าย่อยที่ใช้ในระบบ" icon={FaSitemap} />
+      <SetupPageHeader
+        title="รุ่นสินค้าย่อย"
+        subtitle="จัดการข้อมูลรุ่นสินค้าย่อยที่ใช้ในระบบ"
+        icon={FaSitemap}
+      />
 
       {(showForm || editingId !== null) && (
-        <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
+        <FormSection
+          id="form-section"
+          title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
+        >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
               label="ชื่อรุ่นสินค้าย่อย"
               placeholder="เช่น CB150R Standard"
               value={formData.sub_model_name}
-              onChange={(v) => updateField('sub_model_name', v as string)}
+              onChange={(v) => updateField("sub_model_name", v as string)}
               required
             />
 
@@ -121,18 +135,22 @@ const SubModelSetup = () => {
               label="รุ่นสินค้าหลัก"
               placeholder="เลือกรุ่นสินค้าหลัก..."
               required
-              value={formData.model_id ? String(formData.model_id) : ''}
+              value={formData.model_id ? String(formData.model_id) : ""}
               displayValue={getModelDisplay(formData.model_id)}
               onChange={(value) => {
                 const parsed = Number(value);
-                updateField('model_id', Number.isNaN(parsed) ? 0 : parsed);
+                updateField("model_id", Number.isNaN(parsed) ? 0 : parsed);
               }}
-              onSelect={(item) => updateField('model_id', Number(item.model_id ?? 0))}
+              onSelect={(item) =>
+                updateField("model_id", Number(item.model_id ?? 0))
+              }
               lookupColumns={[
-                { key: 'model_id', label: 'Model ID', width: '25%' },
-                { key: 'model_name', label: 'Model Name', width: '45%' },
+                { key: "model_id", label: "Model ID", width: "25%" },
+                { key: "model_name", label: "Model Name", width: "45%" },
               ]}
-              lookupData={modelLookupData as unknown as Record<string, unknown>[]}
+              lookupData={
+                modelLookupData as unknown as Record<string, unknown>[]
+              }
               lookupTitle="เลือกรุ่นสินค้าหลัก"
             />
 
@@ -143,27 +161,33 @@ const SubModelSetup = () => {
                 value={formData.remark}
                 type="textarea"
                 rows={2}
-                onChange={(v) => updateField('remark', v as string)}
+                onChange={(v) => updateField("remark", v as string)}
               />
             </div>
           </div>
 
           <div className="mt-4">
-            <IsActive value={formData.is_active} onChange={(v) => updateField('is_active', v)} />
+            <IsActive
+              value={formData.is_active}
+              onChange={(v) => updateField("is_active", v)}
+            />
           </div>
 
-          <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit} />
+          <SetupFormActions
+            editingId={editingId}
+            onCancel={resetForm}
+            onSubmit={handleSubmit}
+          />
         </FormSection>
       )}
 
       <DashboardMainTable<any>
-
         title="รุ่นสินค้าย่อย"
         subtitle="รุ่นสินค้าย่อย"
         icon={FaSitemap}
         columns={columns}
         data={pagination.pagedItems}
-        emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
+        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
         headerActions={
           <>
             <SearchFilter
@@ -171,7 +195,9 @@ const SubModelSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา sub_model_id, ชื่อรุ่นย่อย, model_id..."
             />
-            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && (
+              <SetupAddButton onClick={() => setShowForm(true)} />
+            )}
           </>
         }
         pagination={{
@@ -188,4 +214,3 @@ const SubModelSetup = () => {
 };
 
 export default SubModelSetup;
-

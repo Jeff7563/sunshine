@@ -13,7 +13,7 @@ interface DataTableProps {
   incomeRows: RowDef[];
 }
 
-export function DataTable({ data, onUpdate, costRows, incomeRows }: DataTableProps) {
+export function DataTable({ data, onUpdate, costRows, incomeRows }: Readonly<DataTableProps>) {
   return (
     <section className="bg-white rounded-2xl border border-gray-100 shadow-sm overflow-hidden">
       <div className="grid grid-cols-2 divide-x divide-gray-100">
