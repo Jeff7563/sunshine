@@ -4,12 +4,12 @@ import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "../../../shared/components/IsActive";
 import SearchFilter from "../../../shared/components/SearchFilter";
-import { DashboardMainTable } from '@/components';
+import { DashboardMainTable } from "@/components";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "../../../shared/components/ActionButtons";
-import type { ColumnDefinition  } from '@/components';
+import type { ColumnDefinition } from "@/components";
 import { usePdProductCondition } from "@/regionAPI/pd/pd_product_condition/hook";
 import type { PdProductConditionUpsertPayload } from "@/regionAPI/pd/pd_product_condition/types";
 import { Alert } from "../../../../../utils/sweetalert";
@@ -35,7 +35,11 @@ const INITIAL_CONDITION_FORM: ConditionFormData = {
 };
 
 // Map backend response -> UI format
-const mapToConditionItem = (item: { id: number; name: string; is_active?: boolean }): ConditionItem => ({
+const mapToConditionItem = (item: {
+  id: number;
+  name: string;
+  is_active?: boolean;
+}): ConditionItem => ({
   id: item.id,
   cond_id: item.id,
   cond_name: item.name,
@@ -44,17 +48,26 @@ const mapToConditionItem = (item: { id: number; name: string; is_active?: boolea
 });
 
 // Map UI form -> backend payload
-const mapToApiPayload = (form: ConditionFormData): PdProductConditionUpsertPayload => ({
+const mapToApiPayload = (
+  form: ConditionFormData,
+): PdProductConditionUpsertPayload => ({
   name: form.cond_name,
   is_active: form.is_active,
 });
 
 const ConditionsSetup = () => {
-  const { data: apiData, createCondition, updateCondition, deleteCondition } = usePdProductCondition();
+  const {
+    data: apiData,
+    createCondition,
+    updateCondition,
+    deleteCondition,
+  } = usePdProductCondition();
   const [editingId, setEditingId] = useState<number | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
-  const [formData, setFormData] = useState<ConditionFormData>(INITIAL_CONDITION_FORM);
+  const [formData, setFormData] = useState<ConditionFormData>(
+    INITIAL_CONDITION_FORM,
+  );
 
   const items = useMemo(() => apiData.map(mapToConditionItem), [apiData]);
 
@@ -67,7 +80,7 @@ const ConditionsSetup = () => {
       searchFields.some((field) => {
         const value = item[field];
         return typeof value === "string" && value.toLowerCase().includes(term);
-      })
+      }),
     );
   }, [items, searchTerm, searchFields]);
 
@@ -77,7 +90,10 @@ const ConditionsSetup = () => {
     resetDeps: [searchTerm],
   });
 
-  const updateField = <K extends keyof ConditionFormData>(key: K, value: ConditionFormData[K]) => {
+  const updateField = <K extends keyof ConditionFormData>(
+    key: K,
+    value: ConditionFormData[K],
+  ) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
 
@@ -94,7 +110,9 @@ const ConditionsSetup = () => {
       is_active: item.is_active ?? item.isActive !== false,
     });
     setShowForm(true);
-    document.getElementById("form-section")?.scrollIntoView({ behavior: "smooth" });
+    document
+      .getElementById("form-section")
+      ?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleSubmit = async () => {
@@ -114,12 +132,20 @@ const ConditionsSetup = () => {
       }
       resetForm();
     } catch (err) {
-      Alert.error("เกิดข้อผิดพลาด", editingId !== null ? "ไม่สามารถอัพเดตสภาพได้" : "ไม่สามารถบันทึกสภาพได้");
+      Alert.error(
+        "เกิดข้อผิดพลาด",
+        editingId !== null
+          ? "ไม่สามารถอัพเดตสภาพได้"
+          : "ไม่สามารถบันทึกสภาพได้",
+      );
     }
   };
 
   const handleDelete = (id: number) => {
-    Alert.confirmDelete("คุณแน่ใจหรือไม่ที่จะลบสภาพพาหนะนี้?", "ยืนยันการลบ").then(async (result) => {
+    Alert.confirmDelete(
+      "คุณแน่ใจหรือไม่ที่จะลบสภาพพาหนะนี้?",
+      "ยืนยันการลบ",
+    ).then(async (result) => {
       if (result.isConfirmed) {
         try {
           await deleteCondition(id);
@@ -160,18 +186,28 @@ const ConditionsSetup = () => {
       align: "center",
       width: "120px",
       render: (item) => (
-        <ActionButtons onEdit={() => handleEdit(item)} onDelete={() => handleDelete(item.id)} />
+        <ActionButtons
+          onEdit={() => handleEdit(item)}
+          onDelete={() => handleDelete(item.id)}
+        />
       ),
     },
   ];
 
   return (
     <div className="space-y-6">
-      <SetupPageHeader title="สภาพพาหนะ" subtitle="จัดการข้อมูลสภาพพาหนะที่ใช้ในระบบ" icon={FaShieldHalved} />
+      <SetupPageHeader
+        title="สภาพพาหนะ"
+        subtitle="จัดการข้อมูลสภาพพาหนะที่ใช้ในระบบ"
+        icon={FaShieldHalved}
+      />
 
       {(showForm || editingId !== null) && (
-        <FormSection id="form-section" title={editingId !== null ? "แก้ไขสภาพพาหนะ" : "เพิ่มสภาพพาหนะใหม่"}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <FormSection
+          id="form-section"
+          title={editingId !== null ? "แก้ไขสภาพพาหนะ" : "เพิ่มสภาพพาหนะใหม่"}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <FormInput
               label="ชื่อสภาพพาหนะ"
               placeholder="เช่น สภาพดี"
@@ -179,11 +215,19 @@ const ConditionsSetup = () => {
               value={formData.cond_name}
               onChange={(v) => updateField("cond_name", v as string)}
             />
+            <div className="mt-9">
+              <IsActive
+                value={formData.is_active}
+                onChange={(v) => updateField("is_active", v)}
+              />
+            </div>
           </div>
-          <div className="mt-4">
-            <IsActive value={formData.is_active} onChange={(v) => updateField("is_active", v)} />
-          </div>
-          <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit} />
+
+          <SetupFormActions
+            editingId={editingId}
+            onCancel={resetForm}
+            onSubmit={handleSubmit}
+          />
         </FormSection>
       )}
 
@@ -196,8 +240,14 @@ const ConditionsSetup = () => {
         emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
         headerActions={
           <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-            <SearchFilter value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหา Cond ID, ชื่อสภาพพาหนะ..." />
-            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+            <SearchFilter
+              value={searchTerm}
+              onChange={setSearchTerm}
+              placeholder="ค้นหา Cond ID, ชื่อสภาพพาหนะ..."
+            />
+            {!showForm && editingId === null && (
+              <SetupAddButton onClick={() => setShowForm(true)} />
+            )}
           </div>
         }
         pagination={{

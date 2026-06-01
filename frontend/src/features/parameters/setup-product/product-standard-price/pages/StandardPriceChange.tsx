@@ -330,14 +330,8 @@ const StandardPriceChange = () => {
               lookupTitle="เลือกสีสินค้า"
               required
             />
-            <DatePicker
-              label="วันที่เปลี่ยนราคา"
-              value={formData.change_date}
-              onChange={(value) => updateField("change_date", value as string)}
-              required
-            />
 
-            <div className="flex flex-col gap-4 md:gap-6  grid-cols-1 md:grid-cols-2">
+            <div className="flex flex-col gap-4 md:gap-6  grid-cols-2 md:grid-cols-2">
               <FormInput
                 label="ราคาเดิม"
                 placeholder="ระบุราคาเดิม..."
@@ -362,6 +356,12 @@ const StandardPriceChange = () => {
                 allowDigitsOnly
                 required
               />
+              <DatePicker
+              label="วันที่เปลี่ยนราคา"
+              value={formData.change_date}
+              onChange={(value) => updateField("change_date", value as string)}
+              required
+            />
             </div>
 
             <div className="md:col-span-3 mt-6">
