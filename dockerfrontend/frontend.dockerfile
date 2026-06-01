@@ -13,6 +13,10 @@ RUN npm ci && \
 COPY --chown=node:node frontend/ .
 COPY --chown=node:node .env .env
 
+# รับค่า Vite env ตอน build (ถูกฝังลง bundle ตอน npm run build)
+ARG VITE_BACKEND_URL
+ENV VITE_BACKEND_URL=${VITE_BACKEND_URL}
+
 # สั่ง Build โค้ด
 RUN npm run build
 
