@@ -15,6 +15,9 @@ COPY --chown=node:node . .
 # สั่ง Build โค้ด
 RUN npm run build
 
+# ใช้ static server สำหรับ production เพื่อลดปัญหา permission จาก vite preview
+RUN npm install -g serve@14
+
 # ==============================================================================
 # Security & Maintainability Check
 # ==============================================================================
@@ -28,5 +31,5 @@ USER node
 # [Maintainability] ระบุพอร์ตเพื่อให้ Document ชัดเจน
 EXPOSE 3009
 
-# รันแอปพลิเคชันด้วยคำสั่ง npm run start (ซึ่งผูกกับ vite preview ใน package.json ไว้แล้ว)
-CMD ["npm", "run", "start"]
+# รันไฟล์ที่ build แล้วจาก dist
+CMD ["serve", "-s", "dist", "-l", "3009"]
