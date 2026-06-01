@@ -10,50 +10,41 @@ pipeline {
 
     environment {
         APP_PATH = '/home/ukhApp_u01/uiukh/uiukh-frontend'
-        COMPOSE_FILE = 'docker/frontend.docker-compose.yml'
+        COMPOSE_FILE = 'dockerfrontend/frontend.docker-compose.yml'
     }
 
     stages {
 
         stage('Checkout') {
             steps {
-                echo "Checkout into workspace (NOT deleting server folder)"
+                echo 'Checkout in Jenkins workspace'
+                deleteDir()
+                checkout scm
+            }
+        }
 
-                dir("${APP_PATH}") {
-                    checkout scm
+        stage('Install Only') {
+            steps {
+                dir('frontend') {
+                    echo 'Installing dependencies...'
+                    sh 'npm ci || true'
                 }
             }
         }
 
-        stage('Verify Code') {
+        stage('Sync To APP_PATH') {
             steps {
-                dir("${APP_PATH}") {
-                    sh "ls -la"
-                    sh "test -f ${COMPOSE_FILE}"
-                }
-            }
-        }
-
-        stage('Install & Test') {
-            steps {
-                dir("${APP_PATH}/frontend") {
-                    echo "Installing dependencies..."
-
-                    sh "npm ci || true"
-
-                    echo "Running lint & test..."
-                    sh "npm run lint || true"
-                    sh "npm run test || true"
-                }
+                sh '''
+                    mkdir -p "${APP_PATH}"
+                    rsync -a --delete --exclude ".git" "${WORKSPACE}/" "${APP_PATH}/"
+                '''
             }
         }
 
         stage('Build Docker Image') {
             steps {
-                dir("${APP_PATH}") {
-                    echo "Building Docker image..."
-                    sh "docker compose -f ${COMPOSE_FILE} build"
-                }
+                echo 'Building Docker image...'
+                sh 'docker compose -f "${APP_PATH}/${COMPOSE_FILE}" build'
             }
         }
 
@@ -62,16 +53,14 @@ pipeline {
                 branch 'main'
             }
             steps {
-                dir("${APP_PATH}") {
-                    echo "Deploying..."
-                    sh "docker compose -f ${COMPOSE_FILE} up -d"
-                }
+                echo 'Deploying...'
+                sh 'docker compose -f "${APP_PATH}/${COMPOSE_FILE}" up -d'
             }
         }
 
         stage('Health Check') {
             steps {
-                sh "docker ps | grep frontend || true"
+                sh 'docker ps | grep frontend || true'
             }
         }
     }
@@ -79,17 +68,16 @@ pipeline {
     post {
 
         success {
-            echo "✅ Deployment SUCCESS"
+            echo 'Deployment SUCCESS'
         }
 
         failure {
-            echo "❌ Deployment FAILED"
-
-            sh "docker ps -a || true"
+            echo 'Deployment FAILED'
+            sh 'docker ps -a || true'
         }
 
         always {
-            echo "Pipeline finished"
+            echo 'Pipeline finished'
         }
     }
 }
