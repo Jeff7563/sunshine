@@ -35,40 +35,21 @@ pipeline {
         stage('Sync To APP_PATH') {
             steps {
                 sh '''
-                    set +e
+                    # ตรวจสิทธิ์เขียนก่อน sync
                     mkdir -p "${APP_PATH}"
+                    touch "${APP_PATH}/.jenkins_write_check" || {
+                        echo "[ERROR] Jenkins ไม่มีสิทธิ์เขียน ${APP_PATH}"
+                        echo "[FIX]   รันบน server: sudo chown -R best:1000 ${APP_PATH} && sudo find ${APP_PATH} -type d -exec chmod 2775 {} +"
+                        exit 13
+                    }
+                    rm -f "${APP_PATH}/.jenkins_write_check"
 
-                    echo "[DEBUG] runtime identity"
-                    whoami || true
-                    id || true
-
-                    echo "[DEBUG] path permissions"
-                    ls -ld "${APP_PATH}" || true
-                    ls -ld "${APP_PATH}/frontend" || true
-                    namei -l "${APP_PATH}" || true
-
-                                        echo "[DEBUG] write precheck"
-                                        touch "${APP_PATH}/.jenkins_write_check" || {
-                                            echo "[ERROR] cannot write to ${APP_PATH}"
-                                            exit 13
-                                        }
-                                        rm -f "${APP_PATH}/.jenkins_write_check" || true
-
-                    echo "[DEBUG] rsync start"
-                                        rsync -rv --delete \
-                                            --omit-dir-times --no-times \
-                                            --no-perms --no-owner --no-group \
-                                            --exclude ".git" \
-                                            "${WORKSPACE}/" "${APP_PATH}/"
-                    RSYNC_EXIT=$?
-                    echo "[DEBUG] rsync exit code=${RSYNC_EXIT}"
-
-                    if [ "${RSYNC_EXIT}" -ne 0 ]; then
-                      echo "[DEBUG] rsync failed, collecting more permissions info"
-                      ls -ld "${APP_PATH}/frontend/src" || true
-                      namei -l "${APP_PATH}/frontend/src/features/premiums/gift-spare/withdrawal/components" || true
-                      exit "${RSYNC_EXIT}"
-                    fi
+                    # sync โค้ดไปปลายทางโดยไม่แตะ metadata
+                    rsync -r --delete \
+                        --omit-dir-times --no-times \
+                        --no-perms --no-owner --no-group \
+                        --exclude ".git" \
+                        "${WORKSPACE}/" "${APP_PATH}/"
                 '''
             }
         }
@@ -76,7 +57,7 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 echo 'Building Docker image...'
-                sh 'docker compose -f "${APP_PATH}/${COMPOSE_FILE}" build'
+                sh 'docker compose -f "${APP_PATH}/${COMPOSE_FILE}" build --no-cache'
             }
         }
 
@@ -86,7 +67,7 @@ pipeline {
             }
             steps {
                 echo 'Deploying...'
-                sh 'docker compose -f "${APP_PATH}/${COMPOSE_FILE}" up -d'
+                sh 'docker compose -f "${APP_PATH}/${COMPOSE_FILE}" up -d --force-recreate'
             }
         }
 
