@@ -12,7 +12,7 @@ pipeline {
     environment {
         APP_PATH = '/home/ukhApp_u01/uiukh/uiukh-frontend'
         COMPOSE_FILE = 'dockerfrontend/frontend.docker-compose.yml'
-        SERVICE_NAME = 'sunshine-frontend-prod'
+        SERVICE_NAME = 'uiukh-frontend'
     }
 
     stages {
@@ -106,7 +106,7 @@ pipeline {
 
         stage('Health Check') {
             steps {
-                sh 'docker ps | grep sunshine-frontend-prod || true'
+                sh 'docker ps | grep uiukh-frontend || true'
             }
         }
     }
