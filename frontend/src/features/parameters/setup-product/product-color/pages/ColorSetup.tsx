@@ -3,13 +3,13 @@ import { useState, useMemo } from "react";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "../../../shared/components/IsActive";
-import { DashboardMainTable } from '@/components';
+import { DashboardMainTable } from "@/components";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
-import type { ColumnDefinition  } from '@/components';
+import type { ColumnDefinition } from "@/components";
 import { usePdProductColor } from "@/regionAPI/pd/pd_product_color/hook";
 import type { PdProductColorUpsertPayload } from "@/regionAPI/pd/pd_product_color/types";
 import { Alert } from "../../../../../utils/sweetalert";
@@ -51,9 +51,13 @@ const mapToApiPayload = (form: ColorFormData): PdProductColorUpsertPayload => ({
   is_active: form.is_active,
 });
 
-
 const ColorSetup = () => {
-  const { data: apiData, createColor, updateColor, deleteColor } = usePdProductColor();
+  const {
+    data: apiData,
+    createColor,
+    updateColor,
+    deleteColor,
+  } = usePdProductColor();
   const [editingId, setEditingId] = useState<number | null>(null);
   const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
@@ -61,7 +65,11 @@ const ColorSetup = () => {
 
   const items = useMemo(() => apiData.map(mapToColorItem), [apiData]);
 
-  const searchFields: (keyof ColorItem)[] = ["color_id", "color_name", "remark"];
+  const searchFields: (keyof ColorItem)[] = [
+    "color_id",
+    "color_name",
+    "remark",
+  ];
 
   const filteredItems = useMemo(() => {
     if (!searchTerm) return items;
@@ -70,7 +78,7 @@ const ColorSetup = () => {
       searchFields.some((field) => {
         const value = item[field];
         return typeof value === "string" && value.toLowerCase().includes(term);
-      })
+      }),
     );
   }, [items, searchTerm, searchFields]);
 
@@ -80,7 +88,10 @@ const ColorSetup = () => {
     resetDeps: [searchTerm],
   });
 
-  const updateField = <K extends keyof ColorFormData>(key: K, value: ColorFormData[K]) => {
+  const updateField = <K extends keyof ColorFormData>(
+    key: K,
+    value: ColorFormData[K],
+  ) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
 
@@ -98,7 +109,9 @@ const ColorSetup = () => {
       is_active: item.is_active ?? item.isActive !== false,
     });
     setShowForm(true);
-    document.getElementById("form-section")?.scrollIntoView({ behavior: "smooth" });
+    document
+      .getElementById("form-section")
+      ?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleSubmit = async () => {
@@ -118,21 +131,26 @@ const ColorSetup = () => {
       }
       resetForm();
     } catch (err) {
-      Alert.error("เกิดข้อผิดพลาด", editingId !== null ? "ไม่สามารถอัพเดตสีได้" : "ไม่สามารถบันทึกสีได้");
+      Alert.error(
+        "เกิดข้อผิดพลาด",
+        editingId !== null ? "ไม่สามารถอัพเดตสีได้" : "ไม่สามารถบันทึกสีได้",
+      );
     }
   };
 
   const handleDelete = (id: number) => {
-    Alert.confirmDelete("คุณแน่ใจหรือไม่ที่จะลบสีนี้?", "ยืนยันการลบ").then(async (result) => {
-      if (result.isConfirmed) {
-        try {
-          await deleteColor(id);
-          Alert.success("ลบสำเร็จ", "สีถูกลบเรียบร้อยแล้ว");
-        } catch (error) {
-          Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถลบสีได้");
+    Alert.confirmDelete("คุณแน่ใจหรือไม่ที่จะลบสีนี้?", "ยืนยันการลบ").then(
+      async (result) => {
+        if (result.isConfirmed) {
+          try {
+            await deleteColor(id);
+            Alert.success("ลบสำเร็จ", "สีถูกลบเรียบร้อยแล้ว");
+          } catch (error) {
+            Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถลบสีได้");
+          }
         }
-      }
-    });
+      },
+    );
   };
 
   const columns: ColumnDefinition<ColorItem>[] = [
@@ -192,7 +210,7 @@ const ColorSetup = () => {
           id="form-section"
           title={editingId !== null ? "แก้ไขข้อมูลสีรถ" : "เพิ่มสีรถใหม่"}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <FormInput
               label="ชื่อสี"
               placeholder="เช่น สีแดง"
@@ -200,23 +218,22 @@ const ColorSetup = () => {
               value={formData.color_name}
               onChange={(v) => updateField("color_name", v as string)}
             />
-            <div className="md:col-span-2">
+            <div>
               <FormInput
                 label="หมายเหตุ / รายละเอียดเพิ่มเติม"
                 placeholder="ระบุหมายเหตุหรือรายละเอียดเพิ่มเติม..."
                 value={formData.remark}
-                type="textarea"
-                rows={2}
                 onChange={(v) => updateField("remark", v as string)}
               />
             </div>
+            <div className="mt-9">
+              <IsActive
+                value={formData.is_active}
+                onChange={(v) => updateField("is_active", v)}
+              />
+            </div>
           </div>
-          <div className="mt-4">
-            <IsActive
-              value={formData.is_active}
-              onChange={(v) => updateField("is_active", v)}
-            />
-          </div>
+
           <SetupFormActions
             editingId={editingId}
             onCancel={resetForm}

@@ -14,6 +14,7 @@ import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import SetupAddButton from "../../../shared/components/SetupAddButton";
 import { filterItems } from "../../../shared/utils/filterUtils";
 import LookupModal from "@/components/forms/LookupModal";
+import { financeCompanySchema, validateForm } from "@/utils/validation";
 import {
   useFinanceCompanySetup,
   useCompanySetup,
@@ -37,6 +38,7 @@ const defaultFormData: OgSetupFinanceCompanyUpsertPayload = {
   debtor_account_code: "",
   tax_id: "",
   type_company: "HQ",
+  branch_no: "",
   fix_term_years_actual: undefined,
   fix_term_years: undefined,
 };
@@ -146,34 +148,6 @@ const FinanceSetup = () => {
     },
   ];
 
-  const validateForm = () => {
-    if (
-      !formData.company_code.trim() ||
-      !formData.company_name.trim() ||
-      !formData.address_line1.trim() ||
-      !formData.phone.trim() ||
-      !formData.email.trim() ||
-      !formData.type_company.trim()
-    ) {
-      Alert.warning(
-        "ข้อมูลไม่ครบถ้วน",
-        "กรุณากรอก รหัสบริษัท, ชื่อบริษัท, ที่อยู่บรรทัดที่ 1, เบอร์โทรศัพท์, อีเมล และประเภทบริษัท",
-      );
-      return false;
-    }
-
-    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
-    if (!emailRegex.test(formData.email)) {
-      Alert.warning(
-        "อีเมลไม่ถูกต้อง",
-        "กรุณากรอกอีเมลให้ถูกต้อง เช่น example@company.com",
-      );
-      return false;
-    }
-
-    return true;
-  };
-
   const resetForm = () => {
     setFormData(defaultFormData);
     setEditingId(null);
@@ -183,7 +157,38 @@ const FinanceSetup = () => {
   };
 
   const handleSubmit = async () => {
-    if (!validateForm()) return;
+    const validationErrors = validateForm(financeCompanySchema, {
+      financeCode: formData.company_code,
+      financeName: formData.company_name,
+      address1: formData.address_line1,
+      address2: formData.address_line2,
+      phone: formData.phone,
+      email: formData.email,
+      financeCommission:
+        formData.commition_rate && !Number.isNaN(Number(formData.commition_rate))
+          ? Number(formData.commition_rate)
+          : undefined,
+      compulsoryInsuranceCommission: undefined,
+      salesStaffCommission: undefined,
+      compulsoryInsuranceSalesStaffCommission: undefined,
+      debtorAccountCode: formData.debtor_account_code,
+      taxId: formData.tax_id,
+      organizationType: formData.type_company === "BRANCH" ? "branch" : "head-office",
+      branch: formData.branch_no,
+      commissionCalculationMethod:
+        formData.fix_term_years_actual !== undefined ? "installment-years" : "fix-years",
+      fixYears: formData.fix_term_years,
+      isActive: true,
+    });
+
+    if (Object.keys(validationErrors).length > 0) {
+      const firstError = Object.values(validationErrors)[0];
+      await Alert.warning(
+        "ข้อมูลไม่ครบถ้วน",
+        firstError || "กรุณาตรวจสอบข้อมูลที่กรอก",
+      );
+      return;
+    }
 
     setIsSaving(true);
     try {
@@ -245,6 +250,7 @@ const FinanceSetup = () => {
       debtor_account_code: item.debtor_account_code,
       tax_id: item.tax_id,
       type_company: item.type_company,
+      branch_no: item.branch_no,
       fix_term_years_actual: item.fix_term_years_actual,
       fix_term_years: item.fix_term_years,
     });
@@ -323,152 +329,188 @@ const FinanceSetup = () => {
           }
           className="transition-all"
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-                รหัสบริษัท <span className="text-red-500 ml-0.5">*</span>
-              </label>
-              <div className="flex w-full group">
-                <input
-                  type="text"
-                  placeholder="เช่น FIN001"
-                  value={companyCodeDisplayValue}
-                  readOnly
-                  className="flex-grow pl-4 py-2.5 rounded-l-xl border border-gray-200 border-r-0 text-sm focus:ring-0 focus:border-gray-300 outline-none transition-all bg-gray-50 text-gray-700 cursor-default"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowCompanyCodeLookup(true)}
-                  className="bg-orangeUKH hover:bg-orange-600 px-5 flex items-center justify-center text-white rounded-r-xl transition-all active:scale-95 border border-orangeUKH"
-                >
-                  <TbFolder className="w-4 h-4" />
-                </button>
+          <div className="mb-6 pb-4 border-b border-gray-200">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+              ข้อมูลพื้นฐานบริษัท
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="space-y-1.5">
+                <label className="block text-sm font-semibold text-gray-700 leading-tight">
+                  รหัสบริษัท <span className="text-red-500 ml-0.5">*</span>
+                </label>
+                <div className="flex w-full group">
+                  <input
+                    type="text"
+                    placeholder="เช่น FIN001"
+                    value={companyCodeDisplayValue}
+                    readOnly
+                    className="flex-grow pl-4 py-2.5 rounded-l-xl border border-gray-200 border-r-0 text-sm focus:ring-0 focus:border-gray-300 outline-none transition-all bg-gray-50 text-gray-700 cursor-default"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowCompanyCodeLookup(true)}
+                    className="bg-orangeUKH hover:bg-orange-600 px-5 flex items-center justify-center text-white rounded-r-xl transition-all active:scale-95 border border-orangeUKH"
+                  >
+                    <TbFolder className="w-4 h-4" />
+                  </button>
+                </div>
               </div>
-            </div>
-            <FormInput
-              label="ชื่อบริษัท"
-              placeholder="ระบุชื่อบริษัท"
-              value={formData.company_name}
-              onChange={(value) =>
-                setFormData({ ...formData, company_name: String(value) })
-              }
-              required
-            />
-            <FormInput
-              label="ที่อยู่บรรทัดที่ 1"
-              placeholder="ระบุที่อยู่บรรทัดที่ 1"
-              value={formData.address_line1}
-              onChange={(value) =>
-                setFormData({ ...formData, address_line1: String(value) })
-              }
-              required
-            />
-            <FormInput
-              label="ที่อยู่บรรทัดที่ 2"
-              placeholder="ระบุที่อยู่บรรทัดที่ 2"
-              value={formData.address_line2 ?? ""}
-              onChange={(value) =>
-                setFormData({ ...formData, address_line2: String(value) })
-              }
-            />
-            <FormInput
-              label="เบอร์โทรศัพท์"
-              placeholder="ระบุเบอร์โทรศัพท์"
-              value={formData.phone}
-              onChange={(value) =>
-                setFormData({ ...formData, phone: String(value) })
-              }
-              required
-            />
-            <FormInput
-              label="อีเมล"
-              placeholder="example@company.com"
-              type="email"
-              value={formData.email}
-              onChange={(value) =>
-                setFormData({ ...formData, email: String(value) })
-              }
-              required
-            />
-            <FormInput
-              label="อัตราคอมมิชชั่น"
-              placeholder="เช่น 10%"
-              value={formData.commition_rate ?? ""}
-              onChange={(value) =>
-                setFormData({ ...formData, commition_rate: String(value) })
-              }
-            />
-            <div>
-              <label className="block text-sm font-semibold text-gray-700 mb-1.5">
-                รหัสบัญชีลูกหนี้
-              </label>
-              <div className="flex w-full group">
-                <input
-                  type="text"
-                  placeholder="เลือกบัญชีลูกหนี้"
-                  value={debtorDisplayValue}
-                  readOnly
-                  className="flex-grow pl-4 py-2.5 rounded-l-xl border border-gray-200 border-r-0 text-sm focus:ring-0 focus:border-gray-300 outline-none transition-all bg-gray-50 text-gray-700 cursor-default"
-                />
-                <button
-                  type="button"
-                  onClick={() => setShowDebtorLookup(true)}
-                  className="bg-orangeUKH hover:bg-orange-600 px-5 flex items-center justify-center text-white rounded-r-xl transition-all active:scale-95 border border-orangeUKH"
-                >
-                  <TbFolder className="w-4 h-4" />
-                </button>
-              </div>
-            </div>
-            <FormInput
-              label="เลขภาษี"
-              placeholder="ระบุเลขภาษี"
-              value={formData.tax_id ?? ""}
-              onChange={(value) =>
-                setFormData({ ...formData, tax_id: String(value) })
-              }
-            />
-
-            <div className="md:col-span-2 lg:col-span-3">
-              <span className="block text-sm font-medium text-gray-700">
-                ประเภทบริษัท
-              </span>
-              <select
-                value={formData.type_company}
-                onChange={(e) =>
-                  setFormData({ ...formData, type_company: e.target.value })
+              <FormInput
+                label="ชื่อบริษัท"
+                placeholder="ระบุชื่อบริษัท"
+                value={formData.company_name}
+                onChange={(value) =>
+                  setFormData({ ...formData, company_name: String(value) })
                 }
-                className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
-              >
-                <option value="HQ">สำนักงานใหญ่</option>
-                <option value="BRANCH">สาขา</option>
-              </select>
+                required
+              />
+              <FormInput
+                label="เลขภาษี"
+                placeholder="ระบุเลขภาษี"
+                value={formData.tax_id ?? ""}
+                onChange={(value) =>
+                  setFormData({ ...formData, tax_id: String(value) })
+                }
+              />
+              <div className="flex items-center gap-3">
+                <span className="text-sm font-medium text-gray-700">ประเภทบริษัท</span>
+                <select
+                  value={formData.type_company}
+                  onChange={(e) =>
+                    setFormData({ ...formData, type_company: e.target.value })
+                  }
+                  className="flex-1 px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orange-500  outline-none transition-all text-sm bg-white"
+                >
+                  <option value="HQ">สำนักงานใหญ่</option>
+                  <option value="BRANCH">สาขา</option>
+                </select>
+              </div>
+              {formData.type_company === "BRANCH" && (
+                <FormInput
+                  label="เลขที่สาขา"
+                  placeholder="ระบุเลขที่สาขา"
+                  value={formData.branch_no ?? ""}
+                  onChange={(value) =>
+                    setFormData({
+                      ...formData,
+                      branch_no: String(value),
+                    })
+                  }
+                />
+              )}
+              <FormInput
+                label="อัตราคอมมิชชั่น"
+                placeholder="เช่น 10%"
+                value={formData.commition_rate ?? ""}
+                onChange={(value) =>
+                  setFormData({ ...formData, commition_rate: String(value) })
+                }
+              />
             </div>
+          </div>
 
-            <FormInput
-              label="อายุสัญญาจริง"
-              type="number"
-              placeholder="เช่น 12"
-              value={formData.fix_term_years_actual ?? ""}
-              onChange={(value) =>
-                setFormData({
-                  ...formData,
-                  fix_term_years_actual:
-                    value === "" ? undefined : Number(value),
-                })
-              }
-            />
-            <FormInput
-              label="อายุสัญญา"
-              type="number"
-              placeholder="เช่น 24"
-              value={formData.fix_term_years ?? ""}
-              onChange={(value) =>
-                setFormData({
-                  ...formData,
-                  fix_term_years: value === "" ? undefined : Number(value),
-                })
-              }
-            />
+          <div className="mb-6 pb-4 border-b border-gray-200">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+              ข้อมูลที่อยู่และการติดต่อ
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <FormInput
+                label="ที่อยู่บรรทัดที่ 1"
+                placeholder="ระบุที่อยู่บรรทัดที่ 1"
+                value={formData.address_line1}
+                onChange={(value) =>
+                  setFormData({ ...formData, address_line1: String(value) })
+                }
+                required
+              />
+              <FormInput
+                label="ที่อยู่บรรทัดที่ 2"
+                placeholder="ระบุที่อยู่บรรทัดที่ 2"
+                value={formData.address_line2 ?? ""}
+                onChange={(value) =>
+                  setFormData({ ...formData, address_line2: String(value) })
+                }
+              />
+              <FormInput
+                label="เบอร์โทรศัพท์"
+                placeholder="ระบุเบอร์โทรศัพท์"
+                value={formData.phone}
+                onChange={(value) =>
+                  setFormData({ ...formData, phone: String(value) })
+                }
+                allowDigitsOnly
+                maxLength={10}
+                required
+              />
+              <FormInput
+                label="อีเมล"
+                placeholder="example@company.com"
+                type="email"
+                value={formData.email}
+                onChange={(value) =>
+                  setFormData({ ...formData, email: String(value) })
+                }
+                allowNoThai
+                required
+              />
+            </div>
+          </div>
+
+          <div className="mb-6 pb-4 border-b border-gray-200">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+              ข้อมูลบัญชีและอายุสัญญา
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <div className="space-y-1.5">
+                <label className="block text-sm font-semibold text-gray-700 leading-tight">
+                  รหัสบัญชีลูกหนี้
+                </label>
+                <div className="flex w-full group">
+                  <input
+                    type="text"
+                    placeholder="เลือกบัญชีลูกหนี้"
+                    value={debtorDisplayValue}
+                    readOnly
+                    className="flex-grow pl-4 py-2.5 rounded-l-xl border border-gray-200 border-r-0 text-sm focus:ring-0 focus:border-gray-300 outline-none transition-all bg-gray-50 text-gray-700 cursor-default"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setShowDebtorLookup(true)}
+                    className="bg-orangeUKH hover:bg-orange-600 px-5 flex items-center justify-center text-white rounded-r-xl transition-all active:scale-95 border border-orangeUKH"
+                  >
+                    <TbFolder className="w-4 h-4" />
+                  </button>
+                </div>
+              </div>
+              <FormInput
+                label="อายุสัญญาจริง"
+                type="number"
+                placeholder="เช่น 12"
+                value={formData.fix_term_years_actual ?? ""}
+                onChange={(value) =>
+                  setFormData({
+                    ...formData,
+                    fix_term_years_actual:
+                      value === "" ? undefined : Number(value),
+                  })
+                }
+              />
+              <FormInput
+                label="อายุสัญญา"
+                type="number"
+                placeholder="เช่น 24"
+                value={formData.fix_term_years ?? ""}
+                onChange={(value) =>
+                  setFormData({
+                    ...formData,
+                    fix_term_years: value === "" ? undefined : Number(value),
+                  })
+                }
+              />
+            </div>
           </div>
 
           <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">

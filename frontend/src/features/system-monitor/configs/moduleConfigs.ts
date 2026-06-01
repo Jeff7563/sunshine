@@ -205,9 +205,9 @@ export const MODULE_CONFIGS: AppModule[] = [
         name: 'การยืนยันตัวตน (Auth)',
         description: 'มอนิเตอร์การ Login และ Profile',
         endpoints: [
-          { method: 'POST', url: '/auth/login', description: 'ทดสอบระบบ Login' },
-          { method: 'GET', url: '/auth/profile', description: 'ตรวจสอบ User Profile API' },
-          { method: 'POST', url: '/auth/logout', description: 'ทดสอบระบบ Logout' }
+          { method: 'POST', url: '/api/auth/login', description: 'ทดสอบระบบ Login' },
+          { method: 'GET', url: '/api/auth/profile', description: 'ตรวจสอบ User Profile API' },
+          { method: 'POST', url: '/api/auth/logout', description: 'ทดสอบระบบ Logout' }
         ]
       }
     ]
@@ -329,9 +329,9 @@ export const MODULE_CONFIGS: AppModule[] = [
         name: 'คลังสินค้า (Warehouses)',
         description: 'ตั้งค่าคลังสินค้าภายในแต่ละสาขา',
         endpoints: [
-          { method: 'GET', url: '/stock/warehouses', description: 'ดึงรายการคลังทั้งหมด' },
-          { method: 'POST', url: '/stock/warehouses', description: 'เพิ่มคลังใหม่' },
-          { method: 'PUT', url: '/stock/warehouses/:id', description: 'แก้ไขคลังสินค้า' }
+          { method: 'GET', url: '/api/stock/warehouses', description: 'ดึงรายการคลังทั้งหมด' },
+          { method: 'POST', url: '/api/stock/warehouses', description: 'เพิ่มคลังใหม่' },
+          { method: 'PUT', url: '/api/stock/warehouses/:id', description: 'แก้ไขคลังสินค้า' }
         ]
       },
       {

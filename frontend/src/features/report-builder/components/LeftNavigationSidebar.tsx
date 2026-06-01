@@ -58,7 +58,7 @@ const LeftNavigationSidebar = ({
   <aside style={{ display: 'grid', gap: 10, minWidth: 0 }}>
     <section style={panelStyle}>
       <h2 style={sectionTitleStyle}>Pages</h2>
-      <div style={{ display: 'grid', gap: 6, maxHeight: 330, overflow: 'auto' }}>
+      <div style={{ display: 'grid', gap: 6, maxHeight: 300, overflow: 'auto' }}>
         {pages.map((page, index) => {
           const isActive = page.id === activePageId;
           const pageElements = page.schema.elements.length;
@@ -84,7 +84,7 @@ const LeftNavigationSidebar = ({
 
     <section style={panelStyle}>
       <h2 style={sectionTitleStyle}>Layers</h2>
-      <div style={{ display: 'grid', gap: 6 }}>
+      <div style={{ display: 'grid', gap: 6, maxHeight: 340, overflow: 'auto' }}>
         {orderedLayers.map((layer) => (
           <div key={layer.id} style={{ border: '1px solid #c4ccd8', padding: 6 }}>
             <button
@@ -117,7 +117,7 @@ const LeftNavigationSidebar = ({
                       <div
                         key={element.id}
                         style={{
-                          border: selectedElementId === element.id ? '1px solid #6a7fa1' : '1px solid #c4ccd8',
+                          border: selectedElementId === element.id ? '1px solid #0b3fbe' : '1px solid rgba(111,79,49,0.12)',
                           background: selectedElementId === element.id ? '#e7eef8' : '#ffffff',
                           padding: 6,
                         }}

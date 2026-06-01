@@ -2,8 +2,9 @@ import { useEffect, useRef, useState } from 'react';
 import LeftNavigationSidebar from '../components/LeftNavigationSidebar';
 import ReportRibbon from '../components/ReportRibbon';
 import ReportWorkspacePanel from '../components/ReportWorkspacePanel';
-import RightPropertiesSidebar from '../components/RightPropertiesSidebar';
+import { useAuth } from '@/features/auth';
 import { useAutoTimeTick } from '../hooks/useAutoTimeTick';
+import { useDocImageLibrary } from '../hooks/useDocImageLibrary';
 import { useReportBuilderPageState } from '../hooks/useReportBuilderPageState';
 import { useReportElementActions } from '../hooks/useReportElementActions';
 import { useReportOutput } from '../hooks/useReportOutput';
@@ -13,6 +14,14 @@ import { useReportBuilderStore } from '../store/useReportBuilderStore';
 import { panelStyle } from './builderStyles';
 
 const ReportBuilderPage = () => {
+  const { account, roleCodes } = useAuth();
+
+  const ownerId = String(account?.acc_id ?? account?.ukh_id ?? 'default');
+  const ownerType = (() => {
+    const roleText = roleCodes.length > 0 ? roleCodes.join('|') : (account?.role ?? 'report_builder');
+    return roleText.slice(0, 50);
+  })();
+
   const pages = useReportBuilderStore((state) => state.pages);
   const activePageId = useReportBuilderStore((state) => state.activePageId);
   const selectedElementId = useReportBuilderStore((state) => state.selectedElementId);
@@ -73,6 +82,15 @@ const ReportBuilderPage = () => {
   const [viewMode, setViewMode] = useState<'design' | 'preview' | 'data'>('design');
   const autoTimeTick = useAutoTimeTick();
   const textEditorRef = useRef<HTMLTextAreaElement | null>(null);
+  const {
+    images: imageLibrary,
+    loading: imageLibraryLoading,
+    error: imageLibraryError,
+    uploading: imageLibraryUploading,
+    uploadError: imageLibraryUploadError,
+    reload: reloadImageLibrary,
+    uploadImageFile,
+  } = useDocImageLibrary({ ownerType, ownerId });
 
   const dataEndpoint = (import.meta.env.VITE_REPORT_DATA_ENDPOINT as string | undefined)
     ?? '/api/report-builder/view-data';
@@ -136,7 +154,6 @@ const ReportBuilderPage = () => {
   }, [selectedElement?.id, selectedElement?.type]);
 
   const {
-    addImageByPrompt,
     duplicateElementById,
     insertCurrentDate,
     insertCurrentTime,
@@ -152,13 +169,11 @@ const ReportBuilderPage = () => {
     updateSelectedTableColumns,
     updateSelectedTableFromText,
     updateSelectedTableRows,
-    uploadImageFromFile,
   } = useReportElementActions({
     activePageIndex,
     pageCount: pages.length,
     settings,
     selectedElement,
-    addImage,
     addText,
     duplicateSelectedElement,
     removeSelectedElement,
@@ -177,11 +192,18 @@ const ReportBuilderPage = () => {
     generateColumnGuides(columns, margin, gutter);
   };
 
+  const addImageFromLibrary = (src: string) => {
+    if (!src) {
+      return;
+    }
+    addImage(src);
+  };
+
   return (
-    <div style={{ minHeight: '100vh', background: '#edf2f8', padding: 10 }}>
+    <div style={{ minHeight: '100vh', background: '#edf2f8', padding: 10, fontFamily: 'Segoe UI, Tahoma, sans-serif' }}>
       <div style={{ marginBottom: 10, ...panelStyle, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <strong style={{ fontSize: 14 }}>ERP Report Builder</strong>
-        <div style={{ fontSize: 12, color: '#445268' }}>Ribbon mode</div>
+        <strong style={{ fontSize: 14, color: '#1f2a37' }}>ERP Report Builder</strong>
+        <div style={{ fontSize: 12, color: '#445268' }}>{pages.length} pages | {layers.length} layers</div>
       </div>
 
       <ReportRibbon
@@ -197,8 +219,14 @@ const ReportBuilderPage = () => {
         addRect={addRect}
         addText={addText}
         addTable={addTable}
-        addImageByPrompt={addImageByPrompt}
-        uploadImageFromFile={uploadImageFromFile}
+        imageLibrary={imageLibrary}
+        imageLibraryLoading={imageLibraryLoading}
+        imageLibraryError={imageLibraryError}
+        imageLibraryUploading={imageLibraryUploading}
+        imageLibraryUploadError={imageLibraryUploadError}
+        reloadImageLibrary={reloadImageLibrary}
+        uploadImageToLibrary={uploadImageFile}
+        addImageFromLibrary={addImageFromLibrary}
         insertPageNumber={insertPageNumber}
         insertCurrentDate={insertCurrentDate}
         insertCurrentTime={insertCurrentTime}
@@ -225,9 +253,16 @@ const ReportBuilderPage = () => {
         updateSelectedTableRows={updateSelectedTableRows}
         updateSelectedTableColumns={updateSelectedTableColumns}
         resizeSelectedTableByStructure={resizeSelectedTableByStructure}
+        patchNumber={patchNumber}
+        updateSelectedTableFromText={updateSelectedTableFromText}
+        layers={layers}
+        settings={settings}
+        widthCm={widthCm}
+        heightCm={heightCm}
+        setPageLayout={setPageLayout}
       />
 
-      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(220px, 280px) minmax(0, 1fr) minmax(280px, 360px)', gap: 10, alignItems: 'start' }}>
+      <div style={{ display: 'grid', gridTemplateColumns: 'minmax(220px, 280px) minmax(0, 1fr)', gap: 10, alignItems: 'start' }}>
         <LeftNavigationSidebar
           pages={pages}
           activePageId={activePageId}
@@ -296,21 +331,6 @@ const ReportBuilderPage = () => {
           addGuide={addGuide}
           removeGuide={removeGuide}
           clearGuides={clearGuides}
-        />
-
-        <RightPropertiesSidebar
-          settings={settings}
-          layers={layers}
-          selectedElement={selectedElement}
-          widthCm={widthCm}
-          heightCm={heightCm}
-          textEditorRef={textEditorRef}
-          setPageLayout={setPageLayout}
-          patchNumber={patchNumber}
-          updateSelectedElement={updateSelectedElement}
-          updateSelectedTableRows={updateSelectedTableRows}
-          updateSelectedTableColumns={updateSelectedTableColumns}
-          updateSelectedTableFromText={updateSelectedTableFromText}
         />
       </div>
     </div>

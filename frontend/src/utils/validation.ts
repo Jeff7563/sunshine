@@ -124,6 +124,7 @@ export const financeCompanySchema = z.object({
   address1: z.string().optional(),
   address2: z.string().optional(),
   phone: requiredPhoneNumber,
+  email: requiredEmail,
   financeCommission: z.number().optional(),
   compulsoryInsuranceCommission: z.number().optional(),
   salesStaffCommission: z.number().optional(),

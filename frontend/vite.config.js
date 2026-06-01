@@ -5,8 +5,9 @@ import path from 'node:path'
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
   const env = loadEnv(mode, process.cwd(), '')
-  const backendURL = env.VITE_BACKEND_URL || 'http://10.10.10.70:8099'
+  const backendURL = env.VITE_BACKEND_URL || 'http://localhost:3008'
   const intraBaseURL = env.VITE_INTRA_BASE_URL || 'https://intra.ungkuiheng.com'
+  const thaiIdLocalProxyURL = env.VITE_THAI_ID_LOCAL_PROXY_URL || 'http://127.0.0.1:18080'
 
   return {
     plugins: [react()],
@@ -31,14 +32,19 @@ export default defineConfig(({ mode }) => {
         },
         '/api': {
           target: backendURL,
-          changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/api/, '')
+          changeOrigin: true
         },
         '/intra-api': {
           target: intraBaseURL,
           changeOrigin: true,
           secure: false,
           rewrite: (path) => path.replace(/^\/intra-api/, '')
+        },
+        '/thai-id-local': {
+          target: thaiIdLocalProxyURL,
+          changeOrigin: true,
+          secure: false,
+          rewrite: (path) => path.replace(/^\/thai-id-local/, '')
         }
       }
     },
