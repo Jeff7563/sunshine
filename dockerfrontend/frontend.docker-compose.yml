@@ -8,7 +8,7 @@ services:
       # ระบุ context ให้ออกไปมองที่ root ของโฟลเดอร์ frontend/
       context: ../frontend
       # ระบุไฟล์ Dockerfile 
-      dockerfile: ../docker/frontend.dockerfile
+      dockerfile: ../dockerfrontend/frontend.dockerfile
 
     # ---------------------------------------------------------
     # การตั้งค่าพอร์ตและ Network (ที่สำคัญที่สุด)
