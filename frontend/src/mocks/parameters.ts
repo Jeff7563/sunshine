@@ -216,8 +216,8 @@ export const INITIAL_PRICE_FORM = {
   design_id: 0,
   color_id: 0,
   size_id: 0,
-  cost_exclude_vat: 0,
-  sale_include_vat: 0,
+  cost_exclude_vat: null,
+  sale_include_vat: null,
   remark: '',
   is_active: true,
 };

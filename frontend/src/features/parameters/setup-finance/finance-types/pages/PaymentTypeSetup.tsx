@@ -1,15 +1,15 @@
 import { useState, useMemo, useRef, useEffect } from "react";
-import { TbX, TbReceipt } from "react-icons/tb";
+import { TbReceipt } from "react-icons/tb";
 import { FaPiggyBank } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
-import { LookupInput } from '@/components';
-import type { LookupColumn  } from '@/components';
+import { LookupInput } from "@/components";
+import type { LookupColumn } from "@/components/forms/LookupModal";
 
 import FormInput from "../../../shared/components/FormInput";
 import IsActive from "../../../shared/components/IsActive";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
-import { DashboardMainTable } from '@/components';
+import { DashboardMainTable } from "@/components";
 import { filterItems } from "../../../shared/utils/filterUtils";
 
 import type { PaymentTypeFormData, PaymentTypeItem } from "../types";
@@ -17,10 +17,11 @@ import {
   MOCK_CHART_OF_ACCOUNTS as CHART_OF_ACCOUNTS_DATA,
   MOCK_PAYMENT_CODES as PAYMENT_CODE_LOOKUP_DATA,
 } from "@/mocks";
-import type { ColumnDefinition  } from '@/components';
+import type { ColumnDefinition } from "@/components";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
+import SetupFormActions from "@/features/parameters/setup-product/shared/components/SetupFormActions";
 
 const getPaymentCodeDisplay = (code: string): string => {
   if (!code) return "";
@@ -70,7 +71,6 @@ const PaymentTypeSetup = () => {
     ...emptyFormData,
   });
   const [searchTerm, setSearchTerm] = useState("");
-  const [isSaving, setIsSaving] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const formSectionRef = useRef<HTMLDivElement>(null);
@@ -242,7 +242,6 @@ const PaymentTypeSetup = () => {
   const handleSubmit = async () => {
     if (!validateForm()) return;
 
-    setIsSaving(true);
     try {
       if (editingId !== null) {
         setItems((prev) =>
@@ -270,8 +269,6 @@ const PaymentTypeSetup = () => {
         "บันทึกไม่สำเร็จ",
         err instanceof Error ? err.message : "ไม่สามารถบันทึกข้อมูลได้",
       );
-    } finally {
-      setIsSaving(false);
     }
   };
 
@@ -319,7 +316,7 @@ const PaymentTypeSetup = () => {
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="space-y-6">
       <SetupPageHeader
         title="ประเภทการชำระเงิน"
         subtitle="ตั้งค่าประเภทการชำระเงินและบัญชีที่เกี่ยวข้อง"
@@ -327,19 +324,21 @@ const PaymentTypeSetup = () => {
       />
 
       {(showForm || editingId !== null) && (
-        <div className="fixed inset-0 bg-gray-50 z-[60] flex flex-col w-screen h-screen overflow-hidden">
-          <div className="flex-1 overflow-auto p-4 md:p-8 w-full max-w-7xl mx-auto">
-            <FormSection
-              ref={formSectionRef}
-              title={
-                editingId !== null
-                  ? "แก้ไขข้อมูลประเภทการชำระเงิน"
-                  : "เพิ่มประเภทการชำระเงินใหม่"
-              }
-              icon={TbReceipt}
-            >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div>
+        <FormSection
+          id="form-section"
+          ref={formSectionRef}
+          title={
+            editingId !== null
+              ? "แก้ไขข้อมูลประเภทการชำระเงิน"
+              : "เพิ่มประเภทการชำระเงินใหม่"
+          }
+        >
+          <div className="mb-6 pb-4 border-b border-gray-200">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+              ข้อมูลประเภทการชำระเงิน
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <LookupInput
                 label="รหัสประเภท"
                 displayValue={getPaymentCodeDisplay(formData.payment_code)}
@@ -359,17 +358,34 @@ const PaymentTypeSetup = () => {
                 lookupTitle="เลือกรหัสการชำระเงิน"
                 required
               />
+              <FormInput
+                label="ชื่อประเภท"
+                placeholder="ระบุชื่อวิธีชำระเงิน (เช่น เงินสด, บัตรเครดิต)"
+                value={formData.payment_name}
+                onChange={(value) =>
+                  setFormData({ ...formData, payment_name: String(value) })
+                }
+                required
+              />
+              <div>
+                <FormInput
+                  label="รายละเอียด"
+                  placeholder="ระบุรายละเอียดเพิ่มเติมหรือเงื่อนไข..."
+                  value={formData.description}
+                  onChange={(value) =>
+                    setFormData({ ...formData, description: String(value) })
+                  }
+                />
+              </div>
             </div>
-            <FormInput
-              label="ชื่อประเภท"
-              placeholder="ระบุชื่อวิธีชำระเงิน (เช่น เงินสด, บัตรเครดิต)"
-              value={formData.payment_name}
-              onChange={(value) =>
-                setFormData({ ...formData, payment_name: String(value) })
-              }
-              required
-            />
-            <div>
+          </div>
+
+          <div className="mb-6 pb-4 border-b border-gray-200">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+              ข้อมูลบัญชีที่เกี่ยวข้อง
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <LookupInput
                 label="รหัสบัญชีรับเงิน"
                 placeholder="เลือกบัญชีรับเงิน..."
@@ -395,8 +411,6 @@ const PaymentTypeSetup = () => {
                 lookupData={CHART_OF_ACCOUNTS_DATA}
                 lookupTitle="เลือกบัญชีรับเงิน (Inbound)"
               />
-            </div>
-            <div>
               <LookupInput
                 label="รหัสบัญชีจ่ายเงิน"
                 placeholder="เลือกบัญชีจ่ายเงิน..."
@@ -423,23 +437,15 @@ const PaymentTypeSetup = () => {
                 lookupTitle="เลือกบัญชีจ่ายเงิน (Outbound)"
               />
             </div>
-            <div className="md:col-span-2 lg:col-span-3">
-              <FormInput
-                label="รายละเอียด"
-                placeholder="ระบุรายละเอียดเพิ่มเติมหรือเงื่อนไข..."
-                value={formData.description}
-                onChange={(value) =>
-                  setFormData({ ...formData, description: String(value) })
-                }
-                type="textarea"
-                rows={4}
-              />
-            </div>
-            <div className="md:col-span-2 lg:col-span-3 flex flex-col gap-3">
-              <label className="block text-sm font-semibold text-gray-600">
-                เงื่อนไข
-              </label>
-              <div className="flex flex-wrap gap-6">
+          </div>
+
+          <div>
+            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+              เงื่อนไขและสถานะ
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+              <div className="flex flex-wrap gap-x-8 gap-y-3">
                 <label className="flex items-center gap-2 cursor-pointer group">
                   <input
                     type="checkbox"
@@ -469,50 +475,29 @@ const PaymentTypeSetup = () => {
                   <span className="text-sm text-gray-700">ส่ง payin</span>
                 </label>
               </div>
-            </div>
-            <div className="md:col-span-2 lg:col-span-3 flex items-center justify-start gap-3 mt-2">
-              <IsActive
-                value={formData.is_active}
-                onChange={(v) => setFormData({ ...formData, is_active: v })}
-              />
+              <div className="">
+                <IsActive
+                  value={formData.is_active}
+                  onChange={(v) => setFormData({ ...formData, is_active: v })}
+                />
+              </div>
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-            <button
-              onClick={handleSubmit}
-              disabled={isSaving}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isSaving
-                ? "กำลังบันทึก..."
-                : editingId !== null
-                  ? "บันทึกการแก้ไข"
-                  : "บันทึกข้อมูล"}
-            </button>
-            <button
-              onClick={resetForm}
-              disabled={isSaving}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
-          </div>
+          <SetupFormActions
+            editingId={editingId}
+            onCancel={resetForm}
+            onSubmit={handleSubmit}
+          />
         </FormSection>
-          </div>
-        </div>
       )}
 
-      {/* Main table stays behind the overlay */}
-      <div className="flex-1 p-4">
-        <DashboardMainTable
+      <DashboardMainTable
         title="รายการประเภทการชำระเงิน"
         subtitle={`${filteredItems.length} รายการ`}
         icon={TbReceipt}
         columns={columns}
         data={paginatedItems}
-
         loading={false}
         headerActions={headerActions}
         pagination={{
@@ -527,7 +512,6 @@ const PaymentTypeSetup = () => {
           pageSizeOptions: PAGE_SIZE_OPTIONS,
         }}
       />
-      </div>
     </div>
   );
 };

@@ -3,20 +3,25 @@ import { TbX, TbBuilding } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
-import SetupAddButton from '../../../shared/components/SetupAddButton';
-import FormInput from '../../../shared/components/FormInput';
-import SetupPageHeader from '../../../shared/components/SetupPageHeader';
-import FormSection from '../../../shared/components/FormSection';
-import SearchFilter from '../../../shared/components/SearchFilter';
-import IsActive from '../../../shared/components/IsActive';
-import { DashboardMainTable } from '@/components';
-import { filterItems } from '../../../shared/utils/filterUtils';
-import { useCompanySetup } from '@/regionAPI';
-import type { OgSetupCompanyUpsertPayload as CompanySetupFormData, OgSetupCompanyRecord as CompanyProfileItem } from '@/regionAPI';
-import type { ColumnDefinition  } from '@/components';
-import ActionButtons from '../../../shared/components/ActionButtons';
-import { validateForm, companyProfileSchema } from "../../../../../utils/validation";
-
+import SetupAddButton from "../../../shared/components/SetupAddButton";
+import FormInput from "../../../shared/components/FormInput";
+import SetupPageHeader from "../../../shared/components/SetupPageHeader";
+import FormSection from "../../../shared/components/FormSection";
+import SearchFilter from "../../../shared/components/SearchFilter";
+import IsActive from "../../../shared/components/IsActive";
+import { DashboardMainTable } from "@/components";
+import { filterItems } from "../../../shared/utils/filterUtils";
+import { useCompanySetup } from "@/regionAPI";
+import type {
+  OgSetupCompanyUpsertPayload as CompanySetupFormData,
+  OgSetupCompanyRecord as CompanyProfileItem,
+} from "@/regionAPI";
+import type { ColumnDefinition } from "@/components";
+import ActionButtons from "../../../shared/components/ActionButtons";
+import {
+  validateForm,
+  companyProfileSchema,
+} from "../../../../../utils/validation";
 
 const defaultFormData: CompanySetupFormData = {
   license_key: "",
@@ -203,7 +208,7 @@ const SetupCompanyPage = () => {
 
     try {
       await deleteCompanySetup(id);
-      await Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
+      await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
     } catch (err) {
       console.error("Error deleting company setup:", err);
       await Alert.error(
@@ -275,21 +280,23 @@ const SetupCompanyPage = () => {
               allowDigitsOnly
               maxLength={10}
             />
-            <div className="md:col-span-2 lg:col-span-3">
-              <FormInput
-                label="ที่อยู่"
-                placeholder="ระบุที่อยู่บริษัท"
-                type="textarea"
-                rows={3}
-                value={formData.address_line ?? ''}
-                onChange={(value) => setFormData({ ...formData, address_line: String(value) })}
-              />
-            </div>
+
+            <FormInput
+              label="ที่อยู่"
+              placeholder="ระบุที่อยู่บริษัท"
+              value={formData.address_line ?? ""}
+              onChange={(value) =>
+                setFormData({ ...formData, address_line: String(value) })
+              }
+            />
+
             <FormInput
               label="เลขประจำตัวผู้เสียภาษี"
               placeholder="ระบุเลขประจำตัวผู้เสียภาษี"
-              value={formData.tax_id ?? ''}
-              onChange={(value) => setFormData({ ...formData, tax_id: String(value) })}
+              value={formData.tax_id ?? ""}
+              onChange={(value) =>
+                setFormData({ ...formData, tax_id: String(value) })
+              }
               allowDigitsOnly
             />
             <FormInput
