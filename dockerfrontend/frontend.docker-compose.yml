@@ -4,7 +4,7 @@ services:
     container_name: uiukh-frontend
 
     # ตั้งชื่อ image ให้ตรวจสอบเวอร์ชันได้ง่าย
-    image: sunshine-frontend-prod:latest
+    image: uiukh-frontend:latest
 
     # กำหนดที่อยู่ของ Dockerfile ในการ Build
     build:
