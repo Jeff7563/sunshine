@@ -267,7 +267,7 @@ const TabNavigation = () => {
   return (
     <div className="space-y-6">
       {/* Parameters Top Navigation Bar */}
-      <nav className="bg-white rounded-2xl shadow-sm border border-gray-100 relative z-[40]">
+      <nav className="bg-white rounded-2xl shadow-sm border border-gray-100 relative z-[40] mx-8 mt-6 mb-4">
         <div className="flex items-center">
           {/* Brand — McLaren Inspired Style */}
           <div className="flex items-center gap-3 px-6 py-3 border-r border-gray-100 bg-gray-950 text-white rounded-l-2xl group transition-all w-48 shrink-0">
