@@ -11,6 +11,7 @@ pipeline {
     environment {
         APP_PATH = '/home/ukhApp_u01/uiukh/uiukh-frontend'
         COMPOSE_FILE = 'dockerfrontend/frontend.docker-compose.yml'
+        SERVICE_NAME = 'sunshine-frontend-prod'
     }
 
     stages {
@@ -35,21 +36,27 @@ pipeline {
         stage('Sync To APP_PATH') {
             steps {
                 sh '''
-                    # ตรวจสิทธิ์เขียนก่อน sync
+                    set -e
                     mkdir -p "${APP_PATH}"
+
                     touch "${APP_PATH}/.jenkins_write_check" || {
-                        echo "[ERROR] Jenkins ไม่มีสิทธิ์เขียน ${APP_PATH}"
-                        echo "[FIX]   รันบน server: sudo chown -R best:1000 ${APP_PATH} && sudo find ${APP_PATH} -type d -exec chmod 2775 {} +"
+                        echo "[ERROR] Jenkins cannot write ${APP_PATH}"
+                        echo "[FIX] sudo chown -R best:1000 ${APP_PATH}"
+                        echo "[FIX] sudo find ${APP_PATH} -type d -exec chmod 2775 {} +"
                         exit 13
                     }
                     rm -f "${APP_PATH}/.jenkins_write_check"
 
-                    # sync โค้ดไปปลายทางโดยไม่แตะ metadata
+                    # cleanup Jenkins temp folders on target
+                    rm -rf "${APP_PATH}"/*@tmp "${APP_PATH}"/@tmp || true
+
                     rsync -r --delete \
                         --omit-dir-times --no-times \
                         --no-perms --no-owner --no-group \
                         --exclude ".git" \
                         --exclude ".env" \
+                        --exclude "*@tmp" \
+                        --exclude "@tmp" \
                         "${WORKSPACE}/" "${APP_PATH}/"
                 '''
             }
@@ -58,28 +65,28 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 echo 'Building Docker image...'
-                sh 'docker compose -f "${APP_PATH}/${COMPOSE_FILE}" build --no-cache'
+                sh 'docker compose -f "${APP_PATH}/${COMPOSE_FILE}" build'
             }
         }
 
-        stage('Deploy') {
+        stage('Deploy Production') {
             when {
                 branch 'main'
             }
             steps {
-                echo "Deploying automatically... branch=${env.BRANCH_NAME}"
+                echo "Deploying production from branch=${env.BRANCH_NAME}"
                 sh '''
                     set -e
-                    docker compose -f "${APP_PATH}/${COMPOSE_FILE}" up -d --build --force-recreate
+                    docker compose -f "${APP_PATH}/${COMPOSE_FILE}" up -d --force-recreate
                     docker compose -f "${APP_PATH}/${COMPOSE_FILE}" ps
-                    docker exec sunshine-frontend-prod which serve
+                    docker exec "${SERVICE_NAME}" which serve
                 '''
             }
         }
 
         stage('Health Check') {
             steps {
-                sh 'docker ps | grep frontend || true'
+                sh 'docker ps | grep sunshine-frontend-prod || true'
             }
         }
     }
