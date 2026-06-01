@@ -47,7 +47,7 @@ const Login = () => {
           <section className="order-2 px-8 py-10 md:order-2 md:px-16 md:py-16">
             <img src={logoUkh} alt="UIUKH Logo" className="mx-auto mb-4 h-10 w-auto object-contain" />
             <h1 className="text-[42px] font-semibold leading-none tracking-[-0.02em] text-[#f28a2f]">Welcome back</h1>
-            <p className="mt-3 text-sm leading-6 text-[#6f7582]">เข้าสู่ระบบเพื่อเริ่มงานของคุณ (Tast CI/CD..)</p>
+            <p className="mt-3 text-sm leading-6 text-[#6f7582]">เข้าสู่ระบบเพื่อเริ่มงานของคุณ</p>
 
             <form onSubmit={handleSubmit} className="mt-8 space-y-5">
               <div>
@@ -112,7 +112,7 @@ const Login = () => {
               </button>
             </form>
 
-            <p className="mt-6 text-sm text-[#5f6774]">หากลืมรหัสผ่าน กรุณาติดต่อฝ่ายทรัพยากรบุคคล (HR) (Test CI/CD..)</p>
+            <p className="mt-6 text-sm text-[#5f6774]">หากลืมรหัสผ่าน กรุณาติดต่อฝ่ายทรัพยากรบุคคล (HR)</p>
           </section>
 
           <aside className="order-1 relative hidden min-h-[560px] overflow-hidden bg-[#111111] md:order-1 md:block">
