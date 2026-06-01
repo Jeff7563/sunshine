@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect } from 'react';
+import { createPortal } from 'react-dom';
 import { FiCalendar, FiChevronLeft, FiChevronRight, FiChevronDown, FiChevronUp } from 'react-icons/fi';
 
 interface DatePickerProps {
@@ -6,13 +7,16 @@ interface DatePickerProps {
   value: string; // รับ-ส่งค่าเป็นรูปแบบสากล "YYYY-MM-DD" เช่น "2026-05-23"
   onChange: (value: string) => void;
   required?: boolean;
+  disabled?: boolean;
 }
 
-const DatePicker = ({ label, value, onChange, required = false }: DatePickerProps) => {
+const DatePicker = ({ label, value, onChange, required = false, disabled = false }: DatePickerProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isYearMode, setIsYearMode] = useState(false); // 🌟 สเตทสำหรับสลับโหมดเลือกปี
   const containerRef = useRef<HTMLDivElement>(null);
+  const popupRef = useRef<HTMLDivElement>(null);
   const yearListRef = useRef<HTMLDivElement>(null);
+  const [dropdownStyles, setDropdownStyles] = useState<React.CSSProperties>({});
 
   // กำหนดวันที่ปัจจุบันเป็นหลักในการคำนวณหน้าปฏิทิน
   const initialDate = value ? new Date(value) : new Date();
@@ -25,14 +29,17 @@ const DatePicker = ({ label, value, onChange, required = false }: DatePickerProp
   ];
   const daysShort = ['อา', 'จ', 'อ', 'พ', 'พฤ', 'ศ', 'ส'];
 
-  // 🌟 เจนรายการปีล่วงหน้า-ย้อนหลัง (เช่น ย้อนหลัง 15 ปี ล่วงหน้า 15 ปี อิงตามปีปฏิทินปัจจุบัน)
+  //  เจนรายการปีล่วงหน้า-ย้อนหลัง 
   const currentSystemYear = new Date().getFullYear();
-  const years = Array.from({ length: 31 }, (_, i) => currentSystemYear - 15 + i);
+  const years = Array.from({ length: 201 }, (_, i) => currentSystemYear - 200 + i);
 
   // ปิดหน้าต่างปฏิทินเมื่อคลิกข้างนอก
   useEffect(() => {
     const handleClickOutside = (event: MouseEvent) => {
-      if (containerRef.current && !containerRef.current.contains(event.target as Node)) {
+      const isOutsideContainer = containerRef.current && !containerRef.current.contains(event.target as Node);
+      const isOutsidePopup = popupRef.current && !popupRef.current.contains(event.target as Node);
+      
+      if (isOutsideContainer && isOutsidePopup) {
         setIsOpen(false);
         setIsYearMode(false); // รีเซ็ตโหมดกลับมาเป็นเลือกวันเสมอเวลาปิด
       }
@@ -40,6 +47,47 @@ const DatePicker = ({ label, value, onChange, required = false }: DatePickerProp
     document.addEventListener('mousedown', handleClickOutside);
     return () => document.removeEventListener('mousedown', handleClickOutside);
   }, []);
+
+  // คำนวณตำแหน่งและปิดเมื่อมีการเลื่อน (Scroll)
+  useEffect(() => {
+    if (isOpen && containerRef.current) {
+      const updatePosition = () => {
+        if (!containerRef.current) return;
+        const rect = containerRef.current.getBoundingClientRect();
+        
+        // คำนวณว่าปฏิทินควรอยู่บนหรือล่าง
+        const spaceBelow = window.innerHeight - rect.bottom;
+        const popupHeight = 350; // ความสูงปฏิทินโดยประมาณ
+        
+        const topPosition = spaceBelow < popupHeight && rect.top > popupHeight 
+          ? rect.top - popupHeight - 8 
+          : rect.bottom + 8;
+          
+        setDropdownStyles({
+          position: 'fixed',
+          top: topPosition,
+          left: rect.left,
+          zIndex: 99999,
+        });
+      };  
+      
+      updatePosition();
+      
+      const handleScroll = (e: Event) => {
+        // เลื่อนดูรายชื่อปีได้โดยไม่ปิดปฏิทิน
+        if (popupRef.current && popupRef.current.contains(e.target as Node)) return;
+        setIsOpen(false);
+      };
+      
+      window.addEventListener('scroll', handleScroll, true);
+      window.addEventListener('resize', updatePosition);
+      
+      return () => {
+        window.removeEventListener('scroll', handleScroll, true);
+        window.removeEventListener('resize', updatePosition);
+      };
+    }
+  }, [isOpen]);
 
   // เลื่อน Scroll ไปยังปีที่เลือกอยู่โดยอัตโนมัติเมื่อเปิดโหมดเลือกปี
   useEffect(() => {
@@ -117,10 +165,12 @@ const DatePicker = ({ label, value, onChange, required = false }: DatePickerProp
 
       {/* กล่องอินพุตหน้าจอหลัก */}
       <div
-        onClick={() => setIsOpen(!isOpen)}
-        className={`flex items-center gap-3 h-11 w-full bg-white border ${
+        onClick={() => {
+          if (!disabled) setIsOpen(!isOpen);
+        }}
+        className={`flex items-center gap-3 h-[42px] w-full bg-white border ${
           isOpen ? 'border-orange-500 ring-2 ring-orange-100' : 'border-gray-200'
-        } rounded-xl px-4 shadow-sm cursor-pointer transition-all select-none`}
+        } ${disabled ? 'bg-gray-50 opacity-70 cursor-not-allowed' : 'cursor-pointer'} rounded-xl px-4 shadow-sm transition-all select-none`}
       >
         <FiCalendar className={`text-base ${isOpen ? 'text-orange-500' : 'text-gray-400'}`} />
         <span className={`text-sm font-medium ${value ? 'text-gray-800' : 'text-gray-400'}`}>
@@ -128,9 +178,13 @@ const DatePicker = ({ label, value, onChange, required = false }: DatePickerProp
         </span>
       </div>
 
-      {/* 🌟 หน้าต่างลอยปฏิทิน Popover */}
-      {isOpen && (
-        <div className="absolute top-[48px] left-0 md:left-auto md:right-0 z-50 w-72 bg-white border border-gray-100 rounded-2xl shadow-xl p-4 flex flex-col gap-4 animate-in fade-in slide-in-from-top-2 duration-150 select-none">
+      {/* 🌟 หน้าต่างลอยปฏิทิน Popover (ย้ายไปเรนเดอร์ใน body เพื่อแก้ปัญหาโดนการ์ดบัง) */}
+      {isOpen && typeof document !== 'undefined' && createPortal(
+        <div 
+          ref={popupRef}
+          style={dropdownStyles}
+          className="w-72 bg-white border border-gray-100 rounded-2xl shadow-2xl p-4 flex flex-col gap-4 animate-in fade-in duration-150 select-none"
+        >
           
           {/* ส่วนหัวปฏิทิน: แสดงเดือน และปุ่มเลือกปี */}
           <div className="flex items-center justify-between">
@@ -232,7 +286,8 @@ const DatePicker = ({ label, value, onChange, required = false }: DatePickerProp
               </div>
             </>
           )}
-        </div>
+        </div>,
+        document.body
       )}
     </div>
   );

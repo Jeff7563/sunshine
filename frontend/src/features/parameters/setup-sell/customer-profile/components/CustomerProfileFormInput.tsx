@@ -9,6 +9,8 @@ interface CustomerProfileFormInputProps {
     type?: 'text' | 'number' | 'email' | 'tel' | 'textarea';
     disabled?: boolean;
     rows?: number;
+    allowDigitsOnly?: boolean;
+    maxLength?: number;
 }
 
 const CustomerProfileFormInput = ({
@@ -20,6 +22,8 @@ const CustomerProfileFormInput = ({
     type = 'text',
     disabled = false,
     rows = 1,
+    allowDigitsOnly = false,
+    maxLength,
 }: CustomerProfileFormInputProps) => {
     return (
         <FormInput
@@ -31,6 +35,8 @@ const CustomerProfileFormInput = ({
             type={type}
             disabled={disabled}
             rows={rows}
+            allowDigitsOnly={allowDigitsOnly}
+            maxLength={maxLength}
         />
     );
 };

@@ -1,5 +1,11 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { TbDeviceFloppy, TbEraser, TbMap2, TbPlus, TbSearch } from "react-icons/tb";
+import {
+  TbEraser,
+  TbMap2,
+  TbPlus,
+  TbSearch,
+  TbChevronRight,
+} from "react-icons/tb";
 // import CustomerProfileFormInput from './CustomerProfileFormInput';
 import CustomerProfileLookupField from "./CustomerProfileLookupField";
 import CustomerMapPicker from "./CustomerMapPicker";
@@ -10,6 +16,7 @@ import { THAI_ADDRESS_DATA } from "../mocks/addressData";
 type CustomerAddressTabProps = {
   addressForm: ReturnType<typeof useCustomerAddressForm>;
   variant?: "page" | "modal";
+  onNext?: () => void;
 };
 
 const TAMBON_COLUMNS = [
@@ -31,6 +38,7 @@ const PROVINCE_COLUMNS = [
 const CustomerAddressTab = ({
   addressForm,
   variant = "page",
+  onNext,
 }: CustomerAddressTabProps) => {
   const {
     addresses,
@@ -41,10 +49,8 @@ const CustomerAddressTab = ({
     handleDelete,
     handleMapPin,
     handleProvinceSelect,
-    handleSave,
     handleTambonSelect,
     hasDraftContent,
-    hasUnsavedChanges,
     idx,
     isCreatingNew,
     orderOptions,
@@ -393,7 +399,7 @@ const CustomerAddressTab = ({
                       columns={AMPHUR_COLUMNS}
                       data={amphurLookupData}
                       title="ค้นหาอำเภอ"
-                    />  
+                    />
                   </div>
 
                   <div className="sm:col-span-2 xl:col-span-3">
@@ -422,14 +428,11 @@ const CustomerAddressTab = ({
                   <FormInput
                     label="โทรศัพท์"
                     value={current.phone}
-                    onChange={(v) =>
-                      setField(
-                        "phone",
-                        String(v) /* sanitizePhoneInput(String(v)) */,
-                      )
-                    }
+                    onChange={(v) => setField("phone", String(v))}
                     placeholder="0X-XXX-XXXX"
-                    type="text"
+                    type="tel"
+                    allowDigitsOnly
+                    maxLength={10}
                   />
 
                   {/* หมายเหตุ */}
@@ -582,18 +585,19 @@ const CustomerAddressTab = ({
                 ) : null}
               </div>
               {/* end inner split */}
-              <div className="flex justify-center pt-2 sm:col-span-2 xl:col-span-3">
-                <button
-                  type="button"
-                  onClick={handleSave}
-                  disabled={!hasUnsavedChanges}
-                  className="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-medium text-white transition-all hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-orange-200 active:scale-95"
-                >
-                  <TbDeviceFloppy size={18} />
-                  <span>
-                    {isCreatingNew ? "บันทึกข้อมูล" : "บันทึกการแก้ไข"}
-                  </span>
-                </button>
+              <div className="flex justify-center gap-3 pt-2 sm:col-span-2 xl:col-span-3">
+                {/* Next button - only in page mode */}
+                {!isModal && onNext && (
+                  <button
+                    type="button"
+                    onClick={onNext}
+                    className="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-medium text-white transition-all hover:bg-orange-600 active:scale-95"
+                    title="ไปยังข้อมูลทั่วไป (CRM)"
+                  >
+                    <span>ถัดไป</span>
+                    <TbChevronRight size={18} />
+                  </button>
+                )}
               </div>
             </div>
           </div>

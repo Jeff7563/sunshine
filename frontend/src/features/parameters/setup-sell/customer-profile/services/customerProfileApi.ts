@@ -1,4 +1,4 @@
-﻿import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
+import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
 import type {
   CustomerProfileApiResponse,
   CustomerProfileForm,
@@ -47,7 +47,6 @@ const INITIAL_FORM: CustomerProfileForm = {
   redeemableScore: '',
   earnedScore: '',
   remarks: '',
-  gender: '',
   educationLevel: '',
   email1: '',
   email2: '',

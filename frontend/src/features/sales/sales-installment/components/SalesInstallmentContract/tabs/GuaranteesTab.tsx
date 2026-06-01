@@ -1,9 +1,43 @@
 import React from 'react';
 import { FormField as Field } from '@/components';
-import { CollapsibleSection, inputCls, readOnlyCls } from '../../../../components/SalesUI';
+import { CollapsibleSection, inputCls, readOnlyCls, SectionLabel, tableActionBtn } from '../../../../components/SalesUI';
 import { LookupField } from '../../../../../stock/components';
 import { FaTrash, FaPlus } from 'react-icons/fa6';
 import { TbUser, TbGift, TbCar, TbFile, TbFile3D, TbBuildingBank } from 'react-icons/tb';
+
+const thCls = "bg-gray-100/80 px-4 py-3 text-left text-xs font-bold text-gray-600 uppercase tracking-wider border-b border-gray-200";
+
+const TableRow = ({ row, idx, selected, onSelect, columns, onChange }: any) => {
+  return (
+    <tr 
+      onClick={onSelect}
+      className={`
+        group cursor-pointer transition-colors border-b border-gray-50 last:border-0
+        ${selected ? 'bg-orange-50/50' : 'hover:bg-gray-50/50'}
+      `}
+    >
+      <td className="px-4 py-3 text-center text-sm font-medium text-gray-500">
+        {idx + 1}
+      </td>
+      {columns.map((col: any) => (
+        <td key={col.key} className="px-4 py-2">
+          <input 
+            type="text" 
+            value={row[col.key]}
+            onChange={(e) => onChange(row.id, col.key, e.target.value)}
+            placeholder={col.placeholder}
+            className={`
+              w-full bg-transparent px-3 py-2 text-[15px] font-medium outline-none transition-all rounded-lg border border-transparent
+              ${selected 
+                ? 'focus:bg-white focus:border-orange-200 focus:ring-4 focus:ring-orange-500/10' 
+                : 'group-hover:bg-white group-hover:border-gray-200 focus:bg-white focus:border-gray-200'}
+            `}
+          />
+        </td>
+      ))}
+    </tr>
+  );
+};
 
 export const GuaranteesTab = ({
   formData, set, activeBranches, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, grandTotal,
@@ -38,7 +72,7 @@ export const GuaranteesTab = ({
                                   </td>
                                 </tr>
                               )}
-                              {guarantors.map((g, idx) => (
+                              {guarantors.map((g: any, idx: number) => (
                                 <TableRow key={g.id} row={g} idx={idx} selected={selectedG === g.id}
                                   onSelect={() => setSelectedG(g.id)}
                                   columns={[
@@ -81,7 +115,7 @@ export const GuaranteesTab = ({
                                   </td>
                                 </tr>
                               )}
-                              {collaterals.map((c, idx) => (
+                              {collaterals.map((c: any, idx: number) => (
                                 <TableRow key={c.id} row={c} idx={idx} selected={selectedC === c.id}
                                   onSelect={() => setSelectedC(c.id)}
                                   columns={[
