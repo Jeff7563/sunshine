@@ -68,14 +68,7 @@ const Dashboard = () => {
   return (
     <div className="bg-white min-h-screen">
       <HeroSection />
-      
-      <div className="p-8">
-        <BrandValues />
-        
-
-
-      <InventorySection />
-      </div>
+      <BrandValues />
     </div>
   );
 };
