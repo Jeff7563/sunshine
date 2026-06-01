@@ -68,7 +68,12 @@ pipeline {
             }
             steps {
                 echo 'Deploying...'
-                sh 'docker compose -f "${APP_PATH}/${COMPOSE_FILE}" up -d --force-recreate'
+                sh '''
+                    set -e
+                    docker compose -f "${APP_PATH}/${COMPOSE_FILE}" up -d --build --force-recreate
+                    docker compose -f "${APP_PATH}/${COMPOSE_FILE}" ps
+                    docker exec sunshine-frontend-prod which serve
+                '''
             }
         }
 
