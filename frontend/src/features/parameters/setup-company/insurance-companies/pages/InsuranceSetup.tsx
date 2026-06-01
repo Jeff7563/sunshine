@@ -37,6 +37,7 @@ const defaultFormData: InsuranceCompanyFormData = {
   insurverse_phone_number2: "",
   insurverse_tax_id: "",
   insurverse_organization_type: "head-office",
+  insurverse_branch_no: "",
   insurverse_commission_insurance_pct: undefined,
   insurverse_commission_compulsory_pct: undefined,
   insurverse_commission_insurance_sales_pct: undefined,
@@ -337,6 +338,19 @@ const InsuranceSetup = () => {
                   <option value="branch">สาขา</option>
                 </select>
               </div>
+              {formData.insurverse_organization_type === "branch" && (
+                <FormInput
+                  label="เลขที่สาขา"
+                  placeholder="ระบุเลขที่สาขา"
+                  value={formData.insurverse_branch_no ?? ""}
+                  onChange={(value) =>
+                    setFormData({
+                      ...formData,
+                      insurverse_branch_no: String(value),
+                    })
+                  }
+                />
+              )}
             </div>
           </div>
 

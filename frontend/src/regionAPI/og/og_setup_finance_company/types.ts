@@ -14,6 +14,7 @@ export interface OgSetupFinanceCompanyRecord {
   debtor_account_code: string;
   tax_id: string;
   type_company: string;
+  branch_no?: string;
   fix_term_years_actual?: number;
   fix_term_years?: number;
 }
@@ -30,6 +31,7 @@ export interface OgSetupFinanceCompanyUpsertPayload {
   debtor_account_code?: string;
   tax_id?: string;
   type_company: string;
+  branch_no?: string;
   fix_term_years_actual?: number;
   fix_term_years?: number;
 }
