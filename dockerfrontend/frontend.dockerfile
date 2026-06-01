@@ -1,6 +1,7 @@
 FROM node:26-alpine
 
 WORKDIR /app
+RUN chown node:node /app
 
 # คัดลอกไฟล์ package.json เพื่อติดตั้ง Dependencies
 COPY --chown=node:node package*.json ./
