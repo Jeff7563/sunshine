@@ -22,7 +22,7 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId, title }) => {
   const location = useLocation();
 
   return (
-    <nav className="relative z-50 w-full">
+    <nav className="relative z-50 w-full px-8 mt-6 mb-4">
       <div className="flex items-stretch bg-white border border-gray-100 rounded-xl shadow-sm overflow-hidden">
         {/* Left Section: Dark module title block (seamlessly connected) */}
         <div className="flex items-center gap-3 px-6 bg-gray-950 text-white shrink-0 border-r border-gray-900 select-none">
