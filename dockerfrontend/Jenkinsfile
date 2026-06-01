@@ -35,8 +35,29 @@ pipeline {
         stage('Sync To APP_PATH') {
             steps {
                 sh '''
+                    set +e
                     mkdir -p "${APP_PATH}"
-                    rsync -a --delete --exclude ".git" "${WORKSPACE}/" "${APP_PATH}/"
+
+                    echo "[DEBUG] runtime identity"
+                    whoami || true
+                    id || true
+
+                    echo "[DEBUG] path permissions"
+                    ls -ld "${APP_PATH}" || true
+                    ls -ld "${APP_PATH}/frontend" || true
+                    namei -l "${APP_PATH}" || true
+
+                    echo "[DEBUG] rsync start"
+                    rsync -av --delete --exclude ".git" "${WORKSPACE}/" "${APP_PATH}/"
+                    RSYNC_EXIT=$?
+                    echo "[DEBUG] rsync exit code=${RSYNC_EXIT}"
+
+                    if [ "${RSYNC_EXIT}" -ne 0 ]; then
+                      echo "[DEBUG] rsync failed, collecting more permissions info"
+                      ls -ld "${APP_PATH}/frontend/src" || true
+                      namei -l "${APP_PATH}/frontend/src/features/premiums/gift-spare/withdrawal/components" || true
+                      exit "${RSYNC_EXIT}"
+                    fi
                 '''
             }
         }
