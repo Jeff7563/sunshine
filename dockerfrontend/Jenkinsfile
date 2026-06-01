@@ -67,7 +67,7 @@ pipeline {
                 branch 'main'
             }
             steps {
-                echo 'Deploying...'
+                echo "Deploying automatically... branch=${env.BRANCH_NAME}"
                 sh '''
                     set -e
                     docker compose -f "${APP_PATH}/${COMPOSE_FILE}" up -d --build --force-recreate
