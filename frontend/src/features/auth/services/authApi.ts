@@ -1,5 +1,4 @@
-import type { LoginCredentials, Account } from '../types';
-import type { UserMenu } from '../../../services/menuApi';
+import type { LoginCredentials } from '../types';
 import api from '../../../services/api';
 
 const unwrapApiPayload = <T = any>(raw: any): T | null => {
@@ -20,10 +19,10 @@ export const authAPI = {
   login: async (credentials: LoginCredentials) => {
     try {
       const response = await api.post(
-        '/auth/login',
+        '/api/auth/login',
         {
-          AccUser: credentials.username,
-          AccPass: credentials.password,
+          username: credentials.username,
+          password: credentials.password,
         }
       );
 
@@ -67,7 +66,8 @@ export const authAPI = {
    */
   logout: async () => {
     try {
-      await api.post('/auth/logout');
+      await api.post('/api/auth/logout');
+
       return { success: true };
     } catch (error: any) {
       return {

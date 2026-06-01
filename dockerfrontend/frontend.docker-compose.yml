@@ -8,10 +8,10 @@ services:
 
     # กำหนดที่อยู่ของ Dockerfile ในการ Build
     build:
-      # ระบุ context ให้ออกไปมองที่ root ของโฟลเดอร์ frontend/
-      context: ../frontend
+      # context ที่ root เพื่อให้ .env ถูก include เข้า build
+      context: ..
       # ระบุไฟล์ Dockerfile 
-      dockerfile: ../dockerfrontend/frontend.dockerfile
+      dockerfile: dockerfrontend/frontend.dockerfile
 
     # ---------------------------------------------------------
     # การตั้งค่าพอร์ตและ Network (ที่สำคัญที่สุด)

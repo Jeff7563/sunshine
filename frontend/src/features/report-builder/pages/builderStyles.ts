@@ -2,25 +2,27 @@ import type { CSSProperties } from 'react';
 
 export const panelStyle: CSSProperties = {
   background: '#ffffff',
-  border: '1px solid #d0d7e2',
-  borderRadius: 0,
+  border: '1px solid #cfd6e2',
+  borderRadius: 2,
   padding: 10,
 };
 
 export const buttonStyle: CSSProperties = {
-  border: '1px solid #c4ccd8',
-  borderRadius: 0,
-  background: '#ffffff',
+  border: '1px solid #bfc8d6',
+  borderRadius: 2,
+  background: 'linear-gradient(180deg, #ffffff 0%, #f0f4fa 100%)',
   color: '#1f2a37',
   padding: '6px 8px',
   fontSize: 12,
+  fontWeight: 500,
   cursor: 'pointer',
 };
 
 export const activeButtonStyle: CSSProperties = {
   ...buttonStyle,
   background: '#e7eef8',
-  borderColor: '#6a7fa1',
+  borderColor: '#7e96bb',
+  color: '#1b2e4e',
 };
 
 export const iconButtonStyle: CSSProperties = {
@@ -34,10 +36,12 @@ export const iconButtonStyle: CSSProperties = {
 
 export const inputStyle: CSSProperties = {
   width: '100%',
-  border: '1px solid #c4ccd8',
-  borderRadius: 0,
+  border: '1px solid #c3ccd8',
+  borderRadius: 2,
   padding: '6px 8px',
   fontSize: 12,
+  background: '#ffffff',
+  color: '#1f2a37',
 };
 
 export const sectionTitleStyle: CSSProperties = {
@@ -46,6 +50,7 @@ export const sectionTitleStyle: CSSProperties = {
   fontWeight: 700,
   textTransform: 'uppercase',
   letterSpacing: 0.4,
+  color: '#334155',
 };
 
 export const ribbonTabStyle: CSSProperties = {
@@ -68,12 +73,13 @@ export const ribbonGroupStyle: CSSProperties = {
   alignItems: 'center',
   flexWrap: 'wrap',
   gap: 6,
-  paddingLeft: 8,
-  borderLeft: '1px solid #d4dbe6',
+  paddingLeft: 10,
+  borderLeft: '1px solid #d8dee8',
 };
 
 export const paperFrameStyle: CSSProperties = {
-  border: '2px solid #5a6c86',
+  border: '1px solid #8ea1bc',
+  borderRadius: 2,
   background: '#ffffff',
-  boxShadow: '0 10px 24px rgba(15, 23, 42, 0.16)',
+  boxShadow: '0 10px 24px rgba(15, 23, 42, 0.14)',
 };
