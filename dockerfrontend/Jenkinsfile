@@ -5,7 +5,7 @@ pipeline {
     // กำหนดให้ Jenkins นำโค้ดมาเก็บและรันคำสั่งทั้งหมดที่ Path นี้บน Server
     agent {
         node {
-            label 'Built-In Node'
+            label 'Built-In'
         customWorkspace '/home/ukhApp_u01/uiukh/uiukh-frontend'
         }
     }
