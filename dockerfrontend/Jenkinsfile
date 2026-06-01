@@ -6,6 +6,7 @@ pipeline {
         timestamps()
         disableConcurrentBuilds()
         buildDiscarder(logRotator(numToKeepStr: '10'))
+        skipDefaultCheckout(true)
     }
 
     environment {
@@ -20,7 +21,12 @@ pipeline {
             steps {
                 echo 'Checkout in Jenkins workspace'
                 deleteDir()
-                checkout scm
+                script {
+                    def scmVars = checkout scm
+                    env.GIT_BRANCH = scmVars.GIT_BRANCH ?: env.GIT_BRANCH
+                    env.BRANCH_NAME = scmVars.BRANCH_NAME ?: env.BRANCH_NAME
+                    echo "[INFO] SCM GIT_BRANCH=${env.GIT_BRANCH}, BRANCH_NAME=${env.BRANCH_NAME}"
+                }
                 sh '''
                     set +e
                     echo "[INFO] BRANCH_NAME=${BRANCH_NAME}"
@@ -80,8 +86,12 @@ pipeline {
         stage('Deploy Production') {
             when {
                 expression {
-                    def b = (env.BRANCH_NAME ?: env.GIT_BRANCH ?: '').trim()
-                    return b == 'main' || b == 'origin/main' || b == 'refs/heads/main' || b.endsWith('/main')
+                    def raw = (env.BRANCH_NAME ?: env.GIT_BRANCH ?: '').trim()
+                    def normalized = raw
+                        .replaceFirst('^refs/heads/', '')
+                        .replaceFirst('^refs/remotes/origin/', '')
+                        .replaceFirst('^origin/', '')
+                    return normalized == 'main'
                 }
             }
             steps {
