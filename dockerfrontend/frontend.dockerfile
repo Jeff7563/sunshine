@@ -4,13 +4,14 @@ WORKDIR /app
 RUN chown node:node /app
 
 # คัดลอกไฟล์ package.json เพื่อติดตั้ง Dependencies
-COPY --chown=node:node package*.json ./
+COPY --chown=node:node frontend/package*.json ./
 RUN npm ci && \
     # [Maintainability] ลบแคช npm หลังจากติดตั้งเสร็จ เพื่อลดขนาด Image ไม่ให้บวม
     npm cache clean --force
 
-# คัดลอก Source Code ทั้งหมด
-COPY --chown=node:node . .
+# คัดลอก Source Code และ .env จาก root
+COPY --chown=node:node frontend/ .
+COPY --chown=node:node .env .env
 
 # สั่ง Build โค้ด
 RUN npm run build
