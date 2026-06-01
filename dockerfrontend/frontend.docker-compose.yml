@@ -3,6 +3,9 @@ services:
     # ตั้งชื่อ Container ให้จำง่ายๆ
     container_name: sunshine-frontend-prod
 
+    # ตั้งชื่อ image ให้ตรวจสอบเวอร์ชันได้ง่าย
+    image: sunshine-frontend-prod:latest
+
     # กำหนดที่อยู่ของ Dockerfile ในการ Build
     build:
       # ระบุ context ให้ออกไปมองที่ root ของโฟลเดอร์ frontend/
@@ -26,3 +29,4 @@ services:
 
     # ตั้งให้ Container เปิดอัตโนมัติเมื่อ Docker ถูก Restart
     restart: unless-stopped
+
