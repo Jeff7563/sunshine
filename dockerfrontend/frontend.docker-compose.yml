@@ -4,7 +4,7 @@ services:
     container_name: uiukh-frontend
 
     # ตั้งชื่อ image ให้ตรวจสอบเวอร์ชันได้ง่าย
-    image: sunshine-frontend-prod:latest
+    image: uiukh-frontend:latest
 
     # กำหนดที่อยู่ของ Dockerfile ในการ Build
     build:
@@ -12,6 +12,9 @@ services:
       context: ..
       # ระบุไฟล์ Dockerfile 
       dockerfile: dockerfrontend/frontend.dockerfile
+      # ส่งค่าที่ Vite ต้องใช้ตอน build-time
+      args:
+        VITE_BACKEND_URL: ${VITE_BACKEND_URL:-http://10.10.10.70}
 
     # ---------------------------------------------------------
     # การตั้งค่าพอร์ตและ Network (ที่สำคัญที่สุด)

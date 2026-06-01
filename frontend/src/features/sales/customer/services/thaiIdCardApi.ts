@@ -71,6 +71,16 @@ const clean = (value: unknown): string => {
   return String(value).trim();
 };
 
+const env = (name: string): string => clean((import.meta as any).env?.[name]);
+
+const uniqueNonEmpty = (items: string[]): string[] => {
+  return Array.from(new Set(items.map((x) => x.trim()).filter(Boolean)));
+};
+
+const isReaderBusinessError = (reason: string): boolean => {
+  return /Status\s*-\d+/i.test(reason) || /อ่านบัตรไม่สำเร็จ/.test(reason);
+};
+
 const hasTauriRuntime = (): boolean => {
   if (typeof window === 'undefined') return false;
   return typeof (window as Window & { __TAURI_INTERNALS__?: unknown }).__TAURI_INTERNALS__ !== 'undefined';
@@ -88,7 +98,7 @@ const getTauriInvoke = async (): Promise<TauriInvoke | null> => {
 };
 
 const envBool = (name: string, fallback: boolean): boolean => {
-  const v = clean((import.meta as any).env?.[name]).toLowerCase();
+  const v = env(name).toLowerCase();
   if (!v) return fallback;
   if (v === 'true' || v === '1' || v === 'yes' || v === 'on') return true;
   if (v === 'false' || v === '0' || v === 'no' || v === 'off') return false;
@@ -250,10 +260,10 @@ const normalizeFromTdkwMessage = (msg: TdkwMessage): ThaiIdCardPayload => {
 };
 
 const wsUrlCandidates = (): string[] => {
-  const fromEnv = clean((import.meta as any).env?.VITE_THAI_ID_WS_URL);
+  const fromEnv = env('VITE_THAI_ID_WS_URL');
   const defaults = ['ws://127.0.0.1:14820/TDKWAgent', 'ws://localhost:14820/TDKWAgent'];
   const list = fromEnv ? [fromEnv, ...defaults] : defaults;
-  return Array.from(new Set(list.map((x) => x.trim()).filter(Boolean)));
+  return uniqueNonEmpty(list);
 };
 
 const readViaTdkwWebSocket = async (): Promise<ThaiIdCardPayload> => {
@@ -441,7 +451,7 @@ const readViaTdkwWebSocket = async (): Promise<ThaiIdCardPayload> => {
       const reason = e instanceof Error ? e.message : String(e);
       // If we already reached Agent and got a business/status error,
       // do not retry other WS URLs to avoid duplicate noisy messages.
-      if (/Status\s*-\d+/i.test(reason) || /อ่านบัตรไม่สำเร็จ/.test(reason)) {
+      if (isReaderBusinessError(reason)) {
         throw new Error(reason);
       }
       errors.push(`${wsUrl} -> ${reason}`);
@@ -462,10 +472,9 @@ const parseJsonEnv = (text: string): unknown => {
 
 const requestCardRead = async (endpoint: string, method: 'GET' | 'POST', body?: unknown): Promise<unknown> => {
   const isAbsolute = /^https?:\/\//i.test(endpoint);
-  const isRelativePath = endpoint.startsWith('/');
 
   // Relative paths should hit current origin (Vite dev server) so proxy rules apply.
-  const client = isAbsolute || isRelativePath ? axios : api;
+  const client = isAbsolute || endpoint.startsWith('/') ? axios : api;
 
   const response = await client.request({
     url: endpoint,
@@ -479,11 +488,11 @@ const requestCardRead = async (endpoint: string, method: 'GET' | 'POST', body?: 
 };
 
 const endpointCandidates = (): string[] => {
-  const byEnvPath = clean((import.meta as any).env?.VITE_THAI_ID_CARD_READ_PATH);
-  const byEnvUrl = clean((import.meta as any).env?.VITE_THAI_ID_CARD_READ_URL);
-  const byEnvUrls = clean((import.meta as any).env?.VITE_THAI_ID_CARD_READ_URLS);
-  const allowBackendFallback = clean((import.meta as any).env?.VITE_THAI_ID_ALLOW_BACKEND_FALLBACK) === 'true';
-  const strictHttp = clean((import.meta as any).env?.VITE_THAI_ID_STRICT_HTTP) === 'true';
+  const byEnvPath = env('VITE_THAI_ID_CARD_READ_PATH');
+  const byEnvUrl = env('VITE_THAI_ID_CARD_READ_URL');
+  const byEnvUrls = env('VITE_THAI_ID_CARD_READ_URLS');
+  const allowBackendFallback = envBool('VITE_THAI_ID_ALLOW_BACKEND_FALLBACK', false);
+  const strictHttp = envBool('VITE_THAI_ID_STRICT_HTTP', false);
   const envUrls = byEnvUrls
     ? byEnvUrls.split(',').map((x) => x.trim()).filter(Boolean)
     : [];
@@ -495,20 +504,21 @@ const endpointCandidates = (): string[] => {
   ];
 
   const backendFallback = [
+    '/api/thai-id/read-card',
     '/api/integration/thai-id-card/read',
     '/api/thai-id-card/read',
     '/api/card-reader/thai-id/read',
     '/api/hardware/thai-id-card/read',
   ];
 
-  const first = [byEnvUrl, ...envUrls, byEnvPath].filter(Boolean);
+  const first = uniqueNonEmpty([byEnvUrl, ...envUrls, byEnvPath]);
   if (strictHttp) {
     return first;
   }
 
   return allowBackendFallback
-    ? [...first, ...localFallback, ...backendFallback]
-    : [...first, ...localFallback];
+    ? uniqueNonEmpty([...first, ...localFallback, ...backendFallback])
+    : uniqueNonEmpty([...first, ...localFallback]);
 };
 
 const readViaTauriCommand = async (): Promise<ThaiIdCardPayload> => {
@@ -565,7 +575,7 @@ export const thaiIdCardApi = {
   },
 
   async readCard(): Promise<ThaiIdCardPayload> {
-    const readMode = clean((import.meta as any).env?.VITE_THAI_ID_READ_MODE).toLowerCase();
+    const readMode = env('VITE_THAI_ID_READ_MODE').toLowerCase();
     const useTauriFirst = readMode === 'tauri' || readMode === 'tauri-first' || (!readMode && hasTauriRuntime());
 
     if (useTauriFirst) {
@@ -579,9 +589,8 @@ export const thaiIdCardApi = {
       }
     }
 
-    const preferWs = clean((import.meta as any).env?.VITE_THAI_ID_USE_WS) !== 'false';
-    const allowHttpFallbackWhenWsFails =
-      clean((import.meta as any).env?.VITE_THAI_ID_ALLOW_HTTP_FALLBACK_WHEN_WS_FAILS) === 'true';
+    const preferWs = envBool('VITE_THAI_ID_USE_WS', true);
+    const allowHttpFallbackWhenWsFails = envBool('VITE_THAI_ID_ALLOW_HTTP_FALLBACK_WHEN_WS_FAILS', false);
 
     if (preferWs) {
       try {
@@ -590,7 +599,7 @@ export const thaiIdCardApi = {
         const wsReason = wsError instanceof Error ? wsError.message : String(wsError);
 
         // Keep known agent status errors concise and avoid unrelated HTTP fallback hints.
-        if (/Status\s*-\d+/i.test(wsReason) || /อ่านบัตรไม่สำเร็จ/.test(wsReason)) {
+        if (isReaderBusinessError(wsReason)) {
           throw new Error(`อ่านบัตรผ่าน WebSocket ไม่สำเร็จ: ${wsReason}`);
         }
 
@@ -603,9 +612,9 @@ export const thaiIdCardApi = {
       }
     }
 
-    const envMethod = clean((import.meta as any).env?.VITE_THAI_ID_CARD_READ_METHOD).toUpperCase();
+    const envMethod = env('VITE_THAI_ID_CARD_READ_METHOD').toUpperCase();
     const method: 'GET' | 'POST' = envMethod === 'POST' ? 'POST' : 'GET';
-    const body = parseJsonEnv(clean((import.meta as any).env?.VITE_THAI_ID_CARD_READ_BODY));
+    const body = parseJsonEnv(env('VITE_THAI_ID_CARD_READ_BODY'));
 
     let lastError: unknown = null;
     const failedAttempts: string[] = [];
