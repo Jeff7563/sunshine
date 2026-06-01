@@ -21,7 +21,14 @@ pipeline {
                 echo 'Checkout in Jenkins workspace'
                 deleteDir()
                 checkout scm
-                echo "[INFO] BRANCH_NAME=${env.BRANCH_NAME}"
+                sh '''
+                    set +e
+                    echo "[INFO] BRANCH_NAME=${BRANCH_NAME}"
+                    echo "[INFO] GIT_BRANCH=${GIT_BRANCH}"
+                    echo "[INFO] CHANGE_BRANCH=${CHANGE_BRANCH}"
+                    echo "[INFO] CHANGE_TARGET=${CHANGE_TARGET}"
+                    git rev-parse --abbrev-ref HEAD || true
+                '''
             }
         }
 
@@ -73,12 +80,12 @@ pipeline {
         stage('Deploy Production') {
             when {
                 expression {
-                    def b = (env.BRANCH_NAME ?: '').trim()
-                    return b == 'main' || b == 'origin/main' || b.endsWith('/main')
+                    def b = (env.BRANCH_NAME ?: env.GIT_BRANCH ?: '').trim()
+                    return b == 'main' || b == 'origin/main' || b == 'refs/heads/main' || b.endsWith('/main')
                 }
             }
             steps {
-                echo "Deploying production from branch=${env.BRANCH_NAME}"
+                echo "Deploying production from BRANCH_NAME=${env.BRANCH_NAME}, GIT_BRANCH=${env.GIT_BRANCH}"
                 sh '''
                     set -e
                     docker compose -f "${APP_PATH}/${COMPOSE_FILE}" up -d --force-recreate
@@ -107,6 +114,7 @@ pipeline {
         }
 
         always {
+            echo "[INFO] FINAL BRANCH_NAME=${env.BRANCH_NAME}, GIT_BRANCH=${env.GIT_BRANCH}, CHANGE_BRANCH=${env.CHANGE_BRANCH}, CHANGE_TARGET=${env.CHANGE_TARGET}"
             echo 'Pipeline finished'
         }
     }
