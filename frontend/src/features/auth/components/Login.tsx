@@ -51,7 +51,7 @@ const Login = () => {
 
             <form onSubmit={handleSubmit} className="mt-8 space-y-5">
               <div>
-                <label className="mb-2 block text-sm font-medium text-[#1e2530]">UKHID</label>
+                <label className="mb-2 block text-sm font-medium text-[#1e2530]">UKHID Test</label>
                 <input
                   type="text"
                   value={username}
