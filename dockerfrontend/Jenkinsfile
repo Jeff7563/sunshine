@@ -15,17 +15,11 @@ pipeline {
 
     stages {
 
-        stage('Prepare Workspace') {
-            steps {
-                echo "Using fixed workspace path: ${APP_PATH}"
-                sh "mkdir -p ${APP_PATH}"
-            }
-        }
-
         stage('Checkout') {
             steps {
+                echo "Checkout into workspace (NOT deleting server folder)"
+
                 dir("${APP_PATH}") {
-                    deleteDir()
                     checkout scm
                 }
             }
@@ -35,7 +29,7 @@ pipeline {
             steps {
                 dir("${APP_PATH}") {
                     sh "ls -la"
-                    sh "test -f docker/frontend.docker-compose.yml"
+                    sh "test -f ${COMPOSE_FILE}"
                 }
             }
         }
@@ -43,10 +37,11 @@ pipeline {
         stage('Install & Test') {
             steps {
                 dir("${APP_PATH}/frontend") {
-                    echo "Install dependencies (optional)"
+                    echo "Installing dependencies..."
+
                     sh "npm ci || true"
 
-                    echo "Run tests (optional)"
+                    echo "Running lint & test..."
                     sh "npm run lint || true"
                     sh "npm run test || true"
                 }
@@ -56,7 +51,7 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 dir("${APP_PATH}") {
-                    echo "Building Docker..."
+                    echo "Building Docker image..."
                     sh "docker compose -f ${COMPOSE_FILE} build"
                 }
             }
@@ -90,13 +85,11 @@ pipeline {
         failure {
             echo "❌ Deployment FAILED"
 
-            dir("${APP_PATH}") {
-                sh "docker ps -a || true"
-            }
+            sh "docker ps -a || true"
         }
 
         always {
-            echo "Cleanup done"
+            echo "Pipeline finished"
         }
     }
 }
