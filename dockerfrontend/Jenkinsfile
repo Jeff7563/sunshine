@@ -21,6 +21,7 @@ pipeline {
                 echo 'Checkout in Jenkins workspace'
                 deleteDir()
                 checkout scm
+                echo "[INFO] BRANCH_NAME=${env.BRANCH_NAME}"
             }
         }
 
@@ -71,7 +72,10 @@ pipeline {
 
         stage('Deploy Production') {
             when {
-                branch 'main'
+                expression {
+                    def b = (env.BRANCH_NAME ?: '').trim()
+                    return b == 'main' || b == 'origin/main' || b.endsWith('/main')
+                }
             }
             steps {
                 echo "Deploying production from branch=${env.BRANCH_NAME}"
