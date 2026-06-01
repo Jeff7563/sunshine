@@ -18,6 +18,7 @@ interface BackendOgSetupFinanceCompany {
   OgDebtor_account_code?: string;
   Ogtax_id?: string;
   Ogtype_company?: string;
+  OgBranchNo?: string;
   Ogfix_term_years_actual?: number;
   Ogfix_term_years?: number;
 }
@@ -36,6 +37,7 @@ const toOgSetupFinanceCompanyRecord = (
   debtor_account_code: item.OgDebtor_account_code ?? '',
   tax_id: item.Ogtax_id ?? '',
   type_company: item.Ogtype_company ?? '',
+  branch_no: item.OgBranchNo,
   fix_term_years_actual: item.Ogfix_term_years_actual,
   fix_term_years: item.Ogfix_term_years,
 });
@@ -52,6 +54,7 @@ const toOgSetupFinanceCompanyBackendPayload = (payload: OgSetupFinanceCompanyUps
   OgDebtor_account_code: payload.debtor_account_code || '',
   Ogtax_id: payload.tax_id || '',
   Ogtype_company: payload.type_company,
+  OgBranchNo: payload.branch_no || '',
   Ogfix_term_years_actual: payload.fix_term_years_actual ?? null,
   Ogfix_term_years: payload.fix_term_years ?? null,
 });

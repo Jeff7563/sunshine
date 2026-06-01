@@ -4,12 +4,12 @@ import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "../../../shared/components/IsActive";
 import SearchFilter from "../../../shared/components/SearchFilter";
-import { DashboardMainTable } from '@/components';
+import { DashboardMainTable } from "@/components";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import ActionButtons from "../../../shared/components/ActionButtons";
-import type { ColumnDefinition  } from '@/components';
+import type { ColumnDefinition } from "@/components";
 import { pdProductBrandAPI } from "@/regionAPI/pd/pd_product_brand/api";
 import type { PdProductBrandUpsertPayload } from "@/regionAPI/pd/pd_product_brand/types";
 import { Alert } from "../../../../../utils/sweetalert";
@@ -38,7 +38,13 @@ const BRAND_INITIAL_FORM: BrandFormData = {
 };
 
 // map backend response -> UI format
-const toBrandItem = (item: { id: number; name: string; brand_name?: string; remark?: string; is_active?: boolean }): BrandItem => ({
+const toBrandItem = (item: {
+  id: number;
+  name: string;
+  brand_name?: string;
+  remark?: string;
+  is_active?: boolean;
+}): BrandItem => ({
   id: item.id,
   brand_id: item.id,
   brand_name: item.brand_name || item.name,
@@ -63,7 +69,11 @@ const BrandSetup = () => {
   const [formData, setFormData] = useState<BrandFormData>(BRAND_INITIAL_FORM);
   const [loading, setLoading] = useState(false);
 
-  const searchFields: (keyof BrandItem)[] = ["brand_id", "brand_name", "remark"];
+  const searchFields: (keyof BrandItem)[] = [
+    "brand_id",
+    "brand_name",
+    "remark",
+  ];
 
   const filteredItems = useMemo(() => {
     if (!searchTerm) return items;
@@ -72,7 +82,7 @@ const BrandSetup = () => {
       searchFields.some((field) => {
         const value = item[field];
         return typeof value === "string" && value.toLowerCase().includes(term);
-      })
+      }),
     );
   }, [items, searchTerm, searchFields]);
 
@@ -98,7 +108,10 @@ const BrandSetup = () => {
     loadBrands();
   }, []);
 
-  const updateField = <K extends keyof BrandFormData>(key: K, value: BrandFormData[K]) => {
+  const updateField = <K extends keyof BrandFormData>(
+    key: K,
+    value: BrandFormData[K],
+  ) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
 
@@ -116,7 +129,9 @@ const BrandSetup = () => {
       is_active: item.is_active ?? item.isActive !== false,
     });
     setShowForm(true);
-    document.getElementById("form-section")?.scrollIntoView({ behavior: "smooth" });
+    document
+      .getElementById("form-section")
+      ?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleSubmit = async () => {
@@ -131,34 +146,50 @@ const BrandSetup = () => {
         await pdProductBrandAPI.updateBrand(editingId, toApiPayload(formData));
         Alert.success("อัพเดตสำเร็จ", "ยี่ห้อถูกอัพเดตเรียบร้อยแล้ว");
       } else {
-        const created = await pdProductBrandAPI.createBrand(toApiPayload(formData));
-        setItems((prev) => [...prev, toBrandItem({ ...created, remark: formData.remark, is_active: formData.is_active })]);
+        const created = await pdProductBrandAPI.createBrand(
+          toApiPayload(formData),
+        );
+        setItems((prev) => [
+          ...prev,
+          toBrandItem({
+            ...created,
+            remark: formData.remark,
+            is_active: formData.is_active,
+          }),
+        ]);
         Alert.success("บันทึกสำเร็จ", "ยี่ห้อถูกบันทึกเรียบร้อยแล้ว");
       }
       await loadBrands();
       resetForm();
     } catch (error) {
-      Alert.error("เกิดข้อผิดพลาด", editingId !== null ? "ไม่สามารถอัพเดตยี่ห้อได้" : "ไม่สามารถบันทึกยี่ห้อได้");
+      Alert.error(
+        "เกิดข้อผิดพลาด",
+        editingId !== null
+          ? "ไม่สามารถอัพเดตยี่ห้อได้"
+          : "ไม่สามารถบันทึกยี่ห้อได้",
+      );
     } finally {
       setLoading(false);
     }
   };
 
   const handleDelete = (id: number) => {
-    Alert.confirmDelete("คุณแน่ใจหรือไม่ที่จะลบยี่ห้อนี้?", "ยืนยันการลบ").then(async (result) => {
-      if (result.isConfirmed) {
-        setLoading(true);
-        try {
-          await pdProductBrandAPI.deleteBrand(id);
-          Alert.success("ลบสำเร็จ", "ยี่ห้อถูกลบเรียบร้อยแล้ว");
-          await loadBrands();
-        } catch (error) {
-          Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถลบยี่ห้อได้");
-        } finally {
-          setLoading(false);
+    Alert.confirmDelete("คุณแน่ใจหรือไม่ที่จะลบยี่ห้อนี้?", "ยืนยันการลบ").then(
+      async (result) => {
+        if (result.isConfirmed) {
+          setLoading(true);
+          try {
+            await pdProductBrandAPI.deleteBrand(id);
+            Alert.success("ลบสำเร็จ", "ยี่ห้อถูกลบเรียบร้อยแล้ว");
+            await loadBrands();
+          } catch (error) {
+            Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถลบยี่ห้อได้");
+          } finally {
+            setLoading(false);
+          }
         }
-      }
-    });
+      },
+    );
   };
 
   const columns: ColumnDefinition<BrandItem>[] = [
@@ -216,7 +247,7 @@ const BrandSetup = () => {
           title={editingId !== null ? "แก้ไขยี่ห้อ" : "เพิ่มยี่ห้อใหม่"}
           icon={FaPencil}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
             <FormInput
               label="ชื่อยี่ห้อ"
               placeholder="เช่น Honda"
@@ -224,23 +255,20 @@ const BrandSetup = () => {
               onChange={(v) => updateField("brand_name", v as string)}
               required
             />
-            <div className="md:col-span-2">
+            <div>
               <FormInput
                 label="หมายเหตุ / รายละเอียดเพิ่มเติม"
                 placeholder="ระบุรายละเอียดเพิ่มเติมของยี่ห้อ..."
                 value={formData.remark}
                 onChange={(v) => updateField("remark", v as string)}
-                type="textarea"
-                rows={2}
               />
             </div>
-          </div>
-
-          <div className="mt-4">
-            <IsActive
-              value={formData.is_active}
-              onChange={(v) => updateField("is_active", v)}
-            />
+            <div>
+              <IsActive
+                value={formData.is_active}
+                onChange={(v) => updateField("is_active", v)}
+              />
+            </div>
           </div>
 
           <SetupFormActions
@@ -264,7 +292,9 @@ const BrandSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา รหัสยี่ห้อ, ชื่อยี่ห้อ, หมายเหตุ..."
             />
-            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && (
+              <SetupAddButton onClick={() => setShowForm(true)} />
+            )}
           </>
         }
         pagination={{
