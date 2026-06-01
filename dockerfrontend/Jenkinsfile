@@ -47,8 +47,19 @@ pipeline {
                     ls -ld "${APP_PATH}/frontend" || true
                     namei -l "${APP_PATH}" || true
 
+                                        echo "[DEBUG] write precheck"
+                                        touch "${APP_PATH}/.jenkins_write_check" || {
+                                            echo "[ERROR] cannot write to ${APP_PATH}"
+                                            exit 13
+                                        }
+                                        rm -f "${APP_PATH}/.jenkins_write_check" || true
+
                     echo "[DEBUG] rsync start"
-                    rsync -av --delete --exclude ".git" "${WORKSPACE}/" "${APP_PATH}/"
+                                        rsync -rv --delete \
+                                            --omit-dir-times --no-times \
+                                            --no-perms --no-owner --no-group \
+                                            --exclude ".git" \
+                                            "${WORKSPACE}/" "${APP_PATH}/"
                     RSYNC_EXIT=$?
                     echo "[DEBUG] rsync exit code=${RSYNC_EXIT}"
 
