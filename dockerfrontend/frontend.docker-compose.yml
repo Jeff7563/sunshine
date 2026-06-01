@@ -14,7 +14,7 @@ services:
       dockerfile: dockerfrontend/frontend.dockerfile
       # ส่งค่าที่ Vite ต้องใช้ตอน build-time
       args:
-        VITE_BACKEND_URL: ${VITE_BACKEND_URL:-http://10.10.10.70}
+        VITE_BACKEND_URL: ${VITE_BACKEND_URL:-http://10.10.10.70:8099}
 
     # ---------------------------------------------------------
     # การตั้งค่าพอร์ตและ Network (ที่สำคัญที่สุด)
