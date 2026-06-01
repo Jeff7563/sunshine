@@ -400,12 +400,6 @@ export const CARD_TYPE_LOOKUP_DATA: Record<string, unknown>[] = [
   { card_code: 'OTHER', card_name: 'อื่นๆ' },
 ];
 
-export const GENDER_LOOKUP_DATA: Record<string, unknown>[] = [
-  { gender_code: 'M', gender_name: 'ชาย' },
-  { gender_code: 'F', gender_name: 'หญิง' },
-  { gender_code: 'O', gender_name: 'อื่นๆ' },
-];
-
 export const NAME_PREFIX_LOOKUP_DATA: Record<string, unknown>[] = [
   { prefix_code: 'นาย', prefix_name: 'นาย' },
   { prefix_code: 'นาง', prefix_name: 'นาง' },

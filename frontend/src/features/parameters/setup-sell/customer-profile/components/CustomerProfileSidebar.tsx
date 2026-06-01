@@ -21,7 +21,6 @@ type CustomerProfileSidebarProps = {
     firstNameEN: string;
     lastNameEN: string;
     birthDateEN: string;
-    religionEN: string;
     addressEN: string;
     issueDateEN: string;
     govOfficerEN: string;
@@ -40,7 +39,6 @@ const CustomerProfileSidebar = ({
     firstNameEN: idCardData?.firstNameEN || "",
     lastNameEN: idCardData?.lastNameEN || "",
     birthDateEN: idCardData?.birthDateEN || "",
-    religionEN: idCardData?.religionEN || "",
     addressEN: idCardData?.addressEN || "",
     issueDateEN: idCardData?.issueDateEN || "",
     govOfficerEN: idCardData?.govOfficerEN || "",

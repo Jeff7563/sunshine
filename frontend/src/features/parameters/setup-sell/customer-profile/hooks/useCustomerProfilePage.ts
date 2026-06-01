@@ -39,7 +39,6 @@ const getPersonValidationPayload = (form: CustomerProfileForm) => ({
   customerGrade: form.customerGrade,
   birthday: form.birthday,
   age: form.age,
-  religion: form.religion,
   cardIssuedDate: form.cardIssuedDate,
   cardExpiryDate: form.cardExpiryDate,
   idCardAddress: form.idCardAddress,
@@ -62,7 +61,6 @@ const getCompanyValidationPayload = (form: CustomerProfileForm) => ({
 });
 
 const getCrmValidationPayload = (form: CustomerProfileForm) => ({
-  gender: form.gender,
   educationLevel: form.educationLevel,
   email1: form.email1,
   residenceType: form.residenceType,
@@ -107,7 +105,7 @@ const getAddressValidationPayload = ({
 });
 
 const INITIAL_PERSON_SEARCH: PersonSearchFields = {
-  cardNumber: "" as unknown as number | null,
+  cardNumber: "",
   firstName: "",
   lastName: "",
   customerGroup: "",
@@ -115,7 +113,7 @@ const INITIAL_PERSON_SEARCH: PersonSearchFields = {
 };
 
 const INITIAL_COMPANY_SEARCH: CompanySearchFields = {
-  taxId: "" as unknown as number | null,
+  taxId: "",
   companyName: "",
   directorName: "",
   customerGroup: "",
@@ -362,7 +360,6 @@ export const useCustomerProfilePage = () => {
         nextForm.customerGrade,
         nextForm.birthday,
         nextForm.age,
-        nextForm.religion,
         nextForm.cardIssuedDate,
         nextForm.cardExpiryDate,
         nextForm.idCardAddress,
@@ -381,8 +378,8 @@ export const useCustomerProfilePage = () => {
 
         const matchCardNumber =
           !personSearch.cardNumber ||
-          String(customer.card_number).includes(String(personSearch.cardNumber)) || 
-          String(customer.customer_code).includes(String(personSearch.cardNumber));
+          String(customer.card_number).includes(personSearch.cardNumber) ||
+          String(customer.customer_code).includes(personSearch.cardNumber);
 
         const matchFirstName =
           !personSearch.firstName ||
@@ -526,8 +523,8 @@ export const useCustomerProfilePage = () => {
 
         const matchTaxId =
           !companySearch.taxId ||
-          String(customer.tax_id).includes(String(companySearch.taxId)) ||
-          String(customer.customer_code).includes(String(companySearch.taxId))  ;
+          String(customer.tax_id).includes(companySearch.taxId) ||
+          String(customer.customer_code).includes(companySearch.taxId);
 
         const matchCompanyName =
           !companySearch.companyName ||

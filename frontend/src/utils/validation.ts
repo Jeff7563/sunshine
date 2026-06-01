@@ -181,7 +181,6 @@ export const customerProfilePersonSchema = z.object({
   customerGrade: z.string().min(1, "กรุณาเลือกเกรดลูกค้า"),
   birthday: z.string().min(1, "กรุณาระบุวันเดือนปีเกิด"),
   age: z.string().min(1, "กรุณาระบุอายุ"),
-  religion: z.string().min(1, "กรุณาระบุศาสนา"),
   cardIssuedDate: z.string().min(1, "กรุณาระบุวันที่ออกบัตร"),
   cardExpiryDate: z.string().min(1, "กรุณาระบุวันหมดอายุบัตร"),
   idCardAddress: z.string().min(1, "กรุณาระบุที่อยู่ตามบัตร"),
@@ -222,7 +221,6 @@ export const customerProfileCompanySchema = z
 export type CustomerProfileCompanyFormData = z.infer<typeof customerProfileCompanySchema>;
 
 export const customerProfileCrmSchema = z.object({
-  gender: requiredText("กรุณาเลือกเพศ"),
   educationLevel: requiredText("กรุณาเลือกระดับการศึกษา"),
   email1: optionalEmail,
   residenceType: requiredText("กรุณาเลือกลักษณะที่อยู่อาศัย"),

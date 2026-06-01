@@ -6,7 +6,6 @@ export interface ThaiIDCardProps {
   firstNameEN: string;
   lastNameEN: string;
   birthDateEN: string;
-  religionEN: string;
   addressEN: string;
   issueDateEN: string;
   govOfficerEN: string;
@@ -19,7 +18,6 @@ export const ThaiIDCard: React.FC<ThaiIDCardProps> = ({
   firstNameEN,
   lastNameEN,
   birthDateEN,
-  religionEN,
   addressEN,
   issueDateEN,
   govOfficerEN,
@@ -134,12 +132,6 @@ export const ThaiIDCard: React.FC<ThaiIDCardProps> = ({
           <div className="grid grid-cols-[147px_1fr] items-baseline">
             <span>Date of Birth</span>
             <span className="text-slate-900 font-mono tracking-wide pl-2">{formatDateThaiBE(birthDateEN)}</span>
-          </div>
-
-          {/* Religion */}
-          <div className="grid grid-cols-[147px_1fr] items-baseline">
-            <span>Religion</span>
-            <span className="text-slate-800 uppercase font-extrabold pl-2">{religionEN}</span>
           </div>
 
         </div>
