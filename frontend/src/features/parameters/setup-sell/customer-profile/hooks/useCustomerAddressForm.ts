@@ -178,8 +178,9 @@ const parseThaiIdCardAddress = (rawAddress: string, dataset: ThaiTambon[]) => {
 
     const houseNo = text.match(/(?:เลขที่|บ้านเลขที่)?\s*(\d+[\/\-]?\d*)/)?.[1] ?? '';
     const villageNo = text.match(/หมู่(?:ที่)?\s*(\d+)/)?.[1] ?? '';
-    const soi = text.match(/(?:ซอย|ซ\.)\s*([^\s]+(?:\s+[^\s]+)?)/)?.[1] ?? '';
-    const road = text.match(/(?:ถนน|ถ\.)\s*([^\s]+(?:\s+[^\s]+)?)/)?.[1] ?? '';
+    const areaBoundary = '(?:ตำบล|ต\\.|อำเภอ|อ\\.|จังหวัด|จ\\.|หมู่(?:ที่)?|รหัสไปรษณีย์|\\d{5}|$)';
+    const soi = text.match(new RegExp(`(?:ซอย|ซ\\.)\\s*(.+?)(?=\\s*${areaBoundary})`))?.[1]?.trim() ?? '';
+    const road = text.match(new RegExp(`(?:ถนน|ถ\\.)\\s*(.+?)(?=\\s*${areaBoundary})`))?.[1]?.trim() ?? '';
 
     return {
         houseNo,
