@@ -2,13 +2,19 @@ import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MdCreditScore } from 'react-icons/md';
 import { FaFloppyDisk } from 'react-icons/fa6';
-import { TbFileText, TbUser, TbCar } from 'react-icons/tb';
+import { TbFileText, TbUser, TbCar, TbBriefcase, TbMapPin, TbAddressBook, TbGift, TbPaperclip } from 'react-icons/tb';
 import { StickyFormHeader } from '@/components/layout';
 import { LineTabs } from '@/components/navigation';
 import { Button } from '@/components';
-import { PriceTab } from './tabs/PriceTab';
+import { TopSection } from './TopSection';
+import { OccupationTab } from './tabs/OccupationTab';
+import { AddressTab } from './tabs/AddressTab';
+import { ContactTab } from './tabs/ContactTab';
+import { ProductDetailsTab } from './tabs/ProductDetailsTab';
+import { AccessoriesTab } from './tabs/AccessoriesTab';
 import { GuarantorTab } from './tabs/GuarantorTab';
-import { InfoTab } from './tabs/InfoTab';
+import { AttachmentsTab } from './tabs/AttachmentsTab';
+
 import { CreditLookupModals } from './CreditLookupModals';
 import { ModalFrame } from '@/components/ui/Modal';
 import CustomerProfilePage from '@/features/parameters/setup-sell/customer-profile/pages/CustomerProfilePage';
@@ -20,10 +26,9 @@ export const CreditRequestForm = ({
     activeTab, setActiveTab, formData
   } = formState;
 
-  // ── State สำหรับเปิด/ปิด Modal บันทึกลูกค้าใหม่ ──────────────────────
   const [isNewCustomerModalOpen, setIsNewCustomerModalOpen] = useState(false);
 
-  const currentTab = activeTab === 'price' || activeTab === 'guarantor' ? activeTab : 'info';
+  const currentTab = activeTab || 'occupation';
 
   return (
     <div className="animate-in slide-in-from-bottom-4 duration-500">
@@ -33,7 +38,7 @@ export const CreditRequestForm = ({
           icon={MdCreditScore}
           onBack={() => setViewMode('dashboard')}
           docNo={formData.creditRequestNo}
-          docLabel="เลขที่ใบคำขอสินเชื่อ"
+          docLabel="เลขที่ใบคำขอ"
           recorderName="ผู้ใช้งานปัจจุบัน"
           recordDate={formData.requestDate || '-'}
           extraActions={
@@ -48,31 +53,35 @@ export const CreditRequestForm = ({
           }
         />
 
+        <TopSection formState={formState} mocks={mocks} />
+
         <LineTabs
           tabs={[
-            { id: 'info', label: 'ข้อมูลใบคำขอสินเชื่อ', icon: TbFileText },
-            { id: 'price', label: 'รายละเอียดและราคาสินค้า', icon: TbCar },
-            { id: 'guarantor', label: 'ผู้ค้ำประกันและหลักทรัพย์', icon: TbUser },
+            { id: 'occupation', label: 'อาชีพ', icon: TbBriefcase },
+            { id: 'address', label: 'ที่อยู่', icon: TbMapPin },
+            { id: 'contact', label: 'ช่องทางติดต่อ', icon: TbAddressBook },
+            { id: 'product', label: 'รายละเอียดสินค้า', icon: TbCar },
+            { id: 'accessories', label: 'ของแถม', icon: TbGift },
+            { id: 'guarantor', label: 'ผู้ค้ำประกัน', icon: TbUser },
+            { id: 'attachments', label: 'เอกสารแนบ', icon: TbPaperclip },
           ]}
           activeTab={currentTab}
           onChange={(id) => setActiveTab(id as any)}
         />
 
         <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-4">
-          {currentTab === 'info' && (
-            <InfoTab formState={formState} mocks={mocks} setIsNewCustomerModalOpen={setIsNewCustomerModalOpen} />
-          )}
-          {currentTab === 'price' && <PriceTab {...formState} {...mocks} />}
-          {currentTab === 'guarantor' && <GuarantorTab {...formState} {...mocks} />}
+          {currentTab === 'occupation' && <OccupationTab formState={formState} mocks={mocks} />}
+          {currentTab === 'address' && <AddressTab formState={formState} mocks={mocks} />}
+          {currentTab === 'contact' && <ContactTab formState={formState} mocks={mocks} />}
+          {currentTab === 'product' && <ProductDetailsTab formState={formState} mocks={mocks} />}
+          {currentTab === 'accessories' && <AccessoriesTab formState={formState} mocks={mocks} />}
+          {currentTab === 'guarantor' && <GuarantorTab formState={formState} mocks={mocks} />}
+          {currentTab === 'attachments' && <AttachmentsTab formState={formState} mocks={mocks} />}
         </div>
       </div>
 
       <CreditLookupModals {...formState} {...mocks} />
 
-      {/* ── Modal: บันทึกลูกค้าใหม่ ────────────────────────────────────────
-          ใช้ createPortal เพื่อ render ที่ document.body โดยตรง
-          ทำให้ Modal อยู่เหนือ Navigation Bar และทุก Element ในหน้า
-      ──────────────────────────────────────────────────────────────────── */}
       {isNewCustomerModalOpen && createPortal(
         <ModalFrame
           title="บันทึกโปรไฟล์ลูกค้าใหม่"
