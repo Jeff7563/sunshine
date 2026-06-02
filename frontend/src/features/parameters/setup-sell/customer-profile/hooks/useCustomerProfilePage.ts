@@ -36,6 +36,38 @@ type SelectOption = {
   label: string;
 };
 
+const isOptionActive = (item: { is_active?: unknown }): boolean => {
+  if (item.is_active === undefined || item.is_active === null) return true;
+  if (typeof item.is_active === 'boolean') return item.is_active;
+  if (typeof item.is_active === 'number') return item.is_active !== 0;
+  if (typeof item.is_active === 'string') {
+    const text = item.is_active.trim().toLowerCase();
+    if (!text) return true;
+    return text !== '0' && text !== 'false' && text !== 'n' && text !== 'inactive';
+  }
+  return true;
+};
+
+const uniqueOptions = (options: SelectOption[]): SelectOption[] => {
+  const seen = new Set<string>();
+  return options.filter((option) => {
+    const key = option.value.trim();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
+const toOption = (code: unknown, name: unknown): SelectOption | null => {
+  const value = String(code ?? '').trim();
+  if (!value) return null;
+  const title = String(name ?? '').trim();
+  return {
+    value,
+    label: title ? `${value} - ${title}` : value,
+  };
+};
+
 const toNullableNumber = (value: string): number | null => {
   const digits = String(value ?? "").replace(/\D/g, "").trim();
   if (!digits) return null;
@@ -343,24 +375,46 @@ export const useCustomerProfilePage = () => {
   useEffect(() => {
     let alive = true;
 
-    Promise.all([
+    Promise.allSettled([
       customerProfileApi.getAll(),
       ctmGroupAPI.listGroups(),
       ctmGradeAPI.listGrades(),
     ])
-      .then(([rows, groups, grades]) => {
+      .then((results) => {
         if (!alive) return;
+
+        const rows = results[0].status === 'fulfilled' ? results[0].value : [];
+        const groups = results[1].status === 'fulfilled' ? results[1].value : [];
+        const grades = results[2].status === 'fulfilled' ? results[2].value : [];
+
         setCustomerLookupData(rows.map(toLookupItem));
-        setCustomerGroupOptions(
+
+        const groupOptionsFromApi = uniqueOptions(
           groups
-            .filter((item) => item.is_active)
-            .map((item) => ({ value: item.code, label: `${item.code} - ${item.name}` })),
+            .filter(isOptionActive)
+            .map((item) => toOption(item.code, item.name))
+            .filter((item): item is SelectOption => item !== null),
         );
-        setCustomerGradeOptions(
+        const gradeOptionsFromApi = uniqueOptions(
           grades
-            .filter((item) => item.is_active)
-            .map((item) => ({ value: item.code, label: `${item.code} - ${item.name}` })),
+            .filter(isOptionActive)
+            .map((item) => toOption(item.code, item.name))
+            .filter((item): item is SelectOption => item !== null),
         );
+
+        const groupOptionsFromProfiles = uniqueOptions(
+          rows
+            .map((item) => toOption(item.customerGroup, item.customerGroup))
+            .filter((item): item is SelectOption => item !== null),
+        );
+        const gradeOptionsFromProfiles = uniqueOptions(
+          rows
+            .map((item) => toOption(item.customerGrade, item.customerGrade))
+            .filter((item): item is SelectOption => item !== null),
+        );
+
+        setCustomerGroupOptions(uniqueOptions([...groupOptionsFromApi, ...groupOptionsFromProfiles]));
+        setCustomerGradeOptions(uniqueOptions([...gradeOptionsFromApi, ...gradeOptionsFromProfiles]));
       })
       .catch(() => {
         if (!alive) return;
