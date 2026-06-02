@@ -52,249 +52,382 @@ const SelectionTableControls = ({
     window.dispatchEvent(new CustomEvent('report-builder-set-table-cell-underline', { detail: checked }));
   };
 
-  const detailsStyle = {
-    width: isFull ? '100%' : 'min(360px, 100%)',
-    border: '1px solid #d7e0eb',
-    borderRadius: 6,
-    padding: '4px 6px',
-    background: '#f8fafc',
-  } as const;
+  // --- MS Word Office Ribbon Styles ---
+  const ribbonContainerStyle = {
+    display: 'flex',
+    flexDirection: 'column' as const,
+    width: '100%',
+    maxWidth: isFull ? '100%' : 920,
+    background: '#f3f2f1', // สีพื้นหลังแถบเครื่องมือของ Office
+    border: '1px solid #d2d0ce',
+    borderRadius: 4,
+    fontFamily: '"Segoe UI", -apple-system, BlinkMacSystemFont, Roboto, sans-serif',
+    padding: '4px 8px',
+    boxShadow: '0 1px 2px rgba(0,0,0,0.05)',
+  };
+
+  const ribbonRowStyle = {
+    display: 'flex',
+    flexWrap: 'wrap' as const,
+    alignItems: 'center',
+    gap: 12,
+    padding: '6px 0',
+  };
+
+  const sectionGroupStyle = {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 6,
+    height: '100%',
+  };
+
+  const sectionLabelStyle = {
+    fontSize: 10,
+    color: '#605e5c',
+    textAlign: 'center' as const,
+    marginTop: 2,
+    display: 'block',
+    userSelect: 'none' as const,
+  };
+
+  const dividerStyle = {
+    width: 1,
+    height: 28,
+    background: '#ced4da',
+    margin: '0 4px',
+    alignSelf: 'center',
+  };
+
+  const wordInputStyle = {
+    ...inputStyle,
+    background: '#ffffff',
+    border: '1px solid #a19f9d',
+    borderRadius: 2,
+    height: 24,
+    fontSize: 12,
+    padding: '2px 6px',
+    color: '#323130',
+    outline: 'none',
+  };
+
+  const wordButtonStyle = {
+    ...buttonStyle,
+    background: '#ffffff',
+    border: '1px solid #8a8886',
+    borderRadius: 2,
+    height: 24,
+    padding: '0 8px',
+    fontSize: 11,
+    color: '#323130',
+    cursor: 'pointer',
+    display: 'inline-flex',
+    alignItems: 'center',
+    justifyContent: 'center',
+    gap: 4,
+  };
+
+  const wordActiveButtonStyle = {
+    ...activeButtonStyle,
+    ...wordButtonStyle,
+    background: '#c8d8f0', // สีเวลาเลือกฟังก์ชันใน Word
+    borderColor: '#2b579a', // สีน้ำเงินสไตล์เอกลักษณ์ของ Word
+    color: '#2b579a',
+    fontWeight: 600,
+  };
+
+  const inlineLabelStyle = {
+    display: 'flex',
+    alignItems: 'center',
+    gap: 4,
+    fontSize: 11,
+    color: '#323130',
+  };
 
   return (
-    <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'flex-start', gap: 6, width: '100%', maxWidth: isFull ? '100%' : 760 }}>
-      <select
-        style={{ ...inputStyle, width: 132, padding: '4px 6px', fontSize: 11 }}
-        value={selectedElement.fontFamily}
-        onChange={(event) => updateSelectedElement({ fontFamily: event.target.value })}
-        title="Font Family"
-      >
-        {TEXT_FONT_OPTIONS.map((font) => (
-          <option key={font} value={font}>{font}</option>
-        ))}
-      </select>
-      <input
-        style={{ ...inputStyle, width: 62, padding: '4px 6px', fontSize: 11 }}
-        type="number"
-        min={1}
-        value={selectedElement.fontSize}
-        onChange={(event) => {
-          const value = Number(event.target.value);
-          if (Number.isFinite(value)) {
-            updateSelectedElement({ fontSize: Math.max(1, value) });
-          }
-        }}
-        placeholder="Size"
-        title="Font Size"
-      />
-      <span style={{ fontSize: 11, color: '#526075' }}>Preset</span>
-      <select
-        style={{ ...inputStyle, width: 92, padding: '4px 6px', fontSize: 11 }}
-        value=""
-        onChange={(event) => {
-          if (event.target.value) {
-            const value = Number(event.target.value);
-            if (Number.isFinite(value)) {
-              updateSelectedElement({ fontSize: Math.max(1, value) });
-            }
-          }
-        }}
-        title="Font Size Preset"
-      >
-        <option value="">Preset</option>
-        {fontSizeOptions.map((size) => (
-          <option key={size} value={size}>{size}</option>
-        ))}
-      </select>
-      <TextStyleCheckboxes
-        bold={selectedElement.bold}
-        italic={selectedElement.italic}
-        underline={selectedElement.underline}
-        onBoldChange={(checked) => updateSelectedElement({ bold: checked })}
-        onItalicChange={(checked) => updateSelectedElement({ italic: checked })}
-        onUnderlineChange={(checked) => updateSelectedElement({ underline: checked })}
-      />
-      <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, color: '#526075' }}>
-        Color
-        <input
-          style={{ width: 28, height: 22, border: '1px solid #c4ccd8', padding: 0, background: 'transparent' }}
-          type="color"
-          value={selectedElement.color}
-          onChange={(event) => updateSelectedElement({ color: event.target.value })}
-        />
-      </label>
-      <details open={isFull} style={detailsStyle}>
-        <summary style={{ cursor: 'pointer', fontSize: 11, color: '#334155' }}>Table Design</summary>
-        <div style={{ display: 'grid', gap: 8, marginTop: 6 }}>
-          <BorderPresetToolbar
-            selectedPreset={selectedElement.borderPreset ?? 'all'}
-            onSelect={(preset) => {
-              updateSelectedElement({
-                borderPreset: preset,
-                borderMode: preset === 'all' ? 'full' : 'horizontal',
-                strokeWidth: preset === 'none' ? 0 : Math.max(1, selectedElement.strokeWidth),
-                strongHorizontalRules: [],
-              });
-            }}
-          />
-          <select
-            style={inputStyle}
-            value={selectedElement.borderLineStyle ?? 'solid'}
-            onChange={(event) => updateSelectedElement({ borderLineStyle: event.target.value as 'solid' | 'dashed' | 'dotted' })}
-          >
-            <option value="solid">Line: Solid</option>
-            <option value="dashed">Line: Dashed (เส้นปะ)</option>
-            <option value="dotted">Line: Dotted (ไข่ปลา)</option>
-          </select>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 6, fontSize: 11, color: '#445267' }}>
-            <input
-              type="checkbox"
-              checked={selectedElement.repeatHeaderOnPrint ?? true}
-              onChange={(event) => updateSelectedElement({ repeatHeaderOnPrint: event.target.checked })}
-            />
-            Repeat header on print
-          </label>
-          <button
-            type="button"
-            style={{ ...inputStyle, cursor: 'pointer' }}
-            onClick={() => {
-              const safeRows = Math.max(1, selectedElement.rows);
-              const subtotalRow = Math.max(0, safeRows - 2);
-              const totalRow = Math.max(0, safeRows - 1);
-              const rowTypes: Record<string, ReportTableRowType> = {
-                '0': 'header',
-                [String(subtotalRow)]: 'subtotal',
-                [String(totalRow)]: 'total',
-              };
+    <div style={ribbonContainerStyle}>
+      {/* ส่วนที่ 1: Text & Font Formatting (ริบบอนแถวบน) */}
+      <div style={{ ...ribbonRowStyle, borderBottom: '1px solid #e1dfdd', paddingBottom: 8 }}>
+        
+        {/* กลุ่ม Font */}
+        <div>
+          <div style={sectionGroupStyle}>
+            <select
+              style={{ ...wordInputStyle, width: 140 }}
+              value={selectedElement.fontFamily}
+              onChange={(event) => updateSelectedElement({ fontFamily: event.target.value })}
+              title="Font Family"
+            >
+              {TEXT_FONT_OPTIONS.map((font) => (
+                <option key={font} value={font}>{font}</option>
+              ))}
+            </select>
 
-              updateSelectedElement({
-                borderPreset: 'topThickBottom',
-                borderMode: 'horizontal',
-                showHeader: true,
-                rowTypes,
-                strongHorizontalRules: [0, subtotalRow, totalRow].filter((value, index, arr) => arr.indexOf(value) === index),
-                strongRuleWidth: Math.max(2, selectedElement.strongRuleWidth ?? 2),
-                repeatHeaderOnPrint: true,
-              });
-            }}
-          >
-            Apply Invoice Preset
-          </button>
-        </div>
-      </details>
-      <details open={isFull} style={detailsStyle}>
-        <summary style={{ cursor: 'pointer', fontSize: 11, color: '#334155' }}>Table Structure</summary>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
-          <input
-            style={{ ...inputStyle, width: 70, padding: '4px 6px', fontSize: 11 }}
-            type="number"
-            min={1}
-            value={selectedElement.rows}
-            onChange={(event) => {
-              const value = Number(event.target.value);
-              if (Number.isFinite(value)) {
-                updateSelectedTableRows(value);
-              }
-            }}
-            title="Rows"
-            placeholder="Rows"
-          />
-          <input
-            style={{ ...inputStyle, width: 70, padding: '4px 6px', fontSize: 11 }}
-            type="number"
-            min={1}
-            value={selectedElement.columns}
-            onChange={(event) => {
-              const value = Number(event.target.value);
-              if (Number.isFinite(value)) {
-                updateSelectedTableColumns(value);
-              }
-            }}
-            title="Columns"
-            placeholder="Cols"
-          />
-          <button
-            style={buttonStyle}
-            onClick={() => resizeSelectedTableByStructure(selectedElement.rows + 1, selectedElement.columns)}
-            title="Add Row"
-          >
-            +Row
-          </button>
-          <button
-            style={buttonStyle}
-            onClick={() => resizeSelectedTableByStructure(selectedElement.rows, selectedElement.columns + 1)}
-            title="Add Column"
-          >
-            +Col
-          </button>
-        </div>
-      </details>
-      <details open={isFull} style={detailsStyle}>
-        <summary style={{ cursor: 'pointer', fontSize: 11, color: '#334155' }}>Table Cell</summary>
-        <div style={{ display: 'flex', alignItems: 'center', gap: 6, flexWrap: 'wrap', marginTop: 6 }}>
-          <button style={activeButtonStyle} onClick={requestTableMerge} title="Merge selected table cells">Merge</button>
-          <button style={buttonStyle} onClick={requestTableUnmerge} title="Unmerge selected table cell">Unmerge</button>
-          <label style={{ display: 'flex', alignItems: 'center', gap: 4, fontSize: 11, color: '#526075' }}>
-            Cell
             <input
-              style={{ width: 28, height: 22, border: '1px solid #c4ccd8', padding: 0, background: 'transparent' }}
-              type="color"
-              value={tableCellFillInput}
+              style={{ ...wordInputStyle, width: 55 }}
+              type="number"
+              min={1}
+              value={selectedElement.fontSize}
               onChange={(event) => {
-                const color = event.target.value;
-                setTableCellFillInput(color);
-                window.dispatchEvent(new CustomEvent('report-builder-set-table-cell-fill', { detail: color }));
+                const value = Number(event.target.value);
+                if (Number.isFinite(value)) {
+                  updateSelectedElement({ fontSize: Math.max(1, value) });
+                }
               }}
-              title="Selected Cell Fill Color"
+              title="Font Size"
             />
-          </label>
-          <TextStyleCheckboxes
-            bold={tableCellBoldInput}
-            italic={tableCellItalicInput}
-            underline={tableCellUnderlineInput}
-            onBoldChange={(checked) => {
-              setTableCellBoldInput(checked);
-              requestSetTableCellBold(checked);
-            }}
-            onItalicChange={(checked) => {
-              setTableCellItalicInput(checked);
-              requestSetTableCellItalic(checked);
-            }}
-            onUnderlineChange={(checked) => {
-              setTableCellUnderlineInput(checked);
-              requestSetTableCellUnderline(checked);
-            }}
-            containerStyle={{ marginLeft: 4 }}
-          />
-          <select
-            style={{ ...inputStyle, width: 88, padding: '4px 6px', fontSize: 11 }}
-            value={tableCellTextAlignInput}
-            onChange={(event) => {
-              const align = event.target.value as 'left' | 'center' | 'right';
-              setTableCellTextAlignInput(align);
-              window.dispatchEvent(new CustomEvent('report-builder-set-table-cell-text-align', { detail: align }));
-            }}
-            title="Horizontal text alignment"
-          >
-            <option value="left">Left</option>
-            <option value="center">Center</option>
-            <option value="right">Right</option>
-          </select>
-          <select
-            style={{ ...inputStyle, width: 88, padding: '4px 6px', fontSize: 11 }}
-            value={tableCellVerticalAlignInput}
-            onChange={(event) => {
-              const align = event.target.value as 'top' | 'middle' | 'bottom';
-              setTableCellVerticalAlignInput(align);
-              window.dispatchEvent(new CustomEvent('report-builder-set-table-cell-vertical-align', { detail: align }));
-            }}
-            title="Vertical text alignment"
-          >
-            <option value="top">Top</option>
-            <option value="middle">Middle</option>
-            <option value="bottom">Bottom</option>
-          </select>
+
+            <select
+              style={{ ...wordInputStyle, width: 75 }}
+              value=""
+              onChange={(event) => {
+                if (event.target.value) {
+                  const value = Number(event.target.value);
+                  if (Number.isFinite(value)) {
+                    updateSelectedElement({ fontSize: Math.max(1, value) });
+                  }
+                }
+              }}
+              title="Font Size Preset"
+            >
+              <option value="">Preset</option>
+              {fontSizeOptions.map((size) => (
+                <option key={size} value={size}>{size}</option>
+              ))}
+            </select>
+          </div>
+          <span style={sectionLabelStyle}>Font</span>
         </div>
-      </details>
+
+        <div style={dividerStyle} />
+
+        {/* กลุ่ม TextStyle & Color */}
+        <div>
+          <div style={sectionGroupStyle}>
+            <TextStyleCheckboxes
+              bold={selectedElement.bold}
+              italic={selectedElement.italic}
+              underline={selectedElement.underline}
+              onBoldChange={(checked) => updateSelectedElement({ bold: checked })}
+              onItalicChange={(checked) => updateSelectedElement({ italic: checked })}
+              onUnderlineChange={(checked) => updateSelectedElement({ underline: checked })}
+            />
+
+            <label style={{ ...inlineLabelStyle, marginLeft: 6 }}>
+              <span title="Font Color" style={{ borderBottom: `3px solid ${selectedElement.color || '#000'}`, paddingBottom: 1, fontWeight: 'bold' }}>A</span>
+              <input
+                style={{ width: 22, height: 20, border: 'none', padding: 0, background: 'transparent', cursor: 'pointer' }}
+                type="color"
+                value={selectedElement.color}
+                onChange={(event) => updateSelectedElement({ color: event.target.value })}
+              />
+            </label>
+          </div>
+          <span style={sectionLabelStyle}>Format</span>
+        </div>
+
+        <div style={dividerStyle} />
+
+        {/* กลุ่ม Quick Presets */}
+        <div>
+          <div style={sectionGroupStyle}>
+            <button
+              type="button"
+              style={{ ...wordButtonStyle, color: '#2b579a', fontWeight: 'bold', borderColor: '#2b579a' }}
+              onClick={() => {
+                const safeRows = Math.max(1, selectedElement.rows);
+                const subtotalRow = Math.max(0, safeRows - 2);
+                const totalRow = Math.max(0, safeRows - 1);
+                const rowTypes: Record<string, ReportTableRowType> = {
+                  '0': 'header',
+                  [String(subtotalRow)]: 'subtotal',
+                  [String(totalRow)]: 'total',
+                };
+
+                updateSelectedElement({
+                  borderPreset: 'topThickBottom',
+                  borderMode: 'horizontal',
+                  showHeader: true,
+                  rowTypes,
+                  strongHorizontalRules: [0, subtotalRow, totalRow].filter((value, index, arr) => arr.indexOf(value) === index),
+                  strongRuleWidth: Math.max(2, selectedElement.strongRuleWidth ?? 2),
+                  repeatHeaderOnPrint: true,
+                });
+              }}
+            >
+              📄 Apply Invoice Style
+            </button>
+            <label style={{ ...inlineLabelStyle, cursor: 'pointer' }}>
+              <input
+                type="checkbox"
+                checked={selectedElement.repeatHeaderOnPrint ?? true}
+                onChange={(event) => updateSelectedElement({ repeatHeaderOnPrint: event.target.checked })}
+              />
+              Repeat Header
+            </label>
+          </div>
+          <span style={sectionLabelStyle}>Table Styles</span>
+        </div>
+      </div>
+
+      {/* ส่วนที่ 2: Table Tools (ริบบอนแถวล่าง - Layout & Cells) */}
+      <div style={ribbonRowStyle}>
+        
+        {/* กลุ่ม Table Structure */}
+        <div>
+          <div style={sectionGroupStyle}>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <label style={inlineLabelStyle}>
+                Rows: 
+                <input
+                  style={{ ...wordInputStyle, width: 45 }}
+                  type="number"
+                  min={1}
+                  value={selectedElement.rows}
+                  onChange={(event) => {
+                    const value = Number(event.target.value);
+                    if (Number.isFinite(value)) {
+                      updateSelectedTableRows(value);
+                    }
+                  }}
+                />
+              </label>
+            </div>
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
+              <label style={inlineLabelStyle}>
+                Cols: 
+                <input
+                  style={{ ...wordInputStyle, width: 45 }}
+                  type="number"
+                  min={1}
+                  value={selectedElement.columns}
+                  onChange={(event) => {
+                    const value = Number(event.target.value);
+                    if (Number.isFinite(value)) {
+                      updateSelectedTableColumns(value);
+                    }
+                  }}
+                />
+              </label>
+            </div>
+
+            <div style={{ display: 'flex', flexDirection: 'column', gap: 2, marginLeft: 4 }}>
+              <button style={{ ...wordButtonStyle, height: 18, fontSize: 10 }} onClick={() => resizeSelectedTableByStructure(selectedElement.rows + 1, selectedElement.columns)}>+ Row</button>
+              <button style={{ ...wordButtonStyle, height: 18, fontSize: 10 }} onClick={() => resizeSelectedTableByStructure(selectedElement.rows, selectedElement.columns + 1)}>+ Col</button>
+            </div>
+          </div>
+          <span style={sectionLabelStyle}>Rows & Columns</span>
+        </div>
+
+        <div style={dividerStyle} />
+
+        {/* กลุ่ม Merge Cells */}
+        <div>
+          <div style={sectionGroupStyle}>
+            <button style={wordActiveButtonStyle} onClick={requestTableMerge} title="Merge selected cells">⊞ Merge Cells</button>
+            <button style={wordButtonStyle} onClick={requestTableUnmerge} title="Unmerge selected cells">⊪ Split Cells</button>
+          </div>
+          <span style={sectionLabelStyle}>Merge</span>
+        </div>
+
+        <div style={dividerStyle} />
+
+        {/* กลุ่ม Borders & Shading */}
+        <div>
+          <div style={sectionGroupStyle}>
+            <BorderPresetToolbar
+              selectedPreset={selectedElement.borderPreset ?? 'all'}
+              onSelect={(preset) => {
+                updateSelectedElement({
+                  borderPreset: preset,
+                  borderMode: preset === 'all' ? 'full' : 'horizontal',
+                  strokeWidth: preset === 'none' ? 0 : Math.max(1, selectedElement.strokeWidth),
+                  strongHorizontalRules: [],
+                });
+              }}
+            />
+
+            <select
+              style={{ ...wordInputStyle, width: 110 }}
+              value={selectedElement.borderLineStyle ?? 'solid'}
+              onChange={(event) => updateSelectedElement({ borderLineStyle: event.target.value as 'solid' | 'dashed' | 'dotted' })}
+            >
+              <option value="solid">─ Solid Line</option>
+              <option value="dashed">--- Dashed</option>
+              <option value="dotted">... Dotted</option>
+            </select>
+
+            <label style={{ ...inlineLabelStyle, marginLeft: 4 }}>
+              🎨 Shading
+              <input
+                style={{ width: 22, height: 20, border: '1px solid #a19f9d', padding: 0, background: 'transparent', cursor: 'pointer' }}
+                type="color"
+                value={tableCellFillInput}
+                onChange={(event) => {
+                  const color = event.target.value;
+                  setTableCellFillInput(color);
+                  window.dispatchEvent(new CustomEvent('report-builder-set-table-cell-fill', { detail: color }));
+                }}
+              />
+            </label>
+          </div>
+          <span style={sectionLabelStyle}>Borders & Shading</span>
+        </div>
+
+        <div style={dividerStyle} />
+
+        {/* กลุ่ม Alignment ในช่องตาราง */}
+        <div>
+          <div style={sectionGroupStyle}>
+            <TextStyleCheckboxes
+              bold={tableCellBoldInput}
+              italic={tableCellItalicInput}
+              underline={tableCellUnderlineInput}
+              onBoldChange={(checked) => {
+                setTableCellBoldInput(checked);
+                requestSetTableCellBold(checked);
+              }}
+              onItalicChange={(checked) => {
+                setTableCellItalicInput(checked);
+                requestSetTableCellItalic(checked);
+              }}
+              onUnderlineChange={(checked) => {
+                setTableCellUnderlineInput(checked);
+                requestSetTableCellUnderline(checked);
+              }}
+            />
+
+            <select
+              style={{ ...wordInputStyle, width: 85 }}
+              value={tableCellTextAlignInput}
+              onChange={(event) => {
+                const align = event.target.value as 'left' | 'center' | 'right';
+                setTableCellTextAlignInput(align);
+                window.dispatchEvent(new CustomEvent('report-builder-set-table-cell-text-align', { detail: align }));
+              }}
+            >
+              <option value="left">Align Left</option>
+              <option value="center">Center</option>
+              <option value="right">Align Right</option>
+            </select>
+
+            <select
+              style={{ ...wordInputStyle, width: 85 }}
+              value={tableCellVerticalAlignInput}
+              onChange={(event) => {
+                const align = event.target.value as 'top' | 'middle' | 'bottom';
+                setTableCellVerticalAlignInput(align);
+                window.dispatchEvent(new CustomEvent('report-builder-set-table-cell-vertical-align', { detail: align }));
+              }}
+            >
+              <option value="top">Top</option>
+              <option value="middle">Center Vert</option>
+              <option value="bottom">Bottom</option>
+            </select>
+          </div>
+          <span style={sectionLabelStyle}>Alignment</span>
+        </div>
+
+      </div>
     </div>
   );
 };
