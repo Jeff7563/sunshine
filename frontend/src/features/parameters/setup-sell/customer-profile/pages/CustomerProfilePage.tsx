@@ -64,6 +64,7 @@ const CustomerProfilePage = () => {
     handlePersonSearchReset,
     setPersonSearchField,
     customerLookupData,
+    customerPrefixOptions,
     customerGroupOptions,
     customerGradeOptions,
 
@@ -182,6 +183,7 @@ const CustomerProfilePage = () => {
                 <PersonCustomerForm
                   form={personForm}
                   customerLookupData={customerLookupData}
+                  customerPrefixOptions={customerPrefixOptions}
                   customerGroupOptions={customerGroupOptions}
                   customerGradeOptions={customerGradeOptions}
                   errors={personValidationErrors}

@@ -10,7 +10,7 @@ import {
   validateForm,
 } from "../../../../../utils/validation";
 import { customerProfileApi } from "../services/customerProfileApi";
-import { ctmGroupAPI, ctmGradeAPI } from "@/regionAPI/ctm";
+import { ctmGroupAPI, ctmGradeAPI, ctmPrefixAPI } from "@/regionAPI/ctm";
 import type {
   CustomerAddress,
   CustomerAddressOrderKey,
@@ -355,6 +355,7 @@ export const useCustomerProfilePage = () => {
   const [personReaderStatus, setPersonReaderStatus] = useState<ThaiReaderServiceStatus | null>(null);
   const [personCheckingReaderStatus, setPersonCheckingReaderStatus] = useState(false);
   const [customerLookupData, setCustomerLookupData] = useState<Record<string, unknown>[]>([]);
+  const [customerPrefixOptions, setCustomerPrefixOptions] = useState<SelectOption[]>([]);
   const [customerGroupOptions, setCustomerGroupOptions] = useState<SelectOption[]>([]);
   const [customerGradeOptions, setCustomerGradeOptions] = useState<SelectOption[]>([]);
 
@@ -377,6 +378,7 @@ export const useCustomerProfilePage = () => {
 
     Promise.allSettled([
       customerProfileApi.getAll(),
+      ctmPrefixAPI.listPrefixes(),
       ctmGroupAPI.listGroups(),
       ctmGradeAPI.listGrades(),
     ])
@@ -384,10 +386,24 @@ export const useCustomerProfilePage = () => {
         if (!alive) return;
 
         const rows = results[0].status === 'fulfilled' ? results[0].value : [];
-        const groups = results[1].status === 'fulfilled' ? results[1].value : [];
-        const grades = results[2].status === 'fulfilled' ? results[2].value : [];
+        const prefixes = results[1].status === 'fulfilled' ? results[1].value : [];
+        const groups = results[2].status === 'fulfilled' ? results[2].value : [];
+        const grades = results[3].status === 'fulfilled' ? results[3].value : [];
 
         setCustomerLookupData(rows.map(toLookupItem));
+
+        const prefixOptionsFromApi = uniqueOptions(
+          prefixes
+            .filter(isOptionActive)
+            .map((item) => toOption(item.code, item.name))
+            .filter((item): item is SelectOption => item !== null),
+        );
+        const prefixOptionsFromProfiles = uniqueOptions(
+          rows
+            .map((item) => toOption(item.namePrefix, item.namePrefix))
+            .filter((item): item is SelectOption => item !== null),
+        );
+        setCustomerPrefixOptions(uniqueOptions([...prefixOptionsFromApi, ...prefixOptionsFromProfiles]));
 
         const groupOptionsFromApi = uniqueOptions(
           groups
@@ -419,6 +435,7 @@ export const useCustomerProfilePage = () => {
       .catch(() => {
         if (!alive) return;
         setCustomerLookupData([]);
+        setCustomerPrefixOptions([]);
         setCustomerGroupOptions([]);
         setCustomerGradeOptions([]);
       });
@@ -1037,6 +1054,7 @@ export const useCustomerProfilePage = () => {
     handlePersonSearchReset,
     setPersonSearchField,
     customerLookupData,
+    customerPrefixOptions,
     customerGroupOptions,
     customerGradeOptions,
 

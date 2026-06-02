@@ -8,6 +8,7 @@ import SectionHeader from './SectionHeader';
 interface PersonCustomerFormProps {
     form: CustomerProfileForm;
     customerLookupData: Record<string, unknown>[];
+    customerPrefixOptions: Array<{ value: string; label: string }>;
     customerGroupOptions: Array<{ value: string; label: string }>;
     customerGradeOptions: Array<{ value: string; label: string }>;
     errors?: Partial<Record<keyof CustomerProfileForm, string>>;
@@ -27,6 +28,7 @@ interface PersonCustomerFormProps {
 const PersonCustomerForm = ({
     form,
     customerLookupData,
+    customerPrefixOptions,
     customerGroupOptions,
     customerGradeOptions,
     errors,
@@ -48,6 +50,12 @@ const PersonCustomerForm = ({
             : 'border-amber-200 bg-amber-50 text-amber-700'
         : 'border-gray-200 bg-gray-50 text-gray-500';
 
+    const prefixedOptions = customerPrefixOptions.some((option) => option.value === form.namePrefix)
+        ? customerPrefixOptions
+        : form.namePrefix
+            ? [{ value: form.namePrefix, label: form.namePrefix }, ...customerPrefixOptions]
+            : customerPrefixOptions;
+    const prefixSelectOptions = [{ value: '', label: 'เลือกคำนำหน้า' }, ...prefixedOptions];
     const groupSelectOptions = [{ value: '', label: 'เลือกกลุ่มลูกค้า' }, ...customerGroupOptions];
     const gradeSelectOptions = [{ value: '', label: 'เลือกเกรดลูกค้า' }, ...customerGradeOptions];
 
@@ -128,7 +136,8 @@ const PersonCustomerForm = ({
                 label="คำนำหน้า"
                 value={form.namePrefix}
                 onChange={(value) => onFieldChange('namePrefix', String(value))}
-                placeholder="ระบุคำนำหน้า"
+                type="select"
+                options={prefixSelectOptions}
                 error={errors?.namePrefix}
             />
 
