@@ -53,6 +53,8 @@ interface ReportWorkspacePanelProps {
   addGuide: (axis: 'vertical' | 'horizontal', value: number) => void;
   removeGuide: (axis: 'vertical' | 'horizontal', value: number) => void;
   clearGuides: () => void;
+  // Table preview for Word-style grid picker
+  tablePreview: { rows: number; columns: number } | null;
 }
 
 const ReportWorkspacePanel = ({
@@ -101,6 +103,7 @@ const ReportWorkspacePanel = ({
   addGuide,
   removeGuide,
   clearGuides,
+  tablePreview,
 }: ReportWorkspacePanelProps) => {
   const settings = activePage.schema.settings;
 
@@ -166,7 +169,7 @@ const ReportWorkspacePanel = ({
           ) : null}
           <div style={{ width: settings.width * zoomScale, height: settings.height * zoomScale, position: 'relative' }}>
             <div style={{ transform: `scale(${zoomScale})`, transformOrigin: 'top left', ...paperFrameStyle }}>
-              <ReportBuilderCanvas />
+              <ReportBuilderCanvas tablePreview={tablePreview} />
             </div>
             <div style={{ position: 'absolute', right: 8, bottom: 8, fontSize: 10, color: '#4a5a71', background: 'rgba(255,255,255,0.92)', border: '1px solid #d4dbe6', padding: '2px 6px' }}>
               Paper {settings.width} x {settings.height}

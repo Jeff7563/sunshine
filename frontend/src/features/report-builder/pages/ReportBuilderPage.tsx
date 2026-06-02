@@ -11,7 +11,7 @@ import { useReportOutput } from '../hooks/useReportOutput';
 import { useReportViewData } from '../hooks/useReportViewData';
 import { useReportZoom } from '../hooks/useReportZoom';
 import { useReportBuilderStore } from '../store/useReportBuilderStore';
-import { panelStyle } from './builderStyles';
+
 
 const ReportBuilderPage = () => {
   const { account, roleCodes } = useAuth();
@@ -80,6 +80,8 @@ const ReportBuilderPage = () => {
   const [columnGutterInput, setColumnGutterInput] = useState('12');
   const [guidesPanelOpen, setGuidesPanelOpen] = useState(false);
   const [viewMode, setViewMode] = useState<'design' | 'preview' | 'data'>('design');
+  // Table preview state for Word-style grid picker
+  const [tablePreview, setTablePreview] = useState<{ rows: number; columns: number } | null>(null);
   const autoTimeTick = useAutoTimeTick();
   const textEditorRef = useRef<HTMLTextAreaElement | null>(null);
   const {
@@ -167,7 +169,6 @@ const ReportBuilderPage = () => {
     setTextListType,
     sortSelectedTextLines,
     updateSelectedTableColumns,
-    updateSelectedTableFromText,
     updateSelectedTableRows,
   } = useReportElementActions({
     activePageIndex,
@@ -199,12 +200,21 @@ const ReportBuilderPage = () => {
     addImage(src);
   };
 
+  // Table preview handlers for Word-style grid picker
+  const handleTablePreviewChange = (rows: number, columns: number) => {
+    setTablePreview({ rows, columns });
+  };
+
+  const handleTablePreviewEnd = () => {
+    setTablePreview(null);
+  };
+
   return (
     <div style={{ minHeight: '100vh', background: '#edf2f8', padding: 10, fontFamily: 'Segoe UI, Tahoma, sans-serif' }}>
-      <div style={{ marginBottom: 10, ...panelStyle, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
+      {/* <div style={{ marginBottom: 10, ...panelStyle, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <strong style={{ fontSize: 14, color: '#1f2a37' }}>ERP Report Builder</strong>
         <div style={{ fontSize: 12, color: '#445268' }}>{pages.length} pages | {layers.length} layers</div>
-      </div>
+      </div> */}
 
       <ReportRibbon
         selectedElement={selectedElement}
@@ -254,12 +264,13 @@ const ReportBuilderPage = () => {
         updateSelectedTableColumns={updateSelectedTableColumns}
         resizeSelectedTableByStructure={resizeSelectedTableByStructure}
         patchNumber={patchNumber}
-        updateSelectedTableFromText={updateSelectedTableFromText}
         layers={layers}
         settings={settings}
         widthCm={widthCm}
         heightCm={heightCm}
         setPageLayout={setPageLayout}
+        onTablePreviewChange={handleTablePreviewChange}
+        onTablePreviewEnd={handleTablePreviewEnd}
       />
 
       <div style={{ display: 'grid', gridTemplateColumns: 'minmax(220px, 280px) minmax(0, 1fr)', gap: 10, alignItems: 'start' }}>
@@ -331,6 +342,7 @@ const ReportBuilderPage = () => {
           addGuide={addGuide}
           removeGuide={removeGuide}
           clearGuides={clearGuides}
+          tablePreview={tablePreview}
         />
       </div>
     </div>
