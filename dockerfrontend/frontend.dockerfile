@@ -15,6 +15,8 @@ COPY --chown=node:node frontend/ .
 # รับค่า Vite env ตอน build (ถูกฝังลง bundle ตอน npm run build)
 ARG VITE_BACKEND_URL
 ENV VITE_BACKEND_URL=${VITE_BACKEND_URL}
+ARG VITE_GOOGLE_MAPS_API_KEY
+ENV VITE_GOOGLE_MAPS_API_KEY=${VITE_GOOGLE_MAPS_API_KEY}
 
 # สั่ง Build โค้ด
 RUN npm run build

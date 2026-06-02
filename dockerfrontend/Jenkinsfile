@@ -88,7 +88,11 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 echo 'Building Docker image...'
-                sh 'docker compose -f "${APP_PATH}/${COMPOSE_FILE}" build'
+                sh '''
+                    set -e
+                    test -f "${APP_PATH}/.env" || { echo "[ERROR] Missing ${APP_PATH}/.env"; exit 14; }
+                    docker compose --env-file "${APP_PATH}/.env" -f "${APP_PATH}/${COMPOSE_FILE}" build
+                '''
             }
         }
 

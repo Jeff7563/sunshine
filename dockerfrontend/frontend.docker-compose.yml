@@ -15,6 +15,7 @@ services:
       # ส่งค่าที่ Vite ต้องใช้ตอน build-time
       args:
         VITE_BACKEND_URL: ${VITE_BACKEND_URL:-http://10.10.10.70}
+        VITE_GOOGLE_MAPS_API_KEY: ${VITE_GOOGLE_MAPS_API_KEY:-}
 
     # ---------------------------------------------------------
     # การตั้งค่าพอร์ตและ Network (ที่สำคัญที่สุด)
