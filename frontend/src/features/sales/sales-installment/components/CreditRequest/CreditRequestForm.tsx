@@ -1,8 +1,8 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MdCreditScore } from 'react-icons/md';
 import { FaFloppyDisk } from 'react-icons/fa6';
-import { TbFileText, TbUser, TbCar, TbBriefcase, TbMapPin, TbAddressBook, TbGift, TbPaperclip } from 'react-icons/tb';
+import { TbUser, TbCar, TbBriefcase, TbMapPin, TbAddressBook, TbGift, TbPaperclip } from 'react-icons/tb';
 import { StickyFormHeader } from '@/components/layout';
 import { LineTabs } from '@/components/navigation';
 import { Button } from '@/components';

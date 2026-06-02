@@ -29,7 +29,13 @@ const buildAddressValidationContext = (
   selectedOrderKey: addressForm.selectedOrderKey,
 });
 
-const CustomerProfilePage = () => {
+type CustomerProfilePageProps = {
+  isModal?: boolean;
+};
+
+export default function CustomerProfilePage({
+  isModal = false,
+}: CustomerProfilePageProps) {
   const addressForm = useCustomerAddressForm();
   const {
     activeTab,
@@ -245,13 +251,15 @@ const CustomerProfilePage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50/50 pb-20">
-      <div className="p-6 max-w-[1680px] mx-auto space-y-6">
-        <SetupPageHeader
-          title="โปรไฟล์ลูกค้า"
-          subtitle="ค้นหาและจัดการข้อมูลลูกค้า"
-          icon={TbUsers}
-        />
+    <div className={isModal ? "bg-transparent" : "min-h-screen bg-gray-50/50 pb-20"}>
+      <div className={isModal ? "space-y-6" : "p-6 max-w-[1680px] mx-auto space-y-6"}>
+        {!isModal ? (
+          <SetupPageHeader
+            title="โปรไฟล์ลูกค้า"
+            subtitle="ค้นหาและจัดการข้อมูลลูกค้า"
+            icon={TbUsers}
+          />
+        ) : null}
         <CustomerProfileStepper
           activeTab={activeTab}
           onStepClick={(step) => {
@@ -280,6 +288,4 @@ const CustomerProfilePage = () => {
       </div>
     </div>
   );
-};
-
-export default CustomerProfilePage;
+}
