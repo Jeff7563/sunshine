@@ -32,9 +32,11 @@ export function CreditApprovalFilter({
   const [customerModalOpen, setCustomerModalOpen] = useState(false);
 
   return (
-    <Card className="!overflow-visible relative z-10">
-      <CardHeader title="ค้นหาใบคำขอสินเชื่อ" />
-      <div className="flex flex-col xl:flex-row gap-6 p-6">
+    <div className="relative z-10 space-y-4">
+      <div>
+        <h3 className="text-sm font-bold text-gray-900">ค้นหาใบคำขอสินเชื่อ</h3>
+      </div>
+      <div className="flex flex-col xl:flex-row gap-6">
         <div className="flex-1 space-y-4">
           {/* Row 1 */}
           <div className="grid grid-cols-12 items-end gap-4">
@@ -109,6 +111,6 @@ export function CreditApprovalFilter({
           </div>
         </div>
       </div>
-    </Card>
+    </div>
   );
 }

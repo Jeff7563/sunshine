@@ -63,25 +63,23 @@ export const SalesOrderForm = ({
           }
         />
 
-        <div className="bg-white px-8 border-b border-gray-100 sticky top-[97px] z-20 flex items-center justify-between shrink-0">
-          <LineTabs
-            tabs={[
-              { id: 'customer', label: 'ผู้ซื้อและสินค้า', icon: TbUser },
-              { id: 'accessories', label: 'อุปกรณ์ & ของแถม', icon: TbGift, badge: accessories?.length || 0 },
-              { id: 'pricing', label: 'ราคาสินค้า', icon: TbCurrencyBaht },
-              { id: 'activities', label: 'กิจกรรม', icon: TbActivity },
-              { id: 'insurance', label: 'แถม พรบ ประกัน', icon: TbShield },
-              { id: 'payment', label: 'สรุปรายการเก็บเงิน', icon: TbReportMoney, badge: paymentItems?.length || 0 },
-            ]}
-            activeTab={activeTab}
-            onChange={(id) => setActiveTab(id as any)}
-          />
-          <div className="flex items-center pr-4">
+        <LineTabs
+          tabs={[
+            { id: 'customer', label: 'ผู้ซื้อและสินค้า', icon: TbUser },
+            { id: 'accessories', label: 'อุปกรณ์ & ของแถม', icon: TbGift, badge: accessories?.length || 0 },
+            { id: 'pricing', label: 'ราคาสินค้า', icon: TbCurrencyBaht },
+            { id: 'activities', label: 'กิจกรรม', icon: TbActivity },
+            { id: 'insurance', label: 'แถม พรบ ประกัน', icon: TbShield },
+            { id: 'payment', label: 'สรุปรายการเก็บเงิน', icon: TbReportMoney, badge: paymentItems?.length || 0 },
+          ]}
+          activeTab={activeTab}
+          onChange={(id) => setActiveTab(id as any)}
+          rightContent={
             <span className="px-3 py-1 bg-amber-50 border border-amber-100 rounded-lg text-[10px] font-medium text-amber-600 uppercase tracking-widest shadow-sm">
               {editingId ? `Edit / ${formData.saleDocumentNo}` : 'New Transaction'}
             </span>
-          </div>
-        </div>
+          }
+        />
 
         <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-4">
           {activeTab === 'customer' && (

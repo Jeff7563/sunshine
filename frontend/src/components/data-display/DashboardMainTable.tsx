@@ -305,7 +305,12 @@ function DashboardMainTable<T extends { id?: number | string }>({
         <div className="flex items-center gap-3 flex-wrap">
           {/* Default Actions: Ask & Search */}
           {onAsk && (
-            <Button variant="secondary" icon={TbSearch} onClick={onAsk}>
+            <Button 
+              variant={isWhiteHeader ? "secondary" : "outline"} 
+              className={!isWhiteHeader ? "!bg-white !text-gray-900 !border-transparent hover:!bg-gray-50" : ""}
+              icon={TbSearch} 
+              onClick={onAsk}
+            >
               สอบถาม
             </Button>
           )}
