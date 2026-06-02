@@ -6,12 +6,18 @@ import { INPUT_CLS } from '../constants';
 
 interface PersonSearchBarProps {
     search: PersonSearchFields;
+    customerGroupOptions: Array<{ value: string; label: string }>;
+    customerGradeOptions: Array<{ value: string; label: string }>;
     onSearchChange: <K extends keyof PersonSearchFields>(field: K, value: PersonSearchFields[K]) => void;
     onSearch: () => void;
     onReset: () => void;
 }
 
-export const PersonSearchBar = ({ search, onSearchChange, onSearch, onReset }: PersonSearchBarProps) => (
+export const PersonSearchBar = ({ search, customerGroupOptions, customerGradeOptions, onSearchChange, onSearch, onReset }: PersonSearchBarProps) => {
+    const groupOptions = [{ value: '', label: 'ทั้งหมด' }, ...customerGroupOptions];
+    const gradeOptions = [{ value: '', label: 'ทั้งหมด' }, ...customerGradeOptions];
+
+    return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
         <p className="text-xs font-bold uppercase tracking-widest text-orange-600">ตัวเลือกการค้นหา — บุคคล</p>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -47,23 +53,27 @@ export const PersonSearchBar = ({ search, onSearchChange, onSearch, onReset }: P
             </div>
             <div className="space-y-1">
                 <label className="text-xs font-semibold text-gray-600">กลุ่มลูกค้า</label>
-                <input
+                <select
                     value={search.customerGroup}
                     onChange={(e) => onSearchChange('customerGroup', e.target.value)}
-                    placeholder="ระบุกลุ่มลูกค้า"
                     className={INPUT_CLS}
-                    onKeyDown={(e) => e.key === 'Enter' && onSearch()}
-                />
+                >
+                    {groupOptions.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                    ))}
+                </select>
             </div>
             <div className="space-y-1">
                 <label className="text-xs font-semibold text-gray-600">เกรดลูกค้า</label>
-                <input
+                <select
                     value={search.customerGrade}
                     onChange={(e) => onSearchChange('customerGrade', e.target.value)}
-                    placeholder="ระบุเกรดลูกค้า"
                     className={INPUT_CLS}
-                    onKeyDown={(e) => e.key === 'Enter' && onSearch()}
-                />
+                >
+                    {gradeOptions.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                    ))}
+                </select>
             </div>
         </div>
         <div className="flex justify-end gap-2">
@@ -81,18 +91,25 @@ export const PersonSearchBar = ({ search, onSearchChange, onSearch, onReset }: P
             </button>
         </div>
     </div>
-);
+    );
+};
 
 // ─── Company Search ───────────────────────────────────────────────────────────
 
 interface CompanySearchBarProps {
     search: CompanySearchFields;
+    customerGroupOptions: Array<{ value: string; label: string }>;
+    customerGradeOptions: Array<{ value: string; label: string }>;
     onSearchChange: <K extends keyof CompanySearchFields>(field: K, value: CompanySearchFields[K]) => void;
     onSearch: () => void;
     onReset: () => void;
 }
 
-export const CompanySearchBar = ({ search, onSearchChange, onSearch, onReset }: CompanySearchBarProps) => (
+export const CompanySearchBar = ({ search, customerGroupOptions, customerGradeOptions, onSearchChange, onSearch, onReset }: CompanySearchBarProps) => {
+    const groupOptions = [{ value: '', label: 'ทั้งหมด' }, ...customerGroupOptions];
+    const gradeOptions = [{ value: '', label: 'ทั้งหมด' }, ...customerGradeOptions];
+
+    return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
         <p className="text-xs font-bold uppercase tracking-widest text-orange-600">ตัวเลือกการค้นหา — นิติบุคคล</p>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -128,23 +145,27 @@ export const CompanySearchBar = ({ search, onSearchChange, onSearch, onReset }: 
             </div>
             <div className="space-y-1">
                 <label className="text-xs font-semibold text-gray-600">กลุ่มลูกค้า</label>
-                <input
+                <select
                     value={search.customerGroup}
                     onChange={(e) => onSearchChange('customerGroup', e.target.value)}
-                    placeholder="ระบุกลุ่มลูกค้า"
                     className={INPUT_CLS}
-                    onKeyDown={(e) => e.key === 'Enter' && onSearch()}
-                />
+                >
+                    {groupOptions.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                    ))}
+                </select>
             </div>
             <div className="space-y-1">
                 <label className="text-xs font-semibold text-gray-600">เกรดลูกค้า</label>
-                <input
+                <select
                     value={search.customerGrade}
                     onChange={(e) => onSearchChange('customerGrade', e.target.value)}
-                    placeholder="ระบุเกรดลูกค้า"
                     className={INPUT_CLS}
-                    onKeyDown={(e) => e.key === 'Enter' && onSearch()}
-                />
+                >
+                    {gradeOptions.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
+                    ))}
+                </select>
             </div>
         </div>
         <div className="flex justify-end gap-2">
@@ -162,4 +183,5 @@ export const CompanySearchBar = ({ search, onSearchChange, onSearch, onReset }: 
             </button>
         </div>
     </div>
-);
+    );
+};

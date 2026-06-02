@@ -10,6 +10,7 @@ import {
   validateForm,
 } from "../../../../../utils/validation";
 import { customerProfileApi } from "../services/customerProfileApi";
+import { ctmGroupAPI, ctmGradeAPI } from "@/regionAPI/ctm";
 import type {
   CustomerAddress,
   CustomerAddressOrderKey,
@@ -28,6 +29,11 @@ type CustomerFormErrorMap = Partial<Record<keyof CustomerProfileForm, string>>;
 type AddressValidationContext = {
   currentAddress: CustomerAddress;
   selectedOrderKey: CustomerAddressOrderKey | null;
+};
+
+type SelectOption = {
+  value: string;
+  label: string;
 };
 
 const toNullableNumber = (value: string): number | null => {
@@ -317,6 +323,8 @@ export const useCustomerProfilePage = () => {
   const [personReaderStatus, setPersonReaderStatus] = useState<ThaiReaderServiceStatus | null>(null);
   const [personCheckingReaderStatus, setPersonCheckingReaderStatus] = useState(false);
   const [customerLookupData, setCustomerLookupData] = useState<Record<string, unknown>[]>([]);
+  const [customerGroupOptions, setCustomerGroupOptions] = useState<SelectOption[]>([]);
+  const [customerGradeOptions, setCustomerGradeOptions] = useState<SelectOption[]>([]);
 
   // Company tab: independent state
   const [companySearch, setCompanySearch] = useState<CompanySearchFields>(
@@ -334,16 +342,33 @@ export const useCustomerProfilePage = () => {
 
   useEffect(() => {
     let alive = true;
-    customerProfileApi
-      .getAll()
-      .then((rows) => {
+
+    Promise.all([
+      customerProfileApi.getAll(),
+      ctmGroupAPI.listGroups(),
+      ctmGradeAPI.listGrades(),
+    ])
+      .then(([rows, groups, grades]) => {
         if (!alive) return;
         setCustomerLookupData(rows.map(toLookupItem));
+        setCustomerGroupOptions(
+          groups
+            .filter((item) => item.is_active)
+            .map((item) => ({ value: item.code, label: `${item.code} - ${item.name}` })),
+        );
+        setCustomerGradeOptions(
+          grades
+            .filter((item) => item.is_active)
+            .map((item) => ({ value: item.code, label: `${item.code} - ${item.name}` })),
+        );
       })
       .catch(() => {
         if (!alive) return;
         setCustomerLookupData([]);
+        setCustomerGroupOptions([]);
+        setCustomerGradeOptions([]);
       });
+
     return () => {
       alive = false;
     };
@@ -353,6 +378,38 @@ export const useCustomerProfilePage = () => {
   const setPersonField = useCallback(function setPersonField<
     K extends keyof CustomerProfileForm,
   >(field: K, value: CustomerProfileForm[K]) {
+    if (field === 'customerCode') {
+      const code = String(value ?? '');
+      const digits = code.replace(/\D/g, '');
+      const nextCardNumber = digits ? Number(digits) : null;
+      setPersonForm((prev) => ({
+        ...prev,
+        customerCode: code,
+        cardNumber: nextCardNumber,
+      }));
+      setPersonValidationErrors((prev) => ({
+        ...prev,
+        customerCode: undefined,
+        cardNumber: undefined,
+      }));
+      return;
+    }
+
+    if (field === 'cardNumber') {
+      const cardNumber = value as CustomerProfileForm['cardNumber'];
+      setPersonForm((prev) => ({
+        ...prev,
+        cardNumber,
+        customerCode: cardNumber === null ? '' : String(cardNumber),
+      }));
+      setPersonValidationErrors((prev) => ({
+        ...prev,
+        cardNumber: undefined,
+        customerCode: undefined,
+      }));
+      return;
+    }
+
     setPersonForm((prev) => ({ ...prev, [field]: value }));
     setPersonValidationErrors((prev) => ({ ...prev, [field]: undefined }));
   }, []);
@@ -418,6 +475,7 @@ export const useCustomerProfilePage = () => {
       setPersonForm((prev) => ({
         ...prev,
         cardType: "บัตรประชาชน",
+        customerCode: card.idCard || prev.customerCode,
         cardNumber: toNullableNumber(card.idCard),
         namePrefix: card.prefix || prev.namePrefix,
         firstName: card.firstName || prev.firstName,
@@ -925,6 +983,8 @@ export const useCustomerProfilePage = () => {
     handlePersonSearchReset,
     setPersonSearchField,
     customerLookupData,
+    customerGroupOptions,
+    customerGradeOptions,
 
     companyForm,
     companyLoading,

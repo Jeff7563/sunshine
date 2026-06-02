@@ -1,5 +1,4 @@
 import { TbBuildingSkyscraper, TbChevronRight } from "react-icons/tb";
-import { useState } from 'react';
 import type { CustomerProfileForm } from '../types';
 import FormInput from '../../../shared/components/FormInput';
 import CustomerProfileLookupField from './CustomerProfileLookupField';
@@ -8,6 +7,8 @@ import SectionHeader from './SectionHeader';
 interface CompanyCustomerFormProps {
     form: CustomerProfileForm;
     customerLookupData: Record<string, unknown>[];
+    customerGroupOptions: Array<{ value: string; label: string }>;
+    customerGradeOptions: Array<{ value: string; label: string }>;
     errors?: Partial<Record<keyof CustomerProfileForm, string>>;
     onFieldChange: <K extends keyof CustomerProfileForm>(field: K, value: CustomerProfileForm[K]) => void;
     onNameChange: (value: string) => void;
@@ -19,6 +20,8 @@ interface CompanyCustomerFormProps {
 const CompanyCustomerForm = ({
     form,
     customerLookupData,
+    customerGroupOptions,
+    customerGradeOptions,
     errors,
     onFieldChange,
     onNameChange,
@@ -26,7 +29,8 @@ const CompanyCustomerForm = ({
     onNext,
     disabled,
 }: CompanyCustomerFormProps) => {
-    const [, setSelectedGradeItem] = useState<Record<string, unknown> | null>(null);
+    const groupSelectOptions = [{ value: '', label: 'เลือกกลุ่มลูกค้า' }, ...customerGroupOptions];
+    const gradeSelectOptions = [{ value: '', label: 'เลือกเกรดลูกค้า' }, ...customerGradeOptions];
 
     return (
     <section className={`rounded-2xl border border-gray-200 shadow-sm overflow-hidden ${disabled ? 'pointer-events-none opacity-80' : ''}`}>
@@ -69,7 +73,8 @@ const CompanyCustomerForm = ({
                 label="กลุ่มลูกค้า"
                 value={form.customerGroup}
                 onChange={(value) => onFieldChange('customerGroup', String(value))}
-                placeholder="ระบุกลุ่มลูกค้า"
+                type="select"
+                options={groupSelectOptions}
                 error={errors?.customerGroup}
             />
 
@@ -77,11 +82,9 @@ const CompanyCustomerForm = ({
             <FormInput
                 label="เกรดลูกค้า"
                 value={form.customerGrade}
-                onChange={(value) => {
-                    onFieldChange('customerGrade', String(value));
-                    if (!value) setSelectedGradeItem(null);
-                }}
-                placeholder="ระบุเกรดลูกค้า"
+                onChange={(value) => onFieldChange('customerGrade', String(value))}
+                type="select"
+                options={gradeSelectOptions}
                 error={errors?.customerGrade}
             />
 

@@ -8,9 +8,10 @@ interface DatePickerProps {
   onChange: (value: string) => void;
   required?: boolean;
   disabled?: boolean;
+  yearMode?: 'be' | 'ce';
 }
 
-const DatePicker = ({ label, value, onChange, required = false, disabled = false }: DatePickerProps) => {
+const DatePicker = ({ label, value, onChange, required = false, disabled = false, yearMode = 'be' }: DatePickerProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isYearMode, setIsYearMode] = useState(false); // 🌟 สเตทสำหรับสลับโหมดเลือกปี
   const containerRef = useRef<HTMLDivElement>(null);
@@ -148,11 +149,15 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
     setIsOpen(false);
   };
 
+  const displayYear = (year: number): number => {
+    return yearMode === 'be' ? year + 543 : year;
+  };
+
   const formatDisplayDate = (dateStr: string) => {
     if (!dateStr) return 'เลือกวันที่...';
     const d = new Date(dateStr);
     const monthsShortTh = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
-    return `${d.getDate()} ${monthsShortTh[d.getMonth()]} ${d.getFullYear() + 543}`;
+    return `${d.getDate()} ${monthsShortTh[d.getMonth()]} ${displayYear(d.getFullYear())}`;
   };
 
   return (
@@ -203,7 +208,7 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
               onClick={() => setIsYearMode(!isYearMode)}
               className="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-gray-800 hover:bg-gray-50 rounded-lg transition-colors"
             >
-              <span>{monthsTh[currentMonth]} {currentYear + 543}</span>
+              <span>{monthsTh[currentMonth]} {displayYear(currentYear)}</span>
               {isYearMode ? <FiChevronUp size={14} className="text-orange-500" /> : <FiChevronDown size={14} className="text-gray-400" />}
             </button>
 
@@ -238,7 +243,7 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
                         : 'text-gray-600 hover:bg-orange-50 hover:text-orange-600'
                     }`}
                   >
-                    {y + 543}
+                      {displayYear(y)}
                   </button>
                 );
               })}

@@ -1,5 +1,4 @@
 import { TbUserSquareRounded, TbChevronRight, TbUserScan } from "react-icons/tb";
-import { useState } from 'react';
 import type { CustomerProfileForm } from '../types';
 import type { ThaiReaderServiceStatus } from '@/features/sales/customer/services/thaiIdCardApi';
 import FormInput from '../../../shared/components/FormInput';
@@ -9,6 +8,8 @@ import SectionHeader from './SectionHeader';
 interface PersonCustomerFormProps {
     form: CustomerProfileForm;
     customerLookupData: Record<string, unknown>[];
+    customerGroupOptions: Array<{ value: string; label: string }>;
+    customerGradeOptions: Array<{ value: string; label: string }>;
     errors?: Partial<Record<keyof CustomerProfileForm, string>>;
     onFieldChange: <K extends keyof CustomerProfileForm>(field: K, value: CustomerProfileForm[K]) => void;
     onBirthdayChange: (birthday: string) => void;
@@ -26,6 +27,8 @@ interface PersonCustomerFormProps {
 const PersonCustomerForm = ({
     form,
     customerLookupData,
+    customerGroupOptions,
+    customerGradeOptions,
     errors,
     onFieldChange,
     onBirthdayChange,
@@ -39,12 +42,14 @@ const PersonCustomerForm = ({
     checkingReaderStatus,
     readerStatus,
 }: PersonCustomerFormProps) => {
-    const [, setSelectedGradeItem] = useState<Record<string, unknown> | null>(null);
     const readerStatusClass = readerStatus
         ? readerStatus.reachable
             ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
             : 'border-amber-200 bg-amber-50 text-amber-700'
         : 'border-gray-200 bg-gray-50 text-gray-500';
+
+    const groupSelectOptions = [{ value: '', label: 'เลือกกลุ่มลูกค้า' }, ...customerGroupOptions];
+    const gradeSelectOptions = [{ value: '', label: 'เลือกเกรดลูกค้า' }, ...customerGradeOptions];
 
     return (
     <section className={`rounded-2xl border border-gray-200 shadow-sm overflow-hidden ${disabled ? 'pointer-events-none opacity-80' : ''}`}>
@@ -57,7 +62,12 @@ const PersonCustomerForm = ({
                 value={form.customerCode}
                 valueKey="customer_code"
                 labelKey="full_name"
-                onChange={(value) => onFieldChange('customerCode', value)}
+                onChange={(value) => {
+                    const code = String(value ?? '');
+                    const digits = code.replace(/\D/g, '');
+                    onFieldChange('customerCode', code);
+                    onFieldChange('cardNumber', digits === '' ? null : Number(digits));
+                }}
                 onSelect={onCustomerSelect}
                 columns={[
                     { key: 'customer_code', label: 'รหัสลูกค้า', width: '150px' },
@@ -74,7 +84,9 @@ const PersonCustomerForm = ({
                 value={form.cardNumber ?? ''}
                 onChange={(value) => {
                     const text = String(value);
-                    onFieldChange('cardNumber', text === '' ? null : Number(text));
+                    const digits = text.replace(/\D/g, '');
+                    onFieldChange('cardNumber', digits === '' ? null : Number(digits));
+                    onFieldChange('customerCode', digits);
                 }}
                 placeholder="ระบุเลขที่บัตร"
                 allowDigitsOnly
@@ -143,7 +155,8 @@ const PersonCustomerForm = ({
                 label="กลุ่มลูกค้า"
                 value={form.customerGroup}
                 onChange={(value) => onFieldChange('customerGroup', String(value))}
-                placeholder="ระบุกลุ่มลูกค้า"
+                type="select"
+                options={groupSelectOptions}
                 error={errors?.customerGroup}
             />
 
@@ -151,11 +164,9 @@ const PersonCustomerForm = ({
             <FormInput
                 label="เกรดลูกค้า"
                 value={form.customerGrade}
-                onChange={(value) => {
-                    onFieldChange('customerGrade', String(value));
-                    if (!value) setSelectedGradeItem(null);
-                }}
-                placeholder="ระบุเกรดลูกค้า"
+                onChange={(value) => onFieldChange('customerGrade', String(value))}
+                type="select"
+                options={gradeSelectOptions}
                 error={errors?.customerGrade}
             />
 
@@ -165,6 +176,7 @@ const PersonCustomerForm = ({
                 value={form.birthday}
                 onChange={(value) => onBirthdayChange(String(value))}
                 placeholder=""
+                dateYearMode="ce"
                 error={errors?.birthday}
             />
 
@@ -183,6 +195,7 @@ const PersonCustomerForm = ({
                 value={form.cardIssuedDate}
                 onChange={(value) => onFieldChange('cardIssuedDate', String(value))}
                 placeholder=""
+                dateYearMode="ce"
                 error={errors?.cardIssuedDate}
             />
 
@@ -192,6 +205,7 @@ const PersonCustomerForm = ({
                 value={form.cardExpiryDate}
                 onChange={(value) => onFieldChange('cardExpiryDate', String(value))}
                 placeholder=""
+                dateYearMode="ce"
                 error={errors?.cardExpiryDate}
             />
 

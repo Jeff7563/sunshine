@@ -64,6 +64,8 @@ const CustomerProfilePage = () => {
     handlePersonSearchReset,
     setPersonSearchField,
     customerLookupData,
+    customerGroupOptions,
+    customerGradeOptions,
 
     // company tab
     companyForm,
@@ -160,6 +162,8 @@ const CustomerProfilePage = () => {
           <div className="space-y-4">
             <PersonSearchBar
               search={personSearch}
+              customerGroupOptions={customerGroupOptions}
+              customerGradeOptions={customerGradeOptions}
               onSearchChange={setPersonSearchField}
               onSearch={handlePersonSearch}
               onReset={handlePersonSearchReset}
@@ -178,6 +182,8 @@ const CustomerProfilePage = () => {
                 <PersonCustomerForm
                   form={personForm}
                   customerLookupData={customerLookupData}
+                  customerGroupOptions={customerGroupOptions}
+                  customerGradeOptions={customerGradeOptions}
                   errors={personValidationErrors}
                   onFieldChange={setPersonField}
                   onBirthdayChange={handlePersonBirthdayChange}
@@ -199,6 +205,8 @@ const CustomerProfilePage = () => {
           <div className="space-y-4">
             <CompanySearchBar
               search={companySearch}
+              customerGroupOptions={customerGroupOptions}
+              customerGradeOptions={customerGradeOptions}
               onSearchChange={setCompanySearchField}
               onSearch={handleCompanySearch}
               onReset={handleCompanySearchReset}
@@ -216,6 +224,8 @@ const CustomerProfilePage = () => {
                 <CompanyCustomerForm
                   form={companyForm}
                   customerLookupData={customerLookupData}
+                  customerGroupOptions={customerGroupOptions}
+                  customerGradeOptions={customerGradeOptions}
                   errors={companyValidationErrors}
                   onFieldChange={setCompanyField}
                   onNameChange={handleCompanyNameChange}

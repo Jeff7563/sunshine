@@ -16,6 +16,7 @@ interface FormInputProps {
   allowDigitsOnly?: boolean; // อนุญาตให้กรอกแค่ตัวเลขเท่านั้น
   maxLength?: number; // จำกัดจำนวนตัวอักษร
   allowNoThai?: boolean; // ห้ามกรอกอักษรไทย (สำหรับ email)
+  dateYearMode?: 'be' | 'ce';
 }
 
 const FormInput = ({
@@ -33,6 +34,7 @@ const FormInput = ({
   allowDigitsOnly = false,
   maxLength,
   allowNoThai = false,
+  dateYearMode = 'be',
 }: FormInputProps) => {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     let inputValue = e.target.value;
@@ -93,6 +95,7 @@ const FormInput = ({
           onChange={(val) => onChange(val)}
           required={required}
           disabled={disabled || readOnly}
+          yearMode={dateYearMode}
         />
       ) : (
         <input
