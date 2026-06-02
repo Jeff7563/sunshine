@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import {
   TbReceipt,
@@ -11,8 +12,13 @@ import {
 } from 'react-icons/tb';
 import type { IconType } from 'react-icons';
 
+import { ModalFrame } from '@/components/ui/Modal';
+import CustomerProfilePage from '@/features/parameters/setup-sell/customer-profile/pages/CustomerProfilePage';
+import NamePrefixSetup from '@/features/parameters/setup-company/name-prefixes/pages/NamePrefixSetup';
+
 interface SubMenuItem {
   path?: string;
+  action?: string;
   label: string;
   children?: SubMenuItem[];
 }
@@ -57,9 +63,9 @@ const salesMenuItems: NavMenuItem[] = [
     {
       label: 'บันทึกประวัติลูกค้า', //---------------------- อยู่ในหน้า setup + สอบถาม ค่อยดึงมา ส่วนประวัติลูกค้าต้องดึงมาเช่นกัน 
       children: [
-        { path: '/parameters/setup-company/name-prefixes', label: 'Setup คำนำหน้าชื่อ' },
-        { path: '/parameters/setup-sell/customer-profile', label: 'บันทึกประวัติลูกค้าใหม่' },
-        { path: '#', label: 'แก้ไขประวัติลูกค้า' }, 
+        { action: 'open_setup_prefixes', label: 'Setup คำนำหน้าชื่อ' },
+        { action: 'open_new_customer', label: 'บันทึกประวัติลูกค้าใหม่' },
+        { action: 'open_edit_customer', label: 'แก้ไขประวัติลูกค้า' }, 
       ],
     },
     //ยังไม่ทำ
@@ -110,6 +116,7 @@ const salesMenuItems: NavMenuItem[] = [
 const SalesLayout = () => {
   const location = useLocation();
   const [hoveredMenu, setHoveredMenu] = useState<string | null>(null);
+  const [modalState, setModalState] = useState<'prefixes' | 'new_customer' | 'edit_customer' | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -156,6 +163,26 @@ const SalesLayout = () => {
               </div>
             </div>
           </div>
+        );
+      }
+
+      if (child.action) {
+        return (
+          <button
+            key={key}
+            onClick={() => {
+              setHoveredMenu(null);
+              if (child.action === 'open_setup_prefixes') setModalState('prefixes');
+              if (child.action === 'open_new_customer') setModalState('new_customer');
+              if (child.action === 'open_edit_customer') setModalState('edit_customer');
+            }}
+            className={`w-full text-left flex items-center gap-2 py-2.5 text-sm transition-all duration-150 whitespace-nowrap pr-8 ${
+              level > 0 ? 'px-7' : 'px-4'
+            } text-gray-600 hover:bg-gray-50 hover:text-gray-900`}
+          >
+            <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-accent-400' : 'bg-gray-300'}`} />
+            {child.label}
+          </button>
         );
       }
 
@@ -217,7 +244,7 @@ const SalesLayout = () => {
   }, []);
 
   return (
-    <div className="space-y-6 relative">
+    <div className="space-y-6 relative max-w-[1680px] mx-auto w-full">
       {/* Sales Top Navigation Bar */}
       <nav className="relative z-[100] bg-white rounded-2xl shadow-sm border border-gray-100 mx-8 mt-6 mb-4">
         <div className="flex items-center">
@@ -308,6 +335,31 @@ const SalesLayout = () => {
       <div className="relative z-0 min-w-0">
         <Outlet />
       </div>
+
+      {/* --- Popups / Modals --- */}
+      {modalState === 'prefixes' && createPortal(
+        <ModalFrame
+          title="Setup คำนำหน้าชื่อ"
+          subtitle="จัดการข้อมูลคำนำหน้าชื่อลูกค้า"
+          maxWidth="7xl"
+          onClose={() => setModalState(null)}
+        >
+          <NamePrefixSetup />
+        </ModalFrame>,
+        document.body
+      )}
+
+      {(modalState === 'new_customer' || modalState === 'edit_customer') && createPortal(
+        <ModalFrame
+          title={modalState === 'new_customer' ? "บันทึกโปรไฟล์ลูกค้าใหม่" : "แก้ไขประวัติลูกค้า"}
+          subtitle="กรอกข้อมูลลูกค้า เมื่อบันทึกเสร็จแล้ว กดปิดเพื่อกลับหน้าเดิม"
+          maxWidth="7xl"
+          onClose={() => setModalState(null)}
+        >
+          <CustomerProfilePage />
+        </ModalFrame>,
+        document.body
+      )}
     </div>
   );
 };
