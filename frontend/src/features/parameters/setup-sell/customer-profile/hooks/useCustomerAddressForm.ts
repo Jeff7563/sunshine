@@ -3,6 +3,7 @@ import { Alert } from '../../../../../utils/sweetalert';
 import { requiredPhoneNumber } from '../../../../../utils/validation';
 import type { CustomerAddress, CustomerAddressOrderItem, CustomerAddressOrderKey, ThaiTambon } from '../types';
 import { thGeographyAPI } from '@/regionAPI/th';
+import type { ThTambon } from '@/regionAPI/th/types';
 
 const ADDRESS_ORDER_ITEMS: Array<Pick<CustomerAddressOrderItem, 'key' | 'label'>> = [
     { key: 'mailing', label: 'ที่อยู่ตามบัตร' },
@@ -29,6 +30,118 @@ const createEmptyAddress = (): CustomerAddress => ({
     lat: null,
     lng: null,
 });
+
+const normalizeZipCode = (value: unknown): string => {
+    const text = String(value ?? '').trim();
+    return /^\d{5}$/.test(text) ? text : '';
+};
+
+const debugAddress = (...args: unknown[]) => {
+    if ((import.meta as any).env?.DEV) {
+        console.log('[CustomerAddressForm]', ...args);
+    }
+};
+
+const pickString = (value: unknown): string => String(value ?? '').trim();
+
+const normalizeAreaName = (value: unknown): string => {
+    return String(value ?? '')
+        .trim()
+        .toLowerCase()
+        .replace(/\s+/g, '')
+        .replace(/^(จังหวัด|จ\.|อำเภอ|อ\.|ตำบล|ต\.|เขต|แขวง)/, '');
+};
+
+const createAreaKey = (tambonName: unknown, amphurName: unknown, provinceName: unknown): string => {
+    return [
+        normalizeAreaName(tambonName),
+        normalizeAreaName(amphurName),
+        normalizeAreaName(provinceName),
+    ].join('|');
+};
+
+const toInternalTambon = (row: ThTambon | Record<string, unknown>): ThaiTambon => {
+    const anyRow = row as Record<string, unknown>;
+
+    return {
+        tambonCode: pickString(anyRow.tambon_code ?? anyRow.tambonCode),
+        tambonName: pickString(anyRow.tambon_name ?? anyRow.tambonName),
+        amphurCode: pickString(anyRow.amphur_code ?? anyRow.amphurCode),
+        amphurName: pickString(anyRow.amphur_name ?? anyRow.amphurName),
+        provinceCode: pickString(anyRow.province_code ?? anyRow.provinceCode),
+        provinceName: pickString(anyRow.province_name ?? anyRow.provinceName),
+        zipCode: normalizeZipCode(anyRow.zip_code ?? anyRow.zipCode),
+    };
+};
+
+const enrichZipCodesFromDistrictData = async (rows: ThaiTambon[]): Promise<ThaiTambon[]> => {
+    const missingZipCount = rows.filter((row) => !row.zipCode).length;
+    if (missingZipCount === 0) return rows;
+
+    try {
+        const [districts, amphures, provinces] = await Promise.all([
+            thGeographyAPI.listDistricts(),
+            thGeographyAPI.listAmphures(),
+            thGeographyAPI.listProvinces(),
+        ]);
+
+        const amphureById = new Map<number, { name_th: string; province_id: number }>();
+        for (const amphure of amphures) {
+            amphureById.set(amphure.id, {
+                name_th: amphure.name_th,
+                province_id: amphure.province_id,
+            });
+        }
+
+        const provinceById = new Map<number, string>();
+        for (const province of provinces) {
+            provinceById.set(province.id, province.name_th);
+        }
+
+        const zipByAreaKey = new Map<string, string>();
+        for (const district of districts) {
+            const zip = normalizeZipCode(district.zip_code);
+            if (!zip) continue;
+
+            const amphure = amphureById.get(district.amphure_id);
+            if (!amphure) continue;
+
+            const provinceName = provinceById.get(amphure.province_id);
+            if (!provinceName) continue;
+
+            const areaKey = createAreaKey(district.name_th, amphure.name_th, provinceName);
+            if (!areaKey || areaKey === '||') continue;
+
+            const existing = zipByAreaKey.get(areaKey);
+            if (!existing) {
+                zipByAreaKey.set(areaKey, zip);
+            }
+        }
+
+        const enrichedRows = rows.map((row) => {
+            if (row.zipCode) return row;
+            const areaKey = createAreaKey(row.tambonName, row.amphurName, row.provinceName);
+            const fallbackZip = zipByAreaKey.get(areaKey) ?? '';
+            return {
+                ...row,
+                zipCode: fallbackZip,
+            };
+        });
+
+        debugAddress('enrichZipCodesFromDistrictData result', {
+            beforeMissingZipCount: missingZipCount,
+            afterMissingZipCount: enrichedRows.filter((row) => !row.zipCode).length,
+            districtsCount: districts.length,
+            amphuresCount: amphures.length,
+            provincesCount: provinces.length,
+        });
+
+        return enrichedRows;
+    } catch (err) {
+        debugAddress('enrichZipCodesFromDistrictData error', err);
+        return rows;
+    }
+};
 
 const findLongestMatch = (text: string, values: string[]): string => {
     const matches = values.filter((value) => value && text.includes(value));
@@ -81,8 +194,32 @@ const parseThaiIdCardAddress = (rawAddress: string, dataset: ThaiTambon[]) => {
 };
 
 const pickZipCode = (rows: ThaiTambon[]): string => {
-    const zipCodes = Array.from(new Set(rows.map((item) => item.zipCode).filter(Boolean)));
+    const zipCodes = Array.from(new Set(rows.map((item) => normalizeZipCode(item.zipCode)).filter(Boolean)));
     return zipCodes.length === 1 ? (zipCodes[0] ?? '') : '';
+};
+
+const resolveTambonRecord = (dataset: ThaiTambon[], item: Record<string, unknown>): ThaiTambon | null => {
+    const tambonCode = String(item.tambonCode ?? '').trim();
+    const tambonName = String(item.tambonName ?? '').trim();
+    const amphurCode = String(item.amphurCode ?? '').trim();
+    const provinceCode = String(item.provinceCode ?? '').trim();
+
+    if (tambonCode) {
+        const byCode = dataset.find((row) => row.tambonCode === tambonCode);
+        if (byCode) return byCode;
+    }
+
+    if (tambonName) {
+        const byName = dataset.find((row) => {
+            if (row.tambonName !== tambonName) return false;
+            if (amphurCode && row.amphurCode !== amphurCode) return false;
+            if (provinceCode && row.provinceCode !== provinceCode) return false;
+            return true;
+        });
+        if (byName) return byName;
+    }
+
+    return null;
 };
 
 export const useCustomerAddressForm = () => {
@@ -92,20 +229,32 @@ export const useCustomerAddressForm = () => {
             let alive = true;
             thGeographyAPI
                 .listTambons()
-                .then((rows) => {
+                .then(async (rows) => {
                     if (!alive) return;
-                    setThaiAddressData(rows.map((row) => ({
-                        tambonCode: row.tambon_code,
-                        tambonName: row.tambon_name,
-                        amphurCode: row.amphur_code,
-                        amphurName: row.amphur_name,
-                        provinceCode: row.province_code,
-                        provinceName: row.province_name,
-                        zipCode: row.zip_code,
-                    })));
+                    debugAddress('listTambons raw rows', {
+                        count: rows.length,
+                        firstRow: rows[0] ?? null,
+                    });
+
+                    const mappedRows = rows
+                        .map((row) => toInternalTambon(row as unknown as Record<string, unknown>))
+                        .filter((row) => Boolean(row.tambonName && row.amphurName && row.provinceName));
+
+                    const missingZipCount = mappedRows.filter((row) => !row.zipCode).length;
+                    debugAddress('listTambons mapped rows', {
+                        count: mappedRows.length,
+                        missingZipCount,
+                        firstMapped: mappedRows[0] ?? null,
+                    });
+
+                    const finalRows = await enrichZipCodesFromDistrictData(mappedRows);
+                    if (!alive) return;
+
+                    setThaiAddressData(finalRows);
                 })
-                .catch(() => {
+                .catch((err) => {
                     if (!alive) return;
+                    debugAddress('listTambons error', err);
                     setThaiAddressData([]);
                 });
 
@@ -311,43 +460,80 @@ export const useCustomerAddressForm = () => {
     }, [addresses, idx, resetDraft, selectedId]);
 
     const handleTambonSelect = useCallback((item: Record<string, unknown>) => {
-        const tambon = item as ThaiTambon;
-        setDraftAddress((prev) => ({
-            ...prev,
-            tambonCode: tambon.tambonCode,
-            tambonName: tambon.tambonName,
-            amphurCode: tambon.amphurCode,
-            amphurName: tambon.amphurName,
-            provinceCode: tambon.provinceCode,
-            provinceName: tambon.provinceName,
-            zipCode: tambon.zipCode || prev.zipCode,
-        }));
-    }, []);
+        const selectedTambon = resolveTambonRecord(thaiAddressData, item);
+        const tambon = selectedTambon ?? toInternalTambon(item);
+        setDraftAddress((prev) => {
+            const inferredTambonZipCode = pickZipCode(
+                thaiAddressData.filter((record) => {
+                    if (tambon.tambonCode) return record.tambonCode === tambon.tambonCode;
+                    if (tambon.tambonName && record.tambonName !== tambon.tambonName) return false;
+                    if (tambon.amphurCode && record.amphurCode !== tambon.amphurCode) return false;
+                    if (tambon.provinceCode && record.provinceCode !== tambon.provinceCode) return false;
+                    return true;
+                }),
+            );
+            const nextZipCode = normalizeZipCode(tambon.zipCode) || inferredTambonZipCode || normalizeZipCode(prev.zipCode);
+
+            debugAddress('handleTambonSelect zip decision', {
+                input: item,
+                selectedTambon,
+                normalizedTambon: tambon,
+                inferredTambonZipCode,
+                prevZip: prev.zipCode,
+                nextZipCode,
+            });
+
+            return {
+                ...prev,
+                tambonCode: tambon.tambonCode,
+                tambonName: tambon.tambonName,
+                amphurCode: tambon.amphurCode,
+                amphurName: tambon.amphurName,
+                provinceCode: tambon.provinceCode,
+                provinceName: tambon.provinceName,
+                zipCode: nextZipCode,
+            };
+        });
+    }, [thaiAddressData]);
 
     const handleAmphurSelect = useCallback((item: Record<string, unknown>) => {
-        const amphur = item as ThaiTambon;
+        const amphur = toInternalTambon(item);
         const tambonBelongs = draftAddress.tambonCode
             ? thaiAddressData.some((record) => record.tambonCode === draftAddress.tambonCode && record.amphurCode === amphur.amphurCode)
             : false;
         const amphurRows = thaiAddressData.filter((record) => record.amphurCode === amphur.amphurCode);
         const inferredZipCode = pickZipCode(amphurRows);
         const selectedTambonZipCode = tambonBelongs
-            ? (thaiAddressData.find((record) => record.tambonCode === draftAddress.tambonCode && record.amphurCode === amphur.amphurCode)?.zipCode ?? '')
+            ? normalizeZipCode(thaiAddressData.find((record) => record.tambonCode === draftAddress.tambonCode && record.amphurCode === amphur.amphurCode)?.zipCode ?? '')
             : '';
-        setDraftAddress((prev) => ({
-            ...prev,
-            tambonCode: tambonBelongs ? prev.tambonCode : '',
-            tambonName: tambonBelongs ? prev.tambonName : '',
-            amphurCode: amphur.amphurCode,
-            amphurName: amphur.amphurName,
-            provinceCode: amphur.provinceCode,
-            provinceName: amphur.provinceName,
-            zipCode: selectedTambonZipCode || inferredZipCode || prev.zipCode,
-        }));
+        setDraftAddress((prev) => {
+            const nextZipCode = selectedTambonZipCode || inferredZipCode || normalizeZipCode(prev.zipCode);
+
+            debugAddress('handleAmphurSelect zip decision', {
+                input: item,
+                normalizedAmphur: amphur,
+                tambonBelongs,
+                selectedTambonZipCode,
+                inferredZipCode,
+                prevZip: prev.zipCode,
+                nextZipCode,
+            });
+
+            return {
+                ...prev,
+                tambonCode: tambonBelongs ? prev.tambonCode : '',
+                tambonName: tambonBelongs ? prev.tambonName : '',
+                amphurCode: amphur.amphurCode,
+                amphurName: amphur.amphurName,
+                provinceCode: amphur.provinceCode,
+                provinceName: amphur.provinceName,
+                zipCode: nextZipCode,
+            };
+        });
     }, [draftAddress.tambonCode, thaiAddressData]);
 
     const handleProvinceSelect = useCallback((item: Record<string, unknown>) => {
-        const province = item as ThaiTambon;
+        const province = toInternalTambon(item);
         const amphurBelongs = draftAddress.amphurCode
             ? thaiAddressData.some((record) => record.amphurCode === draftAddress.amphurCode && record.provinceCode === province.provinceCode)
             : false;
@@ -357,18 +543,33 @@ export const useCustomerAddressForm = () => {
         const provinceRows = thaiAddressData.filter((record) => record.provinceCode === province.provinceCode);
         const inferredZipCode = pickZipCode(provinceRows);
         const selectedTambonZipCode = tambonBelongs
-            ? (thaiAddressData.find((record) => record.tambonCode === draftAddress.tambonCode && record.amphurCode === draftAddress.amphurCode)?.zipCode ?? '')
+            ? normalizeZipCode(thaiAddressData.find((record) => record.tambonCode === draftAddress.tambonCode && record.amphurCode === draftAddress.amphurCode)?.zipCode ?? '')
             : '';
-        setDraftAddress((prev) => ({
-            ...prev,
-            tambonCode: tambonBelongs ? prev.tambonCode : '',
-            tambonName: tambonBelongs ? prev.tambonName : '',
-            amphurCode: amphurBelongs ? prev.amphurCode : '',
-            amphurName: amphurBelongs ? prev.amphurName : '',
-            provinceCode: province.provinceCode,
-            provinceName: province.provinceName,
-            zipCode: selectedTambonZipCode || inferredZipCode || prev.zipCode,
-        }));
+        setDraftAddress((prev) => {
+            const nextZipCode = selectedTambonZipCode || inferredZipCode || normalizeZipCode(prev.zipCode);
+
+            debugAddress('handleProvinceSelect zip decision', {
+                input: item,
+                normalizedProvince: province,
+                amphurBelongs,
+                tambonBelongs,
+                selectedTambonZipCode,
+                inferredZipCode,
+                prevZip: prev.zipCode,
+                nextZipCode,
+            });
+
+            return {
+                ...prev,
+                tambonCode: tambonBelongs ? prev.tambonCode : '',
+                tambonName: tambonBelongs ? prev.tambonName : '',
+                amphurCode: amphurBelongs ? prev.amphurCode : '',
+                amphurName: amphurBelongs ? prev.amphurName : '',
+                provinceCode: province.provinceCode,
+                provinceName: province.provinceName,
+                zipCode: nextZipCode,
+            };
+        });
     }, [draftAddress.amphurCode, draftAddress.tambonCode, thaiAddressData]);
 
     const handleMapPin = useCallback((lat: number, lng: number) => {
@@ -409,9 +610,21 @@ export const useCustomerAddressForm = () => {
             amphurName: parsed.amphurName || existing?.amphurName || '',
             provinceCode: matchedRecord?.provinceCode ?? existing?.provinceCode ?? '',
             provinceName: parsed.provinceName || existing?.provinceName || '',
-            zipCode: parsed.zipCode || matchedRecord?.zipCode || existing?.zipCode || '',
+            zipCode:
+                normalizeZipCode(parsed.zipCode)
+                || normalizeZipCode(matchedRecord?.zipCode)
+                || normalizeZipCode(existing?.zipCode)
+                || '',
             remarks: existing?.remarks || '',
         };
+
+        debugAddress('applyThaiIdCardAddress zip decision', {
+            rawAddress,
+            parsed,
+            matchedRecord,
+            existingZip: existing?.zipCode ?? '',
+            finalZip: nextAddress.zipCode,
+        });
 
         setAddresses((prev) => existing
             ? prev.map((address) => (address.id === existing.id ? nextAddress : address))
