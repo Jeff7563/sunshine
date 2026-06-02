@@ -11,6 +11,18 @@ const PADDING_PER_CELL = 12; // 6px padding on each side
 const AVG_CHAR_WIDTH = 7; // Average character width in pixels at default font size
 
 /**
+ * Calculate the maximum allowed table width based on page settings
+ * Ensures the table doesn't clip outside the printable canvas
+ */
+export const calculateMaxTableWidth = (
+  tableX: number,
+  pageWidth: number,
+  margin = 24 // Default margin from page edge
+): number => {
+  return Math.max(MIN_COLUMN_WIDTH, pageWidth - tableX - margin);
+};
+
+/**
  * Estimate text width based on character count and font properties
  */
 const estimateTextWidth = (text: string, fontSize = 12, fontFamily = 'Tahoma'): number => {
@@ -108,13 +120,31 @@ export const calculateAutoFitRowHeights = (
  * Apply AutoFit to Contents to a table element
  */
 export const applyAutoFitToContents = (
-  element: ReportTableElement
+  element: ReportTableElement,
+  pageWidth = 794 // Default A4 width
 ): Partial<ReportTableElement> => {
   const columnWidths = calculateAutoFitColumnWidths(element);
   const rowHeights = calculateAutoFitRowHeights(element, columnWidths);
 
-  const totalWidth = columnWidths.reduce((sum, width) => sum + width, 0);
+  let totalWidth = columnWidths.reduce((sum, width) => sum + width, 0);
   const totalHeight = rowHeights.reduce((sum, height) => sum + height, 0);
+
+  // Apply max-width constraint based on page margins
+  const maxWidth = calculateMaxTableWidth(element.x, pageWidth);
+  if (totalWidth > maxWidth) {
+    const scale = maxWidth / totalWidth;
+    // Scale down column widths proportionally
+    const scaledWidths = columnWidths.map((width) => Math.max(MIN_COLUMN_WIDTH, Math.round(width * scale)));
+    totalWidth = scaledWidths.reduce((sum, width) => sum + width, 0);
+
+    return {
+      columnWidths: scaledWidths,
+      rowHeights,
+      width: totalWidth,
+      height: totalHeight,
+      autoFitMode: 'contents',
+    };
+  }
 
   return {
     columnWidths,

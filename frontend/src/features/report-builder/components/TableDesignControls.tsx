@@ -150,7 +150,7 @@ const TableDesignControls = ({
     const gridButtonActive: CSSProperties = {
       ...gridButtonStyle,
       background: '#2196f3',
-      borderColor: '#1976d2',
+      border: '1px solid #1976d2',
       color: '#ffffff',
     };
 

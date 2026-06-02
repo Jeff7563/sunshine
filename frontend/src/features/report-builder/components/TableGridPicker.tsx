@@ -22,7 +22,9 @@ const menuItemStyle: CSSProperties = {
 const gridCellStyle: CSSProperties = {
   width: 20,
   height: 18,
-  border: '1px solid #bdc3c7',
+  borderStyle: 'solid',
+  borderWidth: 1,
+  borderColor: '#bdc3c7',
   background: '#ffffff',
   cursor: 'pointer',
   padding: 0,

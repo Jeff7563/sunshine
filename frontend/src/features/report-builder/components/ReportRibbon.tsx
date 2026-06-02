@@ -182,6 +182,14 @@ const ReportRibbon = ({
     }
   }, [activeMenuTab, selectedElement]);
 
+  useEffect(() => {
+    if (!showImageLibrary) {
+      return;
+    }
+
+    void reloadImageLibrary();
+  }, [showImageLibrary, reloadImageLibrary]);
+
   const renderRibbonActionRow = (actions: RibbonAction[]) => (
     <div style={ribbonGroupStyle}>
       <div style={ribbonIconGridStyle}>

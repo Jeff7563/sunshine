@@ -12,7 +12,7 @@ const inputStyle: CSSProperties = {
 
 const inputStyleFocus: CSSProperties = {
   ...inputStyle,
-  borderColor: '#2f80ed',
+  border: '1px solid #2f80ed',
   boxShadow: '0 0 0 2px rgba(47, 128, 237, 0.1)',
 };
 

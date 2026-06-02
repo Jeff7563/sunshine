@@ -6,8 +6,18 @@ import type { ReportDocumentSchema, ReportElement } from '../types/schema';
 import { applyAutoFitToContents } from '../utils/tableAutoFit';
 import { clamp, snapPosition } from '../utils/canvasSnap';
 import { getTrackOffsets, normalizeTableCellData, normalizeTableLayout, sortTableDataByColumn } from '../utils/tableUtils';
+import { unmergeWouldLoseData, getTableValidationMessage } from '../utils/tableValidation';
 import CanvasElement from './CanvasElement';
 import TablePreviewOverlay from './TablePreviewOverlay';
+
+/**
+ * Show a warning toast message
+ */
+const showWarningToast = (message: string) => {
+  window.dispatchEvent(new CustomEvent('report-builder-show-toast', {
+    detail: { message, type: 'warning', duration: 3500 },
+  }));
+};
 
 interface ReportBuilderCanvasProps {
   tablePreview: { rows: number; columns: number } | null;
@@ -244,11 +254,13 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
 
   const mergeSelectedCells = () => {
     if (!tableSelection) {
+      showWarningToast('Please select table cells before merging.');
       return;
     }
 
     const target = elements.find((element) => element.id === tableSelection.elementId);
     if (!target || target.type !== 'table') {
+      showWarningToast('Please select a table before merging cells.');
       return;
     }
 
@@ -260,6 +272,7 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
     const colSpan = endCol - startCol + 1;
 
     if (rowSpan === 1 && colSpan === 1) {
+      showWarningToast('Select at least 2 cells to merge.');
       return;
     }
 
@@ -294,11 +307,13 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
 
   const unmergeSelectedCell = () => {
     if (!tableSelection) {
+      showWarningToast('Please select a merged table cell before unmerging.');
       return;
     }
 
     const target = elements.find((element) => element.id === tableSelection.elementId);
     if (!target || target.type !== 'table' || !target.mergedCells?.length) {
+      showWarningToast('No merged cells found in the current table.');
       return;
     }
 
@@ -312,7 +327,18 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
     ));
 
     if (!covering) {
+      showWarningToast('The selected cell is not part of a merged range.');
       return;
+    }
+
+    // VALIDATION: Check if unmerging would lose data
+    const wouldLoseData = unmergeWouldLoseData(target, covering.row, covering.col);
+    if (wouldLoseData) {
+      const message = getTableValidationMessage('unmerge', true);
+      if (message) {
+        showWarningToast(message);
+      }
+      return; // Block the operation
     }
 
     updateElement(target.id, {
@@ -362,11 +388,13 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
     verticalAlign?: 'top' | 'middle' | 'bottom';
   }) => {
     if (!tableSelection) {
+      showWarningToast('Please select table cells before applying style changes.');
       return;
     }
 
     const target = elements.find((element) => element.id === tableSelection.elementId);
     if (!target || target.type !== 'table') {
+      showWarningToast('Please select a table before applying style changes.');
       return;
     }
 
@@ -534,24 +562,28 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
     // AutoFit to Contents handler
     const onAutoFitRequest = () => {
       if (!selectedElementId) {
+        showWarningToast('Please select a table before using AutoFit.');
         return;
       }
       const target = elements.find((element) => element.id === selectedElementId);
       if (!target || target.type !== 'table') {
+        showWarningToast('AutoFit can only be used with table elements.');
         return;
       }
-      const autoFitPatch = applyAutoFitToContents(target);
+      const autoFitPatch = applyAutoFitToContents(target, settings.width);
       updateElement(target.id, autoFitPatch);
     };
 
     // Sort table by column handler
     const onSortRequest = (event: Event) => {
       if (!tableSelection) {
+        showWarningToast('Please select table cells before sorting.');
         return;
       }
       const detail = (event as CustomEvent<{ direction: 'asc' | 'desc'; keepHeader: boolean }>).detail;
       const target = elements.find((element) => element.id === tableSelection.elementId);
       if (!target || target.type !== 'table') {
+        showWarningToast('Please select a table before sorting.');
         return;
       }
       // Use the middle column of the selection for sorting
@@ -592,6 +624,24 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
       }
     };
 
+    // Handle select all table cells
+    const onSelectAllCells = (event: Event) => {
+      const detail = (event as CustomEvent<{ elementId: string }>).detail;
+      const target = elements.find((element) => element.id === detail.elementId);
+      if (!target || target.type !== 'table') {
+        return;
+      }
+
+      setSelectedElementId(target.id);
+      setTableSelection({
+        elementId: target.id,
+        startRow: 0,
+        startCol: 0,
+        endRow: target.rows - 1,
+        endCol: target.columns - 1,
+      });
+    };
+
     window.addEventListener('report-builder-merge-table-selection', onMergeRequest);
     window.addEventListener('report-builder-unmerge-table-selection', onUnmergeRequest);
     window.addEventListener('report-builder-set-table-cell-fill', onSetFillRequest);
@@ -603,6 +653,7 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
     window.addEventListener('report-builder-autofit-table-contents', onAutoFitRequest);
     window.addEventListener('report-builder-sort-table-column', onSortRequest);
     window.addEventListener('report-builder-cell-value-update', onCellValueUpdate);
+    window.addEventListener('report-builder-select-all-table-cells', onSelectAllCells);
 
     return () => {
       window.removeEventListener('report-builder-merge-table-selection', onMergeRequest);
@@ -616,6 +667,7 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
       window.removeEventListener('report-builder-autofit-table-contents', onAutoFitRequest);
       window.removeEventListener('report-builder-sort-table-column', onSortRequest);
       window.removeEventListener('report-builder-cell-value-update', onCellValueUpdate);
+      window.removeEventListener('report-builder-select-all-table-cells', onSelectAllCells);
       window.removeEventListener('report-builder-set-table-cell-text-align', onSetTextAlignRequest);
       window.removeEventListener('report-builder-set-table-cell-vertical-align', onSetVerticalAlignRequest);
       window.removeEventListener('report-builder-autofit-table-contents', onAutoFitRequest);

@@ -76,7 +76,7 @@ const BorderPresetToolbar = ({ selectedPreset, onSelect }: BorderPresetToolbarPr
             type="button"
             style={{
               ...iconButtonStyle,
-              borderColor: active ? '#2f80ed' : '#cfd7e3',
+              border: active ? '1px solid #2f80ed' : '1px solid #cfd7e3',
               boxShadow: active ? '0 0 0 1px #2f80ed inset' : 'none',
             }}
             title={item.title}

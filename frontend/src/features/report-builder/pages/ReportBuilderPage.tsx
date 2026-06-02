@@ -2,6 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import LeftNavigationSidebar from '../components/LeftNavigationSidebar';
 import ReportRibbon from '../components/ReportRibbon';
 import ReportWorkspacePanel from '../components/ReportWorkspacePanel';
+import ToastNotification from '../components/ToastNotification';
 import { useAuth } from '@/features/auth';
 import { useAutoTimeTick } from '../hooks/useAutoTimeTick';
 import { useDocImageLibrary } from '../hooks/useDocImageLibrary';
@@ -211,6 +212,9 @@ const ReportBuilderPage = () => {
 
   return (
     <div style={{ minHeight: '100vh', background: '#edf2f8', padding: 10, fontFamily: 'Segoe UI, Tahoma, sans-serif' }}>
+      {/* Toast Notification System */}
+      <ToastNotification position="top-center" />
+
       {/* <div style={{ marginBottom: 10, ...panelStyle, display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
         <strong style={{ fontSize: 14, color: '#1f2a37' }}>ERP Report Builder</strong>
         <div style={{ fontSize: 12, color: '#445268' }}>{pages.length} pages | {layers.length} layers</div>
