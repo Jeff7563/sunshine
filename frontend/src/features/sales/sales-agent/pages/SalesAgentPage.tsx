@@ -52,7 +52,7 @@ const SalesAgentPage = () => {
   };
 
   return (
-    <>
+    <div className="relative min-h-0">
       {isFormOpen ? (
         <SalesAgentForm
           formData={formData}
@@ -70,27 +70,23 @@ const SalesAgentPage = () => {
           activeBranches={activeBranches}
         />
       ) : (
-        <div className="relative min-h-0 bg-gray-50/30 rounded-3xl p-6">
-          <div className="mt-6">
-            <SalesAgentDashboard
-              filteredItems={filteredItems}
-              paginatedItems={paginatedItems}
-              searchTerm={searchTerm}
-              setSearchTerm={setSearchTerm}
-              currentPage={currentPage}
-              pageSize={pageSize}
-              totalItems={totalItems}
-              setCurrentPage={setCurrentPage}
-              setPageSize={setPageSize}
-              onNew={() => { openNew(); setIsFormOpen(true); setActiveTab('customer'); }}
-              onEdit={(id) => { openEdit(id); setIsFormOpen(true); setActiveTab('customer'); }}
-              onComplete={handleComplete}
-              onDelete={handleDelete}
-            />
-          </div>
-        </div>
+        <SalesAgentDashboard
+          filteredItems={filteredItems}
+          paginatedItems={paginatedItems}
+          searchTerm={searchTerm}
+          setSearchTerm={setSearchTerm}
+          currentPage={currentPage}
+          pageSize={pageSize}
+          totalItems={totalItems}
+          setCurrentPage={setCurrentPage}
+          setPageSize={setPageSize}
+          onNew={() => { openNew(); setIsFormOpen(true); setActiveTab('customer'); }}
+          onEdit={(id) => { openEdit(id); setIsFormOpen(true); setActiveTab('customer'); }}
+          onComplete={handleComplete}
+          onDelete={handleDelete}
+        />
       )}
-    </>
+    </div>
   );
 };
 

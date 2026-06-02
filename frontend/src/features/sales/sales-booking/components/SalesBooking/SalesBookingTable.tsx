@@ -84,13 +84,22 @@ export const SalesBookingTable = ({
             <DashboardMainTable
               title="รายการใบจอง (Booking Documents)"
               icon={TbReceipt}
-              headerActions={
-                <>
-
-                  <div className="w-[1px] h-8 bg-gray-800 mx-1" />
-                  <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลขที่จอง, ชื่อลูกค้า..." />
-                </>
-              }
+              onAsk={() => {
+                // TODO: Implement inquiry
+                console.log('สอบถาม');
+              }}
+              dateFilter={{
+                value: { mode: 'all' },
+                onChange: () => {
+                  // TODO: Implement date filter
+                },
+                label: 'กรองวันที่จอง'
+              }}
+              searchConfig={{
+                value: searchTerm,
+                onChange: setSearchTerm,
+                placeholder: "ค้นหาเลขที่จอง, ชื่อลูกค้า..."
+              }}
               data={paginatedItems}
               onRowClick={(item) => openEdit(item.id)}
               columns={[

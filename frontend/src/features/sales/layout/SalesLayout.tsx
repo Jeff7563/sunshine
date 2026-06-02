@@ -244,7 +244,7 @@ const SalesLayout = () => {
   }, []);
 
   return (
-    <div className="space-y-6 relative max-w-[1680px] mx-auto w-full">
+    <div className="space-y-6 relative">
       {/* Sales Top Navigation Bar */}
       <nav className="relative z-[100] bg-white rounded-2xl shadow-sm border border-gray-100 mx-8 mt-6 mb-4">
         <div className="flex items-center">
@@ -341,7 +341,7 @@ const SalesLayout = () => {
         <ModalFrame
           title="Setup คำนำหน้าชื่อ"
           subtitle="จัดการข้อมูลคำนำหน้าชื่อลูกค้า"
-          maxWidth="7xl"
+          maxWidth="8xl"
           onClose={() => setModalState(null)}
         >
           <NamePrefixSetup />
@@ -353,7 +353,7 @@ const SalesLayout = () => {
         <ModalFrame
           title={modalState === 'new_customer' ? "บันทึกโปรไฟล์ลูกค้าใหม่" : "แก้ไขประวัติลูกค้า"}
           subtitle="กรอกข้อมูลลูกค้า เมื่อบันทึกเสร็จแล้ว กดปิดเพื่อกลับหน้าเดิม"
-          maxWidth="7xl"
+          maxWidth="8xl"
           onClose={() => setModalState(null)}
         >
           <CustomerProfilePage />

@@ -106,6 +106,7 @@ import { SalesFinancePage } from '@/features/sales/sales-finance';
 import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage } from '@/features/sales/sales-installment';
 import { SalesAgentPage } from '@/features/sales/sales-agent';
 import MonthlyIncomeRecordPage from '@/features/sales/sales-incomecontract/pages/MonthlyIncomeRecordPage';
+import MonthlyIncomeDashboard from '@/features/sales/sales-incomecontract/components/IncomeContract/MonthlyIncomeDashboard';
 import CustomerPage from '@/features/sales/customer/pages/Customerpage';
 import { SalesReport } from '@/features/sales/sales-report/pages/SalesReportPage';
 
@@ -378,7 +379,7 @@ const AppRoutes = () => {
           <Route path="installment/credit-approval" element={<SalesInstallmentCreditApprovalPage />} />
           <Route path="installment/contract" element={<SalesInstallmentContractPage />} />
           <Route path="edit-installment" element={<SalesEditInstallmentPage />} />
-          {/* <Route path="mrr" element={<MonthlyIncomeDashboard />} /> */}
+          <Route path="mrr" element={<MonthlyIncomeDashboard />} />
           <Route path="mrr/form" element={<MonthlyIncomeRecordPage />} />
           <Route path="agents" element={<SalesAgentPage />} />
           <Route path="customers/new" element={<CustomerPage />} />

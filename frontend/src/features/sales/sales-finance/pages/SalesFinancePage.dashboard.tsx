@@ -109,12 +109,17 @@ export const SalesFinanceDashboard = ({
             <DashboardMainTable
                 title="รายการขายไฟแนนซ์ (Finance Documents)"
                 icon={TbReceipt2}
-                headerActions={
-                    <>
-                        <div className="w-[1px] h-8 bg-gray-800 mx-1" />
-                        <SearchBar value={searchTerm} onChange={onSearchChange} placeholder="ค้นหาเลขที่เอกสาร, ชื่อลูกค้า..." />
-                    </>
-                }
+                onAsk={() => console.log('สอบถาม')}
+                dateFilter={{
+                    value: { mode: 'all' },
+                    onChange: () => {},
+                    label: 'กรองวันที่ทำสัญญา'
+                }}
+                searchConfig={{
+                    value: searchTerm,
+                    onChange: onSearchChange,
+                    placeholder: "ค้นหาเลขที่เอกสาร, ชื่อลูกค้า..."
+                }}
                 data={paginatedItems}
                 onRowClick={(item) => onEdit(item.id)}
                 columns={[

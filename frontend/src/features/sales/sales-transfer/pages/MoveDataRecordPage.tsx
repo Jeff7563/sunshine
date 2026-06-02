@@ -11,10 +11,15 @@ import { InstallmentTableModal } from '../components/InstallmentTableModal';
 import ActionSpeedDial from '@/components/navigation/ActionSpeedDial';
 import DashboardMainTable, { ColumnDefinition } from '@/components/data-display/DashboardMainTable';
 import Swal from 'sweetalert2';
+import { PageTitle } from '@/components/data-display/Typography';
+import { FeatureCard, SummaryCard } from '@/components/data-display';
+import { MdOutlinePostAdd } from 'react-icons/md';
+import { FaSearch } from 'react-icons/fa';
 
 type SaleType = 'installment' | 'cash_credit' | 'wholesale_finance' | 'wholesale_agent';
 
 const MoveDataRecordPage: React.FC = () => {
+  const [viewMode, setViewMode] = useState<'dashboard' | 'form'>('dashboard');
   const [saleType, setSaleType] = useState<SaleType>('installment');
   const [contractNo, setContractNo] = useState('');
   const [branch, setBranch] = useState('');
@@ -87,22 +92,94 @@ const MoveDataRecordPage: React.FC = () => {
     });
   };
 
-  return (
-    <div className="min-h-screen bg-gray-50 pb-20">
-      <StickyFormHeader 
-        title="บันทึกย้ายข้อมูล" 
-        subtitle="ย้ายข้อมูลออกจากระบบงาน (เฉพาะสัญญาที่ชำระหมดแล้วเท่านั้น)"
-        onNew={handleNew}
-        onInquiry={handleInquiry}
-        onSave={handleSave}
-        saveLabel="บันทึก"
-        onVoid={() => console.log('ยกเลิก')}
-        voidLabel="ยกเลิก"
-        onBack={() => globalThis.window.history.back()}
-      />
+  if (viewMode === 'dashboard') {
+    return (
+      <>
+        <div className="space-y-6 p-8">
+          {/* ─── ส่วนหัว ─── */}
+          <section className="space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm">
+                <TbDoorExit size={22} />
+              </div>
+              <div>
+                <PageTitle>บันทึกย้ายข้อมูล</PageTitle>
+              </div>
+            </div>
+            
+            {/* ─── การกระทำด่วน ─── */}
+            <SectionTitle className="pt-2 px-1">
+              รายการบันทึกด่วน
+            </SectionTitle>
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+              <FeatureCard
+                icon={MdOutlinePostAdd}
+                title="สร้างการย้ายข้อมูล"
+                description="บันทึกย้ายข้อมูลออกจากระบบงาน (เฉพาะสัญญาที่ชำระหมดแล้วเท่านั้น)"
+                onClick={() => {
+                  setContractNo('');
+                  setBranch('');
+                  setSaleType('installment');
+                  setViewMode('form');
+                }}
+                variant="accent"
+              />
+            </div>
+          </section>
 
-      <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
-        <div className="space-y-6">
+          {/* ── Dashboard Stats ── */}
+          <section className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            <SummaryCard label="รายการย้ายข้อมูลทั้งหมด" value={8} unit="รายการ" icon={TbFileInvoice} color="blue" />
+            <SummaryCard label="ขายผ่อน" value={5} unit="รายการ" icon={TbCar} color="emerald" />
+            <SummaryCard label="ขายสด/เชื่อ" value={3} unit="รายการ" icon={TbCar} color="amber" />
+          </section>
+
+          {/* ── Table Section ── */}
+          <DashboardMainTable
+            title="ประวัติการย้ายข้อมูล"
+            icon={TbDoorExit}
+            onAsk={() => console.log('สอบถาม')}
+            dateFilter={{
+              value: { mode: 'all' },
+              onChange: () => {},
+              label: 'กรองวันที่ย้ายข้อมูล'
+            }}
+            searchConfig={{
+              value: '',
+              onChange: () => {},
+              placeholder: 'ค้นหาเลขที่สัญญา...'
+            }}
+            columns={[
+              { header: 'ประเภท', key: 'saleType' },
+              { header: 'เลขที่สัญญา', key: 'contractNo' },
+              { header: 'วันที่ย้าย', key: 'moveDate' },
+              { header: 'ผู้บันทึก', key: 'movedBy' },
+            ]}
+            data={[
+              { id: 1, saleType: 'ขายผ่อน', contractNo: 'CON-002', moveDate: '01/06/2026', movedBy: 'Admin' }
+            ]}
+          />
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
+      <div className="flex flex-col h-full bg-white pb-20 print:pb-0 relative">
+        <StickyFormHeader 
+          title="บันทึกย้ายข้อมูล" 
+          subtitle="ย้ายข้อมูลออกจากระบบงาน (เฉพาะสัญญาที่ชำระหมดแล้วเท่านั้น)"
+          onNew={handleNew}
+          onInquiry={handleInquiry}
+          onSave={handleSave}
+          saveLabel="บันทึก"
+          onVoid={() => console.log('ยกเลิก')}
+          voidLabel="ยกเลิก"
+          onBack={() => setViewMode('dashboard')}
+        />
+
+        <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-6">
           
           {/* Top Section */}
           <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col md:flex-row gap-6 md:items-start">

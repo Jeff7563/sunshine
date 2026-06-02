@@ -9,6 +9,7 @@ export const useIncomeContract = () => {
     const [inquiryOpen, setInquiryOpen] = useState(false);
     const [inquirySearchField, setInquirySearchField] = useState('contractNo');
     const [inquirySearchTerm, setInquirySearchTerm] = useState('');
+    const [printModalOpen, setPrintModalOpen] = useState(false);
 
     const filteredInquiryData = useMemo(() => {
         if (!inquirySearchTerm) return MOCK_CONTRACTS;
@@ -71,5 +72,5 @@ export const useIncomeContract = () => {
     };
 
 
-  return { form, setForm, branchPickerOpen, setBranchPickerOpen, contractPickerOpen, setContractPickerOpen, inquiryOpen, setInquiryOpen, inquirySearchField, setInquirySearchField, inquirySearchTerm, setInquirySearchTerm, filteredInquiryData, handleSelectContract, handleSave, handleReset, handleInquiry, handleChange };
+  return { form, setForm, branchPickerOpen, setBranchPickerOpen, contractPickerOpen, setContractPickerOpen, inquiryOpen, setInquiryOpen, inquirySearchField, setInquirySearchField, inquirySearchTerm, setInquirySearchTerm, printModalOpen, setPrintModalOpen, filteredInquiryData, handleSelectContract, handleSave, handleReset, handleInquiry, handleChange };
 };
