@@ -2,21 +2,8 @@ import { TbCamera, TbUserScan } from "react-icons/tb";
 import SectionHeader from "./SectionHeader";
 import { ThaiIDCard } from "../../../../../components/data-display/ThaiIDCard";
 import type { ThaiReaderServiceStatus } from "@/features/sales/customer/services/thaiIdCardApi";
-import type {
-  CustomerAddress,
-  CustomerAddressOrderItem,
-  CustomerAddressOrderKey,
-} from "../types";
 
 type CustomerProfileSidebarProps = {
-  addresses: CustomerAddress[];
-  addressOrder: CustomerAddressOrderItem[];
-  onAddressOrderChange: (
-    key: CustomerAddressOrderKey,
-    addressId: number | null,
-  ) => void;
-  onOpenAddressCreate: (key?: CustomerAddressOrderKey) => void;
-  // Optional: Pass ID card data from parent if available
   idCardData?: {
     idNumber: string | number | null;
     firstNameEN: string;
@@ -47,8 +34,6 @@ const CustomerProfileSidebar = ({
   showReaderActions = false,
   disabled,
 }: CustomerProfileSidebarProps) => {
-  // State สำหรับเก็บข้อมูลบัตรประจำตัวประชาชน
-  // สามารถดึงมาจาก props, API, หรือ form input ได้
   const userData = {
     idNumber: idCardData?.idNumber ?? "",
     firstNameEN: idCardData?.firstNameEN || "",

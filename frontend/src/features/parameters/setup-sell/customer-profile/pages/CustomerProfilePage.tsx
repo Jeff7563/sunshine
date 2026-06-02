@@ -171,10 +171,6 @@ const CustomerProfilePage = () => {
             />
 
             <CustomerProfileSidebar
-                addresses={addressForm.addresses}
-                addressOrder={addressForm.addressOrder}
-                onAddressOrderChange={addressForm.handleAddressOrderChange}
-                onOpenAddressCreate={addressForm.openCreateModal}
                 idCardData={idCardData}
                 onCheckReaderStatus={handlePersonCheckReaderStatus}
                 onReadThaiIdCard={handleReadThaiIdCard}
@@ -185,7 +181,6 @@ const CustomerProfilePage = () => {
                 disabled={isPersonBusy}
               />
 
-            {/* <div className="grid grid-cols-1 gap-4 xl:grid-cols-[340px_1fr]"> */}
               <div className="space-y-4">
                 <PersonCustomerForm
                   form={personForm}
@@ -203,7 +198,6 @@ const CustomerProfilePage = () => {
                 />
                 <CreditHistoryTable />
               </div>
-            {/* </div> */}
           </div>
         ) : (
           <div className="space-y-4">
@@ -217,14 +211,9 @@ const CustomerProfilePage = () => {
             />
 
             <CustomerProfileSidebar
-                addresses={addressForm.addresses}
-                addressOrder={addressForm.addressOrder}
-                onAddressOrderChange={addressForm.handleAddressOrderChange}
-                onOpenAddressCreate={addressForm.openCreateModal}
                 idCardData={idCardData}
                 showReaderActions={false}
               />
-            {/* <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_340px]"> */}
               <div className="space-y-4">
                 <CompanyCustomerForm
                   form={companyForm}
@@ -240,7 +229,6 @@ const CustomerProfilePage = () => {
                 />
                 <CreditHistoryTable />
               </div>
-            {/* </div> */}
           </div>
         )}
       </div>
