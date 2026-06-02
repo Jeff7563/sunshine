@@ -1,8 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import LeftNavigationSidebar from '../components/LeftNavigationSidebar';
-import ReportRibbon from '../components/ReportRibbon';
-import ReportWorkspacePanel from '../components/ReportWorkspacePanel';
-import ToastNotification from '../components/ToastNotification';
+import LeftNavigationSidebar from '../components/navigation/LeftNavigationSidebar';
+import ReportRibbon from '../components/ribbon/ReportRibbon';
+import ReportWorkspacePanel from '../components/canvas/ReportWorkspacePanel';
+import ToastNotification from '../components/feedback/ToastNotification';
 import { useAuth } from '@/features/auth';
 import { useAutoTimeTick } from '../hooks/useAutoTimeTick';
 import { useDocImageLibrary } from '../hooks/useDocImageLibrary';
@@ -158,6 +158,8 @@ const ReportBuilderPage = () => {
 
   const {
     duplicateElementById,
+    insertCheckbox,
+    insertCheckboxChecked,
     insertCurrentDate,
     insertCurrentTime,
     insertPageNumber,
@@ -232,6 +234,8 @@ const ReportBuilderPage = () => {
         redo={redo}
         addRect={addRect}
         addText={addText}
+        insertCheckbox={insertCheckbox}
+        insertCheckboxChecked={insertCheckboxChecked}
         addTable={addTable}
         imageLibrary={imageLibrary}
         imageLibraryLoading={imageLibraryLoading}

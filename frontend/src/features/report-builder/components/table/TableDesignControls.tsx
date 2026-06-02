@@ -1,6 +1,6 @@
 import { useState, type CSSProperties } from 'react';
-import type { ReportTableElement, ReportTableRowType } from '../types/schema';
-import { activeButtonStyle, buttonStyle, inputStyle } from '../pages/builderStyles';
+import type { ReportTableElement, ReportTableRowType } from '../../types/schema';
+import { activeButtonStyle, buttonStyle, inputStyle } from '../../pages/builderStyles';
 import BorderPresetToolbar from './BorderPresetToolbar';
 import TextStyleCheckboxes from './TextStyleCheckboxes';
 

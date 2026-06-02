@@ -87,6 +87,32 @@ export const useReportElementActions = ({
     });
   };
 
+  const insertCheckbox = () => {
+    addText();
+    requestAnimationFrame(() => {
+      updateSelectedElement({
+        text: '',
+        width: 180,
+        height: 24,
+        fontSize: 14,
+        listType: 'check-unchecked',
+      } as Partial<ReportElement>);
+    });
+  };
+
+  const insertCheckboxChecked = () => {
+    addText();
+    requestAnimationFrame(() => {
+      updateSelectedElement({
+        text: '',
+        width: 180,
+        height: 24,
+        fontSize: 14,
+        listType: 'check-checked',
+      } as Partial<ReportElement>);
+    });
+  };
+
   const resetSelected = () => {
     if (!selectedElement) {
       return;
@@ -278,6 +304,8 @@ export const useReportElementActions = ({
 
   return {
     duplicateElementById,
+    insertCheckbox,
+    insertCheckboxChecked,
     insertCurrentDate,
     insertCurrentTime,
     insertPageNumber,

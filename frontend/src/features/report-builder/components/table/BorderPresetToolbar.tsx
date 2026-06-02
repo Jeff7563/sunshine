@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type CSSProperties } from 'react';
 import { createPortal } from 'react-dom';
-import type { ReportTableBorderPreset } from '../types/schema';
-import { inputStyle } from '../pages/builderStyles';
+import type { ReportTableBorderPreset } from '../../types/schema';
+import { inputStyle } from '../../pages/builderStyles';
 
 interface BorderPresetToolbarProps {
   selectedPreset: ReportTableBorderPreset;

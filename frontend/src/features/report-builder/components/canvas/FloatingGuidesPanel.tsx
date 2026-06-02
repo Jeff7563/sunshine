@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import type { ReportGuides } from '../types/schema';
+import type { ReportGuides } from '../../types/schema';
 
 interface FloatingGuidesPanelProps {
   gridEnabled: boolean;

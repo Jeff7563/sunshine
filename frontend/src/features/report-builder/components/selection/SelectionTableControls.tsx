@@ -1,9 +1,9 @@
 import { useState } from 'react';
-import type { ReportElement, ReportTableElement, ReportTableRowType } from '../types/schema';
-import { TEXT_FONT_OPTIONS } from '../pages/builderOptions';
-import { activeButtonStyle, buttonStyle, inputStyle } from '../pages/builderStyles';
-import BorderPresetToolbar from './BorderPresetToolbar';
-import TextStyleCheckboxes from './TextStyleCheckboxes';
+import type { ReportElement, ReportTableElement, ReportTableRowType } from '../../types/schema';
+import { TEXT_FONT_OPTIONS } from '../../pages/builderOptions';
+import { activeButtonStyle, buttonStyle, inputStyle } from '../../pages/builderStyles';
+import BorderPresetToolbar from '../table/BorderPresetToolbar';
+import TextStyleCheckboxes from '../table/TextStyleCheckboxes';
 
 interface SelectionTableControlsProps {
   selectedElement: ReportTableElement;

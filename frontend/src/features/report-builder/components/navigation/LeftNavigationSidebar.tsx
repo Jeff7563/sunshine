@@ -1,4 +1,4 @@
-import type { ReportElement, ReportLayer, ReportWorkspacePage } from '../types/schema';
+import type { ReportElement, ReportLayer, ReportWorkspacePage } from '../../types/schema';
 import {
   LuChevronDown as ChevronDown,
   LuChevronUp as ChevronUp,
@@ -9,8 +9,8 @@ import {
   LuLockOpen as LockOpen,
   LuTrash2 as Trash2,
 } from 'react-icons/lu';
-import { activeButtonStyle, buttonStyle, iconButtonStyle, panelStyle, sectionTitleStyle } from '../pages/builderStyles';
-import { getElementDisplayName } from '../utils/elementLabels';
+import { activeButtonStyle, buttonStyle, iconButtonStyle, panelStyle, sectionTitleStyle } from '../../pages/builderStyles';
+import { getElementDisplayName } from '../../utils/elementLabels';
 
 interface LeftNavigationSidebarProps {
   pages: ReportWorkspacePage[];

@@ -1,5 +1,5 @@
 import { Rect, Line, Text } from 'react-konva';
-import type { ReportPageSettings } from '../types/schema';
+import type { ReportPageSettings } from '../../types/schema';
 
 interface TablePreviewOverlayProps {
   rows: number;
