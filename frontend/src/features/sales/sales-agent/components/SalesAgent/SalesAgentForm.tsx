@@ -27,7 +27,7 @@ export const SalesAgentForm = ({
   ];
 
   return (
-    <div className="min-h-screen bg-white pb-20 print:bg-white relative">
+    <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
       <ActionSpeedDial
         actions={['tax_invoice', 'delivery_note', 'tax_dll', 'notes']}
         onAction={(action) => {
@@ -35,7 +35,7 @@ export const SalesAgentForm = ({
           // TODO: Implement actual printing/action logic
         }}
       />
-      <div className="w-full p-6 space-y-6">
+      <div className="flex flex-col h-full bg-white pb-20 print:pb-0 relative">
         <StickyFormHeader
           title="บันทึกการขายส่งเอเยนต์"
           icon={TbReceipt2}
@@ -51,11 +51,10 @@ export const SalesAgentForm = ({
           tabs={tabs}
           activeTab={activeTab}
           onChange={setActiveTab}
-          className="!top-[88px] !px-0 bg-transparent"
         />
 
         {/* Content */}
-        <div className="pt-2">
+        <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-4">
           {activeTab === 'customer' && (
             <div className="animate-in fade-in duration-300">
               <CustomerTab formData={formData} setField={setField} setModalOpen={setModalOpen} activeBranches={activeBranches} />

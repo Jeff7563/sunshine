@@ -191,6 +191,17 @@ export const SalesFinancePage = () => {
 						<DashboardMainTable
 							title="รายการจัดไฟแนนซ์ทั้งหมด"
 							icon={TbReceipt2}
+							onAsk={() => {
+								// TODO: Implement inquiry
+								console.log('สอบถาม');
+							}}
+							dateFilter={{
+								value: { mode: 'all' },
+								onChange: () => {
+									// TODO: Implement date filter
+								},
+								label: 'กรองวันที่'
+							}}
 							searchConfig={{
 								value: searchTerm,
 								onChange: setSearchTerm,
@@ -214,7 +225,7 @@ export const SalesFinancePage = () => {
 					formData={formData} setField={setField} setModalOpen={setModalOpen}
 					activeTab={activeTab} setActiveTab={setActiveTab}
 					newAcc={newAcc} setNewAcc={setNewAcc} addAccessory={addAccessory} removeAccessory={removeAccessory}
-					handleSubmit={handleSubmit} setViewMode={setViewMode}
+					handleSubmit={handleSubmit} setViewMode={setViewMode} editingId={editingId}
 				/>
 			)}
 

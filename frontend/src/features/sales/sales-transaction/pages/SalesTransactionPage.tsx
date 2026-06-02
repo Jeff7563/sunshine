@@ -101,6 +101,7 @@ const SalesTransactionPage = () => {
         title="รายการธุรกรรมการขาย"
         subtitle={`Total: ${filteredTransactions.length} Transactions`}
         icon={TbFileText}
+        onAsk={() => console.log('สอบถาม')}
         dateFilter={{
           value: dateFilter,
           onChange: setDateFilter,

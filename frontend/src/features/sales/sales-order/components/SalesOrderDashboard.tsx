@@ -82,15 +82,25 @@ export const SalesOrderDashboard = ({
       </section>
 
       {/* Data Table */}
-      <DashboardMainTable
-        title="รายการบันทึกการขายสด"
-        icon={TbReceipt}
-        headerActions={
-          <>
-            <div className="w-[1px] h-8 bg-gray-800 mx-1" />
-            <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลขที่จอง, ชื่อลูกค้า..." />
-          </>
-        }
+        <DashboardMainTable
+          title="รายการบันทึกการขายสด"
+          icon={TbReceipt}
+          onAsk={() => {
+            // TODO: Implement inquiry
+            console.log('สอบถาม');
+          }}
+          dateFilter={{
+            value: { mode: 'all' },
+            onChange: () => {
+              // TODO: Implement date filter
+            },
+            label: 'กรองวันทำสัญญา'
+          }}
+          searchConfig={{
+            value: searchTerm,
+            onChange: setSearchTerm,
+            placeholder: "ค้นหาเลขที่จอง, ชื่อลูกค้า..."
+          }}
         data={paginatedItems}
         onRowClick={(item) => handleEdit(item.id)}
         columns={[

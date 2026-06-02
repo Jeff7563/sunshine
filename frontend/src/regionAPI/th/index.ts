@@ -5,3 +5,4 @@
 export * from './types';
 export * from './api';
 export * from './hook';
+export * from './thai_id_reader';
