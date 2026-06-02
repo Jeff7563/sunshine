@@ -1,7 +1,7 @@
-import React from 'react';
+
 import { FormField as Field } from '@/components/forms';
 
-export const AddressTab = ({ formState, mocks }: any) => {
+export const AddressTab = ({ formState }: any) => {
   const { formData, setField } = formState;
   const inputCls = "w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500";
 
@@ -18,7 +18,7 @@ export const AddressTab = ({ formState, mocks }: any) => {
           <Field label="พิกัด GPS (Latitude, Longitude)" className="col-span-12 md:col-span-6">
             <input className={inputCls} value={formData.currentAddressGps || ''} onChange={(e) => setField('currentAddressGps', e.target.value)} placeholder="เช่น 13.7563, 100.5018" />
           </Field>
-          <Field label="จุดสังเกต" className="col-span-12 md:col-span-6">
+          <Field label="สถานที่สำคัญ" className="col-span-12 md:col-span-6">
             <input className={inputCls} value={formData.currentAddressLandmark || ''} onChange={(e) => setField('currentAddressLandmark', e.target.value)} />
           </Field>
           <Field label="ลักษณะที่อยู่อาศัย" className="col-span-12 md:col-span-6" required>
