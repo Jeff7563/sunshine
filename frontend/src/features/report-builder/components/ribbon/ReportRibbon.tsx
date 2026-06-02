@@ -24,27 +24,27 @@ import {
   LuType as Type,
   LuUndo2 as Undo2,
 } from 'react-icons/lu';
-import type { ReportElement, ReportLayer, ReportPageFormat, ReportPageOrientation, ReportPageSettings, ReportTableElement, ReportTextElement, ReportTextListType } from '../types/schema';
+import type { ReportElement, ReportLayer, ReportPageFormat, ReportPageOrientation, ReportPageSettings, ReportTableElement, ReportTextElement, ReportTextListType } from '../../types/schema';
 import {
   buttonStyle,
   iconButtonStyle,
   panelStyle,
   ribbonGroupStyle,
   inputStyle,
-} from '../pages/builderStyles';
-import { PAGE_FORMAT_OPTIONS } from '../pages/builderOptions';
-import type { NumericEditableField, RibbonAction } from '../pages/builderTypes';
+} from '../../pages/builderStyles';
+import { PAGE_FORMAT_OPTIONS } from '../../pages/builderOptions';
+import type { NumericEditableField, RibbonAction } from '../../pages/builderTypes';
 import * as Tabs from '@radix-ui/react-tabs';
 import RibbonIconButton, { ribbonIconGridStyle, type RibbonDensity } from './RibbonIconButton';
-import SelectionTextControls from './SelectionTextControls';
-import { useReportBuilderStore } from '../store/useReportBuilderStore';
+import SelectionTextControls from '../selection/SelectionTextControls';
+import { useReportBuilderStore } from '../../store/useReportBuilderStore';
 
 
 
-const ImageLibraryModal = lazy(() => import('./ImageLibraryModal'));
-const SelectionTableControls = lazy(() => import('./SelectionTableControls'));
-const TableGridPicker = lazy(() => import('./TableGridPicker'));
-const TableCellFormulaBar = lazy(() => import('./TableCellFormulaBar'));
+const ImageLibraryModal = lazy(() => import('../media/ImageLibraryModal'));
+const SelectionTableControls = lazy(() => import('../selection/SelectionTableControls'));
+const TableGridPicker = lazy(() => import('../table/TableGridPicker'));
+const TableCellFormulaBar = lazy(() => import('../table/TableCellFormulaBar'));
 
 
 const FONT_SIZE_OPTIONS = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 28, 32, 36, 48, 72];
@@ -70,6 +70,8 @@ interface ReportRibbonProps {
   redo: () => void;
   addRect: () => void;
   addText: (initialText?: string) => void;
+  insertCheckbox: () => void;
+  insertCheckboxChecked: () => void;
   addTable: (rows?: number, columns?: number) => void;
   imageLibrary: Array<{
     id: number;
@@ -134,6 +136,8 @@ const ReportRibbon = ({
   redo,
   addRect,
   addText,
+  insertCheckbox,
+  insertCheckboxChecked,
   addTable,
   imageLibrary,
   imageLibraryLoading,
@@ -279,6 +283,8 @@ const ReportRibbon = ({
   const insertActions: RibbonAction[] = [
     { key: 'add-rect', title: 'Add rectangle', label: 'Rect', icon: <Square size={16} />, onClick: addRect },
     { key: 'add-text', title: 'Add text', label: 'Text', icon: <Type size={16} />, onClick: () => addText() },
+    { key: 'add-checkbox', title: 'Insert checkbox', label: 'Checkbox', icon: <span style={{ fontSize: 12, lineHeight: 1 }}>[ ]</span>, onClick: insertCheckbox },
+    { key: 'add-checkbox-checked', title: 'Insert checked checkbox', label: 'Checked', icon: <span style={{ fontSize: 12, lineHeight: 1 }}>[x]</span>, onClick: insertCheckboxChecked },
     { key: 'add-date', title: 'Insert auto current date', label: 'Date', icon: <CalendarDays size={16} />, onClick: insertCurrentDate },
     { key: 'add-time', title: 'Insert auto current time', label: 'Time', icon: <Clock3 size={16} />, onClick: insertCurrentTime },
     { key: 'open-image-library', title: 'Open image library', label: 'Library', icon: <Images size={16} />, onClick: () => setShowImageLibrary((prev) => !prev), active: showImageLibrary },

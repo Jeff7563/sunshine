@@ -1,7 +1,7 @@
 import { useState, type CSSProperties } from 'react';
 import * as DropdownMenu from '@radix-ui/react-dropdown-menu';
 import { LuLayoutGrid as LayoutGrid } from 'react-icons/lu';
-import { buttonStyle, inputStyle } from '../pages/builderStyles';
+import { buttonStyle, inputStyle } from '../../pages/builderStyles';
 
 const TABLE_PICKER_MAX_ROWS = 10;
 const TABLE_PICKER_MAX_COLUMNS = 12;

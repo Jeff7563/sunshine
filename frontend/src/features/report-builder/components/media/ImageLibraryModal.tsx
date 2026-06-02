@@ -1,5 +1,5 @@
 import { useRef } from 'react';
-import { activeButtonStyle, buttonStyle } from '../pages/builderStyles';
+import { activeButtonStyle, buttonStyle } from '../../pages/builderStyles';
 
 interface ImageLibraryItem {
   id: number;

@@ -1,8 +1,8 @@
 import type { RefObject } from 'react';
-import type { ReportGuides, ReportWorkspacePage } from '../types/schema';
-import type { DataRow, DataStatus } from '../hooks/useReportViewData';
-import { ZOOM_LEVELS } from '../pages/builderOptions';
-import { activeButtonStyle, buttonStyle, inputStyle, panelStyle, paperFrameStyle } from '../pages/builderStyles';
+import type { ReportGuides, ReportWorkspacePage } from '../../types/schema';
+import type { DataRow, DataStatus } from '../../hooks/useReportViewData';
+import { ZOOM_LEVELS } from '../../pages/builderOptions';
+import { activeButtonStyle, buttonStyle, inputStyle, panelStyle, paperFrameStyle } from '../../pages/builderStyles';
 import FloatingGuidesPanel from './FloatingGuidesPanel';
 import { RulerHorizontal, RulerVertical } from './PageRulers';
 import ReportBuilderCanvas from './ReportBuilderCanvas';

@@ -1,12 +1,12 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Layer, Line, Rect, Stage, Text, Transformer } from 'react-konva';
 import type Konva from 'konva';
-import { useReportBuilderStore } from '../store/useReportBuilderStore';
-import type { ReportDocumentSchema, ReportElement } from '../types/schema';
-import { applyAutoFitToContents } from '../utils/tableAutoFit';
-import { clamp, snapPosition } from '../utils/canvasSnap';
-import { getTrackOffsets, normalizeTableCellData, normalizeTableLayout, sortTableDataByColumn } from '../utils/tableUtils';
-import { unmergeWouldLoseData, getTableValidationMessage } from '../utils/tableValidation';
+import { useReportBuilderStore } from '../../store/useReportBuilderStore';
+import type { ReportDocumentSchema, ReportElement } from '../../types/schema';
+import { applyAutoFitToContents } from '../../utils/tableAutoFit';
+import { clamp, snapPosition } from '../../utils/canvasSnap';
+import { getTrackOffsets, normalizeTableCellData, normalizeTableLayout, sortTableDataByColumn } from '../../utils/tableUtils';
+import { unmergeWouldLoseData, getTableValidationMessage } from '../../utils/tableValidation';
 import CanvasElement from './CanvasElement';
 import TablePreviewOverlay from './TablePreviewOverlay';
 
