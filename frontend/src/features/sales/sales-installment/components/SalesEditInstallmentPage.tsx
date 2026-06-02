@@ -1,15 +1,13 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { 
-  TbEdit, TbFileText, TbUser, TbCurrencyBaht, TbCar, TbQuestionMark
+  TbEdit, TbFileText, TbUser, TbCurrencyBaht, TbCar
 } from 'react-icons/tb';
 import StickyFormHeader from '@/components/layout/StickyFormHeader';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { LookupField, LookupModal } from '@/components/forms';
 import DashboardMainTable from '@/components/data-display/DashboardMainTable';
-import { MOCK_SALES_INSTALLMENT_CONTRACT, MOCK_SALES_INSTALLMENT_INQUIRY_ROWS } from '../mockData';
-import { FaSearch } from 'react-icons/fa';
+import { MOCK_SALES_INSTALLMENT_CONTRACT } from '../mockData';
 import { PageTitle, SectionTitle } from '@/components/data-display/Typography';
 import { FeatureCard, SummaryCard } from '@/components/data-display';
 import { MdOutlinePostAdd } from 'react-icons/md';
@@ -92,7 +90,6 @@ const LOOKUP_CONFIG = {
 };
 
 const SalesEditInstallmentPage: React.FC = () => {
-  const navigate = useNavigate();
   const [viewMode, setViewMode] = useState<'dashboard' | 'form'>('dashboard');
   const [formData, setFormData] = useState<ContractFormData>(emptyForm);
   const [activeTab, setActiveTab] = useState<'info' | 'edit' | 'debtors'>('info');
@@ -178,7 +175,6 @@ const SalesEditInstallmentPage: React.FC = () => {
 
   if (viewMode === 'dashboard') {
     return (
-      <>
         <div className="space-y-6 p-8">
           {/* ─── ส่วนหัว ─── */}
           <section className="space-y-4">
@@ -238,7 +234,6 @@ const SalesEditInstallmentPage: React.FC = () => {
             ]}
           />
         </div>
-      </>
     );
   }
 
@@ -247,7 +242,7 @@ const SalesEditInstallmentPage: React.FC = () => {
       <div className="flex flex-col h-full bg-white pb-20 print:pb-0 relative">
         <StickyFormHeader 
           title="บันทึกเปลี่ยนรหัสลูกค้าหรือเปลี่ยนสถานะสัญญาเช่าซื้อ" 
-          subtitle="ค้นหาสัญญาเช่าซื้อเพื่อแก้ไขข้อมูลหรือจัดการสถานะ"
+          icon={TbEdit}
           onNew={handleNew}
           onInquiry={handleInquiry}
           onSave={handleSave}

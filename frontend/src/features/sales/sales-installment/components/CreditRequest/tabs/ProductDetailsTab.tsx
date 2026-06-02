@@ -3,11 +3,11 @@ import { FormField as Field, InputField, LookupField } from '@/components/forms'
 import DatePicker from "@/components/forms/DatePicker";
 import { UnitInput } from '../../../../components/SalesUI';
 
-export const ProductDetailsTab = ({ formState, setModalOpen, mocks }: any) => {
+export const ProductDetailsTab = ({ formState, setModalOpen, mocks, readOnly }: any) => {
   const { formData, setField } = formState;
 
   return (
-    <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
+    <fieldset disabled={readOnly} className={`space-y-8 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-80 pointer-events-none grayscale-[0.2]' : ''}`}>
       
       {/* Product Details */}
       <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
@@ -129,6 +129,6 @@ export const ProductDetailsTab = ({ formState, setModalOpen, mocks }: any) => {
         </div>
       </div>
 
-    </div>
+    </fieldset>
   );
 };

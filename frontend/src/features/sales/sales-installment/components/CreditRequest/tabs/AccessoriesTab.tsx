@@ -5,7 +5,7 @@ import { InputField } from '@/components/forms';
 import { UnitInput } from '../../../../components/SalesUI';
 import DataGrid, { DataGridColumn } from '@/components/data-display/DataGrid';
 
-export const AccessoriesTab = ({ formState, mocks }: any) => {
+export const AccessoriesTab = ({ formState, mocks, readOnly }: any) => {
   const { formData, setField } = formState;
   
   // Ensure accessories array exists
@@ -87,13 +87,13 @@ export const AccessoriesTab = ({ formState, mocks }: any) => {
         <UnitInput type="text" className="!bg-gray-50 font-bold text-gray-600 !h-[36px]" value={acc.total} readOnly unit="บาท" />
       )
     },
-    { 
+    ...(readOnly ? [] : [{ 
       key: 'actions', 
       header: '', 
       width: '60px', 
       align: 'center',
       headerClassName: thCls,
-      render: (acc) => (
+      render: (acc: any) => (
         <button 
           onClick={() => removeAccessory(acc.id)}
           className="p-2 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
@@ -101,20 +101,22 @@ export const AccessoriesTab = ({ formState, mocks }: any) => {
           <FaTrash />
         </button>
       )
-    }
+    }]) as DataGridColumn<any>[]
   ];
 
   return (
-    <div className="space-y-4 animate-in slide-in-from-bottom-4 duration-500">
+    <fieldset disabled={readOnly} className={`space-y-4 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-80 pointer-events-none grayscale-[0.2]' : ''}`}>
       
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <h3 className="text-base font-bold text-gray-800">รายการของแถม</h3>
           <span className="text-xs font-bold text-orange-600 bg-orange-50 border border-orange-100 px-2.5 py-1 rounded-lg shadow-sm">{accessories.length} รายการ</span>
         </div>
-        <Button variant="primary" size="sm" icon={FaPlus} onClick={addAccessory}>
-          เพิ่มของแถม
-        </Button>
+        {!readOnly && (
+          <Button variant="primary" size="sm" icon={FaPlus} onClick={addAccessory}>
+            เพิ่มของแถม
+          </Button>
+        )}
       </div>
 
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
@@ -125,6 +127,6 @@ export const AccessoriesTab = ({ formState, mocks }: any) => {
         />
       </div>
 
-    </div>
+    </fieldset>
   );
 };

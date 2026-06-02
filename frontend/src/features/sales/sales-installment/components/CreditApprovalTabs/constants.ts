@@ -21,11 +21,15 @@ export const STATUS_OPTIONS: { value: CreditStatus; label: string }[] = [
 ];
 
 export const CREDIT_APPROVAL_TABS = [
-  { id: 'list',      label: 'รายการขออนุมัติสินเชื่อ' },
-  { id: 'finance',   label: 'เงื่อนไขการเงิน' },
-  { id: 'guarantor', label: 'ผู้ค้ำประกัน' },
-  { id: 'history',   label: 'ประวัติการทำสัญญาของลูกค้ารายนี้' },
-  { id: 'result',    label: 'ผลการพิจารณา' },
+  { id: 'occupation',    label: 'อาชีพ' },
+  { id: 'address',       label: 'ที่อยู่' },
+  { id: 'productDetails',label: 'รายละเอียดสินค้า' },
+  { id: 'accessories',   label: 'ของแถม' },
+  { id: 'guarantor',     label: 'ผู้ค้ำประกัน' },
+  { id: 'contact',       label: 'ช่องทางติดต่อ' },
+  { id: 'attachments',   label: 'เอกสารแนบ' },
+  { id: 'history',       label: 'ประวัติการทำสัญญา' },
+  { id: 'result',        label: 'ผลพิจารณา' },
 ];
 
 export const STYLES = {

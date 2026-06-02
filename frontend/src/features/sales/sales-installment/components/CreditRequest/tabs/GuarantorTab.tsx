@@ -4,11 +4,11 @@ import { Button } from '@/components';
 import { TbIdBadge } from 'react-icons/tb';
 import { UnitInput } from '../../../../components/SalesUI';
 
-export const GuarantorTab = ({ formState, setModalOpen, mocks }: any) => {
+export const GuarantorTab = ({ formState, setModalOpen, mocks, readOnly }: any) => {
   const { formData, setField } = formState;
 
   return (
-    <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
+    <fieldset disabled={readOnly} className={`space-y-8 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-80 pointer-events-none grayscale-[0.2]' : ''}`}>
       
       {/* Guarantor ID Info */}
       <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
@@ -97,6 +97,6 @@ export const GuarantorTab = ({ formState, setModalOpen, mocks }: any) => {
         </div>
       </div>
 
-    </div>
+    </fieldset>
   );
 };

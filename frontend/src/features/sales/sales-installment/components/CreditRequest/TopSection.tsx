@@ -4,7 +4,7 @@ import DatePicker from "@/components/forms/DatePicker";
 import { Button } from '@/components';
 import { TbIdBadge } from 'react-icons/tb';
 
-export const TopSection = ({ formState, setModalOpen, mocks }: any) => {
+export const TopSection = ({ formState, setModalOpen, mocks, readOnly }: any) => {
   const { formData, setField } = formState;
 
   const statusOptions = [
@@ -28,7 +28,7 @@ export const TopSection = ({ formState, setModalOpen, mocks }: any) => {
   const inputCls = "w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white";
 
   return (
-    <div className="bg-white px-8 pt-6 pb-4 border-b border-gray-100 flex flex-col gap-6 shrink-0">
+    <fieldset disabled={readOnly} className={`bg-white px-8 pt-6 pb-4 border-b border-gray-100 flex flex-col gap-6 shrink-0 ${readOnly ? 'opacity-90 pointer-events-none grayscale-[0.2]' : ''}`}>
       <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
         
         {/* Left Column: ID Card and Address */}
@@ -144,6 +144,6 @@ export const TopSection = ({ formState, setModalOpen, mocks }: any) => {
         </div>
 
       </div>
-    </div>
+    </fieldset>
   );
 };
