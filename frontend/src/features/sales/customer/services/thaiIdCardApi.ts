@@ -272,7 +272,12 @@ const normalizeFromTdkwMessage = (msg: TdkwMessage): ThaiIdCardPayload => {
 
 const wsUrlCandidates = (): string[] => {
   const fromEnv = env('VITE_THAI_ID_WS_URL');
-  const defaults = ['ws://127.0.0.1:14820/TDKWAgent', 'ws://localhost:14820/TDKWAgent'];
+  const defaults = [
+    'ws://127.0.0.1:14820/TDKAgent',
+    'ws://localhost:14820/TDKAgent',
+    'ws://127.0.0.1:14820/TDKWAgent',
+    'ws://localhost:14820/TDKWAgent',
+  ];
   const list = fromEnv ? [fromEnv, ...defaults] : defaults;
   return uniqueNonEmpty(list);
 };
@@ -309,7 +314,7 @@ const readViaTdkwWebSocket = async (): Promise<ThaiIdCardPayload> => {
     };
 
     timer = setTimeout(() => {
-      finish(false, undefined, 'หมดเวลาในการอ่านบัตรจาก TDKW Agent');
+      finish(false, undefined, 'หมดเวลาในการอ่านบัตรจาก TDK Agent');
     }, 12000);
 
     ws.onopen = () => {
@@ -334,7 +339,7 @@ const readViaTdkwWebSocket = async (): Promise<ThaiIdCardPayload> => {
     };
 
     ws.onerror = () => {
-      finish(false, undefined, 'เชื่อมต่อ TDKW Agent ไม่สำเร็จ');
+      finish(false, undefined, 'เชื่อมต่อ TDK Agent ไม่สำเร็จ');
     };
 
     ws.onmessage = (event) => {
@@ -354,7 +359,7 @@ const readViaTdkwWebSocket = async (): Promise<ThaiIdCardPayload> => {
           selectedReader = list[0] ?? '';
           ws.send(JSON.stringify({ Command: 'SelectReader', ReaderName: selectedReader }));
         } else {
-          finish(false, undefined, 'ไม่พบเครื่องอ่านบัตรใน TDKW Agent');
+          finish(false, undefined, 'ไม่พบเครื่องอ่านบัตรใน TDK Agent');
         }
         return;
       }
@@ -469,7 +474,7 @@ const readViaTdkwWebSocket = async (): Promise<ThaiIdCardPayload> => {
     }
   }
 
-  throw new Error(`เชื่อมต่อ TDKW Agent ไม่สำเร็จ (${errors.join(' | ')})`);
+  throw new Error(`เชื่อมต่อ TDK Agent ไม่สำเร็จ (${errors.join(' | ')})`);
 };
 
 const parseJsonEnv = (text: string): unknown => {
@@ -502,6 +507,7 @@ const endpointCandidates = (): string[] => {
   const byEnvPath = env('VITE_THAI_ID_CARD_READ_PATH');
   const byEnvUrl = env('VITE_THAI_ID_CARD_READ_URL');
   const byEnvUrls = env('VITE_THAI_ID_CARD_READ_URLS');
+  const localDefaultUrl = 'http://127.0.0.1:18080/api/thai-id/read-card';
   const allowBackendFallback = envBool('VITE_THAI_ID_ALLOW_BACKEND_FALLBACK', false);
   const strictHttp = envBool('VITE_THAI_ID_STRICT_HTTP', false);
   const envUrls = byEnvUrls
@@ -522,7 +528,7 @@ const endpointCandidates = (): string[] => {
     '/api/hardware/thai-id-card/read',
   ];
 
-  const first = uniqueNonEmpty([byEnvUrl, ...envUrls, byEnvPath]);
+  const first = uniqueNonEmpty([byEnvUrl, ...envUrls, byEnvPath, localDefaultUrl]);
   if (strictHttp) {
     return first;
   }
@@ -534,6 +540,7 @@ const endpointCandidates = (): string[] => {
 
 const healthEndpointCandidates = (): string[] => {
   const byEnvHealthUrl = env('VITE_THAI_ID_HEALTH_URL');
+  const localDefaultHealthUrl = 'http://127.0.0.1:18080/api/thai-id/health';
   const derived = endpointCandidates().flatMap((endpoint) => {
     const normalized = endpoint.trim();
     if (!normalized) return [];
@@ -551,6 +558,7 @@ const healthEndpointCandidates = (): string[] => {
 
   return uniqueNonEmpty([
     byEnvHealthUrl,
+    localDefaultHealthUrl,
     ...derived,
     '/thai-id-local/api/thai-id/health',
     '/thai-id-local/health',
@@ -658,15 +666,7 @@ export const thaiIdCardApi = {
 
   async readCard(): Promise<ThaiIdCardPayload> {
     const readMode = env('VITE_THAI_ID_READ_MODE').toLowerCase();
-    const strictHttp = envBool('VITE_THAI_ID_STRICT_HTTP', false);
-    const forceHttpOnly = readMode === 'http' || strictHttp;
     const useTauriFirst = readMode === 'tauri' || readMode === 'tauri-first' || (!readMode && hasTauriRuntime());
-    const explicitHttpConfigured = Boolean(
-      env('VITE_THAI_ID_CARD_READ_URL') ||
-      env('VITE_THAI_ID_CARD_READ_URLS') ||
-      env('VITE_THAI_ID_CARD_READ_PATH') ||
-      env('VITE_THAI_ID_LOCAL_PROXY_URL'),
-    );
 
     if (useTauriFirst) {
       try {
@@ -679,31 +679,7 @@ export const thaiIdCardApi = {
       }
     }
 
-    const preferWs = !forceHttpOnly && envBool('VITE_THAI_ID_USE_WS', !explicitHttpConfigured);
-    const allowHttpFallbackWhenWsFails = envBool(
-      'VITE_THAI_ID_ALLOW_HTTP_FALLBACK_WHEN_WS_FAILS',
-      explicitHttpConfigured,
-    );
-
-    if (preferWs) {
-      try {
-        return await readViaTdkwWebSocket();
-      } catch (wsError) {
-        const wsReason = wsError instanceof Error ? wsError.message : String(wsError);
-
-        // Keep known agent status errors concise and avoid unrelated HTTP fallback hints.
-        if (isReaderBusinessError(wsReason)) {
-          throw new Error(`อ่านบัตรผ่าน WebSocket ไม่สำเร็จ: ${wsReason}`);
-        }
-
-        if (!allowHttpFallbackWhenWsFails) {
-          throw new Error(
-            `อ่านบัตรผ่าน WebSocket ไม่สำเร็จ: ${wsReason}. ` +
-            'ระบบหยุด fallback ไป HTTP เพื่อลด 501 loop (เปิด fallback ได้ด้วย VITE_THAI_ID_ALLOW_HTTP_FALLBACK_WHEN_WS_FAILS=true)',
-          );
-        }
-      }
-    }
+    // This deployment uses local HTTP reader service (thai_id_scanner_v2), not legacy TDKW websocket agent.
 
     const envMethod = env('VITE_THAI_ID_CARD_READ_METHOD').toUpperCase();
     const method: 'GET' | 'POST' = envMethod === 'POST' ? 'POST' : 'GET';
