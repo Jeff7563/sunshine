@@ -10,7 +10,7 @@ import {
   validateForm,
 } from "../../../../../utils/validation";
 import { customerProfileApi } from "../services/customerProfileApi";
-import { ctmGroupAPI, ctmGradeAPI, ctmPrefixAPI } from "@/regionAPI/ctm";
+import { ctmGroupAPI, ctmGradeAPI, ctmPrefixAPI, useCtmCustomers } from "@/regionAPI/ctm";
 import type {
   CustomerAddress,
   CustomerAddressOrderKey,
@@ -34,6 +34,13 @@ type AddressValidationContext = {
 type SelectOption = {
   value: string;
   label: string;
+};
+
+type CustomerRecordInput = {
+  id: unknown;
+  createdAt?: unknown;
+  updatedAt?: unknown;
+  [key: string]: unknown;
 };
 
 const isOptionActive = (item: { is_active?: unknown }): boolean => {
@@ -207,11 +214,23 @@ const mapProfileItemToForm = (
   };
 };
 
+const mapRecordToProfileItem = (record: CustomerRecordInput): CustomerProfileItem => {
+  const initial = customerProfileApi.getInitialForm();
+  return {
+    ...initial,
+    ...(record as unknown as Partial<CustomerProfileItem>),
+    id: Number(record.id ?? 0),
+    createdAt: String(record.createdAt ?? ""),
+    updatedAt: String(record.updatedAt ?? ""),
+  };
+};
+
 const createLoadByCustomerCodeHandler = (
   setLoading: (loading: boolean) => void,
   setError: (error: string | null) => void,
   setProfileId: (id: number | null) => void,
   setForm: (form: CustomerProfileForm) => void,
+  getByCustomerCode: (code: string) => Promise<CustomerProfileItem | null>,
 ) =>
   useCallback(
     async (customerCode: string, fallback?: CustomerProfileForm) => {
@@ -223,8 +242,7 @@ const createLoadByCustomerCodeHandler = (
       setLoading(true);
       setError(null);
       try {
-        const existing =
-          await customerProfileApi.getByCustomerCode(customerCode);
+        const existing = await getByCustomerCode(customerCode);
         if (!existing) {
           setProfileId(null);
           if (fallback) setForm(fallback);
@@ -242,7 +260,7 @@ const createLoadByCustomerCodeHandler = (
         setLoading(false);
       }
     },
-    [setLoading, setError, setProfileId, setForm],
+    [setLoading, setError, setProfileId, setForm, getByCustomerCode],
   );
 
 const createCustomerSelectHandler = (
@@ -271,6 +289,7 @@ const createSaveHandler = (
   isFormEmpty: (form: CustomerProfileForm) => boolean,
   setForm: (form: CustomerProfileForm) => void,
   setProfileId: (id: number | null) => void,
+  saveProfile: (id: number | null, form: CustomerProfileForm) => Promise<CustomerProfileItem>,
 ) =>
   useCallback(async () => {
     const validationErrors = getValidationErrors(form);
@@ -289,10 +308,7 @@ const createSaveHandler = (
     setSaving(true);
     setError(null);
     try {
-      const saved =
-        profileId === null
-          ? await customerProfileApi.create(form)
-          : await customerProfileApi.update(profileId, form);
+      const saved = await saveProfile(profileId, form);
       setForm(mapProfileItemToForm(saved));
       setProfileId(saved.id);
       await Alert.success(
@@ -320,9 +336,41 @@ const createSaveHandler = (
     isFormEmpty,
     setForm,
     setProfileId,
+    saveProfile,
   ]);
 
 export const useCustomerProfilePage = () => {
+  const {
+    refetch: refetchCustomers,
+    createCustomer,
+    updateCustomer,
+  } = useCtmCustomers();
+
+  const getAllProfiles = useCallback(async (): Promise<CustomerProfileItem[]> => {
+    const rows = await refetchCustomers();
+    return rows.map((row) => mapRecordToProfileItem(row as unknown as CustomerRecordInput));
+  }, [refetchCustomers]);
+
+  const getByCustomerCode = useCallback(async (customerCode: string): Promise<CustomerProfileItem | null> => {
+    const rows = await refetchCustomers(customerCode);
+    const exact = rows.find(
+      (row) => String((row as Record<string, unknown>).customerCode ?? "").trim() === customerCode.trim(),
+    ) ?? rows[0];
+
+    return exact ? mapRecordToProfileItem(exact as unknown as CustomerRecordInput) : null;
+  }, [refetchCustomers]);
+
+  const saveProfile = useCallback(async (
+    id: number | null,
+    data: CustomerProfileForm,
+  ): Promise<CustomerProfileItem> => {
+    const payload = data as unknown as Record<string, unknown>;
+    const row = id === null
+      ? await createCustomer(payload)
+      : await updateCustomer(id, payload);
+    return mapRecordToProfileItem(row as unknown as CustomerRecordInput);
+  }, [createCustomer, updateCustomer]);
+
   const [activeTab, setActiveTab] = useState<CustomerProfileTab>("history");
   const [entityTab, setEntityTab] = useState<CustomerEntityTab>("person");
 
@@ -377,7 +425,7 @@ export const useCustomerProfilePage = () => {
     let alive = true;
 
     Promise.allSettled([
-      customerProfileApi.getAll(),
+      getAllProfiles(),
       ctmPrefixAPI.listPrefixes(),
       ctmGroupAPI.listGroups(),
       ctmGradeAPI.listGrades(),
@@ -603,6 +651,7 @@ export const useCustomerProfilePage = () => {
     setPersonError,
     setPersonProfileId,
     setPersonForm,
+    getByCustomerCode,
   );
 
   const handlePersonCustomerSelect = createCustomerSelectHandler(
@@ -638,6 +687,7 @@ export const useCustomerProfilePage = () => {
       ].every((value) => String(value ?? "").trim() === ""),
     setPersonForm,
     setPersonProfileId,
+    saveProfile,
   );
 
   const handlePersonSearch = useCallback(async () => {
@@ -645,7 +695,7 @@ export const useCustomerProfilePage = () => {
     setPersonError(null);
 
     try {
-      const records = await customerProfileApi.getAll();
+      const records = await getAllProfiles();
       const filtered = records.filter((customer) => {
         if (customer.customerType !== "person") return false;
 
@@ -687,7 +737,7 @@ export const useCustomerProfilePage = () => {
     } finally {
       setPersonLoading(false);
     }
-  }, [personSearch]);
+  }, [personSearch, getAllProfiles]);
 
   const handlePersonSearchReset = useCallback(() => {
     setPersonSearch(INITIAL_PERSON_SEARCH);
@@ -738,6 +788,7 @@ export const useCustomerProfilePage = () => {
     setCompanyError,
     setCompanyProfileId,
     setCompanyForm,
+    getByCustomerCode,
   );
 
   const handleCompanyCustomerSelect = createCustomerSelectHandler(
@@ -771,6 +822,7 @@ export const useCustomerProfilePage = () => {
       ].every((value) => String(value ?? "").trim() === ""),
     setCompanyForm,
     setCompanyProfileId,
+    saveProfile,
   );
 
   const handleCompanySearch = useCallback(async () => {
@@ -778,7 +830,7 @@ export const useCustomerProfilePage = () => {
     setCompanyError(null);
 
     try {
-      const records = await customerProfileApi.getAll();
+      const records = await getAllProfiles();
       const filtered = records.filter((customer) => {
         if (customer.customerType !== "company") return false;
 
@@ -820,7 +872,7 @@ export const useCustomerProfilePage = () => {
     } finally {
       setCompanyLoading(false);
     }
-  }, [companySearch]);
+  }, [companySearch, getAllProfiles]);
 
   const handleCompanySearchReset = useCallback(() => {
     setCompanySearch(INITIAL_COMPANY_SEARCH);
@@ -952,10 +1004,7 @@ export const useCustomerProfilePage = () => {
         ...(entityTab === "person" ? personForm : companyForm),
       };
 
-      const saved =
-        profileId === null
-          ? await customerProfileApi.create(mergedForm)
-          : await customerProfileApi.update(profileId, mergedForm);
+      const saved = await saveProfile(profileId, mergedForm);
 
       // Update all forms with saved data
       setForm(mapProfileItemToForm(saved));
@@ -988,6 +1037,7 @@ export const useCustomerProfilePage = () => {
     entityTab,
     profileId,
     validateAllTabs,
+    saveProfile,
   ]);
 
   // Mark step as completed when tab changes

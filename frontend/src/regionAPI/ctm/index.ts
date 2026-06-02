@@ -16,3 +16,4 @@ export * from './ctm_income_range';
 export * from './ctm_marital_status';
 export * from './ctm_nationality';
 export * from './ctm_residential_type';
+export * from './ctm_customers';

@@ -177,14 +177,16 @@ export default function CustomerProfilePage({
             />
 
             <CustomerProfileSidebar
-                addresses={addressForm.addresses}
-                addressOrder={addressForm.addressOrder}
-                onAddressOrderChange={addressForm.handleAddressOrderChange}
-                onOpenAddressCreate={addressForm.openCreateModal}
                 idCardData={idCardData}
+                onCheckReaderStatus={handlePersonCheckReaderStatus}
+                onReadThaiIdCard={handleReadThaiIdCard}
+                readingCard={personReadingCard}
+                checkingReaderStatus={personCheckingReaderStatus}
+                readerStatus={personReaderStatus}
+                showReaderActions
+                disabled={isPersonBusy}
               />
 
-            {/* <div className="grid grid-cols-1 gap-4 xl:grid-cols-[340px_1fr]"> */}
               <div className="space-y-4">
                 <PersonCustomerForm
                   form={personForm}
@@ -196,18 +198,12 @@ export default function CustomerProfilePage({
                   onFieldChange={setPersonField}
                   onBirthdayChange={handlePersonBirthdayChange}
                   onNameChange={handlePersonNameChange}
-                  onCheckReaderStatus={handlePersonCheckReaderStatus}
-                  onReadThaiIdCard={handleReadThaiIdCard}
                   onCustomerSelect={handlePersonCustomerSelect}
                   onNext={() => handleTabChange("address")}
                   disabled={isPersonBusy}
-                  readingCard={personReadingCard}
-                  checkingReaderStatus={personCheckingReaderStatus}
-                  readerStatus={personReaderStatus}
                 />
                 <CreditHistoryTable />
               </div>
-            {/* </div> */}
           </div>
         ) : (
           <div className="space-y-4">
@@ -221,13 +217,9 @@ export default function CustomerProfilePage({
             />
 
             <CustomerProfileSidebar
-                addresses={addressForm.addresses}
-                addressOrder={addressForm.addressOrder}
-                onAddressOrderChange={addressForm.handleAddressOrderChange}
-                onOpenAddressCreate={addressForm.openCreateModal}
                 idCardData={idCardData}
+                showReaderActions={false}
               />
-            {/* <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_340px]"> */}
               <div className="space-y-4">
                 <CompanyCustomerForm
                   form={companyForm}
@@ -243,7 +235,6 @@ export default function CustomerProfilePage({
                 />
                 <CreditHistoryTable />
               </div>
-            {/* </div> */}
           </div>
         )}
       </div>

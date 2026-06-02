@@ -1,8 +1,8 @@
 import { useEffect, useRef } from 'react';
+import { GoogleMap, useJsApiLoader } from '@react-google-maps/api';
 import L from 'leaflet';
 import 'leaflet/dist/leaflet.css';
 
-// Fix Leaflet's default marker icon paths broken by Vite's asset hashing
 import markerIconPng from 'leaflet/dist/images/marker-icon.png';
 import markerIconRetinaPng from 'leaflet/dist/images/marker-icon-2x.png';
 import markerShadowPng from 'leaflet/dist/images/marker-shadow.png';
@@ -26,106 +26,208 @@ type Props = {
     onReady?: (flyTo: FlyTo) => void;
 };
 
-/** Default center = กรุงเทพฯ */
-const DEFAULT_CENTER: L.LatLngExpression = [13.7563, 100.5018];
+const DEFAULT_CENTER = { lat: 13.7563, lng: 100.5018 };
 const DEFAULT_ZOOM = 6;
+const GOOGLE_MAPS_API_KEY = String((import.meta as any).env?.VITE_GOOGLE_MAPS_API_KEY ?? '').trim();
 
 const CustomerMapPicker = ({ lat, lng, onChange, onReady }: Props) => {
-    const containerRef = useRef<HTMLDivElement>(null);
-    const mapRef = useRef<L.Map | null>(null);
-    const markerRef = useRef<L.Marker | null>(null);
-    // keep stable refs so event callbacks don't go stale
     const onChangeRef = useRef(onChange);
     onChangeRef.current = onChange;
+
     const onReadyRef = useRef(onReady);
     onReadyRef.current = onReady;
 
-    /* ── mount map once ── */
-    useEffect(() => {
-        if (!containerRef.current || mapRef.current) return;
+    const useGoogleMap = GOOGLE_MAPS_API_KEY.length > 0;
 
-        const center: L.LatLngExpression = lat !== null && lng !== null ? [lat, lng] : DEFAULT_CENTER;
+    const { isLoaded, loadError } = useJsApiLoader({
+        id: 'customer-profile-google-map',
+        googleMapsApiKey: GOOGLE_MAPS_API_KEY,
+    });
+
+    const googleMapRef = useRef<any>(null);
+    const googleMarkerRef = useRef<any>(null);
+
+    const leafletContainerRef = useRef<HTMLDivElement>(null);
+    const leafletMapRef = useRef<L.Map | null>(null);
+    const leafletMarkerRef = useRef<L.Marker | null>(null);
+
+    useEffect(() => {
+        if (!useGoogleMap || !isLoaded) return;
+
+        const map = googleMapRef.current;
+        if (!map) return;
+
+        if (lat === null || lng === null) {
+            if (googleMarkerRef.current) {
+                googleMarkerRef.current.setMap(null);
+                googleMarkerRef.current = null;
+            }
+            return;
+        }
+
+        if (!googleMarkerRef.current) {
+            const marker = new (window as any).google.maps.Marker({
+                map,
+                position: { lat, lng },
+                draggable: true,
+            });
+            marker.addListener('dragend', () => {
+                const pos = marker.getPosition();
+                if (!pos) return;
+                onChangeRef.current(pos.lat(), pos.lng());
+            });
+            googleMarkerRef.current = marker;
+        } else {
+            googleMarkerRef.current.setPosition({ lat, lng });
+        }
+
+        const currentZoom = map.getZoom?.() ?? DEFAULT_ZOOM;
+        map.panTo({ lat, lng });
+        if (currentZoom < 10) map.setZoom(14);
+    }, [isLoaded, lat, lng, useGoogleMap]);
+
+    useEffect(() => {
+        if (useGoogleMap && !loadError) return;
+        if (!leafletContainerRef.current || leafletMapRef.current) return;
+
+        const center: L.LatLngExpression = lat !== null && lng !== null ? [lat, lng] : [DEFAULT_CENTER.lat, DEFAULT_CENTER.lng];
         const zoom = lat !== null && lng !== null ? 14 : DEFAULT_ZOOM;
 
-        const map = L.map(containerRef.current, { center, zoom });
-        mapRef.current = map;
+        const map = L.map(leafletContainerRef.current, { center, zoom });
+        leafletMapRef.current = map;
 
         L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-            attribution: '© <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener noreferrer">OpenStreetMap</a>',
+            attribution: '© OpenStreetMap contributors',
             maxZoom: 19,
         }).addTo(map);
 
-        /* expose flyTo for parent filter */
-        onReadyRef.current?.((flyLat, flyLng, zoom = 14) => {
-            map.flyTo([flyLat, flyLng], zoom, { animate: true, duration: 1 });
+        onReadyRef.current?.((flyLat, flyLng, flyZoom = 14) => {
+            map.flyTo([flyLat, flyLng], flyZoom, { animate: true, duration: 1 });
         });
 
-        /* place initial marker if coordinates exist */
         if (lat !== null && lng !== null) {
             const marker = L.marker([lat, lng], { icon: PinIcon, draggable: true }).addTo(map);
             marker.on('dragend', () => {
                 const pos = marker.getLatLng();
                 onChangeRef.current(pos.lat, pos.lng);
             });
-            markerRef.current = marker;
+            leafletMarkerRef.current = marker;
         }
 
-        /* click → place / move pin */
         map.on('click', (e: L.LeafletMouseEvent) => {
             const { lat: clickLat, lng: clickLng } = e.latlng;
-            if (markerRef.current) {
-                markerRef.current.setLatLng([clickLat, clickLng]);
+            if (leafletMarkerRef.current) {
+                leafletMarkerRef.current.setLatLng([clickLat, clickLng]);
             } else {
                 const marker = L.marker([clickLat, clickLng], { icon: PinIcon, draggable: true }).addTo(map);
                 marker.on('dragend', () => {
                     const pos = marker.getLatLng();
                     onChangeRef.current(pos.lat, pos.lng);
                 });
-                markerRef.current = marker;
+                leafletMarkerRef.current = marker;
             }
             onChangeRef.current(clickLat, clickLng);
         });
 
         return () => {
             map.remove();
-            mapRef.current = null;
-            markerRef.current = null;
+            leafletMapRef.current = null;
+            leafletMarkerRef.current = null;
         };
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, []);
+    }, [lat, lng, loadError, useGoogleMap]);
 
-    /* ── sync external lat/lng changes (e.g. switching between addresses) ── */
     useEffect(() => {
-        const map = mapRef.current;
+        if (useGoogleMap && !loadError) return;
+
+        const map = leafletMapRef.current;
         if (!map) return;
 
         if (lat === null || lng === null) {
-            markerRef.current?.remove();
-            markerRef.current = null;
+            leafletMarkerRef.current?.remove();
+            leafletMarkerRef.current = null;
             return;
         }
 
-        if (markerRef.current) {
-            markerRef.current.setLatLng([lat, lng]);
+        if (leafletMarkerRef.current) {
+            leafletMarkerRef.current.setLatLng([lat, lng]);
         } else {
             const marker = L.marker([lat, lng], { icon: PinIcon, draggable: true }).addTo(map);
             marker.on('dragend', () => {
                 const pos = marker.getLatLng();
                 onChangeRef.current(pos.lat, pos.lng);
             });
-            markerRef.current = marker;
+            leafletMarkerRef.current = marker;
         }
 
         map.setView([lat, lng], map.getZoom() < 10 ? 14 : map.getZoom());
-        // eslint-disable-next-line react-hooks/exhaustive-deps
-    }, [lat, lng]);
+    }, [lat, lng, loadError, useGoogleMap]);
+
+    if (useGoogleMap && isLoaded && !loadError) {
+        const center = lat !== null && lng !== null ? { lat, lng } : DEFAULT_CENTER;
+        const zoom = lat !== null && lng !== null ? 14 : DEFAULT_ZOOM;
+
+        return (
+            <GoogleMap
+                mapContainerStyle={{ width: '100%', height: '100%', minHeight: 280, borderRadius: 16 }}
+                center={center}
+                zoom={zoom}
+                options={{
+                    streetViewControl: true,
+                    mapTypeControl: true,
+                    fullscreenControl: true,
+                    zoomControl: true,
+                }}
+                onLoad={(map) => {
+                    googleMapRef.current = map;
+                    onReadyRef.current?.((flyLat, flyLng, flyZoom = 14) => {
+                        map.panTo({ lat: flyLat, lng: flyLng });
+                        map.setZoom(flyZoom);
+                    });
+                }}
+                onClick={(event) => {
+                    const nextLat = event.latLng?.lat();
+                    const nextLng = event.latLng?.lng();
+                    if (typeof nextLat !== 'number' || typeof nextLng !== 'number') return;
+
+                    const map = googleMapRef.current;
+                    if (!map) return;
+
+                    if (!googleMarkerRef.current) {
+                        const marker = new (window as any).google.maps.Marker({
+                            map,
+                            position: { lat: nextLat, lng: nextLng },
+                            draggable: true,
+                        });
+                        marker.addListener('dragend', () => {
+                            const pos = marker.getPosition();
+                            if (!pos) return;
+                            onChangeRef.current(pos.lat(), pos.lng());
+                        });
+                        googleMarkerRef.current = marker;
+                    } else {
+                        googleMarkerRef.current.setPosition({ lat: nextLat, lng: nextLng });
+                    }
+
+                    onChangeRef.current(nextLat, nextLng);
+                }}
+            />
+        );
+    }
 
     return (
-        <div
-            ref={containerRef}
-            className="h-full w-full rounded-2xl"
-            style={{ minHeight: 280 }}
-        />
+        <div className="relative h-full w-full rounded-2xl" style={{ minHeight: 280 }}>
+            <div ref={leafletContainerRef} className="h-full w-full rounded-2xl" style={{ minHeight: 280 }} />
+            {!useGoogleMap ? (
+                <div className="pointer-events-none absolute left-3 top-3 rounded-md bg-amber-50 px-2 py-1 text-[11px] text-amber-700 shadow-sm">
+                    ใช้แผนที่สำรอง: ยังไม่ได้ตั้งค่า VITE_GOOGLE_MAPS_API_KEY
+                </div>
+            ) : null}
+            {loadError ? (
+                <div className="pointer-events-none absolute left-3 top-3 max-w-[85%] rounded-md bg-amber-50 px-2 py-1 text-[11px] text-amber-700 shadow-sm">
+                    โหลด Google Maps ไม่สำเร็จ จึงใช้แผนที่สำรอง ({String((loadError as Error)?.message ?? 'unknown error')})
+                </div>
+            ) : null}
+        </div>
     );
 };
 
