@@ -1,76 +1,186 @@
-import React from 'react';
-import { Button } from '@/components';
-import { TbUpload } from 'react-icons/tb';
+import React, { useRef } from 'react';
+import { TbPhoto, TbEye, TbUpload, TbX, TbPaperclip } from 'react-icons/tb';
 
-export const AttachmentsTab = ({ formState, mocks }: any) => {
-  const { formData, setField } = formState;
+interface PhotoUploadFieldProps {
+  label: string;
+  value: string;
+  onChange: (dataUrl: string) => void;
+  required?: boolean;
+}
 
-  const toggleDoc = (docId: string) => {
-    const currentDocs = formData.documents || [];
-    if (currentDocs.includes(docId)) {
-      setField('documents', currentDocs.filter((id: string) => id !== docId));
-    } else {
-      setField('documents', [...currentDocs, docId]);
+const PhotoUploadField = ({
+  label,
+  value,
+  onChange,
+  required
+}: PhotoUploadFieldProps) => {
+  const inputRef = useRef<HTMLInputElement>(null);
+
+  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      onChange(reader.result as string);
+    };
+    reader.readAsDataURL(file);
+    e.target.value = "";
+  };
+
+  const handlePreview = () => {
+    if (!value) return;
+    const w = window.open();
+    if (w) {
+      w.document.write(
+        `<img src="${value}" style="max-width:100%;height:auto;" />`,
+      );
     }
   };
 
-  const hasDoc = (docId: string) => (formData.documents || []).includes(docId);
+  return (
+    <div className="space-y-1.5 border border-gray-200 rounded-lg p-4 bg-gray-50/50">
+      <label className="block text-sm font-semibold text-gray-700 leading-tight">
+        {label} {required && <span className="text-red-500">*จำเป็น</span>}
+      </label>
+      <div className="flex items-center gap-2 mt-2">
+        <div
+          className={`flex-1 flex items-center gap-2 px-3 py-2 rounded-xl border text-sm transition-all ${
+            value
+              ? "border-green-200 bg-green-50 text-green-700"
+              : "border-gray-200 bg-gray-50 text-gray-400"
+          }`}
+        >
+          <TbPhoto className="w-4 h-4 shrink-0" />
+          <span className="truncate">
+            {value ? "อัพโหลดแล้ว" : "ยังไม่มีไฟล์"}
+          </span>
+        </div>
 
-  const docList = [
-    { id: 'doc1', label: 'สำเนาบัตรประชาชนผู้ซื้อ', req: true },
-    { id: 'doc2', label: 'สำเนาทะเบียนบ้านผู้ซื้อ', req: true },
-    { id: 'doc3', label: 'สำเนาบัตรประชาชนผู้ค้ำประกัน', req: false },
-    { id: 'doc4', label: 'สำเนาทะเบียนบ้านผู้ค้ำประกัน', req: false },
-    { id: 'doc5', label: 'สลิปเงินเดือน / หนังสือรับรองเงินเดือน', req: false },
-    { id: 'doc6', label: 'Statement ย้อนหลัง 6 เดือน', req: false },
-    { id: 'doc7', label: 'แผนที่บ้าน / ที่ทำงาน', req: false },
-    { id: 'doc8', label: 'รูปถ่ายหน้าร้าน / กิจการ', req: false },
-    { id: 'doc9', label: 'สำเนาสมุดบัญชีหน้าแรก', req: false },
-  ];
+        {value && (
+          <button
+            type="button"
+            onClick={handlePreview}
+            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
+            title="ดูรูป"
+          >
+            <TbEye className="w-4 h-4" />
+          </button>
+        )}
+
+        <button
+          type="button"
+          onClick={() => inputRef.current?.click()}
+          className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-orange-500 text-white text-xs font-semibold hover:opacity-90 active:scale-95 transition-all"
+          title="เลือกไฟล์"
+        >
+          <TbUpload className="w-3.5 h-3.5" />
+          อัปโหลด
+        </button>
+
+        {value && (
+          <button
+            type="button"
+            onClick={() => onChange("")}
+            className="p-2 rounded-lg bg-red-50 text-red-500 hover:bg-red-100 transition-colors"
+            title="ลบ"
+          >
+            <TbX className="w-4 h-4" />
+          </button>
+        )}
+      </div>
+      <input
+        ref={inputRef}
+        type="file"
+        accept="image/*,application/pdf"
+        className="hidden"
+        onChange={handleFileChange}
+      />
+    </div>
+  );
+};
+
+export const AttachmentsTab = ({ formState }: any) => {
+  const { formData, setField } = formState;
+
+  const handleUpload = (key: string, val: string) => {
+    const updated = { ...(formData.attachments || {}), [key]: val };
+    setField('attachments', updated);
+  };
+
+  const getVal = (key: string) => formData.attachments?.[key] || '';
 
   return (
-    <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
-      
-      <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <h3 className="text-base font-bold text-gray-800 border-b pb-2 mb-4">รายการเอกสารประกอบการพิจารณา</h3>
+    <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
+      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
+        <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
+          <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
+            <TbPaperclip className="text-orange-500" size={24} />
+            รายการเอกสารประกอบการพิจารณา
+          </h3>
+        </div>
         
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          {docList.map(doc => (
-            <div key={doc.id} className={`flex items-center justify-between p-3 rounded-lg border ${hasDoc(doc.id) ? 'border-green-200 bg-green-50' : 'border-gray-200 bg-gray-50'}`}>
-              <label className="flex items-center gap-3 cursor-pointer flex-1">
-                <input 
-                  type="checkbox" 
-                  className="rounded border-gray-300 text-green-500 focus:ring-green-500 w-5 h-5"
-                  checked={hasDoc(doc.id)}
-                  onChange={() => toggleDoc(doc.id)}
-                />
-                <div>
-                  <span className={`text-sm font-medium ${hasDoc(doc.id) ? 'text-green-800' : 'text-gray-700'}`}>
-                    {doc.label}
-                  </span>
-                  {doc.req && <span className="ml-2 text-xs text-red-500 font-bold">*จำเป็น</span>}
-                </div>
-              </label>
-              
-              {hasDoc(doc.id) ? (
-                <div className="flex items-center gap-2">
-                  <span className="text-xs text-green-600 font-bold flex items-center gap-1">
-                    ✓ แนบแล้ว
-                  </span>
-                  <Button variant="outline" size="sm" onClick={() => alert('Mock: ลบไฟล์')}>
-                    ลบ
-                  </Button>
-                </div>
-              ) : (
-                <Button variant="outline" size="sm" icon={TbUpload} onClick={() => alert('Mock: อัปโหลดไฟล์')}>
-                  อัปโหลด
-                </Button>
-              )}
-            </div>
-          ))}
+        <div className="p-6">
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 mb-4">
+            <PhotoUploadField
+              label="รูปบัตรประชาชน(ซื้อ+ค้ำ) บัตรจริง"
+              value={getVal('id_card_original_all')}
+              onChange={(v) => handleUpload('id_card_original_all', v)}
+            />
+            <PhotoUploadField
+              label="สำเนาบัตร(ซื้อ+ค้ำ)"
+              value={getVal('id_card_copy_all')}
+              onChange={(v) => handleUpload('id_card_copy_all', v)}
+            />
+            <PhotoUploadField
+              label="สำเนาทะเบียนบ้าน"
+              value={getVal('house_registration_copy')}
+              onChange={(v) => handleUpload('house_registration_copy', v)}
+            />
+            <PhotoUploadField
+              label="หน้าสัญญาขายเชื่อ"
+              value={getVal('credit_sales_contract')}
+              onChange={(v) => handleUpload('credit_sales_contract', v)}
+            />
+            <PhotoUploadField
+              label="ใบคำขอ(มีลายเซ็นลูกค้า) ซื้อ+ค้ำ"
+              value={getVal('application_form_all')}
+              onChange={(v) => handleUpload('application_form_all', v)}
+            />
+            <PhotoUploadField
+              label="หนังสือเตือนค้ำ"
+              value={getVal('guarantor_warning_letter')}
+              onChange={(v) => handleUpload('guarantor_warning_letter', v)}
+            />
+            <PhotoUploadField
+              label="รถเทิร์น สำเนาเล่ม+เลขขูด"
+              value={getVal('trade_in_car_docs')}
+              onChange={(v) => handleUpload('trade_in_car_docs', v)}
+            />
+            <PhotoUploadField
+              label="สมุดเกษตรกร"
+              value={getVal('farmers_handbook')}
+              onChange={(v) => handleUpload('farmers_handbook', v)}
+            />
+          </div>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-x-8 gap-y-4">
+            <PhotoUploadField
+              label="รูปเพิ่มเติม 1"
+              value={getVal('additional_photo_1')}
+              onChange={(v) => handleUpload('additional_photo_1', v)}
+            />
+            <PhotoUploadField
+              label="รูปเพิ่มเติม 2"
+              value={getVal('additional_photo_2')}
+              onChange={(v) => handleUpload('additional_photo_2', v)}
+            />
+            <PhotoUploadField
+              label="รูปเพิ่มเติม 3"
+              value={getVal('additional_photo_3')}
+              onChange={(v) => handleUpload('additional_photo_3', v)}
+            />
+          </div>
         </div>
       </div>
-
     </div>
   );
 };

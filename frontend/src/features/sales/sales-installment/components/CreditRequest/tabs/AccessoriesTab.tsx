@@ -1,6 +1,9 @@
 import React from 'react';
 import { Button } from '@/components';
 import { FaPlus, FaTrash } from 'react-icons/fa6';
+import { InputField } from '@/components/forms';
+import { UnitInput } from '../../../../components/SalesUI';
+import DataGrid, { DataGridColumn } from '@/components/data-display/DataGrid';
 
 export const AccessoriesTab = ({ formState, mocks }: any) => {
   const { formData, setField } = formState;
@@ -21,7 +24,7 @@ export const AccessoriesTab = ({ formState, mocks }: any) => {
       if (a.id === id) {
         const newAcc = { ...a, [field]: value };
         if (field === 'qty' || field === 'price') {
-          newAcc.total = newAcc.qty * newAcc.price;
+          newAcc.total = (Number(newAcc.qty) || 0) * (Number(newAcc.price) || 0);
         }
         return newAcc;
       }
@@ -29,8 +32,77 @@ export const AccessoriesTab = ({ formState, mocks }: any) => {
     }));
   };
 
-  const inputCls = "w-full rounded-lg border border-gray-200 px-3 py-1.5 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500";
-  const thCls = "bg-orange-50 px-4 py-3 text-left text-[13px] font-bold text-orange-800 border-b-2 border-orange-200";
+  const thCls = "bg-orange-50 text-orange-800 text-[13px] font-bold border-b-2 border-orange-200";
+
+  const columns: DataGridColumn<any>[] = [
+    { 
+      key: 'seq', 
+      header: 'ลำดับ', 
+      width: '60px', 
+      align: 'center',
+      headerClassName: thCls,
+      render: (_, index) => <span className="font-medium text-gray-500">{index + 1}</span> 
+    },
+    { 
+      key: 'code', 
+      header: 'รหัสสินค้า', 
+      width: '150px',
+      headerClassName: thCls,
+      render: (acc) => (
+        <InputField hideLabel value={acc.code} onChange={(e) => updateAccessory(acc.id, 'code', e.target.value)} placeholder="รหัส" className="!h-[36px]" />
+      )
+    },
+    { 
+      key: 'name', 
+      header: 'ชื่อสินค้า / รายละเอียด',
+      headerClassName: thCls,
+      render: (acc) => (
+        <InputField hideLabel value={acc.name} onChange={(e) => updateAccessory(acc.id, 'name', e.target.value)} placeholder="รายละเอียดของแถม" className="!h-[36px]" />
+      )
+    },
+    { 
+      key: 'qty', 
+      header: 'จำนวน', 
+      width: '120px',
+      headerClassName: thCls,
+      render: (acc) => (
+        <UnitInput type="text" value={acc.qty} onChange={(e) => updateAccessory(acc.id, 'qty', e.target.value)} unit="ชิ้น" className="!h-[36px]" />
+      )
+    },
+    { 
+      key: 'price', 
+      header: 'ราคาต่อหน่วย', 
+      width: '140px',
+      headerClassName: thCls,
+      render: (acc) => (
+        <UnitInput type="text" value={acc.price} onChange={(e) => updateAccessory(acc.id, 'price', e.target.value)} unit="บาท" className="!h-[36px]" />
+      )
+    },
+    { 
+      key: 'total', 
+      header: 'ราคารวม', 
+      width: '140px',
+      headerClassName: thCls,
+      render: (acc) => (
+        <UnitInput type="text" className="!bg-gray-50 font-bold text-gray-600 !h-[36px]" value={acc.total} readOnly unit="บาท" />
+      )
+    },
+    { 
+      key: 'actions', 
+      header: '', 
+      width: '60px', 
+      align: 'center',
+      headerClassName: thCls,
+      render: (acc) => (
+        <button 
+          onClick={() => removeAccessory(acc.id)}
+          className="p-2 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
+        >
+          <FaTrash />
+        </button>
+      )
+    }
+  ];
 
   return (
     <div className="space-y-4 animate-in slide-in-from-bottom-4 duration-500">
@@ -46,57 +118,11 @@ export const AccessoriesTab = ({ formState, mocks }: any) => {
       </div>
 
       <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr>
-              <th className={thCls} style={{ width: '60px' }}>ลำดับ</th>
-              <th className={thCls} style={{ width: '150px' }}>รหัสสินค้า</th>
-              <th className={thCls}>ชื่อสินค้า / รายละเอียด</th>
-              <th className={thCls} style={{ width: '100px' }}>จำนวน</th>
-              <th className={thCls} style={{ width: '120px' }}>ราคาต่อหน่วย</th>
-              <th className={thCls} style={{ width: '120px' }}>ราคารวม</th>
-              <th className={thCls} style={{ width: '60px' }}></th>
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-gray-100">
-            {accessories.length === 0 ? (
-              <tr>
-                <td colSpan={7} className="py-12 text-center text-sm italic text-gray-400">
-                  ไม่มีข้อมูลรายการของแถม
-                </td>
-              </tr>
-            ) : (
-              accessories.map((acc: any, index: number) => (
-                <tr key={acc.id} className="hover:bg-gray-50/50">
-                  <td className="px-4 py-3 font-medium text-gray-500 text-center">{index + 1}</td>
-                  <td className="px-4 py-3">
-                    <input className={inputCls} value={acc.code} onChange={(e) => updateAccessory(acc.id, 'code', e.target.value)} placeholder="รหัส" />
-                  </td>
-                  <td className="px-4 py-3">
-                    <input className={inputCls} value={acc.name} onChange={(e) => updateAccessory(acc.id, 'name', e.target.value)} placeholder="รายละเอียดของแถม" />
-                  </td>
-                  <td className="px-4 py-3">
-                    <input type="number" className={inputCls} value={acc.qty} onChange={(e) => updateAccessory(acc.id, 'qty', Number(e.target.value))} />
-                  </td>
-                  <td className="px-4 py-3">
-                    <input type="number" className={inputCls} value={acc.price} onChange={(e) => updateAccessory(acc.id, 'price', Number(e.target.value))} />
-                  </td>
-                  <td className="px-4 py-3">
-                    <input type="number" className={`${inputCls} bg-gray-50 font-bold text-gray-600`} value={acc.total} readOnly />
-                  </td>
-                  <td className="px-4 py-3 text-center">
-                    <button 
-                      onClick={() => removeAccessory(acc.id)}
-                      className="p-2 text-red-400 hover:text-red-600 hover:bg-red-50 rounded-lg transition-colors"
-                    >
-                      <FaTrash />
-                    </button>
-                  </td>
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
+        <DataGrid
+          columns={columns}
+          data={accessories}
+          emptyMessage={<span className="italic text-gray-400">ไม่มีข้อมูลรายการของแถม</span>}
+        />
       </div>
 
     </div>
