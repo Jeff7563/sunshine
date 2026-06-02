@@ -658,6 +658,8 @@ export const thaiIdCardApi = {
 
   async readCard(): Promise<ThaiIdCardPayload> {
     const readMode = env('VITE_THAI_ID_READ_MODE').toLowerCase();
+    const strictHttp = envBool('VITE_THAI_ID_STRICT_HTTP', false);
+    const forceHttpOnly = readMode === 'http' || strictHttp;
     const useTauriFirst = readMode === 'tauri' || readMode === 'tauri-first' || (!readMode && hasTauriRuntime());
     const explicitHttpConfigured = Boolean(
       env('VITE_THAI_ID_CARD_READ_URL') ||
@@ -677,7 +679,7 @@ export const thaiIdCardApi = {
       }
     }
 
-    const preferWs = envBool('VITE_THAI_ID_USE_WS', !explicitHttpConfigured);
+    const preferWs = !forceHttpOnly && envBool('VITE_THAI_ID_USE_WS', !explicitHttpConfigured);
     const allowHttpFallbackWhenWsFails = envBool(
       'VITE_THAI_ID_ALLOW_HTTP_FALLBACK_WHEN_WS_FAILS',
       explicitHttpConfigured,
