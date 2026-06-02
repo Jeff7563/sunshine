@@ -1,5 +1,7 @@
-﻿import { useCallback, useState } from "react";
+﻿import { useCallback, useEffect, useState } from "react";
 import { Alert } from "../../../../../utils/sweetalert";
+import thaiIdCardApi from "@/features/sales/customer/services/thaiIdCardApi";
+import type { ThaiIdCardPayload, ThaiReaderServiceStatus } from "@/features/sales/customer/services/thaiIdCardApi";
 import {
   customerProfileAddressSchema,
   customerProfileCrmSchema,
@@ -8,6 +10,7 @@ import {
   validateForm,
 } from "../../../../../utils/validation";
 import { customerProfileApi } from "../services/customerProfileApi";
+import { ctmGroupAPI, ctmGradeAPI, ctmPrefixAPI } from "@/regionAPI/ctm";
 import type {
   CustomerAddress,
   CustomerAddressOrderKey,
@@ -18,7 +21,6 @@ import type {
   CustomerProfileTab,
   PersonSearchFields,
 } from "../types";
-import { CUSTOMER_LOOKUP_DATA } from "../mocks/lookupData";
 import { mapCustomerLookupToForm } from "../utils/customerLookupMapper";
 import { calculateAgeFromBirthday } from "../utils/customerProfileUtils";
 
@@ -28,6 +30,76 @@ type AddressValidationContext = {
   currentAddress: CustomerAddress;
   selectedOrderKey: CustomerAddressOrderKey | null;
 };
+
+type SelectOption = {
+  value: string;
+  label: string;
+};
+
+const isOptionActive = (item: { is_active?: unknown }): boolean => {
+  if (item.is_active === undefined || item.is_active === null) return true;
+  if (typeof item.is_active === 'boolean') return item.is_active;
+  if (typeof item.is_active === 'number') return item.is_active !== 0;
+  if (typeof item.is_active === 'string') {
+    const text = item.is_active.trim().toLowerCase();
+    if (!text) return true;
+    return text !== '0' && text !== 'false' && text !== 'n' && text !== 'inactive';
+  }
+  return true;
+};
+
+const uniqueOptions = (options: SelectOption[]): SelectOption[] => {
+  const seen = new Set<string>();
+  return options.filter((option) => {
+    const key = option.value.trim();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
+};
+
+const toOption = (code: unknown, name: unknown): SelectOption | null => {
+  const value = String(code ?? '').trim();
+  if (!value) return null;
+  const title = String(name ?? '').trim();
+  return {
+    value,
+    label: title ? `${value} - ${title}` : value,
+  };
+};
+
+const toNullableNumber = (value: string): number | null => {
+  const digits = String(value ?? "").replace(/\D/g, "").trim();
+  if (!digits) return null;
+  const numericValue = Number(digits);
+  return Number.isFinite(numericValue) ? numericValue : null;
+};
+
+const toDataUrl = (photoBase64?: string): string => {
+  const photo = String(photoBase64 ?? "").trim();
+  if (!photo) return "";
+  if (photo.startsWith("data:")) return photo;
+  return `data:image/jpeg;base64,${photo}`;
+};
+
+const includesText = (value: unknown, query: string): boolean => {
+  const q = String(query ?? "").trim().toLowerCase();
+  if (!q) return true;
+  return String(value ?? "").toLowerCase().includes(q);
+};
+
+const toLookupItem = (item: CustomerProfileItem): Record<string, unknown> => ({
+  customer_code: item.customerCode,
+  full_name: item.fullName,
+  first_name: item.firstName,
+  last_name: item.lastName,
+  customer_group: item.customerGroup,
+  customer_grade: item.customerGrade,
+  customer_type: item.customerType,
+  card_number: item.cardNumber,
+  tax_id: item.taxId,
+  director_name: item.directorName,
+});
 
 const getPersonValidationPayload = (form: CustomerProfileForm) => ({
   customerCode: form.customerCode,
@@ -278,6 +350,14 @@ export const useCustomerProfilePage = () => {
   const [personError, setPersonError] = useState<string | null>(null);
   const [personValidationErrors, setPersonValidationErrors] =
     useState<CustomerFormErrorMap>({});
+  const [personIdCardAvatarUrl, setPersonIdCardAvatarUrl] = useState("");
+  const [personReadingCard, setPersonReadingCard] = useState(false);
+  const [personReaderStatus, setPersonReaderStatus] = useState<ThaiReaderServiceStatus | null>(null);
+  const [personCheckingReaderStatus, setPersonCheckingReaderStatus] = useState(false);
+  const [customerLookupData, setCustomerLookupData] = useState<Record<string, unknown>[]>([]);
+  const [customerPrefixOptions, setCustomerPrefixOptions] = useState<SelectOption[]>([]);
+  const [customerGroupOptions, setCustomerGroupOptions] = useState<SelectOption[]>([]);
+  const [customerGradeOptions, setCustomerGradeOptions] = useState<SelectOption[]>([]);
 
   // Company tab: independent state
   const [companySearch, setCompanySearch] = useState<CompanySearchFields>(
@@ -293,10 +373,114 @@ export const useCustomerProfilePage = () => {
   const [companyValidationErrors, setCompanyValidationErrors] =
     useState<CustomerFormErrorMap>({});
 
+  useEffect(() => {
+    let alive = true;
+
+    Promise.allSettled([
+      customerProfileApi.getAll(),
+      ctmPrefixAPI.listPrefixes(),
+      ctmGroupAPI.listGroups(),
+      ctmGradeAPI.listGrades(),
+    ])
+      .then((results) => {
+        if (!alive) return;
+
+        const rows = results[0].status === 'fulfilled' ? results[0].value : [];
+        const prefixes = results[1].status === 'fulfilled' ? results[1].value : [];
+        const groups = results[2].status === 'fulfilled' ? results[2].value : [];
+        const grades = results[3].status === 'fulfilled' ? results[3].value : [];
+
+        setCustomerLookupData(rows.map(toLookupItem));
+
+        const prefixOptionsFromApi = uniqueOptions(
+          prefixes
+            .filter(isOptionActive)
+            .map((item) => toOption(item.code, item.name))
+            .filter((item): item is SelectOption => item !== null),
+        );
+        const prefixOptionsFromProfiles = uniqueOptions(
+          rows
+            .map((item) => toOption(item.namePrefix, item.namePrefix))
+            .filter((item): item is SelectOption => item !== null),
+        );
+        setCustomerPrefixOptions(uniqueOptions([...prefixOptionsFromApi, ...prefixOptionsFromProfiles]));
+
+        const groupOptionsFromApi = uniqueOptions(
+          groups
+            .filter(isOptionActive)
+            .map((item) => toOption(item.code, item.name))
+            .filter((item): item is SelectOption => item !== null),
+        );
+        const gradeOptionsFromApi = uniqueOptions(
+          grades
+            .filter(isOptionActive)
+            .map((item) => toOption(item.code, item.name))
+            .filter((item): item is SelectOption => item !== null),
+        );
+
+        const groupOptionsFromProfiles = uniqueOptions(
+          rows
+            .map((item) => toOption(item.customerGroup, item.customerGroup))
+            .filter((item): item is SelectOption => item !== null),
+        );
+        const gradeOptionsFromProfiles = uniqueOptions(
+          rows
+            .map((item) => toOption(item.customerGrade, item.customerGrade))
+            .filter((item): item is SelectOption => item !== null),
+        );
+
+        setCustomerGroupOptions(uniqueOptions([...groupOptionsFromApi, ...groupOptionsFromProfiles]));
+        setCustomerGradeOptions(uniqueOptions([...gradeOptionsFromApi, ...gradeOptionsFromProfiles]));
+      })
+      .catch(() => {
+        if (!alive) return;
+        setCustomerLookupData([]);
+        setCustomerPrefixOptions([]);
+        setCustomerGroupOptions([]);
+        setCustomerGradeOptions([]);
+      });
+
+    return () => {
+      alive = false;
+    };
+  }, []);
+
   // Person tab handlers
   const setPersonField = useCallback(function setPersonField<
     K extends keyof CustomerProfileForm,
   >(field: K, value: CustomerProfileForm[K]) {
+    if (field === 'customerCode') {
+      const code = String(value ?? '');
+      const digits = code.replace(/\D/g, '');
+      const nextCardNumber = digits ? Number(digits) : null;
+      setPersonForm((prev) => ({
+        ...prev,
+        customerCode: code,
+        cardNumber: nextCardNumber,
+      }));
+      setPersonValidationErrors((prev) => ({
+        ...prev,
+        customerCode: undefined,
+        cardNumber: undefined,
+      }));
+      return;
+    }
+
+    if (field === 'cardNumber') {
+      const cardNumber = value as CustomerProfileForm['cardNumber'];
+      setPersonForm((prev) => ({
+        ...prev,
+        cardNumber,
+        customerCode: cardNumber === null ? '' : String(cardNumber),
+      }));
+      setPersonValidationErrors((prev) => ({
+        ...prev,
+        cardNumber: undefined,
+        customerCode: undefined,
+      }));
+      return;
+    }
+
     setPersonForm((prev) => ({ ...prev, [field]: value }));
     setPersonValidationErrors((prev) => ({ ...prev, [field]: undefined }));
   }, []);
@@ -325,6 +509,94 @@ export const useCustomerProfilePage = () => {
     },
     [],
   );
+
+  const handlePersonCheckReaderStatus = useCallback(async () => {
+    setPersonCheckingReaderStatus(true);
+    try {
+      const status = await thaiIdCardApi.checkReaderService();
+      setPersonReaderStatus(status);
+      if (status.reachable) {
+        await Alert.success("เครื่องอ่านพร้อมใช้งาน", status.message);
+      } else {
+        await Alert.warning("เครื่องอ่านยังไม่พร้อม", status.message);
+      }
+      return status;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "ตรวจสถานะเครื่องอ่านไม่สำเร็จ";
+      const failedStatus: ThaiReaderServiceStatus = {
+        channel: 'http',
+        reachable: false,
+        message,
+      };
+      setPersonReaderStatus(failedStatus);
+      await Alert.error("ตรวจสถานะเครื่องอ่านไม่สำเร็จ", message);
+      return failedStatus;
+    } finally {
+      setPersonCheckingReaderStatus(false);
+    }
+  }, []);
+
+  const handlePersonReadThaiIdCard = useCallback(async (): Promise<ThaiIdCardPayload | null> => {
+    setPersonReadingCard(true);
+    Alert.loading("กำลังอ่านบัตรประชาชน", "กรุณาเสียบบัตรค้างไว้จนกว่าระบบจะอ่านเสร็จ");
+
+    try {
+      const card = await thaiIdCardApi.readCard();
+
+      setPersonForm((prev) => ({
+        ...prev,
+        cardType: "บัตรประชาชน",
+        customerCode: card.idCard || prev.customerCode,
+        cardNumber: toNullableNumber(card.idCard),
+        namePrefix: card.prefix || prev.namePrefix,
+        firstName: card.firstName || prev.firstName,
+        lastName: card.lastName || prev.lastName,
+        fullName:
+          [card.prefix, card.firstName, card.lastName].filter(Boolean).join(" ").trim()
+          || prev.fullName,
+        birthday: card.birthDate || prev.birthday,
+        age: card.birthDate ? calculateAgeFromBirthday(card.birthDate) : prev.age,
+        issuedBy: card.issuer || prev.issuedBy,
+        cardIssuedDate: card.issuedDate || prev.cardIssuedDate,
+        cardExpiryDate: card.expiryDate || prev.cardExpiryDate,
+        idCardAddress: card.address || prev.idCardAddress,
+        nationality: prev.nationality || "ไทย",
+      }));
+      setPersonValidationErrors((prev) => ({
+        ...prev,
+        cardNumber: undefined,
+        namePrefix: undefined,
+        firstName: undefined,
+        lastName: undefined,
+        birthday: undefined,
+        cardIssuedDate: undefined,
+        cardExpiryDate: undefined,
+        idCardAddress: undefined,
+      }));
+      setPersonIdCardAvatarUrl(toDataUrl(card.photoBase64));
+      setPersonReaderStatus({
+        channel: card.source,
+        reachable: true,
+        message: `อ่านบัตรสำเร็จผ่าน ${card.source}`,
+      });
+
+      Alert.close();
+      await Alert.success("อ่านบัตรประชาชนสำเร็จ", "ระบบดึงข้อมูลจากบัตรมาใส่ในฟอร์มแล้ว");
+      return card;
+    } catch (err) {
+      Alert.close();
+      const message = err instanceof Error ? err.message : "ไม่สามารถอ่านข้อมูลบัตรประชาชนได้";
+      setPersonReaderStatus({
+        channel: 'http',
+        reachable: false,
+        message,
+      });
+      await Alert.error("อ่านบัตรประชาชนไม่สำเร็จ", message);
+      return null;
+    } finally {
+      setPersonReadingCard(false);
+    }
+  }, []);
 
   const loadPersonByCustomerCode = createLoadByCustomerCodeHandler(
     setPersonLoading,
@@ -373,48 +645,36 @@ export const useCustomerProfilePage = () => {
     setPersonError(null);
 
     try {
-      const filtered = CUSTOMER_LOOKUP_DATA.filter((customer) => {
-        if (customer.customer_type !== "person") return false;
+      const records = await customerProfileApi.getAll();
+      const filtered = records.filter((customer) => {
+        if (customer.customerType !== "person") return false;
 
         const matchCardNumber =
           !personSearch.cardNumber ||
-          String(customer.card_number).includes(personSearch.cardNumber) ||
-          String(customer.customer_code).includes(personSearch.cardNumber);
+          String(customer.cardNumber ?? "").includes(personSearch.cardNumber) ||
+          String(customer.customerCode ?? "").includes(personSearch.cardNumber);
 
-        const matchFirstName =
-          !personSearch.firstName ||
-          String(customer.first_name)
-            .toLowerCase()
-            .includes(personSearch.firstName.toLowerCase());
-
-        const matchLastName =
-          !personSearch.lastName ||
-          String(customer.last_name)
-            .toLowerCase()
-            .includes(personSearch.lastName.toLowerCase());
+        const matchFirstName = includesText(customer.firstName, personSearch.firstName);
+        const matchLastName = includesText(customer.lastName, personSearch.lastName);
 
         const matchGroup =
           !personSearch.customerGroup ||
-          customer.customer_group === personSearch.customerGroup;
+          String(customer.customerGroup ?? "") === personSearch.customerGroup;
 
         const matchGrade =
           !personSearch.customerGrade ||
-          customer.customer_grade === personSearch.customerGrade;
+          String(customer.customerGrade ?? "") === personSearch.customerGrade;
 
-        return (
-          matchCardNumber &&
-          matchFirstName &&
-          matchLastName &&
-          matchGroup &&
-          matchGrade
-        );
+        return matchCardNumber && matchFirstName && matchLastName && matchGroup && matchGrade;
       });
 
       if (filtered.length === 0) {
         await Alert.warning("ไม่พบข้อมูลลูกค้าที่ค้นหา");
         setPersonProfileId(null);
       } else {
-        await handlePersonCustomerSelect(filtered[0]!);
+        const first = filtered[0]!;
+        setPersonForm(mapProfileItemToForm(first));
+        setPersonProfileId(first.id);
         if (filtered.length > 1) {
           await Alert.info(`พบ ${filtered.length} รายการ แสดงรายการแรก`);
         }
@@ -427,7 +687,7 @@ export const useCustomerProfilePage = () => {
     } finally {
       setPersonLoading(false);
     }
-  }, [personSearch, handlePersonCustomerSelect]);
+  }, [personSearch]);
 
   const handlePersonSearchReset = useCallback(() => {
     setPersonSearch(INITIAL_PERSON_SEARCH);
@@ -518,48 +778,36 @@ export const useCustomerProfilePage = () => {
     setCompanyError(null);
 
     try {
-      const filtered = CUSTOMER_LOOKUP_DATA.filter((customer) => {
-        if (customer.customer_type !== "company") return false;
+      const records = await customerProfileApi.getAll();
+      const filtered = records.filter((customer) => {
+        if (customer.customerType !== "company") return false;
 
         const matchTaxId =
           !companySearch.taxId ||
-          String(customer.tax_id).includes(companySearch.taxId) ||
-          String(customer.customer_code).includes(companySearch.taxId);
+          String(customer.taxId ?? "").includes(companySearch.taxId) ||
+          String(customer.customerCode ?? "").includes(companySearch.taxId);
 
-        const matchCompanyName =
-          !companySearch.companyName ||
-          String(customer.first_name)
-            .toLowerCase()
-            .includes(companySearch.companyName.toLowerCase());
-
-        const matchDirectorName =
-          !companySearch.directorName ||
-          String(customer.director_name)
-            .toLowerCase()
-            .includes(companySearch.directorName.toLowerCase());
+        const matchCompanyName = includesText(customer.fullName || customer.firstName, companySearch.companyName);
+        const matchDirectorName = includesText(customer.directorName, companySearch.directorName);
 
         const matchGroup =
           !companySearch.customerGroup ||
-          customer.customer_group === companySearch.customerGroup;
+          String(customer.customerGroup ?? "") === companySearch.customerGroup;
 
         const matchGrade =
           !companySearch.customerGrade ||
-          customer.customer_grade === companySearch.customerGrade;
+          String(customer.customerGrade ?? "") === companySearch.customerGrade;
 
-        return (
-          matchTaxId &&
-          matchCompanyName &&
-          matchDirectorName &&
-          matchGroup &&
-          matchGrade
-        );
+        return matchTaxId && matchCompanyName && matchDirectorName && matchGroup && matchGrade;
       });
 
       if (filtered.length === 0) {
         await Alert.warning("ไม่พบข้อมูลลูกค้าที่ค้นหา");
         setCompanyProfileId(null);
       } else {
-        await handleCompanyCustomerSelect(filtered[0]!);
+        const first = filtered[0]!;
+        setCompanyForm(mapProfileItemToForm(first));
+        setCompanyProfileId(first.id);
         if (filtered.length > 1) {
           await Alert.info(`พบ ${filtered.length} รายการ แสดงรายการแรก`);
         }
@@ -572,7 +820,7 @@ export const useCustomerProfilePage = () => {
     } finally {
       setCompanyLoading(false);
     }
-  }, [companySearch, handleCompanyCustomerSelect]);
+  }, [companySearch]);
 
   const handleCompanySearchReset = useCallback(() => {
     setCompanySearch(INITIAL_COMPANY_SEARCH);
@@ -791,14 +1039,24 @@ export const useCustomerProfilePage = () => {
     personError,
     personValidationErrors,
     personProfileId,
+    personIdCardAvatarUrl,
+    personReadingCard,
+    personReaderStatus,
+    personCheckingReaderStatus,
     personSearch,
     setPersonField,
     handlePersonBirthdayChange,
     handlePersonNameChange,
+    handlePersonCheckReaderStatus,
+    handlePersonReadThaiIdCard,
     handlePersonCustomerSelect,
     handlePersonSearch,
     handlePersonSearchReset,
     setPersonSearchField,
+    customerLookupData,
+    customerPrefixOptions,
+    customerGroupOptions,
+    customerGradeOptions,
 
     companyForm,
     companyLoading,

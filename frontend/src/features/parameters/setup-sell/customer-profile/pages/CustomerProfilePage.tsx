@@ -49,14 +49,24 @@ const CustomerProfilePage = () => {
     personLoading,
     personSaving,
     personValidationErrors,
+    personIdCardAvatarUrl,
+    personReadingCard,
+    personReaderStatus,
+    personCheckingReaderStatus,
     personSearch,
     setPersonField,
     handlePersonBirthdayChange,
     handlePersonNameChange,
+    handlePersonCheckReaderStatus,
+    handlePersonReadThaiIdCard,
     handlePersonCustomerSelect,
     handlePersonSearch,
     handlePersonSearchReset,
     setPersonSearchField,
+    customerLookupData,
+    customerPrefixOptions,
+    customerGroupOptions,
+    customerGradeOptions,
 
     // company tab
     companyForm,
@@ -77,6 +87,13 @@ const CustomerProfilePage = () => {
 
   const currentForm = entityTab === "person" ? personForm : companyForm;
 
+  const handleReadThaiIdCard = async () => {
+    const card = await handlePersonReadThaiIdCard();
+    if (card?.address) {
+      addressForm.applyThaiIdCardAddress(card.address);
+    }
+  };
+
   const idCardData = {
     idNumber: entityTab === "company" ? currentForm.taxId : currentForm.cardNumber,
     firstNameEN: currentForm.firstName,
@@ -86,6 +103,7 @@ const CustomerProfilePage = () => {
     issueDateEN: currentForm.cardIssuedDate,
     govOfficerEN: currentForm.issuedBy,
     expiryDateEN: currentForm.cardExpiryDate,
+    avatarUrl: entityTab === "person" ? personIdCardAvatarUrl : "",
   };
 
   const renderContent = () => {
@@ -145,6 +163,8 @@ const CustomerProfilePage = () => {
           <div className="space-y-4">
             <PersonSearchBar
               search={personSearch}
+              customerGroupOptions={customerGroupOptions}
+              customerGradeOptions={customerGradeOptions}
               onSearchChange={setPersonSearchField}
               onSearch={handlePersonSearch}
               onReset={handlePersonSearchReset}
@@ -162,13 +182,22 @@ const CustomerProfilePage = () => {
               <div className="space-y-4">
                 <PersonCustomerForm
                   form={personForm}
+                  customerLookupData={customerLookupData}
+                  customerPrefixOptions={customerPrefixOptions}
+                  customerGroupOptions={customerGroupOptions}
+                  customerGradeOptions={customerGradeOptions}
                   errors={personValidationErrors}
                   onFieldChange={setPersonField}
                   onBirthdayChange={handlePersonBirthdayChange}
                   onNameChange={handlePersonNameChange}
+                  onCheckReaderStatus={handlePersonCheckReaderStatus}
+                  onReadThaiIdCard={handleReadThaiIdCard}
                   onCustomerSelect={handlePersonCustomerSelect}
                   onNext={() => handleTabChange("address")}
                   disabled={isPersonBusy}
+                  readingCard={personReadingCard}
+                  checkingReaderStatus={personCheckingReaderStatus}
+                  readerStatus={personReaderStatus}
                 />
                 <CreditHistoryTable />
               </div>
@@ -178,6 +207,8 @@ const CustomerProfilePage = () => {
           <div className="space-y-4">
             <CompanySearchBar
               search={companySearch}
+              customerGroupOptions={customerGroupOptions}
+              customerGradeOptions={customerGradeOptions}
               onSearchChange={setCompanySearchField}
               onSearch={handleCompanySearch}
               onReset={handleCompanySearchReset}
@@ -194,6 +225,9 @@ const CustomerProfilePage = () => {
               <div className="space-y-4">
                 <CompanyCustomerForm
                   form={companyForm}
+                  customerLookupData={customerLookupData}
+                  customerGroupOptions={customerGroupOptions}
+                  customerGradeOptions={customerGradeOptions}
                   errors={companyValidationErrors}
                   onFieldChange={setCompanyField}
                   onNameChange={handleCompanyNameChange}
