@@ -1,10 +1,10 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { TbX, TbPaperclip, TbPhoto, TbUpload, TbEye } from "react-icons/tb";
+import { TbX, TbPaperclip, TbPhoto } from "react-icons/tb";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 import { LookupInput } from '@/components';
-import type { LookupColumn  } from '@/components';
+import type { LookupColumn } from '@/components/forms/LookupModal';
 import FormInput from "../../../shared/components/FormInput";
 import IsActive from "../../../shared/components/IsActive";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
@@ -21,104 +21,7 @@ import type {
 import { MOCK_DOCUMENT_TYPES as DOCUMENT_LOOKUP_DATA } from "@/mocks";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
-// ---------------------------------------------------------------------------
-// Photo upload field
-// ---------------------------------------------------------------------------
-interface PhotoUploadFieldProps {
-  label: string;
-  value: string;
-  onChange: (dataUrl: string) => void;
-}
-
-const PhotoUploadField = ({
-  label,
-  value,
-  onChange,
-}: PhotoUploadFieldProps) => {
-  const inputRef = useRef<HTMLInputElement>(null);
-
-  const handleFileChange = (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    const reader = new FileReader();
-    reader.onload = () => {
-      onChange(reader.result as string);
-    };
-    reader.readAsDataURL(file);
-    e.target.value = "";
-  };
-
-  const handlePreview = () => {
-    if (!value) return;
-    const w = window.open();
-    if (w) {
-      w.document.write(
-        `<img src="${value}" style="max-width:100%;height:auto;" />`,
-      );
-    }
-  };
-
-  return (
-    <div className="space-y-1.5">
-      <label className="block text-sm font-semibold text-gray-700 leading-tight">
-        {label}
-      </label>
-      <div className="flex items-center gap-2">
-        <div
-          className={`flex-1 flex items-center gap-2 px-3 py-2 rounded-xl border text-sm transition-all ${
-            value
-              ? "border-green-200 bg-green-50 text-green-700"
-              : "border-gray-200 bg-gray-50 text-gray-400"
-          }`}
-        >
-          <TbPhoto className="w-4 h-4 shrink-0" />
-          <span className="truncate">
-            {value ? "อัพโหลดแล้ว" : "ยังไม่มีไฟล์"}
-          </span>
-        </div>
-
-        {value && (
-          <button
-            type="button"
-            onClick={handlePreview}
-            className="p-2 rounded-lg bg-blue-50 text-blue-600 hover:bg-blue-100 transition-colors"
-            title="ดูรูป"
-          >
-            <TbEye className="w-4 h-4" />
-          </button>
-        )}
-
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-orangeUKH text-white text-xs font-semibold hover:opacity-90 active:scale-95 transition-all"
-          title="เลือกไฟล์"
-        >
-          <TbUpload className="w-3.5 h-3.5" />
-          เลือกไฟล์
-        </button>
-
-        {value && (
-          <button
-            type="button"
-            onClick={() => onChange("")}
-            className="p-2 rounded-lg bg-red-50 text-red-500 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbX className="w-4 h-4" />
-          </button>
-        )}
-      </div>
-      <input
-        ref={inputRef}
-        type="file"
-        accept="image/*"
-        className="hidden"
-        onChange={handleFileChange}
-      />
-    </div>
-  );
-};
+import { SmartImageUploader } from "@/components/forms";
 
 // ---------------------------------------------------------------------------
 // Helpers
@@ -424,25 +327,29 @@ const DocumentAttachmentPage = () => {
               บัตรประชาชน (ผู้ซื้อ + ผู้ค้ำ)
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
-              <PhotoUploadField
+              <SmartImageUploader
                 label="รูปบัตรประชาชน (ผู้ซื้อ) - ต้นฉบับ"
                 value={formData.id_card_original_buyer}
                 onChange={(v) => setField("id_card_original_buyer", v)}
+                enableSmartCrop={false}
               />
-              <PhotoUploadField
+              <SmartImageUploader
                 label="รูปบัตรประชาชน (ผู้ค้ำ) - ต้นฉบับ"
                 value={formData.id_card_original_guarantor}
                 onChange={(v) => setField("id_card_original_guarantor", v)}
+                enableSmartCrop={false}
               />
-              <PhotoUploadField
+              <SmartImageUploader
                 label="รูปสำเนาบัตรประชาชน (ผู้ซื้อ)"
                 value={formData.id_card_copy_buyer}
                 onChange={(v) => setField("id_card_copy_buyer", v)}
+                enableSmartCrop={false}
               />
-              <PhotoUploadField
+              <SmartImageUploader
                 label="รูปสำเนาบัตรประชาชน (ผู้ค้ำ)"
                 value={formData.id_card_copy_guarantor}
                 onChange={(v) => setField("id_card_copy_guarantor", v)}
+                enableSmartCrop={false}
               />
             </div>
 
@@ -451,25 +358,29 @@ const DocumentAttachmentPage = () => {
               เอกสารสัญญาและใบสมัคร
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
-              <PhotoUploadField
+              <SmartImageUploader
                 label="รูปสำเนาทะเบียนบ้าน"
                 value={formData.house_registration_copy}
                 onChange={(v) => setField("house_registration_copy", v)}
+                enableSmartCrop={false}
               />
-              <PhotoUploadField
+              <SmartImageUploader
                 label="รูปหน้าสัญญาขายเชื่อ"
                 value={formData.credit_sales_contract}
                 onChange={(v) => setField("credit_sales_contract", v)}
+                enableSmartCrop={false}
               />
-              <PhotoUploadField
+              <SmartImageUploader
                 label="รูปใบสมัคร (ผู้ซื้อ พร้อมลายเซ็นลูกค้า)"
                 value={formData.application_form_buyer}
                 onChange={(v) => setField("application_form_buyer", v)}
+                enableSmartCrop={false}
               />
-              <PhotoUploadField
+              <SmartImageUploader
                 label="รูปใบสมัคร (ผู้ค้ำ พร้อมลายเซ็นลูกค้า)"
                 value={formData.application_form_guarantor}
                 onChange={(v) => setField("application_form_guarantor", v)}
+                enableSmartCrop={false}
               />
             </div>
 
@@ -478,25 +389,29 @@ const DocumentAttachmentPage = () => {
               ผู้ค้ำประกัน / รถนำเข้า / เกษตรกร
             </p>
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mb-5">
-              <PhotoUploadField
+              <SmartImageUploader
                 label="รูปหนังสือเตือนผู้ค้ำประกัน"
                 value={formData.guarantor_warning_letter}
                 onChange={(v) => setField("guarantor_warning_letter", v)}
+                enableSmartCrop={false}
               />
-              <PhotoUploadField
+              <SmartImageUploader
                 label="รูปรถนำเข้า - สำเนาเล่มทะเบียน"
                 value={formData.trade_in_book_copy}
                 onChange={(v) => setField("trade_in_book_copy", v)}
+                enableSmartCrop={false}
               />
-              <PhotoUploadField
+              <SmartImageUploader
                 label="รูปรถนำเข้า - รอยขูดตัวถัง / เลขตัวถัง"
                 value={formData.trade_in_chassis_photo}
                 onChange={(v) => setField("trade_in_chassis_photo", v)}
+                enableSmartCrop={false}
               />
-              <PhotoUploadField
+              <SmartImageUploader
                 label="รูปสมุดเกษตรกร"
                 value={formData.farmers_handbook}
                 onChange={(v) => setField("farmers_handbook", v)}
+                enableSmartCrop={false}
               />
             </div>
 
@@ -505,20 +420,23 @@ const DocumentAttachmentPage = () => {
               รูปเพิ่มเติม
             </p>
             <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-              <PhotoUploadField
+              <SmartImageUploader
                 label="รูปเพิ่มเติม 1"
                 value={formData.additional_photo_1}
                 onChange={(v) => setField("additional_photo_1", v)}
+                enableSmartCrop={false}
               />
-              <PhotoUploadField
+              <SmartImageUploader
                 label="รูปเพิ่มเติม 2"
                 value={formData.additional_photo_2}
                 onChange={(v) => setField("additional_photo_2", v)}
+                enableSmartCrop={false}
               />
-              <PhotoUploadField
+              <SmartImageUploader
                 label="รูปเพิ่มเติม 3"
                 value={formData.additional_photo_3}
                 onChange={(v) => setField("additional_photo_3", v)}
+                enableSmartCrop={false}
               />
             </div>
           </div>
