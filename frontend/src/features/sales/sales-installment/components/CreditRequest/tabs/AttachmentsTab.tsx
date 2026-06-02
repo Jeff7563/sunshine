@@ -6,13 +6,15 @@ interface PhotoUploadFieldProps {
   value: string;
   onChange: (dataUrl: string) => void;
   required?: boolean;
+  readOnly?: boolean;
 }
 
 const PhotoUploadField = ({
   label,
   value,
   onChange,
-  required
+  required,
+  readOnly
 }: PhotoUploadFieldProps) => {
   const inputRef = useRef<HTMLInputElement>(null);
 
@@ -67,25 +69,29 @@ const PhotoUploadField = ({
           </button>
         )}
 
-        <button
-          type="button"
-          onClick={() => inputRef.current?.click()}
-          className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-orange-500 text-white text-xs font-semibold hover:opacity-90 active:scale-95 transition-all"
-          title="เลือกไฟล์"
-        >
-          <TbUpload className="w-3.5 h-3.5" />
-          อัปโหลด
-        </button>
+        {!readOnly && (
+          <>
+            <button
+              type="button"
+              onClick={() => inputRef.current?.click()}
+              className="flex items-center gap-1.5 px-3 py-2 rounded-lg bg-orange-500 text-white text-xs font-semibold hover:opacity-90 active:scale-95 transition-all"
+              title="เลือกไฟล์"
+            >
+              <TbUpload className="w-3.5 h-3.5" />
+              อัปโหลด
+            </button>
 
-        {value && (
-          <button
-            type="button"
-            onClick={() => onChange("")}
-            className="p-2 rounded-lg bg-red-50 text-red-500 hover:bg-red-100 transition-colors"
-            title="ลบ"
-          >
-            <TbX className="w-4 h-4" />
-          </button>
+            {value && (
+              <button
+                type="button"
+                onClick={() => onChange("")}
+                className="p-2 rounded-lg bg-red-50 text-red-500 hover:bg-red-100 transition-colors"
+                title="ลบ"
+              >
+                <TbX className="w-4 h-4" />
+              </button>
+            )}
+          </>
         )}
       </div>
       <input
@@ -99,7 +105,7 @@ const PhotoUploadField = ({
   );
 };
 
-export const AttachmentsTab = ({ formState }: any) => {
+export const AttachmentsTab = ({ formState, readOnly }: any) => {
   const { formData, setField } = formState;
 
   const handleUpload = (key: string, val: string) => {
@@ -110,7 +116,7 @@ export const AttachmentsTab = ({ formState }: any) => {
   const getVal = (key: string) => formData.attachments?.[key] || '';
 
   return (
-    <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
+    <div className={`space-y-8 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-90' : ''}`}>
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
           <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
@@ -124,41 +130,49 @@ export const AttachmentsTab = ({ formState }: any) => {
             <PhotoUploadField
               label="รูปบัตรประชาชน(ซื้อ+ค้ำ) บัตรจริง"
               value={getVal('id_card_original_all')}
+              readOnly={readOnly}
               onChange={(v) => handleUpload('id_card_original_all', v)}
             />
             <PhotoUploadField
               label="สำเนาบัตร(ซื้อ+ค้ำ)"
               value={getVal('id_card_copy_all')}
+              readOnly={readOnly}
               onChange={(v) => handleUpload('id_card_copy_all', v)}
             />
             <PhotoUploadField
               label="สำเนาทะเบียนบ้าน"
               value={getVal('house_registration_copy')}
+              readOnly={readOnly}
               onChange={(v) => handleUpload('house_registration_copy', v)}
             />
             <PhotoUploadField
               label="หน้าสัญญาขายเชื่อ"
               value={getVal('credit_sales_contract')}
+              readOnly={readOnly}
               onChange={(v) => handleUpload('credit_sales_contract', v)}
             />
             <PhotoUploadField
               label="ใบคำขอ(มีลายเซ็นลูกค้า) ซื้อ+ค้ำ"
               value={getVal('application_form_all')}
+              readOnly={readOnly}
               onChange={(v) => handleUpload('application_form_all', v)}
             />
             <PhotoUploadField
               label="หนังสือเตือนค้ำ"
               value={getVal('guarantor_warning_letter')}
+              readOnly={readOnly}
               onChange={(v) => handleUpload('guarantor_warning_letter', v)}
             />
             <PhotoUploadField
               label="รถเทิร์น สำเนาเล่ม+เลขขูด"
               value={getVal('trade_in_car_docs')}
+              readOnly={readOnly}
               onChange={(v) => handleUpload('trade_in_car_docs', v)}
             />
             <PhotoUploadField
               label="สมุดเกษตรกร"
               value={getVal('farmers_handbook')}
+              readOnly={readOnly}
               onChange={(v) => handleUpload('farmers_handbook', v)}
             />
           </div>
@@ -166,16 +180,19 @@ export const AttachmentsTab = ({ formState }: any) => {
             <PhotoUploadField
               label="รูปเพิ่มเติม 1"
               value={getVal('additional_photo_1')}
+              readOnly={readOnly}
               onChange={(v) => handleUpload('additional_photo_1', v)}
             />
             <PhotoUploadField
               label="รูปเพิ่มเติม 2"
               value={getVal('additional_photo_2')}
+              readOnly={readOnly}
               onChange={(v) => handleUpload('additional_photo_2', v)}
             />
             <PhotoUploadField
               label="รูปเพิ่มเติม 3"
               value={getVal('additional_photo_3')}
+              readOnly={readOnly}
               onChange={(v) => handleUpload('additional_photo_3', v)}
             />
           </div>
