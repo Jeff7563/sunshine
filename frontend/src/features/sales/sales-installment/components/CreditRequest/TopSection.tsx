@@ -1,10 +1,10 @@
 import React from 'react';
-import { FormField as Field } from '@/components/forms';
+import { FormField as Field, InputField, LookupField } from '@/components/forms';
 import DatePicker from "@/components/forms/DatePicker";
 import { Button } from '@/components';
 import { TbIdBadge } from 'react-icons/tb';
 
-export const TopSection = ({ formState, mocks }: any) => {
+export const TopSection = ({ formState, setModalOpen, mocks }: any) => {
   const { formData, setField } = formState;
 
   const statusOptions = [
@@ -25,7 +25,7 @@ export const TopSection = ({ formState, mocks }: any) => {
     { value: 'credit', label: 'ขายเชื่อ' },
   ];
 
-  const inputCls = "w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500";
+  const inputCls = "w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white";
 
   return (
     <div className="bg-white px-8 pt-6 pb-4 border-b border-gray-100 flex flex-col gap-6 shrink-0">
@@ -45,34 +45,34 @@ export const TopSection = ({ formState, mocks }: any) => {
 
           <div className="grid grid-cols-12 gap-4">
             <Field label="เลขบัตรประชาชน" className="col-span-12 md:col-span-4" required>
-              <input className={inputCls} value={formData.idCard || ''} onChange={(e) => setField('idCard', e.target.value)} />
+              <InputField hideLabel value={formData.idCard || ''} onChange={(e) => setField('idCard', e.target.value)} />
             </Field>
             <Field label="คำนำหน้า" className="col-span-12 md:col-span-2" required>
-              <input className={inputCls} value={formData.prefix || ''} onChange={(e) => setField('prefix', e.target.value)} />
+              <LookupField label="" value={formData.prefix} placeholder="เลือก" onClick={() => setModalOpen?.('prefix', true)} />
             </Field>
             <Field label="ชื่อ" className="col-span-12 md:col-span-3" required>
-              <input className={inputCls} value={formData.firstName || ''} onChange={(e) => setField('firstName', e.target.value)} />
+              <InputField hideLabel value={formData.firstName || ''} onChange={(e) => setField('firstName', e.target.value)} />
             </Field>
             <Field label="นามสกุล" className="col-span-12 md:col-span-3" required>
-              <input className={inputCls} value={formData.lastName || ''} onChange={(e) => setField('lastName', e.target.value)} />
+              <InputField hideLabel value={formData.lastName || ''} onChange={(e) => setField('lastName', e.target.value)} />
             </Field>
           </div>
 
           <div className="grid grid-cols-12 gap-4">
             <Field label="ที่อยู่ตามบัตร" className="col-span-12 md:col-span-12" required>
-              <input className={inputCls} value={formData.address || ''} onChange={(e) => setField('address', e.target.value)} />
+              <InputField hideLabel value={formData.address || ''} onChange={(e) => setField('address', e.target.value)} />
             </Field>
           </div>
 
           <div className="grid grid-cols-12 gap-4">
             <Field label="เบอร์โทร 1" className="col-span-12 md:col-span-4" required>
-              <input className={inputCls} value={formData.tel1 || ''} onChange={(e) => setField('tel1', e.target.value)} />
+              <InputField hideLabel value={formData.tel1 || ''} onChange={(e) => setField('tel1', e.target.value)} />
             </Field>
             <Field label="เบอร์โทร 2" className="col-span-12 md:col-span-4">
-              <input className={inputCls} value={formData.tel2 || ''} onChange={(e) => setField('tel2', e.target.value)} />
+              <InputField hideLabel value={formData.tel2 || ''} onChange={(e) => setField('tel2', e.target.value)} />
             </Field>
             <Field label="เบอร์โทร 3" className="col-span-12 md:col-span-4">
-              <input className={inputCls} value={formData.tel3 || ''} onChange={(e) => setField('tel3', e.target.value)} />
+              <InputField hideLabel value={formData.tel3 || ''} onChange={(e) => setField('tel3', e.target.value)} />
             </Field>
           </div>
 
@@ -89,13 +89,13 @@ export const TopSection = ({ formState, mocks }: any) => {
             {formData.maritalStatus === 'married' && (
               <>
                 <Field label="ชื่อคู่สมรส" className="col-span-12 md:col-span-3">
-                  <input className={inputCls} value={formData.spouseFirstName || ''} onChange={(e) => setField('spouseFirstName', e.target.value)} />
+                  <InputField hideLabel value={formData.spouseFirstName || ''} onChange={(e) => setField('spouseFirstName', e.target.value)} />
                 </Field>
                 <Field label="นามสกุลคู่สมรส" className="col-span-12 md:col-span-3">
-                  <input className={inputCls} value={formData.spouseLastName || ''} onChange={(e) => setField('spouseLastName', e.target.value)} />
+                  <InputField hideLabel value={formData.spouseLastName || ''} onChange={(e) => setField('spouseLastName', e.target.value)} />
                 </Field>
                 <Field label="เบอร์โทรคู่สมรส" className="col-span-12 md:col-span-3">
-                  <input className={inputCls} value={formData.spouseTel || ''} onChange={(e) => setField('spouseTel', e.target.value)} />
+                  <InputField hideLabel value={formData.spouseTel || ''} onChange={(e) => setField('spouseTel', e.target.value)} />
                 </Field>
               </>
             )}
@@ -104,29 +104,37 @@ export const TopSection = ({ formState, mocks }: any) => {
 
         {/* Right Column: Request Info & Status */}
         <div className="lg:col-span-4 space-y-4 bg-gray-50/50 p-4 rounded-xl border border-gray-100">
+          <div className="grid grid-cols-2 gap-4">
+            <Field label="สาขา" required>
+              <LookupField label="" value={formData.branch} placeholder="เลือกสาขา" onClick={() => setModalOpen?.('branch', true)} />
+            </Field>
+            <Field label="พนักงานขาย" required>
+              <LookupField label="" value={formData.salesperson} placeholder="พนักงานขาย" onClick={() => setModalOpen?.('salesperson', true)} />
+            </Field>
+          </div>
+
           <Field label="ประเภทใบคำขอ" required>
             <select className={inputCls} value={formData.requestType || ''} onChange={(e) => setField('requestType', e.target.value)}>
               <option value="">เลือก...</option>
               {requestTypeOptions.map(opt => <option key={opt.value} value={opt.value}>{opt.label}</option>)}
             </select>
           </Field>
+          
           {formData.requestType === 'finance' && (
             <Field label="บริษัทไฟแนนซ์" required>
-              <select className={inputCls} value={formData.financeCompany || ''} onChange={(e) => setField('financeCompany', e.target.value)}>
-                <option value="">เลือก...</option>
-                <option value="F1">ไฟแนนซ์ A</option>
-                <option value="F2">ไฟแนนซ์ B</option>
-              </select>
+              <LookupField label="" value={formData.financeCompany} placeholder="เลือกไฟแนนซ์" onClick={() => setModalOpen?.('financeCompany', true)} />
             </Field>
           )}
 
-          <Field label="เลขที่ใบคำขอ">
-            <input className="w-full rounded-lg border border-gray-200 bg-yellow-50 px-3 py-2 text-sm font-bold text-gray-800 focus:outline-none" value={formData.creditRequestNo || ''} readOnly />
-          </Field>
+          <div className="grid grid-cols-2 gap-4">
+            <Field label="เลขที่ใบคำขอ">
+              <InputField hideLabel disabled value={formData.creditRequestNo || ''} className="!bg-yellow-50 !font-bold" />
+            </Field>
 
-          <Field label="วันที่สร้างใบคำขอ" required>
-            <DatePicker value={formData.requestDate} onChange={(val) => setField('requestDate', val)} />
-          </Field>
+            <Field label="วันที่สร้างใบคำขอ" required>
+              <DatePicker value={formData.requestDate} onChange={(val) => setField('requestDate', val)} />
+            </Field>
+          </div>
 
           <Field label="ผลพิจารณา" required>
             <select className={`${inputCls} ${formData.approvalStatus === 'R' ? 'text-red-600 font-bold' : ''}`} value={formData.approvalStatus || 'O'} onChange={(e) => setField('approvalStatus', e.target.value)}>
