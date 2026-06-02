@@ -1,10 +1,6 @@
 import { TbSearch, TbRefresh } from "react-icons/tb";
 import type { CompanySearchFields, PersonSearchFields } from '../types';
 import { INPUT_CLS } from '../constants';
-import {
-    CUSTOMER_GRADE_LOOKUP_DATA,
-    CUSTOMER_GROUP_LOOKUP_DATA,
-} from '../mocks/lookupData';
 
 // ─── Person Search ───────────────────────────────────────────────────────────
 
@@ -51,33 +47,23 @@ export const PersonSearchBar = ({ search, onSearchChange, onSearch, onReset }: P
             </div>
             <div className="space-y-1">
                 <label className="text-xs font-semibold text-gray-600">กลุ่มลูกค้า</label>
-                <select
+                <input
                     value={search.customerGroup}
                     onChange={(e) => onSearchChange('customerGroup', e.target.value)}
+                    placeholder="ระบุกลุ่มลูกค้า"
                     className={INPUT_CLS}
-                >
-                    <option value="">-- ทั้งหมด --</option>
-                    {CUSTOMER_GROUP_LOOKUP_DATA.map((g) => (
-                        <option key={String(g.group_code)} value={String(g.group_code)}>
-                            {String(g.group_name)}
-                        </option>
-                    ))}
-                </select>
+                    onKeyDown={(e) => e.key === 'Enter' && onSearch()}
+                />
             </div>
             <div className="space-y-1">
                 <label className="text-xs font-semibold text-gray-600">เกรดลูกค้า</label>
-                <select
+                <input
                     value={search.customerGrade}
                     onChange={(e) => onSearchChange('customerGrade', e.target.value)}
+                    placeholder="ระบุเกรดลูกค้า"
                     className={INPUT_CLS}
-                >
-                    <option value="">-- ทั้งหมด --</option>
-                    {CUSTOMER_GRADE_LOOKUP_DATA.map((g) => (
-                        <option key={String(g.grade_code)} value={String(g.grade_code)}>
-                            {String(g.grade_name)}
-                        </option>
-                    ))}
-                </select>
+                    onKeyDown={(e) => e.key === 'Enter' && onSearch()}
+                />
             </div>
         </div>
         <div className="flex justify-end gap-2">
@@ -142,33 +128,23 @@ export const CompanySearchBar = ({ search, onSearchChange, onSearch, onReset }: 
             </div>
             <div className="space-y-1">
                 <label className="text-xs font-semibold text-gray-600">กลุ่มลูกค้า</label>
-                <select
+                <input
                     value={search.customerGroup}
                     onChange={(e) => onSearchChange('customerGroup', e.target.value)}
+                    placeholder="ระบุกลุ่มลูกค้า"
                     className={INPUT_CLS}
-                >
-                    <option value="">-- ทั้งหมด --</option>
-                    {CUSTOMER_GROUP_LOOKUP_DATA.map((g) => (
-                        <option key={String(g.group_code)} value={String(g.group_code)}>
-                            {String(g.group_name)}
-                        </option>
-                    ))}
-                </select>
+                    onKeyDown={(e) => e.key === 'Enter' && onSearch()}
+                />
             </div>
             <div className="space-y-1">
                 <label className="text-xs font-semibold text-gray-600">เกรดลูกค้า</label>
-                <select
+                <input
                     value={search.customerGrade}
                     onChange={(e) => onSearchChange('customerGrade', e.target.value)}
+                    placeholder="ระบุเกรดลูกค้า"
                     className={INPUT_CLS}
-                >
-                    <option value="">-- ทั้งหมด --</option>
-                    {CUSTOMER_GRADE_LOOKUP_DATA.map((g) => (
-                        <option key={String(g.grade_code)} value={String(g.grade_code)}>
-                            {String(g.grade_name)}
-                        </option>
-                    ))}
-                </select>
+                    onKeyDown={(e) => e.key === 'Enter' && onSearch()}
+                />
             </div>
         </div>
         <div className="flex justify-end gap-2">

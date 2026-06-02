@@ -11,7 +11,6 @@ import CustomerProfileLookupField from "./CustomerProfileLookupField";
 import CustomerMapPicker from "./CustomerMapPicker";
 import FormInput from "../../../shared/components/FormInput";
 import { useCustomerAddressForm } from "../hooks/useCustomerAddressForm";
-import { THAI_ADDRESS_DATA } from "../mocks/addressData";
 
 type CustomerAddressTabProps = {
   addressForm: ReturnType<typeof useCustomerAddressForm>;
@@ -62,6 +61,7 @@ const CustomerAddressTab = ({
     setSelectedId,
     tambonLookupData,
     amphurLookupData,
+    thaiAddressData,
   } = addressForm;
 
   const isModal = variant === "modal";
@@ -88,27 +88,27 @@ const CustomerAddressTab = ({
   const allProvinces = useMemo(() => {
     const seen = new Set<string>();
     const result: string[] = [];
-    for (const row of THAI_ADDRESS_DATA) {
+    for (const row of thaiAddressData) {
       if (!seen.has(row.provinceName)) {
         seen.add(row.provinceName);
         result.push(row.provinceName);
       }
     }
     return result.sort();
-  }, []);
+  }, [thaiAddressData]);
 
   const amphurOptions = useMemo(() => {
     if (!mapFilterProvince) return [];
     const seen = new Set<string>();
     const result: string[] = [];
-    for (const row of THAI_ADDRESS_DATA) {
+    for (const row of thaiAddressData) {
       if (row.provinceName === mapFilterProvince && !seen.has(row.amphurName)) {
         seen.add(row.amphurName);
         result.push(row.amphurName);
       }
     }
     return result.sort();
-  }, [mapFilterProvince]);
+  }, [mapFilterProvince, thaiAddressData]);
 
   const tambonOptions = useMemo(
     () =>
@@ -116,12 +116,12 @@ const CustomerAddressTab = ({
         ? []
         : [
             ...new Set(
-              THAI_ADDRESS_DATA.filter(
+              thaiAddressData.filter(
                 (r) => r.amphurName === mapFilterAmphur,
               ).map((r) => r.tambonName),
             ),
           ].sort(),
-    [mapFilterAmphur],
+    [mapFilterAmphur, thaiAddressData],
   );
 
   const handleMapSearch = async () => {

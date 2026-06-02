@@ -2,7 +2,7 @@
 import { Alert } from '../../../../../utils/sweetalert';
 import { requiredPhoneNumber } from '../../../../../utils/validation';
 import type { CustomerAddress, CustomerAddressOrderItem, CustomerAddressOrderKey, ThaiTambon } from '../types';
-import { THAI_ADDRESS_DATA } from '../mocks/addressData';
+import { thGeographyAPI } from '@/regionAPI/th';
 
 const ADDRESS_ORDER_ITEMS: Array<Pick<CustomerAddressOrderItem, 'key' | 'label'>> = [
     { key: 'mailing', label: 'ที่อยู่ตามบัตร' },
@@ -35,7 +35,7 @@ const findLongestMatch = (text: string, values: string[]): string => {
     return matches.sort((a, b) => b.length - a.length)[0] ?? '';
 };
 
-const parseThaiIdCardAddress = (rawAddress: string) => {
+const parseThaiIdCardAddress = (rawAddress: string, dataset: ThaiTambon[]) => {
     const text = rawAddress.replace(/\s+/g, ' ').trim();
     if (!text) {
         return {
@@ -51,10 +51,10 @@ const parseThaiIdCardAddress = (rawAddress: string) => {
     }
 
     const zipCode = text.match(/(\d{5})(?!.*\d)/)?.[1] ?? '';
-    const provinceName = findLongestMatch(text, Array.from(new Set(THAI_ADDRESS_DATA.map((item) => item.provinceName))));
+    const provinceName = findLongestMatch(text, Array.from(new Set(dataset.map((item) => item.provinceName))));
     const provinceRows = provinceName
-        ? THAI_ADDRESS_DATA.filter((item) => item.provinceName === provinceName)
-        : THAI_ADDRESS_DATA;
+        ? dataset.filter((item) => item.provinceName === provinceName)
+        : dataset;
 
     const amphurName = findLongestMatch(text, Array.from(new Set(provinceRows.map((item) => item.amphurName))));
     const amphurRows = amphurName
@@ -81,7 +81,34 @@ const parseThaiIdCardAddress = (rawAddress: string) => {
 };
 
 export const useCustomerAddressForm = () => {
+    const [thaiAddressData, setThaiAddressData] = useState<ThaiTambon[]>([]);
     const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
+        useEffect(() => {
+            let alive = true;
+            thGeographyAPI
+                .listTambons()
+                .then((rows) => {
+                    if (!alive) return;
+                    setThaiAddressData(rows.map((row) => ({
+                        tambonCode: row.tambon_code,
+                        tambonName: row.tambon_name,
+                        amphurCode: row.amphur_code,
+                        amphurName: row.amphur_name,
+                        provinceCode: row.province_code,
+                        provinceName: row.province_name,
+                        zipCode: row.zip_code,
+                    })));
+                })
+                .catch(() => {
+                    if (!alive) return;
+                    setThaiAddressData([]);
+                });
+
+            return () => {
+                alive = false;
+            };
+        }, []);
+
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const [draftAddress, setDraftAddress] = useState<CustomerAddress>(() => createEmptyAddress());
     const [addressOrder, setAddressOrder] = useState<CustomerAddressOrderItem[]>(() =>
@@ -111,19 +138,19 @@ export const useCustomerAddressForm = () => {
 
     const tambonLookupData = useMemo(() => {
         if (draftAddress.amphurCode) {
-            return THAI_ADDRESS_DATA.filter((tambon) => tambon.amphurCode === draftAddress.amphurCode);
+            return thaiAddressData.filter((tambon) => tambon.amphurCode === draftAddress.amphurCode);
         }
 
-        return THAI_ADDRESS_DATA;
-    }, [draftAddress.amphurCode]);
+        return thaiAddressData;
+    }, [draftAddress.amphurCode, thaiAddressData]);
 
     const amphurLookupData = useMemo(() => {
-        let source = THAI_ADDRESS_DATA;
+        let source = thaiAddressData;
 
         if (draftAddress.tambonCode) {
-            source = THAI_ADDRESS_DATA.filter((tambon) => tambon.tambonCode === draftAddress.tambonCode);
+            source = thaiAddressData.filter((tambon) => tambon.tambonCode === draftAddress.tambonCode);
         } else if (draftAddress.provinceCode) {
-            source = THAI_ADDRESS_DATA.filter((tambon) => tambon.provinceCode === draftAddress.provinceCode);
+            source = thaiAddressData.filter((tambon) => tambon.provinceCode === draftAddress.provinceCode);
         }
 
         const seen = new Set<string>();
@@ -135,12 +162,12 @@ export const useCustomerAddressForm = () => {
             seen.add(tambon.amphurCode);
             return true;
         });
-    }, [draftAddress.provinceCode, draftAddress.tambonCode]);
+    }, [draftAddress.provinceCode, draftAddress.tambonCode, thaiAddressData]);
 
     const provinceLookupData = useMemo(() => {
         const source = draftAddress.amphurCode
-            ? THAI_ADDRESS_DATA.filter((tambon) => tambon.amphurCode === draftAddress.amphurCode)
-            : THAI_ADDRESS_DATA;
+            ? thaiAddressData.filter((tambon) => tambon.amphurCode === draftAddress.amphurCode)
+            : thaiAddressData;
         const seen = new Set<string>();
 
         return source.filter((tambon) => {
@@ -151,7 +178,7 @@ export const useCustomerAddressForm = () => {
             seen.add(tambon.provinceCode);
             return true;
         });
-    }, [draftAddress.amphurCode]);
+    }, [draftAddress.amphurCode, thaiAddressData]);
 
     useEffect(() => {
         if (selectedAddress) {
@@ -286,7 +313,7 @@ export const useCustomerAddressForm = () => {
     const handleAmphurSelect = useCallback((item: Record<string, unknown>) => {
         const amphur = item as ThaiTambon;
         const tambonBelongs = draftAddress.tambonCode
-            ? THAI_ADDRESS_DATA.some((record) => record.tambonCode === draftAddress.tambonCode && record.amphurCode === amphur.amphurCode)
+            ? thaiAddressData.some((record) => record.tambonCode === draftAddress.tambonCode && record.amphurCode === amphur.amphurCode)
             : false;
         setDraftAddress((prev) => ({
             ...prev,
@@ -297,15 +324,15 @@ export const useCustomerAddressForm = () => {
             provinceCode: amphur.provinceCode,
             provinceName: amphur.provinceName,
         }));
-    }, [draftAddress.tambonCode]);
+    }, [draftAddress.tambonCode, thaiAddressData]);
 
     const handleProvinceSelect = useCallback((item: Record<string, unknown>) => {
         const province = item as ThaiTambon;
         const amphurBelongs = draftAddress.amphurCode
-            ? THAI_ADDRESS_DATA.some((record) => record.amphurCode === draftAddress.amphurCode && record.provinceCode === province.provinceCode)
+            ? thaiAddressData.some((record) => record.amphurCode === draftAddress.amphurCode && record.provinceCode === province.provinceCode)
             : false;
         const tambonBelongs = amphurBelongs && draftAddress.tambonCode
-            ? THAI_ADDRESS_DATA.some((record) => record.tambonCode === draftAddress.tambonCode && record.amphurCode === draftAddress.amphurCode)
+            ? thaiAddressData.some((record) => record.tambonCode === draftAddress.tambonCode && record.amphurCode === draftAddress.amphurCode)
             : false;
         setDraftAddress((prev) => ({
             ...prev,
@@ -316,7 +343,7 @@ export const useCustomerAddressForm = () => {
             provinceCode: province.provinceCode,
             provinceName: province.provinceName,
         }));
-    }, [draftAddress.amphurCode, draftAddress.tambonCode]);
+    }, [draftAddress.amphurCode, draftAddress.tambonCode, thaiAddressData]);
 
     const handleMapPin = useCallback((lat: number, lng: number) => {
         setDraftAddress((prev) => ({ ...prev, lat, lng }));
@@ -331,8 +358,8 @@ export const useCustomerAddressForm = () => {
     }, []);
 
     const applyThaiIdCardAddress = useCallback((rawAddress: string) => {
-        const parsed = parseThaiIdCardAddress(rawAddress);
-        const matchedRecord = THAI_ADDRESS_DATA.find((item) =>
+        const parsed = parseThaiIdCardAddress(rawAddress, thaiAddressData);
+        const matchedRecord = thaiAddressData.find((item) =>
             (!parsed.tambonName || item.tambonName === parsed.tambonName)
             && (!parsed.amphurName || item.amphurName === parsed.amphurName)
             && (!parsed.provinceName || item.provinceName === parsed.provinceName)
@@ -374,7 +401,7 @@ export const useCustomerAddressForm = () => {
         setDraftAddress(nextAddress);
 
         return nextAddress;
-    }, [addressOrder, addresses]);
+    }, [addressOrder, addresses, thaiAddressData]);
 
     return {
         applyThaiIdCardAddress,
@@ -383,6 +410,7 @@ export const useCustomerAddressForm = () => {
         closeCreateModal,
         current: draftAddress,
         createModalOpen,
+        thaiAddressData,
         handleAdd,
         handleAddressOrderChange,
         handleAmphurSelect,

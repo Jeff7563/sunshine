@@ -1,11 +1,5 @@
-import { TbUserSquareRounded, TbAlertTriangle, TbChevronRight, TbUserScan } from "react-icons/tb";
+import { TbUserSquareRounded, TbChevronRight, TbUserScan } from "react-icons/tb";
 import { useState } from 'react';
-import {
-  CUSTOMER_GRADE_LOOKUP_DATA,
-  CUSTOMER_GROUP_LOOKUP_DATA,
-  CUSTOMER_LOOKUP_DATA,
-  NAME_PREFIX_LOOKUP_DATA,
-} from '../mocks/lookupData';
 import type { CustomerProfileForm } from '../types';
 import type { ThaiReaderServiceStatus } from '@/features/sales/customer/services/thaiIdCardApi';
 import FormInput from '../../../shared/components/FormInput';
@@ -14,6 +8,7 @@ import SectionHeader from './SectionHeader';
 
 interface PersonCustomerFormProps {
     form: CustomerProfileForm;
+    customerLookupData: Record<string, unknown>[];
     errors?: Partial<Record<keyof CustomerProfileForm, string>>;
     onFieldChange: <K extends keyof CustomerProfileForm>(field: K, value: CustomerProfileForm[K]) => void;
     onBirthdayChange: (birthday: string) => void;
@@ -30,6 +25,7 @@ interface PersonCustomerFormProps {
 
 const PersonCustomerForm = ({
     form,
+    customerLookupData,
     errors,
     onFieldChange,
     onBirthdayChange,
@@ -43,14 +39,7 @@ const PersonCustomerForm = ({
     checkingReaderStatus,
     readerStatus,
 }: PersonCustomerFormProps) => {
-    const [selectedGradeItem, setSelectedGradeItem] = useState<Record<string, unknown> | null>(null);
-
-    const handleGradeSelect = (item: Record<string, unknown>) => {
-        setSelectedGradeItem(item);
-        onFieldChange('customerGrade', String(item.grade_code ?? ''));
-    };
-
-    const isGradeRestricted = selectedGradeItem?.loan_restricted === true;
+    const [, setSelectedGradeItem] = useState<Record<string, unknown> | null>(null);
     const readerStatusClass = readerStatus
         ? readerStatus.reachable
             ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
@@ -74,7 +63,7 @@ const PersonCustomerForm = ({
                     { key: 'customer_code', label: 'รหัสลูกค้า', width: '150px' },
                     { key: 'full_name', label: 'ชื่อ-สกุล' },
                 ]}
-                data={CUSTOMER_LOOKUP_DATA}
+                data={customerLookupData}
                 title="ค้นหารหัสลูกค้า"
                 error={errors?.customerCode}
             />
@@ -123,20 +112,11 @@ const PersonCustomerForm = ({
             </div>
 
             {/* คำนำหน้า */}
-            <CustomerProfileLookupField
+            <FormInput
                 label="คำนำหน้า"
-                placeholder="เลือกคำนำหน้า"
                 value={form.namePrefix}
-                valueKey="prefix_code"
-                labelKey="prefix_name"
-                onChange={(value) => onFieldChange('namePrefix', value)}
-                onSelect={(item) => onFieldChange('namePrefix', String(item.prefix_code ?? ''))}
-                columns={[
-                    { key: 'prefix_code', label: 'รหัส', width: '120px' },
-                    { key: 'prefix_name', label: 'คำนำหน้า' },
-                ]}
-                data={NAME_PREFIX_LOOKUP_DATA}
-                title="ค้นหาคำนำหน้า"
+                onChange={(value) => onFieldChange('namePrefix', String(value))}
+                placeholder="ระบุคำนำหน้า"
                 error={errors?.namePrefix}
             />
 
@@ -159,51 +139,25 @@ const PersonCustomerForm = ({
             />
 
             {/* กลุ่มลูกค้า */}
-            <CustomerProfileLookupField
+            <FormInput
                 label="กลุ่มลูกค้า"
-                placeholder="เลือกกลุ่มลูกค้า"
                 value={form.customerGroup}
-                valueKey="group_code"
-                labelKey="group_name"
-                onChange={(value) => onFieldChange('customerGroup', value)}
-                onSelect={(item) => onFieldChange('customerGroup', String(item.group_code ?? ''))}
-                columns={[
-                    { key: 'group_code', label: 'รหัสกลุ่ม', width: '150px' },
-                    { key: 'group_name', label: 'ชื่อกลุ่มลูกค้า' },
-                ]}
-                data={CUSTOMER_GROUP_LOOKUP_DATA}
-                title="ค้นหากลุ่มลูกค้า"
+                onChange={(value) => onFieldChange('customerGroup', String(value))}
+                placeholder="ระบุกลุ่มลูกค้า"
                 error={errors?.customerGroup}
             />
 
             {/* เกรดลูกค้า */}
-            <div className="space-y-1.5">
-                <CustomerProfileLookupField
-                    label="เกรดลูกค้า"
-                    placeholder="เลือกเกรดลูกค้า"
-                    value={form.customerGrade}
-                    valueKey="grade_code"
-                    labelKey="grade_name"
-                    onChange={(value) => {
-                        onFieldChange('customerGrade', value);
-                        if (!value) setSelectedGradeItem(null);
-                    }}
-                    onSelect={handleGradeSelect}
-                    columns={[
-                        { key: 'grade_code', label: 'รหัสเกรด', width: '150px' },
-                        { key: 'grade_name', label: 'ชื่อเกรดลูกค้า' },
-                    ]}
-                    data={CUSTOMER_GRADE_LOOKUP_DATA}
-                    title="ค้นหาเกรดลูกค้า"
-                    error={errors?.customerGrade}
-                />
-                {isGradeRestricted && (
-                    <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 px-3 py-2 rounded-lg">
-                        <TbAlertTriangle className="w-4 h-4 flex-shrink-0" />
-                        <span>ไม่ควรปล่อยสินเชื่อ</span>
-                    </div>
-                )}
-            </div>
+            <FormInput
+                label="เกรดลูกค้า"
+                value={form.customerGrade}
+                onChange={(value) => {
+                    onFieldChange('customerGrade', String(value));
+                    if (!value) setSelectedGradeItem(null);
+                }}
+                placeholder="ระบุเกรดลูกค้า"
+                error={errors?.customerGrade}
+            />
 
             <FormInput
                 label="วันเดือนปีเกิด"

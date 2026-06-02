@@ -1,4 +1,4 @@
-﻿import { useCallback, useState } from "react";
+﻿import { useCallback, useEffect, useState } from "react";
 import { Alert } from "../../../../../utils/sweetalert";
 import thaiIdCardApi from "@/features/sales/customer/services/thaiIdCardApi";
 import type { ThaiIdCardPayload, ThaiReaderServiceStatus } from "@/features/sales/customer/services/thaiIdCardApi";
@@ -20,7 +20,6 @@ import type {
   CustomerProfileTab,
   PersonSearchFields,
 } from "../types";
-import { CUSTOMER_LOOKUP_DATA } from "../mocks/lookupData";
 import { mapCustomerLookupToForm } from "../utils/customerLookupMapper";
 import { calculateAgeFromBirthday } from "../utils/customerProfileUtils";
 
@@ -44,6 +43,25 @@ const toDataUrl = (photoBase64?: string): string => {
   if (photo.startsWith("data:")) return photo;
   return `data:image/jpeg;base64,${photo}`;
 };
+
+const includesText = (value: unknown, query: string): boolean => {
+  const q = String(query ?? "").trim().toLowerCase();
+  if (!q) return true;
+  return String(value ?? "").toLowerCase().includes(q);
+};
+
+const toLookupItem = (item: CustomerProfileItem): Record<string, unknown> => ({
+  customer_code: item.customerCode,
+  full_name: item.fullName,
+  first_name: item.firstName,
+  last_name: item.lastName,
+  customer_group: item.customerGroup,
+  customer_grade: item.customerGrade,
+  customer_type: item.customerType,
+  card_number: item.cardNumber,
+  tax_id: item.taxId,
+  director_name: item.directorName,
+});
 
 const getPersonValidationPayload = (form: CustomerProfileForm) => ({
   customerCode: form.customerCode,
@@ -298,6 +316,7 @@ export const useCustomerProfilePage = () => {
   const [personReadingCard, setPersonReadingCard] = useState(false);
   const [personReaderStatus, setPersonReaderStatus] = useState<ThaiReaderServiceStatus | null>(null);
   const [personCheckingReaderStatus, setPersonCheckingReaderStatus] = useState(false);
+  const [customerLookupData, setCustomerLookupData] = useState<Record<string, unknown>[]>([]);
 
   // Company tab: independent state
   const [companySearch, setCompanySearch] = useState<CompanySearchFields>(
@@ -312,6 +331,23 @@ export const useCustomerProfilePage = () => {
   const [companyError, setCompanyError] = useState<string | null>(null);
   const [companyValidationErrors, setCompanyValidationErrors] =
     useState<CustomerFormErrorMap>({});
+
+  useEffect(() => {
+    let alive = true;
+    customerProfileApi
+      .getAll()
+      .then((rows) => {
+        if (!alive) return;
+        setCustomerLookupData(rows.map(toLookupItem));
+      })
+      .catch(() => {
+        if (!alive) return;
+        setCustomerLookupData([]);
+      });
+    return () => {
+      alive = false;
+    };
+  }, []);
 
   // Person tab handlers
   const setPersonField = useCallback(function setPersonField<
@@ -480,48 +516,36 @@ export const useCustomerProfilePage = () => {
     setPersonError(null);
 
     try {
-      const filtered = CUSTOMER_LOOKUP_DATA.filter((customer) => {
-        if (customer.customer_type !== "person") return false;
+      const records = await customerProfileApi.getAll();
+      const filtered = records.filter((customer) => {
+        if (customer.customerType !== "person") return false;
 
         const matchCardNumber =
           !personSearch.cardNumber ||
-          String(customer.card_number).includes(personSearch.cardNumber) ||
-          String(customer.customer_code).includes(personSearch.cardNumber);
+          String(customer.cardNumber ?? "").includes(personSearch.cardNumber) ||
+          String(customer.customerCode ?? "").includes(personSearch.cardNumber);
 
-        const matchFirstName =
-          !personSearch.firstName ||
-          String(customer.first_name)
-            .toLowerCase()
-            .includes(personSearch.firstName.toLowerCase());
-
-        const matchLastName =
-          !personSearch.lastName ||
-          String(customer.last_name)
-            .toLowerCase()
-            .includes(personSearch.lastName.toLowerCase());
+        const matchFirstName = includesText(customer.firstName, personSearch.firstName);
+        const matchLastName = includesText(customer.lastName, personSearch.lastName);
 
         const matchGroup =
           !personSearch.customerGroup ||
-          customer.customer_group === personSearch.customerGroup;
+          String(customer.customerGroup ?? "") === personSearch.customerGroup;
 
         const matchGrade =
           !personSearch.customerGrade ||
-          customer.customer_grade === personSearch.customerGrade;
+          String(customer.customerGrade ?? "") === personSearch.customerGrade;
 
-        return (
-          matchCardNumber &&
-          matchFirstName &&
-          matchLastName &&
-          matchGroup &&
-          matchGrade
-        );
+        return matchCardNumber && matchFirstName && matchLastName && matchGroup && matchGrade;
       });
 
       if (filtered.length === 0) {
         await Alert.warning("ไม่พบข้อมูลลูกค้าที่ค้นหา");
         setPersonProfileId(null);
       } else {
-        await handlePersonCustomerSelect(filtered[0]!);
+        const first = filtered[0]!;
+        setPersonForm(mapProfileItemToForm(first));
+        setPersonProfileId(first.id);
         if (filtered.length > 1) {
           await Alert.info(`พบ ${filtered.length} รายการ แสดงรายการแรก`);
         }
@@ -534,7 +558,7 @@ export const useCustomerProfilePage = () => {
     } finally {
       setPersonLoading(false);
     }
-  }, [personSearch, handlePersonCustomerSelect]);
+  }, [personSearch]);
 
   const handlePersonSearchReset = useCallback(() => {
     setPersonSearch(INITIAL_PERSON_SEARCH);
@@ -625,48 +649,36 @@ export const useCustomerProfilePage = () => {
     setCompanyError(null);
 
     try {
-      const filtered = CUSTOMER_LOOKUP_DATA.filter((customer) => {
-        if (customer.customer_type !== "company") return false;
+      const records = await customerProfileApi.getAll();
+      const filtered = records.filter((customer) => {
+        if (customer.customerType !== "company") return false;
 
         const matchTaxId =
           !companySearch.taxId ||
-          String(customer.tax_id).includes(companySearch.taxId) ||
-          String(customer.customer_code).includes(companySearch.taxId);
+          String(customer.taxId ?? "").includes(companySearch.taxId) ||
+          String(customer.customerCode ?? "").includes(companySearch.taxId);
 
-        const matchCompanyName =
-          !companySearch.companyName ||
-          String(customer.first_name)
-            .toLowerCase()
-            .includes(companySearch.companyName.toLowerCase());
-
-        const matchDirectorName =
-          !companySearch.directorName ||
-          String(customer.director_name)
-            .toLowerCase()
-            .includes(companySearch.directorName.toLowerCase());
+        const matchCompanyName = includesText(customer.fullName || customer.firstName, companySearch.companyName);
+        const matchDirectorName = includesText(customer.directorName, companySearch.directorName);
 
         const matchGroup =
           !companySearch.customerGroup ||
-          customer.customer_group === companySearch.customerGroup;
+          String(customer.customerGroup ?? "") === companySearch.customerGroup;
 
         const matchGrade =
           !companySearch.customerGrade ||
-          customer.customer_grade === companySearch.customerGrade;
+          String(customer.customerGrade ?? "") === companySearch.customerGrade;
 
-        return (
-          matchTaxId &&
-          matchCompanyName &&
-          matchDirectorName &&
-          matchGroup &&
-          matchGrade
-        );
+        return matchTaxId && matchCompanyName && matchDirectorName && matchGroup && matchGrade;
       });
 
       if (filtered.length === 0) {
         await Alert.warning("ไม่พบข้อมูลลูกค้าที่ค้นหา");
         setCompanyProfileId(null);
       } else {
-        await handleCompanyCustomerSelect(filtered[0]!);
+        const first = filtered[0]!;
+        setCompanyForm(mapProfileItemToForm(first));
+        setCompanyProfileId(first.id);
         if (filtered.length > 1) {
           await Alert.info(`พบ ${filtered.length} รายการ แสดงรายการแรก`);
         }
@@ -679,7 +691,7 @@ export const useCustomerProfilePage = () => {
     } finally {
       setCompanyLoading(false);
     }
-  }, [companySearch, handleCompanyCustomerSelect]);
+  }, [companySearch]);
 
   const handleCompanySearchReset = useCallback(() => {
     setCompanySearch(INITIAL_COMPANY_SEARCH);
@@ -912,6 +924,7 @@ export const useCustomerProfilePage = () => {
     handlePersonSearch,
     handlePersonSearchReset,
     setPersonSearchField,
+    customerLookupData,
 
     companyForm,
     companyLoading,

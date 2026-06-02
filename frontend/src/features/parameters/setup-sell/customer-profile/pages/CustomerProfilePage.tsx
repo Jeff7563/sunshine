@@ -63,6 +63,7 @@ const CustomerProfilePage = () => {
     handlePersonSearch,
     handlePersonSearchReset,
     setPersonSearchField,
+    customerLookupData,
 
     // company tab
     companyForm,
@@ -176,6 +177,7 @@ const CustomerProfilePage = () => {
               <div className="space-y-4">
                 <PersonCustomerForm
                   form={personForm}
+                  customerLookupData={customerLookupData}
                   errors={personValidationErrors}
                   onFieldChange={setPersonField}
                   onBirthdayChange={handlePersonBirthdayChange}
@@ -213,6 +215,7 @@ const CustomerProfilePage = () => {
               <div className="space-y-4">
                 <CompanyCustomerForm
                   form={companyForm}
+                  customerLookupData={customerLookupData}
                   errors={companyValidationErrors}
                   onFieldChange={setCompanyField}
                   onNameChange={handleCompanyNameChange}

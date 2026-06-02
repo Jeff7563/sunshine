@@ -1,18 +1,13 @@
-import { TbBuildingSkyscraper, TbAlertTriangle, TbChevronRight } from "react-icons/tb";
+import { TbBuildingSkyscraper, TbChevronRight } from "react-icons/tb";
 import { useState } from 'react';
 import type { CustomerProfileForm } from '../types';
-import {
-    COMPANY_TYPE_LOOKUP_DATA,
-    CUSTOMER_GRADE_LOOKUP_DATA,
-    CUSTOMER_GROUP_LOOKUP_DATA,
-    CUSTOMER_LOOKUP_DATA,
-} from '../mocks/lookupData';
 import FormInput from '../../../shared/components/FormInput';
 import CustomerProfileLookupField from './CustomerProfileLookupField';
 import SectionHeader from './SectionHeader';
 
 interface CompanyCustomerFormProps {
     form: CustomerProfileForm;
+    customerLookupData: Record<string, unknown>[];
     errors?: Partial<Record<keyof CustomerProfileForm, string>>;
     onFieldChange: <K extends keyof CustomerProfileForm>(field: K, value: CustomerProfileForm[K]) => void;
     onNameChange: (value: string) => void;
@@ -23,6 +18,7 @@ interface CompanyCustomerFormProps {
 
 const CompanyCustomerForm = ({
     form,
+    customerLookupData,
     errors,
     onFieldChange,
     onNameChange,
@@ -30,14 +26,7 @@ const CompanyCustomerForm = ({
     onNext,
     disabled,
 }: CompanyCustomerFormProps) => {
-    const [selectedGradeItem, setSelectedGradeItem] = useState<Record<string, unknown> | null>(null);
-
-    const handleGradeSelect = (item: Record<string, unknown>) => {
-        setSelectedGradeItem(item);
-        onFieldChange('customerGrade', String(item.grade_code ?? ''));
-    };
-
-    const isGradeRestricted = selectedGradeItem?.loan_restricted === true;
+    const [, setSelectedGradeItem] = useState<Record<string, unknown> | null>(null);
 
     return (
     <section className={`rounded-2xl border border-gray-200 shadow-sm overflow-hidden ${disabled ? 'pointer-events-none opacity-80' : ''}`}>
@@ -56,7 +45,7 @@ const CompanyCustomerForm = ({
                     { key: 'customer_code', label: 'รหัสลูกค้า', width: '150px' },
                     { key: 'full_name', label: 'ชื่อนิติบุคคล' },
                 ]}
-                data={CUSTOMER_LOOKUP_DATA}
+                data={customerLookupData}
                 title="ค้นหารหัสลูกค้า"
                 error={errors?.customerCode}
             />
@@ -76,51 +65,25 @@ const CompanyCustomerForm = ({
             />
 
             {/* กลุ่มลูกค้า */}
-            <CustomerProfileLookupField
+            <FormInput
                 label="กลุ่มลูกค้า"
-                placeholder="เลือกกลุ่มลูกค้า"
                 value={form.customerGroup}
-                valueKey="group_code"
-                labelKey="group_name"
-                onChange={(value) => onFieldChange('customerGroup', value)}
-                onSelect={(item) => onFieldChange('customerGroup', String(item.group_code ?? ''))}
-                columns={[
-                    { key: 'group_code', label: 'รหัสกลุ่ม', width: '150px' },
-                    { key: 'group_name', label: 'ชื่อกลุ่มลูกค้า' },
-                ]}
-                data={CUSTOMER_GROUP_LOOKUP_DATA}
-                title="ค้นหากลุ่มลูกค้า"
+                onChange={(value) => onFieldChange('customerGroup', String(value))}
+                placeholder="ระบุกลุ่มลูกค้า"
                 error={errors?.customerGroup}
             />
 
             {/* เกรดลูกค้า */}
-            <div className="space-y-1.5">
-                <CustomerProfileLookupField
-                    label="เกรดลูกค้า"
-                    placeholder="เลือกเกรดลูกค้า"
-                    value={form.customerGrade}
-                    valueKey="grade_code"
-                    labelKey="grade_name"
-                    onChange={(value) => {
-                        onFieldChange('customerGrade', value);
-                        if (!value) setSelectedGradeItem(null);
-                    }}
-                    onSelect={handleGradeSelect}
-                    columns={[
-                        { key: 'grade_code', label: 'รหัสเกรด', width: '150px' },
-                        { key: 'grade_name', label: 'ชื่อเกรดลูกค้า' },
-                    ]}
-                    data={CUSTOMER_GRADE_LOOKUP_DATA}
-                    title="ค้นหาเกรดลูกค้า"
-                    error={errors?.customerGrade}
-                />
-                {isGradeRestricted && (
-                    <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 px-3 py-2 rounded-lg">
-                        <TbAlertTriangle className="w-4 h-4 flex-shrink-0" />
-                        <span>ไม่ควรปล่อยสินเชื่อ</span>
-                    </div>
-                )}
-            </div>
+            <FormInput
+                label="เกรดลูกค้า"
+                value={form.customerGrade}
+                onChange={(value) => {
+                    onFieldChange('customerGrade', String(value));
+                    if (!value) setSelectedGradeItem(null);
+                }}
+                placeholder="ระบุเกรดลูกค้า"
+                error={errors?.customerGrade}
+            />
 
             {/* ชื่อ (บริษัท/นิติบุคคล) */}
             <FormInput
@@ -185,21 +148,11 @@ const CompanyCustomerForm = ({
             />
 
             {/* ประเภทบริษัท */}
-            <CustomerProfileLookupField
+            <FormInput
                 label="ประเภทบริษัท"
-                placeholder="เลือกประเภทบริษัท"
                 value={form.companyType}
-                valueKey="type_code"
-                labelKey="type_name"
-                onChange={(value) => onFieldChange('companyType', value as CustomerProfileForm['companyType'])}
-                onSelect={(item) => onFieldChange('companyType', (String(item.type_code ?? '') as CustomerProfileForm['companyType']))}
-                columns={[
-                    { key: 'type_code', label: 'รหัสประเภท', width: '150px' },
-                    { key: 'type_name', label: 'ประเภทบริษัท' },
-                ]}
-                data={COMPANY_TYPE_LOOKUP_DATA}
-                title="ค้นหาประเภทบริษัท"
-                selectOnRowClick
+                onChange={(value) => onFieldChange('companyType', String(value) as CustomerProfileForm['companyType'])}
+                placeholder="ระบุประเภทบริษัท"
                 error={errors?.companyType}
             />
 
