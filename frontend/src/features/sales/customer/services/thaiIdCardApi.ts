@@ -98,7 +98,10 @@ const getTauriInvoke = async (): Promise<TauriInvoke | null> => {
   if (!hasTauriRuntime()) return null;
 
   try {
-    const tauriCore = await import('@tauri-apps/api/core');
+    const runtimeImport = new Function('specifier', 'return import(specifier)') as (
+      specifier: string,
+    ) => Promise<{ invoke: TauriInvoke }>;
+    const tauriCore = await runtimeImport('@tauri-apps/api/core');
     return tauriCore.invoke as TauriInvoke;
   } catch {
     return null;
