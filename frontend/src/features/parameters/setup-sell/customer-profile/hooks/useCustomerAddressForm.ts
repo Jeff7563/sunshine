@@ -24,11 +24,61 @@ const createEmptyAddress = (): CustomerAddress => ({
     provinceName: '',
     zipCode: '',
     phone: '',
-    fax: '',
+    email: '',
     remarks: '',
     lat: null,
     lng: null,
 });
+
+const findLongestMatch = (text: string, values: string[]): string => {
+    const matches = values.filter((value) => value && text.includes(value));
+    return matches.sort((a, b) => b.length - a.length)[0] ?? '';
+};
+
+const parseThaiIdCardAddress = (rawAddress: string) => {
+    const text = rawAddress.replace(/\s+/g, ' ').trim();
+    if (!text) {
+        return {
+            houseNo: '',
+            village: '',
+            soi: '',
+            road: '',
+            zipCode: '',
+            tambonName: '',
+            amphurName: '',
+            provinceName: '',
+        };
+    }
+
+    const zipCode = text.match(/(\d{5})(?!.*\d)/)?.[1] ?? '';
+    const provinceName = findLongestMatch(text, Array.from(new Set(THAI_ADDRESS_DATA.map((item) => item.provinceName))));
+    const provinceRows = provinceName
+        ? THAI_ADDRESS_DATA.filter((item) => item.provinceName === provinceName)
+        : THAI_ADDRESS_DATA;
+
+    const amphurName = findLongestMatch(text, Array.from(new Set(provinceRows.map((item) => item.amphurName))));
+    const amphurRows = amphurName
+        ? provinceRows.filter((item) => item.amphurName === amphurName)
+        : provinceRows;
+
+    const tambonName = findLongestMatch(text, Array.from(new Set(amphurRows.map((item) => item.tambonName))));
+
+    const houseNo = text.match(/(?:เลขที่|บ้านเลขที่)?\s*(\d+[\/\-]?\d*)/)?.[1] ?? '';
+    const villageNo = text.match(/หมู่(?:ที่)?\s*(\d+)/)?.[1] ?? '';
+    const soi = text.match(/(?:ซอย|ซ\.)\s*([^\s]+(?:\s+[^\s]+)?)/)?.[1] ?? '';
+    const road = text.match(/(?:ถนน|ถ\.)\s*([^\s]+(?:\s+[^\s]+)?)/)?.[1] ?? '';
+
+    return {
+        houseNo,
+        village: villageNo ? `หมู่ ${villageNo}` : '',
+        soi,
+        road,
+        zipCode,
+        tambonName,
+        amphurName,
+        provinceName,
+    };
+};
 
 export const useCustomerAddressForm = () => {
     const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
@@ -280,7 +330,54 @@ export const useCustomerAddressForm = () => {
         setAddressOrder((prev) => prev.map((item) => (item.key === key ? { ...item, addressId } : item)));
     }, []);
 
+    const applyThaiIdCardAddress = useCallback((rawAddress: string) => {
+        const parsed = parseThaiIdCardAddress(rawAddress);
+        const matchedRecord = THAI_ADDRESS_DATA.find((item) =>
+            (!parsed.tambonName || item.tambonName === parsed.tambonName)
+            && (!parsed.amphurName || item.amphurName === parsed.amphurName)
+            && (!parsed.provinceName || item.provinceName === parsed.provinceName)
+        ) ?? null;
+
+        const mailingAddressId = addressOrder.find((item) => item.key === 'mailing')?.addressId ?? null;
+        const existing = mailingAddressId !== null
+            ? addresses.find((address) => address.id === mailingAddressId) ?? null
+            : null;
+
+        const nextAddress: CustomerAddress = {
+            ...(existing ?? createEmptyAddress()),
+            id: existing?.id ?? Date.now(),
+            houseNo: parsed.houseNo || existing?.houseNo || '',
+            village: parsed.village || existing?.village || '',
+            soi: parsed.soi || existing?.soi || '',
+            road: parsed.road || existing?.road || '',
+            tambonCode: matchedRecord?.tambonCode ?? existing?.tambonCode ?? '',
+            tambonName: parsed.tambonName || existing?.tambonName || '',
+            amphurCode: matchedRecord?.amphurCode ?? existing?.amphurCode ?? '',
+            amphurName: parsed.amphurName || existing?.amphurName || '',
+            provinceCode: matchedRecord?.provinceCode ?? existing?.provinceCode ?? '',
+            provinceName: parsed.provinceName || existing?.provinceName || '',
+            zipCode: parsed.zipCode || matchedRecord?.zipCode || existing?.zipCode || '',
+            remarks: existing?.remarks || '',
+        };
+
+        setAddresses((prev) => existing
+            ? prev.map((address) => (address.id === existing.id ? nextAddress : address))
+            : [...prev, nextAddress]);
+        setAddressOrder((prev) => prev.map((item) => (
+            item.key === 'mailing'
+                ? { ...item, addressId: nextAddress.id }
+                : item
+        )));
+        setSelectedId(nextAddress.id);
+        setSelectedOrderKey('mailing');
+        setPendingOrderKey(null);
+        setDraftAddress(nextAddress);
+
+        return nextAddress;
+    }, [addressOrder, addresses]);
+
     return {
+        applyThaiIdCardAddress,
         addressOrder,
         addresses,
         closeCreateModal,

@@ -1,4 +1,4 @@
-import { TbUserSquareRounded, TbAlertTriangle, TbChevronRight } from "react-icons/tb";
+import { TbUserSquareRounded, TbAlertTriangle, TbChevronRight, TbUserScan } from "react-icons/tb";
 import { useState } from 'react';
 import {
   CUSTOMER_GRADE_LOOKUP_DATA,
@@ -7,6 +7,7 @@ import {
   NAME_PREFIX_LOOKUP_DATA,
 } from '../mocks/lookupData';
 import type { CustomerProfileForm } from '../types';
+import type { ThaiReaderServiceStatus } from '@/features/sales/customer/services/thaiIdCardApi';
 import FormInput from '../../../shared/components/FormInput';
 import CustomerProfileLookupField from './CustomerProfileLookupField';
 import SectionHeader from './SectionHeader';
@@ -17,9 +18,14 @@ interface PersonCustomerFormProps {
     onFieldChange: <K extends keyof CustomerProfileForm>(field: K, value: CustomerProfileForm[K]) => void;
     onBirthdayChange: (birthday: string) => void;
     onNameChange: (field: 'firstName' | 'lastName', value: string) => void;
+    onCheckReaderStatus?: () => void;
+    onReadThaiIdCard?: () => void;
     onCustomerSelect: (item: Record<string, unknown>) => void;
     onNext?: () => void;
     disabled?: boolean;
+    readingCard?: boolean;
+    checkingReaderStatus?: boolean;
+    readerStatus?: ThaiReaderServiceStatus | null;
 }
 
 const PersonCustomerForm = ({
@@ -28,9 +34,14 @@ const PersonCustomerForm = ({
     onFieldChange,
     onBirthdayChange,
     onNameChange,
+    onCheckReaderStatus,
+    onReadThaiIdCard,
     onCustomerSelect,
     onNext,
     disabled,
+    readingCard,
+    checkingReaderStatus,
+    readerStatus,
 }: PersonCustomerFormProps) => {
     const [selectedGradeItem, setSelectedGradeItem] = useState<Record<string, unknown> | null>(null);
 
@@ -40,6 +51,11 @@ const PersonCustomerForm = ({
     };
 
     const isGradeRestricted = selectedGradeItem?.loan_restricted === true;
+    const readerStatusClass = readerStatus
+        ? readerStatus.reachable
+            ? 'border-emerald-200 bg-emerald-50 text-emerald-700'
+            : 'border-amber-200 bg-amber-50 text-amber-700'
+        : 'border-gray-200 bg-gray-50 text-gray-500';
 
     return (
     <section className={`rounded-2xl border border-gray-200 shadow-sm overflow-hidden ${disabled ? 'pointer-events-none opacity-80' : ''}`}>
@@ -76,6 +92,35 @@ const PersonCustomerForm = ({
                 maxLength={13}
                 error={errors?.cardNumber}
             />
+
+            <div className="space-y-2 md:col-span-2 lg:col-span-2">
+                <div className="grid grid-cols-1 gap-2 sm:grid-cols-2">
+                    <button
+                        type="button"
+                        onClick={onCheckReaderStatus}
+                        disabled={disabled || checkingReaderStatus || !onCheckReaderStatus}
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-sky-200 bg-sky-50 px-4 py-[11px] text-sm font-semibold text-sky-700 transition-all hover:border-sky-300 hover:bg-sky-100 disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-400"
+                        title="ตรวจสถานะเครื่องอ่านบัตร"
+                    >
+                        <span>{checkingReaderStatus ? 'กำลังตรวจสอบ...' : 'ตรวจสถานะเครื่องอ่าน'}</span>
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={onReadThaiIdCard}
+                        disabled={disabled || readingCard || !onReadThaiIdCard}
+                        className="inline-flex w-full items-center justify-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-4 py-[11px] text-sm font-semibold text-orange-700 transition-all hover:border-orange-300 hover:bg-orange-100 disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-400"
+                        title="อ่านข้อมูลจากบัตรประชาชน"
+                    >
+                        <TbUserScan size={18} />
+                        <span>{readingCard ? 'กำลังอ่านบัตร...' : 'อ่านบัตรประชาชน'}</span>
+                    </button>
+                </div>
+
+                <div className={`rounded-xl border px-3 py-2 text-xs ${readerStatusClass}`}>
+                    {readerStatus ? readerStatus.message : 'ยังไม่ได้ตรวจสถานะเครื่องอ่าน'}
+                </div>
+            </div>
 
             {/* คำนำหน้า */}
             <CustomerProfileLookupField

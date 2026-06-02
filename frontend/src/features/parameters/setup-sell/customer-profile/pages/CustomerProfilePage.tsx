@@ -49,10 +49,16 @@ const CustomerProfilePage = () => {
     personLoading,
     personSaving,
     personValidationErrors,
+    personIdCardAvatarUrl,
+    personReadingCard,
+    personReaderStatus,
+    personCheckingReaderStatus,
     personSearch,
     setPersonField,
     handlePersonBirthdayChange,
     handlePersonNameChange,
+    handlePersonCheckReaderStatus,
+    handlePersonReadThaiIdCard,
     handlePersonCustomerSelect,
     handlePersonSearch,
     handlePersonSearchReset,
@@ -77,6 +83,13 @@ const CustomerProfilePage = () => {
 
   const currentForm = entityTab === "person" ? personForm : companyForm;
 
+  const handleReadThaiIdCard = async () => {
+    const card = await handlePersonReadThaiIdCard();
+    if (card?.address) {
+      addressForm.applyThaiIdCardAddress(card.address);
+    }
+  };
+
   const idCardData = {
     idNumber: entityTab === "company" ? currentForm.taxId : currentForm.cardNumber,
     firstNameEN: currentForm.firstName,
@@ -86,6 +99,7 @@ const CustomerProfilePage = () => {
     issueDateEN: currentForm.cardIssuedDate,
     govOfficerEN: currentForm.issuedBy,
     expiryDateEN: currentForm.cardExpiryDate,
+    avatarUrl: entityTab === "person" ? personIdCardAvatarUrl : "",
   };
 
   const renderContent = () => {
@@ -166,9 +180,14 @@ const CustomerProfilePage = () => {
                   onFieldChange={setPersonField}
                   onBirthdayChange={handlePersonBirthdayChange}
                   onNameChange={handlePersonNameChange}
+                  onCheckReaderStatus={handlePersonCheckReaderStatus}
+                  onReadThaiIdCard={handleReadThaiIdCard}
                   onCustomerSelect={handlePersonCustomerSelect}
                   onNext={() => handleTabChange("address")}
                   disabled={isPersonBusy}
+                  readingCard={personReadingCard}
+                  checkingReaderStatus={personCheckingReaderStatus}
+                  readerStatus={personReaderStatus}
                 />
                 <CreditHistoryTable />
               </div>

@@ -1,5 +1,7 @@
 ﻿import { useCallback, useState } from "react";
 import { Alert } from "../../../../../utils/sweetalert";
+import thaiIdCardApi from "@/features/sales/customer/services/thaiIdCardApi";
+import type { ThaiIdCardPayload, ThaiReaderServiceStatus } from "@/features/sales/customer/services/thaiIdCardApi";
 import {
   customerProfileAddressSchema,
   customerProfileCrmSchema,
@@ -27,6 +29,20 @@ type CustomerFormErrorMap = Partial<Record<keyof CustomerProfileForm, string>>;
 type AddressValidationContext = {
   currentAddress: CustomerAddress;
   selectedOrderKey: CustomerAddressOrderKey | null;
+};
+
+const toNullableNumber = (value: string): number | null => {
+  const digits = String(value ?? "").replace(/\D/g, "").trim();
+  if (!digits) return null;
+  const numericValue = Number(digits);
+  return Number.isFinite(numericValue) ? numericValue : null;
+};
+
+const toDataUrl = (photoBase64?: string): string => {
+  const photo = String(photoBase64 ?? "").trim();
+  if (!photo) return "";
+  if (photo.startsWith("data:")) return photo;
+  return `data:image/jpeg;base64,${photo}`;
 };
 
 const getPersonValidationPayload = (form: CustomerProfileForm) => ({
@@ -278,6 +294,10 @@ export const useCustomerProfilePage = () => {
   const [personError, setPersonError] = useState<string | null>(null);
   const [personValidationErrors, setPersonValidationErrors] =
     useState<CustomerFormErrorMap>({});
+  const [personIdCardAvatarUrl, setPersonIdCardAvatarUrl] = useState("");
+  const [personReadingCard, setPersonReadingCard] = useState(false);
+  const [personReaderStatus, setPersonReaderStatus] = useState<ThaiReaderServiceStatus | null>(null);
+  const [personCheckingReaderStatus, setPersonCheckingReaderStatus] = useState(false);
 
   // Company tab: independent state
   const [companySearch, setCompanySearch] = useState<CompanySearchFields>(
@@ -325,6 +345,93 @@ export const useCustomerProfilePage = () => {
     },
     [],
   );
+
+  const handlePersonCheckReaderStatus = useCallback(async () => {
+    setPersonCheckingReaderStatus(true);
+    try {
+      const status = await thaiIdCardApi.checkReaderService();
+      setPersonReaderStatus(status);
+      if (status.reachable) {
+        await Alert.success("เครื่องอ่านพร้อมใช้งาน", status.message);
+      } else {
+        await Alert.warning("เครื่องอ่านยังไม่พร้อม", status.message);
+      }
+      return status;
+    } catch (err) {
+      const message = err instanceof Error ? err.message : "ตรวจสถานะเครื่องอ่านไม่สำเร็จ";
+      const failedStatus: ThaiReaderServiceStatus = {
+        channel: 'http',
+        reachable: false,
+        message,
+      };
+      setPersonReaderStatus(failedStatus);
+      await Alert.error("ตรวจสถานะเครื่องอ่านไม่สำเร็จ", message);
+      return failedStatus;
+    } finally {
+      setPersonCheckingReaderStatus(false);
+    }
+  }, []);
+
+  const handlePersonReadThaiIdCard = useCallback(async (): Promise<ThaiIdCardPayload | null> => {
+    setPersonReadingCard(true);
+    Alert.loading("กำลังอ่านบัตรประชาชน", "กรุณาเสียบบัตรค้างไว้จนกว่าระบบจะอ่านเสร็จ");
+
+    try {
+      const card = await thaiIdCardApi.readCard();
+
+      setPersonForm((prev) => ({
+        ...prev,
+        cardType: "บัตรประชาชน",
+        cardNumber: toNullableNumber(card.idCard),
+        namePrefix: card.prefix || prev.namePrefix,
+        firstName: card.firstName || prev.firstName,
+        lastName: card.lastName || prev.lastName,
+        fullName:
+          [card.prefix, card.firstName, card.lastName].filter(Boolean).join(" ").trim()
+          || prev.fullName,
+        birthday: card.birthDate || prev.birthday,
+        age: card.birthDate ? calculateAgeFromBirthday(card.birthDate) : prev.age,
+        issuedBy: card.issuer || prev.issuedBy,
+        cardIssuedDate: card.issuedDate || prev.cardIssuedDate,
+        cardExpiryDate: card.expiryDate || prev.cardExpiryDate,
+        idCardAddress: card.address || prev.idCardAddress,
+        nationality: prev.nationality || "ไทย",
+      }));
+      setPersonValidationErrors((prev) => ({
+        ...prev,
+        cardNumber: undefined,
+        namePrefix: undefined,
+        firstName: undefined,
+        lastName: undefined,
+        birthday: undefined,
+        cardIssuedDate: undefined,
+        cardExpiryDate: undefined,
+        idCardAddress: undefined,
+      }));
+      setPersonIdCardAvatarUrl(toDataUrl(card.photoBase64));
+      setPersonReaderStatus({
+        channel: card.source,
+        reachable: true,
+        message: `อ่านบัตรสำเร็จผ่าน ${card.source}`,
+      });
+
+      Alert.close();
+      await Alert.success("อ่านบัตรประชาชนสำเร็จ", "ระบบดึงข้อมูลจากบัตรมาใส่ในฟอร์มแล้ว");
+      return card;
+    } catch (err) {
+      Alert.close();
+      const message = err instanceof Error ? err.message : "ไม่สามารถอ่านข้อมูลบัตรประชาชนได้";
+      setPersonReaderStatus({
+        channel: 'http',
+        reachable: false,
+        message,
+      });
+      await Alert.error("อ่านบัตรประชาชนไม่สำเร็จ", message);
+      return null;
+    } finally {
+      setPersonReadingCard(false);
+    }
+  }, []);
 
   const loadPersonByCustomerCode = createLoadByCustomerCodeHandler(
     setPersonLoading,
@@ -791,10 +898,16 @@ export const useCustomerProfilePage = () => {
     personError,
     personValidationErrors,
     personProfileId,
+    personIdCardAvatarUrl,
+    personReadingCard,
+    personReaderStatus,
+    personCheckingReaderStatus,
     personSearch,
     setPersonField,
     handlePersonBirthdayChange,
     handlePersonNameChange,
+    handlePersonCheckReaderStatus,
+    handlePersonReadThaiIdCard,
     handlePersonCustomerSelect,
     handlePersonSearch,
     handlePersonSearchReset,

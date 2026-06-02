@@ -30,6 +30,14 @@ export interface ThaiReaderServiceStatus {
   message: string;
 }
 
+interface ReaderHealthPayload {
+  reachable?: boolean;
+  httpStatus?: number;
+  http_status?: number;
+  url?: string;
+  message?: string;
+}
+
 type TdkwMessage = {
   Message?: string;
   Status?: number;
@@ -521,6 +529,48 @@ const endpointCandidates = (): string[] => {
     : uniqueNonEmpty([...first, ...localFallback]);
 };
 
+const healthEndpointCandidates = (): string[] => {
+  const byEnvHealthUrl = env('VITE_THAI_ID_HEALTH_URL');
+  const derived = endpointCandidates().flatMap((endpoint) => {
+    const normalized = endpoint.trim();
+    if (!normalized) return [];
+
+    if (/\/api\/thai-id\/read-card$/i.test(normalized)) {
+      return [normalized.replace(/\/api\/thai-id\/read-card$/i, '/api/thai-id/health')];
+    }
+
+    if (/\/read-card$/i.test(normalized)) {
+      return [normalized.replace(/\/read-card$/i, '/health')];
+    }
+
+    return [];
+  });
+
+  return uniqueNonEmpty([
+    byEnvHealthUrl,
+    ...derived,
+    '/thai-id-local/api/thai-id/health',
+    '/thai-id-local/health',
+    '/api/thai-id/health',
+  ]);
+};
+
+const requestReaderHealth = async (endpoint: string): Promise<{ status: number; data: unknown }> => {
+  const isAbsolute = /^https?:\/\//i.test(endpoint);
+  const client = isAbsolute || endpoint.startsWith('/') ? axios : api;
+
+  const response = await client.request({
+    url: endpoint,
+    method: 'GET',
+    timeout: 5000,
+  });
+
+  return {
+    status: response.status,
+    data: response.data,
+  };
+};
+
 const readViaTauriCommand = async (): Promise<ThaiIdCardPayload> => {
   const invoke = await getTauriInvoke();
   if (!invoke) {
@@ -541,37 +591,66 @@ export const thaiIdCardApi = {
   async checkReaderService(): Promise<ThaiReaderServiceStatus> {
     const invoke = await getTauriInvoke();
 
-    if (!invoke) {
-      return {
-        channel: 'http',
-        reachable: false,
-        message: 'ตรวจสถานะผ่าน Tauri ได้เฉพาะตอนเปิดใช้งานในแอป Desktop',
-      };
+    const readMode = env('VITE_THAI_ID_READ_MODE').toLowerCase();
+    const useTauriOnly = readMode === 'tauri';
+    const useTauriFirst = useTauriOnly || readMode === 'tauri-first' || (!readMode && hasTauriRuntime());
+
+    if (invoke && useTauriFirst) {
+      try {
+        const status = await invoke<{
+          url: string;
+          reachable: boolean;
+          httpStatus?: number;
+          message: string;
+        }>('check_reader_service');
+
+        return {
+          channel: 'tauri',
+          reachable: Boolean(status?.reachable),
+          httpStatus: status?.httpStatus,
+          url: status?.url,
+          message: clean(status?.message) || 'ไม่ทราบสถานะ service',
+        };
+      } catch (error) {
+        const reason = error instanceof Error ? error.message : String(error);
+        if (useTauriOnly) {
+          return {
+            channel: 'tauri',
+            reachable: false,
+            message: `ตรวจสถานะไม่สำเร็จ: ${reason}`,
+          };
+        }
+      }
     }
 
-    try {
-      const status = await invoke<{
-        url: string;
-        reachable: boolean;
-        httpStatus?: number;
-        message: string;
-      }>('check_reader_service');
+    let lastMessage = 'ไม่สามารถเชื่อมต่อ reader service ได้';
 
-      return {
-        channel: 'tauri',
-        reachable: Boolean(status?.reachable),
-        httpStatus: status?.httpStatus,
-        url: status?.url,
-        message: clean(status?.message) || 'ไม่ทราบสถานะ service',
-      };
-    } catch (error) {
-      const reason = error instanceof Error ? error.message : String(error);
-      return {
-        channel: 'tauri',
-        reachable: false,
-        message: `ตรวจสถานะไม่สำเร็จ: ${reason}`,
-      };
+    for (const endpoint of healthEndpointCandidates()) {
+      try {
+        const result = await requestReaderHealth(endpoint);
+        const body = ((result.data as { data?: ReaderHealthPayload })?.data ?? result.data) as ReaderHealthPayload;
+        const reachable = typeof body?.reachable === 'boolean'
+          ? body.reachable
+          : result.status >= 200 && result.status < 300;
+
+        return {
+          channel: 'http',
+          reachable,
+          httpStatus: body?.httpStatus ?? body?.http_status ?? result.status,
+          url: clean(body?.url) || endpoint,
+          message: clean(body?.message) || (reachable ? 'reader service พร้อมใช้งาน' : 'reader service ยังไม่พร้อม'),
+        };
+      } catch (error) {
+        lastMessage = error instanceof Error ? error.message : String(error);
+      }
     }
+
+    return {
+      channel: 'http',
+      reachable: false,
+      url: healthEndpointCandidates()[0],
+      message: `ตรวจสถานะไม่สำเร็จ: ${lastMessage}`,
+    };
   },
 
   async readCard(): Promise<ThaiIdCardPayload> {
