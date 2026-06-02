@@ -79,7 +79,7 @@ pipeline {
                     else
                         echo "[WARN] rsync not found, fallback to cp -R"
                         cp -R "${WORKSPACE}/." "${APP_PATH}/"
-                        rm -rf "${APP_PATH}/.git" "${APP_PATH}/.env" "${APP_PATH}"/*@tmp "${APP_PATH}"/@tmp || true
+                        rm -rf "${APP_PATH}/.git" "${APP_PATH}"/*@tmp "${APP_PATH}"/@tmp || true
                     fi
                 '''
             }
