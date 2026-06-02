@@ -16,14 +16,28 @@ export const useCreditRequestForm = () => {
     carStatus: '' as any,
   });
  
-  const [modals, setModals] = useState({
+  const [modals, setModals] = useState<Record<string, boolean>>({
     productType: false,
     brand: false,
     model: false,
     variant: false,
     color: false,
     size: false,
-    vehicleUser: false
+    vehicleUser: false,
+    prefix: false,
+    branch: false,
+    salesperson: false,
+    financeCompany: false,
+    primaryOccName: false,
+    secondaryOccName: false,
+    housingType: false,
+    ref1Relation: false,
+    ref2Relation: false,
+    guarantorPrefix: false,
+    guarantorMaritalStatus: false,
+    guarantorRelation: false,
+    guarantorHousingType: false,
+    guarantorOccName: false
   });
   const setModalOpen = (key: keyof typeof modals, open: boolean) =>
     setModals((prev) => ({ ...prev, [key]: open }));

@@ -1,9 +1,8 @@
 import React from 'react';
-import { FormField as Field } from '@/components/forms';
+import { FormField as Field, InputField, LookupField } from '@/components/forms';
 
-export const AddressTab = ({ formState, mocks }: any) => {
+export const AddressTab = ({ formState, setModalOpen, mocks }: any) => {
   const { formData, setField } = formState;
-  const inputCls = "w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500";
 
   return (
     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
@@ -13,22 +12,16 @@ export const AddressTab = ({ formState, mocks }: any) => {
         <h3 className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ที่อยู่ปัจจุบัน</h3>
         <div className="grid grid-cols-12 gap-4">
           <Field label="ที่อยู่ปัจจุบัน" className="col-span-12" required>
-            <textarea className={`${inputCls} min-h-[80px]`} value={formData.currentAddress || ''} onChange={(e) => setField('currentAddress', e.target.value)} />
+            <textarea className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 min-h-[80px] bg-white" value={formData.currentAddress || ''} onChange={(e) => setField('currentAddress', e.target.value)} />
           </Field>
           <Field label="พิกัด GPS (Latitude, Longitude)" className="col-span-12 md:col-span-6">
-            <input className={inputCls} value={formData.currentAddressGps || ''} onChange={(e) => setField('currentAddressGps', e.target.value)} placeholder="เช่น 13.7563, 100.5018" />
+            <InputField hideLabel value={formData.currentAddressGps || ''} onChange={(e) => setField('currentAddressGps', e.target.value)} placeholder="เช่น 13.7563, 100.5018" />
           </Field>
           <Field label="จุดสังเกต" className="col-span-12 md:col-span-6">
-            <input className={inputCls} value={formData.currentAddressLandmark || ''} onChange={(e) => setField('currentAddressLandmark', e.target.value)} />
+            <InputField hideLabel value={formData.currentAddressLandmark || ''} onChange={(e) => setField('currentAddressLandmark', e.target.value)} />
           </Field>
           <Field label="ลักษณะที่อยู่อาศัย" className="col-span-12 md:col-span-6" required>
-            <select className={inputCls} value={formData.housingType || ''} onChange={(e) => setField('housingType', e.target.value)}>
-              <option value="">เลือก...</option>
-              <option value="own">บ้านตนเอง</option>
-              <option value="parent">บ้านบิดามารดา</option>
-              <option value="rent">บ้านเช่า / หอพัก</option>
-              <option value="welfare">บ้านสวัสดิการ / แฟลต</option>
-            </select>
+            <LookupField label="" value={formData.housingType} placeholder="เลือกลักษณะที่อยู่อาศัย" onClick={() => setModalOpen?.('housingType', true)} />
           </Field>
         </div>
       </div>
@@ -48,7 +41,7 @@ export const AddressTab = ({ formState, mocks }: any) => {
         <div className="grid grid-cols-12 gap-4">
           <Field label="ที่อยู่จัดส่งเอกสาร" className="col-span-12" required={!formData.shippingSameAsCurrent}>
             <textarea 
-              className={`${inputCls} min-h-[80px] ${formData.shippingSameAsCurrent ? 'bg-gray-100 cursor-not-allowed' : ''}`} 
+              className={`w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 min-h-[80px] ${formData.shippingSameAsCurrent ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'}`} 
               value={formData.shippingSameAsCurrent ? formData.currentAddress : (formData.shippingAddress || '')} 
               onChange={(e) => setField('shippingAddress', e.target.value)} 
               disabled={formData.shippingSameAsCurrent}
@@ -72,7 +65,7 @@ export const AddressTab = ({ formState, mocks }: any) => {
         <div className="grid grid-cols-12 gap-4">
           <Field label="ที่อยู่ตามทะเบียนบ้าน" className="col-span-12" required={!formData.registeredSameAsCurrent}>
             <textarea 
-              className={`${inputCls} min-h-[80px] ${formData.registeredSameAsCurrent ? 'bg-gray-100 cursor-not-allowed' : ''}`} 
+              className={`w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 min-h-[80px] ${formData.registeredSameAsCurrent ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'}`} 
               value={formData.registeredSameAsCurrent ? formData.currentAddress : (formData.registeredAddress || '')} 
               onChange={(e) => setField('registeredAddress', e.target.value)} 
               disabled={formData.registeredSameAsCurrent}

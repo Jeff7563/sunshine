@@ -53,7 +53,7 @@ export const CreditRequestForm = ({
           }
         />
 
-        <TopSection formState={formState} mocks={mocks} />
+        <TopSection formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />
 
         <LineTabs
           tabs={[
@@ -70,13 +70,13 @@ export const CreditRequestForm = ({
         />
 
         <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-4">
-          {currentTab === 'occupation' && <OccupationTab formState={formState} mocks={mocks} />}
-          {currentTab === 'address' && <AddressTab formState={formState} mocks={mocks} />}
-          {currentTab === 'contact' && <ContactTab formState={formState} mocks={mocks} />}
-          {currentTab === 'product' && <ProductDetailsTab formState={formState} mocks={mocks} />}
-          {currentTab === 'accessories' && <AccessoriesTab formState={formState} mocks={mocks} />}
-          {currentTab === 'guarantor' && <GuarantorTab formState={formState} mocks={mocks} />}
-          {currentTab === 'attachments' && <AttachmentsTab formState={formState} mocks={mocks} />}
+          {currentTab === 'occupation' && <OccupationTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
+          {currentTab === 'address' && <AddressTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
+          {currentTab === 'contact' && <ContactTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
+          {currentTab === 'product' && <ProductDetailsTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
+          {currentTab === 'accessories' && <AccessoriesTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
+          {currentTab === 'guarantor' && <GuarantorTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
+          {currentTab === 'attachments' && <AttachmentsTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
         </div>
       </div>
 
