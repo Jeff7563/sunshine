@@ -266,9 +266,9 @@ const reportCategories: ReportCategory[] = [
 const SalesReportHubPage = () => {
   return (
     <div className="min-h-[calc(100vh-180px)] bg-white px-8 py-6">
-      <div className="flex flex-col gap-6 border-b border-gray-200 pb-6 xl:flex-row xl:items-start xl:justify-between">
+      <div className="flex flex-col gap-6 border-b border-gray-200 pb-6">
         <div>
-          <div className="flex items-center gap-4 mb-4">
+          <div className="flex items-center gap-4">
             <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-500 text-white">
               <TbChartBar size={28} />
             </div>
@@ -281,21 +281,22 @@ const SalesReportHubPage = () => {
           </div>
         </div>
 
-        <div className="flex flex-wrap items-start gap-2 xl:max-w-[780px] xl:justify-end">
+        <div className="flex flex-wrap items-start gap-3 w-full justify-start relative z-30">
           {reportCategories.map((category) => {
             const CategoryIcon = category.icon;
 
             return (
-              <details key={category.id} className="group relative min-w-[150px]">
-                <summary className="flex list-none items-center justify-between gap-3 rounded-2xl border border-black bg-white px-4 py-2.5 text-[13px] font-bold text-gray-900 transition-colors hover:bg-black hover:text-white [&::-webkit-details-marker]:hidden">
+              <div key={category.id} className="group/dropdown relative min-w-[120px]">
+                <button className="w-full flex items-center justify-between gap-3 rounded-2xl border border-black bg-white px-4 py-2.5 text-[13px] font-bold text-gray-900 transition-colors hover:bg-black hover:text-white cursor-pointer">
                   <span className="flex items-center gap-2 whitespace-nowrap">
                     <CategoryIcon size={18} />
                     {category.shortLabel}
                   </span>
-                  <TbChevronDown className="transition-transform group-open:rotate-180" size={16} />
-                </summary>
+                  <TbChevronDown className="transition-transform duration-300 group-hover/dropdown:rotate-180" size={16} />
+                </button>
 
-                <div className="absolute right-0 z-20 mt-2 w-[320px] overflow-hidden rounded-2xl border border-black bg-white shadow-lg">
+                <div className="absolute left-0 top-full mt-2 w-[320px] opacity-0 invisible translate-y-2 group-hover/dropdown:opacity-100 group-hover/dropdown:visible group-hover/dropdown:translate-y-0 transition-all duration-300 z-50">
+                  <div className="overflow-hidden rounded-2xl border border-black bg-white shadow-xl shadow-black/10">
                   <div className="border-b border-gray-200 bg-orange-50 px-4 py-3">
                     <p className="text-sm font-bold text-orange-700">{category.title}</p>
                     <p className="mt-1 text-xs font-medium text-gray-500">{category.subtitle}</p>
@@ -324,24 +325,15 @@ const SalesReportHubPage = () => {
                       );
                     })}
                   </div>
+                  </div>
                 </div>
-              </details>
+              </div>
             );
           })}
         </div>
       </div>
 
-      <div className="py-8">
-        <div className="rounded-3xl border border-gray-200 bg-gray-50 px-6 py-8 text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-100 text-orange-600">
-            <TbPoint size={28} />
-          </div>
-          <h2 className="mt-4 text-lg font-bold text-gray-800">เลือกหมวดรายงานจากเมนูด้านบน</h2>
-          <p className="mx-auto mt-2 max-w-2xl text-sm font-medium text-gray-500">
-            ระบบเปลี่ยนเป็นรูปแบบดรอปดาวแบบย่อแล้ว โดยยังคงแยกหมวดเดิมไว้เหมือนเดิมเพื่อให้เข้าถึงรายงานได้เร็วขึ้น
-          </p>
-        </div>
-      </div>
+
       <ScrollToTop />
     </div>
   );

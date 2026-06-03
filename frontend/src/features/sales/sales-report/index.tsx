@@ -258,9 +258,9 @@ const SalesReportHubPage = () => {
       {/* Header Banner */}
       <div className="relative overflow-hidden bg-white p-10 rounded-3xl border border-gray-100 shadow-xl shadow-gray-200/50">
         <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-3xl opacity-60 -translate-y-1/2 translate-x-1/2" />
-        <div className="relative z-10 flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
+        <div className="relative z-10 flex flex-col gap-6">
           <div>
-            <div className="flex items-center gap-4 mb-4">
+            <div className="flex items-center gap-4">
               <div className="p-3 bg-orange-500 text-white rounded-2xl shadow-lg shadow-orange-100">
                 <TbChartBar size={28} />
               </div>
@@ -281,7 +281,7 @@ const SalesReportHubPage = () => {
                 className="flex items-center gap-2 px-5 py-2.5 bg-gray-50 hover:bg-orange-500 hover:text-white text-gray-600 rounded-2xl text-[13px] font-bold border border-gray-100 transition-all shadow-sm hover:shadow-lg hover:shadow-orange-200"
               >
                 <cat.icon size={18} />
-                {cat.categoryLabel.replace('à¸«à¸¡à¸§à¸”', '')}
+                {cat.categoryLabel.replace('หมวด', '')}
               </button>
             ))}
           </div>
