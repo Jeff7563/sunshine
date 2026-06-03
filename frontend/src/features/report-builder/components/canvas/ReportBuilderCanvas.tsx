@@ -108,6 +108,8 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
   const transformerRef = useRef<Konva.Transformer | null>(null);
   const nodeRefs = useRef<Record<string, Konva.Node | null>>({});
   const inlineEditorRef = useRef<HTMLTextAreaElement | null>(null);
+  const columnResizeLineRef = useRef<HTMLDivElement | null>(null);
+  const rowResizeLineRef = useRef<HTMLDivElement | null>(null);
 
   const [editingTextId, setEditingTextId] = useState<string | null>(null);
   const [editingTextValue, setEditingTextValue] = useState("");
@@ -118,16 +120,6 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
     vertical: [],
     horizontal: [],
   });
-  const [resizingColumn, setResizingColumn] = useState<null | {
-    x: number;
-    y1: number;
-    y2: number;
-  }>(null);
-  const [resizingRow, setResizingRow] = useState<null | {
-    y: number;
-    x1: number;
-    x2: number;
-  }>(null);
   const [editingTableCell, setEditingTableCell] =
     useState<EditingTableCell | null>(null);
   const [tableSelection, setTableSelection] = useState<TableSelection | null>(
@@ -934,6 +926,12 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
   useEffect(() => {
     const onPointerUp = () => {
       setIsTableSelecting(false);
+      if (columnResizeLineRef.current) {
+        columnResizeLineRef.current.style.display = "none";
+      }
+      if (rowResizeLineRef.current) {
+        rowResizeLineRef.current.style.display = "none";
+      }
     };
 
     window.addEventListener("mouseup", onPointerUp);
@@ -1135,17 +1133,21 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
     );
     const nextWidth = nextColumnWidths.reduce((sum, width) => sum + width, 0);
     const maxWidth = Math.max(24, settings.width - element.x);
+    const guideX = clamp(element.x + boundaryX, element.x, settings.width);
 
     if (isDragging) {
-      setResizingColumn({
-        x: boundaryX,
-        y1: element.y,
-        y2: element.y + element.height,
-      });
+      if (columnResizeLineRef.current) {
+        columnResizeLineRef.current.style.display = "block";
+        columnResizeLineRef.current.style.left = `${Math.round(guideX)}px`;
+        columnResizeLineRef.current.style.top = `${Math.round(element.y)}px`;
+        columnResizeLineRef.current.style.height = `${Math.max(1, Math.round(element.height))}px`;
+      }
       return;
     }
 
-    setResizingColumn(null);
+    if (columnResizeLineRef.current) {
+      columnResizeLineRef.current.style.display = "none";
+    }
 
     if (nextWidth > maxWidth) {
       nextColumnWidths[columnIndex] = Math.max(
@@ -1189,17 +1191,21 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
     );
     const nextHeight = nextRowHeights.reduce((sum, height) => sum + height, 0);
     const maxHeight = Math.max(24, settings.height - element.y);
+    const guideY = clamp(element.y + boundaryY, element.y, settings.height);
 
     if (isDragging) {
-      setResizingRow({
-        y: boundaryY,
-        x1: element.x,
-        x2: element.x + element.width,
-      });
+      if (rowResizeLineRef.current) {
+        rowResizeLineRef.current.style.display = "block";
+        rowResizeLineRef.current.style.left = `${Math.round(element.x)}px`;
+        rowResizeLineRef.current.style.top = `${Math.round(guideY)}px`;
+        rowResizeLineRef.current.style.width = `${Math.max(1, Math.round(element.width))}px`;
+      }
       return;
     }
 
-    setResizingRow(null);
+    if (rowResizeLineRef.current) {
+      rowResizeLineRef.current.style.display = "none";
+    }
 
     if (nextHeight > maxHeight) {
       nextRowHeights[rowIndex] = Math.max(
@@ -1406,41 +1412,6 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
           );
         })}
 
-        {resizingColumn || resizingRow ? (
-          <Layer listening={false}>
-            {resizingColumn ? (
-              <Line
-                points={[
-                  resizingColumn.x,
-                  resizingColumn.y1,
-                  resizingColumn.x,
-                  resizingColumn.y2,
-                ]}
-                stroke="#00e0ff"
-                strokeWidth={4}
-                dash={[12, 6]}
-                shadowBlur={10}
-                shadowColor="#00e0ff"
-              />
-            ) : null}
-            {resizingRow ? (
-              <Line
-                points={[
-                  resizingRow.x1,
-                  resizingRow.y,
-                  resizingRow.x2,
-                  resizingRow.y,
-                ]}
-                stroke="#00e0ff"
-                strokeWidth={4}
-                dash={[12, 6]}
-                shadowBlur={10}
-                shadowColor="#00e0ff"
-              />
-            ) : null}
-          </Layer>
-        ) : null}
-
         {/* Table Preview Overlay for Word-style grid picker */}
         {tablePreview ? (
           <Layer listening={false}>
@@ -1479,6 +1450,36 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
           />
         </Layer>
       </Stage>
+
+      <div
+        ref={columnResizeLineRef}
+        style={{
+          display: "none",
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: 0,
+          borderLeft: "4px dashed #00e0ff",
+          filter: "drop-shadow(0 0 6px #00e0ff)",
+          pointerEvents: "none",
+          zIndex: 7,
+        }}
+      />
+
+      <div
+        ref={rowResizeLineRef}
+        style={{
+          display: "none",
+          position: "absolute",
+          left: 0,
+          top: 0,
+          height: 0,
+          borderTop: "4px dashed #00e0ff",
+          filter: "drop-shadow(0 0 6px #00e0ff)",
+          pointerEvents: "none",
+          zIndex: 7,
+        }}
+      />
 
       {tableSelection ? (
         <div
