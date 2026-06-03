@@ -93,7 +93,7 @@ export interface CustomerProfileFormFields {
 	birthday: string;
 	age: string;
 	cardType: string;
-	cardNumber: number | null;
+	cardNumber: string;
 	issuedBy: string;
 	cardIssuedDate: string;
 	cardExpiryDate: string;

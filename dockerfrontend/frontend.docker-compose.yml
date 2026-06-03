@@ -4,7 +4,7 @@ services:
     container_name: uiukh-frontend
 
     # ตั้งชื่อ image ให้ตรวจสอบเวอร์ชันได้ง่าย
-    image: sunshine-frontend-prod:latest
+    image: uiukh-frontend:latest
 
     # กำหนดที่อยู่ของ Dockerfile ในการ Build
     build:
@@ -12,20 +12,16 @@ services:
       context: ..
       # ระบุไฟล์ Dockerfile 
       dockerfile: dockerfrontend/frontend.dockerfile
+      # ส่งค่าที่ Vite ต้องใช้ตอน build-time
+      args:
+        VITE_BACKEND_URL: ${VITE_BACKEND_URL:-http://10.10.10.70}
+        VITE_GOOGLE_MAPS_API_KEY: ${VITE_GOOGLE_MAPS_API_KEY:-}
 
     # ---------------------------------------------------------
     # การตั้งค่าพอร์ตและ Network (ที่สำคัญที่สุด)
     # ---------------------------------------------------------
     ports:
       - "7777:3009"
-
-    # ---------------------------------------------------------
-    # การตั้งค่า Environment Variables (.env)
-    # ---------------------------------------------------------
-    # ดึงค่าตัวแปรสภาพแวดล้อมจากไฟล์ .env เข้าไปใน Container 
-    # ช่วยให้ Container รู้จักค่าที่สำคัญทั้งหมดได้อย่างถูกต้อง
-    env_file:
-      - ../.env
 
     # ตั้งให้ Container เปิดอัตโนมัติเมื่อ Docker ถูก Restart
     restart: unless-stopped

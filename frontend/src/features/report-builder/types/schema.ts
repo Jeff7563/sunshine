@@ -25,6 +25,8 @@ export type ReportTableBorderPreset =
   | 'topBottom'
   | 'topThickBottom';
 export type ReportTableBorderLineStyle = 'solid' | 'dashed' | 'dotted';
+export type ReportTableCellTextDirection = 'horizontal' | 'vertical' | 'rotate-up' | 'rotate-down';
+export type ReportTableAutoFitMode = 'none' | 'contents' | 'window';
 
 export interface ReportPageSettings {
   width: number;
@@ -112,6 +114,7 @@ export interface ReportTableElement extends ReportElementBase {
   cellUnderlines?: Record<string, boolean>;
   cellTextAligns?: Record<string, 'left' | 'center' | 'right'>;
   cellVerticalAligns?: Record<string, 'top' | 'middle' | 'bottom'>;
+  cellTextDirections?: Record<string, ReportTableCellTextDirection>;
   columnWidths?: number[];
   rowHeights?: number[];
   showHeader: boolean;
@@ -125,6 +128,10 @@ export interface ReportTableElement extends ReportElementBase {
   bold?: boolean;
   italic?: boolean;
   underline?: boolean;
+  // Word-style table features
+  autoFitMode?: ReportTableAutoFitMode;
+  stickyHeaderRows?: number; // Number of header rows to repeat
+  allowCellOverflow?: boolean; // Whether text can overflow to next cell
 }
 
 export type ReportElement = ReportRectElement | ReportTextElement | ReportImageElement | ReportTableElement;

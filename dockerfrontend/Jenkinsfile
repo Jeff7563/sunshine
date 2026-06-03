@@ -67,14 +67,20 @@ pipeline {
                     # cleanup Jenkins temp folders on target
                     rm -rf "${APP_PATH}"/*@tmp "${APP_PATH}"/@tmp || true
 
-                    rsync -r --delete \
-                        --omit-dir-times --no-times \
-                        --no-perms --no-owner --no-group \
-                        --exclude ".git" \
-                        --exclude ".env" \
-                        --exclude "*@tmp" \
-                        --exclude "@tmp" \
-                        "${WORKSPACE}/" "${APP_PATH}/"
+                    if command -v rsync >/dev/null 2>&1; then
+                        rsync -r --delete \
+                            --omit-dir-times --no-times \
+                            --no-perms --no-owner --no-group \
+                            --exclude ".git" \
+                            --exclude ".env" \
+                            --exclude "*@tmp" \
+                            --exclude "@tmp" \
+                            "${WORKSPACE}/" "${APP_PATH}/"
+                    else
+                        echo "[WARN] rsync not found, fallback to cp -R"
+                        cp -R "${WORKSPACE}/." "${APP_PATH}/"
+                        rm -rf "${APP_PATH}/.git" "${APP_PATH}"/*@tmp "${APP_PATH}"/@tmp || true
+                    fi
                 '''
             }
         }
@@ -82,7 +88,11 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 echo 'Building Docker image...'
-                sh 'docker compose -f "${APP_PATH}/${COMPOSE_FILE}" build'
+                sh '''
+                    set -e
+                    test -f "${APP_PATH}/.env" || { echo "[ERROR] Missing ${APP_PATH}/.env"; exit 14; }
+                    docker compose --env-file "${APP_PATH}/.env" -f "${APP_PATH}/${COMPOSE_FILE}" build
+                '''
             }
         }
 

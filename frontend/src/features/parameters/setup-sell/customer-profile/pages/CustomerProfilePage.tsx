@@ -29,7 +29,13 @@ const buildAddressValidationContext = (
   selectedOrderKey: addressForm.selectedOrderKey,
 });
 
-const CustomerProfilePage = () => {
+type CustomerProfilePageProps = {
+  isModal?: boolean;
+};
+
+export default function CustomerProfilePage({
+  isModal = false,
+}: CustomerProfilePageProps) {
   const addressForm = useCustomerAddressForm();
   const {
     activeTab,
@@ -49,14 +55,25 @@ const CustomerProfilePage = () => {
     personLoading,
     personSaving,
     personValidationErrors,
+    personIdCardAvatarUrl,
+    personReadingCard,
+    personReaderStatus,
+    personCheckingReaderStatus,
     personSearch,
+    isPersonFormValid,
     setPersonField,
     handlePersonBirthdayChange,
     handlePersonNameChange,
+    handlePersonCheckReaderStatus,
+    handlePersonReadThaiIdCard,
     handlePersonCustomerSelect,
     handlePersonSearch,
     handlePersonSearchReset,
     setPersonSearchField,
+    customerLookupData,
+    customerPrefixOptions,
+    customerGroupOptions,
+    customerGradeOptions,
 
     // company tab
     companyForm,
@@ -77,8 +94,16 @@ const CustomerProfilePage = () => {
 
   const currentForm = entityTab === "person" ? personForm : companyForm;
 
+  const handleReadThaiIdCard = async () => {
+    const card = await handlePersonReadThaiIdCard();
+    if (card?.address) {
+      addressForm.applyThaiIdCardAddress(card.address);
+    }
+  };
+
   const idCardData = {
     idNumber: entityTab === "company" ? currentForm.taxId : currentForm.cardNumber,
+    cardType: currentForm.cardType,
     firstNameEN: currentForm.firstName,
     lastNameEN: currentForm.lastName,
     birthDateEN: currentForm.birthday,
@@ -86,6 +111,7 @@ const CustomerProfilePage = () => {
     issueDateEN: currentForm.cardIssuedDate,
     govOfficerEN: currentForm.issuedBy,
     expiryDateEN: currentForm.cardExpiryDate,
+    avatarUrl: entityTab === "person" ? personIdCardAvatarUrl : "",
   };
 
   const renderContent = () => {
@@ -145,55 +171,64 @@ const CustomerProfilePage = () => {
           <div className="space-y-4">
             <PersonSearchBar
               search={personSearch}
+              customerGroupOptions={customerGroupOptions}
+              customerGradeOptions={customerGradeOptions}
               onSearchChange={setPersonSearchField}
               onSearch={handlePersonSearch}
               onReset={handlePersonSearchReset}
             />
 
             <CustomerProfileSidebar
-                addresses={addressForm.addresses}
-                addressOrder={addressForm.addressOrder}
-                onAddressOrderChange={addressForm.handleAddressOrderChange}
-                onOpenAddressCreate={addressForm.openCreateModal}
                 idCardData={idCardData}
+                onCheckReaderStatus={handlePersonCheckReaderStatus}
+                onReadThaiIdCard={handleReadThaiIdCard}
+                readingCard={personReadingCard}
+                checkingReaderStatus={personCheckingReaderStatus}
+                readerStatus={personReaderStatus}
+                showReaderActions={personForm.cardType === "บัตรประชาชน"}
+                disabled={isPersonBusy}
               />
 
-            {/* <div className="grid grid-cols-1 gap-4 xl:grid-cols-[340px_1fr]"> */}
               <div className="space-y-4">
                 <PersonCustomerForm
                   form={personForm}
+                  customerLookupData={customerLookupData}
+                  customerPrefixOptions={customerPrefixOptions}
+                  customerGroupOptions={customerGroupOptions}
+                  customerGradeOptions={customerGradeOptions}
                   errors={personValidationErrors}
                   onFieldChange={setPersonField}
                   onBirthdayChange={handlePersonBirthdayChange}
                   onNameChange={handlePersonNameChange}
                   onCustomerSelect={handlePersonCustomerSelect}
                   onNext={() => handleTabChange("address")}
+                  canProceed={isPersonFormValid}
                   disabled={isPersonBusy}
                 />
                 <CreditHistoryTable />
               </div>
-            {/* </div> */}
           </div>
         ) : (
           <div className="space-y-4">
             <CompanySearchBar
               search={companySearch}
+              customerGroupOptions={customerGroupOptions}
+              customerGradeOptions={customerGradeOptions}
               onSearchChange={setCompanySearchField}
               onSearch={handleCompanySearch}
               onReset={handleCompanySearchReset}
             />
 
             <CustomerProfileSidebar
-                addresses={addressForm.addresses}
-                addressOrder={addressForm.addressOrder}
-                onAddressOrderChange={addressForm.handleAddressOrderChange}
-                onOpenAddressCreate={addressForm.openCreateModal}
                 idCardData={idCardData}
+                showReaderActions={false}
               />
-            {/* <div className="grid grid-cols-1 gap-4 xl:grid-cols-[1fr_340px]"> */}
               <div className="space-y-4">
                 <CompanyCustomerForm
                   form={companyForm}
+                  customerLookupData={customerLookupData}
+                  customerGroupOptions={customerGroupOptions}
+                  customerGradeOptions={customerGradeOptions}
                   errors={companyValidationErrors}
                   onFieldChange={setCompanyField}
                   onNameChange={handleCompanyNameChange}
@@ -203,7 +238,6 @@ const CustomerProfilePage = () => {
                 />
                 <CreditHistoryTable />
               </div>
-            {/* </div> */}
           </div>
         )}
       </div>
@@ -211,13 +245,15 @@ const CustomerProfilePage = () => {
   };
 
   return (
-    <div className="min-h-screen bg-gray-50/50 pb-20">
-      <div className="p-6 max-w-[1680px] mx-auto space-y-6">
-        <SetupPageHeader
-          title="โปรไฟล์ลูกค้า"
-          subtitle="ค้นหาและจัดการข้อมูลลูกค้า"
-          icon={TbUsers}
-        />
+    <div className={isModal ? "bg-transparent" : "min-h-screen bg-gray-50/50 pb-20"}>
+      <div className={isModal ? "space-y-6" : "p-6 max-w-[1680px] mx-auto space-y-6"}>
+        {!isModal ? (
+          <SetupPageHeader
+            title="โปรไฟล์ลูกค้า"
+            subtitle="ค้นหาและจัดการข้อมูลลูกค้า"
+            icon={TbUsers}
+          />
+        ) : null}
         <CustomerProfileStepper
           activeTab={activeTab}
           onStepClick={(step) => {
@@ -246,6 +282,4 @@ const CustomerProfilePage = () => {
       </div>
     </div>
   );
-};
-
-export default CustomerProfilePage;
+}

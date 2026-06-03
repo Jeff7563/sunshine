@@ -115,6 +115,8 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
   const daysInMonth = getDaysInMonth(currentYear, currentMonth);
   const firstDayIndex = getFirstDayOfMonth(currentYear, currentMonth);
 
+  const displayYear = (year: number) => year + 543;
+
   const handlePrevMonth = () => {
     if (currentMonth === 0) {
       setCurrentMonth(11);
@@ -215,7 +217,7 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
               onClick={() => setIsYearMode(!isYearMode)}
               className="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-gray-800 hover:bg-gray-50 rounded-lg transition-colors"
             >
-              <span>{monthsTh[currentMonth]} {currentYear + 543}</span>
+              <span>{monthsTh[currentMonth]} {displayYear(currentYear)}</span>
               {isYearMode ? <FiChevronUp size={14} className="text-orange-500" /> : <FiChevronDown size={14} className="text-gray-400" />}
             </button>
 

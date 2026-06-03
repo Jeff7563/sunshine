@@ -64,8 +64,9 @@ export const formatTextContent = (
   let number = 1;
 
   return lines
-    .map((line) => {
+    .map((line, index) => {
       const hasText = line.trim().length > 0;
+      const isSingleEmptyLine = !hasText && lines.length === 1 && index === 0;
       let prefix = '';
 
       if (options.listType === 'bullet' && hasText) {
@@ -75,10 +76,10 @@ export const formatTextContent = (
         prefix = `${number}. `;
         number += 1;
       }
-      if ((options.listType === 'check' || options.listType === 'check-checked') && hasText) {
+      if ((options.listType === 'check' || options.listType === 'check-checked') && (hasText || isSingleEmptyLine)) {
         prefix = '☑ ';
       }
-      if (options.listType === 'check-unchecked' && hasText) {
+      if (options.listType === 'check-unchecked' && (hasText || isSingleEmptyLine)) {
         prefix = '☐ ';
       }
 
