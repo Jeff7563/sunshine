@@ -1,98 +1,123 @@
 import { useCallback } from 'react';
 
+const processImageToContours = (cv: any, src: any, scale: number) => {
+  const resized = new cv.Mat();
+  if (scale < 1) {
+      cv.resize(src, resized, new cv.Size(0, 0), scale, scale, cv.INTER_AREA);
+  } else {
+      src.copyTo(resized);
+  }
+  
+  const gray = new cv.Mat();
+  cv.cvtColor(resized, gray, cv.COLOR_RGBA2GRAY, 0);
+  
+  const blur = new cv.Mat();
+  cv.GaussianBlur(gray, blur, new cv.Size(5, 5), 0, 0, cv.BORDER_DEFAULT);
+  
+  const edges = new cv.Mat();
+  // Stricter Canny to ignore soft shadows on the table
+  cv.Canny(blur, edges, 75, 200); 
+  
+  // Use a smaller 3x3 cross kernel for dilate to connect lines without grabbing nearby shadows
+  const kernel = cv.getStructuringElement(cv.MORPH_CROSS, new cv.Size(3, 3));
+  cv.dilate(edges, edges, kernel);
+  
+  const contours = new cv.MatVector();
+  const hierarchy = new cv.Mat();
+  cv.findContours(edges, contours, hierarchy, cv.RETR_LIST, cv.CHAIN_APPROX_SIMPLE);
+
+  const imgArea = resized.rows * resized.cols;
+  let contourMats: { contour: any, area: number }[] = [];
+  let tempHull = new cv.Mat();
+  
+  for (let i = 0; i < contours.size(); ++i) {
+    const contour = contours.get(i);
+    const area = cv.contourArea(contour, false);
+    if (area > imgArea * 0.05 && area < imgArea * 0.95) {
+        cv.convexHull(contour, tempHull, false, true);
+        const hullArea = cv.contourArea(tempHull, false);
+        if (hullArea > 0 && (area / hullArea) > 0.85) {
+            contourMats.push({ contour: contour.clone(), area: area });
+        }
+    }
+    contour.delete();
+  }
+  tempHull.delete();
+  
+  contourMats.sort((a, b) => b.area - a.area);
+  
+  resized.delete(); gray.delete(); blur.delete(); edges.delete(); kernel.delete();
+  contours.delete(); hierarchy.delete();
+  
+  return contourMats;
+};
+
+const evaluateApprox = (cv: any, approx: any, scale: number): {x: number, y: number}[] | null => {
+    if (approx.rows !== 4 || !cv.isContourConvex(approx)) return null;
+    
+    const p0 = { x: approx.data32S[0], y: approx.data32S[1] };
+    const p1 = { x: approx.data32S[2], y: approx.data32S[3] };
+    const p2 = { x: approx.data32S[4], y: approx.data32S[5] };
+    const p3 = { x: approx.data32S[6], y: approx.data32S[7] };
+    
+    const d01 = Math.hypot(p0.x - p1.x, p0.y - p1.y);
+    const d12 = Math.hypot(p1.x - p2.x, p1.y - p2.y);
+    const d23 = Math.hypot(p2.x - p3.x, p2.y - p3.y);
+    const d30 = Math.hypot(p3.x - p0.x, p3.y - p0.y);
+    
+    const minSide = Math.min(d01, d12, d23, d30);
+    const maxSide = Math.max(d01, d12, d23, d30);
+    
+    if (minSide > 0) {
+        const ratio = maxSide / minSide;
+        if (ratio >= 1.25 && ratio <= 2.2) {
+            return [p0, p1, p2, p3].map(p => ({ x: p.x / scale, y: p.y / scale }));
+        }
+    }
+    return null;
+};
+
+const findCardPolygon = (cv: any, contourMats: { contour: any, area: number }[], scale: number) => {
+  let points: {x: number, y: number}[] | null = null;
+  let approx = new cv.Mat();
+  
+  for (let i = 0; i < Math.min(contourMats.length, 5); i++) {
+      const contourObj = contourMats[i];
+      if (!contourObj) continue;
+      const contour = contourObj.contour;
+      
+      const peri = cv.arcLength(contour, true);
+      
+      for (let ep = 0.02; ep <= 0.08; ep += 0.01) {
+          cv.approxPolyDP(contour, approx, ep * peri, true);
+          points = evaluateApprox(cv, approx, scale);
+          if (points) break;
+      }
+      if (points) break;
+  }
+  
+  approx.delete();
+  return points;
+};
+
 export const useCardDetector = (cvReady: boolean, cv: any) => {
 
   const detectCard = useCallback((imageSource: HTMLImageElement | HTMLCanvasElement) => {
     if (!cvReady || !cv) return null;
     try {
       const src = cv.imread(imageSource);
+      const maxDim = 800;
+      const scale = Math.min(maxDim / src.cols, maxDim / src.rows, 1);
       
-      // 1. Downscale for faster & more robust edge detection
-      const maxDim = 800.0;
-      const scale = Math.min(maxDim / src.cols, maxDim / src.rows, 1.0);
+      const contourMats = processImageToContours(cv, src, scale);
+      const points = findCardPolygon(cv, contourMats, scale);
       
-      const resized = new cv.Mat();
-      if (scale < 1.0) {
-          cv.resize(src, resized, new cv.Size(0, 0), scale, scale, cv.INTER_AREA);
-      } else {
-          src.copyTo(resized);
+      src.delete();
+      for (let c of contourMats) {
+          c.contour.delete();
       }
-
-      const gray = new cv.Mat();
-      cv.cvtColor(resized, gray, cv.COLOR_RGBA2GRAY, 0);
       
-      const blur = new cv.Mat();
-      cv.GaussianBlur(gray, blur, new cv.Size(5, 5), 0, 0, cv.BORDER_DEFAULT);
-
-      const edges = new cv.Mat();
-      cv.Canny(blur, edges, 50, 150);
-      
-      // Dilate slightly to connect broken edges
-      const kernel = cv.getStructuringElement(cv.MORPH_RECT, new cv.Size(3, 3));
-      cv.dilate(edges, edges, kernel);
-
-      const contours = new cv.MatVector();
-      const hierarchy = new cv.Mat();
-      cv.findContours(edges, contours, hierarchy, cv.RETR_LIST, cv.CHAIN_APPROX_SIMPLE);
-
-      let maxArea = 0;
-      let maxContourIndex = -1;
-      const imgArea = resized.rows * resized.cols;
-
-      for (let i = 0; i < contours.size(); ++i) {
-        const contour = contours.get(i);
-        const area = cv.contourArea(contour, false);
-        // Card should be reasonably large, e.g., > 10% of image
-        if (area > maxArea && area > imgArea * 0.1 && area < imgArea * 0.95) {
-          maxArea = area;
-          maxContourIndex = i;
-        }
-      }
-
-      if (maxContourIndex === -1) {
-        src.delete(); resized.delete(); gray.delete(); blur.delete(); edges.delete(); kernel.delete(); contours.delete(); hierarchy.delete();
-        return null;
-      }
-
-      const maxContour = contours.get(maxContourIndex);
-      const peri = cv.arcLength(maxContour, true);
-      const approx = new cv.Mat();
-      
-      let points = [];
-      let found4 = false;
-      
-      // Try different epsilons to find exactly 4 corners (robust against rounded corners)
-      for (let ep = 0.01; ep <= 0.08; ep += 0.01) {
-          cv.approxPolyDP(maxContour, approx, ep * peri, true);
-          if (approx.rows === 4) {
-              found4 = true;
-              for (let i = 0; i < 4; i++) {
-                  points.push({ 
-                      x: approx.data32S[i * 2] / scale, 
-                      y: approx.data32S[i * 2 + 1] / scale 
-                  });
-              }
-              break;
-          }
-      }
-
-      if (!found4) {
-          // Fallback to bounding box of the largest contour
-          const rect = cv.boundingRect(maxContour);
-          points = [
-              {x: rect.x / scale, y: rect.y / scale},
-              {x: (rect.x + rect.width) / scale, y: rect.y / scale},
-              {x: (rect.x + rect.width) / scale, y: (rect.y + rect.height) / scale},
-              {x: rect.x / scale, y: (rect.y + rect.height) / scale}
-          ];
-      }
-
-      src.delete(); resized.delete(); gray.delete(); blur.delete(); edges.delete(); kernel.delete(); contours.delete(); hierarchy.delete(); maxContour.delete(); approx.delete();
-      
-      if (points.length === 4) {
-        return orderPoints(points);
-      }
-      return null;
+      return points ? orderPoints(points) : null;
     } catch (e) {
       console.error("OpenCV processing error", e);
       return null;
@@ -248,14 +273,21 @@ export const useCardDetector = (cvReady: boolean, cv: any) => {
 };
 
 function orderPoints(pts: {x: number, y: number}[]): {x: number, y: number}[] {
-  // Robust method: sum and diff of coordinates
-  const sortedBySum = [...pts].sort((a, b) => (a.x + a.y) - (b.x + b.y));
-  const tl = sortedBySum[0]; // Top-left has smallest x+y
-  const br = sortedBySum[3]; // Bottom-right has largest x+y
+  // Robust method: sort by X to separate left and right, then sort by Y
+  const sortedByX = [...pts].sort((a, b) => a.x - b.x);
   
-  const sortedByDiff = [...pts].sort((a, b) => (a.y - a.x) - (b.y - b.x));
-  const tr = sortedByDiff[0]; // Top-right has smallest y-x
-  const bl = sortedByDiff[3]; // Bottom-left has largest y-x
+  const leftPoints = [sortedByX[0] || {x:0, y:0}, sortedByX[1] || {x:0, y:0}];
+  const rightPoints = [sortedByX[2] || {x:0, y:0}, sortedByX[3] || {x:0, y:0}];
+  
+  // Sort left points by Y to get Top-Left and Bottom-Left
+  leftPoints.sort((a, b) => a.y - b.y);
+  const tl = leftPoints[0];
+  const bl = leftPoints[1];
+  
+  // Sort right points by Y to get Top-Right and Bottom-Right
+  rightPoints.sort((a, b) => a.y - b.y);
+  const tr = rightPoints[0];
+  const br = rightPoints[1];
   
   return [tl, tr, br, bl] as {x: number, y: number}[];
 }

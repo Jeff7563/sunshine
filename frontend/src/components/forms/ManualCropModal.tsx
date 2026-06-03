@@ -1,4 +1,4 @@
-import React, { useState, useRef, useEffect, MouseEvent as ReactMouseEvent, TouchEvent as ReactTouchEvent } from 'react';
+import { useState, useRef, useEffect, MouseEvent as ReactMouseEvent, TouchEvent as ReactTouchEvent } from 'react';
 import { TbCheck, TbX, TbRefresh, TbWand, TbTextSize, TbRectangle } from 'react-icons/tb';
 import { createPortal } from 'react-dom';
 import { toast } from 'sonner';
@@ -63,7 +63,7 @@ export const ManualCropModal = ({ imageSrc, perspectiveWarp, detectCard, onConfi
     if (canvas && detectCard) {
         try {
             const detectedPoints = detectCard(canvas);
-            if (detectedPoints && detectedPoints.length === 4) {
+            if (detectedPoints?.length === 4) {
                 const scaleX = rect.width / canvas.width;
                 const scaleY = rect.height / canvas.height;
                 setCorners(detectedPoints.map(p => ({
@@ -90,12 +90,12 @@ export const ManualCropModal = ({ imageSrc, perspectiveWarp, detectCard, onConfi
   const getEventPoint = (e: ReactMouseEvent | ReactTouchEvent | MouseEvent | TouchEvent, el: HTMLElement): Point | null => {
     const rect = el.getBoundingClientRect();
     let clientX, clientY;
-    if ('touches' in e) {
-      clientX = e.touches[0].clientX;
-      clientY = e.touches[0].clientY;
-    } else {
-      clientX = (e as ReactMouseEvent | MouseEvent).clientX;
-      clientY = (e as ReactMouseEvent | MouseEvent).clientY;
+    if ('touches' in e && e.touches.length > 0) {
+      clientX = e.touches[0]?.clientX ?? 0;
+      clientY = e.touches[0]?.clientY ?? 0;
+    } else if ('clientX' in e) {
+      clientX = (e as any).clientX;
+      clientY = (e as any).clientY;
     }
     const x = Math.max(0, Math.min(clientX - rect.left, rect.width));
     const y = Math.max(0, Math.min(clientY - rect.top, rect.height));
@@ -130,16 +130,16 @@ export const ManualCropModal = ({ imageSrc, perspectiveWarp, detectCard, onConfi
     };
 
     if (draggingIdx !== null) {
-      window.addEventListener('mousemove', handlePointerMove, { passive: false });
-      window.addEventListener('touchmove', handlePointerMove, { passive: false });
-      window.addEventListener('mouseup', handlePointerUp);
-      window.addEventListener('touchend', handlePointerUp);
+      globalThis.addEventListener('mousemove', handlePointerMove, { passive: false });
+      globalThis.addEventListener('touchmove', handlePointerMove, { passive: false });
+      globalThis.addEventListener('mouseup', handlePointerUp);
+      globalThis.addEventListener('touchend', handlePointerUp);
     }
     return () => {
-      window.removeEventListener('mousemove', handlePointerMove);
-      window.removeEventListener('touchmove', handlePointerMove);
-      window.removeEventListener('mouseup', handlePointerUp);
-      window.removeEventListener('touchend', handlePointerUp);
+      globalThis.removeEventListener('mousemove', handlePointerMove);
+      globalThis.removeEventListener('touchmove', handlePointerMove);
+      globalThis.removeEventListener('mouseup', handlePointerUp);
+      globalThis.removeEventListener('touchend', handlePointerUp);
     };
   }, [draggingIdx]);
 
@@ -178,16 +178,16 @@ export const ManualCropModal = ({ imageSrc, perspectiveWarp, detectCard, onConfi
     };
 
     if (draggingRedact || resizingRedact) {
-      window.addEventListener('mousemove', handleRedactMove, { passive: false });
-      window.addEventListener('touchmove', handleRedactMove, { passive: false });
-      window.addEventListener('mouseup', handleRedactUp);
-      window.addEventListener('touchend', handleRedactUp);
+      globalThis.addEventListener('mousemove', handleRedactMove, { passive: false });
+      globalThis.addEventListener('touchmove', handleRedactMove, { passive: false });
+      globalThis.addEventListener('mouseup', handleRedactUp);
+      globalThis.addEventListener('touchend', handleRedactUp);
     }
     return () => {
-      window.removeEventListener('mousemove', handleRedactMove);
-      window.removeEventListener('touchmove', handleRedactMove);
-      window.removeEventListener('mouseup', handleRedactUp);
-      window.removeEventListener('touchend', handleRedactUp);
+      globalThis.removeEventListener('mousemove', handleRedactMove);
+      globalThis.removeEventListener('touchmove', handleRedactMove);
+      globalThis.removeEventListener('mouseup', handleRedactUp);
+      globalThis.removeEventListener('touchend', handleRedactUp);
     };
   }, [draggingRedact, resizingRedact, dragStart, redactBox]);
 
@@ -259,23 +259,23 @@ export const ManualCropModal = ({ imageSrc, perspectiveWarp, detectCard, onConfi
     }
   };
 
-  const toggleRedact = (checked: boolean) => {
-      if (checked) {
-          // Approx Thai ID Religion Box
-          setRedactBox({ xPct: 0.65, yPct: 0.62, wPct: 0.25, hPct: 0.12 });
-      } else {
-          setRedactBox(null);
-      }
+  const enableRedact = () => {
+      // Approx Thai ID Religion Box
+      setRedactBox({ xPct: 0.65, yPct: 0.62, wPct: 0.25, hPct: 0.12 });
+  };
+  
+  const disableRedact = () => {
+      setRedactBox(null);
   };
 
   const modalContent = (
     <div className="fixed inset-0 z-[9999] bg-black/70 flex items-center justify-center p-4 sm:p-8 select-none touch-none">
       <div className="bg-white rounded-2xl w-full max-w-7xl h-[95vh] flex flex-col overflow-hidden shadow-2xl">
           
-          <div className="flex-1 flex flex-col lg:flex-row overflow-hidden bg-gray-900">
+          <div className="flex-1 flex flex-col lg:flex-row overflow-hidden bg-gray-100">
             {/* Left: Crop Tool */}
             <div className="flex-1 overflow-hidden flex flex-col items-center justify-center p-4 relative" ref={containerRef}>
-                <div className="text-gray-400 text-sm font-semibold mb-4 hidden lg:block bg-black/50 px-4 py-1.5 rounded-full z-20">
+                <div className="text-gray-700 text-sm font-semibold mb-4 hidden lg:block bg-white shadow-md px-4 py-1.5 rounded-full z-20">
                     ลากจุด 4 มุมให้ตรงกับมุมบัตร
                 </div>
                 
@@ -284,7 +284,7 @@ export const ManualCropModal = ({ imageSrc, perspectiveWarp, detectCard, onConfi
                         ref={imgRef}
                         src={imageSrc} 
                         alt="Source" 
-                        className="max-h-full max-w-full pointer-events-none block rounded-sm shadow-black/50 shadow-xl" 
+                        className="max-h-full max-w-full pointer-events-none block rounded-sm shadow-xl" 
                         onLoad={() => {
                             let canvas = null;
                             if (imgRef.current) {
@@ -312,15 +312,18 @@ export const ManualCropModal = ({ imageSrc, perspectiveWarp, detectCard, onConfi
                     {imgLoaded && corners.length === 4 && (
                         <svg className="absolute inset-0 w-full h-full pointer-events-none z-10 overflow-visible">
                             <polygon 
-                                points={`${corners[0].x},${corners[0].y} ${corners[1].x},${corners[1].y} ${corners[2].x},${corners[2].y} ${corners[3].x},${corners[3].y}`}
+                                points={`${corners[0]?.x ?? 0},${corners[0]?.y ?? 0} ${corners[1]?.x ?? 0},${corners[1]?.y ?? 0} ${corners[2]?.x ?? 0},${corners[2]?.y ?? 0} ${corners[3]?.x ?? 0},${corners[3]?.y ?? 0}`}
                                 fill="rgba(249, 115, 22, 0.2)"
                                 stroke="#f97316"
                                 strokeWidth="2"
                                 strokeDasharray="4 4"
                             />
-                            {corners.map((c, i) => (
+                            {['tl', 'tr', 'br', 'bl'].map((keyName, i) => {
+                                const c = corners[i];
+                                if (!c) return null;
+                                return (
                                 <g 
-                                    key={i} 
+                                    key={keyName} 
                                     transform={`translate(${c.x}, ${c.y})`}
                                     className="pointer-events-auto cursor-move"
                                     onMouseDown={(e) => handlePointerDown(i, e)}
@@ -330,7 +333,8 @@ export const ManualCropModal = ({ imageSrc, perspectiveWarp, detectCard, onConfi
                                     <circle r="10" fill="#fff" stroke="#f97316" strokeWidth="3" />
                                     <circle r="4" fill="#f97316" />
                                 </g>
-                            ))}
+                                );
+                            })}
                         </svg>
                     )}
 
@@ -369,46 +373,58 @@ export const ManualCropModal = ({ imageSrc, perspectiveWarp, detectCard, onConfi
             </div>
 
             {/* Right: Security & Settings Panel */}
-            <div className="w-full lg:w-[450px] bg-gray-800 border-l border-gray-700 flex flex-col p-6 shrink-0 overflow-y-auto">
+            <div className="w-full lg:w-[450px] bg-white border-l border-gray-200 flex flex-col p-6 shrink-0 overflow-y-auto">
                 
-                <div className="text-gray-400 text-sm font-semibold mb-4 flex items-center gap-2">
+                <div className="text-gray-700 text-sm font-semibold mb-4 flex items-center gap-2">
                     <div className={`w-2 h-2 rounded-full ${previewSrc ? 'bg-green-500' : 'bg-orange-500 animate-pulse'}`}></div>
                     ตัวอย่างผลลัพธ์
                 </div>
                 
                 <div 
                     ref={previewContainerRef}
-                    className="w-full aspect-[1.586/1] bg-black rounded-lg border-2 border-dashed border-gray-600 flex items-center justify-center overflow-hidden shadow-2xl relative"
+                    className="w-full aspect-[1.586/1] bg-gray-50 rounded-lg border-2 border-dashed border-gray-300 flex items-center justify-center overflow-hidden shadow-sm relative"
                 >
                     {previewSrc ? (
                         <>
                             <img src={previewSrc} alt="Preview" className="w-full h-full object-contain pointer-events-none" />
                             {/* Draggable Redact Box Overlay */}
                             {redactBox && (
-                                <div 
-                                    className="absolute bg-black/60 border border-gray-400 cursor-move flex items-center justify-center group"
-                                    style={{
-                                        left: `${redactBox.xPct * 100}%`,
-                                        top: `${redactBox.yPct * 100}%`,
-                                        width: `${redactBox.wPct * 100}%`,
-                                        height: `${redactBox.hPct * 100}%`,
-                                    }}
-                                    onMouseDown={handleRedactDown}
-                                    onTouchStart={handleRedactDown}
-                                >
-                                    <div className="text-white/50 text-[10px] font-bold pointer-events-none">PDPA</div>
-                                    <div 
-                                        className="absolute -bottom-2 -right-2 w-6 h-6 bg-transparent cursor-se-resize flex items-end justify-end group-hover:opacity-100 opacity-50"
+                                <>
+                                    <button 
+                                        type="button"
+                                        className="absolute bg-black/70 border border-white/50 cursor-move flex items-center justify-center group"
+                                        style={{
+                                            left: `${redactBox.xPct * 100}%`,
+                                            top: `${redactBox.yPct * 100}%`,
+                                            width: `${redactBox.wPct * 100}%`,
+                                            height: `${redactBox.hPct * 100}%`,
+                                        }}
+                                        onMouseDown={handleRedactDown}
+                                        onTouchStart={handleRedactDown}
+                                        onKeyDown={(e) => { if(e.key === 'Enter') handleRedactDown(e as any); }}
+                                        aria-label="ย้ายกล่อง PDPA"
+                                    >
+                                        <div className="text-white/70 text-[10px] font-bold pointer-events-none">PDPA</div>
+                                    </button>
+                                    <button 
+                                        type="button"
+                                        className="absolute w-6 h-6 bg-transparent cursor-se-resize flex items-end justify-end opacity-70 hover:opacity-100 focus:opacity-100 z-10"
+                                        style={{
+                                            left: `calc(${(redactBox.xPct + redactBox.wPct) * 100}% - 12px)`,
+                                            top: `calc(${(redactBox.yPct + redactBox.hPct) * 100}% - 12px)`,
+                                        }}
                                         onMouseDown={handleResizeDown}
                                         onTouchStart={handleResizeDown}
+                                        onKeyDown={(e) => { if(e.key === 'Enter') handleResizeDown(e as any); }}
+                                        aria-label="ปรับขนาดกล่อง PDPA"
                                     >
-                                        <div className="w-3 h-3 bg-white rounded-tl-sm shadow-md"></div>
-                                    </div>
-                                </div>
+                                        <div className="w-3 h-3 bg-white rounded-tl-sm shadow-md border border-gray-300 pointer-events-none"></div>
+                                    </button>
+                                </>
                             )}
                         </>
                     ) : (
-                        <div className="flex flex-col items-center gap-2 text-gray-500">
+                        <div className="flex flex-col items-center gap-2 text-gray-400">
                             <TbRefresh className="w-6 h-6 animate-spin" />
                             <span className="text-xs">กำลังประมวลผล...</span>
                         </div>
@@ -417,45 +433,45 @@ export const ManualCropModal = ({ imageSrc, perspectiveWarp, detectCard, onConfi
 
                 <div className="mt-8 flex flex-col gap-3">
                     {/* Auto Enhance */}
-                    <div className="w-full bg-gray-900 rounded-xl p-4 border border-gray-700">
+                    <div className="w-full bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
                         <label className="flex items-center justify-between cursor-pointer group">
                             <div className="flex items-center gap-3">
-                                <div className={`p-2 rounded-lg transition-colors ${enhance ? 'bg-orange-500/20 text-orange-400' : 'bg-gray-800 text-gray-400'}`}>
+                                <div className={`p-2 rounded-lg transition-colors ${enhance ? 'bg-orange-50 text-orange-600' : 'bg-gray-100 text-gray-500'}`}>
                                     <TbWand className="w-5 h-5" />
                                 </div>
                                 <div className="flex flex-col">
-                                    <span className={`text-sm font-semibold transition-colors ${enhance ? 'text-orange-400' : 'text-gray-300'}`}>ปรับความคมชัด</span>
+                                    <span className={`text-sm font-semibold transition-colors ${enhance ? 'text-orange-600' : 'text-gray-700'}`}>ปรับความคมชัด</span>
                                     <span className="text-xs text-gray-500">ลดเงาและดึงตัวหนังสือให้ชัดขึ้น</span>
                                 </div>
                             </div>
-                            <div className={`relative w-11 h-6 rounded-full transition-colors ${enhance ? 'bg-orange-500' : 'bg-gray-600'}`}>
-                                <div className={`absolute top-1 bg-white w-4 h-4 rounded-full transition-transform ${enhance ? 'left-6' : 'left-1'}`}></div>
+                            <div className={`relative w-11 h-6 rounded-full transition-colors ${enhance ? 'bg-orange-500' : 'bg-gray-300'}`}>
+                                <div className={`absolute top-1 bg-white w-4 h-4 rounded-full transition-transform ${enhance ? 'left-6' : 'left-1'} shadow-sm`}></div>
                             </div>
-                            <input type="checkbox" className="hidden" checked={enhance} onChange={(e) => setEnhance(e.target.checked)} />
+                            <input aria-label="Toggle Enhance" type="checkbox" className="hidden" checked={enhance} onChange={(e) => setEnhance(e.target.checked)} />
                         </label>
                     </div>
 
                     {/* Watermark */}
-                    <div className="w-full bg-gray-900 rounded-xl p-4 border border-gray-700 flex flex-col gap-3">
+                    <div className="w-full bg-white rounded-xl p-4 border border-gray-200 shadow-sm flex flex-col gap-3">
                         <label className="flex items-center justify-between cursor-pointer group">
                             <div className="flex items-center gap-3">
-                                <div className={`p-2 rounded-lg transition-colors ${isWatermarkEnabled ? 'bg-blue-500/20 text-blue-400' : 'bg-gray-800 text-gray-400'}`}>
+                                <div className={`p-2 rounded-lg transition-colors ${isWatermarkEnabled ? 'bg-blue-50 text-blue-600' : 'bg-gray-100 text-gray-500'}`}>
                                     <TbTextSize className="w-5 h-5" />
                                 </div>
                                 <div className="flex flex-col">
-                                    <span className={`text-sm font-semibold transition-colors ${isWatermarkEnabled ? 'text-blue-400' : 'text-gray-300'}`}>ใส่ลายน้ำอัตโนมัติ</span>
+                                    <span className={`text-sm font-semibold transition-colors ${isWatermarkEnabled ? 'text-blue-600' : 'text-gray-700'}`}>ใส่ลายน้ำอัตโนมัติ</span>
                                     <span className="text-xs text-gray-500">ป้องกันการนำรูปไปใช้ที่อื่น</span>
                                 </div>
                             </div>
-                            <div className={`relative w-11 h-6 rounded-full transition-colors ${isWatermarkEnabled ? 'bg-blue-500' : 'bg-gray-600'}`}>
-                                <div className={`absolute top-1 bg-white w-4 h-4 rounded-full transition-transform ${isWatermarkEnabled ? 'left-6' : 'left-1'}`}></div>
+                            <div className={`relative w-11 h-6 rounded-full transition-colors ${isWatermarkEnabled ? 'bg-blue-500' : 'bg-gray-300'}`}>
+                                <div className={`absolute top-1 bg-white w-4 h-4 rounded-full transition-transform ${isWatermarkEnabled ? 'left-6' : 'left-1'} shadow-sm`}></div>
                             </div>
-                            <input type="checkbox" className="hidden" checked={isWatermarkEnabled} onChange={(e) => setIsWatermarkEnabled(e.target.checked)} />
+                            <input aria-label="Toggle Watermark" type="checkbox" className="hidden" checked={isWatermarkEnabled} onChange={(e) => setIsWatermarkEnabled(e.target.checked)} />
                         </label>
                         {isWatermarkEnabled && (
                             <input 
                                 type="text"
-                                className="w-full bg-gray-800 border border-gray-700 rounded-lg px-3 py-2 text-sm text-gray-200 outline-none focus:border-blue-500 transition-colors"
+                                className="w-full bg-white border border-gray-300 rounded-lg px-3 py-2 text-sm text-gray-700 outline-none focus:border-blue-500 focus:ring-1 focus:ring-blue-500 transition-colors shadow-sm"
                                 value={watermarkText}
                                 onChange={(e) => setWatermarkText(e.target.value)}
                                 placeholder="พิมพ์ข้อความลายน้ำ..."
@@ -464,21 +480,21 @@ export const ManualCropModal = ({ imageSrc, perspectiveWarp, detectCard, onConfi
                     </div>
 
                     {/* PDPA Redact */}
-                    <div className="w-full bg-gray-900 rounded-xl p-4 border border-gray-700">
+                    <div className="w-full bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
                         <label className="flex items-center justify-between cursor-pointer group">
                             <div className="flex items-center gap-3">
-                                <div className={`p-2 rounded-lg transition-colors ${redactBox ? 'bg-red-500/20 text-red-400' : 'bg-gray-800 text-gray-400'}`}>
+                                <div className={`p-2 rounded-lg transition-colors ${redactBox ? 'bg-red-50 text-red-600' : 'bg-gray-100 text-gray-500'}`}>
                                     <TbRectangle className="w-5 h-5" />
                                 </div>
                                 <div className="flex flex-col">
-                                    <span className={`text-sm font-semibold transition-colors ${redactBox ? 'text-red-400' : 'text-gray-300'}`}>เซ็นเซอร์ข้อมูล (PDPA)</span>
+                                    <span className={`text-sm font-semibold transition-colors ${redactBox ? 'text-red-600' : 'text-gray-700'}`}>เซ็นเซอร์ข้อมูล (PDPA)</span>
                                     <span className="text-xs text-gray-500">เบลอศาสนา/กรุ๊ปเลือด (ลากกล่องได้)</span>
                                 </div>
                             </div>
-                            <div className={`relative w-11 h-6 rounded-full transition-colors ${redactBox ? 'bg-red-500' : 'bg-gray-600'}`}>
-                                <div className={`absolute top-1 bg-white w-4 h-4 rounded-full transition-transform ${redactBox ? 'left-6' : 'left-1'}`}></div>
+                            <div className={`relative w-11 h-6 rounded-full transition-colors ${redactBox ? 'bg-red-500' : 'bg-gray-300'}`}>
+                                <div className={`absolute top-1 bg-white w-4 h-4 rounded-full transition-transform ${redactBox ? 'left-6' : 'left-1'} shadow-sm`}></div>
                             </div>
-                            <input type="checkbox" className="hidden" checked={!!redactBox} onChange={(e) => toggleRedact(e.target.checked)} />
+                            <input aria-label="Toggle PDPA Redact" type="checkbox" className="hidden" checked={!!redactBox} onChange={(e) => e.target.checked ? enableRedact() : disableRedact()} />
                         </label>
                     </div>
 
