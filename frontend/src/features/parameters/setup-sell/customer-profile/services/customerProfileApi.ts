@@ -23,7 +23,7 @@ const INITIAL_FORM: CustomerProfileForm = {
   birthday: '',
   age: '',
   cardType: 'บัตรประชาชน',
-  cardNumber: null,
+  cardNumber: '',
   issuedBy: '',
   cardIssuedDate: '',
   cardExpiryDate: '',

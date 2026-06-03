@@ -115,6 +115,8 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
   const daysInMonth = getDaysInMonth(currentYear, currentMonth);
   const firstDayIndex = getFirstDayOfMonth(currentYear, currentMonth);
 
+  const displayYear = (year: number) => year + 543;
+
   const handlePrevMonth = () => {
     if (currentMonth === 0) {
       setCurrentMonth(11);
