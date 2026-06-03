@@ -6,10 +6,9 @@ export const emptyAccessory: Omit<SalesFinanceAccessoryItem, 'id'> = {
 	name: '',
 	is_gift: 'N',
 	quantity: 1,
-	price: 0,
-	total: 0,
+	unit_price: 0,
 	discount: 0,
-	net_price: 0,
+	source: 'internal',
 };
 
 export const emptyForm = (): SalesFinanceFormData => ({
