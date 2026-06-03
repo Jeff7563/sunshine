@@ -60,6 +60,7 @@ export default function CustomerProfilePage({
     personReaderStatus,
     personCheckingReaderStatus,
     personSearch,
+    isPersonFormValid,
     setPersonField,
     handlePersonBirthdayChange,
     handlePersonNameChange,
@@ -102,6 +103,7 @@ export default function CustomerProfilePage({
 
   const idCardData = {
     idNumber: entityTab === "company" ? currentForm.taxId : currentForm.cardNumber,
+    cardType: currentForm.cardType,
     firstNameEN: currentForm.firstName,
     lastNameEN: currentForm.lastName,
     birthDateEN: currentForm.birthday,
@@ -183,7 +185,7 @@ export default function CustomerProfilePage({
                 readingCard={personReadingCard}
                 checkingReaderStatus={personCheckingReaderStatus}
                 readerStatus={personReaderStatus}
-                showReaderActions
+                showReaderActions={personForm.cardType === "บัตรประชาชน"}
                 disabled={isPersonBusy}
               />
 
@@ -200,6 +202,7 @@ export default function CustomerProfilePage({
                   onNameChange={handlePersonNameChange}
                   onCustomerSelect={handlePersonCustomerSelect}
                   onNext={() => handleTabChange("address")}
+                  canProceed={isPersonFormValid}
                   disabled={isPersonBusy}
                 />
                 <CreditHistoryTable />

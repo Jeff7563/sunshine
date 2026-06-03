@@ -75,13 +75,6 @@ const toOption = (code: unknown, name: unknown): SelectOption | null => {
   };
 };
 
-const toNullableNumber = (value: string): number | null => {
-  const digits = String(value ?? "").replace(/\D/g, "").trim();
-  if (!digits) return null;
-  const numericValue = Number(digits);
-  return Number.isFinite(numericValue) ? numericValue : null;
-};
-
 const toDataUrl = (photoBase64?: string): string => {
   const photo = String(photoBase64 ?? "").trim();
   if (!photo) return "";
@@ -111,7 +104,9 @@ const toLookupItem = (item: CustomerProfileItem): Record<string, unknown> => ({
 const getPersonValidationPayload = (form: CustomerProfileForm) => ({
   customerCode: form.customerCode,
   namePrefix: form.namePrefix,
-  cardNumber: form.cardNumber === null ? "" : String(form.cardNumber),
+  cardType: form.cardType,
+  cardNumber: form.cardNumber,
+  nationality: form.nationality,
   firstName: form.firstName,
   lastName: form.lastName,
   customerGroup: form.customerGroup,
@@ -211,6 +206,9 @@ const mapProfileItemToForm = (
   return {
     ...customerProfileApi.getInitialForm(),
     ...formValues,
+    cardNumber: String(formValues.cardNumber ?? ""),
+    cardType: String(formValues.cardType ?? "บัตรประชาชน"),
+    nationality: String(formValues.nationality ?? "ไทย"),
   };
 };
 
@@ -219,6 +217,9 @@ const mapRecordToProfileItem = (record: CustomerRecordInput): CustomerProfileIte
   return {
     ...initial,
     ...(record as unknown as Partial<CustomerProfileItem>),
+    cardNumber: String((record as Record<string, unknown>).cardNumber ?? ""),
+    cardType: String((record as Record<string, unknown>).cardType ?? "บัตรประชาชน"),
+    nationality: String((record as Record<string, unknown>).nationality ?? "ไทย"),
     id: Number(record.id ?? 0),
     createdAt: String(record.createdAt ?? ""),
     updatedAt: String(record.updatedAt ?? ""),
@@ -497,35 +498,35 @@ export const useCustomerProfilePage = () => {
   const setPersonField = useCallback(function setPersonField<
     K extends keyof CustomerProfileForm,
   >(field: K, value: CustomerProfileForm[K]) {
-    if (field === 'customerCode') {
-      const code = String(value ?? '');
-      const digits = code.replace(/\D/g, '');
-      const nextCardNumber = digits ? Number(digits) : null;
+    if (field === 'cardType') {
+      const nextType = String(value ?? 'บัตรประชาชน');
       setPersonForm((prev) => ({
         ...prev,
-        customerCode: code,
-        cardNumber: nextCardNumber,
+        cardType: nextType,
+        cardNumber: '',
+        nationality: nextType === 'บัตรประชาชน' ? 'ไทย' : '',
+        customerCode: '',
+        issuedBy: '',
+        cardIssuedDate: '',
+        cardExpiryDate: '',
       }));
+      setPersonIdCardAvatarUrl('');
       setPersonValidationErrors((prev) => ({
         ...prev,
-        customerCode: undefined,
+        cardType: undefined,
         cardNumber: undefined,
+        nationality: undefined,
       }));
       return;
     }
 
     if (field === 'cardNumber') {
-      const cardNumber = value as CustomerProfileForm['cardNumber'];
+      const cardNumber = String(value ?? '');
       setPersonForm((prev) => ({
         ...prev,
         cardNumber,
-        customerCode: cardNumber === null ? '' : String(cardNumber),
       }));
-      setPersonValidationErrors((prev) => ({
-        ...prev,
-        cardNumber: undefined,
-        customerCode: undefined,
-      }));
+      setPersonValidationErrors((prev) => ({ ...prev, cardNumber: undefined }));
       return;
     }
 
@@ -595,7 +596,7 @@ export const useCustomerProfilePage = () => {
         ...prev,
         cardType: "บัตรประชาชน",
         customerCode: card.idCard || prev.customerCode,
-        cardNumber: toNullableNumber(card.idCard),
+        cardNumber: String(card.idCard ?? ""),
         namePrefix: card.prefix || prev.namePrefix,
         firstName: card.firstName || prev.firstName,
         lastName: card.lastName || prev.lastName,
@@ -674,7 +675,9 @@ export const useCustomerProfilePage = () => {
       [
         nextForm.customerCode,
         nextForm.namePrefix,
-        nextForm.cardNumber === null ? "" : String(nextForm.cardNumber),
+        nextForm.cardType,
+        nextForm.cardNumber,
+        nextForm.nationality,
         nextForm.firstName,
         nextForm.lastName,
         nextForm.customerGroup,
@@ -689,6 +692,25 @@ export const useCustomerProfilePage = () => {
     setPersonProfileId,
     saveProfile,
   );
+
+  const personValidationPreview = validateForm(
+    customerProfilePersonSchema,
+    getPersonValidationPayload(personForm),
+  ) as CustomerFormErrorMap;
+  const isPersonFormValid = Object.keys(personValidationPreview).length === 0;
+
+  useEffect(() => {
+    setPersonValidationErrors((prev) => ({
+      ...prev,
+      cardNumber: personValidationPreview.cardNumber,
+      nationality: personValidationPreview.nationality,
+      cardType: personValidationPreview.cardType,
+    }));
+  }, [
+    personForm.cardType,
+    personForm.cardNumber,
+    personForm.nationality,
+  ]);
 
   const handlePersonSearch = useCallback(async () => {
     setPersonLoading(true);
@@ -1103,6 +1125,7 @@ export const useCustomerProfilePage = () => {
     handlePersonSearch,
     handlePersonSearchReset,
     setPersonSearchField,
+    isPersonFormValid,
     customerLookupData,
     customerPrefixOptions,
     customerGroupOptions,

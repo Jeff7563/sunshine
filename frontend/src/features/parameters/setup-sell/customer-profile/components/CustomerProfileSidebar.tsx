@@ -6,6 +6,7 @@ import type { ThaiReaderServiceStatus } from "@/features/sales/customer/services
 type CustomerProfileSidebarProps = {
   idCardData?: {
     idNumber: string | number | null;
+    cardType?: string;
     firstNameEN: string;
     lastNameEN: string;
     birthDateEN: string;
@@ -36,6 +37,7 @@ const CustomerProfileSidebar = ({
 }: CustomerProfileSidebarProps) => {
   const userData = {
     idNumber: idCardData?.idNumber ?? "",
+    cardType: idCardData?.cardType ?? "",
     firstNameEN: idCardData?.firstNameEN || "",
     lastNameEN: idCardData?.lastNameEN || "",
     birthDateEN: idCardData?.birthDateEN || "",

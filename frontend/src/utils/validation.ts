@@ -3,8 +3,22 @@ import { z } from "zod";
 // ==================== Reusable Core Validation Rules (Fixed & Clean) ====================
 const THAI_CHAR_REGEX = /[ก-ฺเ-๏]/;
 const DIGITS_ONLY_REGEX = /^\d+$/;
+const PASSPORT_NUMBER_REGEX = /^[A-Z0-9]{6,20}$/;
+const ALIEN_CARD_REGEX = /^(?:\d{13}|[A-Z]{1,2}\d{6,8})$/;
 
 const requiredText = (message: string) => z.string().trim().min(1, message);
+
+const thaiIdHasValidCheckDigit = (id: string): boolean => {
+  if (!/^\d{13}$/.test(id)) return false;
+
+  let sum = 0;
+  for (let i = 0; i < 12; i += 1) {
+    sum += Number(id[i]) * (13 - i);
+  }
+
+  const checkDigit = (11 - (sum % 11)) % 10;
+  return checkDigit === Number(id[12]);
+};
 
 const requiredDigitText = (
   requiredMessage: string,
@@ -171,11 +185,9 @@ export type VendorCompanyFormData = z.infer<typeof vendorCompanySchema>;
 export const customerProfilePersonSchema = z.object({
   customerCode: z.string().min(1, "กรุณาเลือกรหัสลูกค้า"),
   namePrefix: z.string().min(1, "กรุณาเลือกคำนำหน้า"),
-  cardNumber: z
-    .string()
-    .min(1, "กรุณาระบุเลขที่บัตร")
-    .max(13, "เลขที่บัตรต้องไม่เกิน 13 หลัก")
-    .regex(DIGITS_ONLY_REGEX, "กรอกได้แค่ตัวเลขเท่านั้น"),
+  cardType: z.enum(["บัตรประชาชน", "Passport", "บัตรต่างด้าว"]),
+  cardNumber: z.string().trim(),
+  nationality: z.string().trim(),
   firstName: z.string().min(1, "กรุณาระบุชื่อ"),
   lastName: z.string().min(1, "กรุณาระบุนามสกุล"),
   customerGroup: z.string().min(1, "กรุณาเลือกกลุ่มลูกค้า"),
@@ -185,6 +197,98 @@ export const customerProfilePersonSchema = z.object({
   cardIssuedDate: z.string().min(1, "กรุณาระบุวันที่ออกบัตร"),
   cardExpiryDate: z.string().min(1, "กรุณาระบุวันหมดอายุบัตร"),
   idCardAddress: z.string().min(1, "กรุณาระบุที่อยู่ตามบัตร"),
+}).superRefine((data, ctx) => {
+  const idValue = data.cardNumber.trim();
+
+  if (data.cardType === "บัตรประชาชน") {
+    if (data.nationality !== "ไทย") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["nationality"],
+        message: "บัตรประชาชนต้องมีประเทศเป็นประเทศไทย",
+      });
+    }
+
+    if (!idValue) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["cardNumber"],
+        message: "กรุณาระบุเลขบัตรประชาชน",
+      });
+      return;
+    }
+
+    if (!/^\d{13}$/.test(idValue)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["cardNumber"],
+        message: "เลขบัตรประชาชนต้องเป็นตัวเลข 13 หลัก",
+      });
+      return;
+    }
+
+    if (!thaiIdHasValidCheckDigit(idValue)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["cardNumber"],
+        message: "เลขบัตรประชาชนไม่ถูกต้อง (หลักตรวจสอบไม่ผ่าน)",
+      });
+    }
+  }
+
+  if (data.cardType === "Passport") {
+    if (!data.nationality || data.nationality === "ไทย") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["nationality"],
+        message: "กรุณาเลือกประเทศ",
+      });
+    }
+
+    if (!idValue) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["cardNumber"],
+        message: "กรุณาระบุเลขพาสปอร์ต",
+      });
+      return;
+    }
+
+    if (!PASSPORT_NUMBER_REGEX.test(idValue)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["cardNumber"],
+        message: "เลขพาสปอร์ตต้องเป็น A-Z และ 0-9 ความยาว 6-20 ตัว",
+      });
+    }
+  }
+
+  if (data.cardType === "บัตรต่างด้าว") {
+    if (!data.nationality || data.nationality === "ไทย") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["nationality"],
+        message: "กรุณาเลือกสัญชาติของบัตรต่างด้าว",
+      });
+    }
+
+    if (!idValue) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["cardNumber"],
+        message: "กรุณาระบุเลขบัตรต่างด้าว",
+      });
+      return;
+    }
+
+    if (!ALIEN_CARD_REGEX.test(idValue)) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["cardNumber"],
+        message: "เลขบัตรต่างด้าวไม่ถูกต้อง (รองรับ 13 หลัก หรือ A/AA ตามด้วยตัวเลข)",
+      });
+    }
+  }
 });
 export type CustomerProfilePersonFormData = z.infer<typeof customerProfilePersonSchema>;
 
