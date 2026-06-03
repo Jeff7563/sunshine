@@ -78,6 +78,10 @@ const CanvasElement = ({
   onTableCellHover,
   selectedTableRange,
 }: CanvasElementProps) => {
+  const [hoveredTopEdge, setHoveredTopEdge] = useState(false);
+  const [hoveredBottomEdge, setHoveredBottomEdge] = useState(false);
+  const [hoveredLeftEdge, setHoveredLeftEdge] = useState(false);
+  const [hoveredRightEdge, setHoveredRightEdge] = useState(false);
   const [hoveredColumnBoundary, setHoveredColumnBoundary] = useState<number | null>(null);
   const [hoveredRowBoundary, setHoveredRowBoundary] = useState<number | null>(null);
   const [img] = useImage(element.type === 'image' ? element.src : '', 'anonymous');
@@ -177,6 +181,8 @@ const CanvasElement = ({
     const selectorX = -selectorSize - 4; // Position outside the table on the left
     const selectorY = -selectorSize - 4; // Position outside the table on the top
     const selectorIconScale = selectorSize / 24;
+    const edgeHitSize = Math.max(16, resizeHitWidth);
+    const edgeButtonSize = 18;
 
     return (
       <Group {...sharedProps} draggable={!locked}>
@@ -470,6 +476,259 @@ const CanvasElement = ({
 
         {!locked ? (
           <>
+            <Rect
+              x={-edgeHitSize}
+              y={-edgeHitSize}
+              width={tableWidth + edgeHitSize * 2}
+              height={edgeHitSize}
+              fill="rgba(0,0,0,0)"
+              listening
+              onMouseEnter={(event) => {
+                setHoveredTopEdge(true);
+                setStageCursor(event.target, 'pointer');
+              }}
+              onMouseMove={() => setHoveredTopEdge(true)}
+              onMouseLeave={(event) => {
+                setHoveredTopEdge(false);
+                setStageCursor(event.target, 'default');
+              }}
+            />
+            <Rect
+              x={-edgeHitSize}
+              y={tableHeight}
+              width={tableWidth + edgeHitSize * 2}
+              height={edgeHitSize}
+              fill="rgba(0,0,0,0)"
+              listening
+              onMouseEnter={(event) => {
+                setHoveredBottomEdge(true);
+                setStageCursor(event.target, 'pointer');
+              }}
+              onMouseMove={() => setHoveredBottomEdge(true)}
+              onMouseLeave={(event) => {
+                setHoveredBottomEdge(false);
+                setStageCursor(event.target, 'default');
+              }}
+            />
+            <Rect
+              x={-edgeHitSize}
+              y={-edgeHitSize}
+              width={edgeHitSize}
+              height={tableHeight + edgeHitSize * 2}
+              fill="rgba(0,0,0,0)"
+              listening
+              onMouseEnter={(event) => {
+                setHoveredLeftEdge(true);
+                setStageCursor(event.target, 'pointer');
+              }}
+              onMouseMove={() => setHoveredLeftEdge(true)}
+              onMouseLeave={(event) => {
+                setHoveredLeftEdge(false);
+                setStageCursor(event.target, 'default');
+              }}
+            />
+            <Rect
+              x={tableWidth}
+              y={-edgeHitSize}
+              width={edgeHitSize}
+              height={tableHeight + edgeHitSize * 2}
+              fill="rgba(0,0,0,0)"
+              listening
+              onMouseEnter={(event) => {
+                setHoveredRightEdge(true);
+                setStageCursor(event.target, 'pointer');
+              }}
+              onMouseMove={() => setHoveredRightEdge(true)}
+              onMouseLeave={(event) => {
+                setHoveredRightEdge(false);
+                setStageCursor(event.target, 'default');
+              }}
+            />
+
+            {hoveredTopEdge ? (
+              <Group
+                x={tableWidth / 2}
+                y={-12}
+                onMouseEnter={(event) => setStageCursor(event.target, 'pointer')}
+                onMouseLeave={(event) => setStageCursor(event.target, 'default')}
+                onMouseDown={(event) => {
+                  event.cancelBubble = true;
+                }}
+                onClick={(event) => {
+                  event.cancelBubble = true;
+                  setSelectedElementId(element.id);
+                  onInsertTableRow(element, 0);
+                }}
+                onTap={(event) => {
+                  event.cancelBubble = true;
+                  setSelectedElementId(element.id);
+                  onInsertTableRow(element, 0);
+                }}
+              >
+                <Circle
+                  x={0}
+                  y={0}
+                  radius={edgeButtonSize / 2}
+                  fill="#ffffff"
+                  stroke="#2f80ed"
+                  strokeWidth={2}
+                  shadowColor="rgba(47, 128, 237, 0.35)"
+                  shadowBlur={6}
+                />
+                <Text
+                  x={-7}
+                  y={-7}
+                  width={14}
+                  height={14}
+                  text="+"
+                  align="center"
+                  verticalAlign="middle"
+                  fontSize={12}
+                  fontStyle="bold"
+                  fill="#2f80ed"
+                  listening={false}
+                />
+              </Group>
+            ) : null}
+
+            {hoveredBottomEdge ? (
+              <Group
+                x={tableWidth / 2}
+                y={tableHeight + 12}
+                onMouseEnter={(event) => setStageCursor(event.target, 'pointer')}
+                onMouseLeave={(event) => setStageCursor(event.target, 'default')}
+                onMouseDown={(event) => {
+                  event.cancelBubble = true;
+                }}
+                onClick={(event) => {
+                  event.cancelBubble = true;
+                  setSelectedElementId(element.id);
+                  onInsertTableRow(element, rows);
+                }}
+                onTap={(event) => {
+                  event.cancelBubble = true;
+                  setSelectedElementId(element.id);
+                  onInsertTableRow(element, rows);
+                }}
+              >
+                <Circle
+                  x={0}
+                  y={0}
+                  radius={edgeButtonSize / 2}
+                  fill="#ffffff"
+                  stroke="#2f80ed"
+                  strokeWidth={2}
+                  shadowColor="rgba(47, 128, 237, 0.35)"
+                  shadowBlur={6}
+                />
+                <Text
+                  x={-7}
+                  y={-7}
+                  width={14}
+                  height={14}
+                  text="+"
+                  align="center"
+                  verticalAlign="middle"
+                  fontSize={12}
+                  fontStyle="bold"
+                  fill="#2f80ed"
+                  listening={false}
+                />
+              </Group>
+            ) : null}
+
+            {hoveredLeftEdge ? (
+              <Group
+                x={-12}
+                y={tableHeight / 2}
+                onMouseEnter={(event) => setStageCursor(event.target, 'pointer')}
+                onMouseLeave={(event) => setStageCursor(event.target, 'default')}
+                onMouseDown={(event) => {
+                  event.cancelBubble = true;
+                }}
+                onClick={(event) => {
+                  event.cancelBubble = true;
+                  setSelectedElementId(element.id);
+                  onInsertTableColumn(element, 0);
+                }}
+                onTap={(event) => {
+                  event.cancelBubble = true;
+                  setSelectedElementId(element.id);
+                  onInsertTableColumn(element, 0);
+                }}
+              >
+                <Circle
+                  x={0}
+                  y={0}
+                  radius={edgeButtonSize / 2}
+                  fill="#ffffff"
+                  stroke="#2f80ed"
+                  strokeWidth={2}
+                  shadowColor="rgba(47, 128, 237, 0.35)"
+                  shadowBlur={6}
+                />
+                <Text
+                  x={-5}
+                  y={-7}
+                  width={10}
+                  height={12}
+                  text="+"
+                  align="center"
+                  verticalAlign="middle"
+                  fontSize={12}
+                  fontStyle="bold"
+                  fill="#2f80ed"
+                  listening={false}
+                />
+              </Group>
+            ) : null}
+
+            {hoveredRightEdge ? (
+              <Group
+                x={tableWidth + 12}
+                y={tableHeight / 2}
+                onMouseEnter={(event) => setStageCursor(event.target, 'pointer')}
+                onMouseLeave={(event) => setStageCursor(event.target, 'default')}
+                onMouseDown={(event) => {
+                  event.cancelBubble = true;
+                }}
+                onClick={(event) => {
+                  event.cancelBubble = true;
+                  setSelectedElementId(element.id);
+                  onInsertTableColumn(element, columns);
+                }}
+                onTap={(event) => {
+                  event.cancelBubble = true;
+                  setSelectedElementId(element.id);
+                  onInsertTableColumn(element, columns);
+                }}
+              >
+                <Circle
+                  x={0}
+                  y={0}
+                  radius={edgeButtonSize / 2}
+                  fill="#ffffff"
+                  stroke="#2f80ed"
+                  strokeWidth={2}
+                  shadowColor="rgba(47, 128, 237, 0.35)"
+                  shadowBlur={6}
+                />
+                <Text
+                  x={-5}
+                  y={-7}
+                  width={10}
+                  height={12}
+                  text="+"
+                  align="center"
+                  verticalAlign="middle"
+                  fontSize={12}
+                  fontStyle="bold"
+                  fill="#2f80ed"
+                  listening={false}
+                />
+              </Group>
+            ) : null}
+
             {Array.from({ length: columns - 1 }).map((_, index) => {
               const x = columnOffsets[index + 1] ?? 0;
               const isHovered = hoveredColumnBoundary === index;
