@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { useCreditRequestForm } from '../hooks/useCreditRequestForm';
 import { CreditRequestForm } from '../components/CreditRequest/CreditRequestForm';
 import { CreditRequestDashboard } from '../components/CreditRequest/CreditRequestDashboard';

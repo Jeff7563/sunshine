@@ -6,7 +6,7 @@ import { TbFolder } from 'react-icons/tb';
 
 interface LookupFieldProps {
   label?: string;
-  value: string;
+  value?: string;
   placeholder?: string;
   required?: boolean;
   disabled?: boolean;
@@ -45,7 +45,7 @@ const LookupField = ({
         id={id}
         type="text"
         readOnly
-        value={value}
+        value={value ?? ''}
         placeholder={placeholder ?? 'คลิกเพื่อเลือก...'}
         onClick={disabled ? undefined : onClick}
         className={customClass ?? `

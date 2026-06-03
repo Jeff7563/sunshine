@@ -11,5 +11,8 @@ export * from './pd';
 export * from './th';
 export * from './ctm';
 export * from './stock';
+export * from './doc';
+export * from './rbac';
+export * from './health';
 export { default as http } from './http';
 export * from './shared';

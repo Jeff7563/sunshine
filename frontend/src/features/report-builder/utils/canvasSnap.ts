@@ -12,6 +12,7 @@ export interface SnapPositionOptions {
   };
   gridEnabled: boolean;
   snapToGrid: boolean;
+  showRulers: boolean;
   showGuides: boolean;
   gridSize: number;
   snapThreshold: number;
@@ -28,19 +29,29 @@ export const clamp = (value: number, min: number, max: number): number => {
   return Math.min(max, Math.max(min, value));
 };
 
-const snapToTargets = (value: number, targets: number[], threshold: number): number => {
-  let closest = value;
-  let minDistance = threshold + 1;
+const snapByAnchors = (
+  value: number,
+  anchors: number[],
+  targets: number[],
+  threshold: number,
+): { value: number; line: number | null } => {
+  let bestValue = value;
+  let bestLine: number | null = null;
+  let bestDistance = threshold + 1;
 
   targets.forEach((target) => {
-    const distance = Math.abs(value - target);
-    if (distance <= threshold && distance < minDistance) {
-      minDistance = distance;
-      closest = target;
-    }
+    anchors.forEach((anchor) => {
+      const candidate = target - anchor;
+      const distance = Math.abs(value - candidate);
+      if (distance <= threshold && distance < bestDistance) {
+        bestDistance = distance;
+        bestValue = candidate;
+        bestLine = target;
+      }
+    });
   });
 
-  return closest;
+  return { value: bestValue, line: bestLine };
 };
 
 export const snapPosition = (
@@ -56,6 +67,7 @@ export const snapPosition = (
     guides,
     gridEnabled,
     snapToGrid,
+    showRulers,
     showGuides,
     gridSize,
     snapThreshold,
@@ -73,11 +85,49 @@ export const snapPosition = (
     nextY = Math.round(nextY / gridSize) * gridSize;
   }
 
+  const xAnchors = [0, element.width / 2, element.width];
+  const yAnchors = [0, element.height / 2, element.height];
+
   if (showGuides && guides) {
     const verticalTargets = [0, settings.width, ...guides.vertical];
     const horizontalTargets = [0, settings.height, ...guides.horizontal];
-    nextX = snapToTargets(nextX, verticalTargets, snapThreshold);
-    nextY = snapToTargets(nextY, horizontalTargets, snapThreshold);
+    const snappedX = snapByAnchors(nextX, xAnchors, verticalTargets, snapThreshold);
+    const snappedY = snapByAnchors(nextY, yAnchors, horizontalTargets, snapThreshold);
+
+    nextX = snappedX.value;
+    nextY = snappedY.value;
+
+    if (snappedX.line !== null) {
+      smartVertical = [...smartVertical, snappedX.line];
+    }
+    if (snappedY.line !== null) {
+      smartHorizontal = [...smartHorizontal, snappedY.line];
+    }
+  }
+
+  if (showRulers) {
+    const markerStep = 50;
+    const verticalTargets: number[] = [];
+    const horizontalTargets: number[] = [];
+    for (let x = 0; x <= settings.width; x += markerStep) {
+      verticalTargets.push(x);
+    }
+    for (let y = 0; y <= settings.height; y += markerStep) {
+      horizontalTargets.push(y);
+    }
+
+    const snappedX = snapByAnchors(nextX, xAnchors, verticalTargets, snapThreshold);
+    const snappedY = snapByAnchors(nextY, yAnchors, horizontalTargets, snapThreshold);
+
+    nextX = snappedX.value;
+    nextY = snappedY.value;
+
+    if (snappedX.line !== null) {
+      smartVertical = [...smartVertical, snappedX.line];
+    }
+    if (snappedY.line !== null) {
+      smartHorizontal = [...smartHorizontal, snappedY.line];
+    }
   }
 
   if (showGuides) {
@@ -137,7 +187,7 @@ export const snapPosition = (
   return {
     x: clamp(nextX, 0, maxX),
     y: clamp(nextY, 0, maxY),
-    smartVertical,
-    smartHorizontal,
+    smartVertical: Array.from(new Set(smartVertical)),
+    smartHorizontal: Array.from(new Set(smartHorizontal)),
   };
 };

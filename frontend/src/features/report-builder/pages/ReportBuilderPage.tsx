@@ -40,7 +40,6 @@ const ReportBuilderPage = () => {
   const duplicatePage = useReportBuilderStore((state) => state.duplicatePage);
   const removePage = useReportBuilderStore((state) => state.removePage);
   const movePage = useReportBuilderStore((state) => state.movePage);
-  const renamePage = useReportBuilderStore((state) => state.renamePage);
   const setActivePageId = useReportBuilderStore((state) => state.setActivePageId);
 
   const addRect = useReportBuilderStore((state) => state.addRect);
@@ -331,7 +330,6 @@ const ReportBuilderPage = () => {
           verticalGuideInput={verticalGuideInput}
           horizontalGuideInput={horizontalGuideInput}
           guides={guides}
-          renamePage={renamePage}
           applyZoom={applyZoom}
           nudgeZoom={nudgeZoom}
           loadViewData={loadViewData}

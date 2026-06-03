@@ -5,7 +5,7 @@ import { hasAdminRole } from '@/regionAPI/auth/roleCodes';
 import { setAuthTokenResolver } from '@/regionAPI/shared';
 import { getBypassAccount, isAuthBypassEnabled } from '../authBypass';
 
-type PermissionAction = keyof UserModule['permissions'];
+type PermissionAction = keyof UserModule["permissions"];
 
 interface AuthContextType {
   account: Account | null;
@@ -14,26 +14,14 @@ interface AuthContextType {
   roleCodes: string[];
   isAuthenticated: boolean;
   loading: boolean;
-  login: (credentials: LoginCredentials) => Promise<{ success: boolean; error?: string }>;
+  login: (
+    credentials: LoginCredentials,
+  ) => Promise<{ success: boolean; error?: string }>;
   logout: () => Promise<void>;
   refreshUser: () => Promise<void>;
   hasPermission: (menuPath: string, action?: PermissionAction) => boolean;
   isAdmin: () => boolean;
 }
-
-const isExpectedUnauthenticatedError = (error: unknown): boolean => {
-  if (!(error instanceof Error)) {
-    return false;
-  }
-
-  const message = error.message.toLowerCase();
-  return (
-    message.includes('unauthorized') ||
-    message.includes('missing authorization header') ||
-    message.includes('auth cookie') ||
-    message.includes('token revoked')
-  );
-};
 
 const AuthContext = createContext<AuthContextType | null>(null);
 
@@ -78,8 +66,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   // โหลด profile/session ตอนเริ่มแอป และทุกครั้งที่ token เปลี่ยน
   // รองรับทั้ง Bearer token และ HttpOnly cookie session
   useEffect(() => {
-    let isMounted = true;
-
     const loadAccount = async () => {
       if (bypassAuth) {
         if (!isMounted) return;
@@ -94,15 +80,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       setLoading(true);
 
+      if (!token) {
+        clearSessionState();
+        setLoading(false);
+        return;
+      }
+
       try {
         const [account, session] = await Promise.all([
           authRegionAPI.getProfile(),
           authRegionAPI.getAccessibleSession(),
         ]);
 
-        if (!isMounted) return;
-
-        if (account?.acc_id) {
+        if (account) {
           setAccount(account);
           setModules(session.modules || []);
           setRoleCodes(session.roleCodes || []);
@@ -110,23 +100,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
           clearAuthState();
         }
       } catch (error) {
-        if (!isMounted) return;
-        if (!isExpectedUnauthenticatedError(error)) {
-          console.error('Failed to load account:', error);
-        }
+        console.error("Failed to load account:", error);
         clearAuthState();
       }
-
-      if (isMounted) {
-        setLoading(false);
-      }
+      setLoading(false);
     };
 
     loadAccount();
-
-    return () => {
-      isMounted = false;
-    };
   }, [token]);
 
   const login = async (credentials: LoginCredentials) => {
@@ -150,7 +130,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     } catch (error: unknown) {
       return {
         success: false,
-        error: error instanceof Error ? error.message : 'Login failed',
+        error: error instanceof Error ? error.message : "Login failed",
       };
     }
   };
@@ -183,7 +163,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setModules(session.modules || []);
       setRoleCodes(session.roleCodes || []);
     } catch (error) {
-      console.error('Failed to refresh user:', error);
+      console.error("Failed to refresh user:", error);
     }
   };
 
@@ -224,17 +204,13 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     isAdmin,
   };
 
-  return (
-    <AuthContext.Provider value={value}>
-      {children}
-    </AuthContext.Provider>
-  );
+  return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 
 export const useAuth = (): AuthContextType => {
   const context = useContext(AuthContext);
   if (!context) {
-    throw new Error('useAuth must be used within AuthProvider');
+    throw new Error("useAuth must be used within AuthProvider");
   }
   return context;
 };

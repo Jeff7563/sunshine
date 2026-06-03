@@ -3,6 +3,7 @@ import thaiIdLogo from '../../assets/logo/ThaiID_logo.png';
 
 export interface ThaiIDCardProps {
   idNumber: string | number | null;
+  cardType?: string;
   firstNameEN: string;
   lastNameEN: string;
   birthDateEN: string;
@@ -15,6 +16,7 @@ export interface ThaiIDCardProps {
 
 export const ThaiIDCard: React.FC<ThaiIDCardProps> = ({
   idNumber,
+  cardType,
   firstNameEN,
   lastNameEN,
   birthDateEN,
@@ -56,6 +58,16 @@ export const ThaiIDCard: React.FC<ThaiIDCardProps> = ({
     return dateStr;
   };
 
+  const normalizedCardType = String(cardType ?? '').trim().toLowerCase();
+  const cardTitle =
+    normalizedCardType === 'passport'
+      ? 'Passport'
+      : normalizedCardType === 'aliencard' ||
+          normalizedCardType === 'alien card' ||
+          normalizedCardType === 'บัตรต่างด้าว'
+        ? 'Non thai'
+        : 'Thai National ID Card';
+
   return (
     <div className="relative w-[800px] h-[504px] bg-gradient-to-b from-[#bce2f3] via-[#e5f3f9] to-[#ffffff] rounded-2xl p-7 shadow-2xl border border-slate-300/60 select-none overflow-hidden font-sans text-slate-800">
       
@@ -79,7 +91,7 @@ export const ThaiIDCard: React.FC<ThaiIDCardProps> = ({
           </div>
 
           <div className="space-y-1">
-            <h1 className="text-[40px] font-bold text-[#1e40af] tracking-wide font-serif leading-none">Thai National ID Card</h1>
+            <h1 className="text-[40px] font-bold text-[#1e40af] tracking-wide font-serif leading-none">{cardTitle}</h1>
             <div className="flex items-center space-x-4 pt-1">
               <span className="text-[19px] font-bold text-[#1e40af] tracking-wide">Identification Number</span>
               <span className="text-[33px] font-mono font-bold text-slate-900 tracking-tight leading-none">
