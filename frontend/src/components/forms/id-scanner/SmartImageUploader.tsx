@@ -1,9 +1,9 @@
 import React, { useRef, useState, useEffect } from 'react';
 import { TbPhoto, TbUpload, TbX, TbCrop, TbCheck, TbRefresh, TbRotateClockwise } from 'react-icons/tb';
-import { useOpenCV } from '../../hooks/useOpenCV';
-import { useCardDetector } from '../../hooks/useCardDetector';
+import { useOpenCV } from './hooks/useOpenCV';
+import { useCardDetector } from './hooks/useCardDetector';
 import { ManualCropModal } from './ManualCropModal';
-import Button from './Button';
+import Button from '../Button';
 import { toast } from 'sonner';
 import Swal from 'sweetalert2';
 import { OcrScannerModal } from './OcrScannerModal';
@@ -118,7 +118,6 @@ export const SmartImageUploader = ({
 
         const img = new Image();
         img.onload = () => {
-            // Small delay to allow UI to show processing state
             setTimeout(() => {
                 const corners = detectCard(img);
                 if (corners) {
@@ -168,8 +167,6 @@ export const SmartImageUploader = ({
             window.open(value, '_blank');
         }
     };
-
-
 
     const handleRotate = () => {
         const img = new Image();

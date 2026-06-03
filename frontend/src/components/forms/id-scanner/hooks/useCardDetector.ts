@@ -179,8 +179,6 @@ export const useCardDetector = (cvReady: boolean, cv: any) => {
         cv.warpPerspective(src, dst, M, dsize, cv.INTER_LINEAR, cv.BORDER_CONSTANT, new cv.Scalar());
 
         // Auto 180-degree rotation check for upside-down ID cards
-        // Thai ID cards have dense text, the Garuda, and the microchip on the left side,
-        // and a face photo on the right side. The text/chip side has a much higher edge density.
         const grayWarped = new cv.Mat();
         cv.cvtColor(dst, grayWarped, cv.COLOR_RGBA2GRAY, 0);
         
@@ -228,11 +226,11 @@ export const useCardDetector = (cvReady: boolean, cv: any) => {
                 const rw = redactBox.wPct * finalWidth;
                 const rh = redactBox.hPct * finalHeight;
                 
-                // Draw a pixelated mosaic or solid black box
-                ctx.fillStyle = '#111827'; // Dark gray/black
+                // Draw a solid black box
+                ctx.fillStyle = '#111827';
                 ctx.fillRect(rx, ry, rw, rh);
                 
-                // Add a "CENSORED" label for aesthetics
+                // Add a label
                 ctx.fillStyle = 'rgba(255, 255, 255, 0.5)';
                 ctx.font = `bold ${Math.max(12, rh * 0.4)}px sans-serif`;
                 ctx.textAlign = 'center';
@@ -243,11 +241,10 @@ export const useCardDetector = (cvReady: boolean, cv: any) => {
             // Apply Watermark
             if (watermarkText.trim() !== "") {
                 ctx.save();
-                // Move to center to rotate
                 ctx.translate(finalWidth / 2, finalHeight / 2);
                 ctx.rotate(-30 * Math.PI / 180);
                 
-                ctx.fillStyle = 'rgba(100, 100, 100, 0.4)'; // Semi-transparent gray
+                ctx.fillStyle = 'rgba(100, 100, 100, 0.4)';
                 ctx.font = `bold ${Math.max(16, finalHeight * 0.05)}px sans-serif`;
                 ctx.textAlign = 'center';
                 ctx.textBaseline = 'middle';
@@ -275,18 +272,15 @@ export const useCardDetector = (cvReady: boolean, cv: any) => {
 };
 
 function orderPoints(pts: {x: number, y: number}[]): {x: number, y: number}[] {
-  // Robust method: sort by X to separate left and right, then sort by Y
   const sortedByX = [...pts].sort((a, b) => a.x - b.x);
   
   const leftPoints = [sortedByX[0] || {x:0, y:0}, sortedByX[1] || {x:0, y:0}];
   const rightPoints = [sortedByX[2] || {x:0, y:0}, sortedByX[3] || {x:0, y:0}];
   
-  // Sort left points by Y to get Top-Left and Bottom-Left
   leftPoints.sort((a, b) => a.y - b.y);
   const tl = leftPoints[0];
   const bl = leftPoints[1];
   
-  // Sort right points by Y to get Top-Right and Bottom-Right
   rightPoints.sort((a, b) => a.y - b.y);
   const tr = rightPoints[0];
   const br = rightPoints[1];

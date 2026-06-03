@@ -101,14 +101,14 @@ export const IdCardGuidelineModal: React.FC<IdCardGuidelineModalProps> = ({ isOp
             title: "บัตรเบลอ หรือไม่โฟกัส",
             desc: "กล้องไม่โฟกัส ทำให้ตัวอักษรเบลอและระบบอ่านไม่ได้",
             valid: false,
-            imageClass: "blur-[3px] scale-105", // เบลอและซูมนิดนึงเพื่อกันขอบขาว
+            imageClass: "blur-[3px] scale-105",
             overlay: null
         },
         {
             title: "บัตรเอียง หรือตกขอบ",
             desc: "ภาพบัตรเอียงมากเกินไป หรือถ่ายมาไม่ครบทั้งใบ",
             valid: false,
-            imageClass: "scale-125 translate-x-4 translate-y-4 -rotate-12 skew-x-12", // เอียงและตกขอบ
+            imageClass: "scale-125 translate-x-4 translate-y-4 -rotate-12 skew-x-12",
             overlay: null
         }
     ];
@@ -150,7 +150,6 @@ export const IdCardGuidelineModal: React.FC<IdCardGuidelineModalProps> = ({ isOp
                                         <div className={`w-[90%] transition-transform duration-300 ${guide.imageClass}`}>
                                             <BaseIdCardSvg />
                                         </div>
-                                        {/* แสงแฟลช หรือ Overlay อื่นๆ */}
                                         {guide.overlay}
                                     </div>
                                 </div>

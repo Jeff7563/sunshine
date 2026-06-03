@@ -260,7 +260,6 @@ export const ManualCropModal = ({ imageSrc, perspectiveWarp, detectCard, onConfi
   };
 
   const enableRedact = () => {
-      // Approx Thai ID Religion Box
       setRedactBox({ xPct: 0.65, yPct: 0.62, wPct: 0.25, hPct: 0.12 });
   };
   
@@ -387,7 +386,6 @@ export const ManualCropModal = ({ imageSrc, perspectiveWarp, detectCard, onConfi
                     {previewSrc ? (
                         <>
                             <img src={previewSrc} alt="Preview" className="w-full h-full object-contain pointer-events-none" />
-                            {/* Draggable Redact Box Overlay */}
                             {redactBox && (
                                 <>
                                     <button 
