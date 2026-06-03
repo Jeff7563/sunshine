@@ -3,8 +3,8 @@ import { z } from "zod";
 // ==================== Reusable Core Validation Rules (Fixed & Clean) ====================
 const THAI_CHAR_REGEX = /[ก-ฺเ-๏]/;
 const DIGITS_ONLY_REGEX = /^\d+$/;
-const PASSPORT_NUMBER_REGEX = /^[A-Z0-9]{6,20}$/;
-const ALIEN_CARD_REGEX = /^(?:\d{13}|[A-Z]{1,2}\d{6,8})$/;
+const PASSPORT_NUMBER_REGEX = /^[A-Za-z0-9]+$/;
+const ALIEN_CARD_REGEX = /^(?:\d{13}|[A-Za-z]{1,2}\d{6,8})$/;
 
 const requiredText = (message: string) => z.string().trim().min(1, message);
 
@@ -258,7 +258,7 @@ export const customerProfilePersonSchema = z.object({
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["cardNumber"],
-        message: "เลขพาสปอร์ตต้องเป็น A-Z และ 0-9 ความยาว 6-20 ตัว",
+        message: "เลขพาสปอร์ตต้องเป็นตัวอักษรอังกฤษและตัวเลขเท่านั้น",
       });
     }
   }

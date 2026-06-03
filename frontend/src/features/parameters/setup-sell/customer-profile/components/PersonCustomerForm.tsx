@@ -190,15 +190,12 @@ const PersonCustomerForm = ({
               return;
             }
 
-            const upper = text.toUpperCase();
-            const cleaned = isPassport
-              ? upper.replace(/[^A-Z0-9]/g, "")
-              : upper.replace(/[^A-Z0-9]/g, "");
+            const cleaned = text.replace(/[^A-Za-z0-9]/g, "");
             onFieldChange("cardNumber", cleaned);
           }}
           placeholder={idFieldPlaceholder}
           allowDigitsOnly={isThaiIdCard}
-          maxLength={isThaiIdCard ? 13 : 20}
+          maxLength={isThaiIdCard ? 13 : isAlienCard ? 20 : undefined}
           error={errors?.cardNumber}
         />
 
