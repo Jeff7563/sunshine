@@ -1,22 +1,32 @@
-import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
-import { Layer, Line, Rect, Stage, Text, Transformer } from 'react-konva';
-import type Konva from 'konva';
-import { useReportBuilderStore } from '../../store/useReportBuilderStore';
-import type { ReportDocumentSchema, ReportElement } from '../../types/schema';
-import { applyAutoFitToContents } from '../../utils/tableAutoFit';
-import { clamp, snapPosition } from '../../utils/canvasSnap';
-import { getTrackOffsets, normalizeTableCellData, normalizeTableLayout, sortTableDataByColumn } from '../../utils/tableUtils';
-import { unmergeWouldLoseData, getTableValidationMessage } from '../../utils/tableValidation';
-import CanvasElement from './CanvasElement';
-import TablePreviewOverlay from './TablePreviewOverlay';
+import { Fragment, useEffect, useMemo, useRef, useState } from "react";
+import { Layer, Line, Rect, Stage, Text, Transformer } from "react-konva";
+import type Konva from "konva";
+import { useReportBuilderStore } from "../../store/useReportBuilderStore";
+import type { ReportDocumentSchema, ReportElement } from "../../types/schema";
+import { applyAutoFitToContents } from "../../utils/tableAutoFit";
+import { clamp, snapPosition } from "../../utils/canvasSnap";
+import {
+  getTrackOffsets,
+  normalizeTableCellData,
+  normalizeTableLayout,
+  sortTableDataByColumn,
+} from "../../utils/tableUtils";
+import {
+  unmergeWouldLoseData,
+  getTableValidationMessage,
+} from "../../utils/tableValidation";
+import CanvasElement from "./CanvasElement";
+import TablePreviewOverlay from "./TablePreviewOverlay";
 
 /**
  * Show a warning toast message
  */
 const showWarningToast = (message: string) => {
-  window.dispatchEvent(new CustomEvent('report-builder-show-toast', {
-    detail: { message, type: 'warning', duration: 3500 },
-  }));
+  window.dispatchEvent(
+    new CustomEvent("report-builder-show-toast", {
+      detail: { message, type: "warning", duration: 3500 },
+    }),
+  );
 };
 
 interface ReportBuilderCanvasProps {
@@ -42,13 +52,55 @@ type TableSelection = {
   endCol: number;
 };
 
+const measureTextBounds = (
+  text: string,
+  fontSize: number,
+  fontFamily: string,
+  lineHeight: number,
+  padding: number,
+): { width: number; height: number } => {
+  const normalizedLines = text.replace(/\r/g, "").split("\n");
+  const lines = normalizedLines.length > 0 ? normalizedLines : [""];
+
+  let measuredWidth = Math.max(
+    ...lines.map((line) => Math.max(1, line.length) * fontSize * 0.56),
+  );
+
+  if (typeof document !== "undefined") {
+    const canvas = document.createElement("canvas");
+    const context = canvas.getContext("2d");
+    if (context) {
+      context.font = `${fontSize}px ${fontFamily}`;
+      measuredWidth = Math.max(
+        ...lines.map((line) => context.measureText(line.length > 0 ? line : " ").width),
+      );
+    }
+  }
+
+  const linePixelHeight = Math.max(fontSize + 2, fontSize * lineHeight);
+
+  return {
+    width: Math.max(24, Math.ceil(measuredWidth + padding * 2 + 2)),
+    height: Math.max(24, Math.ceil(lines.length * linePixelHeight + padding * 2)),
+  };
+};
+
 const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
-  const activePage = useReportBuilderStore((state) => state.pages.find((page) => page.id === state.activePageId) ?? state.pages[0]);
-  const selectedElementId = useReportBuilderStore((state) => state.selectedElementId);
-  const setSelectedElementId = useReportBuilderStore((state) => state.setSelectedElementId);
+  const activePage = useReportBuilderStore(
+    (state) =>
+      state.pages.find((page) => page.id === state.activePageId) ??
+      state.pages[0],
+  );
+  const selectedElementId = useReportBuilderStore(
+    (state) => state.selectedElementId,
+  );
+  const setSelectedElementId = useReportBuilderStore(
+    (state) => state.setSelectedElementId,
+  );
   const updateElement = useReportBuilderStore((state) => state.updateElement);
   const gridEnabled = useReportBuilderStore((state) => state.gridEnabled);
   const snapToGrid = useReportBuilderStore((state) => state.snapToGrid);
+  const showRulers = useReportBuilderStore((state) => state.showRulers);
   const showGuides = useReportBuilderStore((state) => state.showGuides);
   const gridSize = useReportBuilderStore((state) => state.gridSize);
   const snapThreshold = useReportBuilderStore((state) => state.snapThreshold);
@@ -56,17 +108,23 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
   const transformerRef = useRef<Konva.Transformer | null>(null);
   const nodeRefs = useRef<Record<string, Konva.Node | null>>({});
   const inlineEditorRef = useRef<HTMLTextAreaElement | null>(null);
+  const columnResizeLineRef = useRef<HTMLDivElement | null>(null);
+  const rowResizeLineRef = useRef<HTMLDivElement | null>(null);
 
   const [editingTextId, setEditingTextId] = useState<string | null>(null);
-  const [editingTextValue, setEditingTextValue] = useState('');
-  const [smartGuides, setSmartGuides] = useState<{ vertical: number[]; horizontal: number[] }>({
+  const [editingTextValue, setEditingTextValue] = useState("");
+  const [smartGuides, setSmartGuides] = useState<{
+    vertical: number[];
+    horizontal: number[];
+  }>({
     vertical: [],
     horizontal: [],
   });
-  const [resizingColumn, setResizingColumn] = useState<null | { x: number; y1: number; y2: number }>(null);
-  const [resizingRow, setResizingRow] = useState<null | { y: number; x1: number; x2: number }>(null);
-  const [editingTableCell, setEditingTableCell] = useState<EditingTableCell | null>(null);
-  const [tableSelection, setTableSelection] = useState<TableSelection | null>(null);
+  const [editingTableCell, setEditingTableCell] =
+    useState<EditingTableCell | null>(null);
+  const [tableSelection, setTableSelection] = useState<TableSelection | null>(
+    null,
+  );
   const [isTableSelecting, setIsTableSelecting] = useState(false);
 
   if (!activePage) {
@@ -77,7 +135,9 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
   const { settings, layers, elements, guides } = schema;
 
   const visibleLayers = useMemo(() => {
-    return [...layers].filter((layer) => layer.visible).sort((a, b) => a.order - b.order);
+    return [...layers]
+      .filter((layer) => layer.visible)
+      .sort((a, b) => a.order - b.order);
   }, [layers]);
 
   const gridLines = useMemo(() => {
@@ -103,12 +163,12 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
       return null;
     }
     const candidate = elements.find((element) => element.id === editingTextId);
-    return candidate?.type === 'text' ? candidate : null;
+    return candidate?.type === "text" ? candidate : null;
   }, [editingTextId, elements]);
 
   const startTextEdit = (id: string) => {
     const candidate = elements.find((element) => element.id === id);
-    if (!candidate || candidate.type !== 'text') {
+    if (!candidate || candidate.type !== "text") {
       return;
     }
     setEditingTextId(id);
@@ -118,17 +178,59 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
   const commitTextEdit = () => {
     if (!editingTextElement) {
       setEditingTextId(null);
-      setEditingTextValue('');
+      setEditingTextValue("");
       return;
     }
     updateElement(editingTextElement.id, { text: editingTextValue });
     setEditingTextId(null);
-    setEditingTextValue('');
+    setEditingTextValue("");
   };
 
   const cancelTextEdit = () => {
     setEditingTextId(null);
-    setEditingTextValue('');
+    setEditingTextValue("");
+  };
+
+  const syncEditingTextSize = (elementId: string, value: string) => {
+    const target = elements.find((element) => element.id === elementId);
+    if (!target || target.type !== "text") {
+      return;
+    }
+
+    const nextBounds = measureTextBounds(
+      value,
+      target.fontSize,
+      target.fontFamily,
+      target.lineHeight ?? 1.3,
+      target.padding ?? 0,
+    );
+
+    useReportBuilderStore.setState((state) => ({
+      pages: state.pages.map((page) => {
+        if (page.id !== state.activePageId) {
+          return page;
+        }
+
+        return {
+          ...page,
+          schema: {
+            ...page.schema,
+            elements: page.schema.elements.map((element) => {
+              if (element.id !== elementId || element.type !== "text") {
+                return element;
+              }
+
+              return {
+                ...element,
+                text: value,
+                width: nextBounds.width,
+                height: nextBounds.height,
+              };
+            }),
+          },
+        };
+      }),
+    }));
   };
 
   const handleTableCellDblClick = (
@@ -141,19 +243,21 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
     height: number,
     value: string,
   ) => {
-    if (element.type !== 'table') {
+    if (element.type !== "table") {
       return;
     }
 
     // Dispatch cell editing event for formula bar
-    window.dispatchEvent(new CustomEvent('report-builder-cell-editing', {
-      detail: {
-        elementId: element.id,
-        row,
-        col,
-        value,
-      },
-    }));
+    window.dispatchEvent(
+      new CustomEvent("report-builder-cell-editing", {
+        detail: {
+          elementId: element.id,
+          row,
+          col,
+          value,
+        },
+      }),
+    );
 
     setEditingTableCell({
       elementId: element.id,
@@ -173,7 +277,7 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
     col: number,
     shiftKey: boolean,
   ) => {
-    if (element.type !== 'table') {
+    if (element.type !== "table") {
       return;
     }
 
@@ -185,18 +289,20 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
       const cellData = normalizeTableCellData(
         element.cellData,
         element.rows,
-        element.columns
+        element.columns,
       );
-      const cellValue = cellData[row]?.[col] ?? '';
+      const cellValue = cellData[row]?.[col] ?? "";
 
-      window.dispatchEvent(new CustomEvent('report-builder-cell-selected', {
-        detail: {
-          elementId: element.id,
-          row,
-          col,
-          value: cellValue,
-        },
-      }));
+      window.dispatchEvent(
+        new CustomEvent("report-builder-cell-selected", {
+          detail: {
+            elementId: element.id,
+            row,
+            col,
+            value: cellValue,
+          },
+        }),
+      );
     }
 
     setTableSelection((previous) => {
@@ -224,7 +330,7 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
     col: number,
     isPointerDown: boolean,
   ) => {
-    if (element.type !== 'table' || !isPointerDown || !isTableSelecting) {
+    if (element.type !== "table" || !isPointerDown || !isTableSelecting) {
       return;
     }
 
@@ -254,13 +360,15 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
 
   const mergeSelectedCells = () => {
     if (!tableSelection) {
-      showWarningToast('Please select table cells before merging.');
+      showWarningToast("Please select table cells before merging.");
       return;
     }
 
-    const target = elements.find((element) => element.id === tableSelection.elementId);
-    if (!target || target.type !== 'table') {
-      showWarningToast('Please select a table before merging cells.');
+    const target = elements.find(
+      (element) => element.id === tableSelection.elementId,
+    );
+    if (!target || target.type !== "table") {
+      showWarningToast("Please select a table before merging cells.");
       return;
     }
 
@@ -272,17 +380,31 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
     const colSpan = endCol - startCol + 1;
 
     if (rowSpan === 1 && colSpan === 1) {
-      showWarningToast('Select at least 2 cells to merge.');
+      showWarningToast("Select at least 2 cells to merge.");
       return;
     }
 
-    const intersects = (a: { row: number; col: number; rowSpan: number; colSpan: number }) => {
+    const intersects = (a: {
+      row: number;
+      col: number;
+      rowSpan: number;
+      colSpan: number;
+    }) => {
       const aEndRow = a.row + a.rowSpan - 1;
       const aEndCol = a.col + a.colSpan - 1;
-      return !(aEndRow < startRow || a.row > endRow || aEndCol < startCol || a.col > endCol);
+      return !(
+        aEndRow < startRow ||
+        a.row > endRow ||
+        aEndCol < startCol ||
+        a.col > endCol
+      );
     };
 
-    const baseCells = normalizeTableCellData(target.cellData, target.rows, target.columns).map((row) => [...row]);
+    const baseCells = normalizeTableCellData(
+      target.cellData,
+      target.rows,
+      target.columns,
+    ).map((row) => [...row]);
     for (let row = startRow; row <= endRow; row += 1) {
       const rowData = baseCells[row];
       if (!rowData) {
@@ -292,11 +414,13 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
         if (row === startRow && col === startCol) {
           continue;
         }
-        rowData[col] = '';
+        rowData[col] = "";
       }
     }
 
-    const nextMerged = (target.mergedCells ?? []).filter((cell) => !intersects(cell));
+    const nextMerged = (target.mergedCells ?? []).filter(
+      (cell) => !intersects(cell),
+    );
     nextMerged.push({ row: startRow, col: startCol, rowSpan, colSpan });
 
     updateElement(target.id, {
@@ -307,34 +431,41 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
 
   const unmergeSelectedCell = () => {
     if (!tableSelection) {
-      showWarningToast('Please select a merged table cell before unmerging.');
+      showWarningToast("Please select a merged table cell before unmerging.");
       return;
     }
 
-    const target = elements.find((element) => element.id === tableSelection.elementId);
-    if (!target || target.type !== 'table' || !target.mergedCells?.length) {
-      showWarningToast('No merged cells found in the current table.');
+    const target = elements.find(
+      (element) => element.id === tableSelection.elementId,
+    );
+    if (!target || target.type !== "table" || !target.mergedCells?.length) {
+      showWarningToast("No merged cells found in the current table.");
       return;
     }
 
     const row = Math.min(tableSelection.startRow, tableSelection.endRow);
     const col = Math.min(tableSelection.startCol, tableSelection.endCol);
-    const covering = target.mergedCells.find((cell) => (
-      row >= cell.row
-      && row < cell.row + cell.rowSpan
-      && col >= cell.col
-      && col < cell.col + cell.colSpan
-    ));
+    const covering = target.mergedCells.find(
+      (cell) =>
+        row >= cell.row &&
+        row < cell.row + cell.rowSpan &&
+        col >= cell.col &&
+        col < cell.col + cell.colSpan,
+    );
 
     if (!covering) {
-      showWarningToast('The selected cell is not part of a merged range.');
+      showWarningToast("The selected cell is not part of a merged range.");
       return;
     }
 
     // VALIDATION: Check if unmerging would lose data
-    const wouldLoseData = unmergeWouldLoseData(target, covering.row, covering.col);
+    const wouldLoseData = unmergeWouldLoseData(
+      target,
+      covering.row,
+      covering.col,
+    );
     if (wouldLoseData) {
-      const message = getTableValidationMessage('unmerge', true);
+      const message = getTableValidationMessage("unmerge", true);
       if (message) {
         showWarningToast(message);
       }
@@ -350,33 +481,38 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
     if (!tableSelection) {
       return false;
     }
-    const target = elements.find((element) => element.id === tableSelection.elementId);
-    if (!target || target.type !== 'table') {
+    const target = elements.find(
+      (element) => element.id === tableSelection.elementId,
+    );
+    if (!target || target.type !== "table") {
       return false;
     }
     const startRow = Math.min(tableSelection.startRow, tableSelection.endRow);
     const endRow = Math.max(tableSelection.startRow, tableSelection.endRow);
     const startCol = Math.min(tableSelection.startCol, tableSelection.endCol);
     const endCol = Math.max(tableSelection.startCol, tableSelection.endCol);
-    return (endRow - startRow + 1) > 1 || (endCol - startCol + 1) > 1;
+    return endRow - startRow + 1 > 1 || endCol - startCol + 1 > 1;
   })();
 
   const canUnmergeSelection = (() => {
     if (!tableSelection) {
       return false;
     }
-    const target = elements.find((element) => element.id === tableSelection.elementId);
-    if (!target || target.type !== 'table' || !target.mergedCells?.length) {
+    const target = elements.find(
+      (element) => element.id === tableSelection.elementId,
+    );
+    if (!target || target.type !== "table" || !target.mergedCells?.length) {
       return false;
     }
     const row = Math.min(tableSelection.startRow, tableSelection.endRow);
     const col = Math.min(tableSelection.startCol, tableSelection.endCol);
-    return target.mergedCells.some((cell) => (
-      row >= cell.row
-      && row < cell.row + cell.rowSpan
-      && col >= cell.col
-      && col < cell.col + cell.colSpan
-    ));
+    return target.mergedCells.some(
+      (cell) =>
+        row >= cell.row &&
+        row < cell.row + cell.rowSpan &&
+        col >= cell.col &&
+        col < cell.col + cell.colSpan,
+    );
   })();
 
   const applyTableSelectionStyle = (style: {
@@ -384,17 +520,21 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
     bold?: boolean;
     italic?: boolean;
     underline?: boolean;
-    textAlign?: 'left' | 'center' | 'right';
-    verticalAlign?: 'top' | 'middle' | 'bottom';
+    textAlign?: "left" | "center" | "right";
+    verticalAlign?: "top" | "middle" | "bottom";
   }) => {
     if (!tableSelection) {
-      showWarningToast('Please select table cells before applying style changes.');
+      showWarningToast(
+        "Please select table cells before applying style changes.",
+      );
       return;
     }
 
-    const target = elements.find((element) => element.id === tableSelection.elementId);
-    if (!target || target.type !== 'table') {
-      showWarningToast('Please select a table before applying style changes.');
+    const target = elements.find(
+      (element) => element.id === tableSelection.elementId,
+    );
+    if (!target || target.type !== "table") {
+      showWarningToast("Please select a table before applying style changes.");
       return;
     }
 
@@ -449,13 +589,19 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
       return;
     }
 
-    const target = elements.find((element) => element.id === editingTableCell.elementId);
-    if (!target || target.type !== 'table') {
+    const target = elements.find(
+      (element) => element.id === editingTableCell.elementId,
+    );
+    if (!target || target.type !== "table") {
       setEditingTableCell(null);
       return;
     }
 
-    const cellData = normalizeTableCellData(target.cellData, target.rows, target.columns).map((row) => [...row]);
+    const cellData = normalizeTableCellData(
+      target.cellData,
+      target.rows,
+      target.columns,
+    ).map((row) => [...row]);
     const rowData = cellData[editingTableCell.row];
     if (!rowData) {
       setEditingTableCell(null);
@@ -467,14 +613,16 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
     updateElement(target.id, { cellData });
 
     // Dispatch cell blur event to update formula bar with final value
-    window.dispatchEvent(new CustomEvent('report-builder-cell-blur', {
-      detail: {
-        elementId: editingTableCell.elementId,
-        row: editingTableCell.row,
-        col: editingTableCell.col,
-        value: finalValue,
-      },
-    }));
+    window.dispatchEvent(
+      new CustomEvent("report-builder-cell-blur", {
+        detail: {
+          elementId: editingTableCell.elementId,
+          row: editingTableCell.row,
+          col: editingTableCell.col,
+          value: finalValue,
+        },
+      }),
+    );
 
     setEditingTableCell(null);
   };
@@ -504,7 +652,9 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
       return;
     }
 
-    const selectedNode = selectedElementId ? nodeRefs.current[selectedElementId] : null;
+    const selectedNode = selectedElementId
+      ? nodeRefs.current[selectedElementId]
+      : null;
     if (!selectedNode) {
       transformer.nodes([]);
       transformer.getLayer()?.batchDraw();
@@ -524,37 +674,37 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
     };
     const onSetFillRequest = (event: Event) => {
       const color = (event as CustomEvent<string>).detail;
-      if (typeof color === 'string' && color.length > 0) {
+      if (typeof color === "string" && color.length > 0) {
         applyTableSelectionStyle({ fill: color });
       }
     };
     const onSetTextAlignRequest = (event: Event) => {
-      const align = (event as CustomEvent<'left' | 'center' | 'right'>).detail;
-      if (align === 'left' || align === 'center' || align === 'right') {
+      const align = (event as CustomEvent<"left" | "center" | "right">).detail;
+      if (align === "left" || align === "center" || align === "right") {
         applyTableSelectionStyle({ textAlign: align });
       }
     };
     const onSetBoldRequest = (event: Event) => {
       const value = (event as CustomEvent<boolean>).detail;
-      if (typeof value === 'boolean') {
+      if (typeof value === "boolean") {
         applyTableSelectionStyle({ bold: value });
       }
     };
     const onSetItalicRequest = (event: Event) => {
       const value = (event as CustomEvent<boolean>).detail;
-      if (typeof value === 'boolean') {
+      if (typeof value === "boolean") {
         applyTableSelectionStyle({ italic: value });
       }
     };
     const onSetUnderlineRequest = (event: Event) => {
       const value = (event as CustomEvent<boolean>).detail;
-      if (typeof value === 'boolean') {
+      if (typeof value === "boolean") {
         applyTableSelectionStyle({ underline: value });
       }
     };
     const onSetVerticalAlignRequest = (event: Event) => {
-      const align = (event as CustomEvent<'top' | 'middle' | 'bottom'>).detail;
-      if (align === 'top' || align === 'middle' || align === 'bottom') {
+      const align = (event as CustomEvent<"top" | "middle" | "bottom">).detail;
+      if (align === "top" || align === "middle" || align === "bottom") {
         applyTableSelectionStyle({ verticalAlign: align });
       }
     };
@@ -562,33 +712,40 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
     // AutoFit to Contents handler
     const onAutoFitRequest = () => {
       if (!selectedElementId) {
-        showWarningToast('Please select a table before using AutoFit.');
+        showWarningToast("Please select a table before using AutoFit.");
         return;
       }
-      const target = elements.find((element) => element.id === selectedElementId);
-      if (!target || target.type !== 'table') {
-        showWarningToast('AutoFit can only be used with table elements.');
+      const target = elements.find(
+        (element) => element.id === selectedElementId,
+      );
+      if (!target || target.type !== "table") {
+        showWarningToast("AutoFit can only be used with table elements.");
         return;
       }
       const autoFitPatch = applyAutoFitToContents(target, settings.width);
       updateElement(target.id, autoFitPatch);
     };
 
-    // Sort table by column handler
     const onSortRequest = (event: Event) => {
       if (!tableSelection) {
-        showWarningToast('Please select table cells before sorting.');
+        showWarningToast("Please select table cells before sorting.");
         return;
       }
-      const detail = (event as CustomEvent<{ direction: 'asc' | 'desc'; keepHeader: boolean }>).detail;
-      const target = elements.find((element) => element.id === tableSelection.elementId);
-      if (!target || target.type !== 'table') {
-        showWarningToast('Please select a table before sorting.');
+      const detail = (
+        event as CustomEvent<{ direction: "asc" | "desc"; keepHeader: boolean }>
+      ).detail;
+      const target = elements.find(
+        (element) => element.id === tableSelection.elementId,
+      );
+      if (!target || target.type !== "table") {
+        showWarningToast("Please select a table before sorting.");
         return;
       }
-      // Use the middle column of the selection for sorting
+
       const sortColumn = Math.floor(
-        (Math.min(tableSelection.startCol, tableSelection.endCol) + Math.max(tableSelection.startCol, tableSelection.endCol)) / 2
+        (Math.min(tableSelection.startCol, tableSelection.endCol) +
+          Math.max(tableSelection.startCol, tableSelection.endCol)) /
+          2,
       );
       const sortedCellData = sortTableDataByColumn(
         target.cellData,
@@ -596,27 +753,35 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
         target.columns,
         sortColumn,
         detail.direction,
-        detail.keepHeader
+        detail.keepHeader,
       );
       updateElement(target.id, { cellData: sortedCellData });
     };
 
     // Handle cell value updates from formula bar
     const onCellValueUpdate = (event: Event) => {
-      const detail = (event as CustomEvent<{
-        elementId: string;
-        row: number;
-        col: number;
-        value: string;
-      }>).detail;
+      const detail = (
+        event as CustomEvent<{
+          elementId: string;
+          row: number;
+          col: number;
+          value: string;
+        }>
+      ).detail;
 
-      const target = elements.find((element) => element.id === detail.elementId);
-      if (!target || target.type !== 'table') {
+      const target = elements.find(
+        (element) => element.id === detail.elementId,
+      );
+      if (!target || target.type !== "table") {
         return;
       }
 
       // Update only the specific cell, maintaining strict cell isolation
-      const cellData = normalizeTableCellData(target.cellData, target.rows, target.columns).map((row) => [...row]);
+      const cellData = normalizeTableCellData(
+        target.cellData,
+        target.rows,
+        target.columns,
+      ).map((row) => [...row]);
       const rowData = cellData[detail.row];
       if (rowData) {
         rowData[detail.col] = detail.value;
@@ -627,8 +792,10 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
     // Handle select all table cells
     const onSelectAllCells = (event: Event) => {
       const detail = (event as CustomEvent<{ elementId: string }>).detail;
-      const target = elements.find((element) => element.id === detail.elementId);
-      if (!target || target.type !== 'table') {
+      const target = elements.find(
+        (element) => element.id === detail.elementId,
+      );
+      if (!target || target.type !== "table") {
         return;
       }
 
@@ -642,47 +809,134 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
       });
     };
 
-    window.addEventListener('report-builder-merge-table-selection', onMergeRequest);
-    window.addEventListener('report-builder-unmerge-table-selection', onUnmergeRequest);
-    window.addEventListener('report-builder-set-table-cell-fill', onSetFillRequest);
-    window.addEventListener('report-builder-set-table-cell-bold', onSetBoldRequest);
-    window.addEventListener('report-builder-set-table-cell-italic', onSetItalicRequest);
-    window.addEventListener('report-builder-set-table-cell-underline', onSetUnderlineRequest);
-    window.addEventListener('report-builder-set-table-cell-text-align', onSetTextAlignRequest);
-    window.addEventListener('report-builder-set-table-cell-vertical-align', onSetVerticalAlignRequest);
-    window.addEventListener('report-builder-autofit-table-contents', onAutoFitRequest);
-    window.addEventListener('report-builder-sort-table-column', onSortRequest);
-    window.addEventListener('report-builder-cell-value-update', onCellValueUpdate);
-    window.addEventListener('report-builder-select-all-table-cells', onSelectAllCells);
+    window.addEventListener(
+      "report-builder-merge-table-selection",
+      onMergeRequest,
+    );
+    window.addEventListener(
+      "report-builder-unmerge-table-selection",
+      onUnmergeRequest,
+    );
+    window.addEventListener(
+      "report-builder-set-table-cell-fill",
+      onSetFillRequest,
+    );
+    window.addEventListener(
+      "report-builder-set-table-cell-bold",
+      onSetBoldRequest,
+    );
+    window.addEventListener(
+      "report-builder-set-table-cell-italic",
+      onSetItalicRequest,
+    );
+    window.addEventListener(
+      "report-builder-set-table-cell-underline",
+      onSetUnderlineRequest,
+    );
+    window.addEventListener(
+      "report-builder-set-table-cell-text-align",
+      onSetTextAlignRequest,
+    );
+    window.addEventListener(
+      "report-builder-set-table-cell-vertical-align",
+      onSetVerticalAlignRequest,
+    );
+    window.addEventListener(
+      "report-builder-autofit-table-contents",
+      onAutoFitRequest,
+    );
+    window.addEventListener("report-builder-sort-table-column", onSortRequest);
+    window.addEventListener(
+      "report-builder-cell-value-update",
+      onCellValueUpdate,
+    );
+    window.addEventListener(
+      "report-builder-select-all-table-cells",
+      onSelectAllCells,
+    );
 
     return () => {
-      window.removeEventListener('report-builder-merge-table-selection', onMergeRequest);
-      window.removeEventListener('report-builder-unmerge-table-selection', onUnmergeRequest);
-      window.removeEventListener('report-builder-set-table-cell-fill', onSetFillRequest);
-      window.removeEventListener('report-builder-set-table-cell-bold', onSetBoldRequest);
-      window.removeEventListener('report-builder-set-table-cell-italic', onSetItalicRequest);
-      window.removeEventListener('report-builder-set-table-cell-underline', onSetUnderlineRequest);
-      window.removeEventListener('report-builder-set-table-cell-text-align', onSetTextAlignRequest);
-      window.removeEventListener('report-builder-set-table-cell-vertical-align', onSetVerticalAlignRequest);
-      window.removeEventListener('report-builder-autofit-table-contents', onAutoFitRequest);
-      window.removeEventListener('report-builder-sort-table-column', onSortRequest);
-      window.removeEventListener('report-builder-cell-value-update', onCellValueUpdate);
-      window.removeEventListener('report-builder-select-all-table-cells', onSelectAllCells);
-      window.removeEventListener('report-builder-set-table-cell-text-align', onSetTextAlignRequest);
-      window.removeEventListener('report-builder-set-table-cell-vertical-align', onSetVerticalAlignRequest);
-      window.removeEventListener('report-builder-autofit-table-contents', onAutoFitRequest);
-      window.removeEventListener('report-builder-sort-table-column', onSortRequest);
+      window.removeEventListener(
+        "report-builder-merge-table-selection",
+        onMergeRequest,
+      );
+      window.removeEventListener(
+        "report-builder-unmerge-table-selection",
+        onUnmergeRequest,
+      );
+      window.removeEventListener(
+        "report-builder-set-table-cell-fill",
+        onSetFillRequest,
+      );
+      window.removeEventListener(
+        "report-builder-set-table-cell-bold",
+        onSetBoldRequest,
+      );
+      window.removeEventListener(
+        "report-builder-set-table-cell-italic",
+        onSetItalicRequest,
+      );
+      window.removeEventListener(
+        "report-builder-set-table-cell-underline",
+        onSetUnderlineRequest,
+      );
+      window.removeEventListener(
+        "report-builder-set-table-cell-text-align",
+        onSetTextAlignRequest,
+      );
+      window.removeEventListener(
+        "report-builder-set-table-cell-vertical-align",
+        onSetVerticalAlignRequest,
+      );
+      window.removeEventListener(
+        "report-builder-autofit-table-contents",
+        onAutoFitRequest,
+      );
+      window.removeEventListener(
+        "report-builder-sort-table-column",
+        onSortRequest,
+      );
+      window.removeEventListener(
+        "report-builder-cell-value-update",
+        onCellValueUpdate,
+      );
+      window.removeEventListener(
+        "report-builder-select-all-table-cells",
+        onSelectAllCells,
+      );
+      window.removeEventListener(
+        "report-builder-set-table-cell-text-align",
+        onSetTextAlignRequest,
+      );
+      window.removeEventListener(
+        "report-builder-set-table-cell-vertical-align",
+        onSetVerticalAlignRequest,
+      );
+      window.removeEventListener(
+        "report-builder-autofit-table-contents",
+        onAutoFitRequest,
+      );
+      window.removeEventListener(
+        "report-builder-sort-table-column",
+        onSortRequest,
+      );
     };
   }, [tableSelection, elements, selectedElementId]);
 
   useEffect(() => {
     const onPointerUp = () => {
       setIsTableSelecting(false);
+      if (columnResizeLineRef.current) {
+        columnResizeLineRef.current.style.display = "none";
+      }
+      if (rowResizeLineRef.current) {
+        rowResizeLineRef.current.style.display = "none";
+      }
     };
 
-    window.addEventListener('mouseup', onPointerUp);
+    window.addEventListener("mouseup", onPointerUp);
     return () => {
-      window.removeEventListener('mouseup', onPointerUp);
+      window.removeEventListener("mouseup", onPointerUp);
     };
   }, []);
 
@@ -693,12 +947,16 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
       guides,
       gridEnabled,
       snapToGrid,
+      showRulers,
       showGuides,
       gridSize,
       snapThreshold,
     });
     node.position({ x: snapped.x, y: snapped.y });
-    setSmartGuides({ vertical: snapped.smartVertical, horizontal: snapped.smartHorizontal });
+    setSmartGuides({
+      vertical: snapped.smartVertical,
+      horizontal: snapped.smartHorizontal,
+    });
   };
 
   const onDragEnd = (element: ReportElement, node: Konva.Node) => {
@@ -708,12 +966,36 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
       guides,
       gridEnabled,
       snapToGrid,
+      showRulers,
       showGuides,
       gridSize,
       snapThreshold,
     });
     updateElement(element.id, { x: snapped.x, y: snapped.y });
     setSmartGuides({ vertical: [], horizontal: [] });
+  };
+
+  const onTransform = (element: ReportElement, node: Konva.Node) => {
+    if (element.type !== "text") {
+      return;
+    }
+
+    const scaleX = node.scaleX();
+    const scaleY = node.scaleY();
+    if (scaleX === 1 && scaleY === 1) {
+      return;
+    }
+
+    const maxWidth = Math.max(20, settings.width - clamp(node.x(), 0, settings.width));
+    const maxHeight = Math.max(20, settings.height - clamp(node.y(), 0, settings.height));
+    const nextWidth = Math.min(maxWidth, Math.max(20, node.width() * scaleX));
+    const nextHeight = Math.min(maxHeight, Math.max(20, node.height() * scaleY));
+
+    node.scaleX(1);
+    node.scaleY(1);
+    node.width(nextWidth);
+    node.height(nextHeight);
+    node.getLayer()?.batchDraw();
   };
 
   const onTransformEnd = (element: ReportElement, node: Konva.Node) => {
@@ -731,22 +1013,11 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
     const rawX = clamp(node.x(), 0, maxX);
     const rawY = clamp(node.y(), 0, maxY);
 
-    if (element.type === 'table') {
+    if (element.type === "table") {
       const currentRows = Math.max(1, element.rows);
       const currentColumns = Math.max(1, element.columns);
-      const rowHeight = Math.max(12, element.height / currentRows);
-      const columnWidth = Math.max(12, element.width / currentColumns);
-
-      const wantedRows = Math.max(1, Math.round(nextHeight / rowHeight));
-      const wantedColumns = Math.max(1, Math.round(nextWidth / columnWidth));
-
-      const maxRowsByPage = Math.max(1, Math.floor((settings.height - rawY) / rowHeight));
-      const maxColsByPage = Math.max(1, Math.floor((settings.width - rawX) / columnWidth));
-      const rows = Math.min(wantedRows, maxRowsByPage);
-      const columns = Math.min(wantedColumns, maxColsByPage);
-
-      let tableWidth = Math.max(20, columnWidth * columns);
-      let tableHeight = Math.max(20, rowHeight * rows);
+      let tableWidth = Math.max(20, nextWidth);
+      let tableHeight = Math.max(20, nextHeight);
 
       const snapped = snapPosition(
         rawX,
@@ -763,27 +1034,41 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
           guides,
           gridEnabled,
           snapToGrid,
+          showRulers,
           showGuides,
           gridSize,
           snapThreshold,
         },
       );
 
-      const maxColsAfterSnap = Math.max(1, Math.floor((settings.width - snapped.x) / columnWidth));
-      const maxRowsAfterSnap = Math.max(1, Math.floor((settings.height - snapped.y) / rowHeight));
-      const safeColumns = Math.min(columns, maxColsAfterSnap);
-      const safeRows = Math.min(rows, maxRowsAfterSnap);
-      tableWidth = Math.max(20, columnWidth * safeColumns);
-      tableHeight = Math.max(20, rowHeight * safeRows);
+      const maxWidthAfterSnap = Math.max(20, settings.width - snapped.x);
+      const maxHeightAfterSnap = Math.max(20, settings.height - snapped.y);
+      tableWidth = Math.min(tableWidth, maxWidthAfterSnap);
+      tableHeight = Math.min(tableHeight, maxHeightAfterSnap);
+
+      const scaledLayout = normalizeTableLayout(
+        currentRows,
+        currentColumns,
+        tableWidth,
+        tableHeight,
+        element.columnWidths,
+        element.rowHeights,
+      );
 
       updateElement(element.id, {
         x: snapped.x,
         y: snapped.y,
-        width: tableWidth,
-        height: tableHeight,
-        rows: safeRows,
-        columns: safeColumns,
-        cellData: normalizeTableCellData(element.cellData, safeRows, safeColumns),
+        width: scaledLayout.width,
+        height: scaledLayout.height,
+        rows: currentRows,
+        columns: currentColumns,
+        cellData: normalizeTableCellData(
+          element.cellData,
+          currentRows,
+          currentColumns,
+        ),
+        columnWidths: scaledLayout.columnWidths,
+        rowHeights: scaledLayout.rowHeights,
         rotation: node.rotation(),
       });
       return;
@@ -804,6 +1089,7 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
         guides,
         gridEnabled,
         snapToGrid,
+        showRulers,
         showGuides,
         gridSize,
         snapThreshold,
@@ -819,8 +1105,13 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
     });
   };
 
-  const resizeTableColumn = (element: ReportElement, columnIndex: number, boundaryX: number, isDragging = false) => {
-    if (element.type !== 'table') {
+  const resizeTableColumn = (
+    element: ReportElement,
+    columnIndex: number,
+    boundaryX: number,
+    isDragging = false,
+  ) => {
+    if (element.type !== "table") {
       return;
     }
 
@@ -836,23 +1127,33 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
     const currentBoundary = offsets[columnIndex + 1] ?? 0;
     const delta = Math.round(boundaryX - currentBoundary);
     const nextColumnWidths = [...layout.columnWidths];
-    nextColumnWidths[columnIndex] = Math.max(24, (nextColumnWidths[columnIndex] ?? 24) + delta);
+    nextColumnWidths[columnIndex] = Math.max(
+      24,
+      (nextColumnWidths[columnIndex] ?? 24) + delta,
+    );
     const nextWidth = nextColumnWidths.reduce((sum, width) => sum + width, 0);
     const maxWidth = Math.max(24, settings.width - element.x);
+    const guideX = clamp(element.x + boundaryX, element.x, settings.width);
 
     if (isDragging) {
-      setResizingColumn({
-        x: boundaryX,
-        y1: element.y,
-        y2: element.y + element.height,
-      });
+      if (columnResizeLineRef.current) {
+        columnResizeLineRef.current.style.display = "block";
+        columnResizeLineRef.current.style.left = `${Math.round(guideX)}px`;
+        columnResizeLineRef.current.style.top = `${Math.round(element.y)}px`;
+        columnResizeLineRef.current.style.height = `${Math.max(1, Math.round(element.height))}px`;
+      }
       return;
     }
 
-    setResizingColumn(null);
+    if (columnResizeLineRef.current) {
+      columnResizeLineRef.current.style.display = "none";
+    }
 
     if (nextWidth > maxWidth) {
-      nextColumnWidths[columnIndex] = Math.max(24, (nextColumnWidths[columnIndex] ?? 24) - (nextWidth - maxWidth));
+      nextColumnWidths[columnIndex] = Math.max(
+        24,
+        (nextColumnWidths[columnIndex] ?? 24) - (nextWidth - maxWidth),
+      );
     }
 
     updateElement(element.id, {
@@ -862,8 +1163,13 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
     });
   };
 
-  const resizeTableRow = (element: ReportElement, rowIndex: number, boundaryY: number, isDragging = false) => {
-    if (element.type !== 'table') {
+  const resizeTableRow = (
+    element: ReportElement,
+    rowIndex: number,
+    boundaryY: number,
+    isDragging = false,
+  ) => {
+    if (element.type !== "table") {
       return;
     }
 
@@ -879,23 +1185,33 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
     const currentBoundary = offsets[rowIndex + 1] ?? 0;
     const delta = Math.round(boundaryY - currentBoundary);
     const nextRowHeights = [...layout.rowHeights];
-    nextRowHeights[rowIndex] = Math.max(24, (nextRowHeights[rowIndex] ?? 24) + delta);
+    nextRowHeights[rowIndex] = Math.max(
+      24,
+      (nextRowHeights[rowIndex] ?? 24) + delta,
+    );
     const nextHeight = nextRowHeights.reduce((sum, height) => sum + height, 0);
     const maxHeight = Math.max(24, settings.height - element.y);
+    const guideY = clamp(element.y + boundaryY, element.y, settings.height);
 
     if (isDragging) {
-      setResizingRow({
-        y: boundaryY,
-        x1: element.x,
-        x2: element.x + element.width,
-      });
+      if (rowResizeLineRef.current) {
+        rowResizeLineRef.current.style.display = "block";
+        rowResizeLineRef.current.style.left = `${Math.round(element.x)}px`;
+        rowResizeLineRef.current.style.top = `${Math.round(guideY)}px`;
+        rowResizeLineRef.current.style.width = `${Math.max(1, Math.round(element.width))}px`;
+      }
       return;
     }
 
-    setResizingRow(null);
+    if (rowResizeLineRef.current) {
+      rowResizeLineRef.current.style.display = "none";
+    }
 
     if (nextHeight > maxHeight) {
-      nextRowHeights[rowIndex] = Math.max(24, (nextRowHeights[rowIndex] ?? 24) - (nextHeight - maxHeight));
+      nextRowHeights[rowIndex] = Math.max(
+        24,
+        (nextRowHeights[rowIndex] ?? 24) - (nextHeight - maxHeight),
+      );
     }
 
     updateElement(element.id, {
@@ -906,13 +1222,19 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
   };
 
   return (
-    <div style={{ position: 'relative', width: settings.width, height: settings.height }}>
+    <div
+      style={{
+        position: "relative",
+        width: settings.width,
+        height: settings.height,
+      }}
+    >
       <Stage
         width={settings.width}
         height={settings.height}
         style={{
-          border: '1px solid #d0d7e2',
-          backgroundColor: '#ffffff',
+          border: "1px solid #d0d7e2",
+          backgroundColor: "#ffffff",
         }}
         onMouseDown={(event) => {
           const clickedOnEmptyArea = event.target === event.target.getStage();
@@ -933,10 +1255,20 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
         {gridEnabled ? (
           <Layer listening={false}>
             {gridLines.vertical.map((x) => (
-              <Line key={`grid-v-${x}`} points={[x, 0, x, settings.height]} stroke="#edf1f6" strokeWidth={1} />
+              <Line
+                key={`grid-v-${x}`}
+                points={[x, 0, x, settings.height]}
+                stroke="#edf1f6"
+                strokeWidth={1}
+              />
             ))}
             {gridLines.horizontal.map((y) => (
-              <Line key={`grid-h-${y}`} points={[0, y, settings.width, y]} stroke="#edf1f6" strokeWidth={1} />
+              <Line
+                key={`grid-h-${y}`}
+                points={[0, y, settings.width, y]}
+                stroke="#edf1f6"
+                strokeWidth={1}
+              />
             ))}
           </Layer>
         ) : null}
@@ -945,28 +1277,86 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
           <Layer listening={false}>
             {guides.vertical.map((x) => (
               <Fragment key={`guide-v-group-${x}`}>
-                <Line points={[x, 0, x, settings.height]} stroke="#ff00a8" strokeWidth={3} dash={[4, 4]} shadowBlur={6} shadowColor="#ff00a8" />
-                <Rect x={x + 2} y={2} width={36} height={14} fill="#0c2d48" cornerRadius={2} />
-                <Text x={x + 6} y={5} text={`X ${x}`} fontSize={9} fill="#ffffff" />
+                <Line
+                  points={[x, 0, x, settings.height]}
+                  stroke="#ff00a8"
+                  strokeWidth={3}
+                  dash={[4, 4]}
+                  shadowBlur={6}
+                  shadowColor="#ff00a8"
+                />
+                <Rect
+                  x={x + 2}
+                  y={2}
+                  width={36}
+                  height={14}
+                  fill="#0c2d48"
+                  cornerRadius={2}
+                />
+                <Text
+                  x={x + 6}
+                  y={5}
+                  text={`X ${x}`}
+                  fontSize={9}
+                  fill="#ffffff"
+                />
               </Fragment>
             ))}
             {guides.horizontal.map((y) => (
               <Fragment key={`guide-h-group-${y}`}>
-                <Line points={[0, y, settings.width, y]} stroke="#ff00a8" strokeWidth={3} dash={[4, 4]} shadowBlur={6} shadowColor="#ff00a8" />
-                <Rect x={2} y={y + 2} width={36} height={14} fill="#0c2d48" cornerRadius={2} />
-                <Text x={6} y={y + 5} text={`Y ${y}`} fontSize={9} fill="#ffffff" />
+                <Line
+                  points={[0, y, settings.width, y]}
+                  stroke="#ff00a8"
+                  strokeWidth={3}
+                  dash={[4, 4]}
+                  shadowBlur={6}
+                  shadowColor="#ff00a8"
+                />
+                <Rect
+                  x={2}
+                  y={y + 2}
+                  width={36}
+                  height={14}
+                  fill="#0c2d48"
+                  cornerRadius={2}
+                />
+                <Text
+                  x={6}
+                  y={y + 5}
+                  text={`Y ${y}`}
+                  fontSize={9}
+                  fill="#ffffff"
+                />
               </Fragment>
             ))}
           </Layer>
         ) : null}
 
-        {showGuides && (smartGuides.vertical.length > 0 || smartGuides.horizontal.length > 0) ? (
+        {showGuides &&
+        (smartGuides.vertical.length > 0 ||
+          smartGuides.horizontal.length > 0) ? (
           <Layer listening={false}>
             {smartGuides.vertical.map((x, index) => (
-              <Line key={`smart-v-${x}-${index}`} points={[x, 0, x, settings.height]} stroke="#2f80ed" strokeWidth={3} dash={[8, 5]} shadowBlur={8} shadowColor="#2f80ed" />
+              <Line
+                key={`smart-v-${x}-${index}`}
+                points={[x, 0, x, settings.height]}
+                stroke="#2f80ed"
+                strokeWidth={3}
+                dash={[8, 5]}
+                shadowBlur={8}
+                shadowColor="#2f80ed"
+              />
             ))}
             {smartGuides.horizontal.map((y, index) => (
-              <Line key={`smart-h-${y}-${index}`} points={[0, y, settings.width, y]} stroke="#2f80ed" strokeWidth={3} dash={[8, 5]} shadowBlur={8} shadowColor="#2f80ed" />
+              <Line
+                key={`smart-h-${y}-${index}`}
+                points={[0, y, settings.width, y]}
+                stroke="#2f80ed"
+                strokeWidth={3}
+                dash={[8, 5]}
+                shadowBlur={8}
+                shadowColor="#2f80ed"
+              />
             ))}
           </Layer>
         ) : null}
@@ -988,6 +1378,7 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
                     onStartTextEdit={startTextEdit}
                     onDragMove={onDragMove}
                     onDragEnd={onDragEnd}
+                    onTransform={onTransform}
                     onTransformEnd={onTransformEnd}
                     onTableColumnResize={(
                       el: ReportElement,
@@ -1004,43 +1395,22 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
                     onTableCellDblClick={handleTableCellDblClick}
                     onTableCellSelect={handleTableCellSelect}
                     onTableCellHover={handleTableCellHover}
-                    selectedTableRange={tableSelection?.elementId === element.id ? {
-                      startRow: tableSelection.startRow,
-                      startCol: tableSelection.startCol,
-                      endRow: tableSelection.endRow,
-                      endCol: tableSelection.endCol,
-                    } : null}
+                    selectedTableRange={
+                      tableSelection?.elementId === element.id
+                        ? {
+                            startRow: tableSelection.startRow,
+                            startCol: tableSelection.startCol,
+                            endRow: tableSelection.endRow,
+                            endCol: tableSelection.endCol,
+                          }
+                        : null
+                    }
                     nodeRefs={nodeRefs}
                   />
                 ))}
             </Layer>
           );
         })}
-
-        {(resizingColumn || resizingRow) ? (
-          <Layer listening={false}>
-            {resizingColumn ? (
-              <Line
-                points={[resizingColumn.x, resizingColumn.y1, resizingColumn.x, resizingColumn.y2]}
-                stroke="#00e0ff"
-                strokeWidth={4}
-                dash={[12, 6]}
-                shadowBlur={10}
-                shadowColor="#00e0ff"
-              />
-            ) : null}
-            {resizingRow ? (
-              <Line
-                points={[resizingRow.x1, resizingRow.y, resizingRow.x2, resizingRow.y]}
-                stroke="#00e0ff"
-                strokeWidth={4}
-                dash={[12, 6]}
-                shadowBlur={10}
-                shadowColor="#00e0ff"
-              />
-            ) : null}
-          </Layer>
-        ) : null}
 
         {/* Table Preview Overlay for Word-style grid picker */}
         {tablePreview ? (
@@ -1062,14 +1432,14 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
             ref={transformerRef}
             rotateEnabled
             enabledAnchors={[
-              'top-left',
-              'top-center',
-              'top-right',
-              'middle-left',
-              'middle-right',
-              'bottom-left',
-              'bottom-center',
-              'bottom-right',
+              "top-left",
+              "top-center",
+              "top-right",
+              "middle-left",
+              "middle-right",
+              "bottom-left",
+              "bottom-center",
+              "bottom-right",
             ]}
             boundBoxFunc={(oldBox, newBox) => {
               if (newBox.width < 20 || newBox.height < 20) {
@@ -1081,34 +1451,64 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
         </Layer>
       </Stage>
 
+      <div
+        ref={columnResizeLineRef}
+        style={{
+          display: "none",
+          position: "absolute",
+          left: 0,
+          top: 0,
+          width: 0,
+          borderLeft: "4px dashed #00e0ff",
+          filter: "drop-shadow(0 0 6px #00e0ff)",
+          pointerEvents: "none",
+          zIndex: 7,
+        }}
+      />
+
+      <div
+        ref={rowResizeLineRef}
+        style={{
+          display: "none",
+          position: "absolute",
+          left: 0,
+          top: 0,
+          height: 0,
+          borderTop: "4px dashed #00e0ff",
+          filter: "drop-shadow(0 0 6px #00e0ff)",
+          pointerEvents: "none",
+          zIndex: 7,
+        }}
+      />
+
       {tableSelection ? (
         <div
           style={{
-            position: 'absolute',
+            position: "absolute",
             left: 8,
             bottom: 8,
             zIndex: 11,
-            display: 'flex',
-            alignItems: 'center',
+            display: "flex",
+            alignItems: "center",
             gap: 8,
             fontSize: 11,
-            color: '#e6f0ff',
-            background: 'rgba(12, 45, 72, 0.92)',
-            border: '1px solid #2f80ed',
+            color: "#e6f0ff",
+            background: "rgba(12, 45, 72, 0.92)",
+            border: "1px solid #2f80ed",
             borderRadius: 4,
-            padding: '4px 8px',
+            padding: "4px 8px",
           }}
         >
           <span>Table selection</span>
           <button
             type="button"
             style={{
-              border: '1px solid #4c9aff',
-              background: canMergeSelection ? '#2f80ed' : '#5f6b7c',
-              color: '#ffffff',
+              border: "1px solid #4c9aff",
+              background: canMergeSelection ? "#2f80ed" : "#5f6b7c",
+              color: "#ffffff",
               borderRadius: 4,
-              padding: '4px 8px',
-              cursor: canMergeSelection ? 'pointer' : 'not-allowed',
+              padding: "4px 8px",
+              cursor: canMergeSelection ? "pointer" : "not-allowed",
               fontSize: 11,
             }}
             disabled={!canMergeSelection}
@@ -1119,12 +1519,12 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
           <button
             type="button"
             style={{
-              border: '1px solid #4c9aff',
-              background: canUnmergeSelection ? '#1b5dbf' : '#5f6b7c',
-              color: '#ffffff',
+              border: "1px solid #4c9aff",
+              background: canUnmergeSelection ? "#1b5dbf" : "#5f6b7c",
+              color: "#ffffff",
               borderRadius: 4,
-              padding: '4px 8px',
-              cursor: canUnmergeSelection ? 'pointer' : 'not-allowed',
+              padding: "4px 8px",
+              cursor: canUnmergeSelection ? "pointer" : "not-allowed",
               fontSize: 11,
             }}
             disabled={!canUnmergeSelection}
@@ -1139,42 +1539,50 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
         <textarea
           ref={inlineEditorRef}
           value={editingTextValue}
-          onChange={(event) => setEditingTextValue(event.target.value)}
+          onChange={(event) => {
+            const nextValue = event.target.value;
+            setEditingTextValue(nextValue);
+            syncEditingTextSize(editingTextElement.id, nextValue);
+          }}
           onBlur={commitTextEdit}
           onKeyDown={(event) => {
-            if (event.key === 'Escape') {
+            if (event.key === "Escape") {
               event.preventDefault();
               cancelTextEdit();
               return;
             }
 
-            if (event.key === 'Enter' && event.ctrlKey) {
+            if (event.key === "Enter" && event.ctrlKey) {
               event.preventDefault();
               commitTextEdit();
             }
           }}
           style={{
-            position: 'absolute',
+            position: "absolute",
             left: editingTextElement.x,
             top: editingTextElement.y,
-            width: editingTextElement.width,
+            width: "max-content",
+            minWidth: editingTextElement.width,
+            maxWidth: editingTextElement.width,
             height: editingTextElement.height,
-            border: '1px solid #2f80ed',
-            outline: 'none',
-            resize: 'none',
+            border: "1px solid #2f80ed",
+            outline: "none",
+            resize: "none",
             margin: 0,
-            boxSizing: 'border-box',
+            boxSizing: "border-box",
             padding: editingTextElement.padding ?? 0,
             fontFamily: editingTextElement.fontFamily,
             fontSize: editingTextElement.fontSize,
-            fontWeight: editingTextElement.bold ? '700' : '400',
-            fontStyle: editingTextElement.italic ? 'italic' : 'normal',
-            textDecoration: editingTextElement.underline ? 'underline' : 'none',
+            fontWeight: editingTextElement.bold ? "700" : "400",
+            fontStyle: editingTextElement.italic ? "italic" : "normal",
+            textDecoration: editingTextElement.underline ? "underline" : "none",
             lineHeight: String(editingTextElement.lineHeight ?? 1.3),
             letterSpacing: `${editingTextElement.letterSpacing ?? 0}px`,
             color: editingTextElement.color,
-            textAlign: editingTextElement.textAlign ?? 'left',
-            background: 'rgba(255,255,255,0.96)',
+            textAlign: editingTextElement.textAlign ?? "left",
+            whiteSpace: "nowrap",
+            overflow: "hidden",
+            background: "rgba(255,255,255,0.96)",
           }}
         />
       ) : null}
@@ -1196,46 +1604,48 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
             });
 
             // Real-time sync with formula bar while typing
-            window.dispatchEvent(new CustomEvent('report-builder-cell-editing', {
-              detail: {
-                elementId: editingTableCell.elementId,
-                row: editingTableCell.row,
-                col: editingTableCell.col,
-                value: newValue,
-              },
-            }));
+            window.dispatchEvent(
+              new CustomEvent("report-builder-cell-editing", {
+                detail: {
+                  elementId: editingTableCell.elementId,
+                  row: editingTableCell.row,
+                  col: editingTableCell.col,
+                  value: newValue,
+                },
+              }),
+            );
           }}
           onBlur={commitTableCellEdit}
           onKeyDown={(event) => {
-            if (event.key === 'Escape') {
+            if (event.key === "Escape") {
               event.preventDefault();
               cancelTableCellEdit();
               return;
             }
 
-            if (event.key === 'Enter' && !event.shiftKey) {
+            if (event.key === "Enter" && !event.shiftKey) {
               event.preventDefault();
               commitTableCellEdit();
             }
           }}
           style={{
-            position: 'absolute',
+            position: "absolute",
             left: editingTableCell.x,
             top: editingTableCell.y,
             width: editingTableCell.width,
             height: editingTableCell.height,
             zIndex: 10,
-            border: '2px solid #2f80ed',
-            background: 'rgba(255,255,255,0.98)',
+            border: "2px solid #2f80ed",
+            background: "rgba(255,255,255,0.98)",
             fontSize: 14,
             padding: 4,
-            boxSizing: 'border-box',
-            resize: 'none',
+            boxSizing: "border-box",
+            resize: "none",
           }}
         />
       ) : null}
     </div>
   );
-}
+};
 
 export default ReportBuilderCanvas;

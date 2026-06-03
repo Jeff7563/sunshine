@@ -123,6 +123,39 @@ const clamp = (value: number, min: number, max: number): number => {
   return Math.min(max, Math.max(min, value));
 };
 
+const estimateTextBoxSize = (
+  text: string,
+  fontSize: number,
+  fontFamily: string,
+  lineHeight: number,
+  padding: number,
+): { width: number; height: number } => {
+  const normalizedLines = text.replace(/\r/g, '').split('\n');
+  const lines = normalizedLines.length > 0 ? normalizedLines : [''];
+  const fallbackWidth = Math.max(...lines.map((line) => Math.max(1, line.length) * fontSize * 0.56));
+
+  let measuredWidth = fallbackWidth;
+  if (typeof document !== 'undefined') {
+    const canvas = document.createElement('canvas');
+    const context = canvas.getContext('2d');
+    if (context) {
+      context.font = `${fontSize}px ${fontFamily}`;
+      measuredWidth = Math.max(
+        ...lines.map((line) => context.measureText(line.length > 0 ? line : ' ').width),
+      );
+    }
+  }
+
+  const nextWidth = Math.max(24, Math.ceil(measuredWidth + padding * 2 + 2));
+  const linePixelHeight = Math.max(fontSize + 2, fontSize * lineHeight);
+  const nextHeight = Math.max(24, Math.ceil(lines.length * linePixelHeight + padding * 2));
+
+  return {
+    width: nextWidth,
+    height: nextHeight,
+  };
+};
+
 const getActivePage = (state: Pick<ReportBuilderState, 'pages' | 'activePageId'>): ReportWorkspacePage => {
   return state.pages.find((page) => page.id === state.activePageId) ?? state.pages[0] ?? createDefaultPage(1);
 };
@@ -367,6 +400,17 @@ export const useReportBuilderStore = create<ReportBuilderState>((set, get) => {
         const activePage = getActivePage(state);
         const targetLayerId = state.selectedLayerId ?? activePage.schema.layers[0]?.id ?? 'layer-base';
         const normalizedText = typeof initialText === 'string' && initialText.trim() ? initialText.trim() : 'New text element';
+        const fontSize = 24;
+        const fontFamily = 'Tahoma';
+        const padding = 0;
+        const lineHeight = 1.3;
+        const autoSize = estimateTextBoxSize(
+          normalizedText,
+          fontSize,
+          fontFamily,
+          lineHeight,
+          padding,
+        );
 
         const text: ReportTextElement = {
           id: createId('text'),
@@ -374,12 +418,12 @@ export const useReportBuilderStore = create<ReportBuilderState>((set, get) => {
           layerId: targetLayerId,
           x: 120,
           y: 140,
-          width: 300,
-          height: 50,
+          width: autoSize.width,
+          height: autoSize.height,
           rotation: 0,
           text: normalizedText,
-          fontSize: 24,
-          fontFamily: 'Tahoma',
+          fontSize,
+          fontFamily,
           color: '#1a1a1a',
           bold: false,
           italic: false,
@@ -389,8 +433,8 @@ export const useReportBuilderStore = create<ReportBuilderState>((set, get) => {
           showParagraphMarks: false,
           textAlign: 'left',
           verticalAlign: 'top',
-          padding: 0,
-          lineHeight: 1.3,
+          padding,
+          lineHeight,
           letterSpacing: 0,
         };
 

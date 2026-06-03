@@ -21,6 +21,7 @@ interface CanvasElementProps {
   onStartTextEdit: (id: string) => void;
   onDragMove: (element: ReportElement, node: Konva.Node) => void;
   onDragEnd: (element: ReportElement, node: Konva.Node) => void;
+  onTransform: (element: ReportElement, node: Konva.Node) => void;
   onTransformEnd: (element: ReportElement, node: Konva.Node) => void;
   onTableColumnResize: (element: ReportElement, columnIndex: number, boundaryX: number, isDragging?: boolean) => void;
   onTableRowResize: (element: ReportElement, rowIndex: number, boundaryY: number, isDragging?: boolean) => void;
@@ -63,6 +64,7 @@ const CanvasElement = ({
   onStartTextEdit,
   onDragMove,
   onDragEnd,
+  onTransform,
   onTransformEnd,
   onTableColumnResize,
   onTableRowResize,
@@ -86,6 +88,7 @@ const CanvasElement = ({
     onTap: () => setSelectedElementId(element.id),
     onDragMove: (event: Konva.KonvaEventObject<DragEvent>) => onDragMove(element, event.target),
     onDragEnd: (event: Konva.KonvaEventObject<DragEvent>) => onDragEnd(element, event.target),
+    onTransform: (event: Konva.KonvaEventObject<Event>) => onTransform(element, event.target),
     onTransformEnd: (event: Konva.KonvaEventObject<Event>) => onTransformEnd(element, event.target),
   };
 
@@ -560,6 +563,8 @@ const CanvasElement = ({
       padding={element.padding ?? 0}
       lineHeight={element.lineHeight ?? 1.3}
       letterSpacing={element.letterSpacing ?? 0}
+      wrap="none"
+      ellipsis={false}
       draggable={!locked && editingTextId !== element.id}
       onDblClick={() => {
         setSelectedElementId(element.id);
