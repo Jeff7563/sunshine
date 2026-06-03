@@ -1,0 +1,125 @@
+// RegionAPI: API layer
+// File: rbac\api.ts
+// Purpose: Call backend RBAC endpoints and return typed data.
+
+import { requestJson } from '../shared';
+import { unwrapRow, unwrapRows, type ApiResponse } from '../og/shared';
+import type {
+  RbacAction,
+  RbacAssignMenuPermissionsRequest,
+  RbacAssignRolePermissionsRequest,
+  RbacAssignUserRolesRequest,
+  RbacBulkUserPermissionsRequest,
+  RbacModule,
+  RbacPermission,
+  RbacResource,
+  RbacRole,
+  RbacSaveMatrixRequest,
+  RbacUpdateUserRolesRequest,
+  RbacUserPermissionModel,
+} from './types';
+
+export const rbacAPI = {
+  listModules: async (): Promise<RbacModule[]> => {
+    const res = await requestJson<ApiResponse<RbacModule[]> | RbacModule[]>('/api/rbac/modules', { method: 'GET' }, 'Failed to fetch modules');
+    return unwrapRows(res);
+  },
+  upsertModule: async (payload: Partial<RbacModule>): Promise<RbacModule | undefined> => {
+    const res = await requestJson<ApiResponse<RbacModule> | RbacModule>('/api/rbac/modules', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to save module');
+    return unwrapRow(res);
+  },
+  deleteModule: async (id: number): Promise<void> => {
+    await requestJson<unknown>(`/api/rbac/modules/${id}`, { method: 'DELETE' }, 'Failed to delete module');
+  },
+
+  listRoles: async (): Promise<RbacRole[]> => {
+    const res = await requestJson<ApiResponse<RbacRole[]> | RbacRole[]>('/api/rbac/roles', { method: 'GET' }, 'Failed to fetch roles');
+    return unwrapRows(res);
+  },
+  createRole: async (payload: Partial<RbacRole>): Promise<RbacRole | undefined> => {
+    const res = await requestJson<ApiResponse<RbacRole> | RbacRole>('/api/rbac/roles', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to create role');
+    return unwrapRow(res);
+  },
+  deleteRole: async (id: number): Promise<void> => {
+    await requestJson<unknown>(`/api/rbac/roles/${id}`, { method: 'DELETE' }, 'Failed to delete role');
+  },
+  assignRolePermissions: async (payload: RbacAssignRolePermissionsRequest): Promise<unknown> => {
+    return await requestJson<unknown>('/api/rbac/roles/assign-permissions', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to assign role permissions');
+  },
+
+  listResources: async (): Promise<RbacResource[]> => {
+    const res = await requestJson<ApiResponse<RbacResource[]> | RbacResource[]>('/api/rbac/resources', { method: 'GET' }, 'Failed to fetch resources');
+    return unwrapRows(res);
+  },
+  createResource: async (payload: Partial<RbacResource>): Promise<RbacResource | undefined> => {
+    const res = await requestJson<ApiResponse<RbacResource> | RbacResource>('/api/rbac/resources', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to create resource');
+    return unwrapRow(res);
+  },
+  deleteResource: async (id: number): Promise<void> => {
+    await requestJson<unknown>(`/api/rbac/resources/${id}`, { method: 'DELETE' }, 'Failed to delete resource');
+  },
+
+  listActions: async (): Promise<RbacAction[]> => {
+    const res = await requestJson<ApiResponse<RbacAction[]> | RbacAction[]>('/api/rbac/actions', { method: 'GET' }, 'Failed to fetch actions');
+    return unwrapRows(res);
+  },
+  createAction: async (payload: Partial<RbacAction>): Promise<RbacAction | undefined> => {
+    const res = await requestJson<ApiResponse<RbacAction> | RbacAction>('/api/rbac/actions', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to create action');
+    return unwrapRow(res);
+  },
+  deleteAction: async (id: number): Promise<void> => {
+    await requestJson<unknown>(`/api/rbac/actions/${id}`, { method: 'DELETE' }, 'Failed to delete action');
+  },
+
+  listPermissions: async (): Promise<RbacPermission[]> => {
+    const res = await requestJson<ApiResponse<RbacPermission[]> | RbacPermission[]>('/api/rbac/permissions', { method: 'GET' }, 'Failed to fetch permissions');
+    return unwrapRows(res);
+  },
+  createPermission: async (payload: Partial<RbacPermission>): Promise<RbacPermission | undefined> => {
+    const res = await requestJson<ApiResponse<RbacPermission> | RbacPermission>('/api/rbac/permissions', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to create permission');
+    return unwrapRow(res);
+  },
+
+  listMatrix: async (): Promise<unknown> => {
+    return await requestJson<unknown>('/api/rbac/matrix', { method: 'GET' }, 'Failed to fetch matrix');
+  },
+  saveMatrix: async (payload: RbacSaveMatrixRequest): Promise<unknown> => {
+    return await requestJson<unknown>('/api/rbac/matrix', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to save matrix');
+  },
+
+  getUserPermissions: async (id: number): Promise<RbacUserPermissionModel[]> => {
+    const res = await requestJson<ApiResponse<RbacUserPermissionModel[]> | RbacUserPermissionModel[]>(`/api/rbac/user-permissions/${id}`, { method: 'GET' }, 'Failed to fetch user permissions');
+    return unwrapRows(res);
+  },
+  saveUserPermissionsBulk: async (payload: RbacBulkUserPermissionsRequest): Promise<unknown> => {
+    return await requestJson<unknown>('/api/rbac/user-permissions/bulk', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to save user permissions');
+  },
+  updateUserRoles: async (id: number, payload: RbacUpdateUserRolesRequest): Promise<unknown> => {
+    return await requestJson<unknown>(`/api/rbac/users/${id}/roles`, { method: 'POST', body: JSON.stringify(payload) }, 'Failed to update user roles');
+  },
+
+  listMenus: async (): Promise<unknown[]> => {
+    const res = await requestJson<ApiResponse<unknown[]> | unknown[]>('/api/rbac/menus', { method: 'GET' }, 'Failed to fetch menus');
+    return unwrapRows(res);
+  },
+  createMenu: async (payload: Record<string, unknown>): Promise<unknown> => {
+    return await requestJson<unknown>('/api/rbac/menus', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to create menu');
+  },
+  assignMenuPermissions: async (payload: RbacAssignMenuPermissionsRequest): Promise<unknown> => {
+    return await requestJson<unknown>('/api/rbac/menus/assign-permissions', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to assign menu permissions');
+  },
+  toggleMenuStatus: async (id: number): Promise<unknown> => {
+    return await requestJson<unknown>(`/api/rbac/menus/${id}/toggle`, { method: 'POST' }, 'Failed to toggle menu status');
+  },
+
+  listUsers: async (): Promise<unknown[]> => {
+    const res = await requestJson<ApiResponse<unknown[]> | unknown[]>('/api/rbac/users', { method: 'GET' }, 'Failed to fetch users');
+    return unwrapRows(res);
+  },
+  assignUserRoles: async (payload: RbacAssignUserRolesRequest): Promise<unknown> => {
+    return await requestJson<unknown>('/api/rbac/users/assign-roles', { method: 'POST', body: JSON.stringify(payload) }, 'Failed to assign user roles');
+  },
+  toggleUserStatus: async (id: number): Promise<unknown> => {
+    return await requestJson<unknown>(`/api/rbac/users/${id}/toggle`, { method: 'POST' }, 'Failed to toggle user status');
+  },
+};
