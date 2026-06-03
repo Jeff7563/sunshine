@@ -239,9 +239,9 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                 let bestScore = 0;
 
                 for (const line of linePool) {
-                    // Exclude lines with height > 65px (prevent paragraph blocks from being selected as single lines)
+                    // Exclude lines with height > 75px (prevent paragraph blocks from being selected as single lines)
                     const lineHt = line.bbox.y1 - line.bbox.y0;
-                    if (lineHt > 65) continue;
+                    if (lineHt > 75) continue;
 
                     const normLineText = normalizeForMatching(line.text);
                     const score = normSearchTokens.filter(nst => normLineText.includes(nst)).length;
@@ -266,7 +266,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                         const nextLine = linePool.find(line => 
                             line.bbox.y0 > currentLine.bbox.y0 && 
                             line.bbox.y0 - currentLine.bbox.y1 < lineSpacingLimit &&
-                            line.bbox.y1 - line.bbox.y0 <= 65 &&
+                            line.bbox.y1 - line.bbox.y0 <= 75 &&
                             normSearchTokens.some(nst => nst.length >= 3 && normalizeForMatching(line.text).includes(nst)) &&
                             !matchedInLines.includes(line)
                         );
@@ -284,19 +284,24 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                     for (const line of matchedInLines) {
                         const matchedInLine = wordPool
                             .filter(w => {
-                                const isSameY = w.bbox.y0 >= line.bbox.y0 - 12 && w.bbox.y1 <= line.bbox.y1 + 12;
+                                const isSameY = w.bbox.y0 >= line.bbox.y0 - 6 && w.bbox.y1 <= line.bbox.y1 + 6;
                                 if (!isSameY) return false;
 
                                 const normW = normalizeForMatching(w.text);
                                 if (normW.length === 0) return false;
 
-                                return normSearchTokens.some(nst => normW.includes(nst) || nst.includes(normW));
+                                return normSearchTokens.some(nst => {
+                                    if (nst.length <= 2) {
+                                        return normW === nst;
+                                    }
+                                    return normW.includes(nst) || nst.includes(normW);
+                                });
                             })
                             .sort((a, b) => a.bbox.x0 - b.bbox.x0);
 
                         if (matchedInLine.length > 0) {
-                            // Find the minimum x0, shifting it past the label using token-based offset to bypass OCR typos in labels
-                            let xMin = Math.min(...matchedInLine.map(w => {
+                            // Map the matched words directly, shifting them if they contain a label prefix
+                            const lineWords = matchedInLine.map(w => {
                                 let x0 = w.bbox.x0;
                                 const normW = normalizeForMatching(w.text);
                                 if (normW.length > 0) {
@@ -321,21 +326,38 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                                         x0 = x0 + (w.bbox.x1 - x0) * ratio;
                                     }
                                 }
-                                return x0;
-                            }));
+                                return {
+                                    text: w.text,
+                                    bbox: {
+                                        x0,
+                                        y0: w.bbox.y0,
+                                        x1: w.bbox.x1,
+                                        y1: w.bbox.y1
+                                    }
+                                };
+                            });
 
-                            const xMax = Math.max(...matchedInLine.map(w => w.bbox.x1));
+                            // Calculate minimum x0 and maximum x1 from the shifted matched words
+                            const xMin = Math.min(...lineWords.map(w => w.bbox.x0));
+                            const xMax = Math.max(...lineWords.map(w => w.bbox.x1));
 
-                            const lineWords = wordPool
-                                .filter(w =>
-                                    w.bbox.y0 >= line.bbox.y0 - 12 &&
-                                    w.bbox.y1 <= line.bbox.y1 + 12 &&
-                                    w.bbox.x0 >= xMin - 4 &&
-                                    w.bbox.x1 <= xMax + 4
-                                )
+                            // Include intermediate/typo words inside the span using midpoint checks
+                            const completeLineWords = wordPool
+                                .filter(w => {
+                                    const isSameY = w.bbox.y0 >= line.bbox.y0 - 6 && w.bbox.y1 <= line.bbox.y1 + 6;
+                                    if (!isSameY) return false;
+                                    
+                                    const midX = (w.bbox.x0 + w.bbox.x1) / 2;
+                                    return midX >= xMin - 4 && midX <= xMax + 4;
+                                })
+                                .map(w => {
+                                    // Use the shifted box coordinates if we shifted it
+                                    const matchedShifted = lineWords.find(lw => lw.text === w.text && lw.bbox.x1 === w.bbox.x1);
+                                    return matchedShifted || w;
+                                })
                                 .sort((a, b) => a.bbox.x0 - b.bbox.x0);
 
-                            allLineWords.push(...lineWords);
+                            allLineWords.push(...completeLineWords);
                         }
                     }
 

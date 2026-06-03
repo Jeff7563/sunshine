@@ -23,7 +23,7 @@ export interface ScanResult {
 // ============================================================
 // Constants: Thai months ตามที่พิมพ์บนบัตร
 // ============================================================
-const THAI_MONTH = String.raw`ม\.?ค\.?|ก\.?พ\.?|มี\.?ค\.?|เม\.?ย\.?|พ\.?ค\.?|มิ\.?ย\.?|ก\.?ค\.?|ส\.?ค\.?|ก\.?ย\.?|ต\.?ค\.?|พ\.?ย\.?|ธ\.?ค\.?`;
+const THAI_MONTH = String.raw`ม\.?ค\.?|ก\.?พ\.?|มี\.?ค\.?|เม\.?ย\.?|พ\.?ค\.?|มิ\.?ย\.?|ม\.?ย\.?|ก\.?ค\.?|ส\.?ค\.?|ก\.?ย\.?|ต\.?ค\.?|พ\.?ย\.?|ธ\.?ค\.?`;
 const ENG_MONTH  = 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec';
 
 // Thai vowel characters (สระ) - ใช้ validate ว่าชื่อไม่ขาดสระ
@@ -89,18 +89,29 @@ function parseThaiName(text: string): string | null {
 
   // If we couldn't find the English Name line, search for a line containing name labels
   if (!potentialLine) {
-    const nameLine = lines.find(l => /ชื่อตัว|ชื่อสกุล|ชื่อตัวและชื่อสกุล|ข้อตัว|ข็อตัว/i.test(l));
+    const nameLine = lines.find(l => /ชื่อตัว|ชื่อสกุล|ชื่อตัวและชื่อสกุล|ข้อตัว|ข็อตัว|ชือตัว/i.test(l));
     if (nameLine) {
       potentialLine = nameLine;
     }
   }
 
+  // Title prefix regex (search from left to right)
+  const prefixRegex = /(นาย|นาง|นางสาว|น[\u0E30-\u0E4C]*า[\u0E30-\u0E4C]*ย|น[\u0E30-\u0E4C]*า[\u0E30-\u0E4C]*ง|น[\u0E30-\u0E4C]*า[\u0E30-\u0E4C]*ง[\u0E30-\u0E4C]*ส[\u0E30-\u0E4C]*า[\u0E30-\u0E4C]*ว|พล\s*\.\s*ต|พ\.ต|ร\s*\.\s*ต|ด\.ต|น\s*\.?\s*ส\s*\.?|นย|นง|นงสาว|น\.ส\.|(?:\s|^)น(?:\s|\.|$))/;
+
   if (potentialLine) {
-    // Strip the label prefixes (with common typos)
-    let cleaned = potentialLine
-      .replace(/^(?:ชื่อตัวและชื่อสกุล|ชื่อตัวเละชื่อสกุล|ชื่อตัวเเละชื่อสกุล|ชื่อตัว|ชื่อสกุล|ข้อตัวและชื่อสกุล|ขอตัวและชื่อสกุล|ข็อตัวและชื่อสกุล|ชือตัวและชื่อสกุล|ขือตัวและชื่อสกุล)\s*/i, '')
-      .replace(/^[=:\-\s]+/, '')
-      .trim();
+    const titleMatch = prefixRegex.exec(potentialLine);
+    let cleaned = potentialLine;
+    if (titleMatch) {
+      // Slice directly starting from the title prefix
+      cleaned = potentialLine.substring(titleMatch.index);
+    } else {
+      // Fallback: aggressively remove name labels and typos
+      cleaned = potentialLine
+        .replace(/.*?(?:ชื่อ|ข้อ|ข็อ|ชือ|ขือ)\s*(?:ตัว)\s*(?:และ|เละ|เเละ)?\s*(?:ชื่อ|ชือ)?\s*(?:สกุล)\s*/gi, '')
+        .replace(/.*?(?:ชื่อ|ข้อ|ข็อ|ชือ|ขือ)\s*(?:ตัว|สกุล)\s*/gi, '')
+        .replace(/^[=:\-\s]+/, '')
+        .trim();
+    }
       
     // Clean Thai characters
     cleaned = cleanThaiString(cleaned);
@@ -110,7 +121,8 @@ function parseThaiName(text: string): string | null {
   }
 
   // Fallback to title-based regex search
-  const allMatches = [...text.matchAll(/(นาย|นาง|นางสาว|นย|นง|นงสาว|น\.ส\.)\s*([\u0E00-\u0E7F][\u0E00-\u0E7F\s]*)/g)];
+  const fallbackRegex = /(?:^|[^A-Za-z\u0E00-\u0E7F])(นาย|นาง|นางสาว|น[\u0E30-\u0E4C]*า[\u0E30-\u0E4C]*ย|น[\u0E30-\u0E4C]*า[\u0E30-\u0E4C]*ง|นย|นง|นงสาว|น\.ส\.|น\b|น\.)\s*([\u0E00-\u0E7F][\u0E00-\u0E7F\s]*)/g;
+  const allMatches = [...text.matchAll(fallbackRegex)];
   const matches = allMatches.filter(m => m.index !== undefined && m.index < text.length * 0.7);
   if (matches.length > 0 && matches[0]) {
     let fullName = cleanThaiString(`${matches[0][1]} ${matches[0][2]}`);
@@ -120,22 +132,47 @@ function parseThaiName(text: string): string | null {
   return null;
 }
 
-/**
- * Step 3: Name (ภาษาอังกฤษ) — คำนำหน้า + ชื่อ
- */
 function parseEngName(text: string): string | null {
-  const match = /(?:Name\s+)?(Mr\.|Mrs\.|Miss|Ms\.)\s+([a-z]+)/i.exec(text);
-  if (!match?.[1] || !match?.[2]) return null;
-  return `${match[1]} ${match[2]}`;
+  const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+  const nameLine = lines.find(l => /Name\s+/i.test(l));
+  if (nameLine) {
+    const match = /(?:Name\s+)?(Mr\.?|Mrs\.?|Miss|Ms\.?)\s+([A-Za-z]+)/i.exec(nameLine);
+    if (match) {
+      const title = match[1].toLowerCase().startsWith('mr') ? 'Mr.' : 
+                    match[1].toLowerCase().startsWith('mrs') ? 'Mrs.' : 
+                    match[1].toLowerCase().startsWith('miss') ? 'Miss' : 'Ms.';
+      return `${title} ${match[2].trim()}`;
+    }
+  }
+  // Fallback global search
+  const match = /\b(Mr\.?|Mrs\.?|Miss|Ms\.?)\s+([A-Za-z]+)/i.exec(text);
+  if (match) {
+    const title = match[1].toLowerCase().startsWith('mr') ? 'Mr.' : 
+                  match[1].toLowerCase().startsWith('mrs') ? 'Mrs.' : 
+                  match[1].toLowerCase().startsWith('miss') ? 'Miss' : 'Ms.';
+    return `${title} ${match[2].trim()}`;
+  }
+  return null;
 }
 
-/**
- * Step 4: Last name (นามสกุลภาษาอังกฤษ)
- */
 function parseEngLastName(text: string): string | null {
-  const match = /Last\s*name\s+([a-z]+)/i.exec(text);
-  if (!match?.[1]) return null;
-  return match[1].trim();
+  const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+  const lastNameLine = lines.find(l => /(Last\s*name|Lastname|Lest\s*name)/i.test(l));
+  if (lastNameLine) {
+    const match = /(?:Last\s*name|Lastname|Lest\s*name)\s*[:\-=]?\s*([A-Za-z]+)/i.exec(lastNameLine);
+    if (match?.[1]) return match[1].trim();
+  }
+  
+  // Fallback: the line directly below the English Name line
+  const nameLineIdx = lines.findIndex(l => /Name\s+/i.test(l));
+  if (nameLineIdx >= 0 && nameLineIdx < lines.length - 1) {
+    const nextLine = lines[nameLineIdx + 1];
+    const match = /([A-Za-z]+)$/.exec(nextLine);
+    if (match?.[1] && !/Date|Birth|Issue|Expiry/i.test(nextLine)) {
+      return match[1].trim();
+    }
+  }
+  return null;
 }
 
 function extractDateFromLabel(text: string, labelRegex: RegExp, searchWindow = [-1, 0, 1]): { day: string, month: string, year: number } | null {
@@ -151,9 +188,15 @@ function extractDateFromLabel(text: string, labelRegex: RegExp, searchWindow = [
       // 1. Try Thai date format first: D (month) YYYY
       const thaiMatch = new RegExp(String.raw`(\d{1,2})\s*(${THAI_MONTH})\s*(\d{4})`, 'i').exec(lineText);
       if (thaiMatch && !/[a-zA-Z]/.test(thaiMatch[2])) {
+        let month = thaiMatch[2].replace(/[.\s]/g, '');
+        const monthMapping: Record<string, string> = {
+          'มค': 'ม.ค.', 'กพ': 'ก.พ.', 'มีค': 'มี.ค.', 'เมย': 'เม.ย.', 'พค': 'พ.ค.', 'มิย': 'มิ.ย.', 'มย': 'มิ.ย.',
+          'กค': 'ก.ค.', 'สค': 'ส.ค.', 'กย': 'ก.ย.', 'ตค': 'ต.ค.', 'พย': 'พ.ย.', 'ธค': 'ธ.ค.'
+        };
+        const standardMonth = monthMapping[month] || thaiMatch[2];
         return {
           day: thaiMatch[1],
-          month: thaiMatch[2],
+          month: standardMonth,
           year: Number.parseInt(thaiMatch[3]),
         };
       }
@@ -180,18 +223,13 @@ function extractDateFromLabel(text: string, labelRegex: RegExp, searchWindow = [
  * Format: D ม.ค. YYYY
  */
 function parseThaiDob(text: string): string | null {
-  // 1. Try label-based extraction first
+  // Try label-based extraction first
   const labelDob = extractDateFromLabel(text, /เกิดวันที่|Birth|เกิด/i, [0, 1]);
   if (labelDob) return `${labelDob.day} ${labelDob.month} ${labelDob.year}`;
 
-  // Fallback
-  const pattern = new RegExp(String.raw`(\d{1,2})\s*(${THAI_MONTH})\s*(\d{4})`, 'g');
-  const dates = [...text.matchAll(pattern)];
+  const dates = getSortedDates(text);
   if (dates.length > 0) {
-    // ปีเกิดจะน้อยที่สุดเสมอ
-    const sorted = [...dates].sort((a, b) => Number.parseInt(a[3] || '0') - Number.parseInt(b[3] || '0'));
-    const match = sorted[0];
-    if (match?.[1] && match?.[2] && match?.[3]) return `${match[1]} ${match[2]} ${match[3]}`;
+    return `${dates[0].day} ${dates[0].month} ${dates[0].year}`;
   }
   return null;
 }
@@ -201,18 +239,13 @@ function parseThaiDob(text: string): string | null {
  * Format: D Mon. YYYY
  */
 function parseEngDob(text: string): string | null {
-  // 1. Try label-based extraction first
+  // Try label-based extraction first
   const labelDob = extractDateFromLabel(text, /Date of Birth/i, [0, 1]);
-  if (labelDob) return `${labelDob.day} ${labelDob.month} ${labelDob.year}`;
+  if (labelDob) return formatToEngDate(labelDob.day, labelDob.month, labelDob.year);
 
-  // Fallback
-  const engPattern = new RegExp(String.raw`(\d{1,2})\s+(${ENG_MONTH})\.?\s*(\d{4})`, 'gi');
-  const engDates = [...text.matchAll(engPattern)];
-  if (engDates.length > 0) {
-    // วันเกิดคือปีที่น้อยที่สุดเสมอ
-    const sorted = [...engDates].sort((a, b) => Number.parseInt(a[3] || '0') - Number.parseInt(b[3] || '0'));
-    const match = sorted[0];
-    if (match?.[1] && match?.[2] && match?.[3]) return `${match[1]} ${match[2]}. ${match[3]}`;
+  const dates = getSortedDates(text);
+  if (dates.length > 0) {
+    return formatToEngDate(dates[0].day, dates[0].month, dates[0].year);
   }
   return null;
 }
@@ -221,34 +254,36 @@ function parseEngDob(text: string): string | null {
  * Step 7: ศาสนา
  */
 function parseReligion(text: string): string | null {
-  const KNOWN_RELIGIONS = ['พุทธ', 'คริสต์', 'อิสลาม', 'พราหมณ์', 'ซิกข์', 'ฮินดู', 'ไม่มี'];
-  const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+  const cleanText = text.replace(/\s+/g, ' ');
+  
+  // Look for religion pattern
+  const relPattern = /(?:ศาสนา|ศาธนา|ศาสน|ศาลนา|ศาสนาย|คาสนา|สาสนา|ศาสหา)\s*([^\s]+)/i;
+  const match = relPattern.exec(cleanText);
+  const candidate = match?.[1] || '';
 
-  // Find the line containing the religion label (handle common OCR typos for ศาสนา)
-  const relLineIdx = lines.findIndex(l => /ศาสนา|ศาธนา|ศาสน|ศาลนา|ศาสนาย/i.test(l));
-  if (relLineIdx >= 0) {
-    const line = lines[relLineIdx] || '';
-    // Extract everything after the label
-    const afterLabelMatch = /(?:ศาสนา|ศาธนา|ศาสน|ศาลนา|ศาสนาย)\s*(.*)/i.exec(line);
-    const afterText = afterLabelMatch?.[1] || '';
+  const checkReligion = (str: string): string | null => {
+    if (!str) return null;
+    const norm = normalizeForMatching(str);
+    if (/พุทธ|พุธ|พทธ|พธ|พท|พุท|พุฒ|พุต|พุน|พธุ|พุทร/.test(str) || /พท|พธ|พทธ|พด|พต|พน/.test(norm)) return 'พุทธ';
+    if (/คริสต์|คริส|ครสต|ครส|คริต|คริสติ|คริด/.test(str) || /ครสต|ครส/.test(norm)) return 'คริสต์';
+    if (/อิสลาม|อิส|อสลม|อสล|อิสล|อิลลาม/.test(str) || /อสลม|อสล/.test(norm)) return 'อิสลาม';
+    if (/พราหมณ์|พราหม|พรหม/.test(str) || /พรหม/.test(norm)) return 'พราหมณ์';
+    if (/ซิกข์|ซิก/.test(str) || /ซก/.test(norm)) return 'ซิกข์';
+    if (/ฮินดู|ฮนด/.test(str) || /ฮนด/.test(norm)) return 'ฮินดู';
+    if (/ไม่มี|ไมม/.test(str) || /ไมม/.test(norm)) return 'ไม่มี';
+    return null;
+  };
 
-    // Normalize and check if it matches any known religion (corrects "พทธ" to "พุทธ")
-    const normAfter = normalizeForMatching(afterText);
-    for (const rel of KNOWN_RELIGIONS) {
-      if (normAfter.includes(normalizeForMatching(rel))) {
-        return rel;
-      }
-    }
-
-    // Clean it and return if it is a valid Thai word and doesn't contain digits/symbols
-    const cleaned = cleanThaiString(afterText);
-    if (cleaned.length >= 2) return cleaned;
+  if (candidate) {
+    const found = checkReligion(candidate);
+    if (found) return found;
   }
 
-  // Fallback to global search only if label is not found
-  for (const rel of KNOWN_RELIGIONS) {
-    const normRel = normalizeForMatching(rel);
-    if (normalizeForMatching(text).includes(normRel)) return rel;
+  // Fallback: search globally in text
+  const words = cleanText.split(' ');
+  for (const w of words) {
+    const found = checkReligion(w);
+    if (found) return found;
   }
 
   return null;
@@ -263,9 +298,14 @@ function parseAddress(text: string): string | null {
     const line = lines[i];
     if (!line) continue;
 
-    // ถ้าเจอคำว่า ที่อยู่ หรือ ตัวเลขนำหน้าตามด้วยคำว่า หมู่ หรือเจอ ต. อ. จ.
-    if (/(ที่อยู่|ทอยู|ทอยู่)/.test(line) || /^\d+[\d/]*\s*หมู่/.test(line) || /(ต\.|อ\.|จ\.|ตำบล|อำเภอ|จังหวัด)/.test(line)) {
-      let addr = line.replace(/^(?:ที่อยู่|ทอยู|ทอยู่|ที่อยู|ท่อยู่|ทือยู่|ที่ออยู่|ทียว)\s*/, '').replace(/^[=:\-\s]+/, '').trim();
+    // ถ้าเจอคำว่า ที่อยู่ หรือ ตัวเลขนำหน้าตามด้วยคำว่า หมู่ หรือเจอ ต. อ. จ. (หลีกเลี่ยงการสับสนกับชื่อที่อาจอ่านเจอ "จ.")
+    const hasAddressKeywords = 
+      /(ที่อยู่|ทอยู|ทอยู่|ที่อยู|ท่อยู่|ทือยู่|ทียู|ที่ยู่|ทีอยู|ทีอยู่)/.test(line) || 
+      /หมู่|หมู|ต\.|ตำบล|อ\.|อำเภอ/.test(line) ||
+      (/^\d+/.test(line.trim()) && /หมู่|หมู|ต\.|ตำบล|อ\.|อำเภอ|จ\.|จังหวัด/.test(line));
+
+    if (hasAddressKeywords) {
+      let addr = line.replace(/^(?:ที่อยู่|ทอยู|ทอยู่|ที่อยู|ท่อยู่|ทือยู่|ที่ออยู่|ทียว|ทียู|ที่ยู่|ทีอยู|ทีอยู่)\s*/, '').replace(/^[=:\-\s]+/, '').trim();
       
       // ควบรวมบรรทัดถัดไป 1-2 บรรทัด (ถ้าบรรทัดนั้นไม่ใช่วันที่)
       for (let j = 1; j <= 2; j++) {
@@ -318,80 +358,119 @@ const EN_MONTHS: Record<string, string> = {
     'January': 'ม.ค.', 'February': 'ก.พ.', 'March': 'มี.ค.', 'April': 'เม.ย.', 'August': 'ส.ค.', 'September': 'ก.ย.', 'October': 'ต.ค.', 'November': 'พ.ย.', 'December': 'ธ.ค.'
 };
 
-function extractAllThaiDates(text: string): { day: string, month: string, year: number }[] {
-    const dates: { day: string, month: string, year: number }[] = [];
-    
-    // 1. กวาดหาวันที่ภาษาไทย
-    const thaiMatches = [...text.matchAll(/(\d{1,2})\s+([^\s\d]+)\s+(\d{4})/g)].filter(m => !/[a-zA-Z]/.test(m[2] || ''));
-    for (const m of thaiMatches) {
-        if (m[1] && m[2] && m[3]) {
-            dates.push({ day: m[1], month: m[2], year: Number.parseInt(m[3]) });
-        }
-    }
+const TH_TO_EN_MONTHS: Record<string, string> = {
+  'ม.ค.': 'Jan.', 'ก.พ.': 'Feb.', 'มี.ค.': 'Mar.', 'เม.ย.': 'Apr.', 'พ.ค.': 'May.', 'มิ.ย.': 'Jun.',
+  'ก.ค.': 'Jul.', 'ส.ค.': 'Aug.', 'ก.ย.': 'Sep.', 'ต.ค.': 'Oct.', 'พ.ย.': 'Nov.', 'ธ.ค.': 'Dec.'
+};
 
-    // 2. กวาดหาวันที่ภาษาอังกฤษ แล้วแปลงเป็นไทย
-    const engMatches = [...text.matchAll(/(\d{1,2})\s+([A-Za-z]+)[.,]?\s+(\d{4})/g)];
-    for (const m of engMatches) {
-        if (m[1] && m[2] && m[3]) {
-            const enMonth = m[2];
-            const thMonth = EN_MONTHS[enMonth.substring(0, 3)] || EN_MONTHS[enMonth] || enMonth;
-            const thYear = Number.parseInt(m[3]) + 543;
-            dates.push({ day: m[1], month: thMonth, year: thYear });
-        }
-    }
+let lastText: string | null = null;
+let cachedDates: { day: string, month: string, year: number }[] = [];
 
-    // 3. ลบปีที่ซ้ำกัน
-    const uniqueDates: { day: string, month: string, year: number }[] = [];
-    const seenYears = new Set<number>();
-    
-    for (const d of dates) {
-        if (!seenYears.has(d.year)) {
-            seenYears.add(d.year);
-            uniqueDates.push(d);
-        }
+function getSortedDates(text: string): { day: string, month: string, year: number }[] {
+  if (lastText === text) return cachedDates;
+  lastText = text;
+  
+  const dates: { day: string, month: string, year: number }[] = [];
+  
+  // 1. Thai dates
+  const thaiMatches = [...text.matchAll(/(\d{1,2})\s*([^\s\d]{2,10})\s*(\d{4})/g)];
+  for (const m of thaiMatches) {
+    const day = m[1];
+    let month = m[2].replace(/[.\s]/g, '');
+    const monthMapping: Record<string, string> = {
+      'มค': 'ม.ค.', 'กพ': 'ก.พ.', 'มีค': 'มี.ค.', 'เมย': 'เม.ย.', 'พค': 'พ.ค.', 'มิย': 'มิ.ย.', 'มย': 'มิ.ย.',
+      'กค': 'ก.ค.', 'สค': 'ส.ค.', 'กย': 'ก.ย.', 'ตค': 'ต.ค.', 'พย': 'พ.ย.', 'ธค': 'ธ.ค.'
+    };
+    month = monthMapping[month] || m[2];
+    const year = parseInt(m[3]);
+    if (year >= 2400 && year <= 2650) {
+      dates.push({ day, month, year });
+    } else if (year >= 1900 && year <= 2100) {
+      dates.push({ day, month, year: year + 543 });
     }
+  }
 
-    // 4. เรียงตามปีจากน้อยไปมาก
-    return uniqueDates.sort((a, b) => a.year - b.year);
+  // 2. English dates
+  const engMatches = [...text.matchAll(/(\d{1,2})\s*([A-Za-z]{3,10})[.,\s]*(\d{4})/gi)];
+  for (const m of engMatches) {
+    const day = m[1];
+    const enMonth = m[2].substring(0, 3).toLowerCase();
+    let thMonth = 'ม.ค.';
+    for (const [key, val] of Object.entries(EN_MONTHS)) {
+      if (key.toLowerCase().startsWith(enMonth)) {
+        thMonth = val;
+        break;
+      }
+    }
+    const year = parseInt(m[3]);
+    if (year >= 1900 && year <= 2100) {
+      dates.push({ day, month: thMonth, year: year + 543 });
+    } else if (year >= 2400 && year <= 2650) {
+      dates.push({ day, month: thMonth, year });
+    }
+  }
+
+  // Deduplicate by year
+  const unique: typeof dates = [];
+  const seen = new Set<number>();
+  for (const d of dates) {
+    if (!seen.has(d.year)) {
+      seen.add(d.year);
+      unique.push(d);
+    }
+  }
+
+  cachedDates = unique.sort((a, b) => a.year - b.year);
+  return cachedDates;
+}
+
+function formatToEngDate(day: string, month: string, year: number): string {
+  const enMonth = TH_TO_EN_MONTHS[month] || month;
+  const enYear = year - 543;
+  return `${day} ${enMonth} ${enYear}`;
 }
 
 function parseIssueDate(text: string): string | null {
-    // 1. Try label-based extraction first
-    const labelDob = extractDateFromLabel(text, /วันออกบัตร|ออกบัตร|Date of Issue|Issue/i, [-1, 0, 1]);
-    if (labelDob) return `${labelDob.day} ${labelDob.month} ${labelDob.year}`;
+  // Try label-based extraction first
+  const labelDob = extractDateFromLabel(text, /วันออกบัตร|ออกบัตร|Date of Issue|Issue/i, [-1, 0, 1]);
+  if (labelDob && labelDob.year < new Date().getFullYear() + 543 + 2) {
+    return `${labelDob.day} ${labelDob.month} ${labelDob.year}`;
+  }
 
-    // Fallback
-    const sortedDates = extractAllThaiDates(text);
-    if (sortedDates.length >= 3) {
-        const d = sortedDates[1];
-        if (d) return `${d.day} ${d.month} ${d.year}`;
-    } else if (sortedDates.length === 2) {
-        const currentYearThai = new Date().getFullYear() + 543;
-        const d = sortedDates[1];
-        if (d && d.year <= currentYearThai) return `${d.day} ${d.month} ${d.year}`;
-    }
-    return null;
+  // Fallback sorted dates
+  const sortedDates = getSortedDates(text);
+  const currentYearThai = new Date().getFullYear() + 543;
+  if (sortedDates.length >= 3) {
+    const d = sortedDates[1];
+    if (d) return `${d.day} ${d.month} ${d.year}`;
+  } else if (sortedDates.length === 2) {
+    const d = sortedDates[1];
+    if (d && d.year <= currentYearThai + 1) return `${d.day} ${d.month} ${d.year}`;
+  }
+  return null;
 }
 
 /**
  * Step 10: วันบัตรหมดอายุ (Date of Expiry)
  */
 function parseExpiryDate(text: string): string | null {
-    // 1. Try label-based extraction first
-    const labelDob = extractDateFromLabel(text, /วันบัตรหมดอายุ|หมดอายุ|Date of Expiry|Expiry/i, [-1, 0, 1]);
-    if (labelDob) return `${labelDob.day} ${labelDob.month} ${labelDob.year}`;
+  // Try label-based extraction first
+  const labelDob = extractDateFromLabel(text, /วันบัตรหมดอายุ|หมดอายุ|Date of Expiry|Expiry/i, [-1, 0, 1]);
+  if (labelDob && labelDob.year > new Date().getFullYear() + 543 - 2) {
+    return `${labelDob.day} ${labelDob.month} ${labelDob.year}`;
+  }
 
-    // Fallback
-    const sortedDates = extractAllThaiDates(text);
-    if (sortedDates.length >= 3) {
-        const d = sortedDates[sortedDates.length - 1];
-        if (d) return `${d.day} ${d.month} ${d.year}`;
-    } else if (sortedDates.length === 2) {
-        const currentYearThai = new Date().getFullYear() + 543;
-        const d = sortedDates[1];
-        if (d && d.year > currentYearThai) return `${d.day} ${d.month} ${d.year}`;
-    }
-    return null;
+  // Fallback sorted dates
+  const sortedDates = getSortedDates(text);
+  const currentYearThai = new Date().getFullYear() + 543;
+  if (sortedDates.length >= 3) {
+    const d = sortedDates[sortedDates.length - 1];
+    if (d) return `${d.day} ${d.month} ${d.year}`;
+  } else if (sortedDates.length === 2) {
+    const d = sortedDates[1];
+    if (d && d.year > currentYearThai + 1) return `${d.day} ${d.month} ${d.year}`;
+  }
+  return null;
 }
 
 /**
@@ -400,6 +479,29 @@ function parseExpiryDate(text: string): string | null {
 function parseIssuer(text: string): string | null {
   const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
   
+  const cleanIssuerName = (line: string): string | null => {
+    const parenMatch = /\(([^)]+)\)/.exec(line);
+    let namePart = parenMatch ? parenMatch[1] : line;
+
+    namePart = namePart
+      .replace(/เจ้าพนักงานออกบัตร|เจ้าพนักงาน|ออกบัตร|ท้องถิ่น|กรุงเทพมหานคร/g, '')
+      .replace(/[()\[\]{}1lI|:\-]/g, '')
+      .trim();
+
+    const titleMatch = /(นาย|นาง|นางสาว|น[\u0E30-\u0E4C]*า[\u0E30-\u0E4C]*ย|น[\u0E30-\u0E4C]*า[\u0E30-\u0E4C]*ง|น[\u0E30-\u0E4C]*า[\u0E30-\u0E4C]*ง[\u0E30-\u0E4C]*ส[\u0E30-\u0E4C]*า[\u0E30-\u0E4C]*ว|พล\s*\.\s*ต|พ\.ต|ร\s*\.\s*ต|ด\.ต|น\s*\.?\s*ส\s*\.?|นย|นง|นาบ|นาต|นาv)/.exec(namePart);
+    if (titleMatch) {
+      namePart = namePart.substring(titleMatch.index);
+    } else {
+      if (!parenMatch) return null;
+    }
+
+    const cleaned = cleanThaiString(namePart);
+    if (cleaned.length > 3 && cleaned.length < 25) {
+      return cleaned;
+    }
+    return null;
+  };
+
   // Find the line index of "เจ้าพนักงานออกบัตร" (handle common OCR typos, ensuring we do not match "วันออกบัตร")
   const labelIdx = lines.findIndex(l => 
     /พ[นัิ]กงาน|พนกงาน/i.test(l) || 
@@ -408,82 +510,34 @@ function parseIssuer(text: string): string | null {
   
   if (labelIdx >= 0) {
     // 1. Check the same line first
-    const sameLine = lines[labelIdx] || '';
-    const mSameParen = /\(([^)]+)/.exec(sameLine);
-    if (mSameParen?.[1]) {
-      const cleaned = cleanThaiString(mSameParen[1]);
-      if (cleaned.length > 3) return cleaned;
-    }
-    const mSameTitle = /(นาย|นาง|นางสาว)\s*([^\s\n)]+)\s*([^\s\n)]*)/.exec(sameLine);
-    if (mSameTitle) {
-      const cleaned = cleanThaiString(mSameTitle[0]);
-      if (cleaned.length > 3) return cleaned;
-    }
+    const name = cleanIssuerName(lines[labelIdx] || '');
+    if (name) return name;
 
     // 2. Check the line directly ABOVE
     if (labelIdx > 0) {
-      const prevLine = lines[labelIdx - 1] || '';
-      const mPrevParen = /\(([^)]+)/.exec(prevLine);
-      if (mPrevParen?.[1]) {
-        const cleaned = cleanThaiString(mPrevParen[1]);
-        if (cleaned.length > 3) return cleaned;
-      }
-      
-      const mPrevTitle = /(นาย|นาง|นางสาว)\s*([^\s\n)]+)\s*([^\s\n)]*)/.exec(prevLine);
-      if (mPrevTitle) {
-        const cleaned = cleanThaiString(mPrevTitle[0]);
-        if (cleaned.length > 3) return cleaned;
-      }
+      const name = cleanIssuerName(lines[labelIdx - 1] || '');
+      if (name) return name;
     }
 
     // 3. Check 2 lines ABOVE
     if (labelIdx > 1) {
-      const prev2Line = lines[labelIdx - 2] || '';
-      const mPrev2Paren = /\(([^)]+)/.exec(prev2Line);
-      if (mPrev2Paren?.[1]) {
-        const cleaned = cleanThaiString(mPrev2Paren[1]);
-        if (cleaned.length > 3) return cleaned;
-      }
-      
-      const mPrev2Title = /(นาย|นาง|นางสาว)\s*([^\s\n)]+)\s*([^\s\n)]*)/.exec(prev2Line);
-      if (mPrev2Title) {
-        const cleaned = cleanThaiString(mPrev2Title[0]);
-        if (cleaned.length > 3) return cleaned;
-      }
+      const name = cleanIssuerName(lines[labelIdx - 2] || '');
+      if (name) return name;
     }
   }
 
   // Fallback 1: Scan bottom lines upwards for any name starting with a title
   for (let i = lines.length - 1; i >= Math.max(0, lines.length - 6); i--) {
-    const line = lines[i];
-    if (/(นาย|นาง|นางสาว|ด\.ช\.|ด\.ญ\.)/i.test(line)) {
-      const mParen = /\(([^)]+)/.exec(line);
-      const targetText = mParen?.[1] || line;
-      const cleaned = cleanThaiString(targetText);
-      if (cleaned.length > 3 && cleaned.length < 25) {
-        return cleaned;
-      }
-    }
+    const name = cleanIssuerName(lines[i] || '');
+    if (name) return name;
   }
 
   // Fallback 2: search the bottom 45% of text globally for name patterns
   const bottomHalf = text.slice(Math.floor(text.length * 0.5));
-  const parenMatches = [...bottomHalf.matchAll(/\((นาย|นาง|นางสาว|ด\.ช\.|ด\.ญ\.)?([^)]+)\)/g)];
-  if (parenMatches.length > 0) {
-    const lastMatch = parenMatches[parenMatches.length - 1];
-    if (lastMatch?.[2]) {
-      const name = cleanThaiString(lastMatch[1] ? lastMatch[1] + lastMatch[2] : lastMatch[2]);
-      if (name.length >= 4) return name;
-    }
-  }
-
-  const nameMatches = [...bottomHalf.matchAll(/(นาย|นาง|นางสาว)\s*([^\s\n)]+)\s*([^\s\n)]*)/g)];
-  if (nameMatches.length > 0) {
-    const lastMatch = nameMatches[nameMatches.length - 1];
-    if (lastMatch) {
-      const name = cleanThaiString(lastMatch[0]);
-      if (name.length >= 4) return name;
-    }
+  const linesBottom = bottomHalf.split('\n').map(l => l.trim()).filter(l => l.length > 0);
+  for (let i = linesBottom.length - 1; i >= 0; i--) {
+    const name = cleanIssuerName(linesBottom[i] || '');
+    if (name) return name;
   }
 
   return null;
