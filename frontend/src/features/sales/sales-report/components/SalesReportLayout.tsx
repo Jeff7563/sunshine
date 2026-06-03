@@ -1,8 +1,8 @@
 import { ReactNode } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { FaArrowLeft } from 'react-icons/fa6';
-import { TbPrinter, TbDownload, TbPlayerPlay } from 'react-icons/tb';
-import { PageHeader } from '@/components';
+
+import { TbPrinter, TbDownload, TbPlayerPlay, TbArrowLeft } from 'react-icons/tb';
+import { PageHeader, Button } from '@/components';
 
 export interface SalesReportLayoutProps {
   title: string;
@@ -34,13 +34,16 @@ export const SalesReportLayout = ({
   return (
     <div className="flex min-h-full flex-col bg-white overflow-hidden">
       <div className="sticky top-0 z-10 bg-white px-8 py-4 border-b border-gray-200 flex items-center justify-between gap-4 shrink-0">
-        <div className="flex-1 flex items-center gap-3">
+        <div className="flex-1 flex items-center gap-4">
           <button
             onClick={() => navigate(-1)}
-            className="flex h-10 w-10 items-center justify-center rounded-lg border border-orange-200 bg-orange-50 text-orange-600 transition-colors hover:bg-orange-100"
+            className="flex h-10 w-10 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-500 transition-colors hover:bg-gray-50"
           >
-            <FaArrowLeft size={16} />
+            <TbArrowLeft size={20} />
           </button>
+
+          <div className="h-6 w-px bg-gray-200" />
+
           <PageHeader
             icon={icon}
             title={title}
@@ -49,26 +52,29 @@ export const SalesReportLayout = ({
         </div>
 
         <div className="flex items-center gap-3">
-          <button
+          <Button
+            variant="outline"
+            icon={TbDownload}
             onClick={onExport}
-            className="flex items-center gap-2 rounded-lg border border-orange-200 bg-orange-50 px-5 py-2.5 text-[13px] font-bold text-orange-700 transition-colors hover:bg-orange-100"
           >
-            <TbDownload size={18} className="text-orange-500" /> Export Excel
-          </button>
+            Export Excel
+          </Button>
 
-          <button
+          <Button
+            variant="dark"
+            icon={TbPrinter}
             onClick={() => globalThis.print()}
-            className="flex items-center gap-2 rounded-lg border border-orange-200 bg-orange-50 px-5 py-2.5 text-[13px] font-bold text-orange-700 transition-colors hover:bg-orange-100"
           >
-            <TbPrinter size={18} className="text-orange-500" /> Print
-          </button>
+            Print
+          </Button>
 
-          <button
+          <Button
+            variant="primary"
+            icon={TbPlayerPlay}
             onClick={onProcess}
-            className="flex items-center gap-3 rounded-lg bg-orange-500 px-6 py-2.5 text-[13px] font-bold text-white transition-colors hover:bg-orange-600"
           >
-            <TbPlayerPlay size={18} /> ประมวลผลหน้าจอ
-          </button>
+            ประมวลผลหน้าจอ
+          </Button>
         </div>
       </div>
 

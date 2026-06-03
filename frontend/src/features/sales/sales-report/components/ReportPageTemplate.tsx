@@ -133,13 +133,13 @@ export const ReportPageTemplate = ({
               <div className="flex flex-col">
                 <label className={labelCls} htmlFor="sales_code">รหัสพนักงานขาย</label>
                 <div className="relative flex overflow-hidden rounded-lg border border-gray-300 bg-white focus-within:border-orange-500">
-                  <DatePicker
+                  <input
                     id="sales_code"
                     type="text"
+                    className="h-11 flex-1 px-4 text-sm font-semibold text-gray-900 outline-none"
                     value={filters.sales_code}
                     placeholder="-- ทั้งหมด --"
-                    onChange={(val) => setFilters((p) => ({ ...p, sales_code: val }))}
-
+                    onChange={(e) => setFilters((p) => ({ ...p, sales_code: e.target.value }))}
                   />
                   <button
                     onClick={() => setModal('sales', true)}
