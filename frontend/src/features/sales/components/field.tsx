@@ -1,16 +1,11 @@
-// Shared Field wrapper component
-
 import React from 'react';
-import { labelCls } from './mrr_styles';
 
-interface FieldProps {
-    label: string;
-    children: React.ReactNode;
-}
-
-export const Field = ({ label, children }: FieldProps) => (
-    <div>
-        <label className={labelCls}>{label}</label>
-        {children}
-    </div>
+// Simple Field wrapper used in filterview (stub)
+export const Field = ({ label, children }: { label?: string; children: React.ReactNode }) => (
+  <div className="flex flex-col">
+    {label && <label className="text-sm font-semibold text-gray-700 ml-1 mb-1">{label}</label>}
+    {children}
+  </div>
 );
+
+export default Field;

@@ -1,45 +1,21 @@
-// Type definitions and constants for MRR module
-
-export interface MrrFilter {
-    branch_code: string;
-    branch_name: string;
-    month: string;
-    year: string;
-    contract_no: string;
-    chassis_no: string;
-}
+// เล็กๆ สำหรับโมดูล MRR types (stub)
+// ถ้าต้องการรายละเอียดเพิ่มเติม ให้ย้ายมาแก้จากแหล่งข้อมูลจริง
 
 export interface MrrData {
-    cost_vehicle: number;
-    cost_vehicle_operation: number;
-    cost_discount: number;
-    cost_sales_commission: number;
-    cost_accessories: number;
-    cost_debt_collection: number;
-    cost_registration: number;
-    cost_other_operation: number;
-    cost_repair: number;
-    cost_external_person: number;
-    other_expenses: number;
-    income_vehicle_sale: number;
-    income_periodic_interest: number;
-    income_interest_adjustment: number;
-    income_debt_collection: number;
-    income_registration: number;
-    income_insurance_commission: number;
-    income_prb_commission: number;
-    income_parent_company_promotion: number;
-    other_income: number;
+  [key: string]: any;
 }
-
-export const CONTRACT_OPTIONS = ['CNT-2026-0001', 'CNT-2026-0002', 'CNT-2026-0003', 'CNT-2025-9981'];
-export const CHASSIS_OPTIONS = ['MRHGB2120NY000001', 'MRHGB2120NY000002', 'MRHGB2120NY000003'];
-export const MONTHS = ['01', '02', '03', '04', '05', '06', '07', '08', '09', '10', '11', '12'];
-export const MONTH_NAMES: Record<string, string> = {
-    '01': '?.?.', '02': '?.?.', '03': '??.?.', '04': '??.?.', '05': '?.?.', '06': '??.?.',
-    '07': '?.?.', '08': '?.?.', '09': '?.?.', '10': '?.?.', '11': '?.?.', '12': '?.?.',
+export interface MrrFilter {
+  branch_code?: string;
+  month: number;
+  year: number;
+  contract_no?: string;
+  chassis_no?: string;
+}
+export const MONTH_NAMES: Record<number, string> = {
+  1: 'มกราคม', 2: 'กุมภาพันธ์', 3: 'มีนาคม', 4: 'เมษายน',
+  5: 'พฤษภาคม', 6: 'มิถุนายน', 7: 'กรกฎาคม', 8: 'สิงหาคม',
+  9: 'กันยายน', 10: 'ตุลาคม', 11: 'พฤศจิกายน', 12: 'ธันวาคม'
 };
-
-const now = new Date();
-export const DEFAULT_MONTH = String(now.getMonth() + 1).padStart(2, '0');
-export const DEFAULT_YEAR = String(now.getFullYear());
+export const MONTHS = [1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12];
+export const CONTRACT_OPTIONS = ['CT001', 'CT002'];
+export const CHASSIS_OPTIONS = ['CH001', 'CH002'];

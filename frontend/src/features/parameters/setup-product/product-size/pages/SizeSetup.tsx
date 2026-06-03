@@ -2,7 +2,7 @@ import { FaRulerCombined } from "react-icons/fa6";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "../../../shared/components/IsActive";
-import { DashboardMainTable } from '@/components';
+import { DashboardMainTable } from "@/components";
 import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
@@ -10,9 +10,8 @@ import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import type { SizeItem, SizeFormData } from "../types";
-import type { ColumnDefinition  } from '@/components';
+import type { ColumnDefinition } from "@/components";
 import { MOCK_SIZES, INITIAL_SIZE_FORM } from "@/mocks/parameters";
-
 
 const SizeSetup = () => {
   const {
@@ -45,7 +44,8 @@ const SizeSetup = () => {
       remark: form.remark,
       is_active: form.is_active,
     }),
-    validate: (form) => (!form.size_cc ? "กรุณากรอกขนาดกระบอกสูบ (ซีซี)" : null),
+    validate: (form) =>
+      !form.size_cc ? "กรุณากรอกขนาดกระบอกสูบ (ซีซี)" : null,
     deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบขนาดกระบอกสูบนี้?",
     entityLabel: "ขนาดกระบอกสูบ",
   });
@@ -103,9 +103,11 @@ const SizeSetup = () => {
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
-          title={editingId !== null ? "แก้ไขขนาดกระบอกสูบ" : "เพิ่มขนาดกระบอกสูบใหม่"}
+          title={
+            editingId !== null ? "แก้ไขขนาดกระบอกสูบ" : "เพิ่มขนาดกระบอกสูบใหม่"
+          }
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <FormInput
               label="ขนาด (ซีซี)"
               placeholder="เช่น 125"
@@ -113,23 +115,22 @@ const SizeSetup = () => {
               value={formData.size_cc}
               onChange={(v) => updateField("size_cc", v as string)}
             />
-            <div className="md:col-span-2">
+            <div>
               <FormInput
                 label="หมายเหตุ / รายละเอียดเพิ่มเติม"
                 placeholder="ระบุหมายเหตุหรือรายละเอียดเพิ่มเติม..."
                 value={formData.remark}
-                type="textarea"
-                rows={2}
                 onChange={(v) => updateField("remark", v as string)}
               />
             </div>
-          </div>
-          <div className="mt-4">
+            <div className="mt-9">
             <IsActive
               value={!!formData.is_active}
               onChange={(v) => updateField("is_active", v)}
             />
           </div>
+          </div>
+          
           <SetupFormActions
             editingId={editingId}
             onCancel={resetForm}
@@ -152,7 +153,9 @@ const SizeSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา Size ID, ขนาด (ซีซี), หมายเหตุ..."
             />
-            {!showForm && editingId === null && <SetupAddButton onClick={() => setShowForm(true)} />}
+            {!showForm && editingId === null && (
+              <SetupAddButton onClick={() => setShowForm(true)} />
+            )}
           </>
         }
         pagination={{

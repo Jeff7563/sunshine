@@ -14,6 +14,7 @@ import type { IconType } from 'react-icons';
 import { TbArrowLeft, TbDeviceFloppy, TbPlus, TbSearch, TbUserCircle, TbCalendar } from 'react-icons/tb';
 import PageHeader from './PageHeader';
 import { BodyText } from '../data-display/Typography';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 
 interface StickyFormHeaderProps {
   title: string;
@@ -33,6 +34,7 @@ interface StickyFormHeaderProps {
   extraActions?: React.ReactNode;
   leftActions?: React.ReactNode;
   topOffset?: string;
+  sticky?: boolean;
 }
 
 const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
@@ -45,17 +47,27 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
   onVoid,
   voidLabel = 'ปิดใบงาน',
   isNew = true,
-  recorderName = '-',
-  recordDate = '-',
+  recorderName: propRecorderName = '-',
+  recordDate: propRecordDate = '-',
   docNo = '--',
   docLabel = 'DOC NO.',
   saveLabel = 'บันทึกข้อมูล',
   extraActions,
   leftActions,
-  topOffset = 'top-0',
+  topOffset = 'top-[97px]',
+  sticky = true,
 }) => {
+  const { account } = useAuth();
+  const currentUserName = account ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() : '-';
+  
+  // Format today's date in Thai (e.g. 27 พ.ค. 2569)
+  const todayStr = new Date().toLocaleDateString('th-TH', { day: '2-digit', month: 'short', year: 'numeric' });
+  
+  const recorderName = (propRecorderName === '-' || !propRecorderName) ? currentUserName || '-' : propRecorderName;
+  const recordDate = (propRecordDate === '-' || !propRecordDate) && isNew ? todayStr : propRecordDate || '-';
+
   return (
-    <div className={`sticky ${topOffset} z-50 bg-transparent px-6 py-3 flex items-center justify-between gap-4 shrink-0`}>
+    <div className={`${sticky ? `sticky ${topOffset}` : 'relative'} z-30 bg-transparent px-6 py-3 mb-8 flex items-center justify-between gap-4 shrink-0`}>
 
       {/* ── Left: Back + Header + Meta ───────────────────────────────────────── */}
       <div className="flex items-center gap-4 min-w-0">
@@ -114,7 +126,7 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
                 {docLabel}
               </BodyText>
               <BodyText as="span" className="text-sm font-extrabold text-gray-800 uppercase tracking-wide leading-none mt-1">
-                {docNo}
+                {docNo || '--'}
               </BodyText>
             </div>
           )}

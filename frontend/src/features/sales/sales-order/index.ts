@@ -1,3 +1,6 @@
-export { default as SalesOrderPage } from './pages/SalesOrderPage';
-export { useSalesOrder } from './hook/useSalesOrder';
+// โฟลเดอร์ `sales-order` - จุดเข้าใช้งานหลักสำหรับฟีเจอร์ Sales Order
+// คำอธิบาย: ส่งออกหน้าและ hook ที่จำเป็นสำหรับการจัดการคำสั่งขายสด
+
+export { default as SalesOrderPage } from './pages/SalesOrderPage.tsx';
+export { useSalesOrder } from './hooks/useSalesOrder';
 export * from './types';

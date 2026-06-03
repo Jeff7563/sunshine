@@ -1,40 +1,46 @@
-import { TbUserSquareRounded, TbAlertTriangle } from "react-icons/tb";
-import { useState } from 'react';
+import { TbUserSquareRounded, TbChevronRight } from "react-icons/tb";
 import type { CustomerProfileForm } from '../types';
-import {
-    CUSTOMER_GRADE_LOOKUP_DATA,
-    CUSTOMER_GROUP_LOOKUP_DATA,
-    CUSTOMER_LOOKUP_DATA,
-} from '../mocks/lookupData';
 import FormInput from '../../../shared/components/FormInput';
 import CustomerProfileLookupField from './CustomerProfileLookupField';
 import SectionHeader from './SectionHeader';
 
 interface PersonCustomerFormProps {
     form: CustomerProfileForm;
+    customerLookupData: Record<string, unknown>[];
+    customerPrefixOptions: Array<{ value: string; label: string }>;
+    customerGroupOptions: Array<{ value: string; label: string }>;
+    customerGradeOptions: Array<{ value: string; label: string }>;
+    errors?: Partial<Record<keyof CustomerProfileForm, string>>;
     onFieldChange: <K extends keyof CustomerProfileForm>(field: K, value: CustomerProfileForm[K]) => void;
     onBirthdayChange: (birthday: string) => void;
     onNameChange: (field: 'firstName' | 'lastName', value: string) => void;
     onCustomerSelect: (item: Record<string, unknown>) => void;
+    onNext?: () => void;
     disabled?: boolean;
 }
 
 const PersonCustomerForm = ({
     form,
+    customerLookupData,
+    customerPrefixOptions,
+    customerGroupOptions,
+    customerGradeOptions,
+    errors,
     onFieldChange,
     onBirthdayChange,
     onNameChange,
     onCustomerSelect,
+    onNext,
     disabled,
 }: PersonCustomerFormProps) => {
-    const [selectedGradeItem, setSelectedGradeItem] = useState<Record<string, unknown> | null>(null);
-
-    const handleGradeSelect = (item: Record<string, unknown>) => {
-        setSelectedGradeItem(item);
-        onFieldChange('customerGrade', String(item.grade_code ?? ''));
-    };
-
-    const isGradeRestricted = selectedGradeItem?.loan_restricted === true;
+    const prefixedOptions = customerPrefixOptions.some((option) => option.value === form.namePrefix)
+        ? customerPrefixOptions
+        : form.namePrefix
+            ? [{ value: form.namePrefix, label: form.namePrefix }, ...customerPrefixOptions]
+            : customerPrefixOptions;
+    const prefixSelectOptions = [{ value: '', label: 'เลือกคำนำหน้า' }, ...prefixedOptions];
+    const groupSelectOptions = [{ value: '', label: 'เลือกกลุ่มลูกค้า' }, ...customerGroupOptions];
+    const gradeSelectOptions = [{ value: '', label: 'เลือกเกรดลูกค้า' }, ...customerGradeOptions];
 
     return (
     <section className={`rounded-2xl border border-gray-200 shadow-sm overflow-hidden ${disabled ? 'pointer-events-none opacity-80' : ''}`}>
@@ -47,38 +53,46 @@ const PersonCustomerForm = ({
                 value={form.customerCode}
                 valueKey="customer_code"
                 labelKey="full_name"
-                onChange={(value) => onFieldChange('customerCode', value)}
+                onChange={(value) => {
+                    const code = String(value ?? '');
+                    const digits = code.replace(/\D/g, '');
+                    onFieldChange('customerCode', code);
+                    onFieldChange('cardNumber', digits === '' ? null : Number(digits));
+                }}
                 onSelect={onCustomerSelect}
                 columns={[
                     { key: 'customer_code', label: 'รหัสลูกค้า', width: '150px' },
                     { key: 'full_name', label: 'ชื่อ-สกุล' },
                 ]}
-                data={CUSTOMER_LOOKUP_DATA}
+                data={customerLookupData}
                 title="ค้นหารหัสลูกค้า"
+                error={errors?.customerCode}
             />
 
             {/* เลขที่บัตร */}
             <FormInput
                 label="เลขที่บัตร"
-                value={form.cardNumber}
-                onChange={(value) => onFieldChange('cardNumber', String(value))}
+                value={form.cardNumber ?? ''}
+                onChange={(value) => {
+                    const text = String(value);
+                    const digits = text.replace(/\D/g, '');
+                    onFieldChange('cardNumber', digits === '' ? null : Number(digits));
+                    onFieldChange('customerCode', digits);
+                }}
                 placeholder="ระบุเลขที่บัตร"
+                allowDigitsOnly
+                maxLength={13}
+                error={errors?.cardNumber}
             />
 
             {/* คำนำหน้า */}
             <FormInput
                 label="คำนำหน้า"
-                type="select"
                 value={form.namePrefix}
                 onChange={(value) => onFieldChange('namePrefix', String(value))}
-                options={[
-                    { value: '', label: '-- เลือก --' },
-                    { value: 'นาย', label: 'นาย' },
-                    { value: 'นาง', label: 'นาง' },
-                    { value: 'นางสาว', label: 'นางสาว' },
-                    { value: 'ดร.', label: 'ดร.' },
-                    { value: 'อื่นๆ', label: 'อื่นๆ' },
-                ]}
+                type="select"
+                options={prefixSelectOptions}
+                error={errors?.namePrefix}
             />
 
             {/* ชื่อ */}
@@ -87,6 +101,7 @@ const PersonCustomerForm = ({
                 value={form.firstName}
                 onChange={(value) => onNameChange('firstName', String(value))}
                 placeholder="ระบุชื่อ"
+                error={errors?.firstName}
             />
 
             {/* นามสกุล */}
@@ -95,52 +110,28 @@ const PersonCustomerForm = ({
                 value={form.lastName}
                 onChange={(value) => onNameChange('lastName', String(value))}
                 placeholder="ระบุนามสกุล"
+                error={errors?.lastName}
             />
 
             {/* กลุ่มลูกค้า */}
-            <CustomerProfileLookupField
+            <FormInput
                 label="กลุ่มลูกค้า"
-                placeholder="เลือกกลุ่มลูกค้า"
                 value={form.customerGroup}
-                valueKey="group_code"
-                labelKey="group_name"
-                onChange={(value) => onFieldChange('customerGroup', value)}
-                onSelect={(item) => onFieldChange('customerGroup', String(item.group_code ?? ''))}
-                columns={[
-                    { key: 'group_code', label: 'รหัสกลุ่ม', width: '150px' },
-                    { key: 'group_name', label: 'ชื่อกลุ่มลูกค้า' },
-                ]}
-                data={CUSTOMER_GROUP_LOOKUP_DATA}
-                title="ค้นหากลุ่มลูกค้า"
+                onChange={(value) => onFieldChange('customerGroup', String(value))}
+                type="select"
+                options={groupSelectOptions}
+                error={errors?.customerGroup}
             />
 
             {/* เกรดลูกค้า */}
-            <div className="space-y-1.5">
-                <CustomerProfileLookupField
-                    label="เกรดลูกค้า"
-                    placeholder="เลือกเกรดลูกค้า"
-                    value={form.customerGrade}
-                    valueKey="grade_code"
-                    labelKey="grade_name"
-                    onChange={(value) => {
-                        onFieldChange('customerGrade', value);
-                        if (!value) setSelectedGradeItem(null);
-                    }}
-                    onSelect={handleGradeSelect}
-                    columns={[
-                        { key: 'grade_code', label: 'รหัสเกรด', width: '150px' },
-                        { key: 'grade_name', label: 'ชื่อเกรดลูกค้า' },
-                    ]}
-                    data={CUSTOMER_GRADE_LOOKUP_DATA}
-                    title="ค้นหาเกรดลูกค้า"
-                />
-                {isGradeRestricted && (
-                    <div className="flex items-center gap-2 text-red-600 text-sm bg-red-50 px-3 py-2 rounded-lg">
-                        <TbAlertTriangle className="w-4 h-4 flex-shrink-0" />
-                        <span>ไม่ควรปล่อยสินเชื่อ</span>
-                    </div>
-                )}
-            </div>
+            <FormInput
+                label="เกรดลูกค้า"
+                value={form.customerGrade}
+                onChange={(value) => onFieldChange('customerGrade', String(value))}
+                type="select"
+                options={gradeSelectOptions}
+                error={errors?.customerGrade}
+            />
 
             <FormInput
                 label="วันเดือนปีเกิด"
@@ -148,6 +139,8 @@ const PersonCustomerForm = ({
                 value={form.birthday}
                 onChange={(value) => onBirthdayChange(String(value))}
                 placeholder=""
+                dateYearMode="ce"
+                error={errors?.birthday}
             />
 
             <FormInput
@@ -156,6 +149,7 @@ const PersonCustomerForm = ({
                 onChange={() => {}}
                 readOnly
                 placeholder="คำนวณจากวันเกิด"
+                error={errors?.age}
             />
 
             <FormInput
@@ -164,6 +158,8 @@ const PersonCustomerForm = ({
                 value={form.cardIssuedDate}
                 onChange={(value) => onFieldChange('cardIssuedDate', String(value))}
                 placeholder=""
+                dateYearMode="ce"
+                error={errors?.cardIssuedDate}
             />
 
             <FormInput
@@ -172,6 +168,8 @@ const PersonCustomerForm = ({
                 value={form.cardExpiryDate}
                 onChange={(value) => onFieldChange('cardExpiryDate', String(value))}
                 placeholder=""
+                dateYearMode="ce"
+                error={errors?.cardExpiryDate}
             />
 
             {/* ที่อยู่ตามบัตร */}
@@ -183,7 +181,24 @@ const PersonCustomerForm = ({
                     value={form.idCardAddress}
                     onChange={(value) => onFieldChange('idCardAddress', String(value))}
                     placeholder="ระบุที่อยู่ตามบัตรประชาชน"
+                    error={errors?.idCardAddress}
                 />
+            </div>
+
+            {/* Next button */}
+            <div className="md:col-span-2 lg:col-span-3 flex justify-center pt-2">
+                {onNext && (
+                    <button
+                        type="button"
+                        onClick={onNext}
+                        disabled={disabled}
+                        className="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-medium text-white transition-all hover:bg-orange-600 disabled:cursor-not-allowed disabled:bg-orange-200 active:scale-95"
+                        title="ไปยังหน้าที่อยู่ลูกค้า"
+                    >
+                        <span>ถัดไป</span>
+                        <TbChevronRight size={18} />
+                    </button>
+                )}
             </div>
         </div>
     </section>

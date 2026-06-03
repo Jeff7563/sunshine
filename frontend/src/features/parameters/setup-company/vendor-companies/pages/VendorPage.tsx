@@ -1,11 +1,12 @@
 import { useState, useMemo, useEffect } from "react";
-import { TbX, TbBuildingStore } from "react-icons/tb";
+import { TbBuildingStore } from "react-icons/tb";
 import { FaStore } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import { filterItems } from "../../../shared/utils/filterUtils";
 import type { ColumnDefinition } from "@/components";
 import type { LookupColumn } from "@/components/forms/LookupModal";
+import { LookupInput } from "@/components";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import FormSection from "../../../shared/components/FormSection";
 import FormInput from "../../../shared/components/FormInput";
@@ -13,52 +14,55 @@ import { DashboardMainTable } from "@/components";
 import IsActive from "@/features/parameters/shared/components/IsActive";
 import SetupAddButton from "../../../shared/components/SetupAddButton";
 import ActionButtons from "../../../shared/components/ActionButtons";
+import SetupFormActions from "@/features/parameters/setup-product/shared/components/SetupFormActions";
 import { useVendorCompany } from "@/regionAPI";
-import { LookupInput  } from '@/components';
 import type {
   OgVendorCompanyRecord as VendorCompany,
   OgVendorCompanyUpsertPayload as VendorCompanyFormData,
 } from "@/regionAPI";
+
 import {
-  chartOfAccountsApi,
-  type ChartOfAccountLookupItem,
-} from "../services/chartOfAccountsApi";
-import {
-  customersApi,
-  type CustomerLookupItem,
-} from "../services/customersApi";
-import { validateForm, vendorCompanySchema, type VendorFormErrors } from "../../../../../utils/validation";
+  validateForm,
+  vendorCompanySchema,
+} from "../../../../../utils/validation";
 
 const VENDOR_TYPE_OPTIONS = [
-  ///เปลี่ยนเป็น นิติบุคคล หรือ บุคคลธรรมดา T_T
   { value: "company", label: "นิติบุคคล" },
   { value: "individual", label: "บุคคลธรรมดา" },
 ] as const;
 
-const ACCOUNT_COLUMNS: LookupColumn[] = [
+const PAYMENT_METHOD_OPTIONS = [
+  { value: "cash", label: "เงินสด" },
+  { value: "transfer", label: "เงินโอน" },
+  { value: "cheque", label: "เช็ค" },
+  { value: "credit", label: "เครดิต" },
+] as const;
+
+// Lookup columns
+const VENDOR_LOOKUP_COLUMNS: LookupColumn[] = [
+  { key: "vendor_id", label: "รหัสเจ้าหนี้", width: "20%" },
+  { key: "vendor_name", label: "ชื่อเจ้าหนี้", width: "40%" },
+  { key: "phone_no", label: "เบอร์โทรศัพท์", width: "25%" },
+  { key: "tax_id", label: "เลขประจำตัวผู้เสียภาษี", width: "15%" },
+];
+
+const ACCOUNT_LOOKUP_COLUMNS: LookupColumn[] = [
   { key: "account_code", label: "รหัสบัญชี", width: "30%" },
   { key: "account_name", label: "ชื่อบัญชี", width: "70%" },
 ];
 
-const CUSTOMER_COLUMNS: LookupColumn[] = [
+const CUSTOMER_LOOKUP_COLUMNS: LookupColumn[] = [
   { key: "customer_code", label: "รหัสลูกค้า", width: "30%" },
   { key: "customer_name", label: "ชื่อลูกค้า", width: "70%" },
 ];
-
-const PAYMENT_METHOD_OPTIONS = [
-  { value: 'cash', label: 'เงินสด' },
-  { value: 'transfer', label: 'เงินโอน' },
-  { value: 'cheque', label: 'เช็ค' },
-  { value: 'credit', label: 'เครดิต' },
-] as const;
 
 const defaultFormData: VendorCompanyFormData = {
   vendor_name: "",
   address: "",
   phone_no: "",
   email: "",
-  credit_term_days: '',
-  vendor_type: "company", //ค่าเริ่มต้นเป็นนิติบุคคล T-T
+  credit_term_days: "",
+  vendor_type: "goods",
   account_code: "",
   customer_ref_id: "",
   tax_id: "",
@@ -88,51 +92,6 @@ const VendorPage = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const [formErrors, setFormErrors] = useState<VendorFormErrors>({});
-
-  // Lookup state
-  const [accountLookupData, setAccountLookupData] = useState<
-    ChartOfAccountLookupItem[]
-  >([]);
-  const [customerLookupData, setCustomerLookupData] = useState<
-    CustomerLookupItem[]
-  >([]);
-
-  const loadLookupData = async () => {
-    try {
-      const [accounts, customers] = await Promise.all([
-        chartOfAccountsApi.getAll(),
-        customersApi.getAll(),
-      ]);
-      setAccountLookupData(accounts);
-      setCustomerLookupData(customers);
-    } catch (error) {
-      setAccountLookupData([]);
-      setCustomerLookupData([]);
-    }
-  };
-
-  const getAccountDisplay = (code: string): string => {
-    if (!code) return "";
-    const account = accountLookupData.find(
-      (item) => String(item.account_code) === code,
-    );
-    return account ? `${code} - ${String(account.account_name || "")}` : code;
-  };
-
-  const getCustomerDisplay = (code: string): string => {
-    if (!code) return "";
-    const customer = customerLookupData.find(
-      (item) => String(item.customer_code) === code,
-    );
-    return customer
-      ? `${code} - ${String(customer.customer_name || "")}`
-      : code;
-  };
-
-  useEffect(() => {
-    loadLookupData();
-  }, []);
 
   const filteredItems = useMemo(
     () =>
@@ -179,12 +138,12 @@ const VendorPage = () => {
       render: (item: VendorCompany) => (
         <span
           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-            item.vendor_type === "company"
+            item.vendor_type === "goods"
               ? "bg-orange-50 text-orange-700"
               : "bg-blue-50 text-blue-700"
           }`}
         >
-          {item.vendor_type === "company" ? "นิติบุคคล" : "บุคคลธรรมดา"}
+          {item.vendor_type === "goods" ? "นิติบุคคล" : "บุคคลธรรมดา"}
         </span>
       ),
     },
@@ -218,7 +177,6 @@ const VendorPage = () => {
   const handleSubmit = async () => {
     const errors = validateForm(vendorCompanySchema, formData);
     if (Object.keys(errors).length > 0) {
-      setFormErrors(errors);
       const firstError = Object.values(errors).find(
         (err) => typeof err === "string",
       );
@@ -252,7 +210,7 @@ const VendorPage = () => {
 
   const handleEdit = (item: VendorCompany) => {
     setEditingId(item.vendor_id);
-  
+
     setFormData({
       vendor_name: item.vendor_name || "",
       address: item.address || "",
@@ -293,24 +251,37 @@ const VendorPage = () => {
 
   const resetForm = () => {
     setFormData(defaultFormData);
-    setFormErrors({});
     setEditingId(null);
     setShowForm(false);
   };
 
+  // Lookup handlers
+  const handleVendorSelect = (vendor: VendorCompany) => {
+    setFormData({
+      ...formData,
+      vendor_name: vendor.vendor_name || "",
+      phone_no: vendor.phone_no || "",
+      tax_id: vendor.tax_id || "",
+      address: vendor.address || "",
+    });
+  };
 
+  const handleAccountSelect = (account: any) => {
+    setFormData({
+      ...formData,
+      account_code: String(account.account_code || ""),
+    });
+  };
+
+  const handleCustomerSelect = (customer: any) => {
+    setFormData({
+      ...formData,
+      customer_ref_id: String(customer.customer_code || ""),
+    });
+  };
 
   const headerActions = (
     <>
-      {!showForm && editingId === null && (
-        <button
-          onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-        >
-          <TbPlus className="w-4 h-4" />
-          เพิ่มผู้ขาย
-        </button>
-      )}
       <div className="w-80">
         <SearchFilter
           value={searchTerm}
@@ -342,180 +313,217 @@ const VendorPage = () => {
         <FormSection
           id="form-section"
           title={editingId ? "แก้ไขข้อมูลเจ้าหนี้" : "เพิ่มข้อมูลเจ้าหนี้ใหม่"}
-          className="transition-all"
         >
-          {Object.keys(formErrors).length > 0 && (
-            <div className="mb-4 rounded-lg border border-red-200 bg-red-50 p-3 text-sm text-red-700">
-              {Object.values(formErrors)[0]}
-            </div>
-          )}
+          <div className="mb-6 pb-4 border-b border-gray-200">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+              ข้อมูลพื้นฐาน
+            </h3>
 
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {/* Row 1 */}
-            <FormInput
-              label="ชื่อเจ้าหนี้ / บริษัท"
-              placeholder="ระบุชื่อบริษัท / เจ้าหนี้"
-              value={formData.vendor_name}
-              onChange={(value) => setFormData({ ...formData, vendor_name: String(value) })}
-              required
-            />
-            <FormInput
-              label="เบอร์โทรศัพท์"
-              placeholder="ระบุเบอร์โทรศัพท์"
-              type="tel"
-              value={formData.phone_no}
-              onChange={(value) => setFormData({ ...formData, phone_no: String(value) })}
-              required
-              allowDigitsOnly
-              maxLength={10}
-            />
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
+              <div>
+                <LookupInput
+                  label="ชื่อเจ้าหนี้ / บริษัท"
+                  placeholder="ระบุชื่อบริษัท / เจ้าหนี้"
+                  value={formData.vendor_name || ""}
+                  displayValue={formData.vendor_name || ""}
+                  onChange={(value) =>
+                    setFormData({ ...formData, vendor_name: String(value) })
+                  }
+                  onSelect={handleVendorSelect}
+                  lookupColumns={VENDOR_LOOKUP_COLUMNS}
+                  lookupData={items || []}
+                  lookupTitle="ค้นหาเจ้าหนี้"
+                  selectOnRowClick={true}
+                />
+              </div>
 
-            {/* Address full width */}
-            <div className="md:col-span-2 lg:col-span-3">
-              <FormInput
-                label="ที่อยู่"
-                placeholder="ระบุที่อยู่"
-                type="textarea"
-                rows={3}
-                value={formData.address}
-                onChange={(value) =>
-                  setFormData({ ...formData, address: String(value) })
-                }
-              />
-            </div>
+              <div>
+                <FormInput
+                  label="เบอร์โทรศัพท์"
+                  placeholder="ระบุเบอร์โทรศัพท์"
+                  type="tel"
+                  value={formData.phone_no}
+                  onChange={(value) =>
+                    setFormData({ ...formData, phone_no: String(value) })
+                  }
+                  required
+                  allowDigitsOnly
+                  maxLength={10}
+                />
+              </div>
 
-            {/* Row 3 */}
-            <FormInput
-              label="E-mail"
-              placeholder="example@vendor.com"
-              type="email"
-              value={formData.email}
-              onChange={(value) =>
-                setFormData({ ...formData, email: String(value) })
-              }
-              allowNoThai
-            />
-            <FormInput
-              label="เครดิต (วัน)"
-              placeholder="กรอกเครดิต"
-              type="number"
-              value={formData.credit_term_days}
-              onChange={(value) =>
-                setFormData({ ...formData, credit_term_days: Number(value) })
-              }
-            />
-            <LookupInput
-              label="รหัสบัญชี"
-              placeholder="คลิกเพื่อค้นหาบัญชี..."
-              value={formData.account_code}
-              displayValue={getAccountDisplay(formData.account_code)}
-              onChange={(value) =>
-                setFormData({ ...formData, account_code: value })
-              }
-              onSelect={(item: ChartOfAccountLookupItem) =>
-                setFormData({
-                  ...formData,
-                  account_code: String(item.account_code),
-                })
-              }
-              lookupColumns={ACCOUNT_COLUMNS}
-              lookupData={accountLookupData}
-              lookupTitle="ค้นหารหัสบัญชี"
-            />
-            <LookupInput
-              label="รหัสด้านลูกหนี้"
-              placeholder="คลิกเพื่อค้นหาลูกค้า..."
-              value={formData.customer_ref_id}
-              displayValue={getCustomerDisplay(formData.customer_ref_id)}
-              onChange={(value) =>
-                setFormData({ ...formData, customer_ref_id: String(value) })
-              }
-              onSelect={(item: CustomerLookupItem) =>
-                setFormData({
-                  ...formData,
-                  customer_ref_id: String(item.customer_code),
-                })
-              }
-              lookupColumns={CUSTOMER_COLUMNS}
-              lookupData={customerLookupData}
-              lookupTitle="ค้นหารหัสลูกหนี้"
-            />
-            <FormInput
-              label="เลขประจำตัวผู้เสียภาษี"
-              placeholder="ระบุเลขผู้เสียภาษี 13 หลัก"
-              value={formData.tax_id}
-              onChange={(value) =>
-                setFormData({ ...formData, tax_id: String(value) })
-              }
-              allowDigitsOnly
-              maxLength={13}
-            />
-            <div className="md:col-span-2 lg:col-span-3">
-              <span className="block text-sm font-medium text-gray-700">
-                ประเภทนิติบุคคล
-              </span>
-              <select
-                value={formData.vendor_type}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    vendor_type: e.target.value as any,
-                  })
-                }
-                className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
-              >
-                {VENDOR_TYPE_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-            <div className="md:col-span-2 lg:col-span-3">
-              <span className="block text-sm font-medium text-gray-700">
-                วิธีการชำระเงินหลัก
-              </span>
-              <select
-                value={formData.default_payment_method}
-                onChange={(e) =>
-                  setFormData({
-                    ...formData,
-                    default_payment_method: e.target.value as any,
-                  })
-                }
-                className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
-              >
-                {PAYMENT_METHOD_OPTIONS.map((opt) => (
-                  <option key={opt.value} value={opt.value}>
-                    {opt.label}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <div>
-              <IsActive
-                value={formData.is_active}
-                onChange={(v) => setFormData({ ...formData, is_active: v })}
-              />
+              <div>
+                <span className="block text-xs font-semibold text-gray-700 mb-1.5">
+                  ประเภทนิติบุคคล
+                </span>
+                <select
+                  value={formData.vendor_type}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      vendor_type: e.target.value as any,
+                    })
+                  }
+                  className="w-full h-11 px-3 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none transition-all text-sm bg-white shadow-sm"
+                >
+                  {VENDOR_TYPE_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-            <button
-              onClick={handleSubmit}
-              className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-orange-200/50"
-            >
-              {editingId ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
-            </button>
-            <button
-              onClick={resetForm}
-              className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all active:scale-95"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
+          {/* ข้อมูลที่อยู่และการติดต่อ */}
+          <div className="mb-6 pb-4 border-b border-gray-200">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+              ข้อมูลที่อยู่และการติดต่อ
+            </h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-end">
+              <div className="md:col-span-2 lg:col-span-2">
+                <FormInput
+                  label="ที่อยู่"
+                  placeholder="ระบุที่อยู่"
+                  value={formData.address}
+                  onChange={(value) =>
+                    setFormData({ ...formData, address: String(value) })
+                  }
+                />
+              </div>
+
+              <div className="md:col-span-1 lg:col-span-1">
+                <FormInput
+                  label="E-mail"
+                  placeholder="example@vendor.com"
+                  type="email"
+                  value={formData.email}
+                  onChange={(value) =>
+                    setFormData({ ...formData, email: String(value) })
+                  }
+                  allowNoThai
+                />
+              </div>
+
+              <div className="md:col-span-1 lg:col-span-1">
+                <FormInput
+                  label="เครดิต (วัน)"
+                  placeholder="กรอกเครดิต"
+                  type="number"
+                  value={formData.credit_term_days}
+                  onChange={(value) =>
+                    setFormData({
+                      ...formData,
+                      credit_term_days: Number(value),
+                    })
+                  }
+                />
+              </div>
+            </div>
           </div>
+
+          <div className="mb-6">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+              ข้อมูลบัญชีและภาษี
+            </h3>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-end">
+              <div>
+                <LookupInput
+                  label="รหัสบัญชี"
+                  placeholder="ระบุรหัสบัญชี"
+                  value={formData.account_code || ""}
+                  displayValue={formData.account_code || ""}
+                  onChange={(value) =>
+                    setFormData({
+                      ...formData,
+                      account_code: String(value),
+                    })
+                  }
+                  onSelect={handleAccountSelect}
+                  lookupColumns={ACCOUNT_LOOKUP_COLUMNS}
+                  lookupData={[]}
+                  lookupTitle="ค้นหารหัสบัญชี"
+                  lazy={true}
+                  selectOnRowClick={true}
+                />
+              </div>
+
+              <div>
+                <LookupInput
+                  label="รหัสด้านลูกหนี้"
+                  placeholder="ระบุรหัสลูกหนี้"
+                  value={formData.customer_ref_id || ""}
+                  displayValue={formData.customer_ref_id || ""}
+                  onChange={(value) =>
+                    setFormData({
+                      ...formData,
+                      customer_ref_id: String(value),
+                    })
+                  }
+                  onSelect={handleCustomerSelect}
+                  lookupColumns={CUSTOMER_LOOKUP_COLUMNS}
+                  lookupData={[]}
+                  lookupTitle="ค้นหารหัสลูกหนี้"
+                  lazy={true}
+                  selectOnRowClick={true}
+                />
+              </div>
+
+              <div>
+                <FormInput
+                  label="เลขประจำตัวผู้เสียภาษี"
+                  placeholder="ระบุเลขผู้เสียภาษี 13 หลัก"
+                  value={formData.tax_id}
+                  onChange={(value) =>
+                    setFormData({ ...formData, tax_id: String(value) })
+                  }
+                  allowDigitsOnly
+                  maxLength={13}
+                />
+              </div>
+
+              <div>
+                <span className="block text-xs font-semibold text-gray-700 mb-1.5">
+                  วิธีการชำระเงินหลัก
+                </span>
+                <select
+                  value={formData.default_payment_method}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      default_payment_method: e.target.value as any,
+                    })
+                  }
+                  className="w-full h-11 px-3 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none transition-all text-sm bg-white shadow-sm"
+                >
+                  {PAYMENT_METHOD_OPTIONS.map((opt) => (
+                    <option key={opt.value} value={opt.value}>
+                      {opt.label}
+                    </option>
+                  ))}
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div className="mt-6">
+            <IsActive
+              value={formData.is_active}
+              onChange={(v) => setFormData({ ...formData, is_active: v })}
+            />
+          </div>
+
+          <SetupFormActions
+            editingId={editingId}
+            onCancel={resetForm}
+            onSubmit={handleSubmit}
+          />
         </FormSection>
       )}
 
@@ -539,6 +547,7 @@ const VendorPage = () => {
           pageSizeOptions: PAGE_SIZE_OPTIONS,
         }}
       />
+
     </div>
   );
 };

@@ -71,13 +71,13 @@ const Page = () => {
     };
 
     try {
-      const res = await api.get('/stock/branches');
+      const res = await api.get('/api/stock/branches');
       const lookup = parseLookup(unwrapData<any[]>(res, []));
       setBranchNameById(lookup);
       return lookup;
     } catch {
       try {
-        const res = await api.get('/parameters/branches');
+        const res = await api.get('/api/parameters/branches');
         const lookup = parseLookup(unwrapData<any[]>(res, []));
         setBranchNameById(lookup);
         return lookup;

@@ -81,18 +81,20 @@ const Navbar = ({ account, handleLogout }: NavbarProps) => {
     };
 
     return (
-        <nav className="sticky top-0 z-50 border-b border-zinc-200/80 bg-white/75 backdrop-blur-xl supports-[backdrop-filter]:bg-white/60">
+        <nav className="sticky top-0 z-[200] border-b border-zinc-200/80 bg-white/75 backdrop-blur-xl supports-[backdrop-filter]:bg-white/60">
             
 
             <div className="w-full px-3 md:px-4 py-2.5">
                 <div className="flex items-center justify-between gap-2">
                     <div className="min-w-0 flex flex-1 items-center gap-3 overflow-visible">
-                        <Link to="/" className="shrink-0 px-1 py-1 transition-opacity hover:opacity-80">
-                            <div className="flex items-center gap-2.5 leading-none">
-                                <div className="h-7 w-7 rounded-full bg-zinc-900 text-white font-black text-[11px] flex items-center justify-center">S</div>
+                        <Link to="/" className="shrink-0 px-2 py-1 transition-opacity hover:opacity-80">
+                            <div className="flex items-center gap-3 leading-none">
+                                <div className="h-10 w-10 rounded-xl bg-orange-500 text-white font-black text-lg flex items-center justify-center shadow-sm shadow-orange-500/20">S</div>
                                 <div className="hidden sm:block">
-                                    <p className="text-[10px] tracking-[0.16em] font-black uppercase text-zinc-800">Sunshine</p>
-                                    <p className="text-[9px] text-zinc-500 uppercase mt-0.5">{activeTitle}</p>
+                                    <p className="text-[16px] tracking-wide font-black uppercase text-zinc-900">
+                                        SUN<span className="text-orange-500">SHINE</span>
+                                    </p>
+                                    <p className="text-[10px] text-zinc-500 font-semibold uppercase mt-0.5 tracking-wider">{activeTitle}</p>
                                 </div>
                             </div>
                         </Link>
@@ -106,9 +108,9 @@ const Navbar = ({ account, handleLogout }: NavbarProps) => {
                                     const hasDropdown = navChildren.length > 0;
                                     const isDropdownOpen = activeDropdown === moduleId;
 
-                                    const tabClassName = `inline-flex items-center gap-1.5 px-2.5 py-1.5 text-[11px] font-semibold whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/30 ${
+                                    const tabClassName = `inline-flex items-center gap-1.5 px-3 py-2 text-[13px] font-bold whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/30 ${
                                         isActive
-                                            ? 'text-zinc-900 border-b-2 border-zinc-900'
+                                            ? 'text-zinc-900 border-b-2 border-orange-500'
                                             : 'text-zinc-600 hover:text-zinc-900 border-b-2 border-transparent'
                                     }`;
 
@@ -158,10 +160,10 @@ const Navbar = ({ account, handleLogout }: NavbarProps) => {
                                                                 key={child.id ?? child.code ?? child.name}
                                                                 to={child.path}
                                                                 onClick={() => setActiveDropdown(null)}
-                                                                className={`mt-1 flex items-center justify-between gap-2 px-2.5 py-2 text-[11px] transition-colors ${
+                                                                className={`mt-1 flex items-center justify-between gap-2 px-3 py-2.5 text-[12px] font-semibold transition-colors ${
                                                                     location.pathname === child.path
-                                                                        ? 'bg-zinc-100 text-zinc-900 font-semibold'
-                                                                        : 'text-zinc-700 hover:bg-zinc-100 hover:text-zinc-900'
+                                                                        ? 'bg-orange-50 text-orange-600'
+                                                                        : 'text-zinc-700 hover:bg-zinc-50 hover:text-orange-500'
                                                                 }`}
                                                             >
                                                                 <span>{child.name}</span>

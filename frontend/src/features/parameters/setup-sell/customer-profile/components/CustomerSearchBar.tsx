@@ -1,21 +1,23 @@
 import { TbSearch, TbRefresh } from "react-icons/tb";
 import type { CompanySearchFields, PersonSearchFields } from '../types';
 import { INPUT_CLS } from '../constants';
-import {
-    CUSTOMER_GRADE_LOOKUP_DATA,
-    CUSTOMER_GROUP_LOOKUP_DATA,
-} from '../mocks/lookupData';
 
 // ─── Person Search ───────────────────────────────────────────────────────────
 
 interface PersonSearchBarProps {
     search: PersonSearchFields;
+    customerGroupOptions: Array<{ value: string; label: string }>;
+    customerGradeOptions: Array<{ value: string; label: string }>;
     onSearchChange: <K extends keyof PersonSearchFields>(field: K, value: PersonSearchFields[K]) => void;
     onSearch: () => void;
     onReset: () => void;
 }
 
-export const PersonSearchBar = ({ search, onSearchChange, onSearch, onReset }: PersonSearchBarProps) => (
+export const PersonSearchBar = ({ search, customerGroupOptions, customerGradeOptions, onSearchChange, onSearch, onReset }: PersonSearchBarProps) => {
+    const groupOptions = [{ value: '', label: 'ทั้งหมด' }, ...customerGroupOptions];
+    const gradeOptions = [{ value: '', label: 'ทั้งหมด' }, ...customerGradeOptions];
+
+    return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
         <p className="text-xs font-bold uppercase tracking-widest text-orange-600">ตัวเลือกการค้นหา — บุคคล</p>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -56,11 +58,8 @@ export const PersonSearchBar = ({ search, onSearchChange, onSearch, onReset }: P
                     onChange={(e) => onSearchChange('customerGroup', e.target.value)}
                     className={INPUT_CLS}
                 >
-                    <option value="">-- ทั้งหมด --</option>
-                    {CUSTOMER_GROUP_LOOKUP_DATA.map((g) => (
-                        <option key={String(g.group_code)} value={String(g.group_code)}>
-                            {String(g.group_name)}
-                        </option>
+                    {groupOptions.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
                     ))}
                 </select>
             </div>
@@ -71,11 +70,8 @@ export const PersonSearchBar = ({ search, onSearchChange, onSearch, onReset }: P
                     onChange={(e) => onSearchChange('customerGrade', e.target.value)}
                     className={INPUT_CLS}
                 >
-                    <option value="">-- ทั้งหมด --</option>
-                    {CUSTOMER_GRADE_LOOKUP_DATA.map((g) => (
-                        <option key={String(g.grade_code)} value={String(g.grade_code)}>
-                            {String(g.grade_name)}
-                        </option>
+                    {gradeOptions.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
                     ))}
                 </select>
             </div>
@@ -95,18 +91,25 @@ export const PersonSearchBar = ({ search, onSearchChange, onSearch, onReset }: P
             </button>
         </div>
     </div>
-);
+    );
+};
 
 // ─── Company Search ───────────────────────────────────────────────────────────
 
 interface CompanySearchBarProps {
     search: CompanySearchFields;
+    customerGroupOptions: Array<{ value: string; label: string }>;
+    customerGradeOptions: Array<{ value: string; label: string }>;
     onSearchChange: <K extends keyof CompanySearchFields>(field: K, value: CompanySearchFields[K]) => void;
     onSearch: () => void;
     onReset: () => void;
 }
 
-export const CompanySearchBar = ({ search, onSearchChange, onSearch, onReset }: CompanySearchBarProps) => (
+export const CompanySearchBar = ({ search, customerGroupOptions, customerGradeOptions, onSearchChange, onSearch, onReset }: CompanySearchBarProps) => {
+    const groupOptions = [{ value: '', label: 'ทั้งหมด' }, ...customerGroupOptions];
+    const gradeOptions = [{ value: '', label: 'ทั้งหมด' }, ...customerGradeOptions];
+
+    return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
         <p className="text-xs font-bold uppercase tracking-widest text-orange-600">ตัวเลือกการค้นหา — นิติบุคคล</p>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
@@ -147,11 +150,8 @@ export const CompanySearchBar = ({ search, onSearchChange, onSearch, onReset }: 
                     onChange={(e) => onSearchChange('customerGroup', e.target.value)}
                     className={INPUT_CLS}
                 >
-                    <option value="">-- ทั้งหมด --</option>
-                    {CUSTOMER_GROUP_LOOKUP_DATA.map((g) => (
-                        <option key={String(g.group_code)} value={String(g.group_code)}>
-                            {String(g.group_name)}
-                        </option>
+                    {groupOptions.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
                     ))}
                 </select>
             </div>
@@ -162,11 +162,8 @@ export const CompanySearchBar = ({ search, onSearchChange, onSearch, onReset }: 
                     onChange={(e) => onSearchChange('customerGrade', e.target.value)}
                     className={INPUT_CLS}
                 >
-                    <option value="">-- ทั้งหมด --</option>
-                    {CUSTOMER_GRADE_LOOKUP_DATA.map((g) => (
-                        <option key={String(g.grade_code)} value={String(g.grade_code)}>
-                            {String(g.grade_name)}
-                        </option>
+                    {gradeOptions.map((option) => (
+                        <option key={option.value} value={option.value}>{option.label}</option>
                     ))}
                 </select>
             </div>
@@ -186,4 +183,5 @@ export const CompanySearchBar = ({ search, onSearchChange, onSearch, onReset }: 
             </button>
         </div>
     </div>
-);
+    );
+};

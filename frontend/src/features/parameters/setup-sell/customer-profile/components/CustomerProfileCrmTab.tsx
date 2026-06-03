@@ -1,17 +1,6 @@
 import { TbCar, TbDeviceFloppy, TbHeartHandshake, TbLoader2, TbUserScan } from "react-icons/tb";
-import { useCallback } from 'react';
 import type { CustomerProfileForm } from '../types';
-import {
-    MARITAL_STATUS_LOOKUP_DATA,
-    RESIDENCE_LOOKUP_DATA,
-    SPOUSE_LOOKUP_DATA,
-    VEHICLE_BRAND_LOOKUP_DATA,
-    VEHICLE_COLOR_LOOKUP_DATA,
-    VEHICLE_MODEL_LOOKUP_DATA,
-    VEHICLE_VARIANT_LOOKUP_DATA,
-} from '../mocks/lookupData';
 import CustomerProfileFormInput from './CustomerProfileFormInput';
-import CustomerProfileLookupField from './CustomerProfileLookupField';
 import SectionHeader from './SectionHeader';
 import FormInput from '../../../shared/components/FormInput';
 
@@ -21,13 +10,6 @@ interface CustomerProfileCrmTabProps {
     onSave: () => boolean | void | Promise<boolean | void>;
     saving?: boolean;
 }
-
-const genderOptions = [
-    { value: '', label: 'เลือกเพศ' },
-    { value: 'male', label: 'ชาย' },
-    { value: 'female', label: 'หญิง' },
-    { value: 'other', label: 'อื่น ๆ' },
-];
 
 const educationOptions = [
     { value: '', label: 'เลือกระดับการศึกษา' },
@@ -57,22 +39,12 @@ const SelectField = ({ label, value, options, onChange }: SelectFieldProps) => (
 );
 
 const CustomerProfileCrmTab = ({ form, onFieldChange, onSave, saving = false }: CustomerProfileCrmTabProps) => {
-    const handleSpouseSelect = useCallback((item: Record<string, unknown>) => {
-        onFieldChange('spouseFirstName', String(item.first_name ?? ''));
-        onFieldChange('spouseLastName', String(item.last_name ?? ''));
-    }, [onFieldChange]);
 
     return (
         <div className="space-y-6">
             <section className="rounded-2xl border border-gray-200 shadow-sm overflow-hidden bg-white">
                 <SectionHeader title="ข้อมูลส่วนตัว" sub="กรอกรายละเอียดส่วนตัวของลูกค้า" icon={TbUserScan} />
                 <div className="grid grid-cols-1 gap-4 bg-white p-6 md:grid-cols-2 xl:grid-cols-3">
-                    <SelectField
-                        label="เพศ"
-                        value={form.gender}
-                        options={genderOptions}
-                        onChange={(value) => onFieldChange('gender', value)}
-                    />
                     <SelectField
                         label="ระดับการศึกษา"
                         value={form.educationLevel}
@@ -87,20 +59,11 @@ const CustomerProfileCrmTab = ({ form, onFieldChange, onSave, saving = false }: 
                         placeholder="example@company.com"
                     />
                     
-                    <CustomerProfileLookupField
+                    <CustomerProfileFormInput
                         label="ลักษณะที่อยู่อาศัย"
-                        placeholder="เลือกลักษณะที่อยู่อาศัย"
                         value={form.residenceType}
-                        valueKey="residence_code"
-                        labelKey="residence_name"
-                        columns={[
-                            { key: 'residence_code', label: 'รหัส', width: '150px' },
-                            { key: 'residence_name', label: 'ลักษณะที่อยู่อาศัย' },
-                        ]}
-                        data={RESIDENCE_LOOKUP_DATA}
-                        title="ค้นหาลักษณะที่อยู่อาศัย"
-                        onChange={(value) => onFieldChange('residenceType', value)}
-                        onSelect={(item) => onFieldChange('residenceType', String(item.residence_code ?? ''))}
+                        onChange={(value) => onFieldChange('residenceType', String(value))}
+                        placeholder="ระบุลักษณะที่อยู่อาศัย"
                     />
                     <CustomerProfileFormInput
                         label="ชื่อสถานที่ทำงาน"
@@ -114,20 +77,11 @@ const CustomerProfileCrmTab = ({ form, onFieldChange, onSave, saving = false }: 
                         onChange={(value) => onFieldChange('jobTitle', String(value))}
                         placeholder="ระบุตำแหน่ง"
                     />
-                    <CustomerProfileLookupField
+                    <CustomerProfileFormInput
                         label="สถานะภาพสมรส"
-                        placeholder="เลือกสถานะภาพสมรส"
                         value={form.maritalStatus}
-                        valueKey="status_code"
-                        labelKey="status_name"
-                        columns={[
-                            { key: 'status_code', label: 'รหัส', width: '150px' },
-                            { key: 'status_name', label: 'สถานะภาพสมรส' },
-                        ]}
-                        data={MARITAL_STATUS_LOOKUP_DATA}
-                        title="ค้นหาสถานะภาพสมรส"
-                        onChange={(value) => onFieldChange('maritalStatus', value)}
-                        onSelect={(item) => onFieldChange('maritalStatus', String(item.status_code ?? ''))}
+                        onChange={(value) => onFieldChange('maritalStatus', String(value))}
+                        placeholder="ระบุสถานะภาพสมรส"
                     />
                     <CustomerProfileFormInput
                         label="จำนวนบุตร"
@@ -157,21 +111,11 @@ const CustomerProfileCrmTab = ({ form, onFieldChange, onSave, saving = false }: 
             <section className="rounded-2xl border border-gray-200 shadow-sm overflow-hidden bg-white">
                 <SectionHeader title="รายละเอียดคู่สมรส" sub="กรอกรายละเอียดของคู่สมรส" icon={TbHeartHandshake} />
                 <div className="grid grid-cols-1 gap-4 bg-white p-6 md:grid-cols-2 xl:grid-cols-3">
-                    <CustomerProfileLookupField
+                    <CustomerProfileFormInput
                         label="ชื่อคู่สมรส"
-                        placeholder="เลือกชื่อคู่สมรส"
                         value={form.spouseFirstName}
-                        displayValue={form.spouseFirstName ? `${form.spouseFirstName} ${form.spouseLastName}`.trim() : ''}
-                        valueKey="spouse_code"
-                        labelKey="full_name"
-                        columns={[
-                            { key: 'spouse_code', label: 'รหัส', width: '130px' },
-                            { key: 'full_name', label: 'ชื่อ-นามสกุล' },
-                        ]}
-                        data={SPOUSE_LOOKUP_DATA}
-                        title="ค้นหาคู่สมรส"
-                        onChange={(value) => onFieldChange('spouseFirstName', value)}
-                        onSelect={handleSpouseSelect}
+                        onChange={(value) => onFieldChange('spouseFirstName', String(value))}
+                        placeholder="ระบุชื่อคู่สมรส"
                     />
                     <div className="">
                         <CustomerProfileFormInput
@@ -186,6 +130,8 @@ const CustomerProfileCrmTab = ({ form, onFieldChange, onSave, saving = false }: 
                         value={form.spouseIdCard}
                         onChange={(value) => onFieldChange('spouseIdCard', String(value))}
                         placeholder="ระบุเลขบัตรประชาชน"
+                        allowDigitsOnly
+                        maxLength={13}
                     />
                 </div>
             </section>
@@ -193,95 +139,41 @@ const CustomerProfileCrmTab = ({ form, onFieldChange, onSave, saving = false }: 
             <section className="rounded-2xl border border-gray-200 shadow-sm overflow-hidden bg-white">
                 <SectionHeader title="ข้อมูลรถที่คาดว่าจะซื้อ" sub="กรอกรายละเอียดรถที่คาดว่าจะซื้อ" icon={TbCar} />
                 <div className="grid grid-cols-1 gap-4 bg-white p-6 md:grid-cols-2 xl:grid-cols-3">
-                    <CustomerProfileLookupField
+                    <CustomerProfileFormInput
                         label="ยี่ห้อรถ"
-                        placeholder="เลือกยี่ห้อรถ"
                         value={form.intendedBrand}
-                        valueKey="brand_code"
-                        labelKey="brand_name"
-                        columns={[
-                            { key: 'brand_code', label: 'รหัส', width: '140px' },
-                            { key: 'brand_name', label: 'ยี่ห้อรถ' },
-                        ]}
-                        data={VEHICLE_BRAND_LOOKUP_DATA}
-                        title="ค้นหายี่ห้อรถ"
-                        onChange={(value) => onFieldChange('intendedBrand', value)}
-                        onSelect={(item) => onFieldChange('intendedBrand', String(item.brand_code ?? ''))}
+                        onChange={(value) => onFieldChange('intendedBrand', String(value))}
+                        placeholder="ระบุยี่ห้อรถ"
                     />
-                    <CustomerProfileLookupField
+                    <CustomerProfileFormInput
                         label="รุ่นรถ"
-                        placeholder="เลือกรุ่นรถ"
                         value={form.intendedModel}
-                        valueKey="model_code"
-                        labelKey="model_name"
-                        columns={[
-                            { key: 'model_code', label: 'รหัส', width: '140px' },
-                            { key: 'model_name', label: 'รุ่นรถ' },
-                        ]}
-                        data={VEHICLE_MODEL_LOOKUP_DATA}
-                        title="ค้นหารุ่นรถ"
-                        onChange={(value) => onFieldChange('intendedModel', value)}
-                        onSelect={(item) => onFieldChange('intendedModel', String(item.model_code ?? ''))}
+                        onChange={(value) => onFieldChange('intendedModel', String(value))}
+                        placeholder="ระบุรุ่นรถ"
                     />
-                    <CustomerProfileLookupField
+                    <CustomerProfileFormInput
                         label="แบบรถ"
-                        placeholder="เลือกแบบรถ"
                         value={form.intendedVariant}
-                        valueKey="variant_code"
-                        labelKey="variant_name"
-                        columns={[
-                            { key: 'variant_code', label: 'รหัส', width: '140px' },
-                            { key: 'variant_name', label: 'แบบรถ' },
-                        ]}
-                        data={VEHICLE_VARIANT_LOOKUP_DATA}
-                        title="ค้นหาแบบรถ"
-                        onChange={(value) => onFieldChange('intendedVariant', value)}
-                        onSelect={(item) => onFieldChange('intendedVariant', String(item.variant_code ?? ''))}
+                        onChange={(value) => onFieldChange('intendedVariant', String(value))}
+                        placeholder="ระบุแบบรถ"
                     />
-                    <CustomerProfileLookupField
+                    <CustomerProfileFormInput
                         label="สีภายนอก"
-                        placeholder="เลือกสีภายนอก"
                         value={form.intendedExteriorColor}
-                        valueKey="color_code"
-                        labelKey="color_name"
-                        columns={[
-                            { key: 'color_code', label: 'รหัส', width: '140px' },
-                            { key: 'color_name', label: 'สีรถ' },
-                        ]}
-                        data={VEHICLE_COLOR_LOOKUP_DATA}
-                        title="ค้นหาสีภายนอก"
-                        onChange={(value) => onFieldChange('intendedExteriorColor', value)}
-                        onSelect={(item) => onFieldChange('intendedExteriorColor', String(item.color_code ?? ''))}
+                        onChange={(value) => onFieldChange('intendedExteriorColor', String(value))}
+                        placeholder="ระบุสีภายนอก"
                     />
-                    <CustomerProfileLookupField
+                    <CustomerProfileFormInput
                         label="สีภายใน"
-                        placeholder="เลือกสีภายใน"
                         value={form.intendedInteriorColor}
-                        valueKey="color_code"
-                        labelKey="color_name"
-                        columns={[
-                            { key: 'color_code', label: 'รหัส', width: '140px' },
-                            { key: 'color_name', label: 'สีรถ' },
-                        ]}
-                        data={VEHICLE_COLOR_LOOKUP_DATA}
-                        title="ค้นหาสีภายใน"
-                        onChange={(value) => onFieldChange('intendedInteriorColor', value)}
-                        onSelect={(item) => onFieldChange('intendedInteriorColor', String(item.color_code ?? ''))}
+                        onChange={(value) => onFieldChange('intendedInteriorColor', String(value))}
+                        placeholder="ระบุสีภายใน"
                     />
-                    <CustomerProfileLookupField
+                    <CustomerProfileFormInput
                         label="สีหลังคา"
-                        placeholder="เลือกสีหลังคา"
                         value={form.intendedRoofColor}
-                        valueKey="color_code"
-                        labelKey="color_name"
-                        columns={[
-                            { key: 'color_code', label: 'รหัส', width: '140px' },
-                            { key: 'color_name', label: 'สีรถ' },
-                        ]}
-                        data={VEHICLE_COLOR_LOOKUP_DATA}
-                        title="ค้นหาสีหลังคา"
-                        onChange={(value) => onFieldChange('intendedRoofColor', value)}
-                        onSelect={(item) => onFieldChange('intendedRoofColor', String(item.color_code ?? ''))}
+                        onChange={(value) => onFieldChange('intendedRoofColor', String(value))}
+                        placeholder="ระบุสีหลังคา"
                     />
                     <FormInput
                         label="วันที่จอง"

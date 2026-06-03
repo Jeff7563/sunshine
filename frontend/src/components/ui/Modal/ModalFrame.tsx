@@ -3,7 +3,9 @@
  * Reusable modal wrapper for all features in the application
  */
 import type { ReactNode } from 'react';
+import { useEffect } from 'react';
 import { FaTimes } from 'react-icons/fa';
+import { PageTitle, BodyText } from '@/components/data-display/Typography';
 
 export interface ModalFrameProps {
     title: string;
@@ -14,6 +16,14 @@ export interface ModalFrameProps {
 }
 
 const ModalFrame = ({ title, onClose, children, maxWidth = '6xl', subtitle }: ModalFrameProps) => {
+
+    // ── ล็อก scroll ของ body เมื่อ Modal เปิด และปลดล็อกเมื่อปิด ──────────
+    useEffect(() => {
+        document.body.style.overflow = 'hidden';
+        return () => {
+            document.body.style.overflow = '';
+        };
+    }, []);
     const maxWidthClass = {
         'sm': 'max-w-sm',
         'md': 'max-w-md',
@@ -25,11 +35,12 @@ const ModalFrame = ({ title, onClose, children, maxWidth = '6xl', subtitle }: Mo
         '5xl': 'max-w-5xl',
         '6xl': 'max-w-6xl',
         '7xl': 'max-w-7xl',
-        'full': 'max-w-full',
+        '8xl': 'max-w-[1680px]',
+        'full': 'max-w-[96vw]',
     }[maxWidth] || 'max-w-6xl';
 
     return (
-        <div className="fixed inset-0 z-[100] flex items-center justify-center p-3 sm:p-4">
+        <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4">
             <div className="absolute inset-0 z-0 bg-black/45 backdrop-blur-[2px]" onClick={onClose} />
             <section
                 className={`relative z-10 w-full ${maxWidthClass} bg-white rounded-2xl border border-orange-100 shadow-[0_20px_55px_rgba(15,23,42,0.16)] flex flex-col max-h-[90vh] animate-in fade-in zoom-in duration-200`}
@@ -37,8 +48,8 @@ const ModalFrame = ({ title, onClose, children, maxWidth = '6xl', subtitle }: Mo
             >
                 <header className="shrink-0 px-5 sm:px-6 py-4 border-b border-orange-100 flex items-start justify-between gap-3 bg-gradient-to-r from-orange-50 via-white to-slate-50 rounded-t-2xl">
                     <div>
-                        <h3 className="text-lg font-black text-slate-900 leading-tight">{title}</h3>
-                        {subtitle && <p className="text-sm text-slate-500 mt-1">{subtitle}</p>}
+                        <PageTitle as="h3" className="text-lg font-black text-slate-900 leading-tight">{title}</PageTitle>
+                        {subtitle && <BodyText className="text-sm text-slate-500 mt-1">{subtitle}</BodyText>}
                     </div>
                     <button
                         type="button"

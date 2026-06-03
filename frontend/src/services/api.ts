@@ -5,15 +5,23 @@ import { logger } from '../utils/logger';
 // ฟังก์ชันดึง URL ของ Backend จาก Environment Variables
 const getBackendURL = (): string => {
   const envURL = (import.meta as any).env.VITE_BACKEND_URL;
-  if (!envURL) {
-    throw new Error('Missing VITE_BACKEND_URL in frontend .env');
+
+  if (envURL) {
+    return String(envURL).replace(/\/$/, '');
   }
-  return String(envURL).replace(/\/$/, '');
+
+  // Fallback สำหรับ Local Development
+  if (typeof window !== 'undefined') {
+    return `${window.location.protocol}//${window.location.hostname}:3008`;
+  }
+
+  return 'http://localhost:3008';
 };
 
 // สร้าง Instance ของ Axios
 const api = axios.create({
   baseURL: getBackendURL(),
+  withCredentials: true,
   headers: {
     'Content-Type': 'application/json',
   },
@@ -39,17 +47,23 @@ api.interceptors.response.use(
     return response;
   },
   (error) => {
-    // ปิด Redirect ชั่วคราวเพื่อให้เทสหน้าจอได้แม้ไม่มี Token หรือ API ตอบ 401
+    // ปิด redirect ชั่วคราวเพื่อให้เทสหน้าจอได้แม้ไม่มี Token หรือ API ตอบ 401
     if (error.response && error.response.status === 401) {
       console.warn('401 Unauthorized detected, but redirect is disabled for testing.');
+      // TODO: เปิด redirect กลับมาเมื่อ backend พร้อม
       // clearStoredAuth();
       // if (!window.location.pathname.includes('/login')) {
       //   window.location.href = '/login';
       // }
     }
-    
-    // ดึง Error Message จาก Backend ถ้ามี และคงสถานะ HTTP ไว้ให้ปลายทางตัดสินใจได้
-    const message = error.response?.data?.error || error.message || 'Something went wrong';
+
+    const message =
+      error.response?.data?.error ||
+      error.response?.data?.message ||
+      error.response?.data?.data?.message ||
+      error.message ||
+      'Something went wrong';
+
     const normalizedError = new Error(message) as Error & {
       status?: number;
       response?: unknown;

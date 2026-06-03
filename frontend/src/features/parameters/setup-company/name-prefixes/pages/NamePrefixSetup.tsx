@@ -23,7 +23,6 @@ const NamePrefixSetup = () => {
   const {
     data: items,
     loading,
-    error,
     createPrefix,
     updatePrefix,
     deletePrefix,

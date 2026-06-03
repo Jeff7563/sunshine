@@ -6,19 +6,33 @@ import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import IsActive from "../../../shared/components/IsActive";
-import { DashboardMainTable } from '@/components';
-import { LookupInput } from '@/components';
-import type { ColumnDefinition  } from '@/components';
+import { DashboardMainTable } from "@/components";
+import { LookupInput } from "@/components";
+import type { ColumnDefinition } from "@/components";
 
 import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SetupFormActions from "@/features/parameters/setup-product/shared/components/SetupFormActions";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
-import type { BranchItem, BranchFormData } from "../types";
-import { MOCK_BRANCHES, INITIAL_BRANCH_FORM } from "@/mocks";
+import { INITIAL_BRANCH_FORM } from "@/mocks/organization";
+import { useOgBranch } from "@/regionAPI/og/og_branch/hook";
+import { useOgProvince } from "@/regionAPI/og/og_province/hook";
+import type { OgBranchRecord } from "@/regionAPI/og/og_branch/types";
+import type { OgProvinceRecord } from "@/regionAPI/og/og_province/types";
+
+type BranchItem = OgBranchRecord & { id?: number };
+type BranchFormData = Omit<OgBranchRecord, "branch_id"> & {
+  wherework_id?: number | null;
+  zone_id?: number | null;
+  province_id?: number | null;
+  branch_status?: number | null;
+};
 
 const BranchSetup = () => {
+  const { data: apiBranches } = useOgBranch();
+  const { data: provinces } = useOgProvince();
+
   const {
     editingId,
     showForm,
@@ -33,28 +47,29 @@ const BranchSetup = () => {
     handleDelete,
     resetForm,
   } = useSetupCrud<BranchItem, BranchFormData>({
-    initialData: MOCK_BRANCHES as any,
+    initialData: apiBranches as any,
     initialForm: INITIAL_BRANCH_FORM as any,
     idField: "branch_id",
-    searchFields: ["branch_code", "branch_name", "province"],
+    searchFields: ["branch_code", "branch_name", "province_name", "zone_name"],
     toFormData: (item: BranchItem) => ({
       branch_code: item.branch_code,
       branch_name: item.branch_name,
-      address: item.address ?? "",
-      org_type: item.org_type ?? "",
-      company_name: item.company_name ?? "",
-      branch_order: item.branch_order ?? "",
-      branch_code_short: item.branch_code_short ?? "",
-      province: item.province ?? "",
-      phone_number: item.phone_number ?? "",
-      email: item.email ?? "",
-      is_active: item.is_active ?? true,
+      wherework_id: item.wherework_id,
+      wherework_name: item.wherework_name ?? "",
+      branch_status: item.branch_status ?? 1,
+      zone_id: item.zone_id,
+      zone_name: item.zone_name ?? "",
+      province_id: item.province_id,
+      province_name: item.province_name ?? "",
     }),
     toItem: (form: BranchFormData, id: number) => ({
       id,
       branch_id: id,
       ...form,
-      branch_order: Number(form.branch_order) || 0,
+      wherework_id: form.wherework_id ? Number(form.wherework_id) : null,
+      branch_status: form.branch_status ? Number(form.branch_status) : null,
+      zone_id: form.zone_id ? Number(form.zone_id) : null,
+      province_id: form.province_id ? Number(form.province_id) : null,
     }),
     validate: (form: BranchFormData) =>
       !form.branch_code || !form.branch_name
@@ -73,44 +88,55 @@ const BranchSetup = () => {
     {
       header: "ชื่อสาขา",
       key: "branch_name",
-      width: "15%",
+      width: "18%",
     },
     {
       header: "ที่อยู่สาขา",
-      key: "address",
-      width: "18%",
-      render: (item: BranchItem) => item.address || "-",
+      key: "wherework_name",
+      width: "15%",
+      render: (item: BranchItem) => item.wherework_name || "-",
     },
     {
-      header: "ประเภทองค์กร",
-      key: "org_type",
-      width: "10%",
-      render: (item: BranchItem) => item.org_type || "-",
+      header: "เขต",
+      key: "zone_name",
+      width: "12%",
+      render: (item: BranchItem) => item.zone_name || "-",
     },
     {
       header: "จังหวัด",
-      key: "province",
-      width: "10%",
-      render: (item: BranchItem) => item.province || "-",
+      key: "province_name",
+      width: "15%",
+      render: (item: BranchItem) => item.province_name || "-",
     },
     {
-      header: "สถานะ",
+      header: "สถานะทำงาน",
+      key: "branch_status",
       align: "center",
       width: "10%",
-      render: (item) => (
+      render: (item: BranchItem) => (
         <span
           className={
-            item.is_active !== false ? "text-green-600" : "text-red-600"
+            item.branch_status === 1 ? "text-green-600" : "text-gray-500"
           }
         >
-          {item.is_active !== false ? "เปิด" : "ปิด"}
+          {item.branch_status === 1 ? "ทำงาน" : "ไม่ทำงาน"}
+        </span>
+      ),
+    },
+    {
+      header: "เปิด/ปิด",
+      align: "center",
+      width: "8%",
+      render: (item) => (
+        <span className={item.branch_status === 1 ? "text-green-600" : "text-red-600"}>
+          {item.branch_status === 1 ? "เปิด" : "ปิด"}
         </span>
       ),
     },
     {
       header: "จัดการ",
       align: "center",
-      width: "120px",
+      width: "100px",
       render: (item: BranchItem) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
@@ -146,22 +172,27 @@ const BranchSetup = () => {
                 const selected = item as BranchItem;
                 updateField("branch_code", String(selected.branch_code ?? ""));
                 updateField("branch_name", String(selected.branch_name ?? ""));
-                updateField("address", String(selected.address ?? ""));
-                updateField("org_type", String(selected.org_type ?? ""));
-                updateField("company_name", String(selected.company_name ?? ""));
-                updateField("branch_order", Number(selected.branch_order) || "");
-                updateField("branch_code_short", String(selected.branch_code_short ?? ""));
-                updateField("province", String(selected.province ?? ""));
-                updateField("phone_number", String(selected.phone_number ?? ""));
-                updateField("email", String(selected.email ?? ""));
-                updateField("is_active", selected.is_active ?? true);
+                updateField("wherework_id", selected.wherework_id);
+                updateField(
+                  "wherework_name",
+                  String(selected.wherework_name ?? ""),
+                );
+                updateField("branch_status", selected.branch_status ?? 1);
+                updateField("zone_id", selected.zone_id);
+                updateField("zone_name", String(selected.zone_name ?? ""));
+                updateField("province_id", selected.province_id);
+                updateField(
+                  "province_name",
+                  String(selected.province_name ?? ""),
+                );
+                updateField("branch_status", selected.branch_status ?? 1);
               }}
               lookupTitle="ค้นหารหัสสาขา"
               lookupColumns={[
                 { key: "branch_code", label: "รหัสสาขา", width: "35%" },
                 { key: "branch_name", label: "ชื่อสาขา", width: "65%" },
               ]}
-              lookupData={MOCK_BRANCHES as BranchItem[]}
+              lookupData={apiBranches as BranchItem[]}
             />
             <FormInput
               label="ชื่อสาขา"
@@ -173,72 +204,46 @@ const BranchSetup = () => {
               }
             />
             <FormInput
-              label="รหัสย่อ"
-              placeholder="เช่น HQ"
-              value={formData.branch_code_short}
+              label="ที่อยู่สาขา"
+              placeholder="ระบุชื่อ ที่อยู่หรือสถานที่ตั้งของสาขา"
+              value={formData.wherework_name}
               onChange={(v: string | number | boolean) =>
-                updateField("branch_code_short", v as string)
+                updateField("wherework_name", v as string)
               }
             />
             <FormInput
-              label="ประเภทองค์กร"
-              placeholder="เช่น สำนักงานใหญ่ / สาขา"
-              value={formData.org_type}
+              label="เขต (Zone)"
+              placeholder="เช่น ภาคกลาง"
+              value={formData.zone_name}
               onChange={(v: string | number | boolean) =>
-                updateField("org_type", v as string)
+                updateField("zone_name", v as string)
               }
             />
-            <FormInput
-              label="ชื่อบริษัท"
-              placeholder="ระบุชื่อบริษัท"
-              value={formData.company_name}
-              onChange={(v: string | number | boolean) =>
-                updateField("company_name", v as string)
-              }
-            />
-            <FormInput
+            <LookupInput
               label="จังหวัด"
               placeholder="เช่น กรุงเทพมหานคร"
-              value={formData.province}
-              onChange={(v: string | number | boolean) =>
-                updateField("province", v as string)
-              }
+              value={formData.province_id ? String(formData.province_id) : ""}
+              displayValue={formData.province_name}
+              onChange={(value) => updateField("province_name", value)}
+              onSelect={(item: OgProvinceRecord) => {
+                updateField("province_id", item.province_id);
+                updateField("province_name", item.province_name);
+              }}
+              lookupColumns={[
+                { key: "province_id", label: "รหัส", width: "30%" },
+                { key: "province_name", label: "จังหวัด", width: "70%" },
+              ]}
+              lookupData={provinces}
+              lookupTitle="ค้นหาจังหวัด"
+              selectOnRowClick={true}
             />
-            <div className="lg:col-span-2">
-              <FormInput
-                label="ที่อยู่"
-                placeholder="ระบุที่อยู่สาขา"
-                value={formData.address}
-                type="textarea"
-                rows={2}
-                onChange={(v: string | number | boolean) =>
-                  updateField("address", v as string)
-                }
-              />
-            </div>
-            <div className="grid grid-cols-2 gap-4">
-              <FormInput
-                label="เบอร์โทร"
-                placeholder="เช่น 02-xxx-xxxx"
-                value={formData.phone_number}
-                onChange={(v: string | number | boolean) =>
-                  updateField("phone_number", v as string)
-                }
-              />
-              <FormInput
-                label="อีเมล"
-                placeholder="example@mail.com"
-                value={formData.email}
-                onChange={(v: string | number | boolean) =>
-                  updateField("email", v as string)
-                }
-              />
-            </div>
+
+            
           </div>
           <div className="mt-4">
             <IsActive
-              value={!!formData.is_active}
-              onChange={(v: boolean) => updateField("is_active", v)}
+              value={!!formData.branch_status }
+              onChange={(v: boolean) => updateField("branch_status", v ? 1 : 0)}
             />
           </div>
           <SetupFormActions

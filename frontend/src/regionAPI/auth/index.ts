@@ -205,10 +205,7 @@ const login = async (credentials: LoginCredentials): Promise<AuthSession> => {
     )
   );
 
-  const token = loginResponse?.token ?? loginResponse?.uiukhtoken;
-  if (!token) {
-    throw new Error('No token received');
-  }
+  const token = loginResponse?.token ?? loginResponse?.uiukhtoken ?? null;
 
   let account: Account | null = null;
   try {
@@ -224,7 +221,7 @@ const login = async (credentials: LoginCredentials): Promise<AuthSession> => {
       };
     }
     if (!account) {
-      account = await getProfile(token);
+      account = await getProfile(token ?? undefined);
     }
   } catch {
     // Keep login successful even when profile fails.
@@ -237,7 +234,7 @@ const login = async (credentials: LoginCredentials): Promise<AuthSession> => {
       modules = mapBackendModules(loginResponse.modules);
       roleCodes = Array.isArray(loginResponse.role_codes) ? normalizeRoleCodes(loginResponse.role_codes) : [];
     } else {
-      const session = await getAccessibleSession(token);
+      const session = await getAccessibleSession(token ?? undefined);
       modules = session.modules;
       roleCodes = session.roleCodes;
     }

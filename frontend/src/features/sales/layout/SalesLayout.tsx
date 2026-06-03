@@ -1,4 +1,5 @@
 import { useState, useRef, useEffect, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { Link, Outlet, useLocation } from 'react-router-dom';
 import {
   TbReceipt,
@@ -11,8 +12,13 @@ import {
 } from 'react-icons/tb';
 import type { IconType } from 'react-icons';
 
+import { ModalFrame } from '@/components/ui/Modal';
+import CustomerProfilePage from '@/features/parameters/setup-sell/customer-profile/pages/CustomerProfilePage';
+import NamePrefixSetup from '@/features/parameters/setup-company/name-prefixes/pages/NamePrefixSetup';
+
 interface SubMenuItem {
   path?: string;
+  action?: string;
   label: string;
   children?: SubMenuItem[];
 }
@@ -49,17 +55,17 @@ const salesMenuItems: NavMenuItem[] = [
 
     //ยังไม่ทำ
     {
-      label: 'ย้ายข้อมูลลออกจากระบบงาน',
+      label: 'ย้ายข้อมูลออกจากระบบงาน',
       children: [
-        { path: '#', label: 'บันทึกย้ายข้อมูล' },    
+        { path: '/sales/sales-transfer/moved-system-data', label: 'บันทึกย้ายข้อมูล' },    
       ],
     },
     {
       label: 'บันทึกประวัติลูกค้า', //---------------------- อยู่ในหน้า setup + สอบถาม ค่อยดึงมา ส่วนประวัติลูกค้าต้องดึงมาเช่นกัน 
       children: [
-        { path: '/parameters/setup-company/name-prefixes', label: 'Setup คำนำหน้าชื่อ' },
-        { path: '/parameters/setup-sell/customer-profile', label: 'บันทึกประวัติลูกค้าใหม่' },
-        { path: '#', label: 'แก้ไขประวัติลูกค้า' }, 
+        { action: 'open_setup_prefixes', label: 'Setup คำนำหน้าชื่อ' },
+        { action: 'open_new_customer', label: 'บันทึกประวัติลูกค้าใหม่' },
+        { action: 'open_edit_customer', label: 'แก้ไขประวัติลูกค้า' }, 
       ],
     },
     //ยังไม่ทำ
@@ -72,26 +78,25 @@ const salesMenuItems: NavMenuItem[] = [
   label: 'สอบถามข้อมูล',
   icon: TbReceipt,
   children: [
-    { path: '#', label: 'ประวัติลูกค้า' },
-    { path: '#', label: 'ประวัติผู้ค้ำประกัน' },
-    { path: '#', label: 'สอบถามกลุ่มลูกค้า' },
-    { path: '#', label: 'สอบถามสัญญาที่ถูกยกเเลิก' },
-    { path: '#', label: 'ข้อมูลที่ย้ายออกจากระบบแล้ว' },
+      { path: '/sales/installment/credit-inquiry', label: 'สอบถามใบคำขอ' },
+      { path: '/sales/sales-inquiry/customer-history', label: 'ประวัติลูกค้า' },
+      { path: '/sales/sales-inquiry/guarantor-history', label: 'ประวัติผู้ค้ำประกัน' },
+      { path: '/sales/sales-inquiry/customer-group', label: 'สอบถามกลุ่มลูกค้า' },
+      { path: '/sales/sales-inquiry/canceled-contract', label: 'สอบถามสัญญาที่ถูกยกเลิก' },
+      { path: '/sales/sales-inquiry/moved-system-data', label: 'ข้อมูลที่ย้ายออกจากระบบแล้ว' },
     { path: '/sales/calculate', label: 'คำนวณค่างวดและราคาขาย' },
-
   ],
 },
 
     { id: 'report', label: 'รายงาน', icon: TbFileReport, path: '/sales/report' },
 
-          //ยังไม่ทำ activity ยังไม่รู้ว่าการรายงานการเคลื่อนไหวมีอะไรบ้าง
-    { id: 'activity', label: 'รายการความเคลื่อนไหว', icon: TbArrowsShuffle, path: '#' },
+    { id: 'activity', label: 'รายการความเคลื่อนไหว', icon: TbArrowsShuffle, path: '/sales/transaction' },
 
   {
     id: 'history',
     label: 'ประวัติการขายทั้งหมด',
     icon: TbHistory,
-    path: '#',
+    path: '/sales/all-history',
   },
 
            //ยังไม่ทำ tools
@@ -101,7 +106,7 @@ const salesMenuItems: NavMenuItem[] = [
   icon: TbSettings,
   children: [
     { path: '/sales/tools/dawnpay', label: 'สร้าง Dawnpay กรณียกเลิกใบเสร็จ' },
-    { path: '#', label: 'แก้ไขต้นทุนขายส่ง' },
+    { path: '/sales/tools/wholesale-cost-adjustment', label: 'แก้ไขต้นทุนขายส่ง' },
     { path: '#', label: 'ปรับปรุง EFRATE' },
   
 
@@ -112,6 +117,7 @@ const salesMenuItems: NavMenuItem[] = [
 const SalesLayout = () => {
   const location = useLocation();
   const [hoveredMenu, setHoveredMenu] = useState<string | null>(null);
+  const [modalState, setModalState] = useState<'prefixes' | 'new_customer' | 'edit_customer' | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
@@ -158,6 +164,26 @@ const SalesLayout = () => {
               </div>
             </div>
           </div>
+        );
+      }
+
+      if (child.action) {
+        return (
+          <button
+            key={key}
+            onClick={() => {
+              setHoveredMenu(null);
+              if (child.action === 'open_setup_prefixes') setModalState('prefixes');
+              if (child.action === 'open_new_customer') setModalState('new_customer');
+              if (child.action === 'open_edit_customer') setModalState('edit_customer');
+            }}
+            className={`w-full text-left flex items-center gap-2 py-2.5 text-sm transition-all duration-150 whitespace-nowrap pr-8 ${
+              level > 0 ? 'px-7' : 'px-4'
+            } text-gray-600 hover:bg-gray-50 hover:text-gray-900`}
+          >
+            <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-accent-400' : 'bg-gray-300'}`} />
+            {child.label}
+          </button>
         );
       }
 
@@ -219,9 +245,9 @@ const SalesLayout = () => {
   }, []);
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 relative">
       {/* Sales Top Navigation Bar */}
-      <nav className="bg-white rounded-2xl shadow-sm border border-gray-100">
+      <nav className="relative z-[100] bg-white rounded-2xl shadow-sm border border-gray-100 mx-8 mt-6 mb-4">
         <div className="flex items-center">
           {/* Brand */}
 
@@ -247,11 +273,11 @@ const SalesLayout = () => {
                   key={item.id}
                   onMouseEnter={() => hasChildren ? handleMenuEnter(item.id) : undefined}
                   onMouseLeave={hasChildren ? handleMenuLeave : undefined}
-                  className="relative"
+                  className="relative z-50"
                 >
                   {hasChildren ? (
                     <div
-                      className={`flex items-center gap-1.5 px-3 py-3 transition-all  text-[13.5px] font-semibold whitespace-nowrap group relative
+                      className={`flex items-center gap-1.5 px-3 py-3 transition-all  text-[13.5px] font-semibold whitespace-nowrap group relative cursor-default
                         ${active
                           ? 'text-accent-700'
                           : 'text-gray-500 hover:text-gray-900'
@@ -287,7 +313,7 @@ const SalesLayout = () => {
                       ref={dropdownRef}
                       onMouseEnter={handleDropdownEnter}
                       onMouseLeave={handleDropdownLeave}
-                      className="absolute top-full left-0 z-50 pt-1"
+                      className="absolute top-full left-0 z-[100] pt-1"
                     >
                       <div className="bg-white rounded-xl shadow-xl border border-gray-100 py-2 w-max overflow-visible">
                         <div className="px-4 py-2 border-b border-gray-50">
@@ -307,9 +333,34 @@ const SalesLayout = () => {
       </nav>
 
       {/* Main Content Area */}
-      <div className="min-w-0">
+      <div className="relative z-0 min-w-0">
         <Outlet />
       </div>
+
+      {/* --- Popups / Modals --- */}
+      {modalState === 'prefixes' && createPortal(
+        <ModalFrame
+          title="Setup คำนำหน้าชื่อ"
+          subtitle="จัดการข้อมูลคำนำหน้าชื่อลูกค้า"
+          maxWidth="8xl"
+          onClose={() => setModalState(null)}
+        >
+          <NamePrefixSetup />
+        </ModalFrame>,
+        document.body
+      )}
+
+      {(modalState === 'new_customer' || modalState === 'edit_customer') && createPortal(
+        <ModalFrame
+          title={modalState === 'new_customer' ? "บันทึกโปรไฟล์ลูกค้าใหม่" : "แก้ไขประวัติลูกค้า"}
+          subtitle="กรอกข้อมูลลูกค้า เมื่อบันทึกเสร็จแล้ว กดปิดเพื่อกลับหน้าเดิม"
+          maxWidth="8xl"
+          onClose={() => setModalState(null)}
+        >
+          <CustomerProfilePage />
+        </ModalFrame>,
+        document.body
+      )}
     </div>
   );
 };

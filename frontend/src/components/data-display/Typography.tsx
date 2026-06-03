@@ -25,6 +25,8 @@ interface TextProps extends React.HTMLAttributes<HTMLElement> {
   children?: React.ReactNode;
   /** Override tag HTML เช่น as="span" */
   as?: keyof JSX.IntrinsicElements;
+  /** htmlFor for label */
+  htmlFor?: string;
   /** className เพิ่มเติม */
   className?: string;
 }
@@ -33,10 +35,10 @@ interface TextProps extends React.HTMLAttributes<HTMLElement> {
 // ใช้สำหรับ: ชื่อหน้าหลัก, หัว Dashboard, ชื่อ Feature
 // ตัวอย่าง: "จัดการสต็อก", "รายงานการขาย"
 export const PageTitle: React.FC<TextProps> = ({ children, as, className = '', ...props }) => {
-  const Tag = (as ?? 'h1') as keyof JSX.IntrinsicElements;
+  const Tag = as ?? 'h1';
   return React.createElement(
     Tag,
-    { className: `text-2xl font-bold text-gray-900 leading-tight tracking-tight ${className}`.trim(), ...props },
+    { className: `text-2xl font-semibold text-gray-900 leading-tight tracking-tight ${className}`.trim(), ...props },
     children
   );
 };
@@ -45,10 +47,10 @@ export const PageTitle: React.FC<TextProps> = ({ children, as, className = '', .
 // ใช้สำหรับ: หัวหมวด, หัว Section, หัว Card ใหญ่
 // ตัวอย่าง: "รายการบันทึก", "ข้อมูลรถ", "สรุปยอด"
 export const SectionTitle: React.FC<TextProps> = ({ children, as, className = '', ...props }) => {
-  const Tag = (as ?? 'h2') as keyof JSX.IntrinsicElements;
+  const Tag = as ?? 'h2';
   return React.createElement(
     Tag,
-    { className: `text-xl font-semibold text-gray-800 leading-snug ${className}`.trim(), ...props },
+    { className: `text-xl font-medium text-gray-800 leading-snug ${className}`.trim(), ...props },
     children
   );
 };
@@ -57,10 +59,10 @@ export const SectionTitle: React.FC<TextProps> = ({ children, as, className = ''
 // ใช้สำหรับ: Label form, ข้อความใน Card, ปุ่ม, cell ตาราง, ข้อมูลทั่วไป
 // ตัวอย่าง: "เลขตัวถัง", "สาขา", ค่าต่างๆ ใน form
 export const BodyText: React.FC<TextProps> = ({ children, as, className = '', ...props }) => {
-  const Tag = (as ?? 'p') as keyof JSX.IntrinsicElements;
+  const Tag = as ?? 'p';
   return React.createElement(
     Tag,
-    { className: `text-base font-semibold text-gray-700 ${className}`.trim(), ...props },
+    { className: `text-base font-normal text-gray-700 ${className}`.trim(), ...props },
     children
   );
 };

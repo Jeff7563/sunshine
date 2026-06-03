@@ -1,8 +1,10 @@
-// NumField component for editable number inputs
+// ไฟล์: numfield.tsx
+// คำอธิบาย: ฟิลด์ตัวเลขที่สามารถแก้ไขได้ พร้อมการฟอร์แมต/อ่านค่าแบบ tabular
+// - รองรับโหมดอ่านอย่างเดียว (readOnly) และการแก้ไขแบบเน้นตัวเลข
 
 import { useState } from 'react';
-import { inputCls, readOnlyCls } from './mrr_styles';
-import { fmt } from './mrr_utils';
+import { inputCls, readOnlyCls } from './mrr_styles.ts';
+import { fmt } from './mrr_utils.ts';
 
 interface NumFieldProps {
     value: number;
@@ -10,7 +12,7 @@ interface NumFieldProps {
     readOnly?: boolean;
 }
 
-export function NumField({ value, onChange, readOnly = false }: NumFieldProps) {
+export function NumField({ value, onChange, readOnly = false }: Readonly<NumFieldProps>) {
     const [raw, setRaw] = useState('');
     const [editing, setEditing] = useState(false);
 
@@ -24,15 +26,20 @@ export function NumField({ value, onChange, readOnly = false }: NumFieldProps) {
         );
     }
 
+    const getDisplayValue = () => {
+        if (editing) return raw;
+        return value === 0 ? '' : fmt(value);
+    };
+
     return (
         <input
             className={inputCls + ' text-right tabular-nums'}
-            value={editing ? raw : (value === 0 ? '' : fmt(value))}
+            value={getDisplayValue()}
             onFocus={() => { setEditing(true); setRaw(value === 0 ? '' : String(value)); }}
             onChange={e => setRaw(e.target.value)}
             onBlur={() => {
                 setEditing(false);
-                onChange?.(parseFloat(raw.replace(/,/g, '')) || 0);
+                onChange?.(Number.parseFloat(raw.replace(/,/g, '')) || 0);
             }}
             placeholder="0.00"
         />

@@ -1,12 +1,9 @@
-import { useState, useEffect, useContext, createContext } from "react";
-import type {
-  Account,
-  LoginCredentials,
-  UserModule,
-} from "@/regionAPI/auth/types";
-import { authRegionAPI } from "@/regionAPI/auth";
-import { hasAdminRole } from "@/regionAPI/auth/roleCodes";
-import { useLocalStorage } from "../../../hooks/useLocalStorage";
+import { useState, useEffect, useContext, createContext } from 'react';
+import type { Account, LoginCredentials, UserModule } from '@/regionAPI/auth/types';
+import { authRegionAPI } from '@/regionAPI/auth';
+import { hasAdminRole } from '@/regionAPI/auth/roleCodes';
+import { setAuthTokenResolver } from '@/regionAPI/shared';
+import { getBypassAccount, isAuthBypassEnabled } from '../authBypass';
 
 type PermissionAction = keyof UserModule["permissions"];
 
@@ -29,7 +26,8 @@ interface AuthContextType {
 const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [token, setToken] = useLocalStorage<string | null>("token", null);
+  const bypassAuth = isAuthBypassEnabled();
+  const [token, setToken] = useState<string | null>(null);
   const [account, setAccount] = useState<Account | null>(null);
   const [modules, setModules] = useState<UserModule[]>([]);
   const [roleCodes, setRoleCodes] = useState<string[]>([]);
@@ -46,9 +44,40 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     clearSessionState();
   };
 
-  // โหลด profile เมื่อมี token (รีเฟรชหน้า) — ไม่ยิง intranet; แผนกมาจาก JWT ใน response
+  useEffect(() => {
+    setAuthTokenResolver(() => token);
+
+    return () => {
+      setAuthTokenResolver(null);
+    };
+  }, [token]);
+
+  useEffect(() => {
+    const handleClearAuth = () => {
+      clearAuthState();
+    };
+
+    window.addEventListener('auth:clear', handleClearAuth);
+    return () => {
+      window.removeEventListener('auth:clear', handleClearAuth);
+    };
+  }, []);
+
+  // โหลด profile/session ตอนเริ่มแอป และทุกครั้งที่ token เปลี่ยน
+  // รองรับทั้ง Bearer token และ HttpOnly cookie session
   useEffect(() => {
     const loadAccount = async () => {
+      if (bypassAuth) {
+        if (!isMounted) return;
+        const bypassAccount = getBypassAccount();
+        setToken(null);
+        setAccount(bypassAccount);
+        setModules([]);
+        setRoleCodes(bypassAccount.role_codes || []);
+        setLoading(false);
+        return;
+      }
+
       setLoading(true);
 
       if (!token) {
@@ -81,10 +110,19 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   }, [token]);
 
   const login = async (credentials: LoginCredentials) => {
+    if (bypassAuth) {
+      const bypassAccount = getBypassAccount();
+      setToken(null);
+      setAccount(bypassAccount);
+      setModules([]);
+      setRoleCodes(bypassAccount.role_codes || []);
+      return { success: true };
+    }
+
     try {
       const result = await authRegionAPI.login(credentials);
-      const { token, account, modules, roleCodes } = result;
-      setToken(token);
+      const { account, modules, roleCodes } = result;
+      setToken(null);
       setAccount(account);
       setModules(modules || []);
       setRoleCodes(roleCodes || []);
@@ -98,6 +136,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const logout = async () => {
+    if (bypassAuth) {
+      clearAuthState();
+      return;
+    }
+
     try {
       await authRegionAPI.logout();
     } catch {
@@ -107,6 +150,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const refreshUser = async () => {
+    if (bypassAuth) {
+      return;
+    }
+
     try {
       const [account, session] = await Promise.all([
         authRegionAPI.getProfile(),
@@ -120,10 +167,11 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     }
   };
 
-  const hasPermission = (
-    modulePath: string,
-    action: PermissionAction = "view",
-  ): boolean => {
+  const hasPermission = (modulePath: string, action: PermissionAction = 'view'): boolean => {
+    if (bypassAuth) {
+      return true;
+    }
+
     if (modules.length === 0) {
       return false;
     }
@@ -135,6 +183,10 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const isAdmin = (): boolean => {
+    if (bypassAuth) {
+      return true;
+    }
+
     return hasAdminRole(roleCodes);
   };
 
@@ -143,7 +195,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     token,
     modules,
     roleCodes,
-    isAuthenticated: !!token,
+    isAuthenticated: bypassAuth ? true : !!account?.acc_id,
     loading,
     login,
     logout,

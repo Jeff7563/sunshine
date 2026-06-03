@@ -263,6 +263,7 @@ const ReturnedCheckReasonPage = () => {
           placeholder="ค้นหารหัสการคืนเช็ค, คำนิยาม..."
         />
       </div>
+
       {!showForm && editingId === null && (
         <SetupAddButton onClick={() => setShowForm(true)} />
       )}
@@ -284,7 +285,7 @@ const ReturnedCheckReasonPage = () => {
   };
 
   return (
-    <div className="space-y-6">
+    <div className="min-h-screen flex flex-col bg-gray-50">
       <SetupPageHeader
         title="รหัสการคืนเช็ค"
         subtitle="จัดการข้อมูลเหตุผลการคืนเช็ค"
@@ -292,14 +293,16 @@ const ReturnedCheckReasonPage = () => {
       />
 
       {(showForm || editingId !== null) && (
-        <FormSection
-          ref={formSectionRef}
-          title={
-            editingId !== null
-              ? "แก้ไขรหัสการคืนเช็ค"
-              : "เพิ่มรหัสการคืนเช็คใหม่"
-          }
-        >
+        <div className="fixed inset-0 bg-gray-50 z-[60] flex flex-col w-screen h-screen overflow-hidden">
+          <div className="flex-1 overflow-auto p-4 md:p-8 w-full max-w-7xl mx-auto">
+            <FormSection
+              ref={formSectionRef}
+              title={
+                editingId !== null
+                  ? "แก้ไขรหัสการคืนเช็ค"
+                  : "เพิ่มรหัสการคืนเช็คใหม่"
+              }
+            >
           <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
             {/* Returned Check Code with Lookup */}
             <LookupInput
@@ -391,9 +394,13 @@ const ReturnedCheckReasonPage = () => {
             </button>
           </div>
         </FormSection>
+          </div>
+        </div>
       )}
 
-      <DashboardMainTable
+      {/* Main table stays behind the overlay */}
+      <div className="flex-1 p-4">
+        <DashboardMainTable
         title="รายการรหัสการคืนเช็ค"
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaReceipt}
@@ -412,7 +419,8 @@ const ReturnedCheckReasonPage = () => {
           },
           pageSizeOptions: PAGE_SIZE_OPTIONS,
         }}
-      />
+        />
+      </div>
     </div>
   );
 };

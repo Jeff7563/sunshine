@@ -4,10 +4,14 @@ import path from 'path'
 
 // https://vite.dev/config/
 export default defineConfig(({ mode }) => {
-  const env = loadEnv(mode, process.cwd(), '')
-  const backendURL = env.VITE_BACKEND_URL || 'http://localhost:3008'
+  const envDir = path.resolve(__dirname, '..')
+  const env = loadEnv(mode, envDir, '')
+  const backendURL = env.VITE_BACKEND_URL || 'http://10.10.10.70:8099'
+  const intraBaseURL = env.VITE_INTRA_BASE_URL || 'https://intra.ungkuiheng.com'
+  const thaiIdLocalProxyURL = env.VITE_THAI_ID_LOCAL_PROXY_URL || 'http://127.0.0.1:18080'
 
   return {
+    envDir,
     plugins: [react()],
     resolve: {
       alias: {
@@ -20,10 +24,29 @@ export default defineConfig(({ mode }) => {
       port: 3009,
       host: true,
       proxy: {
-        '/api': {
+        '/api/report': {
           target: backendURL,
           changeOrigin: true,
-          rewrite: (path) => path.replace(/^\/api/, '')
+        },
+        '/api/report-builder': {
+          target: backendURL,
+          changeOrigin: true,
+        },
+        '/api': {
+          target: backendURL,
+          changeOrigin: true
+        },
+        '/intra-api': {
+          target: intraBaseURL,
+          changeOrigin: true,
+          secure: false,
+          rewrite: (path) => path.replace(/^\/intra-api/, '')
+        },
+        '/thai-id-local': {
+          target: thaiIdLocalProxyURL,
+          changeOrigin: true,
+          secure: false,
+          rewrite: (path) => path.replace(/^\/thai-id-local/, '')
         }
       }
     },

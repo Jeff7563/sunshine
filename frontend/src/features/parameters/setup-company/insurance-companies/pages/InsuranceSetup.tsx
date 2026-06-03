@@ -1,5 +1,5 @@
 import { useState, useMemo, useRef, useEffect } from "react";
-import { TbX, TbShieldCheck } from "react-icons/tb";
+import { TbShieldCheck } from "react-icons/tb";
 import { FaShield } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 
@@ -8,14 +8,23 @@ import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import { filterItems } from "../../../shared/utils/filterUtils";
-import type { InsuranceCompany, InsuranceCompanyFormData } from "../types";
-import { DashboardMainTable } from '@/components';
-import type { ColumnDefinition  } from '@/components';
+import type {
+  OgSetInsurverseCompanyRecord,
+  OgSetInsurverseCompanyUpsertPayload,
+} from "@/regionAPI/og/og_set_insurverse_company/types";
+import { DashboardMainTable } from "@/components";
+import type { ColumnDefinition } from "@/components";
+import type { LookupColumn } from "@/components/forms/LookupModal";
+import { LookupInput } from "@/components";
 import IsActive from "@/features/parameters/shared/components/IsActive";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import SetupAddButton from "../../../shared/components/SetupAddButton";
+import SetupFormActions from "../../../setup-product/shared/components/SetupFormActions";
 import { validateForm, insuranceCompanySchema } from "@/utils/validation";
+import { useInsurverseCompany } from "@/regionAPI/og/og_set_insurverse_company/hook";
 
+type InsuranceCompany = OgSetInsurverseCompanyRecord;
+type InsuranceCompanyFormData = OgSetInsurverseCompanyUpsertPayload;
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
@@ -28,22 +37,26 @@ const defaultFormData: InsuranceCompanyFormData = {
   insurverse_phone_number2: "",
   insurverse_tax_id: "",
   insurverse_organization_type: "head-office",
-  insurverse_branch_no: "00000",
-  insurverse_commission_insurance_pct: '',
-  insurverse_commission_compulsory_pct: '',
-  insurverse_commission_insurance_sales_pct: '',
-  insurverse_commission_compulsory_sales_pct: '',
-  insurverse_remark: "",
+  insurverse_branch_no: "",
+  insurverse_commission_insurance_pct: undefined,
+  insurverse_commission_compulsory_pct: undefined,
+  insurverse_commission_insurance_sales_pct: undefined,
+  insurverse_commission_compulsory_sales_pct: undefined,
   insurverse_is_active: true,
 };
 
 const InsuranceSetup = () => {
-  const [items, setItems] = useState<InsuranceCompany[]>([]);
+  const {
+    data: items = [],
+    loading,
+    createInsurverseCompany,
+    updateInsurverseCompany,
+    deleteInsurverseCompany,
+  } = useInsurverseCompany();
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
     useState<InsuranceCompanyFormData>(defaultFormData);
   const [showForm, setShowForm] = useState(false);
-  const [loading] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -163,29 +176,28 @@ const InsuranceSetup = () => {
       return;
     }
 
-    if (editingId) {
-      setItems((prev) =>
-        prev.map((item) =>
-          item.id === editingId ? { ...item, ...formData } : item,
-        ),
+    try {
+      if (editingId) {
+        await updateInsurverseCompany(editingId, formData);
+        setEditingId(null);
+      } else {
+        await createInsurverseCompany(formData);
+      }
+
+      await Alert.success(
+        editingId ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
+        editingId
+          ? "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว"
+          : "ข้อมูลถูกบันทึกเรียบร้อยแล้ว",
       );
-      setEditingId(null);
-    } else {
-      const newItem: InsuranceCompany = {
-        id: items.reduce((max, i) => Math.max(max, i.id), 0) + 1,
-        ...formData,
-      };
-      setItems((prev) => [...prev, newItem]);
+
+      resetForm();
+    } catch (err) {
+      await Alert.error(
+        "เกิดข้อผิดพลาด",
+        editingId ? "ไม่สามารถอัพเดตข้อมูลได้" : "ไม่สามารถบันทึกข้อมูลได้",
+      );
     }
-
-    await Alert.success(
-      editingId ? "อัพเดตสำเร็จ" : "บันทึกสำเร็จ",
-      editingId
-        ? "ข้อมูลถูกอัพเดตเรียบร้อยแล้ว"
-        : "ข้อมูลถูกบันทึกเรียบร้อยแล้ว",
-    );
-
-    resetForm();
   };
 
   const handleEdit = (item: InsuranceCompany) => {
@@ -202,8 +214,13 @@ const InsuranceSetup = () => {
       "ยืนยันการลบ",
     );
     if (!result.isConfirmed) return;
-    setItems((prev) => prev.filter((item) => item.id !== id));
-    await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
+
+    try {
+      await deleteInsurverseCompany(id);
+      await Alert.success("ลบสำเร็จ", "ข้อมูลถูกลบเรียบร้อยแล้ว");
+    } catch (err) {
+      await Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถลบข้อมูลได้");
+    }
   };
 
   const resetForm = () => {
@@ -211,6 +228,18 @@ const InsuranceSetup = () => {
     setEditingId(null);
     setShowForm(false);
   };
+
+  const getCompanyDisplay = (code: string) => {
+    if (!code) return '';
+    const selected = items.find((item) => item.insurverse_company_code === code);
+    if (!selected) return code;
+    return `${selected.insurverse_company_code} - ${selected.insurverse_company_name}`;
+  };
+
+  const lookupColumns: LookupColumn[] = [
+    { key: 'insurverse_company_code', label: 'รหัสบริษัท', width: '30%' },
+    { key: 'insurverse_company_name', label: 'ชื่อบริษัท', width: '70%' },
+  ];
 
   const headerActions = (
     <>
@@ -237,188 +266,221 @@ const InsuranceSetup = () => {
 
       {(showForm || editingId !== null) && (
         <FormSection
-          ref={formSectionRef}
+          id="form-section"
           title={editingId ? "แก้ไขข้อมูลบริษัท" : "เพิ่มข้อมูลบริษัทใหม่"}
-          className="transition-all"
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <FormInput
-              label="รหัสบริษัท"
-              placeholder="เช่น INS001, INS002"
-              value={formData.insurverse_company_code}
-              onChange={(value) =>
-                setFormData({
-                  ...formData,
-                  insurverse_company_code: String(value),
-                })
-              }
-              required
-            />
-            <FormInput
-              label="ชื่อบริษัท"
-              placeholder="ระบุชื่อบริษัท"
-              value={formData.insurverse_company_name}
-              onChange={(value) =>
-                setFormData({
-                  ...formData,
-                  insurverse_company_name: String(value),
-                })
-              }
-              required
-            />
-            <FormInput
-              label="ที่อยู่ 1"
-              placeholder="ที่อยู่ 1"
-              value={formData.insurverse_address_line1}
-              onChange={(value) =>
-                setFormData({
-                  ...formData,
-                  insurverse_address_line1: String(value),
-                })
-              }
-            />
-          </div>
-          <div className="lg:col-span-2 lg:col-start-1">
-            <FormInput
-              label="ที่อยู่ 2"
-              placeholder="ที่อยู่ 2"
-              value={formData.insurverse_address_line2}
-              onChange={(value) =>
-                setFormData({
-                  ...formData,
-                  insurverse_address_line2: String(value),
-                })
-              }
-            />
-            <FormInput
-              label="เบอร์โทร"
-              placeholder="เบอร์โทรศัพท์"
-              value={formData.insurverse_phone_number1}
-              onChange={(value) =>
-                setFormData({
-                  ...formData,
-                  insurverse_phone_number1: String(value),
-                })
-              }
-              allowDigitsOnly
-              maxLength={10}
-            />
-            <FormInput
-              label="เบอร์โทร 2"
-              placeholder="เบอร์โทรศัพท์สำรอง"
-              value={formData.insurverse_phone_number2}
-              onChange={(value) =>
-                setFormData({
-                  ...formData,
-                  insurverse_phone_number2: String(value),
-                })
-              }
-              allowDigitsOnly
-              maxLength={10}
-            />
-            <FormInput
-              label="เลขประจำตัวภาษี"
-              placeholder="เลขประจำตัวภาษี"
-              value={formData.insurverse_tax_id}
-              onChange={(value) =>
-                setFormData({ ...formData, insurverse_tax_id: String(value) })
-              }
-              allowDigitsOnly
-              maxLength={13}
-            />
-            <FormInput
-              label="คอมมิชชันประกันภัยสมัครใจ %"
-              placeholder="5.0"
-              type="number"
-              value={formData.insurverse_commission_insurance_pct}
-              onChange={(value) =>
-                setFormData({
-                  ...formData,
-                  insurverse_commission_insurance_pct: Number(value),
-                })
-              }
-            />
-            <FormInput
-              label="คอมมิชชันประกันภัย พ.ร.บ. %"
-              placeholder="3.0"
-              type="number"
-              value={formData.insurverse_commission_compulsory_pct}
-              onChange={(value) =>
-                setFormData({
-                  ...formData,
-                  insurverse_commission_compulsory_pct: Number(value),
-                })
-              }
-            />
-            <FormInput
-              label="คอมมิชชันทีมขายประกันสมัครใจ %"
-              placeholder="2.0"
-              type="number"
-              value={formData.insurverse_commission_insurance_sales_pct}
-              onChange={(value) =>
-                setFormData({
-                  ...formData,
-                  insurverse_commission_insurance_sales_pct: Number(value),
-                })
-              }
-            />
-            <FormInput
-              label="คอมมิชชันทีมขาย พ.ร.บ. %"
-              placeholder="1.5"
-              type="number"
-              value={formData.insurverse_commission_compulsory_sales_pct}
-              onChange={(value) =>
-                setFormData({
-                  ...formData,
-                  insurverse_commission_compulsory_sales_pct: Number(value),
-                })
-              }
-            />
-            <div className="md:col-span-2 lg:col-span-3 flex items-center gap-3">
-              <span className="block text-sm font-medium text-gray-700">
-                ประเภทองค์กร
-              </span>
-              <select
-                value={formData.insurverse_organization_type}
-                onChange={(e) =>
+          {/* ข้อมูลพื้นฐานบริษัท */}
+          <div className="mb-6 pb-4 border-b border-gray-200">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+              ข้อมูลพื้นฐานบริษัท
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <LookupInput
+                label="รหัสบริษัท"
+                placeholder="เช่น INS001, INS002"
+                value={formData.insurverse_company_code}
+                displayValue={getCompanyDisplay(formData.insurverse_company_code)}
+                onChange={(value) =>
                   setFormData({
                     ...formData,
-                    insurverse_organization_type: e.target
-                      .value as InsuranceCompanyFormData["insurverse_organization_type"],
+                    insurverse_company_code: String(value),
                   })
                 }
-                className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white"
-              >
-                <option value="head-office">สำนักงาน</option>
-                <option value="branch">สาขา</option>
-              </select>
+                onSelect={(item) => {
+                  setFormData({
+                    ...formData,
+                    insurverse_company_code: (item as InsuranceCompany).insurverse_company_code,
+                    insurverse_company_name: (item as InsuranceCompany).insurverse_company_name,
+                  });
+                }}
+                lookupColumns={lookupColumns}
+                lookupData={items}
+                lookupTitle="เลือกรหัสบริษัท"
+                required
+              />
+              <FormInput
+                label="ชื่อบริษัท"
+                placeholder="ระบุชื่อบริษัท"
+                value={formData.insurverse_company_name}
+                onChange={(value) =>
+                  setFormData({
+                    ...formData,
+                    insurverse_company_name: String(value),
+                  })
+                }
+                required
+              />
+              <FormInput
+                label="เลขประจำตัวภาษี"
+                placeholder="เลขประจำตัวภาษี"
+                value={formData.insurverse_tax_id ?? ""}
+                onChange={(value) =>
+                  setFormData({ ...formData, insurverse_tax_id: String(value) })
+                }
+                allowDigitsOnly
+                maxLength={13}
+              />
+              <div className="flex items-center gap-3">
+                <span className="text-sm font-medium text-gray-700">ประเภทองค์กร</span>
+                <select
+                  value={formData.insurverse_organization_type}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      insurverse_organization_type: e.target
+                        .value as InsuranceCompanyFormData["insurverse_organization_type"],
+                    })
+                  }
+                  className="flex-1 px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all text-sm bg-white"
+                >
+                  <option value="head-office">สำนักงานใหญ่</option>
+                  <option value="branch">สาขา</option>
+                </select>
+              </div>
+              {formData.insurverse_organization_type === "branch" && (
+                <FormInput
+                  label="เลขที่สาขา"
+                  placeholder="ระบุเลขที่สาขา"
+                  value={formData.insurverse_branch_no ?? ""}
+                  onChange={(value) =>
+                    setFormData({
+                      ...formData,
+                      insurverse_branch_no: String(value),
+                    })
+                  }
+                />
+              )}
             </div>
-            <div>
-              <IsActive
-                value={formData.insurverse_is_active}
-                onChange={(v) =>
-                  setFormData({ ...formData, insurverse_is_active: v })
+          </div>
+
+          {/* ข้อมูลที่อยู่และการติดต่อ */}
+          <div className="mb-6 pb-4 border-b border-gray-200">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+              ข้อมูลที่อยู่และการติดต่อ
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <FormInput
+                label="ที่อยู่ 1"
+                placeholder="ที่อยู่ 1"
+                value={formData.insurverse_address_line1 ?? ""}
+                onChange={(value) =>
+                  setFormData({
+                    ...formData,
+                    insurverse_address_line1: String(value),
+                  })
+                }
+              />
+              <FormInput
+                label="ที่อยู่ 2"
+                placeholder="ที่อยู่ 2"
+                value={formData.insurverse_address_line2 ?? ""}
+                onChange={(value) =>
+                  setFormData({
+                    ...formData,
+                    insurverse_address_line2: String(value),
+                  })
+                }
+              />
+              <FormInput
+                label="เบอร์โทรศัพท์"
+                placeholder="เบอร์โทรศัพท์"
+                value={formData.insurverse_phone_number1 ?? ""}
+                onChange={(value) =>
+                  setFormData({
+                    ...formData,
+                    insurverse_phone_number1: String(value),
+                  })
+                }
+                allowDigitsOnly
+                maxLength={10}
+              />
+              <FormInput
+                label="เบอร์โทรศัพท์สำรอง"
+                placeholder="เบอร์โทรศัพท์สำรอง"
+                value={formData.insurverse_phone_number2 ?? ""}
+                onChange={(value) =>
+                  setFormData({
+                    ...formData,
+                    insurverse_phone_number2: String(value),
+                  })
+                }
+                allowDigitsOnly
+                maxLength={10}
+              />
+            </div>
+          </div>
+
+          {/* ข้อมูลคอมมิชชัน */}
+          <div className="mb-6 pb-4 border-b border-gray-200">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+              ข้อมูลคอมมิชชัน
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+              <FormInput
+                label="คอมมิชชันประกันภัยสมัครใจ %"
+                placeholder="5.0"
+                type="number"
+                value={formData.insurverse_commission_insurance_pct ?? ''}
+                onChange={(value) =>
+                  setFormData({
+                    ...formData,
+                    insurverse_commission_insurance_pct: Number(value),
+                  })
+                }
+              />
+              <FormInput
+                label="คอมมิชชันประกันภัย พ.ร.บ. %"
+                placeholder="3.0"
+                type="number"
+                value={formData.insurverse_commission_compulsory_pct ?? ''}
+                onChange={(value) =>
+                  setFormData({
+                    ...formData,
+                    insurverse_commission_compulsory_pct: Number(value),
+                  })
+                }
+              />
+              <FormInput
+                label="คอมมิชชันทีมขายประกันสมัครใจ %"
+                placeholder="2.0"
+                type="number"
+                value={formData.insurverse_commission_insurance_sales_pct ?? ''}
+                onChange={(value) =>
+                  setFormData({
+                    ...formData,
+                    insurverse_commission_insurance_sales_pct: Number(value),
+                  })
+                }
+              />
+              <FormInput
+                label="คอมมิชชันทีมขาย พ.ร.บ. %"
+                placeholder="1.5"
+                type="number"
+                value={formData.insurverse_commission_compulsory_sales_pct ?? ''}
+                onChange={(value) =>
+                  setFormData({
+                    ...formData,
+                    insurverse_commission_compulsory_sales_pct: Number(value),
+                  })
                 }
               />
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-            <button
-              onClick={handleSubmit}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-            >
-              {editingId ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
-            </button>
-            <button
-              onClick={resetForm}
-              className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all active:scale-95"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
+          <div className="mt-6">
+            <IsActive
+              value={formData.insurverse_is_active ?? true}
+              onChange={(v) =>
+                setFormData({ ...formData, insurverse_is_active: v })
+              }
+            />
           </div>
-      </FormSection>
+
+          <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit} />
+        </FormSection>
       )}
 
       <DashboardMainTable

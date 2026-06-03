@@ -1,9 +1,10 @@
-// Form header section component
+// ไฟล์: formheader.tsx
+// คำอธิบาย: ส่วนหัวของฟอร์ม/หน้ารายละเอียด
+// - แสดงชื่อสรุปของรายงาน เช่น สาขา เดือน และปุ่มกลับ/บันทึก
 
 import { TbReportMoney, TbArrowLeft } from 'react-icons/tb';
 import { FaFloppyDisk } from 'react-icons/fa6';
-import { MrrFilter } from './mrr_types';
-import { MONTH_NAMES } from './mrr_types';
+import { MrrFilter, MONTH_NAMES } from './mrr_types';
 
 interface FormHeaderProps {
     filter: MrrFilter;
@@ -11,7 +12,7 @@ interface FormHeaderProps {
     onSave: () => void;
 }
 
-export function FormHeader({ filter, onBack, onSave }: FormHeaderProps) {
+export function FormHeader({ filter, onBack, onSave }: Readonly<FormHeaderProps>) {
     return (
         <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 overflow-hidden relative">
             <div className="absolute top-0 right-0 w-64 h-64 bg-accent-50 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/2" />
@@ -21,12 +22,12 @@ export function FormHeader({ filter, onBack, onSave }: FormHeaderProps) {
                         <TbReportMoney size={28} />
                     </div>
                     <div>
-                        <h2 className="text-2xl font-black text-gray-800">????????????????????????????</h2>
+                        <h2 className="text-2xl font-black text-gray-800">รายงานรายได้ประจำเดือน (MRR)</h2>
                         <p className="mt-0.5 text-sm font-medium text-gray-500">
                             ????: <strong>{filter.branch_code || '–'}</strong>
                             &nbsp;|&nbsp; ?????: <strong>{MONTH_NAMES[filter.month]}/{filter.year}</strong>
-                            {filter.contract_no && <>&nbsp;|&nbsp; ?????: <strong>{filter.contract_no}</strong></>}
-                            {filter.chassis_no && <>&nbsp;|&nbsp; ??????: <strong>{filter.chassis_no}</strong></>}
+                            {filter.contract_no && <>&nbsp;|&nbsp; สัญญา: <strong>{filter.contract_no}</strong></>}
+                            {filter.chassis_no && <>&nbsp;|&nbsp; เลขตัวถัง: <strong>{filter.chassis_no}</strong></>}
                         </p>
                     </div>
                 </div>
@@ -35,14 +36,14 @@ export function FormHeader({ filter, onBack, onSave }: FormHeaderProps) {
                         onClick={onBack}
                         className="px-5 py-2.5 border border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-600 flex items-center gap-2 transition-all active:scale-95"
                     >
-                        <TbArrowLeft size={16} /> ????????
+                        <TbArrowLeft size={16} /> ย้อนกลับ
                     </button>
 
                     <button
                         onClick={onSave}
                         className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-orange-200/50 flex items-center gap-2"
                     >
-                        <FaFloppyDisk size={14} /> ??????
+                        <FaFloppyDisk size={14} /> บันทึก
                     </button>
                 </div>
             </div>

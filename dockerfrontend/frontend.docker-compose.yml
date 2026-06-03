@@ -1,0 +1,28 @@
+services:
+  frontend:
+    # ตั้งชื่อ Container ให้จำง่ายๆ
+    container_name: uiukh-frontend
+
+    # ตั้งชื่อ image ให้ตรวจสอบเวอร์ชันได้ง่าย
+    image: uiukh-frontend:latest
+
+    # กำหนดที่อยู่ของ Dockerfile ในการ Build
+    build:
+      # context ที่ root เพื่อให้ .env ถูก include เข้า build
+      context: ..
+      # ระบุไฟล์ Dockerfile 
+      dockerfile: dockerfrontend/frontend.dockerfile
+      # ส่งค่าที่ Vite ต้องใช้ตอน build-time
+      args:
+        VITE_BACKEND_URL: ${VITE_BACKEND_URL:-http://10.10.10.70}
+        VITE_GOOGLE_MAPS_API_KEY: ${VITE_GOOGLE_MAPS_API_KEY:-}
+
+    # ---------------------------------------------------------
+    # การตั้งค่าพอร์ตและ Network (ที่สำคัญที่สุด)
+    # ---------------------------------------------------------
+    ports:
+      - "7777:3009"
+
+    # ตั้งให้ Container เปิดอัตโนมัติเมื่อ Docker ถูก Restart
+    restart: unless-stopped
+

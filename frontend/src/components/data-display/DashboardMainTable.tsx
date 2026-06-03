@@ -32,9 +32,11 @@
 import React, { useState, useEffect } from 'react';
 import { IconType } from 'react-icons';
 
-import { Button, SearchBar } from '../forms';
-import { Pagination } from '../navigation';
-import { TbAlertCircle, TbCalendar, TbX, TbChevronDown, TbArrowUp, TbArrowDown, TbSelector, TbSearch } from 'react-icons/tb';
+import Button from '../forms/Button';
+import SearchBar from '../forms/SearchBar';
+import Pagination from '../navigation/Pagination';
+import { TbAlertCircle, TbCalendar, TbX, TbChevronDown, TbSearch } from 'react-icons/tb';
+import DataGrid from './DataGrid';
 
 // ─── Column Definition ────────────────────────────────────────────────────────
 export interface ColumnDefinition<T> {
@@ -106,6 +108,7 @@ export interface DashboardMainTableProps<T> {
   isWhiteHeader?: boolean;
   rowClassName?: (item: T) => string;
   getRowStyle?: (item: T) => string;
+  containerClassName?: string;
 }
 
 // ─── Helper for Custom DD/MM/YYYY Date Input ──────────────────────────────────
@@ -263,58 +266,18 @@ function DashboardMainTable<T extends { id?: number | string }>({
   error = null,
   rowClassName,
   getRowStyle,
+  containerClassName,
 }: Readonly<DashboardMainTableProps<T>>) {
   const Icon = icon;
   const [showDatePicker, setShowDatePicker] = useState(false);
-  const [sortKey, setSortKey] = useState<string | null>(null);
-  const [sortDirection, setSortDirection] = useState<'asc' | 'desc' | null>(null);
-
-  const handleSort = (key?: string) => {
-    if (!key) return;
-    if (sortKey === key) {
-      if (sortDirection === 'asc') {
-        setSortDirection('desc');
-      } else {
-        setSortKey(null);
-        setSortDirection(null);
-      }
-    } else {
-      setSortKey(key);
-      setSortDirection('asc');
-    }
-  };
-
-  const sortedData = React.useMemo(() => {
-    if (!sortKey || !sortDirection) return data;
-    return [...data].sort((a, b) => {
-      let aVal = (a as any)[sortKey];
-      let bVal = (b as any)[sortKey];
-
-      if (aVal === undefined || aVal === null) return 1;
-      if (bVal === undefined || bVal === null) return -1;
-
-      // Check if values are numeric
-      const aNum = Number(aVal);
-      const bNum = Number(bVal);
-      if (!Number.isNaN(aNum) && !Number.isNaN(bNum) && aVal !== '' && bVal !== '') {
-        return sortDirection === 'asc' ? aNum - bNum : bNum - aNum;
-      }
-
-      // Default string locale compare for Thai/English
-      return sortDirection === 'asc'
-        ? String(aVal).localeCompare(String(bVal), 'th')
-        : String(bVal).localeCompare(String(aVal), 'th');
-    });
-  }, [data, sortKey, sortDirection]);
-
   const activeDateLabel = dateFilter ? getFilterLabel(dateFilter.value) : null;
 
   return (
-    <section className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+    <section className={containerClassName ?? "bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm"}>
 
       {/* ── Header Bar ──────────────────────────────────────────────────────── */}
       <div className={`
-        ${isWhiteHeader ? 'bg-white border-b border-gray-100' : 'bg-[#0A0A0A] border-b-2 border-orange-500'}
+        ${isWhiteHeader ? 'bg-white border-b border-gray-100' : 'bg-[#0A0A0A]'}
         px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4
       `}>
         {/* Left: Icon + Title */}
@@ -342,7 +305,12 @@ function DashboardMainTable<T extends { id?: number | string }>({
         <div className="flex items-center gap-3 flex-wrap">
           {/* Default Actions: Ask & Search */}
           {onAsk && (
-            <Button variant="secondary" icon={TbSearch} onClick={onAsk}>
+            <Button 
+              variant={isWhiteHeader ? "secondary" : "outline"} 
+              className={!isWhiteHeader ? "!bg-white !text-gray-900 !border-transparent hover:!bg-gray-50" : ""}
+              icon={TbSearch} 
+              onClick={onAsk}
+            >
               สอบถาม
             </Button>
           )}
@@ -410,126 +378,65 @@ function DashboardMainTable<T extends { id?: number | string }>({
         <div className="flex-1 min-w-0 flex flex-col">
           
           {/* Table */}
-          <div className="overflow-x-auto flex-1">
-            <table className="w-full text-left border-collapse">
-              <thead>
-                <tr className="bg-gray-50 border-b border-gray-200">
-                  {columns.map((col, idx) => {
-                    const isSortable = col.key && col.sortable !== false;
-                    const isCurrentSort = sortKey === col.key;
-
-                    return (
+          <div className="overflow-x-auto flex-1 flex flex-col">
+            {loading ? (
+              <table className="w-full text-left border-collapse">
+                <thead>
+                  <tr className="bg-gray-50 border-b border-gray-200">
+                    {columns.map((col, idx) => (
                       <th
-                        key={col.key ? String(col.key) : 'col-head-' + idx}
-                        onClick={() => isSortable && handleSort(col.key as string)}
-                        className={`
-                          px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide
-                          border-r border-gray-200 last:border-r-0 group
-                          ${isSortable ? 'cursor-pointer select-none hover:bg-gray-100/70 hover:text-gray-700 transition-colors' : ''}
-                          ${col.headerClassName || ''}
-                          ${col.align === 'center' ? 'text-center' : ''}
-                          ${col.align === 'right' ? 'text-right' : ''}
-                        `}
+                        key={col.key ? String(col.key) : 'col-head-skeleton-' + idx}
+                        className={`px-4 py-3 text-xs font-semibold text-gray-500 uppercase tracking-wide border-r border-gray-200 last:border-r-0 ${col.headerClassName || ''}`}
                         style={{ width: col.width }}
                       >
-                        <div className={`flex items-center gap-1.5
-                          ${col.align === 'center' ? 'justify-center' : ''}
-                          ${col.align === 'right' ? 'justify-end' : ''}
-                          ${(!col.align || col.align === 'left') ? 'justify-start' : ''}
-                        `}>
-                          <span>{col.header}</span>
-                          {isSortable && (
-                            <span className="shrink-0">
-                              {isCurrentSort ? (
-                                <>
-                                  {sortDirection === 'asc' && <TbArrowUp className="text-orange-500" size={14} />}
-                                  {sortDirection === 'desc' && <TbArrowDown className="text-orange-500" size={14} />}
-                                </>
-                              ) : (
-                                <TbSelector className="text-gray-300 group-hover:text-gray-400 transition-colors" size={14} />
-                              )}
-                            </span>
-                          )}
-                        </div>
+                        {col.header}
                       </th>
-                    );
-                  })}
-                </tr>
-              </thead>
-              <tbody>
-                {(() => {
-                  if (loading) {
-                    return Array.from({ length: 5 }).map((_, i) => (
-                      <tr key={'loading-row-' + i} className="border-b border-gray-100">
-                        {columns.map((_, ci) => (
-                          <td key={'loading-col-' + i + '-' + ci} className="px-4 py-3 border-r border-gray-100 last:border-r-0">
-                            <div className="h-4 bg-gray-100 rounded animate-pulse" style={{ width: ci === 0 ? '60%' : '80%' }} />
-                          </td>
-                        ))}
-                      </tr>
-                    ));
-                  }
-                  if (data.length === 0) {
-                    return (
-                      <tr>
-                        <td
-                          colSpan={columns.length}
-                          className="px-6 py-16 text-center text-gray-400 text-sm"
-                        >
-                          {emptyMessage}
+                    ))}
+                  </tr>
+                </thead>
+                <tbody>
+                  {Array.from({ length: 5 }).map((_, i) => (
+                    <tr key={'loading-row-' + i} className="border-b border-gray-100">
+                      {columns.map((col, ci) => (
+                        <td key={'loading-col-' + i + '-' + ci} className={`px-4 py-3 border-r border-gray-100 last:border-r-0 ${col.className || ''}`}>
+                          <div className="h-4 bg-gray-100 rounded animate-pulse" style={{ width: ci === 0 ? '60%' : '80%' }} />
                         </td>
-                      </tr>
-                    );
-                  }
-                  return sortedData.map((item, rowIdx) => {
-                    const customClass = rowClassName?.(item) || getRowStyle?.(item) || '';
-                    const isCancelled = (item as any).status === 'cancelled'
-                      || (item as any).current_status === 'C'
-                      || (item as any).stock_status === 'รถคืน';
-
-                    return (
-                      <tr
-                        key={item.id ?? rowIdx}
-                        onClick={() => onRowClick?.(item)}
-                        className={`
-                          border-b border-gray-100 last:border-b-0
-                          transition-colors
-                          ${onRowClick ? 'cursor-pointer hover:bg-orange-50/40' : ''}
-                          ${isCancelled ? 'opacity-60' : ''}
-                          ${customClass}
-                        `}
-                      >
-                        {columns.map((col, colIdx) => {
-                          const isFirstCol = colIdx === 0;
-                          const hasCancelBar = isFirstCol && isCancelled;
-
-                          return (
-                            <td
-                              key={col.key ? String(col.key) : 'col-body-' + colIdx}
-                              className={`
-                                px-4 py-3.5 text-sm text-gray-700
-                                border-r border-gray-100 last:border-r-0
-                                ${col.className || ''}
-                                ${col.align === 'center' ? 'text-center' : ''}
-                                ${col.align === 'right' ? 'text-right' : ''}
-                                ${hasCancelBar ? 'relative pl-6' : ''}
-                              `}
-                            >
-                              {/* Red cancel bar */}
-                              {hasCancelBar && (
-                                <div className="absolute left-0 top-0 bottom-0 w-[3px] bg-red-400 rounded-r" />
-                              )}
-                              {col.render?.(item, rowIdx)}
-                              {!col.render && col.key && (item as any)[col.key]}
-                            </td>
-                          );
-                        })}
-                      </tr>
-                    );
-                  });
-                })()}
-              </tbody>
-            </table>
+                      ))}
+                    </tr>
+                  ))}
+                </tbody>
+              </table>
+            ) : (
+              <DataGrid
+                containerClassName="flex-1"
+                columns={columns.map((col, colIdx) => ({
+                  key: col.key,
+                  header: col.header,
+                  align: col.align,
+                  sortable: col.sortable,
+                  width: col.width,
+                  headerClassName: col.headerClassName || 'bg-gray-50 text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3',
+                  className: (item: T) => {
+                    const isCancelled = (item as any).status === 'cancelled' || (item as any).current_status === 'C' || (item as any).stock_status === 'รถคืน';
+                    const hasCancelBar = colIdx === 0 && isCancelled;
+                    let baseClass = col.className || '';
+                    if (hasCancelBar) {
+                      baseClass += ' relative pl-6 before:absolute before:left-0 before:top-0 before:bottom-0 before:w-[3px] before:bg-red-400 before:rounded-r';
+                    }
+                    return baseClass;
+                  },
+                  render: col.render
+                }))}
+                data={data}
+                emptyMessage={emptyMessage}
+                onRowClick={onRowClick}
+                rowClassName={(item: T) => {
+                  const isCancelled = (item as any).status === 'cancelled' || (item as any).current_status === 'C' || (item as any).stock_status === 'รถคืน';
+                  const customClass = rowClassName?.(item) || getRowStyle?.(item) || '';
+                  return `transition-colors ${onRowClick ? 'hover:bg-orange-50/40' : ''} ${isCancelled ? 'opacity-60' : ''} ${customClass}`;
+                }}
+              />
+            )}
           </div>
 
           {/* Footer */}

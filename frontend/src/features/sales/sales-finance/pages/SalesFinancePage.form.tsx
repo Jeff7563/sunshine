@@ -1,7 +1,7 @@
-﻿import { useMemo, useState } from 'react';
+import DatePicker from "@/components/forms/DatePicker";
+import { useMemo, useState } from 'react';
 import { FaFloppyDisk, FaPlus } from 'react-icons/fa6';
-import { PageHeader, LookupField, LookupModal, InputField, Button } from '@/components';
-import { Field } from './SalesFinancePage.helpers';
+import { PageHeader, LookupField, LookupModal, InputField, Button, FormField as Field } from '@/components';
 import { emptyAccessory } from './SalesFinancePage.mock';
 import type { SalesFinanceFormData, SalesFinanceItem, SalesFinanceAccessoryItem } from '../types';
 import type { BranchItem } from '../../../parameters/setup-organization/branch/types';
@@ -44,6 +44,8 @@ export const SalesFinanceForm = ({
     const [distributorModalOpen, setDistributorModalOpen] = useState(false);
     const [userModalOpen, setUserModalOpen] = useState(false);
     const [financeTermModalOpen, setFinanceTermModalOpen] = useState(false);
+    const [detailModalOpen, setDetailModalOpen] = useState(false);
+    const [otherWorkModalOpen, setOtherWorkModalOpen] = useState(false);
 
     const selectedBranch = useMemo(
         () => activeBranches.find((branch) => branch.branch_id === formData.branch_id) ?? null,
@@ -135,10 +137,10 @@ export const SalesFinanceForm = ({
                 <div className="space-y-6">
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         <Field label="เลขที่สัญญา / Reference Document No.">
-                            <InputField
+                            <DatePicker
                                 placeholder="ระบุเลขที่สัญญา"
                                 value={formData.referenceDocumentNo ?? ''}
-                                onChange={(e) => setField('referenceDocumentNo', e.target.value)}
+                                onChange={(val) => setField('referenceDocumentNo', val)}
                             />
                         </Field>
                         <Field label="ชื่อ-สกุลลูกค้า">
@@ -165,7 +167,7 @@ export const SalesFinanceForm = ({
                         />
                     </div>
 
-                    <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
+                    <div className="grid grid-cols-1 lg:grid-cols-[1fr_1fr_auto] gap-4 items-end">
                         <LookupField
                             label="ไฟแนนซ์"
                             value={formData.financeName ?? ''}
@@ -178,6 +180,17 @@ export const SalesFinanceForm = ({
                             onClick={() => setVehicleModalOpen(true)}
                             placeholder="เลือกสินค้า"
                         />
+                        <div className="pb-1">
+                          <Button
+                              type="button"
+                              variant="secondary"
+                              className="bg-orangeUKH text-white flex items-center gap-2 h-10 px-4"
+                              onClick={() => setDetailModalOpen(true)}
+                          >
+                              <FaInfo className="w-4 h-4" />
+                              รายละเอียด
+                          </Button>
+                        </div>
                     </div>
 
                     <div className="space-y-4">
@@ -211,16 +224,16 @@ export const SalesFinanceForm = ({
                                         </Field>
                                         <Field label="วันที่ทำสัญญา">
                                             <InputField
-                                                type="date"
+                                                
                                                 value={formData.contractDate ?? ''}
                                                 onChange={(e) => setField('contractDate', e.target.value)}
                                             />
                                         </Field>
                                         <Field label="วันที่ส่งมอบรถ">
-                                            <InputField
-                                                type="date"
+                                            <DatePicker
+                                                
                                                 value={formData.deliveryDate ?? ''}
-                                                onChange={(e) => setField('deliveryDate', e.target.value)}
+                                                onChange={(val) => setField('deliveryDate', val)}
                                             />
                                         </Field>
                                     </div>
@@ -248,16 +261,16 @@ export const SalesFinanceForm = ({
 
                                     <div className="grid grid-cols-2 xl:grid-cols-[120px_120px_1fr] gap-4">
                                         <InputField
-                                            type="number"
+                                            type="text"
                                             label="จำนวน"
                                             value={String(newAccessory.quantity ?? 1)}
-                                            onChange={(e) => setNewAccessory({ ...newAccessory, quantity: Number(e.target.value) })}
+                                            onChange={(e) => setNewAccessory({ ...newAccessory, quantity: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })}
                                         />
                                         <InputField
-                                            type="number"
+                                            type="text"
                                             label="ราคา"
                                             value={String(newAccessory.unit_price ?? 0)}
-                                            onChange={(e) => setNewAccessory({ ...newAccessory, unit_price: Number(e.target.value) })}
+                                            onChange={(e) => setNewAccessory({ ...newAccessory, unit_price: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })}
                                         />
                                         <Button onClick={addAccessory} className="min-w-[160px]">
                                             <FaPlus /> เพิ่มอุปกรณ์
@@ -303,16 +316,16 @@ export const SalesFinanceForm = ({
                                 <div className="grid gap-4">
                                     <Field label="ราคารถสุทธิ">
                                         <InputField
-                                            type="number"
+                                            type="text"
                                             value={String(formData.netVehiclePrice ?? 0)}
-                                            onChange={(e) => setField('netVehiclePrice', Number(e.target.value))}
+                                            onChange={(e) => setField('netVehiclePrice', Number(String(e.target.value).replace(/[^0-9.]/g, '')))}
                                         />
                                     </Field>
                                     <Field label="ยอดคงเหลือหลังชำระดาวน์">
                                         <InputField
-                                            type="number"
+                                            type="text"
                                             value={String(formData.balance ?? 0)}
-                                            onChange={(e) => setField('balance', Number(e.target.value))}
+                                            onChange={(e) => setField('balance', Number(String(e.target.value).replace(/[^0-9.]/g, '')))}
                                         />
                                     </Field>
                                     <Field label="รูปแบบการป้อนจำนวนเงิน">
@@ -409,19 +422,19 @@ export const SalesFinanceForm = ({
                                                         </td>
                                                         <td className="px-4 py-3">
                                                             <InputField
-                                                                type="number"
+                                                                type="text"
                                                                 value={String(row.amount ?? 0)}
                                                                 onChange={(e) => setField('paymentItems', paymentItems.map((item, i) =>
-                                                                    i === idx ? { ...item, amount: Number(e.target.value) } : item
+                                                                    i === idx ? { ...item, amount: Number(String(e.target.value).replace(/[^0-9.]/g, '')) } : item
                                                                 ))}
                                                             />
                                                         </td>
                                                         <td className="px-4 py-3">
                                                             <InputField
-                                                                type="number"
+                                                                type="text"
                                                                 value={String(row.discount ?? 0)}
                                                                 onChange={(e) => setField('paymentItems', paymentItems.map((item, i) =>
-                                                                    i === idx ? { ...item, discount: Number(e.target.value) } : item
+                                                                    i === idx ? { ...item, discount: Number(String(e.target.value).replace(/[^0-9.]/g, '')) } : item
                                                                 ))}
                                                             />
                                                         </td>
@@ -477,6 +490,15 @@ export const SalesFinanceForm = ({
                             />
                         </Field>
                     </div>
+                    
+                    <Button
+                      type="button"
+                      variant="secondary"
+                      className="bg-orangeUKH text-white w-full py-3 text-base shadow-sm mt-4 hover:opacity-90 active:scale-95 transition-all"
+                      onClick={() => setOtherWorkModalOpen(true)}
+                    >
+                      งานนอก + ของแถมอื่น ๆ
+                    </Button>
                 </aside>
             </div>
 
@@ -608,6 +630,56 @@ export const SalesFinanceForm = ({
                     setFinanceTermModalOpen(false);
                 }}
             />
+
+            {detailModalOpen && (
+              <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-[60]">
+                <div className="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden">
+                  <div className="flex justify-between items-center p-6 border-b border-gray-100">
+                    <h2 className="text-xl font-bold text-gray-800">รายละเอียดทรัพย์สิน</h2>
+                    <button type="button" onClick={() => setDetailModalOpen(false)} className="text-gray-400 hover:text-gray-600 transition-colors">
+                      <FaX className="w-5 h-5" />
+                    </button>
+                  </div>
+                  <div className="p-6">
+                    <div className="grid grid-cols-2 gap-y-3 gap-x-6 text-sm">
+                      <div className="flex flex-col"><span className="text-gray-500 font-medium">เลขตัวถัง</span><span className="text-gray-900">—</span></div>
+                      <div className="flex flex-col"><span className="text-gray-500 font-medium">ยี่ห้อ</span><span className="text-gray-900">—</span></div>
+                      <div className="flex flex-col"><span className="text-gray-500 font-medium">แบบ</span><span className="text-gray-900">—</span></div>
+                      <div className="flex flex-col"><span className="text-gray-500 font-medium">ขนาด(ซีซี)</span><span className="text-gray-900">—</span></div>
+                      <div className="flex flex-col"><span className="text-gray-500 font-medium">เลขอ้างอิง</span><span className="text-gray-900">—</span></div>
+                      <div className="flex flex-col"><span className="text-gray-500 font-medium">สาขา</span><span className="text-gray-900">—</span></div>
+                      <div className="flex flex-col"><span className="text-gray-500 font-medium">เลขเครื่องยนต์</span><span className="text-gray-900">—</span></div>
+                      <div className="flex flex-col"><span className="text-gray-500 font-medium">รุ่น</span><span className="text-gray-900">—</span></div>
+                      <div className="flex flex-col"><span className="text-gray-500 font-medium">สี</span><span className="text-gray-900">—</span></div>
+                      <div className="flex flex-col"><span className="text-gray-500 font-medium">สถานะ (N,O)</span><span className="text-gray-900">—</span></div>
+                      <div className="flex flex-col"><span className="text-gray-500 font-medium">เลขกุญแจ</span><span className="text-gray-900">—</span></div>
+                      <div className="flex flex-col"><span className="text-gray-500 font-medium">ราคาขายH</span><span className="text-gray-900">—</span></div>
+                    </div>
+                  </div>
+                  <div className="p-6 border-t border-gray-100 bg-gray-50 flex justify-end">
+                    <Button variant="secondary" onClick={() => setDetailModalOpen(false)}>
+                      ปิด
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {otherWorkModalOpen && (
+              <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-[60]">
+                <div className="bg-white rounded-2xl shadow-xl max-w-[90vw] w-full max-h-[90vh] overflow-y-auto overflow-x-hidden relative">
+                  <div className="sticky top-0 z-10 flex justify-between items-center p-6 border-b border-gray-100 bg-white">
+                    <h2 className="text-xl font-bold text-gray-800">งานนอก + ของแถมอื่น ๆ</h2>
+                    <button type="button" onClick={() => setOtherWorkModalOpen(false)} className="text-gray-400 hover:text-gray-600 transition-colors">
+                      <FaX className="w-5 h-5" />
+                    </button>
+                  </div>
+                  <div className="p-6">
+                    <OtherWorkPage />
+                  </div>
+                </div>
+              </div>
+            )}
         </div>
     );
 };

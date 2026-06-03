@@ -1,11 +1,17 @@
-import React from 'react';
+// ไฟล์: SalesUI.tsx
+// คำอธิบาย: ชุด UI primitives และ tokens สำหรับส่วน Sales
+// - รวม design tokens เช่น `inputCls`, ปุ่ม และคอมโพเนนต์เล็กๆ ที่ใช้ซ้ำ
+// - ใช้เป็น library ภายในฟีเจอร์ sales เพื่อให้ส่วนอื่นๆ เรียกใช้ได้ง่าย
+
+import React, { useState } from 'react';
+import { FaChevronDown } from 'react-icons/fa6';
 
 // ─── Design Tokens ────────────────────────────────────────────────────────────
-export const labelCls = 'block mb-1.5 text-sm font-semibold text-gray-700';
+export const labelCls = 'text-sm font-bold text-gray-700 block mb-1';
 export const inputCls =
-  'h-10 w-full rounded-xl border border-gray-200 bg-white px-4 text-sm text-gray-800 outline-none transition-all focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 placeholder:text-gray-300 shadow-sm';
-export const readonlyCls =
-  'h-10 w-full rounded-xl border border-gray-100 bg-gray-50 px-4 text-sm text-gray-500 outline-none cursor-not-allowed font-medium';
+  'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10 outline-none transition-all text-[15px] font-medium';
+export const readOnlyCls =
+  'w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-500 text-[15px] font-medium cursor-default select-none';
 export const searchBtn =
   'inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-orange-200/50 hover:bg-orange-600 transition-all active:scale-[0.98]';
 export const primaryBtn =
@@ -27,15 +33,17 @@ export const Card = ({ children, className = '' }: { children: React.ReactNode; 
   </div>
 );
 
-export const CardHeader = ({ title, count }: { title: string; count?: number }) => (
-  <div className="flex items-center justify-between bg-gray-950 px-6 py-4">
+export const CardHeader = ({ title, count, children }: { title: string; count?: number; children?: React.ReactNode }) => (
+  <div className="flex items-center justify-between border-b border-gray-100 bg-white px-6 py-4">
     <div className="flex items-center gap-3">
-      <div className="h-5 w-1 rounded-full bg-orange-500" />
-      <h3 className="text-sm font-bold uppercase tracking-widest text-white">{title}</h3>
+      <h3 className="text-[15px] font-bold text-gray-800 tracking-wide">{title}</h3>
     </div>
-    {count !== undefined && (
-      <span className="text-xs font-bold text-gray-400">{count} รายการ</span>
-    )}
+    <div className="flex items-center gap-3">
+      {children}
+      {count !== undefined && (
+        <span className="text-xs font-bold text-orange-600 bg-orange-50 border border-orange-100 px-2.5 py-1 rounded-lg shadow-sm">{count} รายการ</span>
+      )}
+    </div>
   </div>
 );
 
@@ -70,7 +78,7 @@ export const UnitInput = ({
     <input
       {...props}
       readOnly={readOnly}
-      className={readOnly ? readonlyCls : inputCls}
+      className={readOnly ? readOnlyCls : inputCls}
       style={{ paddingRight: 46 }}
     />
     <span className="pointer-events-none absolute right-3 text-[11px] font-bold uppercase text-gray-400 group-focus-within:text-orange-500 transition-colors">
@@ -91,3 +99,56 @@ export const StatusBadge = ({ label, color, status }: { label: string; color: st
     <span className="opacity-70">{label}</span>
   </span>
 );
+
+export const CollapsibleSection = ({
+  title,
+  subtitle,
+  icon,
+  badge,
+  defaultOpen = true,
+  children,
+}: {
+  title: string;
+  subtitle?: string;
+  icon: React.ReactNode;
+  badge?: string;
+  defaultOpen?: boolean;
+  children: React.ReactNode;
+}) => {
+  const [open, setOpen] = useState(defaultOpen);
+
+  return (
+    <div className="border border-gray-200 rounded-xl overflow-hidden bg-white">
+      <button
+        type="button"
+        onClick={() => setOpen((v) => !v)}
+        className="w-full flex items-center justify-between px-5 py-3.5 text-left hover:bg-gray-50/70 transition-colors group"
+      >
+        <div className="flex items-center gap-3">
+          <span className="flex items-center justify-center w-7 h-7 rounded-lg bg-gray-100 text-gray-500 group-hover:bg-gray-200 transition-colors text-sm">
+            {icon}
+          </span>
+          <div>
+            <p className="text-sm font-bold text-gray-800">{title}</p>
+            {subtitle && <p className="text-xs text-gray-400 mt-0.5">{subtitle}</p>}
+          </div>
+          {badge && (
+            <span className="ml-1 px-2 py-0.5 rounded-full bg-orange-100 text-orange-600 text-xs font-bold border border-orange-200">
+              {badge}
+            </span>
+          )}
+        </div>
+        <FaChevronDown
+          className={`w-3.5 h-3.5 text-gray-400 transition-transform duration-200 ${open ? 'rotate-180' : ''
+            }`}
+        />
+      </button>
+      <div
+        className={`transition-all duration-200 ease-in-out ${open ? 'opacity-100' : 'max-h-0 overflow-hidden opacity-0'
+          }`}
+      >
+        <div className="border-t border-gray-100 px-5 py-5">{children}</div>
+      </div>
+    </div>
+  );
+};

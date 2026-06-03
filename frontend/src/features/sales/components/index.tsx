@@ -1,11 +1,47 @@
-﻿import { useEffect, useMemo, useState } from 'react';
-import Sidebar from './Sidebar';
-import UsersTab from './UsersTab';
-import RolesTab from './RolesTab';
-import ModulesTab from './ModulesTab';
-import ResourcesTab from './ResourcesTab';
-import ActionsTab from './ActionsTab';
-import MatrixTab from './MatrixTab';
+// Barrel exports for sales shared components
+
+export { CostTable } from './costtable';
+export { DataTable } from './datatable';
+export { FilterView } from './filterview';
+export { FormHeader } from './formheader';
+export { IncomeTable } from './incometable';
+export { LookupField } from './lookupfield';
+export { NumField } from './numfield';
+export { NetSummary } from './netsummary';
+export { KPISummary } from './KPISummary';
+export {
+  CollapsibleSection,
+  Card,
+  CardHeader,
+  Field,
+  UnitInput,
+  Divider,
+  SectionLabel,
+  StatusBadge,
+  labelCls,
+  inputCls,
+  readOnlyCls,
+  searchBtn,
+  primaryBtn,
+  dangerBtn,
+  ghostBtn,
+  secondaryBtn,
+  tableActionBtn,
+} from './SalesUI';
+
+export { LookupInput, SidebarToggle } from './ReportUI';
+// ไฟล์: index.tsx (Sales components page)
+// คำอธิบาย: หน้าจอรวมสำหรับการจัดการสิทธิ์/ผู้ใช้/โมดูล (RBAC)
+// - โหลดข้อมูล bootstrap และแสดงแท็บต่างๆ (users, roles, modules, resources, actions, matrix)
+
+import { useEffect, useMemo, useState } from 'react';
+import Sidebar from './Sidebar.tsx';
+import UsersTab from './UsersTab.tsx';
+import RolesTab from './RolesTab.tsx';
+import ModulesTab from './ModulesTab.tsx';
+import ResourcesTab from './ResourcesTab.tsx';
+import ActionsTab from './ActionsTab.tsx';
+import MatrixTab from './MatrixTab.tsx';
 import api from '@/regionAPI/http';
 const Page = () => {
   const [activeTab, setActiveTab] = useState('users');
@@ -237,91 +273,90 @@ const Page = () => {
   };
 
   return (
-    <div className= "min-h-screen bg-zinc-50" >
-    <div className="w-full px-4 md:px-6 xl:px-8 py-6 flex flex-col md:flex-row gap-6" >
-      <Sidebar activeTab={ activeTab } setActiveTab = { setActiveTab } />
+    <div className="min-h-screen bg-zinc-50" >
+      <div className="w-full px-4 md:px-6 xl:px-8 py-6 flex flex-col md:flex-row gap-6" >
+        <Sidebar activeTab={activeTab} setActiveTab={setActiveTab} />
 
         <section className="flex-1 rounded-2xl border border-zinc-200 bg-white p-5 md:p-6 shadow-sm" >
-          { activeTab === 'users' && (
-          <UsersTab
-            users={ users }
-            roles = { roles }
-            selectedUser = { selectedUser }
-            setSelectedUser = { setSelectedUser }
-            handleSaveUserRoles = { handleSaveUserRoles }
-            actions = { actions }
-            resources = { resources }
-            api = { api }
-                  />
-         )}
-
-{
-  activeTab === 'roles' && (
-    <RolesTab
-            roles={ roles }
-            handleCreateRole = { handleCreateRole }
-            handleDeleteRole = { handleDeleteRole }
-            setMatrixSelectedRole = {(roleId) => setMatrixSelectedRole(roleId)
-}
-  setActiveTab = { setActiveTab }
-  newRole = { newRole }
-  setNewRole = { setNewRole }
-  />
+          {activeTab === 'users' && (
+            <UsersTab
+              users={users}
+              roles={roles}
+              selectedUser={selectedUser}
+              setSelectedUser={setSelectedUser}
+              handleSaveUserRoles={handleSaveUserRoles}
+              actions={actions}
+              resources={resources}
+              api={api}
+            />
           )}
 
-{
-  activeTab === 'modules' && (
-    <ModulesTab
-              modules={ modules }
-  newModule = { newModule }
-  setNewModule = { setNewModule }
-  handleCreateModule = { handleCreateModule }
-  handleDeleteModule = { handleDeleteModule }
-    />
-          )
-}
+          {
+            activeTab === 'roles' && (
+              <RolesTab
+                roles={roles}
+                handleCreateRole={handleCreateRole}
+                handleDeleteRole={handleDeleteRole}
+                setMatrixSelectedRole={(roleId: number | null) => setMatrixSelectedRole(roleId)}
+                setActiveTab={setActiveTab}
+                newRole={newRole}
+                setNewRole={setNewRole}
+              />
+            )
+          }
+          {
+            activeTab === 'modules' && (
+              <ModulesTab
+                modules={modules}
+                newModule={newModule}
+                setNewModule={setNewModule}
+                handleCreateModule={handleCreateModule}
+                handleDeleteModule={handleDeleteModule}
+              />
+            )
+          }
 
-{
-  activeTab === 'resources' && (
-    <ResourcesTab
-              modules={ modules }
-  resources = { resources }
-  resourceTree = { resourceTree }
-  newResource = { newResource }
-  setNewResource = { setNewResource }
-  handleCreateResource = { handleCreateResource }
-  handleDeleteResource = { handleDeleteResource }
-    />
-          )
-}
+          {
+            activeTab === 'resources' && (
+              <ResourcesTab
+                modules={modules}
+                resources={resources}
+                resourceTree={resourceTree}
+                newResource={newResource}
+                setNewResource={setNewResource}
+                handleCreateResource={handleCreateResource}
+                handleDeleteResource={handleDeleteResource}
+              />
+            )
+          }
 
-{
-  activeTab === 'actions' && (
-    <ActionsTab
-              actions={ actions }
-  newAction = { newAction }
-  setNewAction = { setNewAction }
-  handleCreateAction = { handleCreateAction }
-  handleDeleteAction = { handleDeleteAction }
-    />
-          )
-}
+          {
+            activeTab === 'actions' && (
+              <ActionsTab
+                actions={actions}
+                newAction={newAction}
+                setNewAction={setNewAction}
+                handleCreateAction={handleCreateAction}
+                handleDeleteAction={handleDeleteAction}
+              />
+            )
+          }
 
-{
-  activeTab === 'matrix' && (
-    <MatrixTab
-              matrixSelectedRole={ matrixSelectedRole }
-  setMatrixSelectedRole = { setMatrixSelectedRole }
-  roles = { roles }
-  matrixData = { matrixData }
-  handleMatrixUpdate = { handleMatrixUpdate }
-    />
-          )
-}
+          {
+            activeTab === 'matrix' && (
+              <MatrixTab
+                matrixSelectedRole={matrixSelectedRole}
+                setMatrixSelectedRole={setMatrixSelectedRole}
+                roles={roles}
+                matrixData={matrixData}
+                handleMatrixUpdate={handleMatrixUpdate}
+              />
+            )
+          }
 
-</section>
-  </div>
-  </div>
+        </section>
+      </div>
+    </div>
   );
 };
 
