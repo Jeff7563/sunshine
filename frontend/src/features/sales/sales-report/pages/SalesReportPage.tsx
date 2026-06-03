@@ -3,7 +3,6 @@
 // นำเข้าไอคอนจาก react-icons/tb และ Link จาก react-router-dom
 
 import {
-  TbArrowsTransferDown,
   TbChartBar,
   TbCurrencyBaht,
   TbUsers,
@@ -22,7 +21,8 @@ import {
   TbGift,
   TbFileCheck,
   TbOutbound,
-  TbClockHour4,
+  TbChevronDown,
+  TbPoint,
 } from 'react-icons/tb';
 import { Link } from 'react-router-dom';
 import { ScrollToTop } from '../../../stock/components';
@@ -36,6 +36,7 @@ type ReportItem = {
 
 type ReportCategory = {
   id: string;
+  shortLabel: string;
   categoryLabel: string;
   title: string;
   subtitle: string;
@@ -64,6 +65,7 @@ const orangeTone = {
 const reportCategories: ReportCategory[] = [
   {
     id: 'booking',
+    shortLabel: 'การจอง',
     categoryLabel: 'หมวดการจอง',
     title: 'รายงานระบบการจอง',
     subtitle: 'ประวัติการรับจองและสถานะรถจอง',
@@ -99,6 +101,7 @@ const reportCategories: ReportCategory[] = [
   },
   {
     id: 'sales-audit',
+    shortLabel: 'ขาย(ตส.)',
     categoryLabel: 'หมวดการขาย (ตรวจสอบ)',
     title: 'รายงานการขาย (ตรวจสอบ)',
     subtitle: 'ตรวจสอบข้อมูลการขายทุกประเภท',
@@ -140,6 +143,7 @@ const reportCategories: ReportCategory[] = [
   },
   {
     id: 'sales-account',
+    shortLabel: 'ขาย(บช.)',
     categoryLabel: 'หมวดการขาย (บัญชี)',
     title: 'รายงานการขาย (บัญชี)',
     subtitle: 'ส่งออกข้อมูลการขายสำหรับงานบัญชี',
@@ -175,6 +179,7 @@ const reportCategories: ReportCategory[] = [
   },
   {
     id: 'customer',
+    shortLabel: 'ลูกค้า',
     categoryLabel: 'หมวดลูกค้าและประวัติ',
     title: 'รายงานลูกค้าเช่นประวัติ การเปลี่ยนรหัสลูกค้า',
     subtitle: 'ประวัติลูกค้าและการเปลี่ยนรหัส',
@@ -198,6 +203,7 @@ const reportCategories: ReportCategory[] = [
   },
   {
     id: 'contract',
+    shortLabel: 'สรุป',
     categoryLabel: 'หมวดสรุปสัญญา',
     title: 'รายงานสรุปสัญญาและสรุปรายได้ประจำเดือน',
     subtitle: 'สรุปสัญญาส่งธนาคารและรายได้รายเดือน',
@@ -221,6 +227,7 @@ const reportCategories: ReportCategory[] = [
   },
   {
     id: 'other',
+    shortLabel: 'อื่นๆ',
     categoryLabel: 'หมวดอื่นๆ',
     title: 'รายงานอื่น ๆ',
     subtitle: 'รายงานเพิ่มเติมสำหรับระบบขาย',
@@ -274,94 +281,66 @@ const SalesReportHubPage = () => {
           </div>
         </div>
 
-        <div className="flex flex-wrap gap-2">
-          {reportCategories.map((cat) => (
-            <button
-              key={cat.id}
-              onClick={() => document.getElementById(cat.id)?.scrollIntoView({ behavior: 'auto', block: 'start' })}
-              className="inline-flex items-center gap-2 whitespace-nowrap rounded-2xl border border-orange-300 bg-white px-4 py-2.5 text-[13px] font-bold text-gray-900 transition-colors hover:border-black hover:bg-black hover:text-white"
-            >
-              <cat.icon size={18} />
-              {cat.categoryLabel.replace('หมวด', '')}
-            </button>
-          ))}
+        <div className="flex flex-wrap items-start gap-2 xl:max-w-[780px] xl:justify-end">
+          {reportCategories.map((category) => {
+            const CategoryIcon = category.icon;
+
+            return (
+              <details key={category.id} className="group relative min-w-[150px]">
+                <summary className="flex list-none items-center justify-between gap-3 rounded-2xl border border-black bg-white px-4 py-2.5 text-[13px] font-bold text-gray-900 transition-colors hover:bg-black hover:text-white [&::-webkit-details-marker]:hidden">
+                  <span className="flex items-center gap-2 whitespace-nowrap">
+                    <CategoryIcon size={18} />
+                    {category.shortLabel}
+                  </span>
+                  <TbChevronDown className="transition-transform group-open:rotate-180" size={16} />
+                </summary>
+
+                <div className="absolute right-0 z-20 mt-2 w-[320px] overflow-hidden rounded-2xl border border-black bg-white shadow-lg">
+                  <div className="border-b border-gray-200 bg-orange-50 px-4 py-3">
+                    <p className="text-sm font-bold text-orange-700">{category.title}</p>
+                    <p className="mt-1 text-xs font-medium text-gray-500">{category.subtitle}</p>
+                  </div>
+
+                  <div className="py-2">
+                    {category.items.map((item) => {
+                      const ItemIcon = item.icon;
+
+                      return (
+                        <Link
+                          key={item.title}
+                          to={item.path}
+                          className="flex items-start gap-3 px-4 py-3 text-sm text-gray-800 transition-colors hover:bg-black hover:text-white"
+                        >
+                          <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
+                            <ItemIcon size={18} />
+                          </div>
+                          <div className="min-w-0">
+                            <div className="font-semibold leading-5">{item.title}</div>
+                            <div className="mt-1 line-clamp-2 text-xs font-medium text-gray-500 transition-colors group-hover:text-gray-300">
+                              {item.description}
+                            </div>
+                          </div>
+                        </Link>
+                      );
+                    })}
+                  </div>
+                </div>
+              </details>
+            );
+          })}
         </div>
       </div>
 
-      <div className="space-y-8 py-6">
-        {reportCategories.map((category) => {
-          const CategoryIcon = category.icon;
-          const sectionTagClassName = `inline-flex items-center gap-2 rounded-full border px-3 py-1.5 text-[11px] font-bold uppercase tracking-[0.16em] ${category.tone.softBg} ${category.tone.softBorder} ${category.tone.softText}`;
-          const sectionIconClassName = `flex h-12 w-12 items-center justify-center rounded-2xl border ${category.tone.softBg} ${category.tone.softBorder} ${category.tone.iconText}`;
-
-          return (
-            <section
-              key={category.id}
-              id={category.id}
-              className={`scroll-mt-28 space-y-6 border-b border-gray-200 pb-8 ${category.id === reportCategories[reportCategories.length - 1].id ? 'border-b-0 pb-0' : ''}`}
-            >
-              <div className="flex flex-col gap-4 lg:flex-row lg:items-center lg:justify-between">
-                <div className="flex items-center gap-4 min-w-0">
-                  <div className={sectionIconClassName}>
-                    <CategoryIcon size={24} />
-                  </div>
-                  <div>
-                    <div className={sectionTagClassName}>{category.categoryLabel}</div>
-                    <h2 className="text-[18px] font-bold text-gray-800 tracking-tight">{category.title}</h2>
-                    <p className="text-sm font-medium text-gray-500 mt-1">{category.subtitle}</p>
-                  </div>
-                </div>
-                <div className="text-sm text-gray-500 max-w-3xl lg:text-right">{category.description}</div>
-              </div>
-
-              <div className="flex items-center gap-4">
-                <div className={sectionTagClassName}>
-                  <TbClockHour4 size={14} />
-                  {category.items.length} รายการรายงาน
-                </div>
-                <div className="h-px flex-1 bg-gray-200"></div>
-              </div>
-
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2 xl:grid-cols-3">
-                {category.items.map((item) => {
-                  const ItemIcon = item.icon;
-                  const cardClassName = 'group flex h-full flex-col gap-4 rounded-3xl border border-black bg-white p-5 transition-colors hover:bg-black';
-
-                  return (
-                    <Link key={item.title} to={item.path} className={cardClassName}>
-                      <div className="flex items-center gap-3">
-                        <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${category.tone.iconBg} ${category.tone.iconText}`}>
-                          <ItemIcon size={28} />
-                        </div>
-
-                        <div className={`rounded-full border px-3 py-1 text-[11px] font-bold uppercase tracking-[0.14em] ${category.tone.softBg} ${category.tone.softBorder} ${category.tone.softText}`}>
-                          {category.categoryLabel}
-                        </div>
-                      </div>
-
-                      <div className="w-full">
-                        <h3 className="mb-1.5 text-lg font-semibold text-gray-800 transition-colors group-hover:text-white">
-                          {item.title}
-                        </h3>
-                        <p className="text-sm font-medium text-gray-500 leading-relaxed transition-colors group-hover:text-gray-200">
-                          {item.description}
-                        </p>
-                      </div>
-
-                      <div className="mt-auto flex w-full items-center justify-between border-t border-gray-200 pt-4 text-[11px] font-bold uppercase tracking-[0.1em] text-gray-500 transition-colors group-hover:border-white/20 group-hover:text-gray-200">
-                        <span>เรียกดูรายงาน</span>
-                        <div className="flex items-center gap-2 rounded-2xl bg-orange-500 px-3 py-2 text-white">
-                          <span>เปิด</span>
-                          <TbArrowsTransferDown className="-rotate-90" />
-                        </div>
-                      </div>
-                    </Link>
-                  );
-                })}
-              </div>
-            </section>
-          );
-        })}
+      <div className="py-8">
+        <div className="rounded-3xl border border-gray-200 bg-gray-50 px-6 py-8 text-center">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-100 text-orange-600">
+            <TbPoint size={28} />
+          </div>
+          <h2 className="mt-4 text-lg font-bold text-gray-800">เลือกหมวดรายงานจากเมนูด้านบน</h2>
+          <p className="mx-auto mt-2 max-w-2xl text-sm font-medium text-gray-500">
+            ระบบเปลี่ยนเป็นรูปแบบดรอปดาวแบบย่อแล้ว โดยยังคงแยกหมวดเดิมไว้เหมือนเดิมเพื่อให้เข้าถึงรายงานได้เร็วขึ้น
+          </p>
+        </div>
       </div>
       <ScrollToTop />
     </div>
