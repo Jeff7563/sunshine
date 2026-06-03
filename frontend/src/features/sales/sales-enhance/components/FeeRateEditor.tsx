@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { TbReceipt, TbCheck } from 'react-icons/tb';
 
 export const FeeRateEditor = () => {

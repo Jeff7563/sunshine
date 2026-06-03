@@ -1,4 +1,4 @@
-import React from 'react';
+
 import { TbAdjustmentsHorizontal } from 'react-icons/tb';
 import { TaxRateEditor } from '../components/TaxRateEditor';
 import { FeeRateEditor } from '../components/FeeRateEditor';

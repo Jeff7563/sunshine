@@ -1,4 +1,4 @@
-import React, { useState } from 'react';
+import { useState } from 'react';
 import { TbCurrencyDollar, TbCheck } from 'react-icons/tb';
 
 export const ExchangeRateEditor = () => {

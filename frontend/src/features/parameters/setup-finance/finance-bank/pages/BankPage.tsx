@@ -62,17 +62,14 @@ const BankPage = () => {
   ];
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="space-y-6">
       <SetupPageHeader
         title="ธนาคาร"
         subtitle="Setup ข้อมูลธนาคาร - จัดการข้อมูลธนาคาร"
         icon={TbBuildingBank}
       />
 
-      {/* Full‑screen overlay for the form */}
       {(showForm || editingId !== null) && (
-        <div className="fixed inset-0 bg-gray-50 z-[60] flex flex-col w-screen h-screen overflow-hidden">
-          <div className="flex-1 overflow-auto p-4 md:p-8 w-full max-w-7xl mx-auto">
             <FormSection
               id="form-section"
               title={editingId !== null ? "แก้ไขข้อมูลธนาคาร" : "เพิ่มข้อมูลธนาคารใหม่"}
@@ -102,12 +99,8 @@ const BankPage = () => {
                 <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit} />
               </div>
             </FormSection>
-          </div>
-        </div>
       )}
 
-      {/* Main table stays behind the overlay */}
-      <div className="flex-1 p-4">
         <DashboardMainTable<BankItem>
           title="รายการธนาคาร"
           subtitle="รายการข้อมูลธนาคาร"
@@ -136,7 +129,6 @@ const BankPage = () => {
             pageSizeOptions: [10, 20, 50],
           }}
         />
-      </div>
     </div>
   );
 };
