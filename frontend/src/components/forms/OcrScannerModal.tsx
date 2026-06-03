@@ -1,5 +1,7 @@
 import React, { useState, useEffect, useRef } from 'react';
-import { TbX, TbPhoto, TbCheck, TbRefresh, TbAlertCircle } from 'react-icons/tb';
+import { createPortal } from 'react-dom';
+import { TbX, TbPhoto, TbCheck, TbRefresh, TbAlertCircle, TbCopy } from 'react-icons/tb';
+import { toast } from 'sonner';
 import Tesseract from 'tesseract.js';
 import { SCAN_STEPS, parseAllSteps, type ScanStep } from '../../utils/idCardOcr';
 
@@ -39,6 +41,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
         SCAN_STEPS.map(s => ({ step: s, state: 'pending' }))
     );
     const [ocrWords, setOcrWords] = useState<any[]>([]);
+    const [ocrStepBoxes, setOcrStepBoxes] = useState<Record<string, {x0:number,y0:number,x1:number,y1:number}>>({});
 
     // Scan line animation state
     const canvasRef = useRef<HTMLCanvasElement>(null);
@@ -48,7 +51,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
 
     // ── Animation Logic ──
     useEffect(() => {
-        if (status !== 'scanning' && status !== 'done' && ocrWords.length === 0) {
+        if (status !== 'scanning' && status !== 'done') {
             if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
             const ctx = canvasRef.current?.getContext('2d');
             if (ctx && canvasRef.current) ctx.clearRect(0, 0, canvasRef.current.width, canvasRef.current.height);
@@ -73,44 +76,44 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
 
             const r = img.getBoundingClientRect();
             const w = container.getBoundingClientRect();
-            const ix = r.left - w.left;
-            const iy = r.top - w.top;
-            const iw = r.width;
-            const ih = r.height;
-
-            if (status === 'scanning') {
-                scanY += scanDir * 2;
-                if (scanY >= ih) { scanY = ih; scanDir = -1; }
-                if (scanY <= 0) { scanY = 0; scanDir = 1; }
-
-                const ly = iy + scanY;
-
-                // Glow
-                const grad = ctx.createLinearGradient(ix, ly - 10, ix, ly + 10);
-                grad.addColorStop(0, 'rgba(34,197,94,0)');
-                grad.addColorStop(0.5, 'rgba(34,197,94,0.8)');
-                grad.addColorStop(1, 'rgba(34,197,94,0)');
-                ctx.fillStyle = grad;
-                ctx.fillRect(ix, ly - 10, iw, 20);
-
-                // Line
-                ctx.strokeStyle = 'rgba(74,222,128,0.95)';
-                ctx.lineWidth = 2;
-                ctx.shadowColor = '#22c55e';
-                ctx.shadowBlur = 8;
-                ctx.beginPath();
-                ctx.moveTo(ix, ly);
-                ctx.lineTo(ix + iw, ly);
-                ctx.stroke();
-                ctx.shadowBlur = 0;
+            
+            if (!img.naturalWidth || !img.naturalHeight) {
+                animFrameRef.current = requestAnimationFrame(draw);
+                return;
             }
+
+            // Calculate actual rendered image dimensions inside the object-fit: contain
+            const imgRatio = img.naturalWidth / img.naturalHeight;
+            const boxRatio = r.width / r.height;
+            let renderWidth, renderHeight, renderX, renderY;
+
+            if (imgRatio > boxRatio) {
+                // Image is constrained by width
+                renderWidth = r.width;
+                renderHeight = r.width / imgRatio;
+                renderX = r.left;
+                renderY = r.top + (r.height - renderHeight) / 2;
+            } else {
+                // Image is constrained by height
+                renderHeight = r.height;
+                renderWidth = r.height * imgRatio;
+                renderY = r.top;
+                renderX = r.left + (r.width - renderWidth) / 2;
+            }
+
+            const ix = renderX - w.left;
+            const iy = renderY - w.top;
+            const iw = renderWidth;
+            const ih = renderHeight;
 
             // --- Corner Brackets (Green Frame overlay) ---
             const cLen = Math.min(iw, ih) * 0.15; // Corner line length
-            ctx.strokeStyle = 'rgba(74,222,128,1)';
-            ctx.lineWidth = 3;
+
+
             ctx.beginPath();
-            
+            ctx.strokeStyle = 'rgba(34, 197, 94, 0.8)';
+            ctx.lineWidth = 4;
+
             // Top-Left
             ctx.moveTo(ix, iy + cLen);
             ctx.lineTo(ix, iy);
@@ -121,30 +124,60 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
             ctx.lineTo(ix + iw, iy);
             ctx.lineTo(ix + iw, iy + cLen);
 
-            // Bottom-Right
-            ctx.moveTo(ix + iw, iy + ih - cLen);
-            ctx.lineTo(ix + iw, iy + ih);
-            ctx.lineTo(ix + iw - cLen, iy + ih);
-
             // Bottom-Left
-            ctx.moveTo(ix + cLen, iy + ih);
+            ctx.moveTo(ix, iy + ih - cLen);
             ctx.lineTo(ix, iy + ih);
-            ctx.lineTo(ix, iy + ih - cLen);
+            ctx.lineTo(ix + cLen, iy + ih);
 
+            // Bottom-Right
+            ctx.moveTo(ix + iw - cLen, iy + ih);
+            ctx.lineTo(ix + iw, iy + ih);
+            ctx.lineTo(ix + iw, iy + ih - cLen);
             ctx.stroke();
 
-            // --- Draw OCR Word Boxes ---
-            if (ocrWords && ocrWords.length > 0) {
-                const scaleX = iw / img.naturalWidth;
-                const scaleY = ih / img.naturalHeight;
+            // --- DRAW SCANNING LINE ANIMATION (Like Line App) ---
+            if (status === 'scanning') {
+                const speed = 2000; // ms per cycle
+                const time = Date.now() % speed;
+                let progress = time / speed;
                 
-                ctx.fillStyle = 'rgba(34, 197, 94, 0.15)'; // light green fill
-                ctx.strokeStyle = 'rgba(34, 197, 94, 0.7)'; // solid green stroke
-                ctx.lineWidth = 1;
+                // Make it go up and down (triangle wave)
+                if (progress > 0.5) {
+                    progress = 1 - (progress - 0.5) * 2;
+                } else {
+                    progress = progress * 2;
+                }
 
-                for (const word of ocrWords) {
-                    const bbox = word.bbox;
-                    if (!bbox) continue;
+                const scanY = iy + (progress * ih);
+
+                ctx.beginPath();
+                ctx.moveTo(ix, scanY);
+                ctx.lineTo(ix + iw, scanY);
+                ctx.strokeStyle = 'rgba(34, 197, 94, 0.9)';
+                ctx.lineWidth = 3;
+                
+                // Add glow effect to the scanning line
+                ctx.shadowColor = 'rgba(34, 197, 94, 1)';
+                ctx.shadowBlur = 15;
+                ctx.stroke();
+                
+                // Reset shadow
+                ctx.shadowBlur = 0;
+            }
+
+            // --- Draw OCR Word Boxes (from AI or Fallback) ---
+            ctx.fillStyle = 'rgba(34, 197, 94, 0.25)'; // stronger green fill
+            ctx.strokeStyle = 'rgba(34, 197, 94, 0.9)'; // stronger green stroke
+            ctx.lineWidth = 2;
+
+            // --- Draw boxes ONLY for successfully extracted fields (from ocrStepBoxes) ---
+            if (Object.keys(ocrStepBoxes).length > 0) {
+                const ocrImgWidth = 2000;
+                const ocrImgHeight = img.naturalHeight * (2000 / img.naturalWidth);
+                const scaleX = iw / ocrImgWidth;
+                const scaleY = ih / ocrImgHeight;
+
+                for (const [, bbox] of Object.entries(ocrStepBoxes)) {
                     const bx = ix + bbox.x0 * scaleX;
                     const by = iy + bbox.y0 * scaleY;
                     const bw = (bbox.x1 - bbox.x0) * scaleX;
@@ -162,7 +195,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
         return () => {
             if (animFrameRef.current) cancelAnimationFrame(animFrameRef.current);
         };
-    }, [status, ocrWords]);
+    }, [status, ocrWords, ocrStepBoxes, steps]);
 
 
     // ── Helper functions for state updates ──
@@ -202,49 +235,149 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
         setStatusText('กำลังเตรียมภาพ...');
         setRawText('');
         setOcrWords([]);
+        setOcrStepBoxes({});
         setSteps(SCAN_STEPS.map(s => ({ step: s, state: 'pending' })));
 
         try {
             const ocrOptimizedImage = await preprocessForOCR(imageSrc);
 
             setStatusText('กำลังสแกนข้อความ...');
-            const result = await Tesseract.recognize(
-                ocrOptimizedImage,
-                'tha+eng',
-                {
-                    logger: (m) => {
-                        if (m.status === 'recognizing text') {
-                            const pct = Math.round(m.progress * 100);
-                            setProgress(pct);
-                            setStatusText(`กำลังสแกน... ${pct}%`);
-                        } else if (m.status.includes('loading')) {
-                            setStatusText('กำลังโหลด AI Model (Best Version)...');
-                        }
-                    },
-                    // อัปเกรดสมอง AI ไปใช้โมเดล "tessdata_best" ซึ่งเป็นเวอร์ชันที่แม่นยำที่สุดและอ่านสระเก่งขึ้น
-                    // @ts-ignore
-                    langPath: 'https://tessdata.projectnaptha.com/4.0.0_best'
-                }
-            );
+
+            // ── Use createWorker to enable hOCR output (required for bbox data) ──
+            const worker = await Tesseract.createWorker('tha+eng', 1, {
+                logger: (m: any) => {
+                    if (m.status === 'recognizing text') {
+                        const pct = Math.round(m.progress * 100);
+                        setProgress(pct);
+                        setStatusText(`กำลังสแกน... ${pct}%`);
+                    } else if (m.status.includes('loading') || m.status.includes('initializing')) {
+                        setStatusText('กำลังโหลด AI Model...');
+                    }
+                },
+                // @ts-ignore
+                langPath: 'https://tessdata.projectnaptha.com/4.0.0_best'
+            });
+
+            // Force hOCR output — this is what gives us word-level bbox coordinates
+            // NOTE: In Tesseract.js v4+, output types must be explicitly enabled in recognize()
+            const result = await worker.recognize(ocrOptimizedImage, {}, {
+                hocr: true,
+                blocks: true,
+                text: true,
+                tsv: true
+            } as any);
+
+            await worker.terminate();
 
             const ocrText = result.data.text;
-            setOcrWords((result.data as any).words || []);
             setRawText(ocrText.split('\n').filter(l => l.trim().length > 1).join('\n'));
+
+            // ── Parse hOCR: separate word-level and line-level token pools ──
+            type OcrToken = { text: string; bbox: { x0: number; y0: number; x1: number; y1: number } };
+            const wordPool: OcrToken[] = [];
+            const linePool: OcrToken[] = [];
+            const IMG_MAX_X = 2200; // generous limit, image is 2000px wide
+
+            const hocr = (result.data as any).hocr || '';
+            if (hocr) {
+                const parser = new DOMParser();
+                const doc = parser.parseFromString(hocr, 'text/html');
+
+                const extractToken = (span: Element): OcrToken | null => {
+                    const title = span.getAttribute('title') || '';
+                    const m = /bbox\s+(\d+)\s+(\d+)\s+(\d+)\s+(\d+)/.exec(title);
+                    if (!m) return null;
+                    const text = (span.textContent || '').trim();
+                    if (!text) return null;
+                    const x0 = +m[1], y0 = +m[2], x1 = +m[3], y1 = +m[4];
+                    if (x1 > IMG_MAX_X || x0 < 0 || x1 <= x0 || y1 <= y0) return null;
+                    return { text, bbox: { x0, y0, x1, y1 } };
+                };
+
+                for (const span of Array.from(doc.querySelectorAll('.ocr_word, .ocrx_word'))) {
+                    const t = extractToken(span);
+                    if (t) wordPool.push(t);
+                }
+                for (const span of Array.from(doc.querySelectorAll('.ocr_line'))) {
+                    const t = extractToken(span);
+                    if (t) linePool.push(t);
+                }
+            }
+
+            console.log('[OCR] wordPool:', wordPool.length, 'linePool:', linePool.length);
+            setOcrWords(wordPool);
+
+            // ── Helper: find best bbox for a parsed value ──
+            const findBbox = (value: string): { x0: number; y0: number; x1: number; y1: number } | null => {
+                const searchTokens = value
+                    .replace(/[-\/\u0E2F]/g, ' ')
+                    .split(/\s+/)
+                    .map(t => t.trim())
+                    .filter(t => t.length >= 3);
+                if (searchTokens.length === 0) return null;
+
+                // 1. Try LINE-level matching (most reliable for whole-field bbox)
+                let bestLine: OcrToken | null = null;
+                let bestScore = 0;
+                for (const line of linePool) {
+                    const score = searchTokens.filter(st => line.text.includes(st)).length;
+                    if (score > bestScore) { bestScore = score; bestLine = line; }
+                }
+                if (bestLine && bestScore >= Math.max(1, Math.ceil(searchTokens.length * 0.5))) {
+                    return bestLine.bbox;
+                }
+
+                // 2. Fallback: WORD-level matching, group by Y to find best line
+                const matchedWords = wordPool.filter(w =>
+                    searchTokens.some(st => w.text === st || w.text.includes(st))
+                );
+                if (matchedWords.length === 0) return null;
+
+                // Group by approximate Y midpoint (bucket size 25px = same line)
+                const BUCKET = 25;
+                const yGroups = new Map<number, OcrToken[]>();
+                for (const word of matchedWords) {
+                    const midY = Math.round((word.bbox.y0 + word.bbox.y1) / 2 / BUCKET) * BUCKET;
+                    if (!yGroups.has(midY)) yGroups.set(midY, []);
+                    yGroups.get(midY)!.push(word);
+                }
+
+                // Pick the Y group with the most matching words
+                let bestGroup: OcrToken[] = [];
+                for (const [, group] of yGroups) {
+                    if (group.length > bestGroup.length) bestGroup = group;
+                }
+                if (bestGroup.length === 0) return null;
+
+                return {
+                    x0: Math.min(...bestGroup.map(w => w.bbox.x0)),
+                    y0: Math.min(...bestGroup.map(w => w.bbox.y0)),
+                    x1: Math.max(...bestGroup.map(w => w.bbox.x1)),
+                    y1: Math.max(...bestGroup.map(w => w.bbox.y1)),
+                };
+            };
 
             // Process Fields Step by Step
             const parsedResults = parseAllSteps(ocrText);
             let found = 0;
+            const newStepBoxes: Record<string, {x0:number,y0:number,x1:number,y1:number}> = {};
 
             for (const r of parsedResults) {
                 setStatusText(`กำลังตรวจสอบ: ${r.step.label}`);
                 updateStep(r.step.id, { state: 'scanning' });
                 
-                // Small UX delay to show scanning process clearly
                 await new Promise(res => setTimeout(res, 400));
 
                 if (r.isFound && r.value) {
                     updateStep(r.step.id, { state: 'found', value: r.value });
                     found++;
+
+                    const bbox = findBbox(r.value);
+                    if (bbox) {
+                        newStepBoxes[r.step.id] = bbox;
+                        setOcrStepBoxes({ ...newStepBoxes });
+                    }
+
                 } else {
                     updateStep(r.step.id, { state: 'notfound', showActions: true });
                     // We pause here until user clicks Skip or Rescan
@@ -289,7 +422,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
 
     if (!isOpen) return null;
 
-    return (
+    return createPortal(
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
             <div className="flex flex-col md:flex-row w-full max-w-5xl h-full min-h-[60vh] max-h-[85vh] text-left overflow-hidden bg-white rounded-2xl shadow-2xl relative animate-in fade-in zoom-in duration-200">
                 
@@ -421,17 +554,33 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                                         </div>
 
                                         <div className="flex-1 min-w-0">
-                                            <div className="text-[10px] text-gray-400 font-medium uppercase tracking-wider">{s.step.labelEn}</div>
-                                            <div className="text-sm font-semibold text-gray-800">{s.step.label}</div>
+                                            <div className="flex justify-between items-start gap-2">
+                                                <div>
+                                                    <div className="text-[10px] text-gray-400 font-medium uppercase tracking-wider">{s.step.labelEn}</div>
+                                                    <div className="text-sm font-semibold text-gray-800">{s.step.label}</div>
+                                                </div>
+                                                {s.state === 'found' && (
+                                                    <button 
+                                                        onClick={() => {
+                                                            navigator.clipboard.writeText(s.value || '');
+                                                            toast.success('คัดลอกข้อมูลแล้ว');
+                                                        }}
+                                                        className="mt-0.5 p-1.5 rounded-lg text-gray-400 hover:bg-gray-100 hover:text-green-600 transition-all shrink-0"
+                                                        title="คัดลอก"
+                                                    >
+                                                        <TbCopy size={16} />
+                                                    </button>
+                                                )}
+                                            </div>
                                             
                                             {s.state === 'found' && (
-                                                <div className="text-sm font-mono mt-1 text-green-700 bg-white px-2 py-1 rounded border border-green-100 font-bold break-all">
+                                                <div className="mt-1.5 text-sm font-mono text-green-700 bg-white px-2 py-1.5 rounded border border-green-100 font-bold break-all">
                                                     {s.value}
                                                 </div>
                                             )}
                                             
                                             {s.state === 'notfound' && !s.showActions && (
-                                                <div className="text-xs font-mono mt-1 text-red-500">ไม่พบข้อมูล</div>
+                                                <div className="text-xs font-mono mt-1.5 text-red-500">ไม่พบข้อมูล</div>
                                             )}
 
                                             {s.showActions && (
@@ -462,6 +611,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                     )}
                 </div>
             </div>
-        </div>
+        </div>,
+        document.body
     );
 };
