@@ -37,25 +37,24 @@ export const SalesFinanceForm = ({
         saveLabel="บันทึก"
       />
 
-        <LineTabs 
-          tabs={tabs as any} 
-          activeTab={activeTab} 
-          onChange={(k) => setActiveTab(k as any)} 
-          rightContent={
-            <span className="px-3 py-1 bg-amber-50 border border-amber-100 rounded-lg text-[10px] font-medium text-amber-600 uppercase tracking-widest shadow-sm">
-              {editingId ? `Edit / ${formData.document_no}` : 'New Record'}
-            </span>
-          }
-        />
+      <LineTabs
+        tabs={tabs as any}
+        activeTab={activeTab}
+        onChange={(k) => setActiveTab(k as any)}
+        rightContent={
+          <span className="px-3 py-1 bg-amber-50 border border-amber-100 rounded-lg text-[10px] font-medium text-amber-600 uppercase tracking-widest shadow-sm">
+            {formData.document_no ? `Edit / ${formData.document_no}` : 'New Record'}
+          </span>
+        }
+      />
 
-        <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-4">
-          <div className="max-w-none">
-            {activeTab === 'customer' && <CustomerTab {...tabProps} />}
-            {activeTab === 'accessories' && <AccessoriesTab {...tabProps} />}
-            {activeTab === 'pricing' && <PricingTab {...tabProps} />}
-            {activeTab === 'activities' && <ActivitiesTab {...tabProps} />}
-            {activeTab === 'payment' && <PaymentTab {...tabProps} />}
-          </div>
+      <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-4">
+        <div className="max-w-none">
+          {activeTab === 'customer' && <CustomerTab {...tabProps} />}
+          {activeTab === 'accessories' && <AccessoriesTab {...tabProps} />}
+          {activeTab === 'pricing' && <PricingTab {...tabProps} />}
+          {activeTab === 'activities' && <ActivitiesTab {...tabProps} />}
+          {activeTab === 'payment' && <PaymentTab {...tabProps} />}
         </div>
       </div>
     </div>
