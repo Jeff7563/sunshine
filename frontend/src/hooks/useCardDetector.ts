@@ -202,15 +202,17 @@ export const useCardDetector = (cvReady: boolean, cv: any) => {
         leftRoi.delete(); rightRoi.delete(); edgesWarped.delete(); grayWarped.delete();
 
         if (enhance) {
-            // Document Enhancement: Mild contrast and sharpen
-            // 1. Unsharp Masking (Sharpening)
+            // iPhone-like Document Enhancement (Crisp Text, White Background)
             const blurred = new cv.Mat();
+            
+            // 1. High Contrast & Brightness (Pushes light gray to white, dark gray to black)
+            dst.convertTo(dst, -1, 1.3, 30);
+            
+            // 2. Strong Unsharp Masking (Sharpen edges intensely)
             cv.GaussianBlur(dst, blurred, new cv.Size(0, 0), 3);
-            cv.addWeighted(dst, 1.5, blurred, -0.5, 0, dst);
+            cv.addWeighted(dst, 2.5, blurred, -1.5, 0, dst);
+            
             blurred.delete();
-
-            // 2. Mild Contrast & Brightness (reduced from 1.15 / 10 to prevent overexposure)
-            dst.convertTo(dst, -1, 1.05, 5); // alpha=1.05 (contrast), beta=5 (brightness)
         }
 
         const canvas = document.createElement('canvas');

@@ -6,7 +6,7 @@ export const AttachmentsTab = ({ formState, readOnly }: any) => {
   const { formData, setField } = formState;
 
   const handleUpload = (key: string, val: string) => {
-    const updated = { ...(formData.attachments || {}), [key]: val };
+    const updated = { ...formData.attachments, [key]: val };
     setField('attachments', updated);
   };
 
@@ -30,6 +30,7 @@ export const AttachmentsTab = ({ formState, readOnly }: any) => {
               readOnly={readOnly}
               onChange={(v) => handleUpload('id_card_original_all', v)}
               enableSmartCrop={true}
+              showGuidelineModal={true}
             />
             <SmartImageUploader
               label="สำเนาบัตร(ซื้อ+ค้ำ)"
@@ -37,6 +38,7 @@ export const AttachmentsTab = ({ formState, readOnly }: any) => {
               readOnly={readOnly}
               onChange={(v) => handleUpload('id_card_copy_all', v)}
               enableSmartCrop={true}
+              showGuidelineModal={true}
             />
             <SmartImageUploader
               label="สำเนาทะเบียนบ้าน"

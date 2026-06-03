@@ -23,7 +23,7 @@ export interface LookupModalProps {
   onSelect: (row: any) => void;
   onClose: () => void;
   /** column key ที่จะ return กลับเป็น display text */
-  displayKey?: string;
+
   /** lazy mode: ไม่แสดงข้อมูลจนกว่าจะกดค้นหา (ป้องกัน data overload) */
   lazy?: boolean;
   /** row id ที่ต้องการ highlight เมื่อเปิด modal */
@@ -119,9 +119,9 @@ const LookupModal = ({
 
   const handleSort = (key: string) => {
     let direction: 'asc' | 'desc' = 'asc';
-    if (sortConfig && sortConfig.key === key && sortConfig.direction === 'asc') {
+    if (sortConfig?.key === key && sortConfig?.direction === 'asc') {
       direction = 'desc';
-    } else if (sortConfig && sortConfig.key === key && sortConfig.direction === 'desc') {
+    } else if (sortConfig?.key === key && sortConfig?.direction === 'desc') {
       setSortConfig(null);
       return;
     }
@@ -158,7 +158,8 @@ const LookupModal = ({
       {/* Backdrop */}
       <div 
         className="absolute inset-0 bg-gray-950/80 backdrop-blur-md" 
-        onClick={onClose} 
+        onClick={onClose}
+        onKeyDown={(e) => { if (e.key === 'Enter') onClose(); }}
       />
 
       {/* Modal - Exact V4 uiup Style */}
@@ -235,11 +236,9 @@ const LookupModal = ({
                     <div className="flex items-center gap-1.5">
                       {col.label}
                       <span className="text-gray-400 flex flex-col justify-center text-[10px]">
-                        {sortConfig?.key === col.key ? (
-                          sortConfig.direction === 'asc' ? <FaSortUp className="text-orange-500 text-sm" /> : <FaSortDown className="text-orange-500 text-sm" />
-                        ) : (
-                          <FaSort className="opacity-30 text-sm" />
-                        )}
+                        {sortConfig?.key !== col.key && <FaSort className="opacity-30 text-sm" />}
+                        {sortConfig?.key === col.key && sortConfig.direction === 'asc' && <FaSortUp className="text-orange-500 text-sm" />}
+                        {sortConfig?.key === col.key && sortConfig.direction === 'desc' && <FaSortDown className="text-orange-500 text-sm" />}
                       </span>
                     </div>
                   </th>
@@ -247,7 +246,7 @@ const LookupModal = ({
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50 bg-white">
-              {lazy && !hasSearched ? (
+              {lazy && !hasSearched && (
                 <tr>
                   <td colSpan={columns.length + 1} className="px-6 py-24 text-center">
                     <div className="flex flex-col items-center gap-3">
@@ -258,16 +257,19 @@ const LookupModal = ({
                     </div>
                   </td>
                 </tr>
-              ) : paginatedData.length === 0 ? (
+              )}
+              {(!lazy || hasSearched) && paginatedData.length === 0 && (
                 <tr>
                   <td colSpan={columns.length + 1} className="px-6 py-24 text-center text-sm text-gray-400 font-medium italic">
                     ไม่พบข้อมูลที่ค้นหา
                   </td>
                 </tr>
-              ) : (
-                paginatedData.map((row, idx) => (
+              )}
+              {(!lazy || hasSearched) && paginatedData.length > 0 && paginatedData.map((row, idx) => {
+                const uniqueKey = row && columns.length > 0 ? String(row[columns[0].key] || idx) + '-' + idx : `row-${idx}`;
+                return (
                   <tr
-                    key={idx}
+                    key={uniqueKey}
                     onClick={() => handleRowClick(idx)}
                     onDoubleClick={() => handleRowDoubleClick(idx)}
                     className={`group cursor-pointer ${
@@ -292,8 +294,8 @@ const LookupModal = ({
                       </td>
                     ))}
                   </tr>
-                ))
-              )}
+                );
+              })}
             </tbody>
           </table>
         </div>
@@ -301,8 +303,11 @@ const LookupModal = ({
         {/* Footer */}
         <div className="p-6 border-t border-gray-100 flex items-center justify-between shrink-0 bg-white">
           <div className="flex items-center gap-6">
-            <span className="text-sm text-gray-400 font-semibold">
-              {totalItems} รายการ {selectedIdx !== null ? `— เลือกรายการที่ ${(safePage - 1) * PAGE_SIZE + selectedIdx + 1}` : selectOnRowClick ? '— คลิกเพื่อเลือก' : '— ดับเบิลคลิกเพื่อเลือก'}
+            <span className="text-gray-400 font-semibold text-sm">
+              {totalItems} รายการ {(() => {
+                if (selectedIdx !== null) return `— เลือกรายการที่ ${(safePage - 1) * PAGE_SIZE + selectedIdx + 1}`;
+                return selectOnRowClick ? '— คลิกเพื่อเลือก' : '— ดับเบิลคลิกเพื่อเลือก';
+              })()}
             </span>
             
             {totalPages > 1 && (
@@ -339,9 +344,9 @@ const LookupModal = ({
               onClick={handleConfirm}
               disabled={selectedIdx === null}
               className={`px-10 py-2.5 rounded-xl text-base font-semibold ${
-                selectedIdx !== null
-                  ? 'bg-orange-500 text-white border border-orange-400'
-                  : 'bg-orange-200 text-white cursor-not-allowed'
+                selectedIdx === null
+                  ? 'bg-orange-200 text-white cursor-not-allowed'
+                  : 'bg-orange-500 text-white border border-orange-400'
               }`}
             >
               ตกลง
