@@ -184,7 +184,7 @@ const parseThaiIdCardAddress = (rawAddress: string, dataset: ThaiTambon[]) => {
 
     return {
         houseNo,
-        village: villageNo ? `หมู่ ${villageNo}` : '',
+        village: villageNo,
         soi,
         road,
         zipCode,
