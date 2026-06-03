@@ -1,11 +1,27 @@
 import { Fragment, useEffect, useMemo, useRef, useState } from 'react';
 import { Layer, Line, Rect, Stage, Text, Transformer } from 'react-konva';
 import type Konva from 'konva';
-import { useReportBuilderStore } from '../store/useReportBuilderStore';
-import type { ReportDocumentSchema, ReportElement } from '../types/schema';
-import { clamp, snapPosition } from '../utils/canvasSnap';
-import { getTrackOffsets, normalizeTableCellData, normalizeTableLayout } from '../utils/tableUtils';
+import { useReportBuilderStore } from '../../store/useReportBuilderStore';
+import type { ReportDocumentSchema, ReportElement } from '../../types/schema';
+import { applyAutoFitToContents } from '../../utils/tableAutoFit';
+import { clamp, snapPosition } from '../../utils/canvasSnap';
+import { getTrackOffsets, normalizeTableCellData, normalizeTableLayout, sortTableDataByColumn } from '../../utils/tableUtils';
+import { unmergeWouldLoseData, getTableValidationMessage } from '../../utils/tableValidation';
 import CanvasElement from './CanvasElement';
+import TablePreviewOverlay from './TablePreviewOverlay';
+
+/**
+ * Show a warning toast message
+ */
+const showWarningToast = (message: string) => {
+  window.dispatchEvent(new CustomEvent('report-builder-show-toast', {
+    detail: { message, type: 'warning', duration: 3500 },
+  }));
+};
+
+interface ReportBuilderCanvasProps {
+  tablePreview: { rows: number; columns: number } | null;
+}
 
 type EditingTableCell = {
   elementId: string;
@@ -26,7 +42,7 @@ type TableSelection = {
   endCol: number;
 };
 
-const ReportBuilderCanvas = () => {
+const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
   const activePage = useReportBuilderStore((state) => state.pages.find((page) => page.id === state.activePageId) ?? state.pages[0]);
   const selectedElementId = useReportBuilderStore((state) => state.selectedElementId);
   const setSelectedElementId = useReportBuilderStore((state) => state.setSelectedElementId);
@@ -129,6 +145,16 @@ const ReportBuilderCanvas = () => {
       return;
     }
 
+    // Dispatch cell editing event for formula bar
+    window.dispatchEvent(new CustomEvent('report-builder-cell-editing', {
+      detail: {
+        elementId: element.id,
+        row,
+        col,
+        value,
+      },
+    }));
+
     setEditingTableCell({
       elementId: element.id,
       row,
@@ -153,6 +179,26 @@ const ReportBuilderCanvas = () => {
 
     setSelectedElementId(element.id);
     setIsTableSelecting(true);
+
+    // Dispatch cell selection event for formula bar (single cell selection)
+    if (!shiftKey) {
+      const cellData = normalizeTableCellData(
+        element.cellData,
+        element.rows,
+        element.columns
+      );
+      const cellValue = cellData[row]?.[col] ?? '';
+
+      window.dispatchEvent(new CustomEvent('report-builder-cell-selected', {
+        detail: {
+          elementId: element.id,
+          row,
+          col,
+          value: cellValue,
+        },
+      }));
+    }
+
     setTableSelection((previous) => {
       if (!shiftKey || !previous || previous.elementId !== element.id) {
         return {
@@ -208,11 +254,13 @@ const ReportBuilderCanvas = () => {
 
   const mergeSelectedCells = () => {
     if (!tableSelection) {
+      showWarningToast('Please select table cells before merging.');
       return;
     }
 
     const target = elements.find((element) => element.id === tableSelection.elementId);
     if (!target || target.type !== 'table') {
+      showWarningToast('Please select a table before merging cells.');
       return;
     }
 
@@ -224,6 +272,7 @@ const ReportBuilderCanvas = () => {
     const colSpan = endCol - startCol + 1;
 
     if (rowSpan === 1 && colSpan === 1) {
+      showWarningToast('Select at least 2 cells to merge.');
       return;
     }
 
@@ -258,11 +307,13 @@ const ReportBuilderCanvas = () => {
 
   const unmergeSelectedCell = () => {
     if (!tableSelection) {
+      showWarningToast('Please select a merged table cell before unmerging.');
       return;
     }
 
     const target = elements.find((element) => element.id === tableSelection.elementId);
     if (!target || target.type !== 'table' || !target.mergedCells?.length) {
+      showWarningToast('No merged cells found in the current table.');
       return;
     }
 
@@ -276,7 +327,18 @@ const ReportBuilderCanvas = () => {
     ));
 
     if (!covering) {
+      showWarningToast('The selected cell is not part of a merged range.');
       return;
+    }
+
+    // VALIDATION: Check if unmerging would lose data
+    const wouldLoseData = unmergeWouldLoseData(target, covering.row, covering.col);
+    if (wouldLoseData) {
+      const message = getTableValidationMessage('unmerge', true);
+      if (message) {
+        showWarningToast(message);
+      }
+      return; // Block the operation
     }
 
     updateElement(target.id, {
@@ -326,11 +388,13 @@ const ReportBuilderCanvas = () => {
     verticalAlign?: 'top' | 'middle' | 'bottom';
   }) => {
     if (!tableSelection) {
+      showWarningToast('Please select table cells before applying style changes.');
       return;
     }
 
     const target = elements.find((element) => element.id === tableSelection.elementId);
     if (!target || target.type !== 'table') {
+      showWarningToast('Please select a table before applying style changes.');
       return;
     }
 
@@ -398,8 +462,20 @@ const ReportBuilderCanvas = () => {
       return;
     }
 
-    rowData[editingTableCell.col] = editingTableCell.value;
+    const finalValue = editingTableCell.value;
+    rowData[editingTableCell.col] = finalValue;
     updateElement(target.id, { cellData });
+
+    // Dispatch cell blur event to update formula bar with final value
+    window.dispatchEvent(new CustomEvent('report-builder-cell-blur', {
+      detail: {
+        elementId: editingTableCell.elementId,
+        row: editingTableCell.row,
+        col: editingTableCell.col,
+        value: finalValue,
+      },
+    }));
+
     setEditingTableCell(null);
   };
 
@@ -483,6 +559,89 @@ const ReportBuilderCanvas = () => {
       }
     };
 
+    // AutoFit to Contents handler
+    const onAutoFitRequest = () => {
+      if (!selectedElementId) {
+        showWarningToast('Please select a table before using AutoFit.');
+        return;
+      }
+      const target = elements.find((element) => element.id === selectedElementId);
+      if (!target || target.type !== 'table') {
+        showWarningToast('AutoFit can only be used with table elements.');
+        return;
+      }
+      const autoFitPatch = applyAutoFitToContents(target, settings.width);
+      updateElement(target.id, autoFitPatch);
+    };
+
+    // Sort table by column handler
+    const onSortRequest = (event: Event) => {
+      if (!tableSelection) {
+        showWarningToast('Please select table cells before sorting.');
+        return;
+      }
+      const detail = (event as CustomEvent<{ direction: 'asc' | 'desc'; keepHeader: boolean }>).detail;
+      const target = elements.find((element) => element.id === tableSelection.elementId);
+      if (!target || target.type !== 'table') {
+        showWarningToast('Please select a table before sorting.');
+        return;
+      }
+      // Use the middle column of the selection for sorting
+      const sortColumn = Math.floor(
+        (Math.min(tableSelection.startCol, tableSelection.endCol) + Math.max(tableSelection.startCol, tableSelection.endCol)) / 2
+      );
+      const sortedCellData = sortTableDataByColumn(
+        target.cellData,
+        target.rows,
+        target.columns,
+        sortColumn,
+        detail.direction,
+        detail.keepHeader
+      );
+      updateElement(target.id, { cellData: sortedCellData });
+    };
+
+    // Handle cell value updates from formula bar
+    const onCellValueUpdate = (event: Event) => {
+      const detail = (event as CustomEvent<{
+        elementId: string;
+        row: number;
+        col: number;
+        value: string;
+      }>).detail;
+
+      const target = elements.find((element) => element.id === detail.elementId);
+      if (!target || target.type !== 'table') {
+        return;
+      }
+
+      // Update only the specific cell, maintaining strict cell isolation
+      const cellData = normalizeTableCellData(target.cellData, target.rows, target.columns).map((row) => [...row]);
+      const rowData = cellData[detail.row];
+      if (rowData) {
+        rowData[detail.col] = detail.value;
+        updateElement(target.id, { cellData });
+      }
+    };
+
+    // Handle select all table cells
+    const onSelectAllCells = (event: Event) => {
+      const detail = (event as CustomEvent<{ elementId: string }>).detail;
+      const target = elements.find((element) => element.id === detail.elementId);
+      if (!target || target.type !== 'table') {
+        return;
+      }
+
+      setSelectedElementId(target.id);
+      setTableSelection({
+        elementId: target.id,
+        startRow: 0,
+        startCol: 0,
+        endRow: target.rows - 1,
+        endCol: target.columns - 1,
+      });
+    };
+
     window.addEventListener('report-builder-merge-table-selection', onMergeRequest);
     window.addEventListener('report-builder-unmerge-table-selection', onUnmergeRequest);
     window.addEventListener('report-builder-set-table-cell-fill', onSetFillRequest);
@@ -491,6 +650,10 @@ const ReportBuilderCanvas = () => {
     window.addEventListener('report-builder-set-table-cell-underline', onSetUnderlineRequest);
     window.addEventListener('report-builder-set-table-cell-text-align', onSetTextAlignRequest);
     window.addEventListener('report-builder-set-table-cell-vertical-align', onSetVerticalAlignRequest);
+    window.addEventListener('report-builder-autofit-table-contents', onAutoFitRequest);
+    window.addEventListener('report-builder-sort-table-column', onSortRequest);
+    window.addEventListener('report-builder-cell-value-update', onCellValueUpdate);
+    window.addEventListener('report-builder-select-all-table-cells', onSelectAllCells);
 
     return () => {
       window.removeEventListener('report-builder-merge-table-selection', onMergeRequest);
@@ -501,8 +664,16 @@ const ReportBuilderCanvas = () => {
       window.removeEventListener('report-builder-set-table-cell-underline', onSetUnderlineRequest);
       window.removeEventListener('report-builder-set-table-cell-text-align', onSetTextAlignRequest);
       window.removeEventListener('report-builder-set-table-cell-vertical-align', onSetVerticalAlignRequest);
+      window.removeEventListener('report-builder-autofit-table-contents', onAutoFitRequest);
+      window.removeEventListener('report-builder-sort-table-column', onSortRequest);
+      window.removeEventListener('report-builder-cell-value-update', onCellValueUpdate);
+      window.removeEventListener('report-builder-select-all-table-cells', onSelectAllCells);
+      window.removeEventListener('report-builder-set-table-cell-text-align', onSetTextAlignRequest);
+      window.removeEventListener('report-builder-set-table-cell-vertical-align', onSetVerticalAlignRequest);
+      window.removeEventListener('report-builder-autofit-table-contents', onAutoFitRequest);
+      window.removeEventListener('report-builder-sort-table-column', onSortRequest);
     };
-  }, [tableSelection, elements]);
+  }, [tableSelection, elements, selectedElementId]);
 
   useEffect(() => {
     const onPointerUp = () => {
@@ -871,6 +1042,21 @@ const ReportBuilderCanvas = () => {
           </Layer>
         ) : null}
 
+        {/* Table Preview Overlay for Word-style grid picker */}
+        {tablePreview ? (
+          <Layer listening={false}>
+            <TablePreviewOverlay
+              rows={tablePreview.rows}
+              columns={tablePreview.columns}
+              pageWidth={settings.width}
+              pageHeight={settings.height}
+              offsetX={0}
+              offsetY={0}
+              visible={true}
+            />
+          </Layer>
+        ) : null}
+
         <Layer>
           <Transformer
             ref={transformerRef}
@@ -998,15 +1184,26 @@ const ReportBuilderCanvas = () => {
           autoFocus
           value={editingTableCell.value}
           onChange={(event) => {
+            const newValue = event.target.value;
             setEditingTableCell((previous) => {
               if (!previous) {
                 return previous;
               }
               return {
                 ...previous,
-                value: event.target.value,
+                value: newValue,
               };
             });
+
+            // Real-time sync with formula bar while typing
+            window.dispatchEvent(new CustomEvent('report-builder-cell-editing', {
+              detail: {
+                elementId: editingTableCell.elementId,
+                row: editingTableCell.row,
+                col: editingTableCell.col,
+                value: newValue,
+              },
+            }));
           }}
           onBlur={commitTableCellEdit}
           onKeyDown={(event) => {
@@ -1039,6 +1236,6 @@ const ReportBuilderCanvas = () => {
       ) : null}
     </div>
   );
-};
+}
 
 export default ReportBuilderCanvas;

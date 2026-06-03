@@ -24,29 +24,33 @@ import {
   LuType as Type,
   LuUndo2 as Undo2,
 } from 'react-icons/lu';
-import type { ReportElement, ReportLayer, ReportPageFormat, ReportPageOrientation, ReportPageSettings, ReportTableElement, ReportTextElement, ReportTextListType } from '../types/schema';
-import { tableCellDataToTsv } from '../utils/tableUtils';
+import type { ReportElement, ReportLayer, ReportPageFormat, ReportPageOrientation, ReportPageSettings, ReportTableElement, ReportTextElement, ReportTextListType } from '../../types/schema';
 import {
   buttonStyle,
   iconButtonStyle,
   panelStyle,
   ribbonGroupStyle,
   inputStyle,
-} from '../pages/builderStyles';
-import { PAGE_FORMAT_OPTIONS } from '../pages/builderOptions';
-import type { NumericEditableField, RibbonAction } from '../pages/builderTypes';
+} from '../../pages/builderStyles';
+import { PAGE_FORMAT_OPTIONS } from '../../pages/builderOptions';
+import type { NumericEditableField, RibbonAction } from '../../pages/builderTypes';
 import * as Tabs from '@radix-ui/react-tabs';
 import RibbonIconButton, { ribbonIconGridStyle, type RibbonDensity } from './RibbonIconButton';
-import SelectionTextControls from './SelectionTextControls';
+import SelectionTextControls from '../selection/SelectionTextControls';
+import { useReportBuilderStore } from '../../store/useReportBuilderStore';
 
-const ImageLibraryModal = lazy(() => import('./ImageLibraryModal'));
-const SelectionTableControls = lazy(() => import('./SelectionTableControls'));
-const TableInsertDropdown = lazy(() => import('./TableInsertDropdown'));
+
+
+const ImageLibraryModal = lazy(() => import('../media/ImageLibraryModal'));
+const SelectionTableControls = lazy(() => import('../selection/SelectionTableControls'));
+const TableGridPicker = lazy(() => import('../table/TableGridPicker'));
+const TableCellFormulaBar = lazy(() => import('../table/TableCellFormulaBar'));
+
 
 const FONT_SIZE_OPTIONS = [8, 9, 10, 11, 12, 14, 16, 18, 20, 22, 24, 28, 32, 36, 48, 72];
 
 type ViewMode = 'design' | 'preview' | 'data';
-type RibbonMenuTab = 'home' | 'insert' | 'view' | 'table-design';
+type RibbonMenuTab = 'home' | 'edit' | 'insert'| 'export' | 'view' | 'table-design';
 
 interface ReportRibbonProps {
   settings: ReportPageSettings;
@@ -55,7 +59,6 @@ interface ReportRibbonProps {
   layers: ReportLayer[];
   setPageLayout: (format: Exclude<ReportPageFormat, 'Custom'>, orientation: ReportPageOrientation) => void;
   patchNumber: (field: NumericEditableField, value: string) => void;
-  updateSelectedTableFromText: (raw: string) => void;
   selectedElement: ReportElement | null;
   snapToGrid: boolean;
   dataStatus: 'idle' | 'loading' | 'ready' | 'error';
@@ -67,6 +70,8 @@ interface ReportRibbonProps {
   redo: () => void;
   addRect: () => void;
   addText: (initialText?: string) => void;
+  insertCheckbox: () => void;
+  insertCheckboxChecked: () => void;
   addTable: (rows?: number, columns?: number) => void;
   imageLibrary: Array<{
     id: number;
@@ -108,6 +113,9 @@ interface ReportRibbonProps {
   updateSelectedTableRows: (value: number) => void;
   updateSelectedTableColumns: (value: number) => void;
   resizeSelectedTableByStructure: (nextRows: number, nextColumns: number) => void;
+  // Table preview handlers for Word-style grid picker
+  onTablePreviewChange?: (rows: number, columns: number) => void;
+  onTablePreviewEnd?: () => void;
 }
 
 const ReportRibbon = ({
@@ -117,7 +125,6 @@ const ReportRibbon = ({
   layers,
   setPageLayout,
   patchNumber,
-  updateSelectedTableFromText,
   selectedElement,
   snapToGrid,
   dataStatus,
@@ -129,6 +136,8 @@ const ReportRibbon = ({
   redo,
   addRect,
   addText,
+  insertCheckbox,
+  insertCheckboxChecked,
   addTable,
   imageLibrary,
   imageLibraryLoading,
@@ -164,6 +173,8 @@ const ReportRibbon = ({
   updateSelectedTableRows,
   updateSelectedTableColumns,
   resizeSelectedTableByStructure,
+  onTablePreviewChange,
+  onTablePreviewEnd,
 }: ReportRibbonProps) => {
   const [showImageLibrary, setShowImageLibrary] = useState(false);
   const [activeMenuTab, setActiveMenuTab] = useState<RibbonMenuTab>('home');
@@ -175,9 +186,48 @@ const ReportRibbon = ({
     }
   }, [activeMenuTab, selectedElement]);
 
+  useEffect(() => {
+    if (!showImageLibrary) {
+      return;
+    }
+
+    void reloadImageLibrary();
+  }, [showImageLibrary, reloadImageLibrary]);
+
   const renderRibbonActionRow = (actions: RibbonAction[]) => (
     <div style={ribbonGroupStyle}>
       <div style={ribbonIconGridStyle}>
+        {actions.map((action) => (
+          <RibbonIconButton
+            key={action.key}
+            title={action.title}
+            label={action.label}
+            icon={action.icon}
+            onClick={action.onClick}
+            disabled={action.disabled}
+            active={action.active}
+            density={ribbonDensity}
+          />
+        ))}
+      </div>
+    </div>
+  );
+
+
+   //จัดกลุ่มของปุ่มในเมนู edit ให้เป็นแถวเดียวกัน
+  const renderSingleRibbonActionRow = (actions: RibbonAction[]) => (
+    <div
+      style={{
+        ...ribbonGroupStyle,
+        flexWrap: 'nowrap',
+      }}
+    >
+      <div
+        style={{
+          ...ribbonIconGridStyle,
+          flexWrap: 'nowrap',
+        }}
+      >
         {actions.map((action) => (
           <RibbonIconButton
             key={action.key}
@@ -233,6 +283,8 @@ const ReportRibbon = ({
   const insertActions: RibbonAction[] = [
     { key: 'add-rect', title: 'Add rectangle', label: 'Rect', icon: <Square size={16} />, onClick: addRect },
     { key: 'add-text', title: 'Add text', label: 'Text', icon: <Type size={16} />, onClick: () => addText() },
+    { key: 'add-checkbox', title: 'Insert checkbox', label: 'Checkbox', icon: <span style={{ fontSize: 12, lineHeight: 1 }}>[ ]</span>, onClick: insertCheckbox },
+    { key: 'add-checkbox-checked', title: 'Insert checked checkbox', label: 'Checked', icon: <span style={{ fontSize: 12, lineHeight: 1 }}>[x]</span>, onClick: insertCheckboxChecked },
     { key: 'add-date', title: 'Insert auto current date', label: 'Date', icon: <CalendarDays size={16} />, onClick: insertCurrentDate },
     { key: 'add-time', title: 'Insert auto current time', label: 'Time', icon: <Clock3 size={16} />, onClick: insertCurrentTime },
     { key: 'open-image-library', title: 'Open image library', label: 'Library', icon: <Images size={16} />, onClick: () => setShowImageLibrary((prev) => !prev), active: showImageLibrary },
@@ -341,7 +393,11 @@ const ReportRibbon = ({
         </div>
         <div style={{ marginTop: 8 }}>
           <Suspense fallback={<div style={{ fontSize: 11, color: '#526075', padding: '4px 0' }}>Loading table tools...</div>}>
-            <TableInsertDropdown onInsertTable={(rows, columns) => addTable(rows, columns)} />
+            <TableGridPicker
+              onInsertTable={(rows: number, columns: number) => addTable(rows, columns)}
+              onPreviewChange={onTablePreviewChange}
+              onPreviewEnd={onTablePreviewEnd}
+            />
           </Suspense>
         </div>
       </div>
@@ -349,8 +405,8 @@ const ReportRibbon = ({
   );
 
   const outputGroupContent = <div style={{ display: 'grid', gap: 6 }}>{renderRibbonActionRow(outputActions)}</div>;
-  const layoutGroupContent = <div style={{ display: 'grid', gap: 6 }}>{renderRibbonActionRow(layoutActions1)}{renderRibbonActionRow(layoutActions2)}</div>;
-  const viewGroupContent = <div style={{ display: 'grid', gap: 6 }}>{viewActionRows.map((row, index) => <div key={`view-row-${index}`}>{renderRibbonActionRow(row)}</div>)}</div>;
+  const layoutGroupContent = renderSingleRibbonActionRow([...layoutActions1, ...layoutActions2]);
+  const viewGroupContent = renderSingleRibbonActionRow(viewActionRows.flat());
 
   const tabStyle = (tab: RibbonMenuTab): React.CSSProperties => ({
     ...buttonStyle,
@@ -362,6 +418,7 @@ const ReportRibbon = ({
   });
 
   const isTableDesignMode = activeMenuTab === 'table-design';
+  const pages = useReportBuilderStore((state) => state.pages);
 
   return (
     <section style={{ ...panelStyle, marginBottom: 10, padding: 0 }}>
@@ -378,11 +435,12 @@ const ReportRibbon = ({
       >
         <div>
           <strong style={{ display: 'block', fontSize: 13, color: '#1f2a37' }}>ERP Report Builder</strong>
-          <span style={{ fontSize: 11, color: '#526075' }}>Word-style segmented navbar</span>
+          {/* <span style={{ fontSize: 11, color: '#526075' }}>Word-style segmented navbar</span> */}
         </div>
         <span style={{ fontSize: 11, color: '#445268' }}>
           {selectedElement ? `${selectedElement.type.toUpperCase()} selected` : 'No selection'}
         </span>
+        <div style={{ fontSize: 12, color: '#445268' }}>{pages.length} pages | {layers.length} layers</div>
       </div>
 
       <Tabs.Root value={activeMenuTab} onValueChange={(value) => setActiveMenuTab(value as RibbonMenuTab)}>
@@ -398,7 +456,9 @@ const ReportRibbon = ({
           }}
         >
           <Tabs.Trigger value="home" style={tabStyle('home')}>Home</Tabs.Trigger>
+          <Tabs.Trigger value="edit" style={tabStyle('edit')}>Edit</Tabs.Trigger>
           <Tabs.Trigger value="insert" style={tabStyle('insert')}>Insert</Tabs.Trigger>
+          <Tabs.Trigger value="export" style={tabStyle('export')}>Export</Tabs.Trigger>
           <Tabs.Trigger value="view" style={tabStyle('view')}>View</Tabs.Trigger>
           {selectedElement?.type === 'table' ? (
             <Tabs.Trigger value="table-design" style={tabStyle('table-design')}>Table Design</Tabs.Trigger>
@@ -408,8 +468,8 @@ const ReportRibbon = ({
         <div
           style={{
             display: 'flex',
-            flexWrap: isTableDesignMode ? 'wrap' : 'nowrap',
-            gap: 6,
+            flexWrap: activeMenuTab === 'home' || isTableDesignMode ? 'wrap' : 'nowrap',
+            gap: 4,
             padding: '8px 10px',
             alignItems: 'flex-start',
             overflowX: 'auto',
@@ -417,9 +477,10 @@ const ReportRibbon = ({
         >
           {activeMenuTab === 'home' ? renderWordGroup('document', documentGroupContent) : null}
           {activeMenuTab === 'home' ? renderWordGroup('clipboard', clipboardGroupContent) : null}
-          {activeMenuTab === 'home' ? renderWordGroup('layout', layoutGroupContent) : null}
-          {activeMenuTab === 'home' ? renderWordGroup('output', outputGroupContent) : null}
+          {activeMenuTab === 'edit' ? renderWordGroup('layout', layoutGroupContent) : null}
+          {activeMenuTab === 'export' ? renderWordGroup('output', outputGroupContent) : null}
           {activeMenuTab === 'insert' ? renderWordGroup('insert', insertGroupContent) : null}
+          {activeMenuTab === 'home' ? renderWordGroup('insert', insertGroupContent) : null}
           {activeMenuTab === 'view' ? renderWordGroup('view', viewGroupContent) : null}
 
           {(activeMenuTab === 'home' || activeMenuTab === 'table-design') && selectedElement ? renderWordGroup('selection', (
@@ -449,7 +510,7 @@ const ReportRibbon = ({
                     <span style={{ fontSize: 11, color: '#526075' }}>Y</span>
                     <input style={{ ...inputStyle, width: 44, padding: '2px 4px', fontSize: 11 }} type="number" value={selectedElement.y} onChange={(e) => patchNumber('y', e.target.value)} />
                     <span style={{ fontSize: 11, color: '#526075' }}>W</span>
-                    <input style={{ ...inputStyle, width: 44, padding: '2px 4px', fontSize: 11 }} type="number" value={selectedElement.width} onChange={(e) => patchNumber('width', e.target.value)} />
+                    <input style={{ ...inputStyle, width: 44, padding: '2px 4px', fontSize:   11 }} type="number" value={selectedElement.width} onChange={(e) => patchNumber('width', e.target.value)} />
                     <span style={{ fontSize: 11, color: '#526075' }}>H</span>
                     <input style={{ ...inputStyle, width: 44, padding: '2px 4px', fontSize: 11 }} type="number" value={selectedElement.height} onChange={(e) => patchNumber('height', e.target.value)} />
                     <span style={{ fontSize: 11, color: '#526075' }}>Rot</span>
@@ -502,16 +563,9 @@ const ReportRibbon = ({
               {selectedElement.type === 'table' ? (
                 <div style={{ display: 'flex', alignItems: 'center', gap: 4, paddingLeft: 6, borderLeft: isTableDesignMode ? 'none' : '1px solid #d4dbe6' }}>
                   {!isTableDesignMode ? (
-                    <>
-                      <span style={{ fontSize: 11, color: '#526075' }}>Data</span>
-                      <textarea 
-                        style={{ ...inputStyle, width: 180, height: 28, padding: '2px 4px', fontSize: 11, resize: 'both', whiteSpace: 'pre' }} 
-                        value={tableCellDataToTsv((selectedElement as ReportTableElement).cellData, selectedElement.rows, selectedElement.columns)}
-                        onChange={(e) => updateSelectedTableFromText(e.target.value)}
-                        placeholder="TSV Data"
-                        title="Paste tab-separated values here"
-                      />
-                    </>
+                    <Suspense fallback={<div style={{ fontSize: 11, color: '#526075', padding: '4px 0' }}>Loading formula bar...</div>}>
+                      <TableCellFormulaBar />
+                    </Suspense>
                   ) : (
                     <Suspense fallback={<div style={{ fontSize: 11, color: '#526075', padding: '4px 0' }}>Loading table controls...</div>}>
                       <SelectionTableControls

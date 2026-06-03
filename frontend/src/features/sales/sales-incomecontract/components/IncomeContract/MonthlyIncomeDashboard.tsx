@@ -2,15 +2,16 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
     TbFileInvoice, 
-    TbPlus, 
     TbReceipt, 
     TbCheck, 
     TbActivity, 
-    TbSearch,
     TbEdit,
     TbCheckupList,
     TbTrash
 } from 'react-icons/tb';
+import { MdOutlineBookmarkAdd } from 'react-icons/md';
+import { DashboardMainTable, SummaryCard, FeatureCard, SectionTitle } from '@/components/data-display';
+import { PageTitle } from '@/components/data-display/Typography';
 
 const MOCK_DATA = [
     {
@@ -22,194 +23,198 @@ const MOCK_DATA = [
         netPrice: 50500,
         balance: 40500,
         status: 'รอดำเนินการ',
-        statusColor: 'text-orange-600 bg-orange-50 border-orange-200'
     }
 ];
+
+// Helper for status badge
+const getStatusBadge = (status: string) => {
+    switch (status) {
+        case 'เสร็จสิ้น':
+        case 'completed':
+            return <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-600"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />เสร็จสิ้น</span>;
+        case 'รอดำเนินการ':
+        case 'pending':
+        default:
+            return <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-100 bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-600"><span className="h-1.5 w-1.5 rounded-full bg-amber-500" />รอดำเนินการ</span>;
+    }
+}
 
 const MonthlyIncomeDashboard = () => {
     const navigate = useNavigate();
     const [searchTerm, setSearchTerm] = useState('');
+    const [currentPage, setCurrentPage] = useState(1);
+    const [pageSize, setPageSize] = useState(10);
 
     return (
-        <div className="p-6 bg-white min-h-screen w-full space-y-8 font-sans">
-            {/* Header */}
-            <div className="flex items-center gap-3">
-                <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white shadow-sm border border-gray-100">
-                    <TbFileInvoice className="h-5 w-5 text-gray-700" />
+        <div className="space-y-6 p-8 font-sans">
+            <section className="space-y-4">
+                <div className="flex items-center gap-3">
+                    <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm">
+                        <TbFileInvoice size={22} />
+                    </div>
+                    <div>
+                        <PageTitle>การจัดการบันทึกสรุปรายได้ประจำเดือน</PageTitle>
+                    </div>
                 </div>
-                <h1 className="text-xl font-bold text-gray-900 tracking-tight">การจัดการบันทึกสรุปรายได้ประจำเดือน</h1>
-            </div>
 
-            {/* Quick Actions */}
-            <div className="space-y-4">
-                <h2 className="text-sm font-bold text-gray-900">รายการบันทึกด่วน</h2>
-                <div className="grid sm:grid-cols-2 lg:grid-cols-4 gap-4">
-                    <button
+                <SectionTitle className="pt-2 px-1">รายการบันทึกด่วน</SectionTitle>
+                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+                    <FeatureCard
+                        icon={MdOutlineBookmarkAdd}
+                        title="บันทึกสรุปรายได้ประจำเดือนใหม่"
+                        description="สร้างใบสรุปรายได้ใหม่ กรอกข้อมูลลูกค้า รายละเอียดอุปกรณ์ และเงื่อนไขการเงินต่างๆ"
+                        variant="accent"
                         onClick={() => navigate('/sales/mrr/form')}
-                        className="group relative flex flex-col justify-center gap-2 overflow-hidden rounded-2xl bg-orange-500 p-5 text-left transition-all hover:-translate-y-1 hover:shadow-lg hover:shadow-orange-500/25"
-                    >
-                        <div className="absolute -right-6 -top-6 h-24 w-24 rounded-full bg-white/10 transition-transform group-hover:scale-150" />
-                        <div className="relative flex h-10 w-10 items-center justify-center rounded-xl bg-white/20 text-white backdrop-blur-sm">
-                            <TbPlus className="h-5 w-5" />
-                        </div>
-                        <div className="relative space-y-1">
-                            <h3 className="font-bold text-white">บันทึกสรุปรายได้ประจำเดือนใหม่</h3>
-                            <p className="text-xs text-orange-100">สร้างใบสรุปรายได้ใหม่ กรอกข้อมูลลูกค้า รายละเอียดอุปกรณ์ และเงื่อนไขการเงินต่างๆ</p>
-                        </div>
-                    </button>
+                    />
                 </div>
-            </div>
+            </section>
 
             {/* Stats */}
-            <div className="grid grid-cols-2 lg:grid-cols-4 gap-6">
-                <div className="flex items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-gray-50 text-gray-500">
-                        <TbReceipt className="h-6 w-6" />
-                    </div>
-                    <div>
-                        <div className="flex items-baseline gap-1">
-                            <span className="text-2xl font-bold text-gray-900">1</span>
-                            <span className="text-xs text-gray-500">รายการ</span>
-                        </div>
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">Total Bookings</p>
-                    </div>
-                </div>
-
-                <div className="flex items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-blue-50 text-blue-500">
-                        <span className="text-2xl font-bold">฿</span>
-                    </div>
-                    <div>
-                        <div className="flex items-baseline gap-1">
-                            <span className="text-2xl font-bold text-gray-900">0</span>
-                            <span className="text-xs text-gray-500">บาท</span>
-                        </div>
-                        <p className="text-xs font-semibold text-gray-500">มูลค่ารวม</p>
-                    </div>
-                </div>
-
-                <div className="flex items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-emerald-50 text-emerald-500">
-                        <TbCheck className="h-6 w-6" />
-                    </div>
-                    <div>
-                        <div className="flex items-baseline gap-1">
-                            <span className="text-2xl font-bold text-gray-900">0</span>
-                            <span className="text-xs text-gray-500">รายการ</span>
-                        </div>
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">COMPLETED / เสร็จสิ้น</p>
-                    </div>
-                </div>
-
-                <div className="flex items-center gap-4 bg-white p-4 rounded-2xl shadow-sm border border-gray-100">
-                    <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-amber-50 text-amber-500">
-                        <TbActivity className="h-6 w-6" />
-                    </div>
-                    <div>
-                        <div className="flex items-baseline gap-1">
-                            <span className="text-2xl font-bold text-gray-900">1</span>
-                            <span className="text-xs text-gray-500">รายการ</span>
-                        </div>
-                        <p className="text-xs font-semibold text-gray-500 uppercase tracking-wider">PROCESSING / รอดำเนินการ</p>
-                    </div>
-                </div>
-            </div>
+            <section className="grid grid-cols-1 md:grid-cols-4 gap-4">
+                <SummaryCard
+                    icon={TbReceipt}
+                    label="Total Bookings"
+                    value={1}
+                    unit="รายการ"
+                    color="gray"
+                />
+                <SummaryCard
+                    icon={TbFileInvoice}
+                    label="มูลค่ารวม"
+                    value={'0'}
+                    unit="บาท"
+                    color="blue"
+                />
+                <SummaryCard
+                    icon={TbCheck}
+                    label="COMPLETED / เสร็จสิ้น"
+                    value={0}
+                    unit="รายการ"
+                    color="emerald"
+                />
+                <SummaryCard
+                    icon={TbActivity}
+                    label="PROCESSING / รอดำเนินการ"
+                    value={1}
+                    unit="รายการ"
+                    color="amber"
+                />
+            </section>
 
             {/* Data Table */}
-            <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                <div className="bg-[#111111] px-6 py-4 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-                    <div className="flex items-center gap-3">
-                        <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-white/10 text-orange-500">
-                            <TbFileInvoice className="h-5 w-5" />
-                        </div>
-                        <h2 className="text-base font-bold text-white">รายการบันทึกสรุปรายได้ประจำเดือน</h2>
-                    </div>
-                    <div className="relative w-full sm:w-80">
-                        <input
-                            type="text"
-                            placeholder="ค้นหาเลขที่เอกสาร, ชื่อลูกค้า..."
-                            value={searchTerm}
-                            onChange={(e) => setSearchTerm(e.target.value)}
-                            className="h-10 w-full rounded-full bg-white/10 pl-11 pr-4 text-sm text-white placeholder-gray-400 outline-none focus:bg-white focus:text-gray-900 focus:placeholder-gray-500 transition-all border border-transparent focus:border-white/20"
-                        />
-                        <TbSearch className={`absolute left-4 top-1/2 -translate-y-1/2 h-4 w-4 ${searchTerm ? 'text-gray-400' : 'text-gray-400'}`} />
-                    </div>
-                </div>
-
-                <div className="overflow-x-auto">
-                    <table className="w-full text-left text-sm">
-                        <thead className="border-b border-gray-100 bg-gray-50/50 text-xs text-gray-500">
-                            <tr>
-                                <th className="px-6 py-4 font-semibold">เลขที่เอกสาร</th>
-                                <th className="px-6 py-4 font-semibold">วันทำสัญญา</th>
-                                <th className="px-6 py-4 font-semibold">ชื่อลูกค้า</th>
-                                <th className="px-6 py-4 font-semibold">รหัสสินค้า</th>
-                                <th className="px-6 py-4 font-semibold">ราคาสุทธิ</th>
-                                <th className="px-6 py-4 font-semibold">ยอดคงเหลือ</th>
-                                <th className="px-6 py-4 font-semibold">สถานะ</th>
-                                <th className="px-6 py-4 font-semibold text-center">เครื่องมือ</th>
-                            </tr>
-                        </thead>
-                        <tbody className="divide-y divide-gray-100">
-                            {MOCK_DATA.map((item) => (
-                                <tr key={item.id} className="hover:bg-orange-50/30 transition-colors">
-                                    <td className="px-6 py-4 font-semibold text-orange-600">{item.docNo}</td>
-                                    <td className="px-6 py-4 text-gray-900 font-bold">{item.date}</td>
-                                    <td className="px-6 py-4 text-gray-900 font-bold">{item.customerName}</td>
-                                    <td className="px-6 py-4 text-gray-600 text-xs font-semibold">{item.productCode}</td>
-                                    <td className="px-6 py-4 text-gray-900 font-bold">฿{item.netPrice.toLocaleString()}</td>
-                                    <td className="px-6 py-4 text-gray-900 font-bold">฿{item.balance.toLocaleString()}</td>
-                                    <td className="px-6 py-4">
-                                        <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold border ${item.statusColor}`}>
-                                            <span className="h-1.5 w-1.5 rounded-full bg-current" />
-                                            {item.status}
-                                        </span>
-                                    </td>
-                                    <td className="px-6 py-4">
-                                        <div className="flex items-center justify-center gap-1">
-                                            <button className="flex h-8 w-8 items-center justify-center rounded-full text-blue-600 hover:bg-blue-50 border border-gray-200 bg-white transition-colors">
-                                                <TbEdit className="h-4 w-4" />
-                                            </button>
-                                            <button className="flex h-8 w-8 items-center justify-center rounded-full text-emerald-600 hover:bg-emerald-50 border border-gray-200 bg-white transition-colors">
-                                                <TbCheckupList className="h-4 w-4" />
-                                            </button>
-                                            <button className="flex h-8 w-8 items-center justify-center rounded-full text-red-500 hover:bg-red-50 border border-gray-200 bg-white transition-colors">
-                                                <TbTrash className="h-4 w-4" />
-                                            </button>
-                                        </div>
-                                    </td>
-                                </tr>
-                            ))}
-                        </tbody>
-                    </table>
-                </div>
-
-                <div className="flex items-center justify-between border-t border-gray-100 px-6 py-4 bg-gray-50/50">
-                    <div className="flex items-center gap-4 text-sm text-gray-500">
-                        <div className="flex items-center gap-2">
-                            <span>แสดง</span>
-                            <select className="rounded-lg border border-gray-200 bg-white px-2 py-1 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20">
-                                <option>10</option>
-                                <option>20</option>
-                                <option>50</option>
-                            </select>
-                            <span>รายการ</span>
-                        </div>
-                        <span>แสดง 1-1 จาก 1 รายการ</span>
-                    </div>
-                    <div className="flex items-center gap-1">
-                        <button className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-400 hover:bg-gray-50 hover:text-gray-600 disabled:opacity-50">
-                            &lt;
-                        </button>
-                        <button className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-500 text-white font-medium hover:bg-orange-600 shadow-sm shadow-orange-500/20">
-                            1
-                        </button>
-                        <button className="flex h-8 w-8 items-center justify-center rounded-lg border border-gray-200 bg-white text-gray-400 hover:bg-gray-50 hover:text-gray-600 disabled:opacity-50">
-                            &gt;
-                        </button>
-                    </div>
-                </div>
-            </div>
+            <DashboardMainTable
+                title="รายการบันทึกสรุปรายได้ประจำเดือน"
+                icon={TbFileInvoice}
+                onAsk={() => console.log('สอบถาม')}
+                dateFilter={{
+                    value: { mode: 'all' },
+                    onChange: () => {},
+                    label: 'กรองวันทำสัญญา'
+                }}
+                searchConfig={{
+                    value: searchTerm,
+                    onChange: setSearchTerm,
+                    placeholder: 'ค้นหาเลขที่เอกสาร, ชื่อลูกค้า...'
+                }}
+                data={MOCK_DATA}
+                columns={[
+                    {
+                        header: 'เลขที่เอกสาร',
+                        key: 'docNo',
+                        width: '12%',
+                        render: (item) => (
+                            <span className="text-sm font-bold text-orange-600 tracking-tight whitespace-nowrap">
+                                {item.docNo}
+                            </span>
+                        ),
+                    },
+                    {
+                        header: 'วันทำสัญญา',
+                        key: 'date',
+                        width: '10%',
+                        render: (item) => (
+                            <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">
+                                {item.date}
+                            </span>
+                        ),
+                    },
+                    {
+                        header: 'ชื่อลูกค้า',
+                        key: 'customerName',
+                        width: '15%',
+                        render: (item) => (
+                            <span className="text-sm font-semibold text-gray-950">
+                                {item.customerName}
+                            </span>
+                        ),
+                    },
+                    {
+                        header: 'รหัสสินค้า',
+                        key: 'productCode',
+                        width: '15%',
+                        render: (item) => (
+                            <span className="text-sm font-semibold text-gray-950 text-xs font-mono">
+                                {item.productCode}
+                            </span>
+                        ),
+                    },
+                    {
+                        header: 'ราคาสุทธิ',
+                        key: 'netPrice',
+                        align: 'right',
+                        width: '10%',
+                        render: (item) => (
+                            <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">
+                                ฿{item.netPrice.toLocaleString()}
+                            </span>
+                        ),
+                    },
+                    {
+                        header: 'ยอดคงเหลือ',
+                        key: 'balance',
+                        align: 'right',
+                        width: '10%',
+                        render: (item) => (
+                            <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">
+                                ฿{item.balance.toLocaleString()}
+                            </span>
+                        ),
+                    },
+                    {
+                        header: 'สถานะ',
+                        key: 'status',
+                        align: 'center',
+                        width: '10%',
+                        render: (item) => getStatusBadge(item.status),
+                    },
+                    {
+                        header: 'เครื่องมือ',
+                        key: 'tools',
+                        align: 'right',
+                        width: '10%',
+                        render: () => (
+                            <div className="flex justify-end gap-2">
+                                <button className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg transition-all group/btn">
+                                    <TbEdit className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
+                                </button>
+                                <button className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-emerald-600 hover:border-emerald-500 hover:bg-emerald-50 hover:shadow-lg transition-all group/btn">
+                                    <TbCheckupList className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
+                                </button>
+                                <button className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-red-500 hover:border-red-500 hover:bg-red-50 hover:shadow-lg transition-all group/btn">
+                                    <TbTrash className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
+                                </button>
+                            </div>
+                        ),
+                    },
+                ]}
+                pagination={{
+                    currentPage,
+                    totalItems: MOCK_DATA.length,
+                    pageSize,
+                    onPageChange: setCurrentPage,
+                    onPageSizeChange: setPageSize,
+                }}
+            />
         </div>
     );
 };

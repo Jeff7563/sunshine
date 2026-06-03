@@ -1,11 +1,9 @@
-import { API_URL, getHeaders, parseError } from '@/regionAPI/pd';
+import { ctmCustomersAPI } from '@/regionAPI/ctm/ctm_customers';
 import type {
   CustomerProfileApiResponse,
   CustomerProfileForm,
   CustomerProfileItem
 } from '../types';
-
-const CUSTOMER_PROFILE_ENDPOINT = `${API_URL}/sales/customers`;
 
 const INITIAL_FORM: CustomerProfileForm = {
   customerCode: '',
@@ -17,7 +15,7 @@ const INITIAL_FORM: CustomerProfileForm = {
   lastName: '',
   customerType: 'person',
   isWholesale: false,
-  taxId: '',
+  taxId: null,
   receivableAccountCode: '',
   organizationType: 'head-office',
   branchCode: '',
@@ -25,7 +23,7 @@ const INITIAL_FORM: CustomerProfileForm = {
   birthday: '',
   age: '',
   cardType: 'บัตรประชาชน',
-  cardNumber: '',
+  cardNumber: null,
   issuedBy: '',
   cardIssuedDate: '',
   cardExpiryDate: '',
@@ -91,67 +89,31 @@ const mapFromApi = (item: CustomerProfileApiResponse): CustomerProfileItem => ({
 export const customerProfileApi = {
   getInitialForm: (): CustomerProfileForm => cloneInitialForm(),
   getAll: async (): Promise<CustomerProfileItem[]> => {
-    const res = await fetch(CUSTOMER_PROFILE_ENDPOINT, {
-      headers: getHeaders(),
-    });
-    if (!res.ok) {
-      throw new Error(await parseError(res, 'Failed to fetch customer profiles'));
-    }
-    const data = (await res.json()) as CustomerProfileApiResponse[];
+    const data = await ctmCustomersAPI.listCustomers();
     return data.map(mapFromApi);
   },
   getById: async (id: number): Promise<CustomerProfileItem> => {
-    const res = await fetch(`${CUSTOMER_PROFILE_ENDPOINT}/${id}`, {
-      headers: getHeaders(),
-    });
-    if (!res.ok) {
-      throw new Error(await parseError(res, 'Failed to fetch customer profile'));
+    const data = await ctmCustomersAPI.getCustomerById(id);
+    if (!data) {
+      throw new Error('Failed to fetch customer profile');
     }
-    const data = (await res.json()) as CustomerProfileApiResponse;
     return mapFromApi(data);
   },
   getByCustomerCode: async (customerCode: string): Promise<CustomerProfileItem | null> => {
-    const res = await fetch(`${CUSTOMER_PROFILE_ENDPOINT}?customerCode=${encodeURIComponent(customerCode)}`, {
-      headers: getHeaders(),
-    });
-    if (!res.ok) {
-      throw new Error(await parseError(res, 'Failed to fetch customer profile by code'));
-    }
-    const data = (await res.json()) as CustomerProfileApiResponse[];
+    const data = await ctmCustomersAPI.listCustomers(customerCode);
     const firstItem = data[0];
     return firstItem ? mapFromApi(firstItem) : null;
   },
   create: async (form: CustomerProfileForm): Promise<CustomerProfileItem> => {
-    const res = await fetch(CUSTOMER_PROFILE_ENDPOINT, {
-      method: 'POST',
-      headers: getHeaders(),
-      body: JSON.stringify(form),    });
-    if (!res.ok) {
-      throw new Error(await parseError(res, 'Failed to create customer profile'));
-    }
-    const data = (await res.json()) as CustomerProfileApiResponse;
+    const data = await ctmCustomersAPI.createCustomer(form as unknown as Record<string, unknown>);
     return mapFromApi(data);
   },
   update: async (id: number, form: CustomerProfileForm): Promise<CustomerProfileItem> => {
-    const res = await fetch(`${CUSTOMER_PROFILE_ENDPOINT}/${id}`, {
-      method: 'PUT',
-      headers: getHeaders(),
-      body: JSON.stringify(form),
-    });
-    if (!res.ok) {
-      throw new Error(await parseError(res, 'Failed to update customer profile'));
-    }
-    const data = (await res.json()) as CustomerProfileApiResponse;
+    const data = await ctmCustomersAPI.updateCustomer(id, form as unknown as Record<string, unknown>);
     return mapFromApi(data);
   },
   delete: async (id: number): Promise<void> => {
-    const res = await fetch(`${CUSTOMER_PROFILE_ENDPOINT}/${id}`, {
-      method: 'DELETE',
-      headers: getHeaders(),
-    });
-    if (!res.ok) {
-      throw new Error(await parseError(res, 'Failed to delete customer profile'));
-    }
+    await ctmCustomersAPI.deleteCustomer(id);
   },
 };
 

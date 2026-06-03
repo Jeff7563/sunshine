@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { API_URL, requestJson } from '@/regionAPI/shared';
 import { type ApiResponse, unwrapRows } from '@/regionAPI/og/shared';
 
@@ -135,10 +135,6 @@ export const useDocImageLibrary = ({ ownerType, ownerId }: UseDocImageLibraryOpt
       setUploading(false);
     }
   }, [loadImages, ownerId, ownerType]);
-
-  useEffect(() => {
-    void loadImages();
-  }, [loadImages]);
 
   return useMemo(
     () => ({

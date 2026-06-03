@@ -24,63 +24,63 @@ export const InstallmentContractTable = ({
   handleComplete
 }: any) => {
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
-      {/* ─── ส่วนหัว ─── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white shadow-sm border border-gray-100">
-            <TbReceipt2 className="h-5 w-5 text-gray-700" />
+    <>
+      <div className="space-y-6 p-8">
+        {/* ─── ส่วนหัว ─── */}
+        <section className="space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm">
+              <TbReceipt2 size={22} />
+            </div>
+            <div>
+              <PageTitle>บันทึกสัญญาเช่าซื้อ</PageTitle>
+            </div>
           </div>
-          <div>
-            <PageTitle className="tracking-tight">
-              บันทึกสัญญาเช่าซื้อ
-            </PageTitle>
-            <BodyText className="text-gray-500 mt-0.5">
-              จัดการและบันทึกรายละเอียดสัญญาเช่าซื้อรถ
-            </BodyText>
+          
+          {/* ─── การกระทำด่วน ─── */}
+          <SectionTitle className="pt-2 px-1">
+            รายการบันทึกด่วน
+          </SectionTitle>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            <FeatureCard
+              icon={MdOutlinePostAdd}
+              title="สร้างสัญญาใหม่"
+              description="บันทึกสัญญาเช่าซื้อใหม่ กรอกข้อมูลลูกค้า สินค้า และการผ่อนชำระ"
+              onClick={() => { resetForm(); setViewMode('contract_form'); }}
+              variant="accent"
+            />
           </div>
-        </div>
-      </div>
+        </section>
 
-      {/* ─── การกระทำด่วน ─── */}
-      <div className="space-y-4">
-        <SectionTitle className="text-gray-900 font-bold text-[15px] uppercase tracking-widest">
-          รายการบันทึกด่วน
-        </SectionTitle>
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-          <FeatureCard
-            icon={MdOutlinePostAdd}
-            title="สร้างสัญญาใหม่"
-            description="บันทึกสัญญาเช่าซื้อใหม่ กรอกข้อมูลลูกค้า สินค้า และการผ่อนชำระ"
-            onClick={() => { resetForm(); setViewMode('contract_form'); }}
-            variant="accent"
-          />
-        </div>
-      </div>
-
-      {/* ── Dashboard Stats ── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+        {/* ── Dashboard Stats ── */}
+        <section className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <SummaryCard label="สัญญาเช่าซื้อทั้งหมด" value={filteredItems.length} unit="รายการ" icon={TbReceipt2} color="blue" />
         <SummaryCard label="สถานะ รอจัดไฟแนนซ์" value={filteredItems.filter((i: any) => i.status === 'รอจัดไฟแนนซ์').length} unit="รายการ" icon={TbBuildingBank} color="amber" />
         <SummaryCard label="สถานะ อนุมัติแล้ว" value={filteredItems.filter((i: any) => i.status === 'อนุมัติแล้ว').length} unit="รายการ" icon={FaCircleCheck} color="emerald" />
         <SummaryCard label="สัญญาที่ปิดแล้ว" value={filteredItems.filter((i: any) => i.status === 'ปิดสัญญาแล้ว').length} unit="รายการ" icon={TbFileText} color="gray" />
-      </div>
+        </section>
 
       {/* ── Table Section ── */}
       <DashboardMainTable
         title="รายการสัญญาเช่าซื้อ"
         subtitle="ค้นหาและจัดการสัญญา"
         icon={TbReceipt2}
-        headerActions={
-          <>
-            <div className="w-[1px] h-8 bg-gray-800 mx-1" />
-            <SearchBar 
-              value={searchTerm} 
-              onChange={setSearchTerm} 
-              placeholder="ค้นหา เลขที่สัญญา, ชื่อลูกค้า..." 
-            />
-          </>
-        }
+        onAsk={() => {
+          // TODO: Implement inquiry
+          console.log('สอบถาม');
+        }}
+        dateFilter={{
+          value: { mode: 'all' },
+          onChange: () => {
+            // TODO: Implement date filter
+          },
+          label: 'กรองวันที่ทำสัญญา'
+        }}
+        searchConfig={{
+          value: searchTerm,
+          onChange: setSearchTerm,
+          placeholder: "ค้นหา เลขที่สัญญา, ชื่อลูกค้า..."
+        }}
         data={paginatedItems}
         columns={[
           { key: 'contract_no', header: 'เลขที่สัญญา', sortable: true, render: (row: any) => <span className="text-sm font-bold text-orange-600 tracking-tight uppercase whitespace-nowrap font-mono">{row.contract_no}</span> },
@@ -131,6 +131,7 @@ export const InstallmentContractTable = ({
           onPageSizeChange: setPageSize
         }}
       />
-    </div>
+      </div>
+    </>
   );
 };

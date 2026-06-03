@@ -21,7 +21,7 @@ export const buttonStyle: CSSProperties = {
 export const activeButtonStyle: CSSProperties = {
   ...buttonStyle,
   background: '#e7eef8',
-  borderColor: '#7e96bb',
+  border: '1px solid #7e96bb',
   color: '#1b2e4e',
 };
 

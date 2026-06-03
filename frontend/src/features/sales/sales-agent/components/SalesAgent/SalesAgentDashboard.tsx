@@ -48,42 +48,36 @@ export const SalesAgentDashboard = ({
   onDelete,
 }: SalesAgentDashboardProps) => {
   return (
-    <div className="space-y-6 animate-in fade-in duration-500">
-      {/* ─── ส่วนหัว ─── */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4">
-        <div className="flex items-center gap-3">
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-white shadow-sm border border-gray-100">
-            <TbReceipt2 className="h-5 w-5 text-gray-700" />
+    <>
+      <div className="space-y-6 p-8">
+        {/* ─── ส่วนหัว ─── */}
+        <section className="space-y-4">
+          <div className="flex items-center gap-3">
+            <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm">
+              <TbReceipt2 size={22} />
+            </div>
+            <div>
+              <PageTitle>บันทึกการขายเอเยนต์</PageTitle>
+            </div>
           </div>
-          <div>
-            <PageTitle className="tracking-tight">
-              บันทึกการขายเอเยนต์
-            </PageTitle>
-            <BodyText className="text-gray-500 mt-0.5">
-              ศูนย์กลางการบันทึกใบขายเอเยนต์, เพิ่มรายการอุปกรณ์ และตรวจสอบสถานะการขายปัจจุบัน
-            </BodyText>
+          
+          {/* ─── การกระทำด่วน ─── */}
+          <SectionTitle className="pt-2 px-1">
+            รายการบันทึกด่วน
+          </SectionTitle>
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            <FeatureCard
+              icon={MdOutlineBookmarkAdd}
+              title="บันทึกการขายส่งเอเยนต์"
+              description="สร้างใบขายเอเยนต์ใหม่ ระบุข้อมูลลูกค้า สินค้า และรายละเอียดการชำระเงิน"
+              onClick={onNew}
+              variant="accent"
+            />
           </div>
-        </div>
-      </div>
+        </section>
 
-      {/* ─── การกระทำด่วน ─── */}
-      <div className="space-y-4">
-        <SectionTitle className="text-gray-900 font-bold text-[15px] uppercase tracking-widest">
-          รายการบันทึกด่วน
-        </SectionTitle>
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-          <FeatureCard
-            icon={MdOutlineBookmarkAdd}
-            title="บันทึกการขายส่งเอเยนต์"
-            description="สร้างใบขายเอเยนต์ใหม่ ระบุข้อมูลลูกค้า สินค้า และรายละเอียดการชำระเงิน"
-            onClick={onNew}
-            variant="accent"
-          />
-        </div>
-      </div>
-
-      {/* ─── การ์ดสรุป ─── */}
-      <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+        {/* ─── การ์ดสรุป ─── */}
+        <section className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
         <SummaryCard
           icon={TbFileInvoice}
           label="Total Documents"
@@ -112,22 +106,28 @@ export const SalesAgentDashboard = ({
           unit="รายการ"
           color="amber"
         />
-      </div>
+        </section>
 
       {/* ─── ตารางข้อมูล ─── */}
       <DashboardMainTable
-        title="รายการขายเอเยนต์ (Agent Sales Documents)"
+        title="รายการขายเอเยนต์  "
         icon={TbReceipt2}
-        headerActions={
-          <>
-            <div className="w-[1px] h-8 bg-gray-800 mx-1" />
-            <SearchBar
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหาเลขที่เอกสาร, ชื่อลูกค้า..."
-            />
-          </>
-        }
+        onAsk={() => {
+          // TODO: Implement inquiry
+          console.log('สอบถาม');
+        }}
+        dateFilter={{
+          value: { mode: 'all' },
+          onChange: () => {
+            // TODO: Implement date filter
+          },
+          label: 'กรองวันทำสัญญา'
+        }}
+        searchConfig={{
+          value: searchTerm,
+          onChange: setSearchTerm,
+          placeholder: "ค้นหาเลขที่เอกสาร, ชื่อลูกค้า..."
+        }}
         data={paginatedItems}
         onRowClick={(item) => onEdit(item.id)}
         columns={[
@@ -246,6 +246,7 @@ export const SalesAgentDashboard = ({
           onPageSizeChange: setPageSize,
         }}
       />
-    </div>
+      </div>
+    </>
   );
 };

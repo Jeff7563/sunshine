@@ -13,4 +13,4 @@ export interface CreditRequestRow {
   status: CreditStatus;
 }
 
-export type TabKey = 'list' | 'finance' | 'guarantor' | 'history' | 'result';
+export type TabKey = 'occupation' | 'address' | 'productDetails' | 'accessories' | 'guarantor' | 'contact' | 'attachments' | 'history' | 'result';

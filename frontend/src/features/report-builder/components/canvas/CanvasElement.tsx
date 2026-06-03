@@ -1,17 +1,17 @@
 import type { MutableRefObject } from 'react';
-import { Group, Image as KonvaImage, Line, Rect, Text } from 'react-konva';
+import { Group, Image as KonvaImage, Line, Path, Rect, Text } from 'react-konva';
 import type Konva from 'konva';
 import useImage from 'use-image';
-import type { ReportElement } from '../types/schema';
-import { formatTextContent, getTextFontStyle } from '../utils/textFormatting';
+import type { ReportElement } from '../../types/schema';
+import { formatTextContent, getTextFontStyle } from '../../utils/textFormatting';
 import {
   getTableRowType,
-} from '../utils/tableBorderPresets';
+} from '../../utils/tableBorderPresets';
 import {
   createReportTableViewModel,
   getCoveringMergedCell,
   getTableStyleKey,
-} from '../utils/tableElementViewModel';
+} from '../../utils/tableElementViewModel';
 
 interface CanvasElementProps {
   element: ReportElement;
@@ -163,10 +163,11 @@ const CanvasElement = ({
       }
     };
 
-    const handleWidth = 34;
-    const handleHeight = 16;
-    const handleX = Math.max(0, tableWidth - handleWidth - 2);
-    const handleY = 2;
+    // Table Selector Handle (top-left, outside table boundary)
+    const selectorSize = 24;
+    const selectorX = -selectorSize - 4; // Position outside the table on the left
+    const selectorY = -selectorSize - 4; // Position outside the table on the top
+    const selectorIconScale = selectorSize / 24;
 
     return (
       <Group {...sharedProps} draggable={!locked}>
@@ -361,6 +362,8 @@ const CanvasElement = ({
                   textDecoration={cellUnderline ? 'underline' : undefined}
                   verticalAlign={textVerticalAlign}
                   align={textAlign}
+                  wrap="word"
+                  ellipsis={false}
                   listening={true}
                   onMouseDown={(event) => {
                     // Default gesture is cell range selection; hold Alt to drag-move the whole table.
@@ -400,40 +403,59 @@ const CanvasElement = ({
           }),
         )}
 
+        {/* Table Selector Handle - 4-directional anchor at top-left outside table */}
         {!locked ? (
           <Group
-            x={handleX}
-            y={handleY}
-            onMouseEnter={(event) => setStageCursor(event.target, 'move')}
+            x={selectorX}
+            y={selectorY}
+            onMouseEnter={(event) => setStageCursor(event.target, 'pointer')}
             onMouseLeave={(event) => setStageCursor(event.target, 'default')}
-            onMouseDown={(event) => {
-              // Keep bubbling so Konva group drag starts immediately from this handle.
-              event.cancelBubble = false;
-              setSelectedElementId(element.id);
+            onClick={(event) => {
+              event.cancelBubble = true;
+              // Dispatch select all event
+              window.dispatchEvent(new CustomEvent('report-builder-select-all-table-cells', {
+                detail: { elementId: element.id },
+              }));
+            }}
+            onTap={(event) => {
+              event.cancelBubble = true;
+              // Dispatch select all event
+              window.dispatchEvent(new CustomEvent('report-builder-select-all-table-cells', {
+                detail: { elementId: element.id },
+              }));
             }}
           >
+            {/* Background circle */}
             <Rect
-              width={handleWidth}
-              height={handleHeight}
-              fill="rgba(47, 128, 237, 0.15)"
-              stroke="#2f80ed"
-              strokeWidth={1}
-              cornerRadius={3}
-            />
-            <Text
               x={0}
-              y={2}
-              width={handleWidth}
-              height={handleHeight}
-              text="MOVE"
-              align="center"
-              verticalAlign="middle"
-              fontSize={9}
-              fontFamily="Tahoma"
-              fontStyle="bold"
-              fill="#1b4f8f"
-              listening={false}
+              y={0}
+              width={selectorSize}
+              height={selectorSize}
+              fill="rgba(246, 112, 0, 0.9)"
+              stroke="#f67000"
+              strokeWidth={2}
+              cornerRadius={4}
+              shadowColor="rgba(0, 0, 0, 0.3)"
+              shadowBlur={4}
+              shadowOffsetY={2}
             />
+            {/* Lucide Move icon path (24x24 viewbox) */}
+            <Group x={0} y={0} scaleX={selectorIconScale} scaleY={selectorIconScale} listening={false}>
+              <Path
+                data="M2 12H22M12 2V22"
+                stroke="#ffffff"
+                strokeWidth={2}
+                lineCap="round"
+                lineJoin="round"
+              />
+              <Path
+                data="M5 9L2 12L5 15M9 5L12 2L15 5M15 19L12 22L9 19M19 9L22 12L19 15"
+                stroke="#ffffff"
+                strokeWidth={2}
+                lineCap="round"
+                lineJoin="round"
+              />
+            </Group>
           </Group>
         ) : null}
 

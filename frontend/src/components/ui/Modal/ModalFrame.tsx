@@ -35,7 +35,8 @@ const ModalFrame = ({ title, onClose, children, maxWidth = '6xl', subtitle }: Mo
         '5xl': 'max-w-5xl',
         '6xl': 'max-w-6xl',
         '7xl': 'max-w-7xl',
-        'full': 'max-w-full',
+        '8xl': 'max-w-[1680px]',
+        'full': 'max-w-[96vw]',
     }[maxWidth] || 'max-w-6xl';
 
     return (

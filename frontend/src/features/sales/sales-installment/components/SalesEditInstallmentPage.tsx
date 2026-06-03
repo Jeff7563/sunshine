@@ -1,14 +1,16 @@
 import React, { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { 
-  TbEdit, TbFileText, TbUser, TbCurrencyBaht, TbCar, TbQuestionMark
+  TbEdit, TbFileText, TbUser, TbCurrencyBaht, TbCar
 } from 'react-icons/tb';
 import StickyFormHeader from '@/components/layout/StickyFormHeader';
+import { LineTabs } from '@/components/navigation/LineTabs';
 import { LookupField, LookupModal } from '@/components/forms';
 import DashboardMainTable from '@/components/data-display/DashboardMainTable';
-import { MOCK_SALES_INSTALLMENT_CONTRACT, MOCK_SALES_INSTALLMENT_INQUIRY_ROWS } from '../mockData';
-import { FaSearch } from 'react-icons/fa';
+import { MOCK_SALES_INSTALLMENT_CONTRACT } from '../mockData';
+import { PageTitle, SectionTitle } from '@/components/data-display/Typography';
+import { FeatureCard, SummaryCard } from '@/components/data-display';
+import { MdOutlinePostAdd } from 'react-icons/md';
 
 export interface ContractFormData {
   contract_no: string;
@@ -88,9 +90,9 @@ const LOOKUP_CONFIG = {
 };
 
 const SalesEditInstallmentPage: React.FC = () => {
-  const navigate = useNavigate();
+  const [viewMode, setViewMode] = useState<'dashboard' | 'form'>('dashboard');
   const [formData, setFormData] = useState<ContractFormData>(emptyForm);
-  const [activeTab, setActiveTab] = useState<'edit' | 'debtors'>('edit');
+  const [activeTab, setActiveTab] = useState<'info' | 'edit' | 'debtors'>('info');
   const [isContractModalOpen, setIsContractModalOpen] = useState(false);
   const [activeLookup, setActiveLookup] = useState<FieldLookupType | null>(null);
 
@@ -171,27 +173,99 @@ const SalesEditInstallmentPage: React.FC = () => {
     setIsContractModalOpen(false);
   };
 
-  return (
-    <div className="min-h-screen bg-gray-50 pb-20">
-      <StickyFormHeader 
-        title="บันทึกเปลี่ยนรหัสลูกค้าหรือเปลี่ยนสถานะสัญญาเช่าซื้อ" 
-        subtitle="ค้นหาสัญญาเช่าซื้อเพื่อแก้ไขข้อมูลหรือจัดการสถานะ"
-        onNew={handleNew}
-        onInquiry={handleInquiry}
-        onSave={handleSave}
-        saveLabel="บันทึก"
-        onVoid={() => console.log('ยกเลิก')}
-        voidLabel="ยกเลิก"
-        onBack={() => navigate('/sales/installment/contract')}
-      />
+  if (viewMode === 'dashboard') {
+    return (
+        <div className="space-y-6 p-8">
+          {/* ─── ส่วนหัว ─── */}
+          <section className="space-y-4">
+            <div className="flex items-center gap-3">
+              <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm">
+                <TbEdit size={22} />
+              </div>
+              <div>
+                <PageTitle>บันทึกเปลี่ยนรหัสลูกค้าหรือเปลี่ยนสถานะสัญญาเช่าซื้อ</PageTitle>
+              </div>
+            </div>
+            
+            {/* ─── การกระทำด่วน ─── */}
+            <SectionTitle className="pt-2 px-1">
+              รายการบันทึกด่วน
+            </SectionTitle>
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+              <FeatureCard
+                icon={MdOutlinePostAdd}
+                title="เริ่มแก้ไขข้อมูล"
+                description="ค้นหาสัญญาเช่าซื้อเพื่อแก้ไขรหัสลูกค้าหรือสถานะสัญญา"
+                onClick={() => { setFormData(emptyForm); setViewMode('form'); }}
+                variant="accent"
+              />
+            </div>
+          </section>
 
-      <div className="w-full px-4 sm:px-6 lg:px-8 py-8">
-        <div className="space-y-6">
+          {/* ── Dashboard Stats ── */}
+          <section className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
+            <SummaryCard label="รายการแก้ไขทั้งหมด" value={15} unit="รายการ" icon={TbFileText} color="blue" />
+            <SummaryCard label="รอดำเนินการ" value={2} unit="รายการ" icon={TbCar} color="amber" />
+          </section>
+
+          {/* ── Table Section ── */}
+          <DashboardMainTable
+            title="ประวัติการแก้ไขข้อมูล"
+            icon={TbEdit}
+            onAsk={() => console.log('สอบถาม')}
+            dateFilter={{
+              value: { mode: 'all' },
+              onChange: () => {},
+              label: 'กรองวันที่แก้ไข'
+            }}
+            searchConfig={{
+              value: '',
+              onChange: () => {},
+              placeholder: 'ค้นหาเลขที่สัญญา...'
+            }}
+            columns={[
+              { header: 'เลขที่สัญญา', key: 'contractNo' },
+              { header: 'วันที่แก้ไข', key: 'editDate' },
+              { header: 'ผู้แก้ไข', key: 'editor' },
+              { header: 'รายละเอียด', key: 'details' },
+            ]}
+            data={[
+              { id: 1, contractNo: 'CON-001', editDate: '02/06/2026', editor: 'Admin', details: 'เปลี่ยนสถานะเป็นยกเลิก' }
+            ]}
+          />
+        </div>
+    );
+  }
+
+  return (
+    <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
+      <div className="flex flex-col h-full bg-white pb-20 print:pb-0 relative">
+        <StickyFormHeader 
+          title="บันทึกเปลี่ยนรหัสลูกค้าหรือเปลี่ยนสถานะสัญญาเช่าซื้อ" 
+          icon={TbEdit}
+          onNew={handleNew}
+          onInquiry={handleInquiry}
+          onSave={handleSave}
+          saveLabel="บันทึก"
+          onVoid={() => console.log('ยกเลิก')}
+          voidLabel="ยกเลิก"
+          onBack={() => setViewMode('dashboard')}
+        />
+
+        <LineTabs
+          tabs={[
+            { id: 'info', label: 'ข้อมูลเอกสารและลูกค้า', icon: TbFileText },
+            { id: 'edit', label: 'แก้ไขสัญญาเช่าซื้อ', icon: TbEdit },
+            { id: 'debtors', label: 'แสดงลูกหนี้อื่นค้างชำระ', icon: TbCar },
+          ]}
+          activeTab={activeTab}
+          onChange={(id) => setActiveTab(id as 'info' | 'edit' | 'debtors')}
+        />
+
+        <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-4">
           
-          {/* Main Info Card */}
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <div className="p-6 md:p-8 space-y-8">
-              
+          {activeTab === 'info' && (
+            <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
               {/* Lookup Field */}
               <div className="max-w-xl">
                 <LookupField
@@ -202,7 +276,7 @@ const SalesEditInstallmentPage: React.FC = () => {
                 />
               </div>
               
-              <div className="h-px w-full bg-gray-100" />
+              <div className="h-px w-full bg-gray-200" />
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 {/* Document Info */}
@@ -283,179 +357,153 @@ const SalesEditInstallmentPage: React.FC = () => {
                   </div>
                 </div>
               </div>
-
             </div>
-          </div>
+          )}
 
-          {/* Tabs Section */}
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-            <div className="flex border-b border-gray-100">
-              {[
-                { id: 'edit', label: 'แก้ไขสัญญาเช่าซื้อ', icon: <TbEdit className="w-5 h-5" /> },
-                { id: 'debtors', label: 'แสดงลูกหนี้อื่นค้างชำระ', icon: <TbCar className="w-5 h-5" /> },
-              ].map((tab) => (
-                <button
-                  key={tab.id}
-                  onClick={() => setActiveTab(tab.id as 'edit' | 'debtors')}
-                  className={`flex-1 flex justify-center items-center gap-2.5 px-6 py-4 text-[15px] font-bold transition-all border-b-2 ${activeTab === tab.id
-                      ? 'border-accent-500 bg-accent-50/50 text-accent-700'
-                      : 'border-transparent text-gray-500 hover:text-gray-700 hover:bg-gray-50'
-                    }`}
-                >
-                  {tab.icon}
-                  {tab.label}
-                </button>
-              ))}
-            </div>
+          {activeTab === 'edit' && (
+            <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                <LookupField 
+                  id="contract_status" 
+                  label="สถานะสัญญา" 
+                  value={formData.contract_status}
+                  onClick={() => setActiveLookup('contract_status')} 
+                  placeholder="เลือกสถานะ" 
+                />
+                <LookupField 
+                  id="checker_code" 
+                  label="Checker" 
+                  value={formData.checker_code}
+                  onClick={() => setActiveLookup('checker_code')} 
+                />
+                <LookupField 
+                  id="sales_activity_code" 
+                  label="กิจกรรมการขาย" 
+                  value={formData.sales_activity_code}
+                  onClick={() => setActiveLookup('sales_activity_code')} 
+                />
+                <LookupField 
+                  id="collector_code" 
+                  label="พนักงานเก็บเงิน" 
+                  value={formData.collector_code}
+                  onClick={() => setActiveLookup('collector_code')} 
+                />
+                <LookupField 
+                  id="payment_method_code" 
+                  label="วิธีการชำระค่างวด" 
+                  value={formData.payment_method_code}
+                  onClick={() => setActiveLookup('payment_method_code')} 
+                />
+                <LookupField 
+                  id="salesperson_code" 
+                  label="พนักงานขาย" 
+                  value={formData.salesperson_code}
+                  onClick={() => setActiveLookup('salesperson_code')} 
+                />
+              </div>
 
-            <div className="p-6 md:p-8 min-h-[400px]">
-              {/* Tab: แก้ไขสัญญาเช่าซื้อ */}
-              {activeTab === 'edit' && (
-                <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
-                  <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-                    <LookupField 
-                      id="contract_status" 
-                      label="สถานะสัญญา" 
-                      value={formData.contract_status}
-                      onClick={() => setActiveLookup('contract_status')} 
-                      placeholder="เลือกสถานะ" 
-                    />
-                    <LookupField 
-                      id="checker_code" 
-                      label="Checker" 
-                      value={formData.checker_code}
-                      onClick={() => setActiveLookup('checker_code')} 
-                    />
-                    <LookupField 
-                      id="sales_activity_code" 
-                      label="กิจกรรมการขาย" 
-                      value={formData.sales_activity_code}
-                      onClick={() => setActiveLookup('sales_activity_code')} 
-                    />
-                    <LookupField 
-                      id="collector_code" 
-                      label="พนักงานเก็บเงิน" 
-                      value={formData.collector_code}
-                      onClick={() => setActiveLookup('collector_code')} 
-                    />
-                    <LookupField 
-                      id="payment_method_code" 
-                      label="วิธีการชำระค่างวด" 
-                      value={formData.payment_method_code}
-                      onClick={() => setActiveLookup('payment_method_code')} 
-                    />
-                    <LookupField 
-                      id="salesperson_code" 
-                      label="พนักงานขาย" 
-                      value={formData.salesperson_code}
-                      onClick={() => setActiveLookup('salesperson_code')} 
-                    />
+              <div className="h-px w-full bg-gray-200" />
+
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                <div>
+                  <label htmlFor="late_penalty_rate" className={labelCls}>อัตราเบี้ยปรับล่าช้า</label>
+                  <div className="flex items-center gap-3">
+                    <input id="late_penalty_rate" type="text" className={inputCls} value={formData.late_penalty_rate}
+                      onChange={(e) => set('late_penalty_rate', e.target.value)} style={{ maxWidth: 120 }} />
+                    <span className="text-[15px] font-medium text-gray-500 whitespace-nowrap">% ต่อเดือน</span>
                   </div>
-
-                  <div className="h-px w-full bg-gray-100" />
-
-                  <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-                    <div>
-                      <label htmlFor="late_penalty_rate" className={labelCls}>อัตราเบี้ยปรับล่าช้า</label>
-                      <div className="flex items-center gap-3">
-                        <input id="late_penalty_rate" type="text" className={inputCls} value={formData.late_penalty_rate}
-                          onChange={(e) => set('late_penalty_rate', e.target.value)} style={{ maxWidth: 120 }} />
-                        <span className="text-[15px] font-medium text-gray-500 whitespace-nowrap">% ต่อเดือน</span>
-                      </div>
-                    </div>
-                    <div>
-                      <label htmlFor="late_grace_days" className={labelCls}>ชำระล่าช้าได้ไม่เกิน</label>
-                      <div className="flex items-center gap-3">
-                        <input id="late_grace_days" type="text" className={inputCls} value={formData.late_grace_days}
-                          onChange={(e) => set('late_grace_days', e.target.value)} style={{ maxWidth: 120 }} />
-                        <span className="text-[15px] font-medium text-gray-500 whitespace-nowrap">วัน</span>
-                      </div>
-                    </div>
-                    <LookupField 
-                      id="customer_code_tab" 
-                      label="รหัสลูกค้า" 
-                      value={formData.customer_code_tab}
-                      onClick={() => setActiveLookup('customer_code_tab')} 
-                    />
-                  </div>
-
-                  <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                    <div className="border border-gray-200 rounded-2xl p-6 bg-gray-50/50">
-                      <p className="text-[15px] font-bold text-gray-800 mb-4 flex items-center gap-2">
-                        การคำนวณเบี้ยปรับ
-                      </p>
-                      <div className="space-y-3">
-                        {([
-                          { val: 'mrr', label: 'ตามอัตรา MRR+ค่าคงที่' },
-                          { val: 'monthly', label: 'ตามอัตราเบี้ยปรับต่อเดือน' },
-                        ] as const).map(({ val, label }) => (
-                          <label key={val} className="flex items-center gap-3 text-[15px] font-medium text-gray-700 cursor-pointer hover:text-gray-900">
-                            <input type="radio" name="penalty_calc"
-                              checked={formData.penalty_calc_method === val}
-                              onChange={() => set('penalty_calc_method', val)}
-                              className="w-4 h-4 accent-accent-600 focus:ring-accent-500" />
-                            {label}
-                          </label>
-                        ))}
-                      </div>
-                    </div>
-
-                    <div className="border border-gray-200 rounded-2xl p-6 bg-gray-50/50">
-                      <p className="text-[15px] font-bold text-gray-800 mb-4 flex items-center gap-2">
-                        วิธีคำนวณส่วนลดตัดสด
-                      </p>
-                      <div className="space-y-3">
-                        {([
-                          { val: 'pct_remaining', label: 'จาก % ส่วนลดของยอดคงเหลือ (สคบ)' },
-                          { val: 'pct_total', label: 'จาก % ส่วนลดของยอดผ่อนทั้งหมด (วิธีเดิม)' },
-                          { val: 'pct_monthly', label: 'จาก % ส่วนลดต่อเดือน (HP DOS)' },
-                        ] as const).map(({ val, label }) => (
-                          <label key={val} className="flex items-center gap-3 text-[15px] font-medium text-gray-700 cursor-pointer hover:text-gray-900">
-                            <input type="radio" name="discount_calc"
-                              checked={formData.discount_calc_method === val}
-                              onChange={() => set('discount_calc_method', val)}
-                              className="w-4 h-4 accent-accent-600 focus:ring-accent-500" />
-                            {label}
-                          </label>
-                        ))}
-                      </div>
-                    </div>
-                  </div>
-
-                  <Field label="หมายเหตุ" htmlFor="remark">
-                    <textarea
-                      id="remark"
-                      rows={3}
-                      className={`${inputCls} resize-none leading-relaxed`}
-                      value={formData.remark}
-                      onChange={(e) => set('remark', e.target.value)}
-                      placeholder="กรอกหมายเหตุ (ถ้ามี)..."
-                    />
-                  </Field>
                 </div>
-              )}
-
-              {/* Tab: ลูกหนี้อื่นค้างชำระ */}
-              {activeTab === 'debtors' && (
-                <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
-                  <DashboardMainTable
-                    title="ลูกหนี้อื่นค้างชำระ (ที่จะต้องโอนให้ลูกค้าใหม่)"
-                    icon={TbCar}
-                    columns={[
-                      { header: 'เลขที่ค้างหนี้', key: 'debtNo' },
-                      { header: 'วันที่ค้างหนี้', key: 'debtDate' },
-                      { header: 'เลขที่สัญญา', key: 'contractNo' },
-                      { header: 'รหัสลูกค้า', key: 'customerCode' },
-                      { header: 'ชำระค่า', key: 'paymentFor' },
-                      { header: 'จำนวนเงิน', key: 'amount', align: 'right' },
-                      { header: 'ค้างชำระ', key: 'outstandingAmount', align: 'right' },
-                    ]}
-                    data={[]}
-                  />
+                <div>
+                  <label htmlFor="late_grace_days" className={labelCls}>ชำระล่าช้าได้ไม่เกิน</label>
+                  <div className="flex items-center gap-3">
+                    <input id="late_grace_days" type="text" className={inputCls} value={formData.late_grace_days}
+                      onChange={(e) => set('late_grace_days', e.target.value)} style={{ maxWidth: 120 }} />
+                    <span className="text-[15px] font-medium text-gray-500 whitespace-nowrap">วัน</span>
+                  </div>
                 </div>
-              )}
+                <LookupField 
+                  id="customer_code_tab" 
+                  label="รหัสลูกค้า" 
+                  value={formData.customer_code_tab}
+                  onClick={() => setActiveLookup('customer_code_tab')} 
+                />
+              </div>
+
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="border border-gray-200 rounded-2xl p-6 bg-white shadow-sm">
+                  <p className="text-[15px] font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    การคำนวณเบี้ยปรับ
+                  </p>
+                  <div className="space-y-3">
+                    {([
+                      { val: 'mrr', label: 'ตามอัตรา MRR+ค่าคงที่' },
+                      { val: 'monthly', label: 'ตามอัตราเบี้ยปรับต่อเดือน' },
+                    ] as const).map(({ val, label }) => (
+                      <label key={val} className="flex items-center gap-3 text-[15px] font-medium text-gray-700 cursor-pointer hover:text-gray-900">
+                        <input type="radio" name="penalty_calc"
+                          checked={formData.penalty_calc_method === val}
+                          onChange={() => set('penalty_calc_method', val)}
+                          className="w-4 h-4 accent-accent-600 focus:ring-accent-500" />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+
+                <div className="border border-gray-200 rounded-2xl p-6 bg-white shadow-sm">
+                  <p className="text-[15px] font-bold text-gray-800 mb-4 flex items-center gap-2">
+                    วิธีคำนวณส่วนลดตัดสด
+                  </p>
+                  <div className="space-y-3">
+                    {([
+                      { val: 'pct_remaining', label: 'จาก % ส่วนลดของยอดคงเหลือ (สคบ)' },
+                      { val: 'pct_total', label: 'จาก % ส่วนลดของยอดผ่อนทั้งหมด (วิธีเดิม)' },
+                      { val: 'pct_monthly', label: 'จาก % ส่วนลดต่อเดือน (HP DOS)' },
+                    ] as const).map(({ val, label }) => (
+                      <label key={val} className="flex items-center gap-3 text-[15px] font-medium text-gray-700 cursor-pointer hover:text-gray-900">
+                        <input type="radio" name="discount_calc"
+                          checked={formData.discount_calc_method === val}
+                          onChange={() => set('discount_calc_method', val)}
+                          className="w-4 h-4 accent-accent-600 focus:ring-accent-500" />
+                        {label}
+                      </label>
+                    ))}
+                  </div>
+                </div>
+              </div>
+
+              <Field label="หมายเหตุ" htmlFor="remark">
+                <textarea
+                  id="remark"
+                  rows={3}
+                  className={`${inputCls} resize-none leading-relaxed`}
+                  value={formData.remark}
+                  onChange={(e) => set('remark', e.target.value)}
+                  placeholder="กรอกหมายเหตุ (ถ้ามี)..."
+                />
+              </Field>
             </div>
-          </div>
+          )}
+
+          {activeTab === 'debtors' && (
+            <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <DashboardMainTable
+                title="ลูกหนี้อื่นค้างชำระ (ที่จะต้องโอนให้ลูกค้าใหม่)"
+                icon={TbCar}
+                columns={[
+                  { header: 'เลขที่ค้างหนี้', key: 'debtNo' },
+                  { header: 'วันที่ค้างหนี้', key: 'debtDate' },
+                  { header: 'เลขที่สัญญา', key: 'contractNo' },
+                  { header: 'รหัสลูกค้า', key: 'customerCode' },
+                  { header: 'ชำระค่า', key: 'paymentFor' },
+                  { header: 'จำนวนเงิน', key: 'amount', align: 'right' },
+                  { header: 'ค้างชำระ', key: 'outstandingAmount', align: 'right' },
+                ]}
+                data={[]}
+              />
+            </div>
+          )}
+
         </div>
       </div>
 

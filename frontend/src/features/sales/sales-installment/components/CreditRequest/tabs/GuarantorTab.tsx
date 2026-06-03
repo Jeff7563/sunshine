@@ -1,150 +1,102 @@
 import React from 'react';
-import { FormSection } from '@/components/forms/FormLayout';
-import { FormField as Field, SelectField, InputField } from '@/components/forms';
+import { FormField as Field, InputField, LookupField } from '@/components/forms';
 import { Button } from '@/components';
-import { FaPlus } from 'react-icons/fa6';
+import { TbIdBadge } from 'react-icons/tb';
+import { UnitInput } from '../../../../components/SalesUI';
 
-export const GuarantorTab = ({
-  guarantors, selectedG, setSelectedG, addGuarantor, removeGuarantor, updateGuarantor,
-  collaterals, selectedC, setSelectedC, addCollateral, removeCollateral, updateCollateral,
-  TableRow, thCls
-}: any) => {
+export const GuarantorTab = ({ formState, setModalOpen, mocks, readOnly }: any) => {
+  const { formData, setField } = formState;
+
   return (
-    <>
-<>
-              {/* Guarantor Table */}
-              <div className="space-y-4">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <h3 className="text-base font-bold text-gray-800">รายชื่อผู้ค้ำประกัน</h3>
-                    <span className="text-xs font-bold text-orange-600 bg-orange-50 border border-orange-100 px-2.5 py-1 rounded-lg shadow-sm">{guarantors.length} รายการ</span>
-                  </div>
-                  <Button variant="primary">
-                    สอบถามยอดค้างชำระและรายละเอียดสัญญา
-                  </Button>
-                </div>
-                <div>
-                  <div className="flex gap-4">
-                    <div className="flex-1 overflow-hidden rounded-lg border border-gray-200 border-t-[3px] border-t-orange-500 bg-white shadow-sm">
-                      <table className="w-full table-fixed border-collapse">
-                        <thead>
-                          <tr>
-                            <th className={thCls} style={{ width: '8%' }}>ลำดับ</th>
-                            <th className={thCls} style={{ width: '25%' }}>
-                              <span className="mr-0.5 text-red-500">*</span>รหัสผู้ค้ำ
-                            </th>
-                            <th className={thCls} style={{ width: '42%' }}>ชื่อผู้ค้ำ</th>
-                            <th className={thCls} style={{ width: '25%' }}>
-                              <span className="mr-0.5 text-red-500">*</span>ความสัมพันธ์
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {guarantors.length === 0 && (
-                            <tr>
-                              <td colSpan={4} className="py-12 text-center text-sm italic text-gray-300">
-                                ไม่มีข้อมูลผู้ค้าประกัน — คลิกปุ่ม{' '}
-                                <span className="not-italic font-bold text-orange-400">เพิ่ม</span>{' '}
-                                เพื่อเพิ่มรายการ
-                              </td>
-                            </tr>
-                          )}
-                          {guarantors.map((g, idx) => (
-                            <TableRow
-                              key={g.id} row={g} idx={idx}
-                              selected={selectedG === g.id}
-                              onSelect={() => setSelectedG(g.id)}
-                              columns={[
-                                { key: 'code', placeholder: 'รหัส...' },
-                                { key: 'name', placeholder: 'ชื่อผู้ค้ำ...' },
-                                { key: 'relation', placeholder: 'ความสัมพันธ์...' },
-                              ]}
-                              onChange={updateGuarantor}
-                            />
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                    <div className="flex shrink-0 flex-col gap-2 w-28">
-                      <Button variant="outline" fullWidth size="sm" onClick={addGuarantor} icon={FaPlus}>
-                        เพิ่ม
-                      </Button>
-                      <Button variant="outline" fullWidth size="sm" onClick={removeGuarantor} disabled={selectedG === null}>
-                        − ลบ
-                      </Button>
-                      <Button variant="outline" fullWidth size="sm">ที่อยู่ผู้ค้า</Button>
-                      <Button variant="outline" fullWidth size="sm">บันทึก</Button>
-                    </div>
-                  </div>
-                </div>
-              </div>
-              {/* Collateral Table */}
-              {/* Collateral Table */}
-              <div className="space-y-4 mt-8">
-                <div className="flex items-center justify-between">
-                  <div className="flex items-center gap-3">
-                    <h3 className="text-base font-bold text-gray-800">หลักทรัพย์</h3>
-                    <span className="text-xs font-bold text-orange-600 bg-orange-50 border border-orange-100 px-2.5 py-1 rounded-lg shadow-sm">{collaterals.length} รายการ</span>
-                  </div>
-                </div>
-                <div>
-                  <div className="flex gap-4">
-                    <div className="flex-1 overflow-hidden rounded-lg border border-gray-200 border-t-[3px] border-t-orange-500 bg-white shadow-sm">
-                      <table className="w-full table-fixed border-collapse">
-                        <thead>
-                          <tr>
-                            <th className={thCls} style={{ width: '8%' }}>ลำดับ</th>
-                            <th className={thCls} style={{ width: '25%' }}>
-                              <span className="mr-0.5 text-red-500">*</span>รหัสหลักทรัพย์
-                            </th>
-                            <th className={thCls} style={{ width: '42%' }}>รายละเอียด</th>
-                            <th className={thCls} style={{ width: '25%' }}>
-                              <span className="mr-0.5 text-red-500">*</span>หมายเหตุ
-                            </th>
-                          </tr>
-                        </thead>
-                        <tbody>
-                          {collaterals.length === 0 && (
-                            <tr>
-                              <td colSpan={4} className="py-12 text-center text-sm italic text-gray-300">
-                                ไม่มีข้อมูลหลักทรัพย์ — คลิกปุ่ม{' '}
-                                <span className="not-italic font-bold text-orange-400">เพิ่ม</span>{' '}
-                                เพื่อเพิ่มรายการ
-                              </td>
-                            </tr>
-                          )}
-                          {collaterals.map((c, idx) => (
-                            <TableRow
-                              key={c.id} row={c} idx={idx}
-                              selected={selectedC === c.id}
-                              onSelect={() => setSelectedC(c.id)}
-                              columns={[
-                                { key: 'code', placeholder: 'รหัส...' },
-                                { key: 'detail', placeholder: 'รายละเอียด...' },
-                                { key: 'note', placeholder: 'หมายเหตุ...' },
-                              ]}
-                              onChange={updateCollateral}
-                            />
-                          ))}
-                        </tbody>
-                      </table>
-                    </div>
-                    <div className="flex shrink-0 flex-col gap-2 w-28">
-                      <Button variant="outline" fullWidth size="sm" onClick={addCollateral} icon={FaPlus}>
-                        เพิ่ม
-                      </Button>
-                      <Button variant="outline" fullWidth size="sm" onClick={removeCollateral} disabled={selectedC === null}>
-                        − ลบ
-                      </Button>
-                      <Button variant="outline" fullWidth size="sm">รายละเอียด</Button>
-                      <Button variant="outline" fullWidth size="sm">บันทึก</Button>
-                    </div>
-                  </div>
-                </div>
-              </div>
+    <fieldset disabled={readOnly} className={`space-y-8 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-80 pointer-events-none grayscale-[0.2]' : ''}`}>
+      
+      {/* Guarantor ID Info */}
+      <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
+        <div className="flex items-center justify-between border-b pb-2 mb-4">
+          <h3 className="text-base font-bold text-gray-800 flex items-center gap-2">
+            <TbIdBadge className="text-orange-500" size={18} />
+            ข้อมูลผู้ค้ำประกัน (ตามบัตรประชาชน)
+          </h3>
+          <Button variant="primary" size="sm" icon={TbIdBadge} onClick={() => alert('Mock: เสียบบัตรประชาชนผู้ค้ำประกัน')}>
+            อ่านบัตรประชาชนผู้ค้ำ
+          </Button>
+        </div>
 
-              
-            </>
-    </>
+        <div className="grid grid-cols-12 gap-4">
+          <Field label="เลขบัตรประชาชน" className="col-span-12 md:col-span-4">
+            <InputField hideLabel value={formData.guarantorIdCard || ''} onChange={(e) => setField('guarantorIdCard', e.target.value)} />
+          </Field>
+          <Field label="คำนำหน้า" className="col-span-12 md:col-span-2">
+            <LookupField label="" value={formData.guarantorPrefix} placeholder="เลือก" onClick={() => setModalOpen?.('guarantorPrefix', true)} />
+          </Field>
+          <Field label="ชื่อ" className="col-span-12 md:col-span-3">
+            <InputField hideLabel value={formData.guarantorFirstName || ''} onChange={(e) => setField('guarantorFirstName', e.target.value)} />
+          </Field>
+          <Field label="นามสกุล" className="col-span-12 md:col-span-3">
+            <InputField hideLabel value={formData.guarantorLastName || ''} onChange={(e) => setField('guarantorLastName', e.target.value)} />
+          </Field>
+        </div>
+
+        <div className="grid grid-cols-12 gap-4">
+          <Field label="ที่อยู่ตามบัตร" className="col-span-12 md:col-span-12">
+            <InputField hideLabel value={formData.guarantorAddress || ''} onChange={(e) => setField('guarantorAddress', e.target.value)} />
+          </Field>
+        </div>
+
+        <div className="grid grid-cols-12 gap-4">
+          <Field label="เบอร์โทร 1" className="col-span-12 md:col-span-4">
+            <InputField hideLabel value={formData.guarantorTel1 || ''} onChange={(e) => setField('guarantorTel1', e.target.value)} />
+          </Field>
+          <Field label="สถานภาพ" className="col-span-12 md:col-span-4">
+            <LookupField label="" value={formData.guarantorMaritalStatus} placeholder="เลือกสถานภาพ" onClick={() => setModalOpen?.('guarantorMaritalStatus', true)} />
+          </Field>
+          <Field label="ความสัมพันธ์กับผู้ซื้อ" className="col-span-12 md:col-span-4">
+            <LookupField label="" value={formData.guarantorRelation} placeholder="เลือกความสัมพันธ์" onClick={() => setModalOpen?.('guarantorRelation', true)} />
+          </Field>
+        </div>
+      </div>
+
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
+        {/* Guarantor Address */}
+        <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
+          <h3 className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ที่อยู่ปัจจุบันของผู้ค้ำประกัน</h3>
+          <div className="grid grid-cols-12 gap-4">
+            <Field label="ที่อยู่ปัจจุบัน" className="col-span-12">
+              <textarea className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 min-h-[80px] bg-white" value={formData.guarantorCurrentAddress || ''} onChange={(e) => setField('guarantorCurrentAddress', e.target.value)} />
+            </Field>
+            <Field label="ลักษณะที่อยู่อาศัย" className="col-span-12">
+              <LookupField label="" value={formData.guarantorHousingType} placeholder="เลือกลักษณะที่อยู่อาศัย" onClick={() => setModalOpen?.('guarantorHousingType', true)} />
+            </Field>
+          </div>
+        </div>
+
+        {/* Guarantor Occupation */}
+        <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
+          <h3 className="text-base font-bold text-gray-800 border-b pb-2 mb-4">อาชีพหลักของผู้ค้ำประกัน</h3>
+          <div className="grid grid-cols-12 gap-4">
+            <Field label="ชื่ออาชีพ" className="col-span-12 md:col-span-6">
+              <LookupField label="" value={formData.guarantorOccName} placeholder="เลือกอาชีพ" onClick={() => setModalOpen?.('guarantorOccName', true)} />
+            </Field>
+            <Field label="รายได้ต่อเดือน" className="col-span-12 md:col-span-6">
+              <UnitInput type="text" value={formData.guarantorIncome || ''} onChange={(e) => setField('guarantorIncome', e.target.value)} unit="บาท" />
+            </Field>
+            <Field label="สถานที่ทำงาน" className="col-span-12">
+              <InputField hideLabel value={formData.guarantorWorkplace || ''} onChange={(e) => setField('guarantorWorkplace', e.target.value)} />
+            </Field>
+            <Field label="ประเภทที่ดิน" className="col-span-12 md:col-span-6">
+              <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white h-[42px]" value={formData.guarantorLandType || ''} onChange={(e) => setField('guarantorLandType', e.target.value)}>
+                <option value="">เลือก...</option>
+                <option value="own">ตัวเอง</option>
+                <option value="rent">เช่า</option>
+              </select>
+            </Field>
+            <Field label="จำนวน (ไร่)" className="col-span-12 md:col-span-6">
+              <UnitInput type="text" value={formData.guarantorLandArea || ''} onChange={(e) => setField('guarantorLandArea', e.target.value)} unit="ไร่" />
+            </Field>
+          </div>
+        </div>
+      </div>
+
+    </fieldset>
   );
 };

@@ -18,17 +18,21 @@ const MainLayout = () => {
         <div className='min-h-screen flex flex-col font-sans text-slate-900 bg-white'>
 
             {/* Navbar Component */}
-            <Navbar account={account} handleLogout={handleLogout} />
+            <div className="print:hidden">
+                <Navbar account={account} handleLogout={handleLogout} />
+            </div>
 
             {/* Main Content Area — Full Bleed */}
             <main className='flex-1 w-full overflow-x-hidden bg-white'>
-                <div className='min-h-[calc(100vh-10rem)]'>
+                <div className='min-h-[calc(100vh-10rem)] max-w-[1680px] mx-auto w-full relative print:min-h-0 print:h-auto'>
                     <Outlet />
                 </div>
             </main>
 
             {/* Footer Component */}
-            <Footer />
+            <div className="print:hidden">
+                <Footer />
+            </div>
         </div>
     )
 }

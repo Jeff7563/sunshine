@@ -1,6 +1,6 @@
-
+import React from 'react';
 import { StickyFormHeader, LineTabs } from '@/components';
-import { TbFileInvoice } from 'react-icons/tb';
+import { TbFileInvoice, TbUser, TbGift, TbCurrencyBaht, TbActivity, TbReportMoney } from 'react-icons/tb';
 import { CustomerTab } from './tabs/CustomerTab';
 import { AccessoriesTab } from './tabs/AccessoriesTab';
 import { PricingTab } from './tabs/PricingTab';
@@ -14,11 +14,11 @@ export const SalesFinanceForm = ({
   handleSubmit, setViewMode, onNew, onInquiry
 }: any) => {
   const tabs = [
-    { id: 'customer', label: 'ข้อมูลลูกค้าและรถ' },
-    { id: 'accessories', label: 'อุปกรณ์ตกแต่ง' },
-    { id: 'pricing', label: 'ราคาจัดไฟแนนซ์' },
-    { id: 'activities', label: 'กิจกรรมการขาย' },
-    { id: 'payment', label: 'การชำระเงิน' }
+    { id: 'customer', label: 'ข้อมูลลูกค้าและรถ', icon: TbUser },
+    { id: 'accessories', label: 'อุปกรณ์ตกแต่ง', icon: TbGift },
+    { id: 'pricing', label: 'ราคาจัดไฟแนนซ์', icon: TbCurrencyBaht },
+    { id: 'activities', label: 'กิจกรรมการขาย', icon: TbActivity },
+    { id: 'payment', label: 'การชำระเงิน', icon: TbReportMoney }
   ];
 
   const tabProps = {
@@ -37,15 +37,25 @@ export const SalesFinanceForm = ({
         saveLabel="บันทึก"
       />
 
-      <LineTabs tabs={tabs} activeTab={activeTab} onChange={(k) => setActiveTab(k as any)} />
+        <LineTabs 
+          tabs={tabs as any} 
+          activeTab={activeTab} 
+          onChange={(k) => setActiveTab(k as any)} 
+          rightContent={
+            <span className="px-3 py-1 bg-amber-50 border border-amber-100 rounded-lg text-[10px] font-medium text-amber-600 uppercase tracking-widest shadow-sm">
+              {editingId ? `Edit / ${formData.document_no}` : 'New Record'}
+            </span>
+          }
+        />
 
-      <div className="bg-white rounded-b-[2rem] shadow-sm border border-gray-100 border-t-0 p-8 min-h-[500px]">
-        <div className="max-w-none">
-          {activeTab === 'customer' && <CustomerTab {...tabProps} />}
-          {activeTab === 'accessories' && <AccessoriesTab {...tabProps} />}
-          {activeTab === 'pricing' && <PricingTab {...tabProps} />}
-          {activeTab === 'activities' && <ActivitiesTab {...tabProps} />}
-          {activeTab === 'payment' && <PaymentTab {...tabProps} />}
+        <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-4">
+          <div className="max-w-none">
+            {activeTab === 'customer' && <CustomerTab {...tabProps} />}
+            {activeTab === 'accessories' && <AccessoriesTab {...tabProps} />}
+            {activeTab === 'pricing' && <PricingTab {...tabProps} />}
+            {activeTab === 'activities' && <ActivitiesTab {...tabProps} />}
+            {activeTab === 'payment' && <PaymentTab {...tabProps} />}
+          </div>
         </div>
       </div>
     </div>

@@ -1,4 +1,5 @@
 export type CreditApprovalStatus = 'W' | 'P' | 'C' | 'R' | 'U' | 'L';
+export type CreditRequestApplicationType = 'cash_sale' | 'finance_sale' | 'credit_sale';
 export type InterestRatePeriod = 'month' | 'year';
 export type RoundType = 'none' | '1' | '5' | '10';
 export type CarStatus = 'new' | 'old';
@@ -117,6 +118,8 @@ export interface SalesInstallmentCreditRequestFormData {
 	requestDate: string;
 	creditRequestNo: string;
 	previousCreditRequestNo: string;
+	applicationType: CreditRequestApplicationType;
+	financeCompany: string;
 	approvalStatus: CreditApprovalStatus;
 	customerId: string;
 	customerCode: string;
@@ -178,6 +181,8 @@ export const createEmptySalesInstallmentCreditRequestForm = (): SalesInstallment
 	requestDate: new Date().toISOString().split('T')[0] ?? '',
 	creditRequestNo: '',
 	previousCreditRequestNo: '',
+	applicationType: 'credit_sale',
+	financeCompany: '',
     
 	approvalStatus: 'W',
 	customerId: '',

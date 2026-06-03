@@ -103,9 +103,10 @@ import { CustomerGroupPage } from '@/features/sales/sales-inquiry/customer-group
 import { CanceledContractPage } from '@/features/sales/sales-inquiry/canceled-contract/pages/CanceledContractPage';
 import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage, SalesTransactionPage, SalesTransactionDetailPage } from '@/features/sales';
 import { SalesFinancePage } from '@/features/sales/sales-finance';
-import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage } from '@/features/sales/sales-installment';
+import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage, SalesInstallmentCreditInquiryPage } from '@/features/sales/sales-installment';
 import { SalesAgentPage } from '@/features/sales/sales-agent';
 import MonthlyIncomeRecordPage from '@/features/sales/sales-incomecontract/pages/MonthlyIncomeRecordPage';
+import MonthlyIncomeDashboard from '@/features/sales/sales-incomecontract/components/IncomeContract/MonthlyIncomeDashboard';
 import CustomerPage from '@/features/sales/customer/pages/Customerpage';
 import { SalesReport } from '@/features/sales/sales-report/pages/SalesReportPage';
 
@@ -375,10 +376,11 @@ const AppRoutes = () => {
           <Route path="order" element={<SalesOrderPage />} />
           <Route path="finance" element={<SalesFinancePage />} />
           <Route path="installment/credit-request" element={<SalesInstallmentCreditRequestPage />} />
+          <Route path="installment/credit-inquiry" element={<SalesInstallmentCreditInquiryPage />} />
           <Route path="installment/credit-approval" element={<SalesInstallmentCreditApprovalPage />} />
           <Route path="installment/contract" element={<SalesInstallmentContractPage />} />
           <Route path="edit-installment" element={<SalesEditInstallmentPage />} />
-          {/* <Route path="mrr" element={<MonthlyIncomeDashboard />} /> */}
+          <Route path="mrr" element={<MonthlyIncomeDashboard />} />
           <Route path="mrr/form" element={<MonthlyIncomeRecordPage />} />
           <Route path="agents" element={<SalesAgentPage />} />
           <Route path="customers/new" element={<CustomerPage />} />

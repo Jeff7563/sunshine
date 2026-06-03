@@ -4,13 +4,14 @@ import { FiCalendar, FiChevronLeft, FiChevronRight, FiChevronDown, FiChevronUp }
 
 interface DatePickerProps {
   label?: string;
-  value: string; // รับ-ส่งค่าเป็นรูปแบบสากล "YYYY-MM-DD" เช่น "2026-05-23"
+  value: string; // รับ-ส่งค่าเป็นรูปแบบสากล "YYYY-MM-DD" เช่น "2026-05-23" หรือ "2026-05" ถ้าเป็นโหมดเดือน-ปี
   onChange: (value: string) => void;
   required?: boolean;
   disabled?: boolean;
+  viewMode?: 'date' | 'monthYear';
 }
 
-const DatePicker = ({ label, value, onChange, required = false, disabled = false }: DatePickerProps) => {
+const DatePicker = ({ label, value, onChange, required = false, disabled = false, viewMode = 'date' }: DatePickerProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isYearMode, setIsYearMode] = useState(false); // 🌟 สเตทสำหรับสลับโหมดเลือกปี
   const containerRef = useRef<HTMLDivElement>(null);
@@ -148,10 +149,21 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
     setIsOpen(false);
   };
 
+  const handleSelectMonth = (monthIndex: number) => {
+    const yyyy = currentYear;
+    const mm = String(monthIndex + 1).padStart(2, '0');
+    onChange(`${yyyy}-${mm}`);
+    setIsOpen(false);
+  };
+
   const formatDisplayDate = (dateStr: string) => {
-    if (!dateStr) return 'เลือกวันที่...';
-    const d = new Date(dateStr);
+    if (!dateStr) return viewMode === 'monthYear' ? 'เลือกเดือน/ปี...' : 'เลือกวันที่...';
+    // If value is YYYY-MM, adding -01 prevents timezone issues
+    const d = new Date(dateStr.length === 7 ? `${dateStr}-01` : dateStr);
     const monthsShortTh = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    if (viewMode === 'monthYear') {
+      return `${monthsShortTh[d.getMonth()]} ${d.getFullYear() + 543}`;
+    }
     return `${d.getDate()} ${monthsShortTh[d.getMonth()]} ${d.getFullYear() + 543}`;
   };
 
@@ -203,7 +215,7 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
               onClick={() => setIsYearMode(!isYearMode)}
               className="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-gray-800 hover:bg-gray-50 rounded-lg transition-colors"
             >
-              <span>{monthsTh[currentMonth]} {currentYear + 543}</span>
+              <span>{monthsTh[currentMonth]} {displayYear(currentYear)}</span>
               {isYearMode ? <FiChevronUp size={14} className="text-orange-500" /> : <FiChevronDown size={14} className="text-gray-400" />}
             </button>
 
@@ -239,6 +251,30 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
                     }`}
                   >
                     {y + 543}
+                  </button>
+                );
+              })}
+            </div>
+          ) : viewMode === 'monthYear' ? (
+            /* --- หน้าจอโหมดเลือกเดือน (Month Selector View) --- */
+            <div className="grid grid-cols-3 gap-2 min-h-[240px]">
+              {monthsTh.map((month, index) => {
+                const isSelected = value && 
+                  new Date(value.length === 7 ? `${value}-01` : value).getMonth() === index &&
+                  new Date(value.length === 7 ? `${value}-01` : value).getFullYear() === currentYear;
+
+                return (
+                  <button
+                    key={`month-${index}`}
+                    type="button"
+                    onClick={() => handleSelectMonth(index)}
+                    className={`py-3 px-2 text-xs font-semibold rounded-xl transition-all ${
+                      isSelected
+                        ? 'bg-orange-500 text-white shadow-md shadow-orange-500/20'
+                        : 'text-gray-600 hover:bg-orange-50 hover:text-orange-600'
+                    }`}
+                  >
+                    {month}
                   </button>
                 );
               })}

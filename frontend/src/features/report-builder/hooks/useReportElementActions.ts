@@ -1,7 +1,17 @@
 import type { ReportElement, ReportPageSettings, ReportTextListType } from '../types/schema';
 import { CURRENT_DATE_TOKEN, CURRENT_TIME_TOKEN, sortTextLines } from '../utils/textFormatting';
 import { normalizeTableCellData, normalizeTableLayout, parseTsvToTableData } from '../utils/tableUtils';
+import { cellsToBeRemovedHaveContent, getTableValidationMessage } from '../utils/tableValidation';
 import type { NumericEditableField } from '../pages/builderTypes';
+
+/**
+ * Show a warning toast message
+ */
+const showWarningToast = (message: string) => {
+  window.dispatchEvent(new CustomEvent('report-builder-show-toast', {
+    detail: { message, type: 'warning', duration: 3500 },
+  }));
+};
 
 interface UseReportElementActionsOptions {
   activePageIndex: number;
@@ -73,6 +83,32 @@ export const useReportElementActions = ({
         width: 170,
         height: 24,
         fontSize: 14,
+      } as Partial<ReportElement>);
+    });
+  };
+
+  const insertCheckbox = () => {
+    addText();
+    requestAnimationFrame(() => {
+      updateSelectedElement({
+        text: '',
+        width: 180,
+        height: 24,
+        fontSize: 14,
+        listType: 'check-unchecked',
+      } as Partial<ReportElement>);
+    });
+  };
+
+  const insertCheckboxChecked = () => {
+    addText();
+    requestAnimationFrame(() => {
+      updateSelectedElement({
+        text: '',
+        width: 180,
+        height: 24,
+        fontSize: 14,
+        listType: 'check-checked',
       } as Partial<ReportElement>);
     });
   };
@@ -183,6 +219,19 @@ export const useReportElementActions = ({
     const safeColumns = Math.max(1, Math.round(nextColumns));
     const currentRows = Math.max(1, selectedElement.rows);
     const currentColumns = Math.max(1, selectedElement.columns);
+
+    // VALIDATION: Check if reducing table size would lose data
+    if (safeRows < currentRows || safeColumns < currentColumns) {
+      const wouldLoseData = cellsToBeRemovedHaveContent(selectedElement, safeRows, safeColumns);
+      if (wouldLoseData) {
+        const message = getTableValidationMessage('resize', true);
+        if (message) {
+          showWarningToast(message);
+        }
+        return; // Block the operation
+      }
+    }
+
     const layout = normalizeTableLayout(
       currentRows,
       currentColumns,
@@ -255,6 +304,8 @@ export const useReportElementActions = ({
 
   return {
     duplicateElementById,
+    insertCheckbox,
+    insertCheckboxChecked,
     insertCurrentDate,
     insertCurrentTime,
     insertPageNumber,

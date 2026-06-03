@@ -134,30 +134,23 @@ export function MonthYearPicker({
               : '';
 
     return (
-        <div ref={ref} className="relative col-span-2">
-            <label className="flex items-center gap-1.5 text-xs font-semibold text-gray-700 mb-1.5">
-                <span className="inline-flex h-5 w-5 items-center justify-center rounded-md bg-orange-500 text-white">
-                    <TbCalendarMonth className="h-3 w-3" />
-                </span>
-                ประจำเดือน / ปี
-            </label>
-            <div className="flex">
+        <div ref={ref} className="relative w-full">
+            <div className="flex h-[42px] rounded-xl overflow-hidden border border-gray-200 focus-within:border-orange-500 bg-white shadow-sm">
                 <button
                     type="button"
                     onClick={() => setOpen(!open)}
-                    className="h-12 w-full rounded-l-xl border border-gray-300 border-r-0 bg-slate-50 px-4 text-left text-sm text-gray-900 outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 flex items-center justify-between"
+                    className="w-full px-4 py-2.5 text-sm font-semibold outline-none truncate transition-all bg-transparent cursor-pointer text-gray-800 text-left flex justify-between items-center"
                 >
-                    <span className={displayText ? 'text-gray-900 font-semibold' : 'text-gray-400'}>
+                    <span className={displayText ? 'text-gray-800' : 'text-gray-400 font-normal'}>
                         {displayText || 'เลือกเดือน / ปี'}
                     </span>
-                    <TbCalendar className="h-4 w-4 text-gray-400" />
                 </button>
                 <button
                     type="button"
                     onClick={() => setOpen(!open)}
-                    className="h-12 w-12 shrink-0 rounded-r-xl bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-colors shadow-sm"
+                    className="w-12 flex items-center justify-center shrink-0 transition-colors bg-orange-500 text-white hover:bg-orange-600 active:bg-orange-700 cursor-pointer"
                 >
-                    <TbCalendarMonth className="h-5 w-5" />
+                    <TbCalendarMonth size={20} />
                 </button>
             </div>
 

@@ -141,16 +141,15 @@ const AllHistoryPage = () => {
           },
           label: "กรองวันที่ขาย",
         }}
-        headerActions={
-          <SearchBar
-            value={searchTerm}
-            onChange={(value) => {
-              setSearchTerm(value);
-              setCurrentPage(1);
-            }}
-            placeholder="ค้นหาเลขที่เอกสาร, ลูกค้า, รุ่นรถ, สาขา"
-          />
-        }
+        onAsk={() => console.log('สอบถาม')}
+        searchConfig={{
+          value: searchTerm,
+          onChange: (value) => {
+            setSearchTerm(value);
+            setCurrentPage(1);
+          },
+          placeholder: "ค้นหาเลขที่เอกสาร, ลูกค้า, รุ่นรถ, สาขา"
+        }}
         data={paginatedItems}
         emptyMessage="ไม่พบประวัติการขายในประเภทที่เลือก"
         columns={[

@@ -79,7 +79,7 @@ pipeline {
                     else
                         echo "[WARN] rsync not found, fallback to cp -R"
                         cp -R "${WORKSPACE}/." "${APP_PATH}/"
-                        rm -rf "${APP_PATH}/.git" "${APP_PATH}/.env" "${APP_PATH}"/*@tmp "${APP_PATH}"/@tmp || true
+                        rm -rf "${APP_PATH}/.git" "${APP_PATH}"/*@tmp "${APP_PATH}"/@tmp || true
                     fi
                 '''
             }
@@ -88,7 +88,11 @@ pipeline {
         stage('Build Docker Image') {
             steps {
                 echo 'Building Docker image...'
-                sh 'docker compose -f "${APP_PATH}/${COMPOSE_FILE}" build'
+                sh '''
+                    set -e
+                    test -f "${APP_PATH}/.env" || { echo "[ERROR] Missing ${APP_PATH}/.env"; exit 14; }
+                    docker compose --env-file "${APP_PATH}/.env" -f "${APP_PATH}/${COMPOSE_FILE}" build
+                '''
             }
         }
 
