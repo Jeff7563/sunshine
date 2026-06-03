@@ -1,6 +1,6 @@
 import DatePicker from "@/components/forms/DatePicker";
 import { useMemo, useState } from 'react';
-import { FaFloppyDisk, FaPlus } from 'react-icons/fa6';
+import { FaFloppyDisk, FaPlus, FaInfo, FaX } from 'react-icons/fa6';
 import { PageHeader, LookupField, LookupModal, InputField, Button, FormField as Field } from '@/components';
 import { emptyAccessory } from './SalesFinancePage.mock';
 import type { SalesFinanceFormData, SalesFinanceItem, SalesFinanceAccessoryItem } from '../types';
@@ -557,7 +557,21 @@ export const SalesFinanceForm = ({
                 data={vehicleLookupData}
                 onClose={() => setVehicleModalOpen(false)}
                 onSelect={(row) => {
-                    setField('vehicleName', String(row.vehicleName ?? ''));
+                    const id = Number(row.id ?? 0);
+                    const selected = items.find((it) => it.id === id) as Partial<SalesFinanceItem> | undefined;
+                    if (selected) {
+                        setField('vehicleName', String(selected.vehicleName ?? ''));
+                        setField('chassisNo', String(selected.chassisNo ?? selected.chassis_no ?? ''));
+                        setField('engineNo', String(selected.engineNo ?? selected.engine_no ?? ''));
+                        setField('brand', String(selected.brand ?? selected.vehicle?.brand_name ?? ''));
+                        setField('model', String(selected.model ?? selected.model_name ?? selected.variant ?? ''));
+                        setField('engine_size', String(selected.engine_size ?? selected.size ?? selected.displacement ?? ''));
+                        setField('vehiclePrice', Number(selected.vehiclePrice ?? selected.sale_price_vat ?? selected.netVehiclePrice ?? 0));
+                        setField('keyNo', String(selected.keyNo ?? selected.key_no ?? ''));
+                        setField('status', String(selected.status ?? ''));
+                    } else {
+                        setField('vehicleName', String(row.vehicleName ?? ''));
+                    }
                     setVehicleModalOpen(false);
                 }}
             />
@@ -645,18 +659,17 @@ export const SalesFinanceForm = ({
                         </div>
                         <div className="p-6">
                             <div className="grid grid-cols-2 gap-y-3 gap-x-6 text-sm">
-                                <div className="flex flex-col"><span className="text-gray-500 font-medium">เลขตัวถัง</span><span className="text-gray-900">—</span></div>
-                                <div className="flex flex-col"><span className="text-gray-500 font-medium">ยี่ห้อ</span><span className="text-gray-900">—</span></div>
-                                <div className="flex flex-col"><span className="text-gray-500 font-medium">แบบ</span><span className="text-gray-900">—</span></div>
-                                <div className="flex flex-col"><span className="text-gray-500 font-medium">ขนาด(ซีซี)</span><span className="text-gray-900">—</span></div>
-                                <div className="flex flex-col"><span className="text-gray-500 font-medium">เลขอ้างอิง</span><span className="text-gray-900">—</span></div>
-                                <div className="flex flex-col"><span className="text-gray-500 font-medium">สาขา</span><span className="text-gray-900">—</span></div>
-                                <div className="flex flex-col"><span className="text-gray-500 font-medium">เลขเครื่องยนต์</span><span className="text-gray-900">—</span></div>
-                                <div className="flex flex-col"><span className="text-gray-500 font-medium">รุ่น</span><span className="text-gray-900">—</span></div>
-                                <div className="flex flex-col"><span className="text-gray-500 font-medium">สี</span><span className="text-gray-900">—</span></div>
-                                <div className="flex flex-col"><span className="text-gray-500 font-medium">สถานะ (N,O)</span><span className="text-gray-900">—</span></div>
-                                <div className="flex flex-col"><span className="text-gray-500 font-medium">เลขกุญแจ</span><span className="text-gray-900">—</span></div>
-                                <div className="flex flex-col"><span className="text-gray-500 font-medium">ราคาขายH</span><span className="text-gray-900">—</span></div>
+                                <div className="flex flex-col"><span className="text-gray-500 font-medium">เลขตัวถัง</span><span className="text-gray-900">{formData.chassisNo ?? '—'}</span></div>
+                                <div className="flex flex-col"><span className="text-gray-500 font-medium">ยี่ห้อ</span><span className="text-gray-900">{formData.brand ?? formData.vehicle?.brand_name ?? '—'}</span></div>
+                                <div className="flex flex-col"><span className="text-gray-500 font-medium">แบบ</span><span className="text-gray-900">{formData.model ?? formData.variant ?? '—'}</span></div>
+                                <div className="flex flex-col"><span className="text-gray-500 font-medium">ขนาด[ซีซี)</span><span className="text-gray-900">{formData.size ?? formData.engine_size ?? formData.displacement ?? '—'}</span></div>
+                                <div className="flex flex-col"><span className="text-gray-500 font-medium">เลขอ้างลิง</span><span className="text-gray-900">{formData.referenceDocumentNo ?? formData.saleDocumentNo ?? '—'}</span></div>
+                                <div className="flex flex-col"><span className="text-gray-500 font-medium">สาขา</span><span className="text-gray-900">{selectedBranch?.branch_name ?? formData.branchName ?? '—'}</span></div>
+                                <div className="flex flex-col"><span className="text-gray-500 font-medium">เลขเครื่องยนต์</span><span className="text-gray-900">{formData.engineNo ?? '—'}</span></div>
+                                <div className="flex flex-col"><span className="text-gray-500 font-medium">รุ่น</span><span className="text-gray-900">{formData.variant ?? formData.model ?? '—'}</span></div>
+                                <div className="flex flex-col"><span className="text-gray-500 font-medium">สถานะ(N,O)</span><span className="text-gray-900">{formData.vehicle_status ?? formData.vehicleStatus ?? formData.status ?? '—'}</span></div>
+                                <div className="flex flex-col"><span className="text-gray-500 font-medium">เลขกุญแจ</span><span className="text-gray-900">{formData.keyNo ?? formData.key_no ?? '—'}</span></div>
+                                <div className="col-span-2 flex flex-col"><span className="text-gray-500 font-medium">ราคาขาย</span><span className="text-gray-900">{(formData.vehiclePrice ?? formData.sale_price_vat ?? formData.netVehiclePrice ?? formData.vehicle_price) ? `฿${Number(formData.vehiclePrice ?? formData.sale_price_vat ?? formData.netVehiclePrice ?? formData.vehicle_price).toLocaleString()}` : '—'}</span></div>
                             </div>
                         </div>
                         <div className="p-6 border-t border-gray-100 bg-gray-50 flex justify-end">

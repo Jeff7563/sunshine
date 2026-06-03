@@ -11,7 +11,7 @@ export const SalesFinanceForm = ({
   formData, setField, setModalOpen,
   activeTab, setActiveTab,
   newAcc, setNewAcc, addAccessory, removeAccessory,
-  handleSubmit, setViewMode
+  handleSubmit, setViewMode, onNew, onInquiry
 }: any) => {
   const tabs = [
     { id: 'customer', label: 'ข้อมูลลูกค้าและรถ' },
@@ -27,10 +27,12 @@ export const SalesFinanceForm = ({
 
   return (
     <div className="space-y-6 pb-24 px-8 pt-8">
-      <StickyFormHeader 
+      <StickyFormHeader
         icon={TbFileInvoice}
         title={formData.document_no ? `แก้ไขใบจัดไฟแนนซ์: ${formData.document_no}` : 'สร้างใบจัดไฟแนนซ์ใหม่'}
         onSave={handleSubmit}
+        onNew={onNew}
+        onInquiry={onInquiry}
         onBack={() => setViewMode('dashboard')}
         saveLabel="บันทึก"
       />
