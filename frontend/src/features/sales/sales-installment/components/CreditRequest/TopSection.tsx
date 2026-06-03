@@ -1,4 +1,3 @@
-import React from "react";
 import {
   FormField as Field,
   InputField,
@@ -8,7 +7,7 @@ import DatePicker from "@/components/forms/DatePicker";
 import { Button } from "@/components";
 import { TbIdBadge } from "react-icons/tb";
 
-export const TopSection = ({ formState, setModalOpen, mocks }: any) => {
+export const TopSection = ({ formState, setModalOpen }: any) => {
   const { formData, setField } = formState;
 
   const statusOptions = [
