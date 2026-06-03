@@ -74,6 +74,7 @@ export default function CustomerProfilePage({
     customerPrefixOptions,
     customerGroupOptions,
     customerGradeOptions,
+    customerNationalityLookupData,
 
     // company tab
     companyForm,
@@ -196,6 +197,7 @@ export default function CustomerProfilePage({
                   customerPrefixOptions={customerPrefixOptions}
                   customerGroupOptions={customerGroupOptions}
                   customerGradeOptions={customerGradeOptions}
+                  customerNationalityLookupData={customerNationalityLookupData}
                   errors={personValidationErrors}
                   onFieldChange={setPersonField}
                   onBirthdayChange={handlePersonBirthdayChange}

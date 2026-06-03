@@ -187,6 +187,7 @@ export const customerProfilePersonSchema = z.object({
   namePrefix: z.string().min(1, "กรุณาเลือกคำนำหน้า"),
   cardType: z.enum(["บัตรประชาชน", "Passport", "บัตรต่างด้าว"]),
   cardNumber: z.string().trim(),
+  country: z.string().trim(),
   nationality: z.string().trim(),
   firstName: z.string().min(1, "กรุณาระบุชื่อ"),
   lastName: z.string().min(1, "กรุณาระบุนามสกุล"),
@@ -201,11 +202,25 @@ export const customerProfilePersonSchema = z.object({
   const idValue = data.cardNumber.trim();
 
   if (data.cardType === "บัตรประชาชน") {
-    if (data.nationality !== "ไทย") {
+    if (data.country && data.country !== "Thailand" && data.country !== "ไทย") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["country"],
+        message: "บัตรประชาชนต้องมีประเทศเป็นประเทศไทย",
+      });
+    }
+
+    if (!data.nationality) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["nationality"],
-        message: "บัตรประชาชนต้องมีประเทศเป็นประเทศไทย",
+        message: "กรุณาเลือกสัญชาติ",
+      });
+    } else if (data.nationality !== "ไทย") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["nationality"],
+        message: "บัตรประชาชนต้องมีสัญชาติเป็นไทย",
       });
     }
 
@@ -237,11 +252,19 @@ export const customerProfilePersonSchema = z.object({
   }
 
   if (data.cardType === "Passport") {
-    if (!data.nationality || data.nationality === "ไทย") {
+    if (!data.country || data.country === "Thailand" || data.country === "ไทย") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["country"],
+        message: "กรุณาเลือกประเทศ",
+      });
+    }
+
+    if (!data.nationality) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["nationality"],
-        message: "กรุณาเลือกประเทศ",
+        message: "กรุณาเลือกสัญชาติ",
       });
     }
 
@@ -264,11 +287,19 @@ export const customerProfilePersonSchema = z.object({
   }
 
   if (data.cardType === "บัตรต่างด้าว") {
-    if (!data.nationality || data.nationality === "ไทย") {
+    if (!data.country || data.country === "Thailand" || data.country === "ไทย") {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        path: ["country"],
+        message: "กรุณาเลือกประเทศของบัตรต่างด้าว",
+      });
+    }
+
+    if (!data.nationality) {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
         path: ["nationality"],
-        message: "กรุณาเลือกสัญชาติของบัตรต่างด้าว",
+        message: "กรุณาเลือกสัญชาติ",
       });
     }
 

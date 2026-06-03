@@ -34,6 +34,7 @@ export const mapCustomerLookupToForm = (
         issuedBy: String(item.issued_by ?? ''),
         cardIssuedDate: String(item.card_issued_date ?? ''),
         cardExpiryDate: String(item.card_expiry_date ?? ''),
+        country: String(item.country ?? 'Thailand'),
         nationality: String(item.nationality ?? 'ไทย'),
         occupationCode: String(item.occupation_code ?? ''),
         workplace: String(item.workplace ?? ''),

@@ -10,7 +10,13 @@ import {
   validateForm,
 } from "../../../../../utils/validation";
 import { customerProfileApi } from "../services/customerProfileApi";
-import { ctmGroupAPI, ctmGradeAPI, ctmPrefixAPI, useCtmCustomers } from "@/regionAPI/ctm";
+import {
+  ctmGradeAPI,
+  ctmGroupAPI,
+  ctmNationalityAPI,
+  ctmPrefixAPI,
+  useCtmCustomers,
+} from "@/regionAPI/ctm";
 import type {
   CustomerAddress,
   CustomerAddressOrderKey,
@@ -53,6 +59,18 @@ const isOptionActive = (item: { is_active?: unknown }): boolean => {
     return text !== '0' && text !== 'false' && text !== 'n' && text !== 'inactive';
   }
   return true;
+};
+
+const uniqueNationalityLookupRows = (
+  rows: Record<string, unknown>[],
+): Record<string, unknown>[] => {
+  const seen = new Set<string>();
+  return rows.filter((row) => {
+    const key = String(row.nationality_name ?? "").trim();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 };
 
 const uniqueOptions = (options: SelectOption[]): SelectOption[] => {
@@ -106,6 +124,7 @@ const getPersonValidationPayload = (form: CustomerProfileForm) => ({
   namePrefix: form.namePrefix,
   cardType: form.cardType,
   cardNumber: form.cardNumber,
+  country: form.country,
   nationality: form.nationality,
   firstName: form.firstName,
   lastName: form.lastName,
@@ -208,6 +227,7 @@ const mapProfileItemToForm = (
     ...formValues,
     cardNumber: String(formValues.cardNumber ?? ""),
     cardType: String(formValues.cardType ?? "บัตรประชาชน"),
+    country: String(formValues.country ?? "Thailand"),
     nationality: String(formValues.nationality ?? "ไทย"),
   };
 };
@@ -219,6 +239,7 @@ const mapRecordToProfileItem = (record: CustomerRecordInput): CustomerProfileIte
     ...(record as unknown as Partial<CustomerProfileItem>),
     cardNumber: String((record as Record<string, unknown>).cardNumber ?? ""),
     cardType: String((record as Record<string, unknown>).cardType ?? "บัตรประชาชน"),
+    country: String((record as Record<string, unknown>).country ?? "Thailand"),
     nationality: String((record as Record<string, unknown>).nationality ?? "ไทย"),
     id: Number(record.id ?? 0),
     createdAt: String(record.createdAt ?? ""),
@@ -407,6 +428,9 @@ export const useCustomerProfilePage = () => {
   const [customerPrefixOptions, setCustomerPrefixOptions] = useState<SelectOption[]>([]);
   const [customerGroupOptions, setCustomerGroupOptions] = useState<SelectOption[]>([]);
   const [customerGradeOptions, setCustomerGradeOptions] = useState<SelectOption[]>([]);
+  const [customerNationalityLookupData, setCustomerNationalityLookupData] = useState<
+    Record<string, unknown>[]
+  >([]);
 
   // Company tab: independent state
   const [companySearch, setCompanySearch] = useState<CompanySearchFields>(
@@ -430,6 +454,7 @@ export const useCustomerProfilePage = () => {
       ctmPrefixAPI.listPrefixes(),
       ctmGroupAPI.listGroups(),
       ctmGradeAPI.listGrades(),
+      ctmNationalityAPI.listNationalities(),
     ])
       .then((results) => {
         if (!alive) return;
@@ -438,6 +463,7 @@ export const useCustomerProfilePage = () => {
         const prefixes = results[1].status === 'fulfilled' ? results[1].value : [];
         const groups = results[2].status === 'fulfilled' ? results[2].value : [];
         const grades = results[3].status === 'fulfilled' ? results[3].value : [];
+        const nationalities = results[4].status === 'fulfilled' ? results[4].value : [];
 
         setCustomerLookupData(rows.map(toLookupItem));
 
@@ -480,6 +506,30 @@ export const useCustomerProfilePage = () => {
 
         setCustomerGroupOptions(uniqueOptions([...groupOptionsFromApi, ...groupOptionsFromProfiles]));
         setCustomerGradeOptions(uniqueOptions([...gradeOptionsFromApi, ...gradeOptionsFromProfiles]));
+
+        const nationalityLookupFromApi = nationalities
+          .filter(isOptionActive)
+          .map((item) => ({
+            id: item.id,
+            nationality_code: String(item.code ?? "").trim(),
+            nationality_name: String(item.name ?? "").trim(),
+          }))
+          .filter((item) => item.nationality_name);
+        const nationalityLookupFromProfiles = rows.flatMap((item, index) => {
+          const name = String(item.nationality ?? "").trim();
+          if (!name) return [];
+          return [{
+            id: `profile-${index}-${name}`,
+            nationality_code: name,
+            nationality_name: name,
+          }];
+        });
+        setCustomerNationalityLookupData(
+          uniqueNationalityLookupRows([
+            ...nationalityLookupFromApi,
+            ...nationalityLookupFromProfiles,
+          ]),
+        );
       })
       .catch(() => {
         if (!alive) return;
@@ -487,6 +537,7 @@ export const useCustomerProfilePage = () => {
         setCustomerPrefixOptions([]);
         setCustomerGroupOptions([]);
         setCustomerGradeOptions([]);
+        setCustomerNationalityLookupData([]);
       });
 
     return () => {
@@ -504,6 +555,7 @@ export const useCustomerProfilePage = () => {
         ...prev,
         cardType: nextType,
         cardNumber: '',
+        country: nextType === 'บัตรประชาชน' ? 'Thailand' : '',
         nationality: nextType === 'บัตรประชาชน' ? 'ไทย' : '',
         customerCode: '',
         issuedBy: '',
@@ -515,6 +567,7 @@ export const useCustomerProfilePage = () => {
         ...prev,
         cardType: undefined,
         cardNumber: undefined,
+        country: undefined,
         nationality: undefined,
       }));
       return;
@@ -609,6 +662,7 @@ export const useCustomerProfilePage = () => {
         cardIssuedDate: card.issuedDate || prev.cardIssuedDate,
         cardExpiryDate: card.expiryDate || prev.cardExpiryDate,
         idCardAddress: card.address || prev.idCardAddress,
+        country: prev.country || "Thailand",
         nationality: prev.nationality || "ไทย",
       }));
       setPersonValidationErrors((prev) => ({
@@ -677,6 +731,7 @@ export const useCustomerProfilePage = () => {
         nextForm.namePrefix,
         nextForm.cardType,
         nextForm.cardNumber,
+        nextForm.country,
         nextForm.nationality,
         nextForm.firstName,
         nextForm.lastName,
@@ -703,12 +758,14 @@ export const useCustomerProfilePage = () => {
     setPersonValidationErrors((prev) => ({
       ...prev,
       cardNumber: personValidationPreview.cardNumber,
+      country: personValidationPreview.country,
       nationality: personValidationPreview.nationality,
       cardType: personValidationPreview.cardType,
     }));
   }, [
     personForm.cardType,
     personForm.cardNumber,
+    personForm.country,
     personForm.nationality,
   ]);
 
@@ -1130,6 +1187,7 @@ export const useCustomerProfilePage = () => {
     customerPrefixOptions,
     customerGroupOptions,
     customerGradeOptions,
+    customerNationalityLookupData,
 
     companyForm,
     companyLoading,

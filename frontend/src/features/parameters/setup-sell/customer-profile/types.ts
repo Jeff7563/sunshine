@@ -97,6 +97,7 @@ export interface CustomerProfileFormFields {
 	issuedBy: string;
 	cardIssuedDate: string;
 	cardExpiryDate: string;
+	country: string;
 	nationality: string;
 	occupationCode: string;
 	workplace: string;

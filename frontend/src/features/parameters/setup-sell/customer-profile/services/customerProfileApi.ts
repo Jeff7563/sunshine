@@ -27,6 +27,7 @@ const INITIAL_FORM: CustomerProfileForm = {
   issuedBy: '',
   cardIssuedDate: '',
   cardExpiryDate: '',
+  country: 'Thailand',
   nationality: 'ไทย',
   occupationCode: '',
   workplace: '',
