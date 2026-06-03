@@ -17,3 +17,4 @@ export * from './pd_product_grade';
 export * from './pd_product_condition';
 export * from './pd_product_status';
 export * from './pd_product_price';
+export * from './pd_product_setup_transmission';
