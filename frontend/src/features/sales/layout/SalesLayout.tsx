@@ -107,7 +107,7 @@ const salesMenuItems: NavMenuItem[] = [
   children: [
     { path: '/sales/tools/dawnpay', label: 'สร้าง Dawnpay กรณียกเลิกใบเสร็จ' },
     { path: '/sales/tools/wholesale-cost-adjustment', label: 'แก้ไขต้นทุนขายส่ง' },
-    { path: '#', label: 'ปรับปรุง EFRATE' },
+    { path: '/sales/tools/efrate', label: 'ปรับปรุง EFRATE' },
   
 
   ],

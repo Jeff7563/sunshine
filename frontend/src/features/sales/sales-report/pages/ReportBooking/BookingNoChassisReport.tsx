@@ -112,7 +112,7 @@ const BookingNoChassisReport = () => {
       breadcrumbs={[
         { label: 'ระบบการขาย', onClick: () => navigate('/sales') },
         { label: 'รายงาน', onClick: () => navigate('/sales/report') },
-        { label: 'รายงานการจองรถไม่ระบุตัวถัง', active: true },
+        { label: 'รายงาน BookingNoChassisReport', active: true },
       ]}
       tableTitle="รายงานการรับจองรถ"
       processedData={processedData}
@@ -147,19 +147,19 @@ const BookingNoChassisReport = () => {
         </div>
       }
       rightPanelContent={
-        <>
+        <div className="space-y-8 mt-2">
           <div className="space-y-3">
-            <div className="text-base font-semibold text-gray-700 ml-1">ประเภทเครื่องพิมพ์</div>
+            <div className="text-sm font-bold text-gray-700 ml-1">ประเภทเครื่องพิมพ์</div>
             <SidebarToggle value={printerType} options={printerOptions} onChange={setPrinterType} />
           </div>
           <div className="space-y-3">
-            <div className="text-base font-semibold text-gray-700 ml-1 flex items-center gap-2">
+            <div className="text-sm font-bold text-gray-700 ml-1 flex items-center gap-2">
               <TbSortAscending size={16} className="text-gray-400" /> การเรียงในรายงาน
             </div>
             <SidebarToggle value={sortType} options={sortOptions} onChange={setSortType} />
           </div>
           <div className="space-y-3">
-            <div className="text-base font-semibold text-gray-700 ml-1">รูปแบบการจอง</div>
+            <div className="text-sm font-bold text-gray-700 ml-1">รูปแบบการจอง</div>
             <SidebarToggle value={bookingSource} options={bookingSourceOptions} onChange={setBookingSource} />
           </div>
           {summaryRows.length > 0 && (
@@ -180,7 +180,7 @@ const BookingNoChassisReport = () => {
               </div>
             </div>
           )}
-        </>
+        </div>
       }
     />
   );

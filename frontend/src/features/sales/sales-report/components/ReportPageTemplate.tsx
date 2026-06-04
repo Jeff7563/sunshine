@@ -17,20 +17,20 @@ export interface ReportPageTemplateProps {
   title: string;
   icon?: any;
   breadcrumbs: { label: string; onClick?: () => void; active?: boolean }[];
-  
+
   // Table & Data
   tableTitle?: string;
   processedData: any[];
   columns: any[];
   tableFooter?: ReactNode;
-  
+
   // Right Panel
   rightPanelContent?: ReactNode;
-  
+
   // Events
   onProcess: (filters: any) => void;
   onExport?: (data: any[]) => void;
-  
+
   // Optional components
   customFilters?: ReactNode;
   hideDefaultFilters?: boolean;
@@ -90,7 +90,7 @@ export const ReportPageTemplate = ({
   useEffect(() => {
     if (shouldScroll) {
       const timer = setTimeout(() => {
-        resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        resultRef.current?.scrollIntoView({ behavior: 'auto', block: 'start' });
         setShouldScroll(false);
       }, 100);
       return () => clearTimeout(timer);
@@ -110,8 +110,7 @@ export const ReportPageTemplate = ({
     setShouldScroll(true);
   };
 
-  const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
-  const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
+  const labelCls = 'mb-1 block text-sm font-semibold text-gray-700';
 
   return (
     <SalesReportLayout
@@ -124,27 +123,27 @@ export const ReportPageTemplate = ({
       filterForm={
         <>
           {!hideDefaultFilters && (
-            <div className="grid grid-cols-2 gap-5 mb-5">
+            <div className="contents">
               {/* Row 1 — Branch & Sales code */}
               <LookupInput
                 label="สาขา"
                 value={filters.branch_name}
                 onClick={() => setModal('branch', true)}
               />
-              <div className="space-y-2 flex flex-col group/field">
+              <div className="flex flex-col">
                 <label className={labelCls} htmlFor="sales_code">รหัสพนักงานขาย</label>
-                <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
-                  <DatePicker
+                <div className="relative flex overflow-hidden rounded-lg border border-gray-300 bg-white focus-within:border-orange-500">
+                  <input
                     id="sales_code"
                     type="text"
+                    className="h-11 flex-1 px-4 text-sm font-semibold text-gray-900 outline-none"
                     value={filters.sales_code}
                     placeholder="-- ทั้งหมด --"
-                    onChange={(val) => setFilters((p) => ({ ...p, sales_code: val }))}
-                    
+                    onChange={(e) => setFilters((p) => ({ ...p, sales_code: e.target.value }))}
                   />
                   <button
                     onClick={() => setModal('sales', true)}
-                    
+                    className="flex h-11 w-12 items-center justify-center bg-orange-500 text-white transition-colors hover:bg-orange-600"
                   >
                     <TbFolder size={20} />
                   </button>
@@ -152,24 +151,24 @@ export const ReportPageTemplate = ({
               </div>
 
               {/* Row 2 — Date range */}
-              <div >
-                <label htmlFor="date_from" >วันที่ (จาก)</label>
+              <div>
+                <label htmlFor="date_from" className={labelCls}>วันที่ (จาก)</label>
                 <input
                   id="date_from"
-                  
+                  className="h-11 w-full rounded-lg border border-gray-300 px-4 text-sm font-semibold text-gray-900 outline-none focus:border-orange-500"
                   value={filters.date_from}
                   onChange={(e) => setFilters((p) => ({ ...p, date_from: e.target.value }))}
-                  
+                  placeholder="เลือกวันที่เริ่มต้น"
                 />
               </div>
               <div className="space-y-2">
                 <label htmlFor="date_to" className={labelCls}>ถึงวันที่</label>
                 <DatePicker
                   id="date_to"
-                  
+
                   value={filters.date_to}
                   onChange={(val) => setFilters((p) => ({ ...p, date_to: val }))}
-                  
+
                 />
               </div>
 
@@ -212,7 +211,7 @@ export const ReportPageTemplate = ({
       resultContent={
         <>
           {processedData.length > 0 && (
-            <div ref={resultRef} className="mt-8 print-section">
+            <div ref={resultRef} className="print-section">
               <DashboardMainTable
                 title={tableTitle}
                 subtitle={`รวมทั้งสิ้น: ${processedData.length} รายการ`}
@@ -234,15 +233,14 @@ export const ReportPageTemplate = ({
       }
       rightPanel={
         <>
-          <div className="flex items-center gap-2">
-            <TbFilter size={18} className="text-gray-400" />
-            <h3 className="text-[14px] font-bold text-gray-700">ตัวกรองข้อมูล</h3>
+          <div className="flex items-center gap-2 border-b border-gray-200 pb-3">
+            <TbFilter size={18} className="text-orange-500" />
+            <h3 className="text-[14px] font-bold text-gray-800">ตัวกรองข้อมูล</h3>
           </div>
 
           {rightPanelContent}
 
-          {/* Reporter info */}
-          <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
+          <div className="border-t border-gray-200 pt-4 space-y-1">
             <div className="flex items-center gap-2 text-gray-600">
               <TbUser size={16} />
               <span className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</span>

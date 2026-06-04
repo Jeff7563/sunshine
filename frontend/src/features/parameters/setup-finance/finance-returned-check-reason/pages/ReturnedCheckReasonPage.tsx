@@ -4,7 +4,7 @@ import SetupAddButton from "@/features/parameters/shared/components/SetupAddButt
 import { FaReceipt } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 import { LookupInput } from '@/components';
-import type { LookupColumn  } from '@/components';
+
 
 import FormInput from "../../../shared/components/FormInput";
 import IsActive from "../../../shared/components/IsActive";
@@ -30,7 +30,7 @@ const defaultFormData: ReturnedCheckReasonFormData = {
 };
 
 // Returned Check Reason lookup columns for LookupModal
-const returnedCheckReasonLookupColumns: LookupColumn[] = [
+const returnedCheckReasonLookupColumns: { key: string; label: string; width?: string }[] = [
   { key: "returned_check_code", label: "รหัสการคืนเช็ค" },
   { key: "description", label: "คำนิยาม" },
 ];
@@ -285,7 +285,7 @@ const ReturnedCheckReasonPage = () => {
   };
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="space-y-6">
       <SetupPageHeader
         title="รหัสการคืนเช็ค"
         subtitle="จัดการข้อมูลเหตุผลการคืนเช็ค"
@@ -293,8 +293,6 @@ const ReturnedCheckReasonPage = () => {
       />
 
       {(showForm || editingId !== null) && (
-        <div className="fixed inset-0 bg-gray-50 z-[60] flex flex-col w-screen h-screen overflow-hidden">
-          <div className="flex-1 overflow-auto p-4 md:p-8 w-full max-w-7xl mx-auto">
             <FormSection
               ref={formSectionRef}
               title={
@@ -394,13 +392,9 @@ const ReturnedCheckReasonPage = () => {
             </button>
           </div>
         </FormSection>
-          </div>
-        </div>
       )}
 
-      {/* Main table stays behind the overlay */}
-      <div className="flex-1 p-4">
-        <DashboardMainTable
+      <DashboardMainTable
         title="รายการรหัสการคืนเช็ค"
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaReceipt}
@@ -420,7 +414,6 @@ const ReturnedCheckReasonPage = () => {
           pageSizeOptions: PAGE_SIZE_OPTIONS,
         }}
         />
-      </div>
     </div>
   );
 };

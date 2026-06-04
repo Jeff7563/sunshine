@@ -28,18 +28,17 @@ const LookupField = ({
   customClass,
   id,
 }: LookupFieldProps) => (
-  <div className={hideLabel ? '' : 'flex flex-col gap-1.5'}>
+  <div className={hideLabel ? '' : 'flex flex-col gap-2'}>
     {!hideLabel && !!label && (
-      <label htmlFor={id} className="text-xs font-medium text-gray-500 uppercase tracking-wide px-0.5">
+      <label htmlFor={id} className="text-sm font-semibold text-gray-800 px-0.5 leading-tight">
         {label}
         {required && <span className="text-rose-500 ml-1">*</span>}
       </label>
     )}
-    <div className={`flex h-[42px] rounded-xl overflow-hidden border transition-all shadow-sm ${
-      disabled 
-        ? 'border-gray-100 bg-gray-50' 
-        : 'border-gray-200 focus-within:border-orange-500 bg-white'
-    }`}>
+    <div className={`flex h-[42px] rounded-xl overflow-hidden border transition-all shadow-sm ${disabled
+      ? 'border-gray-100 bg-gray-50'
+      : 'border-gray-200 focus-within:border-orange-500 bg-white'
+      }`}>
       {/* Text input — read only */}
       <input
         id={id}
@@ -51,28 +50,28 @@ const LookupField = ({
         className={customClass ?? `
           w-full px-4 py-2.5 text-sm font-semibold outline-none truncate transition-all
           ${disabled
-              ? 'bg-transparent cursor-not-allowed text-gray-400'
-              : 'bg-transparent cursor-pointer text-gray-800'
-            }
+            ? 'bg-transparent cursor-not-allowed text-gray-400'
+            : 'bg-transparent cursor-pointer text-gray-800'
+          }
         `}
-        />
-        {/* Lookup button */}
-        <button
-          type="button"
-          onClick={disabled ? undefined : onClick}
-          disabled={disabled}
-          className={`
+      />
+      {/* Lookup button */}
+      <button
+        type="button"
+        onClick={disabled ? undefined : onClick}
+        disabled={disabled}
+        className={`
           w-12 flex items-center justify-center shrink-0 transition-colors
           ${disabled
-              ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-              : 'bg-orange-500 text-white hover:bg-orange-600 active:bg-orange-700 cursor-pointer'
-            }
+            ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
+            : 'bg-orange-500 text-white hover:bg-orange-600 active:bg-orange-700 cursor-pointer'
+          }
         `}
-        >
-          <TbFolder size={20} />
-        </button>
-      </div>
+      >
+        <TbFolder size={20} />
+      </button>
     </div>
-  );
+  </div>
+);
 
 export default LookupField;

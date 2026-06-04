@@ -6,10 +6,9 @@ export const emptyAccessory: Omit<SalesFinanceAccessoryItem, 'id'> = {
 	name: '',
 	is_gift: 'N',
 	quantity: 1,
-	price: 0,
-	total: 0,
+	unit_price: 0,
 	discount: 0,
-	net_price: 0,
+	source: 'internal',
 };
 
 export const emptyForm = (): SalesFinanceFormData => ({
@@ -72,9 +71,9 @@ export const useSalesFinanceForm = () => {
 	const [activeTab, setActiveTab] = useState<'customer' | 'accessories' | 'pricing' | 'activities' | 'payment'>('customer');
 	const [editingId, setEditingId] = useState<number | null>(null);
 	const [searchTerm, setSearchTerm] = useState('');
-	
+
 	const [newAcc, setNewAcc] = useState<Omit<SalesFinanceAccessoryItem, 'id'>>({ ...emptyAccessory });
-	
+
 	const modals = {
 		branchModalOpen: false,
 		bookingModalOpen: false,
@@ -87,10 +86,12 @@ export const useSalesFinanceForm = () => {
 		salespersonModalOpen: false,
 		salesActivityModalOpen: false,
 		referrerModalOpen: false,
+		customerDetailModalOpen: false,
+		licenseDetailModalOpen: false,
 	};
-	
+
 	const [modalStates, setModalStates] = useState(modals);
-	
+
 	const setModalOpen = (key: keyof typeof modals, value: boolean) => {
 		setModalStates(prev => ({ ...prev, [key]: value }));
 	};

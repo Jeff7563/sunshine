@@ -12,33 +12,33 @@ export const PricingTab = ({
 }: any) => {
   return (
     <>
-      <FormSection title="ราคาสินค้า" cols={4}>
+      <FormSection title="ราคาสินค้า" cols={4} showDivider={false}>
         <Field label="ราคาขายมาตรฐาน">
-          <NumField  min={0}   value={formData.standardPrice ?? 0} onChange={(val) => setField('standardPrice', val || 0)} />
+          <NumField min={0} value={formData.standardPrice ?? 0} onChange={(val) => setField('standardPrice', val || 0)} />
         </Field>
         <Field label="ส่วนลดเงินสด">
-          <NumField  min={0}   value={formData.cashDiscount ?? 0} onChange={(val) => setField('cashDiscount', val || 0)} />
+          <NumField min={0} value={formData.cashDiscount ?? 0} onChange={(val) => setField('cashDiscount', val || 0)} />
         </Field>
         <Field label="ราคาอุปกรณ์">
-          <NumField  min={0}   value={formData.accessoryPrice ?? 0} onChange={(val) => setField('accessoryPrice', val || 0)} />
+          <NumField min={0} value={formData.accessoryPrice ?? 0} onChange={(val) => setField('accessoryPrice', val || 0)} />
         </Field>
         <Field label="รหัสบริษัทไฟแนนซ์">
           <LookupField label="" value={(formData as any).financeCompanyCode ?? ''} placeholder="เลือกบริษัทไฟแนนซ์" onClick={() => { }} />
         </Field>
         <Field label="ค่าคอมไฟแนนซ์">
-          <NumField  min={0}   value={formData.financeCommission ?? 0} onChange={(val) => setField('financeCommission', val || 0)} />
+          <NumField min={0} value={formData.financeCommission ?? 0} onChange={(val) => setField('financeCommission', val || 0)} />
         </Field>
         <Field label="รหัสพนักงานขาย">
           <LookupField label="" value={formData.salespersonId ?? ''} placeholder="เลือกพนักงานขาย" onClick={() => setModalOpen('salespersonModalOpen', true)} />
         </Field>
         <Field label="ค่าคอมพนักงานขาย">
-          <NumField  min={0}   value={formData.salesCommission ?? 0} onChange={(val) => setField('salesCommission', val || 0)} />
+          <NumField min={0} value={formData.salesCommission ?? 0} onChange={(val) => setField('salesCommission', val || 0)} />
         </Field>
         <Field label="ราคาขายจริงรวมอุปกรณ์">
-          <NumField  min={0}   value={formData.netVehiclePrice ?? 0} onChange={(val) => setField('netVehiclePrice', val || 0)} />
+          <NumField min={0} value={formData.netVehiclePrice ?? 0} onChange={(val) => setField('netVehiclePrice', val || 0)} />
         </Field>
         <Field label="เงินดาวน์">
-          <NumField  min={0}   value={formData.downPayment ?? 0} onChange={(val) => setField('downPayment', val || 0)} />
+          <NumField min={0} value={formData.downPayment ?? 0} onChange={(val) => setField('downPayment', val || 0)} />
         </Field>
         <Field label="เลขที่กรมธรรม์ พ.ร.บ.">
           <InputField hideLabel value={formData.pratimaPolicyNo ?? ''} onChange={(e) => setField('pratimaPolicyNo', e.target.value)} />
