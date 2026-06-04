@@ -27,7 +27,7 @@ interface OcrStepData {
 }
 
 type BboxType = { x0: number; y0: number; x1: number; y1: number };
-type OcrToken = { text: string; bbox: BboxType };
+type OcrToken = { text: string; bbox: BboxType; confidence?: number };
 
 export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
     isOpen,
@@ -69,7 +69,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
         setSteps(prev => prev.map(s => s.step.id === id ? { ...s, ...updates } : s));
     };
 
-    // ── Preprocess Image for OCR ONLY (Invisible to User) ──
+    // ── Preprocess Image for OCR (Grayscale & 300 DPI Equivalent) ──
     const preprocessForOCR = async (src: string): Promise<string> => {
         return new Promise((resolve) => {
             const img = new Image();
@@ -78,14 +78,18 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                 const ctx = canvas.getContext('2d');
                 if (!ctx) return resolve(src);
                 
-                // Scale up image to 2000px width for better OCR character recognition
-                const targetWidth = 2000;
+                // 1. ปรับความละเอียดเป็น 300 DPI (บัตรประชาชนกว้าง ~3.37 นิ้ว x 300 = ~1012 px)
+                // ขยายใหญ่ขึ้นนิดหน่อยเผื่อบัตรที่ถ่ายมาไม่เต็มเฟรม
+                const targetWidth = 1500; 
                 const scale = targetWidth / img.width;
                 canvas.width = targetWidth;
                 canvas.height = img.height * scale;
                 
-                // Apply high-quality native filters directly to make text sharp and backgrounds clean
-                ctx.filter = 'grayscale(100%) contrast(145%) brightness(102%)';
+                // 2. ใช้ CSS Filter แบบ Grayscale แทนการบังคับ Binarization (ตัดขาว-ดำล้วน)
+                // เพราะ Tesseract AI (LSTM) ควรอ่านภาพที่มีขอบนุ่ม (Anti-aliasing) จะแม่นยำกว่าภาพที่ขอบหยักจากการตัดขาวดำ
+                ctx.filter = 'grayscale(100%) contrast(140%) brightness(105%)';
+                
+                // วาดภาพต้นฉบับลง Canvas
                 ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
                 
                 resolve(canvas.toDataURL('image/jpeg', 0.95));
@@ -148,7 +152,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
 
             if (scanId !== scanIdRef.current) return;
 
-            const ocrText = result.data.text;
+            let ocrText = result.data.text;
             setRawText(ocrText.split('\n').filter(l => l.trim().length > 1).join('\n'));
 
             // ── Parse hOCR: separate word-level and line-level token pools ──
@@ -171,7 +175,11 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                     if (!sx0 || !sy0 || !sx1 || !sy1) return null;
                     const x0 = +sx0, y0 = +sy0, x1 = +sx1, y1 = +sy1;
                     if (x1 > IMG_MAX_X || x0 < 0 || x1 <= x0 || y1 <= y0) return null;
-                    return { text, bbox: { x0, y0, x1, y1 } };
+                    
+                    const confMatch = /x_wconf\s+(\d+)/.exec(title);
+                    const confidence = confMatch ? parseInt(confMatch[1], 10) : 100;
+                    
+                    return { text, bbox: { x0, y0, x1, y1 }, confidence };
                 };
 
                 for (const span of Array.from(doc.querySelectorAll('.ocr_word, .ocrx_word'))) {
@@ -606,6 +614,83 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                 activeWordBboxRef.current = null;
                 await new Promise(res => setTimeout(res, 30));
             };
+
+            // ── Deep Crop Re-Scan for Low Confidence Words ──
+            const lowConfWords = wordPool.filter(w => w.confidence !== undefined && w.confidence < 70 && w.text.length >= 2);
+            if (lowConfWords.length > 0 && scanId === scanIdRef.current) {
+                setStatusText(`กำลังสแกนซ่อมแซมจุดที่อ่านยาก... (0/${lowConfWords.length})`);
+                try {
+                    const repairWorker = await Tesseract.createWorker('tha', 1, {
+                        corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0/tesseract-core.wasm.js',
+                        workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/worker.min.js',
+                        // @ts-ignore
+                        langPath: 'https://tessdata.projectnaptha.com/4.0.0_best'
+                    });
+                    
+                    if (scanId !== scanIdRef.current) {
+                        await repairWorker.terminate();
+                        return;
+                    }
+                    
+                    activeWorkerRef.current = repairWorker;
+                    const img = new Image();
+                    img.src = ocrOptimizedImage;
+                    await new Promise(r => { img.onload = r; });
+                    const cropCanvas = document.createElement('canvas');
+                    const cropCtx = cropCanvas.getContext('2d');
+    
+                    let repairedCount = 0;
+                    for (let i = 0; i < lowConfWords.length; i++) {
+                        if (scanId !== scanIdRef.current) break;
+                        const word = lowConfWords[i];
+                        if (!word || !cropCtx || word.confidence === undefined) continue;
+    
+                        setStatusText(`กำลังสแกนซ่อมแซมจุดที่อ่านยาก... (${i + 1}/${lowConfWords.length})`);
+                        
+                        // Add padding to bbox and scale up 3x for clarity
+                        const pad = 4;
+                        const cw = (word.bbox.x1 - word.bbox.x0) + pad * 2;
+                        const ch = (word.bbox.y1 - word.bbox.y0) + pad * 2;
+                        const scale = 3;
+                        cropCanvas.width = cw * scale;
+                        cropCanvas.height = ch * scale;
+                        cropCtx.imageSmoothingEnabled = false;
+                        cropCtx.clearRect(0,0, cropCanvas.width, cropCanvas.height);
+                        
+                        // Draw cropped region from optimized image
+                        cropCtx.drawImage(
+                            img, 
+                            Math.max(0, word.bbox.x0 - pad), 
+                            Math.max(0, word.bbox.y0 - pad), 
+                            cw, ch,
+                            0, 0, cropCanvas.width, cropCanvas.height
+                        );
+    
+                        const reOcr = await repairWorker.recognize(cropCanvas.toDataURL('image/jpeg', 1.0), {}, { hocr: true } as any);
+                        const newConf = reOcr.data.confidence;
+                        const newText = reOcr.data.text.trim();
+                        
+                        // Replace if confidence improved
+                        if (newConf > word.confidence && newText.length > 0 && /[\u0E00-\u0E7Fa-zA-Z0-9]/.test(newText)) {
+                            // Regex escape word.text for replacement
+                            const escapedOld = word.text.replace(/[-\/\\^$*+?.()|[\]{}]/g, '\\$&');
+                            ocrText = ocrText.replace(new RegExp(escapedOld, 'g'), newText);
+                            word.text = newText;
+                            word.confidence = newConf;
+                            repairedCount++;
+                        }
+                    }
+                    
+                    await repairWorker.terminate();
+                    activeWorkerRef.current = null;
+                    
+                    if (repairedCount > 0) {
+                        setRawText(ocrText.split('\n').filter(l => l.trim().length > 1).join('\n'));
+                    }
+                } catch (err) {
+                    console.error('Deep crop repair error', err);
+                }
+            }
 
             // Process Fields Step by Step
             const parsedResults = parseAllSteps(ocrText);

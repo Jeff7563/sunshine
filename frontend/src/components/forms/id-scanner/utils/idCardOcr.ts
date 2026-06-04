@@ -66,13 +66,14 @@ function parseIdNumber(text: string): string | null {
 
   // Fallback: global cleaning and matching any 13-digit sequence
   const clean = text
-    .replace(/[oDU]/gi, '0')
-    .replace(/[iIl|tT]/g, '1')
+    .replace(/[oO\u0E2DDU]/g, '0') // o, O, อ, D, U
+    .replace(/[iIl|tT\u0E44\u0E40]/g, '1') // i, I, l, |, t, T, ไ, เ
     .replace(/[zZ]/g, '2')
     .replace(/[sS]/g, '5')
     .replace(/[gGqQ]/g, '9')
     .replace(/[bB]/g, '8')
-    .replace(/\s+/g, '');
+    .replace(/[^\d]/g, ''); // strip everything except digits
+
   const match13 = /\d{13}/.exec(clean);
   if (match13 && match13[0]) {
     const id = match13[0];
@@ -110,6 +111,10 @@ function correctTitlePrefix(name: string): string {
   
   // Normalize spacing for standard titles
   res = res.replace(/^(นาย|นาง|นางสาว)\s*/, '$1 ');
+  
+  // Fix redundant or squished 'สาว'
+  res = res.replace(/^นางสาว\s*สาว\s*/, 'นางสาว ');
+  res = res.replace(/^นางสาวสาว\s*/, 'นางสาว ');
 
   // Filter watermark noise if there are > 2 parts (excluding title)
   let nameParts = res.split(/\s+/).map(p => p.trim()).filter(p => p.length > 0);
@@ -244,9 +249,9 @@ function parseEngName(text: string): string | null {
 
 function parseEngLastName(text: string): string | null {
   const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
-  const lastNameLine = lines.find(l => /(Last\s*name|Lastname|Lest\s*name)/i.test(l));
+  const lastNameLine = lines.find(l => /(Last|Lest)\s*(name|nane)?/i.test(l));
   if (lastNameLine) {
-    const match = /(?:Last\s*name|Lastname|Lest\s*name)\s*[:\-=]?\s*([a-z]+)/i.exec(lastNameLine);
+    const match = /(?:Last|Lest)\s*(?:name|nane)?\s*[:\-=]?\s*([a-z]+)/i.exec(lastNameLine);
     if (match && match[1]) return match[1].trim();
   }
   
@@ -261,6 +266,11 @@ function parseEngLastName(text: string): string | null {
       }
     }
   }
+
+  // Global fallback for Last name anywhere in the text
+  const globalMatch = /(?:Last|Lest)\s*(?:name|nane)?\s*[:\-=]?\s*([a-z]+)/i.exec(text);
+  if (globalMatch && globalMatch[1]) return globalMatch[1].trim();
+
   return null;
 }
 
@@ -459,6 +469,12 @@ function cleanAndFormatAddress(addr: string): string {
 
   cleaned = cleaned.replace(/(?:^|\s)[5อ](?:\.|\s)?([ก-ฮ]{2,})/g, ' อ.$1')
                    .replace(/(?:^|\s)[ดต](?:\.|\s)?([ก-ฮ]{2,})/g, ' ต.$1');
+
+  // Ensure it starts with ที่อยู่ and strip broken variants
+  cleaned = cleaned.replace(/^(?:.*?)(ที่อยู่|ทอยู|ทอยู่|ที่อยู|ท่อยู่|ทือยู่|ที่ออยู่|ทียว|ทียู|ที่ยู่|ทีอยู|ทีอยู่|ทอย)\s*/, '');
+  if (!cleaned.startsWith('ที่อยู่')) {
+    cleaned = 'ที่อยู่ ' + cleaned.trim();
+  }
 
   cleaned = healAddressProvince(cleaned);
 
@@ -750,8 +766,8 @@ function parseIssuer(text: string): string | null {
   const lines = text.split('\n').map(l => l.trim()).filter(l => l.length > 0);
   
   const cleanIssuerName = (line: string): string | null => {
-    // If the line contains a 4-digit number or date, it is likely a date line, not an issuer name
-    if (/\d{4}/.test(line) || /(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)/i.test(line)) {
+    // If the line contains a 4-digit number or date keywords, it is likely a date line, not an issuer name
+    if (/\d{4}/.test(line) || /(?:Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec|ม\.ค\.|ก\.พ\.|มี\.ค\.|เม\.ย\.|พ\.ค\.|มิ\.ย\.|ก\.ค\.|ส\.ค\.|ก\.ย\.|ต\.ค\.|พ\.ย\.|ธ\.ค\.)/i.test(line) || /(?:วัน|อายุ|date|expire|หมด)/i.test(line)) {
       return null;
     }
 

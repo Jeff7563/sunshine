@@ -1,0 +1,54 @@
+import React, { useState } from 'react';
+import { FormField as Field, InputField } from '@/components/forms';
+import Button from '@/components/forms/Button';
+import { TbIdBadge, TbScan } from 'react-icons/tb';
+import { OcrScannerModal } from '@/components/forms/id-scanner';
+
+export const TopSection = ({ formState, readOnly }: any) => {
+  const { formData, setField } = formState;
+  const [ocrOpen, setOcrOpen] = useState(false);
+
+  return (
+    <fieldset disabled={readOnly} className={`bg-white px-8 pt-6 pb-4 border-b border-gray-100 flex flex-col gap-6 shrink-0 ${readOnly ? 'opacity-90 pointer-events-none grayscale-[0.2]' : ''}`}>
+      <div className="space-y-4">
+        <div className="flex items-center justify-between">
+          <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
+            <TbIdBadge className="text-orange-500" size={18} />
+            ข้อมูลผู้ซื้อ (ตามบัตรประชาชน)
+          </h3>
+          {!readOnly && (
+            <Button
+              variant="primary"
+              size="sm"
+              icon={TbScan}
+              onClick={() => setOcrOpen(true)}
+            >
+              อ่านบัตรประชาชน
+            </Button>
+          )}
+        </div>
+
+        <div className="grid grid-cols-12 gap-4">
+          <Field label="เลขบัตรประชาชน" className="col-span-12 md:col-span-4" required>
+            <InputField hideLabel type="text" value={formData.idCard || ""} onChange={(e) => setField("idCard", e.target.value)} />
+          </Field>
+          <Field label="ชื่อ-นามสกุล" className="col-span-12 md:col-span-8" required>
+            <InputField hideLabel type="text" value={formData.fullName || ""} onChange={(e) => setField("fullName", e.target.value)} />
+          </Field>
+        </div>
+      </div>
+      
+      {ocrOpen && (
+        <OcrScannerModal
+          isOpen={ocrOpen}
+          onClose={() => setOcrOpen(false)}
+          onConfirm={(data: any) => {
+             setField("idCard", data?.idNumber || '');
+             setField("fullName", `${data?.firstName || ''} ${data?.lastName || ''}`.trim());
+             setOcrOpen(false);
+          }}
+        />
+      )}
+    </fieldset>
+  );
+};
