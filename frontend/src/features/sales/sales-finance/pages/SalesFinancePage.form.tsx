@@ -1,6 +1,6 @@
 import DatePicker from "@/components/forms/DatePicker";
 import { useMemo, useState } from 'react';
-import { FaFloppyDisk, FaPlus } from 'react-icons/fa6';
+import { FaFloppyDisk, FaPlus, FaInfo, FaX } from 'react-icons/fa6';
 import { PageHeader, LookupField, LookupModal, InputField, Button, FormField as Field } from '@/components';
 import { emptyAccessory } from './SalesFinancePage.mock';
 import type { SalesFinanceFormData, SalesFinanceItem, SalesFinanceAccessoryItem } from '../types';
@@ -133,7 +133,7 @@ export const SalesFinanceForm = ({
                 </div>
             </div>
 
-            <div className="grid grid-cols-1 xl:grid-cols-[1fr_390px] gap-6">
+            <div className="grid grid-cols-1 gap-6">
                 <div className="space-y-6">
                     <div className="grid grid-cols-1 lg:grid-cols-2 gap-4">
                         <Field label="เลขที่สัญญา / Reference Document No.">
@@ -181,15 +181,15 @@ export const SalesFinanceForm = ({
                             placeholder="เลือกสินค้า"
                         />
                         <div className="pb-1">
-                          <Button
-                              type="button"
-                              variant="secondary"
-                              className="bg-orangeUKH text-white flex items-center gap-2 h-10 px-4"
-                              onClick={() => setDetailModalOpen(true)}
-                          >
-                              <FaInfo className="w-4 h-4" />
-                              รายละเอียด
-                          </Button>
+                            <Button
+                                type="button"
+                                variant="secondary"
+                                className="bg-orangeUKH text-white flex items-center gap-2 h-10 px-4"
+                                onClick={() => setDetailModalOpen(true)}
+                            >
+                                <FaInfo className="w-4 h-4" />
+                                รายละเอียด
+                            </Button>
                         </div>
                     </div>
 
@@ -224,14 +224,14 @@ export const SalesFinanceForm = ({
                                         </Field>
                                         <Field label="วันที่ทำสัญญา">
                                             <InputField
-                                                
+
                                                 value={formData.contractDate ?? ''}
                                                 onChange={(e) => setField('contractDate', e.target.value)}
                                             />
                                         </Field>
                                         <Field label="วันที่ส่งมอบรถ">
                                             <DatePicker
-                                                
+
                                                 value={formData.deliveryDate ?? ''}
                                                 onChange={(val) => setField('deliveryDate', val)}
                                             />
@@ -461,45 +461,48 @@ export const SalesFinanceForm = ({
                     </div>
                 </div>
 
-                <aside className="space-y-6">
-                    <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
-                        <h3 className="text-lg font-semibold text-gray-900">สรุปรายการ</h3>
-                        <div className="space-y-3 text-sm text-gray-600">
-                            <div className="flex justify-between gap-3">
-                                <span>อุปกรณ์เสริม</span>
-                                <span>฿{totalAccessoriesPrice.toLocaleString()}</span>
-                            </div>
-                            <div className="flex justify-between gap-3">
-                                <span>คงค้าง</span>
-                                <span>฿{formData.balance?.toLocaleString() ?? '0'}</span>
-                            </div>
-                            <div className="flex justify-between gap-3 font-semibold text-gray-900">
-                                <span>รวมทั้งสิ้น</span>
-                                <span>฿{((formData.balance ?? 0) + totalAccessoriesPrice).toLocaleString()}</span>
-                            </div>
+                {/* Summary & notes moved below to keep form full-width */}
+            </div>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
+                    <h3 className="text-lg font-semibold text-gray-900">สรุปรายการ</h3>
+                    <div className="space-y-3 text-sm text-gray-600">
+                        <div className="flex justify-between gap-3">
+                            <span>อุปกรณ์เสริม</span>
+                            <span>฿{totalAccessoriesPrice.toLocaleString()}</span>
+                        </div>
+                        <div className="flex justify-between gap-3">
+                            <span>คงค้าง</span>
+                            <span>฿{formData.balance?.toLocaleString() ?? '0'}</span>
+                        </div>
+                        <div className="flex justify-between gap-3 font-semibold text-gray-900">
+                            <span>รวมทั้งสิ้น</span>
+                            <span>฿{((formData.balance ?? 0) + totalAccessoriesPrice).toLocaleString()}</span>
                         </div>
                     </div>
+                </div>
 
-                    <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-                        <h3 className="text-lg font-semibold text-gray-900">บันทึกการทำงาน</h3>
-                        <Field label="หมายเหตุเพิ่มเติม">
-                            <InputField
-                                placeholder="รายละเอียดเพิ่มเติม"
-                                value={formData.remark ?? ''}
-                                onChange={(e) => setField('remark', e.target.value)}
-                            />
-                        </Field>
+                <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+                    <h3 className="text-lg font-semibold text-gray-900">บันทึกการทำงาน</h3>
+                    <Field label="หมายเหตุเพิ่มเติม">
+                        <InputField
+                            placeholder="รายละเอียดเพิ่มเติม"
+                            value={formData.remark ?? ''}
+                            onChange={(e) => setField('remark', e.target.value)}
+                        />
+                    </Field>
+                    <div className="mt-4">
+                        <Button
+                            type="button"
+                            variant="primary"
+                            className="w-full py-3 text-base shadow-sm hover:opacity-90 active:scale-95 transition-all"
+                            onClick={() => setOtherWorkModalOpen(true)}
+                        >
+                            งานนอก + ของแถมอื่น ๆ
+                        </Button>
                     </div>
-                    
-                    <Button
-                      type="button"
-                      variant="secondary"
-                      className="bg-orangeUKH text-white w-full py-3 text-base shadow-sm mt-4 hover:opacity-90 active:scale-95 transition-all"
-                      onClick={() => setOtherWorkModalOpen(true)}
-                    >
-                      งานนอก + ของแถมอื่น ๆ
-                    </Button>
-                </aside>
+                </div>
             </div>
 
             <div className="flex flex-wrap justify-end gap-3">
@@ -554,7 +557,21 @@ export const SalesFinanceForm = ({
                 data={vehicleLookupData}
                 onClose={() => setVehicleModalOpen(false)}
                 onSelect={(row) => {
-                    setField('vehicleName', String(row.vehicleName ?? ''));
+                    const id = Number(row.id ?? 0);
+                    const selected = items.find((it) => it.id === id) as Partial<SalesFinanceItem> | undefined;
+                    if (selected) {
+                        setField('vehicleName', String(selected.vehicleName ?? ''));
+                        setField('chassisNo', String(selected.chassisNo ?? selected.chassis_no ?? ''));
+                        setField('engineNo', String(selected.engineNo ?? selected.engine_no ?? ''));
+                        setField('brand', String(selected.brand ?? selected.vehicle?.brand_name ?? ''));
+                        setField('model', String(selected.model ?? selected.model_name ?? selected.variant ?? ''));
+                        setField('engine_size', String(selected.engine_size ?? selected.size ?? selected.displacement ?? ''));
+                        setField('vehiclePrice', Number(selected.vehiclePrice ?? selected.sale_price_vat ?? selected.netVehiclePrice ?? 0));
+                        setField('keyNo', String(selected.keyNo ?? selected.key_no ?? ''));
+                        setField('status', String(selected.status ?? ''));
+                    } else {
+                        setField('vehicleName', String(row.vehicleName ?? ''));
+                    }
                     setVehicleModalOpen(false);
                 }}
             />
@@ -632,53 +649,52 @@ export const SalesFinanceForm = ({
             />
 
             {detailModalOpen && (
-              <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-[60]">
-                <div className="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden">
-                  <div className="flex justify-between items-center p-6 border-b border-gray-100">
-                    <h2 className="text-xl font-bold text-gray-800">รายละเอียดทรัพย์สิน</h2>
-                    <button type="button" onClick={() => setDetailModalOpen(false)} className="text-gray-400 hover:text-gray-600 transition-colors">
-                      <FaX className="w-5 h-5" />
-                    </button>
-                  </div>
-                  <div className="p-6">
-                    <div className="grid grid-cols-2 gap-y-3 gap-x-6 text-sm">
-                      <div className="flex flex-col"><span className="text-gray-500 font-medium">เลขตัวถัง</span><span className="text-gray-900">—</span></div>
-                      <div className="flex flex-col"><span className="text-gray-500 font-medium">ยี่ห้อ</span><span className="text-gray-900">—</span></div>
-                      <div className="flex flex-col"><span className="text-gray-500 font-medium">แบบ</span><span className="text-gray-900">—</span></div>
-                      <div className="flex flex-col"><span className="text-gray-500 font-medium">ขนาด(ซีซี)</span><span className="text-gray-900">—</span></div>
-                      <div className="flex flex-col"><span className="text-gray-500 font-medium">เลขอ้างอิง</span><span className="text-gray-900">—</span></div>
-                      <div className="flex flex-col"><span className="text-gray-500 font-medium">สาขา</span><span className="text-gray-900">—</span></div>
-                      <div className="flex flex-col"><span className="text-gray-500 font-medium">เลขเครื่องยนต์</span><span className="text-gray-900">—</span></div>
-                      <div className="flex flex-col"><span className="text-gray-500 font-medium">รุ่น</span><span className="text-gray-900">—</span></div>
-                      <div className="flex flex-col"><span className="text-gray-500 font-medium">สี</span><span className="text-gray-900">—</span></div>
-                      <div className="flex flex-col"><span className="text-gray-500 font-medium">สถานะ (N,O)</span><span className="text-gray-900">—</span></div>
-                      <div className="flex flex-col"><span className="text-gray-500 font-medium">เลขกุญแจ</span><span className="text-gray-900">—</span></div>
-                      <div className="flex flex-col"><span className="text-gray-500 font-medium">ราคาขายH</span><span className="text-gray-900">—</span></div>
+                <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-[60]">
+                    <div className="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden">
+                        <div className="flex justify-between items-center p-6 border-b border-gray-100">
+                            <h2 className="text-xl font-bold text-gray-800">รายละเอียดทรัพย์สิน</h2>
+                            <button type="button" onClick={() => setDetailModalOpen(false)} className="text-gray-400 hover:text-gray-600 transition-colors">
+                                <FaX className="w-5 h-5" />
+                            </button>
+                        </div>
+                        <div className="p-6">
+                            <div className="grid grid-cols-2 gap-y-3 gap-x-6 text-sm">
+                                <div className="flex flex-col"><span className="text-gray-500 font-medium">เลขตัวถัง</span><span className="text-gray-900">{formData.chassisNo ?? '—'}</span></div>
+                                <div className="flex flex-col"><span className="text-gray-500 font-medium">ยี่ห้อ</span><span className="text-gray-900">{formData.brand ?? formData.vehicle?.brand_name ?? '—'}</span></div>
+                                <div className="flex flex-col"><span className="text-gray-500 font-medium">แบบ</span><span className="text-gray-900">{formData.model ?? formData.variant ?? '—'}</span></div>
+                                <div className="flex flex-col"><span className="text-gray-500 font-medium">ขนาด[ซีซี)</span><span className="text-gray-900">{formData.size ?? formData.engine_size ?? formData.displacement ?? '—'}</span></div>
+                                <div className="flex flex-col"><span className="text-gray-500 font-medium">เลขอ้างลิง</span><span className="text-gray-900">{formData.referenceDocumentNo ?? formData.saleDocumentNo ?? '—'}</span></div>
+                                <div className="flex flex-col"><span className="text-gray-500 font-medium">สาขา</span><span className="text-gray-900">{selectedBranch?.branch_name ?? formData.branchName ?? '—'}</span></div>
+                                <div className="flex flex-col"><span className="text-gray-500 font-medium">เลขเครื่องยนต์</span><span className="text-gray-900">{formData.engineNo ?? '—'}</span></div>
+                                <div className="flex flex-col"><span className="text-gray-500 font-medium">รุ่น</span><span className="text-gray-900">{formData.variant ?? formData.model ?? '—'}</span></div>
+                                <div className="flex flex-col"><span className="text-gray-500 font-medium">สถานะ(N,O)</span><span className="text-gray-900">{formData.vehicle_status ?? formData.vehicleStatus ?? formData.status ?? '—'}</span></div>
+                                <div className="flex flex-col"><span className="text-gray-500 font-medium">เลขกุญแจ</span><span className="text-gray-900">{formData.keyNo ?? formData.key_no ?? '—'}</span></div>
+                                <div className="col-span-2 flex flex-col"><span className="text-gray-500 font-medium">ราคาขาย</span><span className="text-gray-900">{(formData.vehiclePrice ?? formData.sale_price_vat ?? formData.netVehiclePrice ?? formData.vehicle_price) ? `฿${Number(formData.vehiclePrice ?? formData.sale_price_vat ?? formData.netVehiclePrice ?? formData.vehicle_price).toLocaleString()}` : '—'}</span></div>
+                            </div>
+                        </div>
+                        <div className="p-6 border-t border-gray-100 bg-gray-50 flex justify-end">
+                            <Button variant="secondary" onClick={() => setDetailModalOpen(false)}>
+                                ปิด
+                            </Button>
+                        </div>
                     </div>
-                  </div>
-                  <div className="p-6 border-t border-gray-100 bg-gray-50 flex justify-end">
-                    <Button variant="secondary" onClick={() => setDetailModalOpen(false)}>
-                      ปิด
-                    </Button>
-                  </div>
                 </div>
-              </div>
             )}
 
             {otherWorkModalOpen && (
-              <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-[60]">
-                <div className="bg-white rounded-2xl shadow-xl max-w-[90vw] w-full max-h-[90vh] overflow-y-auto overflow-x-hidden relative">
-                  <div className="sticky top-0 z-10 flex justify-between items-center p-6 border-b border-gray-100 bg-white">
-                    <h2 className="text-xl font-bold text-gray-800">งานนอก + ของแถมอื่น ๆ</h2>
-                    <button type="button" onClick={() => setOtherWorkModalOpen(false)} className="text-gray-400 hover:text-gray-600 transition-colors">
-                      <FaX className="w-5 h-5" />
-                    </button>
-                  </div>
-                  <div className="p-6">
-                    <OtherWorkPage />
-                  </div>
+                <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-[60]">
+                    <div className="bg-white rounded-2xl shadow-xl max-w-[90vw] w-full max-h-[90vh] overflow-y-auto overflow-x-hidden relative">
+                        <div className="sticky top-0 z-10 flex justify-between items-center p-6 border-b border-gray-100 bg-white">
+                            <h2 className="text-xl font-bold text-gray-800">งานนอก + ของแถมอื่น ๆ</h2>
+                            <button type="button" onClick={() => setOtherWorkModalOpen(false)} className="text-gray-400 hover:text-gray-600 transition-colors">
+                                <FaX className="w-5 h-5" />
+                            </button>
+                        </div>
+                        <div className="p-6">
+                            <OtherWorkPage />
+                        </div>
+                    </div>
                 </div>
-              </div>
             )}
         </div>
     );
