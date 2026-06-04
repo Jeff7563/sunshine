@@ -124,6 +124,18 @@ export const OcrSidebar: React.FC<OcrSidebarProps> = ({
                         </div>
                     )}
 
+                    {/* Notice for Done State (Thai Vowels / Typos Warning) */}
+                    {status === 'done' && (
+                        <div className="bg-amber-50 border border-amber-200 text-amber-700 p-3 rounded-xl flex items-start gap-2.5 text-xs leading-relaxed animate-in fade-in duration-300">
+                            <TbAlertCircle size={18} className="text-amber-500 shrink-0 mt-0.5" />
+                            <div>
+                                <span className="font-semibold block mb-0.5">โปรดตรวจสอบข้อมูลเพื่อความถูกต้อง</span>
+                                <span>ระบบสแกนภาษาไทยอาจมีสระ วรรณยุกต์ หรือตัวอักษรบางส่วนตกหล่นหรือผิดเพี้ยนได้ตามความชัดเจนของบัตร</span>
+                            </div>
+                        </div>
+                    )}
+
+
                     {/* Step Cards */}
                     <div className="space-y-2">
                         {steps.map((s) => (

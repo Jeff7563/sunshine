@@ -157,22 +157,6 @@ export const OcrImageViewer: React.FC<OcrImageViewerProps> = ({
                 ctx.shadowBlur = 0;
             }
 
-            // --- Draw GREEN BOXES for confirmed fields (ocrStepBoxes) ---
-            if (Object.keys(ocrStepBoxes).length > 0) {
-                ctx.fillStyle = 'rgba(34, 197, 94, 0.22)';
-                ctx.strokeStyle = 'rgba(34, 197, 94, 0.9)';
-                ctx.lineWidth = 2;
-
-                for (const [, bbox] of Object.entries(ocrStepBoxes)) {
-                    const bx = ix + bbox.x0 * scaleX;
-                    const by = iy + bbox.y0 * scaleY;
-                    const bw = (bbox.x1 - bbox.x0) * scaleX;
-                    const bh = (bbox.y1 - bbox.y0) * scaleY;
-                    ctx.fillRect(bx, by, bw, bh);
-                    ctx.strokeRect(bx, by, bw, bh);
-                }
-            }
-
             animFrameRef.current = requestAnimationFrame(draw);
         };
 

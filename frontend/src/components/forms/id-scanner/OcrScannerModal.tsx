@@ -1,4 +1,4 @@
-import React, { useState, useRef } from 'react';
+import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { TbX } from 'react-icons/tb';
 import { toast } from 'sonner';
@@ -48,6 +48,21 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
     const [ocrWords, setOcrWords] = useState<any[]>([]);
     const [ocrStepBoxes, setOcrStepBoxes] = useState<Record<string, BboxType>>({});
     const activeWordBboxRef = useRef<BboxType | null>(null);
+    const activeWorkerRef = useRef<any>(null);
+    const scanIdRef = useRef<number>(0);
+
+    const cancelActiveScan = async () => {
+        scanIdRef.current++;
+        if (activeWorkerRef.current) {
+            try {
+                await activeWorkerRef.current.terminate();
+            } catch (e) {
+                console.error('Error terminating worker:', e);
+            }
+            activeWorkerRef.current = null;
+        }
+    };
+
 
     // ── Helper functions for state updates ──
     const updateStep = (id: string, updates: Partial<OcrStepData>) => {
@@ -69,34 +84,11 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                 canvas.width = targetWidth;
                 canvas.height = img.height * scale;
                 
-                // Draw the original image to canvas
+                // Apply high-quality native filters directly to make text sharp and backgrounds clean
+                ctx.filter = 'grayscale(100%) contrast(145%) brightness(102%)';
                 ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
                 
-                // Custom channel weighting to make blue text dark and legible
-                const imgData = ctx.getImageData(0, 0, canvas.width, canvas.height);
-                const data = imgData.data;
-                for (let i = 0; i < data.length; i += 4) {
-                    const r = data[i];
-                    const g = data[i + 1];
-                    const gray = Math.min(255, Math.max(0, r * 0.75 + g * 0.25));
-                    data[i] = gray;
-                    data[i + 1] = gray;
-                    data[i + 2] = gray;
-                }
-                ctx.putImageData(imgData, 0, 0);
-                
-                // Apply a final mild contrast adjustment to clean up gray noise
-                const tempCanvas = document.createElement('canvas');
-                tempCanvas.width = canvas.width;
-                tempCanvas.height = canvas.height;
-                const tempCtx = tempCanvas.getContext('2d');
-                if (tempCtx) {
-                    tempCtx.filter = 'contrast(125%) brightness(102%)';
-                    tempCtx.drawImage(canvas, 0, 0);
-                    resolve(tempCanvas.toDataURL('image/jpeg', 0.95));
-                } else {
-                    resolve(canvas.toDataURL('image/jpeg', 0.95));
-                }
+                resolve(canvas.toDataURL('image/jpeg', 0.95));
             };
             img.src = src;
         });
@@ -104,6 +96,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
 
     // ── Main OCR Runner ──
     const runOcr = async () => {
+        const scanId = ++scanIdRef.current;
         setStatus('scanning');
         setProgress(0);
         setStatusText('กำลังเตรียมภาพ...');
@@ -115,6 +108,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
 
         try {
             const ocrOptimizedImage = await preprocessForOCR(imageSrc);
+            if (scanId !== scanIdRef.current) return;
             setStatusText('กำลังสแกนข้อความ...');
 
             // ── Use createWorker to enable hOCR output (required for bbox data) ──
@@ -122,6 +116,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                 corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0/tesseract-core.wasm.js',
                 workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/worker.min.js',
                 logger: (m: any) => {
+                    if (scanId !== scanIdRef.current) return;
                     if (m.status === 'recognizing text') {
                         const pct = Math.round((m.progress || 0) * 100);
                         setProgress(pct);
@@ -134,6 +129,13 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                 langPath: 'https://tessdata.projectnaptha.com/4.0.0_best'
             });
 
+            if (scanId !== scanIdRef.current) {
+                await worker.terminate();
+                return;
+            }
+
+            activeWorkerRef.current = worker;
+
             const result = await worker.recognize(ocrOptimizedImage, {}, {
                 hocr: true,
                 blocks: true,
@@ -141,7 +143,10 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                 tsv: true
             } as any);
 
+            activeWorkerRef.current = null;
             await worker.terminate();
+
+            if (scanId !== scanIdRef.current) return;
 
             const ocrText = result.data.text;
             setRawText(ocrText.split('\n').filter(l => l.trim().length > 1).join('\n'));
@@ -162,7 +167,9 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                     if (!m) return null;
                     const text = (span.textContent || '').trim();
                     if (!text) return null;
-                    const x0 = +m[1], y0 = +m[2], x1 = +m[3], y1 = +m[4];
+                    const [, sx0, sy0, sx1, sy1] = m;
+                    if (!sx0 || !sy0 || !sx1 || !sy1) return null;
+                    const x0 = +sx0, y0 = +sy0, x1 = +sx1, y1 = +sy1;
                     if (x1 > IMG_MAX_X || x0 < 0 || x1 <= x0 || y1 <= y0) return null;
                     return { text, bbox: { x0, y0, x1, y1 } };
                 };
@@ -226,7 +233,9 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
 
             const findBboxWithWords = (value: string): BboxResult => {
                 const searchTokens = value
-                    .replace(/[-\/\u0E2F]/g, ' ')
+                    .replace(/-/g, ' ')
+                    .replace(/\//g, ' ')
+                    .replace(/\u0E2F/g, ' ')
                     .split(/\s+/)
                     .map(t => t.trim())
                     .filter(t => t.length >= 1);
@@ -235,15 +244,16 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                 const normSearchTokens = searchTokens.map(st => normalizeForMatching(st)).filter(t => t.length > 0);
                 if (normSearchTokens.length === 0) return { bbox: null, matchedWords: [] };
 
+                // 1. Search LINE-level for the best line matching target tokens
                 let bestLine: OcrToken | null = null;
                 let bestScore = 0;
 
                 for (const line of linePool) {
-                    // Exclude lines with height > 75px (prevent paragraph blocks from being selected as single lines)
                     const lineHt = line.bbox.y1 - line.bbox.y0;
-                    if (lineHt > 75) continue;
+                    if (lineHt > 80) continue; // Skip large paragraphs/blocks
 
                     const normLineText = normalizeForMatching(line.text);
+                    // Score = count of search tokens found in this line
                     const score = normSearchTokens.filter(nst => normLineText.includes(nst)).length;
                     if (score > bestScore) {
                         bestScore = score;
@@ -251,117 +261,43 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                     }
                 }
 
-                // Threshold: at least 1 match, or 40% of tokens
-                const minScore = Math.max(1, Math.ceil(normSearchTokens.length * 0.4));
+                // Threshold: at least 30% of tokens must match to accept the line
+                const minScore = Math.max(1, Math.ceil(normSearchTokens.length * 0.3));
 
                 if (bestLine && bestScore >= minScore) {
-                    // Match multiple vertically adjacent lines if they contain search tokens (e.g. for multi-line Address)
-                    // limit to at most 1 extra merged line since Address is at most 2 lines, and use tokens of length >= 3 to prevent noise matching
-                    const matchedInLines = [bestLine];
-                    const lineSpacingLimit = 100;
+                    const line = bestLine;
+                    
+                    // Find matched words in wordPool that are on this line
+                    const matchedInLine = wordPool
+                        .filter(w => {
+                            // Check if word Y is within the line vertical boundaries (with 10px margin)
+                            const isSameY = w.bbox.y0 >= line.bbox.y0 - 10 && w.bbox.y1 <= line.bbox.y1 + 10;
+                            if (!isSameY) return false;
 
-                    let currentLine = bestLine;
-                    let mergedCount = 0;
-                    while (mergedCount < 1) {
-                        const nextLine = linePool.find(line => 
-                            line.bbox.y0 > currentLine.bbox.y0 && 
-                            line.bbox.y0 - currentLine.bbox.y1 < lineSpacingLimit &&
-                            line.bbox.y1 - line.bbox.y0 <= 75 &&
-                            normSearchTokens.some(nst => nst.length >= 3 && normalizeForMatching(line.text).includes(nst)) &&
-                            !matchedInLines.includes(line)
-                        );
-                        if (nextLine) {
-                            matchedInLines.push(nextLine);
-                            currentLine = nextLine;
-                            mergedCount++;
-                        } else {
-                            break;
-                        }
-                    }
+                            const normW = normalizeForMatching(w.text);
+                            if (normW.length === 0) return false;
 
-                    // Extract matching words from each line, trimming labels if present
-                    const allLineWords: OcrToken[] = [];
-                    for (const line of matchedInLines) {
-                        const matchedInLine = wordPool
+                            return normSearchTokens.some(nst => {
+                                // Permissive matching since we are already on the correct line
+                                return normW.includes(nst) || nst.includes(normW);
+                            });
+                        })
+                        .sort((a, b) => a.bbox.x0 - b.bbox.x0);
+
+                    if (matchedInLine.length > 0) {
+                        const xMin = Math.min(...matchedInLine.map(w => w.bbox.x0));
+                        const xMax = Math.max(...matchedInLine.map(w => w.bbox.x1));
+
+                        // Include any word in between to bridge gaps (excluding words to the left of xMin, like labels)
+                        const allLineWords = wordPool
                             .filter(w => {
-                                const isSameY = w.bbox.y0 >= line.bbox.y0 - 6 && w.bbox.y1 <= line.bbox.y1 + 6;
+                                const isSameY = w.bbox.y0 >= line.bbox.y0 - 10 && w.bbox.y1 <= line.bbox.y1 + 10;
                                 if (!isSameY) return false;
-
-                                const normW = normalizeForMatching(w.text);
-                                if (normW.length === 0) return false;
-
-                                return normSearchTokens.some(nst => {
-                                    if (nst.length <= 2) {
-                                        return normW === nst;
-                                    }
-                                    return normW.includes(nst) || nst.includes(normW);
-                                });
+                                const midX = (w.bbox.x0 + w.bbox.x1) / 2;
+                                return midX >= xMin - 5 && midX <= xMax + 5;
                             })
                             .sort((a, b) => a.bbox.x0 - b.bbox.x0);
 
-                        if (matchedInLine.length > 0) {
-                            // Map the matched words directly, shifting them if they contain a label prefix
-                            const lineWords = matchedInLine.map(w => {
-                                let x0 = w.bbox.x0;
-                                const normW = normalizeForMatching(w.text);
-                                if (normW.length > 0) {
-                                    let firstMatchIdx = -1;
-                                    for (const nst of normSearchTokens) {
-                                        const idx = normW.indexOf(nst);
-                                        if (idx >= 0 && (firstMatchIdx === -1 || idx < firstMatchIdx)) {
-                                            firstMatchIdx = idx;
-                                        }
-                                    }
-                                    if (firstMatchIdx === -1) {
-                                        const prefixes = ['นาย', 'นาง', 'นางสาว', 'mr', 'mrs', 'miss', 'ms'];
-                                        for (const pref of prefixes) {
-                                            const idx = normW.indexOf(normalizeForMatching(pref));
-                                            if (idx >= 0 && (firstMatchIdx === -1 || idx < firstMatchIdx)) {
-                                                firstMatchIdx = idx;
-                                            }
-                                        }
-                                    }
-                                    if (firstMatchIdx > 0) {
-                                        const ratio = firstMatchIdx / normW.length;
-                                        x0 = x0 + (w.bbox.x1 - x0) * ratio;
-                                    }
-                                }
-                                return {
-                                    text: w.text,
-                                    bbox: {
-                                        x0,
-                                        y0: w.bbox.y0,
-                                        x1: w.bbox.x1,
-                                        y1: w.bbox.y1
-                                    }
-                                };
-                            });
-
-                            // Calculate minimum x0 and maximum x1 from the shifted matched words
-                            const xMin = Math.min(...lineWords.map(w => w.bbox.x0));
-                            const xMax = Math.max(...lineWords.map(w => w.bbox.x1));
-
-                            // Include intermediate/typo words inside the span using midpoint checks
-                            const completeLineWords = wordPool
-                                .filter(w => {
-                                    const isSameY = w.bbox.y0 >= line.bbox.y0 - 6 && w.bbox.y1 <= line.bbox.y1 + 6;
-                                    if (!isSameY) return false;
-                                    
-                                    const midX = (w.bbox.x0 + w.bbox.x1) / 2;
-                                    return midX >= xMin - 4 && midX <= xMax + 4;
-                                })
-                                .map(w => {
-                                    // Use the shifted box coordinates if we shifted it
-                                    const matchedShifted = lineWords.find(lw => lw.text === w.text && lw.bbox.x1 === w.bbox.x1);
-                                    return matchedShifted || w;
-                                })
-                                .sort((a, b) => a.bbox.x0 - b.bbox.x0);
-
-                            allLineWords.push(...completeLineWords);
-                        }
-                    }
-
-                    if (allLineWords.length > 0) {
                         const tightBbox: BboxType = {
                             x0: Math.min(...allLineWords.map(w => w.bbox.x0)) - 6,
                             y0: Math.min(...allLineWords.map(w => w.bbox.y0)) - 3,
@@ -375,13 +311,14 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                         };
                     }
 
+                    // Fallback to whole line bbox if word-level mapping failed
                     return {
-                        bbox: bestLine.bbox,
-                        matchedWords: [{ text: '', bbox: bestLine.bbox }],
+                        bbox: line.bbox,
+                        matchedWords: [{ text: line.text, bbox: line.bbox }],
                     };
                 }
 
-                // 2. Fallback: WORD-level, group by Y
+                // 2. Fallback: WORD-level search, group by Y coordinate (within 35px bucket for stability)
                 const matchedWords = wordPool.filter(w => {
                     const normW = normalizeForMatching(w.text);
                     if (normW.length === 0) return false;
@@ -389,7 +326,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                 });
                 if (matchedWords.length === 0) return { bbox: null, matchedWords: [] };
 
-                const BUCKET = 25;
+                const BUCKET = 35; // Larger bucket for rotated cards
                 const yGroups = new Map<number, OcrToken[]>();
                 for (const word of matchedWords) {
                     const midY = Math.round((word.bbox.y0 + word.bbox.y1) / 2 / BUCKET) * BUCKET;
@@ -403,23 +340,269 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                 }
                 if (bestGroup.length === 0) return { bbox: null, matchedWords: [] };
 
-                const sorted = bestGroup.sort((a, b) => a.bbox.x0 - b.bbox.x0);
+                const sorted = [...bestGroup].sort((a, b) => a.bbox.x0 - b.bbox.x0);
+                const firstWord = sorted[0];
+                const lastWord = sorted[sorted.length - 1];
+                if (!firstWord || !lastWord) return { bbox: null, matchedWords: [] };
+
+                const xMin = firstWord.bbox.x0;
+                const xMax = lastWord.bbox.x1;
+                const sampleY = (firstWord.bbox.y0 + firstWord.bbox.y1) / 2;
+
+                // Grab all words on the same horizontal plane between xMin and xMax
+                const finalWords = wordPool
+                    .filter(w => {
+                        const midY = (w.bbox.y0 + w.bbox.y1) / 2;
+                        if (Math.abs(midY - sampleY) > 20) return false;
+                        const midX = (w.bbox.x0 + w.bbox.x1) / 2;
+                        return midX >= xMin - 5 && midX <= xMax + 5;
+                    })
+                    .sort((a, b) => a.bbox.x0 - b.bbox.x0);
+
+                if (finalWords.length === 0) return { bbox: null, matchedWords: [] };
+                const fFirst = finalWords[0];
+                const fLast = finalWords[finalWords.length - 1];
+                if (!fFirst || !fLast) return { bbox: null, matchedWords: [] };
+
                 const tightBbox: BboxType = {
-                    x0: sorted[0].bbox.x0 - 6,
-                    y0: Math.min(...sorted.map(w => sorted[0].bbox.y0)) - 3,
-                    x1: sorted[sorted.length - 1].bbox.x1 + 6,
-                    y1: Math.max(...sorted.map(w => sorted[0].bbox.y1)) + 3,
+                    x0: fFirst.bbox.x0 - 6,
+                    y0: Math.min(...finalWords.map(w => w.bbox.y0)) - 3,
+                    x1: fLast.bbox.x1 + 6,
+                    y1: Math.max(...finalWords.map(w => w.bbox.y1)) + 3,
                 };
 
                 return {
                     bbox: tightBbox,
-                    matchedWords: sorted,
+                    matchedWords: finalWords,
                 };
             };
 
+            const THAI_MONTH_PAT = 'ม\\.?ค\\.?|ก\\.?พ\\.?|มี\\.?ค\\.?|เม\\.?ย\\.?|พ\\.?ค\\.?|มิ\\.?ย\\.?|ม\\.?ย\\.?|ก\\.?ค\\.?|ส\\.?ค\\.?|ก\\.?ย\\.?|ต\\.?ค\\.?|พ\\.?ย\\.?|ธ\\.?ค\\.?';
+            const ENG_MONTH_PAT  = 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec';
+
+            // ── New Field-aware Bbox Matcher to prevent yellow boxes jumping randomly ──
+            const findFieldBbox = (fieldId: string, value: string): BboxResult => {
+                const valTokens = value
+                    .replace(/-/g, ' ')
+                    .replace(/\//g, ' ')
+                    .replace(/\u0E2F/g, ' ')
+                    .split(/\s+/)
+                    .map(t => t.trim())
+                    .filter(t => t.length > 0);
+                const normValTokens = valTokens.map(t => normalizeForMatching(t)).filter(t => t.length > 0);
+
+                const getLineScore = (line: OcrToken): number => {
+                    const lineText = line.text;
+                    const normLine = normalizeForMatching(lineText);
+
+                    let tokenScore = 0;
+                    for (const nst of normValTokens) {
+                        if (normLine.includes(nst)) {
+                            tokenScore += 15;
+                        } else {
+                            const shared = normValTokens.filter(nst => {
+                                if (nst.length >= 3 && normLine.includes(nst.substring(0, 3))) return true;
+                                if (normLine.length >= 3 && nst.includes(normLine.substring(0, 3))) return true;
+                                return false;
+                            }).length;
+                            tokenScore += shared * 8;
+                        }
+                    }
+
+                    let heuristicScore = 0;
+                    const cleanLineText = lineText.toLowerCase();
+
+                    switch (fieldId) {
+                        case 'idNumber':
+                            const digitsCount = (lineText.match(/\d/g) || []).length;
+                            if (digitsCount >= 10) heuristicScore += 60;
+                            if (digitsCount >= 5) heuristicScore += 25;
+                            if (cleanLineText.includes('identification') || cleanLineText.includes('เลขประจำตัว')) {
+                                heuristicScore += 40;
+                            }
+                            break;
+
+                        case 'thaiName':
+                            if (/(นาย|นาง|นางสาว|น\.ส\.)/.test(lineText)) heuristicScore += 60;
+                            if (/(ชื่อตัว|ชื่อสกุล|ชื่อตัวและชื่อสกุล|ชือตัว)/.test(lineText)) heuristicScore += 40;
+                            break;
+
+                        case 'engName':
+                            if (/(mr|mrs|miss|ms)\.?\b/i.test(lineText)) heuristicScore += 60;
+                            if (/name/i.test(lineText) && !/last/i.test(lineText)) heuristicScore += 40;
+                            break;
+
+                        case 'engLastName':
+                            if (/last\s*name|lastname|lest/i.test(lineText)) heuristicScore += 60;
+                            break;
+
+                        case 'thaiDob':
+                        case 'engDob':
+                            if (/เกิดวันที่|birth|born|เกิด/i.test(lineText)) heuristicScore += 60;
+                            if (/\b(19\d{2}|20\d{2}|24\d{2}|25\d{2})\b/.test(lineText)) heuristicScore += 30;
+                            break;
+
+                        case 'religion':
+                            if (/ศาสนา|religion|พุทธ|คริสต์|อิสลาม/i.test(lineText)) heuristicScore += 60;
+                            break;
+
+                        case 'address':
+                            if (/ที่อยู่|address|หมู่|หมู|ต\.|ตำบล|อ\.|อำเภอ|จ\.|จังหวัด/i.test(lineText)) heuristicScore += 50;
+                            if (/^\d+\s*\//.test(lineText.trim())) heuristicScore += 25;
+                            break;
+
+                        case 'issueDate':
+                            if (/วันออกบัตร|issue|ออกบัตร/i.test(lineText)) heuristicScore += 60;
+                            break;
+
+                        case 'expiryDate':
+                            if (/วันหมดอายุ|expiry|หมดอายุ/i.test(lineText)) heuristicScore += 60;
+                            break;
+
+                        case 'issuer':
+                            if (/เจ้าพนักงาน|issuer|ผู้ออกบัตร|ออกบัตร/i.test(lineText) && !/วัน/i.test(lineText)) heuristicScore += 60;
+                            break;
+                    }
+
+                    return tokenScore + heuristicScore;
+                };
+
+                if (fieldId === 'engLastName') {
+                    const engNameLineResult = findFieldBbox('engName', '');
+                    if (engNameLineResult.bbox) {
+                        const engNameY = (engNameLineResult.bbox.y0 + engNameLineResult.bbox.y1) / 2;
+                        const candidates = linePool
+                            .filter(l => {
+                                const midY = (l.bbox.y0 + l.bbox.y1) / 2;
+                                return midY > engNameY && midY - engNameY < 90;
+                            })
+                            .sort((a, b) => a.bbox.y0 - b.bbox.y0);
+
+                        if (candidates.length > 0) {
+                            const bestLine = candidates[0];
+                            if (bestLine) {
+                                const lineWords = wordPool
+                                    .filter(w => w.bbox.y0 >= bestLine.bbox.y0 - 5 && w.bbox.y1 <= bestLine.bbox.y1 + 5)
+                                    .sort((a, b) => a.bbox.x0 - b.bbox.x0);
+
+                                const valueWords = lineWords.filter(w => !/last|name|lest/i.test(w.text));
+                                if (valueWords.length > 0) {
+                                    const vFirst = valueWords[0];
+                                    const vLast = valueWords[valueWords.length - 1];
+                                    if (vFirst && vLast) {
+                                        const tightBbox: BboxType = {
+                                            x0: vFirst.bbox.x0 - 6,
+                                            y0: Math.min(...valueWords.map(w => w.bbox.y0)) - 3,
+                                            x1: vLast.bbox.x1 + 6,
+                                            y1: Math.max(...valueWords.map(w => w.bbox.y1)) + 3,
+                                        };
+                                        return { bbox: tightBbox, matchedWords: valueWords };
+                                    }
+                                }
+                                return { bbox: bestLine.bbox, matchedWords: lineWords };
+                            }
+                        }
+                    }
+                }
+
+                if (fieldId === 'address') {
+                    const addrLines = linePool.filter(l => {
+                        const text = l.text;
+                        const isAddr = /ที่อยู่|address|หมู่|หมู|ต\.|ตำบล|อ\.|อำเภอ|จ\.|จังหวัด/i.test(text) || 
+                                       (/^\d+\s*\//.test(text.trim())) ||
+                                       (text.includes('ตรอก') || text.includes('ซอย') || text.includes('ถนน') || text.includes('ถ.'));
+                        
+                        const isNoise = /เกิดวันที่|ออกบัตร|หมดอายุ|birth|issue|expiry|ศาสนา|religion/i.test(text);
+                        return isAddr && !isNoise;
+                    });
+
+                    if (addrLines.length > 0) {
+                        const addrWords: OcrToken[] = [];
+                        for (const line of addrLines) {
+                            const words = wordPool
+                                .filter(w => w.bbox.y0 >= line.bbox.y0 - 8 && w.bbox.y1 <= line.bbox.y1 + 8)
+                                .filter(w => !/ที่อยู่|address/gi.test(w.text));
+                            addrWords.push(...words);
+                        }
+
+                        if (addrWords.length > 0) {
+                            const tightBbox: BboxType = {
+                                x0: Math.min(...addrWords.map(w => w.bbox.x0)) - 6,
+                                y0: Math.min(...addrWords.map(w => w.bbox.y0)) - 3,
+                                x1: Math.max(...addrWords.map(w => w.bbox.x1)) + 6,
+                                y1: Math.max(...addrWords.map(w => w.bbox.y1)) + 3,
+                            };
+                            return {
+                                bbox: tightBbox,
+                                matchedWords: addrWords.sort((a, b) => a.bbox.y0 - b.bbox.y0 || a.bbox.x0 - b.bbox.x0)
+                            };
+                        }
+                    }
+                }
+
+                let bestLine: OcrToken | null = null;
+                let maxScore = 0;
+
+                for (const line of linePool) {
+                    const lineHt = line.bbox.y1 - line.bbox.y0;
+                    if (lineHt > 100) continue;
+
+                    const score = getLineScore(line);
+                    if (score > maxScore) {
+                        maxScore = score;
+                        bestLine = line;
+                    }
+                }
+
+                if (bestLine && maxScore > 15) {
+                    const line = bestLine;
+                    const lineWords = wordPool
+                        .filter(w => w.bbox.y0 >= line.bbox.y0 - 12 && w.bbox.y1 <= line.bbox.y1 + 12)
+                        .sort((a, b) => a.bbox.x0 - b.bbox.x0);
+
+                    if (lineWords.length > 0) {
+                        let valueWords = lineWords;
+
+                        if (fieldId === 'idNumber') {
+                            valueWords = lineWords.filter(w => /\d/.test(w.text));
+                        } else if (fieldId === 'thaiName') {
+                            valueWords = lineWords.filter(w => !/ชื่อ|ตัว|และ|สกุล|ข้อ|ข็อ|ชือ/g.test(w.text));
+                        } else if (fieldId === 'engName') {
+                            valueWords = lineWords.filter(w => !/name/i.test(w.text));
+                        } else if (fieldId === 'thaiDob' || fieldId === 'engDob') {
+                            valueWords = lineWords.filter(w => /\d/.test(w.text) || new RegExp(THAI_MONTH_PAT, 'i').test(w.text) || new RegExp(ENG_MONTH_PAT, 'i').test(w.text));
+                        } else if (fieldId === 'religion') {
+                            valueWords = lineWords.filter(w => !/ศาสนา|religion/i.test(w.text));
+                        } else if (fieldId === 'issueDate' || fieldId === 'expiryDate') {
+                            valueWords = lineWords.filter(w => /\d/.test(w.text) || new RegExp(THAI_MONTH_PAT, 'i').test(w.text) || new RegExp(ENG_MONTH_PAT, 'i').test(w.text));
+                        } else if (fieldId === 'issuer') {
+                            valueWords = lineWords.filter(w => !/เจ้าพนักงาน|ออกบัตร|ท้องถิ่น|กรุงเทพมหานคร/g.test(w.text));
+                        }
+
+                        if (valueWords.length === 0) valueWords = lineWords;
+
+                        const tightBbox: BboxType = {
+                            x0: Math.min(...valueWords.map(w => w.bbox.x0)) - 6,
+                            y0: Math.min(...valueWords.map(w => w.bbox.y0)) - 3,
+                            x1: Math.max(...valueWords.map(w => w.bbox.x1)) + 6,
+                            y1: Math.max(...valueWords.map(w => w.bbox.y1)) + 3,
+                        };
+
+                        return { bbox: tightBbox, matchedWords: valueWords };
+                    }
+                    return { bbox: line.bbox, matchedWords: [{ text: line.text, bbox: line.bbox }] };
+                }
+
+                return findBboxWithWords(value);
+            };
+
+            const checkCancelled = () => scanId !== scanIdRef.current;
+
             const flashWord = async (bbox: BboxType, ms = 90) => {
+                if (checkCancelled()) return;
                 activeWordBboxRef.current = bbox;
                 await new Promise(res => setTimeout(res, ms));
+                if (checkCancelled()) return;
                 activeWordBboxRef.current = null;
                 await new Promise(res => setTimeout(res, 30));
             };
@@ -430,34 +613,41 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
             const newStepBoxes: Record<string, BboxType> = {};
 
             for (const r of parsedResults) {
+                if (checkCancelled()) return;
                 setStatusText(`กำลังตรวจสอบ: ${r.step.label}`);
                 updateStep(r.step.id, { state: 'scanning' });
 
                 await new Promise(res => setTimeout(res, 180));
+                if (checkCancelled()) return;
 
                 if (r.isFound && r.value) {
-                    const { bbox, matchedWords } = findBboxWithWords(r.value);
+                    const { bbox, matchedWords } = findFieldBbox(r.step.id, r.value);
 
-                    for (const word of matchedWords) {
-                        const symbols = getSymbolsForBbox(word.bbox);
-                        if (symbols.length > 1) {
-                            for (const sym of symbols) {
-                                await flashWord(sym.bbox, 55);
-                            }
-                        } else {
-                            await flashWord(word.bbox, 90);
-                        }
-                    }
-
-                    updateStep(r.step.id, { state: 'found', value: r.value });
-                    found++;
-
+                    // Set the green bounding box IMMEDIATELY so the user sees it anchor first!
                     if (bbox) {
                         newStepBoxes[r.step.id] = bbox;
                         setOcrStepBoxes({ ...newStepBoxes });
                     }
 
+                    for (const word of matchedWords) {
+                        const symbols = getSymbolsForBbox(word.bbox);
+                        if (symbols.length > 1) {
+                            for (const sym of symbols) {
+                                if (checkCancelled()) return;
+                                await flashWord(sym.bbox, 55);
+                            }
+                        } else {
+                            if (checkCancelled()) return;
+                            await flashWord(word.bbox, 90);
+                        }
+                    }
+
+                    if (checkCancelled()) return;
+                    updateStep(r.step.id, { state: 'found', value: r.value });
+                    found++;
+
                     await new Promise(res => setTimeout(res, 120));
+                    if (checkCancelled()) return;
 
                 } else {
                     updateStep(r.step.id, { state: 'notfound', showActions: true });
@@ -472,6 +662,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                         document.addEventListener('ocr-action', handleAction);
                     });
 
+                    if (checkCancelled()) return;
                     updateStep(r.step.id, { showActions: false });
 
                     if (action === 'rescan') {
@@ -486,10 +677,12 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                 }
             }
 
+            if (checkCancelled()) return;
             setStatus('done');
             setStatusText(`สแกนเสร็จสิ้น พบข้อมูล ${found}/${parsedResults.length} รายการ`);
 
         } catch (err: any) {
+            if (scanId !== scanIdRef.current) return;
             console.error(err);
             setStatus('error');
             const errorMessage = err?.message || err?.toString() || 'Unknown error';
@@ -497,6 +690,24 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
             toast.error(`OCR Error: ${errorMessage}`);
         }
     };
+
+    // ── Reset state when modal opens or imageSrc changes (Requires manual click to run) ──
+    useEffect(() => {
+        cancelActiveScan();
+        setStatus('idle');
+        setProgress(0);
+        setStatusText('กดปุ่มเพื่อเริ่มสแกนบัตรประชาชน');
+        setRawText('');
+        setOcrWords([]);
+        setOcrStepBoxes({});
+        activeWordBboxRef.current = null;
+        setSteps(SCAN_STEPS.map(s => ({ step: s, state: 'pending' })));
+
+        return () => {
+            cancelActiveScan();
+        };
+    }, [isOpen, imageSrc]);
+
 
     const handleActionClick = (id: string, action: 'skip' | 'rescan') => {
         document.dispatchEvent(new CustomEvent('ocr-action', { detail: { id, action } }));
