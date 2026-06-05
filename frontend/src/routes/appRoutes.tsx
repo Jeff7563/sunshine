@@ -182,6 +182,7 @@ import BranchProductPage from '@/features/parameters/setup-gift/branch-product-m
 import WholesaleCostAdjustmentPage from '@/features/sales/sales-tools/wholesale/pages/WholesaleCostAdjustment';
 import AllHistoryPage from '@/features/sales/sales-all-history';
 import EfratePage from '@/features/sales/sales-enhance/pages/EfratePage';
+import DamagedPartPage from '@/features/parameters/setup-system/setup-damaged-part/pages/damagedPartPage';
 
 const AppRoutes = () => {
   return (
@@ -295,6 +296,7 @@ const AppRoutes = () => {
           <Route path="setup-sell/setup-sales-types" element={<SalesTypePage />} />
           <Route path="setup-gift/product-master-list" element={<ProductMasterList />} />
           <Route path="setup-gift/branch-product-master" element={<BranchProductPage />} />
+          <Route path="setup-system/setup-damaged-part" element={<DamagedPartPage />} />
         </Route>
 
         <Route path="menu-management" element={<MenuManagement />} />
