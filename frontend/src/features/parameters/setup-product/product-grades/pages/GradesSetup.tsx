@@ -11,12 +11,19 @@ import SetupAddButton from "../../../shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import { usePdProductGrade } from "@/regionAPI/pd";
-import type { GradeItem, GradeFormData } from "../types";
+import SegmentedControl from "@/components/forms/SegmentedControl";
+import type { GradeItem, GradeFormData, ProductDirection } from "../types";
 import type { ColumnDefinition  } from '@/components';
 
+const DIRECTION_OPTIONS = [
+  { label: "สินค้าขาเข้า", value: "inbound" as ProductDirection },
+  { label: "สินค้าขาออก", value: "outbound" as ProductDirection },
+];
+
 const INITIAL_GRADE_FORM: GradeFormData = {
-  grade_name: "",
+  grade_name: "", 
   grade_description: "",
+  grade_direction: "inbound",
   is_active: true,
 };
 
@@ -38,11 +45,12 @@ const GradesSetup = () => {
   } = useSetupCrud<GradeItem, GradeFormData>({
     initialData: [],
     initialForm: INITIAL_GRADE_FORM,
-    searchFields: ["grade_name", "grade_description"],
+    searchFields: ["grade_name", "grade_description", "grade_direction"],
     idField: "grade_id",
     toFormData: (item) => ({
       grade_name: item.grade_name,
       grade_description: item.grade_description ?? "",
+      grade_direction: item.grade_direction ?? "inbound",
       is_active: item.is_active ?? item.isActive !== false,
     }),
     toItem: (form, id) => ({
@@ -50,6 +58,7 @@ const GradesSetup = () => {
       grade_id: id,
       grade_name: form.grade_name,
       grade_description: form.grade_description,
+      grade_direction: form.grade_direction,
       isActive: form.is_active,
       is_active: form.is_active,
     }),
@@ -61,13 +70,15 @@ const GradesSetup = () => {
   const { data: gradeRows } = usePdProductGrade();
 
   useEffect(() => {
+    if (!gradeRows) return;
     setItems(
-      gradeRows.map((row) => ({
+      gradeRows.map((row): GradeItem => ({
         id: row.id,
         grade_id: row.id,
         grade_name: row.name,
-        grade_description: "",
-        is_active: true,
+        grade_description: (row as any).grade_description || "",
+        grade_direction: ((row as any).grade_direction === "outbound" ? "outbound" : "inbound") as ProductDirection,
+        is_active: (row as any).is_active ?? true,
       })),
     );
   }, [gradeRows, setItems]);
@@ -77,6 +88,23 @@ const GradesSetup = () => {
       header: "Grade ID",
       key: "grade_id",
       width: "25%",
+    },
+    {
+      header: "ทิศทาง",
+      key: "grade_direction",
+      align: "center",
+      width: "120px",
+      render: (item) => (
+        <span
+          className={`px-2.5 py-1 rounded-lg text-xs font-bold ${
+            item.grade_direction === "inbound"
+              ? "bg-blue-50 text-blue-600 border border-blue-200"
+              : "bg-orange-50 text-orange-600 border border-orange-200"
+          }`}
+        >
+          {item.grade_direction === "inbound" ? "สินค้าขาเข้า" : "สินค้าขาออก"}
+        </span>
+      ),
     },
     {
       header: "ชื่อเกรด",
@@ -129,7 +157,17 @@ const GradesSetup = () => {
           id="form-section"
           title={editingId !== null ? "แก้ไขข้อมูล" : "เพิ่มข้อมูลใหม่"}
         >
+          <div className="mb-6 w-[500px]">
+              <SegmentedControl
+                label="ทิศทางสินค้า"
+                options={DIRECTION_OPTIONS}
+                value={formData.grade_direction}
+                onChange={(v) => updateField("grade_direction", v as ProductDirection)}
+              />
+            </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
+            
+
             <div>
               <FormInput
                 label="ชื่อเกรด"

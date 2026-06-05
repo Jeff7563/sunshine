@@ -126,7 +126,7 @@ export default function DataGrid<T extends { id?: number | string }>({
                 key={row.id ?? rIndex}
                 onClick={() => onRowClick?.(row)}
                 className={`
-                  border-b border-gray-100 transition-colors
+                  border-b border-gray-100 transition-colors even:bg-slate-50/50
                   ${onRowClick ? 'cursor-pointer' : ''}
                   ${rowClassName ? rowClassName(row) : 'hover:bg-orange-50/40'}
                 `}

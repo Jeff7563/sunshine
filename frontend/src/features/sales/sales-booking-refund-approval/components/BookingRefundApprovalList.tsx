@@ -1,0 +1,253 @@
+import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { StatusBadge } from '@/components/data-display';
+import { PageTitle, BodyText } from '@/components/data-display/Typography';
+import { TbChecklist, TbPhoto, TbCheck, TbX, TbEdit, TbFileDescription, TbArrowLeft, TbCash, TbBuildingBank } from 'react-icons/tb';
+import { BookingRefund, RefundStatus } from '../mocks/booking-refund.mock';
+import { SegmentedControl } from '@/components/forms';
+import { ApprovalDetailModal } from './ApprovalDetailModal';
+import { EvidenceImageViewerModal } from './EvidenceImageViewerModal';
+
+interface BookingRefundApprovalListProps {
+  filteredItems: BookingRefund[];
+  searchTerm: string;
+  setSearchTerm: (val: string) => void;
+  statusFilter: string;
+  setStatusFilter: (val: any) => void;
+  onApprove: (id: string, newStatus: RefundStatus) => void;
+}
+
+export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps> = ({
+  filteredItems,
+  searchTerm,
+  setSearchTerm,
+  statusFilter,
+  setStatusFilter,
+  onApprove,
+}) => {
+  const navigate = useNavigate();
+  const [viewImageItem, setViewImageItem] = useState<{item: BookingRefund, initialKey: string} | null>(null);
+  const [selectedItem, setSelectedItem] = useState<BookingRefund | null>(null);
+
+  const handleViewImages = (item: BookingRefund) => {
+    // In a real app, this would open a modal to view all evidence images.
+    // We'll just alert for now.
+    alert(`มีรูปแนบทั้งหมด: ${Object.keys(item.evidence_images || {}).length} รูป`);
+  };
+
+  const handleApproveFromModal = (id: string, status: RefundStatus) => {
+    onApprove(id, status);
+    setSelectedItem(null);
+  };
+
+  return (
+    <div className="space-y-6 p-8 h-full flex flex-col overflow-hidden bg-gray-50/50">
+      {/* ── Header ── */}
+      <section className="space-y-4 shrink-0">
+        <div className="flex items-center justify-between">
+          <div className="flex items-center gap-3">
+            <button 
+              onClick={() => navigate('/sales/booking-refund')}
+              className="w-10 h-10 flex items-center justify-center rounded-xl bg-white border border-gray-200 hover:bg-gray-50 text-gray-500 hover:text-gray-900 transition-colors shadow-sm"
+            >
+              <TbArrowLeft size={20} />
+            </button>
+            <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm ml-2">
+              <TbChecklist size={22} />
+            </div>
+            <div>
+              <PageTitle>อนุมัติคืนเงินมัดจำ</PageTitle>
+            </div>
+          </div>
+          
+          {/* Top Actions: Search & Filter */}
+          <div className="flex items-center gap-4">
+            <div className="relative">
+              <input 
+                type="text" 
+                placeholder="ค้นหาเลขที่ใบคืน, ชื่อลูกค้า..." 
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+                className="w-64 pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 shadow-sm"
+              />
+              <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                </svg>
+              </div>
+            </div>
+            <SegmentedControl
+              wrapperClass="w-[300px]"
+              options={[
+                { label: 'รออนุมัติ', value: 'pending' },
+                { label: 'อนุมัติแล้ว', value: 'approved' },
+                { label: 'ไม่อนุมัติ', value: 'rejected' },
+                { label: 'ทั้งหมด', value: 'all' },
+              ]}
+              value={statusFilter}
+              onChange={setStatusFilter}
+            />
+          </div>
+        </div>
+      </section>
+
+      {/* ── Cards Grid ── */}
+      <div className="flex-1 overflow-y-auto min-h-0 pr-2 pb-8">
+        {filteredItems.length === 0 ? (
+          <div className="flex flex-col items-center justify-center h-full text-gray-400">
+            <TbChecklist size={48} className="mb-4 opacity-50" />
+            <p className="text-lg font-medium">ไม่มีรายการอนุมัติ</p>
+          </div>
+        ) : (
+          <div className="grid grid-cols-1 lg:grid-cols-2 2xl:grid-cols-3 gap-6">
+            {filteredItems.map((item) => (
+              <div key={item.id} className="bg-white rounded-[2rem] border border-gray-100 shadow-xl shadow-gray-200/40 overflow-hidden flex flex-col transition-all hover:shadow-2xl hover:shadow-gray-200/50">
+                
+                {/* Card Header */}
+                <div className="flex justify-between items-center p-5 border-b border-gray-50 bg-gray-50/50">
+                  <div className="flex flex-col">
+                    <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">เลขที่ใบคืนมัดจำ</span>
+                    <span className="text-lg font-black text-gray-900 tracking-tight">{item.refund_no}</span>
+                  </div>
+                  <StatusBadge status={item.status} />
+                </div>
+
+                {/* Card Body */}
+                <div className="p-6 flex-1 flex flex-col gap-5">
+                  {/* Row 1: Basic Info */}
+                  <div className="grid grid-cols-2 gap-4">
+                    <div>
+                      <BodyText className="text-xs font-semibold text-gray-400 mb-1">วันที่ทำรายการ</BodyText>
+                      <BodyText className="text-sm font-bold text-gray-800">{item.refund_date}</BodyText>
+                    </div>
+                    <div>
+                      <BodyText className="text-xs font-semibold text-gray-400 mb-1">สาขาที่คืนเงิน</BodyText>
+                      <BodyText className="text-sm font-bold text-gray-800">{item.refund_branch}</BodyText>
+                    </div>
+                  </div>
+
+                  {/* Row 2: Customer */}
+                  <div className="bg-blue-50/50 p-3 rounded-xl border border-blue-50">
+                    <BodyText className="text-xs font-semibold text-blue-400 mb-1">ข้อมูลลูกค้า</BodyText>
+                    <BodyText className="text-sm font-bold text-blue-900">{item.customer_code} — {item.customer_name}</BodyText>
+                  </div>
+
+                  {/* Row 3: Financials */}
+                  <div className="grid grid-cols-3 gap-3 bg-gray-50 p-4 rounded-2xl border border-gray-100">
+                    <div className="col-span-3 flex justify-between items-center mb-1">
+                      <BodyText as="span" className="text-xs font-bold text-gray-400 uppercase tracking-widest">รูปแบบการคืน</BodyText>
+                      <BodyText as="span" className="text-sm font-bold text-gray-700 bg-white px-2 py-0.5 rounded-md shadow-sm border border-gray-100 flex items-center gap-1.5">
+                        {item.refund_method === 'cash' ? <><TbCash className="text-emerald-500" size={16} /> เงินสด</> : <><TbBuildingBank className="text-blue-500" size={16} /> เงินโอน</>}
+                      </BodyText>
+                    </div>
+                    <div className="col-span-1">
+                      <BodyText className="text-xs font-semibold text-gray-400 mb-0.5">ยอดมัดจำเดิม</BodyText>
+                      <BodyText className="text-sm font-bold text-gray-700">฿{item.original_deposit_amount.toLocaleString()}</BodyText>
+                    </div>
+                    <div className="col-span-1 border-l pl-3">
+                      <BodyText className="text-xs font-semibold text-gray-400 mb-0.5">ส่วนต่าง</BodyText>
+                      <BodyText className="text-sm font-bold text-gray-700">฿{item.difference_amount.toLocaleString()}</BodyText>
+                    </div>
+                    <div className="col-span-1 border-l pl-3">
+                      <BodyText className="text-xs font-bold text-orange-500 mb-0.5">ยอดคืนลูกค้า</BodyText>
+                      <BodyText className="text-base font-black text-orange-600">฿{item.refund_amount.toLocaleString()}</BodyText>
+                    </div>
+                  </div>
+
+                  {/* Row 4: Reasons & Remarks */}
+                  <div className="space-y-3">
+                    <div>
+                      <BodyText className="text-xs font-semibold text-gray-400 mb-1">สาเหตุที่ลดหนี้</BodyText>
+                      <BodyText className="text-sm font-medium text-gray-800 bg-gray-50 px-3 py-2 rounded-lg border border-gray-100">
+                        <span className="font-bold text-gray-900 mr-2">{item.credit_note_reason}</span> 
+                        {item.credit_note_details}
+                      </BodyText>
+                    </div>
+                    
+                    <div className="flex gap-4">
+                      <div className="flex-1">
+                        <BodyText className="text-xs font-semibold text-gray-400 mb-1">ผู้บันทึก</BodyText>
+                        <BodyText className="text-sm font-medium text-gray-700">{item.recorder_name}</BodyText>
+                      </div>
+                      <div className="flex-1">
+                        <BodyText className="text-xs font-semibold text-gray-400 mb-1">รูปแนบหลักฐาน ({Object.keys(item.evidence_images || {}).length})</BodyText>
+                        <div className="flex gap-2 mt-1">
+                          {Object.entries(item.evidence_images || {}).map(([key, url]) => (
+                            <div 
+                              key={key} 
+                              onClick={() => setViewImageItem({ item, initialKey: key })}
+                              className="w-12 h-12 rounded-lg border border-gray-200 overflow-hidden shrink-0 cursor-pointer hover:border-blue-400 hover:shadow-md transition-all group relative bg-gray-50 flex items-center justify-center"
+                              title={key}
+                            >
+                              <img src={url} alt={key} className="w-full h-full object-cover" />
+                              <div className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
+                                <TbPhoto className="text-white w-5 h-5" />
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      </div>
+                    </div>
+
+                    {item.remarks && (
+                      <div>
+                        <BodyText className="text-xs font-semibold text-gray-400 mb-1">หมายเหตุ</BodyText>
+                        <BodyText className="text-xs font-medium text-gray-600 italic bg-amber-50/50 p-2 rounded-lg border border-amber-100/50">
+                          {item.remarks}
+                        </BodyText>
+                      </div>
+                    )}
+                  </div>
+                </div>
+
+                {/* Card Footer Actions */}
+                {item.status === 'pending' && (
+                  <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center justify-end gap-2 shrink-0">
+                    <button
+                      onClick={() => onApprove(item.id, 'adjusted')}
+                      className="px-3 py-2 text-xs font-bold text-amber-600 hover:bg-amber-100 bg-amber-50 rounded-xl transition-colors border border-amber-200/50 flex items-center gap-1.5"
+                    >
+                      <TbEdit size={16} /> ปรับปรุงเป็นรายได้อื่น
+                    </button>
+                    <div className="flex-1" />
+                    <button
+                      onClick={() => onApprove(item.id, 'rejected')}
+                      className="px-4 py-2 h-10 flex items-center gap-2 text-sm font-bold text-red-500 hover:bg-red-100 bg-red-50 rounded-xl transition-colors border border-red-100"
+                    >
+                      <TbX size={20} /> ไม่อนุมัติ
+                    </button>
+                    <button
+                      onClick={() => onApprove(item.id, 'approved')}
+                      className="px-4 py-2 h-10 flex items-center gap-2 text-sm font-bold text-white bg-emerald-500 hover:bg-emerald-600 rounded-xl transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5"
+                    >
+                      <TbCheck size={20} /> อนุมัติคืนเงิน
+                    </button>
+                  </div>
+                )}
+                {item.status !== 'pending' && (
+                  <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center justify-center shrink-0">
+                    <span className="text-xs font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
+                      <TbChecklist size={16} /> ตรวจสอบเรียบร้อยแล้ว
+                    </span>
+                  </div>
+                )}
+              </div>
+            ))}
+          </div>
+        )}
+      </div>
+
+      <ApprovalDetailModal
+        item={selectedItem}
+        onClose={() => setSelectedItem(null)}
+        onApprove={handleApproveFromModal}
+      />
+
+      <EvidenceImageViewerModal 
+        item={viewImageItem?.item || null} 
+        initialImageKey={viewImageItem?.initialKey} 
+        onClose={() => setViewImageItem(null)} 
+      />
+    </div>
+  );
+};

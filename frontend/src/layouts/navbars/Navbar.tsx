@@ -89,10 +89,10 @@ const Navbar = ({ account, handleLogout }: NavbarProps) => {
                     <div className="min-w-0 flex flex-1 items-center gap-3 overflow-visible">
                         <Link to="/" className="shrink-0 px-2 py-1 transition-opacity hover:opacity-80">
                             <div className="flex items-center gap-3 leading-none">
-                                <div className="h-10 w-10 rounded-xl bg-orange-500 text-white font-black text-lg flex items-center justify-center shadow-sm shadow-orange-500/20">S</div>
+                                <div className="h-10 w-10 rounded-xl bg-orange-500 text-white font-black text-lg flex items-center justify-center shadow-sm shadow-orange-500/20">U</div>
                                 <div className="hidden sm:block">
                                     <p className="text-[16px] tracking-wide font-black uppercase text-zinc-900">
-                                        SUN<span className="text-orange-500">SHINE</span>
+                                        UI<span className="text-orange-500">UKH</span>
                                     </p>
                                     <p className="text-[10px] text-zinc-500 font-semibold uppercase mt-0.5 tracking-wider">{activeTitle}</p>
                                 </div>

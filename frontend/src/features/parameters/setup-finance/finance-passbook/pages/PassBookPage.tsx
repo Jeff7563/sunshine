@@ -4,7 +4,7 @@ import SetupAddButton from "@/features/parameters/shared/components/SetupAddButt
 import { FaBuildingColumns } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
 import { LookupInput } from '@/components';
-import type { LookupColumn  } from '@/components';
+import type { LookupColumn  } from '@/components/forms/LookupModal';
 
 import FormInput from "../../../shared/components/FormInput";
 import IsActive from "../../../shared/components/IsActive";
@@ -60,8 +60,7 @@ const PassBookPage = () => {
   const [loading, setLoading] = useState(false);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] =
-    useState<DepositAccountFormData>(defaultFormData);
+  const [formData, setFormData] = useState<DepositAccountFormData>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
@@ -350,7 +349,7 @@ const PassBookPage = () => {
               label="ธนาคาร"
               placeholder="เลือกธนาคาร..."
               value={formData.bank_code}
-              displayKey="bank_name"
+              displayValue="bank_name"
               onChange={(value) =>
                 setFormData({ ...formData, bank_code: value })
               }
@@ -391,7 +390,7 @@ const PassBookPage = () => {
               label="รหัสบัญชี"
               placeholder="เลือกรหัสบัญชี..."
               value={formData.account_code}
-              displayKey="account_name"
+              displayValue="account_name"
               onChange={(value) =>
                 setFormData({ ...formData, account_code: value })
               }

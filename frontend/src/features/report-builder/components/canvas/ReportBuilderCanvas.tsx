@@ -2,7 +2,7 @@ import { Fragment, useEffect, useMemo, useRef, useState } from "react";
 import { Layer, Line, Rect, Stage, Text, Transformer } from "react-konva";
 import type Konva from "konva";
 import { useReportBuilderStore } from "../../store/useReportBuilderStore";
-import type { ReportDocumentSchema, ReportElement } from "../../types/schema";
+import type { ReportDocumentSchema, ReportElement, ReportTableElement } from "../../types/schema";
 import { applyAutoFitToContents } from "../../utils/tableAutoFit";
 import { clamp, snapPosition } from "../../utils/canvasSnap";
 import {
@@ -83,6 +83,84 @@ const measureTextBounds = (
     width: Math.max(24, Math.ceil(measuredWidth + padding * 2 + 2)),
     height: Math.max(24, Math.ceil(lines.length * linePixelHeight + padding * 2)),
   };
+};
+
+const shiftTableCellStyleMapByColumn = (
+  source: Record<string, string | boolean> | undefined,
+  insertIndex: number,
+): Record<string, string | boolean> => {
+  if (!source) {
+    return {};
+  }
+
+  const next: Record<string, string | boolean> = {};
+  Object.entries(source).forEach(([key, value]) => {
+    const [rowText, colText] = key.split(":");
+    const row = Number(rowText);
+    const col = Number(colText);
+    if (!Number.isFinite(row) || !Number.isFinite(col)) {
+      return;
+    }
+    const shiftedCol = col >= insertIndex ? col + 1 : col;
+    next[`${row}:${shiftedCol}`] = value;
+  });
+
+  return next;
+};
+
+const shiftTableCellStyleMapByRow = (
+  source: Record<string, string | boolean> | undefined,
+  insertIndex: number,
+): Record<string, string | boolean> => {
+  if (!source) {
+    return {};
+  }
+
+  const next: Record<string, string | boolean> = {};
+  Object.entries(source).forEach(([key, value]) => {
+    const [rowText, colText] = key.split(":");
+    const row = Number(rowText);
+    const col = Number(colText);
+    if (!Number.isFinite(row) || !Number.isFinite(col)) {
+      return;
+    }
+    const shiftedRow = row >= insertIndex ? row + 1 : row;
+    next[`${shiftedRow}:${col}`] = value;
+  });
+
+  return next;
+};
+
+const shiftMergedCellsForInsertedColumn = (
+  mergedCells: ReportTableElement["mergedCells"],
+  insertIndex: number,
+): ReportTableElement["mergedCells"] => {
+  return (mergedCells ?? []).map((merge) => {
+    const mergeEnd = merge.col + merge.colSpan - 1;
+    if (merge.col >= insertIndex) {
+      return { ...merge, col: merge.col + 1 };
+    }
+    if (mergeEnd >= insertIndex) {
+      return { ...merge, colSpan: merge.colSpan + 1 };
+    }
+    return merge;
+  });
+};
+
+const shiftMergedCellsForInsertedRow = (
+  mergedCells: ReportTableElement["mergedCells"],
+  insertIndex: number,
+): ReportTableElement["mergedCells"] => {
+  return (mergedCells ?? []).map((merge) => {
+    const mergeEnd = merge.row + merge.rowSpan - 1;
+    if (merge.row >= insertIndex) {
+      return { ...merge, row: merge.row + 1 };
+    }
+    if (mergeEnd >= insertIndex) {
+      return { ...merge, rowSpan: merge.rowSpan + 1 };
+    }
+    return merge;
+  });
 };
 
 const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
@@ -1221,6 +1299,93 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
     });
   };
 
+  const insertTableColumn = (element: ReportElement, insertIndex: number) => {
+    if (element.type !== "table") {
+      return;
+    }
+
+    const layout = normalizeTableLayout(
+      element.rows,
+      element.columns,
+      element.width,
+      element.height,
+      element.columnWidths,
+      element.rowHeights,
+    );
+    const safeInsertIndex = clamp(insertIndex, 0, layout.columns);
+    const baseWidth = layout.columnWidths[Math.max(0, safeInsertIndex - 1)] ?? 80;
+    const nextColumnWidths = [...layout.columnWidths];
+    nextColumnWidths.splice(safeInsertIndex, 0, Math.max(24, Math.round(baseWidth)));
+
+    const nextRows = layout.rows;
+    const nextColumns = layout.columns + 1;
+    const nextCellData = normalizeTableCellData(element.cellData, layout.rows, layout.columns)
+      .map((row) => {
+        const nextRow = [...row];
+        nextRow.splice(safeInsertIndex, 0, "");
+        return nextRow;
+      });
+
+    updateElement(element.id, {
+      columns: nextColumns,
+      width: nextColumnWidths.reduce((sum, width) => sum + width, 0),
+      columnWidths: nextColumnWidths,
+      rowHeights: layout.rowHeights,
+      cellData: normalizeTableCellData(nextCellData, nextRows, nextColumns),
+      cellFills: shiftTableCellStyleMapByColumn(element.cellFills, safeInsertIndex) as Record<string, string>,
+      cellBolds: shiftTableCellStyleMapByColumn(element.cellBolds, safeInsertIndex) as Record<string, boolean>,
+      cellItalics: shiftTableCellStyleMapByColumn(element.cellItalics, safeInsertIndex) as Record<string, boolean>,
+      cellUnderlines: shiftTableCellStyleMapByColumn(element.cellUnderlines, safeInsertIndex) as Record<string, boolean>,
+      cellTextAligns: shiftTableCellStyleMapByColumn(element.cellTextAligns, safeInsertIndex) as Record<string, "left" | "center" | "right">,
+      cellVerticalAligns: shiftTableCellStyleMapByColumn(element.cellVerticalAligns, safeInsertIndex) as Record<string, "top" | "middle" | "bottom">,
+      mergedCells: shiftMergedCellsForInsertedColumn(element.mergedCells, safeInsertIndex),
+    });
+  };
+
+  const insertTableRow = (element: ReportElement, insertIndex: number) => {
+    if (element.type !== "table") {
+      return;
+    }
+
+    const layout = normalizeTableLayout(
+      element.rows,
+      element.columns,
+      element.width,
+      element.height,
+      element.columnWidths,
+      element.rowHeights,
+    );
+    const safeInsertIndex = clamp(insertIndex, 0, layout.rows);
+    const baseHeight = layout.rowHeights[Math.max(0, safeInsertIndex - 1)] ?? 36;
+    const nextRowHeights = [...layout.rowHeights];
+    nextRowHeights.splice(safeInsertIndex, 0, Math.max(24, Math.round(baseHeight)));
+
+    const nextRows = layout.rows + 1;
+    const nextColumns = layout.columns;
+    const nextCellData = normalizeTableCellData(element.cellData, layout.rows, layout.columns)
+      .map((row) => [...row]);
+    nextCellData.splice(
+      safeInsertIndex,
+      0,
+      Array.from({ length: nextColumns }, () => ""),
+    );
+
+    updateElement(element.id, {
+      rows: nextRows,
+      height: nextRowHeights.reduce((sum, height) => sum + height, 0),
+      columnWidths: layout.columnWidths,
+      rowHeights: nextRowHeights,
+      cellData: normalizeTableCellData(nextCellData, nextRows, nextColumns),
+      cellFills: shiftTableCellStyleMapByRow(element.cellFills, safeInsertIndex) as Record<string, string>,
+      cellBolds: shiftTableCellStyleMapByRow(element.cellBolds, safeInsertIndex) as Record<string, boolean>,
+      cellItalics: shiftTableCellStyleMapByRow(element.cellItalics, safeInsertIndex) as Record<string, boolean>,
+      cellUnderlines: shiftTableCellStyleMapByRow(element.cellUnderlines, safeInsertIndex) as Record<string, boolean>,
+      cellTextAligns: shiftTableCellStyleMapByRow(element.cellTextAligns, safeInsertIndex) as Record<string, "left" | "center" | "right">,
+      cellVerticalAligns: shiftTableCellStyleMapByRow(element.cellVerticalAligns, safeInsertIndex) as Record<string, "top" | "middle" | "bottom">,
+      mergedCells: shiftMergedCellsForInsertedRow(element.mergedCells, safeInsertIndex),
+    });
+  };
+
   return (
     <div
       style={{
@@ -1392,6 +1557,8 @@ const ReportBuilderCanvas = ({ tablePreview }: ReportBuilderCanvasProps) => {
                       y: number,
                       isDragging?: boolean,
                     ) => resizeTableRow(el, row, y, isDragging)}
+                    onInsertTableColumn={insertTableColumn}
+                    onInsertTableRow={insertTableRow}
                     onTableCellDblClick={handleTableCellDblClick}
                     onTableCellSelect={handleTableCellSelect}
                     onTableCellHover={handleTableCellHover}

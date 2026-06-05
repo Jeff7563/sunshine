@@ -18,7 +18,7 @@ import { ActionSpeedDial, ActionType } from '@/components';
 import ScrollToTop from '@/components/layout/ScrollToTop';
 
 import { useSalesFinanceForm, emptyAccessory, emptyForm } from '../hooks/useSalesFinanceForm';
-import { SalesFinanceForm } from '../components/SalesFinance/SalesFinanceForm';
+import FinanceSalesForm from '../../finance-sales/pages/FinanceSalesForm';
 import { FinanceLookupModals } from '../components/SalesFinance/FinanceLookupModals';
 import { SearchBar } from '../../../stock/components';
 import LookupModal from '@/components/forms/LookupModal';
@@ -219,13 +219,7 @@ export const SalesFinancePage = () => {
 					<ActionSpeedDial actions={actionConfig} />
 				</div>
 			) : (
-				<SalesFinanceForm
-					formData={formData} setField={setField} setModalOpen={setModalOpen}
-					activeTab={activeTab} setActiveTab={setActiveTab}
-					newAcc={newAcc} setNewAcc={setNewAcc} addAccessory={addAccessory} removeAccessory={removeAccessory}
-					handleSubmit={handleSubmit} setViewMode={setViewMode}
-					onNew={handleNew} onInquiry={handleInquiry}
-				/>
+				<FinanceSalesForm setViewMode={setViewMode} />
 			)}
 
 			<FinanceLookupModals
