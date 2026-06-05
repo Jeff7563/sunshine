@@ -30,6 +30,7 @@ export const AttachmentsTab = ({ formState, readOnly }: any) => {
               value={getVal('id_card_original_all')}
               readOnly={readOnly}
               onChange={(v) => handleUpload('id_card_original_all', v)}
+              showGuidelineModal={true}
             />
             <SmartImageUploader
               label="สำเนาบัตร(ซื้อ+ค้ำ)"

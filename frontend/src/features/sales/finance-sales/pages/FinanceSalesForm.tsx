@@ -11,9 +11,9 @@ import { ProductDetailsTab } from '../components/tabs/ProductDetailsTab';
 import { AccessoriesTab } from '../components/tabs/AccessoriesTab';
 import { AttachmentsTab } from '../components/tabs/AttachmentsTab';
 import { TopSection } from '../components/TopSection';
-import { LookupModal } from '@/components/forms';
+import { LookupModal, Button } from '@/components/forms';
 
-export default function FinanceSalesPage() {
+export default function FinanceSalesForm({ setViewMode }: { setViewMode?: (mode: string) => void }) {
   const [activeTab, setActiveTab] = useState('financial');
   const [modalOpen, setModalOpen] = useState<{ field: string; open: boolean }>({ field: '', open: false });
 
@@ -96,19 +96,20 @@ export default function FinanceSalesPage() {
         <StickyFormHeader
           title="บันทึกขายส่งไฟแนนซ์"
           icon={TbClipboardCheck}
-          onBack={() => window.history.back()}
+          onBack={() => setViewMode ? setViewMode('dashboard') : window.history.back()}
           topOffset="top-0"
           extraActions={
-            <div className="flex gap-2">
-              <button className="h-10 px-6 rounded-xl bg-gray-100 text-gray-700 font-bold text-sm hover:bg-gray-200 transition-colors">
+            <div className="flex gap-2 items-center">
+              <Button variant="outline" className="bg-gray-100 hover:bg-gray-200 border-transparent text-gray-700">
                 ยกเลิก
-              </button>
-              <button 
+              </Button>
+              <Button 
+                variant="primary" 
+                className="shadow-orange-500/20"
                 onClick={() => alert('บันทึกข้อมูลเรียบร้อย!')}
-                className="flex items-center gap-2 h-10 px-6 rounded-xl bg-orange-500 text-white font-bold text-sm hover:bg-orange-600 transition-colors shadow-sm shadow-orange-500/20"
               >
                 บันทึกข้อมูล
-              </button>
+              </Button>
             </div>
           }
         />

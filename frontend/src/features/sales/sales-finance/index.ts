@@ -1,2 +1,2 @@
-export { default as SalesFinancePage } from '../finance-sales/pages/FinanceSalesPage';
+export { SalesFinancePage } from './pages/SalesFinancePage';
 export * from './type';

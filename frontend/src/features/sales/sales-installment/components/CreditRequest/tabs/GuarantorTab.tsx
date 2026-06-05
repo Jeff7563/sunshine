@@ -17,7 +17,25 @@ export const GuarantorTab = ({ formState, setModalOpen, mocks, readOnly }: any) 
             <TbIdBadge className="text-orange-500" size={18} />
             ข้อมูลผู้ค้ำประกัน (ตามบัตรประชาชน)
           </h3>
-          <Button variant="primary" size="sm" icon={TbIdBadge} onClick={() => alert('Mock: เสียบบัตรประชาชนผู้ค้ำประกัน')}>
+          <Button variant="primary" size="sm" icon={TbIdBadge} onClick={async () => {
+            const { Alert } = await import('@/utils/sweetalert');
+            const thaiIdCardApi = (await import('@/features/sales/customer/services/thaiIdCardApi')).default;
+            
+            Alert.loading("กำลังอ่านบัตรประชาชนผู้ค้ำ", "กรุณาเสียบบัตรค้างไว้จนกว่าระบบจะอ่านเสร็จ");
+            try {
+              const card = await thaiIdCardApi.readCard();
+              setField("guarantorIdCard", card.idCard || '');
+              setField("guarantorPrefix", card.prefix || '');
+              setField("guarantorFirstName", card.firstName || '');
+              setField("guarantorLastName", card.lastName || '');
+              setField("guarantorAddress", card.address || '');
+              Alert.close();
+              await Alert.success("อ่านบัตรผู้ค้ำสำเร็จ", "ระบบดึงข้อมูลจากบัตรมาใส่ในฟอร์มแล้ว");
+            } catch (err: any) {
+              Alert.close();
+              await Alert.error("อ่านบัตรผู้ค้ำไม่สำเร็จ", err?.message || "เกิดข้อผิดพลาด");
+            }
+          }}>
             อ่านบัตรประชาชนผู้ค้ำ
           </Button>
         </div>

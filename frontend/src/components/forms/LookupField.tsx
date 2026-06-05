@@ -10,19 +10,23 @@ interface LookupFieldProps {
   placeholder?: string;
   required?: boolean;
   disabled?: boolean;
+  readOnly?: boolean;
+  onChange?: (e: React.ChangeEvent<HTMLInputElement>) => void;
   onClick: () => void;
   hideLabel?: boolean;
   customClass?: string;
   id?: string;
 }
 
-/** Read-only input with search button — opens LookupModal */
+/** Input with search button — opens LookupModal */
 const LookupField = ({
   label,
   value,
   placeholder,
   required,
   disabled = false,
+  readOnly = true,
+  onChange,
   onClick,
   hideLabel = false,
   customClass,
@@ -39,19 +43,20 @@ const LookupField = ({
       ? 'border-gray-100 bg-gray-50'
       : 'border-gray-200 focus-within:border-orange-500 bg-white'
       }`}>
-      {/* Text input — read only */}
+      {/* Text input */}
       <input
         id={id}
         type="text"
-        readOnly
+        readOnly={readOnly}
         value={value ?? ''}
         placeholder={placeholder ?? 'คลิกเพื่อเลือก...'}
-        onClick={disabled ? undefined : onClick}
+        onClick={readOnly && !disabled ? onClick : undefined}
+        onChange={onChange}
         className={customClass ?? `
           w-full px-4 py-2.5 text-sm font-semibold outline-none truncate transition-all
           ${disabled
             ? 'bg-transparent cursor-not-allowed text-gray-400'
-            : 'bg-transparent cursor-pointer text-gray-800'
+            : 'bg-transparent text-gray-800'
           }
         `}
       />

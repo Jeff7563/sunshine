@@ -45,7 +45,25 @@ export const TopSection = ({ formState, setModalOpen, mocks, readOnly }: any) =>
               variant="primary"
               size="sm"
               icon={TbIdBadge}
-              onClick={() => alert("Mock: เสียบบัตรประชาชน")}
+              onClick={async () => {
+                const { Alert } = await import('@/utils/sweetalert');
+                const thaiIdCardApi = (await import('@/features/sales/customer/services/thaiIdCardApi')).default;
+                
+                Alert.loading("กำลังอ่านบัตรประชาชน", "กรุณาเสียบบัตรค้างไว้จนกว่าระบบจะอ่านเสร็จ");
+                try {
+                  const card = await thaiIdCardApi.readCard();
+                  setField("idCard", card.idCard || '');
+                  setField("prefix", card.prefix || '');
+                  setField("firstName", card.firstName || '');
+                  setField("lastName", card.lastName || '');
+                  setField("address", card.address || '');
+                  Alert.close();
+                  await Alert.success("อ่านบัตรประชาชนสำเร็จ", "ระบบดึงข้อมูลจากบัตรมาใส่ในฟอร์มแล้ว");
+                } catch (err: any) {
+                  Alert.close();
+                  await Alert.error("อ่านบัตรประชาชนไม่สำเร็จ", err?.message || "เกิดข้อผิดพลาด");
+                }
+              }}
             >
               อ่านบัตรประชาชน
             </Button>

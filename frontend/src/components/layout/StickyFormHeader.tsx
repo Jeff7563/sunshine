@@ -15,6 +15,7 @@ import { TbArrowLeft, TbDeviceFloppy, TbPlus, TbSearch, TbUserCircle, TbCalendar
 import PageHeader from './PageHeader';
 import { BodyText } from '../data-display/Typography';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+import Button from '../forms/Button';
 
 interface StickyFormHeaderProps {
   title: string;
@@ -139,13 +140,13 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
       <div className="flex items-center gap-2 shrink-0">
         {/* Inquiry button — Moved to Left */}
         {onInquiry && (
-          <button
+          <Button
+            variant="outline"
             onClick={onInquiry}
-            className="px-4 py-2 border border-gray-200 bg-white hover:bg-gray-50 text-gray-600 text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors"
+            icon={TbSearch}
           >
-            <TbSearch size={14} />
             สอบถาม
-          </button>
+          </Button>
         )}
 
         {/* Left actions (custom, e.g. InquiryButton) */}
@@ -153,12 +154,12 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
 
         {/* Void / Close button */}
         {onVoid && !isNew && (
-          <button
+          <Button
+            variant="danger"
             onClick={onVoid}
-            className="px-4 py-2 border border-gray-200 bg-white hover:bg-red-50 hover:border-red-200 hover:text-red-600 text-gray-500 text-xs font-semibold rounded-lg transition-colors"
           >
             {voidLabel}
-          </button>
+          </Button>
         )}
 
         {/* Extra actions */}
@@ -169,24 +170,24 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
 
         {/* New button — same style as Save button */}
         {onNew && (
-          <button
+          <Button
+            variant="dark"
             onClick={onNew}
-            className="px-5 py-2 bg-gray-950 hover:bg-orange-500 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
+            icon={TbPlus}
           >
-            <TbPlus size={14} />
             เริ่มรายการใหม่
-          </button>
+          </Button>
         )}
 
         {/* Save button — solid black, hover orange */}
         {onSave && (
-          <button
+          <Button
+            variant="dark"
             onClick={onSave}
-            className="px-5 py-2 bg-gray-950 hover:bg-orange-500 text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
+            icon={TbDeviceFloppy}
           >
-            <TbDeviceFloppy size={15} />
             {saveLabel}
-          </button>
+          </Button>
         )}
       </div>
     </div>

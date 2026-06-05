@@ -111,24 +111,15 @@ export const SmartImageUploader = ({
 
     const processImage = (dataUrl: string) => {
         if (!cvReady || !cv) {
-            toast.warning("OpenCV ยังไม่พร้อม ใช้งาน Manual Crop");
             setState('manual');
             return;
         }
 
         const img = new Image();
         img.onload = () => {
-            setTimeout(() => {
-                const corners = detectCard(img);
-                if (corners) {
-                    const cropped = perspectiveWarp(img, corners);
-                    if (cropped) {
-                        handleProcessSuccess(cropped);
-                        return;
-                    }
-                }
-                handleProcessFallback();
-            }, 50);
+            // ไปหน้า Edit (Manual Crop) ทันทีเพื่อให้ User ได้เช็คก่อนเสมอ
+            // โดยหน้า ManualCropModal จะรับหน้าที่จับมุม 4 มุมให้อัตโนมัติเอง
+            setState('manual');
         };
         img.onerror = () => {
             Swal.fire({
