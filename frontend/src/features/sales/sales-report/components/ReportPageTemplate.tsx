@@ -34,6 +34,7 @@ export interface ReportPageTemplateProps {
   // Optional components
   customFilters?: ReactNode;
   hideDefaultFilters?: boolean;
+  resultContent?: ReactNode;
 }
 
 export const ReportPageTemplate = ({
@@ -48,7 +49,8 @@ export const ReportPageTemplate = ({
   onProcess,
   onExport,
   customFilters,
-  hideDefaultFilters = false
+  hideDefaultFilters = false,
+  resultContent,
 }: ReportPageTemplateProps) => {
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
@@ -209,27 +211,29 @@ export const ReportPageTemplate = ({
         </>
       }
       resultContent={
-        <>
-          {processedData.length > 0 && (
-            <div ref={resultRef} className="print-section">
-              <DashboardMainTable
-                title={tableTitle}
-                subtitle={`รวมทั้งสิ้น: ${processedData.length} รายการ`}
-                icon={icon || TbBookmarkPlus}
-                data={paginatedItems}
-                columns={columns}
-                pagination={{
-                  currentPage,
-                  totalItems,
-                  pageSize,
-                  onPageChange: setCurrentPage,
-                  onPageSizeChange: (size) => { setPageSize(size); setCurrentPage(1); },
-                }}
-                footer={tableFooter}
-              />
-            </div>
-          )}
-        </>
+        resultContent ?? (
+          <>
+            {processedData.length > 0 && (
+              <div ref={resultRef} className="print-section">
+                <DashboardMainTable
+                  title={tableTitle}
+                  subtitle={`รวมทั้งสิ้น: ${processedData.length} รายการ`}
+                  icon={icon || TbBookmarkPlus}
+                  data={paginatedItems}
+                  columns={columns}
+                  pagination={{
+                    currentPage,
+                    totalItems,
+                    pageSize,
+                    onPageChange: setCurrentPage,
+                    onPageSizeChange: (size) => { setPageSize(size); setCurrentPage(1); },
+                  }}
+                  footer={tableFooter}
+                />
+              </div>
+            )}
+          </>
+        )
       }
       rightPanel={
         <>

@@ -81,13 +81,13 @@ export const SalesReportLayout = ({
       <div className="flex-1 overflow-hidden">
         <div className="grid h-full grid-cols-[minmax(0,1fr)_320px] overflow-hidden">
           <div ref={scrollRef} className="overflow-y-auto px-8 py-6">
-            <div className="grid grid-cols-2 gap-x-6 gap-y-6 border-b border-gray-200 pb-6">
-              {filterForm}
+            <div className="border-b border-gray-200 pb-6 print:hidden">
+              <div className="col-span-2">{filterForm}</div>
             </div>
             <div className="pt-6">{resultContent}</div>
           </div>
 
-          <div className="overflow-y-auto border-l border-gray-200 bg-white px-6 py-6">
+          <div className="overflow-y-auto border-l border-gray-200 bg-white px-6 py-6 print:hidden">
             {rightPanel}
           </div>
         </div>
