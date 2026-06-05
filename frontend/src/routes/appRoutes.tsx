@@ -183,6 +183,7 @@ import WholesaleCostAdjustmentPage from '@/features/sales/sales-tools/wholesale/
 import AllHistoryPage from '@/features/sales/sales-all-history';
 import EfratePage from '@/features/sales/sales-enhance/pages/EfratePage';
 import DamagedPartPage from '@/features/parameters/setup-system/setup-damaged-part/pages/damagedPartPage';
+import ReturnTypePage from '@/features/parameters/setup-gift/return-type/pages/ReturnTypePage';
 
 const AppRoutes = () => {
   return (
@@ -287,6 +288,7 @@ const AppRoutes = () => {
           <Route path="setup-product/standard-price-change" element={<StandardPriceChange />} />
           <Route path="setup-gift" element={<Navigate to="/parameters/setup-gift/gift-stock" replace />} />
           <Route path="setup-gift/gift-stock" element={<GiftStockPage />} />
+          <Route path="setup-gift/return-type" element={<ReturnTypePage />} />
           <Route path="setup-product/transmission" element={<TransmissionPage />} />
           <Route path="setup-sell/setup-commission" element={<CommissionPage />} />
           <Route path="setup-sell/setup-down-payment" element={<DownPaymentPage />} />
