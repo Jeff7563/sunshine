@@ -185,6 +185,7 @@ import EfratePage from '@/features/sales/sales-enhance/pages/EfratePage';
 import DamagedPartPage from '@/features/parameters/setup-system/setup-damaged-part/pages/damagedPartPage';
 import ReturnTypePage from '@/features/parameters/setup-gift/return-type/pages/ReturnTypePage';
 import ProductGroupPage from '@/features/parameters/setup-product/product-group';
+import TransferStatusPage from '@/features/parameters/setup-all-status/transfe-status/pages/TransferStatusPage';
 
 const AppRoutes = () => {
   return (
@@ -301,6 +302,7 @@ const AppRoutes = () => {
           <Route path="setup-gift/branch-product-master" element={<BranchProductPage />} />
           <Route path="setup-system/setup-damaged-part" element={<DamagedPartPage />} />
           <Route path="setup-product/product-group" element={<ProductGroupPage />} />
+          <Route path="setup-all-status/transfer-status" element={<TransferStatusPage />} />
         </Route>
 
         <Route path="menu-management" element={<MenuManagement />} />

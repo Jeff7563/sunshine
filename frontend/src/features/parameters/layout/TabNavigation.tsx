@@ -226,6 +226,14 @@ const parametersMenuItems: NavMenuItem[] = [
       { path: "/parameters/setup-gift/return-type", label: "ประเภทการคืนของแถม" },
     ],
   },
+  {
+    id: "all-status-setup",
+    label: "Setup สถานะต่าง ๆ",
+    icon: TbPackage,
+    children: [
+      {path: "/parameters/setup-all-status/transfer-status", label: "สถานะการโอนย้าย" },
+    ],
+  }
 ];
 
 const TabNavigation = () => {
