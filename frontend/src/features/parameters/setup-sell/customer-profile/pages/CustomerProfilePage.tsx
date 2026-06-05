@@ -75,6 +75,7 @@ export default function CustomerProfilePage({
     customerGroupOptions,
     customerGradeOptions,
     customerNationalityLookupData,
+    customerCardTypeOptions,
 
     // company tab
     companyForm,
@@ -186,7 +187,7 @@ export default function CustomerProfilePage({
                 readingCard={personReadingCard}
                 checkingReaderStatus={personCheckingReaderStatus}
                 readerStatus={personReaderStatus}
-                showReaderActions={personForm.cardType === "บัตรประชาชน"}
+                showReaderActions={personForm.cardType === "THAICARD"}
                 disabled={isPersonBusy}
               />
 
@@ -198,6 +199,7 @@ export default function CustomerProfilePage({
                   customerGroupOptions={customerGroupOptions}
                   customerGradeOptions={customerGradeOptions}
                   customerNationalityLookupData={customerNationalityLookupData}
+                  customerCardTypeOptions={customerCardTypeOptions}
                   errors={personValidationErrors}
                   onFieldChange={setPersonField}
                   onBirthdayChange={handlePersonBirthdayChange}

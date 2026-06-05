@@ -4,7 +4,7 @@ import FormInput from "../../../shared/components/FormInput";
 import SegmentedControl from "../../../../../components/forms/SegmentedControl";
 import CustomerProfileLookupField from "./CustomerProfileLookupField";
 import SectionHeader from "./SectionHeader";
-import { PERSON_CARD_TYPE_OPTIONS, COUNTRY_OPTIONS, NEIGHBOR_COUNTRIES } from "../constants";
+import { COUNTRY_OPTIONS, NEIGHBOR_COUNTRIES } from "../constants";
 
 interface PersonCustomerFormProps {
   form: CustomerProfileForm;
@@ -13,6 +13,7 @@ interface PersonCustomerFormProps {
   customerGroupOptions: Array<{ value: string; label: string }>;
   customerGradeOptions: Array<{ value: string; label: string }>;
   customerNationalityLookupData: Record<string, unknown>[];
+  customerCardTypeOptions?: Array<{ value: string; label: string }>;
   errors?: Partial<Record<keyof CustomerProfileForm, string>>;
   onFieldChange: <K extends keyof CustomerProfileForm>(
     field: K,
@@ -33,6 +34,7 @@ const PersonCustomerForm = ({
   customerGroupOptions,
   customerGradeOptions,
   customerNationalityLookupData,
+  customerCardTypeOptions,
   errors,
   onFieldChange,
   onBirthdayChange,
@@ -42,10 +44,10 @@ const PersonCustomerForm = ({
   canProceed = true,
   disabled,
 }: PersonCustomerFormProps) => {
-  const currentCardType = form.cardType || "บัตรประชาชน";
-  const isThaiIdCard = currentCardType === "บัตรประชาชน";
-  const isPassport = currentCardType === "Passport";
-  const isAlienCard = currentCardType === "บัตรต่างด้าว";
+  const currentCardType = form.cardType || customerCardTypeOptions?.[0]?.value || "THAICARD";
+  const isThaiIdCard = currentCardType === "THAICARD";
+  const isPassport = currentCardType === "PassportCARD";
+  const isAlienCard = currentCardType === "AlienCARD";
 
   const countryOptionsForLookup = COUNTRY_OPTIONS.filter(
     (option) => !(isPassport && option.value === "Thailand"),
@@ -122,7 +124,7 @@ const PersonCustomerForm = ({
           <SegmentedControl
             value={currentCardType}
             onChange={(value) => onFieldChange("cardType", String(value))}
-            options={PERSON_CARD_TYPE_OPTIONS}
+            options={customerCardTypeOptions || []}
             disabled={disabled}
             className="bg-white"
           />

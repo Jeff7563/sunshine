@@ -185,7 +185,7 @@ export type VendorCompanyFormData = z.infer<typeof vendorCompanySchema>;
 export const customerProfilePersonSchema = z.object({
   customerCode: z.string().min(1, "กรุณาเลือกรหัสลูกค้า"),
   namePrefix: z.string().min(1, "กรุณาเลือกคำนำหน้า"),
-  cardType: z.enum(["บัตรประชาชน", "Passport", "บัตรต่างด้าว"]),
+  cardType: z.enum(["THAICARD", "PassportCARD", "AlienCARD"]),
   cardNumber: z.string().trim(),
   country: z.string().trim(),
   nationality: z.string().trim(),
@@ -201,7 +201,7 @@ export const customerProfilePersonSchema = z.object({
 }).superRefine((data, ctx) => {
   const idValue = data.cardNumber.trim();
 
-  if (data.cardType === "บัตรประชาชน") {
+  if (data.cardType === "THAICARD") {
     if (data.country && data.country !== "Thailand" && data.country !== "ไทย") {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
@@ -251,7 +251,7 @@ export const customerProfilePersonSchema = z.object({
     }
   }
 
-  if (data.cardType === "Passport") {
+  if (data.cardType === "PassportCARD") {
     if (!data.country || data.country === "Thailand" || data.country === "ไทย") {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,
@@ -286,7 +286,7 @@ export const customerProfilePersonSchema = z.object({
     }
   }
 
-  if (data.cardType === "บัตรต่างด้าว") {
+  if (data.cardType === "AlienCARD") {
     if (!data.country || data.country === "Thailand" || data.country === "ไทย") {
       ctx.addIssue({
         code: z.ZodIssueCode.custom,

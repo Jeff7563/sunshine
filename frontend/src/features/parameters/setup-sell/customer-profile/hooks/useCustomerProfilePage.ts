@@ -15,6 +15,7 @@ import {
   ctmGroupAPI,
   ctmNationalityAPI,
   ctmPrefixAPI,
+  useCtmCardCitizenType,
   useCtmCustomers,
 } from "@/regionAPI/ctm";
 import type {
@@ -226,7 +227,7 @@ const mapProfileItemToForm = (
     ...customerProfileApi.getInitialForm(),
     ...formValues,
     cardNumber: String(formValues.cardNumber ?? ""),
-    cardType: String(formValues.cardType ?? "บัตรประชาชน"),
+    cardType: String(formValues.cardType ?? "THAICARD"),
     country: String(formValues.country ?? "Thailand"),
     nationality: String(formValues.nationality ?? "ไทย"),
   };
@@ -238,7 +239,7 @@ const mapRecordToProfileItem = (record: CustomerRecordInput): CustomerProfileIte
     ...initial,
     ...(record as unknown as Partial<CustomerProfileItem>),
     cardNumber: String((record as Record<string, unknown>).cardNumber ?? ""),
-    cardType: String((record as Record<string, unknown>).cardType ?? "บัตรประชาชน"),
+    cardType: String((record as Record<string, unknown>).cardType ?? "THAICARD"),
     country: String((record as Record<string, unknown>).country ?? "Thailand"),
     nationality: String((record as Record<string, unknown>).nationality ?? "ไทย"),
     id: Number(record.id ?? 0),
@@ -367,6 +368,8 @@ export const useCustomerProfilePage = () => {
     createCustomer,
     updateCustomer,
   } = useCtmCustomers();
+
+  const { data: cardCitizenTypes } = useCtmCardCitizenType();
 
   const getAllProfiles = useCallback(async (): Promise<CustomerProfileItem[]> => {
     const rows = await refetchCustomers();
@@ -550,13 +553,13 @@ export const useCustomerProfilePage = () => {
     K extends keyof CustomerProfileForm,
   >(field: K, value: CustomerProfileForm[K]) {
     if (field === 'cardType') {
-      const nextType = String(value ?? 'บัตรประชาชน');
+      const nextType = String(value ?? 'THAICARD');
       setPersonForm((prev) => ({
         ...prev,
         cardType: nextType,
         cardNumber: '',
-        country: nextType === 'บัตรประชาชน' ? 'Thailand' : '',
-        nationality: nextType === 'บัตรประชาชน' ? 'ไทย' : '',
+        country: nextType === 'THAICARD' ? 'Thailand' : '',
+        nationality: nextType === 'THAICARD' ? 'ไทย' : '',
         customerCode: '',
         issuedBy: '',
         cardIssuedDate: '',
@@ -647,7 +650,7 @@ export const useCustomerProfilePage = () => {
 
       setPersonForm((prev) => ({
         ...prev,
-        cardType: "บัตรประชาชน",
+        cardType: "THAICARD",
         customerCode: card.idCard || prev.customerCode,
         cardNumber: String(card.idCard ?? ""),
         namePrefix: card.prefix || prev.namePrefix,
@@ -1188,6 +1191,17 @@ export const useCustomerProfilePage = () => {
     customerGroupOptions,
     customerGradeOptions,
     customerNationalityLookupData,
+    customerCardTypeOptions: cardCitizenTypes
+      .map((item) => ({
+        value: item.code,
+        label: item.name,
+      }))
+      .sort((a, b) => {
+        const order = { THAICARD: 1, PassportCARD: 2, AlienCARD: 3 };
+        const orderA = order[a.value as keyof typeof order] ?? 999;
+        const orderB = order[b.value as keyof typeof order] ?? 999;
+        return orderA - orderB;
+      }),
 
     companyForm,
     companyLoading,

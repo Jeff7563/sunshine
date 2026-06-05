@@ -22,7 +22,7 @@ const INITIAL_FORM: CustomerProfileForm = {
   nickname: '',
   birthday: '',
   age: '',
-  cardType: 'บัตรประชาชน',
+  cardType: 'THAICARD',
   cardNumber: '',
   issuedBy: '',
   cardIssuedDate: '',
