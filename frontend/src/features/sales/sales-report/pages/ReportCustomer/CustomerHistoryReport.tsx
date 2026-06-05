@@ -4,6 +4,7 @@ import { TbBookmarkPlus } from 'react-icons/tb';
 import { ReportPageTemplate } from '../../components/ReportPageTemplate';
 import { SidebarToggle } from '../../../components/ReportUI';
 import LookupField from '@/components/forms/LookupField';
+import { LineTabs } from '@/components/navigation/LineTabs';
 
 type PrinterType = 'dot_matrix' | 'laser';
 type CustomerType = 'new' | 'old';
@@ -76,22 +77,18 @@ const CustomerHistoryReport = () => {
       }}
       hideDefaultFilters={true}
       customFilters={
-        <div className="contents">
-          <div className="flex space-x-2 mb-4">
-            <button
-              className={`px-4 py-2 rounded-t-md text-sm font-medium ${activeTab === 'new' ? 'bg-white text-orange-600 border-b-2 border-orange-600' : 'bg-gray-200 text-gray-700 hover:bg-orange-100 hover:text-orange-600'}`}
-              onClick={() => setActiveTab('new')}
-            >
-              รายละเอียดลูกค้าใหม่
-            </button>
-            <button
-              className={`px-4 py-2 rounded-t-md text-sm font-medium ${activeTab === 'old' ? 'bg-white text-orange-600 border-b-2 border-orange-600' : 'bg-gray-200 text-gray-700 hover:bg-orange-100 hover:text-orange-600'}`}
-              onClick={() => setActiveTab('old')}
-            >
-              รายละเอียดลูกค้าเก่า
-            </button>
-          </div>
-          <div className="grid grid-cols-2 gap-4">
+        <div className="col-span-2 flex flex-col">
+          <LineTabs
+            tabs={[
+              { id: 'new', label: 'รายละเอียดลูกค้าใหม่' },
+              { id: 'old', label: 'รายละเอียดลูกค้าเก่า' }
+            ]}
+            activeTab={activeTab}
+            onChange={(id) => setActiveTab(id as CustomerType)}
+            className="-mx-8 -mt-6 mb-6 !static border-b border-gray-200"
+          />
+
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
             <LookupField
               label="รหัสลูกค้า"
               value={customerId}
@@ -110,102 +107,115 @@ const CustomerHistoryReport = () => {
             />
           </div>
 
-          <div className="flex items-center space-x-2 mt-4">
-            <input
-              type="checkbox"
-              checked={specifyExpiryDate}
-              onChange={(e) => setSpecifyExpiryDate(e.target.checked)}
-              className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-            />
-            <label className="text-sm font-medium text-gray-700">ระบุวันหมดอายุ</label>
-            <label className="text-sm font-medium text-gray-700">วันที่ถ่ายเริ่ม</label>
-            <input
-              type="date"
-              value={expiryStartDate}
-              onChange={(e) => setExpiryStartDate(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              disabled={!specifyExpiryDate}
-              required={specifyExpiryDate}
-            />
-            <label className="text-sm font-medium text-gray-700">วันหมด</label>
-            <input
-              type="date"
-              value={expiryEndDate}
-              onChange={(e) => setExpiryEndDate(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              disabled={!specifyExpiryDate}
-              required={specifyExpiryDate}
-            />
-          </div>
+          <div className="grid grid-cols-1 xl:grid-cols-2 gap-6 mb-6">
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="flex items-center space-x-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={specifyExpiryDate}
+                  onChange={(e) => setSpecifyExpiryDate(e.target.checked)}
+                  className="w-4 h-4 text-orange-600 border-gray-300 rounded focus:ring-orange-500"
+                />
+                <span className="text-sm font-semibold text-gray-700">ระบุวันหมดอายุ</span>
+              </label>
+              <div className="flex items-center gap-3 ml-2 flex-1 min-w-[300px]">
+                <div className="flex items-center gap-2 flex-1">
+                  <span className="text-sm text-gray-600 whitespace-nowrap">วันที่ถ่ายเริ่ม</span>
+                  <input
+                    type="date"
+                    value={expiryStartDate}
+                    onChange={(e) => setExpiryStartDate(e.target.value)}
+                    className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500 disabled:bg-gray-100 disabled:text-gray-400"
+                    disabled={!specifyExpiryDate}
+                    required={specifyExpiryDate}
+                  />
+                </div>
+                <div className="flex items-center gap-2 flex-1">
+                  <span className="text-sm text-gray-600 whitespace-nowrap">วันหมด</span>
+                  <input
+                    type="date"
+                    value={expiryEndDate}
+                    onChange={(e) => setExpiryEndDate(e.target.value)}
+                    className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500 disabled:bg-gray-100 disabled:text-gray-400"
+                    disabled={!specifyExpiryDate}
+                    required={specifyExpiryDate}
+                  />
+                </div>
+              </div>
+            </div>
 
-          <div className="flex items-center space-x-2 mt-4">
-            <input
-              type="checkbox"
-              checked={specifyBirthDate}
-              onChange={(e) => setSpecifyBirthDate(e.target.checked)}
-              className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-            />
-            <label className="text-sm font-medium text-gray-700">ระบุวันเกิด</label>
-            <input
-              type="date"
-              value={birthDate}
-              onChange={(e) => setBirthDate(e.target.value)}
-              className="px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-blue-500"
-              disabled={!specifyBirthDate}
-              required={specifyBirthDate}
-            />
-          </div>
-
-          <div className="mt-6">
-            <div className="text-sm font-bold text-gray-700 mb-3">ข้อมูลลูกค้า</div>
-            <div className="flex space-x-4">
-              <label className="flex items-center space-x-2">
+            <div className="flex flex-wrap items-center gap-3">
+              <label className="flex items-center space-x-2 cursor-pointer">
                 <input
-                  type="radio"
-                  name="customerTypeFilter"
-                  value="old"
-                  checked={customerTypeFilter === 'old'}
-                  onChange={() => setCustomerTypeFilter('old')}
-                  className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
+                  type="checkbox"
+                  checked={specifyBirthDate}
+                  onChange={(e) => setSpecifyBirthDate(e.target.checked)}
+                  className="w-4 h-4 text-orange-600 border-gray-300 rounded focus:ring-orange-500"
                 />
-                <span className="text-sm text-gray-700">ลูกค้าเก่า</span>
+                <span className="text-sm font-semibold text-gray-700">ระบุวันเกิด</span>
               </label>
-              <label className="flex items-center space-x-2">
-                <input
-                  type="radio"
-                  name="customerTypeFilter"
-                  value="new"
-                  checked={customerTypeFilter === 'new'}
-                  onChange={() => setCustomerTypeFilter('new')}
-                  className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
-                />
-                <span className="text-sm text-gray-700">ลูกค้าใหม่</span>
-              </label>
-              <label className="flex items-center space-x-2">
-                <input
-                  type="radio"
-                  name="customerTypeFilter"
-                  value="all"
-                  checked={customerTypeFilter === 'all'}
-                  onChange={() => setCustomerTypeFilter('all')}
-                  className="w-4 h-4 text-blue-600 border-gray-300 focus:ring-blue-500"
-                />
-                <span className="text-sm text-gray-700">ทั้งหมด</span>
-              </label>
+              <input
+                type="date"
+                value={birthDate}
+                onChange={(e) => setBirthDate(e.target.value)}
+                className="px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500 disabled:bg-gray-100 disabled:text-gray-400 ml-2 max-w-[200px]"
+                disabled={!specifyBirthDate}
+                required={specifyBirthDate}
+              />
             </div>
           </div>
 
-          <div className="grid grid-cols-2 gap-4 mt-4">
-            <div className="flex items-center space-x-2">
-              <input
-                type="checkbox"
-                id="showGuarantorOnly"
-                checked={showGuarantorOnly}
-                onChange={(e) => setShowGuarantorOnly(e.target.checked)}
-                className="w-4 h-4 text-blue-600 border-gray-300 rounded focus:ring-blue-500"
-              />
-              <label htmlFor="showGuarantorOnly" className="text-sm font-medium text-gray-700">
-                แสดงรายการที่เป็นผู้ค้ำอย่างเดียวไม่มีการซื้อด้วย
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+            <div>
+              <div className="text-sm font-bold text-gray-700 mb-3">ข้อมูลลูกค้า</div>
+              <div className="flex space-x-6">
+                <label className="flex items-center space-x-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="customerTypeFilter"
+                    value="old"
+                    checked={customerTypeFilter === 'old'}
+                    onChange={() => setCustomerTypeFilter('old')}
+                    className="w-4 h-4 text-orange-600 border-gray-300 focus:ring-orange-500"
+                  />
+                  <span className="text-sm text-gray-700">ลูกค้าเก่า</span>
+                </label>
+                <label className="flex items-center space-x-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="customerTypeFilter"
+                    value="new"
+                    checked={customerTypeFilter === 'new'}
+                    onChange={() => setCustomerTypeFilter('new')}
+                    className="w-4 h-4 text-orange-600 border-gray-300 focus:ring-orange-500"
+                  />
+                  <span className="text-sm text-gray-700">ลูกค้าใหม่</span>
+                </label>
+                <label className="flex items-center space-x-2 cursor-pointer">
+                  <input
+                    type="radio"
+                    name="customerTypeFilter"
+                    value="all"
+                    checked={customerTypeFilter === 'all'}
+                    onChange={() => setCustomerTypeFilter('all')}
+                    className="w-4 h-4 text-orange-600 border-gray-300 focus:ring-orange-500"
+                  />
+                  <span className="text-sm font-semibold text-gray-700">ทั้งหมด</span>
+                </label>
+              </div>
+            </div>
+
+            <div className="flex items-center">
+              <label className="flex items-center space-x-2 cursor-pointer">
+                <input
+                  type="checkbox"
+                  checked={showGuarantorOnly}
+                  onChange={(e) => setShowGuarantorOnly(e.target.checked)}
+                  className="w-4 h-4 text-orange-600 border-gray-300 rounded focus:ring-orange-500"
+                />
+                <span className="text-sm font-semibold text-gray-700">
+                  แสดงรายการที่เป็นผู้ค้ำอย่างเดียวไม่มีการซื้อด้วย
+                </span>
               </label>
             </div>
           </div>
