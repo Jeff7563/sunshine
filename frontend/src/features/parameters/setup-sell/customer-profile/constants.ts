@@ -9,10 +9,14 @@ export const COMPANY_TYPE_OPTIONS: { value: string; label: string }[] = [
   { value: 'other', label: 'อื่นๆ' },
 ];
 
+/**
+ * @deprecated Use customerCardTypeOptions from useCustomerProfilePage hook instead.
+ * This static constant is replaced by dynamic data from regionAPI ctm_card_citizen_type.
+ */
 export const PERSON_CARD_TYPE_OPTIONS: { value: string; label: string }[] = [
-  { value: 'บัตรประชาชน', label: 'บัตรประชาชน (ID Card)' },
-  { value: 'Passport', label: 'Passport' },
-  { value: 'บัตรต่างด้าว', label: 'บัตรต่างด้าว (Alien Card)' },
+  { value: 'THAICARD', label: 'บัตรประชาชนไทย' },
+  { value: 'PassportCARD', label: 'หนังสือเดินทาง' },
+  { value: 'AlienCARD', label: 'บัตรคนต่างด้าว' },
 ];
 
 export const NEIGHBOR_COUNTRIES = ['Myanmar', 'Laos', 'Cambodia', 'Vietnam'] as const;
