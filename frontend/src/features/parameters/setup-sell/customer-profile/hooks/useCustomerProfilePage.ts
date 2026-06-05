@@ -397,7 +397,7 @@ export const useCustomerProfilePage = () => {
   }, [createCustomer, updateCustomer]);
 
   const [activeTab, setActiveTab] = useState<CustomerProfileTab>("history");
-  const [entityTab, setEntityTab] = useState<CustomerEntityTab>("person");
+  const [entityTab, setEntityTab] = useState<CustomerEntityTab>("IND");
 
   // Track completed steps for stepper
   const [completedSteps, setCompletedSteps] = useState<Set<CustomerProfileTab>>(new Set());
@@ -979,9 +979,9 @@ export const useCustomerProfilePage = () => {
 
   // Validation functions for each tab
   const validateCustomerProfileTab = useCallback((): boolean => {
-    const currentForm = entityTab === "person" ? personForm : companyForm;
+    const currentForm = entityTab === "IND" ? personForm : companyForm;
     const validationErrors =
-      entityTab === "person"
+      entityTab === "IND"
         ? validateForm(
             customerProfilePersonSchema,
             getPersonValidationPayload(currentForm),
@@ -992,7 +992,7 @@ export const useCustomerProfilePage = () => {
           );
 
     if (Object.keys(validationErrors).length > 0) {
-      if (entityTab === "person") {
+      if (entityTab === "IND") {
         setPersonValidationErrors(validationErrors as CustomerFormErrorMap);
       } else {
         setCompanyValidationErrors(validationErrors as CustomerFormErrorMap);
@@ -1083,7 +1083,7 @@ export const useCustomerProfilePage = () => {
       // Merge all form data
       const mergedForm: CustomerProfileForm = {
         ...form,
-        ...(entityTab === "person" ? personForm : companyForm),
+        ...(entityTab === "IND" ? personForm : companyForm),
       };
 
       const saved = await saveProfile(profileId, mergedForm);

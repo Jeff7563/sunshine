@@ -242,13 +242,6 @@ export const customerProfilePersonSchema = z.object({
       return;
     }
 
-    if (!thaiIdHasValidCheckDigit(idValue)) {
-      ctx.addIssue({
-        code: z.ZodIssueCode.custom,
-        path: ["cardNumber"],
-        message: "เลขบัตรประชาชนไม่ถูกต้อง (หลักตรวจสอบไม่ผ่าน)",
-      });
-    }
   }
 
   if (data.cardType === "PassportCARD") {

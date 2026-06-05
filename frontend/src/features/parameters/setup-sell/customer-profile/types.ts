@@ -1,4 +1,10 @@
+import type { CtmPartyTypeRecord } from '@/regionAPI/ctm';
+
 export type CustomerType = 'person' | 'company';
+
+// Customer entity tabs use dynamic codes from centralized ctm_party_type API
+// Aligns with CtmPartyTypeRecord['code'] for full compatibility
+export type CustomerEntityTab = CtmPartyTypeRecord['code'];
 
 export interface ThaiTambon {
 	[key: string]: string;
@@ -42,8 +48,6 @@ export interface CustomerAddressOrderItem {
 export type OrganizationType = 'head-office' | 'branch';
 
 export type CustomerProfileTab = 'history' | 'address' | 'crm';
-
-export type CustomerEntityTab = 'person' | 'company';
 
 export type CompanyType = 'บริษัทจำกัด' | 'ห้างหุ้นส่วน' | 'บริษัทมหาชนจำกัด' | 'หน่วยงานราชการ';
 
