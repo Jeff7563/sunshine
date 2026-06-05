@@ -2,10 +2,44 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TbBookmarkPlus } from 'react-icons/tb';
 import { ReportPageTemplate } from '../../components/ReportPageTemplate';
+import { SidebarToggle } from '../../../components/ReportUI';
+import LookupField from '@/components/forms/LookupField';
+
+type PrinterType = 'dot_matrix' | 'laser';
+type DisplayType = 'sale_date' | 'branch' | 'sales_person' | 'contract_no';
+type VehicleStatus = 'new' | 'old' | 'all';
 
 const AuditAgenReport = () => {
   const navigate = useNavigate();
   const [processedData, setProcessedData] = useState<any[]>([]);
+
+  const [printerType, setPrinterType] = useState<PrinterType>('dot_matrix');
+  const [displayType, setDisplayType] = useState<DisplayType>('sale_date');
+  const [vehicleStatus, setVehicleStatus] = useState<VehicleStatus>('all');
+
+  // Filter states for left panel
+  const [paymentType] = useState<string>('');
+  const [subdistrict] = useState<string>('');
+  const [district] = useState<string>('');
+  const [province] = useState<string>('');
+
+  const printerOptions: { val: PrinterType; label: string }[] = [
+    { val: 'dot_matrix', label: 'Dot Matrix' },
+    { val: 'laser', label: 'Laser Print' },
+  ];
+
+  const displayOptions: { val: DisplayType; label: string }[] = [
+    { val: 'sale_date', label: 'วันที่ขาย' },
+    { val: 'branch', label: 'สาขา' },
+    { val: 'sales_person', label: 'พนักงานขาย' },
+    { val: 'contract_no', label: 'เลขที่สัญญา' },
+  ];
+
+  const vehicleStatusOptions: { val: VehicleStatus; label: string }[] = [
+    { val: 'new', label: 'ใหม่' },
+    { val: 'old', label: 'เก่า' },
+    { val: 'all', label: 'ทั้งหมด' },
+  ];
 
   const columns = [
     {
@@ -18,7 +52,7 @@ const AuditAgenReport = () => {
 
   return (
     <ReportPageTemplate
-      title="รายงาน AuditAgenReport"
+      title="รายงานการขายส่งเพื่อแผนกบัญชี"
       icon={TbBookmarkPlus}
       breadcrumbs={[
         { label: 'ระบบการขาย', onClick: () => navigate('/sales') },
@@ -29,10 +63,62 @@ const AuditAgenReport = () => {
       processedData={processedData}
       columns={columns}
       onProcess={(filters) => {
-        console.log('Filters applied:', filters);
+        console.log('Filters applied:', filters, 'Printer:', printerType, 'Display:', displayType, 'Vehicle Status:', vehicleStatus);
         // TODO: Fetch data based on filters
         setProcessedData([{ id: 1, data: 'Mock Data' }]);
       }}
+      customFilters={
+        <div className="contents">
+          <LookupField
+            label="ประเภทการชำระ"
+            value={paymentType}
+            placeholder="เลือกประเภทการชำระ..."
+            onClick={() => {
+              // TODO: Open modal for payment type lookup
+            }}
+          />
+          <LookupField
+            label="ตำบล"
+            value={subdistrict}
+            placeholder="เลือกตำบล..."
+            onClick={() => {
+              // TODO: Open modal for subdistrict lookup
+            }}
+          />
+          <LookupField
+            label="อำเภอ"
+            value={district}
+            placeholder="เลือกอำเภอ..."
+            onClick={() => {
+              // TODO: Open modal for district lookup
+            }}
+          />
+          <LookupField
+            label="จังหวัด"
+            value={province}
+            placeholder="เลือกจังหวัด..."
+            onClick={() => {
+              // TODO: Open modal for province lookup
+            }}
+          />
+        </div>
+      }
+      rightPanelContent={
+        <div className="space-y-8 mt-2">
+          <div className="space-y-3">
+            <div className="text-sm font-bold text-gray-700 ml-1">เครื่องพิมพ์</div>
+            <SidebarToggle value={printerType} options={printerOptions} onChange={setPrinterType} />
+          </div>
+          <div className="space-y-3">
+            <div className="text-sm font-bold text-gray-700 ml-1">ตัวเลือกการแสดงผล</div>
+            <SidebarToggle value={displayType} options={displayOptions} onChange={setDisplayType} />
+          </div>
+          <div className="space-y-3">
+            <div className="text-sm font-bold text-gray-700 ml-1">สถานะรถ</div>
+            <SidebarToggle value={vehicleStatus} options={vehicleStatusOptions} onChange={setVehicleStatus} />
+          </div>
+        </div>
+      }
     />
   );
 };
