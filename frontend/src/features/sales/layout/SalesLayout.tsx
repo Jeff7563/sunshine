@@ -37,7 +37,10 @@ const salesMenuItems: NavMenuItem[] = [
   label: 'บันทึกการขาย',
   icon: TbReceipt,
   children: [
+    { path: '/sales/quotation', label: 'ใบเสนอราคา' },
     { path: '/sales/booking', label: 'บันทึกการจอง' },
+    { path: '/sales/deposit-receipt', label: 'บันทึกรับเงินมัดจำจากลูกหนี้' },
+    { path: '/sales/booking-refund', label: 'คืนเงินมัดจำ' },
     { path: '/sales/order', label: 'บันทึกการขายสด' },
     { path: '/sales/finance', label: 'บันทึกการขายไฟแนนซ์' },
 

@@ -18,6 +18,8 @@ interface LookupFieldProps {
   id?: string;
 }
 
+import { BodyText } from '../data-display/Typography';
+
 /** Input with search button — opens LookupModal */
 const LookupField = ({
   label,
@@ -32,12 +34,12 @@ const LookupField = ({
   customClass,
   id,
 }: LookupFieldProps) => (
-  <div className={hideLabel ? '' : 'flex flex-col gap-2'}>
+  <div className={hideLabel ? '' : 'flex flex-col gap-1.5'}>
     {!hideLabel && !!label && (
-      <label htmlFor={id} className="text-sm font-semibold text-gray-800 px-0.5 leading-tight">
+      <BodyText as="label" htmlFor={id} className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-0.5">
         {label}
         {required && <span className="text-rose-500 ml-1">*</span>}
-      </label>
+      </BodyText>
     )}
     <div className={`flex h-[42px] rounded-xl overflow-hidden border transition-all shadow-sm ${disabled
       ? 'border-gray-100 bg-gray-50'

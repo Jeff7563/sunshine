@@ -1,9 +1,9 @@
 import React from 'react';
-import { FaWarehouse, FaWrench, FaFileInvoiceDollar, FaRightLeft } from 'react-icons/fa6';
+import { FaWarehouse, FaWrench, FaFileInvoiceDollar, FaBoxesStacked } from 'react-icons/fa6';
 
 const BrandValues: React.FC = () => {
   return (
-    <section className="bg-zinc-50 py-12 border-y border-zinc-200 mt-2 mb-8 w-full">
+    <section className="w-screen relative left-1/2 -translate-x-1/2 bg-zinc-50 py-12 border-y border-zinc-200 mt-2 mb-8">
       <div className="w-full max-w-[1600px] mx-auto px-6 sm:px-8 lg:px-12 xl:px-16">
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
 
@@ -39,7 +39,7 @@ const BrandValues: React.FC = () => {
 
           <div className="flex items-center gap-5 p-5 rounded-2xl hover:bg-white hover:shadow-md transition-all border border-transparent hover:border-zinc-200">
             <div className="text-orange-500 shrink-0 text-[40px]">
-              <FaRightLeft />
+              <FaBoxesStacked />
             </div>
             <div className="text-left">
               <h4 className="font-bold text-zinc-900 text-sm sm:text-base mb-1">โอนย้ายสินค้าระหว่างสาขา</h4>

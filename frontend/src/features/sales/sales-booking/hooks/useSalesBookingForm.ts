@@ -12,7 +12,7 @@ export function useSalesBookingForm(
   fireOnTop: (title: string, text: string, icon: 'warning'|'success') => void,
   swalFire: any,
   setViewMode: (mode: 'dashboard'|'booking_form') => void,
-  setActiveTab: (tab: 'booker'|'vehicle'|'datacar') => void
+  setActiveTab: (tab: 'booker_details'|'accessories'|'vehicle_details') => void
 ) {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<SalesBookingFormData>({ ...emptyForm });
@@ -77,7 +77,7 @@ export function useSalesBookingForm(
       resetForm();
       setFormData((prev) => ({ ...prev, booking_code: nextBookingCode }));
       setViewMode('booking_form');
-      setActiveTab('booker');
+      setActiveTab('booker_details');
     };
     if (isQuickAction) { reset(); return; }
     swalFire({
@@ -99,7 +99,7 @@ export function useSalesBookingForm(
     const { id: _id, status, ...rest } = item;
     setFormData(rest);
     
-    setActiveTab('booker');
+    setActiveTab('booker_details');
     setViewMode('booking_form');
   };
 

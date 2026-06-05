@@ -20,6 +20,7 @@ interface SegmentedControlProps<T> {
   disabled?: boolean;
   className?: string;
   wrapperClass?: string;
+  size?: 'sm' | 'md' | 'lg';
 }
 
 const SegmentedControl = <T extends string | number>({
@@ -31,7 +32,16 @@ const SegmentedControl = <T extends string | number>({
   disabled = false,
   className = '',
   wrapperClass = '',
+  size = 'md',
 }: SegmentedControlProps<T>) => {
+  const sizeConfig = {
+    sm: { outer: 'p-0.5 rounded-lg h-8', inner: 'text-[11px] rounded-md' },
+    md: { outer: 'p-1 rounded-xl h-10', inner: 'text-xs rounded-lg' },
+    lg: { outer: 'p-1 rounded-2xl h-12', inner: 'text-sm rounded-xl' },
+  };
+
+  const currentSize = sizeConfig[size] || sizeConfig.md;
+
   return (
     <div className={`flex flex-col gap-1.5 ${wrapperClass}`.trim()}>
       {label && (
@@ -45,7 +55,8 @@ const SegmentedControl = <T extends string | number>({
       )}
       <div
         className={`
-          flex items-center bg-gray-50 border border-gray-200/60 p-1 rounded-2xl w-full select-none
+          flex items-center bg-gray-50 border border-gray-200/60 w-full select-none
+          ${currentSize.outer}
           ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
           ${className}
         `.trim()}
@@ -59,7 +70,8 @@ const SegmentedControl = <T extends string | number>({
               disabled={disabled}
               onClick={() => !disabled && onChange(option.value)}
               className={`
-                flex-1 text-center py-2.5 text-xs sm:text-sm font-bold rounded-xl transition-all duration-300
+                flex-1 h-full flex items-center justify-center text-center font-bold transition-all duration-300
+                ${currentSize.inner}
                 ${isActive
                   ? 'bg-orange-500 text-white shadow-sm font-extrabold active:scale-[0.97]'
                   : 'text-gray-400 hover:text-orange-500 hover:bg-orange-50/50'

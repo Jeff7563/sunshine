@@ -74,7 +74,7 @@ export interface DashboardMainTableProps<T> {
   subtitle?: string;
   icon: IconType;
   headerActions?: React.ReactNode;
-
+  preSearchActions?: React.ReactNode;
 
   // Date filter (optional — เปิดใช้เมื่อต้องการ)
   dateFilter?: DateFilterConfig;
@@ -252,6 +252,7 @@ function DashboardMainTable<T extends { id?: number | string }>({
   subtitle,
   icon,
   headerActions,
+  preSearchActions,
   dateFilter,
   onAsk,
   searchConfig,
@@ -303,6 +304,13 @@ function DashboardMainTable<T extends { id?: number | string }>({
 
         {/* Right: Actions + Date Filter */}
         <div className="flex items-center gap-3 flex-wrap">
+          {/* Pre-Search Actions (like Radio buttons) */}
+          {preSearchActions && (
+            <div className="flex items-center gap-3">
+              {preSearchActions}
+            </div>
+          )}
+
           {/* Default Actions: Ask & Search */}
           {onAsk && (
             <Button 

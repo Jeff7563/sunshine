@@ -23,7 +23,7 @@ const SalesBookingPage = () => {
   const { currentPage, pageSize, paginatedItems, totalItems, setCurrentPage, setPageSize } = usePagination(filteredItems);
 
   const [viewMode, setViewMode] = useState<'dashboard' | 'booking_form'>('dashboard');
-  const [activeTab, setActiveTab] = useState<'booker'|'vehicle'|'datacar'>('booker');
+  const [activeTab, setActiveTab] = useState<'booker_details'|'accessories'|'vehicle_details'>('booker_details');
 
   const formMethods = useSalesBookingForm(
     items, addItem, updateItem, deleteItem, completeItem, 

@@ -1,6 +1,7 @@
 export { default as Button } from './Button';
 export * from './FormLayout';
 export { default as InputField } from './InputField';
+export { default as SelectField } from './SelectField';
 export { default as LookupInput } from './LookupInput';
 export { default as LookupField } from './LookupField';
 export { default as LookupModal } from './LookupModal';

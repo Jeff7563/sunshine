@@ -22,7 +22,8 @@ export type ActionType =
   | 'print_card'         // พิมพ์การ์ด
   | 'print_estimate'     // พิมพ์ใบประเมินราคา
   | 'installment_table' // ตารางค่างวด
-  | 'notes';             // หมายเหตุ
+  | 'notes'             // หมายเหตุ
+  | 'external_work';    // งานนอก + ของแถมอื่นๆ
 
 export interface ActionOption {
   id: ActionType;
@@ -47,4 +48,5 @@ export const DOCUMENT_ACTIONS: ActionOption[] = [
   { id: 'print_estimate', label: 'พิมพ์ใบประเมินราคา', icon: TbFileInvoice, color: 'bg-yellow-500' },
   { id: 'installment_table', label: 'ตารางค่างวด', icon: TbFileInvoice, color: 'bg-indigo-500' },
   { id: 'notes', label: 'หมายเหตุ', icon: TbFileInvoice, color: 'bg-gray-500' },
+  { id: 'external_work', label: 'งานนอก + ของแถมอื่นๆ', icon: TbPlus, color: 'bg-orange-600' },
 ];

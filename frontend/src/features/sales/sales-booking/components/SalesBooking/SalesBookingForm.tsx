@@ -1,11 +1,12 @@
 import React from 'react';
 import { StickyFormHeader } from '@/components/layout';
 import { LineTabs } from '@/components/navigation';
-import { TbUser, TbCar, TbFileText, TbReceipt } from 'react-icons/tb';
+import { TbUser, TbCar, TbGift, TbReceipt, TbPrinter, TbTool } from 'react-icons/tb';
 
-import { BookerTab } from './tabs/BookerTab';
-import { VehicleTab } from './tabs/VehicleTab';
-import { DataCarTab } from './tabs/DataCarTab';
+import { BookerDetailsTab } from './tabs/BookerDetailsTab';
+import { AccessoriesTab } from './tabs/AccessoriesTab';
+import { VehicleDetailsTab } from './tabs/VehicleDetailsTab';
+import { ActionSpeedDial } from '@/components';
 
 export const SalesBookingForm = ({
   formData, set, activeBranches, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, grandTotal,
@@ -15,9 +16,9 @@ export const SalesBookingForm = ({
 }: any) => {
   
   const tabs = [
-    { key: 'booker', icon: <TbUser className="w-4 h-4" />, label: 'ผู้จอง / ผู้ซื้อ' },
-    { key: 'vehicle', icon: <TbCar className="w-4 h-4" />, label: 'ข้อมูลรถที่จอง & ของแถม', count: formData.accessories.length },
-    { key: 'datacar', icon: <TbFileText className="w-4 h-4" />, label: 'ข้อมูลรถยนต์ (จัดไฟแนนซ์)' },
+    { key: 'booker_details', icon: <TbUser className="w-4 h-4" />, label: 'รายละเอียดผู้จอง' },
+    { key: 'accessories', icon: <TbGift className="w-4 h-4" />, label: 'อุปกรณ์ + ของแถม', count: formData.accessories?.length || 0 },
+    { key: 'vehicle_details', icon: <TbCar className="w-4 h-4" />, label: 'รายละเอียดตัวรถ' },
   ] as const;
 
   const tabProps = {
@@ -62,11 +63,20 @@ export const SalesBookingForm = ({
           }
         />
 
-        <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-4">
-          {activeTab === 'booker' && <BookerTab {...tabProps} />}
-          {activeTab === 'vehicle' && <VehicleTab {...tabProps} />}
-          {activeTab === 'datacar' && <DataCarTab {...tabProps} />}
+        <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-4 relative">
+          {activeTab === 'booker_details' && <BookerDetailsTab {...tabProps} />}
+          {activeTab === 'accessories' && <AccessoriesTab {...tabProps} />}
+          {activeTab === 'vehicle_details' && <VehicleDetailsTab {...tabProps} />}
         </div>
+        
+        {/* Floating Action Speed Dial */}
+        <ActionSpeedDial 
+          actions={['print_booking', 'tax_invoice', 'external_work']}
+          onAction={(action: string) => {
+            console.log('Action selected:', action);
+            // Handle action click
+          }}
+        />
       </div>
     </div>
   );

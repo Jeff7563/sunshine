@@ -2,7 +2,7 @@ import React from 'react';
 
 const HeroSection: React.FC = () => {
   return (
-    <section id="hero" className="relative pt-12 pb-20 md:py-24 bg-gradient-to-b from-zinc-50 via-white to-white overflow-hidden">
+    <section id="hero" className="w-screen relative left-1/2 -translate-x-1/2 pt-12 pb-20 md:py-24 bg-gradient-to-b from-zinc-50 via-white to-white overflow-hidden">
       {/* Background Grid Pattern */}
       <div className="absolute inset-0 bg-[linear-gradient(to_right,#e5e7eb_1px,transparent_1px),linear-gradient(to_bottom,#e5e7eb_1px,transparent_1px)] bg-[size:4rem_4rem] [mask-image:radial-gradient(ellipse_60%_50%_at_50%_0%,#000_70%,transparent_100%)] opacity-60"></div>
 
@@ -10,30 +10,31 @@ const HeroSection: React.FC = () => {
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
 
           {/* Hero Left: Content */}
-          <div className="lg:col-span-7 space-y-6 text-center lg:text-left">
-            <h1 className="flex flex-col items-center lg:items-start text-zinc-900">
-              <span className="text-xl sm:text-2xl lg:text-3xl font-semibold tracking-wide text-zinc-800 mb-[-2px] sm:mb-[-4px] lg:mb-[-8px] z-10 w-full lg:w-auto text-left lg:ml-1">
-                ยินดีต้อนรับเข้าสู่ระบบ
-              </span>
-              <span className="text-5xl sm:text-6xl lg:text-[7.5rem] font-black tracking-normal leading-[0.9] text-transparent bg-clip-text bg-gradient-to-r from-zinc-900 via-zinc-700 to-orange-500">
-                SUNSHINE
-              </span>
-            </h1>
+          <div className="lg:col-span-7 flex flex-col items-center lg:items-start">
+            <div className="w-fit">
+              <h1 className="flex flex-col items-center lg:items-start text-zinc-900">
+                <span className="text-xl sm:text-2xl lg:text-3xl font-semibold tracking-wide text-zinc-800 mb-[-2px] sm:mb-[-4px] lg:mb-[-8px] z-10 w-full lg:w-auto text-left lg:ml-1">
+                  ยินดีต้อนรับเข้าสู่ระบบ
+                </span>
+                <span className="text-5xl sm:text-6xl lg:text-[7.5rem] font-black tracking-normal leading-[0.9] text-transparent bg-clip-text bg-gradient-to-r from-zinc-900 via-zinc-700 to-orange-500">
+                  UIUKH
+                </span>
+              </h1>
 
-
-            {/* Real-time Stats */}
-            <div className="grid grid-cols-3 gap-4 pt-10 border-t border-zinc-200 max-w-md mx-auto lg:mx-0">
-              <div className="flex flex-col items-center text-center">
-                <p className="text-2xl sm:text-3xl font-extrabold text-zinc-900 mb-1">0</p>
-                <p className="text-xs text-zinc-500">รถพร้อมขายทั้งหมด</p>
-              </div>
-              <div className="flex flex-col items-center text-center">
-                <p className="text-2xl sm:text-3xl font-extrabold text-orange-500 mb-1">0</p>
-                <p className="text-xs text-zinc-500">รายการรอโอนย้าย</p>
-              </div>
-              <div className="flex flex-col items-center text-center">
-                <p className="text-2xl sm:text-3xl font-extrabold text-zinc-900 mb-1">0</p>
-                <p className="text-xs text-zinc-500">สาขาที่ออนไลน์</p>
+              {/* Real-time Stats */}
+              <div className="grid grid-cols-3 gap-4 pt-10 mt-6 border-t border-zinc-200 w-full">
+                <div className="flex flex-col items-center text-center">
+                  <p className="text-2xl sm:text-3xl font-extrabold text-zinc-900 mb-1">0</p>
+                  <p className="text-xs text-zinc-500">รถพร้อมขายทั้งหมด</p>
+                </div>
+                <div className="flex flex-col items-center text-center">
+                  <p className="text-2xl sm:text-3xl font-extrabold text-orange-500 mb-1">0</p>
+                  <p className="text-xs text-zinc-500">รายการรอโอนย้าย</p>
+                </div>
+                <div className="flex flex-col items-center text-center">
+                  <p className="text-2xl sm:text-3xl font-extrabold text-zinc-900 mb-1">0</p>
+                  <p className="text-xs text-zinc-500">สาขาที่ออนไลน์</p>
+                </div>
               </div>
             </div>
           </div>

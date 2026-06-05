@@ -1,9 +1,10 @@
 import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { DashboardMainTable, StatusBadge, FeatureCard, SummaryCard } from '@/components/data-display';
 import { SectionTitle, PageTitle } from '@/components/data-display/Typography';
 import { SearchBar } from '../../../../stock/components';
 import { FaPlus, FaTrash, FaPencil, FaCircleCheck } from 'react-icons/fa6';
-import { TbReceipt, TbUser, TbCar, TbFileText, TbBuildingBank } from 'react-icons/tb';
+import { TbReceipt, TbUser, TbCar, TbFileText, TbBuildingBank, TbCashBanknote, TbChecklist } from 'react-icons/tb';
 import { MdOutlineBookmarkAdd } from 'react-icons/md';
 import { formatDate } from '../../../../stock/utils/formatDate';
 
@@ -22,6 +23,7 @@ export const SalesBookingTable = ({
   handleDelete,
   handleComplete
 }: any) => {
+  const navigate = useNavigate();
   return (
     <>
       <div className="space-y-6 p-8">
@@ -44,6 +46,13 @@ export const SalesBookingTable = ({
                   description="สร้างใบจองใหม่ ระบุข้อมูลลูกค้า รายละเอียดอุปกรณ์และของแถม รายละเอียดรถ"
                   variant="accent"
                   onClick={() => handleNew(true)}
+                />
+                <FeatureCard
+                  icon={TbChecklist}
+                  title="อนุมัติจองรถ"
+                  description="ตรวจสอบและอนุมัติใบจองรถของลูกค้า"
+                  variant="accent"
+                  onClick={() => navigate('/sales/booking-approval')}
                 />
               </div>
             </section>

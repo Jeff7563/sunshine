@@ -1,6 +1,7 @@
 import { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { FiCalendar, FiChevronLeft, FiChevronRight, FiChevronDown, FiChevronUp } from 'react-icons/fi';
+import { BodyText } from '../data-display/Typography';
 
 interface DatePickerProps {
   label?: string;
@@ -172,10 +173,10 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
   return (
     <div className="flex flex-col gap-1.5 w-full relative" ref={containerRef}>
       {/* Label */}
-      {label && (<label className="text-xs font-semibold text-gray-700 flex items-center gap-1">
+      {label && (<BodyText as="label" className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-0.5">
         {label}
-        {required && <span className="text-red-500">*</span>}
-      </label>)}
+        {required && <span className="text-rose-500 ml-1">*</span>}
+      </BodyText>)}
 
       {/* กล่องอินพุตหน้าจอหลัก */}
       <div

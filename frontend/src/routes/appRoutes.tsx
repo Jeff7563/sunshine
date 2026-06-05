@@ -102,6 +102,10 @@ import { GuarantorHistoryPage } from '@/features/sales/sales-inquiry/guarantor-h
 import { CustomerGroupPage } from '@/features/sales/sales-inquiry/customer-group/pages/CustomerGroupPage';
 import { CanceledContractPage } from '@/features/sales/sales-inquiry/canceled-contract/pages/CanceledContractPage';
 import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage, SalesTransactionPage, SalesTransactionDetailPage } from '@/features/sales';
+import BookingApprovalPage from '@/features/sales/sales-booking-approval/pages/BookingApprovalPage';
+import SalesBookingRefundPage from '@/features/sales/sales-booking-refund/pages/SalesBookingRefundPage';
+import BookingRefundApprovalPage from '@/features/sales/sales-booking-refund-approval/pages/BookingRefundApprovalPage';
+import { DepositReceiptPage } from '@/features/sales/sales-deposit-receipt/pages/DepositReceiptPage';
 import { SalesFinancePage } from '@/features/sales/sales-finance';
 import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage, SalesInstallmentCreditInquiryPage } from '@/features/sales/sales-installment';
 import { SalesAgentPage } from '@/features/sales/sales-agent';
@@ -112,6 +116,7 @@ import { SalesReport } from '@/features/sales/sales-report/pages/SalesReportPage
 
 import BookingReservationReport from '@/features/sales/sales-report/pages/ReportBooking/BookingReservationReport';
 import BookingNoChassisReport from '@/features/sales/sales-report/pages/ReportBooking/BookingNoChassisReport';
+import QuotationPage from '@/features/sales/quotation/pages/QuotationPage';
 import BookingReservedReport from '@/features/sales/sales-report/pages/ReportBooking/BookingReservedReport';
 import BookingUnsoldReport from '@/features/sales/sales-report/pages/ReportBooking/BookingUnsoldReport';
 
@@ -373,7 +378,12 @@ const AppRoutes = () => {
           }
         >
           <Route index element={<Navigate to="/sales/booking" replace />} />
+          <Route path="quotation" element={<QuotationPage />} />
           <Route path="booking" element={<SalesBookingPage />} />
+          <Route path="booking-approval" element={<BookingApprovalPage />} />
+          <Route path="booking-refund" element={<SalesBookingRefundPage />} />
+          <Route path="booking-refund-approval" element={<BookingRefundApprovalPage />} />
+          <Route path="deposit-receipt" element={<DepositReceiptPage />} />
           <Route path="order" element={<SalesOrderPage />} />
           <Route path="finance" element={<SalesFinancePage />} />
           <Route path="installment/credit-request" element={<SalesInstallmentCreditRequestPage />} />

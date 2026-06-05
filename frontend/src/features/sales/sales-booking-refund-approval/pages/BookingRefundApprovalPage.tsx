@@ -1,0 +1,65 @@
+import React from 'react';
+import Swal from 'sweetalert2';
+import { useBookingRefundApproval } from '../hooks/useBookingRefundApproval';
+import { BookingRefundApprovalList } from '../components/BookingRefundApprovalList';
+
+export const BookingRefundApprovalPage = () => {
+  const { 
+    filteredItems, 
+    searchTerm, 
+    setSearchTerm, 
+    statusFilter, 
+    setStatusFilter, 
+    updateStatus 
+  } = useBookingRefundApproval();
+
+  const handleApprove = (id: string, newStatus: any) => {
+    let title = '';
+    let confirmText = '';
+    let icon: 'success' | 'warning' | 'info' = 'warning';
+
+    if (newStatus === 'approved') {
+      title = 'ยืนยันการอนุมัติ?';
+      confirmText = 'อนุมัติรายการ';
+      icon = 'success';
+    } else if (newStatus === 'rejected') {
+      title = 'ยืนยันการไม่อนุมัติ?';
+      confirmText = 'ไม่อนุมัติ';
+    } else if (newStatus === 'adjusted') {
+      title = 'ปรับปรุงเป็นรายได้อื่น?';
+      confirmText = 'ยืนยันการปรับปรุง';
+      icon = 'info';
+    }
+
+    Swal.fire({
+      title,
+      text: "คุณไม่สามารถย้อนกลับได้หลังจากเปลี่ยนสถานะแล้ว",
+      icon,
+      showCancelButton: true,
+      confirmButtonColor: newStatus === 'rejected' ? '#d33' : '#3085d6',
+      cancelButtonColor: '#aaa',
+      confirmButtonText: confirmText,
+      cancelButtonText: 'ยกเลิก'
+    }).then((result) => {
+      if (result.isConfirmed) {
+        updateStatus(id, newStatus);
+        Swal.fire('สำเร็จ!', 'เปลี่ยนสถานะเรียบร้อยแล้ว', 'success');
+      }
+    });
+  };
+
+  return (
+    <div className="relative min-h-0 h-full">
+      <BookingRefundApprovalList
+        filteredItems={filteredItems}
+        searchTerm={searchTerm}
+        setSearchTerm={setSearchTerm}
+        statusFilter={statusFilter}
+        setStatusFilter={setStatusFilter}
+        onApprove={handleApprove}
+      />
+    </div>
+  );
+};
+
+export default BookingRefundApprovalPage;

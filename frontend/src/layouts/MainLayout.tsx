@@ -18,7 +18,7 @@ const MainLayout = () => {
         <div className='min-h-screen flex flex-col font-sans text-slate-900 bg-white'>
 
             {/* Navbar Component */}
-            <div className="print:hidden">
+            <div className="print:hidden sticky top-0 z-[200] w-full">
                 <Navbar account={account} handleLogout={handleLogout} />
             </div>
 
