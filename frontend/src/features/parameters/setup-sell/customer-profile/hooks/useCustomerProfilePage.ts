@@ -10,7 +10,14 @@ import {
   validateForm,
 } from "../../../../../utils/validation";
 import { customerProfileApi } from "../services/customerProfileApi";
-import { ctmGroupAPI, ctmGradeAPI, ctmPrefixAPI, useCtmCustomers } from "@/regionAPI/ctm";
+import {
+  ctmGradeAPI,
+  ctmGroupAPI,
+  ctmNationalityAPI,
+  ctmPrefixAPI,
+  useCtmCardCitizenType,
+  useCtmCustomers,
+} from "@/regionAPI/ctm";
 import type {
   CustomerAddress,
   CustomerAddressOrderKey,
@@ -53,6 +60,18 @@ const isOptionActive = (item: { is_active?: unknown }): boolean => {
     return text !== '0' && text !== 'false' && text !== 'n' && text !== 'inactive';
   }
   return true;
+};
+
+const uniqueNationalityLookupRows = (
+  rows: Record<string, unknown>[],
+): Record<string, unknown>[] => {
+  const seen = new Set<string>();
+  return rows.filter((row) => {
+    const key = String(row.nationality_name ?? "").trim();
+    if (!key || seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  });
 };
 
 const uniqueOptions = (options: SelectOption[]): SelectOption[] => {
@@ -106,6 +125,7 @@ const getPersonValidationPayload = (form: CustomerProfileForm) => ({
   namePrefix: form.namePrefix,
   cardType: form.cardType,
   cardNumber: form.cardNumber,
+  country: form.country,
   nationality: form.nationality,
   firstName: form.firstName,
   lastName: form.lastName,
@@ -207,7 +227,8 @@ const mapProfileItemToForm = (
     ...customerProfileApi.getInitialForm(),
     ...formValues,
     cardNumber: String(formValues.cardNumber ?? ""),
-    cardType: String(formValues.cardType ?? "บัตรประชาชน"),
+    cardType: String(formValues.cardType ?? "THAICARD"),
+    country: String(formValues.country ?? "Thailand"),
     nationality: String(formValues.nationality ?? "ไทย"),
   };
 };
@@ -218,7 +239,8 @@ const mapRecordToProfileItem = (record: CustomerRecordInput): CustomerProfileIte
     ...initial,
     ...(record as unknown as Partial<CustomerProfileItem>),
     cardNumber: String((record as Record<string, unknown>).cardNumber ?? ""),
-    cardType: String((record as Record<string, unknown>).cardType ?? "บัตรประชาชน"),
+    cardType: String((record as Record<string, unknown>).cardType ?? "THAICARD"),
+    country: String((record as Record<string, unknown>).country ?? "Thailand"),
     nationality: String((record as Record<string, unknown>).nationality ?? "ไทย"),
     id: Number(record.id ?? 0),
     createdAt: String(record.createdAt ?? ""),
@@ -347,6 +369,8 @@ export const useCustomerProfilePage = () => {
     updateCustomer,
   } = useCtmCustomers();
 
+  const { data: cardCitizenTypes } = useCtmCardCitizenType();
+
   const getAllProfiles = useCallback(async (): Promise<CustomerProfileItem[]> => {
     const rows = await refetchCustomers();
     return rows.map((row) => mapRecordToProfileItem(row as unknown as CustomerRecordInput));
@@ -373,7 +397,7 @@ export const useCustomerProfilePage = () => {
   }, [createCustomer, updateCustomer]);
 
   const [activeTab, setActiveTab] = useState<CustomerProfileTab>("history");
-  const [entityTab, setEntityTab] = useState<CustomerEntityTab>("person");
+  const [entityTab, setEntityTab] = useState<CustomerEntityTab>("IND");
 
   // Track completed steps for stepper
   const [completedSteps, setCompletedSteps] = useState<Set<CustomerProfileTab>>(new Set());
@@ -407,6 +431,9 @@ export const useCustomerProfilePage = () => {
   const [customerPrefixOptions, setCustomerPrefixOptions] = useState<SelectOption[]>([]);
   const [customerGroupOptions, setCustomerGroupOptions] = useState<SelectOption[]>([]);
   const [customerGradeOptions, setCustomerGradeOptions] = useState<SelectOption[]>([]);
+  const [customerNationalityLookupData, setCustomerNationalityLookupData] = useState<
+    Record<string, unknown>[]
+  >([]);
 
   // Company tab: independent state
   const [companySearch, setCompanySearch] = useState<CompanySearchFields>(
@@ -430,6 +457,7 @@ export const useCustomerProfilePage = () => {
       ctmPrefixAPI.listPrefixes(),
       ctmGroupAPI.listGroups(),
       ctmGradeAPI.listGrades(),
+      ctmNationalityAPI.listNationalities(),
     ])
       .then((results) => {
         if (!alive) return;
@@ -438,6 +466,7 @@ export const useCustomerProfilePage = () => {
         const prefixes = results[1].status === 'fulfilled' ? results[1].value : [];
         const groups = results[2].status === 'fulfilled' ? results[2].value : [];
         const grades = results[3].status === 'fulfilled' ? results[3].value : [];
+        const nationalities = results[4].status === 'fulfilled' ? results[4].value : [];
 
         setCustomerLookupData(rows.map(toLookupItem));
 
@@ -480,6 +509,30 @@ export const useCustomerProfilePage = () => {
 
         setCustomerGroupOptions(uniqueOptions([...groupOptionsFromApi, ...groupOptionsFromProfiles]));
         setCustomerGradeOptions(uniqueOptions([...gradeOptionsFromApi, ...gradeOptionsFromProfiles]));
+
+        const nationalityLookupFromApi = nationalities
+          .filter(isOptionActive)
+          .map((item) => ({
+            id: item.id,
+            nationality_code: String(item.code ?? "").trim(),
+            nationality_name: String(item.name ?? "").trim(),
+          }))
+          .filter((item) => item.nationality_name);
+        const nationalityLookupFromProfiles = rows.flatMap((item, index) => {
+          const name = String(item.nationality ?? "").trim();
+          if (!name) return [];
+          return [{
+            id: `profile-${index}-${name}`,
+            nationality_code: name,
+            nationality_name: name,
+          }];
+        });
+        setCustomerNationalityLookupData(
+          uniqueNationalityLookupRows([
+            ...nationalityLookupFromApi,
+            ...nationalityLookupFromProfiles,
+          ]),
+        );
       })
       .catch(() => {
         if (!alive) return;
@@ -487,6 +540,7 @@ export const useCustomerProfilePage = () => {
         setCustomerPrefixOptions([]);
         setCustomerGroupOptions([]);
         setCustomerGradeOptions([]);
+        setCustomerNationalityLookupData([]);
       });
 
     return () => {
@@ -499,12 +553,13 @@ export const useCustomerProfilePage = () => {
     K extends keyof CustomerProfileForm,
   >(field: K, value: CustomerProfileForm[K]) {
     if (field === 'cardType') {
-      const nextType = String(value ?? 'บัตรประชาชน');
+      const nextType = String(value ?? 'THAICARD');
       setPersonForm((prev) => ({
         ...prev,
         cardType: nextType,
         cardNumber: '',
-        nationality: nextType === 'บัตรประชาชน' ? 'ไทย' : '',
+        country: nextType === 'THAICARD' ? 'Thailand' : '',
+        nationality: nextType === 'THAICARD' ? 'ไทย' : '',
         customerCode: '',
         issuedBy: '',
         cardIssuedDate: '',
@@ -515,6 +570,7 @@ export const useCustomerProfilePage = () => {
         ...prev,
         cardType: undefined,
         cardNumber: undefined,
+        country: undefined,
         nationality: undefined,
       }));
       return;
@@ -594,7 +650,7 @@ export const useCustomerProfilePage = () => {
 
       setPersonForm((prev) => ({
         ...prev,
-        cardType: "บัตรประชาชน",
+        cardType: "THAICARD",
         customerCode: card.idCard || prev.customerCode,
         cardNumber: String(card.idCard ?? ""),
         namePrefix: card.prefix || prev.namePrefix,
@@ -609,6 +665,7 @@ export const useCustomerProfilePage = () => {
         cardIssuedDate: card.issuedDate || prev.cardIssuedDate,
         cardExpiryDate: card.expiryDate || prev.cardExpiryDate,
         idCardAddress: card.address || prev.idCardAddress,
+        country: prev.country || "Thailand",
         nationality: prev.nationality || "ไทย",
       }));
       setPersonValidationErrors((prev) => ({
@@ -677,6 +734,7 @@ export const useCustomerProfilePage = () => {
         nextForm.namePrefix,
         nextForm.cardType,
         nextForm.cardNumber,
+        nextForm.country,
         nextForm.nationality,
         nextForm.firstName,
         nextForm.lastName,
@@ -703,12 +761,14 @@ export const useCustomerProfilePage = () => {
     setPersonValidationErrors((prev) => ({
       ...prev,
       cardNumber: personValidationPreview.cardNumber,
+      country: personValidationPreview.country,
       nationality: personValidationPreview.nationality,
       cardType: personValidationPreview.cardType,
     }));
   }, [
     personForm.cardType,
     personForm.cardNumber,
+    personForm.country,
     personForm.nationality,
   ]);
 
@@ -919,9 +979,9 @@ export const useCustomerProfilePage = () => {
 
   // Validation functions for each tab
   const validateCustomerProfileTab = useCallback((): boolean => {
-    const currentForm = entityTab === "person" ? personForm : companyForm;
+    const currentForm = entityTab === "IND" ? personForm : companyForm;
     const validationErrors =
-      entityTab === "person"
+      entityTab === "IND"
         ? validateForm(
             customerProfilePersonSchema,
             getPersonValidationPayload(currentForm),
@@ -932,7 +992,7 @@ export const useCustomerProfilePage = () => {
           );
 
     if (Object.keys(validationErrors).length > 0) {
-      if (entityTab === "person") {
+      if (entityTab === "IND") {
         setPersonValidationErrors(validationErrors as CustomerFormErrorMap);
       } else {
         setCompanyValidationErrors(validationErrors as CustomerFormErrorMap);
@@ -1023,7 +1083,7 @@ export const useCustomerProfilePage = () => {
       // Merge all form data
       const mergedForm: CustomerProfileForm = {
         ...form,
-        ...(entityTab === "person" ? personForm : companyForm),
+        ...(entityTab === "IND" ? personForm : companyForm),
       };
 
       const saved = await saveProfile(profileId, mergedForm);
@@ -1130,6 +1190,18 @@ export const useCustomerProfilePage = () => {
     customerPrefixOptions,
     customerGroupOptions,
     customerGradeOptions,
+    customerNationalityLookupData,
+    customerCardTypeOptions: cardCitizenTypes
+      .map((item) => ({
+        value: item.code,
+        label: item.name,
+      }))
+      .sort((a, b) => {
+        const order = { THAICARD: 1, PassportCARD: 2, AlienCARD: 3 };
+        const orderA = order[a.value as keyof typeof order] ?? 999;
+        const orderB = order[b.value as keyof typeof order] ?? 999;
+        return orderA - orderB;
+      }),
 
     companyForm,
     companyLoading,

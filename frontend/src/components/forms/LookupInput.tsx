@@ -21,6 +21,7 @@ interface LookupInputProps<T extends object> {
   lazy?: boolean;
   /** เลือกจากการคลิกแถวครั้งเดียวแล้วปิด modal ทันที */
   selectOnRowClick?: boolean;
+  // displayKey?: string; // กรณีต้องการระบุ key สำหรับแสดงผลใน input แทนการใช้ displayValue ตรงๆ
 }
 
 const LookupInput = <T extends object>({

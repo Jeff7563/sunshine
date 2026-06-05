@@ -15,12 +15,10 @@ import CreditHistoryTable from "../components/CreditHistoryTable";
 import { ModalFrame } from "../../../../../components/ui/Modal";
 import { useCustomerAddressForm } from "../hooks/useCustomerAddressForm";
 import { useCustomerProfilePage } from "../hooks/useCustomerProfilePage";
+import { useCtmPartyType } from "@/regionAPI/ctm";
+import { CustomerEntityTab } from "../types";
 
-// Entity tabs inlined to avoid a separate component file
-const ENTITY_TABS = [
-  { id: "person", label: "บุคคล" },
-  { id: "company", label: "นิติบุคคล" },
-];
+const TARGET_PARTY_CODES = ["IND", "CORP"];
 
 const buildAddressValidationContext = (
   addressForm: ReturnType<typeof useCustomerAddressForm>,
@@ -36,6 +34,7 @@ type CustomerProfilePageProps = {
 export default function CustomerProfilePage({
   isModal = false,
 }: CustomerProfilePageProps) {
+  const { data: partyTypes } = useCtmPartyType();
   const addressForm = useCustomerAddressForm();
   const {
     activeTab,
@@ -74,6 +73,8 @@ export default function CustomerProfilePage({
     customerPrefixOptions,
     customerGroupOptions,
     customerGradeOptions,
+    customerNationalityLookupData,
+    customerCardTypeOptions,
 
     // company tab
     companyForm,
@@ -92,7 +93,7 @@ export default function CustomerProfilePage({
   const isPersonBusy = personLoading || personSaving;
   const isCompanyBusy = companyLoading || companySaving;
 
-  const currentForm = entityTab === "person" ? personForm : companyForm;
+  const currentForm = entityTab === "IND" ? personForm : companyForm;
 
   const handleReadThaiIdCard = async () => {
     const card = await handlePersonReadThaiIdCard();
@@ -102,7 +103,7 @@ export default function CustomerProfilePage({
   };
 
   const idCardData = {
-    idNumber: entityTab === "company" ? currentForm.taxId : currentForm.cardNumber,
+    idNumber: entityTab === "CORP" ? currentForm.taxId : currentForm.cardNumber,
     cardType: currentForm.cardType,
     firstNameEN: currentForm.firstName,
     lastNameEN: currentForm.lastName,
@@ -111,7 +112,7 @@ export default function CustomerProfilePage({
     issueDateEN: currentForm.cardIssuedDate,
     govOfficerEN: currentForm.issuedBy,
     expiryDateEN: currentForm.cardExpiryDate,
-    avatarUrl: entityTab === "person" ? personIdCardAvatarUrl : "",
+    avatarUrl: entityTab === "IND" ? personIdCardAvatarUrl : "",
   };
 
   const renderContent = () => {
@@ -137,7 +138,7 @@ export default function CustomerProfilePage({
     }
     return (
       <div className="space-y-4">
-        {/* Sub-tabs: บุคคล / นิติบุคคล */}
+        {/* Sub-tabs: Dynamic party types from API */}
         <div>
           <div className="px-4 py-3">
             <div
@@ -145,29 +146,31 @@ export default function CustomerProfilePage({
               aria-label="Customer entity tabs"
               className="inline-flex items-center gap-1 rounded-full bg-gray-100 p-1"
             >
-              {ENTITY_TABS.map((tab) => {
-                const isActive = entityTab === tab.id;
+              {TARGET_PARTY_CODES.map((code) => {
+                const pt = partyTypes.find((p) => p.code === code);
+                if (!pt) return null;
+                const isActive = entityTab === code;
                 return (
                   <button
-                    key={tab.id}
+                    key={code}
                     role="tab"
                     aria-selected={isActive}
-                    onClick={() => setEntityTab(tab.id as any)}
+                    onClick={() => setEntityTab(code as CustomerEntityTab)}
                     className={`px-4 py-2 rounded-full text-sm font-semibold transition-all focus:outline-none ${
                       isActive
                         ? "bg-orange-50 text-orange-600 shadow-sm"
                         : "text-gray-600 hover:bg-gray-200"
                     }`}
                   >
-                    {tab.label}
+                    {pt.name}
                   </button>
                 );
-              })}
+              }).filter(Boolean)}
             </div>
           </div>
         </div>
 
-        {entityTab === "person" ? (
+        {entityTab === "IND" ? (
           <div className="space-y-4">
             <PersonSearchBar
               search={personSearch}
@@ -185,7 +188,7 @@ export default function CustomerProfilePage({
                 readingCard={personReadingCard}
                 checkingReaderStatus={personCheckingReaderStatus}
                 readerStatus={personReaderStatus}
-                showReaderActions={personForm.cardType === "บัตรประชาชน"}
+                showReaderActions={personForm.cardType === "THAICARD"}
                 disabled={isPersonBusy}
               />
 
@@ -196,6 +199,8 @@ export default function CustomerProfilePage({
                   customerPrefixOptions={customerPrefixOptions}
                   customerGroupOptions={customerGroupOptions}
                   customerGradeOptions={customerGradeOptions}
+                  customerNationalityLookupData={customerNationalityLookupData}
+                  customerCardTypeOptions={customerCardTypeOptions}
                   errors={personValidationErrors}
                   onFieldChange={setPersonField}
                   onBirthdayChange={handlePersonBirthdayChange}

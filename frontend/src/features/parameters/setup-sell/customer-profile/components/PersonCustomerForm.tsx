@@ -4,11 +4,7 @@ import FormInput from "../../../shared/components/FormInput";
 import SegmentedControl from "../../../../../components/forms/SegmentedControl";
 import CustomerProfileLookupField from "./CustomerProfileLookupField";
 import SectionHeader from "./SectionHeader";
-import {
-  COUNTRY_OPTIONS,
-  NEIGHBOR_COUNTRIES,
-  PERSON_CARD_TYPE_OPTIONS,
-} from "../constants";
+import { COUNTRY_OPTIONS, NEIGHBOR_COUNTRIES } from "../constants";
 
 interface PersonCustomerFormProps {
   form: CustomerProfileForm;
@@ -16,6 +12,8 @@ interface PersonCustomerFormProps {
   customerPrefixOptions: Array<{ value: string; label: string }>;
   customerGroupOptions: Array<{ value: string; label: string }>;
   customerGradeOptions: Array<{ value: string; label: string }>;
+  customerNationalityLookupData: Record<string, unknown>[];
+  customerCardTypeOptions?: Array<{ value: string; label: string }>;
   errors?: Partial<Record<keyof CustomerProfileForm, string>>;
   onFieldChange: <K extends keyof CustomerProfileForm>(
     field: K,
@@ -35,6 +33,8 @@ const PersonCustomerForm = ({
   customerPrefixOptions,
   customerGroupOptions,
   customerGradeOptions,
+  customerNationalityLookupData,
+  customerCardTypeOptions,
   errors,
   onFieldChange,
   onBirthdayChange,
@@ -44,10 +44,10 @@ const PersonCustomerForm = ({
   canProceed = true,
   disabled,
 }: PersonCustomerFormProps) => {
-  const currentCardType = form.cardType || "บัตรประชาชน";
-  const isThaiIdCard = currentCardType === "บัตรประชาชน";
-  const isPassport = currentCardType === "Passport";
-  const isAlienCard = currentCardType === "บัตรต่างด้าว";
+  const currentCardType = form.cardType || customerCardTypeOptions?.[0]?.value || "THAICARD";
+  const isThaiIdCard = currentCardType === "THAICARD";
+  const isPassport = currentCardType === "PassportCARD";
+  const isAlienCard = currentCardType === "AlienCARD";
 
   const countryOptionsForLookup = COUNTRY_OPTIONS.filter(
     (option) => !(isPassport && option.value === "Thailand"),
@@ -124,7 +124,7 @@ const PersonCustomerForm = ({
           <SegmentedControl
             value={currentCardType}
             onChange={(value) => onFieldChange("cardType", String(value))}
-            options={PERSON_CARD_TYPE_OPTIONS}
+            options={customerCardTypeOptions || []}
             disabled={disabled}
             className="bg-white"
           />
@@ -160,7 +160,7 @@ const PersonCustomerForm = ({
           <CustomerProfileLookupField
             label="ประเทศ"
             placeholder="ค้นหาและเลือกประเทศ"
-            value={form.nationality}
+            value={form.country}
             valueKey="country_code"
             labelKey="country_name"
             columns={[
@@ -169,9 +169,33 @@ const PersonCustomerForm = ({
             ]}
             data={countryLookupData}
             title="เลือกประเทศ"
+            onChange={(value) => onFieldChange("country", String(value))}
+            onSelect={(item) =>
+              onFieldChange("country", String(item.country_code ?? ""))
+            }
+            error={errors?.country}
+            selectOnRowClick
+          />
+        )}
+
+        {isThaiIdCard ? (
+          <FormInput label="สัญชาติ" value="ไทย" onChange={() => {}} disabled />
+        ) : (
+          <CustomerProfileLookupField
+            label="สัญชาติ"
+            placeholder="ค้นหาและเลือกสัญชาติ"
+            value={form.nationality}
+            valueKey="nationality_name"
+            labelKey="nationality_name"
+            columns={[
+              { key: "nationality_code", label: "รหัส", width: "120px" },
+              { key: "nationality_name", label: "ชื่อสัญชาติ" },
+            ]}
+            data={customerNationalityLookupData}
+            title="เลือกสัญชาติ"
             onChange={(value) => onFieldChange("nationality", String(value))}
             onSelect={(item) =>
-              onFieldChange("nationality", String(item.country_code ?? ""))
+              onFieldChange("nationality", String(item.nationality_name ?? ""))
             }
             error={errors?.nationality}
             selectOnRowClick
