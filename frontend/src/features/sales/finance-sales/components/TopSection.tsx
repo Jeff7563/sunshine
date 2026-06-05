@@ -17,14 +17,39 @@ export const TopSection = ({ formState, readOnly }: any) => {
             ข้อมูลผู้ซื้อ (ตามบัตรประชาชน)
           </h3>
           {!readOnly && (
-            <Button
-              variant="primary"
-              size="sm"
-              icon={TbScan}
-              onClick={() => setOcrOpen(true)}
-            >
-              อ่านบัตรประชาชน
-            </Button>
+            <div className="flex items-center gap-2">
+              <Button
+                variant="outline"
+                size="sm"
+                icon={TbScan}
+                onClick={() => setOcrOpen(true)}
+              >
+                สแกนรูปภาพ (OCR)
+              </Button>
+              <Button
+                variant="primary"
+                size="sm"
+                icon={TbIdBadge}
+                onClick={async () => {
+                  const { Alert } = await import('@/utils/sweetalert');
+                  const thaiIdCardApi = (await import('@/features/sales/customer/services/thaiIdCardApi')).default;
+                  
+                  Alert.loading("กำลังอ่านบัตรประชาชน", "กรุณาเสียบบัตรค้างไว้จนกว่าระบบจะอ่านเสร็จ");
+                  try {
+                    const card = await thaiIdCardApi.readCard();
+                    setField("idCard", card.idCard || '');
+                    setField("fullName", [card.prefix, card.firstName, card.lastName].filter(Boolean).join(" ").trim());
+                    Alert.close();
+                    await Alert.success("อ่านบัตรประชาชนสำเร็จ", "ระบบดึงข้อมูลจากบัตรมาใส่ในฟอร์มแล้ว");
+                  } catch (err: any) {
+                    Alert.close();
+                    await Alert.error("อ่านบัตรประชาชนไม่สำเร็จ", err?.message || "เกิดข้อผิดพลาด");
+                  }
+                }}
+              >
+                อ่านจากเครื่องเสียบบัตร
+              </Button>
+            </div>
           )}
         </div>
 
