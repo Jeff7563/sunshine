@@ -185,7 +185,14 @@ const CustomerAddressTab = ({
   } = addressForm;
 
   const isModal = variant === "modal";
-  const canShowMap = selectedOrderKey === "mailing";
+
+  // Find the key for "Current Address" (ที่อยู่ปัจจุบัน) dynamically from orderOptions
+  // This key controls when the map component should be displayed
+  const currentAddressKey = useMemo(
+    () => orderOptions.find((item) => String(item.key).toLowerCase() === "current")?.key ?? null,
+    [orderOptions]
+  );
+  const canShowMap = currentAddressKey ? selectedOrderKey === currentAddressKey : false;
 
   // ── map filter state ──
   const flyToRef = useRef<

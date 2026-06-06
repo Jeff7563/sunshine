@@ -126,7 +126,7 @@ const PersonCustomerForm = ({
             onChange={(value) => onFieldChange("cardType", String(value))}
             options={customerCardTypeOptions || []}
             disabled={disabled}
-            className="bg-white"
+            className="bg-white w-[800px] h-10"
           />
           {errors?.cardType ? (
             <p className="mt-1 text-xs text-red-600">{errors.cardType}</p>

@@ -38,7 +38,8 @@ export interface CustomerAddress {
     lng: number | null;
 }
 
-export type CustomerAddressOrderKey = 'mailing' | 'registered' | 'current';
+// CustomerAddressOrderKey is now the code from CtmAddressTypeRecord API
+export type CustomerAddressOrderKey = string;
 
 export interface CustomerAddressOrderItem {
 	key: CustomerAddressOrderKey;
