@@ -5,6 +5,7 @@ import SegmentedControl from "../../../../../components/forms/SegmentedControl";
 import CustomerProfileLookupField from "./CustomerProfileLookupField";
 import SectionHeader from "./SectionHeader";
 import { COUNTRY_OPTIONS, NEIGHBOR_COUNTRIES } from "../constants";
+import { Alert } from "@/utils/sweetalert";
 
 interface PersonCustomerFormProps {
   form: CustomerProfileForm;
@@ -106,6 +107,41 @@ const PersonCustomerForm = ({
     { value: "", label: "เลือกเกรดลูกค้า" },
     ...customerGradeOptions,
   ];
+
+  /**
+   * Validates and handles ID card expiration date changes
+   * Prevents saving expired cards by checking if the date is strictly in the past
+   * Card is still valid on its exact expiration date
+   */
+  const handleCardExpiryDateChange = (value: string | number) => {
+    const valueStr = String(value);
+
+    // Allow clearing the field
+    if (!valueStr) {
+      onFieldChange("cardExpiryDate", valueStr);
+      return;
+    }
+
+    const enteredDate = new Date(valueStr);
+    const today = new Date();
+
+    // Reset time components for accurate date comparison
+    today.setHours(0, 0, 0, 0);
+    enteredDate.setHours(0, 0, 0, 0);
+
+    // Check if the card is expired (date is strictly in the past, before today)
+    if (enteredDate < today) {
+      // Show error alert and do not update the form state
+      Alert.error(
+        "บัตรประชาชนหมดอายุ ไม่สามารถเพิ่มข้อมูลได้",
+        "กรุณาตรวจสอบวันหมดอายุบัตรประชาชน"
+      );
+      return;
+    }
+
+    // Date is valid (today or future), update the form state
+    onFieldChange("cardExpiryDate", valueStr);
+  };
 
   return (
     <section
@@ -304,7 +340,7 @@ const PersonCustomerForm = ({
           label="วันหมดอายุบัตร"
           type="date"
           value={form.cardExpiryDate}
-          onChange={(value) => onFieldChange("cardExpiryDate", String(value))}
+          onChange={handleCardExpiryDateChange}
           placeholder=""
           dateYearMode="ce"
           error={errors?.cardExpiryDate}

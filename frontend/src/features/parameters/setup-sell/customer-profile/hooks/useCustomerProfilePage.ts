@@ -648,6 +648,25 @@ export const useCustomerProfilePage = () => {
     try {
       const card = await thaiIdCardApi.readCard();
 
+      // Validate ID card expiration date
+      if (card.expiryDate) {
+        const enteredDate = new Date(card.expiryDate);
+        const today = new Date();
+        today.setHours(0, 0, 0, 0);
+        enteredDate.setHours(0, 0, 0, 0);
+
+        // Check if the card is expired (date is strictly in the past, before today)
+        if (enteredDate < today) {
+          Alert.close();
+          await Alert.error(
+            "บัตรประชาชนหมดอายุ ไม่สามารถเพิ่มข้อมูลได้",
+            "กรุณาตรวจสอบวันหมดอายุบัตรประชาชน"
+          );
+          setPersonReadingCard(false);
+          return null;
+        }
+      }
+
       setPersonForm((prev) => ({
         ...prev,
         cardType: "THAICARD",
