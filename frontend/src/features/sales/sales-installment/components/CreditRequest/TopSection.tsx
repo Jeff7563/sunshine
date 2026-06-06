@@ -7,7 +7,7 @@ import DatePicker from "@/components/forms/DatePicker";
 import { Button } from "@/components";
 import { TbIdBadge } from "react-icons/tb";
 
-export const TopSection = ({ formState, setModalOpen, mocks, readOnly }: any) => {
+export const TopSection = ({ formState, setModalOpen, readOnly }: any) => {
   const { formData, setField } = formState;
 
   const statusOptions = [

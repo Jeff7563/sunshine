@@ -7,6 +7,7 @@ export { FormHeader } from './formheader';
 export { IncomeTable } from './incometable';
 export { LookupField } from './lookupfield';
 export { NumField } from './numfield';
+export * from './SharedAccessoriesForm';
 export { NetSummary } from './netsummary';
 export { KPISummary } from './KPISummary';
 export {

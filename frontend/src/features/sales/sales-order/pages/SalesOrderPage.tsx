@@ -5,7 +5,7 @@ import { useSalesOrder } from '../hooks/useSalesOrder';
 import { useSalesOrderForm } from '../hooks/useSalesOrderForm';
 import { usePagination } from '../../../stock/hooks/usePagination';
 import SalesOrderDashboard from '../components/SalesOrderDashboard';
-import CashSalesForm from '../../cash-sales/pages/CashSalesForm';
+import SalesOrderForm from '../components/SalesOrderForm';
 import { OrderLookupModals } from '../components/SalesOrder/OrderLookupModals';
 import { emptyAccessory } from '../mocks/SalesOrderPage.mock';
 import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
@@ -163,7 +163,40 @@ const SalesOrderPage = () => {
   return (
     <div className="relative min-h-0">
       {viewMode === 'sales_form' ? (
-        <CashSalesForm setViewMode={setViewMode} />
+        <SalesOrderForm
+          formData={formData}
+          setField={setField}
+          accessories={accessories}
+          editingId={editingId}
+          handleNew={handleNew}
+          handleSave={handleSave}
+          handleEdit={handleEdit}
+          setViewMode={setViewMode}
+          activeTab={activeTab}
+          setActiveTab={setActiveTab}
+          inquiryRows={inquiryRows}
+          selectedOrderId={editingId}
+          activeBranches={activeBranches}
+          setModal={setModal}
+          hasCustomer={hasCustomer}
+          setCustomerDetailOpen={setCustomerDetailOpen}
+          setChassisDetailOpen={setChassisDetailOpen}
+          navigate={navigate}
+          newAcc={newAcc}
+          setNewAcc={setNewAcc}
+          addAccessory={addAccessory}
+          removeAccessory={removeAccessory}
+          accessoryTotal={accessoryTotal}
+          giftTotal={giftTotal}
+          giftVat={giftVat}
+          nonGiftTotal={nonGiftTotal}
+          paidOnBehalf={paidOnBehalf}
+          totalWithGift={totalWithGift}
+          setPricingDetailOpen={setPricingDetailOpen}
+          paymentItems={paymentItems}
+          setCashPaymentRowIdx={setCashPaymentRowIdx}
+          setCashPaymentOpen={setCashPaymentOpen}
+        />
       ) : (
         <SalesOrderDashboard
           paginatedItems={paginatedItems}
@@ -191,6 +224,8 @@ const SalesOrderPage = () => {
         referrerLookupData={referrerLookupData} prefixLookupData={prefixLookupData}
         customerDetailOpen={customerDetailOpen} setCustomerDetailOpen={setCustomerDetailOpen}
         chassisDetailOpen={chassisDetailOpen} setChassisDetailOpen={setChassisDetailOpen}
+        chassisDetailOpen={chassisDetailOpen} setChassisDetailOpen={setChassisDetailOpen}
+        pricingDetailOpen={pricingDetailOpen} setPricingDetailOpen={setPricingDetailOpen}
         cashPaymentOpen={cashPaymentOpen} setCashPaymentOpen={setCashPaymentOpen}
         cashPaymentRowIdx={cashPaymentRowIdx} paymentItems={paymentItems}
       />

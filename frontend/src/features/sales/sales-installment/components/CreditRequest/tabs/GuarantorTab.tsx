@@ -1,10 +1,10 @@
-import React from 'react';
+
 import { FormField as Field, InputField, LookupField } from '@/components/forms';
 import { Button } from '@/components';
 import { TbIdBadge } from 'react-icons/tb';
 import { UnitInput } from '../../../../components/SalesUI';
 
-export const GuarantorTab = ({ formState, setModalOpen, mocks, readOnly }: any) => {
+export const GuarantorTab = ({ formState, setModalOpen, readOnly }: any) => {
   const { formData, setField } = formState;
 
   return (

@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { TbFileInvoice, TbClock, TbTruckLoading, TbCheck, TbArrowLeft } from 'react-icons/tb';
 import { PageTitle } from '@/components/data-display/Typography';
 import SummaryCard from '@/components/data-display/SummaryCard';
@@ -44,15 +43,10 @@ const BookingApprovalPage: React.FC = () => {
 
   return (
     <div className="min-h-[calc(100vh-80px)] bg-gray-50/30 flex flex-col relative overflow-hidden">
-      <AnimatePresence mode="wait">
+      <>
         {viewMode === 'list' ? (
-          <motion.div
-            key="list"
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            transition={{ duration: 0.2 }}
-            className="flex-1 p-8 space-y-6"
+          <div
+            className="flex-1 p-8 space-y-6 animate-in slide-in-from-left-4 fade-in duration-300"
           >
             {/* Page Header */}
             <div className="flex items-center gap-3">
@@ -106,15 +100,10 @@ const BookingApprovalPage: React.FC = () => {
               items={items} 
               onOpenApproval={handleOpenApproval} 
             />
-          </motion.div>
+          </div>
         ) : (
-          <motion.div
-            key="form"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 20 }}
-            transition={{ duration: 0.2 }}
-            className="flex-1 flex flex-col absolute inset-0 bg-white z-10"
+          <div
+            className="flex-1 flex flex-col absolute inset-0 bg-white z-10 animate-in slide-in-from-right-4 fade-in duration-300"
           >
             {editingItem && (
               <BookingApprovalForm 
@@ -123,9 +112,9 @@ const BookingApprovalPage: React.FC = () => {
                 onSave={handleSaveApproval}
               />
             )}
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      </>
     </div>
   );
 };

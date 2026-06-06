@@ -1,4 +1,4 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { TbTrash, TbPlus } from 'react-icons/tb';
 import { DepositPart } from '../mocks/deposit-receipt.mock';
 
@@ -92,19 +92,25 @@ export const DepositPartsTable: React.FC<DepositPartsTableProps> = ({ parts, onC
                   </td>
                   <td className="p-2">
                     <input 
-                      type="number" 
-                      min="1"
+                      type="text" 
+                      inputMode="numeric"
                       value={part.quantity || ''}
-                      onChange={e => handleChange(part.id, 'quantity', Number(e.target.value))}
+                      onChange={e => {
+                        const val = e.target.value.replace(/[^0-9.]/g, '');
+                        handleChange(part.id, 'quantity', Number(val));
+                      }}
                       className="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/50 text-right"
                     />
                   </td>
                   <td className="p-2">
                     <input 
-                      type="number" 
-                      min="0"
+                      type="text" 
+                      inputMode="numeric"
                       value={part.unit_price || ''}
-                      onChange={e => handleChange(part.id, 'unit_price', Number(e.target.value))}
+                      onChange={e => {
+                        const val = e.target.value.replace(/[^0-9.]/g, '');
+                        handleChange(part.id, 'unit_price', Number(val));
+                      }}
                       className="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/50 text-right"
                     />
                   </td>

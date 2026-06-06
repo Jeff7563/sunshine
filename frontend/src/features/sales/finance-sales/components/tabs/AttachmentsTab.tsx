@@ -1,5 +1,4 @@
-import React, { useRef } from 'react';
-import { TbPhoto, TbEye, TbUpload, TbX, TbPaperclip } from 'react-icons/tb';
+import { TbPaperclip } from 'react-icons/tb';
 
 import { SmartImageUploader } from '@/components/forms/id-scanner';
 
@@ -7,7 +6,7 @@ export const AttachmentsTab = ({ formState, readOnly }: any) => {
   const { formData, setField } = formState;
 
   const handleUpload = (key: string, val: string) => {
-    const updated = { ...(formData.attachments || {}), [key]: val };
+    const updated = { ...(formData.attachments), [key]: val };
     setField('attachments', updated);
   };
 

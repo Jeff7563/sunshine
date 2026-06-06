@@ -48,6 +48,8 @@ const salesMenuItems: NavMenuItem[] = [
       label: 'บันทึกการขายผ่อน(เช่าซื้อ)',
       children: [
         { path: '/sales/installment/credit-request', label: 'บันทึกใบคำขอสินเชื่อ' },
+        { path: '/sales/installment/cash-request', label: 'ใบคำขอ (ขายสด)' },
+        { path: '/sales/installment/finance-request', label: 'ใบคำขอ (ขายส่งไฟแนนซ์)' },
         { path: '/sales/installment/credit-approval', label: 'บันทึกอนุมัติพิจารณาสินเชื่อ' },
         { path: '/sales/installment/contract', label: 'บันทึกการขายผ่อน(เช่าซื้อ)' },
       ],
