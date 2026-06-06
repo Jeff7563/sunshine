@@ -192,6 +192,7 @@ import ReturnTypePage from '@/features/parameters/setup-gift/return-type/pages/R
 import ProductGroupPage from '@/features/parameters/setup-product/product-group';
 import TransferStatusPage from '@/features/parameters/setup-all-status/transfe-status/pages/TransferStatusPage';
 import DocumentStatusPage from '@/features/parameters/setup-all-status/document-status/pages/DocumentStatusPage';
+import { NewSalesStatusPage } from '@/features/parameters/setup-all-status/new-sales-status';
 
 const AppRoutes = () => {
   return (
@@ -310,6 +311,7 @@ const AppRoutes = () => {
           <Route path="setup-product/product-group" element={<ProductGroupPage />} />
           <Route path="setup-all-status/transfer-status" element={<TransferStatusPage />} />
           <Route path="setup-all-status/document-status" element={<DocumentStatusPage />} />
+          <Route path="setup-all-status/new-sales-status" element={<NewSalesStatusPage />} />
         </Route>
 
         <Route path="menu-management" element={<MenuManagement />} />
