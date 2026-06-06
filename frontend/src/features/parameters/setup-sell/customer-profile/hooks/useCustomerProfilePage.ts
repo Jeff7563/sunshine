@@ -100,6 +100,39 @@ const toDataUrl = (photoBase64?: string): string => {
   return `data:image/jpeg;base64,${photo}`;
 };
 
+/**
+ * Convert BE year (พ.ศ.) to CE year (ค.ศ.)
+ * If the year is >= 2400 (likely BE), subtract 543
+ * Otherwise return as-is (already CE or invalid)
+ */
+const convertBeYearToCe = (dateStr: string | undefined | null): string => {
+  if (!dateStr || typeof dateStr !== 'string') return '';
+  const trimmed = dateStr.trim();
+  if (!trimmed) return '';
+
+  // Match YYYY-MM-DD or YYYY-MM format
+  const dateMatch = trimmed.match(/^(\d{4})-(\d{2})-(\d{2})$/);
+  const yearMonthMatch = trimmed.match(/^(\d{4})-(\d{2})$/);
+
+  if (dateMatch) {
+    const [, year, month, day] = dateMatch;
+    const yearNum = parseInt(year, 10);
+    // If year is >= 2400, it's likely BE, convert to CE
+    const convertedYear = yearNum >= 2400 ? yearNum - 543 : yearNum;
+    return `${String(convertedYear).padStart(4, '0')}-${month}-${day}`;
+  }
+
+  if (yearMonthMatch) {
+    const [, year, month] = yearMonthMatch;
+    const yearNum = parseInt(year, 10);
+    // If year is >= 2400, it's likely BE, convert to CE
+    const convertedYear = yearNum >= 2400 ? yearNum - 543 : yearNum;
+    return `${String(convertedYear).padStart(4, '0')}-${month}`;
+  }
+
+  return trimmed;
+};
+
 const includesText = (value: unknown, query: string): boolean => {
   const q = String(query ?? "").trim().toLowerCase();
   if (!q) return true;
@@ -204,6 +237,10 @@ const mapProfileItemToForm = (
     cardType: String(formValues.cardType ?? "THAICARD"),
     country: String(formValues.country ?? "Thailand"),
     nationality: String(formValues.nationality ?? "ไทย"),
+    // Convert BE years to CE for date fields
+    birthday: convertBeYearToCe(formValues.birthday),
+    cardIssuedDate: convertBeYearToCe(formValues.cardIssuedDate),
+    cardExpiryDate: convertBeYearToCe(formValues.cardExpiryDate),
   };
 };
 
