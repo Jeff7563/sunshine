@@ -316,8 +316,10 @@ const SalesLayout = () => {
                   {hasChildren && hoveredMenu === item.id && (
                     <div
                       ref={dropdownRef}
+                      role="presentation"
                       onMouseEnter={handleDropdownEnter}
                       onMouseLeave={handleDropdownLeave}
+                      onKeyDown={() => {}}
                       className="absolute top-full left-0 z-[100] pt-1"
                     >
                       <div className="bg-white rounded-xl shadow-xl border border-gray-100 py-2 w-max overflow-visible">

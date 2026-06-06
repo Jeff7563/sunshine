@@ -1,5 +1,5 @@
 import React from 'react';
-import { TbFolder } from 'react-icons/tb';
+
 import { FormField as Field, InputField, LookupField } from '@/components/forms';
 
 export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {

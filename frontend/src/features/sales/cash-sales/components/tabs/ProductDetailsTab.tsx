@@ -23,7 +23,7 @@ export const ProductDetailsTab = ({ formState, setModalOpen, readOnly }: any) =>
             <InputField hideLabel value={formData.engineNo || ''} onChange={(e) => setField('engineNo', e.target.value)} />
           </Field>
           <Field label="อัตราภาษี (%)" className="col-span-12 md:col-span-3" required>
-            <InputField hideLabel type="number" value={formData.vatRate !== undefined ? formData.vatRate : 7} onChange={(e) => setField('vatRate', Number(e.target.value))} />
+            <InputField hideLabel type="number" value={formData.vatRate ?? 7} onChange={(e) => setField('vatRate', Number(e.target.value))} />
           </Field>
         </div>
 
