@@ -6,8 +6,8 @@ import { TbUser, TbCar, TbX, TbPhoto, TbReportMoney } from 'react-icons/tb';
 
 const CustomerDetailModal = ({ isOpen, onClose, formData }: any) => {
   if (!isOpen) return null;
-  return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-gray-900/40 backdrop-blur-sm transition-all duration-300">
+  return typeof document !== 'undefined' ? createPortal(
+    <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-gray-900/40 backdrop-blur-sm transition-all duration-300">
       <div className="bg-white rounded-2xl shadow-2xl w-[650px] max-w-[95vw] overflow-hidden transform transition-all duration-300 scale-100">
         <div className="bg-gradient-to-r from-blue-600 to-indigo-600 px-6 py-4 flex items-center justify-between">
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
@@ -99,14 +99,15 @@ const CustomerDetailModal = ({ isOpen, onClose, formData }: any) => {
           </button>
         </div>
       </div>
-    </div>
-  );
+    </div>,
+    document.body
+  ) : null;
 };
 
 const ChassisDetailModal = ({ isOpen, onClose, formData }: any) => {
   if (!isOpen) return null;
-  return (
-    <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-gray-900/40 backdrop-blur-sm transition-all duration-300">
+  return typeof document !== 'undefined' ? createPortal(
+    <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-gray-900/40 backdrop-blur-sm transition-all duration-300">
       <div className="bg-white rounded-2xl shadow-2xl w-[800px] max-w-[95vw] overflow-hidden transform transition-all duration-300 scale-100">
         <div className="bg-gradient-to-r from-orange-500 to-red-600 px-6 py-4 flex items-center justify-between">
           <h2 className="text-xl font-bold text-white flex items-center gap-2">
@@ -185,8 +186,9 @@ const ChassisDetailModal = ({ isOpen, onClose, formData }: any) => {
           </button>
         </div>
       </div>
-    </div>
-  );
+    </div>,
+    document.body
+  ) : null;
 };
 
 const PricingDetailModal = ({ isOpen, onClose, formData }: any) => {
