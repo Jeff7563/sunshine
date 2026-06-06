@@ -1,11 +1,11 @@
-import React from 'react';
+
 import { FormSection } from '@/components/forms';
 import InputField from '@/components/forms/InputField';
 import LookupField from '@/components/forms/LookupField';
 import DatePickerField from '@/components/forms/DatePicker';
 import SelectField from '@/components/forms/SelectField';
 import Button from '@/components/forms/Button';
-import { TbCar, TbCheck, TbX, TbFileSearch, TbCurrencyBaht } from 'react-icons/tb';
+import { TbCheck, TbX, TbFileSearch } from 'react-icons/tb';
 
 export const VehicleDetailsTab = ({ formData, set, setModal }: any) => {
   return (

@@ -2,6 +2,7 @@ import DatePicker from "@/components/forms/DatePicker";
 import { useMemo, useState } from 'react';
 import { FaFloppyDisk, FaPlus, FaInfo, FaX } from 'react-icons/fa6';
 import { PageHeader, LookupField, LookupModal, InputField, Button, FormField as Field } from '@/components';
+import { SharedAccessoriesForm } from '../../components/SharedAccessoriesForm';
 import { emptyAccessory } from './SalesFinancePage.mock';
 import type { SalesFinanceFormData, SalesFinanceItem, SalesFinanceAccessoryItem } from '../types';
 import type { BranchItem } from '../../../parameters/setup-organization/branch/types';
@@ -241,75 +242,33 @@ export const SalesFinanceForm = ({
                             )}
 
                             {activeTab === 'accessories' && (
-                                <div className="space-y-6">
-                                    <div className="grid grid-cols-1 xl:grid-cols-[1fr_240px] gap-4">
-                                        <Field label="อุปกรณ์เสริม">
-                                            <InputField
-                                                placeholder="ระบุชื่ออุปกรณ์"
-                                                value={newAccessory.name ?? ''}
-                                                onChange={(e) => setNewAccessory({ ...newAccessory, name: e.target.value })}
-                                            />
-                                        </Field>
-                                        <Field label="รหัสสินค้า">
-                                            <InputField
-                                                placeholder="ระบุรหัสสินค้า"
-                                                value={newAccessory.code ?? ''}
-                                                onChange={(e) => setNewAccessory({ ...newAccessory, code: e.target.value })}
-                                            />
-                                        </Field>
-                                    </div>
+                                (() => {
+                                    const accessories = formData.accessories || [];
+                                    const giftTotal = accessories.filter((acc: any) => acc.is_gift === 'Y').reduce((sum: number, acc: any) => sum + (Number(acc.unit_price ?? 0) * Number(acc.quantity ?? 0) - Number(acc.discount ?? 0)), 0);
+                                    const giftVat = giftTotal * 0.07;
+                                    const nonGiftTotal = accessories.filter((acc: any) => acc.is_gift !== 'Y').reduce((sum: number, acc: any) => sum + (Number(acc.unit_price ?? 0) * Number(acc.quantity ?? 0) - Number(acc.discount ?? 0)), 0);
+                                    const paidOnBehalf = formData.paidOnBehalf !== undefined ? formData.paidOnBehalf : accessories.filter((acc: any) => acc.source === 'external').reduce((sum: number, acc: any) => sum + (Number(acc.unit_price ?? 0) * Number(acc.quantity ?? 0) - Number(acc.discount ?? 0)), 0);
+                                    const accessoryTotal = accessories.reduce((sum: number, acc: any) => sum + (Number(acc.unit_price ?? 0) * Number(acc.quantity ?? 0) - Number(acc.discount ?? 0)), 0);
 
-                                    <div className="grid grid-cols-2 xl:grid-cols-[120px_120px_1fr] gap-4">
-                                        <InputField
-                                            type="text"
-                                            label="จำนวน"
-                                            value={String(newAccessory.quantity ?? 1)}
-                                            onChange={(e) => setNewAccessory({ ...newAccessory, quantity: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })}
-                                        />
-                                        <InputField
-                                            type="text"
-                                            label="ราคา"
-                                            value={String(newAccessory.unit_price ?? 0)}
-                                            onChange={(e) => setNewAccessory({ ...newAccessory, unit_price: Number(String(e.target.value).replace(/[^0-9.]/g, '')) })}
-                                        />
-                                        <Button onClick={addAccessory} className="min-w-[160px]">
-                                            <FaPlus /> เพิ่มอุปกรณ์
-                                        </Button>
-                                    </div>
-
-                                    <div className="overflow-hidden rounded-3xl border border-gray-200">
-                                        <table className="w-full text-sm">
-                                            <thead className="bg-gray-50 border-b border-gray-200">
-                                                <tr>
-                                                    {['สินค้า', 'รหัส', 'จำนวน', 'ราคา/หน่วย', 'ส่วนลด', ''].map((header) => (
-                                                        <th key={header} className="px-4 py-3 text-left text-xs font-bold text-gray-400 uppercase tracking-wide">
-                                                            {header}
-                                                        </th>
-                                                    ))}
-                                                </tr>
-                                            </thead>
-                                            <tbody className="divide-y divide-gray-100 bg-white">
-                                                {(formData.accessories ?? []).map((item, index) => (
-                                                    <tr key={item.id} className="hover:bg-gray-50">
-                                                        <td className="px-4 py-3 text-sm text-gray-700">{item.name}</td>
-                                                        <td className="px-4 py-3 text-sm text-gray-700">{item.code}</td>
-                                                        <td className="px-4 py-3 text-sm text-gray-700">{item.quantity}</td>
-                                                        <td className="px-4 py-3 text-sm text-gray-700">฿{item.unit_price.toLocaleString()}</td>
-                                                        <td className="px-4 py-3 text-sm text-gray-700">฿{(item.unit_price * item.quantity - item.discount).toLocaleString()}</td>
-                                                        <td className="px-4 py-3 text-right">
-                                                            <button type="button" onClick={() => removeAccessory(index)} className="text-red-500 hover:text-red-600 text-sm font-semibold">
-                                                                ลบ
-                                                            </button>
-                                                        </td>
-                                                    </tr>
-                                                ))}
-                                            </tbody>
-                                        </table>
-                                    </div>
-                                    <div className="rounded-3xl border border-slate-200 bg-slate-50 p-4 text-sm text-gray-700">
-                                        รวมมูลค่าอุปกรณ์เสริม: ฿{totalAccessoriesPrice.toLocaleString()}
-                                    </div>
-                                </div>
+                                    return (
+                                        <div className="space-y-6">
+                                            <SharedAccessoriesForm
+                                                accessories={accessories}
+                                                setField={setField}
+                                                removeAccessory={removeAccessory}
+                                                accessoryTotal={accessoryTotal}
+                                                giftTotal={giftTotal}
+                                                giftVat={giftVat}
+                                                nonGiftTotal={nonGiftTotal}
+                                                paidOnBehalf={paidOnBehalf}
+                                                totalWithGift={accessoryTotal + giftVat}
+                                                vehiclePrice={formData.vehiclePrice ?? formData.sale_price_vat ?? formData.netVehiclePrice ?? formData.vehicle_price ?? 0}
+                                                isFinance={true}
+                                                vehiclePriceWithAccessories={formData.vehiclePriceWithAccessories}
+                                            />
+                                        </div>
+                                    );
+                                })()
                             )}
 
                             {activeTab === 'pricing' && (

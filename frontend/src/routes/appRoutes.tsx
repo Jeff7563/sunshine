@@ -108,6 +108,8 @@ import BookingRefundApprovalPage from '@/features/sales/sales-booking-refund-app
 import { DepositReceiptPage } from '@/features/sales/sales-deposit-receipt/pages/DepositReceiptPage';
 import { SalesFinancePage } from '@/features/sales/sales-finance';
 import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage, SalesInstallmentCreditInquiryPage } from '@/features/sales/sales-installment';
+import CashSalesForm from '@/features/sales/cash-sales/pages/CashSalesForm';
+import FinanceSalesForm from '@/features/sales/finance-sales/pages/FinanceSalesForm';
 import { SalesAgentPage } from '@/features/sales/sales-agent';
 import MonthlyIncomeRecordPage from '@/features/sales/sales-incomecontract/pages/MonthlyIncomeRecordPage';
 import MonthlyIncomeDashboard from '@/features/sales/sales-incomecontract/components/IncomeContract/MonthlyIncomeDashboard';
@@ -193,6 +195,8 @@ import ProductGroupPage from '@/features/parameters/setup-product/product-group'
 import TransferStatusPage from '@/features/parameters/setup-all-status/transfe-status/pages/TransferStatusPage';
 import DocumentStatusPage from '@/features/parameters/setup-all-status/document-status/pages/DocumentStatusPage';
 import { NewSalesStatusPage } from '@/features/parameters/setup-all-status/new-sales-status';
+import { BackorderPremiumStatusPage } from '@/features/parameters/setup-all-status/backorder-premium-status';
+import  MasterPromotionStatusPage  from '@/features/parameters/setup-all-status/master-promotion-status';
 
 const AppRoutes = () => {
   return (
@@ -312,6 +316,8 @@ const AppRoutes = () => {
           <Route path="setup-all-status/transfer-status" element={<TransferStatusPage />} />
           <Route path="setup-all-status/document-status" element={<DocumentStatusPage />} />
           <Route path="setup-all-status/new-sales-status" element={<NewSalesStatusPage />} />
+          <Route path="setup-all-status/backorder-premium-status" element={<BackorderPremiumStatusPage />} />
+          <Route path="setup-all-status/master-promotion-status" element={<MasterPromotionStatusPage />} />
         </Route>
 
         <Route path="menu-management" element={<MenuManagement />} />
@@ -399,6 +405,8 @@ const AppRoutes = () => {
           <Route path="order" element={<SalesOrderPage />} />
           <Route path="finance" element={<SalesFinancePage />} />
           <Route path="installment/credit-request" element={<SalesInstallmentCreditRequestPage />} />
+          <Route path="installment/cash-request" element={<CashSalesForm />} />
+          <Route path="installment/finance-request" element={<FinanceSalesForm />} />
           <Route path="installment/credit-inquiry" element={<SalesInstallmentCreditInquiryPage />} />
           <Route path="installment/credit-approval" element={<SalesInstallmentCreditApprovalPage />} />
           <Route path="installment/contract" element={<SalesInstallmentContractPage />} />

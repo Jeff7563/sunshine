@@ -11,11 +11,19 @@ export const ProductDetailsTab = ({ formState, setModalOpen, readOnly }: any) =>
         <h3 className="text-base font-bold text-gray-800 border-b pb-2 mb-4">รายละเอียดสินค้า</h3>
         
         <div className="grid grid-cols-12 gap-4">
-          <Field label="เลขตัวถัง" className="col-span-12 md:col-span-6" required>
-            <InputField hideLabel value={formData.chassisNo || ''} onChange={(e) => setField('chassisNo', e.target.value)} />
+          <Field label="เลขตัวถัง" className="col-span-12 md:col-span-5" required>
+            <div className="flex gap-2">
+              <InputField hideLabel value={formData.chassisNo || ''} onChange={(e) => setField('chassisNo', e.target.value)} />
+              <button type="button" onClick={() => setModalOpen?.('chassisDetail', true)} className="inline-flex items-center gap-1 px-3 py-2 rounded-md border border-orange-200 bg-orange-50 text-orange-600 text-xs font-semibold hover:bg-orange-100 transition-colors shrink-0">
+                รายละเอียดตัวถัง
+              </button>
+            </div>
           </Field>
-          <Field label="เลขเครื่อง" className="col-span-12 md:col-span-6" required>
+          <Field label="เลขเครื่อง" className="col-span-12 md:col-span-4" required>
             <InputField hideLabel value={formData.engineNo || ''} onChange={(e) => setField('engineNo', e.target.value)} />
+          </Field>
+          <Field label="อัตราภาษี (%)" className="col-span-12 md:col-span-3" required>
+            <InputField hideLabel type="number" value={formData.vatRate ?? 7} onChange={(e) => setField('vatRate', Number(e.target.value))} />
           </Field>
         </div>
 

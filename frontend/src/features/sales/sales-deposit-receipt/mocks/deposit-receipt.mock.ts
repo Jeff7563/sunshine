@@ -113,3 +113,25 @@ export const MOCK_DEPOSIT_RECEIPT: DepositReceipt = {
     }
   ]
 };
+
+export const MOCK_CUSTOMERS = [
+  { customer_code: 'CUST-8890', customer_name: 'นาย สมชาย รักดี', phone: '081-123-4567' },
+  { customer_code: 'CUST-8891', customer_name: 'นางสาว สมหญิง รักสวย', phone: '082-234-5678' },
+  { customer_code: 'CUST-8892', customer_name: 'นาย สมศักดิ์ ใจกล้า', phone: '083-345-6789' },
+  { customer_code: 'CUST-8893', customer_name: 'บริษัท เอบีซี จำกัด', phone: '02-123-4567' },
+];
+
+export const MOCK_PARTS = [
+  { part_code: 'PT-901', part_name: 'ไส้กรองน้ำมันเครื่อง V2', unit_price: 500 },
+  { part_code: 'PT-882', part_name: 'น้ำมันเครื่องเกรดพรีเมียม 1L', unit_price: 500 },
+  { part_code: 'PT-105', part_name: 'ผ้าเบรคหน้า ชุดละ', unit_price: 1200 },
+  { part_code: 'PT-204', part_name: 'หัวเทียน', unit_price: 150 },
+  { part_code: 'PT-301', part_name: 'แบตเตอรี่ 12V', unit_price: 2500 },
+];
+
+export const MOCK_BRANCHES = [
+  { branch_code: 'BKK-001', branch_name: 'สาขากรุงเทพฯ (สำนักงานใหญ่)' },
+  { branch_code: 'BKK-002', branch_name: 'สาขาบางนา' },
+  { branch_code: 'CNX-001', branch_name: 'สาขาเชียงใหม่' },
+  { branch_code: 'PKT-001', branch_name: 'สาขาภูเก็ต' },
+];

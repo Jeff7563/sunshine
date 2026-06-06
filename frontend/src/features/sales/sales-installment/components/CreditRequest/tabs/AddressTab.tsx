@@ -1,5 +1,5 @@
 
-import { FormField as Field } from '@/components/forms';
+import { FormField as Field, InputField, LookupField } from '@/components/forms';
 
 export const AddressTab = ({ formState, setModalOpen, mocks, readOnly }: any) => {
   const { formData, setField } = formState;
@@ -18,7 +18,7 @@ export const AddressTab = ({ formState, setModalOpen, mocks, readOnly }: any) =>
             <InputField hideLabel value={formData.currentAddressGps || ''} onChange={(e) => setField('currentAddressGps', e.target.value)} placeholder="เช่น 13.7563, 100.5018" />
           </Field>
           <Field label="สถานที่สำคัญ" className="col-span-12 md:col-span-6">
-            <input className={inputCls} value={formData.currentAddressLandmark || ''} onChange={(e) => setField('currentAddressLandmark', e.target.value)} />
+            <InputField hideLabel value={formData.currentAddressLandmark || ''} onChange={(e) => setField('currentAddressLandmark', e.target.value)} />
           </Field>
           <Field label="ลักษณะที่อยู่อาศัย" className="col-span-12 md:col-span-6" required>
             <LookupField label="" value={formData.housingType} placeholder="เลือกลักษณะที่อยู่อาศัย" onClick={() => setModalOpen?.('housingType', true)} />
