@@ -49,7 +49,7 @@ export interface CustomerAddressOrderItem {
 
 export type OrganizationType = 'head-office' | 'branch';
 
-export type CustomerProfileTab = 'history' | 'address' | 'crm';
+export type CustomerProfileTab = 'history' | 'address';
 
 export type CompanyType = 'บริษัทจำกัด' | 'ห้างหุ้นส่วน' | 'บริษัทมหาชนจำกัด' | 'หน่วยงานราชการ';
 

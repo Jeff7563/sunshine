@@ -760,7 +760,7 @@ const CustomerAddressTab = ({
                   <FormInput
                     label="โทรศัพท์ 2"
                     value={current.phone2}
-                    onChange={(v) => setField("phone", String(v))}
+                    onChange={(v) => setField("phone2", String(v))}
                       placeholder="0X-XXX-XXXX"
                       type="tel"
                     allowDigitsOnly
@@ -774,8 +774,7 @@ const CustomerAddressTab = ({
                       value={current.remarks}
                       onChange={(v) => setField("remarks", String(v))}
                       placeholder="รายละเอียดเพิ่มเติมเกี่ยวกับสถานที่..."
-                      type="textarea"
-                      rows={4}
+                      
                     />
                   </div>
                 </div>

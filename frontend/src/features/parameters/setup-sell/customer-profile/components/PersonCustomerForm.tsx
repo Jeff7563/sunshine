@@ -45,7 +45,8 @@ const PersonCustomerForm = ({
   canProceed = true,
   disabled,
 }: PersonCustomerFormProps) => {
-  const currentCardType = form.cardType || customerCardTypeOptions?.[0]?.value || "THAICARD";
+  const currentCardType =
+    form.cardType || customerCardTypeOptions?.[0]?.value || "THAICARD";
   const isThaiIdCard = currentCardType === "THAICARD";
   const isPassport = currentCardType === "PassportCARD";
   const isAlienCard = currentCardType === "AlienCARD";
@@ -108,15 +109,10 @@ const PersonCustomerForm = ({
     ...customerGradeOptions,
   ];
 
-  /**
-   * Validates and handles ID card expiration date changes
-   * Prevents saving expired cards by checking if the date is strictly in the past
-   * Card is still valid on its exact expiration date
-   */
+  //ตรวจสอบวันหมดอายุบัตรประชาชน
   const handleCardExpiryDateChange = (value: string | number) => {
     const valueStr = String(value);
 
-    // Allow clearing the field
     if (!valueStr) {
       onFieldChange("cardExpiryDate", valueStr);
       return;
@@ -125,21 +121,17 @@ const PersonCustomerForm = ({
     const enteredDate = new Date(valueStr);
     const today = new Date();
 
-    // Reset time components for accurate date comparison
     today.setHours(0, 0, 0, 0);
     enteredDate.setHours(0, 0, 0, 0);
 
-    // Check if the card is expired (date is strictly in the past, before today)
     if (enteredDate < today) {
-      // Show error alert and do not update the form state
       Alert.error(
         "บัตรประชาชนหมดอายุ ไม่สามารถเพิ่มข้อมูลได้",
-        "กรุณาตรวจสอบวันหมดอายุบัตรประชาชน"
+        "กรุณาตรวจสอบวันหมดอายุบัตรประชาชน",
       );
       return;
     }
 
-    // Date is valid (today or future), update the form state
     onFieldChange("cardExpiryDate", valueStr);
   };
 

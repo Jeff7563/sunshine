@@ -1,7 +1,6 @@
 import { TbUsers } from "react-icons/tb";
 import CustomerAddressTab from "../components/CustomerAddressTab";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
-import CustomerProfileCrmTab from "../components/CustomerProfileCrmTab";
 import CustomerProfileSidebar from "../components/CustomerProfileSidebar";
 import CustomerProfileStepper from "../components/CustomerProfileStepper";
 
@@ -42,12 +41,6 @@ export default function CustomerProfilePage({
     handleTabChange,
     setEntityTab,
     completedSteps,
-
-    // CRM tab
-    form,
-    saving,
-    setField,
-    handleSave,
 
     // person tab
     personForm,
@@ -121,18 +114,8 @@ export default function CustomerProfilePage({
         <CustomerAddressTab
           addressForm={addressForm}
           onNext={() =>
-            handleTabChange("crm", buildAddressValidationContext(addressForm))
+            handleTabChange("save", buildAddressValidationContext(addressForm))
           }
-        />
-      );
-    }
-    if (activeTab === "crm") {
-      return (
-        <CustomerProfileCrmTab
-          form={form}
-          onFieldChange={setField}
-          onSave={() => handleSave(buildAddressValidationContext(addressForm))}
-          saving={saving}
         />
       );
     }

@@ -4,7 +4,6 @@ import thaiIdCardApi from "@/features/sales/customer/services/thaiIdCardApi";
 import type { ThaiIdCardPayload, ThaiReaderServiceStatus } from "@/features/sales/customer/services/thaiIdCardApi";
 import {
   customerProfileAddressSchema,
-  customerProfileCrmSchema,
   customerProfileCompanySchema,
   customerProfilePersonSchema,
   validateForm,
@@ -152,31 +151,6 @@ const getCompanyValidationPayload = (form: CustomerProfileForm) => ({
   companyType: form.companyType,
   organizationType: form.organizationType,
   branchCode: form.branchCode,
-});
-
-const getCrmValidationPayload = (form: CustomerProfileForm) => ({
-  educationLevel: form.educationLevel,
-  email1: form.email1,
-  residenceType: form.residenceType,
-  workplaceName: form.workplaceName,
-  jobTitle: form.jobTitle,
-  maritalStatus: form.maritalStatus,
-  childrenCount: form.childrenCount,
-  driverLicenseNo: form.driverLicenseNo,
-  familyIncome: form.familyIncome,
-  spouseFirstName: form.spouseFirstName,
-  spouseLastName: form.spouseLastName,
-  spouseIdCard: form.spouseIdCard,
-  intendedBrand: form.intendedBrand,
-  intendedModel: form.intendedModel,
-  intendedVariant: form.intendedVariant,
-  intendedExteriorColor: form.intendedExteriorColor,
-  intendedInteriorColor: form.intendedInteriorColor,
-  intendedRoofColor: form.intendedRoofColor,
-  bookingDate: form.bookingDate,
-  purchaseDate: form.purchaseDate,
-  accessories: form.accessories,
-  crmRemark: form.crmRemark,
 });
 
 const getAddressValidationPayload = ({
@@ -401,14 +375,6 @@ export const useCustomerProfilePage = () => {
 
   // Track completed steps for stepper
   const [completedSteps, setCompletedSteps] = useState<Set<CustomerProfileTab>>(new Set());
-
-  // CRM tab: independent state
-  const [form, setForm] = useState<CustomerProfileForm>(() =>
-    customerProfileApi.getInitialForm(),
-  );
-  const [profileId, setProfileId] = useState<number | null>(null);
-  const [saving, setSaving] = useState(false);
-  const [, setError] = useState<string | null>(null);
 
   // Person tab: independent state
   const [personSearch, setPersonSearch] = useState<PersonSearchFields>(
@@ -989,13 +955,6 @@ export const useCustomerProfilePage = () => {
     [],
   );
 
-  // CRM tab handlers
-  const setField = useCallback(function setField<
-    K extends keyof CustomerProfileForm,
-  >(field: K, value: CustomerProfileForm[K]) {
-    setForm((prev) => ({ ...prev, [field]: value }));
-  }, []);
-
   // Validation functions for each tab
   const validateCustomerProfileTab = useCallback((): boolean => {
     const currentForm = entityTab === "IND" ? personForm : companyForm;
@@ -1053,21 +1012,6 @@ export const useCustomerProfilePage = () => {
     [],
   );
 
-  const validateCrmTab = useCallback((): boolean => {
-    const validationErrors = validateForm(
-      customerProfileCrmSchema,
-      getCrmValidationPayload(form),
-    );
-
-    if (Object.keys(validationErrors).length > 0) {
-      const firstError = Object.values(validationErrors)[0] ?? "ข้อมูล CRM ไม่ถูกต้อง";
-      Alert.warning(firstError);
-      return false;
-    }
-
-    return true;
-  }, [form]);
-
   const validateAllTabs = useCallback((addressContext?: AddressValidationContext): boolean => {
     // Validate Customer Profile tab
     if (!validateCustomerProfileTab()) {
@@ -1081,71 +1025,14 @@ export const useCustomerProfilePage = () => {
       return false;
     }
 
-    // Validate CRM tab
-    if (!validateCrmTab()) {
-      setActiveTab("crm");
-      return false;
-    }
-
     return true;
-  }, [validateCustomerProfileTab, validateAddressTab, validateCrmTab]);
-
-  const handleSave = useCallback(async (addressContext?: AddressValidationContext) => {
-    // Validate all tabs before saving
-    if (!validateAllTabs(addressContext)) {
-      return false;
-    }
-
-    setSaving(true);
-    setError(null);
-    try {
-      // Merge all form data
-      const mergedForm: CustomerProfileForm = {
-        ...form,
-        ...(entityTab === "IND" ? personForm : companyForm),
-      };
-
-      const saved = await saveProfile(profileId, mergedForm);
-
-      // Update all forms with saved data
-      setForm(mapProfileItemToForm(saved));
-      setPersonForm(mapProfileItemToForm(saved));
-      setCompanyForm(mapProfileItemToForm(saved));
-      setProfileId(saved.id);
-
-      // Mark all steps as completed
-      setCompletedSteps(new Set(["history", "address", "crm"]));
-
-      await Alert.success(
-        profileId === null
-          ? "บันทึกข้อมูลลูกค้าเรียบร้อย"
-          : "บันทึกการแก้ไขข้อมูลลูกค้าเรียบร้อย",
-      );
-      return true;
-    } catch (err) {
-      const message =
-        err instanceof Error ? err.message : "ไม่สามารถบันทึกข้อมูลลูกค้าได้";
-      setError(message);
-      await Alert.error("ไม่สามารถบันทึกข้อมูลลูกค้าได้", message);
-      return false;
-    } finally {
-      setSaving(false);
-    }
-  }, [
-    form,
-    personForm,
-    companyForm,
-    entityTab,
-    profileId,
-    validateAllTabs,
-    saveProfile,
-  ]);
+  }, [validateCustomerProfileTab, validateAddressTab]);
 
   // Mark step as completed when tab changes
   const handleTabChange = useCallback(
     (tab: CustomerProfileTab, addressContext?: AddressValidationContext) => {
       // Mark current tab as completed if moving to a later tab
-      const tabOrder: CustomerProfileTab[] = ["history", "address", "crm"];
+      const tabOrder: CustomerProfileTab[] = ["history", "address"];
       const currentIndex = tabOrder.indexOf(activeTab);
       const newIndex = tabOrder.indexOf(tab);
 
@@ -1177,12 +1064,6 @@ export const useCustomerProfilePage = () => {
     handleTabChange,
     setEntityTab,
     completedSteps,
-
-    // CRM tab
-    form,
-    saving,
-    setField,
-    handleSave,
 
     personForm,
     personLoading,
@@ -1239,7 +1120,6 @@ export const useCustomerProfilePage = () => {
     // Validation functions
     validateCustomerProfileTab,
     validateAddressTab,
-    validateCrmTab,
     validateAllTabs,
   };
 };
