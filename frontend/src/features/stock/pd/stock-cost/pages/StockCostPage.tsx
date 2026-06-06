@@ -1,7 +1,7 @@
 import { useState, useMemo, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
+import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { TbCurrencyBaht, TbReceiptTax, TbArrowLeft, TbFileDescription } from 'react-icons/tb';
 import {
   ScrollToTop,

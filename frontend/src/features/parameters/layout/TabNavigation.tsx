@@ -7,6 +7,7 @@ import {
   TbChevronDown,
   TbMapPin,
   TbGift,
+  TbFileText,
 } from "react-icons/tb";
 
 interface SubMenuItem {
@@ -38,10 +39,19 @@ const parametersMenuItems: NavMenuItem[] = [
       { path: "/parameters/setup-product/conditions", label: "สภาพสินค้า" },
       { path: "/parameters/setup-product/grades", label: "เกรดสินค้า" },
       { path: "/parameters/setup-product/price", label: "ราคามาตรฐาน" },
-      { path: "/parameters/setup-product/standard-price-change", label: "การเปลี่ยนราคามาตรฐาน" },
-      { path: "/parameters/setup-product/transmission", label: "ระบบเกียร์/ออโต้" },
-      { path: "/parameters/setup-product/vehicle-source", label: "แหล่งที่มาของรถ" },
-      {path: "/parameters/setup-product/product-group", label: "กลุ่มสินค้า" },
+      {
+        path: "/parameters/setup-product/standard-price-change",
+        label: "การเปลี่ยนราคามาตรฐาน",
+      },
+      {
+        path: "/parameters/setup-product/transmission",
+        label: "ระบบเกียร์/ออโต้",
+      },
+      {
+        path: "/parameters/setup-product/vehicle-source",
+        label: "แหล่งที่มาของรถ",
+      },
+      { path: "/parameters/setup-product/product-group", label: "กลุ่มสินค้า" },
     ],
   },
   {
@@ -192,26 +202,41 @@ const parametersMenuItems: NavMenuItem[] = [
         path: "/parameters/setup-sell/setup-document-attachments",
         label: "เอกสารแนบ",
       },
-      { path: "/parameters/setup-sell/setup-commission", label: "ค่าคอมมิชชัน" },
+      {
+        path: "/parameters/setup-sell/setup-commission",
+        label: "ค่าคอมมิชชัน",
+      },
       { path: "/parameters/setup-sell/setup-down-payment", label: "เงินดาวน์" },
-      { path: "/parameters/setup-sell/setup-sales-types", label: "ประเภทการขาย" },
+      {
+        path: "/parameters/setup-sell/setup-sales-types",
+        label: "ประเภทการขาย",
+      },
     ],
   },
- {
+  {
     id: "system-setup",
     label: "Setup ระบบ",
     icon: TbPackage,
     children: [
       { path: "/parameters/setup-system/setup-unit", label: "หน่วยนับ" },
-      {path: "/parameters/setup-system/setup-vat", label: "ภาษีมูลค่าเพิ่ม (VAT)"},
-      {path: "/parameters/setup-system/setup-damaged-part", label: "setup ของเสื่อม/อาการชำรุด"},
+      {
+        path: "/parameters/setup-system/setup-vat",
+        label: "ภาษีมูลค่าเพิ่ม (VAT)",
+      },
+      {
+        path: "/parameters/setup-system/setup-damaged-part",
+        label: "setup ของเสื่อม/อาการชำรุด",
+      },
     ],
   },
   {
-    id: "number-setup",
-    label: "Setup เลขที่เอกสาร",
-    icon: TbPackage,
-    path: "/parameters/setup-number",
+    id: "document-setup",
+    label: "จักการเอกสาร",
+    icon: TbFileText,
+    children: [
+      {path: "/parameters/setup-document/setup-document", label: "จัดการเอกสาร"},
+      {path: "/parameters/setup-document/setup-number", label: "เลขที่เอกสาร"},
+    ],
   },
   {
     id: "gift-setup",
@@ -219,9 +244,18 @@ const parametersMenuItems: NavMenuItem[] = [
     icon: TbGift,
     children: [
       { path: "/parameters/setup-gift/gift-stock", label: "สต็อกของแถม" },
-      { path: "/parameters/setup-gift/product-master-list", label: "แฟ้มสินค้าหลัก" },
-      { path: "/parameters/setup-gift/branch-product-master", label: "แฟ้มสินค้าเฉพาะสาขาที่ระบุ" },
-      { path: "/parameters/setup-gift/return-type", label: "ประเภทการคืนของแถม" },
+      {
+        path: "/parameters/setup-gift/product-master-list",
+        label: "แฟ้มสินค้าหลัก",
+      },
+      {
+        path: "/parameters/setup-gift/branch-product-master",
+        label: "แฟ้มสินค้าเฉพาะสาขาที่ระบุ",
+      },
+      {
+        path: "/parameters/setup-gift/return-type",
+        label: "ประเภทการคืนของแถม",
+      },
     ],
   },
   {
@@ -229,14 +263,29 @@ const parametersMenuItems: NavMenuItem[] = [
     label: "Setup สถานะต่าง ๆ",
     icon: TbPackage,
     children: [
-      {path: "/parameters/setup-all-status/transfer-status", label: "สถานะการโอนย้าย" },
+      {
+        path: "/parameters/setup-all-status/transfer-status",
+        label: "สถานะการโอนย้าย",
+      },
       { path: "/parameters/setup-product/status", label: "สถานะสินค้า" },
-      {path: "/parameters/setup-all-status/document-status", label: "สถานะเอกสาร" },
-      {path: "/parameters/setup-all-status/new-sales-status", label: "สถานะบันทึกการขายใหม่" },
-      {path: "/parameters/setup-all-status/backorder-premium-status", label: "สถานะของแถมที่ค้างจ่าย" },
-      {path: "/parameters/setup-all-status/master-promotion-status", label: "สถานะโปรโมชั่นหลัก" },
+      {
+        path: "/parameters/setup-all-status/document-status",
+        label: "สถานะเอกสาร",
+      },
+      {
+        path: "/parameters/setup-all-status/new-sales-status",
+        label: "สถานะบันทึกการขายใหม่",
+      },
+      {
+        path: "/parameters/setup-all-status/backorder-premium-status",
+        label: "สถานะของแถมที่ค้างจ่าย",
+      },
+      {
+        path: "/parameters/setup-all-status/master-promotion-status",
+        label: "สถานะโปรโมชั่นหลัก",
+      },
     ],
-  }
+  },
 ];
 
 const TabNavigation = () => {
@@ -280,10 +329,8 @@ const TabNavigation = () => {
 
   return (
     <div className="space-y-6">
-      {/* Parameters Top Navigation Bar */}
-      <nav className="bg-white rounded-2xl shadow-sm border border-gray-100 relative z-[40] mx-8 mt-6 mb-4">
+      <nav className="bg-white rounded-2xl shadow-sm border border-gray-100 relative z-[40] mx-8 mt-6 mb-4 w-full">
         <div className="flex items-center">
-          {/* Brand — McLaren Inspired Style */}
           <div className="flex items-center gap-3 px-6 py-3 border-r border-gray-100 bg-gray-950 text-white rounded-l-2xl group transition-all w-48 shrink-0">
             <div className="w-1 h-5 bg-orange-500 rounded-full group-hover:h-6 transition-all shrink-0" />
             <div className="flex items-center gap-2 min-w-0">
@@ -311,7 +358,7 @@ const TabNavigation = () => {
                     hasChildren ? handleMenuEnter(item.id) : undefined
                   }
                   onMouseLeave={hasChildren ? handleMenuLeave : undefined}
-                  className="relative"
+                  className="relative flex-1 flex justify-center basis-0"
                 >
                   {hasChildren ? (
                     <div

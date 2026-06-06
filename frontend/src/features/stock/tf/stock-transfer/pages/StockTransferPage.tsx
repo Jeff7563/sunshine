@@ -1,7 +1,7 @@
 import { LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, ActionSpeedDial } from '@/components';
 import { useState, useMemo, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
+import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { Alert } from '@/utils/sweetalert';
 import { TbArrowsTransferDown, TbFileDescription, TbBuildingWarehouse } from 'react-icons/tb';

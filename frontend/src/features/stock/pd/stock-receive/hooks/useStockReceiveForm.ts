@@ -6,7 +6,7 @@ import { useSetupWarehouse } from '@/features/parameters/setup-organization/ware
 import type { BranchItem, MasterVehicle } from '@/features/stock/types';
 import { useSetupProduct } from '@/features/parameters/setup-product';
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
-import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
+import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { trackChanges, createAuditEntry } from '@/features/stock/utils/auditLogger';
 import type { StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem, StockReceiveItem } from '../types';

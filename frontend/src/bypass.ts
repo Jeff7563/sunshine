@@ -74,7 +74,7 @@ const MOCK_DEV_MODULES = [
     { name: 'คลังสินค้า', path: '/parameters/setup-organization/warehouse' },
     { name: 'แผนก', path: '/parameters/setup-organization/departments' },
     { name: 'พนักงาน', path: '/parameters/setup-organization/employees' },
-    { name: 'ตั้งค่าเลขรัน', path: '/parameters/setup-number' },
+    { name: 'ตั้งค่าเลขรัน', path: '/parameters/setup-document' },
     { name: 'โปรไฟล์ลูกค้า', path: '/parameters/setup-sell/customer-profile' },
     { name: 'สัญชาติ', path: '/parameters/setup-sell/nationality' },
     { name: 'อาชีพ', path: '/parameters/setup-scoring/careers' },
