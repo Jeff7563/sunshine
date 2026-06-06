@@ -234,6 +234,7 @@ const parametersMenuItems: NavMenuItem[] = [
       { path: "/parameters/setup-product/status", label: "สถานะสินค้า" },
       {path: "/parameters/setup-all-status/document-status", label: "สถานะเอกสาร" },
       {path: "/parameters/setup-all-status/new-sales-status", label: "สถานะบันทึกการขายใหม่" },
+      {path: "/parameters/setup-all-status/backorder-premium-status", label: "สถานะของแถมที่ค้างจ่าย" },
     ],
   }
 ];
