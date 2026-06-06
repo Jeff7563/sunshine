@@ -36,22 +36,23 @@ export const SalesFinanceForm = ({
           onInquiry={onInquiry}
           onBack={() => setViewMode('dashboard')}
           saveLabel="บันทึก"
-          topOffset="top-0"
+          recorderName={formData.created_by || '-'}
+          recordDate={formData.date || formData.booking_date || '-'}
+          docNo={formData.document_no || '--'}
+          docLabel="DOC NO."
+          isNew={!formData.document_no}
         />
 
-        <div className="mt-4 px-8 border-b border-gray-200 shrink-0">
-          <LineTabs
-            className="!static !top-0"
-            tabs={tabs as any}
-            activeTab={activeTab}
-            onChange={(k) => setActiveTab(k as any)}
-            rightContent={
-              <span className="px-3 py-1 bg-amber-50 border border-amber-100 rounded-lg text-[10px] font-medium text-amber-600 uppercase tracking-widest shadow-sm">
-                {formData.document_no ? `Edit / ${formData.document_no}` : 'New Record'}
-              </span>
-            }
-          />
-        </div>
+        <LineTabs
+          tabs={tabs as any}
+          activeTab={activeTab}
+          onChange={(k) => setActiveTab(k as any)}
+          rightContent={
+            <span className="px-3 py-1 bg-amber-50 border border-amber-100 rounded-lg text-[10px] font-medium text-amber-600 uppercase tracking-widest shadow-sm">
+              {formData.document_no ? `Edit / ${formData.document_no}` : 'New Record'}
+            </span>
+          }
+        />
 
         <div className="flex-1 min-h-0 p-8 space-y-4 bg-gray-50/30 overflow-y-auto">
           <div className="max-w-none">
