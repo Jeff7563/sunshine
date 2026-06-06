@@ -169,7 +169,6 @@ const parametersMenuItems: NavMenuItem[] = [
         label: "ข้อมูลลูกค้า",
       },
       { path: "/parameters/setup-sell/nationality", label: "สัญชาติ" },
-      { path: "/parameters/setup-sell/careers", label: "อาชีพ" },
       {
         path: "/parameters/setup-sell/residential-types",
         label: "ลักษณะที่อยู่อาศัย",
