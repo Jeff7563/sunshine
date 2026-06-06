@@ -1,4 +1,4 @@
-export type TransferItemType = 'vehicle' | 'spare_part' | 'freebie';
+export type TransferItemType = "vehicle" | "spare_part" | "freebie";
 
 export interface TransferStatusItem {
   id: number;
@@ -20,19 +20,34 @@ export interface TransferStatusFormData {
 }
 
 export const ITEM_TYPE_OPTIONS: { label: string; value: TransferItemType }[] = [
-  { label: 'รถ (Vehicle)', value: 'vehicle' },
-  { label: 'อะไหล่ (Spare Part)', value: 'spare_part' },
-  { label: 'ของแถม (Freebie)', value: 'freebie' },
+  { label: "รถ ", value: "vehicle" },
+  { label: "อะไหล่ ", value: "spare_part" },
+  { label: "ของแถม ", value: "freebie" },
 ];
 
 export const ITEM_TYPE_LABELS: Record<TransferItemType, string> = {
-  vehicle: 'รถ',
-  spare_part: 'อะไหล่',
-  freebie: 'ของแถม',
+  vehicle: "รถ",
+  spare_part: "อะไหล่",
+  freebie: "ของแถม",
 };
 
-export const ITEM_TYPE_STYLES: Record<TransferItemType, { bg: string; text: string; border: string }> = {
-  vehicle: { bg: 'bg-blue-50', text: 'text-blue-600', border: 'border-blue-200' },
-  spare_part: { bg: 'bg-green-50', text: 'text-green-600', border: 'border-green-200' },
-  freebie: { bg: 'bg-purple-50', text: 'text-purple-600', border: 'border-purple-200' },
+export const ITEM_TYPE_STYLES: Record<
+  TransferItemType,
+  { bg: string; text: string; border: string }
+> = {
+  vehicle: {
+    bg: "bg-blue-50",
+    text: "text-blue-600",
+    border: "border-blue-200",
+  },
+  spare_part: {
+    bg: "bg-green-50",
+    text: "text-green-600",
+    border: "border-green-200",
+  },
+  freebie: {
+    bg: "bg-purple-50",
+    text: "text-purple-600",
+    border: "border-purple-200",
+  },
 };

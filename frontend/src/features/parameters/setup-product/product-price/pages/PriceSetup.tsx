@@ -25,7 +25,7 @@ import type {
 import type { PdLookupItem } from "@/regionAPI/pd/pd_shared";
 
 // Local types for UI
-interface PriceItem {
+export interface PriceItem {
   id: number;
   price_config_id: number;
   cond_name: string;
@@ -40,7 +40,7 @@ interface PriceItem {
   is_active: boolean;
 }
 
-interface PriceFormData {
+export interface PriceFormData {
   cond_name: string;
   brand_id: number;
   model_id: number;

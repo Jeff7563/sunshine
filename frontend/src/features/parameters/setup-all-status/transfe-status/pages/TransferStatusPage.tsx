@@ -69,8 +69,7 @@ const TransferStatusPage = () => {
     entityLabel: "สถานะโอนย้าย",
   });
 
-  // TODO: Replace with actual API hook when available
-  // const { data: transferStatusRows } = useTransferStatus();
+ 
 
   // Mock data for development
   useEffect(() => {

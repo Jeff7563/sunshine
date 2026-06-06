@@ -16,7 +16,7 @@ import SizeSetup from '@/features/parameters/setup-product/product-size/pages/Si
 import PriceSetup from '@/features/parameters/setup-product/product-price/pages/PriceSetup';
 import ConditionsSetup from '@/features/parameters/setup-product/product-conditions/pages/ConditionsSetup';
 import GradesSetup from '@/features/parameters/setup-product/product-grades/pages/GradesSetup';
-import StatusSetup from '@/features/parameters/setup-product/product-status/pages/StatusSetup';
+import StatusSetup from '@/features/parameters/setup-all-status/product-status/pages/StatusSetup';
 import InsuranceSetup from '@/features/parameters/setup-company/insurance-companies/pages/InsuranceSetup';
 import FinanceSetup from '@/features/parameters/setup-company/finance-companies/pages/FinanceSetup';
 import CreditorProfileSetup from '@/features/parameters/setup-company/creditor-profiles/pages/CreditorProfileSetup';

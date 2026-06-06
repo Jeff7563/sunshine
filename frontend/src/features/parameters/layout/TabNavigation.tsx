@@ -37,7 +37,6 @@ const parametersMenuItems: NavMenuItem[] = [
       { path: "/parameters/setup-product/size", label: "ขนาด" },
       { path: "/parameters/setup-product/conditions", label: "สภาพสินค้า" },
       { path: "/parameters/setup-product/grades", label: "เกรดสินค้า" },
-      { path: "/parameters/setup-product/status", label: "สถานะสินค้า" },
       { path: "/parameters/setup-product/price", label: "ราคามาตรฐาน" },
       { path: "/parameters/setup-product/standard-price-change", label: "การเปลี่ยนราคามาตรฐาน" },
       { path: "/parameters/setup-product/transmission", label: "ระบบเกียร์/ออโต้" },
@@ -232,6 +231,7 @@ const parametersMenuItems: NavMenuItem[] = [
     icon: TbPackage,
     children: [
       {path: "/parameters/setup-all-status/transfer-status", label: "สถานะการโอนย้าย" },
+      { path: "/parameters/setup-product/status", label: "สถานะสินค้า" },
     ],
   }
 ];
