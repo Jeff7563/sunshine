@@ -16,7 +16,7 @@ import SizeSetup from '@/features/parameters/setup-product/product-size/pages/Si
 import PriceSetup from '@/features/parameters/setup-product/product-price/pages/PriceSetup';
 import ConditionsSetup from '@/features/parameters/setup-product/product-conditions/pages/ConditionsSetup';
 import GradesSetup from '@/features/parameters/setup-product/product-grades/pages/GradesSetup';
-import StatusSetup from '@/features/parameters/setup-product/product-status/pages/StatusSetup';
+import StatusSetup from '@/features/parameters/setup-all-status/product-status/pages/StatusSetup';
 import InsuranceSetup from '@/features/parameters/setup-company/insurance-companies/pages/InsuranceSetup';
 import FinanceSetup from '@/features/parameters/setup-company/finance-companies/pages/FinanceSetup';
 import CreditorProfileSetup from '@/features/parameters/setup-company/creditor-profiles/pages/CreditorProfileSetup';
@@ -187,6 +187,11 @@ import BranchProductPage from '@/features/parameters/setup-gift/branch-product-m
 import WholesaleCostAdjustmentPage from '@/features/sales/sales-tools/wholesale/pages/WholesaleCostAdjustment';
 import AllHistoryPage from '@/features/sales/sales-all-history';
 import EfratePage from '@/features/sales/sales-enhance/pages/EfratePage';
+import DamagedPartPage from '@/features/parameters/setup-system/setup-damaged-part/pages/damagedPartPage';
+import ReturnTypePage from '@/features/parameters/setup-gift/return-type/pages/ReturnTypePage';
+import ProductGroupPage from '@/features/parameters/setup-product/product-group';
+import TransferStatusPage from '@/features/parameters/setup-all-status/transfe-status/pages/TransferStatusPage';
+import DocumentStatusPage from '@/features/parameters/setup-all-status/document-status/pages/DocumentStatusPage';
 
 const AppRoutes = () => {
   return (
@@ -291,6 +296,7 @@ const AppRoutes = () => {
           <Route path="setup-product/standard-price-change" element={<StandardPriceChange />} />
           <Route path="setup-gift" element={<Navigate to="/parameters/setup-gift/gift-stock" replace />} />
           <Route path="setup-gift/gift-stock" element={<GiftStockPage />} />
+          <Route path="setup-gift/return-type" element={<ReturnTypePage />} />
           <Route path="setup-product/transmission" element={<TransmissionPage />} />
           <Route path="setup-sell/setup-commission" element={<CommissionPage />} />
           <Route path="setup-sell/setup-down-payment" element={<DownPaymentPage />} />
@@ -300,6 +306,10 @@ const AppRoutes = () => {
           <Route path="setup-sell/setup-sales-types" element={<SalesTypePage />} />
           <Route path="setup-gift/product-master-list" element={<ProductMasterList />} />
           <Route path="setup-gift/branch-product-master" element={<BranchProductPage />} />
+          <Route path="setup-system/setup-damaged-part" element={<DamagedPartPage />} />
+          <Route path="setup-product/product-group" element={<ProductGroupPage />} />
+          <Route path="setup-all-status/transfer-status" element={<TransferStatusPage />} />
+          <Route path="setup-all-status/document-status" element={<DocumentStatusPage />} />
         </Route>
 
         <Route path="menu-management" element={<MenuManagement />} />

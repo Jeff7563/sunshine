@@ -10,7 +10,7 @@ export { SizeSetup } from "./product-size";
 export { PriceSetup } from "./product-price";
 export { ConditionsSetup } from "./product-conditions";
 export { GradesSetup } from "./product-grades";
-export { StatusSetup } from "./product-status";
+export { default as StatusSetup } from "@/features/parameters/setup-all-status/product-status/pages/StatusSetup";
 
 // Export shared UI primitives (internal to setup-product)
 export { default as StatusBadge } from "./shared/components/StatusBadge";
@@ -32,13 +32,13 @@ export type { ModelItem, ModelFormData } from "./product-model/types";
 export type { StyleItem, StyleFormData } from "./product-style/types";
 export type { ColorItem, ColorFormData } from "./product-color/types";
 export type { SizeItem, SizeFormData } from "./product-size/types";
-export type { PriceItem, PriceFormData } from "./product-price/types";
+export type { PriceItem, PriceFormData } from "@/features/parameters/setup-product/product-price/pages/PriceSetup";
 export type {
   ConditionItem,
   ConditionFormData,
 } from "./product-conditions/types";
 export type { GradeItem, GradeFormData } from "./product-grades/types";
-export type { StatusItem, StatusFormData } from "./product-status/types";
+export type { StatusItem, StatusFormData } from "@/features/parameters/setup-all-status/product-status/types";
 export type {
   ProductTypeItem,
   ProductTypeFormData,

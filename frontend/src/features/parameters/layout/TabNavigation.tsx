@@ -37,11 +37,11 @@ const parametersMenuItems: NavMenuItem[] = [
       { path: "/parameters/setup-product/size", label: "ขนาด" },
       { path: "/parameters/setup-product/conditions", label: "สภาพสินค้า" },
       { path: "/parameters/setup-product/grades", label: "เกรดสินค้า" },
-      { path: "/parameters/setup-product/status", label: "สถานะสินค้า" },
       { path: "/parameters/setup-product/price", label: "ราคามาตรฐาน" },
       { path: "/parameters/setup-product/standard-price-change", label: "การเปลี่ยนราคามาตรฐาน" },
       { path: "/parameters/setup-product/transmission", label: "ระบบเกียร์/ออโต้" },
       { path: "/parameters/setup-product/vehicle-source", label: "แหล่งที่มาของรถ" },
+      {path: "/parameters/setup-product/product-group", label: "กลุ่มสินค้า" },
     ],
   },
   {
@@ -205,6 +205,7 @@ const parametersMenuItems: NavMenuItem[] = [
     children: [
       { path: "/parameters/setup-system/setup-unit", label: "หน่วยนับ" },
       {path: "/parameters/setup-system/setup-vat", label: "ภาษีมูลค่าเพิ่ม (VAT)"},
+      {path: "/parameters/setup-system/setup-damaged-part", label: "setup ของเสื่อม/อาการชำรุด"},
     ],
   },
   {
@@ -221,8 +222,19 @@ const parametersMenuItems: NavMenuItem[] = [
       { path: "/parameters/setup-gift/gift-stock", label: "สต็อกของแถม" },
       { path: "/parameters/setup-gift/product-master-list", label: "แฟ้มสินค้าหลัก" },
       { path: "/parameters/setup-gift/branch-product-master", label: "แฟ้มสินค้าเฉพาะสาขาที่ระบุ" },
+      { path: "/parameters/setup-gift/return-type", label: "ประเภทการคืนของแถม" },
     ],
   },
+  {
+    id: "all-status-setup",
+    label: "Setup สถานะต่าง ๆ",
+    icon: TbPackage,
+    children: [
+      {path: "/parameters/setup-all-status/transfer-status", label: "สถานะการโอนย้าย" },
+      { path: "/parameters/setup-product/status", label: "สถานะสินค้า" },
+      {path: "/parameters/setup-all-status/document-status", label: "สถานะเอกสาร" },
+    ],
+  }
 ];
 
 const TabNavigation = () => {

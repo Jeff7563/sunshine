@@ -1,21 +1,22 @@
 import { FaFlag } from "react-icons/fa6";
-import { useEffect } from "react";
+import { useEffect, useState } from "react";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import IsActive from "../../../shared/components/IsActive";
 import { DashboardMainTable } from "@/components";
-import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
-import SetupPageHeader from "../../shared/components/SetupPageHeader";
+import { useSetupCrud } from "@/features/parameters/setup-product/shared/hooks/useSetupCrud";
+import SetupPageHeader from "@/features/parameters/shared/components/SetupPageHeader";
 
-import SetupFormActions from "../../shared/components/SetupFormActions";
+import SetupFormActions from "@/features/parameters/setup-product/shared/components/SetupFormActions";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import type { StatusItem, StatusFormData } from "../types";
 import type { ColumnDefinition } from "@/components/data-display/DashboardMainTable";
 import FormSection from "../../../shared/components/FormSection";
 import FormInput from "../../../shared/components/FormInput";
-import { SetupAddButton } from "../..";
+import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { usePdProductStatus } from "@/regionAPI/pd";
 import { Alert } from "../../../../../utils/sweetalert";
 import { toApiPayload, toStatusItem } from "../types";
+import SegmentedControl from "@/components/forms/SegmentedControl";
 
 const INITIAL_STATUS_FORM: StatusFormData = {
   status_name: "",
@@ -23,6 +24,14 @@ const INITIAL_STATUS_FORM: StatusFormData = {
 };
 
 const StatusSetup = () => {
+  const [selectedCategory, setSelectedCategory] = useState<string>("รถ");
+
+  const CATEGORY_OPTIONS = [
+    { label: "รถ", value: "รถ" },
+    { label: "อะไหล่", value: "อะไหล่" },
+    { label: "ของแถม", value: "ของแถม" },
+  ];
+
   const {
     editingId,
     showForm,
@@ -51,15 +60,17 @@ const StatusSetup = () => {
       isActive: form.is_active,
       is_active: form.is_active,
     }),
-    validate: (form) =>
-      !form.status_name
-        ? "กรุณากรอกชื่อสถานะ"
-        : null,
+    validate: (form) => (!form.status_name ? "กรุณากรอกชื่อสถานะ" : null),
     deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบสถานะนี้?",
     entityLabel: "สถานะสินค้า",
   });
 
-  const { data: statusRows, createStatus, updateStatus, deleteStatus } = usePdProductStatus();
+  const {
+    data: statusRows,
+    createStatus,
+    updateStatus,
+    deleteStatus,
+  } = usePdProductStatus();
 
   useEffect(() => {
     setItems(statusRows.map(toStatusItem));
@@ -91,18 +102,19 @@ const StatusSetup = () => {
   };
 
   const handleDelete = (id: number) => {
-    Alert.confirmDelete("คุณแน่ใจหรือไม่ที่จะลบสถานะสินค้านี้?", "ยืนยันการลบ").then(
-      async (result) => {
-        if (result.isConfirmed) {
-          try {
-            await deleteStatus(id);
-            Alert.success("ลบสำเร็จ", "สถานะสินค้าถูกลบเรียบร้อยแล้ว");
-          } catch (error) {
-            Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถลบสถานะสินค้าได้");
-          }
+    Alert.confirmDelete(
+      "คุณแน่ใจหรือไม่ที่จะลบสถานะสินค้านี้?",
+      "ยืนยันการลบ",
+    ).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          await deleteStatus(id);
+          Alert.success("ลบสำเร็จ", "สถานะสินค้าถูกลบเรียบร้อยแล้ว");
+        } catch (error) {
+          Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถลบสถานะสินค้าได้");
         }
-      },
-    );
+      }
+    });
   };
 
   const columns: ColumnDefinition<StatusItem>[] = [
@@ -155,6 +167,14 @@ const StatusSetup = () => {
           id="form-section"
           title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
         >
+          <div className="mb-6 w-[500px]" >
+            <SegmentedControl
+              label="ประเภทสินค้า"
+              options={CATEGORY_OPTIONS}
+              value={selectedCategory}
+              onChange={setSelectedCategory}
+            />
+          </div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
             <FormInput
               label="ชื่อสถานะ"

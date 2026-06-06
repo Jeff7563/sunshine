@@ -117,7 +117,7 @@ const ConditionsSetup = () => {
 
   const handleSubmit = async () => {
     if (!formData.cond_name) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อสภาพพาหนะ");
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อสภาพรถ");
       return;
     }
 
@@ -143,7 +143,7 @@ const ConditionsSetup = () => {
 
   const handleDelete = (id: number) => {
     Alert.confirmDelete(
-      "คุณแน่ใจหรือไม่ที่จะลบสภาพพาหนะนี้?",
+      "คุณแน่ใจหรือไม่ที่จะลบสภาพรถนี้?",
       "ยืนยันการลบ",
     ).then(async (result) => {
       if (result.isConfirmed) {
@@ -164,7 +164,7 @@ const ConditionsSetup = () => {
       width: "30%",
     },
     {
-      header: "ชื่อสภาพพาหนะ",
+      header: "ชื่อสภาพรถ",
       key: "cond_name",
     },
     {
@@ -197,19 +197,19 @@ const ConditionsSetup = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="สภาพพาหนะ"
-        subtitle="จัดการข้อมูลสภาพพาหนะที่ใช้ในระบบ"
+        title="สภาพรถ"
+        subtitle="จัดการข้อมูลสภาพรถที่ใช้ในระบบ"
         icon={FaShieldHalved}
       />
 
       {(showForm || editingId !== null) && (
         <FormSection
           id="form-section"
-          title={editingId !== null ? "แก้ไขสภาพพาหนะ" : "เพิ่มสภาพพาหนะใหม่"}
+          title={editingId !== null ? "แก้ไขสภาพรถ" : "เพิ่มสภาพรถใหม่"}
         >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <FormInput
-              label="ชื่อสภาพพาหนะ"
+              label="ชื่อสภาพรถ"
               placeholder="เช่น สภาพดี"
               required
               value={formData.cond_name}
@@ -232,8 +232,8 @@ const ConditionsSetup = () => {
       )}
 
       <DashboardMainTable<ConditionItem>
-        title="รายการสภาพพาหนะ"
-        subtitle="สภาพพาหนะทั้งหมด"
+        title="รายการสภาพรถ"
+        subtitle="สภาพรถทั้งหมด"
         icon={FaShieldHalved}
         columns={columns}
         data={pagination.pagedItems}
@@ -243,7 +243,7 @@ const ConditionsSetup = () => {
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
-              placeholder="ค้นหา Cond ID, ชื่อสภาพพาหนะ..."
+              placeholder="ค้นหา Cond ID, ชื่อสภาพรถ..."
             />
             {!showForm && editingId === null && (
               <SetupAddButton onClick={() => setShowForm(true)} />
