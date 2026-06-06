@@ -750,6 +750,15 @@ const CustomerAddressTab = ({
                     allowDigitsOnly
                     maxLength={10}
                   />
+                  <FormInput
+                    label="โทรศัพท์ 2"
+                    value={current.phone2}
+                    onChange={(v) => setField("phone", String(v))}
+                      placeholder="0X-XXX-XXXX"
+                      type="tel"
+                    allowDigitsOnly
+                    maxLength={10}
+                  />
 
                   {/* หมายเหตุ */}
                   <div className="sm:col-span-2 xl:col-span-3">

@@ -31,6 +31,7 @@ export interface CustomerAddress {
     provinceName: string;
     zipCode: string;
     phone: string;
+	phone2: string;
     email: string;
     remarks: string;
     lat: number | null;
