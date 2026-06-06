@@ -1,8 +1,6 @@
 import DatePicker from "@/components/forms/DatePicker";
-import React, { useState, useRef, useEffect, ReactNode, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useState, useRef, useEffect, ReactNode } from 'react';
 import { TbFolder, TbFilter, TbUser, TbBookmarkPlus } from 'react-icons/tb';
-import { LookupInput } from '@/components/forms';
 import { LookupModal, ScrollToTop } from '@/components';
 import { DashboardMainTable } from '@/components/data-display';
 import { SalesReportLayout } from './SalesReportLayout';
@@ -52,7 +50,6 @@ export const ReportPageTemplate = ({
   hideDefaultFilters = false,
   resultContent,
 }: ReportPageTemplateProps) => {
-  const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
   const resultRef = useRef<HTMLDivElement>(null);
 
@@ -114,6 +111,22 @@ export const ReportPageTemplate = ({
 
   const labelCls = 'mb-1 block text-sm font-semibold text-gray-700';
 
+  const LookupTrigger = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
+    <div>
+      <label className={labelCls}>{label}</label>
+      <button
+        type="button"
+        onClick={onClick}
+        className="flex h-11 w-full items-center justify-between rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-900 transition hover:border-orange-500"
+      >
+        <span className={`truncate text-left ${value ? 'text-gray-900' : 'text-gray-400'}`}>
+          {value || '-- ทั้งหมด --'}
+        </span>
+        <TbFolder size={18} className="text-gray-400" />
+      </button>
+    </div>
+  );
+
   return (
     <SalesReportLayout
       title={title}
@@ -127,7 +140,7 @@ export const ReportPageTemplate = ({
           {!hideDefaultFilters && (
             <div className="contents">
               {/* Row 1 — Branch & Sales code */}
-              <LookupInput
+              <LookupTrigger
                 label="สาขา"
                 value={filters.branch_name}
                 onClick={() => setModal('branch', true)}
@@ -175,31 +188,31 @@ export const ReportPageTemplate = ({
               </div>
 
               {/* Row 3 — Product type & Brand */}
-              <LookupInput
+              <LookupTrigger
                 label="ประเภทสินค้า"
                 value={filters.product_type_name}
                 onClick={() => setModal('product_type', true)}
               />
-              <LookupInput
+              <LookupTrigger
                 label="ยี่ห้อ"
                 value={filters.brand_name}
                 onClick={() => setModal('brand', true)}
               />
 
               {/* Row 4 — Model & Type */}
-              <LookupInput
+              <LookupTrigger
                 label="รุ่น"
                 value={filters.model_name}
                 onClick={() => setModal('model', true)}
               />
-              <LookupInput
+              <LookupTrigger
                 label="แบบ"
                 value={filters.type_code_name}
                 onClick={() => setModal('type_code', true)}
               />
 
               {/* Row 5 — Color (half row) */}
-              <LookupInput
+              <LookupTrigger
                 label="สี"
                 value={filters.color_name}
                 onClick={() => setModal('color', true)}

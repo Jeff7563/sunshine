@@ -2,10 +2,16 @@ import React, { useState, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { TbX } from 'react-icons/tb';
 import { toast } from 'sonner';
-import Tesseract from 'tesseract.js';
 import { SCAN_STEPS, parseAllSteps, type ScanStep } from './utils/idCardOcr';
 import { OcrImageViewer } from './OcrImageViewer';
 import { OcrSidebar } from './OcrSidebar';
+
+// Dynamic import for Tesseract to avoid Vite bundling issues
+const getTesseract = async () => {
+    const moduleName = 'tesseract.js';
+    const Tesseract = await import(moduleName);
+    return Tesseract.default;
+};
 
 interface OcrScannerModalProps {
     isOpen: boolean;
@@ -77,21 +83,21 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                 const canvas = document.createElement('canvas');
                 const ctx = canvas.getContext('2d');
                 if (!ctx) return resolve(src);
-                
+
                 // 1. ปรับความละเอียดเป็น 300 DPI (บัตรประชาชนกว้าง ~3.37 นิ้ว x 300 = ~1012 px)
                 // ขยายใหญ่ขึ้นนิดหน่อยเผื่อบัตรที่ถ่ายมาไม่เต็มเฟรม
-                const targetWidth = 1500; 
+                const targetWidth = 1500;
                 const scale = targetWidth / img.width;
                 canvas.width = targetWidth;
                 canvas.height = img.height * scale;
-                
+
                 // 2. ใช้ CSS Filter แบบ Grayscale แทนการบังคับ Binarization (ตัดขาว-ดำล้วน)
                 // เพราะ Tesseract AI (LSTM) ควรอ่านภาพที่มีขอบนุ่ม (Anti-aliasing) จะแม่นยำกว่าภาพที่ขอบหยักจากการตัดขาวดำ
                 ctx.filter = 'grayscale(100%) contrast(140%) brightness(105%)';
-                
+
                 // วาดภาพต้นฉบับลง Canvas
                 ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                
+
                 resolve(canvas.toDataURL('image/jpeg', 0.95));
             };
             img.src = src;
@@ -116,6 +122,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
             setStatusText('กำลังสแกนข้อความ...');
 
             // ── Use createWorker to enable hOCR output (required for bbox data) ──
+            const Tesseract = await getTesseract();
             const worker = await Tesseract.createWorker('tha+eng', 1, {
                 corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0/tesseract-core.wasm.js',
                 workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/worker.min.js',
@@ -175,10 +182,10 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                     if (!sx0 || !sy0 || !sx1 || !sy1) return null;
                     const x0 = +sx0, y0 = +sy0, x1 = +sx1, y1 = +sy1;
                     if (x1 > IMG_MAX_X || x0 < 0 || x1 <= x0 || y1 <= y0) return null;
-                    
+
                     const confMatch = /x_wconf\s+(\d+)/.exec(title);
                     const confidence = confMatch ? parseInt(confMatch[1], 10) : 100;
-                    
+
                     return { text, bbox: { x0, y0, x1, y1 }, confidence };
                 };
 
@@ -274,7 +281,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
 
                 if (bestLine && bestScore >= minScore) {
                     const line = bestLine;
-                    
+
                     // Find matched words in wordPool that are on this line
                     const matchedInLine = wordPool
                         .filter(w => {
@@ -386,7 +393,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
             };
 
             const THAI_MONTH_PAT = 'ม\\.?ค\\.?|ก\\.?พ\\.?|มี\\.?ค\\.?|เม\\.?ย\\.?|พ\\.?ค\\.?|มิ\\.?ย\\.?|ม\\.?ย\\.?|ก\\.?ค\\.?|ส\\.?ค\\.?|ก\\.?ย\\.?|ต\\.?ค\\.?|พ\\.?ย\\.?|ธ\\.?ค\\.?';
-            const ENG_MONTH_PAT  = 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec';
+            const ENG_MONTH_PAT = 'Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec';
 
             // ── New Field-aware Bbox Matcher to prevent yellow boxes jumping randomly ──
             const findFieldBbox = (fieldId: string, value: string): BboxResult => {
@@ -516,10 +523,10 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                 if (fieldId === 'address') {
                     const addrLines = linePool.filter(l => {
                         const text = l.text;
-                        const isAddr = /ที่อยู่|address|หมู่|หมู|ต\.|ตำบล|อ\.|อำเภอ|จ\.|จังหวัด/i.test(text) || 
-                                       (/^\d+\s*\//.test(text.trim())) ||
-                                       (text.includes('ตรอก') || text.includes('ซอย') || text.includes('ถนน') || text.includes('ถ.'));
-                        
+                        const isAddr = /ที่อยู่|address|หมู่|หมู|ต\.|ตำบล|อ\.|อำเภอ|จ\.|จังหวัด/i.test(text) ||
+                            (/^\d+\s*\//.test(text.trim())) ||
+                            (text.includes('ตรอก') || text.includes('ซอย') || text.includes('ถนน') || text.includes('ถ.'));
+
                         const isNoise = /เกิดวันที่|ออกบัตร|หมดอายุ|birth|issue|expiry|ศาสนา|religion/i.test(text);
                         return isAddr && !isNoise;
                     });
@@ -620,33 +627,34 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
             if (lowConfWords.length > 0 && scanId === scanIdRef.current) {
                 setStatusText(`กำลังสแกนซ่อมแซมจุดที่อ่านยาก... (0/${lowConfWords.length})`);
                 try {
+                    const Tesseract = await getTesseract();
                     const repairWorker = await Tesseract.createWorker('tha', 1, {
                         corePath: 'https://cdn.jsdelivr.net/npm/tesseract.js-core@7.0.0/tesseract-core.wasm.js',
                         workerPath: 'https://cdn.jsdelivr.net/npm/tesseract.js@7.0.0/dist/worker.min.js',
                         // @ts-ignore
                         langPath: 'https://tessdata.projectnaptha.com/4.0.0_best'
                     });
-                    
+
                     if (scanId !== scanIdRef.current) {
                         await repairWorker.terminate();
                         return;
                     }
-                    
+
                     activeWorkerRef.current = repairWorker;
                     const img = new Image();
                     img.src = ocrOptimizedImage;
                     await new Promise(r => { img.onload = r; });
                     const cropCanvas = document.createElement('canvas');
                     const cropCtx = cropCanvas.getContext('2d');
-    
+
                     let repairedCount = 0;
                     for (let i = 0; i < lowConfWords.length; i++) {
                         if (scanId !== scanIdRef.current) break;
                         const word = lowConfWords[i];
                         if (!word || !cropCtx || word.confidence === undefined) continue;
-    
+
                         setStatusText(`กำลังสแกนซ่อมแซมจุดที่อ่านยาก... (${i + 1}/${lowConfWords.length})`);
-                        
+
                         // Add padding to bbox and scale up 3x for clarity
                         const pad = 4;
                         const cw = (word.bbox.x1 - word.bbox.x0) + pad * 2;
@@ -655,21 +663,21 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                         cropCanvas.width = cw * scale;
                         cropCanvas.height = ch * scale;
                         cropCtx.imageSmoothingEnabled = false;
-                        cropCtx.clearRect(0,0, cropCanvas.width, cropCanvas.height);
-                        
+                        cropCtx.clearRect(0, 0, cropCanvas.width, cropCanvas.height);
+
                         // Draw cropped region from optimized image
                         cropCtx.drawImage(
-                            img, 
-                            Math.max(0, word.bbox.x0 - pad), 
-                            Math.max(0, word.bbox.y0 - pad), 
+                            img,
+                            Math.max(0, word.bbox.x0 - pad),
+                            Math.max(0, word.bbox.y0 - pad),
                             cw, ch,
                             0, 0, cropCanvas.width, cropCanvas.height
                         );
-    
+
                         const reOcr = await repairWorker.recognize(cropCanvas.toDataURL('image/jpeg', 1.0), {}, { hocr: true } as any);
                         const newConf = reOcr.data.confidence;
                         const newText = reOcr.data.text.trim();
-                        
+
                         // Replace if confidence improved
                         if (newConf > word.confidence && newText.length > 0 && /[\u0E00-\u0E7Fa-zA-Z0-9]/.test(newText)) {
                             // Regex escape word.text for replacement
@@ -680,10 +688,10 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                             repairedCount++;
                         }
                     }
-                    
+
                     await repairWorker.terminate();
                     activeWorkerRef.current = null;
-                    
+
                     if (repairedCount > 0) {
                         setRawText(ocrText.split('\n').filter(l => l.trim().length > 1).join('\n'));
                     }
@@ -803,9 +811,9 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
     return createPortal(
         <div className="fixed inset-0 z-[9999] flex items-center justify-center bg-slate-900/70 backdrop-blur-sm p-4">
             <div className="flex flex-col md:flex-row w-full max-w-5xl h-full min-h-[60vh] max-h-[85vh] text-left overflow-hidden bg-white rounded-2xl shadow-2xl relative animate-in fade-in zoom-in duration-200">
-                
+
                 {/* Close button */}
-                <button 
+                <button
                     onClick={onClose}
                     className="absolute top-3 right-3 z-50 w-10 h-10 flex items-center justify-center bg-white rounded-full shadow-md text-gray-400 hover:text-red-500 hover:bg-red-50 border border-gray-200 transition-colors"
                 >
@@ -813,7 +821,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                 </button>
 
                 {/* Left: Image / Canvas */}
-                <OcrImageViewer 
+                <OcrImageViewer
                     imageSrc={imageSrc}
                     status={status}
                     ocrWords={ocrWords}
@@ -822,7 +830,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                 />
 
                 {/* Right: Tabbed Sidebar */}
-                <OcrSidebar 
+                <OcrSidebar
                     activeTab={activeTab}
                     setActiveTab={setActiveTab}
                     status={status}

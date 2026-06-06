@@ -10,9 +10,11 @@ interface DatePickerProps {
   required?: boolean;
   disabled?: boolean;
   viewMode?: 'date' | 'monthYear';
+  placeholder?: string;
+  id?: string;
 }
 
-const DatePicker = ({ label, value, onChange, required = false, disabled = false, viewMode = 'date' }: DatePickerProps) => {
+const DatePicker = ({ label, value, onChange, required = false, disabled = false, viewMode = 'date', placeholder }: DatePickerProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isYearMode, setIsYearMode] = useState(false); // 🌟 สเตทสำหรับสลับโหมดเลือกปี
   const containerRef = useRef<HTMLDivElement>(null);
@@ -40,7 +42,7 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
     const handleClickOutside = (event: MouseEvent) => {
       const isOutsideContainer = containerRef.current && !containerRef.current.contains(event.target as Node);
       const isOutsidePopup = popupRef.current && !popupRef.current.contains(event.target as Node);
-      
+
       if (isOutsideContainer && isOutsidePopup) {
         setIsOpen(false);
         setIsYearMode(false); // รีเซ็ตโหมดกลับมาเป็นเลือกวันเสมอเวลาปิด
@@ -56,34 +58,34 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
       const updatePosition = () => {
         if (!containerRef.current) return;
         const rect = containerRef.current.getBoundingClientRect();
-        
+
         // คำนวณว่าปฏิทินควรอยู่บนหรือล่าง
         const spaceBelow = window.innerHeight - rect.bottom;
         const popupHeight = 350; // ความสูงปฏิทินโดยประมาณ
-        
-        const topPosition = spaceBelow < popupHeight && rect.top > popupHeight 
-          ? rect.top - popupHeight - 8 
+
+        const topPosition = spaceBelow < popupHeight && rect.top > popupHeight
+          ? rect.top - popupHeight - 8
           : rect.bottom + 8;
-          
+
         setDropdownStyles({
           position: 'fixed',
           top: topPosition,
           left: rect.left,
           zIndex: 99999,
         });
-      };  
-      
+      };
+
       updatePosition();
-      
+
       const handleScroll = (e: Event) => {
         // เลื่อนดูรายชื่อปีได้โดยไม่ปิดปฏิทิน
         if (popupRef.current && popupRef.current.contains(e.target as Node)) return;
         setIsOpen(false);
       };
-      
+
       window.addEventListener('scroll', handleScroll, true);
       window.addEventListener('resize', updatePosition);
-      
+
       return () => {
         window.removeEventListener('scroll', handleScroll, true);
         window.removeEventListener('resize', updatePosition);
@@ -147,7 +149,7 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
     const yyyy = selectedDate.getFullYear();
     const mm = String(selectedDate.getMonth() + 1).padStart(2, '0');
     const dd = String(selectedDate.getDate()).padStart(2, '0');
-    
+
     onChange(`${yyyy}-${mm}-${dd}`);
     setIsOpen(false);
   };
@@ -160,7 +162,7 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
   };
 
   const formatDisplayDate = (dateStr: string) => {
-    if (!dateStr) return viewMode === 'monthYear' ? 'เลือกเดือน/ปี...' : 'เลือกวันที่...';
+    if (!dateStr) return placeholder ?? (viewMode === 'monthYear' ? 'เลือกเดือน/ปี...' : 'เลือกวันที่...');
     // If value is YYYY-MM, adding -01 prevents timezone issues
     const d = new Date(dateStr.length === 7 ? `${dateStr}-01` : dateStr);
     const monthsShortTh = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
@@ -183,9 +185,8 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
         onClick={() => {
           if (!disabled) setIsOpen(!isOpen);
         }}
-        className={`flex items-center gap-3 h-[42px] w-full bg-white border ${
-          isOpen ? 'border-orange-500 ring-2 ring-orange-100' : 'border-gray-200'
-        } ${disabled ? 'bg-gray-50 opacity-70 cursor-not-allowed' : 'cursor-pointer'} rounded-xl px-4 shadow-sm transition-all select-none`}
+        className={`flex items-center gap-3 h-[42px] w-full bg-white border ${isOpen ? 'border-orange-500 ring-2 ring-orange-100' : 'border-gray-200'
+          } ${disabled ? 'bg-gray-50 opacity-70 cursor-not-allowed' : 'cursor-pointer'} rounded-xl px-4 shadow-sm transition-all select-none`}
       >
         <FiCalendar className={`text-base ${isOpen ? 'text-orange-500' : 'text-gray-400'}`} />
         <span className={`text-sm font-medium ${value ? 'text-gray-800' : 'text-gray-400'}`}>
@@ -195,12 +196,12 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
 
       {/* 🌟 หน้าต่างลอยปฏิทิน Popover (ย้ายไปเรนเดอร์ใน body เพื่อแก้ปัญหาโดนการ์ดบัง) */}
       {isOpen && typeof document !== 'undefined' && createPortal(
-        <div 
+        <div
           ref={popupRef}
           style={dropdownStyles}
           className="w-72 bg-white border border-gray-100 rounded-2xl shadow-2xl p-4 flex flex-col gap-4 animate-in fade-in duration-150 select-none"
         >
-          
+
           {/* ส่วนหัวปฏิทิน: แสดงเดือน และปุ่มเลือกปี */}
           <div className="flex items-center justify-between">
             <button
@@ -211,7 +212,7 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
             >
               <FiChevronLeft size={16} />
             </button>
-            
+
             {/* ปุ่มกดเปิด-ปิด โหมดเลือกปี พ.ศ. */}
             <button
               type="button"
@@ -235,7 +236,7 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
           {/* 🌟 สลับมุมมองตามโหมด: ระหว่าง ตารางวันปกติ กับ ตารางรายชื่อปี */}
           {isYearMode ? (
             /* --- หน้าจอโหมดเลือกปี (Year Selector View) --- */
-            <div 
+            <div
               ref={yearListRef}
               className="grid grid-cols-3 gap-2 min-h-[240px] max-h-[240px] overflow-y-auto pr-1 scrollbar-thin scrollbar-thumb-gray-200 scrollbar-track-transparent pb-2"
             >
@@ -247,11 +248,10 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
                     type="button"
                     data-selected={isSelectedYear}
                     onClick={() => handleSelectYear(y)}
-                    className={`py-2 text-xs font-semibold rounded-xl transition-all ${
-                      isSelectedYear
-                        ? 'bg-orange-500 text-white shadow-sm font-bold'
-                        : 'text-gray-600 hover:bg-orange-50 hover:text-orange-600'
-                    }`}
+                    className={`py-2 text-xs font-semibold rounded-xl transition-all ${isSelectedYear
+                      ? 'bg-orange-500 text-white shadow-sm font-bold'
+                      : 'text-gray-600 hover:bg-orange-50 hover:text-orange-600'
+                      }`}
                   >
                     {y + 543}
                   </button>
@@ -262,7 +262,7 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
             /* --- หน้าจอโหมดเลือกเดือน (Month Selector View) --- */
             <div className="grid grid-cols-3 gap-2 min-h-[240px]">
               {monthsTh.map((month, index) => {
-                const isSelected = value && 
+                const isSelected = value &&
                   new Date(value.length === 7 ? `${value}-01` : value).getMonth() === index &&
                   new Date(value.length === 7 ? `${value}-01` : value).getFullYear() === currentYear;
 
@@ -271,11 +271,10 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
                     key={`month-${index}`}
                     type="button"
                     onClick={() => handleSelectMonth(index)}
-                    className={`py-3 px-2 text-xs font-semibold rounded-xl transition-all ${
-                      isSelected
-                        ? 'bg-orange-500 text-white shadow-md shadow-orange-500/20'
-                        : 'text-gray-600 hover:bg-orange-50 hover:text-orange-600'
-                    }`}
+                    className={`py-3 px-2 text-xs font-semibold rounded-xl transition-all ${isSelected
+                      ? 'bg-orange-500 text-white shadow-md shadow-orange-500/20'
+                      : 'text-gray-600 hover:bg-orange-50 hover:text-orange-600'
+                      }`}
                   >
                     {month}
                   </button>
@@ -302,7 +301,7 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
 
                 {Array.from({ length: daysInMonth }).map((_, i) => {
                   const day = i + 1;
-                  const isSelected = value && 
+                  const isSelected = value &&
                     new Date(value).getDate() === day &&
                     new Date(value).getMonth() === currentMonth &&
                     new Date(value).getFullYear() === currentYear;
@@ -312,11 +311,10 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
                       key={`day-${day}`}
                       type="button"
                       onClick={() => handleSelectDay(day)}
-                      className={`h-8 w-8 text-xs font-semibold rounded-lg flex items-center justify-center transition-all ${
-                        isSelected
-                          ? 'bg-orange-500 text-white shadow-md shadow-orange-500/20'
-                          : 'text-gray-600 hover:bg-orange-50 hover:text-orange-600'
-                      }`}
+                      className={`h-8 w-8 text-xs font-semibold rounded-lg flex items-center justify-center transition-all ${isSelected
+                        ? 'bg-orange-500 text-white shadow-md shadow-orange-500/20'
+                        : 'text-gray-600 hover:bg-orange-50 hover:text-orange-600'
+                        }`}
                     >
                       {day}
                     </button>

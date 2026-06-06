@@ -116,6 +116,16 @@ const OtherStatusReport = () => {
             <br />
             เติมเครื่องหมาย {'>'} คั่นเกรด กรณีต้องการรายงาน จากเกรด ถึง เกรด หรือเครื่องหมาย {'" "'} คั่น
           </div>
+          <div className="space-y-8 mt-2">
+            <div className="space-y-3">
+              <div className="text-sm font-bold text-gray-700 ml-1">รูปแบบรายงาน</div>
+              <SidebarToggle value={reportLayout} options={reportLayoutOptions} onChange={setReportLayout} />
+            </div>
+            <div className="space-y-3">
+              <div className="text-sm font-bold text-gray-700 ml-1">เรียงลำดับข้อมูล</div>
+              <SidebarToggle value={sortOrder} options={sortOrderOptions} onChange={setSortOrder} />
+            </div>
+          </div>
         </div>
       }
       rightPanelContent={
@@ -125,16 +135,8 @@ const OtherStatusReport = () => {
             <SidebarToggle value={productStatus} options={productStatusOptions} onChange={setProductStatus} />
           </div>
           <div className="space-y-3">
-            <div className="text-sm font-bold text-gray-700 ml-1">รูปแบบรายงาน</div>
-            <SidebarToggle value={reportLayout} options={reportLayoutOptions} onChange={setReportLayout} />
-          </div>
-          <div className="space-y-3">
             <div className="text-sm font-bold text-gray-700 ml-1">เครื่องพิมพ์</div>
             <SidebarToggle value={printerType} options={printerOptions} onChange={setPrinterType} />
-          </div>
-          <div className="space-y-3">
-            <div className="text-sm font-bold text-gray-700 ml-1">เรียงลำดับข้อมูล</div>
-            <SidebarToggle value={sortOrder} options={sortOrderOptions} onChange={setSortOrder} />
           </div>
         </div>
       }

@@ -2,23 +2,210 @@ import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TbBookmarkPlus } from 'react-icons/tb';
 import { ReportPageTemplate } from '../../components/ReportPageTemplate';
+import { DatePicker, LookupInput } from '@/components/forms';
 
 const OtherEquipmentReport = () => {
   const navigate = useNavigate();
-  const [processedData, setProcessedData] = useState<any[]>([]);
+  const [filters, setFilters] = useState({
+    contractNoFrom: '',
+    contractNo: '',
+    contractNoTo: '',
+    contractNoAlt: '',
+    dateFrom: '',
+    dateTo: '',
+    customerCode: '',
+    customerCodeAlt: '',
+    option: 'ทั้งหมด',
+    bonusType: 'ทั้งหมด',
+  });
 
-  const columns = [
-    {
-      header: '#', width: '60px', align: 'center',
-      render: (_: any, idx: number) => <span className="text-gray-400 font-bold">{idx + 1}</span>,
-    },
-    // TODO: Add actual columns here
-    { header: 'ข้อมูล', key: 'data', render: (row: any) => <span>{row.data}</span> },
+  const contractLookupColumns = [{ key: 'contract_no', label: 'เลขที่สัญญา' }];
+  const contractLookupData = [
+    { contract_no: 'CN0001' },
+    { contract_no: 'CN0002' },
+    { contract_no: 'CN0003' },
   ];
+  const customerLookupColumns = [
+    { key: 'customer_code', label: 'รหัสลูกค้า' },
+    { key: 'customer_name', label: 'ชื่อลูกค้า' },
+  ];
+  const customerLookupData = [
+    { customer_code: 'CUST001', customer_name: 'ลูกค้า A' },
+    { customer_code: 'CUST002', customer_name: 'ลูกค้า B' },
+    { customer_code: 'CUST003', customer_name: 'ลูกค้า C' },
+  ];
+
+  const customFilters = (
+    <div className="space-y-4">
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <LookupInput
+            label="จากเลขที่สัญญา"
+            placeholder="เลขที่สัญญา"
+            value={filters.contractNoFrom}
+            displayValue={filters.contractNoFrom}
+            onChange={(val) => setFilters((prev) => ({ ...prev, contractNoFrom: val }))}
+            onSelect={(item) => setFilters((prev) => ({ ...prev, contractNoFrom: String(item.contract_no) }))}
+            lookupColumns={contractLookupColumns}
+            lookupData={contractLookupData}
+            lookupTitle="ค้นหาเลขที่สัญญา"
+          />
+        </div>
+        <div>
+          <LookupInput
+            label="เลขที่สัญญา"
+            placeholder="เลขที่สัญญา"
+            value={filters.contractNo}
+            displayValue={filters.contractNo}
+            onChange={(val) => setFilters((prev) => ({ ...prev, contractNo: val }))}
+            onSelect={(item) => setFilters((prev) => ({ ...prev, contractNo: String(item.contract_no) }))}
+            lookupColumns={contractLookupColumns}
+            lookupData={contractLookupData}
+            lookupTitle="ค้นหาเลขที่สัญญา"
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <LookupInput
+            label="ถึงเลขที่สัญญา"
+            placeholder="เลขที่สัญญา"
+            value={filters.contractNoTo}
+            displayValue={filters.contractNoTo}
+            onChange={(val) => setFilters((prev) => ({ ...prev, contractNoTo: val }))}
+            onSelect={(item) => setFilters((prev) => ({ ...prev, contractNoTo: String(item.contract_no) }))}
+            lookupColumns={contractLookupColumns}
+            lookupData={contractLookupData}
+            lookupTitle="ค้นหาเลขที่สัญญา"
+          />
+        </div>
+        <div>
+          <LookupInput
+            label="เลขที่สัญญา"
+            placeholder="เลขที่สัญญา"
+            value={filters.contractNoAlt}
+            displayValue={filters.contractNoAlt}
+            onChange={(val) => setFilters((prev) => ({ ...prev, contractNoAlt: val }))}
+            onSelect={(item) => setFilters((prev) => ({ ...prev, contractNoAlt: String(item.contract_no) }))}
+            lookupColumns={contractLookupColumns}
+            lookupData={contractLookupData}
+            lookupTitle="ค้นหาเลขที่สัญญา"
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">จากวันที่ทำสัญญา</label>
+          <DatePicker
+            value={filters.dateFrom}
+            onChange={(value) => setFilters((prev) => ({ ...prev, dateFrom: value }))}
+          />
+        </div>
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">ถึงวันที่</label>
+          <DatePicker
+            value={filters.dateTo}
+            onChange={(value) => setFilters((prev) => ({ ...prev, dateTo: value }))}
+          />
+        </div>
+      </div>
+
+      <div className="grid grid-cols-2 gap-4">
+        <div>
+          <LookupInput
+            label="รหัสลูกค้า"
+            placeholder="รหัสลูกค้า"
+            value={filters.customerCode}
+            displayValue={filters.customerCode}
+            onChange={(val) => setFilters((prev) => ({ ...prev, customerCode: val }))}
+            onSelect={(item) => setFilters((prev) => ({ ...prev, customerCode: String(item.customer_code) }))}
+            lookupColumns={customerLookupColumns}
+            lookupData={customerLookupData}
+            lookupTitle="ค้นหารหัสลูกค้า"
+          />
+        </div>
+        <div>
+          <LookupInput
+            label="รหัสลูกค้า"
+            placeholder="รหัสลูกค้า"
+            value={filters.customerCodeAlt}
+            displayValue={filters.customerCodeAlt}
+            onChange={(val) => setFilters((prev) => ({ ...prev, customerCodeAlt: val }))}
+            onSelect={(item) => setFilters((prev) => ({ ...prev, customerCodeAlt: String(item.customer_code) }))}
+            lookupColumns={customerLookupColumns}
+            lookupData={customerLookupData}
+            lookupTitle="ค้นหารหัสลูกค้า"
+          />
+        </div>
+      </div>
+    </div>
+  );
+
+  const selectionButtons = (
+    <div className="space-y-4">
+      <div className="space-y-2">
+        <div className="text-sm font-medium text-gray-700">Option</div>
+        <div className="space-y-2">
+          {['A', 'N', 'Y', 'Y+N', 'ทั้งหมด'].map((value) => {
+            const selected = filters.option === value;
+            return (
+              <label
+                key={value}
+                className={`group flex items-center justify-between rounded-2xl border px-4 py-3 text-sm font-semibold transition ${selected ? 'border-transparent bg-slate-950 text-white shadow-lg' : 'border-gray-200 bg-white text-slate-700 hover:border-orange-300'}`}
+              >
+                <span className="flex items-center gap-3">
+                  <span className={`h-7 w-1 rounded-full ${selected ? 'bg-orange-500' : 'bg-transparent'}`} />
+                  <span>{value}</span>
+                </span>
+                <input
+                  type="radio"
+                  name="option"
+                  value={value}
+                  checked={selected}
+                  onChange={() => setFilters((prev) => ({ ...prev, option: value }))}
+                  className="sr-only"
+                />
+              </label>
+            );
+          })}
+        </div>
+      </div>
+
+      <div className="space-y-2">
+        <div className="text-sm font-medium text-gray-700">ประเภทของแถม</div>
+        <div className="space-y-2">
+          {['ของแถมภายใน', 'ของแถมภายนอก', 'ทั้งหมด'].map((value) => {
+            const selected = filters.bonusType === value;
+            return (
+              <label
+                key={value}
+                className={`group flex items-center justify-between rounded-2xl border px-4 py-3 text-sm font-semibold transition ${selected ? 'border-transparent bg-slate-950 text-white shadow-lg' : 'border-gray-200 bg-white text-slate-700 hover:border-orange-300'}`}
+              >
+                <span className="flex items-center gap-3">
+                  <span className={`h-7 w-1 rounded-full ${selected ? 'bg-orange-500' : 'bg-transparent'}`} />
+                  <span>{value}</span>
+                </span>
+                <input
+                  type="radio"
+                  name="bonusType"
+                  value={value}
+                  checked={selected}
+                  onChange={() => setFilters((prev) => ({ ...prev, bonusType: value }))}
+                  className="sr-only"
+                />
+              </label>
+            );
+          })}
+        </div>
+      </div>
+    </div>
+  );
 
   return (
     <ReportPageTemplate
-      title="รายงาน OtherEquipmentReport"
+      title="รายงานการเบิกอุปกรณ์+ของแถม"
       icon={TbBookmarkPlus}
       breadcrumbs={[
         { label: 'ระบบการขาย', onClick: () => navigate('/sales') },
@@ -26,13 +213,12 @@ const OtherEquipmentReport = () => {
         { label: 'รายงาน OtherEquipmentReport', active: true },
       ]}
       tableTitle="รายงานผล"
-      processedData={processedData}
-      columns={columns}
-      onProcess={(filters) => {
-        console.log('Filters applied:', filters);
-        // TODO: Fetch data based on filters
-        setProcessedData([{ id: 1, data: 'Mock Data' }]);
-      }}
+      processedData={[]}
+      columns={[]}
+      hideDefaultFilters={true}
+      customFilters={customFilters}
+      rightPanelContent={selectionButtons}
+      onProcess={() => { }}
     />
   );
 };
