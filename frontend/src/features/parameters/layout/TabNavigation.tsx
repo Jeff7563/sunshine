@@ -232,6 +232,7 @@ const parametersMenuItems: NavMenuItem[] = [
     children: [
       {path: "/parameters/setup-all-status/transfer-status", label: "สถานะการโอนย้าย" },
       { path: "/parameters/setup-product/status", label: "สถานะสินค้า" },
+      {path: "/parameters/setup-all-status/document-status", label: "สถานะเอกสาร" },
     ],
   }
 ];
