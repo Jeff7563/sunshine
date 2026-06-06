@@ -194,6 +194,8 @@ import TransferStatusPage from '@/features/parameters/setup-all-status/transfe-s
 import DocumentStatusPage from '@/features/parameters/setup-all-status/document-status/pages/DocumentStatusPage';
 import { NewSalesStatusPage } from '@/features/parameters/setup-all-status/new-sales-status';
 import { BackorderPremiumStatusPage } from '@/features/parameters/setup-all-status/backorder-premium-status';
+import  MasterPromotionStatusPage  from '@/features/parameters/setup-all-status/master-promotion-status';
+
 const AppRoutes = () => {
   return (
     <Routes>
@@ -313,6 +315,7 @@ const AppRoutes = () => {
           <Route path="setup-all-status/document-status" element={<DocumentStatusPage />} />
           <Route path="setup-all-status/new-sales-status" element={<NewSalesStatusPage />} />
           <Route path="setup-all-status/backorder-premium-status" element={<BackorderPremiumStatusPage />} />
+          <Route path="setup-all-status/master-promotion-status" element={<MasterPromotionStatusPage />} />
         </Route>
 
         <Route path="menu-management" element={<MenuManagement />} />
