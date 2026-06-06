@@ -7,7 +7,6 @@ import { InquiryButton } from '@/components/forms';
 import { CustomerTab } from './SalesOrder/tabs/CustomerTab';
 import { AccessoriesTab } from './SalesOrder/tabs/AccessoriesTab';
 import { PricingTab } from './SalesOrder/tabs/PricingTab';
-import { ActivitiesTab } from './SalesOrder/tabs/ActivitiesTab';
 import { InsuranceTab } from './SalesOrder/tabs/InsuranceTab';
 import { PaymentTab } from './SalesOrder/tabs/PaymentTab';
 
@@ -68,7 +67,6 @@ export const SalesOrderForm = ({
             { id: 'customer', label: 'ผู้ซื้อและสินค้า', icon: TbUser },
             { id: 'accessories', label: 'อุปกรณ์ & ของแถม', icon: TbGift, badge: accessories?.length || 0 },
             { id: 'pricing', label: 'ราคาสินค้า', icon: TbCurrencyBaht },
-            { id: 'activities', label: 'กิจกรรม', icon: TbActivity },
             { id: 'insurance', label: 'แถม พรบ ประกัน', icon: TbShield },
             { id: 'payment', label: 'สรุปรายการเก็บเงิน', icon: TbReportMoney, badge: paymentItems?.length || 0 },
           ]}
@@ -105,12 +103,6 @@ export const SalesOrderForm = ({
             <PricingTab
               formData={formData} setField={setField} setModal={setModal}
               accessoryTotal={accessoryTotal} setPricingDetailOpen={setPricingDetailOpen}
-            />
-          )}
-
-          {activeTab === 'activities' && (
-            <ActivitiesTab
-              formData={formData} setField={setField} setModal={setModal}
             />
           )}
 

@@ -1,5 +1,6 @@
 import React from 'react';
 import { FormField as Field, InputField } from '@/components/forms';
+import DatePicker from '@/components/forms/DatePicker';
 
 export const FeesAndInsuranceTab = ({ formState, readOnly }: any) => {
   const { formData, setField } = formState;
@@ -68,6 +69,22 @@ export const FeesAndInsuranceTab = ({ formState, readOnly }: any) => {
                 />
               </Field>
             )}
+          </div>
+
+          {/* New row for coverage dates */}
+          <div className="col-span-1 md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-6 mt-4">
+            <Field label="วันที่รับคุ้มครอง">
+              <DatePicker 
+                value={formData.coverageStartDate || ''} 
+                onChange={(val) => setField('coverageStartDate', val)} 
+              />
+            </Field>
+            <Field label="วันที่สิ้นสุดคุ้มครอง">
+              <DatePicker 
+                value={formData.coverageEndDate || ''} 
+                onChange={(val) => setField('coverageEndDate', val)} 
+              />
+            </Field>
           </div>
         </div>
       </fieldset>

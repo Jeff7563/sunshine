@@ -1,4 +1,5 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { LookupModal } from '../../../../stock/components';
 
 export const FinanceLookupModals = ({
@@ -77,6 +78,62 @@ export const FinanceLookupModals = ({
             </div>
           </div>
         </div>
+      )}
+      {/* Pricing Detail Modal */}
+      {modalStates.pricingDetailModalOpen && typeof document !== 'undefined' && createPortal(
+        <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/50">
+          <div className="bg-white rounded-xl shadow-xl w-[700px] max-w-[95vw] overflow-hidden">
+            <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
+              <h2 className="text-lg font-bold text-gray-800">ราคาขายไฟแนนซ์</h2>
+              <button onClick={() => setModalOpen('pricingDetailModalOpen', false)} className="text-gray-400 hover:text-gray-600">
+                <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
+              </button>
+            </div>
+            
+            <div className="overflow-x-auto">
+              <table className="w-full text-sm text-right border-collapse">
+                <thead className="bg-orange-50 text-orange-800">
+                  <tr>
+                    <th className="py-3 px-6 text-left font-semibold border border-orange-200">รายการ</th>
+                    <th className="py-3 px-6 font-semibold border border-orange-200">ยอดเงินรวมภาษี</th>
+                    <th className="py-3 px-6 font-semibold border border-orange-200">มูลค่าสินค้า</th>
+                    <th className="py-3 px-6 font-semibold border border-orange-200">ภาษีมูลค่าเพิ่ม</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {[
+                    { label: 'ราคาขาย', value: formData?.netVehiclePrice ?? 0 },
+                    { label: 'เงินจอง', value: formData?.bookingAmount ?? 0 },
+                    { label: 'ยอดคงเหลือ', value: (formData?.netVehiclePrice ?? 0) - (formData?.bookingAmount ?? 0) },
+                    { label: 'เงินดาวน์', value: formData?.downPayment ?? 0 },
+                    { label: 'ยอดส่งไฟแนนซ์', value: formData?.financeAmount ?? ((formData?.netVehiclePrice ?? 0) - (formData?.downPayment ?? 0)) },
+                    { label: 'ยอดลดหนี้', value: formData?.creditNoteAmount ?? 0 }
+                  ].map((row, i) => {
+                    const total = Number(row.value);
+                    const beforeVat = total / 1.07;
+                    const vat = total - beforeVat;
+                    
+                    return (
+                      <tr key={i} className="hover:bg-gray-50/50">
+                        <td className="py-3 px-6 text-left font-medium text-gray-700 bg-gray-50/30 border border-gray-200">{row.label}</td>
+                        <td className="py-3 px-6 text-gray-900 border border-gray-200">{total.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td className="py-3 px-6 text-gray-600 border border-gray-200">{beforeVat.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                        <td className="py-3 px-6 text-gray-600 border border-gray-200">{vat.toLocaleString(undefined, {minimumFractionDigits: 2, maximumFractionDigits: 2})}</td>
+                      </tr>
+                    );
+                  })}
+                </tbody>
+              </table>
+            </div>
+            
+            <div className="px-6 py-4 border-t border-gray-100 flex justify-end bg-gray-50/50">
+              <button onClick={() => setModalOpen('pricingDetailModalOpen', false)} className="px-5 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 rounded-lg font-medium shadow-sm transition-colors">
+                ปิด
+              </button>
+            </div>
+          </div>
+        </div>,
+        document.body
       )}
     </>
   );

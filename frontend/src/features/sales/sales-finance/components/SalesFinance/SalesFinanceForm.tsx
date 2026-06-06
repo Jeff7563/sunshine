@@ -14,11 +14,11 @@ export const SalesFinanceForm = ({
   handleSubmit, setViewMode, onNew, onInquiry
 }: any) => {
   const tabs = [
-    { id: 'customer', label: 'ข้อมูลลูกค้าและรถ', icon: TbUser },
-    { id: 'accessories', label: 'อุปกรณ์ตกแต่ง', icon: TbGift },
-    { id: 'pricing', label: 'ราคาจัดไฟแนนซ์', icon: TbCurrencyBaht },
-    { id: 'activities', label: 'กิจกรรมการขาย', icon: TbActivity },
-    { id: 'payment', label: 'การชำระเงิน', icon: TbReportMoney }
+    { id: 'customer', label: 'รายละเอียดผู้ซื้อรถ', icon: TbUser },
+    { id: 'accessories', label: 'อุปกรณ์ + ของแถม', icon: TbGift },
+    { id: 'pricing', label: 'สรุปการขายไฟแนนซ์', icon: TbCurrencyBaht },
+    { id: 'activities', label: 'กิจกรรมและเอกสาร', icon: TbActivity },
+    { id: 'payment', label: 'สรุปรายการเก็บเงิน', icon: TbReportMoney }
   ];
 
   const tabProps = {
@@ -26,35 +26,41 @@ export const SalesFinanceForm = ({
   };
 
   return (
-    <div className="space-y-6 pb-24 px-8 pt-8">
-      <StickyFormHeader
-        icon={TbFileInvoice}
-        title={formData.document_no ? `แก้ไขใบจัดไฟแนนซ์: ${formData.document_no}` : 'สร้างใบจัดไฟแนนซ์ใหม่'}
-        onSave={handleSubmit}
-        onNew={onNew}
-        onInquiry={onInquiry}
-        onBack={() => setViewMode('dashboard')}
-        saveLabel="บันทึก"
-      />
+    <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
+      <div className="flex flex-col h-full bg-white">
+        <StickyFormHeader
+          icon={TbFileInvoice}
+          title={formData.document_no ? `แก้ไขใบจัดไฟแนนซ์: ${formData.document_no}` : 'สร้างใบจัดไฟแนนซ์ใหม่'}
+          onSave={handleSubmit}
+          onNew={onNew}
+          onInquiry={onInquiry}
+          onBack={() => setViewMode('dashboard')}
+          saveLabel="บันทึก"
+          topOffset="top-0"
+        />
 
-      <LineTabs
-        tabs={tabs as any}
-        activeTab={activeTab}
-        onChange={(k) => setActiveTab(k as any)}
-        rightContent={
-          <span className="px-3 py-1 bg-amber-50 border border-amber-100 rounded-lg text-[10px] font-medium text-amber-600 uppercase tracking-widest shadow-sm">
-            {formData.document_no ? `Edit / ${formData.document_no}` : 'New Record'}
-          </span>
-        }
-      />
+        <div className="mt-4 px-8 border-b border-gray-200 shrink-0">
+          <LineTabs
+            className="!static !top-0"
+            tabs={tabs as any}
+            activeTab={activeTab}
+            onChange={(k) => setActiveTab(k as any)}
+            rightContent={
+              <span className="px-3 py-1 bg-amber-50 border border-amber-100 rounded-lg text-[10px] font-medium text-amber-600 uppercase tracking-widest shadow-sm">
+                {formData.document_no ? `Edit / ${formData.document_no}` : 'New Record'}
+              </span>
+            }
+          />
+        </div>
 
-      <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-4">
-        <div className="max-w-none">
-          {activeTab === 'customer' && <CustomerTab {...tabProps} />}
-          {activeTab === 'accessories' && <AccessoriesTab {...tabProps} />}
-          {activeTab === 'pricing' && <PricingTab {...tabProps} />}
-          {activeTab === 'activities' && <ActivitiesTab {...tabProps} />}
-          {activeTab === 'payment' && <PaymentTab {...tabProps} />}
+        <div className="flex-1 min-h-0 p-8 space-y-4 bg-gray-50/30 overflow-y-auto">
+          <div className="max-w-none">
+            {activeTab === 'customer' && <CustomerTab {...tabProps} />}
+            {activeTab === 'accessories' && <AccessoriesTab {...tabProps} />}
+            {activeTab === 'pricing' && <PricingTab {...tabProps} />}
+            {activeTab === 'activities' && <ActivitiesTab {...tabProps} />}
+            {activeTab === 'payment' && <PaymentTab {...tabProps} />}
+          </div>
         </div>
       </div>
     </div>

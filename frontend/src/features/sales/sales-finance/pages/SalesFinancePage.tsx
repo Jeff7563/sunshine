@@ -17,14 +17,12 @@ import { PageTitle, SectionTitle } from '@/components/data-display/Typography';
 import { ActionSpeedDial, ActionType } from '@/components';
 import ScrollToTop from '@/components/layout/ScrollToTop';
 
-import { useSalesFinanceForm, emptyAccessory, emptyForm } from '../hooks/useSalesFinanceForm';
-import FinanceSalesForm from '../../finance-sales/pages/FinanceSalesForm';
+import { useSalesFinanceForm, emptyForm } from '../hooks/useSalesFinanceForm';
+import { SalesFinanceForm } from '../components/SalesFinance/SalesFinanceForm';
 import { FinanceLookupModals } from '../components/SalesFinance/FinanceLookupModals';
 import { SearchBar } from '../../../stock/components';
-import LookupModal from '@/components/forms/LookupModal';
 
 export const SalesFinancePage = () => {
-	const [inquiryOpen, setInquiryOpen] = useState(false);
 	const { branches } = useSetupBranch();
 	const {
 		formData, setFormData, setField,
@@ -43,20 +41,17 @@ export const SalesFinancePage = () => {
 	const quotationLookupData = [{ quotationNo: 'QT6705-0001' }];
 	const customerLookupData = [{ customerCode: 'C001', customerName: 'บริษัท ตัวอย่าง จำกัด' }];
 	const prefixLookupData = [{ prefix: 'นาย' }, { prefix: 'นาง' }, { prefix: 'นางสาว' }];
-	const chassisLookupData = [
-		{ chassisNo: 'CH123456789', brand: 'HONDA', model_name: 'Wave 110', model: 'Wave110', engine_no: 'ENG-110001', engine_size: '110', branch_name: 'สาขาสำนักงานใหญ่', key_no: 'KEY-001', sale_price_vat: 179000 },
-		{ chassisNo: 'CH987654321', brand: 'YAMAHA', model_name: 'Fino 125', model: 'Fino125', engine_no: 'ENG-125009', engine_size: '125', branch_name: 'สาขาเชียงใหม่', key_no: 'KEY-009', sale_price_vat: 189000 }
-	];
+	const chassisLookupData = [{ chassisNo: 'CH123456789' }];
 	const licensePlateLookupData = [{ licensePlate: '1กข 1234' }];
 	const paymentMethodLookupData = [{ paymentMethod: 'เงินสด' }, { paymentMethod: 'เงินโอน' }];
 	const salespersonLookupData = [{ salespersonId: 'SP001' }];
 	const salesActivityLookupData = [{ salesActivity: 'กิจกรรม A' }];
 	const referrerLookupData = [{ referrer: 'ผู้แนะนำ A' }];
 
-	const addAccessory = (source: 'internal' | 'external') => {
+	const addAccessory = () => {
 		if (!newAcc.code || !newAcc.name) return;
-		setField('accessories', [...(formData.accessories || []), { ...newAcc, source, id: Date.now() }]);
-		setNewAcc({ ...emptyAccessory });
+		setField('accessories', [...(formData.accessories || []), { ...newAcc, id: Date.now() }]);
+		setNewAcc({ code: '', name: '', is_gift: 'N', quantity: 1, price: 0, total: 0, discount: 0, net_price: 0 });
 	};
 
 	const removeAccessory = (id: number) => {
@@ -77,10 +72,6 @@ export const SalesFinancePage = () => {
 		setFormData(emptyForm());
 		setEditingId(null);
 		setViewMode('finance_form');
-	};
-
-	const handleInquiry = () => {
-		setInquiryOpen(true);
 	};
 
 	const handleEdit = (id: number) => {
@@ -219,35 +210,22 @@ export const SalesFinancePage = () => {
 					<ActionSpeedDial actions={actionConfig} />
 				</div>
 			) : (
-				<FinanceSalesForm setViewMode={setViewMode} />
+				<SalesFinanceForm
+					formData={formData} setField={setField} setModalOpen={setModalOpen}
+					activeTab={activeTab} setActiveTab={setActiveTab}
+					newAcc={newAcc} setNewAcc={setNewAcc} addAccessory={addAccessory} removeAccessory={removeAccessory}
+					handleSubmit={handleSubmit} setViewMode={setViewMode}
+				/>
 			)}
 
 			<FinanceLookupModals
-				modalStates={modalStates} setModalOpen={setModalOpen} setField={setField} formData={formData}
+				modalStates={modalStates} setModalOpen={setModalOpen} setField={setField}
 				branchLookupData={branchLookupData} bookingLookupData={bookingLookupData}
 				quotationLookupData={quotationLookupData} customerLookupData={customerLookupData}
 				prefixLookupData={prefixLookupData} chassisLookupData={chassisLookupData}
 				licensePlateLookupData={licensePlateLookupData} paymentMethodLookupData={paymentMethodLookupData}
 				salespersonLookupData={salespersonLookupData} salesActivityLookupData={salesActivityLookupData}
 				referrerLookupData={referrerLookupData}
-			/>
-
-			<LookupModal
-				open={inquiryOpen}
-				title="สอบถามรายการขายไฟแนนซ์"
-				columns={[
-					{ key: 'document_no', label: 'เลขที่เอกสาร' },
-					{ key: 'customerName', label: 'ชื่อลูกค้า' },
-					{ key: 'chassisNo', label: 'เลขตัวถัง' },
-					{ key: 'status', label: 'สถานะ' },
-				]}
-				data={items}
-				onSelect={(row) => {
-					setInquiryOpen(false);
-					handleEdit(row.id);
-				}}
-				onClose={() => setInquiryOpen(false)}
-				lazy={false}
 			/>
 		</>
 	);
