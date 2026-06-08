@@ -14,8 +14,8 @@ import { employeeApi } from "../services/employeeApi";
 import type { EmployeeFormData, EmployeeResult } from "../types";
 import IsActive from "../../../shared/components/IsActive";
 import { formatDateDMY } from "../../../../../utils/format";
-import { DashboardMainTable } from '@/components';
-import type { ColumnDefinition  } from '@/components';
+import { DashboardMainTable } from "@/components";
+import type { ColumnDefinition } from "@/components";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 const ROLE_OPTIONS = [
@@ -445,7 +445,9 @@ const EmployeePage = () => {
                         setField("role_id", value === "" ? "" : Number(value))
                       }
                       options={[
-                        { value: "", label: "-- เลือกบทบาท --" },
+                        ...(formData.role_id === ""
+                          ? [{ value: "", label: "-- เลือกบทบาท --" }]
+                          : []),
                         ...ROLE_OPTIONS.map((opt) => ({
                           value: opt.value,
                           label: opt.label,
