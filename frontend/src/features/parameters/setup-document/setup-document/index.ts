@@ -9,7 +9,6 @@ export type { DocumentCategory, Document } from "./types";
 export { useDocumentManagement } from "./hooks/useDocumentManagement";
 
 // Components
-export { default as AddCategoryForm } from "./components/AddCategoryForm";
-export { default as AddDocumentForm } from "./components/AddDocumentForm";
+
 export { default as CategoryList } from "./components/CategoryList";
 export { default as DocumentList } from "./components/DocumentList";
