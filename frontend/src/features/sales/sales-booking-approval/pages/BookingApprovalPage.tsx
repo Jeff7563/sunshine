@@ -42,11 +42,11 @@ const BookingApprovalPage: React.FC = () => {
   }, [items]);
 
   return (
-    <div className="min-h-[calc(100vh-80px)] bg-gray-50/30 flex flex-col relative overflow-hidden">
+    <div className="bg-gray-50/30">
       <>
         {viewMode === 'list' ? (
           <div
-            className="flex-1 p-8 space-y-6 animate-in slide-in-from-left-4 fade-in duration-300"
+            className="flex-1 p-8 space-y-6"
           >
             {/* Page Header */}
             <div className="flex items-center gap-3">
@@ -103,7 +103,7 @@ const BookingApprovalPage: React.FC = () => {
           </div>
         ) : (
           <div
-            className="flex-1 flex flex-col absolute inset-0 bg-white z-10 animate-in slide-in-from-right-4 fade-in duration-300"
+            className="bg-white"
           >
             {editingItem && (
               <BookingApprovalForm 

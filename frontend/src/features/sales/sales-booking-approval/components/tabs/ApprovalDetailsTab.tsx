@@ -1,6 +1,7 @@
 import React, { useState } from 'react';
 import { BookingApprovalItem } from '../../mocks/approval.mock';
 import { InputField, SelectField } from '@/components/forms';
+import Button from '@/components/forms/Button';
 import { TbUser, TbCar, TbCheck, TbX, TbSearch } from 'react-icons/tb';
 import { StockSelectionModal } from '../StockSelectionModal';
 
@@ -30,6 +31,27 @@ export const ApprovalDetailsTab: React.FC<ApprovalDetailsTabProps> = ({ data, on
         </div>
         <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
           <InputField 
+            label="จองโดยสาขา" 
+            value={data.branch_id} 
+            disabled 
+          />
+          <InputField 
+            label="เลขที่ใบจอง" 
+            value={data.booking_code} 
+            disabled 
+          />
+          <InputField 
+            label="วันที่รับจอง" 
+            value={data.booking_date} 
+            disabled 
+          />
+          <InputField 
+            label="เงินจองรวมภาษี" 
+            value={data.total_booking_amount?.toLocaleString('th-TH')} 
+            disabled
+            className="text-right font-bold text-orange-600"
+          />
+          <InputField 
             label="รหัสลูกค้า" 
             value={data.customer_code} 
             disabled 
@@ -50,6 +72,28 @@ export const ApprovalDetailsTab: React.FC<ApprovalDetailsTabProps> = ({ data, on
             value={data.appointment_date} 
             onChange={(e) => onUpdate('appointment_date', e.target.value)}
           />
+
+          {/* Approval Status inline */}
+          <SelectField
+            label="สถานะอนุมัติ"
+            value={data.approval_status}
+            onChange={(e) => onUpdate('approval_status', e.target.value)}
+            options={[
+              { value: 'pending', label: 'รออนุมัติ' },
+              { value: 'wait_order', label: 'รอสั่งสินค้า' },
+              { value: 'approved', label: 'อนุมัติ / มีสินค้า' },
+              { value: 'rejected', label: 'ไม่อนุมัติ' },
+            ]}
+          />
+
+          {(data.approval_status === 'rejected' || data.approval_status === 'wait_order') && (
+            <InputField 
+              label={data.approval_status === 'rejected' ? 'เหตุผลการไม่อนุมัติ (Remark)' : 'หมายเหตุ (รอสั่งสินค้า)'}
+              value={data.remark} 
+              onChange={(e) => onUpdate('remark', e.target.value)}
+              placeholder={data.approval_status === 'rejected' ? 'ระบุเหตุผลที่ไม่อนุมัติ...' : 'ระบุรายละเอียดเพิ่มเติม...'}
+            />
+          )}
         </div>
       </div>
 
@@ -62,13 +106,14 @@ export const ApprovalDetailsTab: React.FC<ApprovalDetailsTabProps> = ({ data, on
             </div>
             <h3 className="font-semibold text-gray-900">รายละเอียดตัวรถและสต็อก</h3>
           </div>
-          <button 
+          <Button
+            variant="primary"
+            icon={TbSearch}
             onClick={() => setIsStockModalOpen(true)}
-            className="flex items-center gap-2 px-3 py-1.5 text-sm font-medium text-orange-600 bg-orange-50 hover:bg-orange-100 rounded-lg transition-colors"
+            className="bg-teal-600 hover:bg-teal-700"
           >
-            <TbSearch className="w-4 h-4" />
-            ค้นหาสต็อก
-          </button>
+            ค้นหา / แสดงสต็อก
+          </Button>
         </div>
         <div className="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           <InputField label="ยี่ห้อ" value={data.brand} disabled />
@@ -120,48 +165,7 @@ export const ApprovalDetailsTab: React.FC<ApprovalDetailsTabProps> = ({ data, on
         </div>
       </div>
 
-      {/* 3. การอนุมัติ */}
-      <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
-        <div className="p-4 border-b border-gray-100 flex items-center gap-3 bg-gray-50/50 rounded-t-2xl">
-          <div className="w-8 h-8 rounded-lg bg-purple-100 text-purple-600 flex items-center justify-center">
-            <TbCheck className="w-5 h-5" />
-          </div>
-          <h3 className="font-semibold text-gray-900">ผลการพิจารณาอนุมัติ</h3>
-        </div>
-        <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
-          <SelectField
-            label="สถานะอนุมัติ"
-            value={data.approval_status}
-            onChange={(e) => onUpdate('approval_status', e.target.value)}
-            options={[
-              { value: 'pending', label: 'รออนุมัติ' },
-              { value: 'wait_order', label: 'รอสั่งสินค้า' },
-              { value: 'approved', label: 'อนุมัติ / มีสินค้า' },
-              { value: 'rejected', label: 'ไม่อนุมัติ' },
-            ]}
-          />
-          
-          {data.approval_status === 'rejected' && (
-            <InputField 
-              label="เหตุผลการไม่อนุมัติ" 
-              value={data.remark} 
-              onChange={(e) => onUpdate('remark', e.target.value)}
-              placeholder="ระบุเหตุผลที่ไม่อนุมัติ..."
-              className="col-span-1 md:col-span-2"
-            />
-          )}
-
-          {data.approval_status === 'wait_order' && (
-            <InputField 
-              label="หมายเหตุ (รอสั่งสินค้า)" 
-              value={data.remark} 
-              onChange={(e) => onUpdate('remark', e.target.value)}
-              placeholder="ระบุรายละเอียดเพิ่มเติม..."
-              className="col-span-1 md:col-span-2"
-            />
-          )}
-        </div>
-      </div>
+      {/* Removed old approval section - now inline above */}
 
       <StockSelectionModal 
         isOpen={isStockModalOpen}

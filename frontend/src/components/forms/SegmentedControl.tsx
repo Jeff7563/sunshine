@@ -1,14 +1,9 @@
-/**
- * SegmentedControl — Premium segmented control (radio-alternative) for Sunshine ERP V4
- * Features equal-width tabs, McLaren Orange active state, and smooth transitions.
- */
-
-
 import { BodyText } from '../data-display/Typography';
 
-interface SegmentOption<T> {
+export interface SegmentOption<T> {
   label: string;
   value: T;
+  description?: string;
 }
 
 interface SegmentedControlProps<T> {
@@ -21,6 +16,7 @@ interface SegmentedControlProps<T> {
   className?: string;
   wrapperClass?: string;
   size?: 'sm' | 'md' | 'lg';
+  layout?: 'horizontal' | 'vertical';
 }
 
 const SegmentedControl = <T extends string | number>({
@@ -32,18 +28,11 @@ const SegmentedControl = <T extends string | number>({
   disabled = false,
   className = '',
   wrapperClass = '',
-  size = 'md',
+  layout = 'horizontal',
 }: SegmentedControlProps<T>) => {
-  const sizeConfig = {
-    sm: { outer: 'p-0.5 rounded-lg h-8', inner: 'text-[11px] rounded-md' },
-    md: { outer: 'p-1 rounded-xl h-10', inner: 'text-xs rounded-lg' },
-    lg: { outer: 'p-1 rounded-2xl h-12', inner: 'text-sm rounded-xl' },
-  };
-
-  const currentSize = sizeConfig[size] || sizeConfig.md;
-
   return (
-    <div className={`flex flex-col gap-1.5 ${wrapperClass}`.trim()}>
+    <div className={`flex flex-col gap-2 ${wrapperClass}`.trim()}>
+      {/* Group Label */}
       {label && (
         <BodyText
           as="label"
@@ -53,34 +42,76 @@ const SegmentedControl = <T extends string | number>({
           {required && <span className="text-rose-500 ml-1">*</span>}
         </BodyText>
       )}
-      <div
-        className={`
-          flex items-center bg-gray-50 border border-gray-200/60 w-full select-none
-          ${currentSize.outer}
-          ${disabled ? 'opacity-50 cursor-not-allowed' : ''}
-          ${className}
-        `.trim()}
+
+      {/* Options */}
+      <div 
+        className={`flex ${layout === 'vertical' ? 'flex-col gap-3' : 'flex-row flex-wrap gap-x-6 gap-y-3'} ${className}`.trim()}
       >
         {options.map((option) => {
           const isActive = option.value === value;
+
           return (
-            <button
+            <label
               key={String(option.value)}
-              type="button"
-              disabled={disabled}
-              onClick={() => !disabled && onChange(option.value)}
               className={`
-                flex-1 h-full flex items-center justify-center text-center font-bold transition-all duration-300
-                ${currentSize.inner}
-                ${isActive
-                  ? 'bg-orange-500 text-white shadow-sm font-extrabold active:scale-[0.97]'
-                  : 'text-gray-400 hover:text-orange-500 hover:bg-orange-50/50'
-                }
-                ${disabled ? 'pointer-events-none' : 'active:scale-[0.98]'}
+                group relative flex items-start gap-2.5 select-none
+                ${disabled ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}
               `}
             >
-              {option.label}
-            </button>
+              <div className="relative flex items-center justify-center mt-0.5 shrink-0">
+                {/* 
+                  Hidden Native Input for Accessibility
+                */}
+                <input
+                  type="radio"
+                  disabled={disabled}
+                  checked={isActive}
+                  onChange={() => {
+                    if (!disabled) onChange(option.value);
+                  }}
+                  className="peer absolute opacity-0 w-full h-full cursor-pointer z-10"
+                />
+
+                {/* 
+                  Custom Radio Circle 
+                  Active: Orange Border, Orange Fill inside
+                  Inactive: Gray Border
+                */}
+                <div 
+                  className={`
+                    w-5 h-5 rounded-full border-2 transition-all duration-200 flex items-center justify-center
+                    ${isActive 
+                      ? 'border-orange-500 bg-orange-50' 
+                      : 'border-gray-300 bg-white group-hover:border-orange-400'
+                    }
+                  `}
+                >
+                  <div 
+                    className={`
+                      w-2.5 h-2.5 rounded-full bg-orange-500 transition-all duration-200
+                      ${isActive ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}
+                    `}
+                  />
+                </div>
+              </div>
+
+              {/* Label & Description */}
+              <div className="flex flex-col">
+                <span 
+                  className={`
+                    text-sm font-semibold transition-colors
+                    ${isActive ? 'text-gray-900' : 'text-gray-600 group-hover:text-gray-800'}
+                  `}
+                >
+                  {option.label}
+                </span>
+                {option.description && (
+                  <span className="text-xs text-gray-400 mt-0.5">
+                    {option.description}
+                  </span>
+                )}
+              </div>
+            </label>
           );
         })}
       </div>

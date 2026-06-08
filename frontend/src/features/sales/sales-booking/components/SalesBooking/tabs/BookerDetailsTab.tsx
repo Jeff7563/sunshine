@@ -1,21 +1,25 @@
-
+import React, { useState } from 'react';
+import { TbUser, TbX } from 'react-icons/tb';
 import InputField from '@/components/forms/InputField';
 import LookupField from '@/components/forms/LookupField';
 import DatePickerField from '@/components/forms/DatePicker';
 import SelectField from '@/components/forms/SelectField';
 import { FormSection } from '@/components/forms';
+import { CustomerDetailModal } from '@/components';
 
 
 export const BookerDetailsTab = ({ formData, set, activeBranches, setModal }: any) => {
+  const [isCustomerDetailOpen, setIsCustomerDetailOpen] = useState(false);
+
   return (
     <div className="space-y-6">
       <FormSection title="ข้อมูลผู้จอง" cols={1}>
-        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <SelectField
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <LookupField
             label="จองโดยสาขา"
             value={formData.branch_code || ''}
-            onChange={(e) => set('branch_code', e.target.value)}
-            options={activeBranches?.map((b: any) => ({ value: b.branch_code, label: `${b.branch_code} - ${b.branch_name}` })) || []}
+            onClick={() => setModal('branch', true)}
+            placeholder="ระบุสาขา"
           />
           <InputField
             label="เลขที่ใบจอง"
@@ -28,30 +32,7 @@ export const BookerDetailsTab = ({ formData, set, activeBranches, setModal }: an
             value={formData.booking_date}
             onChange={(date) => set('booking_date', date)}
           />
-        </div>
 
-        <div className="mt-4 p-4 border border-blue-100 rounded-lg bg-blue-50/50">
-          <div className="grid grid-cols-1 md:grid-cols-12 gap-4 items-end">
-            <div className="md:col-span-4">
-              <LookupField
-                label="รหัสลูกค้า"
-                value={formData.customer_id || ''}
-                onClick={() => setModal('customer', true)}
-                placeholder="เลือกลูกค้า"
-              />
-            </div>
-            <div className="md:col-span-8">
-              <InputField
-                label="ชื่อ-นามสกุล (ผู้จอง)"
-                value={formData.first_name ? `${formData.prefix || ''}${formData.first_name} ${formData.last_name || ''}`.trim() : ''}
-                readOnly
-                placeholder="เลือกหรือเสียบบัตรประชาชนเพื่อแสดงชื่อ"
-              />
-            </div>
-          </div>
-        </div>
-
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 mt-4">
           <LookupField
             label="เลขที่ใบเสนอราคา"
             value={formData.quotation_no || ''}
@@ -64,6 +45,44 @@ export const BookerDetailsTab = ({ formData, set, activeBranches, setModal }: an
             onClick={() => setModal('creditApproval', true)}
             placeholder="อ้างอิงสินเชื่อ"
           />
+        </div>
+
+        <div className="mt-4 p-4 border border-blue-100 rounded-lg bg-blue-50/50">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+            <div className="md:col-span-1">
+              <LookupField
+                label="รหัสลูกค้า"
+                value={formData.customer_id || ''}
+                onClick={() => setModal('customer', true)}
+                placeholder="เลือกลูกค้า"
+              />
+            </div>
+            <div className="md:col-span-2 flex flex-col gap-1.5">
+              <div className="flex justify-between items-end mb-0.5">
+                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-0.5">
+                  ชื่อ-นามสกุล (ผู้จอง)
+                </label>
+                <button
+                  type="button"
+                  onClick={() => setIsCustomerDetailOpen(true)}
+                  className="h-[30px] px-4 bg-indigo-50 border border-indigo-200 rounded-lg text-xs font-bold text-indigo-700 hover:bg-indigo-100 flex items-center justify-center gap-1.5 transition-all shadow-sm"
+                >
+                  <TbUser size={16} />
+                  รายละเอียดลูกค้า
+                </button>
+              </div>
+              <input
+                type="text"
+                value={formData.first_name ? `${formData.prefix || ''}${formData.first_name} ${formData.last_name || ''}`.trim() : ''}
+                readOnly
+                placeholder="เลือกหรือเสียบบัตรประชาชนเพื่อแสดงชื่อ"
+                className="w-full h-[42px] px-4 rounded-xl border border-gray-200 bg-white text-sm font-normal text-gray-800 outline-none hover:bg-gray-50/30 transition-all focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10 placeholder:text-gray-300"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4 mt-4">
           <LookupField
             label="รหัสผู้รับจอง"
             value={formData.receiver_code || ''}
@@ -76,29 +95,29 @@ export const BookerDetailsTab = ({ formData, set, activeBranches, setModal }: an
             onClick={() => setModal('salesperson', true)}
             placeholder="พนักงานขาย"
           />
+          <InputField
+            label="อัตราภาษี (%)"
+            type="number"
+            value={formData.vat_rate ?? 7}
+            onChange={(e) => set('vat_rate', Number(e.target.value))}
+          />
         </div>
       </FormSection>
 
       <FormSection title="ข้อมูลการเงิน และ สถานะ" cols={1}>
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-          <div className="md:col-span-1">
-            <InputField
-              label="อัตราภาษี (%)"
-              type="number"
-              value={formData.vat_rate ?? 7}
-              onChange={(e) => set('vat_rate', Number(e.target.value))}
+        <div className="flex flex-col md:flex-row gap-4">
+          <div className="w-full md:w-64">
+            <SelectField
+              label="สถานะอนุมัติ"
+              value={formData.approval_status || 'WAITING'}
+              onChange={(e) => set('approval_status', e.target.value)}
+              options={[
+                { value: 'HAS_STOCK', label: 'มีสินค้า' },
+                { value: 'WAITING', label: 'รอสั่งสินค้า' },
+                { value: 'REJECTED', label: 'ไม่อนุมัติ' },
+              ]}
             />
           </div>
-          <SelectField
-            label="สถานะอนุมัติ"
-            value={formData.approval_status || 'WAITING'}
-            onChange={(e) => set('approval_status', e.target.value)}
-            options={[
-              { value: 'HAS_STOCK', label: 'มีสินค้า' },
-              { value: 'WAITING', label: 'รอสั่งสินค้า' },
-              { value: 'REJECTED', label: 'ไม่อนุมัติ' },
-            ]}
-          />
         </div>
 
         <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-4">
@@ -147,6 +166,13 @@ export const BookerDetailsTab = ({ formData, set, activeBranches, setModal }: an
           </div>
         </div>
       </FormSection>
+
+      {/* Customer Detail Modal */}
+      <CustomerDetailModal
+        isOpen={isCustomerDetailOpen}
+        onClose={() => setIsCustomerDetailOpen(false)}
+        formData={formData}
+      />
     </div>
   );
 };

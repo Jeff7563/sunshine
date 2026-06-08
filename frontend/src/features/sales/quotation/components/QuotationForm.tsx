@@ -127,13 +127,11 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
             value={formData.customer_name} 
             onChange={(e) => handleChange('customer_name', e.target.value)} 
           />
-          <div className="md:col-span-2">
-            <Input 
-              label="ที่อยู่" 
-              value={formData.customer_address} 
-              onChange={(e) => handleChange('customer_address', e.target.value)} 
-            />
-          </div>
+          <Input 
+            label="ที่อยู่" 
+            value={formData.customer_address} 
+            onChange={(e) => handleChange('customer_address', e.target.value)} 
+          />
           <Input 
             label="เลขประจำตัวผู้เสียภาษี" 
             value={formData.tax_id} 

@@ -1,9 +1,10 @@
-import React from 'react';
+import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ModalFrame } from '@/components/ui/Modal';
 import { BookingRefund, RefundStatus } from '../mocks/booking-refund.mock';
-import { TbCheck, TbX, TbEdit, TbPhoto } from 'react-icons/tb';
+import { TbCheck, TbX, TbEdit, TbPhoto, TbRefresh } from 'react-icons/tb';
 import { StatusBadge } from '@/components/data-display';
+import { EvidenceImageViewerModal } from './EvidenceImageViewerModal';
 
 interface ApprovalDetailModalProps {
   item: BookingRefund | null;
@@ -16,9 +17,15 @@ export const ApprovalDetailModal: React.FC<ApprovalDetailModalProps> = ({
   onClose,
   onApprove,
 }) => {
+  const [isImageViewerOpen, setIsImageViewerOpen] = useState(false);
+  const [localStatus, setLocalStatus] = useState<RefundStatus | ''>('');
+
   if (!item) return null;
 
-  return createPortal(
+  const evidenceImages = item.evidence_images as Record<string, string>;
+  const imageKeys = Object.keys(evidenceImages || {});
+
+  const modal = createPortal(
     <ModalFrame
       title="รายละเอียดการขอคืนเงินมัดจำ"
       subtitle={`เลขที่ใบคืนมัดจำ: ${item.refund_no}`}
@@ -45,39 +52,62 @@ export const ApprovalDetailModal: React.FC<ApprovalDetailModalProps> = ({
             <div className="grid grid-cols-3 gap-2 text-sm">
               <span className="text-gray-500 col-span-1">อ้างถึงใบจอง:</span>
               <span className="font-medium text-gray-900 col-span-2">{item.booking_code}</span>
-              
               <span className="text-gray-500 col-span-1">สาขาที่คืนเงิน:</span>
               <span className="font-medium text-gray-900 col-span-2">{item.refund_branch}</span>
-              
               <span className="text-gray-500 col-span-1">รหัสลูกค้า:</span>
               <span className="font-medium text-gray-900 col-span-2">{item.customer_code}</span>
-              
               <span className="text-gray-500 col-span-1">ชื่อลูกค้า:</span>
               <span className="font-medium text-gray-900 col-span-2">{item.customer_name}</span>
-              
               <span className="text-gray-500 col-span-1">ผู้บันทึก:</span>
               <span className="font-medium text-gray-900 col-span-2">{item.recorder_name}</span>
             </div>
           </div>
-
           <div className="space-y-4">
             <h4 className="font-bold text-gray-900 border-b pb-2">ข้อมูลการเงิน</h4>
             <div className="grid grid-cols-3 gap-2 text-sm">
-              <span className="text-gray-500 col-span-1">ช่องทางคืนเงิน:</span>
+              <span className="text-gray-500 col-span-1">คืนเงินโดย:</span>
               <span className="font-medium text-gray-900 col-span-2">
                 {item.refund_method === 'cash' ? 'เงินสด' : 'เงินโอน'}
               </span>
-              
               <span className="text-gray-500 col-span-1">ยอดมัดจำเดิม:</span>
               <span className="font-medium text-gray-900 col-span-2 tabular-nums">฿{item.original_deposit_amount.toLocaleString()}</span>
-              
               <span className="text-gray-500 col-span-1 text-orange-600 font-medium">ยอดเงินคืน:</span>
               <span className="font-bold text-orange-600 col-span-2 tabular-nums text-base">฿{item.refund_amount.toLocaleString()}</span>
-              
               <span className="text-gray-500 col-span-1">มูลค่าส่วนต่าง:</span>
               <span className="font-medium text-gray-900 col-span-2 tabular-nums">฿{item.difference_amount.toLocaleString()}</span>
             </div>
           </div>
+        </div>
+
+        {/* Evidence Images */}
+        <div className="space-y-3 bg-blue-50/50 p-4 rounded-xl border border-blue-100">
+          <div className="flex items-center justify-between">
+            <h4 className="font-bold text-gray-900 flex items-center gap-2">
+              <TbPhoto className="text-blue-500" size={18} />
+              ไฟล์หลักฐานแนบ ({imageKeys.length} รูป)
+            </h4>
+            {imageKeys.length > 0 && (
+              <button
+                onClick={() => setIsImageViewerOpen(true)}
+                className="px-3 py-1.5 bg-blue-500 text-white text-sm font-semibold rounded-lg hover:bg-blue-600 transition-colors flex items-center gap-1.5"
+              >
+                <TbPhoto size={15} /> ดูรูปแนบ
+              </button>
+            )}
+          </div>
+          {imageKeys.length === 0 ? (
+            <p className="text-sm text-gray-400 italic">ไม่มีไฟล์หลักฐานแนบ</p>
+          ) : (
+            <div className="flex gap-2 flex-wrap">
+              {imageKeys.map((key) => (
+                <button key={key} onClick={() => setIsImageViewerOpen(true)}
+                  className="w-16 h-16 rounded-lg overflow-hidden border-2 border-blue-200 hover:border-blue-400 transition-all"
+                >
+                  <img src={evidenceImages[key]} alt={key} className="w-full h-full object-cover" />
+                </button>
+              ))}
+            </div>
+          )}
         </div>
 
         {/* Reasons and Remarks */}
@@ -99,29 +129,41 @@ export const ApprovalDetailModal: React.FC<ApprovalDetailModalProps> = ({
 
         {/* Actions */}
         {item.status === 'pending' && (
-          <div className="flex gap-3 pt-4 border-t border-gray-100 justify-end">
-            <button
-              onClick={() => onApprove(item.id, 'adjusted')}
-              className="px-4 py-2 bg-amber-50 text-amber-600 border border-amber-200 rounded-lg font-bold flex items-center gap-2 hover:bg-amber-100 transition-colors"
+          <div className="flex items-center gap-3 pt-4 border-t border-gray-100">
+            <span className="text-sm font-semibold text-gray-500 whitespace-nowrap">สถานะ:</span>
+            <select
+              value={localStatus}
+              onChange={(e) => setLocalStatus(e.target.value as RefundStatus)}
+              className="flex-1 text-sm border border-gray-200 rounded-xl px-3 py-2.5 bg-white focus:ring-2 focus:ring-orange-400 focus:border-orange-400 font-semibold text-gray-700 shadow-sm"
             >
-              <TbEdit size={18} /> ปรับปรุงเป็นรายได้อื่น
-            </button>
+              <option value="" disabled>เลือกสถานะ...</option>
+              <option value="pending">รอแก้ไข</option>
+              <option value="adjusted">ปรับปรุงเป็นรายได้อื่น</option>
+              <option value="rejected">ไม่อนุมัติ</option>
+              <option value="approved">อนุมัติคืนเงิน</option>
+            </select>
             <button
-              onClick={() => onApprove(item.id, 'rejected')}
-              className="px-4 py-2 bg-red-50 text-red-600 border border-red-200 rounded-lg font-bold flex items-center gap-2 hover:bg-red-100 transition-colors"
+              disabled={!localStatus}
+              onClick={() => { if (localStatus) onApprove(item.id, localStatus); }}
+              className="px-6 py-2.5 text-sm font-bold text-white bg-orange-500 hover:bg-orange-600 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed rounded-xl transition-all shadow-sm flex items-center gap-2"
             >
-              <TbX size={18} /> ไม่อนุมัติ
-            </button>
-            <button
-              onClick={() => onApprove(item.id, 'approved')}
-              className="px-6 py-2 bg-emerald-500 text-white rounded-lg font-bold flex items-center gap-2 hover:bg-emerald-600 transition-colors shadow-sm"
-            >
-              <TbCheck size={18} /> อนุมัติคืนเงิน
+              <TbCheck size={18} /> ยืนยัน
             </button>
           </div>
         )}
       </div>
-    </ModalFrame>,
-    document.body
+    </ModalFrame>
+  );
+
+  return (
+    <>
+      {modal}
+      <EvidenceImageViewerModal
+        item={isImageViewerOpen ? item : null}
+        onClose={() => setIsImageViewerOpen(false)}
+      />
+    </>
   );
 };
+
+
