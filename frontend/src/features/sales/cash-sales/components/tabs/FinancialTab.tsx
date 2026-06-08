@@ -1,5 +1,5 @@
 import React from 'react';
-import { TbFolder } from 'react-icons/tb';
+
 import { FormField as Field, InputField, LookupField } from '@/components/forms';
 
 export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
@@ -105,6 +105,52 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
               onClick={() => setModalOpen('tradeInCarNo', true)}
             />
           </Field>
+        </div>
+      </fieldset>
+
+      {/* ส่วน สรุปรายการรับเงิน */}
+      <fieldset disabled={readOnly} className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
+        <div className="flex items-center justify-between border-b pb-2 mb-4">
+          <h3 className="text-sm font-bold text-gray-800">สรุปรายการรับเงิน (ส่ง Cashier)</h3>
+        </div>
+        
+        <div className="overflow-x-auto rounded-lg border border-gray-200">
+          <table className="w-full text-sm text-left">
+            <thead className="bg-gray-50 text-gray-700">
+              <tr>
+                <th className="px-4 py-3 font-semibold border-b">ชำระค่า</th>
+                <th className="px-4 py-3 font-semibold border-b">รายการชำระ</th>
+                <th className="px-4 py-3 font-semibold border-b text-center">ภาษี</th>
+                <th className="px-4 py-3 font-semibold border-b text-right">จำนวนเงิน</th>
+                <th className="px-4 py-3 font-semibold border-b text-center">ส่งยอด</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-100">
+              <tr>
+                <td className="px-4 py-3 text-gray-500">เงินดาวน์</td>
+                <td className="px-4 py-3 text-gray-500">-</td>
+                <td className="px-4 py-3 text-center text-gray-500">VAT</td>
+                <td className="px-4 py-3 text-right font-medium">0.00</td>
+                <td className="px-4 py-3 text-center">
+                  <input type="checkbox" className="rounded border-gray-300 text-orange-500 focus:ring-orange-500" />
+                </td>
+              </tr>
+              {/* Add more rows if needed */}
+              <tr>
+                <td className="px-4 py-3 text-gray-500">ค่ามัดจำป้ายแดง</td>
+                <td className="px-4 py-3 text-gray-500">-</td>
+                <td className="px-4 py-3 text-center text-gray-500">No VAT</td>
+                <td className="px-4 py-3 text-right font-medium">0.00</td>
+                <td className="px-4 py-3 text-center">
+                  <input type="checkbox" className="rounded border-gray-300 text-orange-500 focus:ring-orange-500" />
+                </td>
+              </tr>
+            </tbody>
+          </table>
+          <div className="p-3 bg-gray-50 border-t border-gray-200 flex justify-between items-center text-sm">
+             <button type="button" className="text-orange-600 hover:text-orange-700 font-medium">+ เพิ่มรายการ</button>
+             <span className="text-rose-500 font-medium text-xs">โปรดตรวจสอบรายการที่ต้องเก็บเงินจากลูกค้าอีกครั้ง หลังจากบันทึกแล้วจะไม่สามารถแก้ได้</span>
+          </div>
         </div>
       </fieldset>
 

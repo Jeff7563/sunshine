@@ -1,12 +1,11 @@
-import React, { useState } from 'react';
+
 import { FormField as Field, InputField } from '@/components/forms';
 import Button from '@/components/forms/Button';
 import { TbIdBadge, TbScan } from 'react-icons/tb';
-import { OcrScannerModal } from '@/components/forms/id-scanner';
+
 
 export const TopSection = ({ formState, readOnly }: any) => {
   const { formData, setField } = formState;
-  const [ocrOpen, setOcrOpen] = useState(false);
 
   return (
     <fieldset disabled={readOnly} className={`bg-white px-8 pt-6 pb-4 border-b border-gray-100 flex flex-col gap-6 shrink-0 ${readOnly ? 'opacity-90 pointer-events-none grayscale-[0.2]' : ''}`}>
@@ -22,7 +21,7 @@ export const TopSection = ({ formState, readOnly }: any) => {
                 variant="outline"
                 size="sm"
                 icon={TbScan}
-                onClick={() => setOcrOpen(true)}
+                onClick={() => alert('กรุณาใช้ฟังก์ชันอัปโหลดภาพ (OCR) ในแท็บเอกสารแนบ')}
               >
                 สแกนรูปภาพ (OCR)
               </Button>
@@ -63,17 +62,7 @@ export const TopSection = ({ formState, readOnly }: any) => {
         </div>
       </div>
       
-      {ocrOpen && (
-        <OcrScannerModal
-          isOpen={ocrOpen}
-          onClose={() => setOcrOpen(false)}
-          onConfirm={(data: any) => {
-             setField("idCard", data?.idNumber || '');
-             setField("fullName", `${data?.firstName || ''} ${data?.lastName || ''}`.trim());
-             setOcrOpen(false);
-          }}
-        />
-      )}
+      {/* OcrScannerModal was moved to AttachmentsTab via SmartImageUploader */}
     </fieldset>
   );
 };
