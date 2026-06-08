@@ -7,6 +7,7 @@ import { BookingRefund, RefundStatus } from '../mocks/booking-refund.mock';
 import { SegmentedControl } from '@/components/forms';
 import { ApprovalDetailModal } from './ApprovalDetailModal';
 import { EvidenceImageViewerModal } from './EvidenceImageViewerModal';
+import { useBookingRefundParameters } from '@/features/parameters/setup-sell/booking-refund-parameters';
 
 interface BookingRefundApprovalListProps {
   filteredItems: BookingRefund[];
@@ -14,7 +15,7 @@ interface BookingRefundApprovalListProps {
   setSearchTerm: (val: string) => void;
   statusFilter: string;
   setStatusFilter: (val: any) => void;
-  onApprove: (id: string, newStatus: RefundStatus) => void;
+  onApprove: (id: string, newStatus: RefundStatus, remarks?: string) => void;
 }
 
 export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps> = ({
@@ -28,7 +29,8 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
   const navigate = useNavigate();
   const [viewImageItem, setViewImageItem] = useState<{item: BookingRefund, initialKey: string} | null>(null);
   const [selectedItem, setSelectedItem] = useState<BookingRefund | null>(null);
-  const [pendingStatus, setPendingStatus] = useState<Record<string, RefundStatus>>({});
+  const [pendingSelection, setPendingSelection] = useState<Record<string, { status?: RefundStatus }>>({});
+  const { statusOptions } = useBookingRefundParameters();
 
   const handleViewImages = (item: BookingRefund) => {
     // In a real app, this would open a modal to view all evidence images.
@@ -36,8 +38,8 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
     alert(`มีรูปแนบทั้งหมด: ${Object.keys(item.evidence_images || {}).length} รูป`);
   };
 
-  const handleApproveFromModal = (id: string, status: RefundStatus) => {
-    onApprove(id, status);
+  const handleApproveFromModal = (id: string, status: RefundStatus, remarks?: string) => {
+    onApprove(id, status, remarks);
     setSelectedItem(null);
   };
 
@@ -214,31 +216,40 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
 
                 {/* Card Footer Actions */}
                 {item.status === 'pending' && (
-                  <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center gap-3 shrink-0">
-                    <span className="text-xs font-semibold text-gray-500 whitespace-nowrap">สถานะ:</span>
-                    <select
-                      value={pendingStatus[item.id] ?? ''}
-                      onChange={(e) => setPendingStatus(prev => ({ ...prev, [item.id]: e.target.value as RefundStatus }))}
-                      className="flex-1 text-sm border border-gray-200 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-orange-400 focus:border-orange-400 font-semibold text-gray-700 shadow-sm"
-                    >
-                      <option value="" disabled>เลือกสถานะ...</option>
-                      <option value="pending">รอแก้ไข</option>
-                      <option value="adjusted">ปรับปรุงเป็นรายได้อื่น</option>
-                      <option value="rejected">ไม่อนุมัติ</option>
-                      <option value="approved">อนุมัติคืนเงิน</option>
-                    </select>
-                    <button
-                      disabled={!pendingStatus[item.id]}
-                      onClick={() => {
-                        if (pendingStatus[item.id]) {
-                          onApprove(item.id, pendingStatus[item.id]);
-                          setPendingStatus(prev => { const n = {...prev}; delete n[item.id]; return n; });
-                        }
-                      }}
-                      className="px-4 py-2 h-10 text-sm font-bold text-white bg-orange-500 hover:bg-orange-600 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed rounded-xl transition-all shadow-sm flex items-center gap-1.5"
-                    >
-                      <TbCheck size={16} /> ยืนยัน
-                    </button>
+                  <div className="p-4 bg-gray-50 border-t border-gray-100 flex flex-col gap-3 shrink-0">
+                    <div className="grid gap-3 sm:grid-cols-1">
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-500 mb-1">เลือกสถานะ</label>
+                        <select
+                          value={pendingSelection[item.id]?.status ?? ''}
+                          onChange={(e) => setPendingSelection(prev => ({
+                            ...prev,
+                            [item.id]: { ...prev[item.id], status: e.target.value as RefundStatus }
+                          }))}
+                          className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-orange-400 focus:border-orange-400 font-semibold text-gray-700 shadow-sm"
+                        >
+                          <option value="" disabled>เลือกสถานะ...</option>
+                          {statusOptions.map((status) => (
+                            <option key={status.id} value={status.status_code}>{status.status_name}</option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                    <div className="flex justify-end">
+                      <button
+                        disabled={!pendingSelection[item.id]?.status}
+                        onClick={() => {
+                          const selection = pendingSelection[item.id];
+                          if (selection?.status) {
+                            onApprove(item.id, selection.status);
+                            setPendingSelection(prev => { const n = { ...prev }; delete n[item.id]; return n; });
+                          }
+                        }}
+                        className="px-4 py-2 h-10 text-sm font-bold text-white bg-orange-500 hover:bg-orange-600 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed rounded-xl transition-all shadow-sm flex items-center gap-1.5"
+                      >
+                        <TbCheck size={16} /> ยืนยัน
+                      </button>
+                    </div>
                   </div>
                 )}
                 {item.status !== 'pending' && (

@@ -10,10 +10,10 @@ export const BookingRefundApprovalPage = () => {
     setSearchTerm, 
     statusFilter, 
     setStatusFilter, 
-    updateStatus 
+    updateApproval 
   } = useBookingRefundApproval();
 
-  const handleApprove = (id: string, newStatus: any) => {
+  const handleApprove = (id: string, newStatus: any, remarks?: string) => {
     let title = '';
     let confirmText = '';
     let icon: 'success' | 'warning' | 'info' = 'warning';
@@ -42,7 +42,7 @@ export const BookingRefundApprovalPage = () => {
       cancelButtonText: 'ยกเลิก'
     }).then((result) => {
       if (result.isConfirmed) {
-        updateStatus(id, newStatus);
+        updateApproval(id, newStatus, remarks);
         Swal.fire('สำเร็จ!', 'เปลี่ยนสถานะเรียบร้อยแล้ว', 'success');
       }
     });

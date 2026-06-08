@@ -5,11 +5,12 @@ import { BookingRefund, RefundStatus } from '../mocks/booking-refund.mock';
 import { TbCheck, TbX, TbEdit, TbPhoto, TbRefresh } from 'react-icons/tb';
 import { StatusBadge } from '@/components/data-display';
 import { EvidenceImageViewerModal } from './EvidenceImageViewerModal';
+import { useBookingRefundParameters } from '@/features/parameters/setup-sell/booking-refund-parameters';
 
 interface ApprovalDetailModalProps {
   item: BookingRefund | null;
   onClose: () => void;
-  onApprove: (id: string, newStatus: RefundStatus) => void;
+  onApprove: (id: string, newStatus: RefundStatus, remarks?: string) => void;
 }
 
 export const ApprovalDetailModal: React.FC<ApprovalDetailModalProps> = ({
@@ -19,6 +20,7 @@ export const ApprovalDetailModal: React.FC<ApprovalDetailModalProps> = ({
 }) => {
   const [isImageViewerOpen, setIsImageViewerOpen] = useState(false);
   const [localStatus, setLocalStatus] = useState<RefundStatus | ''>('');
+  const { statusOptions } = useBookingRefundParameters();
 
   if (!item) return null;
 
@@ -129,26 +131,29 @@ export const ApprovalDetailModal: React.FC<ApprovalDetailModalProps> = ({
 
         {/* Actions */}
         {item.status === 'pending' && (
-          <div className="flex items-center gap-3 pt-4 border-t border-gray-100">
-            <span className="text-sm font-semibold text-gray-500 whitespace-nowrap">สถานะ:</span>
-            <select
-              value={localStatus}
-              onChange={(e) => setLocalStatus(e.target.value as RefundStatus)}
-              className="flex-1 text-sm border border-gray-200 rounded-xl px-3 py-2.5 bg-white focus:ring-2 focus:ring-orange-400 focus:border-orange-400 font-semibold text-gray-700 shadow-sm"
-            >
-              <option value="" disabled>เลือกสถานะ...</option>
-              <option value="pending">รอแก้ไข</option>
-              <option value="adjusted">ปรับปรุงเป็นรายได้อื่น</option>
-              <option value="rejected">ไม่อนุมัติ</option>
-              <option value="approved">อนุมัติคืนเงิน</option>
-            </select>
-            <button
-              disabled={!localStatus}
-              onClick={() => { if (localStatus) onApprove(item.id, localStatus); }}
-              className="px-6 py-2.5 text-sm font-bold text-white bg-orange-500 hover:bg-orange-600 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed rounded-xl transition-all shadow-sm flex items-center gap-2"
-            >
-              <TbCheck size={18} /> ยืนยัน
-            </button>
+          <div className="space-y-4 pt-4 border-t border-gray-100">
+            <div>
+              <label className="block text-xs font-semibold text-gray-500 mb-1">สถานะ</label>
+              <select
+                value={localStatus}
+                onChange={(e) => setLocalStatus(e.target.value as RefundStatus)}
+                className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2.5 bg-white focus:ring-2 focus:ring-orange-400 focus:border-orange-400 font-semibold text-gray-700 shadow-sm"
+              >
+                <option value="" disabled>เลือกสถานะ...</option>
+                {statusOptions.map((status) => (
+                  <option key={status.id} value={status.status_code}>{status.status_name}</option>
+                ))}
+              </select>
+            </div>
+            <div className="flex justify-end">
+              <button
+                disabled={!localStatus}
+                onClick={() => { if (localStatus) onApprove(item.id, localStatus); }}
+                className="px-6 py-2.5 text-sm font-bold text-white bg-orange-500 hover:bg-orange-600 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed rounded-xl transition-all shadow-sm flex items-center gap-2"
+              >
+                <TbCheck size={18} /> ยืนยัน
+              </button>
+            </div>
           </div>
         )}
       </div>

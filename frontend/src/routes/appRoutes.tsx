@@ -121,6 +121,8 @@ import BookingNoChassisReport from '@/features/sales/sales-report/pages/ReportBo
 import QuotationPage from '@/features/sales/quotation/pages/QuotationPage';
 import BookingReservedReport from '@/features/sales/sales-report/pages/ReportBooking/BookingReservedReport';
 import BookingUnsoldReport from '@/features/sales/sales-report/pages/ReportBooking/BookingUnsoldReport';
+import PriceEvaluationRequestPage from '@/features/sales/sales-valuation/pages/PriceEvaluationRequestPage';
+import PriceEvaluationRecordPage from '@/features/sales/sales-valuation/pages/PriceEvaluationRecordPage';
 
 import CheckAgentReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckAgenReport';
 import CheckFinanceReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckFinanceReport';
@@ -400,6 +402,8 @@ const AppRoutes = () => {
         >
           <Route index element={<Navigate to="/sales/booking" replace />} />
           <Route path="quotation" element={<QuotationPage />} />
+          <Route path="valuation-request" element={<PriceEvaluationRequestPage />} />
+          <Route path="valuation-record" element={<PriceEvaluationRecordPage />} />
           <Route path="booking" element={<SalesBookingPage />} />
           <Route path="booking-approval" element={<BookingApprovalPage />} />
           <Route path="booking-refund" element={<SalesBookingRefundPage />} />

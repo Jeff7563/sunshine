@@ -224,7 +224,6 @@ const SalesOrderPage = () => {
         referrerLookupData={referrerLookupData} prefixLookupData={prefixLookupData}
         customerDetailOpen={customerDetailOpen} setCustomerDetailOpen={setCustomerDetailOpen}
         chassisDetailOpen={chassisDetailOpen} setChassisDetailOpen={setChassisDetailOpen}
-        chassisDetailOpen={chassisDetailOpen} setChassisDetailOpen={setChassisDetailOpen}
         pricingDetailOpen={pricingDetailOpen} setPricingDetailOpen={setPricingDetailOpen}
         cashPaymentOpen={cashPaymentOpen} setCashPaymentOpen={setCashPaymentOpen}
         cashPaymentRowIdx={cashPaymentRowIdx} paymentItems={paymentItems}

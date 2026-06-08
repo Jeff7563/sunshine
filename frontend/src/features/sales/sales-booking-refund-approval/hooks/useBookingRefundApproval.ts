@@ -19,8 +19,10 @@ export const useBookingRefundApproval = () => {
     return matchSearch && matchStatus;
   });
 
-  const updateStatus = (id: string, status: RefundStatus) => {
-    setItems((prev) => prev.map((item) => (item.id === id ? { ...item, status } : item)));
+  const updateApproval = (id: string, status: RefundStatus, remarks?: string) => {
+    setItems((prev) => prev.map((item) =>
+      item.id === id ? { ...item, status, remarks: remarks ?? item.remarks } : item
+    ));
   };
 
   return {
@@ -30,6 +32,6 @@ export const useBookingRefundApproval = () => {
     setSearchTerm,
     statusFilter,
     setStatusFilter,
-    updateStatus,
+    updateApproval,
   };
 };
