@@ -20,6 +20,7 @@ export interface PromotionConfig {
   vehicleBrands?: string[];
   motorcycleTypes?: string[];
   paymentTypes?: string[];
+  salesCommissionPercent?: number;
 }
 
 export interface SaleRecord {

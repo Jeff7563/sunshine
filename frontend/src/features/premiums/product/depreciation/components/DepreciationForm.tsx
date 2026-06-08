@@ -1,7 +1,8 @@
 import React from 'react';
-import { TbSearch } from 'react-icons/tb';
-import { DepreciationProduct } from '../mockData';
+import { TbSearch, TbFileText, TbTrendingDown, TbPlus, TbInfoCircle, TbBox } from 'react-icons/tb';
+import { DepreciationProduct } from '../mockData';
 import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+import { LookupField } from '@/features/stock/components';
 
 
 export const FieldLabel = ({ children }: any) => (

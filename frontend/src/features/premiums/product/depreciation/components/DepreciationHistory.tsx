@@ -1,6 +1,7 @@
 import React from 'react';
 import { TbPlus, TbHistory, TbTrendingDown, TbFileText, TbCalendar } from 'react-icons/tb';
-import { PageHeader, DashboardMainTable, SearchBar, SummaryCard } from '@/features/stock/components';
+import { DashboardMainTable, SearchBar, SummaryCard } from '@/features/stock/components';
+import { PremiumsPageHeader } from '@/features/premiums/components';
 
 interface DepreciationRecord {
     docNo: string;

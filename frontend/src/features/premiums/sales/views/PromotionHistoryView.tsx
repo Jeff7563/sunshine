@@ -1,0 +1,30 @@
+/**
+ * PromotionHistoryView - มุมมองประวัติการใช้งานแคมเปญโปรโมชัน
+ */
+import { memo } from 'react';
+import type { PromotionConfig } from '../types';
+import PromotionUsageHistory from '../components/PromotionUsageHistory';
+
+interface PromotionHistoryViewProps {
+    saleRecords: any[];
+    promotions: PromotionConfig[];
+    onBack: () => void;
+}
+
+const PromotionHistoryView = memo<PromotionHistoryViewProps>(({
+    saleRecords,
+    promotions,
+    onBack
+}) => {
+    return (
+        <PromotionUsageHistory
+            saleRecords={saleRecords}
+            promotions={promotions}
+            onBack={onBack}
+        />
+    );
+});
+
+PromotionHistoryView.displayName = 'PromotionHistoryView';
+
+export default PromotionHistoryView;

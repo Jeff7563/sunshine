@@ -7,13 +7,11 @@
  */
 import React from 'react';
 import { TbBox } from 'react-icons/tb';
-import GiftSpareQuickActions from './GiftSpareQuickActions';
 import GiftSpareSummaryCards from './GiftSpareSummaryCards';
-import { GiftSpareDashboardAction } from './quickActions';
 import StockAlerts from '../../stock/StockAlerts';
 import StockTable from '../../stock/StockTable';
 import { GiftStockItem } from '../../stock/constants';
-import { PageHeader  } from '@/components';
+import { PageHeader } from '@/components';
 
 interface GiftSpareDashboardProps {
     items: GiftStockItem[];
@@ -29,7 +27,6 @@ interface GiftSpareDashboardProps {
     onExport: () => void;
     onStatusChange: (id: number, newStatus: string) => void;
     getDaysSince: (dateString: string) => number;
-    onQuickAction: (action: GiftSpareDashboardAction) => void;
     onOrderNow: (alert: GiftStockItem) => void;
     onManageItem: (alert: GiftStockItem) => void;
 }
@@ -48,7 +45,6 @@ const GiftSpareDashboard: React.FC<GiftSpareDashboardProps> = ({
     onExport,
     onStatusChange,
     getDaysSince,
-    onQuickAction,
     onOrderNow,
     onManageItem
 }) => {
@@ -65,10 +61,6 @@ const GiftSpareDashboard: React.FC<GiftSpareDashboardProps> = ({
 
             <section className="animate-in fade-in slide-in-from-bottom-4 duration-500">
                 <GiftSpareSummaryCards items={items} />
-            </section>
-
-            <section className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-75">
-                <GiftSpareQuickActions onNavigate={onQuickAction} />
             </section>
 
             <section className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-150">

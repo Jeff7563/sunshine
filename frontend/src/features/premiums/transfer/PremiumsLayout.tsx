@@ -5,6 +5,7 @@
 
 
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
+import { useState } from 'react';
 import {
   TbGift,
   TbClock,
@@ -12,21 +13,14 @@ import {
   TbPlus,
   TbSettings,
   TbBuildingWarehouse,
-  TbCurrencyDollar,
-  TbTools,
-  TbFileInvoice,
   TbShoppingCart,
   TbFileExport,
   TbTruckReturn,
   TbArrowsRightLeft,
+  TbChevronDown,
 } from 'react-icons/tb';
 import type { IconType } from 'react-icons';
-import WarehouseStatusPage from '../gift-spare/warehouse-status/WarehouseStatusPage';
-import InTransitItemsPage from './in-transit/InTransitItemsPage';
 import ProductManagementPage from '@/features/premiums/product-management/pages/ProductManagementPage';
-import { SummaryCard } from '@/features/stock/components';
-import { FeatureCard, PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
-import { TbSum, TbActivity, TbAlertTriangle } from 'react-icons/tb';
 interface SubMenuItem {
   path: string;
   label: string;
@@ -54,10 +48,7 @@ const premiumMenuItems: NavMenuItem[] = [
     icon: TbPlus,
     path: '/premiums', // Default to dashboard where the views are
     children: [
-      { path: '/premiums/receive', label: 'รับสินค้าเข้าสต็อก', icon: TbBuildingWarehouse },
-      { path: '/premiums/received-cost', label: 'บันทึกต้นทุนสินค้ารับ', icon: TbCurrencyDollar },
-      { path: '/premiums/repair-cost', label: 'บันทึกต้นทุนค่าซ่อมรถ', icon: TbTools },
-      { path: '/premiums/backdated-tax', label: 'ใบกำกับภาษีย้อนหลัง', icon: TbFileInvoice },
+      { path: '/premiums/receive', label: 'บันทึกรับสินค้าเข้าสต็อก', icon: TbBuildingWarehouse },
       { path: '/premiums/sales', label: 'ขายสินค้า/ของแถมหน้าร้าน', icon: TbShoppingCart },
       { path: '/premiums/withdrawal', label: 'เบิกสินค้า (Picking Slip)', icon: TbFileExport },
       { path: '/premiums/return-vendor', label: 'ส่งคืนผู้จำหน่าย (Return Note)', icon: TbTruckReturn },
@@ -120,50 +111,82 @@ const premiumMenuItems: NavMenuItem[] = [
 const PremiumsLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
+  const [headingMenuOpen, setHeadingMenuOpen] = useState(false);
 
   // อ่าน query string เพื่อรองรับการแสดงมุมมองพิเศษ เช่น ?view=management
   const query = new URLSearchParams(location.search);
   const viewMode = query.get('view') || '';
 
   const isMenuActive = (item: NavMenuItem) => {
-    if (item.path && location.pathname === item.path) return true;
-    return item.children?.some((child) => location.pathname === child.path) ?? false;
+    if (item.children?.some((child) => location.pathname === child.path)) return true;
+    if (item.path && location.pathname === item.path) {
+      if (item.children) return true;
+      return !premiumMenuItems.some((other) => other.children && other.path === location.pathname);
+    }
+    return false;
   };
 
   // ค้นหาเมนูและเมนูย่อยที่กำลังใช้งานอยู่ เพื่อนำมาแสดงในส่วน Dark Section
-  const activeItem = premiumMenuItems.find(item => isMenuActive(item));
-  const activeChild = activeItem?.children?.find(child => location.pathname === child.path);
-  const activeLabel = activeChild?.label || activeItem?.label || 'จัดการของแถม';
+  const activeItem = premiumMenuItems.find((item) => item.children?.some((child) => location.pathname === child.path))
+    || premiumMenuItems.find((item) => item.path === location.pathname && item.children)
+    || premiumMenuItems.find((item) => item.path === location.pathname && !item.children);
+  const activeLabel = activeItem?.label || 'จัดการของแถม';
 
   return (
     <div className="space-y-6">
       {/* Top Navigation Bar (Pill Style - ตามรูปภาพตัวอย่าง) */}
-      <nav className="bg-white rounded-full shadow-sm border border-gray-100 flex items-center h-14 overflow-hidden mx-8 mt-6 mb-4">
-        {/* ส่วนแสดงหน้าปัจจุบัน (Dark Status Section) */}
-        <div className="bg-[#0c111d] h-full flex items-center px-8 gap-4 min-w-[240px] shrink-0">
-          <div className="w-1 h-5 bg-orange-500 rounded-full" />
-          <span className="text-white font-bold text-sm tracking-wide whitespace-nowrap">
-            {activeLabel}
-          </span>
-        </div>
+      <nav className="relative z-50 w-full px-8 mt-6 mb-4">
+        <div className="flex items-stretch bg-white border border-gray-100 rounded-2xl shadow-sm overflow-visible">
+          <div className="relative flex items-center gap-3 px-6 bg-gray-950 text-white shrink-0 border-r border-gray-900 rounded-l-2xl select-none">
+            <div className="w-1 h-4 bg-orange-500 rounded-full shrink-0" />
+            <button
+              type="button"
+              onClick={() => setHeadingMenuOpen((prev) => !prev)}
+              className="inline-flex items-center gap-2 text-white font-bold text-sm tracking-wide whitespace-nowrap cursor-pointer"
+            >
+              <span>{activeLabel}</span>
+              <TbChevronDown className="w-4 h-4 text-white" />
+            </button>
 
-        {/* เมนูหลัก (Main Categories) */}
-        <div className="flex-1 flex items-center h-full px-4 overflow-x-auto no-scrollbar">
-          <ul className="flex items-center h-full gap-2">
+            {headingMenuOpen && activeItem?.children && (
+              <div className="absolute left-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl pointer-events-auto">
+                <div className="divide-y divide-gray-100">
+                  {activeItem.children.map((child) => {
+                    const ChildIcon = child.icon || TbBox;
+                    return (
+                      <Link
+                        key={child.path}
+                        to={child.path}
+                        onClick={() => setHeadingMenuOpen(false)}
+                        className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50"
+                      >
+                        <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-orange-50 text-orange-600">
+                          <ChildIcon className="h-4 w-4" />
+                        </span>
+                        <span>{child.label}</span>
+                      </Link>
+                    );
+                  })}
+                </div>
+              </div>
+            )}
+          </div>
+
+          <ul className="flex items-center flex-1 px-2 overflow-x-auto scrollbar-none">
             {premiumMenuItems.map((item) => {
               const Icon = item.icon;
               const active = isMenuActive(item);
               return (
-                <li key={item.id} className="h-full flex items-center">
+                <li key={item.id} className="relative shrink-0">
                   <Link
                     to={item.path!}
-                    className={`flex items-center gap-2 px-4 h-full transition-all duration-200 text-[13px] font-bold whitespace-nowrap group relative
-                      ${active ? 'text-orange-600' : 'text-gray-400 hover:text-gray-700'}`}
+                    className={`flex items-center gap-2 px-4 py-3.5 transition-colors duration-150 text-[13px] font-semibold whitespace-nowrap rounded-2xl group outline-none select-none
+                      ${active ? 'text-orange-600 bg-orange-50' : 'text-gray-400 hover:text-gray-900 hover:bg-gray-50'}`}
                   >
-                    <Icon className={`w-4 h-4 ${active ? 'text-orange-500' : 'text-gray-300 group-hover:text-gray-500'}`} />
+                    <Icon className={`w-[18px] h-[18px] flex-shrink-0 transition-colors duration-150 ${active ? 'text-orange-500' : 'text-gray-300 group-hover:text-gray-500'}`} />
                     <span>{item.label}</span>
                     {active && (
-                      <div className="absolute bottom-0 left-4 right-4 h-[2px] bg-orange-500 rounded-t-full" />
+                      <span className="absolute bottom-0 left-4 right-4 h-0.5 bg-orange-500 rounded-full" />
                     )}
                   </Link>
                 </li>
@@ -174,124 +197,9 @@ const PremiumsLayout = () => {
       </nav>
 
       <div className="min-w-0">
-        {/* ตรวจสอบว่าเป็นหน้าหลักของหมวดหมู่หรือไม่ (Category Landing View) */}
         {viewMode === 'management' ? (
-          // โหมดจัดการสินค้าแบบเต็มหน้าจอ (ใช้ ?view=management)
           <div className="p-6">
             <ProductManagementPage onBack={() => navigate('/premiums')} />
-          </div>
-        ) : activeItem && activeItem.children && (location.pathname === activeItem.path || location.pathname === '/premiums') ? (
-          <div className="space-y-8 animate-in fade-in slide-in-from-bottom-4 duration-700">
-            {/* Header Section (Icon, Title, Breadcrumbs) */}
-            <div className="flex items-center gap-4 px-4">
-              <div className="p-3.5 bg-orange-50 rounded-2xl border border-orange-100 shadow-inner">
-                <activeItem.icon className="w-6 h-6 text-orange-500" />
-              </div>
-              <div className="flex flex-col gap-1">
-                <PageTitle className="text-xl font-semibold text-gray-900 tracking-tight leading-none">
-                  {activeItem.id === 'dashboard' || activeItem.id === 'stock-mgmt-more'
-                    ? 'จัดการสต็อกของแถม + อะไหล่'
-                    : `จัดการสต็อก${activeItem.label}`}
-                </PageTitle>
-                <nav className="flex items-center text-sm text-gray-400 font-bold uppercase tracking-[0.15em]">
-                  <span>พรีเมียม</span>
-                  <span className="mx-2 text-gray-300">/</span>
-                  <span>{activeItem.label.replace('จัดการ', '')}</span>
-                  <span className="mx-2 text-gray-300">/</span>
-                  <span className="text-orange-500 font-bold">แดชบอร์ดจัดการสต็อก</span>
-                </nav>
-              </div>
-            </div>
-
-            {/* Stats Summary Cards Section */}
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 px-2">
-              <SummaryCard
-                icon={TbSum}
-                label="จำนวนรายการทั้งหมด"
-                value={5}
-                unit="รายการ"
-                color="blue"
-              />
-              <SummaryCard
-                icon={TbBox}
-                label="ยอดคงเหลือรวม"
-                value={59}
-                unit="ชิ้น"
-                color="orange"
-              />
-              <SummaryCard
-                icon={TbActivity}
-                label="มูลค่าสต็อกรวม"
-                value="50,150"
-                unit="฿"
-                color="emerald"
-              />
-              <SummaryCard
-                icon={TbAlertTriangle}
-                label="สินค้าใกล้หมด"
-                value={2}
-                unit="รายการ"
-                color="rose"
-              />
-            </div>
-
-            {/* Quick Entry Section */}
-            <div className="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 p-10">
-              <div className="space-y-8">
-                <div className="flex items-center gap-3 px-2">
-                  <div className="w-1.5 h-5 bg-orange-600 rounded-full" />
-                  <h3 className="text-xl font-semibold text-gray-800">บันทึกด่วน</h3>
-                </div>
-
-                <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-                  {activeItem.children.map((child) => {
-                    const ChildIcon = child.icon || TbBox;
-
-                    const isWarehouseStatus = child.path === '/premiums/warehouse-status';
-                    const isInTransit = child.path === '/premiums/in-transit';
-                    const isSectionOnPage = (isWarehouseStatus || isInTransit) && location.pathname === '/premiums/warehouse-status';
-                    const targetId = isWarehouseStatus ? 'warehouse-status-section' : 'in-transit-section';
-
-                    const handleClick = () => {
-                      if (isSectionOnPage) {
-                        const element = document.getElementById(targetId);
-                        if (element) {
-                          element.scrollIntoView({ behavior: 'smooth', block: 'start' });
-                        }
-                      } else {
-                        navigate(child.path);
-                      }
-                    };
-
-                    return (
-                      <FeatureCard
-                        key={child.path}
-                        icon={ChildIcon}
-                        title={child.label}
-                        description={
-                          isSectionOnPage
-                            ? 'คลิกเพื่อเลื่อนไปดูข้อมูลสถานะสต็อกในหน้านี้'
-                            : `บันทึกข้อมูลและจัดการรายการ ${child.label} เข้าสู่ระบบพรีเมียม`
-                        }
-                        variant="accent"
-                        onClick={handleClick}
-                      />
-                    );
-                  })}
-                </div>
-              </div>
-            </div>
-
-            {location.pathname === '/premiums/warehouse-status' && (
-              <div className="space-y-12 pb-20">
-                <div id="warehouse-status-section" className="scroll-mt-24 animate-in fade-in slide-in-from-bottom-8 duration-700">
-                  <WarehouseStatusPage />
-                </div>
-                <div id="in-transit-section" className="scroll-mt-24 animate-in fade-in slide-in-from-bottom-8 duration-700">
-                  <InTransitItemsPage />
-                </div>
-              </div>
-            )}
           </div>
         ) : (
           <Outlet />
