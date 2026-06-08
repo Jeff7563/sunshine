@@ -17,7 +17,7 @@ import RepairPartsTable from '../components/RepairPartsTable';
 import RepairInquiryView from '../components/RepairInquiryView';
 import RepairDashboard from '../components/RepairDashboard';
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
-import { useDocumentGenerator } from '@/features/parameters/setup-number/hooks/useDocumentGenerator';
+import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
 
 const emptyForm: StockRepairFormData = {

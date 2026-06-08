@@ -77,17 +77,26 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
                 </svg>
               </div>
             </div>
-            <SegmentedControl
-              wrapperClass="w-[300px]"
-              options={[
+            <div className="flex items-center bg-white border border-gray-200 rounded-xl p-1 shadow-sm gap-1">
+              {[
+                { label: 'ทั้งหมด', value: 'all' },
                 { label: 'รออนุมัติ', value: 'pending' },
                 { label: 'อนุมัติแล้ว', value: 'approved' },
                 { label: 'ไม่อนุมัติ', value: 'rejected' },
-                { label: 'ทั้งหมด', value: 'all' },
-              ]}
-              value={statusFilter}
-              onChange={setStatusFilter}
-            />
+              ].map(opt => (
+                <button
+                  key={opt.value}
+                  onClick={() => setStatusFilter(opt.value)}
+                  className={`px-4 py-1.5 text-sm font-semibold rounded-lg transition-all whitespace-nowrap ${
+                    statusFilter === opt.value
+                      ? 'bg-orange-500 text-white shadow-sm'
+                      : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -108,7 +117,7 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
                 <div className="flex justify-between items-center p-5 border-b border-gray-50 bg-gray-50/50">
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">เลขที่ใบคืนมัดจำ</span>
-                    <span className="text-lg font-black text-gray-900 tracking-tight">{item.refund_no}</span>
+                    <span className="text-base font-semibold text-gray-900 tracking-tight">{item.refund_no}</span>
                   </div>
                   <StatusBadge status={item.status} />
                 </div>
@@ -118,8 +127,10 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
                   {/* Row 1: Basic Info */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <BodyText className="text-xs font-semibold text-gray-400 mb-1">วันที่ทำรายการ</BodyText>
-                      <BodyText className="text-sm font-bold text-gray-800">{item.refund_date}</BodyText>
+                      <BodyText className="text-xs font-semibold text-gray-400 mb-1">วันที่คืนมัดจำ</BodyText>
+                      <BodyText className="text-sm font-bold text-gray-800">
+                        {item.refund_date ? item.refund_date.split('-').reverse().join('/') : '-'}
+                      </BodyText>
                     </div>
                     <div>
                       <BodyText className="text-xs font-semibold text-gray-400 mb-1">สาขาที่คืนเงิน</BodyText>

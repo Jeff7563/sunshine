@@ -1,0 +1,14 @@
+// Document Setup Feature - Main exports
+
+export { default } from "./pages/AddDocumentPage";
+
+// Types
+export type { DocumentCategory, Document } from "./types";
+
+// Hooks
+export { useDocumentManagement } from "./hooks/useDocumentManagement";
+
+// Components
+
+export { default as CategoryList } from "./components/CategoryList";
+export { default as DocumentList } from "./components/DocumentList";

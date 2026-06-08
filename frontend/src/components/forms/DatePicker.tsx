@@ -10,9 +10,10 @@ interface DatePickerProps {
   required?: boolean;
   disabled?: boolean;
   viewMode?: 'date' | 'monthYear';
+  yearMode?: 'be' | 'ce'; // 'be' = พ.ศ. (add 543), 'ce' = ค.ศ. (no conversion)
 }
 
-const DatePicker = ({ label, value, onChange, required = false, disabled = false, viewMode = 'date' }: DatePickerProps) => {
+const DatePicker = ({ label, value, onChange, required = false, disabled = false, viewMode = 'date', yearMode = 'be' }: DatePickerProps) => {
   const [isOpen, setIsOpen] = useState(false);
   const [isYearMode, setIsYearMode] = useState(false); // 🌟 สเตทสำหรับสลับโหมดเลือกปี
   const containerRef = useRef<HTMLDivElement>(null);
@@ -116,7 +117,7 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
   const daysInMonth = getDaysInMonth(currentYear, currentMonth);
   const firstDayIndex = getFirstDayOfMonth(currentYear, currentMonth);
 
-  const displayYear = (year: number) => year + 543;
+  const displayYear = (year: number) => yearMode === 'ce' ? year : year + 543;
 
   const handlePrevMonth = () => {
     if (currentMonth === 0) {
@@ -164,10 +165,11 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
     // If value is YYYY-MM, adding -01 prevents timezone issues
     const d = new Date(dateStr.length === 7 ? `${dateStr}-01` : dateStr);
     const monthsShortTh = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];
+    const displayY = yearMode === 'ce' ? d.getFullYear() : d.getFullYear() + 543;
     if (viewMode === 'monthYear') {
-      return `${monthsShortTh[d.getMonth()]} ${d.getFullYear() + 543}`;
+      return `${monthsShortTh[d.getMonth()]} ${displayY}`;
     }
-    return `${d.getDate()} ${monthsShortTh[d.getMonth()]} ${d.getFullYear() + 543}`;
+    return `${d.getDate()} ${monthsShortTh[d.getMonth()]} ${displayY}`;
   };
 
   return (
@@ -253,7 +255,7 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
                         : 'text-gray-600 hover:bg-orange-50 hover:text-orange-600'
                     }`}
                   >
-                    {y + 543}
+                    {yearMode === 'ce' ? y : y + 543}
                   </button>
                 );
               })}

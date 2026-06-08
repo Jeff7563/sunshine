@@ -66,7 +66,7 @@ import {
 } from '@/features/stock';
 import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, VehicleStockQueryPage, InquirySellableStockPage, InquiryInTransitPage } from '@/features/inquiry';
 import TabNavigation from '@/features/inquiry/layout/TabNavigation';
-import NumberSetup from '@/features/parameters/setup-number/pages/numberSetup';
+import NumberSetup from '@/features/parameters/setup-document/setup-number/pages/numberSetup';
 import VendorCompanySetup from '@/features/parameters/setup-company/vendor-companies/pages/VendorPage';
 import { CustomerProfilePage } from '@/features/parameters/setup-sell/customer-profile';
 import { NationalityPage } from '@/features/parameters/setup-sell/setup-nationality';
@@ -197,6 +197,7 @@ import DocumentStatusPage from '@/features/parameters/setup-all-status/document-
 import { NewSalesStatusPage } from '@/features/parameters/setup-all-status/new-sales-status';
 import { BackorderPremiumStatusPage } from '@/features/parameters/setup-all-status/backorder-premium-status';
 import  MasterPromotionStatusPage  from '@/features/parameters/setup-all-status/master-promotion-status';
+import AddDocumentPage from '@/features/parameters/setup-document/setup-document';
 
 const AppRoutes = () => {
   return (
@@ -270,7 +271,6 @@ const AppRoutes = () => {
           <Route path="setup-organization/warehouse" element={<WarehouseSetup />} />
           <Route path="setup-organization/departments" element={<DepartmentSetup />} />
           <Route path="setup-organization/employees" element={<EmployeePage />} />
-          <Route path="setup-number" element={<NumberSetup />} />
           <Route path="setup-sell/customer-profile" element={<CustomerProfilePage />} />
           <Route path="setup-sell/nationality" element={<NationalityPage />} />
           <Route path="setup-scoring/careers" element={<CareersPage />} />
@@ -299,6 +299,9 @@ const AppRoutes = () => {
           <Route path="setup-finance/cashier/register" element={<CashierRegisterPage />} />
           <Route path="setup-organization/company-license" element={<CompanyLicensePage />} />
           <Route path="setup-product/standard-price-change" element={<StandardPriceChange />} />
+          <Route path="setup-document" element={<Navigate to="/parameters/setup-document/setup-document" replace />} />
+          <Route path="setup-document/setup-document" element={<AddDocumentPage />} />
+          <Route path="setup-document/setup-number" element={<NumberSetup />} />
           <Route path="setup-gift" element={<Navigate to="/parameters/setup-gift/gift-stock" replace />} />
           <Route path="setup-gift/gift-stock" element={<GiftStockPage />} />
           <Route path="setup-gift/return-type" element={<ReturnTypePage />} />

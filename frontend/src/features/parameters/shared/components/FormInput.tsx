@@ -95,7 +95,7 @@ const FormInput = ({
           onChange={(val) => onChange(val)}
           required={required}
           disabled={disabled || readOnly}
-          yearMode={dateYearMode}
+          yearMode={dateYearMode as 'be' | 'ce'}
         />
       ) : (
         <input
