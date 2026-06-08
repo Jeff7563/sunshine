@@ -1,11 +1,11 @@
-import { useEffect } from "react";
+import { useState, useEffect } from "react";
 import { TbFileSad, TbList } from "react-icons/tb";
 import FormInput from "../../shared/components/FormInput";
 import FormSection from "../../shared/components/FormSection";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import IsActive from "../../shared/components/IsActive";
-import { DashboardMainTable } from '@/components';
-import type { ColumnDefinition  } from '@/components';
+import { DashboardMainTable } from "@/components";
+import type { ColumnDefinition } from "@/components";
 import { useSetupCrud } from "../../setup-product/shared/hooks/useSetupCrud";
 import SetupFormActions from "../../setup-product/shared/components/SetupFormActions";
 import ActionButtons from "../../shared/components/ActionButtons";
@@ -14,14 +14,18 @@ import { INITIAL_REJECTION_REASON_FORM } from "../../../../mocks";
 import { useRejectionReason } from "../hooks/useRejectionReason";
 import { rejectionReasonApi } from "../services/rejectionReasonApi";
 import { Alert } from "@/utils/sweetalert";
+import SearchFilter from "../../shared/components/SearchFilter";
+import { SetupAddButton } from "../../setup-product";
 
 const RejectionReasonPage = () => {
   const { data: apiData, refetch } = useRejectionReason();
 
+  // ✨ ดึง setShowForm ออกมาจาก useSetupCrud เพื่อใช้ควบคุมการเปิด/ปิดฟอร์มส่วนกลาง
   const {
     setItems,
     editingId,
     showForm,
+    setShowForm,
     formData,
     updateField,
     pagination,
@@ -54,6 +58,8 @@ const RejectionReasonPage = () => {
       setItems(apiData as any);
     }
   }, [apiData, setItems]);
+
+  const [searchTerm, setSearchTerm] = useState("");
 
   const onSave = async () => {
     if (!formData.name) {
@@ -116,7 +122,7 @@ const RejectionReasonPage = () => {
       width: "35%",
       render: (item) => item.description || "-",
     },
-        {
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -161,7 +167,7 @@ const RejectionReasonPage = () => {
           }
           icon={TbFileSad}
         >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <FormInput
               label="รหัสเหตุผล"
               placeholder="เช่น R001"
@@ -175,13 +181,11 @@ const RejectionReasonPage = () => {
               value={formData.name}
               onChange={(v) => updateField("name", v as string)}
             />
-            <div className="md:col-span-2">
+            <div>
               <FormInput
                 label="คำอธิบาย / รายละเอียด"
                 placeholder="ระบุรายละเอียดเพิ่มเติมของเหตุผลนี้"
                 value={formData.description}
-                type="textarea"
-                rows={2}
                 onChange={(v) => updateField("description", v as string)}
               />
             </div>
@@ -206,6 +210,27 @@ const RejectionReasonPage = () => {
         icon={TbList}
         columns={columns}
         data={pagination.pagedItems}
+        headerActions={
+          <>
+            <SearchFilter
+              value={searchTerm}
+              onChange={setSearchTerm}
+              placeholder="ค้นหา รหัสเหตุผล, ชื่อเหตุผล, คำอธิบาย..."
+            />
+            {!showForm && editingId === null && (
+              // ✨ แก้ไขฟังก์ชันตอน onClick ให้สั่งรันเป็น setShowForm(true)
+              <SetupAddButton onClick={() => setShowForm(true)} />
+            )}
+          </>
+        }
+        pagination={{
+          currentPage: pagination.currentPage,
+          totalItems: pagination.totalItems,
+          pageSize: pagination.pageSize ?? 10,
+          onPageChange: pagination.setCurrentPage,
+          onPageSizeChange: () => {},
+          pageSizeOptions: [10, 20, 50],
+        }}
       />
     </div>
   );
