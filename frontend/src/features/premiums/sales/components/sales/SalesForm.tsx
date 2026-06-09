@@ -3,11 +3,10 @@
  * ทำหน้าที่รับข้อมูลการขาย เช่น ข้อมูลลูกค้า และรายการสินค้าที่ต้องการขาย
  */
 import React from 'react';
-import { TbFolder, TbReceipt, TbChartBar } from 'react-icons/tb';
-import FeatureCard from '@/components/data-display/FeatureCard';
+import { TbFolder, TbReceipt } from 'react-icons/tb';
+
 
 import { BodyText, InputNew } from '@/features/premiums/components';
-import { useNavigate } from 'react-router-dom';
 import { FormCard, FormSection, FormField } from '@/components/forms/FormLayout';
 export { FormRow, InputNew } from '@/features/premiums/components';
 
@@ -22,8 +21,6 @@ interface SalesFormProps {
     onBranchSearch: () => void;
     onPOSearch: () => void;
     onStaffSearch: () => void;
-    addToCart: () => void;
-
 }
 
 const SalesForm: React.FC<SalesFormProps> = ({
@@ -36,11 +33,8 @@ const SalesForm: React.FC<SalesFormProps> = ({
     onCustomerSearch,
     onBranchSearch,
     onPOSearch,
-    onStaffSearch,
-    addToCart,
-
+    onStaffSearch
 }) => {
-    const navigate = useNavigate();
     return (
         <FormCard
             title="บันทึกข้อมูลการขาย / บริการ"
@@ -56,7 +50,7 @@ const SalesForm: React.FC<SalesFormProps> = ({
                 <BodyText className="text-xs font-semibold text-slate-400 mb-3">ช่องที่มี <span className="text-rose-500">*</span> จำเป็นต้องกรอกก่อนบันทึก</BodyText>
             </div>
 
-            <div className="grid grid-cols-1 gap-8 relative z-10">
+            <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 relative z-10">
                 <FormSection title="ข้อมูลหัวการขาย" cols={2}>
                     <FormField label="สาขาที่รับสินค้า" required>
                         <div className="flex">
@@ -174,33 +168,10 @@ const SalesForm: React.FC<SalesFormProps> = ({
                             step={0.01}
                             value={headerForm.vatRate}
                             onChange={e => setHeaderForm({ ...headerForm, vatRate: parseFloat(e.target.value) || 0 })}
+                            className="text-right"
                         />
                     </FormField>
                 </FormSection>
-            </div>
-
-            <div className="mt-14 pt-10 border-t border-slate-50 flex justify-end relative z-10">
-                <div className="flex flex-col sm:flex-row gap-4 w-full md:w-auto">
-                    <FeatureCard
-                        icon={TbChartBar}
-                        title="รายงานการขาย"
-                        description="ตรวจสอบรายงานการขายและประวัติ"
-                        variant="default"
-                        onClick={() => navigate('/premiums/sales/report')}
-                        className="w-full sm:w-64"
-                    />
-                    <FeatureCard
-                        icon={TbReceipt}
-                        title="บันทึกการขาย"
-                        description="ยืนยันและบันทึกข้อมูลการขาย"
-                        variant="accent"
-                        onClick={() => {
-                            // TODO: Add save handler
-                            console.log('Save Sale');
-                        }}
-                        className="w-full sm:w-64"
-                    />
-                </div>
             </div>
         </FormCard>
     );

@@ -7,7 +7,7 @@ import {
     TbTruckDelivery, TbFileText, TbFolder, TbDownload, TbPlus, TbX, TbEdit
 } from 'react-icons/tb';
 import { StickyFormHeader, SectionTitle, BodyText, DashboardMainTable } from '@/features/premiums/components';
-import { FormRow } from '@/features/premiums/sales/components/SalesForm';
+import { FormRow } from '@/features/premiums/sales/components/sales/SalesForm';
 import InputField from '@/components/forms/InputField';
 
 interface ReceiveFormProps {

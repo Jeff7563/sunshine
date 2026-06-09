@@ -6,7 +6,7 @@ import {
     TbTruckReturn, TbFileText, TbFolder, TbPlus,
 } from 'react-icons/tb';
 import { StickyFormHeader, SectionTitle, BodyText, DashboardMainTable, ScrollToTop } from '@/features/premiums/components';
-import { FormRow, InputNew } from '@/features/premiums/sales/components/SalesForm';
+import { FormRow, InputNew } from '@/features/premiums/sales/components/sales/SalesForm';
 import ReturnVendorSidebar from './ReturnVendorSidebar';
 
 export interface ReturnVendorItem {

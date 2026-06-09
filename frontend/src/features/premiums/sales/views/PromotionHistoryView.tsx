@@ -3,7 +3,7 @@
  */
 import { memo } from 'react';
 import type { PromotionConfig } from '../types';
-import PromotionUsageHistory from '../components/PromotionUsageHistory';
+import PromotionUsageHistory from '../components/promotion/PromotionUsageHistory';
 
 interface PromotionHistoryViewProps {
     saleRecords: any[];

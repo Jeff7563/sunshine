@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbX, TbSearch, TbFolder } from 'react-icons/tb';
-import { Product } from '../types';
+import { Product } from '../../types';
 
 import { BodyText } from '@/features/premiums/components';
 

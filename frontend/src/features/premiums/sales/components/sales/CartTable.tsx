@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbLayoutGrid, TbTrash } from 'react-icons/tb';
-import { SaleItem } from '../types';
+import { SaleItem } from '../../types';
 
 import { BodyText } from '@/features/premiums/components';
 

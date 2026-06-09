@@ -11,7 +11,7 @@ import type { PromotionConfig } from './types';
 import PromotionListView from './views/PromotionListView';
 import PromotionEntryView from './views/PromotionEntryView';
 import PromotionHistoryView from './views/PromotionHistoryView';
-import PromotionInquiryModal from './components/PromotionInquiryModal';
+import PromotionInquiryModal from './components/promotion/PromotionInquiryModal';
 
 // Constants
 const INITIAL_PROMOTION_FORM = {

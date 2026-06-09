@@ -65,6 +65,10 @@ export interface Customer {
   name: string;
   phone?: string;
   address?: string;
+  bikeModel?: string;
+  premiums?: string[];
+  tel?: string;
+  lastPurchase?: string;
 }
 
 export interface InquiryRecord {

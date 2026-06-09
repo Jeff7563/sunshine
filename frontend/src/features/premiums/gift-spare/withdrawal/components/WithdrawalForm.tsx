@@ -4,7 +4,7 @@
 import React from 'react';
 import { TbClipboardList, TbInfoCircle, TbFolder } from 'react-icons/tb';
 import { SectionTitle, BodyText } from '@/features/premiums/components';
-import { FormRow, InputNew } from '@/features/premiums/sales/components/SalesForm';
+import { FormRow, InputNew } from '@/features/premiums/sales/components/sales/SalesForm';
 
 interface WithdrawalFormProps {
     form: any;

@@ -4,10 +4,10 @@
  */
 import React from 'react';
 import { TbDiscount, TbBuildingWarehouse, TbFileDescription, TbX, TbPlus, TbCheck } from 'react-icons/tb';
-import { StickyFormHeader, LookupField } from '../../components';
-import { PromotionConfig } from '../types';
+import { StickyFormHeader, LookupField } from '../../../components';
+import { PromotionConfig } from '../../types';
 import { PRODUCT_OPTIONS, MOCK_BRANCHES, MOCK_CUSTOMER_GROUPS } from '@/mocks';
-import { PromotionBranchModal, CustomerGroupModal } from './PromotionSelectionModals';
+import { PromotionBranchModal, CustomerGroupModal } from "./PromotionSelectionModals";
 import { BodyText, SectionTitle } from '@/components/data-display';
 import { LineTabs } from '@/components/navigation';
 import InputField from '@/components/forms/InputField';

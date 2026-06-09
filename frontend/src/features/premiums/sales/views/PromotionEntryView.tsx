@@ -3,7 +3,7 @@
  */
 import { memo } from 'react';
 import type { PromotionConfig } from '../types';
-import PromotionForm from '../components/PromotionForm';
+import PromotionForm from '../components/promotion/PromotionForm';
 
 interface PromotionEntryViewProps {
     form: any;
