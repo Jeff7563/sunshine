@@ -160,7 +160,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
             if (scanId !== scanIdRef.current) return;
 
             let ocrText = result.data.text;
-            setRawText(ocrText.split('\n').filter(l => l.trim().length > 1).join('\n'));
+            setRawText(ocrText.split('\n').filter((l: string) => l.trim().length > 1).join('\n'));
 
             // ── Parse hOCR: separate word-level and line-level token pools ──
             const wordPool: OcrToken[] = [];
@@ -184,7 +184,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                     if (x1 > IMG_MAX_X || x0 < 0 || x1 <= x0 || y1 <= y0) return null;
 
                     const confMatch = /x_wconf\s+(\d+)/.exec(title);
-                    const confidence = confMatch ? parseInt(confMatch[1], 10) : 100;
+                    const confidence = confMatch && confMatch[1] ? parseInt(confMatch[1], 10) : 100;
 
                     return { text, bbox: { x0, y0, x1, y1 }, confidence };
                 };
@@ -212,8 +212,12 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                     for (const line of (para.lines || [])) {
                         for (const word of (line.words || [])) {
                             for (const sym of (word.symbols || [])) {
-                                if (sym.bbox && sym.text?.trim()) {
-                                    symbolPool.push({ text: sym.text.trim(), bbox: sym.bbox });
+                                const rawText = sym.text;
+                                if (sym.bbox && typeof rawText === 'string') {
+                                    const text = rawText.trim();
+                                    if (text) {
+                                        symbolPool.push({ text, bbox: sym.bbox });
+                                    }
                                 }
                             }
                         }
@@ -693,7 +697,7 @@ export const OcrScannerModal: React.FC<OcrScannerModalProps> = ({
                     activeWorkerRef.current = null;
 
                     if (repairedCount > 0) {
-                        setRawText(ocrText.split('\n').filter(l => l.trim().length > 1).join('\n'));
+                        setRawText(ocrText.split('\n').filter((l: string) => l.trim().length > 1).join('\n'));
                     }
                 } catch (err) {
                     console.error('Deep crop repair error', err);
