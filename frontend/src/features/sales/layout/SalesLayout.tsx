@@ -38,53 +38,70 @@ const salesMenuItems: NavMenuItem[] = [
   icon: TbReceipt,
   children: [
     {
-      label: 'ใบเสนอราคา และ การจอง',
+      label: 'ใบเสนอราคา',
       children: [
         { path: '/sales/quotation', label: 'ใบเสนอราคา' },
+        {
+          label: 'ประเมินราคารถ',
+          children: [
+            { path: '/sales/valuation-request', label: 'บันทึกขอประเมินราคารถ' },
+            { path: '/sales/valuation-record', label: 'บันทึกประเมินราคารถ' },
+          ],
+        },
+      ],
+    },
+    {
+      label: 'การจอง',
+      children: [
         { path: '/sales/booking', label: 'บันทึกการจอง' },
         { path: '/sales/deposit-receipt', label: 'บันทึกรับเงินมัดจำจากลูกหนี้' },
         { path: '/sales/booking-refund', label: 'คืนเงินมัดจำ' },
       ],
-    },    {
-      label: 'ประเมินราคารถ',
-      children: [
-        { path: '/sales/valuation-request', label: 'บันทึกขอประเมินราคารถ' },
-        { path: '/sales/valuation-record', label: 'บันทึกประเมินราคารถ' },
-      ],
-    },    { path: '/sales/order', label: 'บันทึกการขายสด' },
-    { path: '/sales/finance', label: 'บันทึกการขายไฟแนนซ์' },
-
-    {
-      label: 'บันทึกการขายผ่อน(เช่าซื้อ)',
-      children: [
-        { path: '/sales/installment/credit-request', label: 'บันทึกใบคำขอสินเชื่อ' },
-        { path: '/sales/installment/cash-request', label: 'ใบคำขอ (ขายสด)' },
-        { path: '/sales/installment/finance-request', label: 'ใบคำขอ (ขายส่งไฟแนนซ์)' },
-        { path: '/sales/installment/credit-approval', label: 'บันทึกอนุมัติพิจารณาสินเชื่อ' },
-        { path: '/sales/installment/contract', label: 'บันทึกการขายผ่อน(เช่าซื้อ)' },
-      ],
     },
-
-    { path: '/sales/agents', label: 'บันทึกการขายส่งเอเย่นต์' },
-    { path: '/sales/edit-installment', label: 'บันทึกแก้ไขสัญญาเช่าซื้อ' },
-
-    //ยังไม่ทำ
     {
-      label: 'ย้ายข้อมูลออกจากระบบงาน',
+      label: 'ใบคำขอ',
       children: [
-        { path: '/sales/sales-transfer/moved-system-data', label: 'บันทึกย้ายข้อมูล' },    
+        {
+          label: 'บันทึกใบคำขอสินเชื่อ',
+          children: [
+            { path: '/sales/installment/credit-request', label: 'บันทึกใบคำขอสินเชื่อ' },
+            { path: '/sales/installment/credit-approval', label: 'บันทึกอนุมัติพิจารณาสินเชื่อ' },
+          ],
+        },
+        { path: '/sales/installment/cash-request', label: 'บันทึกใบคำขอขายสด' },
+        { path: '/sales/installment/finance-request', label: 'บันทึกใบคำขอขายไฟแนนซ์' },
       ],
     },
     {
-      label: 'บันทึกประวัติลูกค้า', //---------------------- อยู่ในหน้า setup + สอบถาม ค่อยดึงมา ส่วนประวัติลูกค้าต้องดึงมาเช่นกัน 
+      label: 'บันทึกการขาย',
+      children: [
+        { path: '/sales/order', label: 'บันทึกการขายสด' },
+        { path: '/sales/finance', label: 'บันทึกการขายไฟแนนซ์' },
+        {
+          label: 'บันทึกการขายเช่าซื้อ',
+          children: [
+            { path: '/sales/installment/contract', label: 'บันทึกการขายเช่าซื้อ' },
+            { path: '/sales/edit-installment', label: 'บันทึกแก้ไขสัญญาเช่าซื้อ' },
+          ],
+        },
+        { path: '/sales/agents', label: 'บันทึกการขายส่งเอเย่นต์' },
+      ],
+    },
+    {
+      label: 'บันทึกประวัติลูกค้า',
       children: [
         { action: 'open_setup_prefixes', label: 'Setup คำนำหน้าชื่อ' },
         { action: 'open_new_customer', label: 'บันทึกประวัติลูกค้าใหม่' },
         { action: 'open_edit_customer', label: 'แก้ไขประวัติลูกค้า' }, 
       ],
     },
-    //ยังไม่ทำ
-     { path: '/sales/mrr', label: 'บันทึกสรุปรายได้ประจำเดือนรายสัญญา' },
+    { path: '/sales/mrr', label: 'บันทึกสรุปรายได้ประจำเดือนรายสัญญา' },
+    {
+      label: 'ย้ายข้อมูลออกจากระบบงาน',
+      children: [
+        { path: '/sales/sales-transfer/moved-system-data', label: 'บันทึกย้ายข้อมูล' },    
+      ],
+    },
   ],
 },
 
@@ -114,7 +131,6 @@ const salesMenuItems: NavMenuItem[] = [
     path: '/sales/all-history',
   },
 
-           //ยังไม่ทำ tools
    {
   id: 'tools',
   label: 'เครื่องมืออื่น ๆ',
@@ -123,8 +139,6 @@ const salesMenuItems: NavMenuItem[] = [
     { path: '/sales/tools/dawnpay', label: 'สร้าง Dawnpay กรณียกเลิกใบเสร็จ' },
     { path: '/sales/tools/wholesale-cost-adjustment', label: 'แก้ไขต้นทุนขายส่ง' },
     { path: '/sales/tools/efrate', label: 'ปรับปรุง EFRATE' },
-  
-
   ],
 },
 ];
@@ -135,6 +149,8 @@ const SalesLayout = () => {
   const [modalState, setModalState] = useState<'prefixes' | 'new_customer' | 'edit_customer' | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const nestedLeaveTimeoutsRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
+  const submenuRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const isSubMenuActive = (menu: SubMenuItem): boolean => {
     if (menu.path && menu.path !== '#') return location.pathname === menu.path;
@@ -146,6 +162,8 @@ const SalesLayout = () => {
     return item.children?.some(isSubMenuActive) ?? false;
   };
 
+  const [openNestedDropdown, setOpenNestedDropdown] = useState<string | null>(null);
+
   const renderDropdownItems = (items: SubMenuItem[], level = 0): ReactNode => {
     return items.map((child, index) => {
       const hasNestedChildren = !!child.children?.length;
@@ -155,10 +173,34 @@ const SalesLayout = () => {
         : `${child.label}-${level}-${index}`;
 
       if (hasNestedChildren) {
+        const isOpen = openNestedDropdown === key;
+
         return (
-          <div key={key} className="relative group/item">
+          <div
+            key={key}
+            className="relative group/nested"
+            onMouseEnter={(e: any) => {
+              Object.values(nestedLeaveTimeoutsRef.current).forEach(timeout => clearTimeout(timeout));
+              nestedLeaveTimeoutsRef.current = {};
+              setOpenNestedDropdown(key);
+            }}
+            onMouseLeave={(e: any) => {
+              // Only close if completely leaving this container AND its submenu
+              const submenuEl = submenuRefs.current[key];
+              const parentEl = e.currentTarget as HTMLElement;
+              const related = e.relatedTarget as HTMLElement | null;
+              
+              // If moving to submenu or staying in parent, don't close
+              if (related && (parentEl.contains(related) || (submenuEl && submenuEl.contains(related)))) return;
+              
+              if (nestedLeaveTimeoutsRef.current[key]) clearTimeout(nestedLeaveTimeoutsRef.current[key]);
+              nestedLeaveTimeoutsRef.current[key] = setTimeout(() => {
+                setOpenNestedDropdown((current) => (current === key ? null : current));
+              }, 100);
+            }}
+          >
             <div
-              className={`flex items-center justify-between gap-3 py-2.5 text-sm transition-all duration-150 cursor-default ${
+              className={`flex items-center justify-between gap-3 py-2.5 text-sm transition-all duration-150 cursor-pointer ${
                 level > 0 ? 'px-7' : 'px-4'
               } ${
                 isActive
@@ -173,7 +215,29 @@ const SalesLayout = () => {
               <TbChevronRight className="w-3.5 h-3.5 text-gray-400" />
             </div>
 
-            <div className="absolute left-full top-0 z-[200] hidden group-hover/item:block pl-1">
+            <div
+              ref={(el) => {
+                if (el) submenuRefs.current[key] = el;
+              }}
+              className={`absolute left-full top-0 z-[200] ${isOpen ? 'block' : 'hidden'} pl-1 pointer-events-none ${!isOpen ? '' : 'pointer-events-auto'}`}
+              onMouseEnter={(e: any) => {
+                Object.values(nestedLeaveTimeoutsRef.current).forEach(timeout => clearTimeout(timeout));
+                nestedLeaveTimeoutsRef.current = {};
+                setOpenNestedDropdown(key);
+              }}
+              onMouseLeave={(e: any) => {
+                const related = e.relatedTarget as HTMLElement | null;
+                const parentEl = (e.currentTarget as HTMLElement).parentElement;
+                
+                if (!related) return; // If no related target, don't close
+                if (parentEl && parentEl.contains(related)) return; // If moving back to parent, don't close
+                
+                if (nestedLeaveTimeoutsRef.current[key]) clearTimeout(nestedLeaveTimeoutsRef.current[key]);
+                nestedLeaveTimeoutsRef.current[key] = setTimeout(() => {
+                  setOpenNestedDropdown((current) => (current === key ? null : current));
+                }, 100);
+              }}
+            >
               <div className="bg-white rounded-xl shadow-xl border border-gray-100 py-1 w-max">
                 {renderDropdownItems(child.children!, level + 1)}
               </div>
