@@ -323,6 +323,7 @@ const AppRoutes = () => {
           <Route path="setup-all-status/new-sales-status" element={<NewSalesStatusPage />} />
           <Route path="setup-all-status/backorder-premium-status" element={<BackorderPremiumStatusPage />} />
           <Route path="setup-all-status/master-promotion-status" element={<MasterPromotionStatusPage />} />
+          
         </Route>
 
         <Route path="menu-management" element={<MenuManagement />} />

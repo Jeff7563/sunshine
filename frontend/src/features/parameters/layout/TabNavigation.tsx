@@ -225,8 +225,9 @@ const parametersMenuItems: NavMenuItem[] = [
       },
       {
         path: "/parameters/setup-system/setup-damaged-part",
-        label: "setup ของเสื่อม/อาการชำรุด",
+        label: "ของเสื่อม/อาการชำรุด",
       },
+      {path: "/parameters/setup-rejection-reasons", label: "เหตุผล" },
     ],
   },
   {
