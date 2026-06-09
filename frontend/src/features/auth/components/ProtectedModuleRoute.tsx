@@ -1,26 +1,33 @@
 import type { ReactNode } from 'react';
-// import { normalizeRoleCodes } from '@/regionAPI/auth/roleCodes';
-// import { useAuth } from '../hooks/useAuth';
-// import AuthLoadingScreen from './AuthLoadingScreen';
+import { Navigate } from 'react-router-dom';
+import { useAuth } from '../hooks/useAuth';
 
 interface ProtectedModuleRouteProps {
   children: ReactNode;
 }
 
 /**
- * Component สำหรับป้องกันเส้นทางตามสิทธิ์โมดูล
- * ถ้าไม่มีสิทธิ์เข้าถึงโมดูลนี้ จะแสดงหน้า 403
+ * ✅ FIX: ProtectedModuleRoute Guard
+ * ป้องกันเส้นทางตามสิทธิ์โมดูล
+ * - ถ้ายังไม่ล็อกอิน จะ redirect ไป /login
+ * - ถ้าไม่มีสิทธิ์เข้าถึงโมดูลนี้ จะแสดงหน้า 403
+ * 
+ * วิธีเก่า (ไม่ใช้แล้ว):
+ * - Guard logic ถูกลบออก (ก่อนหน้านี้ให้ hasModuleAccess = true เสมอ)
+ *   ➜ ถ้าต้องปิด guard ชั่วคราว ให้ comment โค้ด if (!isAuthenticated) และ if (!hasModuleAccess)
  */
 export const ProtectedModuleRoute = ({ children }: ProtectedModuleRouteProps) => {
-  // const { logout, roleCodes } = useAuth();
-  // const displayRoleCodes = normalizeRoleCodes(roleCodes);
+  const { isAuthenticated, loading, modules } = useAuth();
 
-  // if (loading) {
-  //   return <AuthLoadingScreen message="กำลังตรวจสอบสิทธิ์..." />;
-  // }
+  if (loading) {
+    return null;
+  }
 
-  // Bypass module check to allow access to every page.
-  const hasModuleAccess = true;
+  if (!isAuthenticated) {
+    return <Navigate to="/login" replace />;
+  }
+
+  const hasModuleAccess = modules.length > 0;
 
   if (!hasModuleAccess) {
     return (

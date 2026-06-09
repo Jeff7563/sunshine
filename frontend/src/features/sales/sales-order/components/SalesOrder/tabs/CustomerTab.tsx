@@ -44,7 +44,7 @@ export const CustomerTab = ({
                 </FormSection>
 
                 {/* ── หมวด 2: ข้อมูลลูกค้า ── */}
-                <FormSection title="ข้อมูลลูกค้า">
+                <FormSection title="ข้อมูลลูกค้า" cols={2}>
                   <Field 
                     label="รหัสลูกค้า" 
                     labelRight={
@@ -73,7 +73,6 @@ export const CustomerTab = ({
                       placeholder={hasCustomer ? '' : 'เลือกรหัสลูกค้าก่อน'}
                     />
                   </Field>
-                  <div className="hidden lg:block" />
                   <Field label="ชื่อจริง" required>
                     <InputField
                       hideLabel
@@ -108,7 +107,7 @@ export const CustomerTab = ({
                 </FormSection>
 
                 {/* ── หมวด 3: ข้อมูลสินค้า ── */}
-                <FormSection title="ข้อมูลสินค้า">
+                <FormSection title="ข้อมูลสินค้า" cols={4}>
                   <Field label="เลขตัวถัง">
                     <LookupField value={formData.chassisNo ?? ''} placeholder="เลือกเลขตัวถัง" onClick={() => setModal('chassis', true)} />
                   </Field>

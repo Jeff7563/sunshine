@@ -7,6 +7,7 @@ import { BookerDetailsTab } from './tabs/BookerDetailsTab';
 import { AccessoriesTab } from './tabs/AccessoriesTab';
 import { VehicleDetailsTab } from './tabs/VehicleDetailsTab';
 import { ActionSpeedDial } from '@/components';
+import ExternalWorkModal from './ExternalWorkModal';
 
 export const SalesBookingForm = ({
   formData, set, activeBranches, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, grandTotal,
@@ -73,9 +74,20 @@ export const SalesBookingForm = ({
         <ActionSpeedDial 
           actions={['print_booking', 'tax_invoice', 'external_work']}
           onAction={(action: string) => {
+            if (action === 'external_work') {
+              setModal('external_work', true);
+              return;
+            }
             console.log('Action selected:', action);
-            // Handle action click
           }}
+        />
+
+        <ExternalWorkModal
+          open={modals.external_work}
+          onClose={() => setModal('external_work', false)}
+          newAcc={newAcc}
+          setNewAcc={setNewAcc}
+          addAccessory={addAccessory}
         />
       </div>
     </div>

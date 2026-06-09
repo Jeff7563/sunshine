@@ -74,6 +74,7 @@ export interface StockVehicle {
   branch_id: string;
   warehouse: string;
   status: 'พร้อมขาย' | 'จองแล้ว' | 'กำลังจัดส่ง';
+  tag?: 'N' | 'T' | 'G'; // N=ไม่ระบุ, T=โอนรถ, G=ของแถม
 }
 
 export const mockStockVehicles: StockVehicle[] = [
@@ -90,6 +91,7 @@ export const mockStockVehicles: StockVehicle[] = [
     branch_id: 'BR001',
     warehouse: 'WH-MAIN',
     status: 'พร้อมขาย',
+    tag: 'N',
   },
   {
     id: 2,
@@ -104,6 +106,7 @@ export const mockStockVehicles: StockVehicle[] = [
     branch_id: 'BR001',
     warehouse: 'WH-SUB',
     status: 'พร้อมขาย',
+    tag: 'T',
   },
   {
     id: 3,
@@ -118,6 +121,7 @@ export const mockStockVehicles: StockVehicle[] = [
     branch_id: 'BR001',
     warehouse: 'WH-MAIN',
     status: 'พร้อมขาย',
+    tag: 'G',
   }
 ];
 

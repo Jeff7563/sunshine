@@ -68,7 +68,6 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   useEffect(() => {
     const loadAccount = async () => {
       if (bypassAuth) {
-        if (!isMounted) return;
         const bypassAccount = getBypassAccount();
         setToken(null);
         setAccount(bypassAccount);
@@ -121,8 +120,12 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
     try {
       const result = await authRegionAPI.login(credentials);
-      const { account, modules, roleCodes } = result;
-      setToken(null);
+      const { account, modules, roleCodes, token: newToken } = result;
+
+      if (newToken) {
+        setToken(newToken);
+      }
+
       setAccount(account);
       setModules(modules || []);
       setRoleCodes(roleCodes || []);
@@ -146,6 +149,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     } catch {
       // Continue clearing local state even when server-side logout fails.
     }
+
     clearAuthState();
   };
 
@@ -195,7 +199,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     token,
     modules,
     roleCodes,
-    isAuthenticated: bypassAuth ? true : !!account?.acc_id,
+    isAuthenticated: bypassAuth ? true : !!(token && account?.acc_id),
     loading,
     login,
     logout,

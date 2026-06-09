@@ -4,12 +4,8 @@ import { requiredPhoneNumber } from '../../../../../utils/validation';
 import type { CustomerAddress, CustomerAddressOrderItem, CustomerAddressOrderKey, ThaiTambon } from '../types';
 import { thGeographyAPI } from '@/regionAPI/th';
 import type { ThTambon } from '@/regionAPI/th/types';
-
-const ADDRESS_ORDER_ITEMS: Array<Pick<CustomerAddressOrderItem, 'key' | 'label'>> = [
-    { key: 'mailing', label: 'ที่อยู่ตามบัตร' },
-    { key: 'registered', label: 'ตามทะเบียนบ้าน' },
-    { key: 'current', label: 'ที่อยู่ปัจจุบัน' },
-];
+import { useCtmAddressType } from '@/regionAPI/ctm/ctm_address_type';
+import type { CtmAddressTypeRecord } from '@/regionAPI/ctm/ctm_address_type';
 
 const createEmptyAddress = (): CustomerAddress => ({
     id: Date.now(),
@@ -25,6 +21,7 @@ const createEmptyAddress = (): CustomerAddress => ({
     provinceName: '',
     zipCode: '',
     phone: '',
+    phone2: '',
     email: '',
     remarks: '',
     lat: null,
@@ -224,6 +221,18 @@ const resolveTambonRecord = (dataset: ThaiTambon[], item: Record<string, unknown
 };
 
 export const useCustomerAddressForm = () => {
+    // Fetch address types from API
+    const { data: addressTypeData = [] } = useCtmAddressType();
+
+    // Transform API data to orderOptions format: { key: code, label: name }
+    const orderOptions = useMemo(
+        () => addressTypeData.map((item: CtmAddressTypeRecord) => ({
+            key: item.code as CustomerAddressOrderKey,
+            label: item.name,
+        })),
+        [addressTypeData]
+    );
+
     const [thaiAddressData, setThaiAddressData] = useState<ThaiTambon[]>([]);
     const [addresses, setAddresses] = useState<CustomerAddress[]>([]);
         useEffect(() => {
@@ -264,11 +273,30 @@ export const useCustomerAddressForm = () => {
             };
         }, []);
 
+    // Initialize addressOrder from API data
+    // Use addressTypeData instead of orderOptions to avoid infinite loop
+    // since orderOptions is derived from addressTypeData via useMemo
+    useEffect(() => {
+        if (orderOptions.length > 0) {
+            setAddressOrder((prev) => {
+                // If prev is empty, initialize all with null addressId
+                if (prev.length === 0) {
+                    return orderOptions.map((item) => ({ ...item, addressId: null }));
+                }
+                // Otherwise, preserve existing addressId values where keys match
+                const existingMap = new Map(prev.map((p) => [p.key, p.addressId]));
+                return orderOptions.map((item) => ({
+                    ...item,
+                    addressId: existingMap.get(item.key) ?? null,
+                }));
+            });
+        }
+    }, [addressTypeData]); //eslint-disable-line react-hooks/exhaustive-deps
+
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const [draftAddress, setDraftAddress] = useState<CustomerAddress>(() => createEmptyAddress());
-    const [addressOrder, setAddressOrder] = useState<CustomerAddressOrderItem[]>(() =>
-        ADDRESS_ORDER_ITEMS.map((item) => ({ ...item, addressId: null }))
-    );
+    // Initialize with empty array, will be populated from API via useEffect
+    const [addressOrder, setAddressOrder] = useState<CustomerAddressOrderItem[]>([]);
     const [selectedOrderKey, setSelectedOrderKey] = useState<CustomerAddressOrderKey | null>(null);
     const [createModalOpen, setCreateModalOpen] = useState(false);
     const [pendingOrderKey, setPendingOrderKey] = useState<CustomerAddressOrderKey | null>(null);
@@ -586,6 +614,9 @@ export const useCustomerAddressForm = () => {
     }, []);
 
     const applyThaiIdCardAddress = useCallback((rawAddress: string) => {
+        // Find 'mailing' key case-insensitively from dynamic orderOptions
+        const mailingKey = orderOptions.find((item) => String(item.key).toLowerCase() === 'mailing')?.key ?? null;
+
         const parsed = parseThaiIdCardAddress(rawAddress, thaiAddressData);
         const matchedRecord = thaiAddressData.find((item) =>
             (!parsed.tambonName || item.tambonName === parsed.tambonName)
@@ -593,7 +624,9 @@ export const useCustomerAddressForm = () => {
             && (!parsed.provinceName || item.provinceName === parsed.provinceName)
         ) ?? null;
 
-        const mailingAddressId = addressOrder.find((item) => item.key === 'mailing')?.addressId ?? null;
+        const mailingAddressId = mailingKey
+            ? addressOrder.find((item) => item.key === mailingKey)?.addressId ?? null
+            : null;
         const existing = mailingAddressId !== null
             ? addresses.find((address) => address.id === mailingAddressId) ?? null
             : null;
@@ -631,17 +664,17 @@ export const useCustomerAddressForm = () => {
             ? prev.map((address) => (address.id === existing.id ? nextAddress : address))
             : [...prev, nextAddress]);
         setAddressOrder((prev) => prev.map((item) => (
-            item.key === 'mailing'
+            mailingKey && item.key === mailingKey
                 ? { ...item, addressId: nextAddress.id }
                 : item
         )));
         setSelectedId(nextAddress.id);
-        setSelectedOrderKey('mailing');
+        setSelectedOrderKey(mailingKey);
         setPendingOrderKey(null);
         setDraftAddress(nextAddress);
 
         return nextAddress;
-    }, [addressOrder, addresses, thaiAddressData]);
+    }, [addressOrder, addresses, thaiAddressData, orderOptions]);
 
     return {
         applyThaiIdCardAddress,
@@ -665,7 +698,7 @@ export const useCustomerAddressForm = () => {
         idx,
         isCreatingNew,
         openCreateModal,
-        orderOptions: ADDRESS_ORDER_ITEMS,
+        orderOptions,
         pendingOrderKey,
         provinceLookupData,
         selectedOrderKey,

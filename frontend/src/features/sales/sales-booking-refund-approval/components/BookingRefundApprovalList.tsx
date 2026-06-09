@@ -2,11 +2,12 @@ import React, { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { StatusBadge } from '@/components/data-display';
 import { PageTitle, BodyText } from '@/components/data-display/Typography';
-import { TbChecklist, TbPhoto, TbCheck, TbX, TbEdit, TbFileDescription, TbArrowLeft, TbCash, TbBuildingBank } from 'react-icons/tb';
+import { TbChecklist, TbPhoto, TbCheck, TbX, TbEdit, TbFileDescription, TbArrowLeft, TbCash, TbBuildingBank, TbRefresh } from 'react-icons/tb';
 import { BookingRefund, RefundStatus } from '../mocks/booking-refund.mock';
 import { SegmentedControl } from '@/components/forms';
 import { ApprovalDetailModal } from './ApprovalDetailModal';
 import { EvidenceImageViewerModal } from './EvidenceImageViewerModal';
+import { useBookingRefundParameters } from '@/features/parameters/setup-sell/booking-refund-parameters';
 
 interface BookingRefundApprovalListProps {
   filteredItems: BookingRefund[];
@@ -14,7 +15,7 @@ interface BookingRefundApprovalListProps {
   setSearchTerm: (val: string) => void;
   statusFilter: string;
   setStatusFilter: (val: any) => void;
-  onApprove: (id: string, newStatus: RefundStatus) => void;
+  onApprove: (id: string, newStatus: RefundStatus, remarks?: string) => void;
 }
 
 export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps> = ({
@@ -28,6 +29,8 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
   const navigate = useNavigate();
   const [viewImageItem, setViewImageItem] = useState<{item: BookingRefund, initialKey: string} | null>(null);
   const [selectedItem, setSelectedItem] = useState<BookingRefund | null>(null);
+  const [pendingSelection, setPendingSelection] = useState<Record<string, { status?: RefundStatus }>>({});
+  const { statusOptions } = useBookingRefundParameters();
 
   const handleViewImages = (item: BookingRefund) => {
     // In a real app, this would open a modal to view all evidence images.
@@ -35,8 +38,8 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
     alert(`มีรูปแนบทั้งหมด: ${Object.keys(item.evidence_images || {}).length} รูป`);
   };
 
-  const handleApproveFromModal = (id: string, status: RefundStatus) => {
-    onApprove(id, status);
+  const handleApproveFromModal = (id: string, status: RefundStatus, remarks?: string) => {
+    onApprove(id, status, remarks);
     setSelectedItem(null);
   };
 
@@ -76,17 +79,26 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
                 </svg>
               </div>
             </div>
-            <SegmentedControl
-              wrapperClass="w-[300px]"
-              options={[
+            <div className="flex items-center bg-white border border-gray-200 rounded-xl p-1 shadow-sm gap-1">
+              {[
+                { label: 'ทั้งหมด', value: 'all' },
                 { label: 'รออนุมัติ', value: 'pending' },
                 { label: 'อนุมัติแล้ว', value: 'approved' },
                 { label: 'ไม่อนุมัติ', value: 'rejected' },
-                { label: 'ทั้งหมด', value: 'all' },
-              ]}
-              value={statusFilter}
-              onChange={setStatusFilter}
-            />
+              ].map(opt => (
+                <button
+                  key={opt.value}
+                  onClick={() => setStatusFilter(opt.value)}
+                  className={`px-4 py-1.5 text-sm font-semibold rounded-lg transition-all whitespace-nowrap ${
+                    statusFilter === opt.value
+                      ? 'bg-orange-500 text-white shadow-sm'
+                      : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50'
+                  }`}
+                >
+                  {opt.label}
+                </button>
+              ))}
+            </div>
           </div>
         </div>
       </section>
@@ -107,7 +119,7 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
                 <div className="flex justify-between items-center p-5 border-b border-gray-50 bg-gray-50/50">
                   <div className="flex flex-col">
                     <span className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-1">เลขที่ใบคืนมัดจำ</span>
-                    <span className="text-lg font-black text-gray-900 tracking-tight">{item.refund_no}</span>
+                    <span className="text-base font-semibold text-gray-900 tracking-tight">{item.refund_no}</span>
                   </div>
                   <StatusBadge status={item.status} />
                 </div>
@@ -117,8 +129,10 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
                   {/* Row 1: Basic Info */}
                   <div className="grid grid-cols-2 gap-4">
                     <div>
-                      <BodyText className="text-xs font-semibold text-gray-400 mb-1">วันที่ทำรายการ</BodyText>
-                      <BodyText className="text-sm font-bold text-gray-800">{item.refund_date}</BodyText>
+                      <BodyText className="text-xs font-semibold text-gray-400 mb-1">วันที่คืนมัดจำ</BodyText>
+                      <BodyText className="text-sm font-bold text-gray-800">
+                        {item.refund_date ? item.refund_date.split('-').reverse().join('/') : '-'}
+                      </BodyText>
                     </div>
                     <div>
                       <BodyText className="text-xs font-semibold text-gray-400 mb-1">สาขาที่คืนเงิน</BodyText>
@@ -135,7 +149,7 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
                   {/* Row 3: Financials */}
                   <div className="grid grid-cols-3 gap-3 bg-gray-50 p-4 rounded-2xl border border-gray-100">
                     <div className="col-span-3 flex justify-between items-center mb-1">
-                      <BodyText as="span" className="text-xs font-bold text-gray-400 uppercase tracking-widest">รูปแบบการคืน</BodyText>
+                      <BodyText as="span" className="text-xs font-bold text-gray-400 uppercase tracking-widest">คืนเงินโดย</BodyText>
                       <BodyText as="span" className="text-sm font-bold text-gray-700 bg-white px-2 py-0.5 rounded-md shadow-sm border border-gray-100 flex items-center gap-1.5">
                         {item.refund_method === 'cash' ? <><TbCash className="text-emerald-500" size={16} /> เงินสด</> : <><TbBuildingBank className="text-blue-500" size={16} /> เงินโอน</>}
                       </BodyText>
@@ -202,26 +216,40 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
 
                 {/* Card Footer Actions */}
                 {item.status === 'pending' && (
-                  <div className="p-4 bg-gray-50 border-t border-gray-100 flex items-center justify-end gap-2 shrink-0">
-                    <button
-                      onClick={() => onApprove(item.id, 'adjusted')}
-                      className="px-3 py-2 text-xs font-bold text-amber-600 hover:bg-amber-100 bg-amber-50 rounded-xl transition-colors border border-amber-200/50 flex items-center gap-1.5"
-                    >
-                      <TbEdit size={16} /> ปรับปรุงเป็นรายได้อื่น
-                    </button>
-                    <div className="flex-1" />
-                    <button
-                      onClick={() => onApprove(item.id, 'rejected')}
-                      className="px-4 py-2 h-10 flex items-center gap-2 text-sm font-bold text-red-500 hover:bg-red-100 bg-red-50 rounded-xl transition-colors border border-red-100"
-                    >
-                      <TbX size={20} /> ไม่อนุมัติ
-                    </button>
-                    <button
-                      onClick={() => onApprove(item.id, 'approved')}
-                      className="px-4 py-2 h-10 flex items-center gap-2 text-sm font-bold text-white bg-emerald-500 hover:bg-emerald-600 rounded-xl transition-all shadow-sm hover:shadow-md hover:-translate-y-0.5"
-                    >
-                      <TbCheck size={20} /> อนุมัติคืนเงิน
-                    </button>
+                  <div className="p-4 bg-gray-50 border-t border-gray-100 flex flex-col gap-3 shrink-0">
+                    <div className="grid gap-3 sm:grid-cols-1">
+                      <div>
+                        <label className="block text-xs font-semibold text-gray-500 mb-1">เลือกสถานะ</label>
+                        <select
+                          value={pendingSelection[item.id]?.status ?? ''}
+                          onChange={(e) => setPendingSelection(prev => ({
+                            ...prev,
+                            [item.id]: { ...prev[item.id], status: e.target.value as RefundStatus }
+                          }))}
+                          className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-orange-400 focus:border-orange-400 font-semibold text-gray-700 shadow-sm"
+                        >
+                          <option value="" disabled>เลือกสถานะ...</option>
+                          {statusOptions.map((status) => (
+                            <option key={status.id} value={status.status_code}>{status.status_name}</option>
+                          ))}
+                        </select>
+                      </div>
+                    </div>
+                    <div className="flex justify-end">
+                      <button
+                        disabled={!pendingSelection[item.id]?.status}
+                        onClick={() => {
+                          const selection = pendingSelection[item.id];
+                          if (selection?.status) {
+                            onApprove(item.id, selection.status);
+                            setPendingSelection(prev => { const n = { ...prev }; delete n[item.id]; return n; });
+                          }
+                        }}
+                        className="px-4 py-2 h-10 text-sm font-bold text-white bg-orange-500 hover:bg-orange-600 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed rounded-xl transition-all shadow-sm flex items-center gap-1.5"
+                      >
+                        <TbCheck size={16} /> ยืนยัน
+                      </button>
+                    </div>
                   </div>
                 )}
                 {item.status !== 'pending' && (

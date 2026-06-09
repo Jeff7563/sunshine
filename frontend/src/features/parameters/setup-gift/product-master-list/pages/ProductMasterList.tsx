@@ -52,9 +52,22 @@ type UnitLookupItem = {
   unit_en: string;
 };
 
+type ProductGroupLookupItem = {
+  product_group_id: number;
+  product_group_name: string;
+};
+
+type SubstituteLookupItem = {
+  product_id: number;
+  product_name_th: string;
+  product_name_en?: string;
+};
+
 const categoryLookupData: CategoryLookupItem[] = [];
 const brandLookupData: BrandLookupItem[] = [];
 const unitLookupData: UnitLookupItem[] = [];
+const productGroupLookupData: ProductGroupLookupItem[] = [];
+const substituteLookupData: SubstituteLookupItem[] = [];
 
 const getCategoryDisplay = (categoryId: number) => {
   if (!categoryId) return "";
@@ -77,6 +90,26 @@ const getUnitDisplay = (unitTh: string) => {
   const selected = unitLookupData.find((item) => item.unit_th === unitTh);
   if (!selected) return unitTh;
   return `${selected.unit_id} - ${selected.unit_th}`;
+};
+
+const getProductGroupDisplay = (productGroup: string) => {
+  if (!productGroup) return "";
+  const selected = productGroupLookupData.find(
+    (item) => item.product_group_name === productGroup,
+  );
+  if (!selected) return productGroup;
+  return `${selected.product_group_id} - ${selected.product_group_name}`;
+};
+
+const getSubstituteDisplay = (substituteId: string) => {
+  if (!substituteId) return "";
+  const selected = substituteLookupData.find(
+    (item) => String(item.product_id) === substituteId,
+  );
+  if (!selected) return substituteId;
+  return `${selected.product_id} - ${selected.product_name_th}${
+    selected.product_name_en ? ` / ${selected.product_name_en}` : ""
+  }`;
 };
 
 const ProductMasterList = () => {
@@ -295,11 +328,34 @@ const ProductMasterList = () => {
                 type="number"
               />
 
-              <FormInput
+              <LookupInput
                 label="กลุ่มสินค้า"
-                placeholder="เช่น อะไหล่หลัก, อุปกรณ์เสริม..."
-                value={formData.product_group}
+                placeholder="เลือกกลุ่มสินค้า..."
+                value={formData.product_group ?? ""}
+                displayValue={getProductGroupDisplay(formData.product_group ?? "")}
                 onChange={(v) => updateField("product_group", v as string)}
+                onSelect={(item) =>
+                  updateField(
+                    "product_group",
+                    (item as ProductGroupLookupItem).product_group_name,
+                  )
+                }
+                lookupColumns={[
+                  {
+                    key: "product_group_id",
+                    label: "Group ID",
+                    width: "30%",
+                  },
+                  {
+                    key: "product_group_name",
+                    label: "กลุ่มสินค้า",
+                    width: "70%",
+                  },
+                ]}
+                lookupData={
+                  productGroupLookupData as unknown as Record<string, unknown>[]
+                }
+                lookupTitle="เลือกกลุ่มสินค้า"
               />
 
               <div className="md:col-span-1">
@@ -360,11 +416,27 @@ const ProductMasterList = () => {
                 required
               />
 
-              <FormInput
+              <LookupInput
                 label="รหัสเบอร์แทน"
-                placeholder="เช่น ALT001, SUB001..."
-                value={formData.substitute_id}
+                placeholder="เลือกรหัสเบอร์แทน..."
+                value={formData.substitute_id ?? ""}
+                displayValue={getSubstituteDisplay(formData.substitute_id ?? "")}
                 onChange={(v) => updateField("substitute_id", v as string)}
+                onSelect={(item) =>
+                  updateField(
+                    "substitute_id",
+                    String((item as SubstituteLookupItem).product_id),
+                  )
+                }
+                lookupColumns={[
+                  { key: "product_id", label: "Product ID", width: "20%" },
+                  { key: "product_name_th", label: "ชื่อสินค้า (ไทย)", width: "50%" },
+                  { key: "product_name_en", label: "ชื่อสินค้า (อังกฤษ)", width: "30%" },
+                ]}
+                lookupData={
+                  substituteLookupData as unknown as Record<string, unknown>[]
+                }
+                lookupTitle="เลือกรหัสเบอร์แทน"
               />
 
               <div className="lg:col-span-1">

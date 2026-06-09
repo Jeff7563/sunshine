@@ -25,15 +25,8 @@ const STEPS: Step[] = [
     description: "จัดการข้อมูลที่อยู่",
   },
   {
-    id: "crm",
-    number: 3,
-    label: "ข้อมูลทั่วไป (CRM)",
-    icon: <TbCar size={20} />,
-    description: "ข้อมูลเพิ่มเติม",
-  },
-  {
     id: "save",
-    number: 4,
+    number: 3,
     label: "บันทึกข้อมูล",
     icon: <TbCheck size={20} />,
     description: "บันทึกทั้งหมด",

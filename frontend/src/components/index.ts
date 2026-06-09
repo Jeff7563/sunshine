@@ -6,4 +6,5 @@ export * from './navigation';
 export * from './data-display';
 export * from './forms';
 export * from './feedback';
+export * from './modals';
 export * from './types';

@@ -5,6 +5,7 @@ import SegmentedControl from "../../../../../components/forms/SegmentedControl";
 import CustomerProfileLookupField from "./CustomerProfileLookupField";
 import SectionHeader from "./SectionHeader";
 import { COUNTRY_OPTIONS, NEIGHBOR_COUNTRIES } from "../constants";
+import { Alert } from "@/utils/sweetalert";
 
 interface PersonCustomerFormProps {
   form: CustomerProfileForm;
@@ -44,7 +45,8 @@ const PersonCustomerForm = ({
   canProceed = true,
   disabled,
 }: PersonCustomerFormProps) => {
-  const currentCardType = form.cardType || customerCardTypeOptions?.[0]?.value || "THAICARD";
+  const currentCardType =
+    form.cardType || customerCardTypeOptions?.[0]?.value || "THAICARD";
   const isThaiIdCard = currentCardType === "THAICARD";
   const isPassport = currentCardType === "PassportCARD";
   const isAlienCard = currentCardType === "AlienCARD";
@@ -107,6 +109,32 @@ const PersonCustomerForm = ({
     ...customerGradeOptions,
   ];
 
+  //ตรวจสอบวันหมดอายุบัตรประชาชน
+  const handleCardExpiryDateChange = (value: string | number) => {
+    const valueStr = String(value);
+
+    if (!valueStr) {
+      onFieldChange("cardExpiryDate", valueStr);
+      return;
+    }
+
+    const enteredDate = new Date(valueStr);
+    const today = new Date();
+
+    today.setHours(0, 0, 0, 0);
+    enteredDate.setHours(0, 0, 0, 0);
+
+    if (enteredDate < today) {
+      Alert.error(
+        "บัตรประชาชนหมดอายุ ไม่สามารถเพิ่มข้อมูลได้",
+        "กรุณาตรวจสอบวันหมดอายุบัตรประชาชน",
+      );
+      return;
+    }
+
+    onFieldChange("cardExpiryDate", valueStr);
+  };
+
   return (
     <section
       className={`rounded-2xl border border-gray-200 shadow-sm overflow-hidden ${disabled ? "pointer-events-none opacity-80" : ""}`}
@@ -126,7 +154,7 @@ const PersonCustomerForm = ({
             onChange={(value) => onFieldChange("cardType", String(value))}
             options={customerCardTypeOptions || []}
             disabled={disabled}
-            className="bg-white"
+            className="bg-white w-[800px] h-10"
           />
           {errors?.cardType ? (
             <p className="mt-1 text-xs text-red-600">{errors.cardType}</p>
@@ -304,7 +332,7 @@ const PersonCustomerForm = ({
           label="วันหมดอายุบัตร"
           type="date"
           value={form.cardExpiryDate}
-          onChange={(value) => onFieldChange("cardExpiryDate", String(value))}
+          onChange={handleCardExpiryDateChange}
           placeholder=""
           dateYearMode="ce"
           error={errors?.cardExpiryDate}

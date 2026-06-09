@@ -1,6 +1,5 @@
 import React, { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
-import { motion, AnimatePresence } from 'framer-motion';
 import { TbFileInvoice, TbClock, TbTruckLoading, TbCheck, TbArrowLeft } from 'react-icons/tb';
 import { PageTitle } from '@/components/data-display/Typography';
 import SummaryCard from '@/components/data-display/SummaryCard';
@@ -43,15 +42,10 @@ const BookingApprovalPage: React.FC = () => {
   }, [items]);
 
   return (
-    <div className="min-h-[calc(100vh-80px)] bg-gray-50/30 flex flex-col relative overflow-hidden">
-      <AnimatePresence mode="wait">
+    <div className="bg-gray-50/30">
+      <>
         {viewMode === 'list' ? (
-          <motion.div
-            key="list"
-            initial={{ opacity: 0, x: -20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: -20 }}
-            transition={{ duration: 0.2 }}
+          <div
             className="flex-1 p-8 space-y-6"
           >
             {/* Page Header */}
@@ -106,15 +100,10 @@ const BookingApprovalPage: React.FC = () => {
               items={items} 
               onOpenApproval={handleOpenApproval} 
             />
-          </motion.div>
+          </div>
         ) : (
-          <motion.div
-            key="form"
-            initial={{ opacity: 0, x: 20 }}
-            animate={{ opacity: 1, x: 0 }}
-            exit={{ opacity: 0, x: 20 }}
-            transition={{ duration: 0.2 }}
-            className="flex-1 flex flex-col absolute inset-0 bg-white z-10"
+          <div
+            className="bg-white"
           >
             {editingItem && (
               <BookingApprovalForm 
@@ -123,9 +112,9 @@ const BookingApprovalPage: React.FC = () => {
                 onSave={handleSaveApproval}
               />
             )}
-          </motion.div>
+          </div>
         )}
-      </AnimatePresence>
+      </>
     </div>
   );
 };

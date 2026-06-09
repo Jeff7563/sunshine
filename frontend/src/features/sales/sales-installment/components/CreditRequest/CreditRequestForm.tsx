@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MdCreditScore } from 'react-icons/md';
 import { FaFloppyDisk } from 'react-icons/fa6';
-import { TbUser, TbCar, TbBriefcase, TbMapPin, TbAddressBook, TbGift, TbPaperclip } from 'react-icons/tb';
+import { TbUser, TbCar, TbBriefcase, TbMapPin, TbAddressBook, TbGift, TbPaperclip, TbFileDescription } from 'react-icons/tb';
+import CustomerProfileCrmTab from '@/features/parameters/setup-sell/customer-profile/components/CustomerProfileCrmTab';
 import { StickyFormHeader } from '@/components/layout';
 import { LineTabs } from '@/components/navigation';
 import { Button } from '@/components';
@@ -62,6 +63,7 @@ export const CreditRequestForm = ({
             { id: 'contact', label: 'ช่องทางติดต่อ', icon: TbAddressBook },
             { id: 'product', label: 'รายละเอียดสินค้า', icon: TbCar },
             { id: 'accessories', label: 'ของแถม', icon: TbGift },
+            { id: 'crm', label: 'ข้อมูลทั่วไป (CRM)', icon: TbFileDescription },
             { id: 'guarantor', label: 'ผู้ค้ำประกัน', icon: TbUser },
             { id: 'attachments', label: 'เอกสารแนบ', icon: TbPaperclip },
           ]}
@@ -75,6 +77,14 @@ export const CreditRequestForm = ({
           {currentTab === 'contact' && <ContactTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
           {currentTab === 'product' && <ProductDetailsTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
           {currentTab === 'accessories' && <AccessoriesTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
+          {currentTab === 'crm' && (
+            <CustomerProfileCrmTab
+              form={formData}
+              onFieldChange={(field, value) => formState.setField(field, value)}
+              onSave={() => true}
+              saving={false}
+            />
+          )}
           {currentTab === 'guarantor' && <GuarantorTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
           {currentTab === 'attachments' && <AttachmentsTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
         </div>

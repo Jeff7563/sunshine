@@ -1,7 +1,10 @@
-import React from 'react';
-import { DepositReceipt } from '../mocks/deposit-receipt.mock';
+import React, { useState } from 'react';
+import { DepositReceipt, MOCK_CUSTOMERS, MOCK_BRANCHES } from '../mocks/deposit-receipt.mock';
 import { DepositPartsTable } from './DepositPartsTable';
 import { TbFileInvoice, TbUser, TbCashBanknote, TbReceiptTax, TbBuildingStore } from 'react-icons/tb';
+import DatePicker from '@/components/forms/DatePicker';
+import LookupField from '@/components/forms/LookupField';
+import LookupModal, { LookupColumn } from '@/components/forms/LookupModal';
 
 interface DepositReceiptFormProps {
   data: DepositReceipt;
@@ -9,6 +12,19 @@ interface DepositReceiptFormProps {
 }
 
 export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, onChange }) => {
+  const [isCustomerLookupOpen, setIsCustomerLookupOpen] = useState(false);
+  const [isBranchLookupOpen, setIsBranchLookupOpen] = useState(false);
+  
+  const customerColumns: LookupColumn[] = [
+    { key: 'customer_code', label: 'รหัสลูกค้า', width: '30%' },
+    { key: 'customer_name', label: 'ชื่อ-นามสกุล', width: '40%' },
+    { key: 'phone', label: 'เบอร์โทรศัพท์', width: '30%' },
+  ];
+
+  const branchColumns: LookupColumn[] = [
+    { key: 'branch_code', label: 'รหัสสาขา', width: '40%' },
+    { key: 'branch_name', label: 'ชื่อสาขา', width: '60%' },
+  ];
   
   const handleTaxSystemChange = (system: 'vat' | 'no_vat') => {
     onChange('tax_system', system);
@@ -46,26 +62,19 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
         <div className="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {/* Row 1 */}
           <div>
-            <label className="block text-xs font-semibold text-gray-500 mb-1.5">รหัสสาขา</label>
-            <div className="relative">
-              <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
-                <TbBuildingStore className="text-gray-400" />
-              </div>
-              <input 
-                type="text" 
-                value={data.branch_code}
-                onChange={e => onChange('branch_code', e.target.value)}
-                className="w-full pl-9 pr-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-colors"
-              />
-            </div>
+            <LookupField 
+              label="รหัสสาขา"
+              value={data.branch_code}
+              onClick={() => setIsBranchLookupOpen(true)}
+              placeholder="ค้นหารหัสสาขา..."
+              required
+            />
           </div>
           <div>
             <label className="block text-xs font-semibold text-gray-500 mb-1.5">วันที่มัดจำ</label>
-            <input 
-              type="date" 
+            <DatePicker 
               value={data.deposit_date}
-              onChange={e => onChange('deposit_date', e.target.value)}
-              className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-colors"
+              onChange={(val) => onChange('deposit_date', val)}
             />
           </div>
           <div>
@@ -105,12 +114,12 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
 
           {/* Row 3 */}
           <div>
-            <label className="block text-xs font-semibold text-gray-500 mb-1.5">รหัสลูกค้า</label>
-            <input 
-              type="text" 
+            <LookupField 
+              label="รหัสลูกค้า"
               value={data.customer_code}
-              onChange={e => onChange('customer_code', e.target.value)}
-              className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-blue-500 focus:bg-white transition-colors font-mono"
+              onClick={() => setIsCustomerLookupOpen(true)}
+              placeholder="ค้นหารหัสลูกค้า..."
+              required
             />
           </div>
           <div className="lg:col-span-2">
@@ -202,9 +211,13 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
               <div className="flex items-center justify-between">
                 <label className="text-sm font-semibold text-gray-600">มูลค่าก่อนภาษี (บาท)</label>
                 <input 
-                  type="number" 
+                  type="text" 
+                  inputMode="numeric"
                   value={data.amount_before_tax || ''}
-                  onChange={e => handleAmountBeforeTaxChange(Number(e.target.value))}
+                  onChange={e => {
+                    const val = e.target.value.replace(/[^0-9.]/g, '');
+                    handleAmountBeforeTaxChange(Number(val));
+                  }}
                   className="w-40 px-3 py-2 border border-gray-200 rounded-xl text-right font-mono text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:border-transparent bg-gray-50 focus:bg-white"
                 />
               </div>
@@ -242,11 +255,9 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-500 mb-1.5">วันที่ใบกำกับภาษี</label>
-                <input 
-                  type="date" 
+                <DatePicker 
                   value={data.tax_invoice_date}
-                  onChange={e => onChange('tax_invoice_date', e.target.value)}
-                  className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-colors"
+                  onChange={(val) => onChange('tax_invoice_date', val)}
                 />
               </div>
             </div>
@@ -263,11 +274,9 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
               </div>
               <div>
                 <label className="block text-xs font-semibold text-gray-500 mb-1.5">วันที่รับเงิน</label>
-                <input 
-                  type="date" 
+                <DatePicker 
                   value={data.receipt_date}
-                  onChange={e => onChange('receipt_date', e.target.value)}
-                  className="w-full px-3 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-emerald-500 focus:bg-white transition-colors"
+                  onChange={(val) => onChange('receipt_date', val)}
                 />
               </div>
             </div>
@@ -286,6 +295,28 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
         </div>
       </section>
 
+      <LookupModal 
+        open={isCustomerLookupOpen}
+        title="ค้นหาข้อมูลลูกค้า"
+        columns={customerColumns}
+        data={MOCK_CUSTOMERS}
+        onClose={() => setIsCustomerLookupOpen(false)}
+        onSelect={(row) => {
+          onChange('customer_code', row.customer_code);
+          onChange('customer_name', row.customer_name);
+        }}
+      />
+
+      <LookupModal 
+        open={isBranchLookupOpen}
+        title="ค้นหาข้อมูลสาขา"
+        columns={branchColumns}
+        data={MOCK_BRANCHES}
+        onClose={() => setIsBranchLookupOpen(false)}
+        onSelect={(row) => {
+          onChange('branch_code', row.branch_code);
+        }}
+      />
     </div>
   );
 };

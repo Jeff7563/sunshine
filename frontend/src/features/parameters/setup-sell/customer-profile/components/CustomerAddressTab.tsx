@@ -185,7 +185,14 @@ const CustomerAddressTab = ({
   } = addressForm;
 
   const isModal = variant === "modal";
-  const canShowMap = selectedOrderKey === "mailing";
+
+  // Find the key for "Current Address" (ที่อยู่ปัจจุบัน) dynamically from orderOptions
+  // This key controls when the map component should be displayed
+  const currentAddressKey = useMemo(
+    () => orderOptions.find((item) => String(item.key).toLowerCase() === "current")?.key ?? null,
+    [orderOptions]
+  );
+  const canShowMap = currentAddressKey ? selectedOrderKey === currentAddressKey : false;
 
   // ── map filter state ──
   const flyToRef = useRef<
@@ -750,6 +757,15 @@ const CustomerAddressTab = ({
                     allowDigitsOnly
                     maxLength={10}
                   />
+                  <FormInput
+                    label="โทรศัพท์ 2"
+                    value={current.phone2}
+                    onChange={(v) => setField("phone2", String(v))}
+                      placeholder="0X-XXX-XXXX"
+                      type="tel"
+                    allowDigitsOnly
+                    maxLength={10}
+                  />
 
                   {/* หมายเหตุ */}
                   <div className="sm:col-span-2 xl:col-span-3">
@@ -758,8 +774,7 @@ const CustomerAddressTab = ({
                       value={current.remarks}
                       onChange={(v) => setField("remarks", String(v))}
                       placeholder="รายละเอียดเพิ่มเติมเกี่ยวกับสถานที่..."
-                      type="textarea"
-                      rows={4}
+                      
                     />
                   </div>
                 </div>

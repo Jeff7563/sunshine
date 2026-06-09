@@ -1,5 +1,9 @@
 import React from 'react';
 import { LookupModal } from '../../../../stock/components';
+import { FormSection } from '@/components/forms';
+import LookupField from '@/components/forms/LookupField';
+import SelectField from '@/components/forms/SelectField';
+import SegmentedControl from '@/components/forms/SegmentedControl';
 import { 
   PRODUCT_TYPE_OPTIONS, VEHICLE_STATUS_OPTIONS, PREFIX_OPTIONS,
   WAREHOUSE_OPTIONS, VEHICLE_BRAND_OPTIONS, VEHICLE_MODEL_OPTIONS,
@@ -8,7 +12,8 @@ import {
 
 export const BookingLookupModals = ({
   modals, setModal, set, customerLookupData, salespersonLookupData,
-  activeBranches, quotations, creditApprovals, bookerLookupData, colorLookupData
+  activeBranches, quotations, creditApprovals, bookerLookupData, colorLookupData,
+  formData
 }: any) => {
   return (
     <>
@@ -91,7 +96,38 @@ export const BookingLookupModals = ({
         onSelect={(row) => { set({ vehicle_status: String(row.code) }); setModal('vehicleStatus', false); }}
       />
 
-      
+      <LookupModal open={modals.stock} title="ค้นหาสต็อกรถ"
+        columns={[
+          { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' },
+          { key: 'brand', label: 'ยี่ห้อ' },
+          { key: 'model', label: 'รุ่น' },
+          { key: 'type', label: 'แบบ' },
+          { key: 'color', label: 'สี' },
+          { key: 'size', label: 'ขนาด' },
+          { key: 'warehouse', label: 'คลัง' },
+          { key: 'condition', label: 'สภาพ' },
+          { key: 'tag', label: 'ติ๊กเลือก' }
+        ]}
+        data={[]}
+        onClose={() => setModal('stock', false)}
+        onSelect={(row) => { 
+           set({ 
+             chassis_no: row.chassis_no,
+             brand_code: row.brand,
+             model_code: row.model,
+             type_code: row.type,
+             color_code: row.color,
+             size_code: row.size,
+             vehicle_condition: row.condition,
+             warehouse_code: row.warehouse,
+             tag_select: row.tag
+           }); 
+           setModal('stock', false); 
+        }}
+      />
+
+
+
     </>
   );
 };

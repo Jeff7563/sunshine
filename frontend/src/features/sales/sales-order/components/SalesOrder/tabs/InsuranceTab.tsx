@@ -3,6 +3,7 @@ import { FormSection } from '@/components/forms/FormLayout';
 import { FormField as Field } from '@/components';
 import { LookupField } from '../../../../../stock/components';
 import { InputField } from '@/components/forms';
+import DatePicker from '@/components/forms/DatePicker';
 import { TbUser, TbCar, TbInfoCircle, TbTool } from 'react-icons/tb';
 import { FaPlus, FaTrash } from 'react-icons/fa6';
 import { SectionTitle } from '@/components/data-display/Typography';
@@ -17,49 +18,59 @@ export const InsuranceTab = ({
   return (
     <>
       
-            <div className="space-y-4">
+            <div className="space-y-6">
+              <FormSection title="ระยะเวลาคุ้มครอง" cols={2}>
+                <Field label="วันที่รับคุ้มครอง">
+                  <DatePicker 
+                    value={formData.coverageStartDate || ''} 
+                    onChange={(val) => setField('coverageStartDate', val)} 
+                  />
+                </Field>
+                <Field label="วันที่สิ้นสุดคุ้มครอง">
+                  <DatePicker 
+                    value={formData.coverageEndDate || ''} 
+                    onChange={(val) => setField('coverageEndDate', val)} 
+                  />
+                </Field>
+              </FormSection>
 
-              {/* ── พ.ร.บ ── */}
-              <FormSection title="แถม พ.ร.บ">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-4">
+              <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
+                {/* ── พ.ร.บ ── */}
+                <FormSection title="แถม พ.ร.บ" cols={1}>
                   <Field label="เลขที่ใบเบิก พ.ร.บ">
-                    <InputField hideLabel disabled type="text" value={formData.prorateDocumentNo ?? ''} placeholder="—" />
+                    <InputField disabled type="text" value={formData.prorateDocumentNo ?? ''} placeholder="—" />
                   </Field>
                   <Field label="เลขที่กรมธรรม์ พ.ร.บ">
-                    <InputField hideLabel disabled type="text" value={formData.proratePolicyNo ?? ''} placeholder="—" />
+                    <InputField disabled type="text" value={formData.proratePolicyNo ?? ''} placeholder="—" />
                   </Field>
                   <Field label="ยอดเงินแถม พ.ร.บ">
-                    <InputField hideLabel disabled type="text" value={formData.prorateAmount ?? 0} />
+                    <InputField disabled type="text" value={formData.prorateAmount ?? 0} />
                   </Field>
                   <Field label="ต้นทุน พ.ร.บ">
-                    <InputField hideLabel disabled type="text" value={formData.prorateCost ?? 0} />
+                    <InputField disabled type="text" value={formData.prorateCost ?? 0} />
                   </Field>
-                </div>
-                <p className="mt-3 text-xs text-gray-400 text-center font-medium">
-                  ** บันทึกใบเบิกที่ระบบทะเบียนจะ Update ข้อมูลทะเบียนให้อัตโนมัติ **
-                </p>
-              </FormSection>
+                </FormSection>
 
-              {/* ── ประกันภัย ── */}
-              <FormSection title="แถมประกันภัย">
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-5 gap-y-4">
+                {/* ── ประกันภัย ── */}
+                <FormSection title="แถมประกันภัย" cols={1}>
                   <Field label="เลขที่ใบเบิกประกัน">
-                    <InputField hideLabel disabled type="text" value={formData.insuranceDocumentNo ?? ''} placeholder="—" />
+                    <InputField disabled type="text" value={formData.insuranceDocumentNo ?? ''} placeholder="—" />
                   </Field>
                   <Field label="เลขที่กรมธรรม์ประกัน">
-                    <InputField hideLabel disabled type="text" value={formData.insurancePolicyNo ?? ''} placeholder="—" />
+                    <InputField disabled type="text" value={formData.insurancePolicyNo ?? ''} placeholder="—" />
                   </Field>
                   <Field label="ยอดเงินแถมประกัน">
-                    <InputField hideLabel disabled type="text" value={formData.insuranceAmount ?? 0} />
+                    <InputField disabled type="text" value={formData.insuranceAmount ?? 0} />
                   </Field>
                   <Field label="ต้นทุนประกัน">
-                    <InputField hideLabel disabled type="text" value={formData.insuranceCost ?? 0} />
+                    <InputField disabled type="text" value={formData.insuranceCost ?? 0} />
                   </Field>
-                </div>
-                <p className="mt-3 text-xs text-gray-400 text-center font-medium">
-                  ** บันทึกใบเบิกที่ระบบทะเบียนจะ Update ข้อมูลทะเบียนให้อัตโนมัติ **
-                </p>
-              </FormSection>
+                </FormSection>
+              </div>
+
+              <p className="text-sm text-green-600 text-center font-bold">
+                ** บันทึกใบเบิกที่ระบบทะเบียน จะ Update ข้อมูลทะเบียนให้อัตโนมัติ **
+              </p>
             </div>
           
     </>

@@ -91,23 +91,7 @@ export const SmartImageUploader = ({
         e.target.value = "";
     };
 
-    const handleProcessSuccess = (cropped: string) => {
-        setAutoCroppedImage(cropped);
-        setState('auto_preview');
-        toast.success("ตรวจพบบัตรอัตโนมัติ");
-    };
 
-    const handleProcessFallback = () => {
-        Swal.fire({
-            icon: 'warning',
-            title: 'ไม่สามารถค้นหาขอบบัตรได้',
-            html: 'ระบบไม่สามารถจับขอบบัตรอัตโนมัติได้ อาจเกิดจาก<br/><b>"พื้นหลังมีลวดลายมากเกินไป"</b> หรือ <b>"สีกลืนกับบัตร"</b><br/><br/>กรุณาใช้เครื่องมือตีกรอบด้วยตัวเองในหน้าถัดไป',
-            confirmButtonText: 'รับทราบ',
-            confirmButtonColor: '#f97316'
-        }).then(() => {
-            setState('manual');
-        });
-    };
 
     const processImage = (dataUrl: string) => {
         if (!cvReady || !cv) {

@@ -16,7 +16,7 @@ import SizeSetup from '@/features/parameters/setup-product/product-size/pages/Si
 import PriceSetup from '@/features/parameters/setup-product/product-price/pages/PriceSetup';
 import ConditionsSetup from '@/features/parameters/setup-product/product-conditions/pages/ConditionsSetup';
 import GradesSetup from '@/features/parameters/setup-product/product-grades/pages/GradesSetup';
-import StatusSetup from '@/features/parameters/setup-product/product-status/pages/StatusSetup';
+import StatusSetup from '@/features/parameters/setup-all-status/product-status/pages/StatusSetup';
 import InsuranceSetup from '@/features/parameters/setup-company/insurance-companies/pages/InsuranceSetup';
 import FinanceSetup from '@/features/parameters/setup-company/finance-companies/pages/FinanceSetup';
 import CreditorProfileSetup from '@/features/parameters/setup-company/creditor-profiles/pages/CreditorProfileSetup';
@@ -66,7 +66,7 @@ import {
 } from '@/features/stock';
 import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, VehicleStockQueryPage, InquirySellableStockPage, InquiryInTransitPage } from '@/features/inquiry';
 import TabNavigation from '@/features/inquiry/layout/TabNavigation';
-import NumberSetup from '@/features/parameters/setup-number/pages/numberSetup';
+import NumberSetup from '@/features/parameters/setup-document/setup-number/pages/numberSetup';
 import VendorCompanySetup from '@/features/parameters/setup-company/vendor-companies/pages/VendorPage';
 import { CustomerProfilePage } from '@/features/parameters/setup-sell/customer-profile';
 import { NationalityPage } from '@/features/parameters/setup-sell/setup-nationality';
@@ -108,6 +108,8 @@ import BookingRefundApprovalPage from '@/features/sales/sales-booking-refund-app
 import { DepositReceiptPage } from '@/features/sales/sales-deposit-receipt/pages/DepositReceiptPage';
 import { SalesFinancePage } from '@/features/sales/sales-finance';
 import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage, SalesInstallmentCreditInquiryPage } from '@/features/sales/sales-installment';
+import CashSalesForm from '@/features/sales/cash-sales/pages/CashSalesForm';
+import FinanceSalesForm from '@/features/sales/finance-sales/pages/FinanceSalesForm';
 import { SalesAgentPage } from '@/features/sales/sales-agent';
 import MonthlyIncomeRecordPage from '@/features/sales/sales-incomecontract/pages/MonthlyIncomeRecordPage';
 import MonthlyIncomeDashboard from '@/features/sales/sales-incomecontract/components/IncomeContract/MonthlyIncomeDashboard';
@@ -119,6 +121,8 @@ import BookingNoChassisReport from '@/features/sales/sales-report/pages/ReportBo
 import QuotationPage from '@/features/sales/quotation/pages/QuotationPage';
 import BookingReservedReport from '@/features/sales/sales-report/pages/ReportBooking/BookingReservedReport';
 import BookingUnsoldReport from '@/features/sales/sales-report/pages/ReportBooking/BookingUnsoldReport';
+import PriceEvaluationRequestPage from '@/features/sales/sales-valuation/pages/PriceEvaluationRequestPage';
+import PriceEvaluationRecordPage from '@/features/sales/sales-valuation/pages/PriceEvaluationRecordPage';
 
 import CheckAgentReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckAgenReport';
 import CheckFinanceReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckFinanceReport';
@@ -187,6 +191,15 @@ import BranchProductPage from '@/features/parameters/setup-gift/branch-product-m
 import WholesaleCostAdjustmentPage from '@/features/sales/sales-tools/wholesale/pages/WholesaleCostAdjustment';
 import AllHistoryPage from '@/features/sales/sales-all-history';
 import EfratePage from '@/features/sales/sales-enhance/pages/EfratePage';
+import DamagedPartPage from '@/features/parameters/setup-system/setup-damaged-part/pages/damagedPartPage';
+import ReturnTypePage from '@/features/parameters/setup-gift/return-type/pages/ReturnTypePage';
+import ProductGroupPage from '@/features/parameters/setup-product/product-group';
+import TransferStatusPage from '@/features/parameters/setup-all-status/transfe-status/pages/TransferStatusPage';
+import DocumentStatusPage from '@/features/parameters/setup-all-status/document-status/pages/DocumentStatusPage';
+import { NewSalesStatusPage } from '@/features/parameters/setup-all-status/new-sales-status';
+import { BackorderPremiumStatusPage } from '@/features/parameters/setup-all-status/backorder-premium-status';
+import  MasterPromotionStatusPage  from '@/features/parameters/setup-all-status/master-promotion-status';
+import AddDocumentPage from '@/features/parameters/setup-document/setup-document';
 
 const AppRoutes = () => {
   return (
@@ -260,7 +273,6 @@ const AppRoutes = () => {
           <Route path="setup-organization/warehouse" element={<WarehouseSetup />} />
           <Route path="setup-organization/departments" element={<DepartmentSetup />} />
           <Route path="setup-organization/employees" element={<EmployeePage />} />
-          <Route path="setup-number" element={<NumberSetup />} />
           <Route path="setup-sell/customer-profile" element={<CustomerProfilePage />} />
           <Route path="setup-sell/nationality" element={<NationalityPage />} />
           <Route path="setup-scoring/careers" element={<CareersPage />} />
@@ -289,8 +301,12 @@ const AppRoutes = () => {
           <Route path="setup-finance/cashier/register" element={<CashierRegisterPage />} />
           <Route path="setup-organization/company-license" element={<CompanyLicensePage />} />
           <Route path="setup-product/standard-price-change" element={<StandardPriceChange />} />
+          <Route path="setup-document" element={<Navigate to="/parameters/setup-document/setup-document" replace />} />
+          <Route path="setup-document/setup-document" element={<AddDocumentPage />} />
+          <Route path="setup-document/setup-number" element={<NumberSetup />} />
           <Route path="setup-gift" element={<Navigate to="/parameters/setup-gift/gift-stock" replace />} />
           <Route path="setup-gift/gift-stock" element={<GiftStockPage />} />
+          <Route path="setup-gift/return-type" element={<ReturnTypePage />} />
           <Route path="setup-product/transmission" element={<TransmissionPage />} />
           <Route path="setup-sell/setup-commission" element={<CommissionPage />} />
           <Route path="setup-sell/setup-down-payment" element={<DownPaymentPage />} />
@@ -300,6 +316,14 @@ const AppRoutes = () => {
           <Route path="setup-sell/setup-sales-types" element={<SalesTypePage />} />
           <Route path="setup-gift/product-master-list" element={<ProductMasterList />} />
           <Route path="setup-gift/branch-product-master" element={<BranchProductPage />} />
+          <Route path="setup-system/setup-damaged-part" element={<DamagedPartPage />} />
+          <Route path="setup-product/product-group" element={<ProductGroupPage />} />
+          <Route path="setup-all-status/transfer-status" element={<TransferStatusPage />} />
+          <Route path="setup-all-status/document-status" element={<DocumentStatusPage />} />
+          <Route path="setup-all-status/new-sales-status" element={<NewSalesStatusPage />} />
+          <Route path="setup-all-status/backorder-premium-status" element={<BackorderPremiumStatusPage />} />
+          <Route path="setup-all-status/master-promotion-status" element={<MasterPromotionStatusPage />} />
+          
         </Route>
 
         <Route path="menu-management" element={<MenuManagement />} />
@@ -379,6 +403,8 @@ const AppRoutes = () => {
         >
           <Route index element={<Navigate to="/sales/booking" replace />} />
           <Route path="quotation" element={<QuotationPage />} />
+          <Route path="valuation-request" element={<PriceEvaluationRequestPage />} />
+          <Route path="valuation-record" element={<PriceEvaluationRecordPage />} />
           <Route path="booking" element={<SalesBookingPage />} />
           <Route path="booking-approval" element={<BookingApprovalPage />} />
           <Route path="booking-refund" element={<SalesBookingRefundPage />} />
@@ -387,6 +413,8 @@ const AppRoutes = () => {
           <Route path="order" element={<SalesOrderPage />} />
           <Route path="finance" element={<SalesFinancePage />} />
           <Route path="installment/credit-request" element={<SalesInstallmentCreditRequestPage />} />
+          <Route path="installment/cash-request" element={<CashSalesForm />} />
+          <Route path="installment/finance-request" element={<FinanceSalesForm />} />
           <Route path="installment/credit-inquiry" element={<SalesInstallmentCreditInquiryPage />} />
           <Route path="installment/credit-approval" element={<SalesInstallmentCreditApprovalPage />} />
           <Route path="installment/contract" element={<SalesInstallmentContractPage />} />

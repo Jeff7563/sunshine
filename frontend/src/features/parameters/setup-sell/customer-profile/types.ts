@@ -31,13 +31,15 @@ export interface CustomerAddress {
     provinceName: string;
     zipCode: string;
     phone: string;
+	phone2: string;
     email: string;
     remarks: string;
     lat: number | null;
     lng: number | null;
 }
 
-export type CustomerAddressOrderKey = 'mailing' | 'registered' | 'current';
+// CustomerAddressOrderKey is now the code from CtmAddressTypeRecord API
+export type CustomerAddressOrderKey = string;
 
 export interface CustomerAddressOrderItem {
 	key: CustomerAddressOrderKey;
@@ -47,7 +49,7 @@ export interface CustomerAddressOrderItem {
 
 export type OrganizationType = 'head-office' | 'branch';
 
-export type CustomerProfileTab = 'history' | 'address' | 'crm';
+export type CustomerProfileTab = 'history' | 'address';
 
 export type CompanyType = 'บริษัทจำกัด' | 'ห้างหุ้นส่วน' | 'บริษัทมหาชนจำกัด' | 'หน่วยงานราชการ';
 

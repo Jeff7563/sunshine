@@ -1,9 +1,18 @@
 import { authRegionAPI } from '@/regionAPI/auth';
 
-// 1. ตั้งค่า Token ใน LocalStorage เสมอ เพื่อให้หน้าเว็บรู้ว่าล็อกอินแล้ว
-if (globalThis.window !== undefined) {
-  globalThis.localStorage.setItem('token', 'mock-dev-token');
-}
+/**
+ * ⚠️  BYPASS MOCK DATA - DEV ONLY
+ * 
+ * ไฟล์นี้ตั้งค่า mock token และ mock API responses สำหรับพัฒนา
+ * 
+ * วิธีปิด (ต้องปิดตอนใช้ backend จริง):
+ * 1. ลบการ import ไฟล์นี้จาก main.tsx หรือ App.tsx
+ * 2. หรือ comment ทั้งไฟล์นี้
+ * 3. ตรวจสอบ env VITE_AUTH_BYPASS ว่าปิดแล้ว (authBypass.ts)
+ */
+
+// 1. Dev mock auth does not persist a real token in localStorage.
+//    The bypass login state is only simulated for development.
 
 const MOCK_DEV_ACCOUNT = {
   acc_id: 999,
@@ -74,7 +83,7 @@ const MOCK_DEV_MODULES = [
     { name: 'คลังสินค้า', path: '/parameters/setup-organization/warehouse' },
     { name: 'แผนก', path: '/parameters/setup-organization/departments' },
     { name: 'พนักงาน', path: '/parameters/setup-organization/employees' },
-    { name: 'ตั้งค่าเลขรัน', path: '/parameters/setup-number' },
+    { name: 'ตั้งค่าเลขรัน', path: '/parameters/setup-document' },
     { name: 'โปรไฟล์ลูกค้า', path: '/parameters/setup-sell/customer-profile' },
     { name: 'สัญชาติ', path: '/parameters/setup-sell/nationality' },
     { name: 'อาชีพ', path: '/parameters/setup-scoring/careers' },
@@ -184,7 +193,5 @@ authRegionAPI.login = async () => {
 };
 
 authRegionAPI.logout = async () => {
-  if (globalThis.window !== undefined) {
-    globalThis.localStorage.removeItem('token');
-  }
+  return;
 };

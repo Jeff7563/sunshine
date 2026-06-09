@@ -37,17 +37,29 @@ const salesMenuItems: NavMenuItem[] = [
   label: 'บันทึกการขาย',
   icon: TbReceipt,
   children: [
-    { path: '/sales/quotation', label: 'ใบเสนอราคา' },
-    { path: '/sales/booking', label: 'บันทึกการจอง' },
-    { path: '/sales/deposit-receipt', label: 'บันทึกรับเงินมัดจำจากลูกหนี้' },
-    { path: '/sales/booking-refund', label: 'คืนเงินมัดจำ' },
-    { path: '/sales/order', label: 'บันทึกการขายสด' },
+    {
+      label: 'ใบเสนอราคา และ การจอง',
+      children: [
+        { path: '/sales/quotation', label: 'ใบเสนอราคา' },
+        { path: '/sales/booking', label: 'บันทึกการจอง' },
+        { path: '/sales/deposit-receipt', label: 'บันทึกรับเงินมัดจำจากลูกหนี้' },
+        { path: '/sales/booking-refund', label: 'คืนเงินมัดจำ' },
+      ],
+    },    {
+      label: 'ประเมินราคารถ',
+      children: [
+        { path: '/sales/valuation-request', label: 'บันทึกขอประเมินราคารถ' },
+        { path: '/sales/valuation-record', label: 'บันทึกประเมินราคารถ' },
+      ],
+    },    { path: '/sales/order', label: 'บันทึกการขายสด' },
     { path: '/sales/finance', label: 'บันทึกการขายไฟแนนซ์' },
 
     {
       label: 'บันทึกการขายผ่อน(เช่าซื้อ)',
       children: [
         { path: '/sales/installment/credit-request', label: 'บันทึกใบคำขอสินเชื่อ' },
+        { path: '/sales/installment/cash-request', label: 'ใบคำขอ (ขายสด)' },
+        { path: '/sales/installment/finance-request', label: 'ใบคำขอ (ขายส่งไฟแนนซ์)' },
         { path: '/sales/installment/credit-approval', label: 'บันทึกอนุมัติพิจารณาสินเชื่อ' },
         { path: '/sales/installment/contract', label: 'บันทึกการขายผ่อน(เช่าซื้อ)' },
       ],
@@ -314,8 +326,10 @@ const SalesLayout = () => {
                   {hasChildren && hoveredMenu === item.id && (
                     <div
                       ref={dropdownRef}
+                      role="presentation"
                       onMouseEnter={handleDropdownEnter}
                       onMouseLeave={handleDropdownLeave}
+                      onKeyDown={() => {}}
                       className="absolute top-full left-0 z-[100] pt-1"
                     >
                       <div className="bg-white rounded-xl shadow-xl border border-gray-100 py-2 w-max overflow-visible">

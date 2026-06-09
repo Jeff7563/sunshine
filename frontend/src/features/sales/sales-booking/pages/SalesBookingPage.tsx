@@ -69,6 +69,7 @@ const SalesBookingPage = () => {
         modals={formMethods.modals}
         setModal={formMethods.setModal}
         set={formMethods.set}
+        formData={formMethods.formData}
         customerLookupData={customerLookupData}
         salespersonLookupData={salespersonLookupData}
         activeBranches={activeBranches}

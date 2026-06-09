@@ -1,24 +1,77 @@
 import React from 'react';
+import { createPortal } from 'react-dom';
 import { LookupModal } from '../../../../stock/components';
 
+import { TbUser, TbCar, TbX, TbPhoto, TbReportMoney } from 'react-icons/tb';
+import { CustomerDetailModal, VehicleDetailModal } from '@/components';
 
-const CustomerDetailModal = ({ isOpen, onClose, customerData }: any) => {
+
+
+const PricingDetailModal = ({ isOpen, onClose, formData }: any) => {
   if (!isOpen) return null;
-  return (
-    <div className="fixed inset-0 z-[100] flex items-center justify-center bg-black/50">
-      <div className="bg-white rounded-xl shadow-xl w-[500px] max-w-[90vw] p-6">
-        <h2 className="text-lg font-bold mb-4">ข้อมูลลูกค้า</h2>
-        <div className="space-y-3">
-          <p><strong>ชื่อ-สกุล:</strong> {customerData.name}</p>
-          <p><strong>เบอร์โทรศัพท์:</strong> {customerData.phone}</p>
-          <p><strong>บัตรประชาชน:</strong> {customerData.idCard}</p>
-          <p><strong>ที่อยู่:</strong> {customerData.address}</p>
+
+  const sellingPrice = Number(formData.vehiclePrice) || 0;
+  const rows = [
+    { label: 'ราคาขายรวมอุปกรณ์', total: sellingPrice, val: sellingPrice, vat: 0 },
+    { label: 'ราคาอุปกรณ์เสริม', total: 0, val: 0, vat: 0 },
+    { label: 'เงินจอง', total: 0, val: 0, vat: 0 },
+    { label: 'ยอดคงเหลือ', total: sellingPrice, val: sellingPrice, vat: 0 },
+    { label: 'ยอดลดหนี้', total: 0, val: 0, vat: 0 },
+  ];
+
+  return createPortal(
+    <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-gray-900/40 backdrop-blur-sm transition-all duration-300">
+      <div className="bg-white rounded-2xl shadow-2xl w-[680px] max-w-[95vw] overflow-hidden transform transition-all duration-300 scale-100 flex flex-col">
+        <div className="bg-gradient-to-r from-blue-500 to-cyan-600 px-6 py-4 flex items-center justify-between shrink-0">
+          <h2 className="text-xl font-bold text-white flex items-center gap-2">
+            <TbReportMoney className="w-6 h-6" />
+            รายละเอียดราคาขายสด
+          </h2>
+          <button onClick={onClose} className="text-white/80 hover:text-white hover:bg-white/20 p-2 rounded-full transition-colors">
+            <TbX className="w-5 h-5" />
+          </button>
         </div>
-        <div className="mt-6 flex justify-end">
-          <button onClick={onClose} className="px-4 py-2 bg-gray-100 hover:bg-gray-200 rounded-lg font-semibold">ปิด</button>
+        
+        <div className="flex-1 overflow-auto bg-white">
+          <table className="w-full text-sm border-collapse">
+            <thead className="bg-gray-50 border-b border-gray-200">
+              <tr>
+                <th className="px-6 py-4 text-left font-bold text-gray-600 whitespace-nowrap border-r border-gray-200">รายการ</th>
+                <th className="px-6 py-4 text-right font-bold text-gray-600 whitespace-nowrap border-r border-gray-200">ยอดเงินรวมภาษี</th>
+                <th className="px-6 py-4 text-right font-bold text-gray-600 whitespace-nowrap border-r border-gray-200">มูลค่าสินค้า</th>
+                <th className="px-6 py-4 text-right font-bold text-gray-600 whitespace-nowrap">ภาษีมูลค่าเพิ่ม</th>
+              </tr>
+            </thead>
+            <tbody className="divide-y divide-gray-200">
+              {rows.map((r, i) => (
+                <tr key={i} className="hover:bg-gray-50/50 transition-colors">
+                  <td className="px-6 py-4 font-semibold text-gray-700 whitespace-nowrap border-r border-gray-200">
+                    {r.label}
+                  </td>
+                  <td className="px-6 py-3 border-r border-gray-200">
+                    <input type="text" readOnly value={r.total.toLocaleString('th-TH', { minimumFractionDigits: 2 })} className="w-full text-right outline-none bg-transparent font-medium text-gray-900" />
+                  </td>
+                  <td className="px-6 py-3 border-r border-gray-200">
+                    <input type="text" readOnly value={r.val.toLocaleString('th-TH', { minimumFractionDigits: 2 })} className="w-full text-right outline-none bg-transparent font-medium text-gray-900" />
+                  </td>
+                  <td className="px-6 py-3">
+                    <input type="text" readOnly value={r.vat.toLocaleString('th-TH', { minimumFractionDigits: 2 })} className="w-full text-right outline-none bg-transparent text-gray-500" />
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
+
+        <div className="px-6 py-4 bg-gray-50 border-t border-gray-200 flex justify-end items-center shrink-0">
+          <button onClick={onClose} className="flex items-center gap-2 px-6 py-2.5 bg-gray-800 text-white rounded-lg hover:bg-gray-900 shadow-md hover:shadow-lg font-medium transition-all">
+            <TbX className="w-5 h-5" />
+            ปิดหน้าต่าง
+          </button>
         </div>
       </div>
-    </div>
+    </div>,
+    document.body
   );
 };
 
@@ -29,6 +82,7 @@ export const OrderLookupModals = ({
   salesActivityLookupData, referrerLookupData, prefixLookupData,
   customerDetailOpen, setCustomerDetailOpen,
   chassisDetailOpen, setChassisDetailOpen,
+  pricingDetailOpen, setPricingDetailOpen,
   cashPaymentOpen, setCashPaymentOpen, cashPaymentRowIdx, paymentItems
 }: any) => {
 
@@ -121,16 +175,23 @@ export const OrderLookupModals = ({
         onSelect={(row) => { setField('referrer', row.referrer); close('referrer'); }}
       />
 
-      {customerDetailOpen && (
-        <CustomerDetailModal
-          isOpen={customerDetailOpen}
-          onClose={() => setCustomerDetailOpen(false)}
-          customerData={{
-            name: formData.firstName,
-            phone: formData.customerPhone,
-            idCard: formData.customerId,
-            address: formData.customerAddress
-          }}
+      <CustomerDetailModal
+        isOpen={customerDetailOpen}
+        onClose={() => setCustomerDetailOpen(false)}
+        formData={formData}
+      />
+
+      <VehicleDetailModal
+        isOpen={chassisDetailOpen}
+        onClose={() => setChassisDetailOpen(false)}
+        formData={formData}
+      />
+
+      {pricingDetailOpen && (
+        <PricingDetailModal
+          isOpen={pricingDetailOpen}
+          onClose={() => setPricingDetailOpen(false)}
+          formData={formData}
         />
       )}
 

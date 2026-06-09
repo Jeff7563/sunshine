@@ -41,7 +41,7 @@ export interface ContractFormData {
 
 // ─── Shared style tokens ─────────────────────────────────────────────────────
 const inputCls = 'w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-[15px] font-medium text-gray-800 outline-none transition-all focus:border-accent-400 focus:ring-4 focus:ring-accent-500/10';
-const labelCls = 'text-sm font-bold text-gray-700 block mb-1.5';
+const labelCls = 'text-sm text-gray-600 block mb-1.5';
 
 const Field = ({ label, children, htmlFor }: { label: string; children: React.ReactNode; htmlFor?: string }) => (
   <div>
@@ -238,7 +238,7 @@ const SalesEditInstallmentPage: React.FC = () => {
   }
 
   return (
-    <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
+    <div className="h-full">
       <div className="flex flex-col h-full bg-white pb-20 print:pb-0 relative">
         <StickyFormHeader 
           title="บันทึกเปลี่ยนรหัสลูกค้าหรือเปลี่ยนสถานะสัญญาเช่าซื้อ" 
@@ -265,7 +265,7 @@ const SalesEditInstallmentPage: React.FC = () => {
         <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-4">
           
           {activeTab === 'info' && (
-            <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
+            <div className="space-y-8">
               {/* Lookup Field */}
               <div className="max-w-xl">
                 <LookupField
@@ -281,12 +281,12 @@ const SalesEditInstallmentPage: React.FC = () => {
               <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
                 {/* Document Info */}
                 <div className="space-y-4">
-                  <h4 className="text-sm font-bold text-accent-600 uppercase tracking-widest flex items-center gap-2">
-                    <div className="p-1.5 bg-accent-50 rounded-lg">
-                      <TbFileText className="w-4 h-4" />
+                  <SectionTitle className="flex items-center gap-2">
+                    <div className="p-1.5 bg-accent-50 text-accent-600 rounded-lg">
+                      <TbFileText className="w-5 h-5" />
                     </div>
                     ข้อมูลเอกสาร
-                  </h4>
+                  </SectionTitle>
                   <div className="space-y-3">
                     <Field label="สัญญาเลขที่">
                       <input type="text" className={inputCls} value={formData.contract_no} readOnly />
@@ -305,12 +305,12 @@ const SalesEditInstallmentPage: React.FC = () => {
 
                 {/* Customer Info */}
                 <div className="space-y-4">
-                  <h4 className="text-sm font-bold text-accent-600 uppercase tracking-widest flex items-center gap-2">
-                    <div className="p-1.5 bg-accent-50 rounded-lg">
-                      <TbUser className="w-4 h-4" />
+                  <SectionTitle className="flex items-center gap-2">
+                    <div className="p-1.5 bg-accent-50 text-accent-600 rounded-lg">
+                      <TbUser className="w-5 h-5" />
                     </div>
                     ข้อมูลลูกค้า
-                  </h4>
+                  </SectionTitle>
                   <div className="space-y-3">
                     <Field label="รหัสลูกค้า">
                       <input type="text" className={inputCls} value={formData.customer_code} readOnly />
@@ -335,12 +335,12 @@ const SalesEditInstallmentPage: React.FC = () => {
 
                 {/* Price Info */}
                 <div className="space-y-4">
-                  <h4 className="text-sm font-bold text-accent-600 uppercase tracking-widest flex items-center gap-2">
-                    <div className="p-1.5 bg-accent-50 rounded-lg">
-                      <TbCurrencyBaht className="w-4 h-4" />
+                  <SectionTitle className="flex items-center gap-2">
+                    <div className="p-1.5 bg-accent-50 text-accent-600 rounded-lg">
+                      <TbCurrencyBaht className="w-5 h-5" />
                     </div>
                     ข้อมูลราคา
-                  </h4>
+                  </SectionTitle>
                   <div className="space-y-3">
                     <Field label="เลขตัวถัง">
                       <input type="text" className={inputCls} value={formData.chassis_no} readOnly />
@@ -361,7 +361,7 @@ const SalesEditInstallmentPage: React.FC = () => {
           )}
 
           {activeTab === 'edit' && (
-            <div className="space-y-8 animate-in fade-in slide-in-from-bottom-2 duration-300">
+            <div className="space-y-8">
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
                 <LookupField 
                   id="contract_status" 
@@ -431,9 +431,9 @@ const SalesEditInstallmentPage: React.FC = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="border border-gray-200 rounded-2xl p-6 bg-white shadow-sm">
-                  <p className="text-[15px] font-bold text-gray-800 mb-4 flex items-center gap-2">
+                  <SectionTitle className="mb-4">
                     การคำนวณเบี้ยปรับ
-                  </p>
+                  </SectionTitle>
                   <div className="space-y-3">
                     {([
                       { val: 'mrr', label: 'ตามอัตรา MRR+ค่าคงที่' },
@@ -451,9 +451,9 @@ const SalesEditInstallmentPage: React.FC = () => {
                 </div>
 
                 <div className="border border-gray-200 rounded-2xl p-6 bg-white shadow-sm">
-                  <p className="text-[15px] font-bold text-gray-800 mb-4 flex items-center gap-2">
+                  <SectionTitle className="mb-4">
                     วิธีคำนวณส่วนลดตัดสด
-                  </p>
+                  </SectionTitle>
                   <div className="space-y-3">
                     {([
                       { val: 'pct_remaining', label: 'จาก % ส่วนลดของยอดคงเหลือ (สคบ)' },
@@ -486,7 +486,7 @@ const SalesEditInstallmentPage: React.FC = () => {
           )}
 
           {activeTab === 'debtors' && (
-            <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+            <div>
               <DashboardMainTable
                 title="ลูกหนี้อื่นค้างชำระ (ที่จะต้องโอนให้ลูกค้าใหม่)"
                 icon={TbCar}

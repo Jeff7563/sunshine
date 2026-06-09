@@ -83,9 +83,11 @@ export const MOCK_WAREHOUSES = [
 ];
 
 export const INITIAL_WAREHOUSE_FORM = {
+  company_id: '',
   branch_id: '',
   warehouse_code: '',
   warehouse_name: '',
+  location: '',
   type: '',
   is_active: true,
 };
@@ -102,4 +104,37 @@ export const MOCK_DEPARTMENTS = [
   { id: 2, dept_name: 'ฝ่ายบัญชี', is_active: true },
   { id: 3, dept_name: 'ฝ่ายสต็อก', is_active: true },
   { id: 4, dept_name: 'ฝ่ายซ่อมบำรุง', is_active: true },
+];
+
+export const MOCK_COMPANIES = [
+  {
+    id: 1,
+    license_key: 'LIC001',
+    company_name: 'บริษัท มอเตอร์เวย์ จำกัด',
+    address_line: '123 ถนนสุขุมวิท กรุงเทพฯ',
+    phone_number: '02-123-4567',
+    tax_id: '0105551234567',
+    email: 'contact@motorway.co.th',
+    is_active: true
+  },
+  {
+    id: 2,
+    license_key: 'LIC002',
+    company_name: 'บริษัท ไทยไรเดอร์ จำกัด',
+    address_line: '456 ถนนพหลโยธิน กรุงเทพฯ',
+    phone_number: '02-987-6543',
+    tax_id: '0105557654321',
+    email: 'info@thairider.co.th',
+    is_active: true
+  },
+  {
+    id: 3,
+    license_key: 'LIC003',
+    company_name: 'บริษัท สปีดวัย จำกัด',
+    address_line: '789 ถนนเพชรบุรี กรุงเทพฯ',
+    phone_number: '02-456-7890',
+    tax_id: '0105559876543',
+    email: 'sales@speedway.co.th',
+    is_active: true
+  },
 ];
