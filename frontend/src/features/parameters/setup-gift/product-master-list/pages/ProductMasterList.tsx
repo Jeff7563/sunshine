@@ -14,6 +14,22 @@ import SegmentedControl from "@/components/forms/SegmentedControl";
 import type { ProductMasterItem, ProductMasterFormData } from "../types";
 import type { ColumnDefinition } from "@/components";
 
+
+const CONSUMABLE_OPTIONS = [
+  { label: "ไม่ใช่", value: 0 },
+  { label: "ใช่", value: 1 },
+];
+
+const NET_PRICE_OPTIONS = [
+  { label: "ลดได้", value: 0 },
+  { label: "ล็อคราคา", value: 1 },
+];
+
+const DISCONTINUED_OPTIONS = [
+  { label: "ปกติ", value: 0 },
+  { label: "ห้ามสั่งเพิ่ม", value: 1 },
+];
+
 const PRODUCT_MASTER_INITIAL_FORM: ProductMasterFormData = {
   category_id: 0,
   product_id: 0,
@@ -514,32 +530,26 @@ const ProductMasterList = () => {
                 type="number"
               />
 
+          
               <SegmentedControl
                 label="วัสดุสิ้นเปลือง"
-                options={[
-                  { label: "ไม่ใช่", value: 0 },
-                  { label: "ใช่", value: 1 },
-                ]}
+                options={CONSUMABLE_OPTIONS}
                 value={formData.is_consumable}
                 onChange={(v) => updateField("is_consumable", v as number)}
               />
 
+              
               <SegmentedControl
                 label="ราคาสุทธิ"
-                options={[
-                  { label: "ลดได้", value: 0 },
-                  { label: "ล็อคราคา", value: 1 },
-                ]}
+                options={NET_PRICE_OPTIONS}
                 value={formData.is_net_price}
                 onChange={(v) => updateField("is_net_price", v as number)}
               />
 
+              
               <SegmentedControl
                 label="เลิกผลิต"
-                options={[
-                  { label: "ปกติ", value: 0 },
-                  { label: "ห้ามสั่งเพิ่ม", value: 1 },
-                ]}
+                options={DISCONTINUED_OPTIONS}
                 value={formData.is_discontinued}
                 onChange={(v) => updateField("is_discontinued", v as number)}
               />
