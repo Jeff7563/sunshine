@@ -15,6 +15,7 @@ interface ReturnFormProps {
         returnType: string;
     };
     setForm: (patch: Partial<ReturnFormProps['form']>) => void;
+    readOnly?: boolean;
     onLookupWarehouse: () => void;
     onLookupCustomer: () => void;
     onLookupInvoice: () => void;
@@ -23,6 +24,7 @@ interface ReturnFormProps {
 const ReturnForm: React.FC<ReturnFormProps> = ({
     form,
     setForm,
+    readOnly = false,
     onLookupWarehouse,
     onLookupCustomer,
     onLookupInvoice,
@@ -35,45 +37,50 @@ const ReturnForm: React.FC<ReturnFormProps> = ({
                 </div>
                 <div>
                     <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">
-                        บันทึกข้อมูลส่วนหัว
+                        บันทึกรับคืน/เปลี่ยนสินค้า
                     </SectionTitle>
                     <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1 italic">
                         Return & Exchange Header Information
                     </BodyText>
-                    <BodyText className="text-xs font-semibold text-slate-400 mt-2">
-                        ช่องที่มี <span className="text-rose-500">*</span> จำเป็นต้องกรอกก่อนบันทึก
-                    </BodyText>
+                    {!readOnly && (
+                        <BodyText className="text-xs font-semibold text-slate-400 mt-2">
+                            ช่องที่มี <span className="text-rose-500">*</span> จำเป็นต้องกรอกก่อนบันทึก
+                        </BodyText>
+                    )}
                 </div>
             </div>
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6">
-                <FormRow label="คลังสินค้า" btnIcon={TbFolder} onBtnClick={onLookupWarehouse} required>
-                    <InputNew hasBtn readOnly value={form.warehouse} />
+                <FormRow label="คลังสินค้า" btnIcon={readOnly ? undefined : TbFolder} onBtnClick={readOnly ? undefined : onLookupWarehouse} required={!readOnly}>
+                    <InputNew hasBtn={!readOnly} readOnly value={form.warehouse} />
                 </FormRow>
-                <FormRow label="วันที่รับคืน" required>
-                    <InputNew type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} />
+                <FormRow label="วันที่รับคืน" required={!readOnly}>
+                    <InputNew type="date" value={form.date} readOnly={readOnly} onChange={e => setForm({ ...form, date: e.target.value })} />
                 </FormRow>
-                <FormRow label="ชื่อลูกค้า" btnIcon={TbFolder} onBtnClick={onLookupCustomer} required>
+                <FormRow label="ชื่อลูกค้า" btnIcon={readOnly ? undefined : TbFolder} onBtnClick={readOnly ? undefined : onLookupCustomer} required={!readOnly}>
                     <InputNew
-                        hasBtn
+                        hasBtn={!readOnly}
                         value={form.customerName}
                         placeholder="ค้นหาหรือระบุชื่อลูกค้า..."
+                        readOnly={readOnly}
                         onChange={e => setForm({ ...form, customerName: e.target.value })}
                     />
                 </FormRow>
-                <FormRow label="อ้างอิงใบกำกับ" btnIcon={TbFolder} onBtnClick={onLookupInvoice}>
+                <FormRow label="อ้างอิงใบกำกับ" btnIcon={readOnly ? undefined : TbFolder} onBtnClick={readOnly ? undefined : onLookupInvoice}>
                     <InputNew
-                        hasBtn
+                        hasBtn={!readOnly}
                         value={form.invoiceRef}
                         placeholder="ระบุเลขที่ใบกำกับ..."
+                        readOnly={readOnly}
                         onChange={e => setForm({ ...form, invoiceRef: e.target.value })}
                     />
                 </FormRow>
                 <FormRow label="ประเภทการคืน">
                     <select
                         value={form.returnType}
+                        disabled={readOnly}
                         onChange={e => setForm({ ...form, returnType: e.target.value })}
-                        className="w-full px-4 py-2.5 rounded-xl border border-slate-200 bg-white text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm"
+                        className={`w-full px-4 py-2.5 rounded-xl border border-slate-200 text-sm font-bold text-slate-700 outline-none shadow-sm ${readOnly ? 'bg-slate-50 cursor-not-allowed' : 'bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500'}`}
                     >
                         <option value="normal">รับคืนปกติ (สินค้าสมบูรณ์)</option>
                         <option value="defect">รับคืนเนื่องจากชำรุด</option>

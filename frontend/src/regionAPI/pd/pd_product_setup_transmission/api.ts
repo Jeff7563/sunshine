@@ -1,6 +1,6 @@
 // RegionAPI: API layer
 // File: pd\pd_product_setup_transmission\api.ts
-// Purpose: Call backend endpoints, map request/response payloads, and return typed data.
+// Purpose: Call backend endpoints, map request/response payloads, and return typed data (เกียร์รถ).
 
 import { requestJson } from '../../shared';
 import { type PdApiResponse, unwrapPdRow, unwrapPdRows } from '../pd_shared';

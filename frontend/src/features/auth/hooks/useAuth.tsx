@@ -27,7 +27,7 @@ const AuthContext = createContext<AuthContextType | null>(null);
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const bypassAuth = isAuthBypassEnabled();
-  const [token, setToken] = useState<string | null>(null);
+  const [token, setToken] = useState<string | null>(() => localStorage.getItem('auth_token'));
   const [account, setAccount] = useState<Account | null>(null);
   const [modules, setModules] = useState<UserModule[]>([]);
   const [roleCodes, setRoleCodes] = useState<string[]>([]);
@@ -40,6 +40,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   };
 
   const clearAuthState = () => {
+    localStorage.removeItem('auth_token');
     setToken(null);
     clearSessionState();
   };
@@ -79,11 +80,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
       setLoading(true);
 
-      if (!token) {
-        clearSessionState();
-        setLoading(false);
-        return;
-      }
+      // Removed `if (!token) return` check to allow HttpOnly cookies to restore session
 
       try {
         const [account, session] = await Promise.all([
@@ -123,6 +120,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       const { account, modules, roleCodes, token: newToken } = result;
 
       if (newToken) {
+        localStorage.setItem('auth_token', newToken);
         setToken(newToken);
       }
 

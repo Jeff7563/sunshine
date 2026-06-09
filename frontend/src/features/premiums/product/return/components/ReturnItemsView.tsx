@@ -18,9 +18,10 @@ export interface ReturnLineItem {
 interface ReturnItemsViewProps {
     items: ReturnLineItem[];
     onAddItem: () => void;
+    readOnly?: boolean;
 }
 
-const ReturnItemsView: React.FC<ReturnItemsViewProps> = ({ items, onAddItem }) => {
+const ReturnItemsView: React.FC<ReturnItemsViewProps> = ({ items, onAddItem, readOnly = false }) => {
     const totalAmount = items.reduce((s, it) => s + it.amount, 0);
     const totalQty = items.reduce((s, it) => s + it.returnQty, 0);
 
@@ -79,13 +80,15 @@ const ReturnItemsView: React.FC<ReturnItemsViewProps> = ({ items, onAddItem }) =
                 },
             ]}
             headerActions={
-                <button
-                    type="button"
-                    onClick={onAddItem}
-                    className="flex items-center gap-2 px-6 py-2.5 bg-orange-500 text-white rounded-xl text-sm font-bold hover:bg-black transition-all shadow-sm"
-                >
-                    <TbPlus size={18} /> เพิ่มรายการสินค้า
-                </button>
+                !readOnly ? (
+                    <button
+                        type="button"
+                        onClick={onAddItem}
+                        className="flex items-center gap-2 px-6 py-2.5 bg-orange-500 text-white rounded-xl text-sm font-bold hover:bg-black transition-all shadow-sm"
+                    >
+                        <TbPlus size={18} /> เพิ่มรายการสินค้า
+                    </button>
+                ) : undefined
             }
             footer={
                 items.length > 0 ? (

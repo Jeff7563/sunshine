@@ -17,7 +17,7 @@
 import React from 'react';
 import { IconType } from 'react-icons';
 
-type CardVariant = 'accent' | 'default' | 'premium';
+type CardVariant = 'accent' | 'default' | 'premium' | 'cta';
 
 const variantMap: Record<CardVariant, {
   card: string;
@@ -54,6 +54,15 @@ const variantMap: Record<CardVariant, {
     titleText: 'text-white text-sm md:text-[15px]',
     descText: 'text-gray-400 text-xs md:text-[13px] group-hover:text-gray-300',
   },
+    // Orange CTA button — ใช้กับ Primary Action Button (บันทึกจ่ายค้างของแถม)
+    cta: {
+      card: 'bg-orange-600 border-orange-600',
+      cardHover: 'hover:bg-orange-700 hover:border-orange-700 hover:shadow-lg shadow-orange-100 group',
+      iconBg: 'bg-orange-500/30',
+      iconText: 'text-white',
+      titleText: 'text-white text-sm md:text-[15px]',
+      descText: 'text-orange-100 text-xs md:text-[13px] group-hover:text-orange-50',
+    },
 };
 
 interface FeatureCardProps {
@@ -90,6 +99,7 @@ const FeatureCard: React.FC<FeatureCardProps> = ({
         px-5 py-5 flex items-start gap-4
         transition-all duration-300
         ${!disabled && onClick ? `cursor-pointer ${v.cardHover} active:scale-[0.99]` : 'cursor-default'}
+          ${variant === 'cta' && !disabled ? 'active:scale-95' : ''}
         ${disabled ? 'opacity-50' : ''}
         ${className}
       `}

@@ -3,36 +3,36 @@
  * ประกอบด้วย Header, ข้อมูลสถิติ และ ตารางประวัติการจ่ายค้าง
  */
 import React from 'react';
-import { TbPlus, TbTruckDelivery, TbHistory, TbClipboardCheck, TbUser, TbFileText, TbCalendar } from 'react-icons/tb';
+import { TbTruckDelivery, TbHistory, TbClipboardCheck, TbUser, TbFileText, TbCalendar } from 'react-icons/tb';
 import {
     PageHeader,
     DashboardMainTable,
     ScrollToTop,
-    SearchBar,
     SummaryCard
 } from '@/features/premiums/components';
 
 interface BacklogSummaryProps {
-    onNew: () => void;           // ฟังก์ชันเมื่อกดสร้างรายการจ่ายค้างใหม่
     onEdit: (record: any) => void; // ฟังก์ชันเมื่อกดเลือกรายการมาแก้ไข
     records: any[];              // ข้อมูลรายการทั้งหมด
     search: string;               // ข้อความที่ค้นหา
     setSearch: (val: string) => void; // ฟังก์ชันอัปเดตการค้นหา
+    onCreate?: () => void;        // (optional) เปิดฟอร์มบันทึกใหม่ / บันทึกจ่ายค้าง
+    onNew?: () => void;           // legacy prop name used by parent page
 }
 
 export const BacklogSummary: React.FC<BacklogSummaryProps> = ({
-    onNew,
     onEdit,
     records,
     search,
     setSearch
+    , onCreate, onNew
 }) => {
     return (
-        <div className="p-8 bg-[#f8fafc] min-h-screen font-sans">
-            <div className="max-w-[1600px] mx-auto space-y-8 animate-in fade-in duration-700">
+        <div className="p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
+            <div className="max-w-[1600px] mx-auto space-y-8">
 
                 {/* ส่วนหัวหน้าจอ (Header) พร้อมปุ่มสร้างใหม่ */}
-                <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col md:flex-row justify-between items-center gap-6">
+                <div className="px-8">
                     <PageHeader
                         icon={TbTruckDelivery}
                         title="บันทึกจ่ายค้างของแถม"
@@ -41,12 +41,40 @@ export const BacklogSummary: React.FC<BacklogSummaryProps> = ({
                             { label: 'จ่ายค้างของแถม', active: true }
                         ]}
                     />
-                    <button
-                        onClick={onNew}
-                        className="flex items-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95"
-                    >
-                        <TbPlus size={22} /> บันทึกจ่ายค้างใหม่
-                    </button>
+                    <div className="mt-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
+                        {/* Left: Orange Action Card (like screenshot) */}
+                        <div
+                            role="button"
+                            onClick={() => {
+                                if (onCreate) return onCreate();
+                                if (onNew) return onNew();
+                                return window.alert('บันทึกจ่ายค้างของแถม');
+                            }}
+                            className="flex items-center gap-4 px-6 py-4 bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-2xl text-sm font-semibold hover:scale-[1.02] transition-transform shadow-xl cursor-pointer"
+                        >
+                            <div className="p-3 bg-white/20 rounded-lg flex items-center justify-center">
+                                <TbTruckDelivery size={20} className="text-white" />
+                            </div>
+                            <div className="flex flex-col text-left">
+                                <span className="text-sm font-semibold">บันทึกจ่ายค้างของแถม</span>
+                                <span className="text-xs text-orange-100/90">บันทึกรายการจ่ายค้างจากผู้จำหน่าย</span>
+                            </div>
+                        </div>
+
+                        {/* Right: existing simple action button kept for compatibility */}
+                        <div className="ml-auto">
+                            <button
+                                onClick={() => {
+                                    if (onCreate) return onCreate();
+                                    if (onNew) return onNew();
+                                    return window.alert('บันทึกจ่ายค้างของแถม');
+                                }}
+                                className="inline-flex items-center gap-2 px-4 py-2 bg-white text-orange-600 rounded-lg text-sm font-semibold hover:shadow-md transition-shadow"
+                            >
+                                <TbTruckDelivery size={16} /> บันทึก
+                            </button>
+                        </div>
+                    </div>
                 </div>
 
                 {/* ส่วนสรุปสถิติ (Summary Cards) */}
@@ -77,9 +105,38 @@ export const BacklogSummary: React.FC<BacklogSummaryProps> = ({
                 {/* ตารางแสดงรายการประวัติ (History Table) */}
                 <DashboardMainTable
                     title="รายการใบจ่ายค้างล่าสุด"
-                    subtitle="Recent Backlog Distribution History"
+                    subtitle="RECENT BACKLOG DISTRIBUTION HISTORY"
                     icon={TbFileText}
                     data={records.filter(r => r.docNo.toLowerCase().includes(search.toLowerCase()) || r.customer.toLowerCase().includes(search.toLowerCase()))}
+                    searchConfig={{
+                        value: search,
+                        onChange: (val: string) => setSearch(val),
+                        placeholder: 'ค้นหาเลขที่เอกสาร, ชื่อลูกค้า...'
+                    }}
+                    headerActions={
+                        <div className="flex items-center gap-3">
+                            <button
+                                onClick={() => {
+                                    if (onCreate) return onCreate();
+                                    if (onNew) return onNew();
+                                    return window.alert('บันทึกจ่ายค้างของแถม');
+                                }}
+                                className="inline-flex items-center gap-2 px-3 py-2 bg-white text-orange-600 rounded-full text-sm font-semibold shadow-sm hover:shadow-md transition-shadow"
+                            >
+                                <span className="p-2 rounded-full bg-orange-50 flex items-center justify-center">
+                                    <TbTruckDelivery size={14} className="text-orange-600" />
+                                </span>
+                                บันทึก
+                            </button>
+
+                            <button
+                                onClick={() => window.alert('Export backlog')}
+                                className="flex items-center justify-center gap-2 px-4 py-2 bg-white border border-gray-200 text-gray-600 rounded-lg text-sm font-semibold hover:bg-gray-50 transition-all shadow-sm"
+                            >
+                                Export
+                            </button>
+                        </div>
+                    }
                     columns={[
                         {
                             header: 'เลขที่เอกสาร',
@@ -119,15 +176,6 @@ export const BacklogSummary: React.FC<BacklogSummaryProps> = ({
                             align: 'center'
                         }
                     ]}
-                    headerActions={
-                        <div className="relative w-full md:w-96">
-                            <SearchBar
-                                value={search}
-                                onChange={(val: string) => setSearch(val)}
-                                placeholder="ค้นหาเลขที่เอกสาร, ชื่อลูกค้า..."
-                            />
-                        </div>
-                    }
                     onRowClick={(r: any) => onEdit(r)}
                 />
             </div>

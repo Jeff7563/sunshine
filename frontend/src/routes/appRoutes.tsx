@@ -154,6 +154,7 @@ import PremiumsReceivePage from '@/features/premiums/product/receive/pages/Premi
 import WarehouseTransferPage from '@/features/premiums/transfer/warehouse/WarehouseTransferPage';
 import InTransitItemsPage from '@/features/premiums/transfer/in-transit/InTransitItemsPage';
 import PremiumsReturnPage from '@/features/premiums/product/return/PremiumsReturnPage';
+import PremiumsReturnApprovePage from '@/features/premiums/product/return/pages/PremiumsReturnApprovePage';
 import PremiumsWithdrawalPage from '@/features/premiums/gift-spare/withdrawal/PremiumsWithdrawalPage';
 import PremiumsPriceUpdatePage from '@/features/premiums/product/price-update/PremiumsPriceUpdatePage';
 import InventoryDepreciationPage from '@/features/premiums/product/depreciation/pages/InventoryDepreciationPage';
@@ -468,7 +469,6 @@ const AppRoutes = () => {
           <Route path="tools/efrate" element={<EfratePage />} />
           <Route path="all-history" element={<AllHistoryPage />} />
 
-
         </Route>
 
         {/* Finance Management */}
@@ -525,6 +525,7 @@ const AppRoutes = () => {
           <Route path="transfer" element={<WarehouseTransferPage />} />
           <Route path="in-transit" element={<InTransitItemsPage />} />
           <Route path="return-exchange" element={<PremiumsReturnPage />} />
+          <Route path="return-approve" element={<PremiumsReturnApprovePage />} />
           <Route path="return-vendor" element={<PremiumsReturnVendorPage />} />
           <Route path="adjustment" element={<PremiumsAdjustmentPage />} />
           <Route path="withdrawal" element={<PremiumsWithdrawalPage />} />

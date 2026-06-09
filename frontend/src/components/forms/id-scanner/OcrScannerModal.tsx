@@ -9,7 +9,7 @@ import { OcrSidebar } from './OcrSidebar';
 // Dynamic import for Tesseract to avoid Vite bundling issues
 const getTesseract = async () => {
     const moduleName = 'tesseract.js';
-    const Tesseract = await import(moduleName);
+    const Tesseract = await import(/* @vite-ignore */ moduleName);
     return Tesseract.default;
 };
 
