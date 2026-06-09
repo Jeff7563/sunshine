@@ -27,10 +27,19 @@ http.interceptors.request.use(
   (error) => Promise.reject(error)
 );
 
+const isAuthEndpoint = (url?: string): boolean => {
+  if (!url) return false;
+  return url.startsWith('/api/auth') || url.includes('/api/auth/');
+};
+
+// Interceptor ของ Axios: ล้าง session เฉพาะเมื่อ 401 เกิดจาก auth endpoint
+// ป้องกันไม่ให้ API อื่น ๆ ที่ไม่เกี่ยวข้องทำให้ผู้ใช้ถูก logout และไปหน้า login
 http.interceptors.response.use(
   (response) => response,
   (error) => {
-    if (error.response?.status === 401) {
+    // ล้าง state เฉพาะเมื่อ 401 มาจาก auth endpoint
+    // 401 ที่ไม่ใช่ auth ให้ component เรียกใช้งานจัดการเอง โดยไม่ต้องบังคับ logout
+    if (error.response?.status === 401 && isAuthEndpoint(error.config?.url)) {
       clearAuthSession();
     }
 

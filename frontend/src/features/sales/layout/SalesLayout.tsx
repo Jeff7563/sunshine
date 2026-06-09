@@ -32,7 +32,13 @@ interface NavMenuItem {
 }
 
 const salesMenuItems: NavMenuItem[] = [
-{
+  {
+    id: 'sales-dashboard',
+    label: 'Dashboard',
+    icon: TbFileReport,
+    path: '/sales/dashboard',
+  },
+  {
   id: 'booking',
   label: 'บันทึกการขาย',
   icon: TbReceipt,
@@ -149,8 +155,6 @@ const SalesLayout = () => {
   const [modalState, setModalState] = useState<'prefixes' | 'new_customer' | 'edit_customer' | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
-  const nestedLeaveTimeoutsRef = useRef<Record<string, ReturnType<typeof setTimeout>>>({});
-  const submenuRefs = useRef<Record<string, HTMLDivElement | null>>({});
 
   const isSubMenuActive = (menu: SubMenuItem): boolean => {
     if (menu.path && menu.path !== '#') return location.pathname === menu.path;
@@ -162,51 +166,19 @@ const SalesLayout = () => {
     return item.children?.some(isSubMenuActive) ?? false;
   };
 
-  const [openNestedDropdown, setOpenNestedDropdown] = useState<string | null>(null);
-
   const renderDropdownItems = (items: SubMenuItem[], level = 0): ReactNode => {
     return items.map((child, index) => {
       const hasNestedChildren = !!child.children?.length;
       const isActive = isSubMenuActive(child);
-      const key = child.path
-        ? `${child.path}-${level}-${index}`
-        : `${child.label}-${level}-${index}`;
+      const key = child.path ? `${child.path}-${level}-${index}` : `${child.label}-${level}-${index}`;
 
       if (hasNestedChildren) {
-        const isOpen = openNestedDropdown === key;
-
         return (
-          <div
-            key={key}
-            className="relative group/nested"
-            onMouseEnter={(e: any) => {
-              Object.values(nestedLeaveTimeoutsRef.current).forEach(timeout => clearTimeout(timeout));
-              nestedLeaveTimeoutsRef.current = {};
-              setOpenNestedDropdown(key);
-            }}
-            onMouseLeave={(e: any) => {
-              // Only close if completely leaving this container AND its submenu
-              const submenuEl = submenuRefs.current[key];
-              const parentEl = e.currentTarget as HTMLElement;
-              const related = e.relatedTarget as HTMLElement | null;
-              
-              // If moving to submenu or staying in parent, don't close
-              if (related && (parentEl.contains(related) || (submenuEl && submenuEl.contains(related)))) return;
-              
-              if (nestedLeaveTimeoutsRef.current[key]) clearTimeout(nestedLeaveTimeoutsRef.current[key]);
-              nestedLeaveTimeoutsRef.current[key] = setTimeout(() => {
-                setOpenNestedDropdown((current) => (current === key ? null : current));
-              }, 100);
-            }}
-          >
+          <div key={key} className="relative group">
             <div
-              className={`flex items-center justify-between gap-3 py-2.5 text-sm transition-all duration-150 cursor-pointer ${
+              className={`flex items-center justify-between gap-3 py-2.5 text-sm transition-all duration-150 cursor-default ${
                 level > 0 ? 'px-7' : 'px-4'
-              } ${
-                isActive
-                  ? 'bg-accent-50 text-accent-700 font-semibold'
-                  : 'text-gray-700 hover:bg-gray-50'
-              }`}
+              } ${isActive ? 'bg-accent-50 text-accent-700 font-semibold' : 'text-gray-700 hover:bg-gray-50'}`}
             >
               <span className="flex items-center gap-2">
                 <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-accent-400' : 'bg-gray-300'}`} />
@@ -215,29 +187,7 @@ const SalesLayout = () => {
               <TbChevronRight className="w-3.5 h-3.5 text-gray-400" />
             </div>
 
-            <div
-              ref={(el) => {
-                if (el) submenuRefs.current[key] = el;
-              }}
-              className={`absolute left-full top-0 z-[200] ${isOpen ? 'block' : 'hidden'} pl-1 pointer-events-none ${!isOpen ? '' : 'pointer-events-auto'}`}
-              onMouseEnter={(e: any) => {
-                Object.values(nestedLeaveTimeoutsRef.current).forEach(timeout => clearTimeout(timeout));
-                nestedLeaveTimeoutsRef.current = {};
-                setOpenNestedDropdown(key);
-              }}
-              onMouseLeave={(e: any) => {
-                const related = e.relatedTarget as HTMLElement | null;
-                const parentEl = (e.currentTarget as HTMLElement).parentElement;
-                
-                if (!related) return; // If no related target, don't close
-                if (parentEl && parentEl.contains(related)) return; // If moving back to parent, don't close
-                
-                if (nestedLeaveTimeoutsRef.current[key]) clearTimeout(nestedLeaveTimeoutsRef.current[key]);
-                nestedLeaveTimeoutsRef.current[key] = setTimeout(() => {
-                  setOpenNestedDropdown((current) => (current === key ? null : current));
-                }, 100);
-              }}
-            >
+            <div className="absolute left-full top-0 z-[60] hidden group-hover:block pl-1">
               <div className="bg-white rounded-xl shadow-xl border border-gray-100 py-1 w-max">
                 {renderDropdownItems(child.children!, level + 1)}
               </div>
@@ -271,7 +221,7 @@ const SalesLayout = () => {
           <span
             key={key}
             className={`flex items-center gap-2 py-2.5 text-sm transition-all duration-150 whitespace-nowrap pr-8 ${
-      level > 0 ? 'px-7' : 'px-4'
+              level > 0 ? 'px-7' : 'px-4'
             } text-gray-600 hover:bg-gray-50 hover:text-gray-900`}
           >
             <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-accent-400' : 'bg-gray-300'}`} />
@@ -288,9 +238,7 @@ const SalesLayout = () => {
           className={`flex items-center gap-2 py-2.5 text-sm transition-all duration-150 ${
             level > 0 ? 'px-7' : 'px-4'
           } ${
-            isActive
-              ? 'bg-accent-50 text-accent-700 font-semibold'
-              : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
+            isActive ? 'bg-accent-50 text-accent-700 font-semibold' : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
           }`}
         >
           <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-accent-400' : 'bg-gray-300'}`} />

@@ -11,6 +11,9 @@ const MotorcycleList = () => {
 
   const [showAddModal, setShowAddModal] = useState(false);
   const [formData, setFormData] = useState<Partial<MotorcycleFormData>>({});
+  const [searchTerm, setSearchTerm] = useState('');
+  const [typeFilter, setTypeFilter] = useState<string>('all');
+  const [colorFilter, setColorFilter] = useState<string>('all');
 
   const handleAdd = async (e: React.FormEvent) => {
     e.preventDefault();
@@ -63,6 +66,29 @@ const MotorcycleList = () => {
         </button>
       </div>
 
+      {/* Filters */}
+      <div className="flex items-center gap-3 mb-4">
+        <input
+          value={searchTerm}
+          onChange={(e) => setSearchTerm(e.target.value)}
+          placeholder="ค้นหา (Model / Type / Color)"
+          className="px-3 py-2 border rounded-md w-64"
+        />
+        <select value={typeFilter} onChange={(e) => setTypeFilter(e.target.value)} className="px-3 py-2 border rounded-md">
+          <option value="all">ทุกประเภท</option>
+          {types.map((t: any) => (
+            <option key={t.type_id} value={String(t.type_name)}>{t.type_name}</option>
+          ))}
+        </select>
+        <select value={colorFilter} onChange={(e) => setColorFilter(e.target.value)} className="px-3 py-2 border rounded-md">
+          <option value="all">ทุกสี</option>
+          {colors.map((c: any) => (
+            <option key={c.coler_id} value={String(c.coler_name)}>{c.coler_name}</option>
+          ))}
+        </select>
+        <button onClick={() => { setSearchTerm(''); setTypeFilter('all'); setColorFilter('all'); }} className="ml-auto text-sm text-gray-600">ล้าง</button>
+      </div>
+
       {/* Table */}
       <div className="bg-white rounded-lg shadow overflow-hidden">
         <table className="min-w-full divide-y divide-gray-200">
@@ -89,7 +115,19 @@ const MotorcycleList = () => {
             </tr>
           </thead>
           <tbody className="bg-white divide-y divide-gray-200">
-            {motorcycles.map((motorcycle) => (
+            {motorcycles
+              .filter((motorcycle) => {
+                const modelName = (motorcycle.Model?.model_name || '').toString().toLowerCase();
+                const typeName = (motorcycle.Type?.type_name || '').toString().toLowerCase();
+                const colorName = (motorcycle.Coler?.coler_name || '').toString().toLowerCase();
+
+                const matchesSearch = searchTerm.trim() === '' || [modelName, typeName, colorName].some(v => v.includes(searchTerm.toLowerCase()));
+                const matchesType = typeFilter === 'all' || typeName === typeFilter.toLowerCase();
+                const matchesColor = colorFilter === 'all' || colorName === colorFilter.toLowerCase();
+
+                return matchesSearch && matchesType && matchesColor;
+              })
+              .map((motorcycle) => (
               <tr key={motorcycle.motorcycle_id} className="hover:bg-gray-50">
                 <td className="px-6 py-4 whitespace-nowrap text-sm font-medium text-gray-900">
                   {motorcycle.Model?.model_name || '-'}

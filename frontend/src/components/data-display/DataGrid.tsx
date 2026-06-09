@@ -16,6 +16,8 @@ export interface DataGridProps<T> {
   columns: DataGridColumn<T>[];
   data: T[];
   emptyMessage?: React.ReactNode;
+  /** Optional filter function applied before sorting/pagination */
+  filterFn?: (item: T) => boolean;
   onRowClick?: (item: T) => void;
   rowClassName?: (item: T) => string;
   containerClassName?: string;
@@ -27,6 +29,7 @@ export default function DataGrid<T extends { id?: number | string }>({
   columns,
   data,
   emptyMessage = 'ไม่พบข้อมูล',
+  filterFn,
   onRowClick,
   rowClassName,
   containerClassName = 'w-full',
@@ -51,8 +54,10 @@ export default function DataGrid<T extends { id?: number | string }>({
   };
 
   const sortedData = React.useMemo(() => {
-    if (!sortKey || !sortDirection) return data;
-    return [...data].sort((a: any, b: any) => {
+    const filtered = filterFn ? data.filter(filterFn) : data;
+
+    if (!sortKey || !sortDirection) return filtered;
+    return [...filtered].sort((a: any, b: any) => {
       const aVal = a[sortKey];
       const bVal = b[sortKey];
       if (aVal === bVal) return 0;
@@ -67,7 +72,7 @@ export default function DataGrid<T extends { id?: number | string }>({
         ? String(aVal).localeCompare(String(bVal), 'th')
         : String(bVal).localeCompare(String(aVal), 'th');
     });
-  }, [data, sortKey, sortDirection]);
+  }, [data, sortKey, sortDirection, filterFn]);
 
   return (
     <div className={`overflow-x-auto ${containerClassName}`}>
@@ -142,6 +147,7 @@ export default function DataGrid<T extends { id?: number | string }>({
                       key={col.key ? String(col.key) : 'col-data-' + cIndex}
                       className={`
                         px-4 py-2 text-[13px] text-gray-700
+                        border-r border-gray-100 last:border-r-0
                         ${col.align === 'center' ? 'text-center' : ''}
                         ${col.align === 'right' ? 'text-right' : ''}
                         ${cellCustomClass}

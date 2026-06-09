@@ -5,6 +5,12 @@
 import { API_URL, getHeaders, parseError } from './config';
 import { clearAuthSession } from './authSession';
 
+// ล้าง session เฉพาะเมื่อคำขอที่ล้มเหลวเป็น auth endpoint เท่านั้น
+// เพื่อไม่ให้ระบบ logout ผู้ใช้เมื่อ API อื่น ๆ ส่ง 401 กลับมาในขณะที่ modal
+// หรือ popup ยังเปิดอยู่
+const isAuthEndpoint = (endpoint: string): boolean =>
+  endpoint.startsWith('/api/auth');
+
 export const requestJson = async <T>(
   endpoint: string,
   options: RequestInit,
@@ -20,7 +26,9 @@ export const requestJson = async <T>(
   });
 
   if (!res.ok) {
-    if (res.status === 401) {
+    // 401 จาก auth endpoint เท่านั้นที่จะถือเป็น session failure
+    // 401 จาก API อื่น ๆ อาจเป็น error เฉพาะหน้า ไม่ควรบังคับ logout
+    if (res.status === 401 && isAuthEndpoint(endpoint)) {
       clearAuthSession();
     }
     throw new Error(await parseError(res, fallbackMessage));

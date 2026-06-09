@@ -107,6 +107,7 @@ import SalesBookingRefundPage from '@/features/sales/sales-booking-refund/pages/
 import BookingRefundApprovalPage from '@/features/sales/sales-booking-refund-approval/pages/BookingRefundApprovalPage';
 import { DepositReceiptPage } from '@/features/sales/sales-deposit-receipt/pages/DepositReceiptPage';
 import { SalesFinancePage } from '@/features/sales/sales-finance';
+import SalesDashboardPage from '@/features/sales/sales-dashboard/pages/SalesDashboardPage';
 import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage, SalesInstallmentCreditInquiryPage } from '@/features/sales/sales-installment';
 import CashSalesForm from '@/features/sales/cash-sales/pages/CashSalesForm';
 import FinanceSalesForm from '@/features/sales/finance-sales/pages/FinanceSalesForm';
@@ -215,6 +216,11 @@ const AppRoutes = () => {
       <Route
         path="/design-standard-v4"
         element={<StockDesignStandardV4 />}
+      />
+
+      <Route
+        path="/system-monitor"
+        element={<SystemStatusPage />}
       />
 
       {/* Protected Routes - require login */}
@@ -403,6 +409,7 @@ const AppRoutes = () => {
         >
           <Route index element={<Navigate to="/sales/booking" replace />} />
           <Route path="quotation" element={<QuotationPage />} />
+          <Route path="dashboard" element={<SalesDashboardPage />} />
           <Route path="valuation-request" element={<PriceEvaluationRequestPage />} />
           <Route path="valuation-record" element={<PriceEvaluationRecordPage />} />
           <Route path="booking" element={<SalesBookingPage />} />
