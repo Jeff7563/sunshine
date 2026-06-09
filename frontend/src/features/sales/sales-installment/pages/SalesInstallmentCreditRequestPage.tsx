@@ -75,7 +75,7 @@ const TableRow = ({ row, idx, selected, onSelect, columns, onChange }: any) => {
 };
 
 export default function SalesInstallmentCreditRequestPage() {
-  const [viewMode, setViewMode] = useState<'dashboard' | 'form'>('dashboard');
+  const [viewMode, setViewMode] = useState<'dashboard' | 'form'>('form');
   const formState = useCreditRequestForm();
 
   const roundOptions = [

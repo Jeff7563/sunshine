@@ -8,6 +8,8 @@ import { MdOutlinePostAdd } from 'react-icons/md';
 
 export const CreditRequestDashboard = ({
   setViewMode,
+  title = "บันทึกใบคำขอสินเชื่อ",
+  isHirePurchase = false,
 }: any) => {
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
@@ -30,14 +32,14 @@ export const CreditRequestDashboard = ({
               <TbReceipt2 size={22} />
             </div>
             <div>
-              <PageTitle>บันทึกใบคำขอสินเชื่อ</PageTitle>
+              <PageTitle>{title}</PageTitle>
             </div>
           </div>
           <SectionTitle className="pt-2 px-1">รายการบันทึกด่วน</SectionTitle>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
             <FeatureCard
               icon={MdOutlinePostAdd}
-              title="สร้างใบคำขอสินเชื่อใหม่"
+              title={`สร้าง${title.replace('บันทึก', '')}ใหม่`}
               description="บันทึกข้อมูลลูกค้า รถที่ต้องการ และหลักประกันเพื่อขอสินเชื่อ"
               onClick={() => setViewMode('form')}
               variant="accent"
@@ -54,7 +56,7 @@ export const CreditRequestDashboard = ({
         </section>
 
       <DashboardMainTable
-        title="รายการใบคำขอสินเชื่อ"
+        title={`รายการ${title.replace('บันทึก', '')}`}
         subtitle="ค้นหาและตรวจสอบสถานะ"
         icon={TbReceipt2}
         onAsk={() => console.log('สอบถาม')}

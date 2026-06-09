@@ -6,14 +6,23 @@ interface FilterPanelProps {
   onChange: (changes: Partial<SalesDashboardFilters>) => void;
   onReset: () => void;
   isOpen: boolean;
+  hideSource?: boolean;
+  hideOpenForSale?: boolean;
+  customDocumentOptions?: string[];
+  customStatusOptions?: { value: string; label: string }[];
 }
 
 const branchOptions = ['all', 'สาขากรุงเทพ', 'สาขาราชบุรี', 'สาขาชลบุรี', 'สาขานครปฐม', 'สาขาสุราษฎร์ธานี'];
-const documentOptions = ['all', 'ขายสด', 'จอง', 'ขายไฟแนนซ์'];
+const defaultDocumentOptions = ['all', 'ขายสด', 'จอง', 'ขายไฟแนนซ์'];
 const vehicleTypeOptions: (VehicleType | 'all')[] = ['all', 'new', 'used'];
 const vehicleConditionOptions: (VehicleCondition | 'all')[] = ['all', 'new', 'old'];
 const sourceOptions: (SalesSource | 'all')[] = ['all', 'direct-sale', 'booking', 'reservation', 'loan-application', 'other'];
-const statusOptions: (SalesStatus | 'all')[] = ['all', 'active', 'cancelled', 'pending'];
+const defaultStatusOptions = [
+  { value: 'all', label: 'ทั้งหมด' },
+  { value: 'active', label: 'ใช้งาน' },
+  { value: 'cancelled', label: 'ยกเลิก' },
+  { value: 'pending', label: 'รอดำเนินการ' },
+];
 const openForSaleOptions: SalesDashboardFilters['openForSale'][] = ['all', 'opened', 'not-opened'];
 
 const labelForType: Record<VehicleType | 'all', string> = {
@@ -37,20 +46,25 @@ const labelForSource: Record<SalesSource | 'all', string> = {
   other: 'อื่น ๆ',
 };
 
-const labelForStatus: Record<SalesStatus | 'all', string> = {
-  all: 'ทั้งหมด',
-  active: 'ใช้งาน',
-  cancelled: 'ยกเลิก',
-  pending: 'รอดำเนินการ',
-};
-
 const labelForOpenSale: Record<SalesDashboardFilters['openForSale'], string> = {
   all: 'ทั้งหมด',
   opened: 'เปิดขายแล้ว',
   'not-opened': 'ยังไม่เปิดขาย',
 };
 
-export const FilterPanel = ({ filters, onChange, onReset, isOpen }: FilterPanelProps) => {
+export const FilterPanel = ({ 
+  filters, 
+  onChange, 
+  onReset, 
+  isOpen,
+  hideSource = false,
+  hideOpenForSale = false,
+  customDocumentOptions,
+  customStatusOptions
+}: FilterPanelProps) => {
+
+  const documentOptions = customDocumentOptions || defaultDocumentOptions;
+  const statusOptions = customStatusOptions || defaultStatusOptions;
 
   return (
     <div className={`relative self-start overflow-visible rounded-2xl border border-gray-200 bg-white shadow-sm transition-all duration-300 ${isOpen ? 'flex flex-col xl:w-[320px] w-full' : 'w-0'}`}>
@@ -152,19 +166,23 @@ export const FilterPanel = ({ filters, onChange, onReset, isOpen }: FilterPanelP
           ))}
         </select>
       </div>
-      <div>
-        <label htmlFor="sales-dashboard-source" className="text-xs font-semibold uppercase tracking-wide text-gray-500">แหล่งที่มา</label>
-        <select
-          id="sales-dashboard-source"
-          value={filters.source}
-          onChange={(event) => onChange({ source: event.target.value as SalesSource | 'all' })}
-          className="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10"
-        >
-          {sourceOptions.map((option) => (
-            <option key={option} value={option}>{labelForSource[option]}</option>
-          ))}
-        </select>
-      </div>
+      
+      {!hideSource && (
+        <div>
+          <label htmlFor="sales-dashboard-source" className="text-xs font-semibold uppercase tracking-wide text-gray-500">แหล่งที่มา</label>
+          <select
+            id="sales-dashboard-source"
+            value={filters.source}
+            onChange={(event) => onChange({ source: event.target.value as SalesSource | 'all' })}
+            className="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10"
+          >
+            {sourceOptions.map((option) => (
+              <option key={option} value={option}>{labelForSource[option]}</option>
+            ))}
+          </select>
+        </div>
+      )}
+
       <div>
         <label htmlFor="sales-dashboard-status" className="text-xs font-semibold uppercase tracking-wide text-gray-500">สถานะ</label>
         <select
@@ -174,23 +192,27 @@ export const FilterPanel = ({ filters, onChange, onReset, isOpen }: FilterPanelP
           className="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10"
         >
           {statusOptions.map((option) => (
-            <option key={option} value={option}>{labelForStatus[option]}</option>
+            <option key={option.value} value={option.value}>{option.label}</option>
           ))}
         </select>
       </div>
-      <div>
-        <label htmlFor="sales-dashboard-open-for-sale" className="text-xs font-semibold uppercase tracking-wide text-gray-500">เปิดขาย</label>
-        <select
-          id="sales-dashboard-open-for-sale"
-          value={filters.openForSale}
-          onChange={(event) => onChange({ openForSale: event.target.value as SalesDashboardFilters['openForSale'] })}
-          className="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10"
-        >
-          {openForSaleOptions.map((option) => (
-            <option key={option} value={option}>{labelForOpenSale[option]}</option>
-          ))}
-        </select>
-      </div>
+      
+      {!hideOpenForSale && (
+        <div>
+          <label htmlFor="sales-dashboard-open-for-sale" className="text-xs font-semibold uppercase tracking-wide text-gray-500">เปิดขาย</label>
+          <select
+            id="sales-dashboard-open-for-sale"
+            value={filters.openForSale}
+            onChange={(event) => onChange({ openForSale: event.target.value as SalesDashboardFilters['openForSale'] })}
+            className="mt-2 w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-900 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10"
+          >
+            {openForSaleOptions.map((option) => (
+              <option key={option} value={option}>{labelForOpenSale[option]}</option>
+            ))}
+          </select>
+        </div>
+      )}
+
     </div>
   </div>
 </div>

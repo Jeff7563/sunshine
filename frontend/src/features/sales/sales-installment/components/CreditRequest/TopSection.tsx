@@ -7,7 +7,7 @@ import DatePicker from "@/components/forms/DatePicker";
 import { Button } from "@/components";
 import { TbIdBadge } from "react-icons/tb";
 
-export const TopSection = ({ formState, setModalOpen, readOnly }: any) => {
+export const TopSection = ({ formState, setModalOpen, readOnly, isHirePurchase, isFinance }: any) => {
   const { formData, setField } = formState;
 
   const statusOptions = [
@@ -68,6 +68,23 @@ export const TopSection = ({ formState, setModalOpen, readOnly }: any) => {
               อ่านบัตรประชาชน
             </Button>
           </div>
+
+          {(isHirePurchase || isFinance) && (
+            <div className="grid grid-cols-12 gap-4">
+              <Field
+                label="บริษัท"
+                className="col-span-12 md:col-span-12"
+                required
+              >
+                <InputField
+                  hideLabel
+                  value={formData.company || ""}
+                  onChange={(e) => setField("company", e.target.value)}
+                  placeholder="ระบุบริษัท"
+                />
+              </Field>
+            </div>
+          )}
 
           <div className="grid grid-cols-12 gap-4">
             <Field
@@ -214,52 +231,48 @@ export const TopSection = ({ formState, setModalOpen, readOnly }: any) => {
 
         {/* Right Column: Request Info & Status */}
         <div className="lg:col-span-4 space-y-4 bg-gray-50/50 p-4 rounded-xl border border-gray-100">
-          <div className="grid grid-cols-2 gap-4">
-            <Field label="สาขา" required>
-              <LookupField
-                label=""
-                value={formData.branch}
-                placeholder="เลือกสาขา"
-                onClick={() => setModalOpen?.("branch", true)}
-              />
-            </Field>
-            <Field label="พนักงานขาย" required>
-              <LookupField
-                label=""
-                value={formData.salesperson}
-                placeholder="พนักงานขาย"
-                onClick={() => setModalOpen?.("salesperson", true)}
-              />
-            </Field>
-          </div>
-
-          <Field label="ประเภทใบคำขอ" required>
-            <select
-              className={inputCls}
-              value={formData.requestType || ""}
-              onChange={(e) => setField("requestType", e.target.value)}
-            >
-              <option value="">เลือก...</option>
-              {requestTypeOptions.map((opt) => (
-                <option key={opt.value} value={opt.value}>
-                  {opt.label}
-                </option>
-              ))}
-            </select>
+        <div className="grid grid-cols-2 gap-4">
+          <Field label="สาขา" required>
+            <LookupField
+              label=""
+              value={formData.branch}
+              placeholder="เลือกสาขา"
+              onClick={() => setModalOpen?.("branch", true)}
+            />
           </Field>
+          <Field label="พนักงานขาย" required>
+            <LookupField
+              label=""
+              value={formData.salesperson}
+              placeholder="พนักงานขาย"
+              onClick={() => setModalOpen?.("salesperson", true)}
+            />
+          </Field>
+        </div>
 
-          {formData.requestType === "finance" && (
-            <Field label="บริษัทไฟแนนซ์" required>
-              <LookupField
-                label=""
-                value={formData.financeCompany}
-                placeholder="เลือกไฟแนนซ์"
-                onClick={() => setModalOpen?.("financeCompany", true)}
-              />
-            </Field>
-          )}
+        {(isHirePurchase || isFinance) && (
+          <Field label="บริษัท" required>
+            <LookupField
+              label=""
+              value={formData.company}
+              placeholder="เลือกบริษัท"
+              onClick={() => setModalOpen?.("company", true)}
+            />
+          </Field>
+        )}
 
-          <div className="grid grid-cols-2 gap-4">
+        {isFinance && (
+          <Field label="บริษัทไฟแนนซ์" required>
+            <LookupField
+              label=""
+              value={formData.financeCompany}
+              placeholder="เลือกไฟแนนซ์"
+              onClick={() => setModalOpen?.("financeCompany", true)}
+            />
+          </Field>
+        )}
+
+        <div className="grid grid-cols-2 gap-4">
             <Field label="เลขที่ใบคำขอ">
               <InputField
                 hideLabel

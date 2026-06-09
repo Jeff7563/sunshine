@@ -21,7 +21,7 @@ import { ModalFrame } from '@/components/ui/Modal';
 import CustomerProfilePage from '@/features/parameters/setup-sell/customer-profile/pages/CustomerProfilePage';
 
 export const CreditRequestForm = ({
-  formState, mocks, setViewMode
+  formState, mocks, setViewMode, title = "บันทึกใบคำขอสินเชื่อ", isHirePurchase = false, isFinance = false
 }: any) => {
   const {
     activeTab, setActiveTab, formData
@@ -35,7 +35,7 @@ export const CreditRequestForm = ({
     <div className="animate-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col h-full bg-white">
         <StickyFormHeader
-          title="บันทึกใบคำขอสินเชื่อ"
+          title={title}
           icon={MdCreditScore}
           onBack={() => setViewMode('dashboard')}
           docNo={formData.creditRequestNo}
@@ -54,7 +54,7 @@ export const CreditRequestForm = ({
           }
         />
 
-        <TopSection formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />
+        <TopSection formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} isHirePurchase={isHirePurchase} isFinance={isFinance} />
 
         <LineTabs
           tabs={[
