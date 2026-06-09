@@ -10,10 +10,10 @@ import { usePremiumsBacklog } from '../hooks/usePremiumsBacklog';
 import type { BacklogFormData, BacklogRecord } from '../types';
 
 // นำเข้าคอมโพเนนต์ย่อย
-import { BacklogSummary  } from '@/components';
-import { BacklogEntry  } from '@/components';
-import { InquiryModal  } from '@/components';
-import { EmployeeSelectModal  } from '@/components';
+import { BacklogSummary  } from '../components/BacklogSummary';
+import { BacklogEntry  } from '../components/BacklogEntry';
+import { InquiryModal  } from '../components/InquiryModal';
+import { EmployeeSelectModal  } from '../components/EmployeeSelectModal';
 import { GenericLookupModal } from '../../../gift-spare/shared/components/GenericLookupModal';
 
 const PremiumsBacklogPage: React.FC = () => {

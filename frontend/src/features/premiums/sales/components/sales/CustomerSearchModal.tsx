@@ -5,8 +5,8 @@
 import React from 'react';
 import { TbX, TbSearch, TbUser } from 'react-icons/tb';
 import Swal from 'sweetalert2';
-import { Customer } from '../types';
-import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+import { Customer } from '../../types';
+import { BodyText } from '@/features/premiums/components';
 
 
 interface CustomerSearchModalProps {
@@ -50,7 +50,7 @@ const CustomerSearchModal: React.FC<CustomerSearchModalProps> = ({
                     </div>
                     <div className="pl-[52px]">
                         <BodyText className="text-[10px] font-black text-slate-300 uppercase tracking-widest">ของแถมที่เคยได้</BodyText>
-                        <BodyText className="text-xs font-bold text-slate-500">${customer.premiums.join(', ')}</BodyText>
+                        <BodyText className="text-xs font-bold text-slate-500">${customer.premiums?.join(', ') ?? '-'}</BodyText>
                     </div>
                 </div>
                 <BodyText className="mt-6 text-xs font-bold text-slate-400 text-center italic underline decoration-slate-200">ตรวจสอบข้อมูลและเลือกของแถมเพิ่มเติมได้ที่ช่อง "รหัสสินค้า"</BodyText>
@@ -118,7 +118,7 @@ const CustomerSearchModal: React.FC<CustomerSearchModalProps> = ({
                                             <div>
                                                 <BodyText className="text-[10px] font-black text-slate-300 uppercase tracking-tighter">ของแถมที่เคยได้รับ</BodyText>
                                                 <div className="flex flex-wrap gap-1.5 mt-1">
-                                                    {customer.premiums.map((p, i) => (
+                                                    {(customer.premiums ?? []).map((p, i) => (
                                                         <span key={i} className="px-2 py-0.5 bg-white border border-slate-200 rounded-md text-[9px] font-bold text-slate-500">{p}</span>
                                                     ))}
                                                 </div>

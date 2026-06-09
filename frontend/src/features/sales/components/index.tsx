@@ -30,6 +30,7 @@ export {
   tableActionBtn,
 } from './SalesUI';
 
+export { CheckboxOptionGroup } from './CheckboxOptionGroup';
 export { LookupInput, SidebarToggle } from './ReportUI';
 // ไฟล์: index.tsx (Sales components page)
 // คำอธิบาย: หน้าจอรวมสำหรับการจัดการสิทธิ์/ผู้ใช้/โมดูล (RBAC)

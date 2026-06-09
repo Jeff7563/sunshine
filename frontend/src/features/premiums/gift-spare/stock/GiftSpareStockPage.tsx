@@ -20,12 +20,10 @@ import ProductSalesPage from '../../sales/ProductSalesPage';
 import ProductManagementPage from '../../product-management/pages/ProductManagementPage';
 import OrderTrackingPage from '../pages/OrderTrackingPage';
 import WarehouseStatusPage from '../warehouse-status/WarehouseStatusPage';
-import PremiumsAdjustmentPage from '../../product/adjustment/pages/PremiumsAdjustmentPage';
 
 // Constants & Types
 import { INITIAL_ITEMS, GiftStockItem } from './constants';
 import { parseGiftSpareHubView, syncGiftSpareHubToUrl, type GiftSpareHubView } from '../giftSpareHubView';
-import { applyGiftSpareQuickAction, type GiftSpareDashboardAction } from '../depreciation/dashboard/quickActions';
 
 const GiftSpareStockPage = () => {
     const navigate = useNavigate();
@@ -53,13 +51,6 @@ const GiftSpareStockPage = () => {
     const goDashboard = useCallback(() => {
         setSearchParams({});
     }, [setSearchParams]);
-
-    const handleQuickAction = useCallback(
-        (action: GiftSpareDashboardAction) => {
-            applyGiftSpareQuickAction(action, { navigate, setHubView: setView, setSearchParams });
-        },
-        [navigate, setSearchParams]
-    );
 
     // --- Handlers ---
     const handleStatusChange = (id: number, newStatus: string) => {
@@ -133,7 +124,6 @@ const GiftSpareStockPage = () => {
                 onExport={handleExport}
                 onStatusChange={handleStatusChange}
                 getDaysSince={getDaysSince}
-                onQuickAction={handleQuickAction}
                 onOrderNow={(alert) =>
                     alert.stock === 0
                         ? syncGiftSpareHubToUrl(setView, setSearchParams, 'track-order')

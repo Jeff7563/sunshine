@@ -5,7 +5,7 @@
 // Updated imports for InquiryModal
 import React from 'react';
 import { TbX, TbSearch, TbFolder } from 'react-icons/tb';
-import { InquiryRecord } from '../types';
+import { InquiryRecord } from '../../types';
 import { BodyText } from '@/features/premiums/components';
 
 

@@ -20,6 +20,7 @@ export interface PromotionConfig {
   vehicleBrands?: string[];
   motorcycleTypes?: string[];
   paymentTypes?: string[];
+  salesCommissionPercent?: number;
 }
 
 export interface SaleRecord {
@@ -64,6 +65,10 @@ export interface Customer {
   name: string;
   phone?: string;
   address?: string;
+  bikeModel?: string;
+  premiums?: string[];
+  tel?: string;
+  lastPurchase?: string;
 }
 
 export interface InquiryRecord {

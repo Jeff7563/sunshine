@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbSearch, TbX } from 'react-icons/tb';
-import { PromotionConfig, InquiryProduct } from '../types';
+import { PromotionConfig, InquiryProduct } from '../../types';
 
 interface PromotionInquiryModalProps {
     show: boolean;
@@ -48,15 +48,15 @@ const PromotionInquiryModal: React.FC<PromotionInquiryModalProps> = ({
                             </div>
                             <h3 className="text-lg font-bold text-white tracking-tight">สอบถามข้อมูล</h3>
                         </div>
-                        
+
                         <div className="flex bg-[#2a2a2a] p-1 rounded-xl border border-white/5">
-                            <button 
+                            <button
                                 onClick={() => setInquiryType('promotion')}
                                 className={`px-6 py-2 rounded-lg text-xs font-bold uppercase transition-all tracking-widest ${inquiryType === 'promotion' ? 'bg-orange-600 text-white shadow-lg' : 'text-slate-400 hover:text-slate-200'}`}
                             >
                                 โปรโมชัน
                             </button>
-                            <button 
+                            <button
                                 onClick={() => setInquiryType('product')}
                                 className={`px-6 py-2 rounded-lg text-xs font-bold uppercase transition-all tracking-widest ${inquiryType === 'product' ? 'bg-orange-600 text-white shadow-lg' : 'text-slate-400 hover:text-slate-200'}`}
                             >
@@ -76,9 +76,9 @@ const PromotionInquiryModal: React.FC<PromotionInquiryModalProps> = ({
                     <div className="flex items-center gap-4 px-8 py-6 border-b border-slate-100">
                         <div className="flex-1 relative">
                             <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
-                            <input 
+                            <input
                                 autoFocus
-                                className="w-full h-11 pl-12 pr-4 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm transition-all" 
+                                className="w-full h-11 pl-12 pr-4 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm transition-all"
                                 placeholder={inquiryType === 'promotion' ? "ค้นหาชื่อแคมเปญ หรือ ประเภท..." : "ค้นหารหัส หรือ ชื่อสินค้า..."}
                                 value={inquirySearch}
                                 onChange={(e) => setInquirySearch(e.target.value)}
@@ -106,9 +106,9 @@ const PromotionInquiryModal: React.FC<PromotionInquiryModalProps> = ({
                                         {promotions.filter(p => p.name.toLowerCase().includes(inquirySearch.toLowerCase()) || p.type.toLowerCase().includes(inquirySearch.toLowerCase())).map((p, index) => {
                                             const status = getStatus(p.startDate, p.endDate);
                                             return (
-                                                <tr 
-                                                    key={index} 
-                                                    className="hover:bg-slate-50 transition-colors cursor-pointer group divide-x divide-slate-50" 
+                                                <tr
+                                                    key={index}
+                                                    className="hover:bg-slate-50 transition-colors cursor-pointer group divide-x divide-slate-50"
                                                     onDoubleClick={() => onSelectPromotion(p)}
                                                 >
                                                     <td className="px-6 py-5 text-center text-slate-400">{index + 1}</td>
@@ -145,9 +145,9 @@ const PromotionInquiryModal: React.FC<PromotionInquiryModalProps> = ({
                                     </thead>
                                     <tbody className="text-sm font-bold text-slate-700 divide-y divide-slate-50">
                                         {uiProducts.filter(p => p.code.toLowerCase().includes(inquirySearch.toLowerCase()) || p.name.toLowerCase().includes(inquirySearch.toLowerCase())).map((p, index) => (
-                                            <tr 
-                                                key={index} 
-                                                className="hover:bg-slate-50 transition-colors cursor-pointer group divide-x divide-slate-50" 
+                                            <tr
+                                                key={index}
+                                                className="hover:bg-slate-50 transition-colors cursor-pointer group divide-x divide-slate-50"
                                                 onDoubleClick={() => onSelectProduct(p)}
                                             >
                                                 <td className="px-6 py-5 text-center text-slate-400">{index + 1}</td>
@@ -178,7 +178,7 @@ const PromotionInquiryModal: React.FC<PromotionInquiryModalProps> = ({
                         </span>
                         <div className="flex gap-4">
                             <button onClick={onClose} className="px-8 py-3 text-xs font-bold text-slate-400 hover:text-slate-600 transition-all uppercase tracking-widest">ยกเลิก</button>
-                            <button 
+                            <button
                                 onClick={onClose}
                                 className="px-12 py-4 bg-orange-100 text-orange-600 rounded-[20px] text-xs font-bold uppercase tracking-[0.2em] hover:bg-orange-200 transition-all active:scale-95 shadow-sm"
                             >

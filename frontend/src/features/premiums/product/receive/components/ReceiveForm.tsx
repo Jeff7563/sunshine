@@ -7,7 +7,8 @@ import {
     TbTruckDelivery, TbFileText, TbFolder, TbDownload, TbPlus, TbX, TbEdit
 } from 'react-icons/tb';
 import { StickyFormHeader, SectionTitle, BodyText, DashboardMainTable } from '@/features/premiums/components';
-import { FormRow, InputNew } from '@/features/premiums/sales/components/SalesForm';
+import { FormRow } from '@/features/premiums/sales/components/sales/SalesForm';
+import InputField from '@/components/forms/InputField';
 
 interface ReceiveFormProps {
     form: any;
@@ -98,88 +99,98 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
 
                                 <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6 relative z-10">
                                     <FormRow label="สาขาที่รับสินค้า" btnIcon={TbFolder} onBtnClick={onLookupBranch} required>
-                                        <InputNew hasBtn readOnly value={form.branch} />
+                                        <InputField hideLabel readOnly value={form.branch} className="rounded-l-xl" />
                                     </FormRow>
                                     <FormRow label="เลขที่ P/O" btnIcon={TbFolder} onBtnClick={onLookupPO} required>
-                                        <InputNew hasBtn readOnly value={form.poNo} placeholder="ระบุเลขที่ P/O..." />
+                                        <InputField hideLabel readOnly value={form.poNo} placeholder="ระบุเลขที่ P/O..." className="rounded-l-xl" />
                                     </FormRow>
                                     <FormRow label="พนักงานรับ" btnIcon={TbFolder} onBtnClick={onLookupEmployee} required>
-                                        <InputNew hasBtn readOnly value={form.employee} />
+                                        <InputField hideLabel readOnly value={form.employee} className="rounded-l-xl" />
                                     </FormRow>
                                     <FormRow label="รหัสคลัง" btnIcon={TbFolder} onBtnClick={onLookupWarehouse} required>
-                                        <InputNew hasBtn readOnly value={form.warehouseCode} />
+                                        <InputField hideLabel readOnly value={form.warehouseCode} className="rounded-l-xl" />
                                     </FormRow>
                                     <FormRow label="ชื่อคลังที่เก็บ">
-                                        <InputNew value={form.warehouseName} readOnly placeholder="ชื่อคลังจะปรากฏที่นี่..." />
+                                        <InputField hideLabel value={form.warehouseName} readOnly placeholder="ชื่อคลังจะปรากฏที่นี่..." />
                                     </FormRow>
                                     <FormRow label="เลขที่ใบส่งของ" required>
-                                        <InputNew
+                                        <InputField
+                                            hideLabel
                                             value={form.deliveryNote}
                                             onChange={e => setForm({ ...form, deliveryNote: e.target.value })}
                                         />
                                     </FormRow>
                                     <FormRow label="เลขที่ใบกำกับ">
-                                        <InputNew
+                                        <InputField
+                                            hideLabel
                                             value={form.invoiceNo}
                                             onChange={e => setForm({ ...form, invoiceNo: e.target.value })}
                                         />
                                     </FormRow>
                                     <FormRow label="เครดิต (วัน)">
-                                        <InputNew
+                                        <InputField
+                                            hideLabel
                                             type="number"
                                             value={form.credit}
                                             onChange={e => setForm({ ...form, credit: e.target.value })}
                                         />
                                     </FormRow>
                                     <FormRow label="% ส่วนลด">
-                                        <InputNew
+                                        <InputField
+                                            hideLabel
                                             type="number"
                                             value={form.discountPercent}
                                             onChange={e => setForm({ ...form, discountPercent: e.target.value })}
                                         />
                                     </FormRow>
                                     <FormRow label="วันที่รับสินค้า" required>
-                                        <InputNew
+                                        <InputField
+                                            hideLabel
                                             type="date"
                                             value={form.receiveDate}
                                             onChange={e => setForm({ ...form, receiveDate: e.target.value })}
                                         />
                                     </FormRow>
                                     <FormRow label="รหัสเจ้าหนี้" btnIcon={TbFolder} onBtnClick={onLookupSupplier} required>
-                                        <InputNew hasBtn readOnly value={form.supplierCode} placeholder="ระบุรหัสเจ้าหนี้..." />
+                                        <InputField hideLabel readOnly value={form.supplierCode} placeholder="ระบุรหัสเจ้าหนี้..." className="rounded-l-xl" />
                                     </FormRow>
                                     <FormRow label="บริษัท">
-                                        <InputNew value={form.supplierName} readOnly placeholder="ชื่อบริษัทจะปรากฏที่นี่..." />
+                                        <InputField hideLabel value={form.supplierName} readOnly placeholder="ชื่อบริษัทจะปรากฏที่นี่..." />
                                     </FormRow>
                                     <FormRow label="เอกสารอ้างอิง">
-                                        <InputNew
+                                        <InputField
+                                            hideLabel
                                             value={form.refDoc}
                                             onChange={e => setForm({ ...form, refDoc: e.target.value })}
                                         />
                                     </FormRow>
                                     <FormRow label="วันที่ส่งของ">
-                                        <InputNew
+                                        <InputField
+                                            hideLabel
                                             type="date"
                                             value={form.deliveryDate}
                                             onChange={e => setForm({ ...form, deliveryDate: e.target.value })}
                                         />
                                     </FormRow>
                                     <FormRow label="วันที่ใบกำกับ">
-                                        <InputNew
+                                        <InputField
+                                            hideLabel
                                             type="date"
                                             value={form.invoiceDate}
                                             onChange={e => setForm({ ...form, invoiceDate: e.target.value })}
                                         />
                                     </FormRow>
                                     <FormRow label="วันที่รับใบกำกับ">
-                                        <InputNew
+                                        <InputField
+                                            hideLabel
                                             type="date"
                                             value={form.invoiceReceivedDate}
                                             onChange={e => setForm({ ...form, invoiceReceivedDate: e.target.value })}
                                         />
                                     </FormRow>
                                     <FormRow label="วัน DUE">
-                                        <InputNew
+                                        <InputField
+                                            hideLabel
                                             type="date"
                                             value={form.dueDate}
                                             onChange={e => setForm({ ...form, dueDate: e.target.value })}

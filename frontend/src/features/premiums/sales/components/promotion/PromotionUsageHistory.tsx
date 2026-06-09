@@ -4,8 +4,8 @@
  */
 import React from 'react';
 import { TbArrowLeft } from 'react-icons/tb';
-import { PromotionSaleRecord, PromotionConfig } from '../uiPromotionData';
-import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+import { SaleRecord as PromotionSaleRecord, PromotionConfig } from '../../types';
+import { PageTitle, BodyText } from '@/features/premiums/components';
 
 
 interface PromotionUsageHistoryProps {

@@ -20,6 +20,9 @@ export default defineConfig(({ mode }) => {
         'react-dom': path.resolve(__dirname, './node_modules/react-dom'),
       },
     },
+    optimizeDeps: {
+      exclude: ['tesseract.js']
+    },
     server: {
       port: 3009,
       host: true,

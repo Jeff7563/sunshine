@@ -51,6 +51,7 @@ const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(
           className={`
             w-full h-[42px] px-4 rounded-xl border text-sm font-normal text-gray-800 outline-none transition-all
             placeholder:text-gray-300
+            [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden
             ${error
               ? 'border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/10'
               : 'border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10'
