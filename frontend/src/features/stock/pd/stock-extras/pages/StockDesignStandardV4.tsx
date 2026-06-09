@@ -136,6 +136,7 @@ const StockDesignStandardV4 = () => {
 
   // SegmentedControl State
   const [segmentedValue, setSegmentedValue] = useState<string>('new');
+  const [segmentedVerticalValue, setSegmentedVerticalValue] = useState<string>('method1');
 
   // Lookup Mock Data
   const lookupColumns = [
@@ -864,13 +865,14 @@ const [date, setDate] = useState('');
 
             {/* SegmentedControl Showcase */}
             <CodePlayground
-              title="SegmentedControl (ตัวเลือกวิทยุแบบปุ่มสไลด์ V4)"
+              title="SegmentedControl (ตัวเลือกแบบจุดวงกลม Radio Button V4)"
               filePath="src/components/SegmentedControl.tsx"
-              description="คอมโพเนนต์สำหรับเลือกตัวเลือกประเภท (Radio Alternative) ดีไซน์มนสวยงาม มาพร้อมแคปซูลไฮไลท์สีส้มสดใส เคลื่อนย้ายสมูทและหรูหรา"
+              description="ตัวเลือกแบบจุดวงกลม (Radio) สไตล์พรีเมียม เข้ากับธีมหลักของระบบ รองรับทั้งแนวนอนและแนวตั้ง"
               preview={
-                <div className="space-y-4 text-left w-full max-w-[400px]">
+                <div className="space-y-6 text-left w-full max-w-[500px]">
+                  {/* แบบแนวนอน (Default) */}
                   <SegmentedControl
-                    label="ประเภทรถจักรยานยนต์"
+                    label="ประเภทรถจักรยานยนต์ (แนวนอน - Horizontal)"
                     value={segmentedValue}
                     onChange={(val) => setSegmentedValue(val)}
                     options={[
@@ -879,18 +881,30 @@ const [date, setDate] = useState('');
                     ]}
                   />
 
-                  <div className="p-3 bg-gray-50 border border-gray-100 rounded-xl text-center">
-                    <BodyText className="text-[11px] font-semibold text-gray-500">
-                      ค่าที่เลือกในปัจจุบัน: <span className="text-orange-500 font-extrabold">{segmentedValue === 'new' ? 'รถใหม่ (new)' : 'รถมือสอง (used)'}</span>
-                    </BodyText>
+                  {/* แบบแนวตั้ง (Vertical) */}
+                  <div className="p-6 bg-white border border-gray-100 rounded-xl">
+                    <SegmentedControl
+                      label="วิธีคำนวณส่วนลดตัดสด (แนวตั้ง - Vertical)"
+                      layout="vertical"
+                      value={segmentedVerticalValue}
+                      onChange={(val) => setSegmentedVerticalValue(val)}
+                      options={[
+                        { label: 'จาก % ส่วนลดของยอดคงเหลือ (สคบ)', value: 'method1' },
+                        { label: 'จาก % ส่วนลดของยอดผ่อนทั้งหมด (วิธีเดิม)', value: 'method2' },
+                        { label: 'จาก % ส่วนลดต่อเดือน (HP DOS)', value: 'method3' },
+                      ]}
+                    />
                   </div>
                 </div>
               }
               code={`
 import { useState } from 'react';
+import { SegmentedControl } from '@/components/forms';
 
 const [carType, setCarType] = useState('new');
+const [calcMethod, setCalcMethod] = useState('method1');
 
+// แนวนอน (ค่าเริ่มต้น)
 <SegmentedControl
   label="ประเภทรถจักรยานยนต์"
   value={carType}
@@ -898,6 +912,19 @@ const [carType, setCarType] = useState('new');
   options={[
     { label: 'รถใหม่', value: 'new' },
     { label: 'รถมือสอง', value: 'used' },
+  ]}
+/>
+
+// แนวตั้ง
+<SegmentedControl
+  label="วิธีคำนวณส่วนลดตัดสด"
+  layout="vertical"
+  value={calcMethod}
+  onChange={(val) => setCalcMethod(val)}
+  options={[
+    { label: 'จาก % ส่วนลดของยอดคงเหลือ (สคบ)', value: 'method1' },
+    { label: 'จาก % ส่วนลดของยอดผ่อนทั้งหมด (วิธีเดิม)', value: 'method2' },
+    { label: 'จาก % ส่วนลดต่อเดือน (HP DOS)', value: 'method3' },
   ]}
 />`}
             />

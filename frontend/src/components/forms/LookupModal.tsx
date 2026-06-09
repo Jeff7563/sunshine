@@ -30,6 +30,8 @@ export interface LookupModalProps {
   selectedRowId?: number | string | null;
   /** เลือกจากการคลิกแถวครั้งเดียวแล้วปิด modal ทันที */
   selectOnRowClick?: boolean;
+  /** Custom UI for advanced filtering rendered above the table */
+  advancedFilters?: React.ReactNode;
 }
 
 const PAGE_SIZE = 10;
@@ -44,6 +46,7 @@ const LookupModal = ({
   lazy = false,
   selectedRowId = null,
   selectOnRowClick = false,
+  advancedFilters,
 }: LookupModalProps) => {
   const [searchColumn, setSearchColumn] = useState(columns[0]?.key ?? '');
   const [searchText, setSearchText] = useState('');
@@ -183,6 +186,13 @@ const LookupModal = ({
             <FaXmark size={20} />
           </button>
         </div>
+
+        {/* Advanced Filters (if any) */}
+        {advancedFilters && (
+          <div className="bg-gray-50 border-b border-gray-200">
+            {advancedFilters}
+          </div>
+        )}
 
         {/* Search Bar */}
         <div className="p-6 bg-orange-50/20 border-b border-orange-100 flex items-center gap-4 shrink-0">

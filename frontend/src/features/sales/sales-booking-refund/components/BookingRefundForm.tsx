@@ -82,7 +82,7 @@ export const BookingRefundForm: React.FC<BookingRefundFormProps> = ({ item, onCl
           <FormSection title="ข้อมูลเอกสารและรายละเอียด" cols={4}>
             {/* Row 1 */}
             <LookupField 
-              label="อ้างถึงใบมัดจำ *" 
+              label="อ้างถึงเลขที่ใบจอง" 
               value={formData.booking_code} 
               onClick={() => setIsBookingLookupOpen(true)}
             />
@@ -98,8 +98,18 @@ export const BookingRefundForm: React.FC<BookingRefundFormProps> = ({ item, onCl
               className="bg-gray-100 text-red-600 font-bold"
             />
             <LookupField 
-              label="รหัสสาขา" 
+              label="สาขาที่จอง" 
               value={formData.booking_branch_code} 
+              onClick={() => {}}
+            />
+            <Input
+              label="ใบกำกับรับเงินจอง"
+              value={formData.booking_receipt_no}
+              onChange={(e) => handleChange('booking_receipt_no', e.target.value)}
+            />
+            <LookupField 
+              label="สาขาที่คืนเงิน" 
+              value={formData.refund_branch} 
               onClick={() => {}}
             />
 
@@ -129,12 +139,12 @@ export const BookingRefundForm: React.FC<BookingRefundFormProps> = ({ item, onCl
 
             {/* Row 3 */}
             <LookupField 
-              label="รหัสผู้จ่ายเงิน" 
+              label="ผู้บันทึกขอคืนเงิน" 
               value={formData.payer_code} 
               onClick={() => {}}
             />
             <Input 
-              label="ชื่อ-นามสกุล (ผู้จ่ายเงิน)" 
+              label="ชื่อผู้บันทึก" 
               value={formData.payer_name} 
               disabled 
               className="bg-gray-50"
@@ -191,15 +201,10 @@ export const BookingRefundForm: React.FC<BookingRefundFormProps> = ({ item, onCl
               className="font-bold text-orange-600 border-orange-200 focus:border-orange-500 text-right"
             />
             <Input 
-              label="มูลค่าผลต่าง (บาท)" 
+              label="มูลค่าส่วนต่าง (บาท)" 
               value={formData.difference_amount} 
               disabled
               className="bg-gray-50 font-bold text-right"
-            />
-            <Input 
-              label="Ref ใบกำกับ" 
-              value={formData.booking_receipt_no} 
-              onChange={(e) => handleChange('booking_receipt_no', e.target.value)}
             />
 
             {/* Row 2: Credit Note */}

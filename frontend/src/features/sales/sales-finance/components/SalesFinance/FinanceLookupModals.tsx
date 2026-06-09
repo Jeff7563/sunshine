@@ -1,6 +1,7 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { LookupModal } from '../../../../stock/components';
+import { CustomerDetailModal, VehicleDetailModal } from '@/components';
 
 export const FinanceLookupModals = ({
   modalStates, setModalOpen, setField,
@@ -36,157 +37,18 @@ export const FinanceLookupModals = ({
       <LookupModal open={modalStates.referrerModalOpen} title="เลือกผู้แนะนำการซื้อ" columns={[{ key: 'referrer', label: 'ผู้แนะนำการซื้อ' }]} data={referrerLookupData} onClose={() => setModalOpen('referrerModalOpen', false)} onSelect={(row: any) => { setField('referrer', String(row.referrer ?? '')); setModalOpen('referrerModalOpen', false); }} />
 
       {/* Customer Detail Modal */}
-      {modalStates.customerDetailModalOpen && typeof document !== 'undefined' && createPortal(
-        <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/50">
-          <div className="bg-[#f8f9fa] rounded-xl shadow-xl w-[700px] max-w-[95vw] overflow-hidden flex flex-col">
-            <div className="bg-indigo-600 px-6 py-4 flex items-center justify-between text-white">
-              <div className="flex items-center gap-2">
-                <svg stroke="currentColor" fill="none" strokeWidth="2" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M8 7a4 4 0 1 0 8 0a4 4 0 0 0 -8 0"></path><path d="M6 21v-2a4 4 0 0 1 4 -4h4a4 4 0 0 1 4 4v2"></path></svg>
-                <h2 className="text-lg font-bold">ที่อยู่ลูกค้า</h2>
-              </div>
-              <button onClick={() => setModalOpen('customerDetailModalOpen', false)} className="text-white hover:text-gray-200">
-                <svg stroke="currentColor" fill="none" strokeWidth="2" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round" height="20" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M18 6l-12 12"></path><path d="M6 6l12 12"></path></svg>
-              </button>
-            </div>
-            
-            <div className="p-6 bg-white grid grid-cols-[120px_1fr] gap-y-4 gap-x-4 items-center text-sm font-bold text-gray-700">
-              <label>รหัสลูกค้า</label>
-              <input readOnly value={formData?.customerId || formData?.customerCode || ''} className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 w-full md:w-1/2 outline-none" />
-              
-              <label>ชื่อ-สกุล</label>
-              <div className="grid grid-cols-[100px_1fr_1fr] gap-3">
-                <input readOnly value={formData?.prefix || ''} className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 outline-none" />
-                <input readOnly value={formData?.firstName || ''} className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 outline-none" />
-                <input readOnly value={formData?.lastName || ''} className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 outline-none" />
-              </div>
-              
-              <label>ที่อยู่</label>
-              <div className="grid grid-cols-2 gap-3">
-                <input readOnly value={formData?.address1 || ''} className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 outline-none" />
-                <input readOnly value={formData?.address2 || ''} className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 outline-none" />
-              </div>
-
-              <label>ถนน</label>
-              <input readOnly value={formData?.street || ''} className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 w-full outline-none" />
-
-              <label>ตำบล</label>
-              <input readOnly value={formData?.subDistrict || ''} className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 w-full outline-none" />
-
-              <label>อำเภอ</label>
-              <div className="grid grid-cols-2 gap-3">
-                <input readOnly value={formData?.district || ''} className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 outline-none" />
-                <input readOnly value="" className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 outline-none" />
-              </div>
-
-              <label>จังหวัด</label>
-              <div className="grid grid-cols-2 gap-3">
-                <input readOnly value={formData?.province || ''} className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 outline-none" />
-                <input readOnly value="" className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 outline-none" />
-              </div>
-
-              <label>รหัสไปรษณีย์</label>
-              <div className="grid grid-cols-[1fr_auto_1fr] gap-3 items-center">
-                <input readOnly value={formData?.zipCode || ''} className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 outline-none" />
-                <label>โทรศัพท์</label>
-                <input readOnly value={formData?.phone || ''} className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 outline-none" />
-              </div>
-            </div>
-
-            <div className="px-6 py-4 border-t border-gray-200 flex justify-between bg-gray-100/50">
-              <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 hover:bg-gray-50 text-gray-700 rounded-lg font-bold shadow-sm transition-colors">
-                <svg stroke="currentColor" fill="none" strokeWidth="2" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round" height="18" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M15 8h.01"></path><path d="M3 6a3 3 0 0 1 3 -3h12a3 3 0 0 1 3 3v12a3 3 0 0 1 -3 3h-12a3 3 0 0 1 -3 -3v-12z"></path><path d="M3 16l5 -5c.928 -.893 2.072 -.893 3 0l5 5"></path><path d="M14 14l1 -1c.928 -.893 2.072 -.893 3 0l3 3"></path></svg>
-                รูปภาพ
-              </button>
-              <button onClick={() => setModalOpen('customerDetailModalOpen', false)} className="flex items-center gap-2 px-6 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-lg font-bold shadow-sm transition-colors">
-                <svg stroke="currentColor" fill="none" strokeWidth="2" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round" height="18" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M18 6l-12 12"></path><path d="M6 6l12 12"></path></svg>
-                Close
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
+      <CustomerDetailModal
+        isOpen={modalStates.customerDetailModalOpen}
+        onClose={() => setModalOpen('customerDetailModalOpen', false)}
+        formData={formData}
+      />
 
       {/* License / Vehicle Detail Modal */}
-      {modalStates.licenseDetailModalOpen && typeof document !== 'undefined' && createPortal(
-        <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/50">
-          <div className="bg-[#f8f9fa] rounded-xl shadow-xl w-[700px] max-w-[95vw] overflow-hidden flex flex-col">
-            <div className="bg-[#e85d22] px-6 py-4 flex items-center justify-between text-white">
-              <div className="flex items-center gap-2">
-                <svg stroke="currentColor" fill="none" strokeWidth="2" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round" height="24" width="24" xmlns="http://www.w3.org/2000/svg"><path d="M7 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M17 17m-2 0a2 2 0 1 0 4 0a2 2 0 1 0 -4 0"></path><path d="M5 17h-2v-11a1 1 0 0 1 1 -1h9v12m-4 0h6m4 0h2v-6h-8m0 -5h5l3 5"></path></svg>
-                <h2 className="text-lg font-bold">รายละเอียดทรัพย์สิน</h2>
-              </div>
-              <button onClick={() => setModalOpen('licenseDetailModalOpen', false)} className="text-white hover:text-gray-200">
-                <svg stroke="currentColor" fill="none" strokeWidth="2" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round" height="20" width="20" xmlns="http://www.w3.org/2000/svg"><path d="M18 6l-12 12"></path><path d="M6 6l12 12"></path></svg>
-              </button>
-            </div>
-            
-            <div className="p-6 bg-white grid grid-cols-2 gap-x-8 gap-y-4 text-sm font-bold text-gray-700">
-              <div className="grid grid-cols-[100px_1fr] items-center gap-3">
-                <label>เลขตัวถัง</label>
-                <input readOnly value={formData?.chassisNo || ''} className="bg-blue-50/50 border border-blue-200 text-blue-900 rounded-lg px-3 py-2 outline-none w-full" />
-              </div>
-              <div className="grid grid-cols-[100px_1fr] items-center gap-3">
-                <label>เลขเครื่องยนต์</label>
-                <input readOnly value={formData?.engineNo || formData?.engine_no || ''} className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 outline-none w-full" />
-              </div>
-
-              <div className="grid grid-cols-[100px_1fr] items-center gap-3">
-                <label>ยี่ห้อ</label>
-                <input readOnly value={formData?.brand || ''} className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 outline-none w-full" />
-              </div>
-              <div className="grid grid-cols-[100px_1fr] items-center gap-3">
-                <label>รุ่น</label>
-                <input readOnly value={formData?.variant || formData?.series || formData?.model || ''} className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 outline-none w-full" />
-              </div>
-
-              <div className="grid grid-cols-[100px_1fr] items-center gap-3">
-                <label>แบบ</label>
-                <input readOnly value={formData?.model || formData?.model_desc || formData?.model_name || ''} className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 outline-none w-full" />
-              </div>
-              <div className="grid grid-cols-[100px_1fr] items-center gap-3">
-                <label>สี</label>
-                <input readOnly value={formData?.color || ''} className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 outline-none w-full" />
-              </div>
-
-              <div className="grid grid-cols-[100px_1fr] items-center gap-3">
-                <label>ขนาด(ซีซี)</label>
-                <input readOnly value={formData?.engine_size || formData?.size || formData?.displacement || ''} className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 outline-none w-full" />
-              </div>
-              <div className="grid grid-cols-[100px_1fr] items-center gap-3">
-                <label>สถานะ(N,O)</label>
-                <input readOnly value={formData?.vehicle_status || formData?.status || ''} className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 outline-none w-full" />
-              </div>
-
-              <div className="grid grid-cols-[100px_1fr] items-center gap-3">
-                <label>เลขอ้างอิง</label>
-                <input readOnly value={formData?.referenceDocumentNo || formData?.saleDocumentNo || ''} className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 outline-none w-full" />
-              </div>
-              <div className="grid grid-cols-[100px_1fr] items-center gap-3">
-                <label>เลขกุญแจ</label>
-                <input readOnly value={formData?.keyNo || formData?.key_no || ''} className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 outline-none w-full" />
-              </div>
-
-              <div className="grid grid-cols-[100px_1fr] items-center gap-3">
-                <label>สาขา</label>
-                <input readOnly value={formData?.branch_name || formData?.branchName || ''} className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 outline-none w-full" />
-              </div>
-              <div className="grid grid-cols-[100px_1fr] items-center gap-3">
-                <label>ราคาขาย</label>
-                <input readOnly value={formData?.vehiclePrice || formData?.sale_price_vat || formData?.netVehiclePrice ? `฿${Number(formData?.vehiclePrice ?? formData?.sale_price_vat ?? formData?.netVehiclePrice).toLocaleString()}` : ''} className="bg-gray-50 border border-gray-200 rounded-lg px-3 py-2 outline-none w-full" />
-              </div>
-            </div>
-
-            <div className="px-6 py-4 border-t border-gray-200 flex justify-end bg-gray-100/50">
-              <button onClick={() => setModalOpen('licenseDetailModalOpen', false)} className="flex items-center gap-2 px-6 py-2 bg-slate-800 hover:bg-slate-900 text-white rounded-lg font-bold shadow-sm transition-colors">
-                <svg stroke="currentColor" fill="none" strokeWidth="2" viewBox="0 0 24 24" strokeLinecap="round" strokeLinejoin="round" height="18" width="18" xmlns="http://www.w3.org/2000/svg"><path d="M18 6l-12 12"></path><path d="M6 6l12 12"></path></svg>
-                Close
-              </button>
-            </div>
-          </div>
-        </div>,
-        document.body
-      )}
+      <VehicleDetailModal
+        isOpen={modalStates.licenseDetailModalOpen}
+        onClose={() => setModalOpen('licenseDetailModalOpen', false)}
+        formData={formData}
+      />
       {/* Pricing Detail Modal */}
       {modalStates.pricingDetailModalOpen && typeof document !== 'undefined' && createPortal(
         <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/50">

@@ -21,7 +21,7 @@ export const AccessoriesTab = ({
           <Button variant="outline" icon={TbSearch} onClick={() => setModal('accessory', true)}>
             ค้นหาอุปกรณ์ (ภายใน)
           </Button>
-          <Button variant="primary" icon={TbPlus} onClick={() => addAccessory()}>
+          <Button variant="primary" icon={TbPlus} onClick={() => setModal('external_work', true)}>
             เพิ่มรายการ (ภายนอก)
           </Button>
         </div>
@@ -58,9 +58,9 @@ export const AccessoriesTab = ({
                   const updateAcc = (field: string, value: any) => {
                     const newAccessories = [...accessories];
                     newAccessories[index] = { ...acc, [field]: value };
-                    // Recalculate total if price/qty/discount changes
-                    if (field === 'qty' || field === 'unit_price' || field === 'discount') {
-                      const q = field === 'qty' ? value : (acc.qty || 0);
+                    // Recalculate total if price/quantity/discount changes
+                    if (field === 'quantity' || field === 'unit_price' || field === 'discount') {
+                      const q = field === 'quantity' ? value : (acc.quantity || 0);
                       const p = field === 'unit_price' ? value : (acc.unit_price || 0);
                       const d = field === 'discount' ? value : (acc.discount || 0);
                       newAccessories[index].total_amount = (q * p) - d;
@@ -74,7 +74,7 @@ export const AccessoriesTab = ({
                       <td className="px-4 py-2">
                         <input
                           type="text"
-                          value={acc.accessory_code || ''}
+                          value={acc.code || ''}
                           readOnly
                           className="w-full bg-transparent border-none p-1 text-sm focus:ring-0 text-gray-700"
                           placeholder="อ้างอิงรหัส"
@@ -83,8 +83,8 @@ export const AccessoriesTab = ({
                       <td className="px-4 py-2">
                         <input
                           type="text"
-                          value={acc.accessory_name || ''}
-                          onChange={(e) => updateAcc('accessory_name', e.target.value)}
+                          value={acc.name || ''}
+                          onChange={(e) => updateAcc('name', e.target.value)}
                           className="w-full bg-white border border-gray-200 rounded px-2 py-1.5 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                           placeholder="ระบุชื่ออุปกรณ์"
                         />
@@ -92,16 +92,16 @@ export const AccessoriesTab = ({
                       <td className="px-4 py-2">
                         <input
                           type="number"
-                          value={acc.qty || ''}
-                          onChange={(e) => updateAcc('qty', Number(e.target.value))}
+                          value={acc.quantity || ''}
+                          onChange={(e) => updateAcc('quantity', Number(e.target.value))}
                           className="w-full bg-white border border-gray-200 rounded px-2 py-1.5 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none text-right"
                           min="1"
                         />
                       </td>
                       <td className="px-4 py-2 text-center">
                         <select
-                          value={acc.is_free ? 'Y' : 'N'}
-                          onChange={(e) => updateAcc('is_free', e.target.value === 'Y')}
+                          value={acc.is_gift === 'Y' ? 'Y' : 'N'}
+                          onChange={(e) => updateAcc('is_gift', e.target.value as 'Y' | 'N')}
                           className="w-full bg-white border border-gray-200 rounded px-2 py-1.5 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none"
                         >
                           <option value="Y">Y</option>
@@ -114,7 +114,7 @@ export const AccessoriesTab = ({
                           value={acc.unit_price || ''}
                           onChange={(e) => updateAcc('unit_price', Number(e.target.value))}
                           className="w-full bg-white border border-gray-200 rounded px-2 py-1.5 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none text-right"
-                          disabled={acc.is_free}
+                          disabled={acc.is_gift === 'Y'}
                         />
                       </td>
                       <td className="px-4 py-2">
@@ -123,16 +123,19 @@ export const AccessoriesTab = ({
                           value={acc.discount || ''}
                           onChange={(e) => updateAcc('discount', Number(e.target.value))}
                           className="w-full bg-white border border-gray-200 rounded px-2 py-1.5 text-sm focus:border-blue-500 focus:ring-1 focus:ring-blue-500 outline-none text-right"
-                          disabled={acc.is_free}
+                          disabled={acc.is_gift === 'Y'}
                         />
                       </td>
                       <td className="px-4 py-2 text-right font-medium text-gray-700">
-                        {acc.is_free ? '0.00' : (acc.total_amount || 0).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
+                        {(acc.is_gift === 'Y')
+                          ? '0.00'
+                          : ((acc.quantity || 0) * (acc.unit_price || 0) - (acc.discount || 0)).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })
+                        }
                       </td>
                       <td className="px-4 py-2 text-center">
                         <button
                           type="button"
-                          onClick={() => removeAccessory(index)}
+                          onClick={() => removeAccessory(acc.id)}
                           className="p-1.5 text-gray-400 hover:text-red-500 hover:bg-red-50 rounded-lg transition-colors"
                         >
                           <TbTrash className="w-4 h-4" />

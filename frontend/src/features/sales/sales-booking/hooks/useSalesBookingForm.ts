@@ -26,7 +26,7 @@ export function useSalesBookingForm(
     branch: false, customer: false, quotation: false, creditApproval: false,
     prefix: false, booker: false, salesperson: false, productType: false, vehicleStatus: false, vehicleModel: false,
     vehicleBrand: false, warehouse: false, size: false, vehicleStyle: false, color: false,
-    variant: false, po: false,
+    variant: false, po: false, external_work: false,
   });
 
   const setModal = (key: string, val: boolean) => {
@@ -140,10 +140,12 @@ export function useSalesBookingForm(
 
   const addAccessory = (source: 'internal' | 'external') => {
     if (!newAcc.code || !newAcc.name) {
-      fireOnTop('ข้อมูลไม่ครบ', 'กรุณากรอกรหัสและชื่ออุปกรณ์', 'warning'); return;
+      fireOnTop('ข้อมูลไม่ครบ', 'กรุณากรอกรหัสและชื่ออุปกรณ์', 'warning');
+      return false;
     }
     setFormData((p) => ({ ...p, accessories: [...p.accessories, { ...newAcc, id: Date.now(), source }] }));
     setNewAcc({ ...emptyAccessory });
+    return true;
   };
 
   const removeAccessory = (id: number) =>

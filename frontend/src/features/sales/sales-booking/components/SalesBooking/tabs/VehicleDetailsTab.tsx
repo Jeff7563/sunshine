@@ -1,17 +1,34 @@
-
+import React, { useState } from 'react';
 import { FormSection } from '@/components/forms';
 import InputField from '@/components/forms/InputField';
 import LookupField from '@/components/forms/LookupField';
 import DatePickerField from '@/components/forms/DatePicker';
 import SelectField from '@/components/forms/SelectField';
 import Button from '@/components/forms/Button';
-import { TbCheck, TbX, TbFileSearch } from 'react-icons/tb';
+import SegmentedControl from '@/components/forms/SegmentedControl';
+import { VehicleDetailModal } from '@/components';
+import { TbCheck, TbX, TbFileSearch, TbCar } from 'react-icons/tb';
 
 export const VehicleDetailsTab = ({ formData, set, setModal }: any) => {
+  const [isVehicleDetailOpen, setIsVehicleDetailOpen] = useState(false);
+
   return (
-    <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
+    <div className="space-y-6">
+      {/* Top Action Bar */}
+      <div className="flex justify-end">
+        <Button 
+          variant="primary" 
+          icon={TbFileSearch} 
+          onClick={() => setModal('stock', true)}
+          className="bg-teal-600 hover:bg-teal-700"
+        >
+          ค้นหา / แสดงสต็อก
+        </Button>
+      </div>
+
+
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-6">
-        
+
         {/* Left Column: Vehicle Info */}
         <div className="space-y-6">
           <FormSection title="รายละเอียดรถที่จอง" cols={1}>
@@ -56,7 +73,7 @@ export const VehicleDetailsTab = ({ formData, set, setModal }: any) => {
                 placeholder="เลือกขนาด"
               />
               <SelectField
-                label="สถานะ (สภาพสินค้า)"
+                label="สภาพสินค้า (สภาพสินค้า)"
                 value={formData.vehicle_condition || 'N'}
                 onChange={(e) => set('vehicle_condition', e.target.value)}
                 options={[
@@ -65,14 +82,28 @@ export const VehicleDetailsTab = ({ formData, set, setModal }: any) => {
                 ]}
               />
             </div>
-            
-            <div className="mt-6 p-4 border border-blue-100 rounded-lg bg-blue-50/30 space-y-4">
-              <LookupField
-                label="เลขตัวถัง"
-                value={formData.chassis_no || ''}
-                onClick={() => setModal('chassis', true)}
-                placeholder="ระบุเลขตัวถังรถ"
-              />
+
+            {/* Chassis section */}
+            <div className="mt-4 p-4 border border-blue-100 rounded-lg bg-blue-50/30 space-y-4">
+              <div className="flex flex-col gap-1.5">
+                <div className="flex justify-between items-end">
+                  <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-0.5">เลขตัวถัง</label>
+                  <button
+                    type="button"
+                    onClick={() => setIsVehicleDetailOpen(true)}
+                    className="h-[30px] px-4 bg-orange-50 border border-orange-200 rounded-lg text-xs font-bold text-orange-700 hover:bg-orange-100 flex items-center gap-1.5 transition-all shadow-sm"
+                  >
+                    <TbCar size={16} />
+                    รายละเอียดตัวถัง
+                  </button>
+                </div>
+                <LookupField
+                  hideLabel
+                  value={formData.chassis_no || ''}
+                  onClick={() => setModal('chassis', true)}
+                  placeholder="ระบุเลขตัวถังรถ"
+                />
+              </div>
               <div className="flex flex-wrap gap-2">
                 <Button variant="primary" icon={TbCheck} className="text-xs py-1.5 px-3">
                   ระบุเลขตัวถัง
@@ -84,94 +115,89 @@ export const VehicleDetailsTab = ({ formData, set, setModal }: any) => {
                   ระบุจาก PO
                 </Button>
               </div>
-              <LookupField
-                label="รหัสคลังสินค้า"
-                value={formData.warehouse_code || ''}
-                onClick={() => setModal('warehouse', true)}
-                placeholder="เลือกคลังสินค้า"
+            </div>
+          </FormSection>
+
+          {/* Dates & Contract Section */}
+          <FormSection title="ข้อมูลวันที่และสัญญา" cols={2}>
+            <DatePickerField
+              label="วันนัดรับรถ"
+              value={formData.expected_delivery_date}
+              onChange={(date) => set('expected_delivery_date', date)}
+            />
+            <DatePickerField
+              label="วันรับรถจริง"
+              value={formData.actual_delivery_date}
+              onChange={(date) => set('actual_delivery_date', date)}
+            />
+            <InputField
+              label="เลขที่สัญญา"
+              value={formData.contract_no || ''}
+              readOnly
+              placeholder="ระบบสร้างอัตโนมัติ"
+            />
+            <DatePickerField
+              label="วันที่ขาย"
+              value={formData.sale_date}
+              onChange={(date) => set('sale_date', date)}
+            />
+            <div className="md:col-span-2">
+              <InputField
+                label="ระยะเวลาสะสม"
+                value={formData.accumulation_period || ''}
+                readOnly
+                placeholder="คำนวณอัตโนมัติ"
               />
             </div>
           </FormSection>
         </div>
 
-        {/* Right Column: Financial & Dates */}
+        {/* Right Column: Financial */}
         <div className="space-y-6">
           <FormSection title="ข้อมูลราคาและการเงิน" cols={1}>
             <div className="space-y-3">
               <InputField
+                label="เงินจองรวมภาษี"
+                value={formData.booking_amount || ''}
+                onChange={(e) => set('booking_amount', e.target.value)}
+                className="text-right font-bold text-orange-600 border-orange-200 bg-orange-50"
+              />
+              <InputField
                 label="ราคารถมาตรฐาน"
-                type="number"
                 value={formData.standard_price || ''}
-                onChange={(e) => set('standard_price', Number(e.target.value))}
+                onChange={(e) => set('standard_price', e.target.value)}
                 className="text-right"
               />
               <InputField
                 label="ราคาอุปกรณ์"
-                type="number"
                 value={formData.accessory_price || ''}
-                onChange={(e) => set('accessory_price', Number(e.target.value))}
+                onChange={(e) => set('accessory_price', e.target.value)}
                 className="text-right"
               />
               <InputField
                 label="ส่วนลดเงินสด"
-                type="number"
                 value={formData.cash_discount || ''}
-                onChange={(e) => set('cash_discount', Number(e.target.value))}
+                onChange={(e) => set('cash_discount', e.target.value)}
                 className="text-right"
               />
               <InputField
                 label="ราคาขาย+อุปกรณ์รวมภาษี"
-                type="number"
                 value={formData.total_selling_price || ''}
-                onChange={(e) => set('total_selling_price', Number(e.target.value))}
+                onChange={(e) => set('total_selling_price', e.target.value)}
                 className="text-right bg-gray-50 font-medium text-blue-700"
               />
               <InputField
-                label="เงินจองรวมภาษี"
-                type="number"
-                value={formData.booking_amount || ''}
-                onChange={(e) => set('booking_amount', Number(e.target.value))}
-                className="text-right font-bold text-orange-600 border-orange-200 bg-orange-50"
-              />
-              <InputField
                 label="ยอดคงเหลือ"
-                type="number"
                 value={formData.balance_amount || ''}
                 readOnly
                 className="text-right bg-gray-50 font-medium text-gray-600"
-              />
-            </div>
-
-            <div className="grid grid-cols-1 md:grid-cols-2 gap-4 mt-6 pt-6 border-t border-gray-100">
-              <DatePickerField
-                label="วันนัดรับรถ"
-                value={formData.expected_delivery_date}
-                onChange={(date) => set('expected_delivery_date', date)}
-              />
-              <DatePickerField
-                label="วันรับรถจริง"
-                value={formData.actual_delivery_date}
-                onChange={(date) => set('actual_delivery_date', date)}
-              />
-              <InputField
-                label="ชำระเงินจองแล้วเลขที่"
-                value={formData.paid_receipt_no || ''}
-                readOnly
-                placeholder="เลขที่ใบเสร็จ"
-              />
-              <InputField
-                label="ยอดค้างชำระ"
-                type="number"
-                value={formData.unpaid_balance || ''}
-                readOnly
-                className="text-right text-red-600 bg-red-50"
               />
             </div>
           </FormSection>
         </div>
       </div>
 
-      {/* Info Section */}
+      {/* Info note */}
       <div className="bg-amber-50 border border-amber-200 rounded-lg p-4 flex items-start gap-3">
         <div className="bg-amber-100 text-amber-600 p-2 rounded-full mt-0.5 shrink-0">
           <TbFileSearch className="w-5 h-5" />
@@ -183,6 +209,17 @@ export const VehicleDetailsTab = ({ formData, set, setModal }: any) => {
           </p>
         </div>
       </div>
+
+
+
+      {/* Vehicle Detail Modal */}
+      <VehicleDetailModal
+        isOpen={isVehicleDetailOpen}
+        onClose={() => setIsVehicleDetailOpen(false)}
+        formData={formData}
+      />
+
+
     </div>
   );
 };

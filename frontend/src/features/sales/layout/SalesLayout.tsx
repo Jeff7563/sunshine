@@ -37,11 +37,21 @@ const salesMenuItems: NavMenuItem[] = [
   label: 'บันทึกการขาย',
   icon: TbReceipt,
   children: [
-    { path: '/sales/quotation', label: 'ใบเสนอราคา' },
-    { path: '/sales/booking', label: 'บันทึกการจอง' },
-    { path: '/sales/deposit-receipt', label: 'บันทึกรับเงินมัดจำจากลูกหนี้' },
-    { path: '/sales/booking-refund', label: 'คืนเงินมัดจำ' },
-    { path: '/sales/order', label: 'บันทึกการขายสด' },
+    {
+      label: 'ใบเสนอราคา และ การจอง',
+      children: [
+        { path: '/sales/quotation', label: 'ใบเสนอราคา' },
+        { path: '/sales/booking', label: 'บันทึกการจอง' },
+        { path: '/sales/deposit-receipt', label: 'บันทึกรับเงินมัดจำจากลูกหนี้' },
+        { path: '/sales/booking-refund', label: 'คืนเงินมัดจำ' },
+      ],
+    },    {
+      label: 'ประเมินราคารถ',
+      children: [
+        { path: '/sales/valuation-request', label: 'บันทึกขอประเมินราคารถ' },
+        { path: '/sales/valuation-record', label: 'บันทึกประเมินราคารถ' },
+      ],
+    },    { path: '/sales/order', label: 'บันทึกการขายสด' },
     { path: '/sales/finance', label: 'บันทึกการขายไฟแนนซ์' },
 
     {

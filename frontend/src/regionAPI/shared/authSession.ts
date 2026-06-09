@@ -1,9 +1,7 @@
 export const getStoredToken = (): string | null => {
-  if (typeof window === 'undefined') {
-    return null;
-  }
-
-  return window.localStorage.getItem('token');
+  // Token persistence has been removed for security.
+  // Always return null so refresh/F5 cannot restore auth from localStorage.
+  return null;
 };
 
 export const clearAuthSession = (): void => {

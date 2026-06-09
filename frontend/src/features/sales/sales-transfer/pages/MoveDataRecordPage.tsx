@@ -165,7 +165,7 @@ const MoveDataRecordPage: React.FC = () => {
   }
 
   return (
-    <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
+    <div className="h-full">
       <div className="flex flex-col h-full bg-white pb-20 print:pb-0 relative">
         <StickyFormHeader 
           title="บันทึกย้ายข้อมูล" 
@@ -182,8 +182,8 @@ const MoveDataRecordPage: React.FC = () => {
         <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-6">
           
           {/* Top Section */}
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col md:flex-row gap-6 md:items-start">
-            <div className="flex-1">
+          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col gap-6">
+            <div className="w-full">
               <SegmentedControl<SaleType>
                 label="ประเภทการขาย"
                 options={[
@@ -197,7 +197,7 @@ const MoveDataRecordPage: React.FC = () => {
               />
             </div>
             
-            <div className="flex-1 flex flex-col gap-4">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
               <LookupField
                 label="เลขที่สัญญา"
                 value={contractNo}
@@ -210,46 +210,75 @@ const MoveDataRecordPage: React.FC = () => {
                   type="text"
                   value={branch}
                   onChange={(e) => setBranch(e.target.value)}
-                  className="w-full rounded-xl border border-gray-200 bg-white px-3 py-2 text-sm text-gray-800 focus:border-orange-500 focus:ring-1 focus:ring-orange-500 transition-all outline-none"
+                  className="h-[42px] w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 focus:border-orange-500 focus:outline-none shadow-sm transition-all"
+                  placeholder="สาขาของสัญญา"
                 />
               </div>
             </div>
           </div>
 
           {/* Table 1: สัญญา */}
-          <DashboardMainTable
-            title="ข้อมูลสัญญา"
-            icon={TbFileInvoice}
-            columns={[
-              { header: 'สาขา', key: 'branch', sortable: true },
-              { header: 'เลขที่สัญญา', key: 'contractNo', sortable: true },
-              { header: 'รหัสลูกค้า', key: 'customerCode', sortable: true },
-              { header: 'ชื่อ', key: 'firstName', sortable: true },
-              { header: 'นามสกุล', key: 'lastName', sortable: true },
-              { header: 'วันที่ขาย', key: 'saleDate', sortable: true },
-              { header: 'ราคาขายรวมภาษี', key: 'totalPrice', sortable: true },
-              { header: 'TSALE', key: 'tsale', sortable: true },
-            ]}
-            data={[]}
-          />
+          <div className="space-y-3 pt-2">
+            <div>
+              <h3 className="text-lg font-bold text-gray-900">ข้อมูลสัญญา</h3>
+              <p className="text-sm text-gray-500">ข้อมูลรายละเอียดสัญญาที่เกี่ยวข้อง</p>
+            </div>
+            <div className="border border-gray-200 rounded-xl bg-white shadow-sm overflow-x-auto">
+              <table className="w-full text-left border-collapse min-w-[800px]">
+                <thead>
+                  <tr className="bg-gray-50/80 border-b border-gray-100 text-[13px] font-bold text-gray-700">
+                    <th className="px-5 py-3.5 whitespace-nowrap">สาขา</th>
+                    <th className="px-5 py-3.5 whitespace-nowrap">เลขที่สัญญา</th>
+                    <th className="px-5 py-3.5 whitespace-nowrap">รหัสลูกค้า</th>
+                    <th className="px-5 py-3.5 whitespace-nowrap">ชื่อ</th>
+                    <th className="px-5 py-3.5 whitespace-nowrap">นามสกุล</th>
+                    <th className="px-5 py-3.5 whitespace-nowrap">วันที่ขาย</th>
+                    <th className="px-5 py-3.5 whitespace-nowrap text-right">ราคาขายรวมภาษี</th>
+                    <th className="px-5 py-3.5 whitespace-nowrap text-right">TSALE</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colSpan={8} className="px-5 py-8 text-center text-[13.5px] text-gray-500 bg-white">
+                      ไม่พบข้อมูลในระบบ
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
 
           {/* Table 2: รายละเอียดตัวรถ */}
-          <DashboardMainTable
-            title="รายละเอียดตัวรถ"
-            icon={TbCar}
-            columns={[
-              { header: 'เลขตัวถัง', key: 'chassisNo', sortable: true },
-              { header: 'เลขเครื่อง', key: 'engineNo', sortable: true },
-              { header: 'เลขอ้างอิง', key: 'refNo', sortable: true },
-              { header: 'รุ่น', key: 'model', sortable: true },
-              { header: 'แบบ', key: 'type', sortable: true },
-              { header: 'สี', key: 'color', sortable: true },
-              { header: 'ยี่ห้อ', key: 'brand', sortable: true },
-              { header: 'ประเภทสินค้า', key: 'productType', sortable: true },
-              { header: 'สภาพใหม่/เก่า', key: 'condition', sortable: true },
-            ]}
-            data={[]}
-          />
+          <div className="space-y-3 pt-2">
+            <div>
+              <h3 className="text-lg font-bold text-gray-900">รายละเอียดตัวรถ</h3>
+              <p className="text-sm text-gray-500">บันทึกตัวเลขตัวถังและรายละเอียดรถ</p>
+            </div>
+            <div className="border border-gray-200 rounded-xl bg-white shadow-sm overflow-x-auto">
+              <table className="w-full text-left border-collapse min-w-[1000px]">
+                <thead>
+                  <tr className="bg-gray-50/80 border-b border-gray-100 text-[13px] font-bold text-gray-700">
+                    <th className="px-5 py-3.5 whitespace-nowrap">เลขตัวถัง</th>
+                    <th className="px-5 py-3.5 whitespace-nowrap">เลขเครื่อง</th>
+                    <th className="px-5 py-3.5 whitespace-nowrap">เลขอ้างอิง</th>
+                    <th className="px-5 py-3.5 whitespace-nowrap">รุ่น</th>
+                    <th className="px-5 py-3.5 whitespace-nowrap">แบบ</th>
+                    <th className="px-5 py-3.5 whitespace-nowrap">สี</th>
+                    <th className="px-5 py-3.5 whitespace-nowrap">ยี่ห้อ</th>
+                    <th className="px-5 py-3.5 whitespace-nowrap">ประเภทสินค้า</th>
+                    <th className="px-5 py-3.5 whitespace-nowrap">สภาพใหม่/เก่า</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td colSpan={9} className="px-5 py-8 text-center text-[13.5px] text-gray-500 bg-white">
+                      ไม่พบข้อมูลในระบบ
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
 
           {/* Warning Message */}
           <div className="bg-blue-50 border border-blue-200 rounded-2xl p-6 text-sm text-blue-800 leading-relaxed text-center">
