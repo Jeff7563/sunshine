@@ -64,7 +64,9 @@ export const CreditApprovalDetails = ({
       <StickyFormHeader
         title="บันทึกผลการพิจารณาสินเชื่อ"
         icon={TbClipboardCheck}
-        onBack={onBack}
+        onInquiry={() => {
+          alert('ค้นหาใบคำขอสินเชื่อ');
+        }}
         topOffset="top-[97px]"
         extraActions={
           <button 

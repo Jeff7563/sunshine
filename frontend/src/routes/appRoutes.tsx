@@ -97,6 +97,7 @@ import { ReturnedCheckReasonPage } from '@/features/parameters/setup-finance/fin
 import { CashierRegisterPage } from '@/features/parameters/setup-finance/finance-cashier';
 import { MovedSystemDataPage } from '@/features/sales/sales-inquiry/moved-system-data/pages/MovedSystemDataPage';
 import MoveDataRecordPage from '@/features/sales/sales-transfer/pages/MoveDataRecordPage';
+import MoveDataDashboard from '@/features/sales/sales-transfer/pages/MoveDataDashboard';
 import { CustomerHistoryPage } from '@/features/sales/sales-inquiry/customer-history';
 import { GuarantorHistoryPage } from '@/features/sales/sales-inquiry/guarantor-history';
 import { CustomerGroupPage } from '@/features/sales/sales-inquiry/customer-group/pages/CustomerGroupPage';
@@ -440,8 +441,8 @@ const AppRoutes = () => {
           <Route path="installment/credit-approval" element={<SalesInstallmentCreditApprovalPage />} />
           <Route path="installment/contract" element={<SalesInstallmentContractPage />} />
           <Route path="edit-installment" element={<SalesEditInstallmentPage />} />
-          <Route path="mrr" element={<MonthlyIncomeDashboard />} />
-          <Route path="mrr/form" element={<MonthlyIncomeRecordPage />} />
+          <Route path="mrr" element={<MonthlyIncomeRecordPage />} />
+          <Route path="mrr/dashboard" element={<MonthlyIncomeDashboard />} />
           <Route path="agents" element={<SalesAgentPage />} />
           <Route path="customers/new" element={<CustomerPage />} />
           <Route path="calculate" element={<SalesCalculatePage />} />
@@ -453,6 +454,7 @@ const AppRoutes = () => {
           <Route path="sales-inquiry/customer-group" element={<CustomerGroupPage />} />
           <Route path="sales-inquiry/canceled-contract" element={<CanceledContractPage />} />
           <Route path="sales-inquiry/moved-system-data" element={<MovedSystemDataPage />} />
+          <Route path="sales-transfer/moved-system-data/dashboard" element={<MoveDataDashboard />} />
           <Route path="sales-transfer/moved-system-data" element={<MoveDataRecordPage />} />
           <Route path="report" element={<SalesReport />} />
 

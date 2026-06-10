@@ -112,10 +112,17 @@ const salesMenuItems: NavMenuItem[] = [
         { action: 'open_edit_customer', label: 'แก้ไขประวัติลูกค้า' }, 
       ],
     },
-    { path: '/sales/mrr', label: 'บันทึกสรุปรายได้ประจำเดือนรายสัญญา' },
+    {
+      label: 'บันทึกสรุปรายได้ประจำเดือนรายสัญญา',
+      children: [
+        { path: '/sales/mrr/dashboard', label: 'Dashboard รายได้ประจำเดือน' },
+        { path: '/sales/mrr', label: 'บันทึกรายได้ประจำเดือน' },
+      ],
+    },
     {
       label: 'ย้ายข้อมูลออกจากระบบงาน',
       children: [
+        { path: '/sales/sales-transfer/moved-system-data/dashboard', label: 'Dashboard ย้ายข้อมูล' },
         { path: '/sales/sales-transfer/moved-system-data', label: 'บันทึกย้ายข้อมูล' },    
       ],
     },
