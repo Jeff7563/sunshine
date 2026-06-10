@@ -36,16 +36,16 @@ export interface PdProductPriceRecord {
 }
 
 export interface PdProductPriceUpsertPayload {
-  product_type_id?: number;
-  brand_id?: number;
-  design_style_id?: number;
-  size_id?: number;
-  color_id?: number;
-  grade_id?: number;
-  condition_id?: number;
-  model_id?: number;
-  submodel_id?: number;
-  status_id?: number;
+  product_type_id?: number | null;
+  brand_id?: number | null;
+  design_style_id?: number | null;
+  size_id?: number | null;
+  color_id?: number | null;
+  grade_id?: number | null;
+  condition_id?: number | null;
+  model_id?: number | null;
+  submodel_id?: number | null;
+  status_id?: number | null;
   cost_price_ex_vat: number;
   retail_price_inc_vat: number;
   remark?: string;

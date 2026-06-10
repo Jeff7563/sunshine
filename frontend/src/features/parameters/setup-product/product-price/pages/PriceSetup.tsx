@@ -28,6 +28,7 @@ import type { PdLookupItem } from "@/regionAPI/pd/pd_shared";
 export interface PriceItem {
   id: number;
   price_config_id: number;
+  condition_id: number;
   cond_name: string;
   brand_id: number;
   model_id: number;
@@ -41,29 +42,33 @@ export interface PriceItem {
 }
 
 export interface PriceFormData {
+  condition_id: number | "";
   cond_name: string;
-  brand_id: number;
-  model_id: number;
-  design_id: number;
-  color_id: number;
-  size_id: number;
-  cost_exclude_vat: number | null;
-  sale_include_vat: number | null;
+  brand_id: number | "";
+  model_id: number | "";
+  design_id: number | "";
+  color_id: number | "";
+  size_id: number | "";
+  cost_exclude_vat: number | "";
+  sale_include_vat: number | "";
   remark: string;
   is_active: boolean;
+  product_type_id?: number | "";
 }
 
 const INITIAL_PRICE_FORM: PriceFormData = {
+  condition_id: "",
   cond_name: "",
-  brand_id: 0,
-  model_id: 0,
-  design_id: 0,
-  color_id: 0,
-  size_id: 0,
-  cost_exclude_vat: null,
-  sale_include_vat: null,
+  brand_id: "",
+  model_id: "",
+  design_id: "",
+  color_id: "",
+  size_id: "",
+  cost_exclude_vat: "",
+  sale_include_vat: "",
   remark: "",
   is_active: true,
+  product_type_id: "",
 };
 
 // Lookup item types for type casting
@@ -100,30 +105,32 @@ interface ConditionLookupItem {
 const formatPrice = (price: number) =>
   new Intl.NumberFormat("th-TH").format(price);
 
-const toInputValue = (value: number) => (value ? String(value) : "");
-const toNumberOrZero = (value: string) => (value ? Number(value) : 0);
+const toInputValue = (value: number | "") => (value !== "" ? String(value) : "");
+const toNumberOrEmpty = (value: string): number | "" =>
+  value !== "" ? Number(value) : "";
 
 const getDisplayValue = <T extends Record<string, unknown>>(
-  value: number,
+  value: number | "",
   data: T[],
   idKey: string,
   nameKey: string,
 ) => {
-  if (!value) return "";
+  if (value === "") return "";
   const selected = data.find((item) => Number(item[idKey] ?? 0) === value);
   if (!selected) return String(value);
-  return `${String(selected[idKey])} - ${String(selected[nameKey] ?? "")}`;
+  return ` ${String(selected[nameKey] ?? "")}`;
 };
 
 // Convert API record to UI item
 const mapApiRecordToPriceItem = (
   record: PdProductPriceRecord,
   conditions: ConditionLookupItem[],
-): PriceItem => {
+): PriceItem & { product_type_id?: number } => {
   const condition = conditions.find((c) => c.cond_id === record.condition_id);
   return {
     id: record.price_id,
     price_config_id: record.price_id,
+    condition_id: record.condition_id || 0,
     cond_name: condition?.cond_name || String(record.condition_id || ""),
     brand_id: record.brand_id || 0,
     model_id: record.model_id || 0,
@@ -134,6 +141,7 @@ const mapApiRecordToPriceItem = (
     sale_include_vat: record.retail_price_inc_vat,
     remark: record.remark,
     is_active: record.is_active ?? true,
+    product_type_id: record.product_type_id,
   };
 };
 
@@ -141,14 +149,16 @@ const mapApiRecordToPriceItem = (
 const mapFormDataToApiPayload = (
   form: PriceFormData,
 ): PdProductPriceUpsertPayload => ({
-  condition_id: form.cond_name ? Number(form.cond_name) : undefined,
-  brand_id: form.brand_id || undefined,
-  model_id: form.model_id || undefined,
-  design_style_id: form.design_id || undefined,
-  color_id: form.color_id || undefined,
-  size_id: form.size_id || undefined,
-  cost_price_ex_vat: form.cost_exclude_vat || 0,
-  retail_price_inc_vat: form.sale_include_vat || 0,
+  product_type_id: form.product_type_id || 1,
+  condition_id: form.condition_id !== "" ? form.condition_id : null,
+  brand_id: form.brand_id !== "" ? form.brand_id : null,
+  model_id: form.model_id !== "" ? form.model_id : null,
+  design_style_id: form.design_id !== "" ? form.design_id : null,
+  color_id: form.color_id !== "" ? form.color_id : null,
+  size_id: form.size_id !== "" ? form.size_id : null,
+  cost_price_ex_vat: form.cost_exclude_vat !== "" ? form.cost_exclude_vat : 0,
+  retail_price_inc_vat:
+    form.sale_include_vat !== "" ? form.sale_include_vat : 0,
   remark: form.remark,
   is_active: form.is_active,
 });
@@ -289,18 +299,20 @@ const PriceSetup = () => {
   };
 
   // Handle edit
-  const handleEdit = (item: PriceItem) => {
+  const handleEdit = (item: PriceItem & { product_type_id?: number }) => {
     setFormData({
+      condition_id: item.condition_id || "",
       cond_name: String(item.cond_name),
-      brand_id: item.brand_id,
-      model_id: item.model_id,
-      design_id: item.design_id,
-      color_id: item.color_id,
-      size_id: item.size_id,
-      cost_exclude_vat: item.cost_exclude_vat,
-      sale_include_vat: item.sale_include_vat,
+      brand_id: item.brand_id || "",
+      model_id: item.model_id || "",
+      design_id: item.design_id || "",
+      color_id: item.color_id || "",
+      size_id: item.size_id || "",
+      cost_exclude_vat: item.cost_exclude_vat || "",
+      sale_include_vat: item.sale_include_vat || "",
       remark: item.remark ?? "",
       is_active: item.is_active,
+      product_type_id: item.product_type_id,
     });
     setEditingId(item.price_config_id);
     setShowForm(true);
@@ -321,15 +333,16 @@ const PriceSetup = () => {
   // Handle submit
   const handleSubmit = async () => {
     // Validation
+    const isInvalidId = (val: number | "") => val === "" || val === 0;
     if (
-      !formData.cond_name ||
-      !formData.brand_id ||
-      !formData.model_id ||
-      !formData.design_id ||
-      !formData.color_id ||
-      !formData.size_id ||
-      !formData.cost_exclude_vat ||
-      !formData.sale_include_vat
+      isInvalidId(formData.condition_id) ||
+      isInvalidId(formData.brand_id) ||
+      isInvalidId(formData.model_id) ||
+      isInvalidId(formData.design_id) ||
+      isInvalidId(formData.color_id) ||
+      isInvalidId(formData.size_id) ||
+      formData.cost_exclude_vat === "" ||
+      formData.sale_include_vat === ""
     ) {
       setSubmitError("กรุณากรอกข้อมูลให้ครบถ้วน");
       return;
@@ -426,8 +439,8 @@ const PriceSetup = () => {
   return (
     <div className="space-y-6">
       <SetupPageHeader
-        title="ตั้งค่าราคากลาง"
-        subtitle="จัดการข้อมูลการตั้งค่าราคากลางสินค้า"
+        title="ตั้งค่าราคามาตรฐาน"
+        subtitle="จัดการข้อมูลการตั้งค่าราคามาตรฐานสินค้า"
         icon={FaMoneyBillWave}
       />
 
@@ -436,8 +449,8 @@ const PriceSetup = () => {
           id="form-section"
           title={
             editingId !== null
-              ? "แก้ไขการตั้งค่าราคากลาง"
-              : "เพิ่มการตั้งค่าราคากลางใหม่"
+              ? "แก้ไขการตั้งค่าราคามาตรฐาน"
+              : "เพิ่มการตั้งค่าราคามาตรฐานใหม่"
           }
         >
           {submitError && (
@@ -446,11 +459,31 @@ const PriceSetup = () => {
             </div>
           )}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <FormInput
-              label="เงื่อนไข / สภาพรถ"
-              placeholder="เช่น ใหม่, มือสอง"
-              value={formData.cond_name}
-              onChange={(v) => updateField("cond_name", v as string)}
+            <LookupInput
+              label="สภาพรถ"
+              placeholder="เลือกสภาพรถ..."
+              value={toInputValue(formData.condition_id)}
+              displayValue={getDisplayValue(
+                formData.condition_id,
+                conditionLookup,
+                "cond_id",
+                "cond_name",
+              )}
+              onChange={(value) =>
+                updateField("condition_id", toNumberOrEmpty(value))
+              }
+              onSelect={(item) =>
+                updateField(
+                  "condition_id",
+                  Number((item as ConditionLookupItem).cond_id ?? 0),
+                )
+              }
+              lookupColumns={[
+                { key: "cond_id", label: "รหัสสภาพ", width: "120px" },
+                { key: "cond_name", label: "ชื่อสภาพรถ" },
+              ]}
+              lookupData={conditionLookup}
+              lookupTitle="เลือกสภาพรถ"
               required
             />
             <LookupInput
@@ -464,7 +497,7 @@ const PriceSetup = () => {
                 "brand_name",
               )}
               onChange={(value) =>
-                updateField("brand_id", toNumberOrZero(value))
+                updateField("brand_id", toNumberOrEmpty(value))
               }
               onSelect={(item) =>
                 updateField(
@@ -490,7 +523,7 @@ const PriceSetup = () => {
                 "model_name",
               )}
               onChange={(value) =>
-                updateField("model_id", toNumberOrZero(value))
+                updateField("model_id", toNumberOrEmpty(value))
               }
               onSelect={(item) =>
                 updateField(
@@ -516,7 +549,7 @@ const PriceSetup = () => {
                 "design_name",
               )}
               onChange={(value) =>
-                updateField("design_id", toNumberOrZero(value))
+                updateField("design_id", toNumberOrEmpty(value))
               }
               onSelect={(item) =>
                 updateField(
@@ -542,7 +575,7 @@ const PriceSetup = () => {
                 "color_name",
               )}
               onChange={(value) =>
-                updateField("color_id", toNumberOrZero(value))
+                updateField("color_id", toNumberOrEmpty(value))
               }
               onSelect={(item) =>
                 updateField(
@@ -568,7 +601,7 @@ const PriceSetup = () => {
                 "size_cc",
               )}
               onChange={(value) =>
-                updateField("size_id", toNumberOrZero(value))
+                updateField("size_id", toNumberOrEmpty(value))
               }
               onSelect={(item) =>
                 updateField(
@@ -586,15 +619,21 @@ const PriceSetup = () => {
             <FormInput
               label="ราคาทุน (ไม่รวม VAT)"
               type="number"
-              value={formData.cost_exclude_vat ?? 0}
-              onChange={(v) => updateField("cost_exclude_vat", Number(v))}
+              placeholder="0.00"
+              value={formData.cost_exclude_vat}
+              onChange={(v) =>
+                updateField("cost_exclude_vat", toNumberOrEmpty(v as string))
+              }
               required
             />
             <FormInput
               label="ราคาขาย (รวม VAT)"
               type="number"
-              value={formData.sale_include_vat ?? 0}
-              onChange={(v) => updateField("sale_include_vat", Number(v))}
+              placeholder="0.00"
+              value={formData.sale_include_vat}
+              onChange={(v) =>
+                updateField("sale_include_vat", toNumberOrEmpty(v as string))
+              }
               required
             />
             <FormInput
