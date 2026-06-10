@@ -80,7 +80,6 @@ const CustomerHistoryReport = () => {
       header: '#', width: '60px', align: 'center',
       render: (_: any, idx: number) => <span className="text-gray-400 font-bold">{idx + 1}</span>,
     },
-    // TODO: Add actual columns here
     { header: 'ข้อมูล', key: 'data', render: (row: any) => <span>{row.data}</span> },
   ];
 
@@ -97,8 +96,6 @@ const CustomerHistoryReport = () => {
       processedData={processedData}
       columns={columns}
       onProcess={(filters) => {
-        console.log('Filters applied:', filters, 'Printer:', printerType, 'Address Type:', addressType, 'Sort By:', sortBy, 'Show Guarantor Only:', showGuarantorOnly);
-        // TODO: Fetch data based on filters
         setProcessedData([{ id: 1, data: 'Mock Data' }]);
       }}
       hideDefaultFilters={true}
@@ -135,7 +132,6 @@ const CustomerHistoryReport = () => {
                   value={customerId}
                   placeholder="เลือกรหัสลูกค้า..."
                   onClick={() => {
-                    // TODO: Open modal for customer ID lookup
                   }}
                 />
                 <LookupField
@@ -143,7 +139,6 @@ const CustomerHistoryReport = () => {
                   value={group}
                   placeholder="เลือกกลุ่ม..."
                   onClick={() => {
-                    // TODO: Open modal for group lookup
                   }}
                 />
               </div>
@@ -154,7 +149,6 @@ const CustomerHistoryReport = () => {
                   value={grade}
                   placeholder="เลือกเกรด..."
                   onClick={() => {
-                    // TODO: Open modal for grade lookup
                   }}
                 />
                 <div className="flex items-center gap-3">
@@ -187,7 +181,6 @@ const CustomerHistoryReport = () => {
                   value={subdistrict}
                   placeholder="เลือกตำบล..."
                   onClick={() => {
-                    // TODO: Open modal for subdistrict lookup
                   }}
                 />
                 <LookupField
@@ -195,7 +188,6 @@ const CustomerHistoryReport = () => {
                   value={district}
                   placeholder="เลือกอำเภอ..."
                   onClick={() => {
-                    // TODO: Open modal for district lookup
                   }}
                 />
                 <LookupField
@@ -203,7 +195,6 @@ const CustomerHistoryReport = () => {
                   value={province}
                   placeholder="เลือกจังหวัด..."
                   onClick={() => {
-                    // TODO: Open modal for province lookup
                   }}
                 />
               </div>

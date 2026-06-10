@@ -29,7 +29,6 @@ const formatMoney = (value: number) =>
 
 const AllHistoryPage = () => {
   const [data, setData] = useState<SalesHistoryRecord[]>([]);
-  // TODO: replace with API call — e.g. setData(await fetchSalesHistory())
   void setData;
   const [selectedCategory, setSelectedCategory] =
     useState<SalesCategory>("cash");
@@ -141,7 +140,7 @@ const AllHistoryPage = () => {
           },
           label: "กรองวันที่ขาย",
         }}
-        onAsk={() => console.log('สอบถาม')}
+        onAsk={() => {}}
         searchConfig={{
           value: searchTerm,
           onChange: (value) => {

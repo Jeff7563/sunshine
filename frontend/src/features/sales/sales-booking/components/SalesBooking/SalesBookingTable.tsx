@@ -128,13 +128,10 @@ export const SalesBookingTable = ({
           title="รายการใบจอง (Booking Documents)"
           icon={TbReceipt}
           onAsk={() => {
-            // TODO: Implement inquiry
-            console.log('สอบถาม');
           }}
           dateFilter={{
             value: { mode: 'all' },
             onChange: () => {
-              // TODO: Implement date filter
             },
             label: 'กรองวันที่จอง'
           }}

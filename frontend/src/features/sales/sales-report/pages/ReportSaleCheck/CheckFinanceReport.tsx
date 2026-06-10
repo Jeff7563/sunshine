@@ -57,7 +57,6 @@ const CheckFinanceReport = () => {
       header: '#', width: '60px', align: 'center',
       render: (_: any, idx: number) => <span className="text-gray-400 font-bold">{idx + 1}</span>,
     },
-    // TODO: Add actual columns here
     { header: 'ข้อมูล', key: 'data', render: (row: any) => <span>{row.data}</span> },
   ];
 
@@ -74,8 +73,6 @@ const CheckFinanceReport = () => {
       processedData={processedData}
       columns={columns}
       onProcess={(filters) => {
-        console.log('Filters applied:', filters, 'Report Format:', reportFormat, 'Printer:', printerType, 'Display:', displayType, 'Vehicle Status:', vehicleStatus);
-        // TODO: Fetch data based on filters
         setProcessedData([{ id: 1, data: 'Mock Data' }]);
       }}
       customFilters={
@@ -85,7 +82,6 @@ const CheckFinanceReport = () => {
             value={financeCompany}
             placeholder="เลือกบริษัทไฟแนนซ์..."
             onClick={() => {
-              // TODO: Open modal for finance company lookup
             }}
           />
           <LookupField
@@ -93,7 +89,6 @@ const CheckFinanceReport = () => {
             value={paymentType}
             placeholder="เลือกประเภทการชำระ..."
             onClick={() => {
-              // TODO: Open modal for payment type lookup
             }}
           />
           <LookupField
@@ -101,7 +96,6 @@ const CheckFinanceReport = () => {
             value={salesActivity}
             placeholder="เลือกกิจกรรมการขาย..."
             onClick={() => {
-              // TODO: Open modal for sales activity lookup
             }}
           />
           <LookupField
@@ -109,7 +103,6 @@ const CheckFinanceReport = () => {
             value={purchaseRecommender}
             placeholder="เลือกผู้แนะนำการซื้อ..."
             onClick={() => {
-              // TODO: Open modal for purchase recommender lookup
             }}
           />
           <LookupField
@@ -117,7 +110,6 @@ const CheckFinanceReport = () => {
             value={customerGroup}
             placeholder="เลือกกลุ่มลูกค้า..."
             onClick={() => {
-              // TODO: Open modal for customer group lookup
             }}
           />
           <LookupField
@@ -125,7 +117,6 @@ const CheckFinanceReport = () => {
             value={subdistrict}
             placeholder="เลือกตำบล..."
             onClick={() => {
-              // TODO: Open modal for subdistrict lookup
             }}
           />
           <LookupField
@@ -133,7 +124,6 @@ const CheckFinanceReport = () => {
             value={district}
             placeholder="เลือกอำเภอ..."
             onClick={() => {
-              // TODO: Open modal for district lookup
             }}
           />
           <LookupField
@@ -141,7 +131,6 @@ const CheckFinanceReport = () => {
             value={province}
             placeholder="เลือกจังหวัด..."
             onClick={() => {
-              // TODO: Open modal for province lookup
             }}
           />
         </div>

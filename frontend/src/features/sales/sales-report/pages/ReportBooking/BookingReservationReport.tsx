@@ -36,7 +36,6 @@ const BookingReservationReport = () => {
       header: '#', width: '60px', align: 'center',
       render: (_: any, idx: number) => <span className="text-gray-400 font-bold">{idx + 1}</span>,
     },
-    // TODO: Add actual columns here
     { header: 'ข้อมูล', key: 'data', render: (row: any) => <span>{row.data}</span> },
   ];
 
@@ -53,8 +52,6 @@ const BookingReservationReport = () => {
       processedData={processedData}
       columns={columns}
       onProcess={(filters) => {
-        console.log('Filters applied:', filters, 'Sort:', sortType, 'Printer:', printerType, 'Source:', bookingSource);
-        // TODO: Fetch data based on filters
         setProcessedData([{ id: 1, data: 'Mock Data' }]);
       }}
       rightPanelContent={

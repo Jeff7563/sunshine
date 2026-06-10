@@ -138,7 +138,7 @@ const MoveDataRecordPage: React.FC = () => {
           <DashboardMainTable
             title="ประวัติการย้ายข้อมูล"
             icon={TbDoorExit}
-            onAsk={() => console.log('สอบถาม')}
+            onAsk={() => {}}
             dateFilter={{
               value: { mode: 'all' },
               onChange: () => {},
@@ -174,7 +174,7 @@ const MoveDataRecordPage: React.FC = () => {
           onInquiry={handleInquiry}
           onSave={handleSave}
           saveLabel="บันทึก"
-          onVoid={() => console.log('ยกเลิก')}
+          onVoid={() => {}}
           voidLabel="ยกเลิก"
           onBack={() => setViewMode('dashboard')}
         />

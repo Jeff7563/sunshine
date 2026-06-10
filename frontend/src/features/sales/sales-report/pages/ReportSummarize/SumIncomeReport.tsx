@@ -31,7 +31,6 @@ const SumIncomeReport = () => {
       header: '#', width: '60px', align: 'center',
       render: (_: any, idx: number) => <span className="text-gray-400 font-bold">{idx + 1}</span>,
     },
-    // TODO: Add actual columns here
     { header: 'ข้อมูล', key: 'data', render: (row: any) => <span>{row.data}</span> },
   ];
 
@@ -48,7 +47,6 @@ const SumIncomeReport = () => {
       processedData={processedData}
       columns={columns}
       onProcess={() => {
-        console.log('Filters applied:', { branchCode, fromContract, toContract, month, year, printerType });
         setProcessedData([{ id: 1, data: 'Mock Data' }]);
       }}
       hideDefaultFilters={true}

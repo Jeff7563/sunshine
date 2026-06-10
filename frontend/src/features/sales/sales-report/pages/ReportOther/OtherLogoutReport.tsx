@@ -213,7 +213,6 @@ const OtherLogoutReport = () => {
       customFilters={customFilters}
       rightPanelContent={rightPanelContent}
       onProcess={(filters) => {
-        console.log('Filters applied:', filters);
         setProcessedData([
           { date: filters.dateFrom || '6/6/2026', status: 'Active' },
         ]);

@@ -10,7 +10,6 @@ export const SalesBookingRefundPage = () => {
     // Given the previous code had handleSave with updateItem(editingId, data),
     // and no editingId in the form directly here, this may need adjustment.
     // For now, let's keep it simple to ensure the form loads.
-    console.log("Saving data:", data);
   };
 
   return (

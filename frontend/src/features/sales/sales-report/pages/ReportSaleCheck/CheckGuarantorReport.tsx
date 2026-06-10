@@ -38,7 +38,6 @@ const CheckGuarantorReport = () => {
       header: '#', width: '60px', align: 'center',
       render: (_: any, idx: number) => <span className="text-gray-400 font-bold">{idx + 1}</span>,
     },
-    // TODO: Add actual columns here
     { header: 'ข้อมูล', key: 'data', render: (row: any) => <span>{row.data}</span> },
   ];
 
@@ -55,8 +54,6 @@ const CheckGuarantorReport = () => {
       processedData={processedData}
       columns={columns}
       onProcess={(filters) => {
-        console.log('Filters applied:', filters, 'Printer:', printerType, 'Display:', displayType);
-        // TODO: Fetch data based on filters
         setProcessedData([{ id: 1, data: 'Mock Data' }]);
       }}
       customFilters={
@@ -66,7 +63,6 @@ const CheckGuarantorReport = () => {
             value={branchCode}
             placeholder="เลือกรหัสสาขา..."
             onClick={() => {
-              // TODO: Open modal for branch code lookup
             }}
           />
           <LookupField
@@ -74,7 +70,6 @@ const CheckGuarantorReport = () => {
             value={salesStaffCode}
             placeholder="เลือกรหัสพนักงานขาย..."
             onClick={() => {
-              // TODO: Open modal for sales staff code lookup
             }}
           />
           <LookupField
@@ -82,7 +77,6 @@ const CheckGuarantorReport = () => {
             value={contractNoFrom}
             placeholder="เลือกจากเลขที่สัญญา..."
             onClick={() => {
-              // TODO: Open modal for contract no from lookup
             }}
           />
           <LookupField
@@ -90,7 +84,6 @@ const CheckGuarantorReport = () => {
             value={contractNoTo}
             placeholder="เลือกถึงเลขที่สัญญา..."
             onClick={() => {
-              // TODO: Open modal for contract no to lookup
             }}
           />
         </div>

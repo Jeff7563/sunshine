@@ -171,7 +171,6 @@ const OtherApproveReport = () => {
       customFilters={customFilters}
       rightPanelContent={rightPanelContent}
       onProcess={(filters) => {
-        console.log('Filters applied:', filters);
         setProcessedData([
           { contract_no: filters.contractNo || 'CN0001', status: filters.condition },
         ]);

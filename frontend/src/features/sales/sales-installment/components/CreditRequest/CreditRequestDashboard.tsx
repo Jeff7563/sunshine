@@ -59,7 +59,7 @@ export const CreditRequestDashboard = ({
         title={`รายการ${title.replace('บันทึก', '')}`}
         subtitle="ค้นหาและตรวจสอบสถานะ"
         icon={TbReceipt2}
-        onAsk={() => console.log('สอบถาม')}
+        onAsk={() => {}}
         dateFilter={{ value: { mode: 'all' }, onChange: () => {}, label: 'กรองวันที่' }}
         searchConfig={{ value: searchTerm, onChange: setSearchTerm, placeholder: "ค้นหา เลขที่คำขอ, ชื่อลูกค้า..." }}
         data={mockItems}

@@ -62,7 +62,7 @@ export const CreditApprovalDashboard = ({
         title="รายการพิจารณาสินเชื่อ"
         subtitle="ตรวจสอบและดำเนินการอนุมัติ"
         icon={TbClipboardCheck}
-        onAsk={() => console.log('สอบถาม')}
+        onAsk={() => {}}
         dateFilter={{ value: { mode: 'all' }, onChange: () => {}, label: 'กรองวันที่ขอสินเชื่อ' }}
         searchConfig={{ value: searchTerm, onChange: setSearchTerm, placeholder: "ค้นหา เลขที่คำขอ, ชื่อลูกค้า..." }}
         data={paginatedRows}

@@ -212,7 +212,7 @@ const SalesEditInstallmentPage: React.FC = () => {
           <DashboardMainTable
             title="ประวัติการแก้ไขข้อมูล"
             icon={TbEdit}
-            onAsk={() => console.log('สอบถาม')}
+            onAsk={() => {}}
             dateFilter={{
               value: { mode: 'all' },
               onChange: () => {},
@@ -247,7 +247,7 @@ const SalesEditInstallmentPage: React.FC = () => {
           onInquiry={handleInquiry}
           onSave={handleSave}
           saveLabel="บันทึก"
-          onVoid={() => console.log('ยกเลิก')}
+          onVoid={() => {}}
           voidLabel="ยกเลิก"
           onBack={() => setViewMode('dashboard')}
         />

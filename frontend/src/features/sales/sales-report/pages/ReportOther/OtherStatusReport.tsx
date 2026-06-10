@@ -86,18 +86,6 @@ const OtherStatusReport = () => {
       processedData={processedData}
       columns={columns}
       onProcess={() => {
-        console.log('Filters applied:', {
-          branchCode,
-          contractStatus,
-          billColl,
-          customerGroup,
-          productGroup,
-          contractNumber,
-          productStatus,
-          reportLayout,
-          printerType,
-          sortOrder,
-        });
         setProcessedData([{ id: 1, data: 'Mock Data' }]);
       }}
       hideDefaultFilters={true}
