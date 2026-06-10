@@ -133,7 +133,7 @@ const mapApiRecordToPriceItem = (
     cost_exclude_vat: record.cost_price_ex_vat,
     sale_include_vat: record.retail_price_inc_vat,
     remark: record.remark,
-    is_active: true,
+    is_active: record.is_active ?? true,
   };
 };
 
@@ -150,6 +150,7 @@ const mapFormDataToApiPayload = (
   cost_price_ex_vat: form.cost_exclude_vat || 0,
   retail_price_inc_vat: form.sale_include_vat || 0,
   remark: form.remark,
+  is_active: form.is_active,
 });
 
 const PriceSetup = () => {
@@ -177,7 +178,7 @@ const PriceSetup = () => {
         name: b.name,
         brand_id: b.id,
         brand_name: b.name,
-        is_active: true,
+        is_active: b.is_active,
       })),
     [brandData],
   );
@@ -189,7 +190,7 @@ const PriceSetup = () => {
         name: m.name,
         model_id: m.id,
         model_name: m.name,
-        is_active: true,
+        is_active: m.is_active,
       })),
     [modelData],
   );
@@ -201,7 +202,7 @@ const PriceSetup = () => {
         name: c.name,
         color_id: c.id,
         color_name: c.name,
-        is_active: true,
+        is_active: c.is_active,
       })),
     [colorData],
   );
@@ -224,7 +225,7 @@ const PriceSetup = () => {
         name: c.name,
         cond_id: c.id,
         cond_name: c.name,
-        is_active: true,
+        is_active: c.is_active,
       })),
     [conditionData],
   );

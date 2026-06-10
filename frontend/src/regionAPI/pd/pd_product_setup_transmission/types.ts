@@ -6,6 +6,7 @@ export interface PdProductTransmissionRecord {
   id: number;
   code: string;
   name: string;
+  is_active?: boolean;
 }
 
 export interface PdProductTransmissionViewModel {
@@ -13,9 +14,11 @@ export interface PdProductTransmissionViewModel {
   transmission_id: number;
   transmission_code: string;
   transmission_name: string;
+  is_active: boolean;
 }
 
 export interface PdProductTransmissionUpsertPayload {
   code: string;
   name: string;
+  is_active?: boolean;
 }

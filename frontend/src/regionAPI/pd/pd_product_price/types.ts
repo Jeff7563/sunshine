@@ -31,6 +31,8 @@ export interface PdProductPriceRecord {
   retail_price_inc_vat: number;
   // หมายเหตุ
   remark: string;
+  // สถานะการใช้งาน
+  is_active?: boolean;
 }
 
 export interface PdProductPriceUpsertPayload {
@@ -47,4 +49,5 @@ export interface PdProductPriceUpsertPayload {
   cost_price_ex_vat: number;
   retail_price_inc_vat: number;
   remark?: string;
+  is_active?: boolean;
 }
