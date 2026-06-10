@@ -18,12 +18,17 @@ import Button from '@/components/forms/Button';
 const MOCK_DATA = [
     {
         id: 1,
+        contractNo: 'CT-2026-0001',
         docNo: 'SF-2026-0001',
+        docType: 'บันทึกสรุปรายได้',
         date: '20/05/2569',
+        branch: 'สาขาหลัก',
         customerName: 'สมชาย ใจดี',
-        productCode: 'MC-HONDA-W125',
+        vehicle: 'Honda Wave 125i',
+        vehicleCondition: 'ใหม่',
+        openSale: 'เปิดขายปกติ',
+        source: 'Walk-in',
         netPrice: 50500,
-        balance: 40500,
         status: 'รอดำเนินการ',
     }
 ];
@@ -86,52 +91,73 @@ const MonthlyIncomeDashboard = () => {
             }}
             columns={[
                 {
+                    header: 'เลขที่สัญญา',
+                    key: 'contractNo',
+                    width: '10%',
+                    render: (item: any) => <span className="font-semibold text-blue-600">{item.contractNo}</span>,
+                },
+                {
                     header: 'เลขที่เอกสาร',
                     key: 'docNo',
-                    width: '15%',
+                    width: '10%',
                     render: (item: any) => <span className="font-semibold text-gray-900">{item.docNo}</span>,
+                },
+                {
+                    header: 'ประเภทเอกสาร',
+                    key: 'docType',
+                    width: '10%',
+                    render: (item: any) => <span className="text-sm text-gray-700">{item.docType}</span>,
                 },
                 {
                     header: 'วันที่',
                     key: 'date',
-                    width: '15%',
+                    width: '8%',
                     align: 'center',
                     render: (item: any) => <span className="text-sm text-gray-700">{item.date}</span>,
                 },
                 {
+                    header: 'สาขา',
+                    key: 'branch',
+                    width: '8%',
+                    render: (item: any) => <span className="text-sm text-gray-700">{item.branch}</span>,
+                },
+                {
                     header: 'ชื่อลูกค้า',
                     key: 'customerName',
-                    width: '20%',
+                    width: '12%',
                     render: (item: any) => <span className="text-sm font-medium text-gray-900">{item.customerName}</span>,
                 },
                 {
-                    header: 'ยอดจัดสุทธิ (รวมดอกเบี้ย)',
-                    key: 'netPrice',
-                    width: '15%',
-                    align: 'right',
-                    render: (item: any) => <span className="text-sm font-semibold text-orange-600">{item.netPrice.toLocaleString()} บาท</span>,
+                    header: 'รถ',
+                    key: 'vehicle',
+                    width: '12%',
+                    render: (item: any) => <span className="text-sm font-medium text-gray-700">{item.vehicle}</span>,
                 },
                 {
-                    header: 'ยอดคงเหลือ',
-                    key: 'balance',
-                    width: '15%',
-                    align: 'right',
-                    render: (item: any) => <span className="text-sm font-medium text-gray-700">{item.balance.toLocaleString()} บาท</span>,
-                },
-                {
-                    header: 'สถานะ',
-                    key: 'status',
-                    width: '10%',
+                    header: 'สภาพรถ',
+                    key: 'vehicleCondition',
+                    width: '8%',
                     align: 'center',
-                    render: (item: any) => {
-                      const color = item.status === 'เสร็จสิ้น' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700';
-                      return <span className={`text-xs font-bold px-2 py-1 rounded-md ${color}`}>{item.status}</span>;
-                    },
+                    render: (item: any) => <span className="text-sm text-gray-700">{item.vehicleCondition}</span>,
                 },
                 {
-                    header: '',
+                    header: 'เปิดขาย',
+                    key: 'openSale',
+                    width: '8%',
+                    align: 'center',
+                    render: (item: any) => <span className="text-sm text-gray-700">{item.openSale}</span>,
+                },
+                {
+                    header: 'แหล่งที่มา',
+                    key: 'source',
+                    width: '8%',
+                    align: 'center',
+                    render: (item: any) => <span className="text-sm text-gray-700">{item.source}</span>,
+                },
+                {
+                    header: 'เครื่องมือ',
                     key: 'actions',
-                    width: '10%',
+                    width: '6%',
                     align: 'right',
                     render: (item: any) => (
                       <div className="flex justify-end gap-1.5">

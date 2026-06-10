@@ -1,5 +1,7 @@
 import React, { useState } from 'react';
-import { DepositReceipt, MOCK_CUSTOMERS, MOCK_BRANCHES } from '../mocks/deposit-receipt.mock';
+import { DepositReceipt } from '../mocks/deposit-receipt.mock';
+import { useCtmCustomers } from '@/regionAPI/ctm';
+import { useOgBranch } from '@/regionAPI/og';
 import { DepositPartsTable } from './DepositPartsTable';
 import { TbFileInvoice, TbUser, TbCashBanknote, TbReceiptTax, TbBuildingStore } from 'react-icons/tb';
 import DatePicker from '@/components/forms/DatePicker';
@@ -14,6 +16,9 @@ interface DepositReceiptFormProps {
 export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, onChange }) => {
   const [isCustomerLookupOpen, setIsCustomerLookupOpen] = useState(false);
   const [isBranchLookupOpen, setIsBranchLookupOpen] = useState(false);
+  
+  const { data: customers } = useCtmCustomers();
+  const { data: branches } = useOgBranch();
   
   const customerColumns: LookupColumn[] = [
     { key: 'customer_code', label: 'รหัสลูกค้า', width: '30%' },
@@ -299,11 +304,15 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
         open={isCustomerLookupOpen}
         title="ค้นหาข้อมูลลูกค้า"
         columns={customerColumns}
-        data={MOCK_CUSTOMERS}
+        data={customers.map(c => ({
+          ...c,
+          customer_name: `${c.prefix_name || ''}${c.first_name || ''} ${c.last_name || ''}`
+        }))}
         onClose={() => setIsCustomerLookupOpen(false)}
         onSelect={(row) => {
           onChange('customer_code', row.customer_code);
           onChange('customer_name', row.customer_name);
+          setIsCustomerLookupOpen(false);
         }}
       />
 
@@ -311,10 +320,11 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
         open={isBranchLookupOpen}
         title="ค้นหาข้อมูลสาขา"
         columns={branchColumns}
-        data={MOCK_BRANCHES}
+        data={branches.map((b: any) => ({ ...b, branch_code: b.branch_code ?? `BR-${b.branch_id}` }))}
         onClose={() => setIsBranchLookupOpen(false)}
         onSelect={(row) => {
           onChange('branch_code', row.branch_code);
+          setIsBranchLookupOpen(false);
         }}
       />
     </div>

@@ -11,3 +11,4 @@ export { default as InquiryButton } from './InquiryButton';
 export { default as TransferVehicleSelection } from './TransferVehicleSelection';
 export { default as DatePicker } from './DatePicker';
 export * from './id-scanner';
+export * from './ThailandAddressSelector';
