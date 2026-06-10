@@ -16,16 +16,10 @@ import { getSalesDashboardColumns } from '../../sales-dashboard/utils/columns';
 const QuotationDashboardPage = () => {
   const navigate = useNavigate();
   const { filters, setFilters, resetFilters } = useSalesDashboardStore();
-  const { cases, loading, error, refresh, cancelCase } = useSalesDashboard();
+  const { cases: quotationCases, loading, error, refresh, cancelCase } = useSalesDashboard(
+    (c) => c.documentType.includes('เสนอราคา') || c.documentType.includes('ประเมิน')
+  );
   const pageSize = 10;
-
-  // Filter only Quotation types
-  const quotationCases = useMemo(() => {
-    return cases.filter(c => 
-      c.documentType.includes('เสนอราคา') || 
-      c.documentType.includes('ประเมิน')
-    );
-  }, [cases]);
 
   const { currentPage, pagedItems, totalItems, setCurrentPage } = usePagination({
     items: quotationCases,

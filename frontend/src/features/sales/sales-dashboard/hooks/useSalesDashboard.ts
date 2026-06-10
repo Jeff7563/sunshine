@@ -3,7 +3,7 @@ import { fetchSalesDashboardCases, cancelSalesDashboardCase, updateOpenForSaleSt
 import { useSalesDashboardStore } from '../store';
 import type { SalesDashboardCase } from '../types';
 
-export const useSalesDashboard = () => {
+export const useSalesDashboard = (filterFn?: (item: SalesDashboardCase) => boolean) => {
   const { filters } = useSalesDashboardStore();
   const [cases, setCases] = useState<SalesDashboardCase[]>([]);
   const [loading, setLoading] = useState(false);
@@ -17,7 +17,10 @@ export const useSalesDashboard = () => {
       setError(null);
 
       try {
-        const result = await fetchSalesDashboardCases(filters);
+        let result = await fetchSalesDashboardCases(filters);
+        if (filterFn) {
+          result = result.filter(filterFn);
+        }
         if (isMounted) setCases(result);
       } catch (err) {
         if (isMounted) {
@@ -49,7 +52,10 @@ export const useSalesDashboard = () => {
   const refresh = async () => {
     try {
       setLoading(true);
-      const result = await fetchSalesDashboardCases(filters);
+      let result = await fetchSalesDashboardCases(filters);
+      if (filterFn) {
+        result = result.filter(filterFn);
+      }
       setCases(result);
       setError(null);
     } catch (err) {
