@@ -5,7 +5,6 @@
 
 
 import { Link, Outlet, useLocation, useNavigate } from 'react-router-dom';
-import { useState } from 'react';
 import {
   TbGift,
   TbClock,
@@ -21,6 +20,7 @@ import {
 } from 'react-icons/tb';
 import type { IconType } from 'react-icons';
 import ProductManagementPage from '@/features/premiums/product-management/pages/ProductManagementPage';
+
 interface SubMenuItem {
   path: string;
   label: string;
@@ -46,7 +46,7 @@ const premiumMenuItems: NavMenuItem[] = [
     id: 'quick-record',
     label: 'จัดการของแถม',
     icon: TbPlus,
-    path: '/premiums', // Default to dashboard where the views are
+    path: '/premiums/receive',
     children: [
       { path: '/premiums/receive', label: 'บันทึกรับสินค้าเข้าสต็อก', icon: TbBuildingWarehouse },
       { path: '/premiums/sales', label: 'ขายสินค้า/ของแถมหน้าร้าน', icon: TbShoppingCart },
@@ -61,8 +61,9 @@ const premiumMenuItems: NavMenuItem[] = [
     icon: TbBox,
     path: '/premiums/warehouse-status',
     children: [
-      { path: '/premiums/backlog', label: 'บันทึกจ่ายค้างของแถม' },
       { path: '/premiums/warehouse-status', label: 'สถานะคลังสินค้าทั้งหมด' },
+      { path: '/premiums/product-management', label: 'จัดการข้อมูลสินค้า' },
+      { path: '/premiums/backlog', label: 'บันทึกจ่ายค้างของแถม' },
       { path: '/premiums/transfer', label: 'โอนย้ายของแถมระหว่างคลัง' },
       { path: '/premiums/depreciation', label: 'บันทึกค่าเสื่อมสภาพ' },
       { path: '/premiums/in-transit', label: 'รายการสินค้าระหว่างทาง' },
@@ -111,7 +112,6 @@ const premiumMenuItems: NavMenuItem[] = [
 const PremiumsLayout = () => {
   const location = useLocation();
   const navigate = useNavigate();
-  const [headingMenuOpen, setHeadingMenuOpen] = useState(false);
 
   // อ่าน query string เพื่อรองรับการแสดงมุมมองพิเศษ เช่น ?view=management
   const query = new URLSearchParams(location.search);
@@ -130,69 +130,80 @@ const PremiumsLayout = () => {
   const activeItem = premiumMenuItems.find((item) => item.children?.some((child) => location.pathname === child.path))
     || premiumMenuItems.find((item) => item.path === location.pathname && item.children)
     || premiumMenuItems.find((item) => item.path === location.pathname && !item.children);
-  const activeLabel = activeItem?.label || 'จัดการของแถม';
+
+  const activeChild = activeItem?.children?.find((child) => location.pathname === child.path);
+  const displayLabel = activeChild?.label || activeItem?.label || 'จัดการของแถม';
 
   return (
-    <div className="space-y-6">
-      {/* Top Navigation Bar (Pill Style - ตามรูปภาพตัวอย่าง) */}
-      <nav className="relative z-50 w-full px-8 mt-6 mb-4">
-        <div className="flex items-stretch bg-white border border-gray-100 rounded-2xl shadow-sm overflow-visible">
-          <div className="relative flex items-center gap-3 px-6 bg-gray-950 text-white shrink-0 border-r border-gray-900 rounded-l-2xl select-none">
-            <div className="w-1 h-4 bg-orange-500 rounded-full shrink-0" />
-            <button
-              type="button"
-              onClick={() => setHeadingMenuOpen((prev) => !prev)}
-              className="inline-flex items-center gap-2 text-white font-bold text-sm tracking-wide whitespace-nowrap cursor-pointer"
-            >
-              <span>{activeLabel}</span>
-              <TbChevronDown className="w-4 h-4 text-white" />
-            </button>
+    <div className="space-y-4">
+      {/* Top Navigation Bar (Level 1 & Level 2 Unified Structure) */}
+      <nav className="relative z-50 w-full px-8 mt-6">
+        <div className="flex flex-col gap-3">
+          {/* Level 1: Main Categories */}
+          <div className="flex items-stretch bg-white border border-gray-100 rounded-2xl shadow-sm overflow-hidden">
+            {/* Left Section: Dark module title block */}
+            <div className="flex items-center gap-3 px-6 bg-gray-950 text-white shrink-0 border-r border-gray-900 rounded-l-2xl select-none">
+              <div className="w-1 h-4 bg-orange-500 rounded-full shrink-0" />
+              <h3 className="font-bold text-xs tracking-wider uppercase truncate max-w-[200px]">
+                {displayLabel}
+              </h3>
+            </div>
 
-            {headingMenuOpen && activeItem?.children && (
-              <div className="absolute left-0 top-full z-50 mt-2 w-72 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-xl pointer-events-auto">
-                <div className="divide-y divide-gray-100">
-                  {activeItem.children.map((child) => {
-                    const ChildIcon = child.icon || TbBox;
-                    return (
-                      <Link
-                        key={child.path}
-                        to={child.path}
-                        onClick={() => setHeadingMenuOpen(false)}
-                        className="flex items-center gap-3 px-4 py-3 text-sm text-gray-700 hover:bg-gray-50"
-                      >
-                        <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-orange-50 text-orange-600">
-                          <ChildIcon className="h-4 w-4" />
-                        </span>
-                        <span>{child.label}</span>
-                      </Link>
-                    );
-                  })}
-                </div>
-              </div>
-            )}
+            <ul className="flex items-center flex-1 px-2 overflow-x-auto scrollbar-none">
+              {premiumMenuItems.map((item) => {
+                const Icon = item.icon;
+                const active = isMenuActive(item);
+
+                return (
+                  <li key={item.id} className="relative shrink-0">
+                    <Link
+                      to={item.path!}
+                      className={`flex items-center gap-2 px-5 py-4 transition-all duration-200 text-[13px] font-bold whitespace-nowrap rounded-xl group outline-none select-none
+                        ${active ? 'text-orange-600 bg-orange-50/50' : 'text-gray-400 hover:text-gray-900 hover:bg-gray-50'}`}
+                    >
+                      <Icon className={`w-[18px] h-[18px] flex-shrink-0 transition-colors duration-200 ${active ? 'text-orange-500' : 'text-gray-300 group-hover:text-gray-500'}`} />
+                      <span>{item.label}</span>
+                      {active && (
+                        <span className="absolute bottom-0 left-4 right-4 h-0.5 bg-orange-500 rounded-full" />
+                      )}
+                    </Link>
+                  </li>
+                );
+              })}
+            </ul>
           </div>
 
-          <ul className="flex items-center flex-1 px-2 overflow-x-auto scrollbar-none">
-            {premiumMenuItems.map((item) => {
-              const Icon = item.icon;
-              const active = isMenuActive(item);
-              return (
-                <li key={item.id} className="relative shrink-0">
-                  <Link
-                    to={item.path!}
-                    className={`flex items-center gap-2 px-4 py-3.5 transition-colors duration-150 text-[13px] font-semibold whitespace-nowrap rounded-2xl group outline-none select-none
-                      ${active ? 'text-orange-600 bg-orange-50' : 'text-gray-400 hover:text-gray-900 hover:bg-gray-50'}`}
-                  >
-                    <Icon className={`w-[18px] h-[18px] flex-shrink-0 transition-colors duration-150 ${active ? 'text-orange-500' : 'text-gray-300 group-hover:text-gray-500'}`} />
-                    <span>{item.label}</span>
-                    {active && (
-                      <span className="absolute bottom-0 left-4 right-4 h-0.5 bg-orange-500 rounded-full" />
-                    )}
-                  </Link>
-                </li>
-              );
-            })}
-          </ul>
+          {/* Level 2: Sub-items (Visible when active parent has children) */}
+          {activeItem?.children && (
+            <div className="flex items-center bg-gray-50/50 border border-gray-100 rounded-2xl p-1.5 overflow-hidden animate-in fade-in slide-in-from-top-1 duration-300">
+              <div className="flex items-center gap-2 px-4 py-2 bg-white rounded-xl border border-gray-100 shadow-sm shrink-0 mr-2">
+                <TbChevronDown className="w-3.5 h-3.5 text-orange-500 rotate-[-90deg]" />
+                <span className="text-[10px] font-black text-gray-400 uppercase tracking-widest">เมนูย่อย</span>
+              </div>
+              
+              <ul className="flex items-center gap-1.5 overflow-x-auto scrollbar-none">
+                {activeItem.children.map((child) => {
+                  const ChildIcon = child.icon || TbBox;
+                  const isChildActive = location.pathname === child.path;
+
+                  return (
+                    <li key={child.path} className="shrink-0">
+                      <Link
+                        to={child.path}
+                        className={`flex items-center gap-2 px-4 py-2.5 rounded-xl text-[12px] font-bold transition-all duration-200 whitespace-nowrap
+                          ${isChildActive 
+                            ? 'bg-orange-600 text-white shadow-md shadow-orange-200' 
+                            : 'text-gray-500 hover:bg-white hover:text-orange-600 hover:shadow-sm'}`}
+                      >
+                        <ChildIcon className={`w-4 h-4 ${isChildActive ? 'text-white' : 'text-gray-400 group-hover:text-orange-500'}`} />
+                        <span>{child.label}</span>
+                      </Link>
+                    </li>
+                  );
+                })}
+              </ul>
+            </div>
+          )}
         </div>
       </nav>
 

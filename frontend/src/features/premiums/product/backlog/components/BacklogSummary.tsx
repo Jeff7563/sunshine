@@ -8,7 +8,8 @@ import {
     PageHeader,
     DashboardMainTable,
     ScrollToTop,
-    SummaryCard
+    SummaryCard,
+    FeatureCard
 } from '@/features/premiums/components';
 
 interface BacklogSummaryProps {
@@ -31,8 +32,8 @@ export const BacklogSummary: React.FC<BacklogSummaryProps> = ({
         <div className="p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
             <div className="max-w-[1600px] mx-auto space-y-8">
 
-                {/* ส่วนหัวหน้าจอ (Header) พร้อมปุ่มสร้างใหม่ */}
-                <div className="px-8">
+                {/* Header Section Standard V4 */}
+                <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm">
                     <PageHeader
                         icon={TbTruckDelivery}
                         title="บันทึกจ่ายค้างของแถม"
@@ -41,40 +42,21 @@ export const BacklogSummary: React.FC<BacklogSummaryProps> = ({
                             { label: 'จ่ายค้างของแถม', active: true }
                         ]}
                     />
-                    <div className="mt-6 flex flex-col md:flex-row items-start md:items-center justify-between gap-4">
-                        {/* Left: Orange Action Card (like screenshot) */}
-                        <div
-                            role="button"
-                            onClick={() => {
-                                if (onCreate) return onCreate();
-                                if (onNew) return onNew();
-                                return window.alert('บันทึกจ่ายค้างของแถม');
-                            }}
-                            className="flex items-center gap-4 px-6 py-4 bg-gradient-to-r from-orange-500 to-orange-600 text-white rounded-2xl text-sm font-semibold hover:scale-[1.02] transition-transform shadow-xl cursor-pointer"
-                        >
-                            <div className="p-3 bg-white/20 rounded-lg flex items-center justify-center">
-                                <TbTruckDelivery size={20} className="text-white" />
-                            </div>
-                            <div className="flex flex-col text-left">
-                                <span className="text-sm font-semibold">บันทึกจ่ายค้างของแถม</span>
-                                <span className="text-xs text-orange-100/90">บันทึกรายการจ่ายค้างจากผู้จำหน่าย</span>
-                            </div>
-                        </div>
+                </div>
 
-                        {/* Right: existing simple action button kept for compatibility */}
-                        <div className="ml-auto">
-                            <button
-                                onClick={() => {
-                                    if (onCreate) return onCreate();
-                                    if (onNew) return onNew();
-                                    return window.alert('บันทึกจ่ายค้างของแถม');
-                                }}
-                                className="inline-flex items-center gap-2 px-4 py-2 bg-white text-orange-600 rounded-lg text-sm font-semibold hover:shadow-md transition-shadow"
-                            >
-                                <TbTruckDelivery size={16} /> บันทึก
-                            </button>
-                        </div>
-                    </div>
+                {/* Action Card Section */}
+                <div className="max-w-md">
+                    <FeatureCard
+                        variant="accent"
+                        icon={TbTruckDelivery}
+                        title="บันทึกจ่ายค้างของแถม"
+                        description="บันทึกรายการจ่ายค้างจากผู้จำหน่าย"
+                        onClick={() => {
+                            if (onCreate) return onCreate();
+                            if (onNew) return onNew();
+                            return window.alert('บันทึกจ่ายค้างของแถม');
+                        }}
+                    />
                 </div>
 
                 {/* ส่วนสรุปสถิติ (Summary Cards) */}

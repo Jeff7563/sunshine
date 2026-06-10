@@ -2,9 +2,9 @@
  * หน้าต่างเลือกพนักงาน (Employee Selection Modal)
  */
 import React from 'react';
-import { TbUser, TbX, TbSearch, TbCheck } from 'react-icons/tb';
-import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+import { TbUser, TbX, TbSearch, TbCheck } from 'react-icons/tb';
 
+import { BodyText } from '@/features/premiums/components';
 
 interface EmployeeSelectModalProps {
     onClose: () => void;

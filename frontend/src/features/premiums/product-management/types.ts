@@ -5,11 +5,9 @@ export interface Product {
     category: string;
     description: string;
     stock: number;
-    retailPrice: number;
-    specialPrice: number;
-    couponDiscount: number;
-    isFlashSale: boolean;
-    bundlePromotion: string;
+    retailPrice: number;   // ราคาปลีก
+    salesPrice: number;    // ราคาขาย
+    vatRate: number;       // ภาษี (คุมที่ 7%)
     color: string;
     size: string;
     orderStatus: 'pending' | 'processing' | 'shipped' | 'none';

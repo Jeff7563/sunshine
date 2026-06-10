@@ -162,6 +162,7 @@ import PremiumsReturnVendorPage from '@/features/premiums/product/return-vendor/
 import WarehouseStatusPage from '@/features/premiums/gift-spare/warehouse-status/pages/WarehouseStatusPage';
 import PremiumsAdjustmentPage from '@/features/premiums/product/adjustment/pages/PremiumsAdjustmentPage';
 import PremiumsBacklogPage from '@/features/premiums/product/backlog/pages/PremiumsBacklogPage';
+import ProductManagementPage from '@/features/premiums/product-management/pages/ProductManagementPage';
 import { BrandSetupPage, ProductGroupSetupPage, ProductMasterPage, ProductBranchSetupPage } from '@/features/premiums/setup';
 import {
   ReceiveReportPage,
@@ -530,6 +531,7 @@ const AppRoutes = () => {
           <Route path="adjustment" element={<PremiumsAdjustmentPage />} />
           <Route path="withdrawal" element={<PremiumsWithdrawalPage />} />
           <Route path="backlog" element={<PremiumsBacklogPage />} />
+          <Route path="product-management" element={<ProductManagementPage />} />
           <Route path="depreciation" element={<InventoryDepreciationPage />} />
           <Route path="price-update" element={<PremiumsPriceUpdatePage />} />
           <Route path="promotions" element={<SalesPromotionPage />} />
