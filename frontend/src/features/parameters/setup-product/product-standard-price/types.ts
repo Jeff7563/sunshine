@@ -17,12 +17,12 @@ export interface StandardPriceChangeItem {
 }
 
 export interface StandardPriceChangeFormData {
-  brand_id: number;
-  model_id: number;
-  design_id: number;
-  color_id: number;
-  old_price: number | '';
-  new_price: number | '';
+  brand_id: number | "";
+  model_id: number | "";
+  design_id: number | "";
+  color_id: number | "";
+  old_price: number | "";
+  new_price: number | "";
   change_date: string;
   remark: string;
   is_active: boolean;

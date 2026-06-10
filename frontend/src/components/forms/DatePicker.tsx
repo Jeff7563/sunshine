@@ -118,7 +118,7 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
   const daysInMonth = getDaysInMonth(currentYear, currentMonth);
   const firstDayIndex = getFirstDayOfMonth(currentYear, currentMonth);
 
-  const displayYear = (year: number) => yearMode === 'ce' ? year : year + 543;
+const displayYear = (year: number) => (yearMode === 'ce' ? year : year + 543);
 
   const handlePrevMonth = () => {
     if (currentMonth === 0) {
@@ -161,8 +161,8 @@ const DatePicker = ({ label, value, onChange, required = false, disabled = false
     setIsOpen(false);
   };
 
-  const formatDisplayDate = (dateStr: string) => {
-    if (!dateStr) return placeholder ?? (viewMode === 'monthYear' ? 'เลือกเดือน/ปี...' : 'เลือกวันที่...');
+const formatDisplayDate = (dateStr: string) => {
+    if (!dateStr) return (viewMode === 'monthYear' ? 'เลือกเดือน/ปี...' : 'เลือกวันที่...');
     // If value is YYYY-MM, adding -01 prevents timezone issues
     const d = new Date(dateStr.length === 7 ? `${dateStr}-01` : dateStr);
     const monthsShortTh = ['ม.ค.', 'ก.พ.', 'มี.ค.', 'เม.ย.', 'พ.ค.', 'มิ.ย.', 'ก.ค.', 'ส.ค.', 'ก.ย.', 'ต.ค.', 'พ.ย.', 'ธ.ค.'];

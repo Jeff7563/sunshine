@@ -16,14 +16,16 @@ interface BackendPdProductTransmission {
   transmission_code?: string;
   name: string;
   transmission_name?: string;
+  is_active?: boolean;
 }
 
 const toPdProductTransmissionRecord = (
   item: BackendPdProductTransmission,
 ): PdProductTransmissionRecord => ({
   id: item.id ?? item.transmission_id ?? 0,
-  code: item.code ?? item.transmission_code ?? '',
-  name: item.name ?? item.transmission_name ?? '',
+  code: item.code ?? item.transmission_code ?? "",
+  name: item.name ?? item.transmission_name ?? "",
+  is_active: item.is_active,
 });
 
 export const pdProductTransmissionAPI = {
