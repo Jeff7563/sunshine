@@ -31,7 +31,7 @@ export type { BrandItem, BrandFormData } from "./product-brand/types";
 export type { ModelItem, ModelFormData } from "./product-model/types";
 export type { StyleItem, StyleFormData } from "./product-style/types";
 export type { ColorItem, ColorFormData } from "./product-color/types";
-export type { SizeItem, SizeFormData } from "./product-size/types";
+export type { SizeItem, SizeFormData } from "./product-size";
 export type { PriceItem, PriceFormData } from "@/features/parameters/setup-product/product-price/pages/PriceSetup";
 export type {
   ConditionItem,

@@ -39,11 +39,13 @@ const INITIAL_STYLE_FORM: StyleFormData = {
 const mapToStyleItem = (item: {
   id: number;
   name: string;
+  remark?: string;
   is_active?: boolean;
 }): StyleItem => ({
   id: item.id,
   design_id: item.id,
   name: item.name,
+  remark: item.remark,
   is_active: item.is_active,
   isActive: item.is_active,
 });
@@ -179,10 +181,10 @@ const StyleSetup = () => {
       render: (item) => (
         <span
           className={
-            item.isActive !== false ? "text-green-600" : "text-red-600"
+            item.is_active !== false ? "text-green-600" : "text-red-600"
           }
         >
-          {item.isActive !== false ? "เปิด" : "ปิด"}
+          {item.is_active !== false ? "เปิด" : "ปิด"}
         </span>
       ),
     },
