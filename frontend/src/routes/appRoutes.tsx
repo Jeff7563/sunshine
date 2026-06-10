@@ -105,6 +105,7 @@ import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage, SalesT
 import OrderDashboardPage from '@/features/sales/sales-order/pages/OrderDashboardPage';
 import BookingApprovalPage from '@/features/sales/sales-booking-approval/pages/BookingApprovalPage';
 import SalesBookingRefundPage from '@/features/sales/sales-booking-refund/pages/SalesBookingRefundPage';
+import RefundLandingPage from '@/features/sales/sales-booking-refund/pages/RefundLandingPage';
 import BookingRefundApprovalPage from '@/features/sales/sales-booking-refund-approval/pages/BookingRefundApprovalPage';
 import BookingDashboardPage from '@/features/sales/sales-booking/pages/BookingDashboardPage';
 import { DepositReceiptPage } from '@/features/sales/sales-deposit-receipt/pages/DepositReceiptPage';
@@ -413,14 +414,16 @@ const AppRoutes = () => {
           }
         >
           <Route index element={<Navigate to="/sales/booking" replace />} />
-          <Route path="quotation/dashboard" element={<QuotationDashboardPage />} />
+          <Route path="quotation/dashboard" element={<Navigate to="/sales/quotation" replace />} />
           <Route path="quotation" element={<QuotationPage />} />
           <Route path="dashboard" element={<SalesDashboardPage />} />
           <Route path="valuation-request" element={<PriceEvaluationRequestPage />} />
           <Route path="valuation-record" element={<PriceEvaluationRecordPage />} />
           <Route path="booking" element={<SalesBookingPage />} />
           <Route path="booking-approval" element={<BookingApprovalPage />} />
-          <Route path="booking-refund" element={<SalesBookingRefundPage />} />
+          <Route path="booking-refund" element={<Navigate to="/sales/booking-refund/record" replace />} />
+          <Route path="booking-refund/record" element={<SalesBookingRefundPage />} />
+          <Route path="booking-refund/record" element={<SalesBookingRefundPage />} />
           <Route path="booking-refund-approval" element={<BookingRefundApprovalPage />} />
           <Route path="deposit-receipt" element={<DepositReceiptPage />} />
           <Route path="order/dashboard" element={<OrderDashboardPage />} />

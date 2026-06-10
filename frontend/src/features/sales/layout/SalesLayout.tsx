@@ -63,7 +63,13 @@ const salesMenuItems: NavMenuItem[] = [
         { path: '/sales/booking/dashboard', label: 'Dashboard การจอง' },
         { path: '/sales/booking', label: 'บันทึกการจอง' },
         { path: '/sales/deposit-receipt', label: 'บันทึกรับเงินมัดจำจากลูกหนี้' },
-        { path: '/sales/booking-refund', label: 'คืนเงินมัดจำ' },
+        {
+          label: 'คืนเงินมัดจำ',
+          children: [
+            { path: '/sales/booking-refund', label: 'บันทึกคืนเงินมัดจำ' },
+            { path: '/sales/booking-refund-approval', label: 'อนุมัติคืนเงินมัดจำ' },
+          ],
+        },
       ],
     },
     {

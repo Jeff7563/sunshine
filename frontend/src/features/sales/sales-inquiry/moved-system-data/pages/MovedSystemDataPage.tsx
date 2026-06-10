@@ -6,7 +6,7 @@ import { SummaryCard } from '@/components/data-display';
 import { MovedSystemDataSearch } from '../components/MovedSystemDataSearch';
 import { AccountListTab } from '../components/AccountListTab';
 import { ContractTableTab } from '../components/ContractTableTab';
-import { SalesSubDashboardTemplate } from '../../../../components/SalesSubDashboardTemplate';
+import { SalesSubDashboardTemplate } from "@/features/sales/components/SalesSubDashboardTemplate";
 
 export const MovedSystemDataPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'account' | 'contract'>('account');
