@@ -1,24 +1,45 @@
 import { FaLayerGroup } from "react-icons/fa6";
-import { useEffect } from "react";
+import { useState, useMemo } from "react";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "../../../shared/components/IsActive";
 import { DashboardMainTable } from '@/components';
-import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import SetupAddButton from "../../../shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "../../../shared/components/ActionButtons";
-import { usePdProductGrade } from "@/regionAPI/pd";
+import { usePdProductGrade } from "@/regionAPI/pd/pd_product_grade/hook";
+import type { PdProductGradeRecord, PdProductGradeUpsertPayload } from "@/regionAPI/pd/pd_product_grade/types";
 import SegmentedControl from "@/components/forms/SegmentedControl";
-import type { GradeItem, GradeFormData, ProductDirection } from "../types";
 import type { ColumnDefinition  } from '@/components';
+import { Alert } from "@/utils/sweetalert";
+import { usePagination } from "@/shared";
+
+// Local UI types
+type ProductDirection = "inbound" | "outbound";
+
+interface GradeFormData {
+  grade_name: string; 
+  grade_description: string;
+  grade_direction: ProductDirection;
+  is_active: boolean;
+}
+
+interface GradeItem {
+  id: number;
+  grade_id: number;
+  grade_name: string;
+  grade_description?: string;
+  grade_direction: ProductDirection;
+  is_active?: boolean;
+}
 
 const DIRECTION_OPTIONS = [
   { label: "สินค้าขาเข้า", value: "inbound" as ProductDirection },
   { label: "สินค้าขาออก", value: "outbound" as ProductDirection },
 ];
+
 
 const INITIAL_GRADE_FORM: GradeFormData = {
   grade_name: "", 
@@ -27,61 +48,126 @@ const INITIAL_GRADE_FORM: GradeFormData = {
   is_active: true,
 };
 
+// map backend response -> UI format
+const mapToGradeItem = (item: PdProductGradeRecord): GradeItem => ({
+  id: item.id,
+  grade_id: item.id,
+  grade_name: item.name,
+  grade_description: item.remark,
+  grade_direction: item.grade_direction || "inbound",
+  is_active: item.is_active,
+});
+
+// map UI form -> backend payload
+const mapToApiPayload = (form: GradeFormData): PdProductGradeUpsertPayload => ({
+  name: form.grade_name,
+  remark: form.grade_description || undefined,
+  grade_direction: form.grade_direction,
+  is_active: form.is_active,
+});
+
 const GradesSetup = () => {
   const {
-    editingId,
-    showForm,
-    setShowForm,
-    searchTerm,
-    setSearchTerm,
-    formData,
-    updateField,
-    setItems,
-    pagination,
-    handleSubmit,
-    handleEdit,
-    handleDelete,
-    resetForm,
-  } = useSetupCrud<GradeItem, GradeFormData>({
-    initialData: [],
-    initialForm: INITIAL_GRADE_FORM,
-    searchFields: ["grade_name", "grade_description", "grade_direction"],
-    idField: "grade_id",
-    toFormData: (item) => ({
-      grade_name: item.grade_name,
-      grade_description: item.grade_description ?? "",
-      grade_direction: item.grade_direction ?? "inbound",
-      is_active: item.is_active ?? item.isActive !== false,
-    }),
-    toItem: (form, id) => ({
-      id: id,
-      grade_id: id,
-      grade_name: form.grade_name,
-      grade_description: form.grade_description,
-      grade_direction: form.grade_direction,
-      isActive: form.is_active,
-      is_active: form.is_active,
-    }),
-    validate: (form) => (!form.grade_name ? "กรุณาระบุชื่อเกรด" : null),
-    deleteConfirmText: "คุณต้องการลบข้อมูลนี้หรือไม่?",
-    entityLabel: "เกรดสินค้า",
+    data: apiData,
+    createGrade,
+    updateGrade,
+    deleteGrade,
+  } = usePdProductGrade();
+
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [formData, setFormData] = useState<GradeFormData>(INITIAL_GRADE_FORM);
+
+  const items = useMemo(() => apiData.map(mapToGradeItem), [apiData]);
+
+  const searchFields: (keyof GradeItem)[] = ["grade_id", "grade_name", "grade_description", "grade_direction"];
+
+  const filteredItems = useMemo(() => {
+    if (!searchTerm) return items;
+    const term = searchTerm.toLowerCase();
+    return items.filter((item: GradeItem) =>
+      searchFields.some((field) => {
+        const value = item[field];
+        return typeof value === "string" && value.toLowerCase().includes(term);
+      }),
+    );
+  }, [items, searchTerm, searchFields]);
+
+  const pagination = usePagination({
+    items: filteredItems,
+    pageSize: 10,
+    resetDeps: [searchTerm],
   });
 
-  const { data: gradeRows } = usePdProductGrade();
+  const updateField = <K extends keyof GradeFormData>(
+    key: K,
+    value: GradeFormData[K],
+  ) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
+  };
 
-  useEffect(() => {
-    if (!gradeRows) return;
-    setItems(
-      gradeRows.map((row): GradeItem => ({
-        id: row.id,
-        grade_id: row.id,
-        grade_name: row.name,
-        grade_description: (row as any).grade_description || "",
-        grade_direction: ((row as any).grade_direction === "outbound" ? "outbound" : "inbound") as ProductDirection,
-        is_active: (row as any).is_active ?? true,
-      })),
-    );
-  }, [gradeRows, setItems]);
+  const resetForm = () => {
+    setFormData(INITIAL_GRADE_FORM);
+    setEditingId(null);
+    setShowForm(false);
+  };
+
+  const handleEdit = (item: GradeItem) => {
+    setEditingId(item.id);
+    setFormData({
+      grade_name: item.grade_name,
+      grade_description: item.grade_description ?? "",
+      grade_direction: item.grade_direction,
+      is_active: item.is_active !== false,
+    });
+    setShowForm(true);
+    document
+      .getElementById("form-section")
+      ?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleSubmit = async () => {
+    if (!formData.grade_name) {
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณาระบุชื่อเกรด");
+      return;
+    }
+
+    try {
+      const payload = mapToApiPayload(formData);
+      if (editingId !== null) {
+        await updateGrade(editingId, payload);
+        Alert.success("อัพเดตสำเร็จ", "เกรดสินค้าถูกอัพเดตเรียบร้อยแล้ว");
+      } else {
+        await createGrade(payload);
+        Alert.success("บันทึกสำเร็จ", "เกรดสินค้าถูกบันทึกเรียบร้อยแล้ว");
+      }
+      resetForm();
+    } catch (err) {
+      Alert.error(
+        "เกิดข้อผิดพลาด",
+        editingId !== null
+          ? "ไม่สามารถอัพเดตเกรดสินค้าได้"
+          : "ไม่สามารถบันทึกเกรดสินค้าได้",
+      );
+    }
+  };
+
+  const handleDelete = (id: number) => {
+    Alert.confirmDelete(
+      "คุณต้องการลบข้อมูลนี้หรือไม่?",
+      "ยืนยันการลบ",
+    ).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          await deleteGrade(id);
+          Alert.success("ลบสำเร็จ", "เกรดสินค้าถูกลบเรียบร้อยแล้ว");
+        } catch (error) {
+          Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถลบเกรดสินค้าได้");
+        }
+      }
+    });
+  };
 
   const columns: ColumnDefinition<GradeItem>[] = [
     {
@@ -122,12 +208,12 @@ const GradesSetup = () => {
       render: (item) => (
         <span
           className={
-            (item.is_active ?? item.isActive !== false)
+            item.is_active !== false
               ? "text-green-600"
               : "text-red-600"
           }
         >
-          {(item.is_active ?? item.isActive !== false) ? "ใช้งาน" : "ไม่ใช้งาน"}
+          {item.is_active !== false ? "ใช้งาน" : "ไม่ใช้งาน"}
         </span>
       ),
     },
@@ -138,7 +224,7 @@ const GradesSetup = () => {
       render: (item) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.grade_id)}
+          onDelete={() => handleDelete(item.id)}
         />
       ),
     },
@@ -166,8 +252,6 @@ const GradesSetup = () => {
               />
             </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
-            
-
             <div>
               <FormInput
                 label="ชื่อเกรด"
