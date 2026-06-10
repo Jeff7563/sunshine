@@ -9,6 +9,7 @@ import type { PdProductBrandRecord, PdProductBrandUpsertPayload } from './types'
 interface BackendPdProductBrand {
   id: number;
   name: string;
+  remark?: string;
   is_active?: boolean;
 }
 
@@ -16,6 +17,7 @@ interface BackendPdProductBrand {
 const toPdProductBrandRecord = (item: BackendPdProductBrand): PdProductBrandRecord => ({
   id: item.id,
   name: item.name,
+  remark: item.remark,
   is_active: item.is_active,
 });
 

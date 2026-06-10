@@ -8,6 +8,8 @@ export interface PdProductBrandRecord {
   id: number;
   // ชื่อยี่ห้อจาก backend (pd lookup response)
   name: string;
+  // หมายเหตุ
+  remark?: string;
   // สถานะการใช้งาน
   is_active?: boolean;
 }
