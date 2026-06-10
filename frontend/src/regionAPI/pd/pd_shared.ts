@@ -26,6 +26,8 @@ export interface PdLookupItem {
   id: number;
   // ชื่อที่ใช้แสดงผลใน dropdown/table
   name: string;
+  // หมายเหตุ
+  remark?: string;
   // สถานะการใช้งาน
   is_active?: boolean;
 }
