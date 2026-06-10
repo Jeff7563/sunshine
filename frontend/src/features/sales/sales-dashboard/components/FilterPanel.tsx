@@ -128,7 +128,7 @@ export const FilterPanel = ({
         </select>
       </div>
       <div>
-        <label htmlFor="sales-dashboard-document-type" className="text-xs font-semibold uppercase tracking-wide text-gray-500">ประเภทใบ</label>
+        <label htmlFor="sales-dashboard-document-type" className="text-xs font-semibold uppercase tracking-wide text-gray-500">ประเภทเอกสาร</label>
         <select
           id="sales-dashboard-document-type"
           value={filters.documentType}

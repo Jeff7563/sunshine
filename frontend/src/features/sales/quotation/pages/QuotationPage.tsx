@@ -1,45 +1,23 @@
-import React, { useState } from 'react';
-import { QuotationList } from '../components/QuotationList';
-import { mockQuotations, QuotationItem } from '../mocks/quotation.mock';
-
-// We'll build QuotationForm next
+import React from 'react';
+import { useNavigate } from 'react-router-dom';
 import { QuotationForm } from '../components/QuotationForm';
 
 export default function QuotationPage() {
-  const [view, setView] = useState<'list' | 'form'>('list');
-  const [selectedId, setSelectedId] = useState<number | undefined>();
-  
-  const [items, setItems] = useState<QuotationItem[]>(mockQuotations);
+  const navigate = useNavigate();
 
-  const handleOpenQuotation = (id?: number) => {
-    setSelectedId(id);
-    setView('form');
+  const handleClose = () => {
+    navigate('/sales/quotation/dashboard');
   };
-
-  const handleCloseForm = () => {
-    setSelectedId(undefined);
-    setView('list');
-  };
-
-  if (view === 'form') {
-    const selectedItem = items.find(i => i.id === selectedId);
-    return (
-      <QuotationForm 
-        item={selectedItem} 
-        onClose={handleCloseForm} 
-        onSave={() => {
-          // Mock save
-          handleCloseForm();
-        }}
-      />
-    );
-  }
 
   return (
-    <div className="h-[calc(100vh-140px)] w-full">
-      <QuotationList 
-        items={items} 
-        onOpenQuotation={handleOpenQuotation} 
+    <div className="w-full">
+      <QuotationForm 
+        item={undefined} 
+        onClose={handleClose} 
+        onSave={() => {
+          // Mock save
+          handleClose();
+        }}
       />
     </div>
   );

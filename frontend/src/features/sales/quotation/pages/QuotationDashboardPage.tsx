@@ -11,6 +11,7 @@ import { useSalesDashboard } from '../../sales-dashboard/hooks/useSalesDashboard
 import { SalesSubDashboardTemplate } from '../../components/SalesSubDashboardTemplate';
 import type { SalesDashboardCase } from '../../sales-dashboard/types';
 import { useMemo } from 'react';
+import { getSalesDashboardColumns } from '../../sales-dashboard/utils/columns';
 
 const QuotationDashboardPage = () => {
   const navigate = useNavigate();
@@ -94,68 +95,7 @@ const QuotationDashboardPage = () => {
           onPageChange: setCurrentPage,
           onPageSizeChange: () => undefined,
         }}
-        columns={[
-          {
-            header: 'เลขที่เอกสาร',
-            key: 'invoiceNo',
-            width: '15%',
-            render: (item: SalesDashboardCase) => <span className="font-semibold text-gray-900">{item.invoiceNo || `QT-${item.id}`}</span>,
-          },
-          {
-            header: 'ประเภทเอกสาร',
-            key: 'documentType',
-            width: '15%',
-            align: 'center',
-            render: (item: SalesDashboardCase) => <span className="text-sm font-medium text-blue-600 bg-blue-50 px-2 py-1 rounded-full">{item.documentType || 'ใบเสนอราคา'}</span>,
-          },
-          {
-            header: 'วันที่เสนอราคา',
-            key: 'date',
-            width: '15%',
-            align: 'center',
-            render: (item: SalesDashboardCase) => <span className="text-sm text-gray-700">{formatDate(item.date)}</span>,
-          },
-          {
-            header: 'สาขา',
-            key: 'branch',
-            width: '15%',
-            render: (item: SalesDashboardCase) => <span className="text-sm text-gray-700">{item.branch}</span>,
-          },
-          {
-            header: 'ชื่อลูกค้า',
-            key: 'customerName',
-            width: '20%',
-            render: (item: SalesDashboardCase) => <span className="text-sm font-medium text-gray-900">{item.customerName}</span>,
-          },
-          {
-            header: 'สถานะ',
-            key: 'status',
-            width: '10%',
-            align: 'center',
-            render: (item: SalesDashboardCase) => {
-              const statusMap: any = {
-                'active': { label: 'ปิดการขาย', color: 'bg-emerald-100 text-emerald-700' },
-                'pending': { label: 'รอตัดสินใจ', color: 'bg-amber-100 text-amber-700' },
-                'cancelled': { label: 'หมดอายุ', color: 'bg-red-100 text-red-700' },
-              };
-              const s = statusMap[item.status] || statusMap['pending'];
-              return <span className={`text-xs font-bold px-2 py-1 rounded-md ${s.color}`}>{s.label}</span>;
-            },
-          },
-          {
-            header: '',
-            key: 'actions',
-            width: '10%',
-            align: 'right',
-            render: (item: SalesDashboardCase) => (
-              <CaseRowActions
-                item={item}
-                onEdit={() => handleEdit(item)}
-                onCancel={() => handleCancel(item)}
-              />
-            ),
-          },
-        ]}
+        columns={getSalesDashboardColumns(handleEdit, handleCancel)}
       />
     </SalesSubDashboardTemplate>
   );

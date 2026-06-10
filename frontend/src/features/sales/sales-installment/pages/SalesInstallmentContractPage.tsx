@@ -1,11 +1,11 @@
 import { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { useSalesInstallmentContract } from '../hooks/useSalesInstallmentContract';
 import { useSetupBranch } from '../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { usePagination } from '../../../stock/hooks/usePagination';
 
 import { useInstallmentContractForm, emptyAccessory } from '../hooks/useInstallmentContractForm';
-import { InstallmentContractTable } from '../components/SalesInstallmentContract/InstallmentContractTable';
 import { InstallmentContractForm } from '../components/SalesInstallmentContract/InstallmentContractForm';
 import { InstallmentLookupModals } from '../components/SalesInstallmentContract/InstallmentLookupModals';
 
@@ -44,20 +44,18 @@ export const LEASE_TERM_OPTIONS = [12, 18, 24, 36, 48, 60, 72].map((m) => ({
 }));
 
 const SalesInstallmentContractPage = () => {
-  const { items, filteredItems, searchTerm, setSearchTerm, addItem, updateItem, deleteItem, completeItem } = useSalesInstallmentContract();
+  const navigate = useNavigate();
+  const { items, addItem, updateItem, deleteItem, completeItem } = useSalesInstallmentContract();
   const { items: branches } = useSetupBranch();
   const activeBranches = branches.filter((b) => b.is_active);
 
-  const { currentPage, pageSize, paginatedItems, totalItems, setCurrentPage, setPageSize } = usePagination(filteredItems);
-
-  const [viewMode, setViewMode] = useState<'dashboard' | 'contract_form'>('dashboard');
   const [activeTab, setActiveTab] = useState('customer');
 
   const formMethods = useInstallmentContractForm(
     items, addItem, updateItem, deleteItem, completeItem, 
     (title, text, icon) => Swal.fire({ title, text, icon }),
     Swal.fire,
-    setViewMode, setActiveTab
+    () => navigate('/sales/order/dashboard'), setActiveTab
   );
 
   const customerLookupData = Array.from(new Map(items.filter((i) => i.customer_id).map((i) => [i.customer_id, { customer_id: i.customer_id, full_name: `${i.prefix}${i.first_name} ${i.last_name}`, phone: i.phone }])).values());
@@ -69,33 +67,14 @@ const SalesInstallmentContractPage = () => {
 
   return (
     <div className="relative min-h-0">
-      {viewMode === 'dashboard' ? (
-        <InstallmentContractTable
-          filteredItems={filteredItems}
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          currentPage={currentPage}
-          pageSize={pageSize}
-          paginatedItems={paginatedItems}
-          totalItems={totalItems}
-          setCurrentPage={setCurrentPage}
-          setPageSize={setPageSize}
-          resetForm={formMethods.resetForm}
-          setViewMode={setViewMode}
-          openEdit={formMethods.openEdit}
-          handleDelete={formMethods.handleDelete}
-          handleComplete={formMethods.handleComplete}
-        />
-      ) : (
-        <InstallmentContractForm
-          {...formMethods}
-          activeBranches={activeBranches}
-          emptyAccessory={emptyAccessory}
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-          setViewMode={setViewMode}
-        />
-      )}
+      <InstallmentContractForm
+        {...formMethods}
+        activeBranches={activeBranches}
+        emptyAccessory={emptyAccessory}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+        setViewMode={() => navigate('/sales/order/dashboard')}
+      />
 
       <InstallmentLookupModals
         modals={formMethods.modals}

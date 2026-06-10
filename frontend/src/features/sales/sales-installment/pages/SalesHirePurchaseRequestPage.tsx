@@ -1,7 +1,6 @@
-import { useState } from 'react';
 import { useCreditRequestForm } from '../hooks/useCreditRequestForm';
 import { CreditRequestForm } from '../components/CreditRequest/CreditRequestForm';
-import { CreditRequestDashboard } from '../components/CreditRequest/CreditRequestDashboard';
+import { useNavigate } from 'react-router-dom';
 
 const PRODUCT_TYPE_OPTIONS = [
   { code: 'รถจักรยานยนต์', name: 'รถจักรยานยนต์' },
@@ -75,7 +74,7 @@ const TableRow = ({ row, idx, selected, onSelect, columns, onChange }: any) => {
 };
 
 export default function SalesHirePurchaseRequestPage() {
-  const [viewMode, setViewMode] = useState<'dashboard' | 'form'>('form');
+  const navigate = useNavigate();
   const formState = useCreditRequestForm();
 
   const roundOptions = [
@@ -91,17 +90,11 @@ export default function SalesHirePurchaseRequestPage() {
     roundOptions, thCls, TableRow
   };
 
-  return viewMode === 'dashboard' ? (
-    <CreditRequestDashboard 
-      setViewMode={setViewMode} 
-      title="บันทึกใบคำขอเช่าซื้อ" 
-      isHirePurchase={true} 
-    />
-  ) : (
+  return (
     <CreditRequestForm 
       formState={formState} 
       mocks={mocks} 
-      setViewMode={setViewMode} 
+      setViewMode={() => navigate('/sales/installment/dashboard')} 
       title="บันทึกใบคำขอเช่าซื้อ" 
       isHirePurchase={true} 
     />

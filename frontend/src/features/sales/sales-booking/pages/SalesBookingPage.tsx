@@ -39,31 +39,12 @@ const SalesBookingPage = () => {
 
   return (
     <div className="relative min-h-0">
-      {viewMode === 'dashboard' ? (
-        <SalesBookingTable
-          filteredItems={filteredItems}
-          searchTerm={searchTerm}
-          setSearchTerm={setSearchTerm}
-          currentPage={currentPage}
-          pageSize={pageSize}
-          paginatedItems={paginatedItems}
-          totalItems={totalItems}
-          setCurrentPage={setCurrentPage}
-          setPageSize={setPageSize}
-          handleNew={formMethods.handleNew}
-          openEdit={formMethods.openEdit}
-          handleDelete={formMethods.handleDelete}
-          handleComplete={formMethods.handleComplete}
-        />
-      ) : (
-        <SalesBookingForm
-          {...formMethods}
-          activeBranches={activeBranches}
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
-          setViewMode={setViewMode}
-        />
-      )}
+      <SalesBookingForm
+        {...formMethods}
+        activeBranches={activeBranches}
+        activeTab={activeTab}
+        setActiveTab={setActiveTab}
+      />
 
       <BookingLookupModals
         modals={formMethods.modals}

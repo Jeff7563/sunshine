@@ -1,4 +1,5 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import {
 	FaPlus, FaTrash,
 	FaPencil, FaCircleCheck,
@@ -23,6 +24,7 @@ import { FinanceLookupModals } from '../components/SalesFinance/FinanceLookupMod
 import { SearchBar } from '../../../stock/components';
 
 export const SalesFinancePage = () => {
+	const navigate = useNavigate();
 	const { branches } = useSetupBranch();
 	const {
 		formData, setFormData, setField,
@@ -34,6 +36,10 @@ export const SalesFinancePage = () => {
 		newAcc, setNewAcc,
 		modalStates, setModalOpen
 	} = useSalesFinanceForm();
+
+	useEffect(() => {
+		setViewMode('finance_form');
+	}, [setViewMode]);
 
 	// MOCK DATA
 	const branchLookupData = [{ id: 1, branch_code: 'B001', branch_name: 'สาขาสำนักงานใหญ่' }];
@@ -122,13 +128,7 @@ export const SalesFinancePage = () => {
 		} else {
 			setItems([{ ...formData, id: Date.now(), document_no: 'FN6705-' + Math.floor(Math.random() * 10000).toString().padStart(4, '0') } as any, ...items]);
 		}
-		Swal.fire({
-			icon: 'success',
-			title: 'บันทึกสำเร็จ',
-			showConfirmButton: false,
-			timer: 1500
-		});
-		setViewMode('dashboard');
+		navigate('/sales/order/dashboard');
 	};
 
 	const columns = [
@@ -162,61 +162,13 @@ export const SalesFinancePage = () => {
 
 	return (
 		<>
-			<ScrollToTop deps={[viewMode, activeTab]} />
-			{viewMode === 'dashboard' ? (
-				<div className="space-y-6 p-8">
-					<section className="space-y-4">
-						<div className="flex items-center gap-3">
-							<div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm">
-								<TbReceipt2 size={22} />
-							</div>
-							<div>
-								<PageTitle>การจัดการบันทึกจัดไฟแนนซ์</PageTitle>
-							</div>
-						</div>
-
-						<SectionTitle className="pt-2 px-1">รายการบันทึกด่วน</SectionTitle>
-						<div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-							<FeatureCard
-								icon={MdOutlineBookmarkAdd}
-								title="บันทึกจัดไฟแนนซ์ใหม่"
-								description="สร้างใบจัดไฟแนนซ์ ข้อมูลลูกค้า รถยนต์ และรายละเอียดสินเชื่อ"
-								variant="accent"
-								onClick={() => handleNew()}
-							/>
-						</div>
-					</section>
-
-					<section className="space-y-4 pt-4">
-						<DashboardMainTable
-							title="รายการจัดไฟแนนซ์ทั้งหมด"
-							icon={TbReceipt2}
-							searchConfig={{
-								value: searchTerm,
-								onChange: setSearchTerm,
-								placeholder: "ค้นหาเอกสาร/ลูกค้า..."
-							}}
-							columns={columns}
-							data={paginatedItems}
-							pagination={{
-								currentPage: currentPage,
-								totalItems: totalItems,
-								pageSize: pageSize,
-								onPageChange: setCurrentPage,
-								onPageSizeChange: setPageSize
-							}}
-						/>
-					</section>
-					<ActionSpeedDial actions={actionConfig} />
-				</div>
-			) : (
-				<SalesFinanceForm
-					formData={formData} setField={setField} setModalOpen={setModalOpen}
-					activeTab={activeTab} setActiveTab={setActiveTab}
-					newAcc={newAcc} setNewAcc={setNewAcc} addAccessory={addAccessory} removeAccessory={removeAccessory}
-					handleSubmit={handleSubmit} setViewMode={setViewMode}
-				/>
-			)}
+			<ScrollToTop deps={[activeTab]} />
+			<SalesFinanceForm
+				formData={formData} setField={setField} setModalOpen={setModalOpen}
+				activeTab={activeTab} setActiveTab={setActiveTab}
+				newAcc={newAcc} setNewAcc={setNewAcc} addAccessory={addAccessory} removeAccessory={removeAccessory}
+				handleSubmit={handleSubmit} setViewMode={() => navigate('/sales/order/dashboard')}
+			/>
 
 			<FinanceLookupModals
 				formData={formData}

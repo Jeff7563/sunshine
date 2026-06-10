@@ -2,8 +2,7 @@ import React, { useState, useMemo } from 'react';
 import { TbEdit, TbCheck, TbX, TbClock, TbFileInvoice, TbTrash } from 'react-icons/tb';
 import { MdOutlineBookmarkAdd } from 'react-icons/md';
 import { QuotationItem } from '../mocks/quotation.mock';
-import { DashboardMainTable, FeatureCard, SummaryCard } from '@/components/data-display';
-import { SectionTitle, PageTitle } from '@/components/data-display/Typography';
+import { DashboardMainTable } from '@/components/data-display';
 import { SegmentedControl, Button } from '@/components/forms';
 
 interface QuotationListProps {
@@ -121,60 +120,6 @@ export const QuotationList: React.FC<QuotationListProps> = ({ items, onOpenQuota
 
   return (
     <div className="space-y-6 p-8">
-      {/* ── Header & Quick Actions ── */}
-      <section className="space-y-4">
-        <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm">
-            <TbFileInvoice size={22} />
-          </div>
-          <div>
-            <PageTitle>การจัดการใบเสนอราคา</PageTitle>
-          </div>
-        </div>
-        <SectionTitle className="pt-2 px-1">รายการบันทึกด่วน</SectionTitle>
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-          <FeatureCard
-            icon={MdOutlineBookmarkAdd}
-            title="สร้างใบเสนอราคาใหม่"
-            description="สร้างใบเสนอราคาใหม่ ระบุข้อมูลลูกค้า รายละเอียดรถและของแถม"
-            variant="accent"
-            onClick={() => onOpenQuotation()}
-          />
-        </div>
-      </section>
-
-      {/* ── Summary Cards ── */}
-      <section className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-        <SummaryCard
-          icon={TbFileInvoice}
-          label="Total Quotations"
-          value={filteredItems.length}
-          unit="รายการ"
-          color="blue"
-        />
-        <SummaryCard
-          icon={TbFileInvoice}
-          label="มูลค่ารวม"
-          value={filteredItems.reduce((s, i) => s + (i.grand_total ?? 0), 0).toLocaleString()}
-          unit="บาท"
-          color="gray"
-        />
-        <SummaryCard
-          icon={TbFileInvoice}
-          label="ISSUED / ออกเอกสารแล้ว"
-          value={filteredItems.filter(i => i.status === 'issued').length}
-          unit="รายการ"
-          color="emerald"
-        />
-        <SummaryCard
-          icon={TbFileInvoice}
-          label="DRAFT / ร่าง"
-          value={filteredItems.filter(i => i.status === 'draft').length}
-          unit="รายการ"
-          color="amber"
-        />
-      </section>
-
       {/* ── Data Table ── */}
       <div className="flex flex-col space-y-4">
         <DashboardMainTable
@@ -195,9 +140,14 @@ export const QuotationList: React.FC<QuotationListProps> = ({ items, onOpenQuota
             />
           }
           headerActions={
-            <>
-              {/* Removed redundant Button here because we have FeatureCard */}
-            </>
+            <Button
+              variant="primary"
+              onClick={() => onOpenQuotation()}
+              className="gap-2 shadow-sm"
+            >
+              <MdOutlineBookmarkAdd className="w-5 h-5" />
+              สร้างใบเสนอราคาใหม่
+            </Button>
           }
         dateFilter={{
           value: { mode: 'all' },

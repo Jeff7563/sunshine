@@ -68,11 +68,9 @@ export const SalesSubDashboardTemplate: React.FC<SalesSubDashboardTemplateProps>
       )}
 
       <div className={`grid gap-6 items-start ${filterPanel ? 'xl:grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-1'}`}>
-        {filterPanel && (
-          <div className={filtersOpen ? 'block' : 'hidden'}>
-            {filterPanel}
-          </div>
-        )}
+        {filterPanel && React.isValidElement(filterPanel) 
+          ? React.cloneElement(filterPanel as React.ReactElement<any>, { isOpen: filtersOpen }) 
+          : filterPanel}
 
         <div className="space-y-6">
           {/* We pass the FilterToggleIcon to the child if it needs to render it in its header */}

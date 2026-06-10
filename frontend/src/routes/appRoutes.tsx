@@ -104,6 +104,7 @@ import { CanceledContractPage } from '@/features/sales/sales-inquiry/canceled-co
 import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage, SalesTransactionPage, SalesTransactionDetailPage } from '@/features/sales';
 import OrderDashboardPage from '@/features/sales/sales-order/pages/OrderDashboardPage';
 import BookingApprovalPage from '@/features/sales/sales-booking-approval/pages/BookingApprovalPage';
+import SalesBookingPageImport from '@/features/sales/sales-booking/pages/SalesBookingPage';
 import SalesBookingRefundPage from '@/features/sales/sales-booking-refund/pages/SalesBookingRefundPage';
 import RefundLandingPage from '@/features/sales/sales-booking-refund/pages/RefundLandingPage';
 import BookingRefundApprovalPage from '@/features/sales/sales-booking-refund-approval/pages/BookingRefundApprovalPage';
@@ -414,11 +415,12 @@ const AppRoutes = () => {
           }
         >
           <Route index element={<Navigate to="/sales/booking" replace />} />
-          <Route path="quotation/dashboard" element={<Navigate to="/sales/quotation" replace />} />
+          <Route path="quotation/dashboard" element={<QuotationDashboardPage />} />
           <Route path="quotation" element={<QuotationPage />} />
           <Route path="dashboard" element={<SalesDashboardPage />} />
           <Route path="valuation-request" element={<PriceEvaluationRequestPage />} />
           <Route path="valuation-record" element={<PriceEvaluationRecordPage />} />
+          <Route path="booking/dashboard" element={<BookingDashboardPage />} />
           <Route path="booking" element={<SalesBookingPage />} />
           <Route path="booking-approval" element={<BookingApprovalPage />} />
           <Route path="booking-refund" element={<Navigate to="/sales/booking-refund/record" replace />} />

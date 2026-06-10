@@ -23,6 +23,7 @@ export interface DataGridProps<T> {
   containerClassName?: string;
   defaultSortKey?: string;
   defaultSortDirection?: 'asc' | 'desc';
+  summaryRow?: Partial<Record<keyof T | string, React.ReactNode>>;
 }
 
 export default function DataGrid<T extends { id?: number | string }>({
@@ -35,6 +36,7 @@ export default function DataGrid<T extends { id?: number | string }>({
   containerClassName = 'w-full',
   defaultSortKey,
   defaultSortDirection = 'asc',
+  summaryRow,
 }: Readonly<DataGridProps<T>>) {
   const [sortKey, setSortKey] = useState<string | null>(defaultSortKey || null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc' | null>(defaultSortKey ? defaultSortDirection : null);
@@ -161,6 +163,24 @@ export default function DataGrid<T extends { id?: number | string }>({
             ))
           )}
         </tbody>
+        {summaryRow && (
+          <tfoot className="bg-gray-50/80 font-semibold border-t-2 border-gray-200">
+            <tr>
+              {columns.map((col, cIndex) => {
+                const summaryContent = col.key ? summaryRow[col.key as keyof typeof summaryRow] : null;
+                const customAlign = col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : 'text-left';
+                return (
+                  <td
+                    key={'summary-col-' + cIndex}
+                    className={`px-4 py-3 text-[13px] text-gray-800 border-r border-gray-200 last:border-r-0 ${customAlign}`}
+                  >
+                    {summaryContent}
+                  </td>
+                );
+              })}
+            </tr>
+          </tfoot>
+        )}
       </table>
     </div>
   );

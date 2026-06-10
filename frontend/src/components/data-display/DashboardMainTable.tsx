@@ -109,6 +109,20 @@ export interface DashboardMainTableProps<T> {
   rowClassName?: (item: T) => string;
   getRowStyle?: (item: T) => string;
   containerClassName?: string;
+  
+  /**
+   * ข้อมูลสรุปที่จะแสดงในแถวสุดท้าย (tfoot) ของตาราง
+   * ใช้ Object โดยให้ key ตรงกับ col.key 
+   * หากคอลัมน์ไหนไม่ส่งมาก็จะถูกปล่อยว่างไว้
+   * 
+   * ตัวอย่าง:
+   * summaryRow={{
+   *   documentNo: 'รวมทั้งหมด',
+   *   transferDoc: '50 ใบ',
+   *   transferredGoods: '120 ชิ้น'
+   * }}
+   */
+  summaryRow?: Partial<Record<keyof T | string, React.ReactNode>>;
 }
 
 // ─── Helper for Custom DD/MM/YYYY Date Input ──────────────────────────────────
@@ -268,6 +282,7 @@ function DashboardMainTable<T extends { id?: number | string }>({
   rowClassName,
   getRowStyle,
   containerClassName,
+  summaryRow,
 }: Readonly<DashboardMainTableProps<T>>) {
   const Icon = icon;
   const [showDatePicker, setShowDatePicker] = useState(false);
@@ -443,6 +458,7 @@ function DashboardMainTable<T extends { id?: number | string }>({
                   const customClass = rowClassName?.(item) || getRowStyle?.(item) || '';
                   return `transition-colors ${onRowClick ? 'hover:bg-orange-50/40' : ''} ${isCancelled ? 'opacity-60' : ''} ${customClass}`;
                 }}
+                summaryRow={summaryRow}
               />
             )}
           </div>
