@@ -152,7 +152,7 @@ export const SupplierModal: React.FC<SupplierModalProps> = ({
                         <input
                             autoFocus
                             className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all"
-                            placeholder="ค้นหาด้วย รหัส, ชื่อบริษัท, หรือเลขผู้เสียภาษี..."
+                            placeholder="ค้นหาเจ้าหนี้ด้วย รหัส, ชื่อบริษัท, หรือเลขผู้เสียภาษี..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                         />
@@ -161,10 +161,10 @@ export const SupplierModal: React.FC<SupplierModalProps> = ({
                         <table className="w-full text-left border-separate border-spacing-y-2">
                             <thead className="sticky top-0 bg-white z-10">
                                 <tr className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
-                                    <th className="px-6 py-2">รหัส</th>
+                                    <th className="px-6 py-2">รหัสเจ้าหนี้</th>
                                     <th className="px-6 py-2">ชื่อบริษัท</th>
-                                    <th className="px-6 py-2">สาขา</th>
-                                    <th className="px-6 py-2">เครดิต (วัน)</th>
+                                    <th className="px-6 py-2">เบอร์โทรศัพท์</th>
+                                    <th className="px-6 py-2">เลขผู้เสียภาษี</th>
                                 </tr>
                             </thead>
                             <tbody>
@@ -174,10 +174,18 @@ export const SupplierModal: React.FC<SupplierModalProps> = ({
                                         className="hover:bg-orange-50 cursor-pointer group transition-all"
                                         onClick={() => onSelect(s)}
                                     >
-                                        <td className="px-6 py-4 rounded-l-2xl bg-slate-50 group-hover:bg-white border-y border-l border-transparent group-hover:border-orange-200 text-sm font-bold text-orange-600">{s.code}</td>
-                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-orange-200 text-sm font-bold text-slate-800">{s.name}</td>
-                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-orange-200 text-xs font-bold text-slate-400">{s.branch}</td>
-                                        <td className="px-6 py-4 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-orange-200 text-sm font-bold text-slate-800 text-center">{s.credit}</td>
+                                        <td className="px-6 py-4 rounded-l-2xl bg-slate-50 group-hover:bg-white border-y border-l border-transparent group-hover:border-orange-200 text-sm font-bold text-orange-600">
+                                            {s.vendor_id}
+                                        </td>
+                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-orange-200 text-sm font-bold text-slate-800">
+                                            {s.vendor_name}
+                                        </td>
+                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-orange-200 text-xs font-bold text-slate-500">
+                                            {s.phone_no || '-'}
+                                        </td>
+                                        <td className="px-6 py-4 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-orange-200 text-sm font-bold text-slate-800">
+                                            {s.tax_id || '-'}
+                                        </td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -471,7 +479,7 @@ export const BranchModal: React.FC<BranchModalProps> = ({
     return (
         <div className="fixed inset-0 z-[145] flex items-center justify-center p-8">
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
-            <div className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+            <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
                     <h3 className="text-lg font-bold text-white flex items-center gap-3">
                         <div className="p-2 bg-[#2a2a2a] rounded-xl border border-orange-500/40 text-orange-500">
@@ -489,29 +497,44 @@ export const BranchModal: React.FC<BranchModalProps> = ({
                         <input
                             autoFocus
                             className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all"
-                            placeholder="ค้นหาสาขา..."
+                            placeholder="ค้นหาสาขาด้วยรหัส, ชื่อ, หรือจังหวัด..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                         />
                     </div>
-                    <div className="max-h-[350px] overflow-y-auto pr-2 custom-scrollbar space-y-2">
-                        {branches.filter(b => b.code.toLowerCase().includes(search.toLowerCase()) || b.name.toLowerCase().includes(search.toLowerCase())).map((b, i) => (
-                            <button
-                                key={i}
-                                onClick={() => onSelect(b)}
-                                className="w-full flex items-center justify-between p-4 bg-slate-50 hover:bg-orange-50 border border-slate-100 hover:border-orange-200 rounded-2xl transition-all group text-left"
-                            >
-                                <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 rounded-xl bg-white border border-orange-100 flex items-center justify-center text-orange-500 shadow-sm transition-all">
-                                        <TbFolder size={20} className="text-orange-500" />
-                                    </div>
-                                    <div>
-                                        <BodyText className="text-sm font-bold text-slate-800 group-hover:text-orange-600 transition-colors">{b.code}</BodyText>
-                                        <BodyText className="text-[11px] font-bold text-slate-400 mt-0.5">{b.name}</BodyText>
-                                    </div>
-                                </div>
-                            </button>
-                        ))}
+                    <div className="max-h-[450px] overflow-y-auto pr-2 custom-scrollbar">
+                        <table className="w-full text-left border-separate border-spacing-y-2">
+                            <thead className="sticky top-0 bg-white z-10">
+                                <tr className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                    <th className="px-6 py-2">รหัสสาขา</th>
+                                    <th className="px-6 py-2">ชื่อสาขา</th>
+                                    <th className="px-6 py-2">จังหวัด</th>
+                                    <th className="px-6 py-2">เขต (Zone)</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {branches.map((b, i) => (
+                                    <tr
+                                        key={i}
+                                        className="hover:bg-orange-50 cursor-pointer group transition-all"
+                                        onClick={() => onSelect(b)}
+                                    >
+                                        <td className="px-6 py-4 rounded-l-2xl bg-slate-50 group-hover:bg-white border-y border-l border-transparent group-hover:border-orange-200 text-sm font-bold text-orange-600">
+                                            {b.branch_code}
+                                        </td>
+                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-orange-200 text-sm font-bold text-slate-800">
+                                            {b.branch_name}
+                                        </td>
+                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-orange-200 text-xs font-bold text-slate-500">
+                                            {b.province_name || '-'}
+                                        </td>
+                                        <td className="px-6 py-4 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-orange-200 text-xs font-bold text-slate-400">
+                                            {b.zone_name || '-'}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>
@@ -534,7 +557,7 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
     return (
         <div className="fixed inset-0 z-[145] flex items-center justify-center p-8">
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
-            <div className="relative w-full max-w-xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
+            <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
                     <h3 className="text-lg font-bold text-white flex items-center gap-3">
                         <div className="p-2 bg-[#2a2a2a] rounded-xl border border-orange-500/40 text-orange-500">
@@ -552,29 +575,44 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
                         <input
                             autoFocus
                             className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all"
-                            placeholder="ค้นหาพนักงาน..."
+                            placeholder="ค้นหาพนักงานด้วยรหัส, ชื่อ-นามสกุล, หรือชื่อเล่น..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                         />
                     </div>
-                    <div className="max-h-[350px] overflow-y-auto pr-2 custom-scrollbar space-y-2">
-                        {employees.filter(emp => emp.code.toLowerCase().includes(search.toLowerCase()) || emp.name.toLowerCase().includes(search.toLowerCase())).map((emp, i) => (
-                            <button
-                                key={i}
-                                onClick={() => onSelect(emp)}
-                                className="w-full flex items-center justify-between p-4 bg-slate-50 hover:bg-orange-50 border border-slate-100 hover:border-orange-200 rounded-2xl transition-all group text-left"
-                            >
-                                <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 rounded-xl bg-white border border-orange-100 flex items-center justify-center text-orange-500 shadow-sm transition-all">
-                                        <TbFolder size={20} className="text-orange-500" />
-                                    </div>
-                                    <div>
-                                        <BodyText className="text-sm font-bold text-slate-800 group-hover:text-orange-600 transition-colors">{emp.code}</BodyText>
-                                        <BodyText className="text-[11px] font-bold text-slate-400 mt-0.5">{emp.name}</BodyText>
-                                    </div>
-                                </div>
-                            </button>
-                        ))}
+                    <div className="max-h-[450px] overflow-y-auto pr-2 custom-scrollbar">
+                        <table className="w-full text-left border-separate border-spacing-y-2">
+                            <thead className="sticky top-0 bg-white z-10">
+                                <tr className="text-[10px] font-bold text-slate-400 uppercase tracking-widest">
+                                    <th className="px-6 py-2">รหัสพนักงาน</th>
+                                    <th className="px-6 py-2">ชื่อ-นามสกุล</th>
+                                    <th className="px-6 py-2">ชื่อเล่น</th>
+                                    <th className="px-6 py-2">แผนก</th>
+                                </tr>
+                            </thead>
+                            <tbody>
+                                {employees.map((emp, i) => (
+                                    <tr
+                                        key={i}
+                                        className="hover:bg-orange-50 cursor-pointer group transition-all"
+                                        onClick={() => onSelect(emp)}
+                                    >
+                                        <td className="px-6 py-4 rounded-l-2xl bg-slate-50 group-hover:bg-white border-y border-l border-transparent group-hover:border-orange-200 text-sm font-bold text-orange-600">
+                                            {emp.employee_code}
+                                        </td>
+                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-orange-200 text-sm font-bold text-slate-800">
+                                            {emp.first_name} {emp.last_name}
+                                        </td>
+                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-orange-200 text-xs font-bold text-slate-500">
+                                            {emp.nick_name || '-'}
+                                        </td>
+                                        <td className="px-6 py-4 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-orange-200 text-xs font-bold text-slate-400">
+                                            {emp.dept_id || '-'}
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
                     </div>
                 </div>
             </div>

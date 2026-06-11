@@ -37,7 +37,17 @@ import {
     EMPLOYEES_UI_ONLY
 } from './constants';
 
+// Region API Hooks
+import { useOgBranch } from '@/regionAPI/og/og_branch/hook';
+import { useEmployee } from '@/features/parameters/setup-organization/employees';
+import { useVendorCompany } from '@/regionAPI';
+
 const PremiumsReceivePage = () => {
+    // API Data
+    const { data: apiBranches } = useOgBranch();
+    const { data: apiEmployees } = useEmployee();
+    const { data: apiVendors } = useVendorCompany();
+
     // Navigation & View States
     const [view, setView] = useState<'list' | 'entry'>('list');
     const [receiveTab, setReceiveTab] = useState<'receive' | 'items'>('receive');
@@ -76,15 +86,28 @@ const PremiumsReceivePage = () => {
     const [pendingLineProduct, setPendingLineProduct] = useState<{ productCode: string; productName: string } | null>(null);
 
     const clearPendingLineProduct = useCallback(() => setPendingLineProduct(null), []);
-    const filteredSuppliers = SUPPLIERS_UI_ONLY.filter((s: any) =>
-        s.code.toLowerCase().includes(supplierSearch.toLowerCase()) ||
-        s.name.toLowerCase().includes(supplierSearch.toLowerCase()) ||
-        s.taxId.includes(supplierSearch)
+    const filteredSuppliers = (apiVendors || []).filter((s: any) =>
+        String(s.vendor_id || '').toLowerCase().includes(supplierSearch.toLowerCase()) ||
+        s.vendor_name.toLowerCase().includes(supplierSearch.toLowerCase()) ||
+        (s.tax_id || '').includes(supplierSearch)
     );
 
     const filteredWarehouses = WAREHOUSES_UI_ONLY.filter((w: any) =>
         w.code.toLowerCase().includes(warehouseSearch.toLowerCase()) ||
         w.name.toLowerCase().includes(warehouseSearch.toLowerCase())
+    );
+
+    const filteredBranches = (apiBranches || []).filter((b: any) =>
+        b.branch_code.toLowerCase().includes(branchSearch.toLowerCase()) ||
+        b.branch_name.toLowerCase().includes(branchSearch.toLowerCase()) ||
+        (b.province_name || '').toLowerCase().includes(branchSearch.toLowerCase())
+    );
+
+    const filteredEmployees = (apiEmployees || []).filter((emp: any) =>
+        emp.employee_code.toLowerCase().includes(employeeSearch.toLowerCase()) ||
+        emp.first_name.toLowerCase().includes(employeeSearch.toLowerCase()) ||
+        emp.last_name.toLowerCase().includes(employeeSearch.toLowerCase()) ||
+        (emp.nick_name || '').toLowerCase().includes(employeeSearch.toLowerCase())
     );
 
     // --- Business Logic & Handlers ---
@@ -353,7 +376,7 @@ const PremiumsReceivePage = () => {
                 setSearch={setSupplierSearch}
                 suppliers={filteredSuppliers}
                 onSelect={(s: any) => {
-                    setForm({ ...form, supplierCode: s.code, supplierName: s.name, credit: s.credit });
+                    setForm({ ...form, supplierCode: String(s.vendor_id), supplierName: s.vendor_name, credit: s.credit_term_days });
                     setShowSupplierModal(false);
                 }}
             />
@@ -416,9 +439,9 @@ const PremiumsReceivePage = () => {
                 onClose={() => setShowBranchModal(false)}
                 search={branchSearch}
                 setSearch={setBranchSearch}
-                branches={BRANCHES_UI_ONLY}
+                branches={filteredBranches}
                 onSelect={(b: any) => {
-                    setForm({ ...form, branch: b.code });
+                    setForm({ ...form, branch: b.branch_code });
                     setShowBranchModal(false);
                 }}
             />
@@ -428,9 +451,9 @@ const PremiumsReceivePage = () => {
                 onClose={() => setShowEmployeeModal(false)}
                 search={employeeSearch}
                 setSearch={setEmployeeSearch}
-                employees={EMPLOYEES_UI_ONLY}
+                employees={filteredEmployees}
                 onSelect={(emp: any) => {
-                    setForm({ ...form, employee: emp.code });
+                    setForm({ ...form, employee: emp.employee_code });
                     setShowEmployeeModal(false);
                 }}
             />
