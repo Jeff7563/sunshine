@@ -16,7 +16,9 @@ import { getSalesDashboardColumns } from '../../sales-dashboard/utils/columns';
 const RequestsDashboardPage = () => {
   const navigate = useNavigate();
   const { filters, setFilters, resetFilters } = useSalesDashboardStore();
-  const { cases, loading, error, refresh, cancelCase } = useSalesDashboard();
+  const { cases, loading, error, refresh, cancelCase } = useSalesDashboard(
+    (item) => ['ขอสินเชื่อ', 'ขอเช่าซื้อ', 'ขอขายสด', 'ขอขายไฟแนนซ์'].includes(item.documentType || '')
+  );
   const pageSize = 10;
 
   // Filter only Request types

@@ -10,23 +10,14 @@ import { useSalesDashboardStore } from '../../sales-dashboard/store';
 import { useSalesDashboard } from '../../sales-dashboard/hooks/useSalesDashboard';
 import { SalesSubDashboardTemplate } from '../../components/SalesSubDashboardTemplate';
 import type { SalesDashboardCase } from '../../sales-dashboard/types';
-import { useMemo } from 'react';
 
 const OrderDashboardPage = () => {
   const navigate = useNavigate();
   const { filters, setFilters, resetFilters } = useSalesDashboardStore();
-  const { cases, loading, error, refresh, cancelCase } = useSalesDashboard();
+  const { cases: orderCases, loading, error, refresh, cancelCase } = useSalesDashboard(
+    (c) => c.documentType.includes('ขายสด') || c.documentType.includes('ไฟแนนซ์') || c.documentType.includes('เช่าซื้อ') || c.source === 'direct-sale'
+  );
   const pageSize = 10;
-
-  // Filter only Sales Record types
-  const orderCases = useMemo(() => {
-    return cases.filter(c => 
-      c.documentType.includes('ขายสด') || 
-      c.documentType.includes('ไฟแนนซ์') ||
-      c.documentType.includes('เช่าซื้อ') ||
-      c.source === 'direct-sale'
-    );
-  }, [cases]);
 
   const { currentPage, pagedItems, totalItems, setCurrentPage } = usePagination({
     items: orderCases,

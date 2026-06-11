@@ -7,7 +7,7 @@ import { DashboardMainTable } from '../../../../stock/components';
 import { StatusBadge } from '@/components/data-display';
 import { FormSection, FormField as Field, InputField, LookupField, LookupModal } from '@/components';
 import ActionSpeedDial from '@/components/navigation/ActionSpeedDial';
-import { MonthYearPicker, THAI_MONTHS, MOCK_BRANCHES } from './IncomeLookupModals';
+import { MonthYearPicker, THAI_MONTHS, BranchPickerModal } from './IncomeLookupModals';
 import { MOCK_CONTRACTS } from './IncomeContractConstants';
 
 export const IncomeContractForm = ({
@@ -222,16 +222,10 @@ export const IncomeContractForm = ({
                 />
             </div>
 
-            <LookupModal
+            <BranchPickerModal
                 open={branchPickerOpen}
                 onClose={() => setBranchPickerOpen(false)}
-                title="เลือกสาขา"
-                columns={[
-                    { key: 'code', label: 'รหัสสาขา', width: '30%' },
-                    { key: 'name', label: 'ชื่อสาขา' },
-                ]}
-                data={MOCK_BRANCHES}
-                onSelect={(row) => handleChange('branch', row.code)}
+                onSelect={(code) => handleChange('branch', code)}
             />
             <LookupModal
                 open={contractPickerOpen}

@@ -5,6 +5,15 @@ import StickyFormHeader from '@/components/layout/StickyFormHeader';
 import LookupField from '@/components/forms/LookupField';
 import LookupModal from '@/components/forms/LookupModal';
 import { QuotationItem } from '../mocks/quotation.mock';
+import { useCtmCustomers } from '@/regionAPI/ctm';
+import { useOgBranch } from '@/regionAPI/og';
+import { 
+  usePdProductBrand,
+  usePdProductModel,
+  usePdProductDesignStyle,
+  usePdProductColor,
+  usePdProductSize
+} from '@/regionAPI/pd';
 
 interface QuotationFormProps {
   item?: QuotationItem;
@@ -14,6 +23,21 @@ interface QuotationFormProps {
 
 export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onSave }) => {
   const [isCustomerLookupOpen, setIsCustomerLookupOpen] = useState(false);
+  const [isBranchLookupOpen, setIsBranchLookupOpen] = useState(false);
+  const [isBrandLookupOpen, setIsBrandLookupOpen] = useState(false);
+  const [isModelLookupOpen, setIsModelLookupOpen] = useState(false);
+  const [isTypeLookupOpen, setIsTypeLookupOpen] = useState(false);
+  const [isColorLookupOpen, setIsColorLookupOpen] = useState(false);
+  const [isSizeLookupOpen, setIsSizeLookupOpen] = useState(false);
+  
+  const { data: customers } = useCtmCustomers();
+  const { data: branches } = useOgBranch();
+  const { data: brands } = usePdProductBrand();
+  const { data: models } = usePdProductModel();
+  const { data: styles } = usePdProductDesignStyle();
+  const { data: colors } = usePdProductColor();
+  const { data: sizes } = usePdProductSize();
+
   const [formData, setFormData] = useState<Partial<QuotationItem>>({
     quotation_code: 'QT-AUTO-GEN',
     quotation_date: new Date().toISOString().split('T')[0],
@@ -103,10 +127,10 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
             value={formData.quotation_date || ''} 
             onChange={(val) => handleChange('quotation_date', val)} 
           />
-          <Input 
+          <LookupField 
             label="สาขาที่ออก" 
             value={formData.branch_name} 
-            onChange={(e) => handleChange('branch_name', e.target.value)} 
+            onClick={() => setIsBranchLookupOpen(true)}
           />
           <Input 
             label="ผู้ออกใบเสนอราคา" 
@@ -150,30 +174,30 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
               { value: 'part', label: 'อะไหล่ / อุปกรณ์ตกแต่ง' }
             ]}
           />
-          <Input 
+          <LookupField 
             label="ยี่ห้อ" 
             value={formData.brand} 
-            onChange={(e) => handleChange('brand', e.target.value)} 
+            onClick={() => setIsBrandLookupOpen(true)}
           />
-          <Input 
+          <LookupField 
             label="รุ่น" 
             value={formData.model} 
-            onChange={(e) => handleChange('model', e.target.value)} 
+            onClick={() => setIsModelLookupOpen(true)}
           />
-          <Input 
+          <LookupField 
             label="แบบ" 
             value={formData.type} 
-            onChange={(e) => handleChange('type', e.target.value)} 
+            onClick={() => setIsTypeLookupOpen(true)}
           />
-          <Input 
+          <LookupField 
             label="สี" 
             value={formData.color} 
-            onChange={(e) => handleChange('color', e.target.value)} 
+            onClick={() => setIsColorLookupOpen(true)}
           />
-          <Input 
+          <LookupField 
             label="ขนาด" 
             value={formData.size} 
-            onChange={(e) => handleChange('size', e.target.value)} 
+            onClick={() => setIsSizeLookupOpen(true)}
           />
           <Select 
             label="สภาพสินค้า" 
@@ -232,21 +256,97 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
         columns={[
           { key: 'customer_code', label: 'รหัสลูกค้า', width: '20%' },
           { key: 'full_name', label: 'ชื่อ-นามสกุล', width: '40%' },
-          { key: 'phone', label: 'เบอร์โทร', width: '40%' },
+          { key: 'phone_number_1', label: 'เบอร์โทร', width: '40%' },
         ]}
-        data={[
-          { id: 1, customer_code: 'CUS-9999', full_name: 'น.ส. ใจดี มีตังค์', phone: '0812345678' }
-        ]}
+        data={customers.map(c => ({
+          ...c, 
+          full_name: `${c.prefix_name || ''}${c.first_name || ''} ${c.last_name || ''}`
+        }))}
         onSelect={(row) => {
           setFormData(prev => ({
             ...prev,
             customer_code: row.customer_code,
             customer_name: row.full_name,
-            customer_address: '999 ถ.สุขุมวิท กรุงเทพฯ',
-            tax_id: '1234567890123'
+            customer_address: row.current_address || 'ไม่มีข้อมูลที่อยู่',
+            tax_id: row.tax_id || ''
           }));
+          setIsCustomerLookupOpen(false);
         }}
         onClose={() => setIsCustomerLookupOpen(false)}
+      />
+    <LookupModal
+        open={isBranchLookupOpen}
+        title="เลือกสาขา"
+        columns={[
+          { key: 'branch_code', label: 'รหัสสาขา' },
+          { key: 'branch_name', label: 'ชื่อสาขา' },
+        ]}
+        data={branches.map((b: any) => ({ ...b, branch_code: b.branch_code ?? `BR-${b.branch_id}` }))}
+        onSelect={(row) => {
+          setFormData(prev => ({ ...prev, branch_name: row.branch_name }));
+          setIsBranchLookupOpen(false);
+        }}
+        onClose={() => setIsBranchLookupOpen(false)}
+      />
+
+      <LookupModal
+        open={isBrandLookupOpen}
+        title="เลือกยี่ห้อ"
+        columns={[{ key: 'brand_code', label: 'รหัส' }, { key: 'brand_name', label: 'ชื่อยี่ห้อ' }]}
+        data={brands}
+        onSelect={(row) => {
+          setFormData(prev => ({ ...prev, brand: row.brand_name }));
+          setIsBrandLookupOpen(false);
+        }}
+        onClose={() => setIsBrandLookupOpen(false)}
+      />
+
+      <LookupModal
+        open={isModelLookupOpen}
+        title="เลือกรุ่น"
+        columns={[{ key: 'model_code', label: 'รหัส' }, { key: 'model_name', label: 'ชื่อรุ่น' }]}
+        data={models}
+        onSelect={(row) => {
+          setFormData(prev => ({ ...prev, model: row.model_name }));
+          setIsModelLookupOpen(false);
+        }}
+        onClose={() => setIsModelLookupOpen(false)}
+      />
+
+      <LookupModal
+        open={isTypeLookupOpen}
+        title="เลือกแบบ"
+        columns={[{ key: 'style_code', label: 'รหัส' }, { key: 'style_name', label: 'ชื่อแบบ' }]}
+        data={styles}
+        onSelect={(row) => {
+          setFormData(prev => ({ ...prev, type: row.style_name }));
+          setIsTypeLookupOpen(false);
+        }}
+        onClose={() => setIsTypeLookupOpen(false)}
+      />
+
+      <LookupModal
+        open={isColorLookupOpen}
+        title="เลือกสี"
+        columns={[{ key: 'color_code', label: 'รหัส' }, { key: 'color_name', label: 'ชื่อสี' }]}
+        data={colors}
+        onSelect={(row) => {
+          setFormData(prev => ({ ...prev, color: row.color_name }));
+          setIsColorLookupOpen(false);
+        }}
+        onClose={() => setIsColorLookupOpen(false)}
+      />
+
+      <LookupModal
+        open={isSizeLookupOpen}
+        title="เลือกขนาด"
+        columns={[{ key: 'size_code', label: 'รหัส' }, { key: 'size_name', label: 'ขนาด' }]}
+        data={sizes}
+        onSelect={(row) => {
+          setFormData(prev => ({ ...prev, size: row.size_name }));
+          setIsSizeLookupOpen(false);
+        }}
+        onClose={() => setIsSizeLookupOpen(false)}
       />
     </div>
   );

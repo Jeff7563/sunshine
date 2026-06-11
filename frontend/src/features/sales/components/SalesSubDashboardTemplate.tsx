@@ -8,6 +8,11 @@ interface SalesSubDashboardTemplateProps {
   onRefresh?: () => void;
   summaryCards?: React.ReactNode;
   filterPanel?: React.ReactNode;
+  actionButton?: {
+    label: string;
+    icon: React.ElementType;
+    onClick: () => void;
+  };
   children: React.ReactNode;
   filtersOpenDefault?: boolean;
 }
@@ -19,6 +24,7 @@ export const SalesSubDashboardTemplate: React.FC<SalesSubDashboardTemplateProps>
   onRefresh,
   summaryCards,
   filterPanel,
+  actionButton,
   children,
   filtersOpenDefault = true,
 }) => {
@@ -36,15 +42,15 @@ export const SalesSubDashboardTemplate: React.FC<SalesSubDashboardTemplateProps>
   );
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-6 p-8">
       <header className="flex flex-col gap-4 rounded-3xl border border-gray-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm font-semibold text-orange-600">{categoryLabel}</p>
           <h1 className="mt-2 text-3xl font-bold text-gray-950">{title}</h1>
           <p className="mt-2 text-sm text-gray-500">{subtitle}</p>
         </div>
-        {onRefresh && (
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-wrap items-center gap-3">
+          {onRefresh && (
             <button
               type="button"
               aria-label="Refresh dashboard data"
@@ -54,8 +60,18 @@ export const SalesSubDashboardTemplate: React.FC<SalesSubDashboardTemplateProps>
               <TbRefresh className="h-4 w-4" />
               Refresh
             </button>
-          </div>
-        )}
+          )}
+          {actionButton && (
+            <button
+              type="button"
+              onClick={actionButton.onClick}
+              className="inline-flex items-center gap-2 rounded-2xl bg-orange-500 px-4 py-3 text-sm font-bold text-white shadow-sm shadow-orange-500/20 transition hover:bg-orange-600"
+            >
+              <actionButton.icon className="h-5 w-5" />
+              {actionButton.label}
+            </button>
+          )}
+        </div>
       </header>
 
       {summaryCards && (

@@ -108,7 +108,7 @@ const ModuleHealthPage: React.FC = () => {
     const groupMap = new Map<string, any>();
 
     moduleLogs.forEach(log => {
-      // Normalization à¸‚à¸±à¹‰à¸™à¸ªà¸¹à¸‡: à¸¥à¸šà¸Šà¹ˆà¸­à¸‡à¸§à¹ˆà¸²à¸‡, à¸›à¸£à¸±à¸šà¸•à¸±à¸§à¹€à¸¥à¹‡à¸, à¹à¸¥à¸°à¸¥à¸š / à¸—à¹‰à¸²à¸¢ Path
+      // Normalization ขั้นสูง: ลบช่องว่าง, ปรับตัวเล็ก, และลบ / ท้าย Path
       const cleanPath = (log.path || '').toLowerCase().trim().replace(/\/$/, '');
       const cleanMsg = (log.message || '').toLowerCase().trim().replace(/\s+/g, ' ');
       const cleanStatus = (log.status || '').toString().trim();
@@ -143,8 +143,8 @@ const ModuleHealthPage: React.FC = () => {
     downloadAnchorNode.remove();
     Swal.fire({
       icon: 'success',
-      title: 'Export à¸ªà¸³à¹€à¸£à¹‡à¸ˆ!',
-      text: 'à¸”à¸²à¸§à¸™à¹Œà¹‚à¸«à¸¥à¸”à¹„à¸Ÿà¸¥à¹Œ JSON à¹€à¸£à¸µà¸¢à¸šà¸£à¹‰à¸­à¸¢à¹à¸¥à¹‰à¸§',
+      title: 'Export สำเร็จ!',
+      text: 'ดาวน์โหลดไฟล์ JSON เรียบร้อยแล้ว',
       timer: 1500,
       showConfirmButton: false,
       timerProgressBar: true,
@@ -263,27 +263,25 @@ const ModuleHealthPage: React.FC = () => {
             </div>
           </div>
 
-          <div className="flex items-center gap-4">
-            <div className="flex bg-gray-100 p-1 rounded-xl gap-1">
-              {MODULE_CONFIGS.map(module => (
-                <button
-                  key={module.id}
-                  onClick={() => {
-                    setSelectedMainModuleId(module.id);
-                    setSelectedSubModuleId(null);
-                    setSearchTerm('');
-                    setFilterSeverity('all');
-                    setTestResults({});
-                  }}
-                  className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all flex items-center gap-2 ${selectedMainModuleId === module.id
-                    ? 'bg-white text-orange-600 shadow-sm'
-                    : 'text-gray-500 hover:text-gray-700 hover:bg-gray-200/50'
-                    }`}
-                >
-                  <module.icon className="text-sm" />
-                  <span className="hidden md:inline">{module.name.split(' ')[0]}</span>
-                </button>
-              ))}
+          <div className="flex items-center gap-4 overflow-hidden">
+            <div className="flex bg-gray-100 p-1 rounded-xl">
+              <select
+                value={selectedMainModuleId}
+                onChange={(e) => {
+                  setSelectedMainModuleId(e.target.value);
+                  setSelectedSubModuleId(null);
+                  setSearchTerm('');
+                  setFilterSeverity('all');
+                  setTestResults({});
+                }}
+                className="bg-transparent border-none text-sm font-bold text-gray-600 px-4 py-1.5 focus:ring-0 outline-none cursor-pointer"
+              >
+                {MODULE_CONFIGS.map(module => (
+                  <option key={module.id} value={module.id}>
+                    {module.name}
+                  </option>
+                ))}
+              </select>
             </div>
 
             <div className="h-8 w-[1px] bg-gray-200 mx-2" />

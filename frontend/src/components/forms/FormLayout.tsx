@@ -32,27 +32,27 @@ export const FormCard: React.FC<FormCardProps> = ({
   className = '',
 }) => {
   return (
-    <div className={`w-full bg-white rounded-[2.5rem] p-10 border border-gray-100 shadow-xl shadow-gray-200/30 ${className}`}>
+    <div className={`w-full bg-white rounded-3xl p-6 md:p-8 border border-gray-100 shadow-lg shadow-gray-200/20 ${className}`}>
       {/* Header Section */}
-      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-10 border-b border-gray-50 pb-8">
+      <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 border-b border-gray-100 pb-6">
         <div className="flex items-center gap-4">
           {Icon && (
-            <div className="p-3 bg-orange-50 text-orange-500 rounded-2xl border border-orange-100 shrink-0">
-              <Icon size={32} />
+            <div className="p-2.5 bg-orange-50 text-orange-500 rounded-xl border border-orange-100 shrink-0">
+              <Icon size={28} />
             </div>
           )}
           <div>
-            <PageTitle as="h4" className="text-2xl font-bold text-gray-800 tracking-tight">{title}</PageTitle>
-            {subtitle && <BodyText className="text-xs text-gray-400 font-medium mt-1">{subtitle}</BodyText>}
+            <PageTitle as="h4" className="text-xl font-bold text-gray-800 tracking-tight">{title}</PageTitle>
+            {subtitle && <BodyText className="text-xs text-gray-500 font-medium mt-0.5">{subtitle}</BodyText>}
           </div>
         </div>
         {headerActions && (
-          <div className="flex items-center gap-4 shrink-0">{headerActions}</div>
+          <div className="flex items-center gap-3 shrink-0">{headerActions}</div>
         )}
       </div>
 
       {/* Main Form Fields Container */}
-      <div className="space-y-8">{children}</div>
+      <div className="space-y-6">{children}</div>
     </div>
   );
 };
@@ -95,10 +95,10 @@ export const FormSection: React.FC<FormSectionProps> = ({
     <div className={`space-y-4 ${className}`}>
       {showDivider && <hr className="border-gray-100" />}
       <div>
-        <BodyText className="text-xs font-bold text-gray-400 uppercase tracking-widest mb-4">
+        <BodyText className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">
           {title}
         </BodyText>
-        <div className={`grid ${gridColsMap[cols]} gap-x-5 gap-y-4`}>
+        <div className={`grid ${gridColsMap[cols]} gap-x-4 gap-y-3.5`}>
           {children}
         </div>
       </div>
@@ -151,16 +151,16 @@ export const FormField: React.FC<FormFieldProps> = ({
   const spanClass = colSpan ? colSpanMap[colSpan] : '';
 
   return (
-    <div className={`space-y-1.5 text-left ${spanClass} ${className}`}>
-      <div className="flex items-center justify-between min-h-[24px]">
-        <BodyText as="label" htmlFor={htmlFor} className="text-sm font-bold text-gray-700 block cursor-pointer">
+    <div className={`space-y-1 text-left ${spanClass} ${className}`}>
+      <div className="flex items-center justify-between">
+        <BodyText as="label" htmlFor={htmlFor} className="text-[13px] font-bold text-gray-700 block cursor-pointer">
           {label}
           {required && <span className="text-rose-500 ml-1">*</span>}
         </BodyText>
         {labelRight && <div>{labelRight}</div>}
       </div>
       {children}
-      {error && <BodyText className="text-xs font-semibold text-rose-500 mt-1">{error}</BodyText>}
+      {error && <BodyText className="text-[11px] font-semibold text-rose-500 mt-0.5">{error}</BodyText>}
     </div>
   );
 };

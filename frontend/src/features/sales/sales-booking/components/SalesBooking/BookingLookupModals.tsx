@@ -4,22 +4,40 @@ import { FormSection } from '@/components/forms';
 import LookupField from '@/components/forms/LookupField';
 import SelectField from '@/components/forms/SelectField';
 import SegmentedControl from '@/components/forms/SegmentedControl';
+import { useOgBranch } from '@/regionAPI/og';
+import { useCtmPrefix, useCtmCustomers } from '@/regionAPI/ctm';
 import { 
   PRODUCT_TYPE_OPTIONS, VEHICLE_STATUS_OPTIONS, PREFIX_OPTIONS,
-  WAREHOUSE_OPTIONS, VEHICLE_BRAND_OPTIONS, VEHICLE_MODEL_OPTIONS,
-  VEHICLE_STYLE_OPTIONS, VEHICLE_SIZE_OPTIONS
+  WAREHOUSE_OPTIONS
 } from '../../mocks/booking.mock';
+import { 
+  usePdProductBrand,
+  usePdProductModel,
+  usePdProductDesignStyle,
+  usePdProductColor,
+  usePdProductSize
+} from '@/regionAPI/pd';
 
 export const BookingLookupModals = ({
   modals, setModal, set, customerLookupData, salespersonLookupData,
-  activeBranches, quotations, creditApprovals, bookerLookupData, colorLookupData,
+  activeBranches, quotations, creditApprovals, bookerLookupData, colorLookupData: _mockColor,
   formData
 }: any) => {
+
+  const { data: brands } = usePdProductBrand();
+  const { data: models } = usePdProductModel();
+  const { data: styles } = usePdProductDesignStyle();
+  const { data: colors } = usePdProductColor();
+  const { data: sizes } = usePdProductSize();
+  const { data: branches } = useOgBranch();
+  const { data: prefixes } = useCtmPrefix();
+  const { data: customers } = useCtmCustomers();
+
   return (
     <>
       <LookupModal open={modals.branch} title="เลือกสาขา"
         columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }]}
-        data={activeBranches.map((b: any) => ({ id: b.branch_id, branch_code: b.branch_code ?? `BR-${b.branch_id}`, branch_name: b.branch_name }))}
+        data={branches.map((b: any) => ({ id: b.branch_id, branch_code: b.branch_code ?? `BR-${b.branch_id}`, branch_name: b.branch_name }))}
         onClose={() => setModal('branch', false)}
         onSelect={(row) => { set({ branch_id: Number(row.id ?? 0) }); setModal('branch', false); }}
       />
@@ -29,9 +47,9 @@ export const BookingLookupModals = ({
         onSelect={(row) => { set({ booker_code: String(row.booker_code ?? '') }); setModal('booker', false); }}
       />
       <LookupModal open={modals.customer} title="เลือกลูกค้า"
-        columns={[{ key: 'customer_id', label: 'รหัสลูกค้า' }, { key: 'full_name', label: 'ชื่อ-นามสกุล' }, { key: 'phone', label: 'โทรศัพท์' }]}
-        data={customerLookupData} onClose={() => setModal('customer', false)}
-        onSelect={(row) => { set({ customer_id: String(row.customer_id ?? '') }); setModal('customer', false); }}
+        columns={[{ key: 'customer_code', label: 'รหัสลูกค้า' }, { key: 'full_name', label: 'ชื่อ-นามสกุล' }, { key: 'phone_number_1', label: 'โทรศัพท์' }]}
+        data={customers.map(c => ({...c, full_name: `${c.prefix_name || ''}${c.first_name || ''} ${c.last_name || ''}`}))} onClose={() => setModal('customer', false)}
+        onSelect={(row) => { set({ customer_id: String(row.customer_code ?? '') }); setModal('customer', false); }}
       />
       <LookupModal open={modals.quotation} title="เลือกใบเสนอราคา"
         columns={[{ key: 'quotation_no', label: 'เลขที่ใบเสนอราคา' }]}
@@ -44,9 +62,9 @@ export const BookingLookupModals = ({
         onSelect={(row) => { set({ credit_approval_no: String(row.credit_approval_no ?? '') }); setModal('creditApproval', false); }}
       />
       <LookupModal open={modals.prefix} title="เลือกคำนำหน้า"
-        columns={[{ key: 'code', label: 'คำนำหน้า' }, { key: 'name', label: 'รายละเอียด' }]}
-        data={PREFIX_OPTIONS} onClose={() => setModal('prefix', false)}
-        onSelect={(row) => { set({ prefix: String(row.code ?? '') }); setModal('prefix', false); }}
+        columns={[{ key: 'prefix_code', label: 'คำนำหน้า' }, { key: 'prefix_name', label: 'รายละเอียด' }]}
+        data={prefixes} onClose={() => setModal('prefix', false)}
+        onSelect={(row) => { set({ prefix: String(row.prefix_name ?? '') }); setModal('prefix', false); }}
       />
       <LookupModal open={modals.salesperson} title="เลือกพนักงานขาย"
         columns={[{ key: 'salesperson_code', label: 'รหัสพนักงานขาย' }]}
@@ -64,31 +82,31 @@ export const BookingLookupModals = ({
         onSelect={(row) => { set({ product_type: String(row.code) }); setModal('productType', false); }}
       />
       <LookupModal open={modals.vehicleBrand} title="เลือกยี่ห้อรถ"
-        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
-        data={VEHICLE_BRAND_OPTIONS} onClose={() => setModal('vehicleBrand', false)}
-        onSelect={(row) => { set({ vehicle_brand: String(row.code) }); setModal('vehicleBrand', false); }}
+        columns={[{ key: 'brand_code', label: 'รหัส' }, { key: 'brand_name', label: 'ชื่อ' }]}
+        data={brands} onClose={() => setModal('vehicleBrand', false)}
+        onSelect={(row) => { set({ vehicle_brand: String(row.brand_code) }); setModal('vehicleBrand', false); }}
       />
       <LookupModal open={modals.vehicleModel} title="เลือกรุ่นรถ"
-        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
-        data={VEHICLE_MODEL_OPTIONS} onClose={() => setModal('vehicleModel', false)}
-        onSelect={(row) => { set({ vehicle_model: String(row.code) }); setModal('vehicleModel', false); }}
+        columns={[{ key: 'model_code', label: 'รหัส' }, { key: 'model_name', label: 'ชื่อ' }]}
+        data={models} onClose={() => setModal('vehicleModel', false)}
+        onSelect={(row) => { set({ vehicle_model: String(row.model_code) }); setModal('vehicleModel', false); }}
       />
       <LookupModal open={modals.vehicleStyle} title="เลือกแบบรถ"
-        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
-        data={VEHICLE_STYLE_OPTIONS} onClose={() => setModal('vehicleStyle', false)}
-        onSelect={(row) => { set({ vehicle_style: String(row.code) }); setModal('vehicleStyle', false); }}
+        columns={[{ key: 'style_code', label: 'รหัส' }, { key: 'style_name', label: 'ชื่อ' }]}
+        data={styles} onClose={() => setModal('vehicleStyle', false)}
+        onSelect={(row) => { set({ vehicle_style: String(row.style_code) }); setModal('vehicleStyle', false); }}
       />
 
       <LookupModal open={modals.color} title="เลือกสี"
-        columns={[{ key: 'color_id', label: 'รหัส' }, { key: 'color_name', label: 'ชื่อสี' }]}
-        data={colorLookupData} onClose={() => setModal('color', false)}
-        onSelect={(row) => { set({ color: String(row.color_name ?? '') }); setModal('color', false); }}
+        columns={[{ key: 'color_code', label: 'รหัส' }, { key: 'color_name', label: 'ชื่อสี' }]}
+        data={colors} onClose={() => setModal('color', false)}
+        onSelect={(row) => { set({ color: String(row.color_code ?? '') }); setModal('color', false); }}
       />
       <LookupModal open={modals.size} title="เลือกขนาด (cc)"
-        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ขนาด (cc)' }]}
-        data={VEHICLE_SIZE_OPTIONS}
+        columns={[{ key: 'size_code', label: 'รหัส' }, { key: 'size_name', label: 'ขนาด (cc)' }]}
+        data={sizes}
         onClose={() => setModal('size', false)}
-        onSelect={(row) => { set({ size: String(row.code ?? '') }); setModal('size', false); }}
+        onSelect={(row) => { set({ size: String(row.size_code ?? '') }); setModal('size', false); }}
       />
       <LookupModal open={modals.vehicleStatus} title="เลือกสถานะรถ"
         columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}

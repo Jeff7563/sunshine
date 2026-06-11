@@ -16,18 +16,10 @@ import { getSalesDashboardColumns } from '../../sales-dashboard/utils/columns';
 const BookingDashboardPage = () => {
   const navigate = useNavigate();
   const { filters, setFilters, resetFilters } = useSalesDashboardStore();
-  const { cases, loading, error, refresh, cancelCase } = useSalesDashboard();
+  const { cases: bookingCases, loading, error, refresh, cancelCase } = useSalesDashboard(
+    (c) => c.documentType.includes('จอง') || c.documentType.includes('มัดจำ') || c.source === 'booking' || c.source === 'reservation'
+  );
   const pageSize = 10;
-
-  // Filter only Booking types
-  const bookingCases = useMemo(() => {
-    return cases.filter(c => 
-      c.documentType.includes('จอง') || 
-      c.documentType.includes('มัดจำ') ||
-      c.source === 'booking' ||
-      c.source === 'reservation'
-    );
-  }, [cases]);
 
   const { currentPage, pagedItems, totalItems, setCurrentPage } = usePagination({
     items: bookingCases,

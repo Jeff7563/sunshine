@@ -1,6 +1,7 @@
 import React from 'react';
 import { LookupModal } from '../../../../stock/components';
 import { PREFIX_OPTIONS, GENDER_OPTIONS, CUSTOMER_TYPE_OPTIONS, CUSTOMER_GROUP_OPTIONS } from '../../mocks/customer.mock';
+import { useCtmPrefix, useCtmGroup, useCtmGrade, useCtmCareer } from '@/regionAPI/ctm';
 
 interface CustomerLookupModalsProps {
   modals: any;
@@ -9,16 +10,21 @@ interface CustomerLookupModalsProps {
 }
 
 export const CustomerLookupModals = ({ modals, setModal, set }: CustomerLookupModalsProps) => {
+  const { data: prefixes } = useCtmPrefix();
+  const { data: groups } = useCtmGroup();
+  const { data: grades } = useCtmGrade();
+  const { data: careers } = useCtmCareer();
+
   return (
     <>
       <LookupModal
         open={modals.prefix}
         title="เลือกคำนำหน้า"
-        columns={[{ key: 'code', label: 'คำนำหน้า' }, { key: 'name', label: 'รายละเอียด' }]}
-        data={PREFIX_OPTIONS}
+        columns={[{ key: 'prefix_code', label: 'รหัส' }, { key: 'prefix_name', label: 'รายละเอียด' }]}
+        data={prefixes}
         onClose={() => setModal('prefix', false)}
         onSelect={(row) => {
-          set({ prefix: String(row.code ?? '') });
+          set({ prefix: String(row.prefix_name ?? '') });
           setModal('prefix', false);
         }}
       />
@@ -47,33 +53,33 @@ export const CustomerLookupModals = ({ modals, setModal, set }: CustomerLookupMo
       <LookupModal
         open={modals.customerGroup}
         title="เลือกกลุ่มลูกค้า"
-        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
-        data={CUSTOMER_GROUP_OPTIONS}
+        columns={[{ key: 'customer_group_code', label: 'รหัส' }, { key: 'customer_group_name', label: 'ชื่อ' }]}
+        data={groups}
         onClose={() => setModal('customerGroup', false)}
         onSelect={(row) => {
-          set({ customer_group: String(row.code ?? '') });
+          set({ customer_group: String(row.customer_group_name ?? '') });
           setModal('customerGroup', false);
         }}
       />
       <LookupModal
         open={modals.customerGrade}
         title="เลือกเกรดลูกค้า"
-        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
-        data={[{ code: 'A', name: 'ดีมาก' }, { code: 'B', name: 'ดี' }, { code: 'C', name: 'ปกติ' }]}
+        columns={[{ key: 'customer_grade_code', label: 'รหัส' }, { key: 'customer_grade_name', label: 'ชื่อ' }]}
+        data={grades}
         onClose={() => setModal('customerGrade', false)}
         onSelect={(row) => {
-          set({ customer_grade: String(row.code ?? '') });
+          set({ customer_grade: String(row.customer_grade_name ?? '') });
           setModal('customerGrade', false);
         }}
       />
       <LookupModal
         open={modals.occupation}
         title="เลือกอาชีพ"
-        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
-        data={[{ code: '001', name: 'พนักงานบริษัท' }, { code: '002', name: 'ธุรกิจส่วนตัว' }]}
+        columns={[{ key: 'career_code', label: 'รหัส' }, { key: 'career_name', label: 'ชื่อ' }]}
+        data={careers}
         onClose={() => setModal('occupation', false)}
         onSelect={(row) => {
-          set({ occupation_code: String(row.code ?? ''), occupation_name: String(row.name ?? '') });
+          set({ occupation_code: String(row.career_code ?? ''), occupation_name: String(row.career_name ?? '') });
           setModal('occupation', false);
         }}
       />

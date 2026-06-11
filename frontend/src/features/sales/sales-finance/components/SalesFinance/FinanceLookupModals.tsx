@@ -2,6 +2,8 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 import { LookupModal } from '../../../../stock/components';
 import { CustomerDetailModal, VehicleDetailModal } from '@/components';
+import { useOgBranch } from '@/regionAPI/og';
+import { useCtmPrefix, useCtmCustomers } from '@/regionAPI/ctm';
 
 export const FinanceLookupModals = ({
   modalStates, setModalOpen, setField,
@@ -10,13 +12,17 @@ export const FinanceLookupModals = ({
   salespersonLookupData, salesActivityLookupData, referrerLookupData
   , formData
 }: any) => {
+  const { data: branches } = useOgBranch();
+  const { data: customers } = useCtmCustomers();
+  const { data: prefixes } = useCtmPrefix();
+
   return (
     <>
-      <LookupModal open={modalStates.branchModalOpen} title="เลือกสาขา" columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branchLookupData} onClose={() => setModalOpen('branchModalOpen', false)} onSelect={(row: any) => { setField('branch_id', Number(row.id ?? 0)); setModalOpen('branchModalOpen', false); }} />
+      <LookupModal open={modalStates.branchModalOpen} title="เลือกสาขา" columns={[{ key: 'branch_code', label: 'รหัสสาขา' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches.map((b: any) => ({ id: b.branch_id, branch_code: b.branch_code ?? `BR-${b.branch_id}`, branch_name: b.branch_name }))} onClose={() => setModalOpen('branchModalOpen', false)} onSelect={(row: any) => { setField('branch_id', Number(row.id ?? 0)); setModalOpen('branchModalOpen', false); }} />
       <LookupModal open={modalStates.bookingModalOpen} title="เลือกใบจอง" columns={[{ key: 'bookingNo', label: 'เลขที่ใบจอง' }]} data={bookingLookupData} onClose={() => setModalOpen('bookingModalOpen', false)} onSelect={(row: any) => { setField('bookingNo', String(row.bookingNo ?? '')); setModalOpen('bookingModalOpen', false); }} />
       <LookupModal open={modalStates.quotationModalOpen} title="เลือกใบเสนอราคา" columns={[{ key: 'quotationNo', label: 'เลขที่ใบเสนอราคา' }]} data={quotationLookupData} onClose={() => setModalOpen('quotationModalOpen', false)} onSelect={(row: any) => { setField('quotationNo', String(row.quotationNo ?? '')); setModalOpen('quotationModalOpen', false); }} />
-      <LookupModal open={modalStates.customerModalOpen} title="เลือกลูกค้า" columns={[{ key: 'customerCode', label: 'รหัสลูกค้า' }, { key: 'customerName', label: 'ชื่อลูกค้า' }]} data={customerLookupData} onClose={() => setModalOpen('customerModalOpen', false)} onSelect={(row: any) => { setField('customerId', String(row.customerCode ?? '')); setField('customerCode', String(row.customerCode ?? '')); setField('customerName', String(row.customerName ?? '')); setModalOpen('customerModalOpen', false); }} />
-      <LookupModal open={modalStates.prefixModalOpen} title="เลือกคำนำหน้า" columns={[{ key: 'prefix', label: 'คำนำหน้า' }]} data={prefixLookupData} onClose={() => setModalOpen('prefixModalOpen', false)} onSelect={(row: any) => { setField('prefix', String(row.prefix ?? '')); setModalOpen('prefixModalOpen', false); }} />
+      <LookupModal open={modalStates.customerModalOpen} title="เลือกลูกค้า" columns={[{ key: 'customer_code', label: 'รหัสลูกค้า' }, { key: 'full_name', label: 'ชื่อลูกค้า' }]} data={customers.map(c => ({...c, full_name: `${c.prefix_name || ''}${c.first_name || ''} ${c.last_name || ''}`}))} onClose={() => setModalOpen('customerModalOpen', false)} onSelect={(row: any) => { setField('customerId', String(row.customer_code ?? '')); setField('customerCode', String(row.customer_code ?? '')); setField('customerName', String(row.full_name ?? '')); setModalOpen('customerModalOpen', false); }} />
+      <LookupModal open={modalStates.prefixModalOpen} title="เลือกคำนำหน้า" columns={[{ key: 'prefix_name', label: 'คำนำหน้า' }]} data={prefixes} onClose={() => setModalOpen('prefixModalOpen', false)} onSelect={(row: any) => { setField('prefix', String(row.prefix_name ?? '')); setModalOpen('prefixModalOpen', false); }} />
       <LookupModal open={modalStates.chassisModalOpen} title="เลือกเลขตัวถัง" columns={[{ key: 'chassisNo', label: 'เลขตัวถัง' }]} data={chassisLookupData} onClose={() => setModalOpen('chassisModalOpen', false)} onSelect={(row: any) => {
         // Populate common vehicle fields if available from the selected row
         setField('chassisNo', String(row.chassisNo ?? row.chassis_no ?? ''));

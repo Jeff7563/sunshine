@@ -69,22 +69,6 @@ export const TopSection = ({ formState, setModalOpen, readOnly, isHirePurchase, 
             </Button>
           </div>
 
-          {(isHirePurchase || isFinance) && (
-            <div className="grid grid-cols-12 gap-4">
-              <Field
-                label="บริษัท"
-                className="col-span-12 md:col-span-12"
-                required
-              >
-                <InputField
-                  hideLabel
-                  value={formData.company || ""}
-                  onChange={(e) => setField("company", e.target.value)}
-                  placeholder="ระบุบริษัท"
-                />
-              </Field>
-            </div>
-          )}
 
           <div className="grid grid-cols-12 gap-4">
             <Field
