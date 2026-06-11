@@ -24,7 +24,8 @@ import {
     BranchModal,
     EmployeeModal,
     POModal,
-    ReceiveReviewModal
+    ReceiveReviewModal,
+    ProductTypeModal
 } from './ReceiveModals';
 
 // Constants & uis
@@ -41,12 +42,18 @@ import {
 import { useOgBranch } from '@/regionAPI/og/og_branch/hook';
 import { useEmployee } from '@/features/parameters/setup-organization/employees';
 import { useVendorCompany } from '@/regionAPI';
+import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse';
+import { useNumberSetup } from '@/features/parameters/setup-document/setup-number';
+import { usePdProductType } from '@/regionAPI/pd/pd_product_type/hook';
 
 const PremiumsReceivePage = () => {
     // API Data
     const { data: apiBranches } = useOgBranch();
     const { data: apiEmployees } = useEmployee();
     const { data: apiVendors } = useVendorCompany();
+    const { items: apiWarehouses } = useSetupWarehouse();
+    const { activeDocumentCodes: taxPrefixes } = useNumberSetup(); // Defaults to 'tax' tab
+    const { data: apiProductTypes } = usePdProductType();
 
     // Navigation & View States
     const [view, setView] = useState<'list' | 'entry'>('list');
@@ -62,6 +69,7 @@ const PremiumsReceivePage = () => {
     const [showBranchModal, setShowBranchModal] = useState(false);
     const [showEmployeeModal, setShowEmployeeModal] = useState(false);
     const [showPOModal, setShowPOModal] = useState(false);
+    const [showProductTypeModal, setShowProductTypeModal] = useState(false);
 
     // Search States
     const [search, setSearch] = useState('');
@@ -73,6 +81,7 @@ const PremiumsReceivePage = () => {
     const [branchSearch, setBranchSearch] = useState('');
     const [employeeSearch, setEmployeeSearch] = useState('');
     const [poSearch, setPOSearch] = useState('');
+    const [productTypeSearch, setProductTypeSearch] = useState('');
 
     // Data States
     const [records, setRecords] = useState<any[]>([
@@ -84,6 +93,7 @@ const PremiumsReceivePage = () => {
     const [items, setItems] = useState<any[]>([]);
     const [editingItem, setEditingItem] = useState<any>(null);
     const [pendingLineProduct, setPendingLineProduct] = useState<{ productCode: string; productName: string } | null>(null);
+    const [pendingProductType, setPendingProductType] = useState<string | null>(null);
 
     const clearPendingLineProduct = useCallback(() => setPendingLineProduct(null), []);
     const filteredSuppliers = (apiVendors || []).filter((s: any) =>
@@ -92,10 +102,22 @@ const PremiumsReceivePage = () => {
         (s.tax_id || '').includes(supplierSearch)
     );
 
-    const filteredWarehouses = WAREHOUSES_UI_ONLY.filter((w: any) =>
-        w.code.toLowerCase().includes(warehouseSearch.toLowerCase()) ||
-        w.name.toLowerCase().includes(warehouseSearch.toLowerCase())
+    const filteredWarehouses = (apiWarehouses || []).filter((w: any) =>
+        w.warehouse_code.toLowerCase().includes(warehouseSearch.toLowerCase()) ||
+        w.warehouse_name.toLowerCase().includes(warehouseSearch.toLowerCase()) ||
+        (w.branch_name || '').toLowerCase().includes(warehouseSearch.toLowerCase())
     );
+
+    const filteredPrefixes = (taxPrefixes || []).filter((p: any) =>
+        p.code.toLowerCase().includes(poSearch.toLowerCase()) ||
+        p.label.toLowerCase().includes(poSearch.toLowerCase())
+    ).map(p => ({
+        no: p.code,
+        supplier: p.label,
+        date: '-',
+        amount: 0,
+        status: 'รหัสเอกสาร'
+    }));
 
     const filteredBranches = (apiBranches || []).filter((b: any) =>
         b.branch_code.toLowerCase().includes(branchSearch.toLowerCase()) ||
@@ -108,6 +130,11 @@ const PremiumsReceivePage = () => {
         emp.first_name.toLowerCase().includes(employeeSearch.toLowerCase()) ||
         emp.last_name.toLowerCase().includes(employeeSearch.toLowerCase()) ||
         (emp.nick_name || '').toLowerCase().includes(employeeSearch.toLowerCase())
+    );
+
+    const filteredProductTypes = (apiProductTypes || []).filter((type: any) =>
+        type.category_name.toLowerCase().includes(productTypeSearch.toLowerCase()) ||
+        (type.remark || '').toLowerCase().includes(productTypeSearch.toLowerCase())
     );
 
     // --- Business Logic & Handlers ---
@@ -388,8 +415,8 @@ const PremiumsReceivePage = () => {
                 setSearch={setWarehouseSearch}
                 warehouses={filteredWarehouses}
                 onSelect={(w: any) => {
-                    setForm((f: any) => ({ ...f, warehouseCode: w.code, warehouseName: w.name }));
-                    setEditingItem((it: any) => (it ? { ...it, warehouse: w.code } : it));
+                    setForm((f: any) => ({ ...f, warehouseCode: w.warehouse_code, warehouseName: w.warehouse_name }));
+                    setEditingItem((it: any) => (it ? { ...it, warehouse: w.warehouse_code } : it));
                     setShowWarehouseModal(false);
                 }}
             />
@@ -410,16 +437,38 @@ const PremiumsReceivePage = () => {
                 }}
             />
 
+            <ProductTypeModal
+                show={showProductTypeModal}
+                onClose={() => setShowProductTypeModal(false)}
+                search={productTypeSearch}
+                setSearch={setProductTypeSearch}
+                productTypes={filteredProductTypes}
+                onSelect={(type: any) => {
+                    if (editingItem) {
+                        setEditingItem({ ...editingItem, productType: type.category_name });
+                    } else {
+                        // For manual add, we need to update the local state in ItemModal.
+                        // However, ItemModal currently manages its own local state.
+                        // We'll pass a pending selection to ItemModal similar to pendingLineProduct.
+                        setPendingProductType(type.category_name);
+                    }
+                    setShowProductTypeModal(false);
+                }}
+            />
+
             <ItemModal
                 show={showItemModal}
                 onClose={() => {
                     setShowItemModal(false);
                     setPendingLineProduct(null);
+                    setPendingProductType(null);
                 }}
                 editingItem={editingItem}
                 form={form}
                 pendingLineProduct={pendingLineProduct}
                 onPendingLineProductConsumed={clearPendingLineProduct}
+                pendingProductType={pendingProductType}
+                onPendingProductTypeConsumed={() => setPendingProductType(null)}
                 onSave={(item: any) => {
                     if (editingItem) {
                         setItems(items.map(it => it.id === item.id ? item : it));
@@ -429,9 +478,11 @@ const PremiumsReceivePage = () => {
                     setShowItemModal(false);
                     setEditingItem(null);
                     setPendingLineProduct(null);
+                    setPendingProductType(null);
                 }}
                 onLookupProduct={() => setShowProductLookup(true)}
                 onLookupWarehouse={() => { setWarehouseSearch(''); setShowWarehouseModal(true); }}
+                onLookupProductType={() => setShowProductTypeModal(true)}
             />
 
             <BranchModal
@@ -463,13 +514,13 @@ const PremiumsReceivePage = () => {
                 onClose={() => setShowPOModal(false)}
                 search={poSearch}
                 setSearch={setPOSearch}
-                poNumbers={[]}
+                poNumbers={filteredPrefixes}
                 onSelect={(po) => {
                     setForm({ ...form, poNo: po.no });
                     setShowPOModal(false);
                     void Swal.fire({
-                        title: 'ดึงข้อมูลจาก P/O สำเร็จ',
-                        text: `เลขที่ ${po.no} จาก ${po.supplier}`,
+                        title: 'ดึงข้อมูลสำเร็จ',
+                        text: `เลขที่ ${po.no} (${po.supplier})`,
                         icon: 'success',
                         timer: 1500,
                         showConfirmButton: false
