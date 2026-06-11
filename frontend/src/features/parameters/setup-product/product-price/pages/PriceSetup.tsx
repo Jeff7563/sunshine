@@ -252,7 +252,6 @@ const PriceSetup = () => {
   );
 
   // UI State
-  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [formData, setFormData] = useState<PriceFormData>(INITIAL_PRICE_FORM);
@@ -294,7 +293,6 @@ const PriceSetup = () => {
   const resetForm = () => {
     setFormData(INITIAL_PRICE_FORM);
     setEditingId(null);
-    setShowForm(false);
     setSubmitError(null);
   };
 
@@ -315,7 +313,9 @@ const PriceSetup = () => {
       product_type_id: item.product_type_id,
     });
     setEditingId(item.price_config_id);
-    setShowForm(true);
+    document
+      .getElementById("form-section")
+      ?.scrollIntoView({ behavior: "smooth" });
   };
 
   // Handle delete
@@ -444,219 +444,217 @@ const PriceSetup = () => {
         icon={FaMoneyBillWave}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={
-            editingId !== null
-              ? "แก้ไขการตั้งค่าราคามาตรฐาน"
-              : "เพิ่มการตั้งค่าราคามาตรฐานใหม่"
-          }
-        >
-          {submitError && (
-            <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 rounded">
-              {submitError}
-            </div>
-          )}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <LookupInput
-              label="สภาพรถ"
-              placeholder="เลือกสภาพรถ..."
-              value={toInputValue(formData.condition_id)}
-              displayValue={getDisplayValue(
-                formData.condition_id,
-                conditionLookup,
-                "cond_id",
-                "cond_name",
-              )}
-              onChange={(value) =>
-                updateField("condition_id", toNumberOrEmpty(value))
-              }
-              onSelect={(item) =>
-                updateField(
-                  "condition_id",
-                  Number((item as ConditionLookupItem).cond_id ?? 0),
-                )
-              }
-              lookupColumns={[
-                { key: "cond_id", label: "รหัสสภาพ", width: "120px" },
-                { key: "cond_name", label: "ชื่อสภาพรถ" },
-              ]}
-              lookupData={conditionLookup}
-              lookupTitle="เลือกสภาพรถ"
-              required
-            />
-            <LookupInput
-              label="ยี่ห้อ"
-              placeholder="ค้นหายี่ห้อ..."
-              value={toInputValue(formData.brand_id)}
-              displayValue={getDisplayValue(
-                formData.brand_id,
-                brandLookup,
-                "brand_id",
-                "brand_name",
-              )}
-              onChange={(value) =>
-                updateField("brand_id", toNumberOrEmpty(value))
-              }
-              onSelect={(item) =>
-                updateField(
-                  "brand_id",
-                  Number((item as BrandLookupItem).brand_id ?? 0),
-                )
-              }
-              lookupColumns={[
-                { key: "brand_id", label: "รหัสยี่ห้อ", width: "120px" },
-                { key: "brand_name", label: "ชื่อยี่ห้อ" },
-              ]}
-              lookupData={brandLookup}
-              lookupTitle="เลือกยี่ห้อ"
-            />
-            <LookupInput
-              label="รุ่น"
-              placeholder="ค้นหารุ่น..."
-              value={toInputValue(formData.model_id)}
-              displayValue={getDisplayValue(
-                formData.model_id,
-                modelLookup,
-                "model_id",
-                "model_name",
-              )}
-              onChange={(value) =>
-                updateField("model_id", toNumberOrEmpty(value))
-              }
-              onSelect={(item) =>
-                updateField(
-                  "model_id",
-                  Number((item as ModelLookupItem).model_id ?? 0),
-                )
-              }
-              lookupColumns={[
-                { key: "model_id", label: "รหัสรุ่น", width: "120px" },
-                { key: "model_name", label: "ชื่อรุ่น" },
-              ]}
-              lookupData={modelLookup}
-              lookupTitle="เลือกรุ่น"
-            />
-            <LookupInput
-              label="สไตล์"
-              placeholder="ค้นหาสไตล์..."
-              value={toInputValue(formData.design_id)}
-              displayValue={getDisplayValue(
-                formData.design_id,
-                designLookup,
-                "design_id",
-                "design_name",
-              )}
-              onChange={(value) =>
-                updateField("design_id", toNumberOrEmpty(value))
-              }
-              onSelect={(item) =>
-                updateField(
-                  "design_id",
-                  Number((item as DesignLookupItem).design_id ?? 0),
-                )
-              }
-              lookupColumns={[
-                { key: "design_id", label: "รหัสสไตล์", width: "120px" },
-                { key: "design_name", label: "ชื่อสไตล์" },
-              ]}
-              lookupData={designLookup}
-              lookupTitle="เลือกสไตล์"
-            />
-            <LookupInput
-              label="สี"
-              placeholder="ค้นหาสี..."
-              value={toInputValue(formData.color_id)}
-              displayValue={getDisplayValue(
-                formData.color_id,
-                colorLookup,
-                "color_id",
-                "color_name",
-              )}
-              onChange={(value) =>
-                updateField("color_id", toNumberOrEmpty(value))
-              }
-              onSelect={(item) =>
-                updateField(
-                  "color_id",
-                  Number((item as ColorLookupItem).color_id ?? 0),
-                )
-              }
-              lookupColumns={[
-                { key: "color_id", label: "รหัสสี", width: "120px" },
-                { key: "color_name", label: "ชื่อสี" },
-              ]}
-              lookupData={colorLookup}
-              lookupTitle="เลือกสี"
-            />
-            <LookupInput
-              label="ขนาด (ซีซี)"
-              placeholder="ค้นหาขนาด..."
-              value={toInputValue(formData.size_id)}
-              displayValue={getDisplayValue(
-                formData.size_id,
-                sizeLookup,
-                "size_id",
-                "size_cc",
-              )}
-              onChange={(value) =>
-                updateField("size_id", toNumberOrEmpty(value))
-              }
-              onSelect={(item) =>
-                updateField(
-                  "size_id",
-                  Number((item as SizeLookupItem).size_id ?? 0),
-                )
-              }
-              lookupColumns={[
-                { key: "size_id", label: "รหัสขนาด", width: "120px" },
-                { key: "size_cc", label: "ขนาด (ซีซี)" },
-              ]}
-              lookupData={sizeLookup}
-              lookupTitle="เลือกขนาด"
-            />
-            <FormInput
-              label="ราคาทุน (ไม่รวม VAT)"
-              type="number"
-              placeholder="0.00"
-              value={formData.cost_exclude_vat}
-              onChange={(v) =>
-                updateField("cost_exclude_vat", toNumberOrEmpty(v as string))
-              }
-              required
-            />
-            <FormInput
-              label="ราคาขาย (รวม VAT)"
-              type="number"
-              placeholder="0.00"
-              value={formData.sale_include_vat}
-              onChange={(v) =>
-                updateField("sale_include_vat", toNumberOrEmpty(v as string))
-              }
-              required
-            />
-            <FormInput
-              label="หมายเหตุ"
-              placeholder="ระบุรายละเอียดเพิ่มเติม..."
-              value={formData.remark}
-              onChange={(v) => updateField("remark", v as string)}
-            />
+      <FormSection
+        id="form-section"
+        title={
+          editingId !== null
+            ? "แก้ไขการตั้งค่าราคามาตรฐาน"
+            : "เพิ่มการตั้งค่าราคามาตรฐานใหม่"
+        }
+      >
+        {submitError && (
+          <div className="mb-4 p-3 bg-red-50 border border-red-200 text-red-600 rounded">
+            {submitError}
           </div>
-
-          <div className="mt-4">
-            <IsActive
-              value={formData.is_active}
-              onChange={(v) => updateField("is_active", v)}
-            />
-          </div>
-          <SetupFormActions
-            editingId={editingId}
-            onCancel={resetForm}
-            onSubmit={handleSubmit}
+        )}
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <LookupInput
+            label="สภาพรถ"
+            placeholder="เลือกสภาพรถ..."
+            value={toInputValue(formData.condition_id)}
+            displayValue={getDisplayValue(
+              formData.condition_id,
+              conditionLookup,
+              "cond_id",
+              "cond_name",
+            )}
+            onChange={(value) =>
+              updateField("condition_id", toNumberOrEmpty(value))
+            }
+            onSelect={(item) =>
+              updateField(
+                "condition_id",
+                Number((item as ConditionLookupItem).cond_id ?? 0),
+              )
+            }
+            lookupColumns={[
+              { key: "cond_id", label: "รหัสสภาพ", width: "120px" },
+              { key: "cond_name", label: "ชื่อสภาพรถ" },
+            ]}
+            lookupData={conditionLookup}
+            lookupTitle="เลือกสภาพรถ"
+            required
           />
-        </FormSection>
-      )}
+          <LookupInput
+            label="ยี่ห้อ"
+            placeholder="ค้นหายี่ห้อ..."
+            value={toInputValue(formData.brand_id)}
+            displayValue={getDisplayValue(
+              formData.brand_id,
+              brandLookup,
+              "brand_id",
+              "brand_name",
+            )}
+            onChange={(value) =>
+              updateField("brand_id", toNumberOrEmpty(value))
+            }
+            onSelect={(item) =>
+              updateField(
+                "brand_id",
+                Number((item as BrandLookupItem).brand_id ?? 0),
+              )
+            }
+            lookupColumns={[
+              { key: "brand_id", label: "รหัสยี่ห้อ", width: "120px" },
+              { key: "brand_name", label: "ชื่อยี่ห้อ" },
+            ]}
+            lookupData={brandLookup}
+            lookupTitle="เลือกยี่ห้อ"
+          />
+          <LookupInput
+            label="รุ่น"
+            placeholder="ค้นหารุ่น..."
+            value={toInputValue(formData.model_id)}
+            displayValue={getDisplayValue(
+              formData.model_id,
+              modelLookup,
+              "model_id",
+              "model_name",
+            )}
+            onChange={(value) =>
+              updateField("model_id", toNumberOrEmpty(value))
+            }
+            onSelect={(item) =>
+              updateField(
+                "model_id",
+                Number((item as ModelLookupItem).model_id ?? 0),
+              )
+            }
+            lookupColumns={[
+              { key: "model_id", label: "รหัสรุ่น", width: "120px" },
+              { key: "model_name", label: "ชื่อรุ่น" },
+            ]}
+            lookupData={modelLookup}
+            lookupTitle="เลือกรุ่น"
+          />
+          <LookupInput
+            label="สไตล์"
+            placeholder="ค้นหาสไตล์..."
+            value={toInputValue(formData.design_id)}
+            displayValue={getDisplayValue(
+              formData.design_id,
+              designLookup,
+              "design_id",
+              "design_name",
+            )}
+            onChange={(value) =>
+              updateField("design_id", toNumberOrEmpty(value))
+            }
+            onSelect={(item) =>
+              updateField(
+                "design_id",
+                Number((item as DesignLookupItem).design_id ?? 0),
+              )
+            }
+            lookupColumns={[
+              { key: "design_id", label: "รหัสสไตล์", width: "120px" },
+              { key: "design_name", label: "ชื่อสไตล์" },
+            ]}
+            lookupData={designLookup}
+            lookupTitle="เลือกสไตล์"
+          />
+          <LookupInput
+            label="สี"
+            placeholder="ค้นหาสี..."
+            value={toInputValue(formData.color_id)}
+            displayValue={getDisplayValue(
+              formData.color_id,
+              colorLookup,
+              "color_id",
+              "color_name",
+            )}
+            onChange={(value) =>
+              updateField("color_id", toNumberOrEmpty(value))
+            }
+            onSelect={(item) =>
+              updateField(
+                "color_id",
+                Number((item as ColorLookupItem).color_id ?? 0),
+              )
+            }
+            lookupColumns={[
+              { key: "color_id", label: "รหัสสี", width: "120px" },
+              { key: "color_name", label: "ชื่อสี" },
+            ]}
+            lookupData={colorLookup}
+            lookupTitle="เลือกสี"
+          />
+          <LookupInput
+            label="ขนาด (ซีซี)"
+            placeholder="ค้นหาขนาด..."
+            value={toInputValue(formData.size_id)}
+            displayValue={getDisplayValue(
+              formData.size_id,
+              sizeLookup,
+              "size_id",
+              "size_cc",
+            )}
+            onChange={(value) =>
+              updateField("size_id", toNumberOrEmpty(value))
+            }
+            onSelect={(item) =>
+              updateField(
+                "size_id",
+                Number((item as SizeLookupItem).size_id ?? 0),
+              )
+            }
+            lookupColumns={[
+              { key: "size_id", label: "รหัสขนาด", width: "120px" },
+              { key: "size_cc", label: "ขนาด (ซีซี)" },
+            ]}
+            lookupData={sizeLookup}
+            lookupTitle="เลือกขนาด"
+          />
+          <FormInput
+            label="ราคาทุน (ไม่รวม VAT)"
+            type="number"
+            placeholder="0.00"
+            value={formData.cost_exclude_vat}
+            onChange={(v) =>
+              updateField("cost_exclude_vat", toNumberOrEmpty(v as string))
+            }
+            required
+          />
+          <FormInput
+            label="ราคาขาย (รวม VAT)"
+            type="number"
+            placeholder="0.00"
+            value={formData.sale_include_vat}
+            onChange={(v) =>
+              updateField("sale_include_vat", toNumberOrEmpty(v as string))
+            }
+            required
+          />
+          <FormInput
+            label="หมายเหตุ"
+            placeholder="ระบุรายละเอียดเพิ่มเติม..."
+            value={formData.remark}
+            onChange={(v) => updateField("remark", v as string)}
+          />
+        </div>
+
+        <div className="mt-4">
+          <IsActive
+            value={formData.is_active}
+            onChange={(v) => updateField("is_active", v)}
+          />
+        </div>
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+        />
+      </FormSection>
 
       <DashboardMainTable<PriceItem>
         title="รายการตั้งค่าราคากลาง"
@@ -672,8 +670,11 @@ const PriceSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา Price Config ID, เงื่อนไข, ยี่ห้อ, รุ่น..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton
+                onClick={resetForm}
+                label="เพิ่มราคามาตรฐานใหม่"
+              />
             )}
           </>
         }

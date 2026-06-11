@@ -14,7 +14,6 @@ import SetupAddButton from "../../../shared/components/SetupAddButton";
 
 const BankPage = () => {
   const editingId = null;
-  const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const formData = {
     bank_code: "",
@@ -30,7 +29,7 @@ const BankPage = () => {
     setCurrentPage: () => {},
   };
   const handleSubmit = () => {};
-  const resetForm = () => setShowForm(false);
+  const resetForm = () => {};
 
   const columns: ColumnDefinition<BankItem>[] = [
     {
@@ -73,40 +72,38 @@ const BankPage = () => {
         icon={TbBuildingBank}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={
-            editingId !== null ? "แก้ไขข้อมูลธนาคาร" : "เพิ่มข้อมูลธนาคารใหม่"
-          }
-          icon={TbBuildingBank}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4">
+      <FormSection
+        id="form-section"
+        title={
+          editingId !== null ? "แก้ไขข้อมูลธนาคาร" : "เพิ่มข้อมูลธนาคารใหม่"
+        }
+        icon={TbBuildingBank}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4">
+          <FormInput
+            label="ชื่อธนาคาร"
+            placeholder="ระบุชื่อธนาคาร"
+            required
+            value={formData.bank_name}
+            onChange={() => {}}
+          />
+          <div className="">
             <FormInput
-              label="ชื่อธนาคาร"
-              placeholder="ระบุชื่อธนาคาร"
-              required
-              value={formData.bank_name}
+              label="รายละเอียดธนาคาร"
+              placeholder="ระบุรายละเอียดเพิ่มเติม..."
+              value={formData.bank_description}
               onChange={() => {}}
             />
-            <div className="">
-              <FormInput
-                label="รายละเอียดธนาคาร"
-                placeholder="ระบุรายละเอียดเพิ่มเติม..."
-                value={formData.bank_description}
-                onChange={() => {}}
-              />
-            </div>
-            <IsActive value={!!formData.is_active} onChange={() => {}} />
           </div>
+          <IsActive value={!!formData.is_active} onChange={() => {}} />
+        </div>
 
-          <SetupFormActions
-            editingId={editingId}
-            onCancel={resetForm}
-            onSubmit={handleSubmit}
-          />
-        </FormSection>
-      )}
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+        />
+      </FormSection>
 
       <DashboardMainTable<BankItem>
         title="รายการธนาคาร"
@@ -122,8 +119,8 @@ const BankPage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหารหัส, ชื่อธนาคาร..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton onClick={resetForm} label="เพิ่มข้อมูลธนาคารใหม่" />
             )}
           </>
         }

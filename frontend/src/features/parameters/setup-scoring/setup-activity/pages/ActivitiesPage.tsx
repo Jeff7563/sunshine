@@ -39,16 +39,12 @@ const defaultFormData = (): ActivityFormData => ({
 const ActivitiesPage = () => {
   const { data, loading } = useActivity();
   const [items, setItems] = useState<ActivityItem[]>([]);
-  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<ActivityFormData>(defaultFormData());
   const [searchTerm, setSearchTerm] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const formSectionRef = useRef<HTMLDivElement>(null);
   
-  
-  
-
   const filteredItems = useMemo(
     () =>
       filterItems({
@@ -135,7 +131,6 @@ const ActivitiesPage = () => {
   const resetForm = () => {
     setFormData(defaultFormData());
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleSubmit = async () => {
@@ -182,7 +177,6 @@ const ActivitiesPage = () => {
       end_date: item.end_date,
       is_active: item.is_active ?? true,
     });
-    setShowForm(true);
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -213,16 +207,14 @@ const ActivitiesPage = () => {
         <SearchFilter
           value={searchTerm}
           onChange={setSearchTerm}
-          placeholder="ค้นหารหัส, ชื่อบริษัท..."
+          placeholder="ค้นหารหัส, ชื่อกิจกรรม..."
         />
       </div>
-      {!showForm && editingId === null && (
-        <SetupAddButton onClick={() => setShowForm(true)} />
+      {editingId !== null && (
+        <SetupAddButton onClick={resetForm} label="เพิ่มกิจกรรมใหม่" />
       )}
     </>
   );
-
-
 
   return (
     <div className="space-y-6">
@@ -232,111 +224,109 @@ const ActivitiesPage = () => {
         icon={TbCalendarEvent}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          ref={formSectionRef}
-          title={
-            editingId !== null ? "แก้ไขข้อมูลกิจกรรม" : "เพิ่มข้อมูลกิจกรรมใหม่"
-          }
-          icon={TbCalendarEvent}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end relative pb-40">
-            {/* แถวที่ 1 คอลัมน์ 1: รหัสกิจกรรม */}
-            <div>
-              <FormInput
-                label="รหัสกิจกรรม"
-                placeholder="ระบุรหัสกิจกรรม"
-                value={formData.activity_code}
-                onChange={(value) =>
-                  setFormData({ ...formData, activity_code: String(value) })
-                }
-                required
-              />
-            </div>
-
-      
-            <div>
-              <FormInput
-                label="ชื่อ"
-                placeholder="ระบุชื่อกิจกรรม"
-                value={formData.name}
-                onChange={(value) =>
-                  setFormData({ ...formData, name: String(value) })
-                }
-                required
-              />
-            </div>
-
-            <div className="relative">
-              <DatePicker
-                label="วันที่เริ่มกิจกรรม"
-                value={formData.start_date}
-                onChange={(value) =>
-                  setFormData({ ...formData, start_date: value })
-                }
-                required
-              />
-            </div>
-
-  
-            <div className="relative">
-              <DatePicker
-                label="วันที่สิ้นสุดกิจกรรม"
-                value={formData.end_date}
-                onChange={(value) => {
-                  if (formData.start_date && value < formData.start_date) {
-                    Alert.error("วันที่สิ้นสุดต้องอยู่หลังวันที่เริ่มต้น");
-                    return;
-                  }
-                  setFormData({ ...formData, end_date: value });
-                }}
-                required
-              />
-            </div>
-
-            <div className="lg:col-span-3">
-              <FormInput
-                label="คำอธิบาย"
-                placeholder="ระบุคำอธิบาย"
-                value={formData.description}
-                onChange={(value) =>
-                  setFormData({ ...formData, description: String(value) })
-                }
-              />
-            </div>
-
-           
-            <div className="flex items-center h-11 ">
-              <IsActive
-                value={Boolean(formData.is_active ?? true)}
-                onChange={(v) => setFormData({ ...formData, is_active: v })}
-              />
-            </div>
+      <FormSection
+        ref={formSectionRef}
+        title={
+          editingId !== null ? "แก้ไขข้อมูลกิจกรรม" : "เพิ่มข้อมูลกิจกรรมใหม่"
+        }
+        icon={TbCalendarEvent}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4 items-end relative">
+          {/* แถวที่ 1 คอลัมน์ 1: รหัสกิจกรรม */}
+          <div>
+            <FormInput
+              label="รหัสกิจกรรม"
+              placeholder="ระบุรหัสกิจกรรม"
+              value={formData.activity_code}
+              onChange={(value) =>
+                setFormData({ ...formData, activity_code: String(value) })
+              }
+              required
+            />
           </div>
 
-          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-            <button
-              onClick={handleSubmit}
-              disabled={isSaving}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isSaving
-                ? "กำลังบันทึก..."
-                : editingId !== null
-                  ? "บันทึกการแก้ไข"
-                  : "บันทึกข้อมูล"}
-            </button>
-            <button
-              onClick={resetForm}
-              disabled={isSaving}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
+    
+          <div>
+            <FormInput
+              label="ชื่อ"
+              placeholder="ระบุชื่อกิจกรรม"
+              value={formData.name}
+              onChange={(value) =>
+                setFormData({ ...formData, name: String(value) })
+              }
+              required
+            />
           </div>
-        </FormSection>
-      )}
+
+          <div className="relative">
+            <DatePicker
+              label="วันที่เริ่มกิจกรรม"
+              value={formData.start_date}
+              onChange={(value) =>
+                setFormData({ ...formData, start_date: value })
+              }
+              required
+            />
+          </div>
+
+
+          <div className="relative">
+            <DatePicker
+              label="วันที่สิ้นสุดกิจกรรม"
+              value={formData.end_date}
+              onChange={(value) => {
+                if (formData.start_date && value < formData.start_date) {
+                  Alert.error("วันที่สิ้นสุดต้องอยู่หลังวันที่เริ่มต้น");
+                  return;
+                }
+                setFormData({ ...formData, end_date: value });
+              }}
+              required
+            />
+          </div>
+
+          <div className="lg:col-span-3">
+            <FormInput
+              label="คำอธิบาย"
+              placeholder="ระบุคำอธิบาย"
+              value={formData.description}
+              onChange={(value) =>
+                setFormData({ ...formData, description: String(value) })
+              }
+            />
+          </div>
+
+         
+          <div className="flex items-center h-11 ">
+            <IsActive
+              value={Boolean(formData.is_active ?? true)}
+              onChange={(v) => setFormData({ ...formData, is_active: v })}
+            />
+          </div>
+        </div>
+
+        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+          <button
+            onClick={handleSubmit}
+            disabled={isSaving}
+            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {isSaving
+              ? "กำลังบันทึก..."
+              : editingId !== null
+                ? "บันทึกการแก้ไข"
+                : "บันทึกข้อมูล"}
+          </button>
+          <button
+            onClick={resetForm}
+            disabled={isSaving}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <TbX className="w-4 h-4" />
+            ยกเลิก
+          </button>
+        </div>
+      </FormSection>
 
       <DashboardMainTable
         title="รายการกิจกรรม"

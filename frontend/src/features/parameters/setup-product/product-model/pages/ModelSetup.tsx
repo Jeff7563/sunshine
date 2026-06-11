@@ -75,7 +75,6 @@ const ModelSetup = () => {
 
   const [items, setItems] = useState<PdProductModelRecord[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [formData, setFormData] = useState<ModelFormData>(MODEL_INITIAL_FORM);
 
@@ -121,7 +120,6 @@ const ModelSetup = () => {
   const resetForm = () => {
     setFormData(MODEL_INITIAL_FORM);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleEdit = (item: PdProductModelRecord) => {
@@ -138,7 +136,6 @@ const ModelSetup = () => {
       model_year: anyItem.model_year ?? new Date().getFullYear(),
       is_active: anyItem.is_active ?? anyItem.isActive ?? true,
     });
-    setShowForm(true);
     document
       .getElementById("form-section")
       ?.scrollIntoView({ behavior: "smooth" });
@@ -268,86 +265,84 @@ const ModelSetup = () => {
         icon={FaSitemap}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <FormInput
-              label="ชื่อรุ่นหลัก"
-              placeholder="เช่น CB150R"
-              value={formData.model_name}
-              onChange={(v) => updateField("model_name", v as string)}
-              required
-            />
-
-            <LookupInput
-              label="ยี่ห้อสินค้า"
-              placeholder="เลือกยี่ห้อ..."
-              value={formData.brand_id ? String(formData.brand_id) : ""}
-              displayValue={getBrandDisplay(formData.brand_id)}
-              onChange={(value) => {
-                const parsed = Number(value);
-                updateField("brand_id", Number.isNaN(parsed) ? 0 : parsed);
-              }}
-              onSelect={(item) =>
-                updateField("brand_id", Number((item as any).brand_id ?? 0))
-              }
-              lookupColumns={[
-                { key: "brand_id", label: "Brand ID", width: "30%" },
-                { key: "brand_name", label: "ชื่อยี่ห้อ", width: "70%" },
-              ]}
-              lookupData={
-                brandLookupData as unknown as Record<string, unknown>[]
-              }
-              lookupTitle="เลือกยี่ห้อสินค้า"
-              required
-            />
-
-            <FormInput
-              label="ชื่อรุ่นรอง"
-              placeholder="เช่น CB150R Streetfire"
-              value={formData.secondary_model_name}
-              onChange={(v) => updateField("secondary_model_name", v as string)}
-            />
-
-            <FormInput
-              label="รุ่นปี"
-              placeholder="เช่น 2024"
-              value={String(formData.model_year ?? "")}
-              onChange={(value) => {
-                const parsed = Number(value);
-                updateField(
-                  "model_year",
-                  Number.isNaN(parsed) ? new Date().getFullYear() : parsed,
-                );
-              }}
-            />
-
-            <div>
-              <FormInput
-                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
-                placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับรุ่นสินค้านี้..."
-                value={formData.remark}
-                onChange={(v) => updateField("remark", v as string)}
-              />
-            </div>
-          </div>
-          <div className="mt-4">
-            <IsActive
-              value={formData.is_active}
-              onChange={(v) => updateField("is_active", v)}
-            />
-          </div>
-
-          <SetupFormActions
-            editingId={editingId}
-            onCancel={resetForm}
-            onSubmit={handleSubmit}
+      <FormSection
+        id="form-section"
+        title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <FormInput
+            label="ชื่อรุ่นหลัก"
+            placeholder="เช่น CB150R"
+            value={formData.model_name}
+            onChange={(v) => updateField("model_name", v as string)}
+            required
           />
-        </FormSection>
-      )}
+
+          <LookupInput
+            label="ยี่ห้อสินค้า"
+            placeholder="เลือกยี่ห้อ..."
+            value={formData.brand_id ? String(formData.brand_id) : ""}
+            displayValue={getBrandDisplay(formData.brand_id)}
+            onChange={(value) => {
+              const parsed = Number(value);
+              updateField("brand_id", Number.isNaN(parsed) ? 0 : parsed);
+            }}
+            onSelect={(item) =>
+              updateField("brand_id", Number((item as any).brand_id ?? 0))
+            }
+            lookupColumns={[
+              { key: "brand_id", label: "Brand ID", width: "30%" },
+              { key: "brand_name", label: "ชื่อยี่ห้อ", width: "70%" },
+            ]}
+            lookupData={
+              brandLookupData as unknown as Record<string, unknown>[]
+            }
+            lookupTitle="เลือกยี่ห้อสินค้า"
+            required
+          />
+
+          <FormInput
+            label="ชื่อรุ่นรอง"
+            placeholder="เช่น CB150R Streetfire"
+            value={formData.secondary_model_name}
+            onChange={(v) => updateField("secondary_model_name", v as string)}
+          />
+
+          <FormInput
+            label="รุ่นปี"
+            placeholder="เช่น 2024"
+            value={String(formData.model_year ?? "")}
+            onChange={(value) => {
+              const parsed = Number(value);
+              updateField(
+                "model_year",
+                Number.isNaN(parsed) ? new Date().getFullYear() : parsed,
+              );
+            }}
+          />
+
+          <div>
+            <FormInput
+              label="หมายเหตุ / รายละเอียดเพิ่มเติม"
+              placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับรุ่นสินค้านี้..."
+              value={formData.remark}
+              onChange={(v) => updateField("remark", v as string)}
+            />
+          </div>
+        </div>
+        <div className="mt-4">
+          <IsActive
+            value={formData.is_active}
+            onChange={(v) => updateField("is_active", v)}
+          />
+        </div>
+
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+        />
+      </FormSection>
 
       <DashboardMainTable<any>
         title="รุ่นสินค้าหลัก"
@@ -363,8 +358,11 @@ const ModelSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา model_id, model_name, brand_id..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton
+                onClick={resetForm}
+                label="เพิ่มรุ่นสินค้าหลักใหม่"
+              />
             )}
           </>
         }

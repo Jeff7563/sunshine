@@ -32,7 +32,6 @@ const defaultFormData: IncomeRangeFormState = {
 const IncomeRangesPage = () => {
   const { data, loading, error } = useIncomeRange();
   const [items, setItems] = useState<IncomeRangeItem[]>([]);
-  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
     useState<IncomeRangeFormState>(defaultFormData);
@@ -188,7 +187,6 @@ const IncomeRangesPage = () => {
   const resetForm = () => {
     setFormData(defaultFormData);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleSubmit = async () => {
@@ -234,7 +232,6 @@ const IncomeRangesPage = () => {
       score: item.score,
       is_active: item.is_active ?? true,
     });
-    setShowForm(true);
     document
       .getElementById("form-section")
       ?.scrollIntoView({ behavior: "smooth" });
@@ -274,82 +271,80 @@ const IncomeRangesPage = () => {
         icon={TbCurrencyBaht}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={
-            editingId !== null
-              ? "แก้ไขข้อมูลช่วงรายได้"
-              : "เพิ่มข้อมูลช่วงรายได้ใหม่"
-          }
-          icon={TbCurrencyBaht}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
-            <FormInput
-              label="รหัสกลุ่มรายได้"
-              placeholder="ระบุรหัสกลุ่มรายได้"
-              type="text"
-              value={formData.income_group_code}
-              onChange={(value) =>
-                setFormData({ ...formData, income_group_code: value })
-              }
-              required
+      <FormSection
+        id="form-section"
+        title={
+          editingId !== null
+            ? "แก้ไขข้อมูลช่วงรายได้"
+            : "เพิ่มข้อมูลช่วงรายได้ใหม่"
+        }
+        icon={TbCurrencyBaht}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-4">
+          <FormInput
+            label="รหัสกลุ่มรายได้"
+            placeholder="ระบุรหัสกลุ่มรายได้"
+            type="text"
+            value={formData.income_group_code}
+            onChange={(value) =>
+              setFormData({ ...formData, income_group_code: value })
+            }
+            required
+          />
+          <FormInput
+            label="รายได้ตั้งแต่ (บาท)"
+            placeholder="ระบุรายได้เริ่มต้น"
+            type="number"
+            value={formData.income_from}
+            onChange={(value) =>
+              setFormData({ ...formData, income_from: Number(value) })
+            }
+            required
+          />
+          <FormInput
+            label="ถึงรายได้ (บาท)"
+            placeholder="ระบุรายได้สิ้นสุด"
+            type="number"
+            value={formData.income_to}
+            onChange={(value) =>
+              setFormData({ ...formData, income_to: Number(value) })
+            }
+            required
+          />
+          <FormInput
+            label="คะแนน"
+            placeholder="ระบุคะแนน"
+            type="number"
+            value={formData.score}
+            onChange={(value) =>
+              setFormData({ ...formData, score: Number(value) })
+            }
+            required
+          />
+          <div className="flex items-center h-full mt-6 md:mt-0">
+            <IsActive
+              value={Boolean(formData.is_active ?? true)}
+              onChange={(v) => setFormData({ ...formData, is_active: v })}
             />
-            <FormInput
-              label="รายได้ตั้งแต่ (บาท)"
-              placeholder="ระบุรายได้เริ่มต้น"
-              type="number"
-              value={formData.income_from}
-              onChange={(value) =>
-                setFormData({ ...formData, income_from: Number(value) })
-              }
-              required
-            />
-            <FormInput
-              label="ถึงรายได้ (บาท)"
-              placeholder="ระบุรายได้สิ้นสุด"
-              type="number"
-              value={formData.income_to}
-              onChange={(value) =>
-                setFormData({ ...formData, income_to: Number(value) })
-              }
-              required
-            />
-            <FormInput
-              label="คะแนน"
-              placeholder="ระบุคะแนน"
-              type="number"
-              value={formData.score}
-              onChange={(value) =>
-                setFormData({ ...formData, score: Number(value) })
-              }
-              required
-            />
-            <div className="flex items-center h-full mt-6 md:mt-0">
-              <IsActive
-                value={Boolean(formData.is_active ?? true)}
-                onChange={(v) => setFormData({ ...formData, is_active: v })}
-              />
-            </div>
           </div>
+        </div>
 
-          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-            <button
-              onClick={handleSubmit}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-            >
-              {editingId !== null ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
-            </button>
-            <button
-              onClick={resetForm}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
-          </div>
-        </FormSection>
-      )}
+        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+          <button
+            onClick={handleSubmit}
+            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+          >
+            {editingId !== null ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
+          </button>
+          <button
+            onClick={resetForm}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+          >
+            <TbX className="w-4 h-4" />
+            ยกเลิก
+          </button>
+        </div>
+      </FormSection>
 
       <DashboardMainTable
         title="รายการช่วงรายได้และคะแนน"
@@ -366,8 +361,8 @@ const IncomeRangesPage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหารหัสกลุ่มรายได้..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton onClick={resetForm} label="เพิ่มช่วงรายได้ใหม่" />
             )}
           </>
         }

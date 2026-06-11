@@ -75,7 +75,6 @@ const GradesSetup = () => {
   } = usePdProductGrade();
 
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [formData, setFormData] = useState<GradeFormData>(INITIAL_GRADE_FORM);
 
@@ -110,7 +109,6 @@ const GradesSetup = () => {
   const resetForm = () => {
     setFormData(INITIAL_GRADE_FORM);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleEdit = (item: GradeItem) => {
@@ -121,7 +119,6 @@ const GradesSetup = () => {
       grade_direction: item.grade_direction,
       is_active: item.is_active !== false,
     });
-    setShowForm(true);
     document
       .getElementById("form-section")
       ?.scrollIntoView({ behavior: "smooth" });
@@ -238,54 +235,52 @@ const GradesSetup = () => {
         icon={FaLayerGroup}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={editingId !== null ? "แก้ไขข้อมูล" : "เพิ่มข้อมูลใหม่"}
-        >
-          <div className="mb-6 w-[500px]">
-              <SegmentedControl
-                label="ทิศทางสินค้า"
-                options={DIRECTION_OPTIONS}
-                value={formData.grade_direction}
-                onChange={(v) => updateField("grade_direction", v as ProductDirection)}
-              />
-            </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
-            <div>
-              <FormInput
-                label="ชื่อเกรด"
-                placeholder="เช่น A"
-                required
-                value={formData.grade_name}
-                onChange={(v) => updateField("grade_name", v as string)}
-              />
-            </div>
-
-            <div>
-              <FormInput
-                label="รายละเอียด / หมายเหตุ"
-                placeholder="ใส่ข้อมูลเพิ่มเติมเกี่ยวกับเกรดสินค้า..."
-                value={formData.grade_description}
-                onChange={(v) => updateField("grade_description", v as string)}
-              />
-            </div>
-
-            <div className="flex items-center h-11 ">
-              <IsActive
-                value={formData.is_active}
-                onChange={(v) => updateField("is_active", v)}
-              />
-            </div>
+      <FormSection
+        id="form-section"
+        title={editingId !== null ? "แก้ไขข้อมูล" : "เพิ่มข้อมูลใหม่"}
+      >
+        <div className="mb-6 w-[500px]">
+            <SegmentedControl
+              label="ทิศทางสินค้า"
+              options={DIRECTION_OPTIONS}
+              value={formData.grade_direction}
+              onChange={(v) => updateField("grade_direction", v as ProductDirection)}
+            />
+          </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
+          <div>
+            <FormInput
+              label="ชื่อเกรด"
+              placeholder="เช่น A"
+              required
+              value={formData.grade_name}
+              onChange={(v) => updateField("grade_name", v as string)}
+            />
           </div>
 
-          <SetupFormActions
-            editingId={editingId}
-            onCancel={resetForm}
-            onSubmit={handleSubmit}
-          />
-        </FormSection>
-      )}
+          <div>
+            <FormInput
+              label="รายละเอียด / หมายเหตุ"
+              placeholder="ใส่ข้อมูลเพิ่มเติมเกี่ยวกับเกรดสินค้า..."
+              value={formData.grade_description}
+              onChange={(v) => updateField("grade_description", v as string)}
+            />
+          </div>
+
+          <div className="flex items-center h-11 ">
+            <IsActive
+              value={formData.is_active}
+              onChange={(v) => updateField("is_active", v)}
+            />
+          </div>
+        </div>
+
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+        />
+      </FormSection>
 
       <DashboardMainTable<GradeItem>
         title="รายการข้อมูลเกรดสินค้าทั้งหมด"
@@ -301,8 +296,11 @@ const GradesSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหาชื่อเกรด, รายละเอียด..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton
+                onClick={resetForm}
+                label="เพิ่มเกรดสินค้าใหม่"
+              />
             )}
           </>
         }

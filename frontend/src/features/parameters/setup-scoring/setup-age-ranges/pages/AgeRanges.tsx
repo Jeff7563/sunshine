@@ -32,7 +32,6 @@ const defaultFormData: AgeRangeFormState = {
 const AgeRanges = () => {
   const { data, loading, error } = useAgeRange();
   const [items, setItems] = useState<AgeRangeItem[]>([]);
-  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<AgeRangeFormState>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState("");
@@ -184,7 +183,6 @@ const AgeRanges = () => {
   const resetForm = () => {
     setFormData(defaultFormData);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleSubmit = async () => {
@@ -228,7 +226,6 @@ const AgeRanges = () => {
       score: item.score,
       is_active: item.is_active ?? true,
     });
-    setShowForm(true);
     document
       .getElementById("form-section")
       ?.scrollIntoView({ behavior: "smooth" });
@@ -254,6 +251,19 @@ const AgeRanges = () => {
     }
   };
 
+  const headerActions = (
+    <>
+      <SearchFilter
+        value={searchTerm}
+        onChange={setSearchTerm}
+        placeholder="ค้นหารหัสกลุ่มอายุ..."
+      />
+      {editingId !== null && (
+        <SetupAddButton onClick={resetForm} label="เพิ่มช่วงอายุใหม่" />
+      )}
+    </>
+  );
+
   return (
     <div className="space-y-6">
       <SetupPageHeader
@@ -262,79 +272,77 @@ const AgeRanges = () => {
         icon={TbCalendarUser}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={
-            editingId !== null
-              ? "แก้ไขข้อมูลช่วงอายุ"
-              : "เพิ่มข้อมูลช่วงอายุใหม่"
-          }
-          icon={TbCalendarUser}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
+      <FormSection
+        id="form-section"
+        title={
+          editingId !== null
+            ? "แก้ไขข้อมูลช่วงอายุ"
+            : "เพิ่มข้อมูลช่วงอายุใหม่"
+        }
+        icon={TbCalendarUser}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
 
-            <FormInput
-              label="รหัสกลุ่มอายุ"
-              placeholder="ระบุรหัสกลุ่มอายุ"
-              value={formData.age_group_code}
-              onChange={(value) =>
-                setFormData({ ...formData, age_group_code: value })
-              }
-              required
-            />
+          <FormInput
+            label="รหัสกลุ่มอายุ"
+            placeholder="ระบุรหัสกลุ่มอายุ"
+            value={formData.age_group_code}
+            onChange={(value) =>
+              setFormData({ ...formData, age_group_code: value })
+            }
+            required
+          />
 
-            <FormInput
-              label="อายุตั้งแต่ (ปี)"
-              placeholder="ระบุอายุเริ่มต้น"
-              type="number"
-              value={formData.age_from}
-              onChange={(value) =>
-                setFormData({ ...formData, age_from: value })
-              }
-              required
+          <FormInput
+            label="อายุตั้งแต่ (ปี)"
+            placeholder="ระบุอายุเริ่มต้น"
+            type="number"
+            value={formData.age_from}
+            onChange={(value) =>
+              setFormData({ ...formData, age_from: value })
+            }
+            required
+          />
+          <FormInput
+            label="ถึงอายุ (ปี)"
+            placeholder="ระบุอายุสิ้นสุด"
+            type="number"
+            value={formData.age_to}
+            onChange={(value) => setFormData({ ...formData, age_to: value })}
+            required
+          />
+          <FormInput
+            label="คะแนน"
+            placeholder="ระบุคะแนน"
+            type="number"
+            value={formData.score}
+            onChange={(value) => setFormData({ ...formData, score: value })}
+            required
+          />
+          <div className="flex items-center">
+            <IsActive
+              value={Boolean(formData.is_active ?? true)}
+              onChange={(v) => setFormData({ ...formData, is_active: v })}
             />
-            <FormInput
-              label="ถึงอายุ (ปี)"
-              placeholder="ระบุอายุสิ้นสุด"
-              type="number"
-              value={formData.age_to}
-              onChange={(value) => setFormData({ ...formData, age_to: value })}
-              required
-            />
-            <FormInput
-              label="คะแนน"
-              placeholder="ระบุคะแนน"
-              type="number"
-              value={formData.score}
-              onChange={(value) => setFormData({ ...formData, score: value })}
-              required
-            />
-            <div className="flex items-center">
-              <IsActive
-                value={Boolean(formData.is_active ?? true)}
-                onChange={(v) => setFormData({ ...formData, is_active: v })}
-              />
-            </div>
           </div>
+        </div>
 
-          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-            <button
-              onClick={handleSubmit}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-            >
-              {editingId !== null ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
-            </button>
-            <button
-              onClick={resetForm}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
-          </div>
-        </FormSection>
-      )}
+        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+          <button
+            onClick={handleSubmit}
+            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+          >
+            {editingId !== null ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
+          </button>
+          <button
+            onClick={resetForm}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+          >
+            <TbX className="w-4 h-4" />
+            ยกเลิก
+          </button>
+        </div>
+      </FormSection>
 
       <DashboardMainTable
         title="รายการช่วงอายุและคะแนน"
@@ -344,18 +352,7 @@ const AgeRanges = () => {
         data={filteredItems}
         loading={loading}
         error={error}
-        headerActions={
-          <>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหารหัสกลุ่มอายุ..."
-            />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
-            )}
-          </>
-        }
+        headerActions={headerActions}
       />
     </div>
   );

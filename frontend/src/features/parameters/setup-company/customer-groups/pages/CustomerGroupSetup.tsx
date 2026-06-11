@@ -36,7 +36,6 @@ const CustomerGroupSetup = () => {
     deleteGroup,
   } = useCtmGroup();
 
-  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
     useState<CustomerGroupFormState>(defaultFormData);
@@ -44,7 +43,6 @@ const CustomerGroupSetup = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [isSaving, setIsSaving] = useState(false);
-  const formSectionRef = useRef<HTMLDivElement>(null);
 
   // Map backend record to local interface
   const items = useMemo<CustomerGroupItem[]>(() => {
@@ -136,7 +134,6 @@ const CustomerGroupSetup = () => {
   const resetForm = () => {
     setFormData(defaultFormData);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleSubmit = async () => {
@@ -183,8 +180,9 @@ const CustomerGroupSetup = () => {
       discount: item.discount,
       is_active: item.is_active ?? true,
     });
-    setShowForm(true);
-    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
+    document
+      .getElementById("form-section")
+      ?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleDelete = async (id: number) => {
@@ -213,8 +211,8 @@ const CustomerGroupSetup = () => {
         onChange={setSearchTerm}
         placeholder="ค้นหารหัสกลุ่ม, ชื่อกลุ่ม..."
       />
-      {!showForm && editingId === null && (
-        <SetupAddButton onClick={() => setShowForm(true)} />
+      {editingId !== null && (
+        <SetupAddButton onClick={resetForm} label="เพิ่มข้อมูลใหม่" />
       )}
     </>
   );
@@ -227,64 +225,62 @@ const CustomerGroupSetup = () => {
         icon={TbUsers}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          ref={formSectionRef}
-          title={
-            editingId !== null ? "แก้ไขกลุ่มลูกค้า" : "เพิ่มกลุ่มลูกค้าใหม่"
-          }
-          icon={TbUsers}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-            <FormInput
-              label="รหัสกลุ่ม"
-              placeholder="ระบุรหัสกลุ่มลูกค้า"
-              value={formData.group_code}
-              onChange={(value) =>
-                setFormData({ ...formData, group_code: String(value) })
-              }
-              required
+      <FormSection
+        id="form-section"
+        title={
+          editingId !== null ? "แก้ไขกลุ่มลูกค้า" : "เพิ่มกลุ่มลูกค้าใหม่"
+        }
+        icon={TbUsers}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+          <FormInput
+            label="รหัสกลุ่ม"
+            placeholder="ระบุรหัสกลุ่มลูกค้า"
+            value={formData.group_code}
+            onChange={(value) =>
+              setFormData({ ...formData, group_code: String(value) })
+            }
+            required
+          />
+          <FormInput
+            label="ชื่อกลุ่ม"
+            placeholder="ระบุชื่อกลุ่มลูกค้า"
+            value={formData.group_name}
+            onChange={(value) =>
+              setFormData({ ...formData, group_name: String(value) })
+            }
+            required
+          />
+          <div className="flex items-center">
+            <IsActive
+              value={Boolean(formData.is_active ?? true)}
+              onChange={(v) => setFormData({ ...formData, is_active: v })}
             />
-            <FormInput
-              label="ชื่อกลุ่ม"
-              placeholder="ระบุชื่อกลุ่มลูกค้า"
-              value={formData.group_name}
-              onChange={(value) =>
-                setFormData({ ...formData, group_name: String(value) })
-              }
-              required
-            />
-            <div className="flex items-center">
-              <IsActive
-                value={Boolean(formData.is_active ?? true)}
-                onChange={(v) => setFormData({ ...formData, is_active: v })}
-              />
-            </div>
           </div>
+        </div>
 
-          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-            <button
-              onClick={handleSubmit}
-              disabled={isSaving}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isSaving
-                ? "กำลังบันทึก..."
-                : editingId !== null
-                  ? "บันทึกการแก้ไข"
-                  : "บันทึกข้อมูล"}
-            </button>
-            <button
-              onClick={resetForm}
-              disabled={isSaving}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
-          </div>
-        </FormSection>
-      )}
+        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+          <button
+            onClick={handleSubmit}
+            disabled={isSaving}
+            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {isSaving
+              ? "กำลังบันทึก..."
+              : editingId !== null
+                ? "บันทึกการแก้ไข"
+                : "บันทึกข้อมูล"}
+          </button>
+          <button
+            onClick={resetForm}
+            disabled={isSaving}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <TbX className="w-4 h-4" />
+            ยกเลิก
+          </button>
+        </div>
+      </FormSection>
 
       <DashboardMainTable
         title="รายการกลุ่มลูกค้า"

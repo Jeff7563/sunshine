@@ -66,7 +66,6 @@ const ColorSetup = () => {
     deleteColor,
   } = usePdProductColor();
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [formData, setFormData] = useState<ColorFormData>(INITIAL_COLOR_FORM);
 
@@ -105,7 +104,6 @@ const ColorSetup = () => {
   const resetForm = () => {
     setFormData(INITIAL_COLOR_FORM);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleEdit = (item: ColorItem) => {
@@ -115,7 +113,6 @@ const ColorSetup = () => {
       remark: item.remark ?? "",
       is_active: item.is_active ?? item.isActive !== false,
     });
-    setShowForm(true);
     document
       .getElementById("form-section")
       ?.scrollIntoView({ behavior: "smooth" });
@@ -212,42 +209,40 @@ const ColorSetup = () => {
         />
       </div>
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={editingId !== null ? "แก้ไขข้อมูลสีรถ" : "เพิ่มสีรถใหม่"}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <FormInput
-              label="ชื่อสี"
-              placeholder="เช่น สีแดง"
-              required
-              value={formData.color_name}
-              onChange={(v) => updateField("color_name", v as string)}
-            />
-            <div>
-              <FormInput
-                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
-                placeholder="ระบุหมายเหตุหรือรายละเอียดเพิ่มเติม..."
-                value={formData.remark}
-                onChange={(v) => updateField("remark", v as string)}
-              />
-            </div>
-            <div className="mt-9">
-              <IsActive
-                value={formData.is_active}
-                onChange={(v) => updateField("is_active", v)}
-              />
-            </div>
-          </div>
-
-          <SetupFormActions
-            editingId={editingId}
-            onCancel={resetForm}
-            onSubmit={handleSubmit}
+      <FormSection
+        id="form-section"
+        title={editingId !== null ? "แก้ไขข้อมูลสีรถ" : "เพิ่มสีรถใหม่"}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <FormInput
+            label="ชื่อสี"
+            placeholder="เช่น สีแดง"
+            required
+            value={formData.color_name}
+            onChange={(v) => updateField("color_name", v as string)}
           />
-        </FormSection>
-      )}
+          <div>
+            <FormInput
+              label="หมายเหตุ / รายละเอียดเพิ่มเติม"
+              placeholder="ระบุหมายเหตุหรือรายละเอียดเพิ่มเติม..."
+              value={formData.remark}
+              onChange={(v) => updateField("remark", v as string)}
+            />
+          </div>
+          <div className="mt-9">
+            <IsActive
+              value={formData.is_active}
+              onChange={(v) => updateField("is_active", v)}
+            />
+          </div>
+        </div>
+
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+        />
+      </FormSection>
 
       <DashboardMainTable<ColorItem>
         title="รายการข้อมูลสีรถ"
@@ -264,8 +259,11 @@ const ColorSetup = () => {
               placeholder="ค้นหา Color ID, ชื่อสี, หมายเหตุ..."
             />
 
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton
+                onClick={resetForm}
+                label="เพิ่มสีรถใหม่"
+              />
             )}
           </div>
         }

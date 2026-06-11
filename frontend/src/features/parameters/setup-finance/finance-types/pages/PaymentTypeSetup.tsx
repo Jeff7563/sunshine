@@ -65,7 +65,6 @@ const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
 const PaymentTypeSetup = () => {
   const [items, setItems] = useState<PaymentTypeItem[]>([]);
-  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<PaymentTypeFormData>({
     ...emptyFormData,
@@ -236,7 +235,6 @@ const PaymentTypeSetup = () => {
   const resetForm = () => {
     setFormData({ ...emptyFormData });
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleSubmit = async () => {
@@ -286,7 +284,6 @@ const PaymentTypeSetup = () => {
       send_to_payin: item.send_to_payin,
       is_active: item.is_active,
     });
-    setShowForm(true);
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -304,13 +301,15 @@ const PaymentTypeSetup = () => {
 
   const headerActions = (
     <>
-      <SearchFilter
-        value={searchTerm}
-        onChange={setSearchTerm}
-        placeholder="ค้นหารหัสกลุ่ม, ชื่อกลุ่ม..."
-      />
-      {!showForm && editingId === null && (
-        <SetupAddButton onClick={() => setShowForm(true)} />
+      <div className="w-80">
+        <SearchFilter
+          value={searchTerm}
+          onChange={setSearchTerm}
+          placeholder="ค้นหารหัสกลุ่ม, ชื่อกลุ่ม..."
+        />
+      </div>
+      {editingId !== null && (
+        <SetupAddButton onClick={resetForm} label="เพิ่มประเภทการชำระเงินใหม่" />
       )}
     </>
   );
@@ -323,174 +322,172 @@ const PaymentTypeSetup = () => {
         icon={FaPiggyBank}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          ref={formSectionRef}
-          title={
-            editingId !== null
-              ? "แก้ไขข้อมูลประเภทการชำระเงิน"
-              : "เพิ่มประเภทการชำระเงินใหม่"
-          }
-        >
-          <div className="mb-6 pb-4 border-b border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
-              ข้อมูลประเภทการชำระเงิน
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <LookupInput
-                label="รหัสประเภท"
-                displayValue={getPaymentCodeDisplay(formData.payment_code)}
-                placeholder="เลือกรหัสการชำระเงิน..."
-                value={formData.payment_code}
-                onChange={(value) =>
-                  setFormData({ ...formData, payment_code: value })
-                }
-                onSelect={(item) => {
-                  setFormData({
-                    ...formData,
-                    payment_code: String((item as any).code ?? ""),
-                  });
-                }}
-                lookupColumns={paymentCodeLookupColumns}
-                lookupData={PAYMENT_CODE_LOOKUP_DATA}
-                lookupTitle="เลือกรหัสการชำระเงิน"
-                required
-              />
+      <FormSection
+        id="form-section"
+        ref={formSectionRef}
+        title={
+          editingId !== null
+            ? "แก้ไขข้อมูลประเภทการชำระเงิน"
+            : "เพิ่มประเภทการชำระเงินใหม่"
+        }
+      >
+        <div className="mb-6 pb-4 border-b border-gray-200">
+          <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+            ข้อมูลประเภทการชำระเงิน
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <LookupInput
+              label="รหัสประเภท"
+              displayValue={getPaymentCodeDisplay(formData.payment_code)}
+              placeholder="เลือกรหัสการชำระเงิน..."
+              value={formData.payment_code}
+              onChange={(value) =>
+                setFormData({ ...formData, payment_code: value })
+              }
+              onSelect={(item) => {
+                setFormData({
+                  ...formData,
+                  payment_code: String((item as any).code ?? ""),
+                });
+              }}
+              lookupColumns={paymentCodeLookupColumns}
+              lookupData={PAYMENT_CODE_LOOKUP_DATA}
+              lookupTitle="เลือกรหัสการชำระเงิน"
+              required
+            />
+            <FormInput
+              label="ชื่อประเภท"
+              placeholder="ระบุชื่อวิธีชำระเงิน (เช่น เงินสด, บัตรเครดิต)"
+              value={formData.payment_name}
+              onChange={(value) =>
+                setFormData({ ...formData, payment_name: String(value) })
+              }
+              required
+            />
+            <div>
               <FormInput
-                label="ชื่อประเภท"
-                placeholder="ระบุชื่อวิธีชำระเงิน (เช่น เงินสด, บัตรเครดิต)"
-                value={formData.payment_name}
+                label="รายละเอียด"
+                placeholder="ระบุรายละเอียดเพิ่มเติมหรือเงื่อนไข..."
+                value={formData.description}
                 onChange={(value) =>
-                  setFormData({ ...formData, payment_name: String(value) })
+                  setFormData({ ...formData, description: String(value) })
                 }
-                required
               />
-              <div>
-                <FormInput
-                  label="รายละเอียด"
-                  placeholder="ระบุรายละเอียดเพิ่มเติมหรือเงื่อนไข..."
-                  value={formData.description}
-                  onChange={(value) =>
-                    setFormData({ ...formData, description: String(value) })
+            </div>
+          </div>
+        </div>
+
+        <div className="mb-6 pb-4 border-b border-gray-200">
+          <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+            ข้อมูลบัญชีที่เกี่ยวข้อง
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <LookupInput
+              label="รหัสบัญชีรับเงิน"
+              placeholder="เลือกบัญชีรับเงิน..."
+              value={formData.receiving_account_code}
+              displayValue={getReceivingAccountDisplay(
+                formData.receiving_account_code,
+              )}
+              onChange={(value) =>
+                setFormData({ ...formData, receiving_account_code: value })
+              }
+              onSelect={(item) => {
+                setFormData({
+                  ...formData,
+                  receiving_account_code: String(
+                    (item as any).account_code ?? "",
+                  ),
+                  receiving_account_name: String(
+                    (item as any).account_name ?? "",
+                  ),
+                });
+              }}
+              lookupColumns={receivingAccountLookupColumns}
+              lookupData={CHART_OF_ACCOUNTS_DATA}
+              lookupTitle="เลือกบัญชีรับเงิน (Inbound)"
+            />
+            <LookupInput
+              label="รหัสบัญชีจ่ายเงิน"
+              placeholder="เลือกบัญชีจ่ายเงิน..."
+              value={formData.payment_account_code}
+              displayValue={getPaymentAccountDisplay(
+                formData.payment_account_code,
+              )}
+              onChange={(value) =>
+                setFormData({ ...formData, payment_account_code: value })
+              }
+              onSelect={(item) => {
+                setFormData({
+                  ...formData,
+                  payment_account_code: String(
+                    (item as any).account_code ?? "",
+                  ),
+                  payment_account_name: String(
+                    (item as any).account_name ?? "",
+                  ),
+                });
+              }}
+              lookupColumns={paymentAccountLookupColumns}
+              lookupData={CHART_OF_ACCOUNTS_DATA}
+              lookupTitle="เลือกบัญชีจ่ายเงิน (Outbound)"
+            />
+          </div>
+        </div>
+
+        <div>
+          <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+            เงื่อนไขและสถานะ
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
+            <div className="flex flex-wrap gap-x-8 gap-y-3">
+              <label className="flex items-center gap-2 cursor-pointer group">
+                <input
+                  type="checkbox"
+                  checked={formData.issue_receipt_immediately}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      issue_receipt_immediately: e.target.checked,
+                    })
                   }
+                  className="w-4 h-4 text-orange-500 border-gray-300 rounded focus:ring-orange-500"
                 />
-              </div>
+                <span className="text-sm text-gray-700">ออกใบเสร็จทันที</span>
+              </label>
+              <label className="flex items-center gap-2 cursor-pointer group">
+                <input
+                  type="checkbox"
+                  checked={formData.send_to_payin}
+                  onChange={(e) =>
+                    setFormData({
+                      ...formData,
+                      send_to_payin: e.target.checked,
+                    })
+                  }
+                  className="w-4 h-4 text-orange-500 border-gray-300 rounded focus:ring-orange-500"
+                />
+                <span className="text-sm text-gray-700">ส่ง payin</span>
+              </label>
             </div>
-          </div>
-
-          <div className="mb-6 pb-4 border-b border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
-              ข้อมูลบัญชีที่เกี่ยวข้อง
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <LookupInput
-                label="รหัสบัญชีรับเงิน"
-                placeholder="เลือกบัญชีรับเงิน..."
-                value={formData.receiving_account_code}
-                displayValue={getReceivingAccountDisplay(
-                  formData.receiving_account_code,
-                )}
-                onChange={(value) =>
-                  setFormData({ ...formData, receiving_account_code: value })
-                }
-                onSelect={(item) => {
-                  setFormData({
-                    ...formData,
-                    receiving_account_code: String(
-                      (item as any).account_code ?? "",
-                    ),
-                    receiving_account_name: String(
-                      (item as any).account_name ?? "",
-                    ),
-                  });
-                }}
-                lookupColumns={receivingAccountLookupColumns}
-                lookupData={CHART_OF_ACCOUNTS_DATA}
-                lookupTitle="เลือกบัญชีรับเงิน (Inbound)"
-              />
-              <LookupInput
-                label="รหัสบัญชีจ่ายเงิน"
-                placeholder="เลือกบัญชีจ่ายเงิน..."
-                value={formData.payment_account_code}
-                displayValue={getPaymentAccountDisplay(
-                  formData.payment_account_code,
-                )}
-                onChange={(value) =>
-                  setFormData({ ...formData, payment_account_code: value })
-                }
-                onSelect={(item) => {
-                  setFormData({
-                    ...formData,
-                    payment_account_code: String(
-                      (item as any).account_code ?? "",
-                    ),
-                    payment_account_name: String(
-                      (item as any).account_name ?? "",
-                    ),
-                  });
-                }}
-                lookupColumns={paymentAccountLookupColumns}
-                lookupData={CHART_OF_ACCOUNTS_DATA}
-                lookupTitle="เลือกบัญชีจ่ายเงิน (Outbound)"
+            <div className="">
+              <IsActive
+                value={formData.is_active}
+                onChange={(v) => setFormData({ ...formData, is_active: v })}
               />
             </div>
           </div>
+        </div>
 
-          <div>
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
-              เงื่อนไขและสถานะ
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
-              <div className="flex flex-wrap gap-x-8 gap-y-3">
-                <label className="flex items-center gap-2 cursor-pointer group">
-                  <input
-                    type="checkbox"
-                    checked={formData.issue_receipt_immediately}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        issue_receipt_immediately: e.target.checked,
-                      })
-                    }
-                    className="w-4 h-4 text-orange-500 border-gray-300 rounded focus:ring-orange-500"
-                  />
-                  <span className="text-sm text-gray-700">ออกใบเสร็จทันที</span>
-                </label>
-                <label className="flex items-center gap-2 cursor-pointer group">
-                  <input
-                    type="checkbox"
-                    checked={formData.send_to_payin}
-                    onChange={(e) =>
-                      setFormData({
-                        ...formData,
-                        send_to_payin: e.target.checked,
-                      })
-                    }
-                    className="w-4 h-4 text-orange-500 border-gray-300 rounded focus:ring-orange-500"
-                  />
-                  <span className="text-sm text-gray-700">ส่ง payin</span>
-                </label>
-              </div>
-              <div className="">
-                <IsActive
-                  value={formData.is_active}
-                  onChange={(v) => setFormData({ ...formData, is_active: v })}
-                />
-              </div>
-            </div>
-          </div>
-
-          <SetupFormActions
-            editingId={editingId}
-            onCancel={resetForm}
-            onSubmit={handleSubmit}
-          />
-        </FormSection>
-      )}
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+        />
+      </FormSection>
 
       <DashboardMainTable
         title="รายการประเภทการชำระเงิน"

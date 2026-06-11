@@ -1,5 +1,5 @@
 import React, { useState } from "react";
-import { FiSave, FiEdit2, FiList } from "react-icons/fi";
+import { FiSave, FiList } from "react-icons/fi";
 import { TbSettings, TbX } from "react-icons/tb";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import FormInput from "../../../shared/components/FormInput";
@@ -11,6 +11,7 @@ import type { ColumnDefinition  } from '@/components';
 import type { MaritalStatus } from "../types";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
+import FormSection from "@/features/parameters/shared/components/FormSection";
 
 const MaritalStatusPage: React.FC = () => {
   const {
@@ -24,22 +25,19 @@ const MaritalStatusPage: React.FC = () => {
     resetForm,
   } = useMaritalStatus();
 
-  // ควบคุมการแสดงผลฟอร์ม
-  const [showForm, setShowForm] = useState(false);
-
   const handleCancel = () => {
     resetForm();
-    setShowForm(false);
   };
 
   const onEditClick = (item: MaritalStatus) => {
     handleEdit(item);
-    setShowForm(true);
+    document
+      .getElementById("form-section")
+      ?.scrollIntoView({ behavior: "smooth" });
   };
 
   const onSaveClick = async () => {
-    await handleSave(); // ถ้า handleSave มี error หน้าฟอร์มจะปิดหายไปเลย
-    setShowForm(false);
+    await handleSave();
   };
 
   const [searchTerm, setSearchTerm] = useState("");
@@ -50,8 +48,8 @@ const MaritalStatusPage: React.FC = () => {
         onChange={setSearchTerm}
         placeholder="ค้นหาคำอธิบายสถานภาพ..."
       />
-      {!showForm && !isEditing && (
-        <SetupAddButton onClick={() => setShowForm(true)} />
+      {isEditing && (
+        <SetupAddButton onClick={resetForm} label="เพิ่มสถานภาพใหม่" />
       )}
     </>
   );
@@ -67,16 +65,11 @@ const MaritalStatusPage: React.FC = () => {
         />
       </div>
 
-      {/* Input Form Section - แสดงเมื่อกดเพิ่ม หรือ กำลังแก้ไข */}
-      {(showForm || isEditing) && (
-        <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-6 animate-in fade-in slide-in-from-top-4 duration-300">
-          <div className="flex items-center gap-2 mb-6 text-gray-700 font-semibold border-b pb-4">
-            <FiEdit2 className="text-orange-500" />
-            <span>
-              {isEditing ? "แก้ไขข้อมูลสถานภาพ" : "เพิ่มข้อมูลสถานภาพใหม่"}
-            </span>
-          </div>
-
+      {/* Input Form Section - Always visible */}
+      <FormSection
+        id="form-section"
+        title={isEditing ? "แก้ไขข้อมูลสถานภาพ" : "เพิ่มข้อมูลสถานภาพใหม่"}
+      >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <FormInput
               label="รหัสสถานภาพ"
@@ -127,8 +120,7 @@ const MaritalStatusPage: React.FC = () => {
               </button>
             </div>
           </div>
-        </div>
-      )}
+        </FormSection>
 
       {/* Data Grid Section */}
       <DashboardMainTable<MaritalStatus>

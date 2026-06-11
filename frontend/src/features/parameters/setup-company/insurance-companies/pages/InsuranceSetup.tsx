@@ -56,11 +56,9 @@ const InsuranceSetup = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
     useState<InsuranceCompanyFormData>(defaultFormData);
-  const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const formSectionRef = useRef<HTMLDivElement>(null);
 
   const filteredItems = useMemo(
     () =>
@@ -204,8 +202,9 @@ const InsuranceSetup = () => {
     setEditingId(item.id);
     const { id, ...rest } = item;
     setFormData(rest);
-    setShowForm(true);
-    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
+    document
+      .getElementById("form-section")
+      ?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleDelete = async (id: number) => {
@@ -226,7 +225,6 @@ const InsuranceSetup = () => {
   const resetForm = () => {
     setFormData(defaultFormData);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const getCompanyDisplay = (code: string) => {
@@ -250,8 +248,8 @@ const InsuranceSetup = () => {
           placeholder="ค้นหารหัส, ชื่อบริษัท..."
         />
       </div>
-      {!showForm && editingId === null && (
-        <SetupAddButton onClick={() => setShowForm(true)} />
+      {editingId !== null && (
+        <SetupAddButton onClick={resetForm} label="เพิ่มข้อมูลใหม่" />
       )}
     </>
   );
@@ -264,11 +262,10 @@ const InsuranceSetup = () => {
         icon={TbShieldCheck}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={editingId ? "แก้ไขข้อมูลบริษัท" : "เพิ่มข้อมูลบริษัทใหม่"}
-        >
+      <FormSection
+        id="form-section"
+        title={editingId ? "แก้ไขข้อมูลบริษัท" : "เพิ่มข้อมูลบริษัทใหม่"}
+      >
           {/* ข้อมูลพื้นฐานบริษัท */}
           <div className="mb-6 pb-4 border-b border-gray-200">
             <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">

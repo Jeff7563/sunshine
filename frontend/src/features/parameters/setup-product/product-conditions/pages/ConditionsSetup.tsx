@@ -69,7 +69,6 @@ const ConditionsSetup = () => {
     deleteCondition,
   } = usePdProductCondition();
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [formData, setFormData] = useState<ConditionFormData>(
     INITIAL_CONDITION_FORM,
@@ -106,7 +105,6 @@ const ConditionsSetup = () => {
   const resetForm = () => {
     setFormData(INITIAL_CONDITION_FORM);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleEdit = (item: ConditionItem) => {
@@ -116,7 +114,6 @@ const ConditionsSetup = () => {
       remark: item.remark ?? "",
       is_active: item.is_active ?? item.isActive !== false,
     });
-    setShowForm(true);
     document
       .getElementById("form-section")
       ?.scrollIntoView({ behavior: "smooth" });
@@ -214,42 +211,40 @@ const ConditionsSetup = () => {
         icon={FaShieldHalved}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={editingId !== null ? "แก้ไขสภาพรถ" : "เพิ่มสภาพรถใหม่"}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <FormInput
-              label="ชื่อสภาพรถ"
-              placeholder="เช่น สภาพดี"
-              required
-              value={formData.cond_name}
-              onChange={(v) => updateField("cond_name", v as string)}
-            />
-            <div>
-              <FormInput
-                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
-                placeholder="ระบุหมายเหตุหรือรายละเอียดเพิ่มเติม..."
-                value={formData.remark}
-                onChange={(v) => updateField("remark", v as string)}
-              />
-            </div>
-            <div className="mt-9">
-              <IsActive
-                value={formData.is_active}
-                onChange={(v) => updateField("is_active", v)}
-              />
-            </div>
-          </div>
-
-          <SetupFormActions
-            editingId={editingId}
-            onCancel={resetForm}
-            onSubmit={handleSubmit}
+      <FormSection
+        id="form-section"
+        title={editingId !== null ? "แก้ไขสภาพรถ" : "เพิ่มสภาพรถใหม่"}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <FormInput
+            label="ชื่อสภาพรถ"
+            placeholder="เช่น สภาพดี"
+            required
+            value={formData.cond_name}
+            onChange={(v) => updateField("cond_name", v as string)}
           />
-        </FormSection>
-      )}
+          <div>
+            <FormInput
+              label="หมายเหตุ / รายละเอียดเพิ่มเติม"
+              placeholder="ระบุหมายเหตุหรือรายละเอียดเพิ่มเติม..."
+              value={formData.remark}
+              onChange={(v) => updateField("remark", v as string)}
+            />
+          </div>
+          <div className="mt-9">
+            <IsActive
+              value={formData.is_active}
+              onChange={(v) => updateField("is_active", v)}
+            />
+          </div>
+        </div>
+
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+        />
+      </FormSection>
 
       <DashboardMainTable<ConditionItem>
         title="รายการสภาพรถ"
@@ -265,8 +260,11 @@ const ConditionsSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา Cond ID, ชื่อสภาพรถ, หมายเหตุ..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton
+                onClick={resetForm}
+                label="เพิ่มสภาพรถใหม่"
+              />
             )}
           </div>
         }

@@ -58,12 +58,10 @@ const FinanceSetup = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
     useState<OgSetupFinanceCompanyUpsertPayload>(defaultFormData);
-  const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const formSectionRef = useRef<HTMLDivElement>(null);
   const [showDebtorLookup, setShowDebtorLookup] = useState(false);
   const [debtorDisplayValue, setDebtorDisplayValue] = useState("");
   const [showCompanyCodeLookup, setShowCompanyCodeLookup] = useState(false);
@@ -151,7 +149,6 @@ const FinanceSetup = () => {
   const resetForm = () => {
     setFormData(defaultFormData);
     setEditingId(null);
-    setShowForm(false);
     setDebtorDisplayValue("");
     setCompanyCodeDisplayValue("");
   };
@@ -254,8 +251,9 @@ const FinanceSetup = () => {
       fix_term_years_actual: item.fix_term_years_actual,
       fix_term_years: item.fix_term_years,
     });
-    setShowForm(true);
-    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
+    document
+      .getElementById("form-section")
+      ?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleDebtorAccountSelect = (item: OgVendorCompanyRecord) => {
@@ -304,8 +302,8 @@ const FinanceSetup = () => {
           placeholder="ค้นหา รหัสบริษัท, ชื่อบริษัท, โทรศัพท์, อีเมล..."
         />
       </div>
-      {!showForm && editingId === null && (
-        <SetupAddButton onClick={() => setShowForm(true)} />
+      {editingId !== null && (
+        <SetupAddButton onClick={resetForm} label="เพิ่มข้อมูลใหม่" />
       )}
     </>
   );
@@ -318,18 +316,16 @@ const FinanceSetup = () => {
         icon={TbBuildingBank}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          ref={formSectionRef}
-          title={
-            editingId !== null
-              ? "แก้ไขข้อมูลบริษัทไฟแนนซ์"
-              : "เพิ่มข้อมูลบริษัทไฟแนนซ์"
-          }
-          className="transition-all"
-        >
-          <div className="mb-6 pb-4 border-b border-gray-200">
+      <FormSection
+        id="form-section"
+        title={
+          editingId !== null
+            ? "แก้ไขข้อมูลบริษัทไฟแนนซ์"
+            : "เพิ่มข้อมูลบริษัทไฟแนนซ์"
+        }
+        className="transition-all"
+      >
+        <div className="mb-6 pb-4 border-b border-gray-200">
             <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
               <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
               ข้อมูลพื้นฐานบริษัท

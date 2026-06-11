@@ -58,7 +58,6 @@ const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 const PassBookPage = () => {
   const [items, setItems] = useState<DepositAccount[]>([]);
   const [loading, setLoading] = useState(false);
-  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<DepositAccountFormData>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState("");
@@ -205,7 +204,6 @@ const PassBookPage = () => {
   const resetForm = () => {
     setFormData(defaultFormData);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleSubmit = async () => {
@@ -260,7 +258,6 @@ const PassBookPage = () => {
       notes: item.notes ?? "",
       is_active: item.is_active ?? true,
     });
-    setShowForm(true);
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -294,178 +291,155 @@ const PassBookPage = () => {
           placeholder="ค้นหาเลขที่บัญชี, ธนาคาร, ชื่อบัญชี..."
         />
       </div>
-      {!showForm && editingId === null && (
-        <SetupAddButton onClick={() => setShowForm(true)} />
+      {editingId !== null && (
+        <SetupAddButton onClick={resetForm} label="เพิ่มบัญชีนำฝากใหม่" />
       )}
     </>
   );
 
   return (
-    <div className="min-h-screen flex flex-col bg-gray-50">
+    <div className="space-y-6">
       <SetupPageHeader
         title="สมุดบัญชีนำฝาก"
         subtitle="Setup รหัสบัญชีนำฝาก - จัดการข้อมูลบัญชีนำฝากเงิน"
         icon={FaBuildingColumns}
       />
 
-      {(showForm || editingId !== null) && (
-        <div className="fixed inset-0 bg-gray-50 z-[60] flex flex-col w-screen h-screen overflow-hidden">
-          <div className="flex-1 overflow-auto p-4 md:p-8 w-full max-w-7xl mx-auto">
-            <FormSection
-              ref={formSectionRef}
-              title={editingId !== null ? "แก้ไขบัญชีนำฝาก" : "เพิ่มบัญชีนำฝากใหม่"}
-              icon={TbBook2}
-            >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Account Number with Lookup */}
-            <LookupInput
-              label="เลขที่บัญชี"
-              placeholder="เช่น 123-4-56789-0"
-              value={formData.account_number}
-              displayValue={formData.account_number}
-              onChange={(value) =>
-                setFormData({ ...formData, account_number: value })
-              }
-              onSelect={(item) => {
-                const selectedItem = item as unknown as DepositAccount;
-                setFormData({
-                  ...formData,
-                  account_number: String(selectedItem.account_number ?? ""),
-                  bank_code: String(selectedItem.bank_code ?? ""),
-                  bank_name: String(selectedItem.bank_name ?? ""),
-                  description: String(selectedItem.description ?? ""),
-                  account_code: String(selectedItem.account_code ?? ""),
-                  account_name: String(selectedItem.account_name ?? ""),
-                });
-              }}
-              lookupColumns={passbookLookupColumns}
-              lookupData={items as unknown as Record<string, unknown>[]}
-              lookupTitle="ค้นหาบัญชีนำฝาก"
-              required
-            />
+      <FormSection
+        ref={formSectionRef}
+        title={editingId !== null ? "แก้ไขบัญชีนำฝาก" : "เพิ่มบัญชีนำฝากใหม่"}
+        icon={TbBook2}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Account Number with Lookup */}
+          <LookupInput
+            label="เลขที่บัญชี"
+            placeholder="เช่น 123-4-56789-0"
+            value={formData.account_number}
+            displayValue={formData.account_number}
+            onChange={(value) =>
+              setFormData({ ...formData, account_number: value })
+            }
+            onSelect={(item) => {
+              const selectedItem = item as unknown as DepositAccount;
+              setFormData({
+                ...formData,
+                account_number: String(selectedItem.account_number ?? ""),
+                bank_code: String(selectedItem.bank_code ?? ""),
+                bank_name: String(selectedItem.bank_name ?? ""),
+                description: String(selectedItem.description ?? ""),
+                account_code: String(selectedItem.account_code ?? ""),
+                account_name: String(selectedItem.account_name ?? ""),
+              });
+            }}
+            lookupColumns={passbookLookupColumns}
+            lookupData={items as unknown as Record<string, unknown>[]}
+            lookupTitle="ค้นหาบัญชีนำฝาก"
+            required
+          />
 
-            {/* Bank with Lookup */}
-            <LookupInput
-              label="ธนาคาร"
-              placeholder="เลือกธนาคาร..."
-              value={formData.bank_code}
-              displayValue="bank_name"
-              onChange={(value) =>
-                setFormData({ ...formData, bank_code: value })
-              }
-              onSelect={(item) => {
-                setFormData({
-                  ...formData,
-                  bank_code: String(
-                    (item as unknown as (typeof BANK_LOOKUP_DATA)[0])
-                      .bank_code ?? "",
-                  ),
-                  bank_name: String(
-                    (item as unknown as (typeof BANK_LOOKUP_DATA)[0])
-                      .bank_name ?? "",
-                  ),
-                });
-              }}
-              lookupColumns={bankLookupColumns}
-              lookupData={
-                BANK_LOOKUP_DATA as unknown as Record<string, unknown>[]
-              }
-              lookupTitle="ค้นหาธนาคาร"
-              required
-            />
+          {/* Bank with Lookup */}
+          <LookupInput
+            label="ธนาคาร"
+            placeholder="เลือกธนาคาร..."
+            value={formData.bank_code}
+            displayValue="bank_name"
+            onChange={(value) =>
+              setFormData({ ...formData, bank_code: value })
+            }
+            onSelect={(item) => {
+              setFormData({
+                ...formData,
+                bank_code: String(
+                  (item as unknown as (typeof BANK_LOOKUP_DATA)[0])
+                    .bank_code ?? "",
+                ),
+                bank_name: String(
+                  (item as unknown as (typeof BANK_LOOKUP_DATA)[0])
+                    .bank_name ?? "",
+                ),
+              });
+            }}
+            lookupColumns={bankLookupColumns}
+            lookupData={
+              BANK_LOOKUP_DATA as unknown as Record<string, unknown>[]
+            }
+            lookupTitle="ค้นหาธนาคาร"
+            required
+          />
 
-            {/* Description/Account Name */}
+          {/* Description/Account Name */}
+          <FormInput
+            label="ชื่อบัญชี"
+            placeholder="เช่น บัญชีออมทรัพย์ - สาขาเซ็นทรัลพลาซา"
+            value={formData.description}
+            onChange={(value) =>
+              setFormData({ ...formData, description: String(value) })
+            }
+            required
+          />
+
+          {/* Account Code with Lookup - Chart of Accounts */}
+          <LookupInput
+            label="รหัสบัญชี"
+            placeholder="เลือกรหัสบัญชี..."
+            value={formData.account_code}
+            displayValue="account_name"
+            onChange={(value) =>
+              setFormData({ ...formData, account_code: value })
+            }
+            onSelect={(item) => {
+              setFormData({
+                ...formData,
+                account_code: String(
+                  (item as unknown as (typeof CHART_OF_ACCOUNTS_DATA)[0])
+                    .account_code ?? "",
+                ),
+                account_name: String(
+                  (item as unknown as (typeof CHART_OF_ACCOUNTS_DATA)[0])
+                    .account_name ?? "",
+                ),
+              });
+            }}
+            lookupColumns={chartOfAccountsLookupColumns}
+            lookupData={
+              CHART_OF_ACCOUNTS_DATA as unknown as Record<string, unknown>[]
+            }
+            lookupTitle="ค้นหารหัสบัญชี "
+          />
+
+          {/* Notes - Text Area */}
+          <div className="md:col-span-2">
             <FormInput
-              label="ชื่อบัญชี"
-              placeholder="เช่น บัญชีออมทรัพย์ - สาขาเซ็นทรัลพลาซา"
-              value={formData.description}
+              label="หมายเหตุ"
+              placeholder="รายละเอียดเพิ่มเติม..."
+              type="textarea"
+              rows={4}
+              value={formData.notes || ""}
               onChange={(value) =>
-                setFormData({ ...formData, description: String(value) })
+                setFormData({ ...formData, notes: String(value) })
               }
-              required
             />
-
-            {/* Account Code with Lookup - Chart of Accounts */}
-            <LookupInput
-              label="รหัสบัญชี"
-              placeholder="เลือกรหัสบัญชี..."
-              value={formData.account_code}
-              displayValue="account_name"
-              onChange={(value) =>
-                setFormData({ ...formData, account_code: value })
-              }
-              onSelect={(item) => {
-                setFormData({
-                  ...formData,
-                  account_code: String(
-                    (item as unknown as (typeof CHART_OF_ACCOUNTS_DATA)[0])
-                      .account_code ?? "",
-                  ),
-                  account_name: String(
-                    (item as unknown as (typeof CHART_OF_ACCOUNTS_DATA)[0])
-                      .account_name ?? "",
-                  ),
-                });
-              }}
-              lookupColumns={chartOfAccountsLookupColumns}
-              lookupData={
-                CHART_OF_ACCOUNTS_DATA as unknown as Record<string, unknown>[]
-              }
-              lookupTitle="ค้นหารหัสบัญชี "
-            />
-
-            {/* Notes - Text Area */}
-            <div className="md:col-span-2">
-              <FormInput
-                label="หมายเหตุ"
-                placeholder="รายละเอียดเพิ่มเติม..."
-                type="textarea"
-                rows={4}
-                value={formData.notes || ""}
-                onChange={(value) =>
-                  setFormData({ ...formData, notes: String(value) })
-                }
-              />
-            </div>
-
-            {/* Active Status */}
-            <div className="flex items-center">
-              <IsActive
-                value={Boolean(formData.is_active ?? true)}
-                onChange={(v) => setFormData({ ...formData, is_active: v })}
-              />
-            </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-            <button
-              onClick={handleSubmit}
-              disabled={isSaving}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isSaving
-                ? "กำลังบันทึก..."
-                : editingId !== null
-                  ? "บันทึกการแก้ไข"
-                  : "บันทึกข้อมูล"}
-            </button>
-            <button
-              onClick={resetForm}
-              disabled={isSaving}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
-          </div>
-        </FormSection>
+          {/* Active Status */}
+          <div className="flex items-center">
+            <IsActive
+              value={Boolean(formData.is_active ?? true)}
+              onChange={(v) => setFormData({ ...formData, is_active: v })}
+            />
           </div>
         </div>
-      )}
 
-      {/* Main table stays behind the overlay */}
-      <div className="flex-1 p-4">
-        <DashboardMainTable
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+          isSubmitting={isSaving}
+        />
+      </FormSection>
+
+      <DashboardMainTable
         title="รายการบัญชีนำฝาก"
         subtitle={`${filteredItems.length} รายการ`}
         icon={FaBuildingColumns}
@@ -484,8 +458,7 @@ const PassBookPage = () => {
           },
           pageSizeOptions: PAGE_SIZE_OPTIONS,
         }}
-        />
-      </div>
+      />
     </div>
   );
 };

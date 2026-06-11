@@ -31,8 +31,6 @@ const getModelDisplay = (modelId: number) => {
 const SubModelSetup = () => {
   const {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,
@@ -117,67 +115,65 @@ const SubModelSetup = () => {
         icon={FaSitemap}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <FormInput
-              label="ชื่อรุ่นสินค้าย่อย"
-              placeholder="เช่น CB150R Standard"
-              value={formData.sub_model_name}
-              onChange={(v) => updateField("sub_model_name", v as string)}
-              required
-            />
-
-            <LookupInput
-              label="รุ่นสินค้าหลัก"
-              placeholder="เลือกรุ่นสินค้าหลัก..."
-              required
-              value={formData.model_id ? String(formData.model_id) : ""}
-              displayValue={getModelDisplay(formData.model_id)}
-              onChange={(value) => {
-                const parsed = Number(value);
-                updateField("model_id", Number.isNaN(parsed) ? 0 : parsed);
-              }}
-              onSelect={(item) =>
-                updateField("model_id", Number(item.model_id ?? 0))
-              }
-              lookupColumns={[
-                { key: "model_id", label: "Model ID", width: "25%" },
-                { key: "model_name", label: "Model Name", width: "45%" },
-              ]}
-              lookupData={
-                modelLookupData as unknown as Record<string, unknown>[]
-              }
-              lookupTitle="เลือกรุ่นสินค้าหลัก"
-            />
-
-            <div>
-              <FormInput
-                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
-                placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับรุ่นสินค้าย่อยนี้..."
-                value={formData.remark}
-                onChange={(v) => updateField("remark", v as string)}
-              />
-            </div>
-          </div>
-
-          <div className="mt-4">
-            <IsActive
-              value={formData.is_active}
-              onChange={(v) => updateField("is_active", v)}
-            />
-          </div>
-
-          <SetupFormActions
-            editingId={editingId}
-            onCancel={resetForm}
-            onSubmit={handleSubmit}
+      <FormSection
+        id="form-section"
+        title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <FormInput
+            label="ชื่อรุ่นสินค้าย่อย"
+            placeholder="เช่น CB150R Standard"
+            value={formData.sub_model_name}
+            onChange={(v) => updateField("sub_model_name", v as string)}
+            required
           />
-        </FormSection>
-      )}
+
+          <LookupInput
+            label="รุ่นสินค้าหลัก"
+            placeholder="เลือกรุ่นสินค้าหลัก..."
+            required
+            value={formData.model_id ? String(formData.model_id) : ""}
+            displayValue={getModelDisplay(formData.model_id)}
+            onChange={(value) => {
+              const parsed = Number(value);
+              updateField("model_id", Number.isNaN(parsed) ? 0 : parsed);
+            }}
+            onSelect={(item) =>
+              updateField("model_id", Number(item.model_id ?? 0))
+            }
+            lookupColumns={[
+              { key: "model_id", label: "Model ID", width: "25%" },
+              { key: "model_name", label: "Model Name", width: "45%" },
+            ]}
+            lookupData={
+              modelLookupData as unknown as Record<string, unknown>[]
+            }
+            lookupTitle="เลือกรุ่นสินค้าหลัก"
+          />
+
+          <div>
+            <FormInput
+              label="หมายเหตุ / รายละเอียดเพิ่มเติม"
+              placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับรุ่นสินค้าย่อยนี้..."
+              value={formData.remark}
+              onChange={(v) => updateField("remark", v as string)}
+            />
+          </div>
+        </div>
+
+        <div className="mt-4">
+          <IsActive
+            value={formData.is_active}
+            onChange={(v) => updateField("is_active", v)}
+          />
+        </div>
+
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+        />
+      </FormSection>
 
       <DashboardMainTable<any>
         title="รุ่นสินค้าย่อย"
@@ -193,8 +189,11 @@ const SubModelSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา sub_model_id, ชื่อรุ่นย่อย, model_id..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton
+                onClick={resetForm}
+                label="เพิ่มรุ่นสินค้าย่อยใหม่"
+              />
             )}
           </>
         }

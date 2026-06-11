@@ -1,4 +1,4 @@
-﻿import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { Alert } from "../../../../../utils/sweetalert";
 import thaiIdCardApi from "@/features/sales/customer/services/thaiIdCardApi";
 import type { ThaiIdCardPayload, ThaiReaderServiceStatus } from "@/features/sales/customer/services/thaiIdCardApi";
@@ -116,18 +116,22 @@ const convertBeYearToCe = (dateStr: string | undefined | null): string => {
 
   if (dateMatch) {
     const [, year, month, day] = dateMatch;
-    const yearNum = parseInt(year, 10);
-    // If year is >= 2400, it's likely BE, convert to CE
-    const convertedYear = yearNum >= 2400 ? yearNum - 543 : yearNum;
-    return `${String(convertedYear).padStart(4, '0')}-${month}-${day}`;
+    if (year && month && day) {
+      const yearNum = parseInt(year, 10);
+      // If year is >= 2400, it's likely BE, convert to CE
+      const convertedYear = yearNum >= 2400 ? yearNum - 543 : yearNum;
+      return `${String(convertedYear).padStart(4, '0')}-${month}-${day}`;
+    }
   }
 
   if (yearMonthMatch) {
     const [, year, month] = yearMonthMatch;
-    const yearNum = parseInt(year, 10);
-    // If year is >= 2400, it's likely BE, convert to CE
-    const convertedYear = yearNum >= 2400 ? yearNum - 543 : yearNum;
-    return `${String(convertedYear).padStart(4, '0')}-${month}`;
+    if (year && month) {
+      const yearNum = parseInt(year, 10);
+      // If year is >= 2400, it's likely BE, convert to CE
+      const convertedYear = yearNum >= 2400 ? yearNum - 543 : yearNum;
+      return `${String(convertedYear).padStart(4, '0')}-${month}`;
+    }
   }
 
   return trimmed;
@@ -1069,7 +1073,7 @@ export const useCustomerProfilePage = () => {
   const handleTabChange = useCallback(
     (tab: CustomerProfileTab, addressContext?: AddressValidationContext) => {
       // Mark current tab as completed if moving to a later tab
-      const tabOrder: CustomerProfileTab[] = ["history", "address"];
+      const tabOrder: CustomerProfileTab[] = ["history", "address", "save"];
       const currentIndex = tabOrder.indexOf(activeTab);
       const newIndex = tabOrder.indexOf(tab);
 
@@ -1153,6 +1157,9 @@ export const useCustomerProfilePage = () => {
     handleCompanySearch,
     handleCompanySearchReset,
     setCompanySearchField,
+
+    handlePersonSave,
+    handleCompanySave,
 
     // Validation functions
     validateCustomerProfileTab,

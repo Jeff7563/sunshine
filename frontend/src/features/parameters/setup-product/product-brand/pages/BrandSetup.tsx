@@ -64,7 +64,6 @@ const toApiPayload = (form: BrandFormData): PdProductBrandUpsertPayload => ({
 const BrandSetup = () => {
   const [items, setItems] = useState<BrandItem[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [formData, setFormData] = useState<BrandFormData>(BRAND_INITIAL_FORM);
   const [loading, setLoading] = useState(false);
@@ -118,7 +117,6 @@ const BrandSetup = () => {
   const resetForm = () => {
     setFormData(BRAND_INITIAL_FORM);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleEdit = (item: BrandItem) => {
@@ -128,7 +126,6 @@ const BrandSetup = () => {
       remark: item.remark ?? "",
       is_active: item.is_active ?? item.isActive !== false,
     });
-    setShowForm(true);
     document
       .getElementById("form-section")
       ?.scrollIntoView({ behavior: "smooth" });
@@ -241,43 +238,41 @@ const BrandSetup = () => {
         icon={FaPencil}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={editingId !== null ? "แก้ไขยี่ห้อ" : "เพิ่มยี่ห้อใหม่"}
-          icon={FaPencil}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
-            <FormInput
-              label="ชื่อยี่ห้อ"
-              placeholder="เช่น Honda"
-              value={formData.brand_name}
-              onChange={(v) => updateField("brand_name", v as string)}
-              required
-            />
-            <div>
-              <FormInput
-                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
-                placeholder="ระบุรายละเอียดเพิ่มเติมของยี่ห้อ..."
-                value={formData.remark}
-                onChange={(v) => updateField("remark", v as string)}
-              />
-            </div>
-            <div>
-              <IsActive
-                value={formData.is_active}
-                onChange={(v) => updateField("is_active", v)}
-              />
-            </div>
-          </div>
-
-          <SetupFormActions
-            editingId={editingId}
-            onCancel={resetForm}
-            onSubmit={handleSubmit}
+      <FormSection
+        id="form-section"
+        title={editingId !== null ? "แก้ไขยี่ห้อ" : "เพิ่มยี่ห้อใหม่"}
+        icon={FaPencil}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+          <FormInput
+            label="ชื่อยี่ห้อ"
+            placeholder="เช่น Honda"
+            value={formData.brand_name}
+            onChange={(v) => updateField("brand_name", v as string)}
+            required
           />
-        </FormSection>
-      )}
+          <div>
+            <FormInput
+              label="หมายเหตุ / รายละเอียดเพิ่มเติม"
+              placeholder="ระบุรายละเอียดเพิ่มเติมของยี่ห้อ..."
+              value={formData.remark}
+              onChange={(v) => updateField("remark", v as string)}
+            />
+          </div>
+          <div>
+            <IsActive
+              value={formData.is_active}
+              onChange={(v) => updateField("is_active", v)}
+            />
+          </div>
+        </div>
+
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+        />
+      </FormSection>
 
       <DashboardMainTable<BrandItem>
         title="รายการยี่ห้อ"
@@ -292,8 +287,11 @@ const BrandSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา รหัสยี่ห้อ, ชื่อยี่ห้อ, หมายเหตุ..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton
+                onClick={resetForm}
+                label="เพิ่มยี่ห้อใหม่"
+              />
             )}
           </>
         }

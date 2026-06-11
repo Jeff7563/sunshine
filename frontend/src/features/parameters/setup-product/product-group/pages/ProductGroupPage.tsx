@@ -15,8 +15,6 @@ import type { ColumnDefinition } from '@/components';
 const ProductGroupPage = () => {
   const {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,
@@ -81,55 +79,53 @@ const ProductGroupPage = () => {
         icon={FaBoxesStacked}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={editingId !== null ? "แก้ไขข้อมูล" : "เพิ่มข้อมูลใหม่"}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
-            <div>
-              <FormInput
-                label="รหัสกลุ่ม"
-                placeholder="เช่น GRP001"
-                value={formData.group_code}
-                onChange={(v) => updateField("group_code", v as string)}
-              />
-            </div>
-
-            <div>
-              <FormInput
-                label="ชื่อกลุ่มสินค้า"
-                placeholder="เช่น กลุ่มรถยนต์"
-                required
-                value={formData.group_name}
-                onChange={(v) => updateField("group_name", v as string)}
-              />
-            </div>
-
-            <div>
-              <FormInput
-                label="หมายเหตุ"
-                placeholder="ใส่ข้อมูลเพิ่มเติมเกี่ยวกับกลุ่มสินค้า..."
-                value={formData.group_remark}
-                onChange={(v) => updateField("group_remark", v as string)}
-              />
-            </div>
-
-            <div className="flex items-center h-11">
-              <IsActive
-                value={formData.is_active}
-                onChange={(v) => updateField("is_active", v)}
-              />
-            </div>
+      <FormSection
+        id="form-section"
+        title={editingId !== null ? "แก้ไขข้อมูล" : "เพิ่มข้อมูลใหม่"}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
+          <div>
+            <FormInput
+              label="รหัสกลุ่ม"
+              placeholder="เช่น GRP001"
+              value={formData.group_code}
+              onChange={(v) => updateField("group_code", v as string)}
+            />
           </div>
 
-          <SetupFormActions
-            editingId={editingId}
-            onCancel={resetForm}
-            onSubmit={handleSubmit}
-          />
-        </FormSection>
-      )}
+          <div>
+            <FormInput
+              label="ชื่อกลุ่มสินค้า"
+              placeholder="เช่น กลุ่มรถยนต์"
+              required
+              value={formData.group_name}
+              onChange={(v) => updateField("group_name", v as string)}
+            />
+          </div>
+
+          <div>
+            <FormInput
+              label="หมายเหตุ"
+              placeholder="ใส่ข้อมูลเพิ่มเติมเกี่ยวกับกลุ่มสินค้า..."
+              value={formData.group_remark}
+              onChange={(v) => updateField("group_remark", v as string)}
+            />
+          </div>
+
+          <div className="flex items-center h-11">
+            <IsActive
+              value={formData.is_active}
+              onChange={(v) => updateField("is_active", v)}
+            />
+          </div>
+        </div>
+
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+        />
+      </FormSection>
 
       <DashboardMainTable<ProductGroupItem>
         title="รายการข้อมูลกลุ่มสินค้าทั้งหมด"
@@ -145,8 +141,11 @@ const ProductGroupPage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหารหัสกลุ่ม, ชื่อกลุ่ม, หมายเหตุ..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton
+                onClick={resetForm}
+                label="เพิ่มกลุ่มสินค้าใหม่"
+              />
             )}
           </>
         }

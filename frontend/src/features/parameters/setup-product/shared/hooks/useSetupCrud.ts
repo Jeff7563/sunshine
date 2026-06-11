@@ -49,7 +49,6 @@ export function useSetupCrud<T extends object, F extends object>({
   const getId = (item: T): number => (item as Record<string, unknown>)[idField as string] as number;
   const [items, setItems] = useState<T[]>(initialData);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [formData, setFormData] = useState<F>(initialForm);
 
@@ -97,7 +96,6 @@ export function useSetupCrud<T extends object, F extends object>({
   const handleEdit = (item: T) => {
     setEditingId(getId(item));
     setFormData(toFormData(item));
-    setShowForm(true);
     document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -113,7 +111,6 @@ export function useSetupCrud<T extends object, F extends object>({
   const resetForm = () => {
     setFormData(initialForm);
     setEditingId(null);
-    setShowForm(false);
   };
 
   /** ตั้งค่าฟิลด์เดียวในฟอร์ม — ช่วยลด inline arrow function ในแต่ละ input */
@@ -125,8 +122,6 @@ export function useSetupCrud<T extends object, F extends object>({
     items,
     setItems,
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,

@@ -27,7 +27,6 @@ const defaultFormData: CollateralFormData = {
 const CollateralsPage = () => {
   const { data, loading } = useCollateral();
   const [items, setItems] = useState<CollateralItem[]>([]);
-  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<CollateralFormData>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState("");
@@ -108,7 +107,6 @@ const CollateralsPage = () => {
   const resetForm = () => {
     setFormData(defaultFormData);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleSubmit = async () => {
@@ -155,7 +153,6 @@ const CollateralsPage = () => {
       score: item.score,
       is_active: item.is_active ?? true,
     });
-    setShowForm(true);
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -187,8 +184,8 @@ const CollateralsPage = () => {
         onChange={setSearchTerm}
         placeholder="ค้นหาคำอธิบายหลักทรัพย์..."
       />
-      {!showForm && editingId === null && (
-        <SetupAddButton onClick={() => setShowForm(true)} />
+      {editingId !== null && (
+        <SetupAddButton onClick={resetForm} label="เพิ่มหลักทรัพย์ใหม่" />
       )}
     </>
   );
@@ -201,80 +198,78 @@ const CollateralsPage = () => {
         icon={TbBuilding}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          ref={formSectionRef}
-          title={
-            editingId !== null
-              ? "แก้ไขข้อมูลหลักทรัพย์"
-              : "เพิ่มข้อมูลหลักทรัพย์ใหม่"
-          }
-          icon={TbBuilding}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <FormSection
+        ref={formSectionRef}
+        title={
+          editingId !== null
+            ? "แก้ไขข้อมูลหลักทรัพย์"
+            : "เพิ่มข้อมูลหลักทรัพย์ใหม่"
+        }
+        icon={TbBuilding}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
 
-            <FormInput
-              label="รหัสหลักทรัพย์"
-              placeholder="ระบุรหัสหลักทรัพย์"
-              value={formData.collateral_code}
-              onChange={(value) =>
-                setFormData({ ...formData, collateral_code: value })
-              }
-              required
-            />
+          <FormInput
+            label="รหัสหลักทรัพย์"
+            placeholder="ระบุรหัสหลักทรัพย์"
+            value={formData.collateral_code}
+            onChange={(value) =>
+              setFormData({ ...formData, collateral_code: value })
+            }
+            required
+          />
 
-            <FormInput
-              label="คำอธิบายหลักทรัพย์"
-              placeholder="ระบุคำอธิบายหลักทรัพย์"
-              value={formData.description}
-              onChange={(value) =>
-                setFormData({ ...formData, description: String(value) })
-              }
-              required
+          <FormInput
+            label="คำอธิบายหลักทรัพย์"
+            placeholder="ระบุคำอธิบายหลักทรัพย์"
+            value={formData.description}
+            onChange={(value) =>
+              setFormData({ ...formData, description: String(value) })
+            }
+            required
+          />
+          <FormInput
+            label="คะแนน"
+            placeholder="ระบุคะแนน"
+            type="number"
+            value={formData.score ?? ""}
+            onChange={(value) =>
+              setFormData({
+                ...formData,
+                score: value === "" ? null : Number(value),
+              })
+            }
+          />
+          <div className="flex items-center">
+            <IsActive
+              value={Boolean(formData.is_active ?? true)}
+              onChange={(v) => setFormData({ ...formData, is_active: v })}
             />
-            <FormInput
-              label="คะแนน"
-              placeholder="ระบุคะแนน"
-              type="number"
-              value={formData.score ?? ""}
-              onChange={(value) =>
-                setFormData({
-                  ...formData,
-                  score: value === "" ? null : Number(value),
-                })
-              }
-            />
-            <div className="flex items-center">
-              <IsActive
-                value={Boolean(formData.is_active ?? true)}
-                onChange={(v) => setFormData({ ...formData, is_active: v })}
-              />
-            </div>
           </div>
+        </div>
 
-          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-            <button
-              onClick={handleSubmit}
-              disabled={isSaving}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isSaving
-                ? "กำลังบันทึก..."
-                : editingId !== null
-                  ? "บันทึกการแก้ไข"
-                  : "บันทึกข้อมูล"}
-            </button>
-            <button
-              onClick={resetForm}
-              disabled={isSaving}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
-          </div>
-        </FormSection>
-      )}
+        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+          <button
+            onClick={handleSubmit}
+            disabled={isSaving}
+            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {isSaving
+              ? "กำลังบันทึก..."
+              : editingId !== null
+                ? "บันทึกการแก้ไข"
+                : "บันทึกข้อมูล"}
+          </button>
+          <button
+            onClick={resetForm}
+            disabled={isSaving}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <TbX className="w-4 h-4" />
+            ยกเลิก
+          </button>
+        </div>
+      </FormSection>
 
       <DashboardMainTable
         title="รายการหลักทรัพย์"

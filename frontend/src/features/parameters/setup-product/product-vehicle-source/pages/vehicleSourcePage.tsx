@@ -21,8 +21,6 @@ const VEHICLE_SOURCE_INITIAL_FORM: VehicleSourceFormData = {
 const VehicleSourcePage = () => {
   const {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,
@@ -110,43 +108,41 @@ const VehicleSourcePage = () => {
         icon={FaCar}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <FormInput
-              label="รหัส"
-              placeholder="เช่น IN, DOM"
-              value={formData.source_code}
-              onChange={(v) => updateField("source_code", v as string)}
-              required
-            />
-
-            <FormInput
-              label="ชื่อที่มา"
-              placeholder="เช่น ซื้อในประเทศ, นำเข้า"
-              value={formData.source_name}
-              onChange={(v) => updateField("source_name", v as string)}
-              required
-            />
-
-            <div className="mt-8">
-              <IsActive
-                value={formData.is_active}
-                onChange={(v) => updateField("is_active", v)}
-              />
-            </div>
-          </div>
-
-          <SetupFormActions
-            editingId={editingId}
-            onCancel={resetForm}
-            onSubmit={handleSubmit}
+      <FormSection
+        id="form-section"
+        title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <FormInput
+            label="รหัส"
+            placeholder="เช่น IN, DOM"
+            value={formData.source_code}
+            onChange={(v) => updateField("source_code", v as string)}
+            required
           />
-        </FormSection>
-      )}
+
+          <FormInput
+            label="ชื่อที่มา"
+            placeholder="เช่น ซื้อในประเทศ, นำเข้า"
+            value={formData.source_name}
+            onChange={(v) => updateField("source_name", v as string)}
+            required
+          />
+
+          <div className="mt-8">
+            <IsActive
+              value={formData.is_active}
+              onChange={(v) => updateField("is_active", v)}
+            />
+          </div>
+        </div>
+
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+        />
+      </FormSection>
 
       <DashboardMainTable<any>
         title="รายการข้อมูลที่บันทึกแล้ว"
@@ -162,8 +158,11 @@ const VehicleSourcePage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหารหัส, ชื่อที่มา..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton
+                onClick={resetForm}
+                label="เพิ่มที่มาของรถใหม่"
+              />
             )}
           </>
         }
