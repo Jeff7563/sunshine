@@ -80,7 +80,7 @@ const Sidebar = ({ account, handleLogout, isExpanded, toggleSidebar }: SidebarPr
                 {/* Toggle Button */}
                 <button
                     onClick={toggleSidebar}
-                    className="absolute -right-3 top-6 bg-white border border-zinc-200 shadow-sm rounded-full p-1 text-zinc-500 hover:text-orange-500 transition-colors z-[210] focus:outline-none focus:ring-2 focus:ring-orange-500/30"
+                    className="absolute -right-3 top-6 flex items-center justify-center w-6 h-6 bg-white border border-zinc-200 shadow-sm rounded-full text-zinc-500 hover:text-orange-500 transition-colors z-[210] focus:outline-none focus:ring-2 focus:ring-orange-500/30"
                     title={isExpanded ? "Collapse Sidebar" : "Expand Sidebar"}
                 >
                     {isExpanded ? <TbChevronLeft size={16} /> : <TbChevronRight size={16} />}
