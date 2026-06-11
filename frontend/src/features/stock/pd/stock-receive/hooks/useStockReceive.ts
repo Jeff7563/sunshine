@@ -1,8 +1,6 @@
-﻿import { useState, useCallback } from 'react';
-import { useLocalStorage } from '@/hooks/useLocalStorage';
+import { useState, useCallback } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { StockReceiveItem, StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem } from '../types';
-import { MOCK_RECEIVE_ITEMS } from '@/mocks/stockData';
 import { stockReceiveApi } from '../services/receiveApi';
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
 import { Alert } from '@/utils/sweetalert';
@@ -10,9 +8,8 @@ import { createAuditEntry } from '@/features/stock/utils/auditLogger';
 
 export const useStockReceive = () => {
   const { account } = useAuth()!;
-  const [storedItems, setStoredItems] = useLocalStorage<StockReceiveItem[]>('stock-receives-v3', MOCK_RECEIVE_ITEMS);
 
-  // ๐“‘ Main State
+  // ๐Ÿ“‘ Main State
   const [items, setItems] = useState<StockReceiveItem[]>([]);
   const [allItems, setAllItems] = useState<StockReceiveItem[]>([]);
   const [pagination, setPagination] = useState({
@@ -54,11 +51,11 @@ export const useStockReceive = () => {
         pageSize: limit
       });
     } catch (err) {
-      setError('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เนเธซเธฅเธ”เธเนเธญเธกเธนเธฅเนเธ”เน');
+      setError('ไม่สามารถโหลดข้อมูลได้');
     } finally {
       setLoading(false);
     }
-  }, [storedItems]);
+  }, []);
 
   const clearError = useCallback(() => setError(null), []);
 
@@ -74,7 +71,7 @@ export const useStockReceive = () => {
         created_date: now,
       }));
 
-      // ๐”— Sync with Master Vehicle
+      // ๐Ÿ”— Sync with Master Vehicle
       vehicles.forEach(v => {
         upsertVehicle({
           chassis_no: v.chassis_no,
@@ -87,7 +84,7 @@ export const useStockReceive = () => {
           manufacture_year: v.manufacture_year,
           license_plate: v.license_plate,
           branch_id: data.branch_id,
-          stock_status: data.status === 'received' ? 'เธเธฃเนเธญเธกเธเธฒเธข' : 'In Stock',
+          stock_status: data.status === 'received' ? 'เธžเธฃเน‰เธญเธกเธ‚เธฒเธข' : 'In Stock',
           receive_id: data.receive_id,
           receive_date: data.receive_date,
           sale_price_vat: v.sale_price_vat,
@@ -96,40 +93,43 @@ export const useStockReceive = () => {
 
       const newItem = {
         ...data,
-        id: Math.max(...storedItems.map((i) => i.id), 0) + 1,
+        id: Math.floor(Math.random() * 1000000), // Note: API will return the real ID
         created_by: account?.acc_user || 'system',
         created_date: now,
         vehicles,
       };
 
-      setStoredItems((prev) => [...prev, newItem]);
-      Alert.success('เธเธฑเธเธ—เธถเธเธเธฒเธฃเธฃเธฑเธเธฃเธ–เธชเธณเน€เธฃเนเธ');
+      await stockReceiveApi.create(newItem);
+
+      Alert.success('บันทึกการรับรถสำเร็จ');
+      await fetchItems();
       return newItem;
     } catch (err) {
-      Alert.error('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธเธฑเธเธ—เธถเธเนเธ”เน');
+      Alert.error('ไม่สามารถบันทึกได้');
       throw err;
     } finally {
       setLoading(false);
     }
-  }, [storedItems, setStoredItems, account, upsertVehicle]);
+  }, [account, upsertVehicle, fetchItems]);
 
   const updateItem = useCallback(async (id: number, data: StockReceiveFormData, vehicleList: ReceiveVehicleFormData[]) => {
     setLoading(true);
     try {
-      await new Promise(resolve => setTimeout(resolve, 800));
-      setStoredItems((prev) =>
-        prev.map((item) =>
-          item.id === id ? { ...item, ...data, vehicles: vehicleList.map((v, idx) => ({ ...v, id: v.id ?? Date.now() + idx })) } : item
-        )
-      );
-      Alert.success('เนเธเนเนเธเธเนเธญเธกเธนเธฅเธชเธณเน€เธฃเนเธ');
+      const payload = {
+        ...data,
+        vehicles: vehicleList.map((v, idx) => ({ ...v, id: v.id ?? Date.now() + idx }))
+      };
+      await stockReceiveApi.update(id, payload as any);
+
+      Alert.success('แก้ไขข้อมูลสำเร็จ');
+      await fetchItems();
     } catch (err) {
-      Alert.error('เนเธกเนเธชเธฒเธกเธฒเธฃเธ–เธญเธฑเธเน€เธ”เธ•เนเธ”เน');
+      Alert.error('ไม่สามารถอัปเดตได้');
       throw err;
     } finally {
       setLoading(false);
     }
-  }, [setStoredItems]);
+  }, [fetchItems]);
 
   const requestCancel = useCallback(async (id: number, reason: string) => {
     setLoading(true);

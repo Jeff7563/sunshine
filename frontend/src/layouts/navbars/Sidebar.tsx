@@ -1,0 +1,268 @@
+import { useMemo, useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+import { TbChevronDown, TbChevronRight, TbChevronLeft, TbLayoutGrid, TbLogout, TbMenu2, TbX } from 'react-icons/tb';
+import { useModule } from '../../hooks/useModule';
+
+interface SidebarProps {
+    account: any;
+    handleLogout: () => void;
+    isExpanded: boolean;
+    toggleSidebar: () => void;
+}
+
+const Sidebar = ({ account, handleLogout, isExpanded, toggleSidebar }: SidebarProps) => {
+    const { modules, roleCodes } = useModule();
+    const location = useLocation();
+    const [activeDropdown, setActiveDropdown] = useState<number | string | null>(null);
+    const [dropdownPosition, setDropdownPosition] = useState<'top' | 'bottom'>('top');
+
+    const departmentKey = account?.department_key || account?.dep_key || account?.dep_id || '-';
+    const displayRoleCodes = (Array.isArray(roleCodes) ? roleCodes : [])
+        .map((code) => String(code).trim().toUpperCase())
+        .filter(Boolean);
+    const safeModules = Array.isArray(modules) ? modules : [];
+
+    const permissionLabels = (permissions: any) => {
+        if (!permissions) return [];
+        const labels: string[] = [];
+        if (permissions.view) labels.push('V');
+        if (permissions.create) labels.push('C');
+        if (permissions.update) labels.push('U');
+        if (permissions.cancel) labels.push('X');
+        if (permissions.export) labels.push('E');
+        if (permissions.print) labels.push('P');
+        return labels;
+    };
+
+    const isMenuActive = (menu: any) => {
+        const isPathMatch = (path: string) => {
+            if (!path) return false;
+            if (path === '/') return location.pathname === '/';
+            return location.pathname === path || location.pathname.startsWith(`${path}/`);
+        };
+
+        return isPathMatch(menu.path) ||
+            (menu.children && menu.children.some((child: any) => isPathMatch(child.path)));
+    };
+
+    const getNavChildren = (module: any) =>
+        (Array.isArray(module.children) ? module.children : []).filter(
+            (child: any) => typeof child?.path === 'string' && child.path.trim().length > 0
+        );
+
+    const renderPermissionBadges = (permissions: any, compact = false) => {
+        const labels = permissionLabels(permissions);
+        if (labels.length === 0) return null;
+
+        return (
+            <span className={`flex items-center gap-1 shrink-0 ${compact ? 'ml-1' : ''}`}>
+                {labels.map((label) => (
+                    <span
+                        key={`${compact ? 'compact' : 'normal'}-${label}`}
+                        className={`rounded border text-center font-semibold ${
+                            compact
+                                ? 'h-4 min-w-4 px-1 border-zinc-300/80 bg-white/85 text-[9px] leading-4 text-zinc-600'
+                                : 'h-5 min-w-5 px-1 border-blue-200 bg-blue-50 text-[10px] leading-5 text-blue-700'
+                        }`}
+                    >
+                        {label}
+                    </span>
+                ))}
+            </span>
+        );
+    };
+
+    return (
+        <>
+            <nav 
+                className={`fixed left-0 top-0 h-screen z-[200] flex flex-col bg-white border-r border-zinc-200/80 transition-all duration-300 ease-in-out ${isExpanded ? 'w-[280px]' : 'w-[72px]'}`}
+            >
+                {/* Toggle Button */}
+                <button
+                    onClick={toggleSidebar}
+                    className="absolute -right-3 top-6 bg-white border border-zinc-200 shadow-sm rounded-full p-1 text-zinc-500 hover:text-orange-500 transition-colors z-[210] focus:outline-none focus:ring-2 focus:ring-orange-500/30"
+                    title={isExpanded ? "Collapse Sidebar" : "Expand Sidebar"}
+                >
+                    {isExpanded ? <TbChevronLeft size={16} /> : <TbChevronRight size={16} />}
+                </button>
+                {/* Logo Area */}
+                <div className="h-16 flex items-center shrink-0 border-b border-zinc-200/80 px-3">
+                    <Link to="/" className="flex items-center min-w-0 w-full">
+                        <div className="w-[48px] flex items-center justify-center shrink-0">
+                            <div className="h-10 w-10 rounded-xl bg-orange-500 text-white font-black text-lg flex items-center justify-center shadow-sm shadow-orange-500/20 shrink-0">U</div>
+                        </div>
+                        <div className="flex-1 overflow-hidden min-w-0">
+                            <div className="w-[200px] flex flex-col justify-center">
+                                <p className="text-[16px] tracking-wide font-black uppercase text-zinc-900 leading-tight">
+                                    UI<span className="text-orange-500">UKH</span>
+                                </p>
+                                <p className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">CONTROL CENTER</p>
+                            </div>
+                        </div>
+                    </Link>
+                </div>
+
+                {/* Nav Items */}
+                <div className="flex-1 py-4 flex flex-col gap-1 px-3" style={{ overflow: 'visible' }}>
+                    {safeModules.map((module: any) => {
+                        const moduleId = module.id ?? module.code ?? module.name;
+                        const navChildren = getNavChildren(module);
+                        const isActive = isMenuActive(module);
+                        const hasDropdown = navChildren.length > 0;
+                        const isDropdownOpen = activeDropdown === moduleId;
+
+                        const itemClassName = `flex items-center min-h-[44px] rounded-xl transition-all w-full ${
+                            isActive
+                                ? 'bg-orange-50 text-orange-600'
+                                : 'text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900'
+                        }`;
+
+                        return (
+                            <div 
+                                key={moduleId} 
+                                className="relative flex flex-col"
+                                onMouseEnter={(e) => {
+                                    if (hasDropdown) {
+                                        setActiveDropdown(moduleId);
+                                        const rect = e.currentTarget.getBoundingClientRect();
+                                        const spaceBelow = window.innerHeight - rect.top;
+                                        if (spaceBelow < 400) {
+                                            setDropdownPosition('bottom');
+                                        } else {
+                                            setDropdownPosition('top');
+                                        }
+                                    }
+                                }}
+                                onMouseLeave={() => {
+                                    if (hasDropdown) setActiveDropdown(null);
+                                }}
+                            >
+                                {hasDropdown ? (
+                                    <div className={itemClassName}>
+                                        <div className="flex items-center justify-center w-[48px] h-full shrink-0">
+                                            <TbLayoutGrid className={`h-5 w-5 ${isActive ? 'text-orange-500' : 'text-zinc-400'}`} />
+                                        </div>
+                                        <div className="flex-1 overflow-hidden min-w-0">
+                                            <div className="w-[200px] flex items-center justify-between pr-3 py-1.5">
+                                                <span className="text-[13px] font-bold whitespace-nowrap">
+                                                    {module.name}
+                                                </span>
+                                                <div className="flex items-center gap-1 shrink-0">
+                                                    {renderPermissionBadges(module.permissions, true)}
+                                                    <TbChevronRight className={`h-4 w-4 transition-transform ${isDropdownOpen ? 'translate-x-1 text-orange-500' : ''}`} />
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                ) : (
+                                    <Link to={module.path || '/dashboard'} className={itemClassName} title={!isExpanded ? module.name : undefined}>
+                                        <div className="flex items-center justify-center w-[48px] h-full shrink-0">
+                                            <TbLayoutGrid className={`h-5 w-5 ${isActive ? 'text-orange-500' : 'text-zinc-400'}`} />
+                                        </div>
+                                        <div className="flex-1 overflow-hidden min-w-0">
+                                            <div className="w-[200px] flex items-center justify-between pr-3 py-1.5">
+                                                <span className="text-[13px] font-bold whitespace-nowrap">
+                                                    {module.name}
+                                                </span>
+                                                <div className="flex items-center shrink-0">
+                                                    {renderPermissionBadges(module.permissions, true)}
+                                                </div>
+                                            </div>
+                                        </div>
+                                    </Link>
+                                )}
+
+                                {/* Floating Submenu */}
+                                {hasDropdown && isDropdownOpen && (
+                                    <div className={`absolute left-full z-[210] pl-2 w-max py-2 ${dropdownPosition === 'bottom' ? 'bottom-0' : 'top-0 -mt-2'}`}>
+                                        <div className="min-w-[200px] border border-zinc-200 bg-white/95 backdrop-blur-xl p-2 shadow-xl rounded-xl animate-in fade-in slide-in-from-left-2">
+                                            <div className="bg-white/95 backdrop-blur-xl z-10 -mt-2 -mx-2 px-4 py-2 mb-2 border-b border-zinc-100 rounded-t-xl">
+                                                <p className="text-[10px] font-bold uppercase tracking-wider text-zinc-400">
+                                                    {module.name}
+                                                </p>
+                                            </div>
+                                            <div 
+                                                className="grid gap-x-4 gap-y-1"
+                                                style={{
+                                                    gridTemplateRows: `repeat(${Math.ceil(navChildren.length / (navChildren.length > 16 ? 3 : (navChildren.length > 8 ? 2 : 1)))}, min-content)`,
+                                                    gridAutoFlow: 'column'
+                                                }}
+                                            >
+                                                {navChildren.map((child: any) => (
+                                                    <Link
+                                                        key={child.id ?? child.code ?? child.name}
+                                                        to={child.path}
+                                                        onClick={() => {
+                                                            setActiveDropdown(null);
+                                                        }}
+                                                        className={`flex items-center justify-between gap-6 px-3 py-2 rounded-lg text-[12px] font-semibold transition-colors whitespace-nowrap ${
+                                                            (location.pathname === child.path || location.pathname.startsWith(`${child.path}/`))
+                                                                ? 'bg-orange-50 text-orange-600'
+                                                                : 'text-zinc-600 hover:text-orange-500 hover:bg-zinc-50'
+                                                        }`}
+                                                    >
+                                                        <span>{child.name}</span>
+                                                        <div className="shrink-0">
+                                                            {renderPermissionBadges(child.permissions, true)}
+                                                        </div>
+                                                    </Link>
+                                                ))}
+                                            </div>
+                                        </div>
+                                    </div>
+                                )}
+                            </div>
+                        );
+                    })}
+                </div>
+
+                {/* User Profile / Logout */}
+                <div className="p-3 border-t border-zinc-200/80 shrink-0">
+                    <div className="flex items-center min-w-0 w-full">
+                        <div className="w-[48px] flex items-center justify-center shrink-0">
+                            <div className="h-10 w-10 shrink-0 rounded-full bg-orange-500 text-white shadow-sm shadow-orange-500/20 text-[13px] font-black flex items-center justify-center">
+                                {String(account?.acc_fname || 'U').charAt(0).toUpperCase()}
+                            </div>
+                        </div>
+                        <div className="flex-1 overflow-hidden min-w-0">
+                            <div className="w-[200px] flex flex-col justify-center">
+                                <div className="flex items-center gap-2">
+                                    <span className="truncate text-[12px] font-bold text-zinc-800 max-w-[80px]">{account?.acc_fname || 'User'}</span>
+                                    {displayRoleCodes.length > 0 && (
+                                        <div className="flex items-center gap-0.5 shrink-0">
+                                            {displayRoleCodes.slice(0, 2).map((code) => (
+                                                <span key={code} className="bg-zinc-100 border border-zinc-200 rounded px-1 text-[8px] font-bold uppercase text-zinc-600 leading-tight">
+                                                    {code}
+                                                </span>
+                                            ))}
+                                        </div>
+                                    )}
+                                </div>
+                                <span className="truncate text-[10px] text-zinc-500 uppercase tracking-wider mt-0.5">
+                                    DEP {departmentKey}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                    <button
+                        type="button"
+                        onClick={handleLogout}
+                        className="mt-2 flex items-center h-10 w-full rounded-xl text-[12px] font-bold text-red-600 hover:bg-red-50 transition-all"
+                        title={!isExpanded ? "Logout" : undefined}
+                    >
+                        <div className="w-[48px] flex items-center justify-center h-full shrink-0">
+                            <TbLogout className="h-[18px] w-[18px]" />
+                        </div>
+                        <div className="flex-1 overflow-hidden min-w-0">
+                            <div className="w-[200px] text-left">
+                                Logout
+                            </div>
+                        </div>
+                    </button>
+                </div>
+            </nav>
+        </>
+    );
+};
+
+export default Sidebar;

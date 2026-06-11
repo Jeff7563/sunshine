@@ -6,8 +6,7 @@ import { useDocumentGenerator } from '@/features/parameters/setup-document/setup
 import { useStockReceive } from '@/features/stock/pd/stock-receive';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
-import { MOCK_CREDITORS as UI_CREDITORS } from '@/mocks/partners';
-import { MOCK_STAFF as UI_STAFF } from '@/mocks/organization';
+import { useVendorCompany } from '@/regionAPI/og/og_vendor_company/hook';
 import type { StockCostItem, StockCostFormData, CostVehicleFormData, CostVehicleItem } from '../types';
 
 const emptyCostForm: StockCostFormData = {
@@ -39,6 +38,7 @@ export const useStockCostForm = () => {
   const { items: branches } = useSetupBranch();
   const { items: receiveItems } = useStockReceive();
   const { items: employees } = useEmployee();
+  const { data: vendorCompanies } = useVendorCompany();
   const { account } = useAuth();
   
   const userName = account 
@@ -235,14 +235,14 @@ export const useStockCostForm = () => {
   const creditorOptions = Array.from(
     new Map(
       [
-        ...UI_CREDITORS.map((c: any) => ({ creditor_code: c.creditor_id, creditor_name: c.creditor_name })),
+        ...(vendorCompanies || []).map((c: any) => ({ creditor_code: c.vendor_id?.toString() || c.id?.toString(), creditor_name: c.vendor_name })),
         ...receiveItems
           .filter((i) => i.supplier_id || i.creditor_name)
           .map((i) => ({ creditor_code: i.supplier_id, creditor_name: i.creditor_name }))
       ].map((i) => [`${i.creditor_code}-${i.creditor_name}`, i])
     ).values()
   );
-  const uiEmployees = employees?.length ? employees : UI_STAFF;
+  const uiEmployees = employees || [];
   const amountBeforeTaxValue = vehicleList.reduce((sum, v) => sum + (Number(v.cost_price || 0) * Number(v.quantity || 1)), 0);
   const vatAmountValue = (amountBeforeTaxValue * (formData.vat_rate || 0)) / 100;
   const totalAmountIncTaxValue = amountBeforeTaxValue + vatAmountValue;

@@ -68,10 +68,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
       v.chassis_no.toUpperCase() === q
     );
 
-    // ถ้าไม่มีในระบบจริงๆ ให้บังคับโชว์ Mock Data
-    const shouldShowMock = !foundInMaster && !foundInHistory;
-
-    if (foundInMaster || foundInHistory || shouldShowMock) {
+    if (foundInMaster || foundInHistory) {
       setHasResult(true);
 
       if (foundInMaster) {
@@ -113,32 +110,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
         repair_items: item.repair_items // เก็บรายการอะไหล่ไว้โชว์ใน Modal
       }));
 
-      // --- เพิ่ม Mock Data เผื่อไว้ให้ดู UI เวลาระบบโล่งๆ ---
-      if (historyForThisCar.length === 0) {
-        historyForThisCar = [
-          {
-            id: 9991, job_no: 'REP-2605-001', record_date: '2026-05-10', branch_id: 'HQ', chassis_no: q,
-            cost_net: 1200, tax_amount: 84, total_amount: 1284,
-            created_by: 'ADMIN', mechanic_id: 'ช่างสมคิด', cancelled_by: '-',
-            repair_items: [
-              { item_name: 'เปลี่ยนน้ำมันเครื่องสังเคราะห์แท้', quantity: 1, unit_cost: 200, item_vat: 14, total_inc_vat: 214 },
-              { item_name: 'ชุดโซ่สเตอร์', quantity: 1, unit_cost: 1000, item_vat: 70, total_inc_vat: 1070 }
-            ] as any
-          },
-          {
-            id: 9992, job_no: 'REP-2605-002', record_date: '2026-05-15', branch_id: 'HQ', chassis_no: q,
-            cost_net: 500, tax_amount: 35, total_amount: 535,
-            created_by: 'ADMIN', mechanic_id: 'ช่างสมชาย', cancelled_by: '-',
-            repair_items: [
-              { item_name: 'หัวเทียน', quantity: 1, unit_cost: 500, item_vat: 35, total_inc_vat: 535 }
-            ] as any
-          }
-        ];
-        setVehicleInfo({
-          id: 999, chassis_no: q, brand_name: 'HONDA', model_name: 'WAVE 110i', color_name: 'แดง-ดำ', engine_no: '-', license_plate: '1กข 1234 กทม', warehouse_name: '-', aging_days: 0, stock_status: 'Repairing', condition: 'ปกติ', status_date: '2026-05-15', warehouse_id: 'N/A', contract_no: 'C-690501-001', tax_id: 'TAX-001'
-        });
-        setHasResult(true);
-      }
+
 
       setRepairHistory(historyForThisCar);
 
