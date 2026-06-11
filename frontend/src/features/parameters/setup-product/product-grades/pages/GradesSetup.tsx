@@ -1,4 +1,4 @@
-import { FaLayerGroup } from "react-icons/fa6";
+import { FaLayerGroup, FaEye } from "react-icons/fa6";
 import { useState, useMemo } from "react";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
@@ -15,6 +15,7 @@ import SegmentedControl from "@/components/forms/SegmentedControl";
 import type { ColumnDefinition  } from '@/components';
 import { Alert } from "@/utils/sweetalert";
 import { usePagination } from "@/shared";
+import ModalFrame from "@/components/ui/Modal/ModalFrame";
 
 // Local UI types
 type ProductDirection = "inbound" | "outbound";
@@ -77,6 +78,7 @@ const GradesSetup = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [formData, setFormData] = useState<GradeFormData>(INITIAL_GRADE_FORM);
+  const [detailItem, setDetailItem] = useState<GradeItem | null>(null);
 
   const items = useMemo(() => apiData.map(mapToGradeItem), [apiData]);
 
@@ -119,9 +121,6 @@ const GradesSetup = () => {
       grade_direction: item.grade_direction,
       is_active: item.is_active !== false,
     });
-    document
-      .getElementById("form-section")
-      ?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleSubmit = async () => {
@@ -217,12 +216,21 @@ const GradesSetup = () => {
     {
       header: "จัดการ",
       align: "center",
-      width: "120px",
+      width: "160px",
       render: (item) => (
-        <ActionButtons
-          onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.id)}
-        />
+        <div className="flex gap-2 justify-center">
+            <button 
+                onClick={() => setDetailItem(item)}
+                className="p-2 text-slate-500 hover:text-blue-600 transition-colors"
+                title="ดูรายละเอียด"
+            >
+                <FaEye />
+            </button>
+            <ActionButtons
+                onEdit={() => handleEdit(item)}
+                onDelete={() => handleDelete(item.id)}
+            />
+        </div>
       ),
     },
   ];
@@ -313,6 +321,35 @@ const GradesSetup = () => {
           pageSizeOptions: [10, 20, 50],
         }}
       />
+      
+      {detailItem && (
+        <ModalFrame 
+            title="รายละเอียดเกรดสินค้า" 
+            onClose={() => setDetailItem(null)}
+            subtitle={`รหัส: ${detailItem.grade_id}`}
+        >
+            <div className="space-y-4">
+                <div>
+                    <label className="text-sm text-slate-500">ชื่อเกรด</label>
+                    <p className="font-medium text-slate-900">{detailItem.grade_name}</p>
+                </div>
+                <div>
+                    <label className="text-sm text-slate-500">ทิศทาง</label>
+                    <p className="text-slate-900">{detailItem.grade_direction === "inbound" ? "สินค้าขาเข้า" : "สินค้าขาออก"}</p>
+                </div>
+                <div>
+                    <label className="text-sm text-slate-500">รายละเอียด</label>
+                    <p className="text-slate-900">{detailItem.grade_description || '-'}</p>
+                </div>
+                <div>
+                    <label className="text-sm text-slate-500">สถานะ</label>
+                    <p className={detailItem.is_active !== false ? "text-green-600" : "text-red-600"}>
+                        {detailItem.is_active !== false ? "ใช้งาน" : "ไม่ใช้งาน"}
+                    </p>
+                </div>
+            </div>
+        </ModalFrame>
+      )}
     </div>
   );
 };

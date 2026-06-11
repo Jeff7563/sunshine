@@ -16,7 +16,7 @@
 
 ---
 
-# Core Concept
+# Core Concept  
 
 ระบบนี้ไม่ได้เป็นเพียงระบบ CRUD ของ Master Data
 

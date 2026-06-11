@@ -1,5 +1,5 @@
 // cspell:disable
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { TbX, TbBuildingBank, TbFolder } from "react-icons/tb";
 import { FaBuildingColumns } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
@@ -531,7 +531,7 @@ const FinanceSetup = () => {
             </button>
           </div>
         </FormSection>
-      )}
+      
 
       <DashboardMainTable
         title="รายการบริษัทไฟแนนซ์"

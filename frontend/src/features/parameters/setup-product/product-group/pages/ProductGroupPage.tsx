@@ -1,4 +1,5 @@
-import { FaBoxesStacked } from "react-icons/fa6";
+import { FaBoxesStacked, FaEye } from "react-icons/fa6";
+import { useState } from "react";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "@/features/parameters/shared/components/IsActive";
@@ -11,6 +12,7 @@ import ActionButtons from "@/features/parameters/shared/components/ActionButtons
 import { useProductGroupCrud } from "../hooks";
 import type { ProductGroupItem } from "../types";
 import type { ColumnDefinition } from '@/components';
+import ModalFrame from "@/components/ui/Modal/ModalFrame";
 
 const ProductGroupPage = () => {
   const {
@@ -25,6 +27,8 @@ const ProductGroupPage = () => {
     handleDelete,
     resetForm,
   } = useProductGroupCrud();
+  
+  const [detailItem, setDetailItem] = useState<ProductGroupItem | null>(null);
 
   const columns: ColumnDefinition<ProductGroupItem>[] = [
     {
@@ -61,12 +65,21 @@ const ProductGroupPage = () => {
     {
       header: "จัดการ",
       align: "center",
-      width: "120px",
+      width: "160px",
       render: (item) => (
-        <ActionButtons
-          onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.group_id)}
-        />
+        <div className="flex gap-2 justify-center">
+            <button 
+                onClick={() => setDetailItem(item)}
+                className="p-2 text-slate-500 hover:text-blue-600 transition-colors"
+                title="ดูรายละเอียด"
+            >
+                <FaEye />
+            </button>
+            <ActionButtons
+                onEdit={() => handleEdit(item)}
+                onDelete={() => handleDelete(item.group_id)}
+            />
+        </div>
       ),
     },
   ];
@@ -158,6 +171,31 @@ const ProductGroupPage = () => {
           pageSizeOptions: [10, 20, 50],
         }}
       />
+      
+      {detailItem && (
+        <ModalFrame 
+            title="รายละเอียดกลุ่มสินค้า" 
+            onClose={() => setDetailItem(null)}
+            subtitle={`รหัสกลุ่ม: ${detailItem.group_code}`}
+        >
+            <div className="space-y-4">
+                <div>
+                    <label className="text-sm text-slate-500">ชื่อกลุ่มสินค้า</label>
+                    <p className="font-medium text-slate-900">{detailItem.group_name}</p>
+                </div>
+                <div>
+                    <label className="text-sm text-slate-500">หมายเหตุ</label>
+                    <p className="text-slate-900">{detailItem.group_remark || '-'}</p>
+                </div>
+                <div>
+                    <label className="text-sm text-slate-500">สถานะ</label>
+                    <p className={(detailItem.is_active ?? detailItem.isActive !== false) ? "text-green-600" : "text-red-600"}>
+                        {(detailItem.is_active ?? detailItem.isActive !== false) ? "ใช้งาน" : "ไม่ใช้งาน"}
+                    </p>
+                </div>
+            </div>
+        </ModalFrame>
+      )}
     </div>
   );
 };

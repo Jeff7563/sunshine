@@ -1,4 +1,4 @@
-import { FaShieldHalved } from "react-icons/fa6";
+import { FaShieldHalved, FaEye } from "react-icons/fa6";
 import { useState, useMemo } from "react";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
@@ -14,6 +14,7 @@ import { usePdProductCondition } from "@/regionAPI/pd/pd_product_condition/hook"
 import type { PdProductConditionUpsertPayload } from "@/regionAPI/pd/pd_product_condition/types";
 import { Alert } from "../../../../../utils/sweetalert";
 import { usePagination } from "../../../../../shared";
+import ModalFrame from "@/components/ui/Modal/ModalFrame";
 
 // Local UI types (mapped from regionAPI)
 interface ConditionItem {
@@ -73,6 +74,7 @@ const ConditionsSetup = () => {
   const [formData, setFormData] = useState<ConditionFormData>(
     INITIAL_CONDITION_FORM,
   );
+  const [detailItem, setDetailItem] = useState<ConditionItem | null>(null);
 
   const items = useMemo(() => apiData.map(mapToConditionItem), [apiData]);
 
@@ -193,12 +195,21 @@ const ConditionsSetup = () => {
     {
       header: "จัดการ",
       align: "center",
-      width: "120px",
+      width: "160px",
       render: (item) => (
-        <ActionButtons
-          onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.id)}
-        />
+        <div className="flex gap-2 justify-center">
+            <button 
+                onClick={() => setDetailItem(item)}
+                className="p-2 text-slate-500 hover:text-blue-600 transition-colors"
+                title="ดูรายละเอียด"
+            >
+                <FaEye />
+            </button>
+            <ActionButtons
+                onEdit={() => handleEdit(item)}
+                onDelete={() => handleDelete(item.id)}
+            />
+        </div>
       ),
     },
   ];
@@ -214,6 +225,7 @@ const ConditionsSetup = () => {
       <FormSection
         id="form-section"
         title={editingId !== null ? "แก้ไขสภาพรถ" : "เพิ่มสภาพรถใหม่"}
+        icon={FaShieldHalved}
       >
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <FormInput
@@ -277,6 +289,31 @@ const ConditionsSetup = () => {
           pageSizeOptions: [10, 20, 50],
         }}
       />
+      
+      {detailItem && (
+        <ModalFrame 
+            title="รายละเอียดสภาพรถ" 
+            onClose={() => setDetailItem(null)}
+            subtitle={`รหัส: ${detailItem.cond_id}`}
+        >
+            <div className="space-y-4">
+                <div>
+                    <label className="text-sm text-slate-500">ชื่อสภาพรถ</label>
+                    <p className="font-medium text-slate-900">{detailItem.cond_name}</p>
+                </div>
+                <div>
+                    <label className="text-sm text-slate-500">หมายเหตุ</label>
+                    <p className="text-slate-900">{detailItem.remark || '-'}</p>
+                </div>
+                <div>
+                    <label className="text-sm text-slate-500">สถานะ</label>
+                    <p className={detailItem.is_active !== false ? "text-green-600" : "text-red-600"}>
+                        {detailItem.is_active !== false ? "เปิด" : "ปิด"}
+                    </p>
+                </div>
+            </div>
+        </ModalFrame>
+      )}
     </div>
   );
 };

@@ -80,7 +80,7 @@ const MaritalStatusPage: React.FC = () => {
             />
             <FormInput
               label="คำอธิบายสถานะ"
-              placeholder="เช่น มีที่ดิน น้อยกว่า 5 ไร่"
+              placeholder="เช่น โสด, สมรส"
               required
               value={formData.description}
               onChange={(val) =>

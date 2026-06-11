@@ -1,4 +1,4 @@
-import { FaPencil } from "react-icons/fa6";
+import { FaPencil, FaEye } from "react-icons/fa6";
 import { useEffect, useState, useMemo } from "react";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
@@ -14,6 +14,7 @@ import { pdProductBrandAPI } from "@/regionAPI/pd/pd_product_brand/api";
 import type { PdProductBrandUpsertPayload } from "@/regionAPI/pd/pd_product_brand/types";
 import { Alert } from "../../../../../utils/sweetalert";
 import { usePagination } from "../../../../../shared";
+import ModalFrame from "@/components/ui/Modal/ModalFrame";
 
 // Local UI types (mapped from regionAPI)
 interface BrandFormData {
@@ -67,6 +68,7 @@ const BrandSetup = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [formData, setFormData] = useState<BrandFormData>(BRAND_INITIAL_FORM);
   const [loading, setLoading] = useState(false);
+  const [detailItem, setDetailItem] = useState<BrandItem | null>(null);
 
   const searchFields: (keyof BrandItem)[] = [
     "brand_id",
@@ -126,9 +128,6 @@ const BrandSetup = () => {
       remark: item.remark ?? "",
       is_active: item.is_active ?? item.isActive !== false,
     });
-    document
-      .getElementById("form-section")
-      ?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleSubmit = async () => {
@@ -220,12 +219,21 @@ const BrandSetup = () => {
     {
       header: "จัดการ",
       align: "center",
-      width: "120px",
+      width: "160px",
       render: (item) => (
-        <ActionButtons
-          onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.id)}
-        />
+        <div className="flex gap-2 justify-center">
+            <button 
+                onClick={() => setDetailItem(item)}
+                className="p-2 text-slate-500 hover:text-blue-600 transition-colors"
+                title="ดูรายละเอียด"
+            >
+                <FaEye />
+            </button>
+            <ActionButtons
+                onEdit={() => handleEdit(item)}
+                onDelete={() => handleDelete(item.id)}
+            />
+        </div>
       ),
     },
   ];
@@ -304,6 +312,31 @@ const BrandSetup = () => {
           pageSizeOptions: [10, 20, 50],
         }}
       />
+      
+      {detailItem && (
+        <ModalFrame 
+            title="รายละเอียดข้อมูลยี่ห้อ" 
+            onClose={() => setDetailItem(null)}
+            subtitle={`รหัส: ${detailItem.brand_id}`}
+        >
+            <div className="space-y-4">
+                <div>
+                    <label className="text-sm text-slate-500">ชื่อยี่ห้อ</label>
+                    <p className="font-medium text-slate-900">{detailItem.brand_name}</p>
+                </div>
+                <div>
+                    <label className="text-sm text-slate-500">หมายเหตุ</label>
+                    <p className="text-slate-900">{detailItem.remark || '-'}</p>
+                </div>
+                <div>
+                    <label className="text-sm text-slate-500">สถานะ</label>
+                    <p className={detailItem.is_active !== false ? "text-green-600" : "text-red-600"}>
+                        {detailItem.is_active !== false ? "เปิด" : "ปิด"}
+                    </p>
+                </div>
+            </div>
+        </ModalFrame>
+      )}
     </div>
   );
 };
