@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Alert } from '@/utils/sweetalert';
+import Swal from 'sweetalert2';
 import { useStockReceive } from '../hooks/useStockReceive';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
@@ -455,7 +456,7 @@ export const useStockReceiveForm = () => {
     requestCancel(id, reason);
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!validateForm()) {
       setActiveTab('receive');
       Alert.warning('ข้อมูลยังไม่ครบ', 'กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบก่อนบันทึก');
@@ -466,6 +467,123 @@ export const useStockReceiveForm = () => {
       Alert.warning('ยังไม่มีรายการเลขถัง', 'กรุณาเพิ่มรายการเลขถังอย่างน้อย 1 รายการ');
       return;
     }
+
+    const branchName = branches.find(b => b.id === formData.branch_id)?.branch_name || '-';
+    const warehouseName = warehouses.find(w => w.id === formData.warehouse_id)?.warehouse_name || '-';
+    
+    const summaryHtml = `
+      <div class="text-left space-y-4 mt-4">
+        <!-- Header Card -->
+        <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm">
+          <h4 class="font-bold text-slate-800 text-[15px] mb-4 border-b border-slate-200 pb-2 flex items-center gap-2">
+            <span class="w-1.5 h-4 bg-slate-700 rounded-sm"></span>
+            บันทึกข้อมูลเอกสารรับสินค้า
+          </h4>
+          <div class="grid grid-cols-2 md:grid-cols-4 gap-x-4 gap-y-4 text-[13px] text-slate-700">
+            <div class="flex flex-col"><span class="text-slate-400 text-[11px] mb-1">เลขที่ใบรับ</span> <span class="font-bold">${formData.receive_id || '<span class="text-slate-400 font-normal italic">รอสร้างอัตโนมัติ</span>'}</span></div>
+            <div class="flex flex-col"><span class="text-slate-400 text-[11px] mb-1">ผู้บันทึก / วันที่บันทึก</span> <span class="font-bold">${formData.created_by || '-'} <span class="font-normal text-slate-500">(${formData.created_date || '-'})</span></span></div>
+            <div class="flex flex-col"><span class="text-slate-400 text-[11px] mb-1">สาขารับเข้า</span> <span class="font-bold">${branchName}</span></div>
+            <div class="flex flex-col"><span class="text-slate-400 text-[11px] mb-1">คลังสินค้า</span> <span class="font-bold">${warehouseName}</span></div>
+            
+            <div class="flex flex-col"><span class="text-slate-400 text-[11px] mb-1">รหัส/ชื่อผู้จำหน่าย</span> <span class="font-bold">${formData.supplier_id ? `[${formData.supplier_id}] ` : ''}${formData.creditor_name || '-'}</span></div>
+            <div class="flex flex-col"><span class="text-slate-400 text-[11px] mb-1">วันที่รับเข้า</span> <span class="font-bold">${formData.receive_date || '-'}</span></div>
+            <div class="flex flex-col"><span class="text-slate-400 text-[11px] mb-1">ใบส่งสินค้า / วันที่</span> <span class="font-bold">${formData.delivery_no || '-'} <span class="font-normal text-slate-500 text-[11px]">(${formData.delivery_date || '-'})</span></span></div>
+            <div class="flex flex-col"><span class="text-slate-400 text-[11px] mb-1">ใบกำกับภาษี / วันที่</span> <span class="font-bold">${formData.invoice_no || '-'} <span class="font-normal text-slate-500 text-[11px]">(${formData.invoice_date || '-'})</span></span></div>
+            
+            <div class="flex flex-col"><span class="text-slate-400 text-[11px] mb-1">ผู้ออกใบกำกับภาษี</span> <span class="font-bold">${formData.invoice_issuer_name || '-'}</span></div>
+            <div class="flex flex-col"><span class="text-slate-400 text-[11px] mb-1">สภาพรถรับเข้า</span> <span class="font-bold">${formData.condition || '-'}</span></div>
+            <div class="flex flex-col"><span class="text-slate-400 text-[11px] mb-1">ประเภทที่มา</span> <span class="font-bold">${formData.source_from || '-'}</span></div>
+            <div class="flex flex-col"><span class="text-slate-400 text-[11px] mb-1">หมายเหตุ</span> <span class="font-bold">${formData.remark || '-'}</span></div>
+          </div>
+        </div>
+        
+        <!-- Vehicles Card -->
+        <div class="bg-white p-5 rounded-lg border border-slate-200 shadow-sm">
+          <h4 class="font-bold text-slate-800 text-[15px] mb-4 border-b border-slate-200 pb-2 flex justify-between items-center">
+            <div class="flex items-center gap-2">
+              <span class="w-1.5 h-4 bg-slate-700 rounded-sm"></span>
+              รายการรถรับเข้า
+            </div>
+            <span class="text-slate-600 bg-slate-100 border border-slate-200 px-3 py-1 rounded-md text-[12px] font-semibold">${vehicleList.length} คัน</span>
+          </h4>
+          <div class="overflow-x-auto custom-scrollbar pb-2">
+            <table class="w-full text-left text-[12px] text-slate-700 whitespace-nowrap min-w-[1200px] border-collapse">
+              <thead>
+                <tr class="border-y border-slate-200 text-slate-600 text-[11px] bg-slate-50">
+                  <th class="pb-2 pt-2 px-2 font-semibold rounded-tl-md">ยี่ห้อ / รุ่น / รุ่นย่อย</th>
+                  <th class="pb-2 pt-2 px-2 font-semibold">เลขตัวถัง / เลขเครื่อง</th>
+                  <th class="pb-2 pt-2 px-2 font-semibold">สี / ปี / CC / ไมล์</th>
+                  <th class="pb-2 pt-2 px-2 font-semibold">ทะเบียน / ต่อภาษี / จอด</th>
+                  <th class="pb-2 pt-2 px-2 font-semibold">ต้นทุนรวม</th>
+                  <th class="pb-2 pt-2 px-2 font-semibold">ราคาขาย</th>
+                  <th class="pb-2 pt-2 px-2 font-semibold">เอกสารย่อย (บิล/ย้าย)</th>
+                  <th class="pb-2 pt-2 px-2 font-semibold rounded-tr-md">หมายเหตุ / สภาพ</th>
+                </tr>
+              </thead>
+              <tbody class="divide-y divide-slate-100">
+                ${vehicleList.map((v, i) => `
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-2">
+                      <div class="font-bold text-slate-800">${v.brand || '-'}</div>
+                      <div class="text-[11px] text-slate-600">${v.model_desc || '-'}</div>
+                      <div class="text-[10px] text-slate-400">${v.sub_model || '-'} | ${v.type_code || '-'}</div>
+                    </td>
+                    <td class="py-2 px-2">
+                      <div class="font-mono font-bold text-[13px]">${v.chassis_no || '-'}</div>
+                      <div class="font-mono text-slate-500 text-[11px]">${v.engine_no || '-'}</div>
+                    </td>
+                    <td class="py-2 px-2">
+                      <div class="font-semibold">${v.color || '-'} / ปี ${v.manufacture_year || '-'}</div>
+                      <div class="text-[11px] text-slate-500">${v.engine_size || '-'} CC / ${v.mileage?.toLocaleString('th-TH') || '0'} กม.</div>
+                    </td>
+                    <td class="py-2 px-2">
+                      <div class="font-semibold text-blue-700">${v.license_plate || '-'}</div>
+                      <div class="text-[11px] text-slate-500">ภาษี: ${v.Tax_Expire_Dat || '-'}</div>
+                      <div class="text-[11px] text-slate-500">จุดจอด: ${v.location || '-'}</div>
+                    </td>
+                    <td class="py-2 px-2">
+                      <div class="font-bold text-red-600">${v.total_cost ? v.total_cost.toLocaleString('th-TH') : '0'}</div>
+                      <div class="text-[10px] text-slate-400">รถ: ${v.cost_total || '0'} | ซ่อม: ${v.repair_total || '0'}</div>
+                    </td>
+                    <td class="py-2 px-2 font-semibold text-emerald-600 text-[13px]">
+                      ${v.sale_price_vat ? v.sale_price_vat.toLocaleString('th-TH') : '0'}
+                    </td>
+                    <td class="py-2 px-2">
+                      <div class="text-[11px] text-slate-600">บิล: ${v.tax_invoice_no || '-'}</div>
+                      <div class="text-[11px] text-slate-600">ย้าย: ${v.transfer_no || '-'}</div>
+                    </td>
+                    <td class="py-2 px-2">
+                      <div class="text-[11px] text-slate-600 max-w-[150px] truncate" title="${v.receive_condition || '-'}">สภาพ: ${v.receive_condition || '-'}</div>
+                      <div class="text-[11px] text-slate-600 max-w-[150px] truncate" title="${v.remark || '-'}">โน้ต: ${v.remark || '-'}</div>
+                    </td>
+                  </tr>
+                `).join('')}
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    `;
+
+    const result = await Swal.fire({
+      title: 'ตรวจสอบและยืนยันการบันทึก',
+      html: summaryHtml,
+      icon: 'info',
+      showCancelButton: true,
+      confirmButtonColor: '#f97316',
+      cancelButtonColor: '#64748b',
+      confirmButtonText: 'ข้อมูลถูกต้อง ยืนยัน',
+      cancelButtonText: 'กลับไปแก้ไข',
+      customClass: {
+        popup: 'rounded-[24px] border-none shadow-2xl font-sans !w-[850px] !max-w-[95vw]',
+        title: 'text-[22px] font-black text-slate-800 tracking-tight',
+        htmlContainer: 'm-0',
+        confirmButton: 'rounded-xl px-6 py-3 font-bold text-[14px]',
+        cancelButton: 'rounded-xl px-6 py-3 font-bold text-[14px]',
+      }
+    });
+
+    if (!result.isConfirmed) return;
 
     const vehicleData: ReceiveVehicleFormData[] = vehicleList.map(v => ({
       ...v,

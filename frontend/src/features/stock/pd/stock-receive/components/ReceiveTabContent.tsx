@@ -1,6 +1,9 @@
 import React, { useState } from 'react';
-import { TbBuildingWarehouse, TbFileSpreadsheet, TbX, TbInfoCircle, TbFolder, TbCalendar, TbFileImport } from 'react-icons/tb';
+import { TbBuildingWarehouse, TbFileSpreadsheet, TbX, TbInfoCircle, TbFolder, TbCalendar, TbFileImport, TbPlus, TbUserPlus } from 'react-icons/tb';
 import { FormSection, FormField, Button, PageTitle } from '@/components';
+import { DatePicker, SegmentedControl } from '@/components/forms';
+import { ModalFrame } from '@/components/ui/Modal';
+import VendorPage from '@/features/parameters/setup-company/vendor-companies/pages/VendorPage';
 import type { StockReceiveFormData, ReceiveVehicleItem } from '../types';
 
 type BranchOption = { id: number; branch_code?: string; branch_name: string; is_active?: boolean; };
@@ -35,7 +38,7 @@ type Props = {
   isReadOnly?: boolean;
 };
 
-// ── Helper & DateInput ──
+// ── Helper ──
 const formatDisplayDate = (dateStr: string) => {
   if (!dateStr || dateStr === '-') return '';
   try {
@@ -47,47 +50,6 @@ const formatDisplayDate = (dateStr: string) => {
   } catch {
     return dateStr;
   }
-};
-
-const DateInput = ({ value, onChange, disabled, placeholder = "วว/ดด/ปปปป", hasError = false }: any) => {
-  const inputRef = React.useRef<HTMLInputElement>(null);
-
-  const handleClick = () => {
-    if (!disabled && inputRef.current) {
-      try {
-        if ('showPicker' in inputRef.current) {
-          (inputRef.current as any).showPicker();
-        }
-      } catch (e) {
-        console.error(e);
-      }
-    }
-  };
-
-  return (
-    <div className="relative">
-      <input
-        type="text"
-        value={formatDisplayDate(value)}
-        readOnly
-        onClick={handleClick}
-        disabled={disabled}
-        placeholder={placeholder}
-        className={`w-full px-4 py-2.5 pr-10 rounded-xl border ${hasError ? 'border-red-300 bg-red-50 focus:border-red-500 focus:ring-red-500/10' : 'border-gray-200 hover:border-orange-500 focus:border-orange-500 focus:ring-orange-500/10'} focus:ring-4 outline-none transition-all text-xs font-semibold bg-white cursor-pointer`}
-      />
-      <div className={`absolute right-3 top-1/2 -translate-y-1/2 pointer-events-none ${hasError ? 'text-red-400' : 'text-gray-400'}`}>
-        <TbCalendar size={18} />
-      </div>
-      <input
-        ref={inputRef}
-        type="date"
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        className="absolute top-1/2 left-1/2 opacity-0 w-0 h-0 pointer-events-none"
-        tabIndex={-1}
-      />
-    </div>
-  );
 };
 
 
@@ -167,6 +129,16 @@ const ReceiveTabContent = ({
     supplierValue = formData.creditor_name ? `[${formData.supplier_id}] ${formData.creditor_name}` : formData.supplier_id;
   }
 
+  const [isNewCreditorModalOpen, setIsNewCreditorModalOpen] = useState(false);
+  const [newCreditorName, setNewCreditorName] = useState('');
+
+  const handleSaveNewCreditor = () => {
+    if (!newCreditorName) return;
+    alert(`บันทึกข้อมูลผู้จำหน่ายใหม่: ${newCreditorName} เรียบร้อยแล้ว (จำลอง)`);
+    setIsNewCreditorModalOpen(false);
+    setNewCreditorName('');
+  };
+
   return (
     <div className="bg-transparent flex flex-col gap-6">
       <input id="excel-import-input" type="file" accept=".xlsx, .xls, .csv" className="hidden" onChange={handleFileChange} />
@@ -216,9 +188,9 @@ const ReceiveTabContent = ({
 
             <div className="flex items-center gap-4">
               {!isHeaderReady && !isReadOnly && (
-                <div className="flex items-center gap-1.5 text-amber-600 bg-amber-50 border border-amber-200 rounded-xl px-4 py-2 animate-in slide-in-from-right duration-300">
-                  <TbInfoCircle size={18} className="shrink-0" />
-                  <span className="text-sm font-semibold whitespace-nowrap">กรุณาเลือกสาขาและประเภทที่มาก่อน</span>
+                <div className="flex items-center gap-1.5 text-amber-600 bg-amber-50/50 border border-amber-100 rounded-lg px-2.5 py-1 animate-in slide-in-from-right duration-300">
+                  <TbInfoCircle size={14} className="shrink-0" />
+                  <span className="text-[11px] font-semibold whitespace-nowrap">กรุณาเลือกสาขาและประเภทที่มาก่อน</span>
                 </div>
               )}
               {!isReadOnly && (
@@ -250,36 +222,25 @@ const ReceiveTabContent = ({
             </FormField>
 
             <FormField label="วันที่รับรถ" required error={errors.receive_date}>
-              <DateInput
+              <DatePicker
                 value={formData.receive_date || ''}
                 onChange={(val: string) => {
                   setFormData((p) => ({ ...p, receive_date: val }));
                   onClearError('receive_date');
                 }}
                 disabled={isReadOnly}
-                hasError={!!errors.receive_date}
               />
             </FormField>
 
             <FormField label="ประเภทรถ">
-              <div className="flex p-1 bg-gray-50 rounded-2xl border border-gray-200">
-                {[
-                  { id: 'รถใหม่', label: 'รถใหม่' },
-                  { id: 'รถมือสอง', label: 'รถมือสอง' },
-                ].map((option) => (
-                  <button
-                    key={option.id}
-                    type="button"
-                    onClick={() => setFormData((p) => ({ ...p, condition: option.id }))}
-                    className={`flex-1 py-2 text-xs font-bold rounded-xl transition-all ${formData.condition === option.id
-                      ? 'bg-orange-500 text-white shadow-md'
-                      : 'text-gray-400 hover:text-orange-500 hover:bg-orange-50/30'
-                      }`}
-                  >
-                    {option.label}
-                  </button>
-                ))}
-              </div>
+              <SegmentedControl<string>
+                options={[
+                  { value: 'รถใหม่', label: 'รถใหม่' },
+                  { value: 'รถมือสอง', label: 'รถมือสอง' },
+                ]}
+                value={formData.condition || 'รถใหม่'}
+                onChange={(val) => setFormData((p) => ({ ...p, condition: val }))}
+              />
             </FormField>
 
             <FormField label="สาขาที่รับ" required error={errors.branch_id}>
@@ -339,7 +300,20 @@ const ReceiveTabContent = ({
               </select>
             </FormField>
 
-            <FormField label="รหัสเจ้าหนี้ / ผู้จำหน่าย" error={hasCreditorMatch ? undefined : '⚠️ ไม่พบข้อมูลเจ้าหนี้'}>
+            <FormField 
+              label="รหัสเจ้าหนี้ / ผู้จำหน่าย" 
+              error={hasCreditorMatch ? undefined : '⚠️ ไม่พบข้อมูลเจ้าหนี้'}
+              labelRight={
+                <button
+                  type="button"
+                  onClick={() => setIsNewCreditorModalOpen(true)}
+                  className="flex items-center gap-1 text-[11px] font-bold text-orange-500 hover:text-orange-600 bg-orange-50 hover:bg-orange-100 px-2 py-1 rounded-md transition-colors"
+                  title="เพิ่มข้อมูลใหม่"
+                >
+                  <TbPlus size={14} /> เพิ่มข้อมูลใหม่
+                </button>
+              }
+            >
               <div className="flex rounded-xl overflow-hidden border border-gray-200 focus-within:border-orange-500 transition-all bg-white shadow-sm">
                 <input
                   type="text"
@@ -383,7 +357,7 @@ const ReceiveTabContent = ({
             </FormField>
 
             <FormField label="วันที่ส่งของ">
-              <DateInput
+              <DatePicker
                 value={formData.delivery_date || ''}
                 onChange={(val: string) => setFormData((p) => ({ ...p, delivery_date: val }))}
                 disabled={isReadOnly}
@@ -393,44 +367,59 @@ const ReceiveTabContent = ({
           </FormSection>
 
           {/* Section 2: ข้อมูลใบกำกับภาษี */}
-          <FormSection title="ข้อมูลใบกำกับภาษี" showDivider={true} cols={3}>
+          <div className="bg-gradient-to-r from-orange-50/80 to-amber-50/80 border border-orange-100 rounded-2xl p-6 shadow-sm mt-6">
+            <FormSection title="ข้อมูลใบกำกับภาษี" showDivider={false} cols={3}>
 
-            <FormField label="เลขที่ใบกำกับภาษี" error={invoiceDuplicate ? `⚠️ เลขใบกำกับ ${invoiceDuplicate} ถูกใช้ไปแล้ว` : undefined}>
-              <div className="space-y-1">
+              <FormField label="เลขที่ใบกำกับภาษี" error={invoiceDuplicate ? `⚠️ เลขใบกำกับ ${invoiceDuplicate} ถูกใช้ไปแล้ว` : undefined}>
+                <div className="space-y-1">
+                  <input
+                    type="text"
+                    value={formData.invoice_no}
+                    onChange={(e) => { setFormData((p) => ({ ...p, invoice_no: e.target.value })); setInvoiceDuplicate(null); }}
+                    onBlur={handleInvoiceBlur}
+                    placeholder="ระบุเลขที่ใบกำกับภาษี..."
+                    disabled={isReadOnly}
+                    className="w-full px-4 py-2.5 rounded-xl border border-orange-200/50 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-semibold bg-white uppercase shadow-inner shadow-orange-100/50"
+                  />
+                </div>
+              </FormField>
+
+              <FormField label="วันที่ใบกำกับภาษี">
+                <DatePicker
+                  value={formData.invoice_date || ''}
+                  onChange={(val: string) => setFormData((p) => ({ ...p, invoice_date: val }))}
+                  disabled={isReadOnly}
+                />
+              </FormField>
+
+              <FormField label="ผู้ออกใบกำกับภาษี" colSpan={1}>
                 <input
                   type="text"
-                  value={formData.invoice_no}
-                  onChange={(e) => { setFormData((p) => ({ ...p, invoice_no: e.target.value })); setInvoiceDuplicate(null); }}
-                  onBlur={handleInvoiceBlur}
-                  placeholder="ระบุเลขที่ใบกำกับภาษี..."
+                  value={formData.invoice_issuer_name}
+                  onChange={(e) => setFormData((p) => ({ ...p, invoice_issuer_name: e.target.value }))}
+                  placeholder="ชื่อบริษัทผู้ออกใบกำกับ..."
                   disabled={isReadOnly}
-                  className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-semibold bg-white uppercase"
+                  className="w-full px-4 py-2.5 rounded-xl border border-orange-200/50 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-semibold bg-white shadow-inner shadow-orange-100/50"
                 />
-              </div>
-            </FormField>
+              </FormField>
 
-            <FormField label="วันที่ใบกำกับภาษี">
-              <DateInput
-                value={formData.invoice_date || ''}
-                onChange={(val: string) => setFormData((p) => ({ ...p, invoice_date: val }))}
-                disabled={isReadOnly}
-              />
-            </FormField>
-
-            <FormField label="ผู้ออกใบกำกับภาษี" colSpan={1}>
-              <input
-                type="text"
-                value={formData.invoice_issuer_name}
-                onChange={(e) => setFormData((p) => ({ ...p, invoice_issuer_name: e.target.value }))}
-                placeholder="ชื่อบริษัทผู้ออกใบกำกับ..."
-                disabled={isReadOnly}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-semibold bg-white"
-              />
-            </FormField>
-
-          </FormSection>
+            </FormSection>
+          </div>
           </div>
       </div>
+
+      {/* New Creditor Modal */}
+      {isNewCreditorModalOpen && (
+        <ModalFrame
+          onClose={() => setIsNewCreditorModalOpen(false)}
+          title="จัดการข้อมูลผู้จำหน่าย (Vendor Setup)"
+          maxWidth="6xl"
+        >
+          <div className="w-full flex flex-col p-4 sm:p-6 overflow-x-hidden">
+             <VendorPage />
+          </div>
+        </ModalFrame>
+      )}
     </div>
   );
 };

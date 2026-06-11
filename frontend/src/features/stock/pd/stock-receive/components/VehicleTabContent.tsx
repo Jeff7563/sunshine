@@ -1,5 +1,6 @@
 import { Dispatch, SetStateAction } from 'react';
 import { TbInfoCircle } from 'react-icons/tb';
+import { SectionTitle } from '@/components';
 import type { ReceiveVehicleFormData, ReceiveVehicleItem } from '../types';
 import VehicleFormSections from './VehicleFormSections';
 import VehicleListTable from './VehicleListTable';
@@ -61,7 +62,7 @@ const VehicleTabContent = ({
             <TbInfoCircle size={20} />
           </div>
           <div>
-            <h4 className="text-base font-semibold text-gray-700">รายการรถที่บันทึกไว้</h4>
+            <SectionTitle>รายการรถที่บันทึกไว้</SectionTitle>
             <p className="text-sm text-gray-400 font-semibold tracking-tight">รายการรถทั้งหมดที่อยู่ในเอกสารรับบิลฉบับนี้</p>
           </div>
         </div>

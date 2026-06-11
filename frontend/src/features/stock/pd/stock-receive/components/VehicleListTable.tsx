@@ -55,7 +55,7 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
       </div>
       
       <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm">
+        <table className="w-full text-left text-sm whitespace-nowrap">
           <thead className="bg-gray-50 text-gray-700 border-b border-gray-100">
             <tr className="text-base font-semibold">
               <th className="px-3 py-4 w-12 text-center">ลำดับ</th>
