@@ -1,6 +1,6 @@
 import type { Dispatch, SetStateAction } from 'react';
-import { TbPlus, TbCheck, TbInfoCircle, TbFolder } from 'react-icons/tb';
-import { InputField, Button, PageTitle, FormSection, FormField, DashboardGridLayout, DashboardGridColumn } from '@/components';
+import { TbPlus, TbCheck, TbFolder } from 'react-icons/tb';
+import { Button, FormField, DashboardGridLayout, DashboardGridColumn } from '@/components';
 import { DatePicker } from '@/components/forms';
 import type { ReceiveVehicleFormData } from '../types';
 

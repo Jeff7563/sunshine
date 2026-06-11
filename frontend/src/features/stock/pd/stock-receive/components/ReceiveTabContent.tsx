@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { TbBuildingWarehouse, TbFileSpreadsheet, TbX, TbInfoCircle, TbFolder, TbCalendar, TbFileImport, TbPlus, TbUserPlus } from 'react-icons/tb';
-import { FormSection, FormField, Button, PageTitle, DashboardGridLayout, DashboardGridColumn } from '@/components';
+import { TbFolder, TbPlus } from 'react-icons/tb';
+import { FormField, DashboardGridLayout, DashboardGridColumn } from '@/components';
 import { DatePicker, SegmentedControl } from '@/components/forms';
 import { ModalFrame } from '@/components/ui/Modal';
 import VendorPage from '@/features/parameters/setup-company/vendor-companies/pages/VendorPage';
@@ -30,26 +30,9 @@ type Props = {
   errors: ReceiveFormErrors;
   onOpenCreditorModal: () => void;
   onClearError: (field: keyof ReceiveFormErrors) => void;
-  onImportExcel: (items: ReceiveVehicleItem[], fileInfo: ImportedFileInfo) => void;
-  onCancelImport: () => void;
-  importedFile: ImportedFileInfo | null;
   existingItems?: { id: number; invoice_no?: string; ref_id?: string; }[];
   editingItemId?: number | null;
   isReadOnly?: boolean;
-};
-
-// ── Helper ──
-const formatDisplayDate = (dateStr: string) => {
-  if (!dateStr || dateStr === '-') return '';
-  try {
-    const parts = dateStr.split('-');
-    if (parts.length === 3) {
-      return `${parts[2]}/${parts[1]}/${parts[0]}`;
-    }
-    return dateStr;
-  } catch {
-    return dateStr;
-  }
 };
 
 
@@ -65,13 +48,11 @@ const sourceOptions = [
 const ReceiveTabContent = ({
   formData, setFormData, activeBranches, activeWarehouses, creditorOptions,
   onOpenBranchModal, onOpenWarehouseModal, errors,
-  onOpenCreditorModal, onClearError, onImportExcel, onCancelImport, importedFile,
+  onOpenCreditorModal, onClearError,
   existingItems = [], editingItemId,
   isReadOnly = false,
 }: Props) => {
 
-  // ── ตรวจสอบว่ากรอก Header ครบพอจะ Import ได้ยัง ──
-  const isHeaderReady = formData.branch_id !== 0 && !!(formData.source_from || '').trim();
 
   // ── Invoice No ซ้ำ ──
   const [invoiceDuplicate, setInvoiceDuplicate] = useState<string | null>(null);
@@ -100,19 +81,7 @@ const ReceiveTabContent = ({
     setInvoiceDuplicate(duplicateMsg);
   };
 
-  const handleFileChange = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    try {
-      const { importFromExcel } = await import('@/features/stock/utils/excelUtils');
-      const items = await importFromExcel(file);
-      const fileInfo: ImportedFileInfo = { fileName: file.name, vehicleCount: items.length };
-      onImportExcel(items, fileInfo);
-      e.target.value = '';
-    } catch {
-      alert('ไม่สามารถนำเข้าข้อมูลได้ กรุณาตรวจสอบไฟล์ Excel อีกครั้ง');
-    }
-  };
+
 
   const hasCreditorMatch = !(formData.supplier_id || '').trim() || creditorOptions.some(
     (c) => (c.supplier_id || '').toLowerCase() === (formData.supplier_id || '').trim().toLowerCase()
@@ -130,14 +99,6 @@ const ReceiveTabContent = ({
   }
 
   const [isNewCreditorModalOpen, setIsNewCreditorModalOpen] = useState(false);
-  const [newCreditorName, setNewCreditorName] = useState('');
-
-  const handleSaveNewCreditor = () => {
-    if (!newCreditorName) return;
-    alert(`บันทึกข้อมูลผู้จำหน่ายใหม่: ${newCreditorName} เรียบร้อยแล้ว (จำลอง)`);
-    setIsNewCreditorModalOpen(false);
-    setNewCreditorName('');
-  };
 
   return (
     <div className="bg-transparent flex flex-col gap-6">

@@ -1,6 +1,4 @@
 import { Dispatch, SetStateAction } from 'react';
-import { TbInfoCircle } from 'react-icons/tb';
-import { SectionTitle } from '@/components';
 import type { ReceiveVehicleFormData, ReceiveVehicleItem } from '../types';
 import VehicleFormSections from './VehicleFormSections';
 import VehicleListTable from './VehicleListTable';

@@ -391,9 +391,6 @@ const StockReceivePage = () => {
                                 onOpenWarehouseModal={() => setModalOpen('warehouse', true)}
                                 errors={receiveErrors}
                                 onClearError={(field: string) => setReceiveErrors((prev) => ({ ...prev, [field]: undefined }))}
-                                onImportExcel={handleImportExcel}
-                                onCancelImport={handleCancelImport}
-                                importedFile={importedFile}
                                 isReadOnly={formData.status !== 'pending'}
                                 existingItems={allItems.filter(i => i.status !== 'cancelled').flatMap(i => {
                                     const invoices = [];
