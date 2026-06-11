@@ -175,9 +175,11 @@ const LabMonitor: React.FC<LabMonitorProps> = ({
                         else if (log.severity === 'error') sevClass = 'bg-orange-500 text-white';
                         else if (log.severity === 'warning') sevClass = 'bg-yellow-400 text-yellow-900';
 
-                        const statusClass = typeof log.status === 'number' && log.status >= 500
-                          ? 'bg-red-100 text-red-600'
-                          : 'bg-orange-100 text-orange-600';
+                        let statusClass = 'bg-orange-100 text-orange-600';
+                        if (typeof log.status === 'number') {
+                          if (log.status >= 500) statusClass = 'bg-red-100 text-red-600';
+                          else if (log.status >= 200 && log.status < 300) statusClass = 'bg-green-100 text-green-600';
+                        }
 
                         return (
                           <button
