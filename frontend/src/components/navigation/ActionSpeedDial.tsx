@@ -66,7 +66,7 @@ const ActionSpeedDial: React.FC<ActionSpeedDialProps> = ({ actions, onAction }) 
         onClick={() => setIsOpen(false)}
       />
 
-      <div ref={menuRef} className="fixed bottom-8 left-8 z-[9999] flex flex-col-reverse items-start gap-5 pointer-events-none">
+      <div ref={menuRef} className="fixed bottom-8 right-8 z-[9999] flex flex-col-reverse items-end gap-5 pointer-events-none">
         {/* Main Trigger Button */}
         <button
           onClick={() => setIsOpen(!isOpen)}
@@ -83,7 +83,7 @@ const ActionSpeedDial: React.FC<ActionSpeedDialProps> = ({ actions, onAction }) 
         </button>
 
         {/* Action Menu (Vertical List) */}
-        <div className={`flex flex-col-reverse items-start gap-4 transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
+        <div className={`flex flex-col-reverse items-end gap-4 transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] ${
           isOpen ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto' : 'opacity-0 translate-y-12 scale-75'
         }`}>
           {displayedActions.map((action, idx) => (
@@ -97,21 +97,20 @@ const ActionSpeedDial: React.FC<ActionSpeedDialProps> = ({ actions, onAction }) 
                 isOpen 
                   ? 'opacity-100 translate-y-0 scale-100 pointer-events-auto' 
                   : 'opacity-0 translate-y-12 scale-75 pointer-events-none'
-              } hover:translate-x-2`}
+              } hover:-translate-x-2`}
               style={{ 
                 transitionDelay: isOpen 
                   ? `${idx * 100}ms` 
                   : `${(displayedActions.length - 1 - idx) * 50}ms` 
               }}
             >
-              <div className={`${action.color} text-white p-3.5 rounded-2xl shadow-xl group-hover:scale-110 active:scale-90 transition-all duration-300 shadow-orange-500/10`}>
-                <action.icon size={22} />
-              </div>
-              
               <div className="bg-white/95 backdrop-blur-md border border-gray-100 px-5 py-2.5 rounded-2xl shadow-xl group-hover:shadow-2xl transition-all duration-300">
                 <span className="text-sm font-bold text-gray-700 whitespace-nowrap uppercase tracking-widest">
                   {action.label}
                 </span>
+              </div>
+              <div className={`${action.color} text-white p-3.5 rounded-2xl shadow-xl group-hover:scale-110 active:scale-90 transition-all duration-300 shadow-orange-500/10`}>
+                <action.icon size={22} />
               </div>
             </button>
           ))}
