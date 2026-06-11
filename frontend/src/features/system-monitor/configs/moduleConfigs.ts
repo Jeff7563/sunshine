@@ -1,5 +1,5 @@
 import { IconType } from 'react-icons';
-import { FaBoxOpen, FaShoppingCart, FaGift, FaCog, FaSearch, FaTools, FaShieldAlt } from 'react-icons/fa';
+import { FaBoxOpen, FaShoppingCart, FaGift, FaCog, FaSearch, FaTools, FaShieldAlt, FaUserTie, FaBuilding, FaCar, FaUniversity, FaFileAlt, FaShoppingBag, FaUserShield, FaIdCard, FaFileInvoiceDollar } from 'react-icons/fa';
 
 /**
  * Interface สำหรับ Endpoint แต่ละตัวในระบบ
@@ -216,15 +216,24 @@ export const MODULE_CONFIGS: AppModule[] = [
     id: 'sales',
     name: 'งานขาย (Sales)',
     icon: FaShoppingCart,
-    description: 'จัดการใบจองและงานขายรถ (สถานะ: ui)',
+    description: 'จัดการระบบขายและใบจองรถ (API Region)',
     subModules: [
       {
-        id: 'sales-main',
-        name: 'ระบบงานขาย',
-        description: 'จัดการข้อมูลการขายและใบกำกับภาษี (uied)',
+        id: 'sales-orders',
+        name: 'ใบจองรถ (Sales Booking)',
+        description: 'จัดการข้อมูลใบจอง',
         endpoints: [
-          { method: 'GET', url: '/sales/ui/booking', description: '[ui] รายการใบจอง' },
-          { method: 'POST', url: '/sales/ui/invoice', description: '[ui] ออกใบกำกับภาษีขาย' }
+          { method: 'GET', url: '/sales/orders', description: 'ดึงรายการใบจองทั้งหมด' },
+          { method: 'POST', url: '/sales/orders', description: 'สร้างใบจองใหม่' },
+          { method: 'GET', url: '/sales/orders/:id', description: 'ดึงรายละเอียดใบจอง' }
+        ]
+      },
+      {
+        id: 'sales-dashboard',
+        name: 'แดชบอร์ดงานขาย',
+        description: 'ข้อมูลและสถานะการขายทั้งหมด',
+        endpoints: [
+          { method: 'GET', url: '/api/sales/dashboard/cases', description: 'ดึงข้อมูล Dashboard Cases' }
         ]
       }
     ]
@@ -345,5 +354,417 @@ export const MODULE_CONFIGS: AppModule[] = [
         ]
       }
     ]
+  }
+,
+
+  {
+    id: 'ctm',
+    name: 'ลูกค้า (CTM)',
+    icon: FaUserTie,
+    description: 'จัดการข้อมูลลูกค้าและโปรไฟล์',
+    subModules: [
+      {
+            id: "ctm-group-1",
+            name: "API Group 1",
+            description: "Endpoints for ctm",
+            endpoints: [
+                  {
+                        method: 'GET',
+                        url: "/api/ctm/customer-activities",
+                        description: "ดึงข้อมูล customer-activities"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/ctm/customer-address-types",
+                        description: "ดึงข้อมูล customer-address-types"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/ctm/customer-age-ranges",
+                        description: "ดึงข้อมูล customer-age-ranges"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/ctm/customer-careers",
+                        description: "ดึงข้อมูล customer-careers"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/ctm/customer-citizen-card-types",
+                        description: "ดึงข้อมูล customer-citizen-card-types"
+                  }
+            ]
+      },
+      {
+            id: "ctm-group-2",
+            name: "API Group 2",
+            description: "Endpoints for ctm",
+            endpoints: [
+                  {
+                        method: 'GET',
+                        url: "/api/ctm/customer-collaterals",
+                        description: "ดึงข้อมูล customer-collaterals"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/ctm/customer-complimentary-items",
+                        description: "ดึงข้อมูล customer-complimentary-items"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/ctm/customer-doc-contract-status-types",
+                        description: "ดึงข้อมูล customer-doc-contract-status-types"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/ctm/customer-grades",
+                        description: "ดึงข้อมูล customer-grades"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/ctm/customer-groups",
+                        description: "ดึงข้อมูล customer-groups"
+                  }
+            ]
+      },
+      {
+            id: "ctm-group-3",
+            name: "API Group 3",
+            description: "Endpoints for ctm",
+            endpoints: [
+                  {
+                        method: 'GET',
+                        url: "/api/ctm/customer-identification-card-types",
+                        description: "ดึงข้อมูล customer-identification-card-types"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/ctm/customer-income-ranges",
+                        description: "ดึงข้อมูล customer-income-ranges"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/ctm/customer-marital-statuses",
+                        description: "ดึงข้อมูล customer-marital-statuses"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/ctm/customer-nationalities",
+                        description: "ดึงข้อมูล customer-nationalities"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/ctm/customer-residential-types",
+                        description: "ดึงข้อมูล customer-residential-types"
+                  }
+            ]
+      },
+      {
+            id: "ctm-group-4",
+            name: "API Group 4",
+            description: "Endpoints for ctm",
+            endpoints: [
+                  {
+                        method: 'GET',
+                        url: "/api/ctm/customers",
+                        description: "ดึงข้อมูล customers"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/ctm/name-prefixes",
+                        description: "ดึงข้อมูล name-prefixes"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/ctm/party-types",
+                        description: "ดึงข้อมูล party-types"
+                  }
+            ]
+      }
+]
+  },
+
+  {
+    id: 'og',
+    name: 'องค์กร (OG)',
+    icon: FaBuilding,
+    description: 'จัดการสาขาและพนักงาน',
+    subModules: [
+      {
+            id: "og-group-1",
+            name: "API Group 1",
+            description: "Endpoints for og",
+            endpoints: [
+                  {
+                        method: 'GET',
+                        url: "/api/og-prefixes-company",
+                        description: "ดึงข้อมูล og-prefixes-company"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/og-set-insurverse-company",
+                        description: "ดึงข้อมูล og-set-insurverse-company"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/og-setup-company",
+                        description: "ดึงข้อมูล og-setup-company"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/og-setup-finance-company",
+                        description: "ดึงข้อมูล og-setup-finance-company"
+                  }
+            ]
+      }
+]
+  },
+
+  {
+    id: 'bk',
+    name: 'ธนาคาร (BK)',
+    icon: FaUniversity,
+    description: 'จัดการข้อมูลธนาคารและไฟแนนซ์',
+    subModules: [
+      {
+            id: "bk-group-1",
+            name: "API Group 1",
+            description: "Endpoints for bk",
+            endpoints: [
+                  {
+                        method: 'GET',
+                        url: "/api/bk-bank-company-type",
+                        description: "ดึงข้อมูล bk-bank-company-type"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/bk-bank-company-type/active",
+                        description: "ดึงข้อมูล active"
+                  }
+            ]
+      }
+]
+  }
+,
+
+  {
+    id: 'doc',
+    name: 'เอกสาร (DOC)',
+    icon: FaFileAlt,
+    description: 'จัดการเอกสารและแบบฟอร์ม',
+    subModules: [
+      {
+            id: "doc-group-1",
+            name: "API Group 1",
+            description: "Endpoints for doc",
+            endpoints: [
+                  {
+                        method: 'GET',
+                        url: "/api/doc/images",
+                        description: "ดึงข้อมูล images"
+                  }
+            ]
+      }
+]
+  },
+
+  {
+    id: 'pr',
+    name: 'จัดซื้อ (PR)',
+    icon: FaShoppingBag,
+    description: 'จัดการใบขอซื้อและงานจัดซื้อ',
+    subModules: [
+      {
+            id: "pr-group-1",
+            name: "API Group 1",
+            description: "Endpoints for pr",
+            endpoints: [
+                  {
+                        method: 'GET',
+                        url: "/api/pr-freebie",
+                        description: "ดึงข้อมูล pr-freebie"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/pr-freebie/active",
+                        description: "ดึงข้อมูล active"
+                  }
+            ]
+      }
+]
+  },
+
+  {
+    id: 'rbac',
+    name: 'สิทธิ์ผู้ใช้ (RBAC)',
+    icon: FaUserShield,
+    description: 'จัดการสิทธิ์และการเข้าถึงระบบ',
+    subModules: [
+      {
+            id: "rbac-group-1",
+            name: "API Group 1",
+            description: "Endpoints for rbac",
+            endpoints: [
+                  {
+                        method: 'GET',
+                        url: "/api/rbac/actions",
+                        description: "ดึงข้อมูล actions"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/rbac/matrix",
+                        description: "ดึงข้อมูล matrix"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/rbac/menus",
+                        description: "ดึงข้อมูล menus"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/rbac/menus/assign-permissions",
+                        description: "ดึงข้อมูล assign-permissions"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/rbac/modules",
+                        description: "ดึงข้อมูล modules"
+                  }
+            ]
+      },
+      {
+            id: "rbac-group-2",
+            name: "API Group 2",
+            description: "Endpoints for rbac",
+            endpoints: [
+                  {
+                        method: 'GET',
+                        url: "/api/rbac/permissions",
+                        description: "ดึงข้อมูล permissions"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/rbac/resources",
+                        description: "ดึงข้อมูล resources"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/rbac/roles",
+                        description: "ดึงข้อมูล roles"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/rbac/roles/assign-permissions",
+                        description: "ดึงข้อมูล assign-permissions"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/rbac/user-permissions/bulk",
+                        description: "ดึงข้อมูล bulk"
+                  }
+            ]
+      },
+      {
+            id: "rbac-group-3",
+            name: "API Group 3",
+            description: "Endpoints for rbac",
+            endpoints: [
+                  {
+                        method: 'GET',
+                        url: "/api/rbac/users",
+                        description: "ดึงข้อมูล users"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/rbac/users/assign-roles",
+                        description: "ดึงข้อมูล assign-roles"
+                  }
+            ]
+      }
+]
+  },
+
+  {
+    id: 'th',
+    name: 'บริการในไทย (TH)',
+    icon: FaIdCard,
+    description: 'จัดการบัตรประชาชนและข้อมูลท้องถิ่น',
+    subModules: [
+      {
+            id: "th-group-1",
+            name: "API Group 1",
+            description: "Endpoints for th",
+            endpoints: [
+                  {
+                        method: 'GET',
+                        url: "/api/card-reader/thai-id/read",
+                        description: "ดึงข้อมูล read"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/hardware/thai-id-card/read",
+                        description: "ดึงข้อมูล read"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/integration/thai-id-card/read",
+                        description: "ดึงข้อมูล read"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/th/geographies",
+                        description: "ดึงข้อมูล geographies"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/thai-id-card/read",
+                        description: "ดึงข้อมูล read"
+                  }
+            ]
+      },
+      {
+            id: "th-group-2",
+            name: "API Group 2",
+            description: "Endpoints for th",
+            endpoints: [
+                  {
+                        method: 'GET',
+                        url: "/api/thai-id/health",
+                        description: "ดึงข้อมูล health"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/thai-id/read-card",
+                        description: "ดึงข้อมูล read-card"
+                  }
+            ]
+      }
+]
+  },
+
+  {
+    id: 'vat',
+    name: 'ภาษี (VAT)',
+    icon: FaFileInvoiceDollar,
+    description: 'จัดการข้อมูลภาษีมูลค่าเพิ่ม',
+    subModules: [
+      {
+            id: "vat-group-1",
+            name: "API Group 1",
+            description: "Endpoints for vat",
+            endpoints: [
+                  {
+                        method: 'GET',
+                        url: "/api/vat-config",
+                        description: "ดึงข้อมูล vat-config"
+                  },
+                  {
+                        method: 'GET',
+                        url: "/api/vat-config/active",
+                        description: "ดึงข้อมูล active"
+                  }
+            ]
+      }
+]
   }
 ];

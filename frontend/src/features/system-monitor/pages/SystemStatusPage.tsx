@@ -466,7 +466,7 @@ const SystemStatusPage: React.FC = () => {
                             }`}
                         >
                           <div className="relative">
-                            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 font-black text-sm ${typeof log.status === 'number' && log.status >= 500 ? 'bg-red-100 text-red-600' : 'bg-orange-100 text-orange-600'
+                            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 font-black text-sm ${typeof log.status === 'number' && log.status >= 500 ? 'bg-red-100 text-red-600' : typeof log.status === 'number' && log.status >= 200 && log.status < 300 ? 'bg-green-100 text-green-600' : 'bg-orange-100 text-orange-600'
                               }`}>
                               {log.status}
                             </div>

@@ -232,6 +232,14 @@ const AppRoutes = () => {
         path="/system-monitor"
         element={<SystemStatusPage />}
       />
+      <Route
+        path="/system-status"
+        element={<SystemStatusPage />}
+      />
+      <Route
+        path="/system-status/modules"
+        element={<ModuleHealthPage />}
+      />
 
       {/* Protected Routes - require login */}
       <Route path="/" element={<ProtectedRoute><MainLayout /></ProtectedRoute>}>
@@ -345,23 +353,7 @@ const AppRoutes = () => {
         <Route path="menu-management" element={<MenuManagement />} />
         <Route path="setup-product" element={<ParametersPage />} />
 
-        {/* Developer / Admin Only */}
-        <Route
-          path="system-status"
-          element={
-            <AdminRoute>
-              <SystemStatusPage />
-            </AdminRoute>
-          }
-        />
-        <Route
-          path="system-status/modules"
-          element={
-            <AdminRoute>
-              <ModuleHealthPage />
-            </AdminRoute>
-          }
-        />
+        {/* Developer / Admin Only removed as it is now public */}
 
         {/* Stock Management */}
         <Route

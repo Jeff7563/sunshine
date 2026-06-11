@@ -1,13 +1,8 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { TbFolder, TbSearch, TbX, TbFileText, TbCalendarMonth, TbCalendar, TbChevronLeft, TbChevronRight } from 'react-icons/tb';
 import { MOCK_CONTRACTS } from './IncomeContractConstants';
+import { useOgBranch } from '@/regionAPI/og';
 
-export const MOCK_BRANCHES = [
-    { code: '01', name: 'สำนักงานใหญ่' },
-    { code: '02', name: 'สาขารัชดาภิเษก' },
-    { code: '03', name: 'สาขาบางนา' },
-    { code: 'RT', name: 'สาขา RT (Retail)' },
-];
 export function BranchPickerModal({
     open,
     onClose,
@@ -17,13 +12,14 @@ export function BranchPickerModal({
     onClose: () => void;
     onSelect: (code: string) => void;
 }) {
+    const { data: branches } = useOgBranch();
     const [search, setSearch] = useState('');
     if (!open) return null;
 
-    const filtered = MOCK_BRANCHES.filter(
+    const filtered = branches.filter(
         (b) =>
-            b.code.toLowerCase().includes(search.toLowerCase()) ||
-            b.name.toLowerCase().includes(search.toLowerCase()),
+            (b.branch_code && b.branch_code.toLowerCase().includes(search.toLowerCase())) ||
+            (b.branch_name && b.branch_name.toLowerCase().includes(search.toLowerCase())),
     );
 
     return (
@@ -69,9 +65,9 @@ export function BranchPickerModal({
                 <div className="px-4 pb-6 space-y-1 max-h-72 overflow-y-auto">
                     {filtered.map((b) => (
                         <button
-                            key={b.code}
+                            key={b.branch_id}
                             onClick={() => {
-                                onSelect(b.code);
+                                onSelect(b.branch_code ?? `BR-${b.branch_id}`);
                                 onClose();
                             }}
                             className="w-full flex items-center gap-3 rounded-2xl px-4 py-3 text-left hover:bg-white/10 transition-colors group"
@@ -81,9 +77,9 @@ export function BranchPickerModal({
                             </span>
                             <div>
                                 <p className="text-sm font-semibold text-white group-hover:text-orange-400 transition-colors">
-                                    {b.name}
+                                    {b.branch_name}
                                 </p>
-                                <p className="text-xs text-gray-400">รหัสสาขา: {b.code}</p>
+                                <p className="text-xs text-gray-400">รหัสสาขา: {b.branch_code ?? `BR-${b.branch_id}`}</p>
                             </div>
                         </button>
                     ))}
