@@ -63,7 +63,6 @@ const AuditFunanceReport = () => {
       processedData={processedData}
       columns={columns}
       onProcess={(filters) => {
-        console.log('Filters applied:', filters, 'Printer:', printerType, 'Display:', displayType, 'Vehicle Status:', vehicleStatus);
         // Note: Fetch data based on filters
         setProcessedData([{ id: 1, data: 'Mock Data' }]);
       }}
@@ -74,7 +73,6 @@ const AuditFunanceReport = () => {
             value={paymentType}
             placeholder="เลือกประเภทการชำระ..."
             onClick={() => {
-              // TODO: Open modal for payment type lookup
             }}
           />
           <LookupField
@@ -82,7 +80,6 @@ const AuditFunanceReport = () => {
             value={subdistrict}
             placeholder="เลือกตำบล..."
             onClick={() => {
-              // TODO: Open modal for subdistrict lookup
             }}
           />
           <LookupField
@@ -90,7 +87,6 @@ const AuditFunanceReport = () => {
             value={district}
             placeholder="เลือกอำเภอ..."
             onClick={() => {
-              // TODO: Open modal for district lookup
             }}
           />
           <LookupField
@@ -98,7 +94,6 @@ const AuditFunanceReport = () => {
             value={province}
             placeholder="เลือกจังหวัด..."
             onClick={() => {
-              // TODO: Open modal for province lookup
             }}
           />
         </div>

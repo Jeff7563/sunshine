@@ -137,7 +137,6 @@ export const BookingApprovalList: React.FC<BookingApprovalListProps> = ({ items,
         dateFilter={{
           value: { mode: 'all' },
           onChange: () => {
-            // TODO: Implement date filter
           },
           label: 'ตัวกรอง'
         }}

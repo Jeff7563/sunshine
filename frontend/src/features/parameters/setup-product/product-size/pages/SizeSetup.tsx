@@ -1,54 +1,158 @@
 import { FaRulerCombined } from "react-icons/fa6";
+import { useState, useMemo } from "react";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "../../../shared/components/IsActive";
 import { DashboardMainTable } from "@/components";
-import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
-import type { SizeItem, SizeFormData } from "../types";
 import type { ColumnDefinition } from "@/components";
-import { MOCK_SIZES, INITIAL_SIZE_FORM } from "@/mocks/parameters";
+import { usePdProductSize } from "@/regionAPI/pd/pd_product_size/hook";
+import type { PdProductSizeRecord, PdProductSizeUpsertPayload } from "@/regionAPI/pd/pd_product_size/types";
+import { Alert } from "@/utils/sweetalert";
+import { usePagination } from "@/shared";
+
+// Local UI types
+export interface SizeFormData {
+  size_cc: string;
+  remark: string;
+  is_active: boolean;
+}
+
+export interface SizeItem {
+  id: number;
+  size_id: number;
+  size_cc: string;
+  remark?: string;
+  is_active?: boolean;
+}
+
+const INITIAL_SIZE_FORM: SizeFormData = {
+  size_cc: "",
+  remark: "",
+  is_active: true,
+};
+
+// map backend response -> UI format
+const mapToSizeItem = (item: PdProductSizeRecord): SizeItem => ({
+  id: item.id,
+  size_id: item.id,
+  size_cc: item.name,
+  remark: item.remark,
+  is_active: item.is_active,
+});
+
+// map UI form -> backend payload
+const mapToApiPayload = (form: SizeFormData): PdProductSizeUpsertPayload => ({
+  name: form.size_cc,
+  remark: form.remark || undefined,
+  is_active: form.is_active,
+});
 
 const SizeSetup = () => {
   const {
-    editingId,
-    showForm,
-    setShowForm,
-    searchTerm,
-    setSearchTerm,
-    formData,
-    updateField,
-    pagination,
-    handleSubmit,
-    handleEdit,
-    handleDelete,
-    resetForm,
-  } = useSetupCrud<SizeItem, SizeFormData>({
-    initialData: MOCK_SIZES as any,
-    initialForm: INITIAL_SIZE_FORM as any,
-    idField: "size_id",
-    searchFields: ["size_id", "size_cc", "remark"],
-    toFormData: (item) => ({
+    data: apiData,
+    createSize,
+    updateSize,
+    deleteSize,
+  } = usePdProductSize();
+
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const [showForm, setShowForm] = useState(false);
+  const [searchTerm, setSearchTerm] = useState("");
+  const [formData, setFormData] = useState<SizeFormData>(INITIAL_SIZE_FORM);
+
+  const items = useMemo(() => apiData.map(mapToSizeItem), [apiData]);
+
+  const searchFields: (keyof SizeItem)[] = ["size_id", "size_cc", "remark"];
+
+  const filteredItems = useMemo(() => {
+    if (!searchTerm) return items;
+    const term = searchTerm.toLowerCase();
+    return items.filter((item: SizeItem) =>
+      searchFields.some((field) => {
+        const value = item[field];
+        return typeof value === "string" && value.toLowerCase().includes(term);
+      }),
+    );
+  }, [items, searchTerm, searchFields]);
+
+  const pagination = usePagination({
+    items: filteredItems,
+    pageSize: 10,
+    resetDeps: [searchTerm],
+  });
+
+  const updateField = <K extends keyof SizeFormData>(
+    key: K,
+    value: SizeFormData[K],
+  ) => {
+    setFormData((prev) => ({ ...prev, [key]: value }));
+  };
+
+  const resetForm = () => {
+    setFormData(INITIAL_SIZE_FORM);
+    setEditingId(null);
+    setShowForm(false);
+  };
+
+  const handleEdit = (item: SizeItem) => {
+    setEditingId(item.id);
+    setFormData({
       size_cc: item.size_cc,
       remark: item.remark ?? "",
-      is_active: (item as any).is_active ?? (item as any).isActive !== false,
-    }),
-    toItem: (form, id) => ({
-      id,
-      size_id: id,
-      size_cc: form.size_cc,
-      remark: form.remark,
-      is_active: form.is_active,
-    }),
-    validate: (form) =>
-      !form.size_cc ? "กรุณากรอกขนาดกระบอกสูบ (ซีซี)" : null,
-    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบขนาดกระบอกสูบนี้?",
-    entityLabel: "ขนาดกระบอกสูบ",
-  });
+      is_active: item.is_active !== false,
+    });
+    setShowForm(true);
+    document
+      .getElementById("form-section")
+      ?.scrollIntoView({ behavior: "smooth" });
+  };
+
+  const handleSubmit = async () => {
+    if (!formData.size_cc) {
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกขนาดกระบอกสูบ (ซีซี)");
+      return;
+    }
+
+    try {
+      const payload = mapToApiPayload(formData);
+      if (editingId !== null) {
+        await updateSize(editingId, payload);
+        Alert.success("อัพเดตสำเร็จ", "ขนาดกระบอกสูบถูกอัพเดตเรียบร้อยแล้ว");
+      } else {
+        await createSize(payload);
+        Alert.success("บันทึกสำเร็จ", "ขนาดกระบอกสูบถูกบันทึกเรียบร้อยแล้ว");
+      }
+      resetForm();
+    } catch (err) {
+      Alert.error(
+        "เกิดข้อผิดพลาด",
+        editingId !== null
+          ? "ไม่สามารถอัพเดตขนาดกระบอกสูบได้"
+          : "ไม่สามารถบันทึกขนาดกระบอกสูบได้",
+      );
+    }
+  };
+
+  const handleDelete = (id: number) => {
+    Alert.confirmDelete(
+      "คุณแน่ใจหรือไม่ที่จะลบขนาดกระบอกสูบนี้?",
+      "ยืนยันการลบ",
+    ).then(async (result) => {
+      if (result.isConfirmed) {
+        try {
+          await deleteSize(id);
+          Alert.success("ลบสำเร็จ", "ขนาดกระบอกสูบถูกลบเรียบร้อยแล้ว");
+        } catch (error) {
+          Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถลบขนาดกระบอกสูบได้");
+        }
+      }
+    });
+  };
 
   const columns: ColumnDefinition<SizeItem>[] = [
     {
@@ -86,7 +190,7 @@ const SizeSetup = () => {
       render: (item) => (
         <ActionButtons
           onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.size_id)}
+          onDelete={() => handleDelete(item.id)}
         />
       ),
     },
@@ -124,13 +228,13 @@ const SizeSetup = () => {
               />
             </div>
             <div className="mt-9">
-            <IsActive
-              value={!!formData.is_active}
-              onChange={(v) => updateField("is_active", v)}
-            />
+              <IsActive
+                value={formData.is_active}
+                onChange={(v) => updateField("is_active", v)}
+              />
+            </div>
           </div>
-          </div>
-          
+
           <SetupFormActions
             editingId={editingId}
             onCancel={resetForm}

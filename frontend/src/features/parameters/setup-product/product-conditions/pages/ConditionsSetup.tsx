@@ -20,17 +20,20 @@ interface ConditionItem {
   id: number;
   cond_id: number;
   cond_name: string;
+  remark?: string;
   isActive?: boolean;
   is_active?: boolean;
 }
 
 interface ConditionFormData {
   cond_name: string;
+  remark: string;
   is_active: boolean;
 }
 
 const INITIAL_CONDITION_FORM: ConditionFormData = {
   cond_name: "",
+  remark: "",
   is_active: true,
 };
 
@@ -38,11 +41,13 @@ const INITIAL_CONDITION_FORM: ConditionFormData = {
 const mapToConditionItem = (item: {
   id: number;
   name: string;
+  remark?: string;
   is_active?: boolean;
 }): ConditionItem => ({
   id: item.id,
   cond_id: item.id,
   cond_name: item.name,
+  remark: item.remark,
   is_active: item.is_active,
   isActive: item.is_active,
 });
@@ -52,6 +57,7 @@ const mapToApiPayload = (
   form: ConditionFormData,
 ): PdProductConditionUpsertPayload => ({
   name: form.cond_name,
+  remark: form.remark || undefined,
   is_active: form.is_active,
 });
 
@@ -71,7 +77,7 @@ const ConditionsSetup = () => {
 
   const items = useMemo(() => apiData.map(mapToConditionItem), [apiData]);
 
-  const searchFields: (keyof ConditionItem)[] = ["cond_id", "cond_name"];
+  const searchFields: (keyof ConditionItem)[] = ["cond_id", "cond_name", "remark"];
 
   const filteredItems = useMemo(() => {
     if (!searchTerm) return items;
@@ -107,6 +113,7 @@ const ConditionsSetup = () => {
     setEditingId(item.id);
     setFormData({
       cond_name: item.cond_name,
+      remark: item.remark ?? "",
       is_active: item.is_active ?? item.isActive !== false,
     });
     setShowForm(true);
@@ -168,16 +175,21 @@ const ConditionsSetup = () => {
       key: "cond_name",
     },
     {
+      header: "หมายเหตุ",
+      key: "remark",
+      render: (item) => item.remark || "-",
+    },
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
       render: (item) => (
         <span
           className={
-            item.isActive !== false ? "text-green-600" : "text-red-600"
+            item.is_active !== false ? "text-green-600" : "text-red-600"
           }
         >
-          {item.isActive !== false ? "เปิด" : "ปิด"}
+          {item.is_active !== false ? "เปิด" : "ปิด"}
         </span>
       ),
     },
@@ -215,6 +227,14 @@ const ConditionsSetup = () => {
               value={formData.cond_name}
               onChange={(v) => updateField("cond_name", v as string)}
             />
+            <div>
+              <FormInput
+                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
+                placeholder="ระบุหมายเหตุหรือรายละเอียดเพิ่มเติม..."
+                value={formData.remark}
+                onChange={(v) => updateField("remark", v as string)}
+              />
+            </div>
             <div className="mt-9">
               <IsActive
                 value={formData.is_active}
@@ -243,7 +263,7 @@ const ConditionsSetup = () => {
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
-              placeholder="ค้นหา Cond ID, ชื่อสภาพรถ..."
+              placeholder="ค้นหา Cond ID, ชื่อสภาพรถ, หมายเหตุ..."
             />
             {!showForm && editingId === null && (
               <SetupAddButton onClick={() => setShowForm(true)} />

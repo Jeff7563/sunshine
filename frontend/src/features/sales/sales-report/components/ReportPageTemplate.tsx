@@ -283,7 +283,7 @@ export const ReportPageTemplate = ({
             open={modals.sales}
             title="เลือกพนักงานขาย"
             columns={[{ key: 'sales_code', label: 'รหัส' }, { key: 'sales_name', label: 'ชื่อพนักงาน' }]}
-            data={[]} // TODO: inject from useSalesStaff hook
+            data={[]}
             onClose={() => setModal('sales', false)}
             onSelect={(s: any) => {
               setFilters((p) => ({ ...p, sales_code: String(s.sales_code), sales_name: String(s.sales_name) }));
@@ -294,7 +294,7 @@ export const ReportPageTemplate = ({
             open={modals.product_type}
             title="เลือกประเภทสินค้า"
             columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ประเภท' }]}
-            data={[]} // TODO: inject from useProductTypes hook
+            data={[]}
             onClose={() => setModal('product_type', false)}
             onSelect={(t: any) => {
               setFilters((p) => ({ ...p, product_type: String(t.code), product_type_name: String(t.name) }));
@@ -327,7 +327,7 @@ export const ReportPageTemplate = ({
             open={modals.type_code}
             title="เลือกแบบ"
             columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อแบบ' }]}
-            data={[]} // TODO: inject from useTypeCode hook
+            data={[]}
             onClose={() => setModal('type_code', false)}
             onSelect={(t: any) => {
               setFilters((p) => ({ ...p, type_code: String(t.code), type_code_name: String(t.name) }));

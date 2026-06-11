@@ -1,2 +1,2 @@
 export { default as SizeSetup } from './pages/SizeSetup';
-export type { SizeItem, SizeFormData } from './types';
+export type { SizeItem, SizeFormData } from './pages/SizeSetup';

@@ -214,7 +214,7 @@ const parametersMenuItems: NavMenuItem[] = [
     ],
   },
   {
-    id: "system-setup",
+    id: "system-setup", 
     label: "Setup ระบบ",
     icon: TbPackage,
     children: [

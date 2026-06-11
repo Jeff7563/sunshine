@@ -1,4 +1,5 @@
-import React from 'react';
+import { TbCheck } from 'react-icons/tb';
+import { PageTitle } from '@/components/data-display/Typography';
 import Swal from 'sweetalert2';
 import { useBookingRefundApproval } from '../hooks/useBookingRefundApproval';
 import { BookingRefundApprovalList } from '../components/BookingRefundApprovalList';
@@ -49,7 +50,15 @@ export const BookingRefundApprovalPage = () => {
   };
 
   return (
-    <div className="relative min-h-0 h-full">
+    <div className="relative min-h-0 h-full p-8">
+      <div className="flex items-center gap-3 mb-6">
+        <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm">
+          <TbCheck size={22} />
+        </div>
+        <div>
+          <PageTitle>อนุมัติคืนเงินมัดจำ</PageTitle>
+        </div>
+      </div>
       <BookingRefundApprovalList
         filteredItems={filteredItems}
         searchTerm={searchTerm}

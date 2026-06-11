@@ -37,7 +37,6 @@ const BookingNoChassisReport = () => {
   const [bookingSource, setBookingSource] = useState<BookingSource>('all');
 
   const summaryRows = useMemo<CarReservationRow[]>(() => {
-    // TODO: replace with real data source based on filters
     return [];
   }, [bookingSource]);
 
@@ -118,7 +117,6 @@ const BookingNoChassisReport = () => {
       processedData={processedData}
       columns={columns}
       onProcess={(filters) => {
-        console.log('Filters:', filters, 'Sort:', sortType, 'Source:', bookingSource);
         setProcessedData(summaryRows);
       }}
       tableFooter={

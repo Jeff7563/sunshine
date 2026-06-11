@@ -90,7 +90,6 @@ const LOOKUP_CONFIG = {
 };
 
 const SalesEditInstallmentPage: React.FC = () => {
-  const [viewMode, setViewMode] = useState<'dashboard' | 'form'>('dashboard');
   const [formData, setFormData] = useState<ContractFormData>(emptyForm);
   const [activeTab, setActiveTab] = useState<'info' | 'edit' | 'debtors'>('info');
   const [isContractModalOpen, setIsContractModalOpen] = useState(false);
@@ -173,69 +172,6 @@ const SalesEditInstallmentPage: React.FC = () => {
     setIsContractModalOpen(false);
   };
 
-  if (viewMode === 'dashboard') {
-    return (
-        <div className="space-y-6 p-8">
-          {/* ─── ส่วนหัว ─── */}
-          <section className="space-y-4">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm">
-                <TbEdit size={22} />
-              </div>
-              <div>
-                <PageTitle>บันทึกเปลี่ยนรหัสลูกค้าหรือเปลี่ยนสถานะสัญญาเช่าซื้อ</PageTitle>
-              </div>
-            </div>
-            
-            {/* ─── การกระทำด่วน ─── */}
-            <SectionTitle className="pt-2 px-1">
-              รายการบันทึกด่วน
-            </SectionTitle>
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-              <FeatureCard
-                icon={MdOutlinePostAdd}
-                title="เริ่มแก้ไขข้อมูล"
-                description="ค้นหาสัญญาเช่าซื้อเพื่อแก้ไขรหัสลูกค้าหรือสถานะสัญญา"
-                onClick={() => { setFormData(emptyForm); setViewMode('form'); }}
-                variant="accent"
-              />
-            </div>
-          </section>
-
-          {/* ── Dashboard Stats ── */}
-          <section className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-6">
-            <SummaryCard label="รายการแก้ไขทั้งหมด" value={15} unit="รายการ" icon={TbFileText} color="blue" />
-            <SummaryCard label="รอดำเนินการ" value={2} unit="รายการ" icon={TbCar} color="amber" />
-          </section>
-
-          {/* ── Table Section ── */}
-          <DashboardMainTable
-            title="ประวัติการแก้ไขข้อมูล"
-            icon={TbEdit}
-            onAsk={() => console.log('สอบถาม')}
-            dateFilter={{
-              value: { mode: 'all' },
-              onChange: () => {},
-              label: 'กรองวันที่แก้ไข'
-            }}
-            searchConfig={{
-              value: '',
-              onChange: () => {},
-              placeholder: 'ค้นหาเลขที่สัญญา...'
-            }}
-            columns={[
-              { header: 'เลขที่สัญญา', key: 'contractNo' },
-              { header: 'วันที่แก้ไข', key: 'editDate' },
-              { header: 'ผู้แก้ไข', key: 'editor' },
-              { header: 'รายละเอียด', key: 'details' },
-            ]}
-            data={[
-              { id: 1, contractNo: 'CON-001', editDate: '02/06/2026', editor: 'Admin', details: 'เปลี่ยนสถานะเป็นยกเลิก' }
-            ]}
-          />
-        </div>
-    );
-  }
 
   return (
     <div className="h-full">
@@ -247,7 +183,7 @@ const SalesEditInstallmentPage: React.FC = () => {
           onInquiry={handleInquiry}
           onSave={handleSave}
           saveLabel="บันทึก"
-          onVoid={() => console.log('ยกเลิก')}
+          onVoid={() => {}}
           voidLabel="ยกเลิก"
           onBack={() => setViewMode('dashboard')}
         />

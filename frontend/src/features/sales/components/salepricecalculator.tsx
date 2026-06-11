@@ -430,11 +430,9 @@ const SalePriceCalculator = () => {
         actions={['print_form', 'print_estimate']} 
         onAction={(action) => {
           if (action === 'print_form') {
-            console.log('พิมพ์ Form');
             globalThis.print();
           }
           if (action === 'print_estimate') {
-            console.log('พิมพ์ใบประเมินราคา');
             globalThis.print();
           }
         }}

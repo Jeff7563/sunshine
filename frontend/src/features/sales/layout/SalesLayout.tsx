@@ -32,59 +32,100 @@ interface NavMenuItem {
 }
 
 const salesMenuItems: NavMenuItem[] = [
-{
+  {
+    id: 'sales-dashboard',
+    label: 'Dashboard',
+    icon: TbFileReport,
+    path: '/sales/dashboard',
+  },
+  {
   id: 'booking',
   label: 'บันทึกการขาย',
   icon: TbReceipt,
   children: [
     {
-      label: 'ใบเสนอราคา และ การจอง',
+      label: 'ใบเสนอราคา',
       children: [
+        { path: '/sales/quotation/dashboard', label: 'Dashboard ใบเสนอราคา' },
         { path: '/sales/quotation', label: 'ใบเสนอราคา' },
+        {
+          label: 'ประเมินราคารถ',
+          children: [
+            { path: '/sales/valuation-request', label: 'บันทึกขอประเมินราคารถ' },
+            { path: '/sales/valuation-record', label: 'บันทึกประเมินราคารถ' },
+          ],
+        },
+      ],
+    },
+    {
+      label: 'การจอง',
+      children: [
+        { path: '/sales/booking/dashboard', label: 'Dashboard การจอง' },
         { path: '/sales/booking', label: 'บันทึกการจอง' },
         { path: '/sales/deposit-receipt', label: 'บันทึกรับเงินมัดจำจากลูกหนี้' },
-        { path: '/sales/booking-refund', label: 'คืนเงินมัดจำ' },
-      ],
-    },    {
-      label: 'ประเมินราคารถ',
-      children: [
-        { path: '/sales/valuation-request', label: 'บันทึกขอประเมินราคารถ' },
-        { path: '/sales/valuation-record', label: 'บันทึกประเมินราคารถ' },
-      ],
-    },    { path: '/sales/order', label: 'บันทึกการขายสด' },
-    { path: '/sales/finance', label: 'บันทึกการขายไฟแนนซ์' },
-
-    {
-      label: 'บันทึกการขายผ่อน(เช่าซื้อ)',
-      children: [
-        { path: '/sales/installment/credit-request', label: 'บันทึกใบคำขอสินเชื่อ' },
-        { path: '/sales/installment/cash-request', label: 'ใบคำขอ (ขายสด)' },
-        { path: '/sales/installment/finance-request', label: 'ใบคำขอ (ขายส่งไฟแนนซ์)' },
-        { path: '/sales/installment/credit-approval', label: 'บันทึกอนุมัติพิจารณาสินเชื่อ' },
-        { path: '/sales/installment/contract', label: 'บันทึกการขายผ่อน(เช่าซื้อ)' },
-      ],
-    },
-
-    { path: '/sales/agents', label: 'บันทึกการขายส่งเอเย่นต์' },
-    { path: '/sales/edit-installment', label: 'บันทึกแก้ไขสัญญาเช่าซื้อ' },
-
-    //ยังไม่ทำ
-    {
-      label: 'ย้ายข้อมูลออกจากระบบงาน',
-      children: [
-        { path: '/sales/sales-transfer/moved-system-data', label: 'บันทึกย้ายข้อมูล' },    
+        {
+          label: 'คืนเงินมัดจำ',
+          children: [
+            { path: '/sales/booking-refund', label: 'บันทึกคืนเงินมัดจำ' },
+            { path: '/sales/booking-refund-approval', label: 'อนุมัติคืนเงินมัดจำ' },
+          ],
+        },
       ],
     },
     {
-      label: 'บันทึกประวัติลูกค้า', //---------------------- อยู่ในหน้า setup + สอบถาม ค่อยดึงมา ส่วนประวัติลูกค้าต้องดึงมาเช่นกัน 
+      label: 'ใบคำขอ',
+      children: [
+        { path: '/sales/installment/dashboard', label: 'Dashboard ใบคำขอ' },
+        {
+          label: 'บันทึกใบคำขอสินเชื่อ',
+          children: [
+            { path: '/sales/installment/credit-request', label: 'บันทึกใบคำขอสินเชื่อ' },
+            { path: '/sales/installment/credit-approval', label: 'บันทึกอนุมัติพิจารณาสินเชื่อ' },
+          ],
+        },
+        { path: '/sales/installment/hire-purchase-request', label: 'บันทึกใบคำขอเช่าซื้อ' },
+        { path: '/sales/installment/cash-request', label: 'บันทึกใบคำขอขายสด' },
+        { path: '/sales/installment/finance-request', label: 'บันทึกใบคำขอขายไฟแนนซ์' },
+      ],
+    },
+    {
+      label: 'บันทึกการขาย',
+      children: [
+        { path: '/sales/order/dashboard', label: 'Dashboard บันทึกการขาย' },
+        { path: '/sales/order', label: 'บันทึกการขายสด' },
+        { path: '/sales/finance', label: 'บันทึกการขายไฟแนนซ์' },
+        {
+          label: 'บันทึกการขายเช่าซื้อ',
+          children: [
+            { path: '/sales/installment/contract', label: 'บันทึกการขายเช่าซื้อ' },
+            { path: '/sales/edit-installment', label: 'บันทึกแก้ไขสัญญาเช่าซื้อ' },
+          ],
+        },
+        { path: '/sales/agents', label: 'บันทึกการขายส่งเอเย่นต์' },
+      ],
+    },
+    {
+      label: 'บันทึกประวัติลูกค้า',
       children: [
         { action: 'open_setup_prefixes', label: 'Setup คำนำหน้าชื่อ' },
         { action: 'open_new_customer', label: 'บันทึกประวัติลูกค้าใหม่' },
         { action: 'open_edit_customer', label: 'แก้ไขประวัติลูกค้า' }, 
       ],
     },
-    //ยังไม่ทำ
-     { path: '/sales/mrr', label: 'บันทึกสรุปรายได้ประจำเดือนรายสัญญา' },
+    {
+      label: 'บันทึกสรุปรายได้ประจำเดือนรายสัญญา',
+      children: [
+        { path: '/sales/mrr/dashboard', label: 'Dashboard รายได้ประจำเดือน' },
+        { path: '/sales/mrr', label: 'บันทึกรายได้ประจำเดือน' },
+      ],
+    },
+    {
+      label: 'ย้ายข้อมูลออกจากระบบงาน',
+      children: [
+        { path: '/sales/sales-transfer/moved-system-data/dashboard', label: 'Dashboard ย้ายข้อมูล' },
+        { path: '/sales/sales-transfer/moved-system-data', label: 'บันทึกย้ายข้อมูล' },    
+      ],
+    },
   ],
 },
 
@@ -114,7 +155,6 @@ const salesMenuItems: NavMenuItem[] = [
     path: '/sales/all-history',
   },
 
-           //ยังไม่ทำ tools
    {
   id: 'tools',
   label: 'เครื่องมืออื่น ๆ',
@@ -123,8 +163,6 @@ const salesMenuItems: NavMenuItem[] = [
     { path: '/sales/tools/dawnpay', label: 'สร้าง Dawnpay กรณียกเลิกใบเสร็จ' },
     { path: '/sales/tools/wholesale-cost-adjustment', label: 'แก้ไขต้นทุนขายส่ง' },
     { path: '/sales/tools/efrate', label: 'ปรับปรุง EFRATE' },
-  
-
   ],
 },
 ];
@@ -150,30 +188,34 @@ const SalesLayout = () => {
     return items.map((child, index) => {
       const hasNestedChildren = !!child.children?.length;
       const isActive = isSubMenuActive(child);
-      const key = child.path
-        ? `${child.path}-${level}-${index}`
-        : `${child.label}-${level}-${index}`;
+      const key = child.path ? `${child.path}-${level}-${index}` : `${child.label}-${level}-${index}`;
+
+      // Tailwind requires static class names for JIT. Using a mapping for up to 3 levels.
+      const levelConfig = {
+        group: level === 0 ? 'group/sub0' : level === 1 ? 'group/sub1' : 'group/sub2',
+        hover: level === 0 ? 'group-hover/sub0:block' : level === 1 ? 'group-hover/sub1:block' : 'group-hover/sub2:block',
+        dot: level === 0 ? 'group-hover/sub0:bg-brand-400' : level === 1 ? 'group-hover/sub1:bg-brand-400' : 'group-hover/sub2:bg-brand-400',
+        chevron: level === 0 ? 'group-hover/sub0:text-brand-500 group-hover/sub0:translate-x-0.5' : 
+                 level === 1 ? 'group-hover/sub1:text-brand-500 group-hover/sub1:translate-x-0.5' : 
+                 'group-hover/sub2:text-brand-500 group-hover/sub2:translate-x-0.5'
+      };
 
       if (hasNestedChildren) {
         return (
-          <div key={key} className="relative group/item">
+          <div key={key} className={`relative ${levelConfig.group}`}>
             <div
-              className={`flex items-center justify-between gap-3 py-2.5 text-sm transition-all duration-150 cursor-default ${
+              className={`flex items-center justify-between gap-3 py-2.5 text-sm transition-all duration-200 cursor-default ${
                 level > 0 ? 'px-7' : 'px-4'
-              } ${
-                isActive
-                  ? 'bg-accent-50 text-accent-700 font-semibold'
-                  : 'text-gray-700 hover:bg-gray-50'
-              }`}
+              } ${isActive ? 'bg-brand-50 text-brand-700 font-semibold' : 'text-gray-700 hover:bg-brand-50 hover:text-brand-700'}`}
             >
               <span className="flex items-center gap-2">
-                <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-accent-400' : 'bg-gray-300'}`} />
+                <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-brand-400' : `bg-gray-300 ${levelConfig.dot}`}`} />
                 {child.label}
               </span>
-              <TbChevronRight className="w-3.5 h-3.5 text-gray-400" />
+              <TbChevronRight className={`w-3.5 h-3.5 text-gray-400 transition-transform ${levelConfig.chevron}`} />
             </div>
 
-            <div className="absolute left-full top-0 z-[200] hidden group-hover/item:block pl-1">
+            <div className={`absolute left-full top-0 z-[60] hidden ${levelConfig.hover} pl-1`}>
               <div className="bg-white rounded-xl shadow-xl border border-gray-100 py-1 w-max">
                 {renderDropdownItems(child.children!, level + 1)}
               </div>
@@ -192,11 +234,11 @@ const SalesLayout = () => {
               if (child.action === 'open_new_customer') setModalState('new_customer');
               if (child.action === 'open_edit_customer') setModalState('edit_customer');
             }}
-            className={`w-full text-left flex items-center gap-2 py-2.5 text-sm transition-all duration-150 whitespace-nowrap pr-8 ${
+            className={`w-full text-left flex items-center gap-2 py-2.5 text-sm transition-all duration-200 whitespace-nowrap pr-8 ${
               level > 0 ? 'px-7' : 'px-4'
-            } text-gray-600 hover:bg-gray-50 hover:text-gray-900`}
+            } text-gray-600 hover:bg-brand-50 hover:text-brand-700 group/item`}
           >
-            <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-accent-400' : 'bg-gray-300'}`} />
+            <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-brand-400' : 'bg-gray-300 group-hover/item:bg-brand-400'}`} />
             {child.label}
           </button>
         );
@@ -206,11 +248,11 @@ const SalesLayout = () => {
         return (
           <span
             key={key}
-            className={`flex items-center gap-2 py-2.5 text-sm transition-all duration-150 whitespace-nowrap pr-8 ${
-      level > 0 ? 'px-7' : 'px-4'
-            } text-gray-600 hover:bg-gray-50 hover:text-gray-900`}
+            className={`flex items-center gap-2 py-2.5 text-sm transition-all duration-200 whitespace-nowrap pr-8 ${
+              level > 0 ? 'px-7' : 'px-4'
+            } text-gray-600 hover:bg-brand-50 hover:text-brand-700 group/item`}
           >
-            <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-accent-400' : 'bg-gray-300'}`} />
+            <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-brand-400' : 'bg-gray-300 group-hover/item:bg-brand-400'}`} />
             {child.label}
           </span>
         );
@@ -221,15 +263,13 @@ const SalesLayout = () => {
           key={key}
           to={child.path}
           onClick={() => setHoveredMenu(null)}
-          className={`flex items-center gap-2 py-2.5 text-sm transition-all duration-150 ${
+          className={`flex items-center gap-2 py-2.5 text-sm transition-all duration-200 ${
             level > 0 ? 'px-7' : 'px-4'
           } ${
-            isActive
-              ? 'bg-accent-50 text-accent-700 font-semibold'
-              : 'text-gray-600 hover:bg-gray-50 hover:text-gray-900'
-          }`}
+            isActive ? 'bg-brand-50 text-brand-700 font-semibold' : 'text-gray-600 hover:bg-brand-50 hover:text-brand-700'
+          } group/link`}
         >
-          <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-accent-400' : 'bg-gray-300'}`} />
+          <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-brand-400' : 'bg-gray-300 group-hover/link:bg-brand-400'}`} />
           {child.label}
         </Link>
       );
@@ -294,15 +334,15 @@ const SalesLayout = () => {
                     <div
                       className={`flex items-center gap-1.5 px-3 py-3 transition-all  text-[13.5px] font-semibold whitespace-nowrap group relative cursor-default
                         ${active
-                          ? 'text-accent-700'
+                          ? 'text-brand-700'
                           : 'text-gray-500 hover:text-gray-900'
                         }`}
                     >
-                      <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-accent-500' : 'text-gray-400 group-hover:text-gray-600'}`} />
+                      <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-brand-500' : 'text-gray-400 group-hover:text-gray-600'}`} />
                       <span>{item.label}</span>
-                      <TbChevronDown className={`w-3.5 h-3.5 transition-transform ${hoveredMenu === item.id ? 'rotate-180 text-accent-500' : 'text-gray-300'}`} />
+                      <TbChevronDown className={`w-3.5 h-3.5 transition-transform ${hoveredMenu === item.id ? 'rotate-180 text-brand-500' : 'text-gray-300'}`} />
                       {active && (
-                        <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-accent-400 rounded-full" />
+                        <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-brand-400 rounded-full" />
                       )}
                     </div>
                   ) : (
@@ -310,14 +350,14 @@ const SalesLayout = () => {
                       to={item.path!}
                       className={`flex items-center gap-1.5 px-3 py-3 transition-all duration-200 text-sm font-medium whitespace-nowrap group relative
                         ${active
-                          ? 'text-accent-700'
+                          ? 'text-brand-700'
                           : 'text-gray-500 hover:text-gray-900'
                         }`}
                     >
-                      <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-accent-500' : 'text-gray-400 group-hover:text-gray-600'}`} />
+                      <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-brand-500' : 'text-gray-400 group-hover:text-gray-600'}`} />
                       <span>{item.label}</span>
                       {active && (
-                        <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-accent-400 rounded-full" />
+                        <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-brand-400 rounded-full" />
                       )}
                     </Link>
                   )}

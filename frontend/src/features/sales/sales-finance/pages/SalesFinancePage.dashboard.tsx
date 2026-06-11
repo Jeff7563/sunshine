@@ -109,7 +109,7 @@ export const SalesFinanceDashboard = ({
             <DashboardMainTable
                 title="รายการขายไฟแนนซ์ (Finance Documents)"
                 icon={TbReceipt2}
-                onAsk={() => console.log('สอบถาม')}
+                onAsk={() => {}}
                 dateFilter={{
                     value: { mode: 'all' },
                     onChange: () => {},

@@ -1,6 +1,9 @@
-import { useState } from 'react';
-import { DataGrid, PageTitle } from '@/components/data-display';
-import ValuationRequestForm from '../components/ValuationRequestForm';
+import { useState, useRef } from 'react';
+import { DataGrid, StatusBadge } from '@/components/data-display';
+import PageHeader from '@/components/layout/PageHeader';
+import StickyFormHeader from '@/components/layout/StickyFormHeader';
+import ValuationRequestForm, { ValuationRequestFormRef } from '../components/ValuationRequestForm';
+import { TbPlus, TbSearch, TbReceipt, TbFileText } from 'react-icons/tb';
 
 interface PriceEvaluationRequest {
   id: number;
@@ -32,7 +35,7 @@ const mockRequests: PriceEvaluationRequest[] = [
     requester: 'พนักงานขาย B',
     customer: 'นางสาวสมหญิง แสนดี',
     vehicleModel: 'Toyota Yaris 2025',
-    status: 'รอการประเมิน',
+    status: 'กำลังดำเนินการ',
   },
 ];
 
@@ -46,7 +49,10 @@ export default function PriceEvaluationRequestPage() {
       return mockRequests;
     }
   });
-  const [openCreate, setOpenCreate] = useState(false);
+  
+  const [viewMode, setViewMode] = useState<'list' | 'form'>('form');
+  const [searchTerm, setSearchTerm] = useState('');
+  const formRef = useRef<ValuationRequestFormRef>(null);
 
   const columns = [
     { key: 'requestNo', header: 'เลขที่คำขอ', sortable: true },
@@ -55,37 +61,101 @@ export default function PriceEvaluationRequestPage() {
     { key: 'requester', header: 'ผู้ขอ' },
     { key: 'customer', header: 'ชื่อลูกค้า' },
     { key: 'vehicleModel', header: 'รุ่นรถ' },
-    { key: 'status', header: 'สถานะ' },
+    { 
+      key: 'status', 
+      header: 'สถานะ',
+      render: (row: PriceEvaluationRequest) => {
+        const val = row.status;
+        const type = val === 'รอการประเมิน' ? 'warning' : val === 'กำลังดำเนินการ' ? 'info' : 'success';
+        return <StatusBadge type={type} label={val} />;
+      }
+    },
   ];
 
-  return (
-    <div className="min-h-[calc(100vh-140px)]">
-      <div className="p-6 max-w-7xl mx-auto space-y-6 animate-in fade-in duration-500">
-        <PageTitle>บันทึกขอประเมินราคารถ</PageTitle>
-        <div>
+  const filteredItems = items.filter(item => 
+    item.requestNo.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    item.customer.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    item.vehicleModel.toLowerCase().includes(searchTerm.toLowerCase())
+  );
+
+  const handleSave = (payload: any) => {
+    setItems((s) => {
+      const next = [{ id: Date.now(), ...payload }, ...s];
+      try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch {}
+      return next;
+    });
+    setViewMode('list'); // Show the list after saving to confirm
+  };
+
+  const handleHeaderSave = () => {
+    if (formRef.current) {
+      formRef.current.submit();
+    }
+  };
+
+  if (viewMode === 'form') {
+    return (
+      <div className="min-h-screen bg-white pb-20 animate-in fade-in slide-in-from-bottom-4 duration-500">
+        <StickyFormHeader
+          title="สร้างคำขอประเมินราคารถ"
+          icon={TbReceipt}
+          onBack={() => globalThis.window.history.back()}
+          onInquiry={() => setViewMode('list')}
+          onSave={handleHeaderSave}
+          docNo="NEW REQUEST"
+          docLabel="REQUEST NO."
+        />
+        <div className="w-full mx-auto px-6 max-w-[1680px]">
           <ValuationRequestForm
+            ref={formRef}
             open={true}
             inline
-            onClose={() => { /* inline form - ignore */ }}
-            onSave={(payload) => {
-              // UI-only save; backend integration should replace this when API is available
-              setItems((s) => {
-                const next = [{ id: Date.now(), ...payload }, ...s];
-                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(next)); } catch {}
-                return next;
-              });
-            }}
+            onClose={() => {}} // Header handles this now
+            onSave={handleSave}
           />
         </div>
       </div>
+    );
+  }
 
-      <div className="mt-6 p-6 max-w-7xl mx-auto">
-        <DataGrid
-          columns={columns}
-          data={items}
-          emptyMessage="ยังไม่มีคำขอประเมินราคารถ"
-        />
+  return (
+    <div className="min-h-screen bg-gray-50/50 animate-in fade-in duration-500">
+      <StickyFormHeader
+        title="สอบถามคำขอประเมินราคารถ"
+        icon={TbFileText}
+        onBack={() => setViewMode('form')}
+        onNew={() => setViewMode('form')}
+        isNew={false}
+      />
+
+      <div className="max-w-7xl mx-auto px-6 mt-6">
+        <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+          <div className="p-5 border-b border-gray-50 flex flex-col md:flex-row md:items-center justify-between gap-4 bg-white">
+            <div className="relative w-full md:w-80">
+              <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400 w-4 h-4" />
+              <input
+                type="text"
+                placeholder="ค้นหาเลขที่คำขอ, ลูกค้า, รุ่นรถ..."
+                className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition-all"
+                value={searchTerm}
+                onChange={(e) => setSearchTerm(e.target.value)}
+              />
+            </div>
+            <div className="flex items-center gap-2 text-sm text-gray-500">
+              รายการทั้งหมด <span className="font-bold text-gray-900 bg-gray-100 px-2 py-0.5 rounded-full">{filteredItems.length}</span>
+            </div>
+          </div>
+          
+          <DataGrid
+            columns={columns}
+            data={filteredItems}
+            onRowClick={() => {}} // Could implement edit mode here
+            emptyMessage="ยังไม่มีคำขอประเมินราคารถในระบบ"
+          />
+        </div>
       </div>
     </div>
   );
 }
+
+

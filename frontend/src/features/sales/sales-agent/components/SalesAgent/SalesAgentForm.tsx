@@ -31,8 +31,6 @@ export const SalesAgentForm = ({
       <ActionSpeedDial
         actions={['tax_invoice', 'delivery_note', 'tax_dll', 'notes']}
         onAction={(action) => {
-          console.log('Action triggered:', action);
-          // TODO: Implement actual printing/action logic
         }}
       />
       <div className="flex flex-col h-full bg-white pb-20 print:pb-0 relative">
@@ -41,7 +39,7 @@ export const SalesAgentForm = ({
           icon={TbReceipt2}
           onBack={() => setIsFormOpen(false)}
           onSave={handleSave}
-          onInquiry={() => console.log('Inquiry Clicked')}
+          onInquiry={() => {}}
           docNo={formData.saleDocumentNo || '--'}
           docLabel="เลขที่เอกสาร"
           saveLabel="บันทึกข้อมูล"

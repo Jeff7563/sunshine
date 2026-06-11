@@ -1,11 +1,11 @@
-import { useState } from 'react';
 import type { Dispatch, SetStateAction } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { DashboardMainTable, StatusBadge, SummaryCard } from '@/components/data-display';
-import { PageTitle } from '@/components/data-display/Typography';
+import { PageTitle, SectionTitle } from '@/components/data-display/Typography';
+import FeatureCard from '@/components/data-display/FeatureCard';
 import type { SalesBookingItem } from '@/features/sales/types';
 import { FaTrash, FaPencil, FaCircleCheck } from 'react-icons/fa6';
-import { TbReceipt, TbChecklist, TbChevronDown } from 'react-icons/tb';
+import { TbReceipt, TbChecklist } from 'react-icons/tb';
 import { MdOutlineBookmarkAdd } from 'react-icons/md';
 import { formatDate } from '../../../../stock/utils/formatDate';
 
@@ -41,23 +41,22 @@ export const SalesBookingTable = ({
   handleComplete
 }: SalesBookingTableProps) => {
   const navigate = useNavigate();
-  const [menuOpen, setMenuOpen] = useState(false);
 
   const actionItems = [
     {
       label: 'บันทึกการจองใหม่',
+      description: 'สร้างบันทึกการจองรถใหม่',
       icon: MdOutlineBookmarkAdd,
       action: () => {
         handleNew(true);
-        setMenuOpen(false);
       }
     },
     {
       label: 'อนุมัติจองรถ',
+      description: 'ตรวจสอบและอนุมัติการจองรถ',
       icon: TbChecklist,
       action: () => {
         navigate('/sales/booking-approval');
-        setMenuOpen(false);
       }
     }
   ];
@@ -68,47 +67,27 @@ export const SalesBookingTable = ({
 
         {/* ── Header & Quick Actions ── */}
         <section className="space-y-4">
-          <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="flex items-center gap-3">
-              <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm">
-                <TbReceipt size={22} />
-              </div>
-              <div>
-                <PageTitle>การจัดการบันทึกการจอง</PageTitle>
-              </div>
+          <div className="flex items-center gap-3 mb-6">
+            <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm">
+              <TbReceipt size={22} />
             </div>
-            <div className="relative text-left">
-              <button
-                type="button"
-                onClick={() => setMenuOpen((prev) => !prev)}
-                className="inline-flex items-center gap-2 rounded-2xl border border-gray-200 bg-white px-4 py-3 text-sm font-medium text-gray-700 shadow-sm transition hover:border-gray-300 hover:bg-gray-50"
-              >
-                เมนูด่วน
-                <TbChevronDown className="h-4 w-4 text-gray-500" />
-              </button>
-              {menuOpen && (
-                <div className="absolute right-0 z-20 mt-2 w-72 overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-lg">
-                  <div className="divide-y divide-gray-100">
-                    {actionItems.map((item) => {
-                      const Icon = item.icon;
-                      return (
-                        <button
-                          key={item.label}
-                          type="button"
-                          onClick={item.action}
-                          className="flex w-full items-center gap-3 px-4 py-3 text-left text-sm text-gray-700 hover:bg-gray-50"
-                        >
-                          <span className="inline-flex h-9 w-9 items-center justify-center rounded-2xl bg-orange-50 text-orange-600 shadow-sm">
-                            <Icon className="h-4 w-4" />
-                          </span>
-                          <span>{item.label}</span>
-                        </button>
-                      );
-                    })}
-                  </div>
-                </div>
-              )}
+            <div>
+              <PageTitle>การจัดการบันทึกการจอง</PageTitle>
             </div>
+          </div>
+          <SectionTitle className="pt-2 px-1">รายการบันทึกด่วน</SectionTitle>
+          {/* ── Quick Action Cards ── */}
+          <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
+            {actionItems.map((item) => (
+              <FeatureCard
+                key={item.label}
+                icon={item.icon}
+                title={item.label}
+                description={item.description}
+                variant="accent"
+                onClick={item.action}
+              />
+            ))}
           </div>
         </section>
 
@@ -149,13 +128,10 @@ export const SalesBookingTable = ({
           title="รายการใบจอง (Booking Documents)"
           icon={TbReceipt}
           onAsk={() => {
-            // TODO: Implement inquiry
-            console.log('สอบถาม');
           }}
           dateFilter={{
             value: { mode: 'all' },
             onChange: () => {
-              // TODO: Implement date filter
             },
             label: 'กรองวันที่จอง'
           }}

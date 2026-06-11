@@ -38,10 +38,17 @@ const INITIAL_COLOR_FORM: ColorFormData = {
 };
 
 // map backend response -> UI format
-const mapToColorItem = (item: { id: number; name: string }): ColorItem => ({
+const mapToColorItem = (item: {
+  id: number;
+  name: string;
+  remark?: string;
+  is_active?: boolean;
+}): ColorItem => ({
   id: item.id,
   color_id: item.id,
   color_name: item.name,
+  remark: item.remark,
+  is_active: item.is_active,
 });
 
 // map UI form -> backend payload
@@ -175,10 +182,10 @@ const ColorSetup = () => {
       render: (item) => (
         <span
           className={
-            item.isActive !== false ? "text-green-600" : "text-red-600"
+            item.is_active !== false ? "text-green-600" : "text-red-600"
           }
         >
-          {item.isActive !== false ? "เปิด" : "ปิด"}
+          {item.is_active !== false ? "เปิด" : "ปิด"}
         </span>
       ),
     },

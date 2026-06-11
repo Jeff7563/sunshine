@@ -113,13 +113,10 @@ export const SalesAgentDashboard = ({
         title="รายการขายเอเยนต์  "
         icon={TbReceipt2}
         onAsk={() => {
-          // TODO: Implement inquiry
-          console.log('สอบถาม');
         }}
         dateFilter={{
           value: { mode: 'all' },
           onChange: () => {
-            // TODO: Implement date filter
           },
           label: 'กรองวันทำสัญญา'
         }}

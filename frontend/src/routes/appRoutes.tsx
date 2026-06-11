@@ -97,17 +97,25 @@ import { ReturnedCheckReasonPage } from '@/features/parameters/setup-finance/fin
 import { CashierRegisterPage } from '@/features/parameters/setup-finance/finance-cashier';
 import { MovedSystemDataPage } from '@/features/sales/sales-inquiry/moved-system-data/pages/MovedSystemDataPage';
 import MoveDataRecordPage from '@/features/sales/sales-transfer/pages/MoveDataRecordPage';
+import MoveDataDashboard from '@/features/sales/sales-transfer/pages/MoveDataDashboard';
 import { CustomerHistoryPage } from '@/features/sales/sales-inquiry/customer-history';
 import { GuarantorHistoryPage } from '@/features/sales/sales-inquiry/guarantor-history';
 import { CustomerGroupPage } from '@/features/sales/sales-inquiry/customer-group/pages/CustomerGroupPage';
 import { CanceledContractPage } from '@/features/sales/sales-inquiry/canceled-contract/pages/CanceledContractPage';
 import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage, SalesTransactionPage, SalesTransactionDetailPage } from '@/features/sales';
+import OrderDashboardPage from '@/features/sales/sales-order/pages/OrderDashboardPage';
 import BookingApprovalPage from '@/features/sales/sales-booking-approval/pages/BookingApprovalPage';
+import SalesBookingPageImport from '@/features/sales/sales-booking/pages/SalesBookingPage';
 import SalesBookingRefundPage from '@/features/sales/sales-booking-refund/pages/SalesBookingRefundPage';
+import RefundLandingPage from '@/features/sales/sales-booking-refund/pages/RefundLandingPage';
 import BookingRefundApprovalPage from '@/features/sales/sales-booking-refund-approval/pages/BookingRefundApprovalPage';
+import BookingDashboardPage from '@/features/sales/sales-booking/pages/BookingDashboardPage';
 import { DepositReceiptPage } from '@/features/sales/sales-deposit-receipt/pages/DepositReceiptPage';
 import { SalesFinancePage } from '@/features/sales/sales-finance';
+import SalesDashboardPage from '@/features/sales/sales-dashboard/pages/SalesDashboardPage';
 import { SalesEditInstallmentPage, SalesInstallmentContractPage, SalesInstallmentCreditApprovalPage, SalesInstallmentCreditRequestPage, SalesInstallmentCreditInquiryPage } from '@/features/sales/sales-installment';
+import SalesHirePurchaseRequestPage from '@/features/sales/sales-installment/pages/SalesHirePurchaseRequestPage';
+import RequestsDashboardPage from '@/features/sales/sales-installment/pages/RequestsDashboardPage';
 import CashSalesForm from '@/features/sales/cash-sales/pages/CashSalesForm';
 import FinanceSalesForm from '@/features/sales/finance-sales/pages/FinanceSalesForm';
 import { SalesAgentPage } from '@/features/sales/sales-agent';
@@ -119,6 +127,7 @@ import { SalesReport } from '@/features/sales/sales-report/pages/SalesReportPage
 import BookingReservationReport from '@/features/sales/sales-report/pages/ReportBooking/BookingReservationReport';
 import BookingNoChassisReport from '@/features/sales/sales-report/pages/ReportBooking/BookingNoChassisReport';
 import QuotationPage from '@/features/sales/quotation/pages/QuotationPage';
+import QuotationDashboardPage from '@/features/sales/quotation/pages/QuotationDashboardPage';
 import BookingReservedReport from '@/features/sales/sales-report/pages/ReportBooking/BookingReservedReport';
 import BookingUnsoldReport from '@/features/sales/sales-report/pages/ReportBooking/BookingUnsoldReport';
 import PriceEvaluationRequestPage from '@/features/sales/sales-valuation/pages/PriceEvaluationRequestPage';
@@ -217,6 +226,11 @@ const AppRoutes = () => {
       <Route
         path="/design-standard-v4"
         element={<StockDesignStandardV4 />}
+      />
+
+      <Route
+        path="/system-monitor"
+        element={<SystemStatusPage />}
       />
 
       {/* Protected Routes - require login */}
@@ -404,25 +418,33 @@ const AppRoutes = () => {
           }
         >
           <Route index element={<Navigate to="/sales/booking" replace />} />
+          <Route path="quotation/dashboard" element={<QuotationDashboardPage />} />
           <Route path="quotation" element={<QuotationPage />} />
+          <Route path="dashboard" element={<SalesDashboardPage />} />
           <Route path="valuation-request" element={<PriceEvaluationRequestPage />} />
           <Route path="valuation-record" element={<PriceEvaluationRecordPage />} />
+          <Route path="booking/dashboard" element={<BookingDashboardPage />} />
           <Route path="booking" element={<SalesBookingPage />} />
           <Route path="booking-approval" element={<BookingApprovalPage />} />
-          <Route path="booking-refund" element={<SalesBookingRefundPage />} />
+          <Route path="booking-refund" element={<Navigate to="/sales/booking-refund/record" replace />} />
+          <Route path="booking-refund/record" element={<SalesBookingRefundPage />} />
+          <Route path="booking-refund/record" element={<SalesBookingRefundPage />} />
           <Route path="booking-refund-approval" element={<BookingRefundApprovalPage />} />
           <Route path="deposit-receipt" element={<DepositReceiptPage />} />
+          <Route path="order/dashboard" element={<OrderDashboardPage />} />
           <Route path="order" element={<SalesOrderPage />} />
           <Route path="finance" element={<SalesFinancePage />} />
+          <Route path="installment/dashboard" element={<RequestsDashboardPage />} />
           <Route path="installment/credit-request" element={<SalesInstallmentCreditRequestPage />} />
+          <Route path="installment/hire-purchase-request" element={<SalesHirePurchaseRequestPage />} />
           <Route path="installment/cash-request" element={<CashSalesForm />} />
           <Route path="installment/finance-request" element={<FinanceSalesForm />} />
           <Route path="installment/credit-inquiry" element={<SalesInstallmentCreditInquiryPage />} />
           <Route path="installment/credit-approval" element={<SalesInstallmentCreditApprovalPage />} />
           <Route path="installment/contract" element={<SalesInstallmentContractPage />} />
           <Route path="edit-installment" element={<SalesEditInstallmentPage />} />
-          <Route path="mrr" element={<MonthlyIncomeDashboard />} />
-          <Route path="mrr/form" element={<MonthlyIncomeRecordPage />} />
+          <Route path="mrr" element={<MonthlyIncomeRecordPage />} />
+          <Route path="mrr/dashboard" element={<MonthlyIncomeDashboard />} />
           <Route path="agents" element={<SalesAgentPage />} />
           <Route path="customers/new" element={<CustomerPage />} />
           <Route path="calculate" element={<SalesCalculatePage />} />
@@ -434,6 +456,7 @@ const AppRoutes = () => {
           <Route path="sales-inquiry/customer-group" element={<CustomerGroupPage />} />
           <Route path="sales-inquiry/canceled-contract" element={<CanceledContractPage />} />
           <Route path="sales-inquiry/moved-system-data" element={<MovedSystemDataPage />} />
+          <Route path="sales-transfer/moved-system-data/dashboard" element={<MoveDataDashboard />} />
           <Route path="sales-transfer/moved-system-data" element={<MoveDataRecordPage />} />
           <Route path="report" element={<SalesReport />} />
 

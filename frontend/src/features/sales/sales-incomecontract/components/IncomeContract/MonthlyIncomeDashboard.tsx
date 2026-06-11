@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { 
     TbFileInvoice, 
@@ -9,9 +9,11 @@ import {
     TbCheckupList,
     TbTrash
 } from 'react-icons/tb';
-import { MdOutlineBookmarkAdd } from 'react-icons/md';
-import { DashboardMainTable, SummaryCard, FeatureCard, SectionTitle } from '@/components/data-display';
-import { PageTitle } from '@/components/data-display/Typography';
+import { DashboardMainTable, SummaryCard } from '@/components/data-display';
+import { SalesSubDashboardTemplate } from '../../../components/SalesSubDashboardTemplate';
+import { FilterPanel } from '../../../sales-dashboard/components/FilterPanel';
+import { useSalesDashboardStore } from '../../../sales-dashboard/store';
+import Button from '@/components/forms/Button';
 
 const MOCK_DATA = [
     {
@@ -26,196 +28,120 @@ const MOCK_DATA = [
     }
 ];
 
-// Helper for status badge
-const getStatusBadge = (status: string) => {
-    switch (status) {
-        case 'เสร็จสิ้น':
-        case 'completed':
-            return <span className="inline-flex items-center gap-1.5 rounded-full border border-emerald-100 bg-emerald-50 px-2.5 py-1 text-[10px] font-bold text-emerald-600"><span className="h-1.5 w-1.5 rounded-full bg-emerald-500" />เสร็จสิ้น</span>;
-        case 'รอดำเนินการ':
-        case 'pending':
-        default:
-            return <span className="inline-flex items-center gap-1.5 rounded-full border border-amber-100 bg-amber-50 px-2.5 py-1 text-[10px] font-bold text-amber-600"><span className="h-1.5 w-1.5 rounded-full bg-amber-500" />รอดำเนินการ</span>;
-    }
-}
-
 const MonthlyIncomeDashboard = () => {
     const navigate = useNavigate();
-    const [searchTerm, setSearchTerm] = useState('');
+    const { filters, setFilters, resetFilters } = useSalesDashboardStore();
     const [currentPage, setCurrentPage] = useState(1);
     const [pageSize, setPageSize] = useState(10);
 
+    const summary = {
+      total: MOCK_DATA.length,
+      value: MOCK_DATA.reduce((acc, curr) => acc + curr.netPrice, 0),
+      completed: MOCK_DATA.filter(i => i.status === 'เสร็จสิ้น').length,
+      pending: MOCK_DATA.filter(i => i.status === 'รอดำเนินการ').length,
+    };
+
+    const summaryCards = [
+        <SummaryCard key="1" icon={TbReceipt} label="Total Bookings" value={summary.total} unit="รายการ" color="gray" />,
+        <SummaryCard key="2" icon={TbFileInvoice} label="มูลค่ารวม" value={summary.value.toLocaleString()} unit="บาท" color="blue" />,
+        <SummaryCard key="3" icon={TbCheck} label="COMPLETED / เสร็จสิ้น" value={summary.completed} unit="รายการ" color="emerald" />,
+        <SummaryCard key="4" icon={TbActivity} label="PROCESSING / รอดำเนินการ" value={summary.pending} unit="รายการ" color="amber" />
+    ];
+
+    const filterPanel = (
+      <FilterPanel
+        filters={filters}
+        onChange={setFilters}
+        onReset={resetFilters}
+        isOpen={true}
+        hideOpenForSale={true}
+        hideSource={true}
+        customDocumentOptions={['all', 'สรุปรายได้']}
+        customStatusOptions={[
+          { value: 'all', label: 'ทั้งหมด' },
+          { value: 'active', label: 'เสร็จสิ้น' },
+          { value: 'pending', label: 'รอดำเนินการ' }
+        ]}
+      />
+    );
+
     return (
-        <div className="space-y-6 p-8 font-sans">
-            <section className="space-y-4">
-                <div className="flex items-center gap-3">
-                    <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm">
-                        <TbFileInvoice size={22} />
-                    </div>
-                    <div>
-                        <PageTitle>การจัดการบันทึกสรุปรายได้ประจำเดือน</PageTitle>
-                    </div>
-                </div>
-
-                <SectionTitle className="pt-2 px-1">รายการบันทึกด่วน</SectionTitle>
-                <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-                    <FeatureCard
-                        icon={MdOutlineBookmarkAdd}
-                        title="บันทึกสรุปรายได้ประจำเดือนใหม่"
-                        description="สร้างใบสรุปรายได้ใหม่ กรอกข้อมูลลูกค้า รายละเอียดอุปกรณ์ และเงื่อนไขการเงินต่างๆ"
-                        variant="accent"
-                        onClick={() => navigate('/sales/mrr/form')}
-                    />
-                </div>
-            </section>
-
-            {/* Stats */}
-            <section className="grid grid-cols-1 md:grid-cols-4 gap-4">
-                <SummaryCard
-                    icon={TbReceipt}
-                    label="Total Bookings"
-                    value={1}
-                    unit="รายการ"
-                    color="gray"
-                />
-                <SummaryCard
-                    icon={TbFileInvoice}
-                    label="มูลค่ารวม"
-                    value={'0'}
-                    unit="บาท"
-                    color="blue"
-                />
-                <SummaryCard
-                    icon={TbCheck}
-                    label="COMPLETED / เสร็จสิ้น"
-                    value={0}
-                    unit="รายการ"
-                    color="emerald"
-                />
-                <SummaryCard
-                    icon={TbActivity}
-                    label="PROCESSING / รอดำเนินการ"
-                    value={1}
-                    unit="รายการ"
-                    color="amber"
-                />
-            </section>
-
-            {/* Data Table */}
-            <DashboardMainTable
-                title="รายการบันทึกสรุปรายได้ประจำเดือน"
-                icon={TbFileInvoice}
-                onAsk={() => console.log('สอบถาม')}
-                dateFilter={{
-                    value: { mode: 'all' },
-                    onChange: () => {},
-                    label: 'กรองวันทำสัญญา'
-                }}
-                searchConfig={{
-                    value: searchTerm,
-                    onChange: setSearchTerm,
-                    placeholder: 'ค้นหาเลขที่เอกสาร, ชื่อลูกค้า...'
-                }}
-                data={MOCK_DATA}
-                columns={[
-                    {
-                        header: 'เลขที่เอกสาร',
-                        key: 'docNo',
-                        width: '12%',
-                        render: (item) => (
-                            <span className="text-sm font-bold text-orange-600 tracking-tight whitespace-nowrap">
-                                {item.docNo}
-                            </span>
-                        ),
+      <SalesSubDashboardTemplate
+        title="บันทึกสรุปรายได้ประจำเดือน"
+        subtitle="ตรวจสอบและกรองสถานะบันทึกสรุปรายได้ประจำเดือนรายสัญญา"
+        categoryLabel="MRR Dashboard"
+        summaryCards={summaryCards}
+        filterPanel={filterPanel}
+      >
+        <DashboardMainTable
+            title="รายการบันทึกสรุปรายได้"
+            subtitle="ประวัติการบันทึกทั้งหมด"
+            data={MOCK_DATA}
+            pagination={{
+                currentPage,
+                totalItems: MOCK_DATA.length,
+                pageSize,
+                onPageChange: setCurrentPage,
+                onPageSizeChange: setPageSize,
+            }}
+            columns={[
+                {
+                    header: 'เลขที่เอกสาร',
+                    key: 'docNo',
+                    width: '15%',
+                    render: (item: any) => <span className="font-semibold text-gray-900">{item.docNo}</span>,
+                },
+                {
+                    header: 'วันที่',
+                    key: 'date',
+                    width: '15%',
+                    align: 'center',
+                    render: (item: any) => <span className="text-sm text-gray-700">{item.date}</span>,
+                },
+                {
+                    header: 'ชื่อลูกค้า',
+                    key: 'customerName',
+                    width: '20%',
+                    render: (item: any) => <span className="text-sm font-medium text-gray-900">{item.customerName}</span>,
+                },
+                {
+                    header: 'ยอดจัดสุทธิ (รวมดอกเบี้ย)',
+                    key: 'netPrice',
+                    width: '15%',
+                    align: 'right',
+                    render: (item: any) => <span className="text-sm font-semibold text-orange-600">{item.netPrice.toLocaleString()} บาท</span>,
+                },
+                {
+                    header: 'ยอดคงเหลือ',
+                    key: 'balance',
+                    width: '15%',
+                    align: 'right',
+                    render: (item: any) => <span className="text-sm font-medium text-gray-700">{item.balance.toLocaleString()} บาท</span>,
+                },
+                {
+                    header: 'สถานะ',
+                    key: 'status',
+                    width: '10%',
+                    align: 'center',
+                    render: (item: any) => {
+                      const color = item.status === 'เสร็จสิ้น' ? 'bg-emerald-100 text-emerald-700' : 'bg-amber-100 text-amber-700';
+                      return <span className={`text-xs font-bold px-2 py-1 rounded-md ${color}`}>{item.status}</span>;
                     },
-                    {
-                        header: 'วันทำสัญญา',
-                        key: 'date',
-                        width: '10%',
-                        render: (item) => (
-                            <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">
-                                {item.date}
-                            </span>
-                        ),
-                    },
-                    {
-                        header: 'ชื่อลูกค้า',
-                        key: 'customerName',
-                        width: '15%',
-                        render: (item) => (
-                            <span className="text-sm font-semibold text-gray-950">
-                                {item.customerName}
-                            </span>
-                        ),
-                    },
-                    {
-                        header: 'รหัสสินค้า',
-                        key: 'productCode',
-                        width: '15%',
-                        render: (item) => (
-                            <span className="text-sm font-semibold text-gray-950 text-xs font-mono">
-                                {item.productCode}
-                            </span>
-                        ),
-                    },
-                    {
-                        header: 'ราคาสุทธิ',
-                        key: 'netPrice',
-                        align: 'right',
-                        width: '10%',
-                        render: (item) => (
-                            <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">
-                                ฿{item.netPrice.toLocaleString()}
-                            </span>
-                        ),
-                    },
-                    {
-                        header: 'ยอดคงเหลือ',
-                        key: 'balance',
-                        align: 'right',
-                        width: '10%',
-                        render: (item) => (
-                            <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">
-                                ฿{item.balance.toLocaleString()}
-                            </span>
-                        ),
-                    },
-                    {
-                        header: 'สถานะ',
-                        key: 'status',
-                        align: 'center',
-                        width: '10%',
-                        render: (item) => getStatusBadge(item.status),
-                    },
-                    {
-                        header: 'เครื่องมือ',
-                        key: 'tools',
-                        align: 'right',
-                        width: '10%',
-                        render: () => (
-                            <div className="flex justify-end gap-2">
-                                <button className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg transition-all group/btn">
-                                    <TbEdit className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
-                                </button>
-                                <button className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-emerald-600 hover:border-emerald-500 hover:bg-emerald-50 hover:shadow-lg transition-all group/btn">
-                                    <TbCheckupList className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
-                                </button>
-                                <button className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-red-500 hover:border-red-500 hover:bg-red-50 hover:shadow-lg transition-all group/btn">
-                                    <TbTrash className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
-                                </button>
-                            </div>
-                        ),
-                    },
-                ]}
-                pagination={{
-                    currentPage,
-                    totalItems: MOCK_DATA.length,
-                    pageSize,
-                    onPageChange: setCurrentPage,
-                    onPageSizeChange: setPageSize,
-                }}
-            />
-        </div>
+                },
+                {
+                    header: '',
+                    key: 'actions',
+                    width: '10%',
+                    align: 'right',
+                    render: (item: any) => (
+                      <div className="flex justify-end gap-1.5">
+                        <Button size="sm" variant="outline" onClick={() => navigate('/sales/mrr/form')}>แก้ไข</Button>
+                      </div>
+                    ),
+                },
+            ]}
+        />
+      </SalesSubDashboardTemplate>
     );
 };
 

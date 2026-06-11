@@ -16,22 +16,27 @@ export interface DataGridProps<T> {
   columns: DataGridColumn<T>[];
   data: T[];
   emptyMessage?: React.ReactNode;
+  /** Optional filter function applied before sorting/pagination */
+  filterFn?: (item: T) => boolean;
   onRowClick?: (item: T) => void;
   rowClassName?: (item: T) => string;
   containerClassName?: string;
   defaultSortKey?: string;
   defaultSortDirection?: 'asc' | 'desc';
+  summaryRow?: Partial<Record<keyof T | string, React.ReactNode>>;
 }
 
 export default function DataGrid<T extends { id?: number | string }>({
   columns,
   data,
   emptyMessage = 'ไม่พบข้อมูล',
+  filterFn,
   onRowClick,
   rowClassName,
   containerClassName = 'w-full',
   defaultSortKey,
   defaultSortDirection = 'asc',
+  summaryRow,
 }: Readonly<DataGridProps<T>>) {
   const [sortKey, setSortKey] = useState<string | null>(defaultSortKey || null);
   const [sortDirection, setSortDirection] = useState<'asc' | 'desc' | null>(defaultSortKey ? defaultSortDirection : null);
@@ -51,8 +56,10 @@ export default function DataGrid<T extends { id?: number | string }>({
   };
 
   const sortedData = React.useMemo(() => {
-    if (!sortKey || !sortDirection) return data;
-    return [...data].sort((a: any, b: any) => {
+    const filtered = filterFn ? data.filter(filterFn) : data;
+
+    if (!sortKey || !sortDirection) return filtered;
+    return [...filtered].sort((a: any, b: any) => {
       const aVal = a[sortKey];
       const bVal = b[sortKey];
       if (aVal === bVal) return 0;
@@ -67,7 +74,7 @@ export default function DataGrid<T extends { id?: number | string }>({
         ? String(aVal).localeCompare(String(bVal), 'th')
         : String(bVal).localeCompare(String(aVal), 'th');
     });
-  }, [data, sortKey, sortDirection]);
+  }, [data, sortKey, sortDirection, filterFn]);
 
   return (
     <div className={`overflow-x-auto ${containerClassName}`}>
@@ -142,6 +149,7 @@ export default function DataGrid<T extends { id?: number | string }>({
                       key={col.key ? String(col.key) : 'col-data-' + cIndex}
                       className={`
                         px-4 py-2 text-[13px] text-gray-700
+                        border-r border-gray-100 last:border-r-0
                         ${col.align === 'center' ? 'text-center' : ''}
                         ${col.align === 'right' ? 'text-right' : ''}
                         ${cellCustomClass}
@@ -155,6 +163,24 @@ export default function DataGrid<T extends { id?: number | string }>({
             ))
           )}
         </tbody>
+        {summaryRow && (
+          <tfoot className="bg-gray-50/80 font-semibold border-t-2 border-gray-200">
+            <tr>
+              {columns.map((col, cIndex) => {
+                const summaryContent = col.key ? summaryRow[col.key as keyof typeof summaryRow] : null;
+                const customAlign = col.align === 'center' ? 'text-center' : col.align === 'right' ? 'text-right' : 'text-left';
+                return (
+                  <td
+                    key={'summary-col-' + cIndex}
+                    className={`px-4 py-3 text-[13px] text-gray-800 border-r border-gray-200 last:border-r-0 ${customAlign}`}
+                  >
+                    {summaryContent}
+                  </td>
+                );
+              })}
+            </tr>
+          </tfoot>
+        )}
       </table>
     </div>
   );

@@ -1,8 +1,8 @@
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
-import { DashboardMainTable, StatusBadge, FeatureCard } from '@/components/data-display';
-import { SectionTitle, PageTitle } from '@/components/data-display/Typography';
-import { TbReceiptRefund, TbEdit, TbTrash, TbChecklist } from 'react-icons/tb';
+import { DashboardMainTable, StatusBadge } from '@/components/data-display';
+import { PageTitle } from '@/components/data-display/Typography';
+import { TbReceiptRefund, TbEdit, TbTrash } from 'react-icons/tb';
 import { MdOutlineBookmarkAdd } from 'react-icons/md';
 import { BookingRefund } from '../mocks/booking-refund.mock';
 
@@ -28,32 +28,22 @@ export const BookingRefundTable: React.FC<BookingRefundTableProps> = ({
   return (
     <div className="space-y-6 p-8">
       {/* ── Header & Quick Actions ── */}
-      <section className="space-y-4">
+      <section className="flex items-center justify-between gap-3 mb-6">
         <div className="flex items-center gap-3">
           <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm">
             <TbReceiptRefund size={22} />
           </div>
           <div>
-            <PageTitle>การจัดการคืนเงินมัดจำ</PageTitle>
+            <PageTitle>รายการคืนเงินมัดจำ</PageTitle>
           </div>
         </div>
-        <SectionTitle className="pt-2 px-1">รายการบันทึกด่วน</SectionTitle>
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
-          <FeatureCard
-            icon={MdOutlineBookmarkAdd}
-            title="บันทึกคืนเงินมัดจำ"
-            description="สร้างรายการคืนเงินมัดจำ อ้างอิงจากใบจอง พร้อมแนบหลักฐาน"
-            variant="accent"
-            onClick={handleNew}
-          />
-          <FeatureCard
-            icon={TbChecklist}
-            title="อนุมัติคืนเงินมัดจำ"
-            description="ตรวจสอบและอนุมัติการคืนเงินมัดจำ หรือปรับปรุงเป็นรายได้"
-            variant="accent"
-            onClick={() => navigate('/sales/booking-refund-approval')}
-          />
-        </div>
+        <button
+          onClick={handleNew}
+          className="flex items-center gap-2 px-4 py-2 bg-orange-500 text-white rounded-xl text-sm font-semibold hover:bg-orange-600 transition-colors shadow-sm"
+        >
+          <MdOutlineBookmarkAdd size={18} />
+          บันทึกคืนเงินมัดจำใหม่
+        </button>
       </section>
 
       {/* ── Data Table ── */}

@@ -73,6 +73,7 @@ const ReportTransferWarehousePage = () => {
     }
   }, [shouldScroll]);
   const [transferStatus, setTransferStatus] = useState<TransferStatus>('all');
+  const didMountRef = useRef(false);
 
   const [modals, setModals] = useState({
     from_branch: false,
@@ -110,6 +111,16 @@ const ReportTransferWarehousePage = () => {
   useEffect(() => {
     setProcessedData(memoizedData);
   }, [memoizedData]);
+
+  // Auto-run filters when user changes any filter/sort/status (skip initial mount)
+  useEffect(() => {
+    if (!didMountRef.current) {
+      didMountRef.current = true;
+      return;
+    }
+    setShowResults(true);
+    setCurrentPage(1);
+  }, [filters, transferStatus, sortOrder, items]);
 
   const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
   const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';

@@ -53,11 +53,14 @@ export const TopSection = ({ formState, readOnly }: any) => {
         </div>
 
         <div className="grid grid-cols-12 gap-4">
-          <Field label="เลขบัตรประชาชน" className="col-span-12 md:col-span-4" required>
+          <Field label="เลขบัตรประชาชน / เลขนิติบุคคล" className="col-span-12 md:col-span-4" required>
             <InputField hideLabel type="text" value={formData.idCard || ""} onChange={(e) => setField("idCard", e.target.value)} />
           </Field>
-          <Field label="ชื่อ-นามสกุล" className="col-span-12 md:col-span-8" required>
+          <Field label="ชื่อ-นามสกุล" className="col-span-12 md:col-span-4" required>
             <InputField hideLabel type="text" value={formData.fullName || ""} onChange={(e) => setField("fullName", e.target.value)} />
+          </Field>
+          <Field label="บริษัท" className="col-span-12 md:col-span-4">
+            <InputField hideLabel type="text" value={formData.company || ""} onChange={(e) => setField("company", e.target.value)} placeholder="ระบุบริษัท (ถ้ามี)" />
           </Field>
         </div>
       </div>

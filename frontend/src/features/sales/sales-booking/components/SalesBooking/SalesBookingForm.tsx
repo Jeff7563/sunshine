@@ -78,7 +78,6 @@ export const SalesBookingForm = ({
               setModal('external_work', true);
               return;
             }
-            console.log('Action selected:', action);
           }}
         />
 

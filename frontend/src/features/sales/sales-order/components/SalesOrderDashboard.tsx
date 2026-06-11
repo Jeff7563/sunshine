@@ -86,13 +86,10 @@ export const SalesOrderDashboard = ({
           title="รายการบันทึกการขายสด"
           icon={TbReceipt}
           onAsk={() => {
-            // TODO: Implement inquiry
-            console.log('สอบถาม');
           }}
           dateFilter={{
             value: { mode: 'all' },
             onChange: () => {
-              // TODO: Implement date filter
             },
             label: 'กรองวันทำสัญญา'
           }}

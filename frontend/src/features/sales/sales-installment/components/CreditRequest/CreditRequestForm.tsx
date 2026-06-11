@@ -3,7 +3,6 @@ import { createPortal } from 'react-dom';
 import { MdCreditScore } from 'react-icons/md';
 import { FaFloppyDisk } from 'react-icons/fa6';
 import { TbUser, TbCar, TbBriefcase, TbMapPin, TbAddressBook, TbGift, TbPaperclip, TbFileDescription } from 'react-icons/tb';
-import CustomerProfileCrmTab from '@/features/parameters/setup-sell/customer-profile/components/CustomerProfileCrmTab';
 import { StickyFormHeader } from '@/components/layout';
 import { LineTabs } from '@/components/navigation';
 import { Button } from '@/components';
@@ -21,7 +20,7 @@ import { ModalFrame } from '@/components/ui/Modal';
 import CustomerProfilePage from '@/features/parameters/setup-sell/customer-profile/pages/CustomerProfilePage';
 
 export const CreditRequestForm = ({
-  formState, mocks, setViewMode
+  formState, mocks, setViewMode, title = "บันทึกใบคำขอสินเชื่อ", isHirePurchase = false, isFinance = false
 }: any) => {
   const {
     activeTab, setActiveTab, formData
@@ -35,7 +34,7 @@ export const CreditRequestForm = ({
     <div className="animate-in slide-in-from-bottom-4 duration-500">
       <div className="flex flex-col h-full bg-white">
         <StickyFormHeader
-          title="บันทึกใบคำขอสินเชื่อ"
+          title={title}
           icon={MdCreditScore}
           onBack={() => setViewMode('dashboard')}
           docNo={formData.creditRequestNo}
@@ -54,7 +53,7 @@ export const CreditRequestForm = ({
           }
         />
 
-        <TopSection formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />
+        <TopSection formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} isHirePurchase={isHirePurchase} isFinance={isFinance} />
 
         <LineTabs
           tabs={[
@@ -63,7 +62,6 @@ export const CreditRequestForm = ({
             { id: 'contact', label: 'ช่องทางติดต่อ', icon: TbAddressBook },
             { id: 'product', label: 'รายละเอียดสินค้า', icon: TbCar },
             { id: 'accessories', label: 'ของแถม', icon: TbGift },
-            { id: 'crm', label: 'ข้อมูลทั่วไป (CRM)', icon: TbFileDescription },
             { id: 'guarantor', label: 'ผู้ค้ำประกัน', icon: TbUser },
             { id: 'attachments', label: 'เอกสารแนบ', icon: TbPaperclip },
           ]}
@@ -76,15 +74,7 @@ export const CreditRequestForm = ({
           {currentTab === 'address' && <AddressTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
           {currentTab === 'contact' && <ContactTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
           {currentTab === 'product' && <ProductDetailsTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
-          {currentTab === 'accessories' && <AccessoriesTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
-          {currentTab === 'crm' && (
-            <CustomerProfileCrmTab
-              form={formData}
-              onFieldChange={(field, value) => formState.setField(field, value)}
-              onSave={() => true}
-              saving={false}
-            />
-          )}
+          { currentTab === 'accessories' && <AccessoriesTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} /> }
           {currentTab === 'guarantor' && <GuarantorTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
           {currentTab === 'attachments' && <AttachmentsTab formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} />}
         </div>

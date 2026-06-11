@@ -49,3 +49,22 @@ body {
 }
 
 
+/* Center all table headers globally */
+/* Some table headers have utility classes like "text-left" which are higher-specificity
+   Tailwind utilities; using !important ensures headers are centered across the app. */
+th, thead th {
+  text-align: center !important;
+}
+
+/* Also ensure any inner elements inside th are centered
+   - Some tables put a flex container or an inner element with `text-left` inside <th>
+   - Target descendant elements and common flex classes under th to center their content */
+th, thead th, th * {
+  text-align: center !important;
+}
+th .flex, th .items-center, th .justify-start {
+  justify-content: center !important;
+  align-items: center !important;
+}
+
+

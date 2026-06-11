@@ -42,79 +42,39 @@ const BookingApprovalPage: React.FC = () => {
   }, [items]);
 
   return (
-    <div className="bg-gray-50/30">
-      <>
-        {viewMode === 'list' ? (
-          <div
-            className="flex-1 p-8 space-y-6"
-          >
-            {/* Page Header */}
-            <div className="flex items-center gap-3">
-              <button 
-                onClick={() => navigate('/sales/booking')}
-                className="w-10 h-10 flex items-center justify-center rounded-xl bg-white border border-gray-200 hover:bg-gray-50 text-gray-500 hover:text-gray-900 transition-colors shadow-sm"
-              >
-                <TbArrowLeft size={20} />
-              </button>
-              <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm ml-2">
-                <TbCheck size={22} />
-              </div>
-              <div>
-                <PageTitle>อนุมัติจองรถ</PageTitle>
-              </div>
-            </div>
+    <div className="bg-gray-50/30 p-8">
+      {/* Page Header */}
+      <div className="flex items-center gap-3 mb-6">
+        <button 
+          onClick={() => navigate('/sales/booking')}
+          className="w-10 h-10 flex items-center justify-center rounded-xl bg-white border border-gray-200 hover:bg-gray-50 text-gray-500 hover:text-gray-900 transition-colors shadow-sm"
+        >
+          <TbArrowLeft size={20} />
+        </button>
+        <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm ml-2">
+          <TbCheck size={22} />
+        </div>
+        <div>
+          <PageTitle>อนุมัติจองรถ</PageTitle>
+        </div>
+      </div>
 
-            {/* Dashboard Cards */}
-            <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-              <SummaryCard
-                icon={TbFileInvoice}
-                label="ใบจองทั้งหมด"
-                value={stats.total}
-                unit="รายการ"
-                color="gray"
-              />
-              <SummaryCard
-                icon={TbClock}
-                label="รออนุมัติ"
-                value={stats.pending}
-                unit="รายการ"
-                color="orange"
-              />
-              <SummaryCard
-                icon={TbTruckLoading}
-                label="รอสั่งสินค้า"
-                value={stats.wait_order}
-                unit="รายการ"
-                color="blue"
-              />
-              <SummaryCard
-                icon={TbCheck}
-                label="อนุมัติแล้ว"
-                value={stats.approved}
-                unit="รายการ"
-                color="emerald"
-              />
-            </div>
-
-            <BookingApprovalList 
-              items={items} 
-              onOpenApproval={handleOpenApproval} 
+      {viewMode === 'list' ? (
+        <BookingApprovalList 
+          items={items} 
+          onOpenApproval={handleOpenApproval} 
+        />
+      ) : (
+        <div className="bg-white">
+          {editingItem && (
+            <BookingApprovalForm 
+              item={editingItem} 
+              onBack={handleBackToList}
+              onSave={handleSaveApproval}
             />
-          </div>
-        ) : (
-          <div
-            className="bg-white"
-          >
-            {editingItem && (
-              <BookingApprovalForm 
-                item={editingItem} 
-                onBack={handleBackToList}
-                onSave={handleSaveApproval}
-              />
-            )}
-          </div>
-        )}
-      </>
+          )}
+        </div>
+      )}
     </div>
   );
 };

@@ -20,10 +20,10 @@ import type {
 } from "../types";
 
 const STANDARD_PRICE_CHANGE_INITIAL_FORM: StandardPriceChangeFormData = {
-  brand_id: 0,
-  model_id: 0,
-  design_id: 0,
-  color_id: 0,
+  brand_id: "",
+  model_id: "",
+  design_id: "",
+  color_id: "",
   old_price: "",
   new_price: "",
   change_date:
@@ -43,29 +43,29 @@ const modelLookupData: LookupModelItem[] = [];
 const designLookupData: LookupDesignItem[] = [];
 const colorLookupData: LookupColorItem[] = [];
 
-const getBrandDisplay = (brandId: number) => {
-  if (!brandId) return "";
+const getBrandDisplay = (brandId: number | "") => {
+  if (brandId === "") return "";
   const selected = brandLookupData.find((item) => item.brand_id === brandId);
   if (!selected) return String(brandId);
   return `${selected.brand_id} - ${selected.brand_name}`;
 };
 
-const getModelDisplay = (modelId: number) => {
-  if (!modelId) return "";
+const getModelDisplay = (modelId: number | "") => {
+  if (modelId === "") return "";
   const selected = modelLookupData.find((item) => item.model_id === modelId);
   if (!selected) return String(modelId);
   return `${selected.model_id} - ${selected.model_name}`;
 };
 
-const getDesignDisplay = (designId: number) => {
-  if (!designId) return "";
+const getDesignDisplay = (designId: number | "") => {
+  if (designId === "") return "";
   const selected = designLookupData.find((item) => item.design_id === designId);
   if (!selected) return String(designId);
   return `${selected.design_id} - ${selected.design_name}`;
 };
 
-const getColorDisplay = (colorId: number) => {
-  if (!colorId) return "";
+const getColorDisplay = (colorId: number | "") => {
+  if (colorId === "") return "";
   const selected = colorLookupData.find((item) => item.color_id === colorId);
   if (!selected) return String(colorId);
   return `${selected.color_id} - ${selected.color_name}`;
@@ -104,8 +104,8 @@ const StandardPriceChange = () => {
       model_id: item.model_id,
       design_id: item.design_id,
       color_id: item.color_id,
-      old_price: item.old_price,
-      new_price: item.new_price,
+      old_price: item.old_price || "",
+      new_price: item.new_price || "",
       change_date:
         item.change_date ?? new Date().toISOString().split("T")[0] ?? "",
       remark: item.remark ?? "",
@@ -113,16 +113,16 @@ const StandardPriceChange = () => {
     }),
     toItem: (form, id) => ({
       id,
-      brand_id: form.brand_id,
+      brand_id: form.brand_id || 0,
       brand_name: brandLookupData.find((b) => b.brand_id === form.brand_id)
         ?.brand_name,
-      model_id: form.model_id,
+      model_id: form.model_id || 0,
       model_name: modelLookupData.find((m) => m.model_id === form.model_id)
         ?.model_name,
-      design_id: form.design_id,
+      design_id: form.design_id || 0,
       design_name: designLookupData.find((d) => d.design_id === form.design_id)
         ?.design_name,
-      color_id: form.color_id,
+      color_id: form.color_id || 0,
       color_name: colorLookupData.find((c) => c.color_id === form.color_id)
         ?.color_name,
       old_price: form.old_price === "" ? 0 : form.old_price,
@@ -134,10 +134,10 @@ const StandardPriceChange = () => {
     }),
     validate: (form) => {
       if (
-        !form.brand_id ||
-        !form.model_id ||
-        !form.design_id ||
-        !form.color_id
+        form.brand_id === "" ||
+        form.model_id === "" ||
+        form.design_id === "" ||
+        form.color_id === ""
       ) {
         return "กรุณาเลือกยี่ห้อ, รุ่น, แบบ และสี";
       }
@@ -251,7 +251,7 @@ const StandardPriceChange = () => {
                 displayValue={getBrandDisplay(formData.brand_id)}
                 onChange={(value) => {
                   const parsed = Number(value);
-                  updateField("brand_id", Number.isNaN(parsed) ? 0 : parsed);
+                  updateField("brand_id", Number.isNaN(parsed) || value === "" ? "" : parsed);
                 }}
                 onSelect={(item) =>
                   updateField("brand_id", Number(item.brand_id ?? 0))
@@ -274,7 +274,7 @@ const StandardPriceChange = () => {
                 displayValue={getModelDisplay(formData.model_id)}
                 onChange={(value) => {
                   const parsed = Number(value);
-                  updateField("model_id", Number.isNaN(parsed) ? 0 : parsed);
+                  updateField("model_id", Number.isNaN(parsed) || value === "" ? "" : parsed);
                 }}
                 onSelect={(item) =>
                   updateField("model_id", Number(item.model_id ?? 0))
@@ -297,7 +297,7 @@ const StandardPriceChange = () => {
                 displayValue={getDesignDisplay(formData.design_id)}
                 onChange={(value) => {
                   const parsed = Number(value);
-                  updateField("design_id", Number.isNaN(parsed) ? 0 : parsed);
+                  updateField("design_id", Number.isNaN(parsed) || value === "" ? "" : parsed);
                 }}
                 onSelect={(item) =>
                   updateField("design_id", Number(item.design_id ?? 0))
@@ -320,7 +320,7 @@ const StandardPriceChange = () => {
                 displayValue={getColorDisplay(formData.color_id)}
                 onChange={(value) => {
                   const parsed = Number(value);
-                  updateField("color_id", Number.isNaN(parsed) ? 0 : parsed);
+                  updateField("color_id", Number.isNaN(parsed) || value === "" ? "" : parsed);
                 }}
                 onSelect={(item) =>
                   updateField("color_id", Number(item.color_id ?? 0))
@@ -347,10 +347,10 @@ const StandardPriceChange = () => {
               <FormInput
                 label="ราคาเดิม"
                 placeholder="ระบุราคาเดิม..."
-                value={String(formData.old_price)}
+                value={formData.old_price}
                 onChange={(value) => {
                   const parsed = Number(value);
-                  updateField("old_price", Number.isNaN(parsed) ? 0 : parsed);
+                  updateField("old_price", Number.isNaN(parsed) || value === "" ? "" : parsed);
                 }}
                 type="number"
                 allowDigitsOnly
@@ -359,10 +359,10 @@ const StandardPriceChange = () => {
               <FormInput
                 label="ราคาใหม่"
                 placeholder="ระบุราคาใหม่..."
-                value={String(formData.new_price)}
+                value={formData.new_price}
                 onChange={(value) => {
                   const parsed = Number(value);
-                  updateField("new_price", Number.isNaN(parsed) ? 0 : parsed);
+                  updateField("new_price", Number.isNaN(parsed) || value === "" ? "" : parsed);
                 }}
                 type="number"
                 allowDigitsOnly

@@ -1,11 +1,12 @@
 import React, { useState } from 'react';
 import { MdArchive } from 'react-icons/md';
-import StickyFormHeader from '@/components/layout/StickyFormHeader';
+import { TbFolderDown, TbFileInvoice, TbDatabaseExport } from 'react-icons/tb';
 import { LineTabs } from '@/components/navigation/LineTabs';
-import Button from '@/components/forms/Button';
+import { SummaryCard } from '@/components/data-display';
 import { MovedSystemDataSearch } from '../components/MovedSystemDataSearch';
 import { AccountListTab } from '../components/AccountListTab';
 import { ContractTableTab } from '../components/ContractTableTab';
+import { SalesSubDashboardTemplate } from "@/features/sales/components/SalesSubDashboardTemplate";
 
 export const MovedSystemDataPage: React.FC = () => {
   const [activeTab, setActiveTab] = useState<'account' | 'contract'>('account');
@@ -23,35 +24,23 @@ export const MovedSystemDataPage: React.FC = () => {
     }, 1500);
   };
 
-  return (
-    <div className="flex flex-col min-h-screen bg-gray-50/50">
-      <StickyFormHeader 
-        title="สอบถามข้อมูลที่ย้ายออกนอกระบบแล้ว" 
-        icon={MdArchive}
-        extraActions={
-          <div className="flex items-center gap-2">
-            <Button 
-              type="button" 
-              variant="outline"
-              size="md"
-            >
-              ยกเลิก
-            </Button>
-            <Button 
-              type="button" 
-              variant="dark"
-              size="md"
-              onClick={handleSearch}
-              disabled={isSearching}
-            >
-              {isSearching ? 'กำลังค้นหา...' : 'สอบถาม'}
-            </Button>
-          </div>
-        }
-      />
+  const summaryCards = [
+    <SummaryCard key="1" label="รายการย้ายออกทั้งหมด" value={145} unit="รายการ" color="gray" icon={MdArchive} />,
+    <SummaryCard key="2" label="รายการบัญชี" value={89} unit="รายการ" color="blue" icon={TbFolderDown} />,
+    <SummaryCard key="3" label="ตารางสัญญา" value={56} unit="รายการ" color="emerald" icon={TbFileInvoice} />,
+    <SummaryCard key="4" label="ส่งออกข้อมูลล่าสุด" value="วันนี้" unit="14:30" color="amber" icon={TbDatabaseExport} />,
+  ];
 
-      <div className="flex-1 p-6">
-        <div className="w-full">
+  return (
+    <SalesSubDashboardTemplate
+      title="สอบถามข้อมูลที่ย้ายออกนอกระบบแล้ว"
+      subtitle="ตรวจสอบและค้นหาข้อมูลบัญชีและสัญญาที่ถูกจัดเก็บถาวร (Archive)"
+      categoryLabel="Moved Data Dashboard"
+      summaryCards={summaryCards}
+      onRefresh={handleSearch}
+    >
+      <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
+        <div className="p-6">
           {/* Tabs Navigation */}
           <div className="mb-6">
             <LineTabs 
@@ -64,13 +53,13 @@ export const MovedSystemDataPage: React.FC = () => {
           <MovedSystemDataSearch />
 
           {/* Tab Content */}
-          <div className="pt-2">
+          <div className="pt-6 border-t border-gray-50 mt-6">
             {activeTab === 'account' && <AccountListTab isLoading={isSearching} />}
             {activeTab === 'contract' && <ContractTableTab isLoading={isSearching} />}
           </div>
-
         </div>
       </div>
-    </div>
+    </SalesSubDashboardTemplate>
   );
 };
+
