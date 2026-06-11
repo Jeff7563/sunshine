@@ -153,14 +153,61 @@ export const FormField: React.FC<FormFieldProps> = ({
   return (
     <div className={`space-y-1 text-left ${spanClass} ${className}`}>
       <div className="flex items-center justify-between">
-        <BodyText as="label" htmlFor={htmlFor} className="text-[13px] font-bold text-gray-700 block cursor-pointer">
+        <BodyText as="label" htmlFor={htmlFor} className="text-sm font-semibold text-slate-700 block cursor-pointer">
           {label}
           {required && <span className="text-rose-500 ml-1">*</span>}
         </BodyText>
         {labelRight && <div>{labelRight}</div>}
       </div>
       {children}
-      {error && <BodyText className="text-[11px] font-semibold text-rose-500 mt-0.5">{error}</BodyText>}
+      {error && <BodyText className="text-xs font-semibold text-rose-500 mt-0.5">{error}</BodyText>}
     </div>
   );
 };
+// ============================================================================
+// 4. Dashboard Grid Layout (New Column-Based Design)
+// ============================================================================
+
+export interface DashboardGridLayoutProps {
+  children: React.ReactNode;
+  className?: string;
+}
+
+/**
+ * DashboardGridLayout wraps columns in a responsive 3-column grid.
+ */
+export const DashboardGridLayout: React.FC<DashboardGridLayoutProps> = ({ children, className = '' }) => (
+  <div className={`grid grid-cols-1 lg:grid-cols-3 gap-8 xl:gap-12 ${className}`}>
+    {children}
+  </div>
+);
+
+export interface DashboardGridColumnProps {
+  /** Column Title */
+  title: string;
+  /** Optional color class for the title (e.g. text-orange-600) */
+  titleColor?: string;
+  /** Form fields */
+  children: React.ReactNode;
+  /** Extra CSS classes */
+  className?: string;
+}
+
+/**
+ * DashboardGridColumn represents a vertical column section with a bottom-bordered header.
+ */
+export const DashboardGridColumn: React.FC<DashboardGridColumnProps> = ({ 
+  title, 
+  titleColor = 'text-slate-800', 
+  children, 
+  className = '' 
+}) => (
+  <div className={`flex flex-col ${className}`}>
+    <h3 className={`font-bold text-base ${titleColor} mb-5 pb-2 border-b border-slate-200 flex items-center gap-2`}>
+      {title}
+    </h3>
+    <div className="space-y-4">
+      {children}
+    </div>
+  </div>
+);
