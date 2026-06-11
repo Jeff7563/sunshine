@@ -15,6 +15,8 @@ interface ModalProps {
     onClose: () => void;
 }
 
+export * from './ReceiveReviewModal';
+
 // --- 1. Inquiry Modal ---
 interface InquiryModalProps extends ModalProps {
     search: string;

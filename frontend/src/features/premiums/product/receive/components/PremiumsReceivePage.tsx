@@ -23,7 +23,8 @@ import {
     ItemModal,
     BranchModal,
     EmployeeModal,
-    POModal
+    POModal,
+    ReceiveReviewModal
 } from './ReceiveModals';
 
 // Constants & uis
@@ -43,6 +44,7 @@ const PremiumsReceivePage = () => {
 
     // Modal States
     const [showInquiryModal, setShowInquiryModal] = useState(false);
+    const [showReviewModal, setShowReviewModal] = useState(false);
     const [showSupplierModal, setShowSupplierModal] = useState(false);
     const [showWarehouseModal, setShowWarehouseModal] = useState(false);
     const [showProductLookup, setShowProductLookup] = useState(false);
@@ -182,47 +184,43 @@ const PremiumsReceivePage = () => {
             return;
         }
 
-        void Swal.fire({
-            title: editingId ? 'ยืนยันการแก้ไขข้อมูล' : 'ยืนยันการบันทึกข้อมูล',
-            html: `คุณกำลัง${editingId ? 'แก้ไข' : 'บันทึก'}รายการรับสินค้าจำนวน <span class="text-orange-600 font-bold">${items.length}</span> รายการ<br/>มูลค่ารวม <span class="text-orange-600 font-bold">฿${items.reduce((sum, it) => sum + it.totalPrice, 0).toLocaleString()}</span>`,
-            icon: 'question',
-            showCancelButton: true,
-            confirmButtonColor: '#ea580c', confirmButtonText: 'ยืนยัน', cancelButtonText: 'ยกเลิก'
-        }).then((res) => {
-            if (res.isConfirmed) {
-                if (editingId) {
-                    setRecords(records.map(r => r.id === editingId ? {
-                        ...r,
-                        docNo: form.receiveNo,
-                        receiveDate: form.receiveDate,
-                        supplier: form.supplierName,
-                        productCode: items[0]?.productCode || '-',
-                        qty: items.reduce((sum, it) => sum + it.qty, 0),
-                        warehouse: form.branch,
-                        updatedBy: 'SP137 (แอดมิน)',
-                        updatedAt: new Date().toLocaleString('th-TH')
-                    } : r));
-                    void Swal.fire('สำเร็จ', 'แก้ไขรายการเรียบร้อยแล้ว', 'success');
-                } else {
-                    const newRecord = {
-                        id: Date.now(),
-                        docNo: form.receiveNo,
-                        receiveDate: form.receiveDate,
-                        supplier: form.supplierName,
-                        productCode: items[0]?.productCode || '-',
-                        qty: items.reduce((sum, it) => sum + it.qty, 0),
-                        warehouse: form.branch,
-                        status: 'เรียบร้อย',
-                        recordedBy: 'SP137 (แอดมิน)',
-                        recordedAt: new Date().toLocaleString('th-TH')
-                    };
-                    setRecords([newRecord, ...records]);
-                    void Swal.fire('สำเร็จ', 'บันทึกรายการเรียบร้อยแล้ว', 'success');
-                }
-                setView('list');
-                setEditingId(null);
-            }
-        });
+        setShowReviewModal(true);
+    };
+
+    const handleConfirmSubmit = () => {
+        setShowReviewModal(false);
+        // Business logic to save the data...
+        if (editingId) {
+            setRecords(records.map(r => r.id === editingId ? {
+                ...r,
+                docNo: form.receiveNo,
+                receiveDate: form.receiveDate,
+                supplier: form.supplierName,
+                productCode: items[0]?.productCode || '-',
+                qty: items.reduce((sum, it) => sum + it.qty, 0),
+                warehouse: form.branch,
+                updatedBy: 'SP137 (แอดมิน)',
+                updatedAt: new Date().toLocaleString('th-TH')
+            } : r));
+            void Swal.fire('สำเร็จ', 'แก้ไขรายการเรียบร้อยแล้ว', 'success');
+        } else {
+            const newRecord = {
+                id: Date.now(),
+                docNo: form.receiveNo,
+                receiveDate: form.receiveDate,
+                supplier: form.supplierName,
+                productCode: items[0]?.productCode || '-',
+                qty: items.reduce((sum, it) => sum + it.qty, 0),
+                warehouse: form.branch,
+                status: 'เรียบร้อย',
+                recordedBy: 'SP137 (แอดมิน)',
+                recordedAt: new Date().toLocaleString('th-TH')
+            };
+            setRecords([newRecord, ...records]);
+            void Swal.fire('สำเร็จ', 'บันทึกรายการเรียบร้อยแล้ว', 'success');
+        }
+        setView('list');
+        setEditingId(null);
     };
 
     const handleDeleteRecord = (id: number, e: React.MouseEvent) => {
@@ -329,6 +327,14 @@ const PremiumsReceivePage = () => {
             )}
 
             {/* Modals Container */}
+            <ReceiveReviewModal
+                show={showReviewModal}
+                onClose={() => setShowReviewModal(false)}
+                onConfirm={handleConfirmSubmit}
+                form={form}
+                items={items}
+            />
+
             <ReceiveInquiryModal
                 show={showInquiryModal}
                 onClose={() => setShowInquiryModal(false)}
