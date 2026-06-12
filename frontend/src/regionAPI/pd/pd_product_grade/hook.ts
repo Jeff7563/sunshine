@@ -27,14 +27,16 @@ export const usePdProductGrade = () => {
 
   const createGrade = async (payload: PdProductGradeUpsertPayload) => {
     setError(null);
-    await pdProductGradeAPI.createGrade(payload);
+    const result = await pdProductGradeAPI.createGrade(payload);
     await fetchGrades();
+    return result;
   };
 
   const updateGrade = async (id: number, payload: PdProductGradeUpsertPayload) => {
     setError(null);
-    await pdProductGradeAPI.updateGrade(id, payload);
+    const result = await pdProductGradeAPI.updateGrade(id, payload);
     await fetchGrades();
+    return result;
   };
 
   const deleteGrade = async (id: number) => {

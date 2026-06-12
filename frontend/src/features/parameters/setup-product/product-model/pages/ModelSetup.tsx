@@ -1,11 +1,10 @@
 import { FaSitemap } from "react-icons/fa6";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
-import { LookupInput } from "@/components";
+import { InlineCreateSelect } from "@/components";
 import IsActive from "../../../shared/components/IsActive";
 import { DashboardMainTable } from "@/components";
 import { useEffect, useMemo, useState } from "react";
-import { pdProductBrandAPI } from "@/regionAPI/pd/pd_product_brand/api";
 import { Alert } from "../../../../../utils/sweetalert";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
@@ -16,6 +15,7 @@ import type { ColumnDefinition } from "@/components";
 import { usePagination } from "../../../../../shared";
 import { filterItems } from "../../../shared/utils/filterUtils";
 import { usePdProductModel } from "@/regionAPI/pd/pd_product_model/hook";
+import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand/hook";
 import type {
   PdProductModelRecord,
   PdProductModelUpsertPayload,
@@ -31,43 +31,24 @@ const MODEL_INITIAL_FORM: ModelFormData = {
   is_active: true,
 };
 
-type BrandLookupItem = {
-  brand_id: number;
-  brand_name: string;
-};
-
 interface ModelSetupProps {
   hideTable?: boolean;
   hideForm?: boolean;
 }
 
 const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) => {
-  const [brandLookupData, setBrandLookupData] = useState<BrandLookupItem[]>([]);
+  const { data: brandRows = [], createBrand } = usePdProductBrand();
+  
+  const brandOptions = useMemo(() => 
+    brandRows.map((b) => ({ value: b.id, label: b.name })),
+  [brandRows]);
 
   const getBrandDisplay = (brandId: number) => {
     if (!brandId) return "";
-    const selected = brandLookupData.find((item) => item.brand_id === brandId);
+    const selected = brandRows.find((item) => item.id === brandId);
     if (!selected) return String(brandId);
-    return ` ${selected.brand_name}`;
+    return ` ${selected.name}`;
   };
-
-  useEffect(() => {
-    let mounted = true;
-    (async () => {
-      try {
-        const res = await pdProductBrandAPI.listBrands();
-        if (!mounted) return;
-        setBrandLookupData(
-          res.map((b) => ({ brand_id: b.id, brand_name: b.name })),
-        );
-      } catch (e) {
-        Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถโหลดข้อมูลยี่ห้อสินค้าได้");
-      }
-    })();
-    return () => {
-      mounted = false;
-    };
-  }, []);
 
   const {
     data: apiData,
@@ -82,7 +63,7 @@ const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) =>
   const [editingId, setEditingId] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [formData, setFormData] = useState<ModelFormData>(MODEL_INITIAL_FORM);
-
+  
   const updateField = <K extends keyof ModelFormData>(
     key: K,
     value: ModelFormData[K],
@@ -91,9 +72,6 @@ const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) =>
   };
 
   useEffect(() => {
-    // Debug: ตรวจสอบ response shape จาก API
-    // eslint-disable-next-line no-console
-    console.log("[ModelSetup] apiData:", apiData);
     setItems(apiData);
   }, [apiData]);
 
@@ -178,11 +156,10 @@ const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) =>
     }
 
     const payload: PdProductModelUpsertPayload = {
-      brand_id: formData.brand_id,
+      brand_id: Number(formData.brand_id),
       model_name: formData.model_name,
       remark: formData.remark || undefined,
       is_active: formData.is_active,
-      // backend อาจไม่รองรับ model_code/model_year ใน payload ที่นิยามไว้—ถ้า endpoint ต้องการเพิ่มให้ปรับ types/payload อีกครั้ง
     };
 
     try {
@@ -284,26 +261,17 @@ const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) =>
               required
             />
 
-            <LookupInput
+            <InlineCreateSelect
               label="ยี่ห้อสินค้า"
-              placeholder="เลือกยี่ห้อ..."
-              value={formData.brand_id ? String(formData.brand_id) : ""}
-              displayValue={getBrandDisplay(formData.brand_id)}
-              onChange={(value) => {
-                const parsed = Number(value);
-                updateField("brand_id", Number.isNaN(parsed) ? 0 : parsed);
+              placeholder="เลือกหรือเพิ่มยี่ห้อ..."
+              options={brandOptions}
+              value={formData.brand_id}
+              onChange={(val) => updateField("brand_id", Number(val))}
+              onCreate={async (name) => {
+                const res = await createBrand({ name, remark: "", is_active: true });
+                Alert.success("สำเร็จ", `เพิ่มยี่ห้อ "${name}" เรียบร้อยแล้ว`);
+                return { id: res.id, name: res.name };
               }}
-              onSelect={(item) =>
-                updateField("brand_id", Number((item as any).brand_id ?? 0))
-              }
-              lookupColumns={[
-                { key: "brand_id", label: "Brand ID", width: "30%" },
-                { key: "brand_name", label: "ชื่อยี่ห้อ", width: "70%" },
-              ]}
-              lookupData={
-                brandLookupData as unknown as Record<string, unknown>[]
-              }
-              lookupTitle="เลือกยี่ห้อสินค้า"
               required
             />
 

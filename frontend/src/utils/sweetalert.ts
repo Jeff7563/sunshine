@@ -22,6 +22,7 @@ const DEFAULT_OPTIONS: SweetAlertOptions = {
   cancelButtonText: 'ยกเลิก',
   reverseButtons: true,
   customClass: {
+    container: 'z-[10001]',
     popup: 'rounded-[24px] border-none shadow-2xl font-sans',
     title: 'text-[20px] font-bold text-slate-800',
     htmlContainer: 'text-[14px] text-slate-600',
@@ -123,6 +124,7 @@ export const Alert = {
       icon,
       title,
       customClass: {
+        container: 'z-[10001]',
         popup: 'rounded-xl border-none shadow-lg font-sans',
       },
     });

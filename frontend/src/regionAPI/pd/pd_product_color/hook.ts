@@ -27,14 +27,16 @@ export const usePdProductColor = () => {
 
   const createColor = async (payload: PdProductColorUpsertPayload) => {
     setError(null);
-    await pdProductColorAPI.createColor(payload);
+    const result = await pdProductColorAPI.createColor(payload);
     await fetchColors();
+    return result;
   };
 
   const updateColor = async (id: number, payload: PdProductColorUpsertPayload) => {
     setError(null);
-    await pdProductColorAPI.updateColor(id, payload);
+    const result = await pdProductColorAPI.updateColor(id, payload);
     await fetchColors();
+    return result;
   };
 
   const deleteColor = async (id: number) => {

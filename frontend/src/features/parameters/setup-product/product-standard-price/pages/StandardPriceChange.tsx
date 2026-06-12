@@ -1,7 +1,7 @@
 import { FaMoneyBillTrendUp } from "react-icons/fa6";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
-import { LookupInput } from "@/components";
+import { InlineCreateSelect } from "@/components/forms";
 import IsActive from "../../../shared/components/IsActive";
 import { DashboardMainTable } from "@/components";
 import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
@@ -10,17 +10,19 @@ import SetupAddButton from "@/features/parameters/shared/components/SetupAddButt
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
+import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand";
+import { usePdProductModel } from "@/regionAPI/pd/pd_product_model";
+import { usePdProductColor } from "@/regionAPI/pd/pd_product_color";
+import { usePdProductDesignStyle } from "@/regionAPI/pd/pd_product_design_style";
+import { Alert } from "@/utils/sweetalert";
 import type {
   StandardPriceChangeItem,
   StandardPriceChangeFormData,
-  LookupBrandItem,
-  LookupModelItem,
-  LookupDesignItem,
-  LookupColorItem,
 } from "../types";
 
 import type { ColumnDefinition } from "@/components";
 import { DatePicker } from "@/components/forms";
+import { useMemo } from "react";
 
 const STANDARD_PRICE_CHANGE_INITIAL_FORM: StandardPriceChangeFormData = {
   brand_id: "",
@@ -37,41 +39,6 @@ const STANDARD_PRICE_CHANGE_INITIAL_FORM: StandardPriceChangeFormData = {
   is_active: true,
 };
 
-
-// Mock lookup data - ในการใช้งานจริงจะดึงจาก API
-const brandLookupData: LookupBrandItem[] = [];
-const modelLookupData: LookupModelItem[] = [];
-const designLookupData: LookupDesignItem[] = [];
-const colorLookupData: LookupColorItem[] = [];
-
-const getBrandDisplay = (brandId: number | "") => {
-  if (brandId === "") return "";
-  const selected = brandLookupData.find((item) => item.brand_id === brandId);
-  if (!selected) return String(brandId);
-  return `${selected.brand_id} - ${selected.brand_name}`;
-};
-
-const getModelDisplay = (modelId: number | "") => {
-  if (modelId === "") return "";
-  const selected = modelLookupData.find((item) => item.model_id === modelId);
-  if (!selected) return String(modelId);
-  return `${selected.model_id} - ${selected.model_name}`;
-};
-
-const getDesignDisplay = (designId: number | "") => {
-  if (designId === "") return "";
-  const selected = designLookupData.find((item) => item.design_id === designId);
-  if (!selected) return String(designId);
-  return `${selected.design_id} - ${selected.design_name}`;
-};
-
-const getColorDisplay = (colorId: number | "") => {
-  if (colorId === "") return "";
-  const selected = colorLookupData.find((item) => item.color_id === colorId);
-  if (!selected) return String(colorId);
-  return `${selected.color_id} - ${selected.color_name}`;
-};
-
 interface StandardPriceChangeProps {
   hideTable?: boolean;
   hideForm?: boolean;
@@ -83,6 +50,17 @@ const StandardPriceChange = ({
   hideForm,
   isWizard = false,
 }: StandardPriceChangeProps) => {
+  // Hooks for master data
+  const { data: brandData = [], createBrand } = usePdProductBrand();
+  const { data: modelData = [], createModel } = usePdProductModel();
+  const { data: colorData = [], createColor } = usePdProductColor();
+  const { data: designData = [], createDesignStyle } = usePdProductDesignStyle();
+
+  const brandOptions = useMemo(() => brandData.map(b => ({ value: b.id, label: b.name })), [brandData]);
+  const modelOptions = useMemo(() => modelData.map(m => ({ value: m.id, label: m.name })), [modelData]);
+  const colorOptions = useMemo(() => colorData.map(c => ({ value: c.id, label: c.name })), [colorData]);
+  const designOptions = useMemo(() => designData.map(d => ({ value: d.id, label: d.name })), [designData]);
+
   const {
     editingId,
     searchTerm,
@@ -122,20 +100,12 @@ const StandardPriceChange = ({
     }),
     toItem: (form, id) => ({
       id,
-      brand_id: form.brand_id || 0,
-      brand_name: brandLookupData.find((b) => b.brand_id === form.brand_id)
-        ?.brand_name,
-      model_id: form.model_id || 0,
-      model_name: modelLookupData.find((m) => m.model_id === form.model_id)
-        ?.model_name,
-      design_id: form.design_id || 0,
-      design_name: designLookupData.find((d) => d.design_id === form.design_id)
-        ?.design_name,
-      color_id: form.color_id || 0,
-      color_name: colorLookupData.find((c) => c.color_id === form.color_id)
-        ?.color_name,
-      old_price: form.old_price === "" ? 0 : form.old_price,
-      new_price: form.new_price === "" ? 0 : form.new_price,
+      brand_id: Number(form.brand_id) || 0,
+      model_id: Number(form.model_id) || 0,
+      design_id: Number(form.design_id) || 0,
+      color_id: Number(form.color_id) || 0,
+      old_price: (form.old_price === "" ? 0 : form.old_price) as number,
+      new_price: (form.new_price === "" ? 0 : form.new_price) as number,
       change_date: form.change_date,
       remark: form.remark,
       isActive: form.is_active,
@@ -167,26 +137,26 @@ const StandardPriceChange = ({
     },
     {
       header: "ยี่ห้อ",
-      key: "brand_name",
-      render: (item) => getBrandDisplay(item.brand_id),
+      key: "brand_id",
+      render: (item) => brandData.find(b => b.id === item.brand_id)?.name ?? item.brand_id,
       width: "18%",
     },
     {
       header: "รุ่น",
-      key: "model_name",
-      render: (item) => getModelDisplay(item.model_id),
+      key: "model_id",
+      render: (item) => modelData.find(m => m.id === item.model_id)?.name ?? item.model_id,
       width: "18%",
     },
     {
       header: "แบบ",
-      key: "design_name",
-      render: (item) => getDesignDisplay(item.design_id),
+      key: "design_id",
+      render: (item) => designData.find(d => d.id === item.design_id)?.name ?? item.design_id,
       width: "15%",
     },
     {
       header: "สี",
-      key: "color_name",
-      render: (item) => getColorDisplay(item.color_id),
+      key: "color_id",
+      render: (item) => colorData.find(c => c.id === item.color_id)?.name ?? item.color_id,
       width: "12%",
     },
     {
@@ -253,99 +223,63 @@ const StandardPriceChange = ({
               ข้อมูลพื้นฐาน
             </h3>
             <div className={`grid gap-4 md:gap-6 ${isWizard ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'}`}>
-              <LookupInput
+              <InlineCreateSelect
                 label="ยี่ห้อ"
                 placeholder="เลือกยี่ห้อ..."
-                value={formData.brand_id ? String(formData.brand_id) : ""}
-                displayValue={getBrandDisplay(formData.brand_id)}
-                onChange={(value) => {
-                  const parsed = Number(value);
-                  updateField(
-                    "brand_id",
-                    Number.isNaN(parsed) || value === "" ? "" : parsed,
-                  );
+                options={brandOptions}
+                value={formData.brand_id}
+                onChange={(val) => updateField("brand_id", val as number)}
+                onCreate={async (name) => {
+                  const res = await createBrand({ name, remark: "", is_active: true });
+                  Alert.success("สำเร็จ", `เพิ่มยี่ห้อ "${name}" เรียบร้อยแล้ว`);
+                  return { id: res.id, name: res.name };
                 }}
-                onSelect={(item) =>
-                  updateField("brand_id", Number(item.brand_id ?? 0))
-                }
-                lookupColumns={[
-                  { key: "brand_id", label: "Brand ID", width: "30%" },
-                  { key: "brand_name", label: "ชื่อยี่ห้อ", width: "70%" },
-                ]}
-                lookupData={brandLookupData as unknown as Record<string, unknown>[]}
-                lookupTitle="เลือกยี่ห้อสินค้า"
                 required
               />
 
-              <LookupInput
+              <InlineCreateSelect
                 label="รุ่น"
                 placeholder="เลือกรุ่น..."
-                value={formData.model_id ? String(formData.model_id) : ""}
-                displayValue={getModelDisplay(formData.model_id)}
-                onChange={(value) => {
-                  const parsed = Number(value);
-                  updateField(
-                    "model_id",
-                    Number.isNaN(parsed) || value === "" ? "" : parsed,
-                  );
+                options={modelOptions}
+                value={formData.model_id}
+                onChange={(val) => updateField("model_id", val as number)}
+                onCreate={async (name) => {
+                  if (!formData.brand_id) {
+                    Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณาเลือกยี่ห้อสินค้าก่อนเพิ่มรุ่น");
+                    throw new Error("Brand required");
+                  }
+                  const res = await createModel({ brand_id: Number(formData.brand_id), model_name: name, remark: "", is_active: true });
+                  Alert.success("สำเร็จ", `เพิ่มรุ่น "${name}" เรียบร้อยแล้ว`);
+                  return { id: res.id, name: res.name };
                 }}
-                onSelect={(item) =>
-                  updateField("model_id", Number(item.model_id ?? 0))
-                }
-                lookupColumns={[
-                  { key: "model_id", label: "Model ID", width: "30%" },
-                  { key: "model_name", label: "ชื่อรุ่น", width: "70%" },
-                ]}
-                lookupData={modelLookupData as unknown as Record<string, unknown>[]}
-                lookupTitle="เลือกรุ่นสินค้า"
                 required
               />
 
-              <LookupInput
+              <InlineCreateSelect
                 label="แบบ"
                 placeholder="เลือกแบบ..."
-                value={formData.design_id ? String(formData.design_id) : ""}
-                displayValue={getDesignDisplay(formData.design_id)}
-                onChange={(value) => {
-                  const parsed = Number(value);
-                  updateField(
-                    "design_id",
-                    Number.isNaN(parsed) || value === "" ? "" : parsed,
-                  );
+                options={designOptions}
+                value={formData.design_id}
+                onChange={(val) => updateField("design_id", val as number)}
+                onCreate={async (name) => {
+                  const res = await createDesignStyle({ name, remark: "", is_active: true });
+                  Alert.success("สำเร็จ", `เพิ่มแบบ "${name}" เรียบร้อยแล้ว`);
+                  return { id: res.id, name: res.name };
                 }}
-                onSelect={(item) =>
-                  updateField("design_id", Number(item.design_id ?? 0))
-                }
-                lookupColumns={[
-                  { key: "design_id", label: "Design ID", width: "30%" },
-                  { key: "design_name", label: "ชื่อแบบ", width: "70%" },
-                ]}
-                lookupData={designLookupData as unknown as Record<string, unknown>[]}
-                lookupTitle="เลือกแบบสินค้า"
                 required
               />
 
-              <LookupInput
+              <InlineCreateSelect
                 label="สี"
                 placeholder="เลือกสี..."
-                value={formData.color_id ? String(formData.color_id) : ""}
-                displayValue={getColorDisplay(formData.color_id)}
-                onChange={(value) => {
-                  const parsed = Number(value);
-                  updateField(
-                    "color_id",
-                    Number.isNaN(parsed) || value === "" ? "" : parsed,
-                  );
+                options={colorOptions}
+                value={formData.color_id}
+                onChange={(val) => updateField("color_id", val as number)}
+                onCreate={async (name) => {
+                  const res = await createColor({ name, remark: "", is_active: true });
+                  Alert.success("สำเร็จ", `เพิ่มสี "${name}" เรียบร้อยแล้ว`);
+                  return { id: res.id, name: res.name };
                 }}
-                onSelect={(item) =>
-                  updateField("color_id", Number(item.color_id ?? 0))
-                }
-                lookupColumns={[
-                  { key: "color_id", label: "Color ID", width: "30%" },
-                  { key: "color_name", label: "ชื่อสี", width: "70%" },
-                ]}
-                lookupData={colorLookupData as unknown as Record<string, unknown>[]}
-                lookupTitle="เลือกสีสินค้า"
                 required
               />
             </div>
@@ -431,7 +365,7 @@ const StandardPriceChange = ({
       )}
 
       {!hideTable && (
-        <DashboardMainTable<any>
+        <DashboardMainTable<StandardPriceChangeItem>
           title="เปลี่ยนราคามาตรฐาน"
           subtitle="จัดการเปลี่ยนราคามาตรฐาน"
           icon={FaMoneyBillTrendUp}
@@ -463,7 +397,6 @@ const StandardPriceChange = ({
           }}
         />
       )}
-
     </div>
   );
 };

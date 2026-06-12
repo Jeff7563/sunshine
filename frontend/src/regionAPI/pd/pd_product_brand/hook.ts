@@ -27,14 +27,16 @@ export const usePdProductBrand = () => {
 
   const createBrand = async (payload: PdProductBrandUpsertPayload) => {
     setError(null);
-    await pdProductBrandAPI.createBrand(payload);
+    const result = await pdProductBrandAPI.createBrand(payload);
     await fetchBrands();
+    return result;
   };
 
   const updateBrand = async (id: number, payload: PdProductBrandUpsertPayload) => {
     setError(null);
-    await pdProductBrandAPI.updateBrand(id, payload);
+    const result = await pdProductBrandAPI.updateBrand(id, payload);
     await fetchBrands();
+    return result;
   };
 
   const deleteBrand = async (id: number) => {
