@@ -45,7 +45,7 @@ const TaxInvoiceList: React.FC<TaxInvoiceListProps> = ({
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
                     <FeatureCard
                         icon={TbFileInvoice}
-                        title="สร้างใบกำกับภาษี"
+                        title="บันทึก/ออกใบกำกับภาษี (ตัดสต็อก)"
                         description="ออกใบกำกับภาษีใหม่และตัดสต็อกสินค้า"
                         variant="accent"
                         onClick={() => {
