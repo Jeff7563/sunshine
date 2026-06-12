@@ -5,6 +5,7 @@ import { DashboardMainTable, LookupModal, SummaryCard } from '@/components';
 import { AuditLogTimeline } from '@/features/stock/components';
 import { Alert } from '@/utils/sweetalert';
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface TransferInquiryViewProps {
   onBack: () => void;
@@ -81,14 +82,14 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
           </button>
           <div className="flex items-center gap-4">
             <div className="w-1.5 h-8 bg-orange-500 rounded-full" />
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">สอบถามประวัติการโอนย้ายรายคัน</h1>
+            <SectionTitle as="h1" className="text-2xl font-bold text-gray-900 tracking-tight">สอบถามประวัติการโอนย้ายรายคัน</SectionTitle>
           </div>
         </div>
       </div>
 
       <div className="flex-1 overflow-auto bg-gray-50/20 custom-scrollbar">
         <div className="p-10 max-w-[1800px] mx-auto space-y-10">
-          
+
           {/* Search Panel */}
           <section className="bg-white rounded-[2.5rem] border border-gray-100 shadow-xl shadow-gray-200/5 p-8 relative overflow-hidden group/search">
             <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-[80px] opacity-20 -translate-y-1/2 translate-x-1/2" />
@@ -98,7 +99,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                   <div className="p-3 bg-gray-50 text-gray-400 border border-gray-100 group-hover/search:text-orange-500 group-hover/search:bg-orange-50 transition-all">
                     <TbHistory size={20} />
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 tracking-tight">ค้นหาประวัติการเคลื่อนย้ายรถ</h3>
+                  <SectionTitle as="h3" className="text-xl font-bold text-gray-900 tracking-tight">ค้นหาประวัติการเคลื่อนย้ายรถ</SectionTitle>
                 </div>
 
                 <div className="bg-gray-50 p-1.5 rounded-2xl flex items-center gap-1 border border-gray-100 w-fit">
@@ -129,7 +130,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                   </button>
                   <button onClick={() => handleSearch()} disabled={isSearching} className="px-6 h-12 bg-orange-500 text-white rounded-xl font-bold flex items-center gap-2 hover:bg-orange-600 shadow-lg shadow-orange-500/20 active:scale-95 disabled:opacity-50">
                     {isSearching ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <TbSearch size={20} />}
-                    <span>ค้นหา</span>
+                    <BodyText as="span">ค้นหา</BodyText>
                   </button>
                 </div>
               </div>
@@ -152,19 +153,19 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                     icon={TbHistory}
                     data={transferHistory as any[]}
                     columns={[
-                      { header: 'วันที่', render: (item) => <span className="font-semibold text-gray-500">{item.transfer_date}</span> },
-                      { header: 'เลขที่เอกสาร', render: (item) => <span className="font-bold text-orange-600">{item.transfer_no}</span> },
+                      { header: 'วันที่', render: (item) => <BodyText as="span" className="font-semibold text-gray-500">{item.transfer_date}</BodyText> },
+                      { header: 'เลขที่เอกสาร', render: (item) => <BodyText as="span" className="font-bold text-orange-600">{item.transfer_no}</BodyText> },
                       { 
                         header: 'ประเภท', 
                         render: (item) => (
-                          <span className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase border ${item.type === 'branch' ? 'bg-blue-50 text-blue-600 border-blue-100' : 'bg-purple-50 text-purple-600 border-purple-100'}`}>
+                          <BodyText as="span" className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase border ${item.type === 'branch' ? 'bg-blue-50 text-blue-600 border-blue-100' : 'bg-purple-50 text-purple-600 border-purple-100'}`}>
                             {item.type === 'branch' ? 'โอนต่างสาขา' : 'โอนคลัง'}
-                          </span>
+                          </BodyText>
                         )
                       },
-                      { header: 'จาก', render: (item) => <span className="font-semibold text-gray-700">{item.from}</span> },
-                      { header: 'ไปยัง', render: (item) => <span className="font-semibold text-gray-950 underline decoration-orange-500/30 underline-offset-4">{item.to}</span> },
-                      { header: 'ผู้บันทึก', render: (item) => <span className="text-gray-400 font-semibold italic">{item.user}</span> }
+                      { header: 'จาก', render: (item) => <BodyText as="span" className="font-semibold text-gray-700">{item.from}</BodyText> },
+                      { header: 'ไปยัง', render: (item) => <BodyText as="span" className="font-semibold text-gray-950 underline decoration-orange-500/30 underline-offset-4">{item.to}</BodyText> },
+                      { header: 'ผู้บันทึก', render: (item) => <BodyText as="span" className="text-gray-400 font-semibold italic">{item.user}</BodyText> }
                     ]}
                   />
                 </div>
@@ -218,8 +219,8 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                     <div className="w-16 h-16 bg-white/5 rounded-[1.5rem] flex items-center justify-center text-orange-500 mb-6 border border-white/10 shadow-inner">
                       <TbArrowsTransferDown size={32} />
                     </div>
-                    <p className="text-base font-semibold text-white/60 uppercase tracking-[0.1em] mb-1">{vehicleInfo.brand_name}</p>
-                    <h2 className="text-4xl font-black text-white tracking-tighter mb-2">{vehicleInfo.model_name}</h2>
+                    <BodyText as="p" className="text-base font-semibold text-white/60 uppercase tracking-[0.1em] mb-1">{vehicleInfo.brand_name}</BodyText>
+                    <SectionTitle as="h2" className="text-4xl font-black text-white tracking-tighter mb-2">{vehicleInfo.model_name}</SectionTitle>
                     <div className="w-10 h-1 bg-orange-500 rounded-full" />
                   </div>
                   <div className="relative z-10 space-y-6">
@@ -229,8 +230,8 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                       { label: 'ทะเบียนรถ', value: vehicleInfo.license_plate, highlight: false },
                     ].map((row, idx) => (
                       <div key={idx} className="space-y-1">
-                        <p className="text-xs font-semibold text-white/30 uppercase">{row.label}</p>
-                        <p className={`text-base font-semibold p-3 rounded-xl border ${row.highlight ? 'text-orange-400 bg-orange-500/5 border-orange-500/10' : 'text-white bg-white/5 border-white/5'}`}>{row.value}</p>
+                        <BodyText as="p" className="text-xs font-semibold text-white/30 uppercase">{row.label}</BodyText>
+                        <BodyText as="p" className={`text-base font-semibold p-3 rounded-xl border ${row.highlight ? 'text-orange-400 bg-orange-500/5 border-orange-500/10' : 'text-white bg-white/5 border-white/5'}`}>{row.value}</BodyText>
                       </div>
                     ))}
                   </div>

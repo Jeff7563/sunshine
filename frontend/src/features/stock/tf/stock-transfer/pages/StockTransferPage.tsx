@@ -9,8 +9,6 @@ import { useSetupBranch } from '@/features/parameters/setup-organization/branch/
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
 import type { BranchItem, WarehouseItem } from '@/features/stock/types';
 
-
-
 import { DateFilterValue } from '@/components/data-display';
 import { VoidInformationBanner } from '@/features/stock/components';
 import { useTransferForm } from '../hooks/useTransferForm';
@@ -23,6 +21,7 @@ import WarehouseTransferHeaderForm from '../components/WarehouseTransferHeaderFo
 import TransferVehicleSelection from '../../../../../components/forms/TransferVehicleSelection';
 import TransferDashboard from '../components/TransferDashboard';
 import TransferInquiryView from '../components/TransferInquiryView';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 
@@ -83,7 +82,7 @@ const StockTransferPage = () => {
         (i.to_branch_name || '').toLowerCase().includes(historySearchTerm.toLowerCase());
     }
     const matchesStatus = statusFilter === 'all' || i.status === statusFilter;
-    
+
     // Date Filtering
     let matchesDate = true;
     if (dateFilterVal.mode === 'range' && dateFilterVal.from && dateFilterVal.to) {
@@ -143,14 +142,14 @@ const StockTransferPage = () => {
 
       // Filter vehicles that are actually in the selected warehouse (match by ID or Code)
       const selectedWh = warehouses.find(w => Number(w.id) === Number(formData.from_warehouse_id));
-      
+
       const availableInWarehouse = currentInventory.filter(v => {
         const warehouseIdNum = Number(v.from_warehouse_id);
         const selectedIdNum = Number(formData.from_warehouse_id);
-        
+
         const matchesId = !Number.isNaN(warehouseIdNum) && warehouseIdNum === selectedIdNum;
         const matchesCode = selectedWh && v.from_warehouse_id?.toString() === selectedWh.warehouse_code;
-        
+
         return matchesId || matchesCode;
       });
       if (availableInWarehouse.length === 0) {
@@ -164,7 +163,7 @@ const StockTransferPage = () => {
           { id: 9906, chassis_no: 'MOCK-VIN-1006', brand: 'VESPA', model_desc: 'SPRINT 150', color: 'เหลือง', engine_size: '150', condition: 'รถใหม่', transfer_status: 'PS', from_warehouse_id: formData.from_warehouse_id, type_code: 'AT' } as any
         );
       }
-      
+
       setSourceVehicles(availableInWarehouse); 
       setTargetVehicles([]);
     } else setSourceVehicles([]);
@@ -191,7 +190,7 @@ const StockTransferPage = () => {
     if (targetVehicles.length === 0) { Alert.warning('ไม่มีรายการรถ', 'กรุณาเลือกรถที่ต้องการโอนย้ายอย่างน้อย 1 คัน'); return; }
     const hasRecall = targetVehicles.some(v => (v as any).is_recall);
     if (hasRecall && !formData.recall_no) { Alert.fire({ icon: 'error', title: 'ไม่สามารถโอนย้ายได้', text: 'ตรวจพบรถที่รอโอนบางคันติดสถานะเรียกเก็บ (Recall)', confirmButtonColor: '#e11d48' }); setActiveTab('header'); return; }
-    
+
     const auditData = {
       ...formData,
       created_by: formData.created_by || userName,
@@ -200,7 +199,7 @@ const StockTransferPage = () => {
 
     if (editingId) await updateItem(editingId, { ...auditData, vehicles: targetVehicles });
     else await addItem({ ...auditData, vehicles: targetVehicles }, 'branch');
-    
+
     Alert.success('บันทึกสำเร็จ');
   };
 
@@ -257,7 +256,7 @@ const StockTransferPage = () => {
             className="w-full flex items-center gap-3 p-3 text-left bg-zinc-50 hover:bg-indigo-50 border border-zinc-100 hover:border-indigo-200 text-zinc-700 hover:text-indigo-700 rounded-xl transition-all"
           >
             <TbArrowsLeftRight className="w-5 h-5 text-indigo-500" />
-            <span className="text-[13px] font-semibold">พิมพ์ใบโอนย้าย</span>
+            <BodyText as="span" className="text-[13px] font-semibold">พิมพ์ใบโอนย้าย</BodyText>
           </button>
         }
       >
@@ -270,7 +269,7 @@ const StockTransferPage = () => {
                 <><TbFileDescription className="text-orange-500 w-6 h-6" /> <PageTitle>เลือกรถที่ต้องการโอน</PageTitle></>
               )}
             </div>
-            {(formData as any).status === 'completed' && <span className="px-3 py-1.5 rounded-lg bg-green-50 text-green-600 text-xs font-bold border border-green-200">Completed</span>}
+            {(formData as any).status === 'completed' && <BodyText as="span" className="px-3 py-1.5 rounded-lg bg-green-50 text-green-600 text-xs font-bold border border-green-200">Completed</BodyText>}
           </div>
 
           <div className="p-6">

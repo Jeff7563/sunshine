@@ -2,6 +2,7 @@
 import { FaCheck, FaRotate } from 'react-icons/fa6';
 import { FormInput } from '@/features/stock/components/FormElements';
 import DatePicker from '@/components/forms/DatePicker';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface RetroactiveBatchFormProps {
   batchForm: {
@@ -41,7 +42,7 @@ const RetroactiveBatchForm = ({
     <div className="w-full">
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
         <div className="space-y-1.5 group/field text-left">
-          <label htmlFor="invoice_no" className={finalLabelCls}>เลขที่ใบกำกับภาษี <span className="text-orange-500 ml-1">*</span></label>
+          <BodyText as="label" htmlFor="invoice_no" className={finalLabelCls}>เลขที่ใบกำกับภาษี <BodyText as="span" className="text-orange-500 ml-1">*</BodyText></BodyText>
           <input
             id="invoice_no"
             value={batchForm.invoice_no}
@@ -51,14 +52,14 @@ const RetroactiveBatchForm = ({
           />
         </div>
         <div className="space-y-1.5 text-left w-full relative">
-          <label className={finalLabelCls}>วันที่ใบกำกับ</label>
+          <BodyText as="label" className={finalLabelCls}>วันที่ใบกำกับ</BodyText>
           <DatePicker
             value={batchForm.invoice_date}
             onChange={(val) => setBatchForm((p) => ({ ...p, invoice_date: val }))}
           />
         </div>
         <div className="space-y-1.5 text-left">
-          <label htmlFor="invoice_issuer_name" className={finalLabelCls}>ผู้ออกใบกำกับ</label>
+          <BodyText as="label" htmlFor="invoice_issuer_name" className={finalLabelCls}>ผู้ออกใบกำกับ</BodyText>
           <input
             id="invoice_issuer_name"
             value={batchForm.invoice_issuer_name}
@@ -67,7 +68,7 @@ const RetroactiveBatchForm = ({
             placeholder="กรณีไม่ตรงกับเจ้าหนี้"
           />
         </div>
-        
+
         {(onApplyAll || onApplySelected) && (
           <div className="flex gap-2 h-[42px]">
             {onApplySelected && (

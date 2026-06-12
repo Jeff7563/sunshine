@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { TbReceiptTax, TbDownload, TbPrinter, TbCalendarSearch, TbFilter, TbSortAscending, TbArrowLeft } from 'react-icons/tb';
 import type { PurchaseTaxReportFilter } from '../types';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface PurchaseTaxReportSetupProps {
   branches: Record<string, any>[];
@@ -42,8 +43,8 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
               <TbReceiptTax size={40} />
             </div>
             <div>
-              <h3 className="text-2xl font-semibold text-gray-800 tracking-tight">ตั้งค่ารายงานภาษีซื้อ</h3>
-              <p className="text-sm font-semibold text-gray-400 mt-1 uppercase tracking-wider">เลือกเงื่อนไขเพื่อออกรายงานภาษีซื้อตามรอบบัญชี</p>
+              <SectionTitle as="h3" className="text-2xl font-semibold text-gray-800 tracking-tight">ตั้งค่ารายงานภาษีซื้อ</SectionTitle>
+              <BodyText as="p" className="text-sm font-semibold text-gray-400 mt-1 uppercase tracking-wider">เลือกเงื่อนไขเพื่อออกรายงานภาษีซื้อตามรอบบัญชี</BodyText>
             </div>
           </div>
           <button
@@ -62,11 +63,11 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
             <div className="p-2 bg-indigo-50 rounded-lg">
               <TbCalendarSearch size={22} />
             </div>
-            <span className="text-sm font-semibold uppercase tracking-[0.2em]">ช่วงวันที่</span>
+            <BodyText as="span" className="text-sm font-semibold uppercase tracking-[0.2em]">ช่วงวันที่</BodyText>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
-              <label className={labelClass} htmlFor="date_from">เริ่มต้นตั้งแต่วันที่</label>
+              <BodyText as="label" className={labelClass} htmlFor="date_from">เริ่มต้นตั้งแต่วันที่</BodyText>
               <input 
                 id="date_from"
                 type="date" 
@@ -76,7 +77,7 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
               />
             </div>
             <div>
-              <label className={labelClass} htmlFor="date_to">จนถึงวันที่</label>
+              <BodyText as="label" className={labelClass} htmlFor="date_to">จนถึงวันที่</BodyText>
               <input 
                 id="date_to"
                 type="date" 
@@ -94,11 +95,11 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
             <div className="p-2 bg-blue-50 rounded-lg">
               <TbFilter size={22} />
             </div>
-            <span className="text-sm font-semibold uppercase tracking-[0.2em]">ตัวกรองข้อมูล</span>
+            <BodyText as="span" className="text-sm font-semibold uppercase tracking-[0.2em]">ตัวกรองข้อมูล</BodyText>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
-              <label className={labelClass} htmlFor="branch_id">สาขา</label>
+              <BodyText as="label" className={labelClass} htmlFor="branch_id">สาขา</BodyText>
               <select 
                 id="branch_id"
                 value={filter.branch_id}
@@ -112,7 +113,7 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
               </select>
             </div>
             <div>
-              <label className={labelClass} htmlFor="creditor_code">ผู้จำหน่าย</label>
+              <BodyText as="label" className={labelClass} htmlFor="creditor_code">ผู้จำหน่าย</BodyText>
               <select 
                 id="creditor_code"
                 value={filter.creditor_code}
@@ -135,11 +136,11 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
           <div className="p-2 bg-emerald-50 rounded-lg">
             <TbSortAscending size={22} />
           </div>
-          <span className="text-sm font-semibold uppercase tracking-[0.2em]">ตัวเลือกรายงาน</span>
+          <BodyText as="span" className="text-sm font-semibold uppercase tracking-[0.2em]">ตัวเลือกรายงาน</BodyText>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>
-            <label className={labelClass} htmlFor="sort_by">เรียงลำดับตาม</label>
+            <BodyText as="label" className={labelClass} htmlFor="sort_by">เรียงลำดับตาม</BodyText>
             <select 
               id="sort_by"
               value={filter.sort_by}
@@ -153,7 +154,7 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
             </select>
           </div>
           <div>
-            <label className={labelClass} htmlFor="report_type">ประเภทรายงาน</label>
+            <BodyText as="label" className={labelClass} htmlFor="report_type">ประเภทรายงาน</BodyText>
             <select 
               id="report_type"
               value={filter.report_type}
@@ -166,7 +167,7 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
             </select>
           </div>
           <div>
-            <label className={labelClass} htmlFor="tax_type">ลักษณะภาษี</label>
+            <BodyText as="label" className={labelClass} htmlFor="tax_type">ลักษณะภาษี</BodyText>
             <select 
               id="tax_type"
               value={filter.tax_type}

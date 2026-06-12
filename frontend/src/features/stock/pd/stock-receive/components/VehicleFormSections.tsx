@@ -3,6 +3,7 @@ import { TbPlus, TbCheck, TbFolder } from 'react-icons/tb';
 import { Button, FormField, DashboardGridLayout, DashboardGridColumn } from '@/components';
 import { DatePicker } from '@/components/forms';
 import type { ReceiveVehicleFormData } from '../types';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 const currentYear = new Date().getFullYear();
 const yearOptions = Array.from({ length: currentYear - 1970 + 2 }, (_, i) => 1970 + i).reverse().map(y => ({ value: y.toString(), label: y.toString() }));
@@ -53,7 +54,7 @@ const VehicleFormSections = ({
       <div className="pt-4">
         {/* Dashboard 3-Column Layout */}
         <DashboardGridLayout>
-          
+
           {/* Column 1: ข้อมูลตัวรถ (Identification) & หมายเหตุ */}
           <DashboardGridColumn title="ข้อมูลตัวรถ">
               <FormField label="เลขตัวถัง (VIN)" required error={chassisStatus === 'duplicate-unsold' ? '⚠️ เลขตัวถังนี้มีอยู่ในระบบและยังไม่ได้ขาย' : undefined}>
@@ -66,7 +67,7 @@ const VehicleFormSections = ({
                   className={`w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10 outline-none transition-all text-sm uppercase tracking-widest font-bold bg-white ${chassisClass}`}
                 />
                 {chassisStatus === 'duplicate-sold' && (
-                  <p className="text-sm font-semibold text-amber-600 mt-1">ℹ️ เคยดำเนินการขายไปแล้ว — รับเข้าใหม่ได้</p>
+                  <BodyText as="p" className="text-sm font-semibold text-amber-600 mt-1">ℹ️ เคยดำเนินการขายไปแล้ว — รับเข้าใหม่ได้</BodyText>
                 )}
               </FormField>
 
@@ -80,7 +81,7 @@ const VehicleFormSections = ({
                   className={`w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10 outline-none transition-all text-sm uppercase tracking-widest font-bold bg-white ${engineClass}`}
                 />
                 {engineStatus === 'duplicate-sold' && (
-                  <p className="text-sm font-semibold text-amber-600 mt-1">ℹ️ เคยขายไปแล้ว — รับเข้าใหม่ได้</p>
+                  <BodyText as="p" className="text-sm font-semibold text-amber-600 mt-1">ℹ️ เคยขายไปแล้ว — รับเข้าใหม่ได้</BodyText>
                 )}
               </FormField>
 
@@ -228,13 +229,13 @@ const VehicleFormSections = ({
                     placeholder="0.00"
                     className="w-full px-3 py-2 pr-14 rounded-lg border focus:ring-2 outline-none transition-all text-sm text-right tabular-nums font-bold text-emerald-700 bg-emerald-50/50 border-emerald-200 focus:border-emerald-500 focus:ring-emerald-500/10"
                   />
-                  <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-emerald-600 opacity-70 uppercase pointer-events-none">THB</span>
+                  <BodyText as="span" className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-emerald-600 opacity-70 uppercase pointer-events-none">THB</BodyText>
                 </div>
               </FormField>
 
               {condition === 'รถมือสอง' && (
                 <div className="space-y-3 mt-4 p-3 bg-indigo-50/50 rounded-xl border border-indigo-100">
-                  <span className="text-[11px] font-bold text-indigo-700 uppercase tracking-widest block mb-1">การประเมินสภาพ (Grade)</span>
+                  <BodyText as="span" className="text-[11px] font-bold text-indigo-700 uppercase tracking-widest block mb-1">การประเมินสภาพ (Grade)</BodyText>
                   <div className="grid grid-cols-2 gap-3">
                     <FormField label="สภาพรับเข้า (IN)">
                       <select value={vehicleForm.receive_condition || ''} onChange={(e) => setVehicleForm(p => ({ ...p, receive_condition: e.target.value }))} className="w-full px-3 py-2 rounded-lg border border-slate-200 text-xs focus:border-indigo-500 outline-none bg-white font-bold transition-all cursor-pointer appearance-none">

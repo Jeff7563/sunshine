@@ -3,6 +3,7 @@ import { Pagination } from '@/features/stock/components';
 import { formatDate } from '@/features/stock/utils/formatDate';
 import { Alert } from '@/utils/sweetalert';
 import type { StockReceiveItem } from '../types';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface ReceiveMainTableProps {
   filteredItems: StockReceiveItem[];
@@ -62,9 +63,9 @@ const ReceiveMainTable = ({
   return (
     <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
       <div className="p-6 border-b border-gray-50 flex items-center justify-between">
-        <h3 className="font-semibold flex items-center gap-2 text-gray-700">
+        <SectionTitle as="h3" className="font-semibold flex items-center gap-2 text-gray-700">
           <FaListUl className="text-accent-500 w-4 h-4" />เธฃเธฒเธขเธเธฒเธฃเนเธเธฃเธฑเธเธฃเธ–เน€เธเนเธฒ
-        </h3>
+        </SectionTitle>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-left">
@@ -93,7 +94,7 @@ const ReceiveMainTable = ({
                 const isCancelled = item.status === 'cancelled';
                 const branchName = branches.find((b) => b.id === item.branch_id)?.branch_name || item.branch_name || '-';
                 const warehouseName = warehouses.find((w) => w.id === item.warehouse_id)?.warehouse_name || item.warehouse_name || '-';
-                
+
                 return (
                   <tr
                     key={item.id}
@@ -104,14 +105,14 @@ const ReceiveMainTable = ({
                   >
                     <td className={`px-6 py-4 ${isCancelled ? 'border-l-4 border-red-400' : 'border-l-4 border-transparent'}`}>
                       <div className="flex flex-col">
-                        <span className="font-semibold text-gray-800">{item.receive_id}</span>
+                        <BodyText as="span" className="font-semibold text-gray-800">{item.receive_id}</BodyText>
                         <div className="flex gap-1.5 mt-1">
-                          <span className="px-2 py-0.5 bg-gray-50 text-gray-500 rounded-lg text-[10px] font-bold border border-gray-100 uppercase tracking-tighter">
+                          <BodyText as="span" className="px-2 py-0.5 bg-gray-50 text-gray-500 rounded-lg text-[10px] font-bold border border-gray-100 uppercase tracking-tighter">
                             {item.condition}
-                          </span>
-                          <span className="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded-lg text-[10px] font-bold border border-indigo-100 uppercase tracking-tight">
+                          </BodyText>
+                          <BodyText as="span" className="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded-lg text-[10px] font-bold border border-indigo-100 uppercase tracking-tight">
                             {item.source_from || 'เธเธฃเนเธญเธกเธเธฒเธข'}
-                          </span>
+                          </BodyText>
                         </div>
                       </div>
                       <div className="text-[10px] text-gray-400 mt-1">เนเธ”เธข: {item.created_by || 'system'}</div>
@@ -130,16 +131,16 @@ const ReceiveMainTable = ({
                     <td className="px-6 py-4 text-gray-600">{branchName}</td>
                     <td className="px-6 py-4 text-gray-600">
                       <div>
-                        <p className="font-medium uppercase">{item.supplier_id}</p>
-                        <p className="text-xs text-gray-400">{item.creditor_name}</p>
+                        <BodyText as="p" className="font-medium uppercase">{item.supplier_id}</BodyText>
+                        <BodyText as="p" className="text-xs text-gray-400">{item.creditor_name}</BodyText>
                       </div>
                     </td>
                     <td className="px-6 py-4 text-gray-500 text-xs">{item.delivery_no || '-'}</td>
                     <td className="px-6 py-4 text-gray-600">{warehouseName}</td>
                     <td className="px-6 py-4 text-center">
-                      <span className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full text-xs font-semibold">
+                      <BodyText as="span" className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full text-xs font-semibold">
                         {item.vehicles.length} เธเธฑเธ
-                      </span>
+                      </BodyText>
                     </td>
                     <td className="px-6 py-4 text-center">
                       <div className="flex flex-col items-center gap-1">

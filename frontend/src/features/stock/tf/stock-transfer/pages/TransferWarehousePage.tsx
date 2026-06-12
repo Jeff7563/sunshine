@@ -17,6 +17,7 @@ import type { TransferWarehouseFormData, TransferWarehouseVehicle } from '../typ
 
 import WarehouseTransferHeaderForm from '../components/WarehouseTransferHeaderForm';
 import TransferVehicleSelection from '../../../../../components/forms/TransferVehicleSelection';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 const today = new Date().toISOString().split('T')[0] ?? '';
 
@@ -96,7 +97,7 @@ const TransferWarehousePage = () => {
       const currentInventory = calculateCurrentInventory(MASTER_VEHICLES, savedItems);
 
       const availableInWarehouse = currentInventory.filter(v => v.from_warehouse_id === formData.from_warehouse_id);
-      
+
       if (availableInWarehouse.length === 0) {
         // เพิ่มข้อมูลจำลอง (Mock Data) สำหรับใช้เทสเมื่อไม่มีรถในคลังจริง
         availableInWarehouse.push(
@@ -226,7 +227,7 @@ const TransferWarehousePage = () => {
           className="w-full flex items-center gap-3 p-3 text-left bg-zinc-50 hover:bg-indigo-50 border border-zinc-100 hover:border-indigo-200 text-zinc-700 hover:text-indigo-700 rounded-xl transition-all"
         >
           <TbArrowsLeftRight className="w-5 h-5 text-indigo-500" />
-          <span className="text-[13px] font-semibold">พิมพ์ใบโอนย้าย</span>
+          <BodyText as="span" className="text-[13px] font-semibold">พิมพ์ใบโอนย้าย</BodyText>
         </button>
       }
     >
@@ -239,9 +240,9 @@ const TransferWarehousePage = () => {
               <><TbFileDescription className="text-orange-500 w-6 h-6" /> <PageTitle>รายการรถที่โอนย้าย</PageTitle></>
             )}
           </div>
-          <span className="px-3 py-1.5 bg-orange-50 border border-orange-100 rounded-lg text-xs font-semibold text-orange-600 uppercase tracking-widest italic">
+          <BodyText as="span" className="px-3 py-1.5 bg-orange-50 border border-orange-100 rounded-lg text-xs font-semibold text-orange-600 uppercase tracking-widest italic">
             {formData.transfer_no ? `View Mode / ${formData.transfer_no}` : 'รายการใหม่'}
-          </span>
+          </BodyText>
         </div>
 
         <div className="p-6">
@@ -268,7 +269,7 @@ const TransferWarehousePage = () => {
           )}
         </div>
       </div>
-      
+
       {/* Main container continues through LookupModals to keep them within the root element */}
       <LookupModal open={!!modals.branch} title="เลือกสาขาที่โอน" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('from_branch_id', b.id); setModal('branch', false); }} onClose={() => setModal('branch', false)} />
       <LookupModal open={!!modals.fromWarehouse} title="เลือกคลังต้นทาง" data={branchWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('from_warehouse_id', w.id); setModal('fromWarehouse', false); }} onClose={() => setModal('fromWarehouse', false)} />

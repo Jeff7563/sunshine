@@ -23,6 +23,7 @@ import type {
 } from '../types';
 import type { MasterVehicle } from '../../../types';
 import { useSetupProduct } from '../../../../parameters/setup-product/shared/hooks/useSetupProduct'
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 const emptyForm: VehicleEditDetailFormData = {
   chassis_no: '', engine_no: '', brand: '', model: '', type_code: '',
@@ -45,8 +46,6 @@ const saleTypeOptions = [
   { value: 'F', label: 'F - ส่งไฟแนนซ์' },
   { value: 'H', label: 'H - เช่าซื้อ' }
 ];
-
-
 
 const formatMetaDate = (dateStr?: string) => {
   if (!dateStr) return '-';
@@ -122,7 +121,7 @@ const VehicleEditDetailPage = () => {
           'engine_no', 'brand', 'model', 'color', 'engine_size', 
           'grade_in', 'grade_out', 'sale_type', 'mileage', 'remark'
         ];
-        
+
         const changes = originalData 
           ? trackChanges(originalData, formData, trackedFields)
           : [];
@@ -257,7 +256,7 @@ const VehicleEditDetailPage = () => {
               <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
                 <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex items-center gap-3">
                   <TbLayoutColumns className="text-orange-500" size={20} />
-                  <span className="text-xl font-semibold text-slate-800 tracking-tight">ข้อมูลการแจ้งย้าย</span>
+                  <BodyText as="span" className="text-xl font-semibold text-slate-800 tracking-tight">ข้อมูลการแจ้งย้าย</BodyText>
                 </div>
                 <div className="p-8 grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-6">
                   <FormInput label="เลขที่แจ้งย้าย" value={formData.transfer_no} onChange={handleChange('transfer_no')} onBlur={(e) => handleSearchByField('transfer_no' as any, e.target.value)} />
@@ -269,7 +268,7 @@ const VehicleEditDetailPage = () => {
               <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
                 <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex items-center gap-3">
                   <TbCar className="text-orange-500" size={20} />
-                  <span className="text-xl font-semibold text-slate-800 tracking-tight">ข้อมูลหลักของรถ</span>
+                  <BodyText as="span" className="text-xl font-semibold text-slate-800 tracking-tight">ข้อมูลหลักของรถ</BodyText>
                 </div>
                 <div className="p-8 grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-6">
                   <LookupInput
@@ -290,7 +289,7 @@ const VehicleEditDetailPage = () => {
                 <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
                   <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex items-center gap-3">
                     <TbFileText className="text-blue-500" size={20} />
-                    <span className="text-xl font-semibold text-slate-800 tracking-tight">สัญญาและการขาย</span>
+                    <BodyText as="span" className="text-xl font-semibold text-slate-800 tracking-tight">สัญญาและการขาย</BodyText>
                   </div>
                   <div className="p-8 space-y-5">
                     <div className="grid grid-cols-2 gap-5">
@@ -312,7 +311,7 @@ const VehicleEditDetailPage = () => {
                 <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
                   <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex items-center gap-3">
                     <TbSettings className="text-emerald-500" size={20} />
-                    <span className="text-xl font-semibold text-slate-800 tracking-tight">เทคนิคและทะเบียน</span>
+                    <BodyText as="span" className="text-xl font-semibold text-slate-800 tracking-tight">เทคนิคและทะเบียน</BodyText>
                   </div>
                   <div className="p-8 space-y-5">
                     <div className="grid grid-cols-2 gap-5">
@@ -345,21 +344,21 @@ const VehicleEditDetailPage = () => {
                 <div className="space-y-3">
                   <div className="flex flex-wrap gap-2">
                     {formData.contract_no ? (
-                      <span className="text-sm font-semibold inline-flex px-4 py-1.5 rounded-full bg-blue-500 text-white shadow-lg shadow-blue-500/10 animate-in fade-in zoom-in-95 duration-300">
+                      <BodyText as="span" className="text-sm font-semibold inline-flex px-4 py-1.5 rounded-full bg-blue-500 text-white shadow-lg shadow-blue-500/10 animate-in fade-in zoom-in-95 duration-300">
                         โหมดอ้างอิงสัญญา
-                      </span>
+                      </BodyText>
                     ) : (
-                      <span className="text-sm font-semibold inline-flex px-4 py-1.5 rounded-full bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/10 animate-in fade-in zoom-in-95 duration-300">
+                      <BodyText as="span" className="text-sm font-semibold inline-flex px-4 py-1.5 rounded-full bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/10 animate-in fade-in zoom-in-95 duration-300">
                         รถในสต็อก
-                      </span>
+                      </BodyText>
                     )}
                   </div>
                   <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 space-y-3">
-                    <p className="text-sm  text-slate-500 leading-relaxed italic">
+                    <BodyText as="p" className="text-sm  text-slate-500 leading-relaxed italic">
                       {formData.contract_no
                         ? 'ตรวจพบเลขสัญญา: การแก้ไขจะอ้างอิงตามสัญญาและไม่กระทบสต็อกหลัก'
                         : 'รถในสต็อก: การแก้ไขจะอ้างอิงตามเลขตัวถังและไม่กระทบรถที่ขายแล้ว'}
-                    </p>
+                    </BodyText>
                     {formData.contract_no && (
                       <button
                         onClick={() => setModal('contract', true)}
@@ -371,8 +370,6 @@ const VehicleEditDetailPage = () => {
                   </div>
                 </div>
               </SidebarSection>
-
-
 
               <SidebarSection title="สถานะรถ">
                 <SidebarButton label="รถใหม่ (N)" active={formData.status === 'N'} onClick={() => handleChange('status')({ target: { value: 'N' } } as any)} />
@@ -389,7 +386,7 @@ const VehicleEditDetailPage = () => {
                   {saleTypeOptions.map(s => (
                     <div key={s.value} className="flex items-center gap-4 group">
                       <div className="w-10 h-10 flex items-center justify-center bg-white rounded-xl border border-slate-200 text-base font-black text-orange-500 shadow-sm group-hover:scale-110 transition-transform">{s.value}</div>
-                      <span className="text-base font-semibold text-slate-600 tracking-tight">{s.label.split(' - ')[1]}</span>
+                      <BodyText as="span" className="text-base font-semibold text-slate-600 tracking-tight">{s.label.split(' - ')[1]}</BodyText>
                     </div>
                   ))}
                 </div>

@@ -3,6 +3,7 @@ import { createPortal } from 'react-dom';
 import { TbX, TbFileInvoice } from 'react-icons/tb';
 import { formatDate } from '@/utils/format';
 import type { InvoiceVehicle } from './RetroactiveVehicleTable';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface RetroactiveConfirmModalProps {
   open: boolean;
@@ -32,8 +33,8 @@ const RetroactiveConfirmModal: React.FC<RetroactiveConfirmModalProps> = ({
               <TbFileInvoice size={24} />
             </div>
             <div>
-              <h2 className="text-xl font-bold text-gray-800">ยืนยันการบันทึกข้อมูลใบกำกับภาษี</h2>
-              <p className="text-sm font-medium text-gray-500">กรุณาตรวจสอบความถูกต้องของข้อมูลก่อนยืนยัน (จำนวน {totalToSave} คัน)</p>
+              <SectionTitle as="h2" className="text-xl font-bold text-gray-800">ยืนยันการบันทึกข้อมูลใบกำกับภาษี</SectionTitle>
+              <BodyText as="p" className="text-sm font-medium text-gray-500">กรุณาตรวจสอบความถูกต้องของข้อมูลก่อนยืนยัน (จำนวน {totalToSave} คัน)</BodyText>
             </div>
           </div>
           <button 
@@ -64,7 +65,7 @@ const RetroactiveConfirmModal: React.FC<RetroactiveConfirmModalProps> = ({
                     <td className="px-4 py-3 text-sm font-bold text-gray-800">
                       <div className="flex items-center gap-2">
                         {v.chassis_no}
-                        {v.isSold && <span className="px-2 py-0.5 rounded text-[10px] font-bold bg-gray-200 text-gray-600">ขายแล้ว</span>}
+                        {v.isSold && <BodyText as="span" className="px-2 py-0.5 rounded text-[10px] font-bold bg-gray-200 text-gray-600">ขายแล้ว</BodyText>}
                       </div>
                     </td>
                     <td className={`px-4 py-3 text-sm font-bold ${v.isSold ? 'text-gray-500' : 'text-orange-600'}`}>{v.invoice_no}</td>

@@ -3,6 +3,7 @@ import { TbFolder, TbSortAscending, TbSortDescending, TbArrowsSort, TbSearch, Tb
 import { Pagination } from '../../../components';
 import type { RecallVehicle } from '../types';
 import type { StockStatus } from '../../../types';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface SelectionSummary {
   count: number;
@@ -35,9 +36,9 @@ interface RecallStockTableProps {
 }
 
 const agingBadge = (days: number) => {
-  if (days > 180) return <span className="px-3 py-1.5 rounded-full text-sm font-semibold bg-gray-50 text-gray-400 border border-gray-200 uppercase tracking-tighter">DEAD STOCK ({days} วัน)</span>;
-  if (days > 90) return <span className="px-3 py-1.5 rounded-full text-sm font-semibold bg-orange-50 text-orange-600 border border-orange-200 uppercase tracking-tighter">{days} วัน</span>;
-  return <span className="px-3 py-1.5 rounded-full text-sm font-semibold bg-gray-50 text-gray-500 border border-gray-100 uppercase tracking-tighter">{days} วัน</span>;
+  if (days > 180) return <BodyText as="span" className="px-3 py-1.5 rounded-full text-sm font-semibold bg-gray-50 text-gray-400 border border-gray-200 uppercase tracking-tighter">DEAD STOCK ({days} วัน)</BodyText>;
+  if (days > 90) return <BodyText as="span" className="px-3 py-1.5 rounded-full text-sm font-semibold bg-orange-50 text-orange-600 border border-orange-200 uppercase tracking-tighter">{days} วัน</BodyText>;
+  return <BodyText as="span" className="px-3 py-1.5 rounded-full text-sm font-semibold bg-gray-50 text-gray-500 border border-gray-100 uppercase tracking-tighter">{days} วัน</BodyText>;
 };
 
 const statusBadge = (status: StockStatus) => {
@@ -48,13 +49,13 @@ const statusBadge = (status: StockStatus) => {
     'รับซื้อ': 'bg-blue-50 text-blue-600 border-blue-100',
     'รถคืน': 'bg-red-50 text-red-500 border-red-100',
   };
-  return <span className={`px-4 py-1.5 rounded text-sm font-semibold border uppercase shadow-sm ${styles[status] ?? 'bg-gray-50 text-gray-400 border-gray-200'}`}>{status}</span>;
+  return <BodyText as="span" className={`px-4 py-1.5 rounded text-sm font-semibold border uppercase shadow-sm ${styles[status] ?? 'bg-gray-50 text-gray-400 border-gray-200'}`}>{status}</BodyText>;
 };
 
 const conditionBadge = (condition?: string) => {
   const base = "px-2.5 py-1 rounded text-sm font-semibold shadow-sm whitespace-nowrap";
-  if (condition === 'ใหม่' || condition === 'รถใหม่') return <span className={`${base} bg-emerald-600 text-white px-3 py-1.5`}>รถใหม่</span>;
-  return <span className={`${base} bg-slate-500 text-white px-3 py-1.5`}>มือสอง</span>;
+  if (condition === 'ใหม่' || condition === 'รถใหม่') return <BodyText as="span" className={`${base} bg-emerald-600 text-white px-3 py-1.5`}>รถใหม่</BodyText>;
+  return <BodyText as="span" className={`${base} bg-slate-500 text-white px-3 py-1.5`}>มือสอง</BodyText>;
 };
 
 const RecallStockTable = ({
@@ -70,7 +71,7 @@ const RecallStockTable = ({
     <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden group/table relative">
       {/* Table Header / Controls */}
       <div className="bg-gray-950 px-8 py-5 flex items-center justify-between border-b-2 border-orange-500 gap-6">
-        <h3 className="text-white font-semibold text-base uppercase shrink-0 tracking-widest">รายการรถในสต็อก</h3>
+        <SectionTitle as="h3" className="text-white font-semibold text-base uppercase shrink-0 tracking-widest">รายการรถในสต็อก</SectionTitle>
         <div className="flex items-center gap-3 flex-1 justify-end">
           <button 
             disabled={isReadOnly}
@@ -101,24 +102,24 @@ const RecallStockTable = ({
               <div className="flex items-center gap-3">
                 <div className="p-2.5 bg-white/20 rounded-xl"><TbChecklist size={22} /></div>
                 <div>
-                  <p className="text-[10px] font-bold uppercase opacity-70 tracking-widest leading-none">Selected</p>
-                  <p className="text-xl font-semibold leading-none mt-1.5">{selectionSummary.count} คัน</p>
+                  <BodyText as="p" className="text-[10px] font-bold uppercase opacity-70 tracking-widest leading-none">Selected</BodyText>
+                  <BodyText as="p" className="text-xl font-semibold leading-none mt-1.5">{selectionSummary.count} คัน</BodyText>
                 </div>
               </div>
               <div className="w-[1px] h-10 bg-white/20" />
               <div className="flex items-center gap-3">
                 <div className="p-2.5 bg-white/20 rounded-xl"><TbClockBolt size={22} /></div>
                 <div>
-                  <p className="text-[10px] font-bold uppercase opacity-70 tracking-widest leading-none">Avg Aging</p>
-                  <p className="text-xl font-semibold leading-none mt-1.5">{selectionSummary.avgAging} วัน</p>
+                  <BodyText as="p" className="text-[10px] font-bold uppercase opacity-70 tracking-widest leading-none">Avg Aging</BodyText>
+                  <BodyText as="p" className="text-xl font-semibold leading-none mt-1.5">{selectionSummary.avgAging} วัน</BodyText>
                 </div>
               </div>
               <div className="w-[1px] h-10 bg-white/20" />
               <div className="flex items-center gap-3">
                 <div className="p-2.5 bg-white/20 rounded-xl"><TbFolder size={22} /></div>
                 <div>
-                  <p className="text-[10px] font-bold uppercase opacity-70 tracking-widest leading-none">Warehouses</p>
-                  <p className="text-xl font-semibold leading-none mt-1.5 truncate max-w-[200px]">{selectionSummary.warehouses.join(', ')}</p>
+                  <BodyText as="p" className="text-[10px] font-bold uppercase opacity-70 tracking-widest leading-none">Warehouses</BodyText>
+                  <BodyText as="p" className="text-xl font-semibold leading-none mt-1.5 truncate max-w-[200px]">{selectionSummary.warehouses.join(', ')}</BodyText>
                 </div>
               </div>
             </div>
@@ -184,7 +185,7 @@ const RecallStockTable = ({
                   <td className="px-6 py-6">
                     <div className="flex items-center gap-3">
                       {conditionBadge(v.condition)}
-                      <span className="text-sm font-semibold text-slate-800">{v.brand_name}</span>
+                      <BodyText as="span" className="text-sm font-semibold text-slate-800">{v.brand_name}</BodyText>
                     </div>
                   </td>
                   <td className="px-6 py-6 text-sm font-semibold text-slate-800">{v.model_name}</td>
@@ -209,7 +210,7 @@ const RecallStockTable = ({
       />
 
       <div className="bg-slate-50/50 px-10 py-5 border-t border-slate-100 flex items-center justify-between">
-        <span className="text-sm font-semibold text-slate-500 uppercase tracking-widest leading-none">Total: {filteredVehicles.length} Vehicles</span>
+        <BodyText as="span" className="text-sm font-semibold text-slate-500 uppercase tracking-widest leading-none">Total: {filteredVehicles.length} Vehicles</BodyText>
         {whFilter !== 'all' && (
           <button onClick={() => setWhFilter('all')} className="text-sm font-semibold text-orange-500 hover:text-orange-700 uppercase underline underline-offset-8 transition-colors">
             Clear Warehouse Filter

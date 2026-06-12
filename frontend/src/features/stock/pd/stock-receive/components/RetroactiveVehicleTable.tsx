@@ -3,7 +3,8 @@ import DatePicker from '@/components/forms/DatePicker';
 import { FormTable, Pagination } from '@/components';
 import type { FormColumnDefinition } from '@/components';
 import { FaCar, FaCheck, FaRotate } from 'react-icons/fa6';
- 
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+
 export interface InvoiceVehicle {
   id: number;
   chassis_no: string;
@@ -79,15 +80,15 @@ const RetroactiveVehicleTable = ({
     {
       header: 'เลขตัวถัง',
       headerClassName: 'bg-white',
-      render: (v) => <span className="font-semibold text-gray-800 tracking-tight">{v.chassis_no}</span>
+      render: (v) => <BodyText as="span" className="font-semibold text-gray-800 tracking-tight">{v.chassis_no}</BodyText>
     },
     {
       header: 'รุ่นรถ',
       headerClassName: 'bg-white',
       render: (v) => (
         <div className="flex items-center gap-2">
-          <span className="font-semibold text-gray-600">{v.model_name}</span>
-          {v.isSold && <span className="px-2 py-0.5 rounded text-sm font-bold bg-gray-100 text-gray-500">ขายแล้ว</span>}
+          <BodyText as="span" className="font-semibold text-gray-600">{v.model_name}</BodyText>
+          {v.isSold && <BodyText as="span" className="px-2 py-0.5 rounded text-sm font-bold bg-gray-100 text-gray-500">ขายแล้ว</BodyText>}
         </div>
       )
     },
@@ -105,7 +106,7 @@ const RetroactiveVehicleTable = ({
             placeholder="ระบุเลขที่..."
             disabled={v.isSold}
           />
-          {v.error && <p className="text-sm text-red-500 font-bold mt-1.5 tracking-widest uppercase">{v.error}</p>}
+          {v.error && <BodyText as="p" className="text-sm text-red-500 font-bold mt-1.5 tracking-widest uppercase">{v.error}</BodyText>}
         </div>
       )
     },
@@ -152,23 +153,23 @@ const RetroactiveVehicleTable = ({
         headerRight={
           <div className="flex items-center gap-4 text-sm font-semibold bg-white px-5 py-2.5 rounded-xl border border-gray-200 shadow-sm">
             <div className="flex items-baseline gap-2">
-               <span className="text-gray-500 text-xs font-semibold">ทั้งหมด</span>
-               <span className="text-gray-900 font-bold text-base">{vehicles.length} <span className="text-xs font-normal text-gray-500">คัน</span></span>
+               <BodyText as="span" className="text-gray-500 text-xs font-semibold">ทั้งหมด</BodyText>
+               <BodyText as="span" className="text-gray-900 font-bold text-base">{vehicles.length} <BodyText as="span" className="text-xs font-normal text-gray-500">คัน</BodyText></BodyText>
             </div>
             <div className="w-[1px] h-5 bg-gray-200"></div>
             <div className="flex items-baseline gap-2">
-               <span className="text-gray-500 text-xs font-semibold">มีใบกำกับแล้ว</span>
-               <span className="text-orange-600 font-bold text-base">{vehicles.filter((v) => v.invoice_no && !v.isSold).length} <span className="text-xs font-normal text-gray-500">คัน</span></span>
+               <BodyText as="span" className="text-gray-500 text-xs font-semibold">มีใบกำกับแล้ว</BodyText>
+               <BodyText as="span" className="text-orange-600 font-bold text-base">{vehicles.filter((v) => v.invoice_no && !v.isSold).length} <BodyText as="span" className="text-xs font-normal text-gray-500">คัน</BodyText></BodyText>
             </div>
             <div className="w-[1px] h-5 bg-gray-200"></div>
             <div className="flex items-baseline gap-2">
-               <span className="text-gray-500 text-xs font-semibold">ยังไม่มีข้อมูล</span>
-               <span className="text-red-500 font-bold text-base">{vehicles.filter((v) => !v.invoice_no && !v.isSold).length} <span className="text-xs font-normal text-gray-500">คัน</span></span>
+               <BodyText as="span" className="text-gray-500 text-xs font-semibold">ยังไม่มีข้อมูล</BodyText>
+               <BodyText as="span" className="text-red-500 font-bold text-base">{vehicles.filter((v) => !v.invoice_no && !v.isSold).length} <BodyText as="span" className="text-xs font-normal text-gray-500">คัน</BodyText></BodyText>
             </div>
             <div className="w-[1px] h-5 bg-gray-200"></div>
             <div className="flex items-baseline gap-2">
-               <span className="text-gray-500 text-xs font-semibold">ขายแล้ว</span>
-               <span className="text-gray-500 font-bold text-base">{vehicles.filter((v) => v.isSold).length} <span className="text-xs font-normal text-gray-500">คัน</span></span>
+               <BodyText as="span" className="text-gray-500 text-xs font-semibold">ขายแล้ว</BodyText>
+               <BodyText as="span" className="text-gray-500 font-bold text-base">{vehicles.filter((v) => v.isSold).length} <BodyText as="span" className="text-xs font-normal text-gray-500">คัน</BodyText></BodyText>
             </div>
           </div>
         }

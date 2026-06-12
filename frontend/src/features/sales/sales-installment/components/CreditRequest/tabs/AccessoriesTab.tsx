@@ -3,7 +3,8 @@ import { Button } from '@/components';
 import { FaPlus, FaTrash } from 'react-icons/fa6';
 import { InputField } from '@/components/forms';
 import { UnitInput } from '../../../../components/SalesUI';
-import DataGrid, { DataGridColumn } from '@/components/data-display/DataGrid';
+import { DashboardMainTable } from '@/components/data-display';
+import { TbGift } from 'react-icons/tb';
 
 export const AccessoriesTab = ({ formState, mocks, readOnly }: any) => {
   const { formData, setField } = formState;
@@ -32,22 +33,18 @@ export const AccessoriesTab = ({ formState, mocks, readOnly }: any) => {
     }));
   };
 
-  const thCls = "bg-orange-50 text-orange-800 text-[13px] font-bold border-b-2 border-orange-200";
-
   const columns: DataGridColumn<any>[] = [
     { 
       key: 'seq', 
       header: 'ลำดับ', 
       width: '60px', 
       align: 'center',
-      headerClassName: thCls,
       render: (_, index) => <span className="font-medium text-gray-500">{index + 1}</span> 
     },
     { 
       key: 'code', 
       header: 'รหัสสินค้า', 
       width: '150px',
-      headerClassName: thCls,
       render: (acc) => (
         <InputField hideLabel value={acc.code} onChange={(e) => updateAccessory(acc.id, 'code', e.target.value)} placeholder="รหัส" className="!h-[36px]" />
       )
@@ -55,7 +52,6 @@ export const AccessoriesTab = ({ formState, mocks, readOnly }: any) => {
     { 
       key: 'name', 
       header: 'ชื่อสินค้า / รายละเอียด',
-      headerClassName: thCls,
       render: (acc) => (
         <InputField hideLabel value={acc.name} onChange={(e) => updateAccessory(acc.id, 'name', e.target.value)} placeholder="รายละเอียดของแถม" className="!h-[36px]" />
       )
@@ -64,7 +60,6 @@ export const AccessoriesTab = ({ formState, mocks, readOnly }: any) => {
       key: 'qty', 
       header: 'จำนวน', 
       width: '120px',
-      headerClassName: thCls,
       render: (acc) => (
         <UnitInput type="text" value={acc.qty} onChange={(e) => updateAccessory(acc.id, 'qty', e.target.value)} unit="ชิ้น" className="!h-[36px]" />
       )
@@ -73,7 +68,6 @@ export const AccessoriesTab = ({ formState, mocks, readOnly }: any) => {
       key: 'price', 
       header: 'ราคาต่อหน่วย', 
       width: '140px',
-      headerClassName: thCls,
       render: (acc) => (
         <UnitInput type="text" value={acc.price} onChange={(e) => updateAccessory(acc.id, 'price', e.target.value)} unit="บาท" className="!h-[36px]" />
       )
@@ -82,7 +76,6 @@ export const AccessoriesTab = ({ formState, mocks, readOnly }: any) => {
       key: 'total', 
       header: 'ราคารวม', 
       width: '140px',
-      headerClassName: thCls,
       render: (acc) => (
         <UnitInput type="text" className="!bg-gray-50 font-bold text-gray-600 !h-[36px]" value={acc.total} readOnly unit="บาท" />
       )
@@ -92,7 +85,6 @@ export const AccessoriesTab = ({ formState, mocks, readOnly }: any) => {
       header: '', 
       width: '60px', 
       align: 'center',
-      headerClassName: thCls,
       render: (acc: any) => (
         <button 
           onClick={() => removeAccessory(acc.id)}
@@ -107,25 +99,22 @@ export const AccessoriesTab = ({ formState, mocks, readOnly }: any) => {
   return (
     <fieldset disabled={readOnly} className={`space-y-4 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-80 pointer-events-none grayscale-[0.2]' : ''}`}>
       
-      <div className="flex items-center justify-between">
-        <div className="flex items-center gap-3">
-          <h3 className="text-base font-bold text-gray-800">รายการของแถม</h3>
-          <span className="text-xs font-bold text-orange-600 bg-orange-50 border border-orange-100 px-2.5 py-1 rounded-lg shadow-sm">{accessories.length} รายการ</span>
-        </div>
-        {!readOnly && (
-          <Button variant="primary" size="sm" icon={FaPlus} onClick={addAccessory}>
-            เพิ่มของแถม
-          </Button>
-        )}
-      </div>
-
-      <div className="overflow-hidden rounded-xl border border-gray-200 bg-white shadow-sm">
-        <DataGrid
-          columns={columns}
-          data={accessories}
-          emptyMessage={<span className="italic text-gray-400">ไม่มีข้อมูลรายการของแถม</span>}
-        />
-      </div>
+      <DashboardMainTable
+        title="รายการของแถม"
+        subtitle={`${accessories.length} รายการ`}
+        icon={TbGift}
+        headerActions={
+          !readOnly && (
+            <Button variant="primary" size="sm" icon={FaPlus} onClick={addAccessory}>
+              เพิ่มของแถม
+            </Button>
+          )
+        }
+        columns={columns as any}
+        data={accessories}
+        emptyMessage="ไม่มีข้อมูลรายการของแถม"
+        isWhiteHeader={true}
+      />
 
     </fieldset>
   );

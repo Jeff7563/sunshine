@@ -1,4 +1,5 @@
 import { FaMagnifyingGlass, FaListUl, FaRegFileExcel } from 'react-icons/fa6';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface RetroactiveSearchProps {
   searchType: 'receive_id' | 'chassis_no';
@@ -22,8 +23,7 @@ const RetroactiveSearch = ({
 }: RetroactiveSearchProps) => {
   return (
     <div className="flex flex-col gap-2">
-      <h3 className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider px-1">ค้นหาเอกสารรับเข้า</h3>
-      
+      <SectionTitle as="h3" className="text-[11px] font-bold text-zinc-500 uppercase tracking-wider px-1">ค้นหาเอกสารรับเข้า</SectionTitle>
 
       <div className="flex flex-col gap-4">
         {/* Toggle (Receive ID / Chassis) */}
@@ -86,7 +86,7 @@ const RetroactiveSearch = ({
             className="w-full py-2 bg-white text-gray-600 border border-gray-200 hover:bg-emerald-50 hover:border-emerald-200 hover:text-emerald-700 text-sm font-bold rounded-xl flex items-center justify-center gap-2 transition-all shadow-sm"
           >
             <FaRegFileExcel size={14} className="text-emerald-500" />
-            <span>Import Excel</span>
+            <BodyText as="span">Import Excel</BodyText>
           </button>
         )}
       </div>

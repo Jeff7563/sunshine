@@ -8,8 +8,8 @@ import { useStockTransfer } from '../../../tf/stock-transfer/hooks/useStockTrans
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 
-
 import { DashboardMainTable } from '@/components/data-display';
+
 import type { Account } from '@/features/auth/types';
 import { StockTransferItem, TransferVehicle } from '../../../tf/stock-transfer/types';
 
@@ -24,13 +24,14 @@ interface InTransitVehicle extends TransferVehicle {
 }
 import { stockReportApi } from '../services/reportApi';
 import { createAuditEntry } from '../../../utils/auditLogger';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
 const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1 block';
 
 const LookupInput = ({ label, value, onClick, id }: { label: string; value: string; onClick: () => void; id?: string }) => (
   <div className="flex flex-col group/field">
-    <label htmlFor={id} className={labelCls}>{label}</label>
+    <BodyText as="label" htmlFor={id} className={labelCls}>{label}</BodyText>
     <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
       <input 
         id={id}
@@ -114,7 +115,7 @@ const ReportInTransitPage = () => {
     try {
       // 📡 เรียกใช้ API Service สำหรับรายงานรถค้างส่ง
       const apiData = await stockReportApi.getInTransit(filters);
-      
+
       if (apiData && apiData.length > 0) {
         setProcessedData(apiData);
       } else {
@@ -132,7 +133,7 @@ const ReportInTransitPage = () => {
 
   const handleExportExcel = () => {
     exportRawToExcel(processedData, 'InTransitReport.xlsx');
-    
+
     // 🛡️ SECURITY: บันทึก Audit Log เมื่อมีการส่งออกข้อมูลรายงานรถค้างส่ง
     const auditLog = createAuditEntry({
       action_type: 'EXPORT',
@@ -153,7 +154,7 @@ const ReportInTransitPage = () => {
       {loading && (
         <div className="absolute inset-0 z-[100] bg-white/60 backdrop-blur-sm flex flex-col items-center justify-center gap-4 animate-in fade-in duration-300">
           <div className="w-12 h-12 border-4 border-orange-500 border-t-transparent rounded-full animate-spin" />
-          <p className="text-orange-600 font-bold animate-pulse">กำลังดึงข้อมูลรายการรถค้างส่ง...</p>
+          <SectionTitle as="p" className="!text-base text-orange-600 font-bold animate-pulse">กำลังดึงข้อมูลรายการรถค้างส่ง...</SectionTitle>
         </div>
       )}
 
@@ -187,18 +188,18 @@ const ReportInTransitPage = () => {
       <div className="flex-1 flex gap-0 overflow-hidden">
         {/* Left: Form */}
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 space-y-5 border-r border-gray-100">
-          
+
           <div className="grid grid-cols-2 gap-5">
             {/* Row 1 */}
             <LookupInput label="จากสาขา" id="from_branch_id" value={filters.from_branch_name} onClick={() => setModal('from_branch', true)} />
             <LookupInput label="ให้สาขา" id="to_branch_id" value={filters.to_branch_name} onClick={() => setModal('to_branch', true)} />
 
             {/* Row 2 */}
-            <div className="space-y-2"><label htmlFor="date_from" className={labelCls}>จากวันที่</label><input id="date_from" type="date" value={filters.date_from} onChange={(e) => setFilters(p => ({ ...p, date_from: e.target.value }))} className={inputCls} /></div>
-            <div className="space-y-2"><label htmlFor="date_to" className={labelCls}>ถึงวันที่</label><input id="date_to" type="date" value={filters.date_to} onChange={(e) => setFilters(p => ({ ...p, date_to: e.target.value }))} className={inputCls} /></div>
+            <div className="space-y-2"><BodyText as="label" htmlFor="date_from" className={labelCls}>จากวันที่</BodyText><input id="date_from" type="date" value={filters.date_from} onChange={(e) => setFilters(p => ({ ...p, date_from: e.target.value }))} className={inputCls} /></div>
+            <div className="space-y-2"><BodyText as="label" htmlFor="date_to" className={labelCls}>ถึงวันที่</BodyText><input id="date_to" type="date" value={filters.date_to} onChange={(e) => setFilters(p => ({ ...p, date_to: e.target.value }))} className={inputCls} /></div>
           </div>
 
-          <p className="text-[11px] font-bold text-gray-400 italic">**การเลือก ค่าเริ่มต้นไม่ต้องมีวันที่</p>
+          <BodyText className="text-[11px] font-bold text-gray-400 italic">**การเลือก ค่าเริ่มต้นไม่ต้องมีวันที่</BodyText>
 
           {/* Result Table Section */}
           {showResults && (
@@ -214,36 +215,36 @@ const ReportInTransitPage = () => {
                       header: '#',
                       width: '60px',
                       align: 'center',
-                      render: (_, i) => <span className="text-gray-400 font-bold">{(currentPage - 1) * pageSize + i + 1}</span>
+                      render: (_, i) => <BodyText as="span" className="text-gray-400 font-bold">{(currentPage - 1) * pageSize + i + 1}</BodyText>
                     },
                     {
                       header: 'เลขที่ใบโอน',
-                      render: (v: any) => <span className="text-orange-600 font-bold tracking-tight">{(v as InTransitVehicle).transfer_no}</span>
+                      render: (v: any) => <BodyText as="span" className="text-orange-600 font-bold tracking-tight">{(v as InTransitVehicle).transfer_no}</BodyText>
                     },
                     {
                       header: 'วันที่โอน',
-                      render: (v: any) => <span className="text-gray-600 font-bold tabular-nums">{(v as InTransitVehicle).transfer_date}</span>
+                      render: (v: any) => <BodyText as="span" className="text-gray-600 font-bold tabular-nums">{(v as InTransitVehicle).transfer_date}</BodyText>
                     },
                     {
                       header: 'ต้นทาง (From)',
-                      render: (v: any) => <span className="text-gray-700 font-bold">{(v as InTransitVehicle).from_branch_name}</span>
+                      render: (v: any) => <BodyText as="span" className="text-gray-700 font-bold">{(v as InTransitVehicle).from_branch_name}</BodyText>
                     },
                     {
                       header: 'ปลายทาง (To)',
-                      render: (v: any) => <span className="text-gray-700 font-bold">{(v as InTransitVehicle).to_branch_name}</span>
+                      render: (v: any) => <BodyText as="span" className="text-gray-700 font-bold">{(v as InTransitVehicle).to_branch_name}</BodyText>
                     },
                     {
                       header: 'รถ (ยี่ห้อ/รุ่น)',
-                      render: (v: any) => <span className="text-gray-950 font-bold uppercase tracking-tight">{(v as InTransitVehicle).brand} {(v as InTransitVehicle).model}</span>
+                      render: (v: any) => <BodyText as="span" className="text-gray-950 font-bold uppercase tracking-tight">{(v as InTransitVehicle).brand} {(v as InTransitVehicle).model}</BodyText>
                     },
                     {
                       header: 'เลขตัวถัง (VIN)',
-                      render: (v: any) => <span className="text-gray-950 font-bold tracking-tight">{(v as InTransitVehicle).chassis_no}</span>
+                      render: (v: any) => <BodyText as="span" className="text-gray-950 font-bold tracking-tight">{(v as InTransitVehicle).chassis_no}</BodyText>
                     },
                     {
                       header: 'สถานะ',
                       align: 'center',
-                      render: () => <span className="px-3 py-1 rounded-lg text-[10px] font-bold bg-gray-950 text-orange-500 border border-gray-800 uppercase tracking-widest shadow-md">In-Transit</span>
+                      render: () => <BodyText as="span" className="px-3 py-1 rounded-lg text-[10px] font-bold bg-gray-950 text-orange-500 border border-gray-800 uppercase tracking-widest shadow-md">In-Transit</BodyText>
                     }
                   ]}
                   pagination={{
@@ -255,8 +256,8 @@ const ReportInTransitPage = () => {
                   }}
                   footer={
                     <div className="bg-gray-50/80 px-10 py-6 border-t-2 border-gray-100 flex justify-end items-center gap-4">
-                      <span className="text-sm font-bold text-gray-400 uppercase tracking-widest">สรุปยอดระหว่างทางทั้งสิ้น:</span>
-                      <span className="text-2xl font-black text-orange-600 tracking-tighter uppercase">{processedData.length} คัน</span>
+                      <BodyText as="span" className="text-sm font-bold text-gray-400 uppercase tracking-widest">สรุปยอดระหว่างทางทั้งสิ้น:</BodyText>
+                      <BodyText as="span" className="text-2xl font-black text-orange-600 tracking-tighter uppercase">{processedData.length} คัน</BodyText>
                     </div>
                   }
                 />
@@ -265,8 +266,8 @@ const ReportInTransitPage = () => {
                   <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6 text-gray-400">
                     <TbFilter size={40} />
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-2">ไม่พบข้อมูลสินค้าระหว่างทาง</h3>
-                  <p className="text-gray-500 font-medium">กรุณาตรวจสอบการเลือกวันที่หรือสาขาอีกครั้ง</p>
+                  <SectionTitle as="h3" className="!text-xl font-bold text-gray-900 mb-2">ไม่พบข้อมูลสินค้าระหว่างทาง</SectionTitle>
+                  <BodyText className="text-gray-500 font-medium">กรุณาตรวจสอบการเลือกวันที่หรือสาขาอีกครั้ง</BodyText>
                 </div>
               )}
             </div>
@@ -275,11 +276,11 @@ const ReportInTransitPage = () => {
 
         {/* Right: Filter Panel */}
         <div className="w-[280px] shrink-0 overflow-y-auto p-6 space-y-6 bg-white border-l border-gray-100">
-          <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><h3 className="text-[14px] font-bold text-gray-700">ตัวกรองข้อมูล</h3></div>
-          
+          <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><SectionTitle as="h3" className="!text-[14px] font-bold text-gray-700">ตัวกรองข้อมูล</SectionTitle></div>
+
           {/* การวางแนว */}
           <div className="space-y-3">
-            <label id="print-orientation-label" className="text-base font-semibold text-gray-700 ml-1">การวางแนวพิมพ์</label>
+            <BodyText as="label" id="print-orientation-label" className="text-base font-semibold text-gray-700 ml-1">การวางแนวพิมพ์</BodyText>
             <div className="grid grid-cols-1 gap-2" role="group" aria-labelledby="print-orientation-label">
               {[
                 { val: 'horizontal', label: 'แนวนอน' },
@@ -300,25 +301,25 @@ const ReportInTransitPage = () => {
               ))}
             </div>
           </div>
-          
+
           <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><span className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</span></div>
-            <p className="text-[13px] font-bold text-gray-800">{userName}</p>
+            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
+            <BodyText as="p" className="text-[13px] font-bold text-gray-800">{userName}</BodyText>
           </div>
-          
+
           {processedData.length > 0 && (
             <div className="space-y-3">
-              <label id="summary-label" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">สรุปข้อมูล</label>
+              <BodyText as="label" id="summary-label" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">สรุปข้อมูล</BodyText>
               <div className="bg-gray-950 rounded-2xl border border-gray-800 p-5 space-y-4 shadow-xl" role="region" aria-labelledby="summary-label">
                 <div className="flex justify-between items-center">
-                  <span className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">In-Transit</span>
+                  <BodyText as="span" className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">In-Transit</BodyText>
                   <div className="flex items-baseline gap-1">
-                    <span className="text-[24px] font-bold text-white tracking-tighter">{processedData.length}</span>
-                    <span className="text-[10px] font-bold text-orange-500 uppercase">คัน</span>
+                    <BodyText as="span" className="text-[24px] font-bold text-white tracking-tighter">{processedData.length}</BodyText>
+                    <BodyText as="span" className="text-[10px] font-bold text-orange-500 uppercase">คัน</BodyText>
                   </div>
                 </div>
                 <div className="w-full h-px bg-gray-800" />
-                <p className="text-[10px] font-medium text-gray-400 italic text-center">สินค้าทั้งหมดกำลังอยู่ระหว่างการขนส่ง</p>
+                <BodyText as="p" className="text-[10px] font-medium text-gray-400 italic text-center">สินค้าทั้งหมดกำลังอยู่ระหว่างการขนส่ง</BodyText>
               </div>
             </div>
           )}

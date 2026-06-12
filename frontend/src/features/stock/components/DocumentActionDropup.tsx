@@ -1,5 +1,6 @@
 import { useState, useRef, useEffect } from 'react';
 import { TbChevronUp, TbDotsVertical } from 'react-icons/tb';
+import { BodyText } from '@/components/data-display/Typography';
 
 export interface DropupAction {
   label: string;
@@ -44,7 +45,8 @@ const DocumentActionDropup = ({
 
   return (
     <div className="relative inline-block" ref={menuRef}>
-      <button
+      <BodyText
+        as="button"
         type="button"
         onClick={() => setIsOpen(!isOpen)}
         className={`flex items-center gap-2 rounded-xl text-sm font-bold transition-all ${buttonClass} ${isOpen ? 'ring-2 ring-gray-200 bg-gray-50' : ''}`}
@@ -52,7 +54,7 @@ const DocumentActionDropup = ({
         {icon}
         {label}
         <TbChevronUp size={16} className={`transition-transform duration-200 opacity-50 ${isOpen ? 'rotate-180' : ''}`} />
-      </button>
+      </BodyText>
 
       {/* Dropup Menu */}
       <div
@@ -61,20 +63,21 @@ const DocumentActionDropup = ({
         }`}
       >
         {actions.map((action) => (
-          <button
+          <BodyText
+            as="button"
             key={action.label}
             type="button"
             onClick={() => {
               action.onClick();
               setIsOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl text-[13px] font-bold transition-all text-left ${
+            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold transition-all text-left ${
               action.colorClass || 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
             }`}
           >
             {action.icon}
             {action.label}
-          </button>
+          </BodyText>
         ))}
       </div>
     </div>

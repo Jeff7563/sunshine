@@ -11,6 +11,7 @@ import { formatDate } from '@/utils/format';
 import { Alert } from '@/utils/sweetalert';
 import type { StockReceiveItem } from '../types';
 import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 const getBadgeStatus = (status: string) => {
   if (status === 'received') return 'completed';
@@ -32,7 +33,7 @@ const ReceiveHistoryPage = () => {
 
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  
+
   const [voidModalOpen, setVoidModalOpen] = useState(false);
   const [itemToVoid, setItemToVoid] = useState<StockReceiveItem | null>(null);
 
@@ -49,12 +50,12 @@ const ReceiveHistoryPage = () => {
 
   const handleCancelClick = (e: React.MouseEvent, item: StockReceiveItem) => {
     e.stopPropagation();
-    
+
     if (item.status === 'cancelled') {
       Alert.confirm('ลบรายการถาวร?', 'คุณต้องการลบรายการที่ยกเลิกแล้วออกจากระบบ?').then(r => { if (r.isConfirmed) handleDelete(item.id); });
       return;
     }
-    
+
     const hasSoldVehicle = (item.vehicles || []).some(v => !!v.contract_no);
     if (hasSoldVehicle) {
       Alert.error('ไม่สามารถยกเลิกได้', 'ใบรับรถนี้มีรถบางคันที่ถูกเปิดสัญญาขายไปแล้ว จึงไม่สามารถยกเลิกได้');
@@ -103,10 +104,10 @@ const ReceiveHistoryPage = () => {
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-2">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-gray-900">ประวัติการรับสินค้าเข้าสต็อก</h1>
-            <span className="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">Stock Receive</span>
+            <SectionTitle as="h1" className="text-2xl font-bold text-gray-900">ประวัติการรับสินค้าเข้าสต็อก</SectionTitle>
+            <BodyText as="span" className="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">Stock Receive</BodyText>
           </div>
-          <p className="mt-1 text-sm text-gray-500">ตรวจสอบและกรองบิลรับรถเข้าสต็อกทั้งหมด</p>
+          <BodyText as="p" className="mt-1 text-sm text-gray-500">ตรวจสอบและกรองบิลรับรถเข้าสต็อกทั้งหมด</BodyText>
         </div>
         <div className="flex items-center">
           <button
@@ -122,7 +123,7 @@ const ReceiveHistoryPage = () => {
 
       {/* Dashboard Filter Cards */}
       <section aria-labelledby="stock-dashboard-summary-heading" className="space-y-4">
-        <h2 id="stock-dashboard-summary-heading" className="sr-only">Stock dashboard summary</h2>
+        <SectionTitle as="h2" id="stock-dashboard-summary-heading" className="sr-only">Stock dashboard summary</SectionTitle>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
           <div onClick={() => setStatusFilter('all')} className="cursor-pointer">
             <MetricCard icon={<TbBuildingWarehouse size={20} />} title="รถใหม่ในสต็อก" value={`${totalVehicles} คัน`} trend="ตรวจสอบความถูกต้องและสภาพรถ" trendUp={true} />
@@ -152,7 +153,7 @@ const ReceiveHistoryPage = () => {
 
         <div className="w-full">
           <section aria-labelledby="stock-dashboard-table-heading">
-            <h2 id="stock-dashboard-table-heading" className="sr-only">Stock dashboard table</h2>
+            <SectionTitle as="h2" id="stock-dashboard-table-heading" className="sr-only">Stock dashboard table</SectionTitle>
             <DashboardMainTable
               title="รายการประวัติรับรถ"
               subtitle={`Total: ${items.length} Receipts | ${totalVehicles} Vehicles`}
@@ -166,11 +167,11 @@ const ReceiveHistoryPage = () => {
                   : ''
               }
               columns={[
-                { header: 'เลขที่ใบรับ', key: 'receive_id', width: '15%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => <span className={`text-sm font-semibold tracking-tight whitespace-nowrap ${item.status === 'cancelled' ? 'text-slate-500' : 'text-orange-600'}`}>{item.receive_id}</span> },
-                { header: 'วันที่รับ', key: 'receive_date', width: '15%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{formatDate(item.receive_date)}</span> },
-                { header: 'เลขที่ใบส่ง', key: 'delivery_no', width: '15%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => <span className="text-sm font-semibold text-gray-950 whitespace-nowrap">{item.delivery_no || '-'}</span> },
-                { header: 'ผู้จำหน่าย', width: '25%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => <span className="text-sm font-semibold text-gray-950 uppercase truncate max-w-[300px]" title={item.creditor_name}>{item.creditor_name}</span> },
-                { header: 'จำนวนรถ', align: 'center', width: '10%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => <span className="bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-semibold border border-gray-200 shadow-sm whitespace-nowrap">{(item.vehicles || []).length} คัน</span> },
+                { header: 'เลขที่ใบรับ', key: 'receive_id', width: '15%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => <BodyText as="span" className={`text-sm font-semibold tracking-tight whitespace-nowrap ${item.status === 'cancelled' ? 'text-slate-500' : 'text-orange-600'}`}>{item.receive_id}</BodyText> },
+                { header: 'วันที่รับ', key: 'receive_date', width: '15%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => <BodyText as="span" className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{formatDate(item.receive_date)}</BodyText> },
+                { header: 'เลขที่ใบส่ง', key: 'delivery_no', width: '15%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => <BodyText as="span" className="text-sm font-semibold text-gray-950 whitespace-nowrap">{item.delivery_no || '-'}</BodyText> },
+                { header: 'ผู้จำหน่าย', width: '25%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => <BodyText as="span" className="text-sm font-semibold text-gray-950 uppercase truncate max-w-[300px]" title={item.creditor_name}>{item.creditor_name}</BodyText> },
+                { header: 'จำนวนรถ', align: 'center', width: '10%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => <BodyText as="span" className="bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-semibold border border-gray-200 shadow-sm whitespace-nowrap">{(item.vehicles || []).length} คัน</BodyText> },
                 { header: 'สถานะ', align: 'center', width: '10%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => statusBadge(item.status) },
                 {
                   header: 'เครื่องมือ', align: 'center', width: '10%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b px-4 py-3',
@@ -191,7 +192,7 @@ const ReceiveHistoryPage = () => {
                           <TbSearch className="w-5 h-5 group-hover/btn:scale-110 transition-transform" />
                         )}
                       </button>
-                      
+
                       {item.status !== 'cancelled' && (
                         <button 
                           onClick={e => handleCancelClick(e, item)} 

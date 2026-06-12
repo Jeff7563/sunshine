@@ -1,6 +1,7 @@
 import { FaListUl, FaPencil, FaTrash } from 'react-icons/fa6';
 import { Pagination } from '@/components';
 import { formatDate } from '@/features/stock/utils/formatDate';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface TransferMainTableProps {
   filteredItems: any[];
@@ -34,9 +35,9 @@ const TransferMainTable = ({
   return (
     <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
       <div className="p-6 border-b border-gray-50 flex items-center justify-between">
-        <h3 className="font-bold flex items-center gap-2 text-gray-700">
+        <SectionTitle as="h3" className="font-bold flex items-center gap-2 text-gray-700">
           <FaListUl className="text-accent-500 w-4 h-4" />รายการโอนย้ายสินค้า
-        </h3>
+        </SectionTitle>
       </div>
       <div className="overflow-x-auto">
         <table className="w-full text-left">
@@ -71,20 +72,20 @@ const TransferMainTable = ({
                   <td className="px-6 py-4 text-gray-600">{formatDate(item.transfer_date)}</td>
                   <td className="px-6 py-4 text-gray-600">
                     <div>
-                      <p className="font-medium">{item.from_warehouse_name}</p>
-                      <p className="text-xs text-gray-400">{item.from_branch_name}</p>
+                      <BodyText as="p" className="font-medium">{item.from_warehouse_name}</BodyText>
+                      <BodyText as="p" className="text-xs text-gray-400">{item.from_branch_name}</BodyText>
                     </div>
                   </td>
                   <td className="px-6 py-4 text-gray-600">
                     <div>
-                      <p className="font-medium">{item.to_warehouse_name}</p>
-                      <p className="text-xs text-gray-400">{item.to_branch_name}</p>
+                      <BodyText as="p" className="font-medium">{item.to_warehouse_name}</BodyText>
+                      <BodyText as="p" className="text-xs text-gray-400">{item.to_branch_name}</BodyText>
                     </div>
                   </td>
                   <td className="px-6 py-4 text-center">
-                    <span className="bg-accent-50 text-accent-700 px-2 py-0.5 rounded-full text-xs font-bold">
+                    <BodyText as="span" className="bg-accent-50 text-accent-700 px-2 py-0.5 rounded-full text-xs font-bold">
                       {item.vehicles.length} คัน
-                    </span>
+                    </BodyText>
                   </td>
                   <td className="px-6 py-4 text-center">{statusBadge(item.status)}</td>
                   <td className="px-6 py-4 text-right">

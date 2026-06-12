@@ -5,6 +5,7 @@ import { DateFilterValue, InquiryButton } from '@/components';
 
 import type { BranchItem, WarehouseItem } from '@/features/stock/types';
 import type { StockTransferItem } from '../types';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface TransferHistoryTableProps {
   items: StockTransferItem[];
@@ -94,14 +95,14 @@ const TransferHistoryTable = ({
             const config = types[item.transfer_type || 'branch'] || types.branch;
             if (!config) return null;
             return (
-              <span className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-widest border shadow-sm ${config.color}`}>
+              <BodyText as="span" className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-widest border shadow-sm ${config.color}`}>
                 {config.label}
-              </span>
+              </BodyText>
             );
           }
         },
-        { header: 'เลขที่ใบโอนย้าย', key: 'transfer_no', render: (item) => <span className="text-base font-bold text-orange-600 tracking-tight">{item.transfer_no}</span> },
-        { header: 'วันที่บันทึก', key: 'transfer_date', align: 'center', render: (item) => <span className="text-base font-semibold text-gray-950 tabular-nums">{item.transfer_date}</span> },
+        { header: 'เลขที่ใบโอนย้าย', key: 'transfer_no', render: (item) => <BodyText as="span" className="text-base font-bold text-orange-600 tracking-tight">{item.transfer_no}</BodyText> },
+        { header: 'วันที่บันทึก', key: 'transfer_date', align: 'center', render: (item) => <BodyText as="span" className="text-base font-semibold text-gray-950 tabular-nums">{item.transfer_date}</BodyText> },
         { 
           header: 'สาขาต้นทาง', 
           key: 'from_branch_id',
@@ -110,8 +111,8 @@ const TransferHistoryTable = ({
             const wh = warehouses?.find((w: WarehouseItem) => w.id === item.from_warehouse_id);
             return (
               <div className="flex flex-col">
-                <span className="text-sm font-semibold text-gray-950">{branch?.branch_name || '-'}</span>
-                <span className="text-sm font-semibold text-gray-400 uppercase tracking-tight">{wh?.warehouse_name || '-'}</span>
+                <BodyText as="span" className="text-sm font-semibold text-gray-950">{branch?.branch_name || '-'}</BodyText>
+                <BodyText as="span" className="text-sm font-semibold text-gray-400 uppercase tracking-tight">{wh?.warehouse_name || '-'}</BodyText>
               </div>
             );
           }
@@ -124,8 +125,8 @@ const TransferHistoryTable = ({
             const wh = warehouses?.find((w: WarehouseItem) => w.id === item.to_warehouse_id);
             return (
               <div className="flex flex-col">
-                <span className="text-sm font-semibold text-gray-950">{branch?.branch_name || '-'}</span>
-                <span className="text-sm font-semibold text-gray-400 uppercase tracking-tight">{wh?.warehouse_name || '-'}</span>
+                <BodyText as="span" className="text-sm font-semibold text-gray-950">{branch?.branch_name || '-'}</BodyText>
+                <BodyText as="span" className="text-sm font-semibold text-gray-400 uppercase tracking-tight">{wh?.warehouse_name || '-'}</BodyText>
               </div>
             );
           }
@@ -133,7 +134,7 @@ const TransferHistoryTable = ({
         {
           header: 'จำนวนรถ',
           align: 'center',
-          render: (item) => <span className="bg-gray-50 text-gray-950 px-3 py-1 rounded-lg text-sm font-bold border border-gray-200 shadow-sm">{item.vehicles?.length || 0} คัน</span>
+          render: (item) => <BodyText as="span" className="bg-gray-50 text-gray-950 px-3 py-1 rounded-lg text-sm font-bold border border-gray-200 shadow-sm">{item.vehicles?.length || 0} คัน</BodyText>
         },
         {
           header: 'สถานะ',
@@ -153,9 +154,9 @@ const TransferHistoryTable = ({
             };
             const status = item.status || 'pending';
             return (
-              <span className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest border shadow-sm ${configs[status] || 'bg-gray-50 text-gray-400 border-gray-200'}`}>
+              <BodyText as="span" className={`px-4 py-1.5 rounded-full text-xs font-bold uppercase tracking-widest border shadow-sm ${configs[status] || 'bg-gray-50 text-gray-400 border-gray-200'}`}>
                 {labels[status] || status}
-              </span>
+              </BodyText>
             );
           }
         },

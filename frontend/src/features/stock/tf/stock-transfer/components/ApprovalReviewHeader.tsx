@@ -1,7 +1,8 @@
 
 
-import { FormField, BodyText } from '@/components';
+import { FormField } from '@/components';
 import type { TransferApprovalItem } from '../types';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface ApprovalReviewHeaderProps {
   formData: TransferApprovalItem;
@@ -63,7 +64,7 @@ const ApprovalReviewHeader = ({ formData, branches, warehouses }: ApprovalReview
             </div>
             <div className="flex items-center justify-center pt-8">
               <div className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-300 shadow-sm">
-                <span className="text-lg font-black">→</span>
+                <BodyText as="span" className="text-lg font-black">→</BodyText>
               </div>
             </div>
             <div className="space-y-6 flex-1">

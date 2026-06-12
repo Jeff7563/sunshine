@@ -15,6 +15,7 @@ import { useVendorCompany } from "@/regionAPI";
 import type { BranchItem } from '@/features/parameters/setup-organization/branch/types';
 import type { WarehouseItem } from '@/features/parameters/setup-organization/warehouse/types';
 import type { ReceiveVehicleItem, StockReceiveItem } from '../types';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 const StockReceivePage = () => {
   const location = useLocation();
@@ -177,7 +178,7 @@ const StockReceivePage = () => {
       {!(Boolean(formData.branch_id && formData.receive_date && formData.source_from)) && formData.status === 'pending' && (
         <div className="flex items-start gap-1.5 text-amber-600 bg-amber-50/50 border border-amber-100 rounded-lg px-2.5 py-1.5 mb-2">
           <TbInfoCircle size={14} className="shrink-0 mt-0.5" />
-          <span className="text-[11px] font-semibold leading-tight">กรุณาเลือกสาขาและประเภทที่มาก่อนนำเข้า Excel</span>
+          <BodyText as="span" className="text-[11px] font-semibold leading-tight">กรุณาเลือกสาขาและประเภทที่มาก่อนนำเข้า Excel</BodyText>
         </div>
       )}
 
@@ -199,7 +200,7 @@ const StockReceivePage = () => {
         }}
         onClick={(e) => { (e.target as HTMLInputElement).value = '' }}
       />
-      
+
       <button 
         type="button"
         onClick={() => document.getElementById('excel-import-input')?.click()}
@@ -211,8 +212,8 @@ const StockReceivePage = () => {
             <TbFileExcel size={18} />
           </div>
           <div>
-            <p className="text-[13px] font-bold text-zinc-700 group-hover:text-emerald-700">นำเข้าจาก Excel</p>
-            <p className="text-[11px] text-zinc-500">อัปโหลดไฟล์ (.xlsx)</p>
+            <BodyText as="p" className="text-[13px] font-bold text-zinc-700 group-hover:text-emerald-700">นำเข้าจาก Excel</BodyText>
+            <BodyText as="p" className="text-[11px] text-zinc-500">อัปโหลดไฟล์ (.xlsx)</BodyText>
           </div>
         </div>
       </button>
@@ -227,8 +228,8 @@ const StockReceivePage = () => {
               <TbBarcode size={18} />
             </div>
             <div>
-              <p className="text-[13px] font-bold text-zinc-700 group-hover:text-blue-700">พิมพ์บาร์โค้ด</p>
-              <p className="text-[11px] text-zinc-500">พิมพ์บาร์โค้ดรถทุกคัน</p>
+              <BodyText as="p" className="text-[13px] font-bold text-zinc-700 group-hover:text-blue-700">พิมพ์บาร์โค้ด</BodyText>
+              <BodyText as="p" className="text-[11px] text-zinc-500">พิมพ์บาร์โค้ดรถทุกคัน</BodyText>
             </div>
           </div>
         </button>
@@ -269,9 +270,9 @@ const StockReceivePage = () => {
                             <><TbFileDescription className="text-orange-500 w-6 h-6" /> <PageTitle>รายการรถที่บันทึกไว้</PageTitle></>
                         )}
                     </div>
-                    <span className="px-3 py-1.5 bg-orange-50 border border-orange-100 rounded-lg text-xs font-semibold text-orange-600 uppercase tracking-widest italic">
+                    <BodyText as="span" className="px-3 py-1.5 bg-orange-50 border border-orange-100 rounded-lg text-xs font-semibold text-orange-600 uppercase tracking-widest italic">
                         {editingId ? `View Mode / ${formData.receive_id}` : 'รายการใหม่'}
-                    </span>
+                    </BodyText>
                 </div>
 
                 <div className="p-6">
@@ -282,16 +283,16 @@ const StockReceivePage = () => {
                           <TbFileSpreadsheet size={22} />
                         </div>
                         <div className="flex-1 min-w-0">
-                          <p className="text-xs font-bold uppercase tracking-widest opacity-80 leading-none">ไฟล์ที่นำเข้า</p>
-                          <p className="text-base font-semibold leading-tight mt-0.5 truncate">{importedFile.fileName}</p>
+                          <BodyText as="p" className="text-xs font-bold uppercase tracking-widest opacity-80 leading-none">ไฟล์ที่นำเข้า</BodyText>
+                          <BodyText as="p" className="text-base font-semibold leading-tight mt-0.5 truncate">{importedFile.fileName}</BodyText>
                         </div>
                         <div className="text-center px-5 border-x border-white/20">
-                          <p className="text-xs font-bold uppercase tracking-widest opacity-80 leading-none">จำนวนรถรวม</p>
-                          <p className="text-base font-semibold leading-tight mt-0.5">{importedFile.vehicleCount} <span className="text-sm font-semibold opacity-80">คัน</span></p>
+                          <BodyText as="p" className="text-xs font-bold uppercase tracking-widest opacity-80 leading-none">จำนวนรถรวม</BodyText>
+                          <BodyText as="p" className="text-base font-semibold leading-tight mt-0.5">{importedFile.vehicleCount} <BodyText as="span" className="text-sm font-semibold opacity-80">คัน</BodyText></BodyText>
                         </div>
                         <div className="text-center px-5 border-r border-white/20">
-                          <p className="text-xs font-bold uppercase tracking-widest opacity-80 leading-none">นำเข้าตามสถานะ</p>
-                          <p className="text-base font-semibold leading-tight mt-0.5">{formData.source_from || '-'}</p>
+                          <BodyText as="p" className="text-xs font-bold uppercase tracking-widest opacity-80 leading-none">นำเข้าตามสถานะ</BodyText>
+                          <BodyText as="p" className="text-base font-semibold leading-tight mt-0.5">{formData.source_from || '-'}</BodyText>
                         </div>
                         {formData.status === 'pending' && (
                           <button

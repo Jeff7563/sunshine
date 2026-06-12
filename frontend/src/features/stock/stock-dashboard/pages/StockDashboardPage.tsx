@@ -6,12 +6,13 @@ import { usePagination } from '@/shared';
 import { StockDashboardMetrics } from '../components/StockDashboardMetrics';
 import { getStockDashboardColumns } from '../utils/columns';
 import { useStockDashboard } from '../hooks/useStockDashboard';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 const stockDocumentOptions = ['รับเข้าสต็อก', 'โอนย้ายสต็อก', 'แจ้งซ่อม/ต้นทุน', 'เรียกคืนรถ'];
 
 const StockDashboardPage = () => {
   const { cases, filters, updateFilters, resetFilters, dashboardData, refresh } = useStockDashboard();
-  
+
   const pageSize = 10;
   const {
     currentPage,
@@ -37,15 +38,15 @@ const StockDashboardPage = () => {
       <div className="flex flex-col gap-3">
         <div className="flex items-center justify-between pb-2 border-b border-slate-200/60">
           <div>
-            <h1 className="text-xl font-black text-slate-800 tracking-tight flex items-center gap-2">
-              <span className="p-1.5 bg-orange-100 text-orange-600 rounded-lg">
+            <SectionTitle as="h1" className="text-xl font-black text-slate-800 tracking-tight flex items-center gap-2">
+              <BodyText as="span" className="p-1.5 bg-orange-100 text-orange-600 rounded-lg">
                 <TbBuildingWarehouse size={22} />
-              </span>
+              </BodyText>
               แดชบอร์ดบริหารสต็อกสินค้า
-            </h1>
-            <p className="text-sm font-medium text-slate-500 mt-1">
+            </SectionTitle>
+            <BodyText as="p" className="text-sm font-medium text-slate-500 mt-1">
               ตรวจสอบสถานะรถรับเข้า โอนย้าย ส่งซ่อม และเรียกคืนได้ในหน้าเดียว
-            </p>
+            </BodyText>
           </div>
           <div className="flex items-center">
             <button

@@ -12,6 +12,7 @@ import RetroactiveBatchForm from '../components/RetroactiveBatchForm';
 import RetroactiveVehicleTable, { type InvoiceVehicle } from '../components/RetroactiveVehicleTable';
 import RetroactiveConfirmModal from '../components/RetroactiveConfirmModal';
 import type { StockReceiveItem, ReceiveVehicleItem } from '../types';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface ReceiveDocument {
   id: number;
@@ -44,8 +45,6 @@ const RetroactiveTaxInvoicePage = () => {
   useEffect(() => {
     fetchItems();
   }, [fetchItems]);
-
-
 
   const processFoundItem = (found: StockReceiveItem, currentMode: 'add' | 'edit') => {
     const doc: ReceiveDocument = {
@@ -194,7 +193,7 @@ const RetroactiveTaxInvoicePage = () => {
       Alert.error('ข้อมูลไม่ถูกต้อง', 'กรุณาแก้ไขเลขที่ใบกำกับที่ซ้ำกันก่อนบันทึก');
       return;
     }
-    
+
     // Check for incomplete date or issuer when invoice_no is provided
     const incompleteVehicles = toUpdate.filter(v => !v.invoice_date || !v.invoice_issuer_name.trim());
     if (incompleteVehicles.length > 0) {
@@ -209,7 +208,7 @@ const RetroactiveTaxInvoicePage = () => {
   const executeSave = async () => {
     if (!receiveDoc) return;
     setIsConfirmModalOpen(false);
-    
+
     try {
       await updateInvoices(receiveDoc.id.toString(), vehiclesToSave);
       Alert.success('บันทึกข้อมูลใบกำกับภาษีเรียบร้อย');
@@ -290,9 +289,9 @@ const RetroactiveTaxInvoicePage = () => {
             <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
               <div className="flex items-center gap-2 text-zinc-800">
                 <TbFileInvoice className="text-orange-500 w-6 h-6" /> 
-                <h2 className="text-lg font-bold">
+                <SectionTitle as="h2" className="text-lg font-bold">
                   {mode === 'add' ? 'บันทึกใบกำกับภาษีใหม่' : 'แก้ไขประวัติใบกำกับภาษี'}
-                </h2>
+                </SectionTitle>
               </div>
             </div>
 
@@ -304,19 +303,19 @@ const RetroactiveTaxInvoicePage = () => {
                   <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 px-1">
                     <div className="flex items-center gap-4">
                       <div>
-                        <h3 className="text-xs font-bold text-gray-600 uppercase tracking-widest mb-1">เลขที่รับเข้า (Receive ID)</h3>
+                        <SectionTitle as="h3" className="text-xs font-bold text-gray-600 uppercase tracking-widest mb-1">เลขที่รับเข้า (Receive ID)</SectionTitle>
                         <div className="text-2xl font-bold text-orange-600 tracking-wide">{receiveDoc.receive_id}</div>
                       </div>
                     </div>
 
                     <div className="flex flex-row flex-wrap items-center gap-6 md:gap-12">
                       <div className="flex flex-col gap-1 md:text-right">
-                        <label className="text-xs font-bold text-gray-600 uppercase tracking-widest">วันที่รับรถเข้าระบบ</label>
+                        <BodyText as="label" className="text-xs font-bold text-gray-600 uppercase tracking-widest">วันที่รับรถเข้าระบบ</BodyText>
                         <div className="text-base font-bold text-gray-800">{formatDate(receiveDoc.receive_date)}</div>
                       </div>
                       <div className="w-[1px] h-8 bg-gray-200 hidden md:block"></div>
                       <div className="flex flex-col gap-1 md:text-right">
-                        <label className="text-xs font-bold text-gray-600 uppercase tracking-widest">ผู้ออกใบกำกับ (เจ้าหนี้)</label>
+                        <BodyText as="label" className="text-xs font-bold text-gray-600 uppercase tracking-widest">ผู้ออกใบกำกับ (เจ้าหนี้)</BodyText>
                         <div className="text-base font-bold text-gray-800 truncate max-w-[200px]" title={receiveDoc.invoice_issuer_name}>{receiveDoc.invoice_issuer_name || '-'}</div>
                       </div>
                     </div>
@@ -328,7 +327,7 @@ const RetroactiveTaxInvoicePage = () => {
               {vehicles.length > 0 && (
                 <div className="space-y-6">
                    <div className="pb-6 pt-2 border-b border-gray-100">
-                     <h3 className="text-sm font-bold text-gray-800 uppercase tracking-wide mb-4">อัปเดตข้อมูลแบบกลุ่ม (Batch Update)</h3>
+                     <SectionTitle as="h3" className="text-sm font-bold text-gray-800 uppercase tracking-wide mb-4">อัปเดตข้อมูลแบบกลุ่ม (Batch Update)</SectionTitle>
                      <div className="px-1">
                        <RetroactiveBatchForm
                          batchForm={batchForm}
@@ -360,8 +359,8 @@ const RetroactiveTaxInvoicePage = () => {
                   <div className="w-20 h-20 bg-white rounded-full flex items-center justify-center mx-auto mb-4 border border-gray-100 shadow-sm">
                     <TbFileInvoice className="w-10 h-10 text-gray-300" />
                   </div>
-                  <h4 className="text-xl font-bold text-gray-700">ค้นหาเอกสารรับเข้าเพื่อเริ่มต้น</h4>
-                  <p className="text-xs font-semibold text-gray-400 mt-2">ใช้เลขที่ใบรับ หรือ เลขตัวถังรถ ในการค้นหา</p>
+                  <SectionTitle as="h4" className="text-xl font-bold text-gray-700">ค้นหาเอกสารรับเข้าเพื่อเริ่มต้น</SectionTitle>
+                  <BodyText as="p" className="text-xs font-semibold text-gray-400 mt-2">ใช้เลขที่ใบรับ หรือ เลขตัวถังรถ ในการค้นหา</BodyText>
                 </div>
               )}
             </div>
