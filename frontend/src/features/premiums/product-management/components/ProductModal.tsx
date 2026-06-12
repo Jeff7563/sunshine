@@ -1,6 +1,6 @@
 import React from 'react';
 import { TbX, TbInfoCircle, TbTags, TbCheck } from 'react-icons/tb';
-import { Product } from '../types';
+import { Product } from '../types';
 import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
 
@@ -73,32 +73,47 @@ const ProductModal: React.FC<ProductModalProps> = ({
                         </div>
                     </div>
 
-                    {/* Pricing & Promo */}
+                    {/* Pricing & Tax */}
                     <div className="space-y-6">
                         <div className="flex items-center gap-3 text-blue-600 border-b border-blue-100 pb-2">
                             <TbTags size={20} />
-                            <h4 className="text-base font-bold">ราคาและโปรโมชัน</h4>
+                            <h4 className="text-base font-bold">ราคาและภาษี</h4>
                         </div>
                         <div className="grid grid-cols-2 gap-4">
-                            <FormInput label="ราคาปลีก" type="number" defaultValue={editingProduct?.retailPrice} />
-                            <FormInput label="ราคาพิเศษ" type="number" defaultValue={editingProduct?.specialPrice} />
+                            <FormInput label="ราคาปลีก (Retail Price)" type="number" defaultValue={editingProduct?.retailPrice} />
+                            <FormInput label="ราคาขาย (Sales Price)" type="number" defaultValue={editingProduct?.salesPrice} />
                         </div>
                         <div className="grid grid-cols-2 gap-4">
-                            <FormInput label="ส่วนลดคูปอง (฿)" type="number" defaultValue={editingProduct?.couponDiscount} />
+                            <div className="space-y-2">
+                                <label className="text-sm font-bold text-gray-500 ml-1">อัตราภาษี (VAT)</label>
+                                <div className="flex items-center gap-3 bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3">
+                                    <span className="text-sm font-bold text-gray-700">7%</span>
+                                    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest bg-white border border-gray-100 px-2 py-0.5 rounded shadow-sm">Fixed Rate</span>
+                                </div>
+                            </div>
                             <div className="space-y-2 flex flex-col justify-end">
-                                <label className="flex items-center gap-3 cursor-pointer group p-3 bg-rose-50 border border-rose-100 rounded-2xl">
-                                    <input type="checkbox" defaultChecked={editingProduct?.isFlashSale} className="w-5 h-5 text-rose-600 rounded border-rose-200 focus:ring-rose-500/20" />
-                                    <span className="text-sm font-bold text-rose-600">Flash Sale Active</span>
-                                </label>
+                                <BodyText className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 italic">
+                                    * ภาษีถูกคำนวณรวมในราคาขายแล้ว
+                                </BodyText>
                             </div>
                         </div>
-                        <FormInput label="Bundle Promotion" placeholder="เช่น ซื้อคู่ลด 10%..." defaultValue={editingProduct?.bundlePromotion} />
                         
-                        <div className="mt-12 p-6 bg-slate-50 rounded-3xl border border-slate-100">
-                            <BodyText className="text-xs font-bold text-slate-400 uppercase mb-4 tracking-widest text-center">Summary Preview</BodyText>
-                            <div className="flex justify-between items-center">
-                                <span className="text-sm font-bold text-slate-500">ราคาสุทธิหลังหักคูปอง</span>
-                                <span className="text-2xl font-black text-orange-600">฿850</span>
+                        <div className="mt-12 p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100 relative overflow-hidden group">
+                            <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/5 rounded-full blur-2xl group-hover:bg-orange-500/10 transition-colors" />
+                            <BodyText className="text-[10px] font-bold text-slate-400 uppercase mb-4 tracking-[0.2em] text-center">Summary Price Preview</BodyText>
+                            <div className="space-y-3 relative z-10">
+                                <div className="flex justify-between items-center text-sm font-bold text-slate-500">
+                                    <span>ราคาหน้าป้าย (Retail)</span>
+                                    <span>฿{editingProduct?.retailPrice?.toLocaleString() || '0'}</span>
+                                </div>
+                                <div className="flex justify-between items-center text-sm font-bold text-slate-500 border-b border-slate-200 pb-3">
+                                    <span>ส่วนลดจากราคาปลีก</span>
+                                    <span className="text-rose-500">- ฿{((editingProduct?.retailPrice || 0) - (editingProduct?.salesPrice || 0)).toLocaleString()}</span>
+                                </div>
+                                <div className="flex justify-between items-center pt-2">
+                                    <span className="text-base font-bold text-slate-700">ราคาสุทธิ (Net Price)</span>
+                                    <span className="text-3xl font-black text-orange-600">฿{editingProduct?.salesPrice?.toLocaleString() || '0'}</span>
+                                </div>
                             </div>
                         </div>
                     </div>

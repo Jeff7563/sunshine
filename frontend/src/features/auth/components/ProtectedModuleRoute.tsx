@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
+import { isAuthBypassEnabled } from '../authBypass';
 
 interface ProtectedModuleRouteProps {
   children: ReactNode;
@@ -11,10 +12,7 @@ interface ProtectedModuleRouteProps {
  * ป้องกันเส้นทางตามสิทธิ์โมดูล
  * - ถ้ายังไม่ล็อกอิน จะ redirect ไป /login
  * - ถ้าไม่มีสิทธิ์เข้าถึงโมดูลนี้ จะแสดงหน้า 403
- * 
- * วิธีเก่า (ไม่ใช้แล้ว):
- * - Guard logic ถูกลบออก (ก่อนหน้านี้ให้ hasModuleAccess = true เสมอ)
- *   ➜ ถ้าต้องปิด guard ชั่วคราว ให้ comment โค้ด if (!isAuthenticated) และ if (!hasModuleAccess)
+ * - ถ้าเปิด dev bypass จะอนุญาตเข้าถึงทุกโมดูล
  */
 export const ProtectedModuleRoute = ({ children }: ProtectedModuleRouteProps) => {
   const { isAuthenticated, loading, modules } = useAuth();
@@ -27,7 +25,8 @@ export const ProtectedModuleRoute = ({ children }: ProtectedModuleRouteProps) =>
     return <Navigate to="/login" replace />;
   }
 
-  const hasModuleAccess = modules.length > 0;
+  // Dev bypass: อนุญาตเข้าถึงทุกโมดูลเมื่อเปิด bypass mode
+  const hasModuleAccess = isAuthBypassEnabled() || modules.length > 0;
 
   if (!hasModuleAccess) {
     return (

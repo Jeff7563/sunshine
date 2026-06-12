@@ -1,14 +1,13 @@
-import { TbDashboard, TbRefresh, TbChevronLeft, TbChevronRight } from 'react-icons/tb';
+import { TbDashboard, TbRefresh } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { DashboardMainTable, StatusBadge } from '@/components/data-display';
-import { SummaryCard } from '@/components/data-display';
 import { formatDate } from '@/features/stock/utils/formatDate';
 import { usePagination } from '@/shared';
-import { useState } from 'react';
-import { FilterPanel } from '../components/FilterPanel';
-import { CaseRowActions } from '../components/CaseRowActions';
-import { OpenForSaleBadge } from '../components/OpenForSaleBadge';
-import { SourceBadge } from '../components/SourceBadge';
+import { FilterPanel } from '@/components/dashboard/FilterPanel';
+import { DashboardMetrics } from '@/components/dashboard/DashboardMetrics';
+import { CaseRowActions } from '@/components/dashboard/CaseRowActions';
+import { OpenForSaleBadge } from '@/components/dashboard/OpenForSaleBadge';
+import { SourceBadge } from '@/components/dashboard/SourceBadge';
 import { useSalesDashboardStore } from '../store';
 import { useSalesDashboard } from '../hooks/useSalesDashboard';
 import type { SalesDashboardCase } from '../types';
@@ -17,17 +16,6 @@ import { getSalesDashboardColumns } from '../utils/columns';
 const SalesDashboardPage = () => {
   const navigate = useNavigate();
   const { filters, setFilters, resetFilters } = useSalesDashboardStore();
-  const [filtersOpen, setFiltersOpen] = useState(true);
-  const FilterToggleIcon = ({ size = 22 }: { size?: number }) => (
-    <button
-      type="button"
-      onClick={() => setFiltersOpen((prev) => !prev)}
-      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition hover:bg-white/20"
-      aria-label={filtersOpen ? 'ปิดแผงตัวกรอง' : 'เปิดแผงตัวกรอง'}
-    >
-      {filtersOpen ? <TbChevronLeft size={size} /> : <TbChevronRight size={size} />}
-    </button>
-  );
 
   const {
     cases,
@@ -55,50 +43,54 @@ const SalesDashboardPage = () => {
 
   return (
     <div className="space-y-6">
-      <header className="flex flex-col gap-4 rounded-3xl border border-gray-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
-          <p className="text-sm font-semibold text-orange-600">Sales Dashboard</p>
-          <h1 className="mt-2 text-3xl font-bold text-gray-950">รวมเคสการขายทั้งหมด</h1>
-          <p className="mt-2 text-sm text-gray-500">ตรวจสอบและกรองเคสขายสด, จอง, สินเชื่อ และสถานะการเปิดขายในหน้าเดียว</p>
+          <div className="flex items-center gap-2">
+            <h1 className="text-2xl font-bold text-gray-900">รวมเคสการขายทั้งหมด</h1>
+            <span className="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">Sales Dashboard</span>
+          </div>
+          <p className="mt-1 text-sm text-gray-500">ตรวจสอบและกรองเคสขายสด, จอง, สินเชื่อ และสถานะการเปิดขาย</p>
         </div>
-        <div className="flex flex-wrap items-center gap-3">
+        <div className="flex items-center">
           <button
             type="button"
-            aria-label="Refresh sales dashboard data"
             onClick={refresh}
-            className="inline-flex items-center gap-2 rounded-2xl bg-white px-4 py-3 text-sm font-semibold text-gray-700 shadow-sm ring-1 ring-gray-200 transition hover:bg-gray-50"
+            className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm border border-gray-200 hover:bg-gray-50 transition"
           >
             <TbRefresh className="h-4 w-4" />
-            Refresh
+            รีเฟรชข้อมูล
           </button>
         </div>
       </header>
 
-      <section aria-labelledby="sales-dashboard-summary-heading" className="space-y-6">
+      <section aria-labelledby="sales-dashboard-summary-heading" className="space-y-4">
         <h2 id="sales-dashboard-summary-heading" className="sr-only">Sales dashboard summary</h2>
-        <div aria-live="polite" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          <SummaryCard label="เคสที่พบ" value={summary.total} unit="รายการ" color="orange" icon={TbDashboard} />
-          <SummaryCard label="เปิดขายแล้ว" value={summary.opened} unit="รายการ" color="emerald" icon={TbDashboard} />
-          <SummaryCard label="ยกเลิก" value={summary.cancelled} unit="รายการ" color="red" icon={TbDashboard} />
-          <SummaryCard label="มาจากการจอง" value={summary.booking} unit="รายการ" color="blue" icon={TbDashboard} />
+        <div aria-live="polite" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
+          {/* Using the new DashboardMetrics component */}
+          <DashboardMetrics role="branch" data={{
+            todaySales: summary.opened * 125000, // mock sales today
+            pendingTasks: summary.booking || 0, // tasks waiting
+            targetProgress: 75,
+            totalRevenue: summary.total * 85000,
+            growth: 5
+          }} />
         </div>
       </section>
 
-      <div className="grid gap-6 xl:grid-cols-[auto_minmax(0,1fr)] items-start">
+      <div className="flex flex-col gap-4">
         <FilterPanel
           filters={filters}
           onChange={setFilters}
           onReset={resetFilters}
-          isOpen={filtersOpen}
         />
 
-        <div className="space-y-6">
+        <div className="w-full">
           <section aria-labelledby="sales-dashboard-table-heading">
             <h2 id="sales-dashboard-table-heading" className="sr-only">Sales dashboard table</h2>
             <DashboardMainTable
             title="รายการเคสขาย"
             subtitle="กรองและดูรายละเอียดเคสทั้งหมดในแถวเดียว"
-            icon={FilterToggleIcon}
+            icon={TbDashboard}
             loading={loading}
             error={error}
             data={pagedItems}

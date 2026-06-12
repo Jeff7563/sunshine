@@ -7,6 +7,7 @@ interface DatePickerProps {
   label?: string;
   value: string; // รับ-ส่งค่าเป็นรูปแบบสากล "YYYY-MM-DD" เช่น "2026-05-23" หรือ "2026-05" ถ้าเป็นโหมดเดือน-ปี
   onChange: (value: string) => void;
+  placeholder?: string;
   required?: boolean;
   disabled?: boolean;
   viewMode?: 'date' | 'monthYear';

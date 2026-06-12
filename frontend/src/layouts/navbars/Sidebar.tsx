@@ -6,11 +6,9 @@ import { useModule } from '../../hooks/useModule';
 interface SidebarProps {
     account: any;
     handleLogout: () => void;
-    isExpanded: boolean;
-    toggleSidebar: () => void;
 }
 
-const Sidebar = ({ account, handleLogout, isExpanded, toggleSidebar }: SidebarProps) => {
+const Sidebar = ({ account, handleLogout }: SidebarProps) => {
     const { modules, roleCodes } = useModule();
     const location = useLocation();
     const [activeDropdown, setActiveDropdown] = useState<number | string | null>(null);
@@ -75,16 +73,8 @@ const Sidebar = ({ account, handleLogout, isExpanded, toggleSidebar }: SidebarPr
     return (
         <>
             <nav 
-                className={`fixed left-0 top-0 h-screen z-[200] flex flex-col bg-white border-r border-zinc-200/80 transition-all duration-300 ease-in-out ${isExpanded ? 'w-[280px]' : 'w-[72px]'}`}
+                className={`fixed left-0 top-0 h-screen z-[200] flex flex-col bg-white border-r border-zinc-200/80 transition-all duration-300 ease-in-out w-[72px] hover:w-[280px] group`}
             >
-                {/* Toggle Button */}
-                <button
-                    onClick={toggleSidebar}
-                    className="absolute -right-3 top-6 bg-white border border-zinc-200 shadow-sm rounded-full p-1 text-zinc-500 hover:text-orange-500 transition-colors z-[210] focus:outline-none focus:ring-2 focus:ring-orange-500/30"
-                    title={isExpanded ? "Collapse Sidebar" : "Expand Sidebar"}
-                >
-                    {isExpanded ? <TbChevronLeft size={16} /> : <TbChevronRight size={16} />}
-                </button>
                 {/* Logo Area */}
                 <div className="h-16 flex items-center shrink-0 border-b border-zinc-200/80 px-3">
                     <Link to="/" className="flex items-center min-w-0 w-full">
@@ -155,7 +145,7 @@ const Sidebar = ({ account, handleLogout, isExpanded, toggleSidebar }: SidebarPr
                                         </div>
                                     </div>
                                 ) : (
-                                    <Link to={module.path || '/dashboard'} className={itemClassName} title={!isExpanded ? module.name : undefined}>
+                                    <Link to={module.path || '/dashboard'} className={itemClassName}>
                                         <div className="flex items-center justify-center w-[48px] h-full shrink-0">
                                             <TbLayoutGrid className={`h-5 w-5 ${isActive ? 'text-orange-500' : 'text-zinc-400'}`} />
                                         </div>
@@ -239,7 +229,7 @@ const Sidebar = ({ account, handleLogout, isExpanded, toggleSidebar }: SidebarPr
                                     )}
                                 </div>
                                 <span className="truncate text-[10px] text-zinc-500 uppercase tracking-wider mt-0.5">
-                                    DEP {departmentKey}
+                                    DEP {departmentKey} {account?.branch_name && `| สาขา ${account.branch_name}`}
                                 </span>
                             </div>
                         </div>
@@ -248,7 +238,6 @@ const Sidebar = ({ account, handleLogout, isExpanded, toggleSidebar }: SidebarPr
                         type="button"
                         onClick={handleLogout}
                         className="mt-2 flex items-center h-10 w-full rounded-xl text-[12px] font-bold text-red-600 hover:bg-red-50 transition-all"
-                        title={!isExpanded ? "Logout" : undefined}
                     >
                         <div className="w-[48px] flex items-center justify-center h-full shrink-0">
                             <TbLogout className="h-[18px] w-[18px]" />

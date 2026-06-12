@@ -1,96 +1,162 @@
 import React from 'react';
-import { TbBox, TbBolt, TbTicket, TbTags, TbEdit, TbTrash } from 'react-icons/tb';
-import { Product } from '../types';
-import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
-
+import { TbBox, TbEdit, TbTrash, TbPackage, TbDownload, TbPlus } from 'react-icons/tb';
+import { Product } from '../types';
+import { BodyText, DashboardMainTable } from '@/features/premiums/components';
 
 interface ProductTableProps {
     products: Product[];
     onEdit: (product: Product) => void;
     onDelete: (id: number) => void;
+    search: string;
+    setSearch: (val: string) => void;
+    filterCategory: string;
+    setFilterCategory: (val: string) => void;
+    onAddNew: () => void;
 }
 
-const ProductTable: React.FC<ProductTableProps> = ({ products, onEdit, onDelete }) => {
+const ProductTable: React.FC<ProductTableProps> = ({ 
+    products, 
+    onEdit, 
+    onDelete, 
+    search, 
+    setSearch,
+    filterCategory,
+    setFilterCategory,
+    onAddNew
+}) => {
     return (
-        <div className="bg-white rounded-[32px] border border-gray-100 shadow-sm overflow-hidden">
-            <div className="overflow-x-auto">
-                <table className="w-full text-left">
-                    <thead className="bg-gray-50/50 border-b border-gray-50">
-                        <tr>
-                            <th className="px-8 py-6 text-sm font-bold text-gray-500">ข้อมูลสินค้า</th>
-                            <th className="px-6 py-6 text-sm font-bold text-gray-500">ราคา & สต๊อก</th>
-                            <th className="px-6 py-6 text-sm font-bold text-gray-500">โปรโมชัน</th>
-                            <th className="px-6 py-6 text-sm font-bold text-gray-500 text-center">สถานะออเดอร์</th>
-                            <th className="px-8 py-6 text-sm font-bold text-gray-500 text-right">จัดการ</th>
-                        </tr>
-                    </thead>
-                    <tbody className="divide-y divide-gray-50">
-                        {products.map((p) => (
-                            <tr key={p.id} className="hover:bg-gray-50/50 transition-all group">
-                                <td className="px-8 py-6">
-                                    <div className="flex items-center gap-4">
-                                        <div className="w-12 h-12 rounded-2xl bg-orange-50 flex items-center justify-center text-orange-600 border border-orange-100">
-                                            <TbBox size={24} />
-                                        </div>
-                                        <div>
-                                            <BodyText className="text-base font-bold text-gray-800">{p.name}</BodyText>
-                                            <div className="flex items-center gap-2 mt-1">
-                                                <span className="text-xs font-bold text-gray-400 uppercase tracking-wider">{p.sku}</span>
-                                                <span className="w-1 h-1 rounded-full bg-gray-300" />
-                                                <span className="text-xs font-bold text-orange-500">{p.category}</span>
-                                            </div>
-                                        </div>
-                                    </div>
-                                </td>
-                                <td className="px-6 py-6">
-                                    <div className="space-y-1">
-                                        <BodyText className="text-sm font-bold text-gray-800">฿{p.specialPrice.toLocaleString()} <span className="text-xs text-gray-400 line-through ml-1">฿{p.retailPrice.toLocaleString()}</span></BodyText>
-                                        <BodyText className={`text-xs font-bold ${p.stock < 50 ? 'text-rose-500' : 'text-emerald-500'}`}>คงเหลือ: {p.stock} ชิ้น</BodyText>
-                                    </div>
-                                </td>
-                                <td className="px-6 py-6">
-                                    <div className="flex flex-wrap gap-2">
-                                        {p.isFlashSale && <span className="flex items-center gap-1 px-2 py-1 bg-rose-50 text-rose-600 rounded-lg text-[10px] font-bold border border-rose-100"><TbBolt size={12} /> FLASH SALE</span>}
-                                        {p.couponDiscount > 0 && <span className="flex items-center gap-1 px-2 py-1 bg-amber-50 text-amber-600 rounded-lg text-[10px] font-bold border border-amber-100"><TbTicket size={12} /> คูปอง ฿{p.couponDiscount}</span>}
-                                        {p.bundlePromotion !== '-' && <span className="flex items-center gap-1 px-2 py-1 bg-blue-50 text-blue-600 rounded-lg text-[10px] font-bold border border-blue-100"><TbTags size={12} /> {p.bundlePromotion}</span>}
-                                    </div>
-                                </td>
-                                <td className="px-6 py-6 text-center">
-                                    {p.orderStatus !== 'none' ? (
-                                        <span className={`px-4 py-1.5 rounded-full text-xs font-bold border ${
-                                            p.orderStatus === 'pending' ? 'bg-amber-50 text-amber-600 border-amber-100' :
-                                            p.orderStatus === 'processing' ? 'bg-blue-50 text-blue-600 border-blue-100' :
-                                            'bg-emerald-50 text-emerald-600 border-emerald-100'
-                                        }`}>
-                                            {p.orderStatus === 'pending' ? 'รอดำเนินการ' : 
-                                             p.orderStatus === 'processing' ? 'กำลังจัดเตรียม' : 'ส่งแล้ว'}
-                                        </span>
-                                    ) : (
-                                        <span className="text-xs font-bold text-gray-300">ไม่มีออเดอร์</span>
-                                    )}
-                                </td>
-                                <td className="px-8 py-6 text-right">
-                                    <div className="flex items-center justify-end gap-2">
-                                        <button 
-                                            onClick={() => onEdit(p)}
-                                            className="p-2.5 text-gray-400 hover:text-blue-600 hover:bg-blue-50 rounded-xl transition-all"
-                                        >
-                                            <TbEdit size={18} />
-                                        </button>
-                                        <button 
-                                            onClick={() => onDelete(p.id)}
-                                            className="p-2.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all"
-                                        >
-                                            <TbTrash size={18} />
-                                        </button>
-                                    </div>
-                                </td>
-                            </tr>
-                        ))}
-                    </tbody>
-                </table>
-            </div>
-        </div>
+        <DashboardMainTable
+            title="รายการข้อมูลสินค้าทั้งหมด"
+            subtitle="INVENTORY & PRICING MASTER LIST"
+            icon={TbPackage}
+            data={products}
+            searchConfig={{
+                value: search,
+                onChange: (val) => setSearch(val),
+                placeholder: 'ค้นหาชื่อสินค้า, SKU...'
+            }}
+            preSearchActions={
+                <div className="flex items-center bg-white/10 rounded-xl p-1 border border-white/5">
+                    <button
+                        onClick={() => setFilterCategory('All')}
+                        className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${filterCategory === 'All' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
+                    >
+                        ทั้งหมด
+                    </button>
+                    <button
+                        onClick={() => setFilterCategory('ของแถม')}
+                        className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${filterCategory === 'ของแถม' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
+                    >
+                        ของแถม
+                    </button>
+                    <button
+                        onClick={() => setFilterCategory('อะไหล่')}
+                        className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${filterCategory === 'อะไหล่' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
+                    >
+                        อะไหล่
+                    </button>
+                </div>
+            }
+            headerActions={
+                <div className="flex items-center gap-3">
+                    <button 
+                        onClick={onAddNew}
+                        className="flex items-center justify-center gap-2 bg-white text-gray-950 px-4 py-2 rounded-xl text-xs font-bold hover:bg-orange-500 hover:text-white transition-all active:scale-95 shadow-sm"
+                    >
+                        <TbPlus size={16} /> เพิ่มสินค้า
+                    </button>
+                    <button 
+                        onClick={() => window.alert('Exporting data...')}
+                        className="flex items-center justify-center gap-2 bg-white/10 text-white border border-white/10 px-4 py-2 rounded-xl text-xs font-bold hover:bg-white/20 transition-all active:scale-95 shadow-sm"
+                    >
+                        <TbDownload size={16} /> Export
+                    </button>
+                </div>
+            }
+            columns={[
+                {
+                    header: 'ข้อมูลสินค้า',
+                    render: (p: Product) => (
+                        <div className="flex items-center gap-4">
+                            <div className="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center text-orange-600 border border-orange-100 shadow-sm">
+                                <TbBox size={20} />
+                            </div>
+                            <div>
+                                <BodyText className="text-sm font-bold text-gray-800 tracking-tight">{p.name}</BodyText>
+                                <div className="flex items-center gap-2 mt-0.5">
+                                    <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{p.sku}</span>
+                                    <span className="w-1 h-1 rounded-full bg-gray-300" />
+                                    <span className="text-[10px] font-bold text-orange-500">{p.category}</span>
+                                </div>
+                            </div>
+                        </div>
+                    ),
+                    width: '350px'
+                },
+                {
+                    header: 'ราคาปลีก / ราคาขาย',
+                    render: (p: Product) => (
+                        <div className="space-y-1">
+                            <div className="flex items-center gap-2">
+                                <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest bg-gray-100 px-1.5 py-0.5 rounded leading-none">Sales</span>
+                                <BodyText className="text-sm font-black text-gray-900">฿{p.salesPrice.toLocaleString()}</BodyText>
+                            </div>
+                            <div className="flex items-center gap-2 text-[10px] font-bold text-gray-400">
+                                <span className="uppercase tracking-widest">Retail</span>
+                                <span>฿{p.retailPrice.toLocaleString()}</span>
+                            </div>
+                        </div>
+                    ),
+                    width: '200px'
+                },
+                {
+                    header: 'ภาษี (VAT)',
+                    render: (p: Product) => (
+                        <span className="px-3 py-1 bg-blue-50 text-blue-600 rounded-full text-[10px] font-bold border border-blue-100 shadow-sm">
+                            {p.vatRate}%
+                        </span>
+                    ),
+                    align: 'center',
+                    width: '100px'
+                },
+                {
+                    header: 'คงเหลือในสต็อก',
+                    render: (p: Product) => (
+                        <div className="flex flex-col items-center">
+                            <BodyText className={`text-sm font-bold ${p.stock < 50 ? 'text-rose-500' : 'text-slate-600'}`}>
+                                {p.stock.toLocaleString()}
+                            </BodyText>
+                            <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest leading-none">Units</span>
+                        </div>
+                    ),
+                    align: 'center',
+                    width: '150px'
+                },
+                {
+                    header: 'จัดการ',
+                    render: (p: Product) => (
+                        <div className="flex items-center justify-end gap-1">
+                            <button 
+                                onClick={(e) => { e.stopPropagation(); onEdit(p); }}
+                                className="p-2.5 text-gray-400 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-all"
+                                title="แก้ไข"
+                            >
+                                <TbEdit size={18} />
+                            </button>
+                            <button 
+                                onClick={(e) => { e.stopPropagation(); onDelete(p.id); }}
+                                className="p-2.5 text-gray-400 hover:text-rose-600 hover:bg-rose-50 rounded-xl transition-all"
+                                title="ลบ"
+                            >
+                                <TbTrash size={18} />
+                            </button>
+                        </div>
+                    ),
+                    align: 'right'
+                }
+            ]}
+            onRowClick={(p) => onEdit(p)}
+        />
     );
 };
 

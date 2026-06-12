@@ -1,7 +1,7 @@
 import React, { useState, useMemo, useRef, useEffect } from 'react';
 import { TbFolder, TbSearch, TbX, TbFileText, TbCalendarMonth, TbCalendar, TbChevronLeft, TbChevronRight } from 'react-icons/tb';
 import { MOCK_CONTRACTS } from './IncomeContractConstants';
-import { useOgBranch } from '@/regionAPI/og';
+import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse';
 
 export function BranchPickerModal({
     open,
@@ -12,14 +12,15 @@ export function BranchPickerModal({
     onClose: () => void;
     onSelect: (code: string) => void;
 }) {
-    const { data: branches } = useOgBranch();
+    const { items: warehouses } = useSetupWarehouse();
     const [search, setSearch] = useState('');
     if (!open) return null;
 
-    const filtered = branches.filter(
-        (b) =>
-            (b.branch_code && b.branch_code.toLowerCase().includes(search.toLowerCase())) ||
-            (b.branch_name && b.branch_name.toLowerCase().includes(search.toLowerCase())),
+    const filtered = (warehouses || []).filter(
+        (w) =>
+            (w.warehouse_code && w.warehouse_code.toLowerCase().includes(search.toLowerCase())) ||
+            (w.warehouse_name && w.warehouse_name.toLowerCase().includes(search.toLowerCase())) ||
+            (w.branch_name && w.branch_name.toLowerCase().includes(search.toLowerCase())),
     );
 
     return (
@@ -38,7 +39,7 @@ export function BranchPickerModal({
                     <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-500 text-white shadow">
                         <TbFolder className="h-5 w-5" />
                     </span>
-                    <p className="text-base font-semibold text-white flex-1">เลือกสาขาที่รับสินค้า</p>
+                    <p className="text-base font-semibold text-white flex-1">เลือกคลังสินค้า / สาขา</p>
                     <button
                         onClick={onClose}
                         className="h-8 w-8 rounded-full flex items-center justify-center text-gray-400 hover:text-white hover:bg-white/10 transition-colors"
@@ -55,7 +56,7 @@ export function BranchPickerModal({
                             autoFocus
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
-                            placeholder="ค้นหาสาขา..."
+                            placeholder="ค้นหาคลังสินค้าหรือสาขา..."
                             className="flex-1 bg-transparent text-sm text-white placeholder-gray-400 outline-none"
                         />
                     </div>
@@ -63,11 +64,11 @@ export function BranchPickerModal({
 
                 {/* List */}
                 <div className="px-4 pb-6 space-y-1 max-h-72 overflow-y-auto">
-                    {filtered.map((b) => (
+                    {filtered.map((w) => (
                         <button
-                            key={b.branch_id}
+                            key={w.id}
                             onClick={() => {
-                                onSelect(b.branch_code ?? `BR-${b.branch_id}`);
+                                onSelect(w.warehouse_code);
                                 onClose();
                             }}
                             className="w-full flex items-center gap-3 rounded-2xl px-4 py-3 text-left hover:bg-white/10 transition-colors group"
@@ -77,9 +78,9 @@ export function BranchPickerModal({
                             </span>
                             <div>
                                 <p className="text-sm font-semibold text-white group-hover:text-orange-400 transition-colors">
-                                    {b.branch_name}
+                                    {w.warehouse_name}
                                 </p>
-                                <p className="text-xs text-gray-400">รหัสสาขา: {b.branch_code ?? `BR-${b.branch_id}`}</p>
+                                <p className="text-xs text-gray-400">รหัสคลัง: {w.warehouse_code} {w.branch_name ? `(${w.branch_name})` : ''}</p>
                             </div>
                         </button>
                     ))}

@@ -1,0 +1,190 @@
+/**
+ * หน้า "บันทึกรับคืนสินค้าพรีเมียม / อะไหล่" (Return Exchange Page)
+ * ทำหน้าที่จัดการการรับคืนสินค้าจากลูกค้า
+ */
+import { useState } from 'react';
+import Swal from 'sweetalert2';
+
+// Sub-components
+import ReturnExchangeList from './ReturnExchangeList';
+import ReturnExchangeForm from './ReturnExchangeForm';
+import { ItemModal } from './ReturnExchangeModals';
+import { INITIAL_FORM } from './constants';
+
+const ReturnExchangePage = () => {
+    // View States
+    const [view, setView] = useState<'list' | 'entry'>('list');
+    const [activeTab, setActiveTab] = useState<'header' | 'items'>('header');
+
+    // Modal States
+    const [showItemModal, setShowItemModal] = useState(false);
+
+    // Data States
+    const [records, setRecords] = useState<any[]>([]);
+    const [form, setForm] = useState(INITIAL_FORM);
+    const [items, setItems] = useState<any[]>([]);
+    const [editingId, setEditingId] = useState<number | null>(null);
+    const [editingItem, setEditingItem] = useState<any>(null);
+    const [search, setSearch] = useState('');
+
+    // --- Handlers ---
+    const handleNewTransaction = () => {
+        setEditingId(null);
+        setForm({
+            ...INITIAL_FORM,
+            returnNo: `RTN-${new Date().toISOString().slice(0, 7).replace('-', '')}-${Math.floor(1000 + Math.random() * 9000)}`,
+        });
+        setItems([]);
+        setView('entry');
+        setActiveTab('header');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    };
+
+    const handleSave = () => {
+        const requiredFields = [
+            { key: 'branch', label: 'สาขาที่คืน' },
+            { key: 'requisitionStaff', label: 'พนักงานเบิก' },
+            { key: 'customerId', label: 'รหัสลูกค้า' },
+            { key: 'returnDate', label: 'วันที่คืน' },
+        ];
+
+        const missingFields = requiredFields
+            .filter((field) => !String(form[field.key as keyof typeof form] ?? '').trim())
+            .map((field) => field.label);
+
+        if (missingFields.length > 0) {
+            setActiveTab('header');
+            void Swal.fire({
+                title: 'กรอกข้อมูลไม่ครบ',
+                html: `กรุณากรอกข้อมูลที่จำเป็นให้ครบก่อนบันทึก<br/><span class="text-slate-500 text-sm">${missingFields.join(', ')}</span>`,
+                icon: 'warning',
+                confirmButtonColor: '#f97316'
+            });
+            return;
+        }
+
+        if (items.length === 0) {
+            void Swal.fire('คำเตือน', 'กรุณาเพิ่มรายการสินค้าอย่างน้อย 1 รายการ', 'warning');
+            return;
+        }
+
+        void Swal.fire({
+            title: 'ยืนยันการบันทึก',
+            text: 'คุณต้องการบันทึกข้อมูลการรับคืนนี้ใช่หรือไม่?',
+            icon: 'question',
+            showCancelButton: true,
+            confirmButtonColor: '#f97316',
+            confirmButtonText: 'บันทึกรายการ',
+            cancelButtonText: 'ยกเลิก'
+        }).then((res) => {
+            if (res.isConfirmed) {
+                const newRecord = {
+                    ...form,
+                    id: editingId || Date.now(),
+                    items,
+                    recordedBy: 'SP137',
+                    recordedAt: new Date().toLocaleString('th-TH')
+                };
+
+                if (editingId) {
+                    setRecords(records.map(r => r.id === editingId ? newRecord : r));
+                } else {
+                    setRecords([newRecord, ...records]);
+                }
+
+                void Swal.fire('สำเร็จ', 'บันทึกรายการเรียบร้อยแล้ว', 'success');
+                setView('list');
+            }
+        });
+    };
+
+    const handleEdit = (record: any) => {
+        setEditingId(record.id);
+        setForm(record);
+        setItems(record.items || []);
+        setView('entry');
+        setActiveTab('header');
+    };
+
+    const handleDelete = (id: number) => {
+        void Swal.fire({
+            title: 'ยืนยันการลบ',
+            text: 'คุณต้องการลบข้อมูลการรับคืนนี้ใช่หรือไม่?',
+            icon: 'warning',
+            showCancelButton: true,
+            confirmButtonColor: '#ef4444',
+            confirmButtonText: 'ลบข้อมูล'
+        }).then((res) => {
+            if (res.isConfirmed) {
+                setRecords(records.filter(r => r.id !== id));
+                void Swal.fire('ลบแล้ว', 'ลบข้อมูลเรียบร้อยแล้ว', 'success');
+            }
+        });
+    };
+
+    const handleImportExcel = (e: React.ChangeEvent<HTMLInputElement>) => {
+        void Swal.fire('สำเร็จ', 'นำเข้าข้อมูลจาก Excel เรียบร้อยแล้ว (Mock)', 'success');
+    };
+
+    return (
+        <>
+            {view === 'list' ? (
+                <ReturnExchangeList
+                    records={records}
+                    search={search}
+                    setSearch={setSearch}
+                    setView={setView}
+                    onEdit={handleEdit}
+                    onDelete={handleDelete}
+                    onBack={() => window.history.back()}
+                />
+            ) : (
+                <ReturnExchangeForm
+                    form={form}
+                    setForm={setForm}
+                    activeTab={activeTab}
+                    setActiveTab={setActiveTab}
+                    items={items}
+                    onSave={handleSave}
+                    onBack={() => setView('list')}
+                    onNew={handleNewTransaction}
+                    onInquiry={() => void Swal.fire('Inquiry', 'ฟังก์ชันสอบถามข้อมูล (Mock)', 'info')}
+                    onLookupBranch={() => void Swal.fire('Lookup', 'ค้นหาสาขา (Mock)', 'info')}
+                    onLookupStaff={() => void Swal.fire('Lookup', 'ค้นหาพนักงาน (Mock)', 'info')}
+                    onLookupCustomer={() => {
+                        setForm({ ...form, customerId: 'CUST-001', customerName: 'นายมั่งมี ศรีสุข' });
+                    }}
+                    onLookupRefRequisition={() => void Swal.fire('Lookup', 'ค้นหาใบเบิกอ้างอิง (Mock)', 'info')}
+                    onAddNewItem={() => {
+                        setEditingItem(null);
+                        setShowItemModal(true);
+                    }}
+                    onEditItem={(item) => {
+                        setEditingItem(item);
+                        setShowItemModal(true);
+                    }}
+                    onDeleteItem={(id) => setItems(items.filter(it => it.id !== id))}
+                    onImportExcel={handleImportExcel}
+                    editingId={editingId}
+                    records={records}
+                />
+            )}
+
+            <ItemModal
+                show={showItemModal}
+                onClose={() => setShowItemModal(false)}
+                editingItem={editingItem}
+                onSave={(item) => {
+                    if (editingItem) {
+                        setItems(items.map(it => it.id === item.id ? item : it));
+                    } else {
+                        setItems([...items, { ...item, id: Date.now() }]);
+                    }
+                    setShowItemModal(false);
+                }}
+            />
+        </>
+    );
+};
+
+export default ReturnExchangePage;

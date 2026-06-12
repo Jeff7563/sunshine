@@ -10,10 +10,10 @@ import { usePremiumsBacklog } from '../hooks/usePremiumsBacklog';
 import type { BacklogFormData, BacklogRecord } from '../types';
 
 // นำเข้าคอมโพเนนต์ย่อย
-import { BacklogSummary  } from '../components/BacklogSummary';
-import { BacklogEntry  } from '../components/BacklogEntry';
-import { InquiryModal  } from '../components/InquiryModal';
-import { EmployeeSelectModal  } from '../components/EmployeeSelectModal';
+import { BacklogSummary } from '../components/BacklogSummary';
+import { BacklogEntry } from '../components/BacklogEntry';
+import { InquiryModal } from '../components/InquiryModal';
+import { EmployeeSelectModal } from '../components/EmployeeSelectModal';
 import { GenericLookupModal } from '../../../gift-spare/shared/components/GenericLookupModal';
 
 const PremiumsBacklogPage: React.FC = () => {
@@ -49,8 +49,13 @@ const PremiumsBacklogPage: React.FC = () => {
         date: new Date().toISOString().slice(0, 10),
         chassis: '',
         contractNo: '---',
+        customer: '',
+        giftDetails: '',
+        reason: '',
+        status: 'ยังไม่จ่าย',
         branch: '01 - สำนักงานใหญ่',
         recorder: 'Z6',
+        approver: '',
         remarks: ''
     });
 
@@ -69,6 +74,11 @@ const PremiumsBacklogPage: React.FC = () => {
             ...form,
             docNo: 'BL-2604' + Math.floor(Math.random() * 10000).toString().padStart(4, '0'),
             chassis: '',
+            customer: '',
+            giftDetails: '',
+            reason: '',
+            status: 'ยังไม่จ่าย',
+            approver: '',
             remarks: ''
         });
         setView('entry');
