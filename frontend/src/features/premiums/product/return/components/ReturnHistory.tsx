@@ -62,17 +62,17 @@ const ReturnHistory: React.FC<ReturnHistoryProps> = ({
                     <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
                         <FeatureCard
                             icon={TbArrowBackUp}
-                            title="สร้างใบกำกับใหม่"
-                            description="บันทึกออกใบกำกับภาษีค่าบริการหรือค่าอื่นๆ"
-                            variant="accent"
+                            title="บันทึก/ออกใบกำกับภาษี (ไม่ตัดสต็อก)"
+                            description="สร้างใบกำกับภาษีค่าบริการหรือค่าอื่นๆ ใหม่"
+                            variant="cta"
                             onClick={onNew}
                         />
 
                         <FeatureCard
                             icon={TbFileInvoice}
-                            title="บันทึก/ออกใบกำกับภาษี"
-                            description="ออกใบกำกับภาษี (ตัดสต็อก)"
-                            variant="cta"
+                            title="บันทึก/ออกใบกำกับภาษี (ตัดสต็อก)"
+                            description="ไปที่หน้าออกใบกำกับภาษีหน้าร้าน (ตัดสต็อก)"
+                            variant="accent"
                             onClick={() => navigate('/premiums/tax-invoice-stock-cut')}
                         />
                     </div>

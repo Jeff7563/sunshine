@@ -1,15 +1,9 @@
 /**
  * หน้า "ภาพรวมรายงานสต็อกสินค้า" (Premium Reports Overview Page)
  * ทำหน้าที่เป็นหน้าหลัก (Dashboard) สำหรับเข้าถึงรายงานทั้งหมดในระบบสต็อกสินค้าพรีเมียมและอะไหล่
- * คุณสมบัติหลัก:
- * 1. รวบรวมเมนูรายงานทุกประเภท เช่น การรับเข้า (GR), สินค้าคงเหลือ (Balance), และการเคลื่อนไหว (Movement)
- * 2. ระบบการนำทาง (Navigation) ไปยังหน้ารายงานย่อยและตัวชี้วัดประสิทธิภาพสต็อก
- * 3. แสดงคำอธิบายรายงานย่อยเพื่อช่วยในการตัดสินใจเลือกดูข้อมูล
- * 4. รองรับรายงานเชิงลึก เช่น การขายของแถม, การปรับปรุงสต็อก, และสินค้าไม่เคลื่อนไหว (Non-moving)
- * 5. ออกแบบด้วย UI ที่ทันสมัย (Card-based Layout) พร้อมสถานะความพร้อมใช้งานของระบบ
  */
-import { Link } from 'react-router-dom';
-import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+import { Link } from 'react-router-dom';
+import { PageTitle, SectionTitle, BodyText, SummaryCard } from '@/features/premiums/components';
 
 import { 
   TbTruckDelivery, 
@@ -23,7 +17,11 @@ import {
   TbHourglassLow, 
   TbConfetti,
   TbChevronRight,
-  TbFileText
+  TbFileText,
+  TbFileInvoice,
+  TbCurrencyBaht,
+  TbAlertTriangle,
+  TbChecklist
 } from 'react-icons/tb';
 
 const reportList = [
@@ -59,7 +57,39 @@ const PremiumReportsOverview = () => {
         </div>
       </div>
 
-      {/* Grid Layout (ไม่เรียงเป็นแถวเดียว) */}
+      {/* Statistics Section */}
+      <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+        <SummaryCard 
+          icon={TbFileInvoice} 
+          label="ใบกำกับภาษีทั้งหมด" 
+          value="1,240" 
+          unit="รายการ" 
+          color="orange" 
+        />
+        <SummaryCard 
+          icon={TbCurrencyBaht} 
+          label="ยอดรวมรายเดือน" 
+          value="450,200" 
+          unit="บาท" 
+          color="emerald" 
+        />
+        <SummaryCard 
+          icon={TbAlertTriangle} 
+          label="รายการรออนุมัติ" 
+          value="15" 
+          unit="รายการ" 
+          color="amber" 
+        />
+        <SummaryCard 
+          icon={TbChecklist} 
+          label="รายการเบ็ดเตล็ด" 
+          value="85" 
+          unit="รายการ" 
+          color="blue" 
+        />
+      </div>
+
+      {/* Grid Layout */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         {reportList.map((report) => (
           <Link

@@ -4,12 +4,13 @@
  */
 import React from 'react';
 import {
-    TbFileInvoice, TbFileText, TbEdit, TbX
+    TbFileInvoice, TbFileText, TbEdit, TbX, TbArrowBackUp
 } from 'react-icons/tb';
 import {
     PageHeader, DashboardMainTable, ScrollToTop
 } from '@/features/premiums/components';
 import FeatureCard from '@/components/data-display/FeatureCard';
+import { useNavigate } from 'react-router-dom';
 
 interface TaxInvoiceListProps {
     records: any[];
@@ -24,6 +25,8 @@ interface TaxInvoiceListProps {
 const TaxInvoiceList: React.FC<TaxInvoiceListProps> = ({
     records, search, setSearch, setView, onEdit, onDelete, onBack
 }) => {
+    const navigate = useNavigate();
+
     return (
         <div className="p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
             <div className="max-w-[1600px] mx-auto space-y-8">
@@ -39,16 +42,24 @@ const TaxInvoiceList: React.FC<TaxInvoiceListProps> = ({
                     />
                 </div>
 
-                <div className="max-w-md">
+                <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
                     <FeatureCard
                         icon={TbFileInvoice}
-                        title="สร้างใบกำกับภาษี"
+                        title="บันทึก/ออกใบกำกับภาษี (ตัดสต็อก)"
                         description="ออกใบกำกับภาษีใหม่และตัดสต็อกสินค้า"
                         variant="accent"
                         onClick={() => {
                             setView('entry');
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
+                    />
+
+                    <FeatureCard
+                        icon={TbArrowBackUp}
+                        title="บันทึก/ออกใบกำกับภาษี (ไม่ตัดสต็อก)"
+                        description="ออกใบกำกับภาษีค่าบริการหรือค่าอื่นๆ"
+                        variant="cta"
+                        onClick={() => navigate('/premiums/return')}
                     />
                 </div>
 

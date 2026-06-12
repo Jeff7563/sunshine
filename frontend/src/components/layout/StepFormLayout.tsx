@@ -6,6 +6,7 @@ export interface StepItem {
   subtitle?: string;
   badge?: React.ReactNode;
   isActive?: boolean;
+  disabled?: boolean;
   onClick?: () => void;
 }
 
@@ -40,19 +41,20 @@ export const StepFormLayout: React.FC<StepFormLayoutProps> = ({
                   {steps.map((step, idx) => (
                     <React.Fragment key={step.id}>
                       <button 
-                        onClick={step.onClick}
-                        className={`w-full text-left p-3 rounded-xl border-2 transition-all ${step.isActive ? 'border-orange-500 bg-orange-50/50' : 'border-transparent hover:bg-zinc-50'}`}
+                        disabled={step.disabled}
+                        onClick={step.disabled ? undefined : step.onClick}
+                        className={`w-full text-left p-3 rounded-xl border-2 transition-all duration-300 ${step.disabled ? 'opacity-50 cursor-not-allowed bg-gray-50/50 border-transparent' : step.isActive ? 'border-orange-500 bg-orange-50/50 shadow-sm' : 'border-transparent hover:bg-zinc-50'}`}
                       >
                         <div className="flex items-center gap-3">
-                          <div className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center font-black text-sm ${step.isActive ? 'bg-orange-500 text-white' : 'bg-zinc-100 text-zinc-400'}`}>
+                          <div className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center font-black text-sm transition-colors duration-300 ${step.disabled ? 'bg-gray-200 text-gray-400' : step.isActive ? 'bg-orange-500 text-white shadow-md shadow-orange-500/20' : 'bg-zinc-100 text-zinc-400'}`}>
                             {idx + 1}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <p className={`text-[13px] font-bold truncate ${step.isActive ? 'text-orange-700' : 'text-zinc-700'}`}>
+                            <p className={`text-[13px] font-bold truncate transition-colors duration-300 ${step.disabled ? 'text-gray-400' : step.isActive ? 'text-orange-700' : 'text-zinc-700'}`}>
                               {step.title}
                             </p>
                             {(step.subtitle || step.badge) && (
-                              <p className="text-[11px] text-zinc-500 truncate mt-0.5">
+                              <p className={`text-[11px] truncate mt-0.5 transition-colors duration-300 ${step.disabled ? 'text-gray-300' : 'text-zinc-500'}`}>
                                 {step.subtitle} {step.badge}
                               </p>
                             )}
