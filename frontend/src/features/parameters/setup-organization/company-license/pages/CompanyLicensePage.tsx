@@ -35,7 +35,6 @@ const CompanyLicensePage = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
     useState<SoftwareLicenseCompanyFormData>(initialFormData);
-  const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -162,7 +161,6 @@ const CompanyLicensePage = () => {
       taxId: item.taxId,
       is_active: item.is_active ?? true,
     });
-    setShowForm(true);
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -179,7 +177,6 @@ const CompanyLicensePage = () => {
   const resetForm = () => {
     setFormData(initialFormData);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const headerActions = (
@@ -191,8 +188,8 @@ const CompanyLicensePage = () => {
           placeholder="ค้นหาเลขลิขสิทธิ์, ชื่อบริษัท..."
         />
       </div>
-      {!showForm && editingId === null && (
-        <SetupAddButton onClick={() => setShowForm(true)} />
+      {editingId !== null && (
+        <SetupAddButton onClick={resetForm} label="เพิ่มบริษัทลิขสิทธิ์ใหม่" />
       )}
     </>
   );
@@ -205,90 +202,88 @@ const CompanyLicensePage = () => {
         icon={TbShieldCheck}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          ref={formSectionRef}
-          title={editingId ? "แก้ไขข้อมูลบริษัท" : "เพิ่มข้อมูลบริษัทใหม่"}
-          className="transition-all"
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <FormInput
-              label="เลขที่ลิขสิทธิ์ซอฟต์แวร์"
-              placeholder="เช่น LIC001, LIC002"
-              value={formData.licenseNumber}
-              onChange={(value) =>
-                setFormData({ ...formData, licenseNumber: String(value) })
-              }
-              required
+      <FormSection
+        ref={formSectionRef}
+        title={editingId ? "แก้ไขข้อมูลบริษัท" : "เพิ่มข้อมูลบริษัทใหม่"}
+        className="transition-all"
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <FormInput
+            label="เลขที่ลิขสิทธิ์ซอฟต์แวร์"
+            placeholder="เช่น LIC001, LIC002"
+            value={formData.licenseNumber}
+            onChange={(value) =>
+              setFormData({ ...formData, licenseNumber: String(value) })
+            }
+            required
+          />
+          <FormInput
+            label="ชื่อบริษัท"
+            placeholder="ระบุชื่อบริษัท"
+            value={formData.companyName}
+            onChange={(value) =>
+              setFormData({ ...formData, companyName: String(value) })
+            }
+            required
+          />
+          <FormInput
+            label="ที่อยู่ 1"
+            placeholder="ที่อยู่ 1"
+            value={formData.address1}
+            onChange={(value) =>
+              setFormData({ ...formData, address1: String(value) })
+            }
+          />
+          <FormInput
+            label="ที่อยู่ 2"
+            placeholder="ที่อยู่ 2"
+            value={formData.address2}
+            onChange={(value) =>
+              setFormData({ ...formData, address2: String(value) })
+            }
+          />
+          <FormInput
+            label="เบอร์โทร"
+            placeholder="เบอร์โทร"
+            type="tel"
+            value={formData.phone}
+            onChange={(value) =>
+              setFormData({ ...formData, phone: String(value) })
+            }
+            required
+          />
+          <FormInput
+            label="เลขประจำตัวภาษี"
+            placeholder="เลขประจำตัวภาษี"
+            value={formData.taxId}
+            onChange={(value) =>
+              setFormData({ ...formData, taxId: String(value) })
+            }
+          />
+          <div>
+            <IsActive
+              value={formData.is_active}
+              onChange={(v) => setFormData({ ...formData, is_active: v })}
             />
-            <FormInput
-              label="ชื่อบริษัท"
-              placeholder="ระบุชื่อบริษัท"
-              value={formData.companyName}
-              onChange={(value) =>
-                setFormData({ ...formData, companyName: String(value) })
-              }
-              required
-            />
-            <FormInput
-              label="ที่อยู่ 1"
-              placeholder="ที่อยู่ 1"
-              value={formData.address1}
-              onChange={(value) =>
-                setFormData({ ...formData, address1: String(value) })
-              }
-            />
-            <FormInput
-              label="ที่อยู่ 2"
-              placeholder="ที่อยู่ 2"
-              value={formData.address2}
-              onChange={(value) =>
-                setFormData({ ...formData, address2: String(value) })
-              }
-            />
-            <FormInput
-              label="เบอร์โทร"
-              placeholder="เบอร์โทร"
-              type="tel"
-              value={formData.phone}
-              onChange={(value) =>
-                setFormData({ ...formData, phone: String(value) })
-              }
-              required
-            />
-            <FormInput
-              label="เลขประจำตัวภาษี"
-              placeholder="เลขประจำตัวภาษี"
-              value={formData.taxId}
-              onChange={(value) =>
-                setFormData({ ...formData, taxId: String(value) })
-              }
-            />
-            <div>
-              <IsActive
-                value={formData.is_active}
-                onChange={(v) => setFormData({ ...formData, is_active: v })}
-              />
-            </div>
           </div>
+        </div>
 
-          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-            <button
-              onClick={handleSubmit}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-            >
-              {editingId ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
-            </button>
-            <button
-              onClick={resetForm}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
-          </div>
-        </FormSection>
-      )}
+        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+          <button
+            onClick={handleSubmit}
+            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+          >
+            {editingId ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
+          </button>
+          <button
+            onClick={resetForm}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+          >
+            <TbX className="w-4 h-4" />
+            ยกเลิก
+          </button>
+        </div>
+      </FormSection>
 
       <DashboardMainTable
         title="รายการบริษัทลิขสิทธิ์"

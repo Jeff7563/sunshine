@@ -18,11 +18,14 @@ const VEHICLE_SOURCE_INITIAL_FORM: VehicleSourceFormData = {
   is_active: true,
 };
 
-const VehicleSourcePage = () => {
+interface VehicleSourcePageProps {
+  hideTable?: boolean;
+  hideForm?: boolean;
+}
+
+const VehicleSourcePage = ({ hideTable = false, hideForm = false }: VehicleSourcePageProps) => {
   const {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,
@@ -110,7 +113,7 @@ const VehicleSourcePage = () => {
         icon={FaCar}
       />
 
-      {(showForm || editingId !== null) && (
+      {!hideForm && (
         <FormSection
           id="form-section"
           title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
@@ -134,7 +137,7 @@ const VehicleSourcePage = () => {
 
             <div className="mt-8">
               <IsActive
-                value={formData.is_active}
+                value={formData.is_active ?? true}
                 onChange={(v) => updateField("is_active", v)}
               />
             </div>
@@ -148,34 +151,39 @@ const VehicleSourcePage = () => {
         </FormSection>
       )}
 
-      <DashboardMainTable<any>
-        title="รายการข้อมูลที่บันทึกแล้ว"
-        subtitle="ประเภทที่มาของรถ"
-        icon={FaCar}
-        columns={columns}
-        data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
-        headerActions={
-          <>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหารหัส, ชื่อที่มา..."
-            />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
-            )}
-          </>
-        }
-        pagination={{
-          currentPage: pagination.currentPage,
-          totalItems: pagination.totalItems,
-          pageSize: 10,
-          onPageChange: (page) => pagination.setCurrentPage(page),
-          onPageSizeChange: () => {},
-          pageSizeOptions: [10, 20, 50],
-        }}
-      />
+      {!hideTable && (
+        <DashboardMainTable<any>
+          title="รายการข้อมูลที่บันทึกแล้ว"
+          subtitle="ประเภทที่มาของรถ"
+          icon={FaCar}
+          columns={columns}
+          data={pagination.pagedItems}
+          emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
+          headerActions={
+            <>
+              <SearchFilter
+                value={searchTerm}
+                onChange={setSearchTerm}
+                placeholder="ค้นหารหัส, ชื่อที่มา..."
+              />
+              {editingId !== null && (
+                <SetupAddButton
+                  onClick={resetForm}
+                  label="เพิ่มที่มาของรถใหม่"
+                />
+              )}
+            </>
+          }
+          pagination={{
+            currentPage: pagination.currentPage,
+            totalItems: pagination.totalItems,
+            pageSize: 10,
+            onPageChange: (page) => pagination.setCurrentPage(page),
+            onPageSizeChange: () => {},
+            pageSizeOptions: [10, 20, 50],
+          }}
+        />
+      )}
     </div>
   );
 };

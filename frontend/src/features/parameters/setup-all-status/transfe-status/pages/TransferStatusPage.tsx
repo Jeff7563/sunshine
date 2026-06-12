@@ -26,8 +26,6 @@ const INITIAL_TRANSFER_STATUS_FORM: TransferStatusFormData = {
 const TransferStatusPage = () => {
   const {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,
@@ -173,64 +171,62 @@ const TransferStatusPage = () => {
         icon={FaArrowRightArrowLeft}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={editingId !== null ? "แก้ไขข้อมูล" : "เพิ่มข้อมูลใหม่"}
-        >
-          <div className="mb-6 w-[500px]">
-            <SegmentedControl
-              label="ประเภทสินค้า"
-              options={ITEM_TYPE_OPTIONS}
-              value={formData.item_type}
-              onChange={(v) => updateField("item_type", v as TransferItemType)}
+      <FormSection
+        id="form-section"
+        title={editingId !== null ? "แก้ไขข้อมูล" : "เพิ่มข้อมูลใหม่"}
+      >
+        <div className="mb-6 w-[500px]">
+          <SegmentedControl
+            label="ประเภทสินค้า"
+            options={ITEM_TYPE_OPTIONS}
+            value={formData.item_type}
+            onChange={(v) => updateField("item_type", v as TransferItemType)}
+          />
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
+          <div>
+            <FormInput
+              label="รหัสสถานะ"
+              placeholder="เช่น PENDING, IN_TRANSIT"
+              required
+              value={formData.transfer_status_code}
+              onChange={(v) => updateField("transfer_status_code", v as string)}
             />
           </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
-            <div>
-              <FormInput
-                label="รหัสสถานะ"
-                placeholder="เช่น PENDING, IN_TRANSIT"
-                required
-                value={formData.transfer_status_code}
-                onChange={(v) => updateField("transfer_status_code", v as string)}
-              />
-            </div>
 
-            <div>
-              <FormInput
-                label="ชื่อสถานะ"
-                placeholder="เช่น รอโอนย้าย"
-                required
-                value={formData.transfer_status_name}
-                onChange={(v) => updateField("transfer_status_name", v as string)}
-              />
-            </div>
-
-            <div>
-              <FormInput
-                label="หมายเหตุ"
-                placeholder="ใส่ข้อมูลเพิ่มเติม..."
-                value={formData.transfer_status_remarks}
-                onChange={(v) => updateField("transfer_status_remarks", v as string)}
-              />
-            </div>
-
-            <div className="flex items-center h-11">
-              <IsActive
-                value={formData.is_active}
-                onChange={(v) => updateField("is_active", v)}
-              />
-            </div>
+          <div>
+            <FormInput
+              label="ชื่อสถานะ"
+              placeholder="เช่น รอโอนย้าย"
+              required
+              value={formData.transfer_status_name}
+              onChange={(v) => updateField("transfer_status_name", v as string)}
+            />
           </div>
 
-          <SetupFormActions
-            editingId={editingId}
-            onCancel={resetForm}
-            onSubmit={handleSubmit}
-          />
-        </FormSection>
-      )}
+          <div>
+            <FormInput
+              label="หมายเหตุ"
+              placeholder="ใส่ข้อมูลเพิ่มเติม..."
+              value={formData.transfer_status_remarks}
+              onChange={(v) => updateField("transfer_status_remarks", v as string)}
+            />
+          </div>
+
+          <div className="flex items-center h-11">
+            <IsActive
+              value={formData.is_active}
+              onChange={(v) => updateField("is_active", v)}
+            />
+          </div>
+        </div>
+
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+        />
+      </FormSection>
 
       <DashboardMainTable<TransferStatusItem>
         title="รายการข้อมูลสถานะโอนย้ายทั้งหมด"
@@ -246,8 +242,11 @@ const TransferStatusPage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหารหัส, ชื่อสถานะ, หมายเหตุ..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton
+                onClick={resetForm}
+                label="เพิ่มข้อมูลใหม่"
+              />
             )}
           </>
         }

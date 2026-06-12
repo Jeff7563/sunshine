@@ -1,4 +1,4 @@
-﻿import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { TbX, TbUsers } from "react-icons/tb";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import { FaListUl } from "react-icons/fa6";
@@ -45,7 +45,6 @@ const defaultFormData: EmployeeFormData = {
 const EmployeePage = () => {
   const { data, loading, error } = useEmployee();
   const [items, setItems] = useState<EmployeeResult[]>([]);
-  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] = useState<EmployeeFormData>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState("");
@@ -220,7 +219,6 @@ const EmployeePage = () => {
       closed_date: item.closed_date,
       remark: item.remark,
     });
-    setShowForm(true);
     document
       .getElementById("form-section")
       ?.scrollIntoView({ behavior: "smooth" });
@@ -253,7 +251,6 @@ const EmployeePage = () => {
   const resetForm = () => {
     setFormData(defaultFormData);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const setField = <K extends keyof EmployeeFormData>(
@@ -268,8 +265,8 @@ const EmployeePage = () => {
         onChange={setSearchTerm}
         placeholder="ค้นหารหัส, ชื่อ, นามสกุล, Username..."
       />
-      {!showForm && editingId === null && (
-        <SetupAddButton onClick={() => setShowForm(true)} />
+      {editingId !== null && (
+        <SetupAddButton onClick={resetForm} label="เพิ่มพนักงานใหม่" />
       )}
     </>
   );
@@ -288,204 +285,202 @@ const EmployeePage = () => {
         icon={TbUsers}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={editingId !== null ? "แก้ไขข้อมูลพนักงาน" : "เพิ่มพนักงานใหม่"}
-          icon={TbUsers}
-        >
-          <div className="space-y-6">
-            <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.6fr_1fr]">
-              <div className="space-y-6">
-                <div className="rounded-2xl border border-gray-100 bg-gray-50/60 p-4">
-                  <div className="mb-4">
-                    <h4 className="text-sm font-semibold text-gray-800">
-                      ข้อมูลพนักงาน
-                    </h4>
-                    <p className="text-xs text-gray-500">
-                      ข้อมูลประจำตัวและหน่วยงานที่สังกัด
-                    </p>
-                  </div>
-                  <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
-                    <div className="space-y-1.5">
-                      <FormInput
-                        label="วันที่เพิ่มเข้าระบบ"
-                        type="date"
-                        value={formData.joined_date}
-                        onChange={(value) =>
-                          setField("joined_date", String(value))
-                        }
-                      />
-                    </div>
-
-                    <FormInput
-                      label="รหัสพนักงาน"
-                      placeholder="ระบุรหัสพนักงาน"
-                      value={formData.employee_code}
-                      onChange={(v) => setField("employee_code", String(v))}
-                      required
-                    />
-
-                    <FormInput
-                      label="ชื่อเล่น"
-                      placeholder="ระบุชื่อเล่น"
-                      value={formData.nick_name}
-                      onChange={(v) => setField("nick_name", String(v))}
-                    />
-
-                    <FormInput
-                      label="ชื่อ"
-                      placeholder="ระบุชื่อ"
-                      value={formData.first_name}
-                      onChange={(v) => setField("first_name", String(v))}
-                      required
-                    />
-
-                    <FormInput
-                      label="นามสกุล"
-                      placeholder="ระบุนามสกุล"
-                      value={formData.last_name}
-                      onChange={(v) => setField("last_name", String(v))}
-                      required
-                    />
-
-                    <div className="hidden xl:block" />
-
-                    <FormInput
-                      label="รหัสแผนก"
-                      placeholder="ระบุรหัสแผนก"
-                      type="number"
-                      value={formData.dept_id}
-                      onChange={(v) =>
-                        setField("dept_id", v === "" ? "" : Number(v))
-                      }
-                    />
-
-                    <FormInput
-                      label="รหัสสาขา"
-                      placeholder="ระบุรหัสสาขา"
-                      type="number"
-                      value={formData.branch_id}
-                      onChange={(v) =>
-                        setField("branch_id", v === "" ? "" : Number(v))
-                      }
-                    />
-
-                    <div className="space-y-1.5 md:col-span-2 xl:col-span-1">
-                      <FormInput
-                        label="วันที่ปิดสถานะ"
-                        type="date"
-                        value={formData.closed_date}
-                        onChange={(value) =>
-                          setField("closed_date", String(value))
-                        }
-                      />
-                    </div>
-
-                    <div className="md:col-span-2 xl:col-span-3">
-                      <FormInput
-                        label="หมายเหตุ"
-                        placeholder="ระบุหมายเหตุเพิ่มเติม"
-                        value={formData.remark}
-                        onChange={(v) => setField("remark", String(v))}
-                        type="textarea"
-                        rows={3}
-                      />
-                    </div>
-                  </div>
+      <FormSection
+        id="form-section"
+        title={editingId !== null ? "แก้ไขข้อมูลพนักงาน" : "เพิ่มพนักงานใหม่"}
+        icon={TbUsers}
+      >
+        <div className="space-y-6">
+          <div className="grid grid-cols-1 gap-6 xl:grid-cols-[1.6fr_1fr]">
+            <div className="space-y-6">
+              <div className="rounded-2xl border border-gray-100 bg-gray-50/60 p-4">
+                <div className="mb-4">
+                  <h4 className="text-sm font-semibold text-gray-800">
+                    ข้อมูลพนักงาน
+                  </h4>
+                  <p className="text-xs text-gray-500">
+                    ข้อมูลประจำตัวและหน่วยงานที่สังกัด
+                  </p>
                 </div>
-              </div>
-
-              <div className="space-y-6">
-                <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
-                  <div className="mb-4">
-                    <h4 className="text-sm font-semibold text-gray-800">
-                      สิทธิ์เข้าใช้งาน
-                    </h4>
-                    <p className="text-xs text-gray-500">
-                      ใช้สำหรับ login และกำหนดบทบาทของผู้ใช้งาน
-                    </p>
-                  </div>
-                  <div className="space-y-4">
+                <div className="grid grid-cols-1 gap-4 md:grid-cols-2 xl:grid-cols-3">
+                  <div className="space-y-1.5">
                     <FormInput
-                      label="Username"
-                      placeholder="ระบุ Username"
-                      value={formData.username}
-                      onChange={(v) => setField("username", String(v))}
-                      required
-                    />
-
-                    <div className="space-y-1.5">
-                      <FormInput
-                        label="Password"
-                        required={editingId === null}
-                        type="password"
-                        value={formData.password}
-                        onChange={(value) =>
-                          setField("password", String(value))
-                        }
-                        placeholder={
-                          editingId !== null
-                            ? "เว้นว่างเพื่อคงรหัสเดิม"
-                            : "ระบุ Password"
-                        }
-                      />
-                      {editingId !== null && (
-                        <p className="text-xs text-gray-400">
-                          เว้นว่างได้หากไม่ต้องการเปลี่ยนรหัสผ่าน
-                        </p>
-                      )}
-                    </div>
-
-                    <FormInput
-                      label="บทบาท (Role)"
-                      type="select"
-                      value={formData.role_id}
+                      label="วันที่เพิ่มเข้าระบบ"
+                      type="date"
+                      value={formData.joined_date}
                       onChange={(value) =>
-                        setField("role_id", value === "" ? "" : Number(value))
+                        setField("joined_date", String(value))
                       }
-                      options={[
-                        ...(formData.role_id === ""
-                          ? [{ value: "", label: "-- เลือกบทบาท --" }]
-                          : []),
-                        ...ROLE_OPTIONS.map((opt) => ({
-                          value: opt.value,
-                          label: opt.label,
-                        })),
-                      ]}
                     />
                   </div>
-                </div>
 
-                <div>
-                  <IsActive
-                    value={formData.is_active}
+                  <FormInput
+                    label="รหัสพนักงาน"
+                    placeholder="ระบุรหัสพนักงาน"
+                    value={formData.employee_code}
+                    onChange={(v) => setField("employee_code", String(v))}
+                    required
+                  />
+
+                  <FormInput
+                    label="ชื่อเล่น"
+                    placeholder="ระบุชื่อเล่น"
+                    value={formData.nick_name}
+                    onChange={(v) => setField("nick_name", String(v))}
+                  />
+
+                  <FormInput
+                    label="ชื่อ"
+                    placeholder="ระบุชื่อ"
+                    value={formData.first_name}
+                    onChange={(v) => setField("first_name", String(v))}
+                    required
+                  />
+
+                  <FormInput
+                    label="นามสกุล"
+                    placeholder="ระบุนามสกุล"
+                    value={formData.last_name}
+                    onChange={(v) => setField("last_name", String(v))}
+                    required
+                  />
+
+                  <div className="hidden xl:block" />
+
+                  <FormInput
+                    label="รหัสแผนก"
+                    placeholder="ระบุรหัสแผนก"
+                    type="number"
+                    value={formData.dept_id}
                     onChange={(v) =>
-                      setFormData((prev) => ({ ...prev, is_active: v }))
+                      setField("dept_id", v === "" ? "" : Number(v))
                     }
                   />
+
+                  <FormInput
+                    label="รหัสสาขา"
+                    placeholder="ระบุรหัสสาขา"
+                    type="number"
+                    value={formData.branch_id}
+                    onChange={(v) =>
+                      setField("branch_id", v === "" ? "" : Number(v))
+                    }
+                  />
+
+                  <div className="space-y-1.5 md:col-span-2 xl:col-span-1">
+                    <FormInput
+                      label="วันที่ปิดสถานะ"
+                      type="date"
+                      value={formData.closed_date}
+                      onChange={(value) =>
+                        setField("closed_date", String(value))
+                      }
+                    />
+                  </div>
+
+                  <div className="md:col-span-2 xl:col-span-3">
+                    <FormInput
+                      label="หมายเหตุ"
+                      placeholder="ระบุหมายเหตุเพิ่มเติม"
+                      value={formData.remark}
+                      onChange={(v) => setField("remark", String(v))}
+                      type="textarea"
+                      rows={3}
+                    />
+                  </div>
                 </div>
               </div>
             </div>
-          </div>
 
-          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-            <button
-              onClick={handleSubmit}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-            >
-              {editingId !== null ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
-            </button>
-            <button
-              onClick={resetForm}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
+            <div className="space-y-6">
+              <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
+                <div className="mb-4">
+                  <h4 className="text-sm font-semibold text-gray-800">
+                    สิทธิ์เข้าใช้งาน
+                  </h4>
+                  <p className="text-xs text-gray-500">
+                    ใช้สำหรับ login และกำหนดบทบาทของผู้ใช้งาน
+                  </p>
+                </div>
+                <div className="space-y-4">
+                  <FormInput
+                    label="Username"
+                    placeholder="ระบุ Username"
+                    value={formData.username}
+                    onChange={(v) => setField("username", String(v))}
+                    required
+                  />
+
+                  <div className="space-y-1.5">
+                    <FormInput
+                      label="Password"
+                      required={editingId === null}
+                      type="password"
+                      value={formData.password}
+                      onChange={(value) =>
+                        setField("password", String(value))
+                      }
+                      placeholder={
+                        editingId !== null
+                          ? "เว้นว่างเพื่อคงรหัสเดิม"
+                          : "ระบุ Password"
+                      }
+                    />
+                    {editingId !== null && (
+                      <p className="text-xs text-gray-400">
+                        เว้นว่างได้หากไม่ต้องการเปลี่ยนรหัสผ่าน
+                      </p>
+                    )}
+                  </div>
+
+                  <FormInput
+                    label="บทบาท (Role)"
+                    type="select"
+                    value={formData.role_id}
+                    onChange={(value) =>
+                      setField("role_id", value === "" ? "" : Number(value))
+                    }
+                    options={[
+                      ...(formData.role_id === ""
+                        ? [{ value: "", label: "-- เลือกบทบาท --" }]
+                        : []),
+                      ...ROLE_OPTIONS.map((opt) => ({
+                        value: opt.value,
+                        label: opt.label,
+                      })),
+                    ]}
+                  />
+                </div>
+              </div>
+
+              <div>
+                <IsActive
+                  value={formData.is_active}
+                  onChange={(v) =>
+                    setFormData((prev) => ({ ...prev, is_active: v }))
+                  }
+                />
+              </div>
+            </div>
           </div>
-        </FormSection>
-      )}
+        </div>
+
+        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+          <button
+            onClick={handleSubmit}
+            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+          >
+            {editingId !== null ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
+          </button>
+          <button
+            onClick={resetForm}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+          >
+            <TbX className="w-4 h-4" />
+            ยกเลิก
+          </button>
+        </div>
+      </FormSection>
 
       <DashboardMainTable
         title="รายการพนักงาน"

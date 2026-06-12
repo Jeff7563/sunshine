@@ -35,8 +35,6 @@ const BranchSetup = () => {
 
   const {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,
@@ -154,105 +152,103 @@ const BranchSetup = () => {
         icon={FaBuilding}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={editingId !== null ? "แก้ไขข้อมูลสาขา" : "เพิ่มข้อมูลสาขาใหม่"}
-          icon={TbBuilding}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <LookupInput
-              label="รหัสสาขา"
-              placeholder="เช่น BR001"
-              required
-              value={formData.branch_code}
-              displayValue={formData.branch_code}
-              onChange={(value) => updateField("branch_code", value)}
-              onSelect={(item) => {
-                const selected = item as BranchItem;
-                updateField("branch_code", String(selected.branch_code ?? ""));
-                updateField("branch_name", String(selected.branch_name ?? ""));
-                updateField("wherework_id", selected.wherework_id);
-                updateField(
-                  "wherework_name",
-                  String(selected.wherework_name ?? ""),
-                );
-                updateField("branch_status", selected.branch_status ?? 1);
-                updateField("zone_id", selected.zone_id);
-                updateField("zone_name", String(selected.zone_name ?? ""));
-                updateField("province_id", selected.province_id);
-                updateField(
-                  "province_name",
-                  String(selected.province_name ?? ""),
-                );
-                updateField("branch_status", selected.branch_status ?? 1);
-              }}
-              lookupTitle="ค้นหารหัสสาขา"
-              lookupColumns={[
-                { key: "branch_code", label: "รหัสสาขา", width: "35%" },
-                { key: "branch_name", label: "ชื่อสาขา", width: "65%" },
-              ]}
-              lookupData={apiBranches as BranchItem[]}
-            />
-            <FormInput
-              label="ชื่อสาขา"
-              placeholder="เช่น สำนักงานใหญ่"
-              required
-              value={formData.branch_name}
-              onChange={(v: string | number | boolean) =>
-                updateField("branch_name", v as string)
-              }
-            />
-            <FormInput
-              label="ที่อยู่สาขา"
-              placeholder="ระบุชื่อ ที่อยู่หรือสถานที่ตั้งของสาขา"
-              value={formData.wherework_name}
-              onChange={(v: string | number | boolean) =>
-                updateField("wherework_name", v as string)
-              }
-            />
-            <FormInput
-              label="เขต (Zone)"
-              placeholder="เช่น ภาคกลาง"
-              value={formData.zone_name}
-              onChange={(v: string | number | boolean) =>
-                updateField("zone_name", v as string)
-              }
-            />
-            <LookupInput
-              label="จังหวัด"
-              placeholder="เช่น กรุงเทพมหานคร"
-              value={formData.province_id ? String(formData.province_id) : ""}
-              displayValue={formData.province_name}
-              onChange={(value) => updateField("province_name", value)}
-              onSelect={(item: OgProvinceRecord) => {
-                updateField("province_id", item.province_id);
-                updateField("province_name", item.province_name);
-              }}
-              lookupColumns={[
-                { key: "province_id", label: "รหัส", width: "30%" },
-                { key: "province_name", label: "จังหวัด", width: "70%" },
-              ]}
-              lookupData={provinces}
-              lookupTitle="ค้นหาจังหวัด"
-              selectOnRowClick={true}
-            />
-
-            
-          </div>
-          <div className="mt-4">
-            <IsActive
-              value={!!formData.branch_status }
-              onChange={(v: boolean) => updateField("branch_status", v ? 1 : 0)}
-            />
-          </div>
-          <SetupFormActions
-            editingId={editingId}
-            onCancel={resetForm}
-            onSubmit={handleSubmit}
+      <FormSection
+        id="form-section"
+        title={editingId !== null ? "แก้ไขข้อมูลสาขา" : "เพิ่มข้อมูลสาขาใหม่"}
+        icon={TbBuilding}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+          <LookupInput
+            label="รหัสสาขา"
+            placeholder="เช่น BR001"
+            required
+            value={formData.branch_code}
+            displayValue={formData.branch_code}
+            onChange={(value) => updateField("branch_code", value)}
+            onSelect={(item) => {
+              const selected = item as BranchItem;
+              updateField("branch_code", String(selected.branch_code ?? ""));
+              updateField("branch_name", String(selected.branch_name ?? ""));
+              updateField("wherework_id", selected.wherework_id);
+              updateField(
+                "wherework_name",
+                String(selected.wherework_name ?? ""),
+              );
+              updateField("branch_status", selected.branch_status ?? 1);
+              updateField("zone_id", selected.zone_id);
+              updateField("zone_name", String(selected.zone_name ?? ""));
+              updateField("province_id", selected.province_id);
+              updateField(
+                "province_name",
+                String(selected.province_name ?? ""),
+              );
+              updateField("branch_status", selected.branch_status ?? 1);
+            }}
+            lookupTitle="ค้นหารหัสสาขา"
+            lookupColumns={[
+              { key: "branch_code", label: "รหัสสาขา", width: "35%" },
+              { key: "branch_name", label: "ชื่อสาขา", width: "65%" },
+            ]}
+            lookupData={apiBranches as BranchItem[]}
           />
-        </FormSection>
-      )}
+          <FormInput
+            label="ชื่อสาขา"
+            placeholder="เช่น สำนักงานใหญ่"
+            required
+            value={formData.branch_name}
+            onChange={(v: string | number | boolean) =>
+              updateField("branch_name", v as string)
+            }
+          />
+          <FormInput
+            label="ที่อยู่สาขา"
+            placeholder="ระบุชื่อ ที่อยู่หรือสถานที่ตั้งของสาขา"
+            value={formData.wherework_name}
+            onChange={(v: string | number | boolean) =>
+              updateField("wherework_name", v as string)
+            }
+          />
+          <FormInput
+            label="เขต (Zone)"
+            placeholder="เช่น ภาคกลาง"
+            value={formData.zone_name}
+            onChange={(v: string | number | boolean) =>
+              updateField("zone_name", v as string)
+            }
+          />
+          <LookupInput
+            label="จังหวัด"
+            placeholder="เช่น กรุงเทพมหานคร"
+            value={formData.province_id ? String(formData.province_id) : ""}
+            displayValue={formData.province_name}
+            onChange={(value) => updateField("province_name", value)}
+            onSelect={(item: OgProvinceRecord) => {
+              updateField("province_id", item.province_id);
+              updateField("province_name", item.province_name);
+            }}
+            lookupColumns={[
+              { key: "province_id", label: "รหัส", width: "30%" },
+              { key: "province_name", label: "จังหวัด", width: "70%" },
+            ]}
+            lookupData={provinces}
+            lookupTitle="ค้นหาจังหวัด"
+            selectOnRowClick={true}
+          />
+
+          
+        </div>
+        <div className="mt-4">
+          <IsActive
+            value={!!formData.branch_status }
+            onChange={(v: boolean) => updateField("branch_status", v ? 1 : 0)}
+          />
+        </div>
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+        />
+      </FormSection>
 
       <DashboardMainTable<BranchItem>
         title="รายการสาขา"
@@ -268,8 +264,11 @@ const BranchSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหารหัสสาขา, ชื่อสาขา, จังหวัด..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton
+                onClick={resetForm}
+                label="เพิ่มสาขาใหม่"
+              />
             )}
           </>
         }

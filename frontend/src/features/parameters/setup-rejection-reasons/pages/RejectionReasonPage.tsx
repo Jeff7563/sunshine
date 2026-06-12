@@ -20,12 +20,9 @@ import { SetupAddButton } from "../../setup-product";
 const RejectionReasonPage = () => {
   const { data: apiData, refetch } = useRejectionReason();
 
-  // ✨ ดึง setShowForm ออกมาจาก useSetupCrud เพื่อใช้ควบคุมการเปิด/ปิดฟอร์มส่วนกลาง
   const {
     setItems,
     editingId,
-    showForm,
-    setShowForm,
     formData,
     updateField,
     pagination,
@@ -157,52 +154,50 @@ const RejectionReasonPage = () => {
         icon={TbFileSad}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={
-            editingId !== null
-              ? "แก้ไขเหตุผลการปฏิเสธ"
-              : "เพิ่มเหตุผลการปฏิเสธใหม่"
-          }
-          icon={TbFileSad}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <FormInput
-              label="รหัสเหตุผล"
-              placeholder="เช่น R001"
-              value={formData.reason_code}
-              onChange={(v) => updateField("reason_code", v as string)}
-            />
-            <FormInput
-              label="ชื่อเหตุผล"
-              placeholder="ระบุชื่อเหตุผลที่แสดงในระบบ"
-              required
-              value={formData.name}
-              onChange={(v) => updateField("name", v as string)}
-            />
-            <div>
-              <FormInput
-                label="คำอธิบาย / รายละเอียด"
-                placeholder="ระบุรายละเอียดเพิ่มเติมของเหตุผลนี้"
-                value={formData.description}
-                onChange={(v) => updateField("description", v as string)}
-              />
-            </div>
-          </div>
-          <div className="mt-4">
-            <IsActive
-              value={!!formData.is_active}
-              onChange={(v) => updateField("is_active", v)}
-            />
-          </div>
-          <SetupFormActions
-            editingId={editingId}
-            onCancel={resetForm}
-            onSubmit={onSave}
+      <FormSection
+        id="form-section"
+        title={
+          editingId !== null
+            ? "แก้ไขเหตุผลการปฏิเสธ"
+            : "เพิ่มเหตุผลการปฏิเสธใหม่"
+        }
+        icon={TbFileSad}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+          <FormInput
+            label="รหัสเหตุผล"
+            placeholder="เช่น R001"
+            value={formData.reason_code}
+            onChange={(v) => updateField("reason_code", v as string)}
           />
-        </FormSection>
-      )}
+          <FormInput
+            label="ชื่อเหตุผล"
+            placeholder="ระบุชื่อเหตุผลที่แสดงในระบบ"
+            required
+            value={formData.name}
+            onChange={(v) => updateField("name", v as string)}
+          />
+          <div>
+            <FormInput
+              label="คำอธิบาย / รายละเอียด"
+              placeholder="ระบุรายละเอียดเพิ่มเติมของเหตุผลนี้"
+              value={formData.description}
+              onChange={(v) => updateField("description", v as string)}
+            />
+          </div>
+        </div>
+        <div className="mt-4">
+          <IsActive
+            value={!!formData.is_active}
+            onChange={(v) => updateField("is_active", v)}
+          />
+        </div>
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={onSave}
+        />
+      </FormSection>
 
       <DashboardMainTable<RejectionReasonItem>
         title="รายการเหตุผลการปฏิเสธ"
@@ -217,9 +212,11 @@ const RejectionReasonPage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา รหัสเหตุผล, ชื่อเหตุผล, คำอธิบาย..."
             />
-            {!showForm && editingId === null && (
-              // ✨ แก้ไขฟังก์ชันตอน onClick ให้สั่งรันเป็น setShowForm(true)
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton
+                onClick={resetForm}
+                label="เพิ่มเหตุผลใหม่"
+              />
             )}
           </>
         }

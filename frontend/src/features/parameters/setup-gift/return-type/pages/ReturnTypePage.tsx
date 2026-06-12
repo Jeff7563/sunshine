@@ -23,8 +23,6 @@ const INITIAL_RETURN_TYPE_FORM: ReturnTypeFormData = {
 const ReturnTypePage = () => {
   const {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,
@@ -126,56 +124,54 @@ const ReturnTypePage = () => {
         icon={FaRotateLeft}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={editingId !== null ? "แก้ไขข้อมูล" : "เพิ่มข้อมูลใหม่"}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
-            <div>
-              <InputField
-                label="รหัสประเภทการคืน"
-                placeholder="เช่น RT001"
-                required
-                value={formData.return_type_code}
-                onChange={(e) => updateField("return_type_code", e.target.value)}
-              />
-            </div>
-
-            <div>
-              <InputField
-                label="ชื่อประเภทการคืน"
-                placeholder="เช่น คืนสินค้าเสียหาย"
-                required
-                value={formData.return_type_name}
-                onChange={(e) => updateField("return_type_name", e.target.value)}
-              />
-            </div>
-
-            <div>
-              <InputField
-                label="หมายเหตุ"
-                placeholder="ใส่ข้อมูลเพิ่มเติม..."
-                value={formData.return_type_remarks}
-                onChange={(e) => updateField("return_type_remarks", e.target.value)}
-              />
-            </div>
-
-            <div className="flex items-center h-11">
-              <IsActive
-                value={formData.is_active}
-                onChange={(v) => updateField("is_active", v)}
-              />
-            </div>
+      <FormSection
+        id="form-section"
+        title={editingId !== null ? "แก้ไขข้อมูล" : "เพิ่มข้อมูลใหม่"}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
+          <div>
+            <InputField
+              label="รหัสประเภทการคืน"
+              placeholder="เช่น RT001"
+              required
+              value={formData.return_type_code}
+              onChange={(e) => updateField("return_type_code", e.target.value)}
+            />
           </div>
 
-          <SetupFormActions
-            editingId={editingId}
-            onCancel={resetForm}
-            onSubmit={handleSubmit}
-          />
-        </FormSection>
-      )}
+          <div>
+            <InputField
+              label="ชื่อประเภทการคืน"
+              placeholder="เช่น คืนสินค้าเสียหาย"
+              required
+              value={formData.return_type_name}
+              onChange={(e) => updateField("return_type_name", e.target.value)}
+            />
+          </div>
+
+          <div>
+            <InputField
+              label="หมายเหตุ"
+              placeholder="ใส่ข้อมูลเพิ่มเติม..."
+              value={formData.return_type_remarks}
+              onChange={(e) => updateField("return_type_remarks", e.target.value)}
+            />
+          </div>
+
+          <div className="flex items-center h-11">
+            <IsActive
+              value={formData.is_active}
+              onChange={(v) => updateField("is_active", v)}
+            />
+          </div>
+        </div>
+
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+        />
+      </FormSection>
 
       <DashboardMainTable<ReturnTypeItem>
         title="รายการข้อมูลประเภทการคืนทั้งหมด"
@@ -191,8 +187,11 @@ const ReturnTypePage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหารหัส, ชื่อประเภทการคืน, หมายเหตุ..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton
+                onClick={resetForm}
+                label="เพิ่มประเภทการคืนใหม่"
+              />
             )}
           </>
         }

@@ -19,6 +19,9 @@ import type {
   LookupColorItem,
 } from "../types";
 
+import type { ColumnDefinition } from "@/components";
+import { DatePicker } from "@/components/forms";
+
 const STANDARD_PRICE_CHANGE_INITIAL_FORM: StandardPriceChangeFormData = {
   brand_id: "",
   model_id: "",
@@ -34,8 +37,6 @@ const STANDARD_PRICE_CHANGE_INITIAL_FORM: StandardPriceChangeFormData = {
   is_active: true,
 };
 
-import type { ColumnDefinition } from "@/components";
-import { DatePicker } from "@/components/forms";
 
 // Mock lookup data - ในการใช้งานจริงจะดึงจาก API
 const brandLookupData: LookupBrandItem[] = [];
@@ -71,11 +72,19 @@ const getColorDisplay = (colorId: number | "") => {
   return `${selected.color_id} - ${selected.color_name}`;
 };
 
-const StandardPriceChange = () => {
+interface StandardPriceChangeProps {
+  hideTable?: boolean;
+  hideForm?: boolean;
+  isWizard?: boolean;
+}
+
+const StandardPriceChange = ({
+  hideTable,
+  hideForm,
+  isWizard = false,
+}: StandardPriceChangeProps) => {
   const {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,
@@ -233,7 +242,7 @@ const StandardPriceChange = () => {
         icon={FaMoneyBillTrendUp}
       />
 
-      {(showForm || editingId !== null) && (
+      {!hideForm && (
         <FormSection
           id="form-section"
           title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
@@ -243,7 +252,7 @@ const StandardPriceChange = () => {
               <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
               ข้อมูลพื้นฐาน
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className={`grid gap-4 md:gap-6 ${isWizard ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'}`}>
               <LookupInput
                 label="ยี่ห้อ"
                 placeholder="เลือกยี่ห้อ..."
@@ -251,7 +260,10 @@ const StandardPriceChange = () => {
                 displayValue={getBrandDisplay(formData.brand_id)}
                 onChange={(value) => {
                   const parsed = Number(value);
-                  updateField("brand_id", Number.isNaN(parsed) || value === "" ? "" : parsed);
+                  updateField(
+                    "brand_id",
+                    Number.isNaN(parsed) || value === "" ? "" : parsed,
+                  );
                 }}
                 onSelect={(item) =>
                   updateField("brand_id", Number(item.brand_id ?? 0))
@@ -260,9 +272,7 @@ const StandardPriceChange = () => {
                   { key: "brand_id", label: "Brand ID", width: "30%" },
                   { key: "brand_name", label: "ชื่อยี่ห้อ", width: "70%" },
                 ]}
-                lookupData={
-                  brandLookupData as unknown as Record<string, unknown>[]
-                }
+                lookupData={brandLookupData as unknown as Record<string, unknown>[]}
                 lookupTitle="เลือกยี่ห้อสินค้า"
                 required
               />
@@ -274,7 +284,10 @@ const StandardPriceChange = () => {
                 displayValue={getModelDisplay(formData.model_id)}
                 onChange={(value) => {
                   const parsed = Number(value);
-                  updateField("model_id", Number.isNaN(parsed) || value === "" ? "" : parsed);
+                  updateField(
+                    "model_id",
+                    Number.isNaN(parsed) || value === "" ? "" : parsed,
+                  );
                 }}
                 onSelect={(item) =>
                   updateField("model_id", Number(item.model_id ?? 0))
@@ -283,9 +296,7 @@ const StandardPriceChange = () => {
                   { key: "model_id", label: "Model ID", width: "30%" },
                   { key: "model_name", label: "ชื่อรุ่น", width: "70%" },
                 ]}
-                lookupData={
-                  modelLookupData as unknown as Record<string, unknown>[]
-                }
+                lookupData={modelLookupData as unknown as Record<string, unknown>[]}
                 lookupTitle="เลือกรุ่นสินค้า"
                 required
               />
@@ -297,7 +308,10 @@ const StandardPriceChange = () => {
                 displayValue={getDesignDisplay(formData.design_id)}
                 onChange={(value) => {
                   const parsed = Number(value);
-                  updateField("design_id", Number.isNaN(parsed) || value === "" ? "" : parsed);
+                  updateField(
+                    "design_id",
+                    Number.isNaN(parsed) || value === "" ? "" : parsed,
+                  );
                 }}
                 onSelect={(item) =>
                   updateField("design_id", Number(item.design_id ?? 0))
@@ -306,9 +320,7 @@ const StandardPriceChange = () => {
                   { key: "design_id", label: "Design ID", width: "30%" },
                   { key: "design_name", label: "ชื่อแบบ", width: "70%" },
                 ]}
-                lookupData={
-                  designLookupData as unknown as Record<string, unknown>[]
-                }
+                lookupData={designLookupData as unknown as Record<string, unknown>[]}
                 lookupTitle="เลือกแบบสินค้า"
                 required
               />
@@ -320,7 +332,10 @@ const StandardPriceChange = () => {
                 displayValue={getColorDisplay(formData.color_id)}
                 onChange={(value) => {
                   const parsed = Number(value);
-                  updateField("color_id", Number.isNaN(parsed) || value === "" ? "" : parsed);
+                  updateField(
+                    "color_id",
+                    Number.isNaN(parsed) || value === "" ? "" : parsed,
+                  );
                 }}
                 onSelect={(item) =>
                   updateField("color_id", Number(item.color_id ?? 0))
@@ -329,9 +344,7 @@ const StandardPriceChange = () => {
                   { key: "color_id", label: "Color ID", width: "30%" },
                   { key: "color_name", label: "ชื่อสี", width: "70%" },
                 ]}
-                lookupData={
-                  colorLookupData as unknown as Record<string, unknown>[]
-                }
+                lookupData={colorLookupData as unknown as Record<string, unknown>[]}
                 lookupTitle="เลือกสีสินค้า"
                 required
               />
@@ -343,14 +356,17 @@ const StandardPriceChange = () => {
               <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
               ข้อมูลราคา
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className={`grid gap-4 md:gap-6 ${isWizard ? 'grid-cols-2' : 'grid-cols-1 md:grid-cols-3'}`}>
               <FormInput
                 label="ราคาเดิม"
                 placeholder="ระบุราคาเดิม..."
                 value={formData.old_price}
                 onChange={(value) => {
                   const parsed = Number(value);
-                  updateField("old_price", Number.isNaN(parsed) || value === "" ? "" : parsed);
+                  updateField(
+                    "old_price",
+                    Number.isNaN(parsed) || value === "" ? "" : parsed,
+                  );
                 }}
                 type="number"
                 allowDigitsOnly
@@ -362,7 +378,10 @@ const StandardPriceChange = () => {
                 value={formData.new_price}
                 onChange={(value) => {
                   const parsed = Number(value);
-                  updateField("new_price", Number.isNaN(parsed) || value === "" ? "" : parsed);
+                  updateField(
+                    "new_price",
+                    Number.isNaN(parsed) || value === "" ? "" : parsed,
+                  );
                 }}
                 type="number"
                 allowDigitsOnly
@@ -372,9 +391,7 @@ const StandardPriceChange = () => {
               <DatePicker
                 label="วันที่เปลี่ยนราคา"
                 value={formData.change_date}
-                onChange={(value) =>
-                  updateField("change_date", value as string)
-                }
+                onChange={(value) => updateField("change_date", value as string)}
                 required
               />
             </div>
@@ -398,7 +415,7 @@ const StandardPriceChange = () => {
 
               <div className="flex items-center h-11 w-max">
                 <IsActive
-                  value={formData.is_active}
+                  value={formData.is_active ?? true}
                   onChange={(v) => updateField("is_active", v)}
                 />
               </div>
@@ -413,34 +430,40 @@ const StandardPriceChange = () => {
         </FormSection>
       )}
 
-      <DashboardMainTable<any>
-        title="รายการข้อมูลที่บันทึกแล้ว"
-        subtitle="เปลี่ยนราคามาตรฐาน"
-        icon={FaMoneyBillTrendUp}
-        columns={columns}
-        data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
-        headerActions={
-          <>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหา brand, model, design, color..."
-            />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
-            )}
-          </>
-        }
-        pagination={{
-          currentPage: pagination.currentPage,
-          totalItems: pagination.totalItems,
-          pageSize: 10,
-          onPageChange: (page) => pagination.setCurrentPage(page),
-          onPageSizeChange: () => {},
-          pageSizeOptions: [10, 20, 50],
-        }}
-      />
+      {!hideTable && (
+        <DashboardMainTable<any>
+          title="เปลี่ยนราคามาตรฐาน"
+          subtitle="จัดการเปลี่ยนราคามาตรฐาน"
+          icon={FaMoneyBillTrendUp}
+          columns={columns}
+          data={pagination.pagedItems}
+          emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
+          headerActions={
+            <>
+              <SearchFilter
+                value={searchTerm}
+                onChange={setSearchTerm}
+                placeholder="ค้นหา brand, model, design, color..."
+              />
+              {editingId !== null && (
+                <SetupAddButton
+                  onClick={resetForm}
+                  label="เพิ่มรายการเปลี่ยนราคาใหม่"
+                />
+              )}
+            </>
+          }
+          pagination={{
+            currentPage: pagination.currentPage,
+            totalItems: pagination.totalItems,
+            pageSize: 10,
+            onPageChange: (page) => pagination.setCurrentPage(page),
+            onPageSizeChange: () => {},
+            pageSizeOptions: [10, 20, 50],
+          }}
+        />
+      )}
+
     </div>
   );
 };

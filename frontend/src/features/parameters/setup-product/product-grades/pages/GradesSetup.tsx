@@ -1,4 +1,4 @@
-import { FaLayerGroup } from "react-icons/fa6";
+import { FaLayerGroup, FaEye } from "react-icons/fa6";
 import { useState, useMemo } from "react";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
@@ -15,6 +15,7 @@ import SegmentedControl from "@/components/forms/SegmentedControl";
 import type { ColumnDefinition  } from '@/components';
 import { Alert } from "@/utils/sweetalert";
 import { usePagination } from "@/shared";
+import ModalFrame from "@/components/ui/Modal/ModalFrame";
 
 // Local UI types
 type ProductDirection = "inbound" | "outbound";
@@ -66,7 +67,12 @@ const mapToApiPayload = (form: GradeFormData): PdProductGradeUpsertPayload => ({
   is_active: form.is_active,
 });
 
-const GradesSetup = () => {
+interface GradesSetupProps {
+  hideTable?: boolean;
+  hideForm?: boolean;
+}
+
+const GradesSetup = ({ hideTable = false, hideForm = false }: GradesSetupProps) => {
   const {
     data: apiData,
     createGrade,
@@ -75,9 +81,9 @@ const GradesSetup = () => {
   } = usePdProductGrade();
 
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [formData, setFormData] = useState<GradeFormData>(INITIAL_GRADE_FORM);
+  const [detailItem, setDetailItem] = useState<GradeItem | null>(null);
 
   const items = useMemo(() => apiData.map(mapToGradeItem), [apiData]);
 
@@ -110,7 +116,6 @@ const GradesSetup = () => {
   const resetForm = () => {
     setFormData(INITIAL_GRADE_FORM);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleEdit = (item: GradeItem) => {
@@ -121,10 +126,6 @@ const GradesSetup = () => {
       grade_direction: item.grade_direction,
       is_active: item.is_active !== false,
     });
-    setShowForm(true);
-    document
-      .getElementById("form-section")
-      ?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleSubmit = async () => {
@@ -220,12 +221,21 @@ const GradesSetup = () => {
     {
       header: "จัดการ",
       align: "center",
-      width: "120px",
+      width: "160px",
       render: (item) => (
-        <ActionButtons
-          onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.id)}
-        />
+        <div className="flex gap-2 justify-center">
+            <button 
+                onClick={() => setDetailItem(item)}
+                className="p-2 text-slate-500 hover:text-blue-600 transition-colors"
+                title="ดูรายละเอียด"
+            >
+                <FaEye />
+            </button>
+            <ActionButtons
+                onEdit={() => handleEdit(item)}
+                onDelete={() => handleDelete(item.id)}
+            />
+        </div>
       ),
     },
   ];
@@ -238,7 +248,7 @@ const GradesSetup = () => {
         icon={FaLayerGroup}
       />
 
-      {(showForm || editingId !== null) && (
+      {!hideForm && (
         <FormSection
           id="form-section"
           title={editingId !== null ? "แก้ไขข้อมูล" : "เพิ่มข้อมูลใหม่"}
@@ -273,7 +283,7 @@ const GradesSetup = () => {
 
             <div className="flex items-center h-11 ">
               <IsActive
-                value={formData.is_active}
+                value={formData.is_active ?? true}
                 onChange={(v) => updateField("is_active", v)}
               />
             </div>
@@ -287,34 +297,68 @@ const GradesSetup = () => {
         </FormSection>
       )}
 
-      <DashboardMainTable<GradeItem>
-        title="รายการข้อมูลเกรดสินค้าทั้งหมด"
-        subtitle="เกรดสินค้า"
-        icon={FaLayerGroup}
-        columns={columns}
-        data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ยังไม่มีข้อมูล"}
-        headerActions={
-          <>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหาชื่อเกรด, รายละเอียด..."
-            />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
-            )}
-          </>
-        }
-        pagination={{
-          currentPage: pagination.currentPage,
-          totalItems: pagination.totalItems,
-          pageSize: pagination.pageSize ?? 10,
-          onPageChange: pagination.setCurrentPage,
-          onPageSizeChange: () => {},
-          pageSizeOptions: [10, 20, 50],
-        }}
-      />
+      {!hideTable && (
+        <DashboardMainTable<GradeItem>
+          title="รายการข้อมูลเกรดสินค้าทั้งหมด"
+          subtitle="เกรดสินค้า"
+          icon={FaLayerGroup}
+          columns={columns}
+          data={pagination.pagedItems}
+          emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ยังไม่มีข้อมูล"}
+          headerActions={
+            <>
+              <SearchFilter
+                value={searchTerm}
+                onChange={setSearchTerm}
+                placeholder="ค้นหาชื่อเกรด, รายละเอียด..."
+              />
+              {editingId !== null && (
+                <SetupAddButton
+                  onClick={resetForm}
+                  label="เพิ่มเกรดสินค้าใหม่"
+                />
+              )}
+            </>
+          }
+          pagination={{
+            currentPage: pagination.currentPage,
+            totalItems: pagination.totalItems,
+            pageSize: pagination.pageSize ?? 10,
+            onPageChange: pagination.setCurrentPage,
+            onPageSizeChange: () => {},
+            pageSizeOptions: [10, 20, 50],
+          }}
+        />
+      )}
+      
+      {detailItem && (
+        <ModalFrame 
+            title="รายละเอียดเกรดสินค้า" 
+            onClose={() => setDetailItem(null)}
+            subtitle={`รหัส: ${detailItem.grade_id}`}
+        >
+            <div className="space-y-4">
+                <div>
+                    <label className="text-sm text-slate-500">ชื่อเกรด</label>
+                    <p className="font-medium text-slate-900">{detailItem.grade_name}</p>
+                </div>
+                <div>
+                    <label className="text-sm text-slate-500">ทิศทาง</label>
+                    <p className="text-slate-900">{detailItem.grade_direction === "inbound" ? "สินค้าขาเข้า" : "สินค้าขาออก"}</p>
+                </div>
+                <div>
+                    <label className="text-sm text-slate-500">รายละเอียด</label>
+                    <p className="text-slate-900">{detailItem.grade_description || '-'}</p>
+                </div>
+                <div>
+                    <label className="text-sm text-slate-500">สถานะ</label>
+                    <p className={detailItem.is_active !== false ? "text-green-600" : "text-red-600"}>
+                        {detailItem.is_active !== false ? "ใช้งาน" : "ไม่ใช้งาน"}
+                    </p>
+                </div>
+            </div>
+        </ModalFrame>
+      )}
     </div>
   );
 };

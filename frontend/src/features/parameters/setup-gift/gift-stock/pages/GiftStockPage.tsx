@@ -30,8 +30,6 @@ const PAYMENT_TYPE_OPTIONS = [
 const GiftStockPage = () => {
   const {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,
@@ -130,51 +128,49 @@ const GiftStockPage = () => {
         icon={FaGift}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <FormInput
-              label="รหัสของแถม"
-              placeholder="เช่น GIFT001"
-              value={formData.freebie_code}
-              onChange={(v) => updateField('freebie_code', v as string)}
-              required
-            />
+      <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <FormInput
+            label="รหัสของแถม"
+            placeholder="เช่น GIFT001"
+            value={formData.freebie_code}
+            onChange={(v) => updateField('freebie_code', v as string)}
+            required
+          />
 
-            <FormInput
-              label="ชื่อของแถม"
-              placeholder="เช่น หมวกกันน็อค"
-              value={formData.freebie_name}
-              onChange={(v) => updateField('freebie_name', v as string)}
-              required
-            />
+          <FormInput
+            label="ชื่อของแถม"
+            placeholder="เช่น หมวกกันน็อค"
+            value={formData.freebie_name}
+            onChange={(v) => updateField('freebie_name', v as string)}
+            required
+          />
 
-            <FormInput
-              label="จำนวน"
-              placeholder="เช่น 100"
-              type="number"
-              value={String(formData.quantity)}
-              onChange={(value) => {
-                const parsed = Number(value);
-                updateField('quantity', Number.isNaN(parsed) ? 0 : parsed);
-              }}
-            />
+          <FormInput
+            label="จำนวน"
+            placeholder="เช่น 100"
+            type="number"
+            value={String(formData.quantity)}
+            onChange={(value) => {
+              const parsed = Number(value);
+              updateField('quantity', Number.isNaN(parsed) ? 0 : parsed);
+            }}
+          />
 
-            <SegmentedControl
-              label="ประเภทชำระเงิน"
-              options={PAYMENT_TYPE_OPTIONS}
-              value={formData.payment_type}
-              onChange={(v) => updateField('payment_type', v as 'down' | 'installment')}
-            />
-          </div>
+          <SegmentedControl
+            label="ประเภทชำระเงิน"
+            options={PAYMENT_TYPE_OPTIONS}
+            value={formData.payment_type}
+            onChange={(v) => updateField('payment_type', v as 'down' | 'installment')}
+          />
+        </div>
 
-          <div className="mt-4">
-            <IsActive value={formData.is_active} onChange={(v) => updateField('is_active', v)} />
-          </div>
+        <div className="mt-4">
+          <IsActive value={formData.is_active} onChange={(v) => updateField('is_active', v)} />
+        </div>
 
-          <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit} />
-        </FormSection>
-      )}
+        <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit} />
+      </FormSection>
 
       <DashboardMainTable<any>
         title="รายการข้อมูลที่บันทึกแล้ว"
@@ -190,8 +186,11 @@ const GiftStockPage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา รหัสของแถม, ชื่อของแถม..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton
+                onClick={resetForm}
+                label="เพิ่มของแถมใหม่"
+              />
             )}
           </>
         }

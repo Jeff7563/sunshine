@@ -1,0 +1,320 @@
+/**
+ * ส่วนแสดงผล: แบบฟอร์มบันทึกการคืนสินค้า (Return Exchange Form)
+ * ทำหน้าที่จัดการข้อมูลรายละเอียดเอกสาร (Header) และรายการคืนสินค้า (Items)
+ */
+import React from 'react';
+import {
+    TbArrowBackUp, TbFileText, TbFolder, TbDownload, TbPlus, TbX, TbEdit, TbSearch
+} from 'react-icons/tb';
+import { StickyFormHeader, SectionTitle, BodyText, DashboardMainTable, FormRow } from '@/features/premiums/components';
+import InputField from '@/components/forms/InputField';
+import { SALES_LEVELS, RETURN_REASONS } from './constants';
+
+interface ReturnExchangeFormProps {
+    form: any;
+    setForm: (form: any) => void;
+    activeTab: 'header' | 'items';
+    setActiveTab: (tab: 'header' | 'items') => void;
+    items: any[];
+    onSave: () => void;
+    onBack: () => void;
+    onNew: () => void;
+    onInquiry: () => void;
+    onLookupBranch: () => void;
+    onLookupStaff: () => void;
+    onLookupCustomer: () => void;
+    onLookupRefRequisition: () => void;
+    onAddNewItem: () => void;
+    onEditItem: (item: any) => void;
+    onDeleteItem: (id: number) => void;
+    onImportExcel: (e: React.ChangeEvent<HTMLInputElement>) => void;
+    editingId: number | null;
+    records: any[];
+}
+
+const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
+    form, setForm, activeTab, setActiveTab, items, onSave, onBack, onNew, onInquiry,
+    onLookupBranch, onLookupStaff, onLookupCustomer, onLookupRefRequisition,
+    onAddNewItem, onEditItem, onDeleteItem, onImportExcel, editingId, records
+}) => {
+    return (
+        <div className="flex flex-col min-h-screen bg-[#f8fafc] font-sans animate-in fade-in duration-700">
+            <StickyFormHeader
+                title="บันทึกรับคืนสินค้า"
+                icon={TbArrowBackUp}
+                breadcrumbs={[
+                    { label: 'พรีเมียม / ของแถม' },
+                    { label: 'รับคืนสินค้า', onClick: onBack },
+                    { label: 'แบบฟอร์มบันทึก', active: true }
+                ]}
+                onBack={onBack}
+                onSave={onSave}
+                onExit={onBack}
+                onNew={onNew}
+                onInquiry={onInquiry}
+                recorderName={editingId ? (records.find(r => r.id === editingId)?.recordedBy || 'SP137') : 'SP137'}
+                recordDate={editingId ? (records.find(r => r.id === editingId)?.recordedAt || '') : new Date().toLocaleString('th-TH')}
+                docNo={form.returnNo || 'Auto Generated'}
+                docLabel="เลขที่ใบรับคืน"
+                topOffset="top-[64px]"
+            />
+
+            <div className="flex gap-8 px-10 border-b border-gray-200 bg-white shrink-0">
+                <button
+                    type="button"
+                    onClick={() => { setActiveTab('header'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                    className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all uppercase tracking-widest ${activeTab === 'header' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
+                >
+                    <TbFileText size={20} /> เลขที่ใบรับคืนสินค้า
+                </button>
+                <button
+                    type="button"
+                    onClick={() => { setActiveTab('items'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                    className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all uppercase tracking-widest ${activeTab === 'items' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
+                >
+                    <TbPlus size={20} /> รายการคืนสินค้า
+                </button>
+            </div>
+
+            <main className="flex-1 p-10 overflow-auto">
+                {activeTab === 'header' ? (
+                    <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+                        <div className="lg:col-span-8">
+                            <div className="p-0 relative">
+                                <div className="flex items-start gap-5 mb-12 pb-8 border-b border-slate-50 relative z-10">
+                                    <div className="w-14 h-14 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 shrink-0 shadow-inner">
+                                        <TbArrowBackUp size={32} />
+                                    </div>
+                                    <div>
+                                        <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">ข้อมูลเอกสารรับคืนสินค้า</SectionTitle>
+                                        <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1 italic">Return Header Information</BodyText>
+                                    </div>
+                                </div>
+
+                                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-6 relative z-10">
+                                    <FormRow label="สาขาที่คืน" btnIcon={TbFolder} onBtnClick={onLookupBranch} required>
+                                        <InputField hideLabel readOnly value={form.branch} className="rounded-l-xl" />
+                                    </FormRow>
+                                    
+                                    <FormRow label="พนักงานเบิก" btnIcon={TbFolder} onBtnClick={onLookupStaff} required>
+                                        <InputField hideLabel readOnly value={form.requisitionStaff} className="rounded-l-xl" />
+                                    </FormRow>
+
+                                    <FormRow label="รหัสลูกค้า" btnIcon={TbSearch} onBtnClick={onLookupCustomer} required>
+                                        <InputField hideLabel readOnly value={form.customerId} placeholder="ระบุรหัสลูกค้า..." className="rounded-l-xl" />
+                                    </FormRow>
+
+                                    <FormRow label="ชื่อลูกค้า">
+                                        <InputField hideLabel value={form.customerName} readOnly placeholder="ชื่อลูกค้าจะปรากฏที่นี่..." />
+                                    </FormRow>
+
+                                    <FormRow label="วันที่คืน" required>
+                                        <InputField
+                                            hideLabel
+                                            type="date"
+                                            value={form.returnDate}
+                                            onChange={e => setForm({ ...form, returnDate: e.target.value })}
+                                        />
+                                    </FormRow>
+
+                                    <FormRow label="เลขที่ใบคืน">
+                                        <InputField
+                                            hideLabel
+                                            value={form.returnNo}
+                                            onChange={e => setForm({ ...form, returnNo: e.target.value })}
+                                            placeholder="ว่างไว้เพื่อสร้างอัตโนมัติ"
+                                        />
+                                    </FormRow>
+
+                                    <FormRow label="อ้างถึงใบเบิก" btnIcon={TbFolder} onBtnClick={onLookupRefRequisition}>
+                                        <InputField hideLabel readOnly value={form.refRequisitionNo} placeholder="ระบุเลขที่ใบเบิก..." className="rounded-l-xl" />
+                                    </FormRow>
+
+                                    <FormRow label="% ส่วนลด">
+                                        <InputField
+                                            hideLabel
+                                            type="number"
+                                            value={form.discountPercent}
+                                            onChange={e => setForm({ ...form, discountPercent: Number(e.target.value) })}
+                                        />
+                                    </FormRow>
+
+                                    <FormRow label="ระดับการขาย">
+                                        <select
+                                            className="w-full h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all"
+                                            value={form.salesLevel}
+                                            onChange={e => setForm({ ...form, salesLevel: e.target.value })}
+                                        >
+                                            {SALES_LEVELS.map(opt => (
+                                                <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                            ))}
+                                        </select>
+                                    </FormRow>
+
+                                    <FormRow label="อัตราภาษี (%)">
+                                        <InputField
+                                            hideLabel
+                                            type="number"
+                                            value={form.vatRate}
+                                            onChange={e => setForm({ ...form, vatRate: Number(e.target.value) })}
+                                        />
+                                    </FormRow>
+
+                                    <FormRow label="สาเหตุที่คืน" className="md:col-span-2">
+                                        <select
+                                            className="w-full h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all"
+                                            value={form.returnReason}
+                                            onChange={e => setForm({ ...form, returnReason: e.target.value })}
+                                        >
+                                            <option value="">-- เลือกสาเหตุการคืน --</option>
+                                            {RETURN_REASONS.map(opt => (
+                                                <option key={opt.value} value={opt.value}>{opt.label}</option>
+                                            ))}
+                                        </select>
+                                    </FormRow>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div className="lg:col-span-4 flex flex-col space-y-8 relative overflow-hidden text-left">
+                            <div className="space-y-3 relative z-10">
+                                <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">ป้อนจำนวนเงินแบบ</BodyText>
+                                <div className="grid grid-cols-2 gap-2 p-1.5 bg-slate-50 rounded-2xl border border-slate-200">
+                                    <button
+                                        type="button"
+                                        onClick={() => setForm({ ...form, vatType: 'include' })}
+                                        className={`py-3 rounded-xl text-[11px] font-bold transition-all ${form.vatType === 'include' ? 'bg-orange-500 text-white shadow-md shadow-orange-200/60' : 'text-slate-500 hover:text-orange-600'}`}
+                                    >
+                                        รวม VAT
+                                    </button>
+                                    <button
+                                        type="button"
+                                        onClick={() => setForm({ ...form, vatType: 'exclude' })}
+                                        className={`py-3 rounded-xl text-[11px] font-bold transition-all ${form.vatType === 'exclude' ? 'bg-orange-500 text-white shadow-md shadow-orange-200/60' : 'text-slate-500 hover:text-orange-600'}`}
+                                    >
+                                        แยก VAT
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="space-y-3 relative z-10">
+                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                                    หมายเหตุเพิ่มเติม
+                                </label>
+                                <textarea
+                                    value={form.remark}
+                                    onChange={(e) => setForm({ ...form, remark: e.target.value })}
+                                    className="w-full h-32 px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-400 transition-all resize-none"
+                                    placeholder="ระบุข้อความ..."
+                                />
+                            </div>
+
+                            <div className="flex flex-col gap-3 pt-2 relative z-10">
+                                <label className="w-full py-4 bg-orange-500 text-white rounded-2xl text-sm font-bold hover:bg-black transition-all shadow-sm flex items-center justify-center gap-3 cursor-pointer active:scale-95">
+                                    <TbDownload size={20} /> นำเข้าข้อมูลจาก Excel
+                                    <input type="file" className="hidden" accept=".xlsx, .xls" onChange={onImportExcel} />
+                                </label>
+                            </div>
+                        </div>
+                    </div>
+                ) : (
+                    <div className="w-full space-y-8">
+                        <DashboardMainTable
+                            title="รายการสินค้าที่รับคืน"
+                            subtitle="RETURN ITEMS MANAGEMENT"
+                            icon={TbFileText}
+                            data={items}
+                            emptyMessage="ยังไม่มีรายการสินค้าที่รับคืน กรุณาเพิ่มรายการด้วยตนเอง"
+                            columns={[
+                                {
+                                    header: 'ลำดับ',
+                                    render: (_item: any, index: number) => (
+                                        <span className="text-slate-400">{index + 1}</span>
+                                    ),
+                                    width: '80px',
+                                    align: 'center'
+                                },
+                                {
+                                    header: 'รหัสสินค้า',
+                                    key: 'productCode',
+                                    className: 'text-orange-600 font-bold',
+                                    width: '180px'
+                                },
+                                {
+                                    header: 'ชื่อรายการสินค้า',
+                                    key: 'productName'
+                                },
+                                {
+                                    header: 'จำนวน',
+                                    render: (item: any) => <span className="font-black text-slate-900">{Number(item.qty || 0).toLocaleString()}</span>,
+                                    align: 'right',
+                                    width: '120px'
+                                },
+                                {
+                                    header: 'ราคาต่อหน่วย',
+                                    render: (item: any) => <span className="text-slate-500">฿{Number(item.unitPrice || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>,
+                                    align: 'right',
+                                    width: '180px'
+                                },
+                                {
+                                    header: 'รวมเงิน',
+                                    render: (item: any) => <span className="font-black text-orange-600">฿{Number(item.totalPrice || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>,
+                                    align: 'right',
+                                    width: '180px'
+                                },
+                                {
+                                    header: 'จัดการ',
+                                    render: (item: any) => (
+                                        <div className="flex items-center justify-center gap-2">
+                                            <button
+                                                type="button"
+                                                onClick={(e) => { e.stopPropagation(); onEditItem(item); }}
+                                                className="p-2.5 bg-white border border-slate-200 text-slate-400 hover:text-orange-600 rounded-xl transition-all shadow-sm"
+                                            >
+                                                <TbEdit size={18} />
+                                            </button>
+                                            <button
+                                                type="button"
+                                                onClick={(e) => { e.stopPropagation(); onDeleteItem(item.id); }}
+                                                className="p-2.5 bg-white border border-slate-200 text-slate-400 hover:text-rose-500 rounded-xl transition-all shadow-sm"
+                                            >
+                                                <TbX size={18} />
+                                            </button>
+                                        </div>
+                                    ),
+                                    align: 'center',
+                                    width: '120px'
+                                }
+                            ]}
+                            headerActions={
+                                <button
+                                    type="button"
+                                    onClick={onAddNewItem}
+                                    className="flex items-center gap-2 px-6 py-2.5 bg-orange-500 text-white rounded-xl text-sm font-bold hover:bg-black transition-all shadow-sm active:scale-95"
+                                >
+                                    <TbPlus size={16} /> เพิ่มรายการสินค้า
+                                </button>
+                            }
+                            footer={
+                                items.length > 0 ? (
+                                    <div className="bg-slate-50/50 border-t border-slate-100 px-8 py-5 flex flex-col md:flex-row md:items-center md:justify-end gap-4 md:gap-10">
+                                        <div className="flex items-center gap-3">
+                                            <span className="text-xs font-bold uppercase tracking-widest text-slate-400">ยอดรวมจำนวน</span>
+                                            <span className="text-lg font-black text-slate-800">{items.reduce((sum, it) => sum + Number(it.qty || 0), 0).toLocaleString()}</span>
+                                        </div>
+                                        <div className="flex items-center gap-3">
+                                            <span className="text-xs font-bold uppercase tracking-widest text-slate-400">มูลค่ารวมคืน</span>
+                                            <span className="text-xl font-black text-orange-600">฿{items.reduce((sum, it) => sum + Number(it.totalPrice || 0), 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                        </div>
+                                    </div>
+                                ) : null
+                            }
+                        />
+                    </div>
+                )}
+            </main>
+        </div>
+    );
+};
+
+export default ReturnExchangeForm;

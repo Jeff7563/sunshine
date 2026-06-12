@@ -1,4 +1,4 @@
-import { FaShieldHalved } from "react-icons/fa6";
+import { FaShieldHalved, FaEye } from "react-icons/fa6";
 import { useState, useMemo } from "react";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
@@ -14,6 +14,7 @@ import { usePdProductCondition } from "@/regionAPI/pd/pd_product_condition/hook"
 import type { PdProductConditionUpsertPayload } from "@/regionAPI/pd/pd_product_condition/types";
 import { Alert } from "../../../../../utils/sweetalert";
 import { usePagination } from "../../../../../shared";
+import ModalFrame from "@/components/ui/Modal/ModalFrame";
 
 // Local UI types (mapped from regionAPI)
 interface ConditionItem {
@@ -61,7 +62,12 @@ const mapToApiPayload = (
   is_active: form.is_active,
 });
 
-const ConditionsSetup = () => {
+interface ConditionsSetupProps {
+  hideTable?: boolean;
+  hideForm?: boolean;
+}
+
+const ConditionsSetup = ({ hideTable = false, hideForm = false }: ConditionsSetupProps) => {
   const {
     data: apiData,
     createCondition,
@@ -69,11 +75,11 @@ const ConditionsSetup = () => {
     deleteCondition,
   } = usePdProductCondition();
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [formData, setFormData] = useState<ConditionFormData>(
     INITIAL_CONDITION_FORM,
   );
+  const [detailItem, setDetailItem] = useState<ConditionItem | null>(null);
 
   const items = useMemo(() => apiData.map(mapToConditionItem), [apiData]);
 
@@ -106,7 +112,6 @@ const ConditionsSetup = () => {
   const resetForm = () => {
     setFormData(INITIAL_CONDITION_FORM);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleEdit = (item: ConditionItem) => {
@@ -116,7 +121,6 @@ const ConditionsSetup = () => {
       remark: item.remark ?? "",
       is_active: item.is_active ?? item.isActive !== false,
     });
-    setShowForm(true);
     document
       .getElementById("form-section")
       ?.scrollIntoView({ behavior: "smooth" });
@@ -196,12 +200,21 @@ const ConditionsSetup = () => {
     {
       header: "จัดการ",
       align: "center",
-      width: "120px",
+      width: "160px",
       render: (item) => (
-        <ActionButtons
-          onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.id)}
-        />
+        <div className="flex gap-2 justify-center">
+            <button 
+                onClick={() => setDetailItem(item)}
+                className="p-2 text-slate-500 hover:text-blue-600 transition-colors"
+                title="ดูรายละเอียด"
+            >
+                <FaEye />
+            </button>
+            <ActionButtons
+                onEdit={() => handleEdit(item)}
+                onDelete={() => handleDelete(item.id)}
+            />
+        </div>
       ),
     },
   ];
@@ -214,10 +227,11 @@ const ConditionsSetup = () => {
         icon={FaShieldHalved}
       />
 
-      {(showForm || editingId !== null) && (
+      {!hideForm && (
         <FormSection
           id="form-section"
           title={editingId !== null ? "แก้ไขสภาพรถ" : "เพิ่มสภาพรถใหม่"}
+          icon={FaShieldHalved}
         >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <FormInput
@@ -237,7 +251,7 @@ const ConditionsSetup = () => {
             </div>
             <div className="mt-9">
               <IsActive
-                value={formData.is_active}
+                value={formData.is_active ?? true}
                 onChange={(v) => updateField("is_active", v)}
               />
             </div>
@@ -251,34 +265,64 @@ const ConditionsSetup = () => {
         </FormSection>
       )}
 
-      <DashboardMainTable<ConditionItem>
-        title="รายการสภาพรถ"
-        subtitle="สภาพรถทั้งหมด"
-        icon={FaShieldHalved}
-        columns={columns}
-        data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
-        headerActions={
-          <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหา Cond ID, ชื่อสภาพรถ, หมายเหตุ..."
-            />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
-            )}
-          </div>
-        }
-        pagination={{
-          currentPage: pagination.currentPage,
-          totalItems: pagination.totalItems,
-          pageSize: pagination.pageSize ?? 10,
-          onPageChange: pagination.setCurrentPage,
-          onPageSizeChange: () => {},
-          pageSizeOptions: [10, 20, 50],
-        }}
-      />
+      {!hideTable && (
+        <DashboardMainTable<ConditionItem>
+          title="รายการสภาพรถ"
+          subtitle="สภาพรถทั้งหมด"
+          icon={FaShieldHalved}
+          columns={columns}
+          data={pagination.pagedItems}
+          emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
+          headerActions={
+            <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+              <SearchFilter
+                value={searchTerm}
+                onChange={setSearchTerm}
+                placeholder="ค้นหา Cond ID, ชื่อสภาพรถ, หมายเหตุ..."
+              />
+              {editingId !== null && (
+                <SetupAddButton
+                  onClick={resetForm}
+                  label="เพิ่มสภาพรถใหม่"
+                />
+              )}
+            </div>
+          }
+          pagination={{
+            currentPage: pagination.currentPage,
+            totalItems: pagination.totalItems,
+            pageSize: pagination.pageSize ?? 10,
+            onPageChange: pagination.setCurrentPage,
+            onPageSizeChange: () => {},
+            pageSizeOptions: [10, 20, 50],
+          }}
+        />
+      )}
+      
+      {detailItem && (
+        <ModalFrame 
+            title="รายละเอียดสภาพรถ" 
+            onClose={() => setDetailItem(null)}
+            subtitle={`รหัส: ${detailItem.cond_id}`}
+        >
+            <div className="space-y-4">
+                <div>
+                    <label className="text-sm text-slate-500">ชื่อสภาพรถ</label>
+                    <p className="font-medium text-slate-900">{detailItem.cond_name}</p>
+                </div>
+                <div>
+                    <label className="text-sm text-slate-500">หมายเหตุ</label>
+                    <p className="text-slate-900">{detailItem.remark || '-'}</p>
+                </div>
+                <div>
+                    <label className="text-sm text-slate-500">สถานะ</label>
+                    <p className={detailItem.is_active !== false ? "text-green-600" : "text-red-600"}>
+                        {detailItem.is_active !== false ? "เปิด" : "ปิด"}
+                    </p>
+                </div>
+            </div>
+        </ModalFrame>
+      )}
     </div>
   );
 };

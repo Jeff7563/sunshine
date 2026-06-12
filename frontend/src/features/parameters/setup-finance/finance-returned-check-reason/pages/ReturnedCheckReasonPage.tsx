@@ -20,6 +20,8 @@ import type {
 import type { ColumnDefinition  } from '@/components';
 import { MOCK_RETURNED_CHECK_REASONS as RETURNED_CHECK_REASON_MOCKS } from "@/mocks";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
+import SetupFormActions from "@/features/parameters/setup-product/shared/components/SetupFormActions";
+
 const RETURNED_CHECK_REASON_LOOKUP_DATA: any[] = [];
 
 const defaultFormData: ReturnedCheckReasonFormData = {
@@ -40,7 +42,6 @@ const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 const ReturnedCheckReasonPage = () => {
   const [items, setItems] = useState<ReturnedCheckReason[]>([]);
   const [loading, setLoading] = useState(false);
-  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
     useState<ReturnedCheckReasonFormData>(defaultFormData);
@@ -163,7 +164,6 @@ const ReturnedCheckReasonPage = () => {
   const resetForm = () => {
     setFormData(defaultFormData);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleSubmit = async () => {
@@ -228,7 +228,6 @@ const ReturnedCheckReasonPage = () => {
       remarks: item.remarks ?? "",
       is_active: item.is_active ?? true,
     });
-    setShowForm(true);
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -264,8 +263,8 @@ const ReturnedCheckReasonPage = () => {
         />
       </div>
 
-      {!showForm && editingId === null && (
-        <SetupAddButton onClick={() => setShowForm(true)} />
+      {editingId !== null && (
+        <SetupAddButton onClick={resetForm} label="เพิ่มรหัสการคืนเช็คใหม่" />
       )}
     </>
   );
@@ -292,107 +291,90 @@ const ReturnedCheckReasonPage = () => {
         icon={FaReceipt}
       />
 
-      {(showForm || editingId !== null) && (
-            <FormSection
-              ref={formSectionRef}
-              title={
-                editingId !== null
-                  ? "แก้ไขรหัสการคืนเช็ค"
-                  : "เพิ่มรหัสการคืนเช็คใหม่"
-              }
-            >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
-            {/* Returned Check Code with Lookup */}
-            <LookupInput
-              label="รหัสการคืนเช็ค"
-              placeholder="เช่น BNC01, INSIG..."
-              value={formData.returned_check_code}
-              onChange={(value) =>
-                setFormData({ ...formData, returned_check_code: value })
-              }
-              displayValue={getReturnedCheckReasonDisplayValue(
-                formData.returned_check_code,
-              )}
-              onSelect={(item) => {
-                setFormData({
-                  ...formData,
-                  returned_check_code: String(
-                    (item as unknown as ReturnedCheckReason)
-                      .returned_check_code ?? "",
-                  ),
-                  description: String(
-                    (item as unknown as ReturnedCheckReason).description ?? "",
-                  ),
-                });
-              }}
-              lookupColumns={returnedCheckReasonLookupColumns}
-              lookupData={
-                RETURNED_CHECK_REASON_LOOKUP_DATA as unknown as Record<
-                  string,
-                  unknown
-                >[]
-              }
-              lookupTitle="ค้นหารหัสการคืนเช็ค"
-              required
-            />
+      <FormSection
+        ref={formSectionRef}
+        title={
+          editingId !== null
+            ? "แก้ไขรหัสการคืนเช็ค"
+            : "เพิ่มรหัสการคืนเช็คใหม่"
+        }
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          {/* Returned Check Code with Lookup */}
+          <LookupInput
+            label="รหัสการคืนเช็ค"
+            placeholder="เช่น BNC01, INSIG..."
+            value={formData.returned_check_code}
+            onChange={(value) =>
+              setFormData({ ...formData, returned_check_code: value })
+            }
+            displayValue={getReturnedCheckReasonDisplayValue(
+              formData.returned_check_code,
+            )}
+            onSelect={(item) => {
+              setFormData({
+                ...formData,
+                returned_check_code: String(
+                  (item as unknown as ReturnedCheckReason)
+                    .returned_check_code ?? "",
+                ),
+                description: String(
+                  (item as unknown as ReturnedCheckReason).description ?? "",
+                ),
+              });
+            }}
+            lookupColumns={returnedCheckReasonLookupColumns}
+            lookupData={
+              RETURNED_CHECK_REASON_LOOKUP_DATA as unknown as Record<
+                string,
+                unknown
+              >[]
+            }
+            lookupTitle="ค้นหารหัสการคืนเช็ค"
+            required
+          />
 
-            {/* Description */}
+          {/* Description */}
+          <FormInput
+            label="คำนิยาม"
+            placeholder="เช่น เช็คเงินไม่พอ, เซ็นเต็ม..."
+            value={formData.description}
+            onChange={(value) =>
+              setFormData({ ...formData, description: String(value) })
+            }
+            required
+          />
+
+          {/* Remarks - Text Area */}
+          <div className="md:col-span-2">
             <FormInput
-              label="คำนิยาม"
-              placeholder="เช่น เช็คเงินไม่พอ, เซ็นเต็ม..."
-              value={formData.description}
+              label="หมายเหตุ"
+              placeholder="รายละเอียดเพิ่มเติม..."
+              type="textarea"
+              rows={4}
+              value={formData.remarks || ""}
               onChange={(value) =>
-                setFormData({ ...formData, description: String(value) })
+                setFormData({ ...formData, remarks: String(value) })
               }
-              required
             />
-
-            {/* Remarks - Text Area */}
-            <div className="md:col-span-2">
-              <FormInput
-                label="หมายเหตุ"
-                placeholder="รายละเอียดเพิ่มเติม..."
-                type="textarea"
-                rows={4}
-                value={formData.remarks || ""}
-                onChange={(value) =>
-                  setFormData({ ...formData, remarks: String(value) })
-                }
-              />
-            </div>
-
-            {/* Active Status */}
-            <div className="flex items-center">
-              <IsActive
-                value={Boolean(formData.is_active ?? true)}
-                onChange={(v) => setFormData({ ...formData, is_active: v })}
-              />
-            </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-            <button
-              onClick={handleSubmit}
-              disabled={isSaving}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isSaving
-                ? "กำลังบันทึก..."
-                : editingId !== null
-                  ? "บันทึกการแก้ไข"
-                  : "บันทึกข้อมูล"}
-            </button>
-            <button
-              onClick={resetForm}
-              disabled={isSaving}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
+          {/* Active Status */}
+          <div className="flex items-center">
+            <IsActive
+              value={Boolean(formData.is_active ?? true)}
+              onChange={(v) => setFormData({ ...formData, is_active: v })}
+            />
           </div>
-        </FormSection>
-      )}
+        </div>
+
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+          isSubmitting={isSaving}
+        />
+      </FormSection>
 
       <DashboardMainTable
         title="รายการรหัสการคืนเช็ค"

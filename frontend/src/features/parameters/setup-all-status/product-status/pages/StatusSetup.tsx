@@ -34,8 +34,6 @@ const StatusSetup = () => {
 
   const {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,
@@ -162,42 +160,40 @@ const StatusSetup = () => {
         icon={FaFlag}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
-        >
-          <div className="mb-6 w-[500px]" >
-            <SegmentedControl
-              label="ประเภทสินค้า"
-              options={CATEGORY_OPTIONS}
-              value={selectedCategory}
-              onChange={setSelectedCategory}
-            />
-          </div>
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <FormInput
-              label="ชื่อสถานะ"
-              placeholder="เช่น พร้อมจำหน่าย"
-              required
-              value={formData.status_name}
-              onChange={(v) => updateField("status_name", v as string)}
-            />
-            <div className="flex items-end">
-              <IsActive
-                value={formData.is_active}
-                onChange={(v) => updateField("is_active", v)}
-              />
-            </div>
-          </div>
-
-          <SetupFormActions
-            editingId={editingId}
-            onCancel={resetForm}
-            onSubmit={handleSubmit}
+      <FormSection
+        id="form-section"
+        title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
+      >
+        <div className="mb-6 w-[500px]" >
+          <SegmentedControl
+            label="ประเภทสินค้า"
+            options={CATEGORY_OPTIONS}
+            value={selectedCategory}
+            onChange={setSelectedCategory}
           />
-        </FormSection>
-      )}
+        </div>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <FormInput
+            label="ชื่อสถานะ"
+            placeholder="เช่น พร้อมจำหน่าย"
+            required
+            value={formData.status_name}
+            onChange={(v) => updateField("status_name", v as string)}
+          />
+          <div className="flex items-end">
+            <IsActive
+              value={formData.is_active}
+              onChange={(v) => updateField("is_active", v)}
+            />
+          </div>
+        </div>
+
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+        />
+      </FormSection>
 
       <DashboardMainTable<StatusItem>
         title="รายการข้อมูลที่บันทึกแล้ว"
@@ -213,8 +209,11 @@ const StatusSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา status_id, ชื่อสถานะ..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton
+                onClick={resetForm}
+                label="เพิ่มข้อมูลใหม่"
+              />
             )}
           </>
         }

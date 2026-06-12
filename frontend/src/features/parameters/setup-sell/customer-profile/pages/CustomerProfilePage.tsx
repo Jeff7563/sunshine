@@ -12,6 +12,7 @@ import PersonCustomerForm from "../components/PersonCustomerForm";
 import CompanyCustomerForm from "../components/CompanyCustomerForm";
 import CreditHistoryTable from "../components/CreditHistoryTable";
 import { ModalFrame } from "../../../../../components/ui/Modal";
+import CustomerProfileCrmTab from "../components/CustomerProfileCrmTab";
 import { useCustomerAddressForm } from "../hooks/useCustomerAddressForm";
 import { useCustomerProfilePage } from "../hooks/useCustomerProfilePage";
 import { useCtmPartyType } from "@/regionAPI/ctm";
@@ -81,6 +82,8 @@ export default function CustomerProfilePage({
     handleCompanySearch,
     handleCompanySearchReset,
     setCompanySearchField,
+    handlePersonSave,
+    handleCompanySave,
   } = useCustomerProfilePage();
 
   const isPersonBusy = personLoading || personSaving;
@@ -116,6 +119,16 @@ export default function CustomerProfilePage({
           onNext={() =>
             handleTabChange("save", buildAddressValidationContext(addressForm))
           }
+        />
+      );
+    }
+    if (activeTab === "save") {
+      return (
+        <CustomerProfileCrmTab
+          form={currentForm}
+          onFieldChange={entityTab === "IND" ? setPersonField : setCompanyField}
+          onSave={entityTab === "IND" ? handlePersonSave : handleCompanySave}
+          saving={entityTab === "IND" ? personSaving : companySaving}
         />
       );
     }

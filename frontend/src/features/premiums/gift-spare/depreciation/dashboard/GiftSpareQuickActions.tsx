@@ -21,7 +21,7 @@ const GiftSpareQuickActions: React.FC<GiftSpareQuickActionsProps> = ({ onNavigat
                             icon={action.icon}
                             title={action.label}
                             description={action.desc}
-                            variant="accent"
+                                variant={action.label === 'บันทึกจ่ายค้างของแถม' ? 'cta' : 'accent'}
                             onClick={() => onNavigate(action)}
                             badge="QUICK ENTRY"
                             className="h-full min-h-[128px]"

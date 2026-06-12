@@ -1,8 +1,7 @@
 import { useState, useMemo, useRef, useEffect } from 'react';
-import { TbX, TbUsers, TbPlus } from "react-icons/tb";
+import { TbX, TbUsers } from "react-icons/tb";
 import { FaListUl } from 'react-icons/fa6';
 import Swal from 'sweetalert2';
-import { Alert } from '../../../../../utils/sweetalert';
 import { MOCK_CREDITORS as UI_CREDITORS, INITIAL_CREDITOR_FORM } from '@/mocks/partners';
 
 import FormInput from '../../../shared/components/FormInput';
@@ -15,6 +14,7 @@ import type { CreditorProfile, CreditorProfileFormData } from '../types';
 import { DashboardMainTable } from '@/components';
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from '../../../shared/components/ActionButtons';
+import SetupAddButton from '@/features/parameters/shared/components/SetupAddButton';
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 
@@ -22,7 +22,6 @@ const CreditorProfileSetup = () => {
   const [items, setItems] = useState<CreditorProfile[]>(UI_CREDITORS as any);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<CreditorProfileFormData>(INITIAL_CREDITOR_FORM as any);
-  const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState('');
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -84,7 +83,6 @@ const CreditorProfileSetup = () => {
   const handleEdit = (item: CreditorProfile) => {
     setEditingId(item.id);
     setFormData({ ...item });
-    setShowForm(true);
     formSectionRef.current?.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -114,39 +112,38 @@ const CreditorProfileSetup = () => {
   const resetForm = () => {
     setFormData(INITIAL_CREDITOR_FORM as any);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const columns: ColumnDefinition<CreditorProfile>[] = [
     {
-      header: '????????????',
+      header: 'ชื่อผู้จำหน่าย',
       key: 'creditorName',
       width: '35%',
     },
     {
-      header: '??????',
+      header: 'ประเภท',
       render: (item: CreditorProfile) => (
         <span className="text-sm font-medium text-gray-500">
-          {item.creditorType === 'individual' ? '?????' : '?????????'}
+          {item.creditorType === 'individual' ? 'บุคคล' : 'นิติบุคคล'}
         </span>
       ),
       width: '20%',
     },
     {
-      header: '????????',
+      header: 'เบอร์โทรศัพท์',
       key: 'phone',
       width: '20%',
     },
     {
-      header: '??????(???)',
+      header: 'เครดิต (วัน)',
       render: (item: CreditorProfile) => (
-        <span className="text-sm font-medium text-gray-500">{item.creditDays} ???</span>
+        <span className="text-sm font-medium text-gray-500">{item.creditDays} วัน</span>
       ),
       align: 'center',
       width: '15%',
     },
     {
-      header: '??????',
+      header: 'จัดการ',
       align: 'center',
       width: '10%',
       render: (item: CreditorProfile) => (
@@ -160,221 +157,216 @@ const CreditorProfileSetup = () => {
 
   const headerActions = (
     <>
-      {!showForm && editingId === null && (
-        <button
-          onClick={() => setShowForm(true)}
-          className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-        >
-          <TbPlus className="w-4 h-4" />
-          ???????????
-        </button>
-      )}
       <div className="w-80">
         <SearchFilter
           value={searchTerm}
           onChange={setSearchTerm}
-          placeholder="?????????????????, ????????..."
+          placeholder="ค้นหาชื่อผู้จำหน่าย, เบอร์โทรศัพท์..."
         />
       </div>
+      {editingId !== null && (
+        <SetupAddButton
+          onClick={resetForm}
+          label="เพิ่มเจ้าหนี้ใหม่"
+        />
+      )}
     </>
   );
 
   return (
     <div className="space-y-6">
-      <SetupPageHeader title="???????????????" subtitle="Setup Creditor Profiles - ???????????????????????????" icon={TbUsers} />
+      <SetupPageHeader title="ประวัติเจ้าหนี้" subtitle="Setup Creditor Profiles - จัดการข้อมูลประวัติเจ้าหนี้ทั้งหมดในระบบ" icon={TbUsers} />
 
       {/* Form Section */}
-      {(showForm || editingId !== null) && (
-        <FormSection
-          ref={formSectionRef}
-          title={editingId ? '??????????????????????????' : '????????????????????????'}
-          className="transition-all"
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            {/* Basic Information Group */}
-            <div className="lg:col-span-3 space-y-1.5">
-              <label className="block text-sm font-medium text-gray-700">??????????????</label>
-              <div className="flex items-center gap-8">
-                <label className="flex items-center space-x-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="creditorType"
-                    value="individual"
-                    checked={formData.creditorType === 'individual'}
-                    onChange={(e) =>
-                      setFormData({ ...formData, creditorType: e.target.value as 'individual' | 'legal-entity' })
-                    }
-                    className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
-                  />
-                  <span className="text-sm text-gray-700">?????</span>
-                </label>
-                <label className="flex items-center space-x-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="creditorType"
-                    value="legal-entity"
-                    checked={formData.creditorType === 'legal-entity'}
-                    onChange={(e) =>
-                      setFormData({ ...formData, creditorType: e.target.value as 'individual' | 'legal-entity' })
-                    }
-                    className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
-                  />
-                  <span className="text-sm text-gray-700">?????????</span>
-                </label>
-              </div>
-            </div>
-
-          <FormInput
-            label="????????????"
-            placeholder="????????????????"
-            value={formData.creditorName}
-            onChange={(value) => setFormData({ ...formData, creditorName: String(value) })}
-            required
-          />
-          <FormInput
-            label="?????????????"
-            placeholder="?????????????????"
-            type="tel"
-            value={formData.phone}
-            onChange={(value) => setFormData({ ...formData, phone: String(value) })}
-            required
-            allowDigitsOnly
-            maxLength={10}
-          />
-
-          {/* Address Section */}
-          <div className="lg:col-span-2">
-            <FormInput
-              label="???????"
-              placeholder="???????????"
-              value={formData.address}
-              onChange={(value) => setFormData({ ...formData, address: String(value) })}
-            />
-          </div>
-          <FormInput
-            label="E-mail "
-            placeholder="example@example.com"
-            type="email"
-            value={formData.email}
-            onChange={(value) => setFormData({ ...formData, email: String(value) })}
-            allowNoThai
-          />
-
-
-            <FormInput
-              label="??????(???)"
-              placeholder="????????????"
-              type="number"
-              value={formData.creditDays}
-              onChange={(value) => setFormData({ ...formData, creditDays: Number(value) })}
-            />
-            <FormInput
-              label="?????? (%)"
-              placeholder="???????????????"
-              type="number"
-              value={formData.discount}
-              onChange={(value) => setFormData({ ...formData, discount: Number(value) })}
-            />
-            <div className="lg:col-span-3 space-y-1.5">
-              <label className="block text-sm font-medium text-gray-700">Default ???????????</label>
-              <div className="flex items-center gap-8">
-                <label className="flex items-center space-x-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="defaultPaymentMethod"
-                    value="cash"
-                    checked={formData.defaultPaymentMethod === 'cash'}
-                    onChange={(e) =>
-                      setFormData({ ...formData, defaultPaymentMethod: e.target.value as 'cash' | 'credit' | 'advance' })
-                    }
-                    className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
-                  />
-                  <span className="text-sm text-gray-700">??????????</span>
-                </label>
-                <label className="flex items-center space-x-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="defaultPaymentMethod"
-                    value="credit"
-                    checked={formData.defaultPaymentMethod === 'credit'}
-                    onChange={(e) =>
-                      setFormData({ ...formData, defaultPaymentMethod: e.target.value as 'cash' | 'credit' | 'advance' })
-                    }
-                    className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
-                  />
-                  <span className="text-sm text-gray-700">?????????????</span>
-                </label>
-                <label className="flex items-center space-x-2 cursor-pointer">
-                  <input
-                    type="radio"
-                    name="defaultPaymentMethod"
-                    value="advance"
-                    checked={formData.defaultPaymentMethod === 'advance'}
-                    onChange={(e) =>
-                      setFormData({ ...formData, defaultPaymentMethod: e.target.value as 'cash' | 'credit' | 'advance' })
-                    }
-                    className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
-                  />
-                  <span className="text-sm text-gray-700">????????????</span>
-                </label>
-              </div>
-            </div>
-
-  
-          <FormInput
-            label="?????????"
-            placeholder="?????????????"
-            value={formData.accountCode}
-            onChange={(value) => setFormData({ ...formData, accountCode: String(value) })}
-          />
-          <FormInput
-            label="???????????????"
-            placeholder="???????????????????"
-            value={formData.debtorAccountCode}
-            onChange={(value) => setFormData({ ...formData, debtorAccountCode: String(value) })}
-          />
-          <FormInput
-            label="??????????????????????"
-            placeholder="??????????????????????????"
-            value={formData.taxId}
-            onChange={(value) => setFormData({ ...formData, taxId: String(value) })}
-            allowDigitsOnly
-            maxLength={13}
-          />
-
-            <div className="lg:col-span-3">
-              <OrganizationTypeRadio
-                value={formData.organizationType}
-                onChange={(value) => setFormData({ ...formData, organizationType: value })}
-                branchValue={formData.branch}
-                onBranchChange={(value) => setFormData({ ...formData, branch: value })}
-              />
+      <FormSection
+        ref={formSectionRef}
+        title={editingId ? 'แก้ไขข้อมูลรายละเอียดเจ้าหนี้' : 'เพิ่มข้อมูลรายละเอียดเจ้าหนี้'}
+        className="transition-all"
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          {/* Basic Information Group */}
+          <div className="lg:col-span-3 space-y-1.5">
+            <label className="block text-sm font-medium text-gray-700">ประเภทเจ้าหนี้</label>
+            <div className="flex items-center gap-8">
+              <label className="flex items-center space-x-2 cursor-pointer">
+                <input
+                  type="radio"
+                  name="creditorType"
+                  value="individual"
+                  checked={formData.creditorType === 'individual'}
+                  onChange={(e) =>
+                    setFormData({ ...formData, creditorType: e.target.value as 'individual' | 'legal-entity' })
+                  }
+                  className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
+                />
+                <span className="text-sm text-gray-700">บุคคล</span>
+              </label>
+              <label className="flex items-center space-x-2 cursor-pointer">
+                <input
+                  type="radio"
+                  name="creditorType"
+                  value="legal-entity"
+                  checked={formData.creditorType === 'legal-entity'}
+                  onChange={(e) =>
+                    setFormData({ ...formData, creditorType: e.target.value as 'individual' | 'legal-entity' })
+                  }
+                  className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
+                />
+                <span className="text-sm text-gray-700">นิติบุคคล</span>
+              </label>
             </div>
           </div>
 
-          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+        <FormInput
+          label="ชื่อผู้จำหน่าย"
+          placeholder="ระบุชื่อผู้จำหน่าย"
+          value={formData.creditorName}
+          onChange={(value) => setFormData({ ...formData, creditorName: String(value) })}
+          required
+        />
+        <FormInput
+          label="เบอร์โทรศัพท์"
+          placeholder="ระบุเบอร์โทรศัพท์"
+          type="tel"
+          value={formData.phone}
+          onChange={(value) => setFormData({ ...formData, phone: String(value) })}
+          required
+          allowDigitsOnly
+          maxLength={10}
+        />
+
+        {/* Address Section */}
+        <div className="lg:col-span-2">
+          <FormInput
+            label="ที่อยู่"
+            placeholder="ระบุที่อยู่"
+            value={formData.address}
+            onChange={(value) => setFormData({ ...formData, address: String(value) })}
+          />
+        </div>
+        <FormInput
+          label="E-mail "
+          placeholder="example@example.com"
+          type="email"
+          value={formData.email}
+          onChange={(value) => setFormData({ ...formData, email: String(value) })}
+          allowNoThai
+        />
+
+
+          <FormInput
+            label="เครดิต (วัน)"
+            placeholder="ระบุจำนวนวัน"
+            type="number"
+            value={formData.creditDays}
+            onChange={(value) => setFormData({ ...formData, creditDays: Number(value) })}
+          />
+          <FormInput
+            label="ส่วนลด (%)"
+            placeholder="ระบุส่วนลดที่ได้รับ"
+            type="number"
+            value={formData.discount}
+            onChange={(value) => setFormData({ ...formData, discount: Number(value) })}
+          />
+          <div className="lg:col-span-3 space-y-1.5">
+            <label className="block text-sm font-medium text-gray-700">Default วิธีการชำระเงิน</label>
+            <div className="flex items-center gap-8">
+              <label className="flex items-center space-x-2 cursor-pointer">
+                <input
+                  type="radio"
+                  name="defaultPaymentMethod"
+                  value="cash"
+                  checked={formData.defaultPaymentMethod === 'cash'}
+                  onChange={(e) =>
+                    setFormData({ ...formData, defaultPaymentMethod: e.target.value as 'cash' | 'credit' | 'advance' })
+                  }
+                  className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
+                />
+                <span className="text-sm text-gray-700">เงินสดทันที</span>
+              </label>
+              <label className="flex items-center space-x-2 cursor-pointer">
+                <input
+                  type="radio"
+                  name="defaultPaymentMethod"
+                  value="credit"
+                  checked={formData.defaultPaymentMethod === 'credit'}
+                  onChange={(e) =>
+                    setFormData({ ...formData, defaultPaymentMethod: e.target.value as 'cash' | 'credit' | 'advance' })
+                  }
+                  className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
+                />
+                <span className="text-sm text-gray-700">เงินเชื่อเครดิต</span>
+              </label>
+              <label className="flex items-center space-x-2 cursor-pointer">
+                <input
+                  type="radio"
+                  name="defaultPaymentMethod"
+                  value="advance"
+                  checked={formData.defaultPaymentMethod === 'advance'}
+                  onChange={(e) =>
+                    setFormData({ ...formData, defaultPaymentMethod: e.target.value as 'cash' | 'credit' | 'advance' })
+                  }
+                  className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
+                />
+                <span className="text-sm text-gray-700">เงินมัดจำล่วงหน้า</span>
+              </label>
+            </div>
+          </div>
+
+
+        <FormInput
+          label="รหัสบัญชี"
+          placeholder="ระบุรหัสบัญชี"
+          value={formData.accountCode}
+          onChange={(value) => setFormData({ ...formData, accountCode: String(value) })}
+        />
+        <FormInput
+          label="รหัสบัญชีเจ้าหนี้"
+          placeholder="ระบุรหัสบัญชีเจ้าหนี้"
+          value={formData.debtorAccountCode}
+          onChange={(value) => setFormData({ ...formData, debtorAccountCode: String(value) })}
+        />
+        <FormInput
+          label="เลขที่ผู้เสียภาษี/เลขที่บัตร"
+          placeholder="ระบุเลขที่ผู้เสียภาษี 13 หลัก"
+          value={formData.taxId}
+          onChange={(value) => setFormData({ ...formData, taxId: String(value) })}
+          allowDigitsOnly
+          maxLength={13}
+        />
+
+          <div className="lg:col-span-3">
+            <OrganizationTypeRadio
+              value={formData.organizationType}
+              onChange={(value) => setFormData({ ...formData, organizationType: value })}
+              branchValue={formData.branch}
+              onBranchChange={(value) => setFormData({ ...formData, branch: value })}
+            />
+          </div>
+        </div>
+
+        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+          <button
+            onClick={handleSubmit}
+            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+          >
+            {editingId ? 'อัพเดตข้อมูล' : 'บันทึกข้อมูล'}
+          </button>
+          {editingId && (
             <button
-              onClick={handleSubmit}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+              onClick={resetForm}
+              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
             >
-              {editingId ? '????????????' : '????????????'}
+              <TbX className="w-4 h-4" />
+              ยกเลิก
             </button>
-            {editingId && (
-              <button
-                onClick={resetForm}
-                className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
-              >
-                <TbX className="w-4 h-4" />
-                ??????
-              </button>
-            )}
-          </div>
-        </FormSection>
-      )}
+          )}
+        </div>
+      </FormSection>
 
       <DashboardMainTable
-        title="?????????????????????"
-        subtitle={`${filteredItems.length} ??????`}
+        title="รายการประวัติเจ้าหนี้ทั้งหมด"
+        subtitle={`${filteredItems.length} รายการ`}
         icon={FaListUl}
         columns={columns}
         data={paginatedItems}

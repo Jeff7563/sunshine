@@ -40,6 +40,10 @@ import ProductSearchModal from './components/sales/ProductSearchModal';
 import CustomerSearchModal from './components/sales/CustomerSearchModal';
 import InquiryModal from './components/sales/InquiryModal';
 import SalesHistory from './components/sales/SalesHistory';
+import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse';
+import { useEmployee } from '@/features/parameters/setup-organization/employees';
+import { useNumberSetup } from '@/features/parameters/setup-document/setup-number';
+import { BranchModal, StaffModal, POModal } from './components/sales/BranchStaffPOModals';
 
 interface ProductSalesPageProps {
     onBack?: () => void;
@@ -73,9 +77,50 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
     }, [salesReport, reportFilter, reportDateFilter]);
 
     const handleAsk = () => setShowInquiryModal(true);
-    const handleBranchSearch = () => { };
-    const handlePOSearch = () => { };
-    const handleStaffSearch = () => { };
+    
+    // API Data Hooks
+    const { items: warehouses } = useSetupWarehouse();
+    const { data: employees } = useEmployee();
+    const { activeDocumentCodes: setupDocumentCodes } = useNumberSetup(); // Defaults to 'tax' tab
+
+    // Modal States
+    const [isBranchModalOpen, setIsBranchModalOpen] = useState(false);
+    const [isStaffModalOpen, setIsStaffModalOpen] = useState(false);
+    const [isPOModalOpen, setIsPOModalOpen] = useState(false);
+
+    // Search States for Modals
+    const [branchSearchQuery, setBranchSearchQuery] = useState('');
+    const [staffSearchQuery, setStaffSearchQuery] = useState('');
+    const [poSearchQuery, setPOSearchQuery] = useState('');
+
+    const handleBranchSearch = () => setIsBranchModalOpen(true);
+    const handlePOSearch = () => setIsPOModalOpen(true);
+    const handleStaffSearch = () => setIsStaffModalOpen(true);
+
+    // Map Warehouse items to Modal format (code, name)
+    const branchOptions = useMemo(() => 
+        (warehouses || []).map(w => ({
+            code: w.warehouse_code,
+            name: `${w.warehouse_name} (${w.branch_name || 'ไม่ทราบสาขา'})`,
+            original: w
+        })), [warehouses]);
+
+    const staffOptions = useMemo(() => 
+        (employees || []).map(emp => ({
+            code: emp.employee_code,
+            name: `${emp.first_name} ${emp.last_name}`,
+            original: emp
+        })), [employees]);
+
+    // Map Setup Document Codes to PO Modal format
+    const poOptions = useMemo(() => 
+        (setupDocumentCodes || []).map(doc => ({
+            no: doc.code,
+            supplier: doc.label,
+            date: '-',
+            amount: 0,
+            status: 'รหัสเอกสาร'
+        })), [setupDocumentCodes]);
 
     // Main Form State
     const [headerForm, setHeaderForm] = useState({
@@ -303,6 +348,33 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                     }));
                     setShowInquiryModal(false);
                 }}
+            />
+
+            <BranchModal
+                isOpen={isBranchModalOpen}
+                onClose={() => setIsBranchModalOpen(false)}
+                searchQuery={branchSearchQuery}
+                setSearchQuery={setBranchSearchQuery}
+                branches={branchOptions}
+                onSelect={(b) => setHeaderForm({ ...headerForm, branch: b.code })}
+            />
+
+            <StaffModal
+                isOpen={isStaffModalOpen}
+                onClose={() => setIsStaffModalOpen(false)}
+                searchQuery={staffSearchQuery}
+                setSearchQuery={setStaffSearchQuery}
+                staffs={staffOptions}
+                onSelect={(s) => setHeaderForm({ ...headerForm, salesPerson: s.code })}
+            />
+
+            <POModal
+                isOpen={isPOModalOpen}
+                onClose={() => setIsPOModalOpen(false)}
+                searchQuery={poSearchQuery}
+                setSearchQuery={setPOSearchQuery}
+                poNumbers={poOptions}
+                onSelect={(po) => setHeaderForm({ ...headerForm, poNo: po.no })}
             />
         </>
     );
