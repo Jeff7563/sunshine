@@ -116,7 +116,7 @@ function TransferVehicleSelection<T extends Vehicle>({
     {
       header: 'จากคลัง',
       render: (v) => (
-        <span className="text-xs font-semibold text-gray-400 uppercase tracking-widest leading-tight">
+        <span className="text-[13px] font-medium text-gray-800 leading-tight">
           {(fromWarehouseName || warehouses.find((w: any) => w.id === v.from_warehouse_id)?.warehouse_name) ?? `ID: ${v.from_warehouse_id || '-'}`}
         </span>
       ),

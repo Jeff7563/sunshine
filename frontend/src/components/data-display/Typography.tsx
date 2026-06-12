@@ -62,7 +62,7 @@ export const BodyText: React.FC<TextProps> = ({ children, as, className = '', ..
   const Tag = as ?? 'p';
   return React.createElement(
     Tag,
-    { className: `text-base font-normal text-gray-700 ${className}`.trim(), ...props },
+    { className: `text-sm font-normal text-gray-700 leading-relaxed ${className}`.trim(), ...props },
     children
   );
 };
