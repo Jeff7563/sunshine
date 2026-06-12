@@ -1,0 +1,89 @@
+import { TbTrendingUp, TbClipboardList, TbTarget, TbCheck } from 'react-icons/tb';
+
+export type DashboardRole = 'branch' | 'hq' | 'executive';
+
+interface DashboardMetricsProps {
+  role?: DashboardRole;
+  // In a real app, these would be passed down or fetched inside
+  data?: {
+    todaySales?: number;
+    pendingTasks?: number;
+    targetProgress?: number;
+    totalRevenue?: number;
+    growth?: number;
+  };
+}
+
+export const DashboardMetrics = ({ role = 'branch', data }: DashboardMetricsProps) => {
+  // Mock data for demonstration
+  const stats = data || {
+    todaySales: 150000,
+    pendingTasks: 5,
+    targetProgress: 75,
+    totalRevenue: 4500000,
+    growth: 12.5,
+  };
+
+  const formatCurrency = (val: number) => new Intl.NumberFormat('th-TH', { style: 'currency', currency: 'THB', minimumFractionDigits: 0 }).format(val);
+
+  if (role === 'executive') {
+    return (
+      <>
+        <MetricCard title="รายได้รวม YTD" value={formatCurrency(stats.totalRevenue)} icon={<TbTrendingUp />} trend={`+${stats.growth}% เทียบกับปีที่แล้ว`} trendUp />
+        <MetricCard title="เป้าหมายภาพรวม" value={`${stats.targetProgress}%`} icon={<TbTarget />} trend="สาขาส่วนใหญ่ทำเป้าได้ตามกำหนด" trendUp />
+        <MetricCard title="งานรออนุมัติระดับสูง" value={String(stats.pendingTasks)} icon={<TbClipboardList />} trend="ต้องการตรวจสอบ" trendUp={false} />
+      </>
+    );
+  }
+
+  if (role === 'hq') {
+    return (
+      <>
+        <MetricCard title="ยอดขายรวมทุกสาขา (เดือนนี้)" value={formatCurrency(stats.totalRevenue / 2)} icon={<TbTrendingUp />} trend={`+${stats.growth}% เทียบกับเดือนที่แล้ว`} trendUp />
+        <MetricCard title="สาขาที่ทำยอดดีที่สุด" value="สาขาเชียงใหม่" icon={<TbCheck />} trend="ยอดขายเติบโตสูงสุด" trendUp />
+        <MetricCard title="งานที่ต้องตรวจสอบ" value={String(stats.pendingTasks * 3)} icon={<TbClipboardList />} trend="จาก 5 สาขา" trendUp={false} />
+      </>
+    );
+  }
+
+  // default: branch
+  return (
+    <>
+      <MetricCard title="ยอดขายของสาขาวันนี้" value={formatCurrency(stats.todaySales)} icon={<TbTrendingUp />} trend="สูงกว่าค่าเฉลี่ย 5%" trendUp />
+      <MetricCard title="งานที่รอดำเนินการ" value={String(stats.pendingTasks)} icon={<TbClipboardList />} trend="รีบจัดการภายในวันนี้" trendUp={false} />
+      <MetricCard title="เป้าหมายส่วนตัว (KPI)" value={`${stats.targetProgress}%`} icon={<TbTarget />} trend="เหลืออีก 25% จะถึงเป้า" trendUp />
+    </>
+  );
+};
+
+interface MetricCardProps {
+  title: string;
+  value: string | number;
+  icon: React.ReactNode;
+  trend?: string;
+  trendUp?: boolean;
+}
+
+const MetricCard = ({ title, value, icon, trend, trendUp = true }: MetricCardProps) => {
+  return (
+    <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
+      <div className="flex justify-between items-start mb-2 relative z-10">
+        <div>
+          <h4 className="text-slate-500 font-semibold text-[12px]">{title}</h4>
+          <p className="text-xl font-bold text-slate-800 mt-0.5">{value}</p>
+        </div>
+        <div className={`p-2.5 rounded-xl ${trendUp ? 'bg-emerald-50 text-emerald-500' : 'bg-orange-50 text-orange-500'}`}>
+          {icon}
+        </div>
+      </div>
+      
+      {trend && (
+        <div className="flex items-center gap-1.5 mt-1 relative z-10">
+          <span className={`text-[11px] font-bold ${trendUp ? 'text-emerald-600' : 'text-orange-600'}`}>
+            {trend}
+          </span>
+        </div>
+      )}
+    </div>
+  );
+};

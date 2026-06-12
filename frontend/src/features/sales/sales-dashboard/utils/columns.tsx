@@ -1,6 +1,6 @@
-import { OpenForSaleBadge } from '../components/OpenForSaleBadge';
-import { SourceBadge } from '../components/SourceBadge';
-import { CaseRowActions } from '../components/CaseRowActions';
+import { OpenForSaleBadge } from '@/components/dashboard/OpenForSaleBadge';
+import { SourceBadge } from '@/components/dashboard/SourceBadge';
+import { CaseRowActions } from '@/components/dashboard/CaseRowActions';
 import { formatDate } from '@/features/stock/utils/formatDate';
 import type { SalesDashboardCase } from '../types';
 

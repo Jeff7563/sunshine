@@ -1,4 +1,4 @@
-import type { SalesDashboardCase } from '../types';
+import type { SalesDashboardCase } from '@/features/sales/sales-dashboard/types';
 
 const labels = {
   opened: 'เปิดขายแล้ว',

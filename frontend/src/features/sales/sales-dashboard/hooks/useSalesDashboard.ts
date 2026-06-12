@@ -44,7 +44,7 @@ export const useSalesDashboard = (filterFn?: (item: SalesDashboardCase) => boole
       total: cases.length,
       opened: cases.filter((item) => item.openForSale).length,
       cancelled: cases.filter((item) => item.status === 'cancelled').length,
-      booking: cases.filter((item) => item.source === 'booking').length,
+      booking: cases.filter((item) => item.documentType === 'บันทึกการจอง').length,
     }),
     [cases],
   );
