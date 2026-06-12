@@ -43,8 +43,8 @@ const TransferHistoryPage = () => {
 
   const statusBadge = (status: string) => {
     switch (status) {
-      case 'completed': return <BodyText as="span" className="px-3 py-1 bg-orange-50 text-orange-600 rounded-lg text-[10px] font-bold border border-orange-200 uppercase tracking-widest">โอนแล้ว</BodyText>;
-      case 'cancelled': return <BodyText as="span" className="px-3 py-1 bg-gray-50 text-gray-400 rounded-lg text-[10px] font-bold border border-gray-200 uppercase tracking-widest">ยกเลิก</BodyText>;
+      case 'completed': return <BodyText as="span" className="px-3 py-1 bg-orange-50 text-orange-600 rounded-lg text-xs font-bold border border-orange-200 uppercase tracking-widest">โอนแล้ว</BodyText>;
+      case 'cancelled': return <BodyText as="span" className="px-3 py-1 bg-gray-50 text-gray-400 rounded-lg text-xs font-bold border border-gray-200 uppercase tracking-widest">ยกเลิก</BodyText>;
       default: return null;
     }
   };
@@ -69,7 +69,7 @@ const TransferHistoryPage = () => {
           <div className="flex items-center gap-4">
             <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-inner ${statusFilter === 'all' ? 'bg-orange-500 text-white' : 'bg-gray-50 text-gray-400 group-hover:bg-gray-900 group-hover:text-orange-500'}`}><TbFileCheck size={24} /></div>
             <div>
-              <BodyText as="p" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] leading-none mb-2">ทั้งหมด</BodyText>
+              <BodyText as="p" className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] leading-none mb-2">ทั้งหมด</BodyText>
               <BodyText as="p" className={`text-2xl font-bold tracking-tight leading-none ${statusFilter === 'all' ? 'text-orange-600' : 'text-gray-950'}`}>{summary.totalTransfers}</BodyText>
             </div>
           </div>
@@ -77,7 +77,7 @@ const TransferHistoryPage = () => {
         <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-6 flex items-center gap-4 group">
           <div className="w-12 h-12 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-400 group-hover:bg-gray-950 group-hover:text-orange-500 transition-all shadow-inner"><TbBuildingWarehouse size={24} /></div>
           <div>
-            <BodyText as="p" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">จำนวนรถ</BodyText>
+            <BodyText as="p" className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">จำนวนรถ</BodyText>
             <BodyText as="p" className="text-2xl font-bold text-gray-950 tracking-tight leading-none">{summary.totalVehicles} <BodyText as="span" className="text-sm font-bold text-gray-300 uppercase tracking-widest ml-1">Units</BodyText></BodyText>
           </div>
         </div>
@@ -86,7 +86,7 @@ const TransferHistoryPage = () => {
           <div className="flex items-center gap-4">
             <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-inner ${statusFilter === 'completed' ? 'bg-orange-500 text-white' : 'bg-gray-50 text-gray-400 group-hover:bg-gray-900 group-hover:text-orange-500'}`}><TbFileCheck size={24} /></div>
             <div>
-              <BodyText as="p" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">โอนแล้ว</BodyText>
+              <BodyText as="p" className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">โอนแล้ว</BodyText>
               <BodyText as="p" className={`text-2xl font-bold tracking-tight leading-none ${statusFilter === 'completed' ? 'text-orange-600' : 'text-gray-950'}`}>{summary.completed}</BodyText>
             </div>
           </div>
@@ -96,7 +96,7 @@ const TransferHistoryPage = () => {
           <div className="flex items-center gap-4">
             <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-inner ${statusFilter === 'cancelled' ? 'bg-orange-500 text-white' : 'bg-gray-50 text-gray-400 group-hover:bg-gray-900 group-hover:text-orange-500'}`}><TbClockHour4 size={24} /></div>
             <div>
-              <BodyText as="p" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">ยกเลิก</BodyText>
+              <BodyText as="p" className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">ยกเลิก</BodyText>
               <BodyText as="p" className={`text-2xl font-bold tracking-tight leading-none ${statusFilter === 'cancelled' ? 'text-orange-600' : 'text-gray-950'}`}>{summary.cancelled}</BodyText>
             </div>
           </div>
@@ -118,7 +118,7 @@ const TransferHistoryPage = () => {
           onSelect={() => {}}
           customTrigger={(onClick) => (
             <button type="button" onClick={onClick} className="px-5 py-2 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all  shadow-sm">
-              <div className="w-5 h-5 rounded-md bg-gray-100 flex items-center justify-center font-bold text-[10px] text-gray-500 shadow-sm">?</div> สอบถาม
+              <div className="w-5 h-5 rounded-md bg-gray-100 flex items-center justify-center font-bold text-xs text-gray-500 shadow-sm">?</div> สอบถาม
             </button>
           )}
         />
@@ -129,22 +129,22 @@ const TransferHistoryPage = () => {
         <div className="bg-gray-950 px-10 py-6 border-b-2 border-orange-500 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner"><FaListUl size={18} /></div>
-            <SectionTitle as="h3" className="text-white font-bold text-[15px] tracking-[0.05em] uppercase">รายการประวัติโอนย้าย</SectionTitle>
+            <SectionTitle as="h3" className="text-white font-bold text-base tracking-[0.05em] uppercase">รายการประวัติโอนย้าย</SectionTitle>
           </div>
           <div className="px-5 py-2 bg-orange-500/10 rounded-full border border-orange-500/20 backdrop-blur-md">
-            <BodyText as="span" className="text-[10px] text-orange-500 font-bold uppercase tracking-[0.2em]">Archived Data</BodyText>
+            <BodyText as="span" className="text-xs text-orange-500 font-bold uppercase tracking-[0.2em]">Archived Data</BodyText>
           </div>
         </div>
         <div className="overflow-x-auto">
           <table className="w-full text-left">
-            <thead className="bg-gray-50/80 text-gray-400 text-[10px] uppercase tracking-[0.2em] font-bold border-b border-gray-100">
+            <thead className="bg-gray-50/80 text-gray-400 text-xs uppercase tracking-[0.2em] font-bold border-b border-gray-100">
               <tr>
-                <th className="px-8 py-5">เลขที่โอน</th>
-                <th className="px-6 py-5">วันที่ประมวลผล</th>
-                <th className="px-6 py-5">คลังสินค้าต้นทาง</th>
-                <th className="px-6 py-5">คลังสินค้าปลายทาง</th>
-                <th className="px-6 py-5 text-center">จำนวนรถ</th>
-                <th className="px-8 py-5 text-center">สถานะเอกสาร</th>
+                <th className="px-8 py-5"><BodyText as="span" className="font-bold text-xs uppercase">เลขที่โอน</BodyText></th>
+                <th className="px-6 py-5"><BodyText as="span" className="font-bold text-xs uppercase">วันที่ประมวลผล</BodyText></th>
+                <th className="px-6 py-5"><BodyText as="span" className="font-bold text-xs uppercase">คลังสินค้าต้นทาง</BodyText></th>
+                <th className="px-6 py-5"><BodyText as="span" className="font-bold text-xs uppercase">คลังสินค้าปลายทาง</BodyText></th>
+                <th className="px-6 py-5 text-center"><BodyText as="span" className="font-bold text-xs uppercase">จำนวนรถ</BodyText></th>
+                <th className="px-8 py-5 text-center"><BodyText as="span" className="font-bold text-xs uppercase">สถานะเอกสาร</BodyText></th>
               </tr>
             </thead>
             <tbody className="divide-y divide-gray-50 text-sm">
@@ -153,22 +153,22 @@ const TransferHistoryPage = () => {
               ) : (
                 paginatedItems.map((item) => (
                   <tr key={item.id} className="hover:bg-orange-50/30 transition-all border-b border-gray-50 last:border-0 group/row">
-                    <td className="px-8 py-5 font-bold text-orange-600 tracking-tight">{item.transfer_no}</td>
-                    <td className="px-6 py-5 font-bold text-gray-500 tabular-nums">{formatDate(item.transfer_date)}</td>
+                    <td className="px-8 py-5 font-bold text-orange-600 tracking-tight"><BodyText as="span" className="font-bold text-orange-600 text-sm tracking-tight">{item.transfer_no}</BodyText></td>
+                    <td className="px-6 py-5 font-bold text-gray-500 tabular-nums"><BodyText as="span" className="font-bold text-gray-500 text-sm tabular-nums">{formatDate(item.transfer_date)}</BodyText></td>
                     <td className="px-6 py-5">
                       <div className="flex flex-col">
-                        <BodyText as="span" className="text-[14px] font-bold text-gray-800">{item.from_warehouse_name}</BodyText>
-                        <BodyText as="span" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">{item.from_branch_name}</BodyText>
+                        <BodyText as="span" className="text-sm font-bold text-gray-800">{item.from_warehouse_name}</BodyText>
+                        <BodyText as="span" className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em]">{item.from_branch_name}</BodyText>
                       </div>
                     </td>
                     <td className="px-6 py-5">
                       <div className="flex flex-col">
-                        <BodyText as="span" className="text-[14px] font-bold text-gray-800">{item.to_warehouse_name}</BodyText>
-                        <BodyText as="span" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">{item.to_branch_name}</BodyText>
+                        <BodyText as="span" className="text-sm font-bold text-gray-800">{item.to_warehouse_name}</BodyText>
+                        <BodyText as="span" className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em]">{item.to_branch_name}</BodyText>
                       </div>
                     </td>
                     <td className="px-6 py-5 text-center">
-                      <BodyText as="span" className="bg-gray-50 text-gray-700 px-3 py-1 rounded-lg text-[12px] font-bold border border-gray-200 shadow-sm">{item.vehicles.length} คัน</BodyText>
+                      <BodyText as="span" className="bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-bold border border-gray-200 shadow-sm">{item.vehicles.length} คัน</BodyText>
                     </td>
                     <td className="px-8 py-5 text-center">{statusBadge(item.status)}</td>
                   </tr>

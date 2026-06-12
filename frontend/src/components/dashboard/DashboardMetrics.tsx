@@ -1,4 +1,5 @@
 import { TbTrendingUp, TbClipboardList, TbTarget, TbCheck } from 'react-icons/tb';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 export type DashboardRole = 'branch' | 'hq' | 'executive';
 
@@ -69,8 +70,8 @@ export const MetricCard = ({ title, value, icon, trend, trendUp = true }: Metric
     <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
       <div className="flex justify-between items-start mb-2 relative z-10">
         <div>
-          <h4 className="text-slate-500 font-semibold text-[12px]">{title}</h4>
-          <p className="text-xl font-bold text-slate-800 mt-0.5">{value}</p>
+          <BodyText className="text-slate-500 font-semibold text-sm">{title}</BodyText>
+          <SectionTitle className="text-2xl font-bold text-slate-800 mt-1">{value}</SectionTitle>
         </div>
         <div className={`p-2.5 rounded-xl ${trendUp ? 'bg-emerald-50 text-emerald-500' : 'bg-orange-50 text-orange-500'}`}>
           {icon}
@@ -78,10 +79,10 @@ export const MetricCard = ({ title, value, icon, trend, trendUp = true }: Metric
       </div>
       
       {trend && (
-        <div className="flex items-center gap-1.5 mt-1 relative z-10">
-          <span className={`text-[11px] font-bold ${trendUp ? 'text-emerald-600' : 'text-orange-600'}`}>
+        <div className="flex items-center gap-1.5 mt-2 relative z-10">
+          <BodyText className={`text-xs font-bold ${trendUp ? 'text-emerald-600' : 'text-orange-600'}`}>
             {trend}
-          </span>
+          </BodyText>
         </div>
       )}
     </div>

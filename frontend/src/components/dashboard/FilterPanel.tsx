@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { TbFilter, TbX, TbSearch } from 'react-icons/tb';
 import DatePicker from '@/components/forms/DatePicker';
+import { BodyText } from '@/components/data-display/Typography';
 import type { SalesDashboardFilters, SalesSource, VehicleCondition, VehicleType, SalesStatus } from '@/features/sales/sales-dashboard/types';
 
 interface FilterPanelProps {
@@ -11,8 +12,11 @@ interface FilterPanelProps {
   isOpen?: boolean; // deprecated prop, kept for compatibility if passed
   hideSource?: boolean;
   hideOpenForSale?: boolean;
+  hideVehicleCondition?: boolean;
+  hideVehicleType?: boolean;
   customDocumentOptions?: string[];
   customStatusOptions?: { value: string; label: string }[];
+  searchPlaceholder?: string;
 }
 
 const branchOptions = ['all', 'สาขากรุงเทพ', 'สาขาราชบุรี', 'สาขาชลบุรี', 'สาขานครปฐม', 'สาขาสุราษฎร์ธานี'];
@@ -60,7 +64,8 @@ const vehicleConditionOptions: (VehicleCondition | 'all')[] = ['all', 'new', 'ol
 export const FilterPanel = ({ 
   filters, onChange, onReset, 
   hideSource = false, hideOpenForSale = false,
-  customDocumentOptions, customStatusOptions
+  hideVehicleCondition = false, hideVehicleType = false,
+  customDocumentOptions, customStatusOptions, searchPlaceholder
 }: FilterPanelProps) => {
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
   
@@ -105,12 +110,12 @@ export const FilterPanel = ({
             type="search"
             value={filters.searchTerm || ''}
             onChange={(e) => onChange({ searchTerm: e.target.value })}
-            placeholder="ค้นหาเลขสัญญา, ชื่อลูกค้า..."
+            placeholder={searchPlaceholder || "ค้นหาเลขสัญญา, ชื่อลูกค้า..."}
             className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] font-semibold focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
           />
         </div>
         
-        <div className="flex items-center gap-2 w-full lg:w-auto overflow-x-auto custom-scrollbar pb-1 lg:pb-0">
+        <div className="flex items-center gap-2 w-full lg:w-auto overflow-visible flex-wrap pb-1 lg:pb-0">
           <div className="w-[140px] shrink-0">
             <DatePicker value={filters.dateFrom || ''} onChange={(v) => onChange({ dateFrom: v })} placeholder="จากวันที่" />
           </div>
@@ -122,11 +127,11 @@ export const FilterPanel = ({
             className="shrink-0 flex items-center gap-2 px-4 py-2.5 bg-slate-50 border border-slate-200 text-slate-700 rounded-xl text-[13px] font-bold hover:bg-slate-100 hover:text-orange-600 transition-colors"
           >
             <TbFilter size={18} />
-            <span>ตัวกรองเพิ่มเติม</span>
+            <BodyText as="span" className="font-semibold text-sm">ตัวกรองเพิ่มเติม</BodyText>
             {activeCount > 0 && (
-              <span className="bg-orange-500 text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full ml-1">
+              <BodyText as="span" className="bg-orange-500 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full ml-1 font-bold">
                 {activeCount}
-              </span>
+              </BodyText>
             )}
           </button>
         </div>
@@ -135,23 +140,25 @@ export const FilterPanel = ({
       {/* Active Filter Chips */}
       {activeCount > 0 && (
         <div className="flex flex-wrap items-center gap-2 px-1">
-          <span className="text-[12px] font-bold text-slate-500 mr-1">กำลังกรองตาม:</span>
+          <BodyText as="span" className="text-xs font-bold text-slate-500 mr-1">กำลังกรองตาม:</BodyText>
           {filters.branch && filters.branch !== 'all' && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-orange-50 border border-orange-100 text-orange-700 rounded-lg text-[11px] font-bold">
+            <BodyText as="span" className="inline-flex items-center gap-1.5 px-3 py-1 bg-orange-50 border border-orange-100 text-orange-700 rounded-lg text-xs font-bold">
               สาขา: {filters.branch} <TbX className="cursor-pointer hover:text-red-500" onClick={() => onChange({ branch: 'all' })} />
-            </span>
+            </BodyText>
           )}
           {filters.documentType && filters.documentType !== 'all' && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-orange-50 border border-orange-100 text-orange-700 rounded-lg text-[11px] font-bold">
+            <BodyText as="span" className="inline-flex items-center gap-1.5 px-3 py-1 bg-orange-50 border border-orange-100 text-orange-700 rounded-lg text-xs font-bold">
               ประเภท: {filters.documentType} <TbX className="cursor-pointer hover:text-red-500" onClick={() => onChange({ documentType: 'all' })} />
-            </span>
+            </BodyText>
           )}
           {filters.status && filters.status !== 'all' && (
-            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-orange-50 border border-orange-100 text-orange-700 rounded-lg text-[11px] font-bold">
-              สถานะ: {statusOptions.find(o => o.value === filters.status)?.label} <TbX className="cursor-pointer hover:text-red-500" onClick={() => onChange({ status: 'all' })} />
-            </span>
+            <BodyText as="span" className="inline-flex items-center gap-1.5 px-3 py-1 bg-orange-50 border border-orange-100 text-orange-700 rounded-lg text-xs font-bold">
+              สถานะ: {statusOptions.find(s => s.value === filters.status)?.label || filters.status} <TbX className="cursor-pointer hover:text-red-500" onClick={() => onChange({ status: 'all' })} />
+            </BodyText>
           )}
-          <button onClick={onReset} className="text-[11px] font-bold text-slate-400 hover:text-red-500 underline ml-2">ล้างทั้งหมด</button>
+          <button onClick={onReset} className="text-xs font-bold text-slate-400 hover:text-red-500 underline ml-2">
+            <BodyText as="span">ล้างทั้งหมด</BodyText>
+          </button>
         </div>
       )}
 

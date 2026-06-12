@@ -1,3 +1,4 @@
+import DataGrid from '../../../../../components/data-display/DataGrid';
 import { LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, StepFormLayout, PageTitle } from '@/components';
 import { useState, useMemo } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -102,52 +103,63 @@ const TransferReceivingPage = () => {
   };
 
   const vehiclesColumns: ColumnDefinition<TransferReceivingVehicle>[] = [
-    {
-      header: 'เลขตัวถัง (VIN)',
-      render: (v) => (
-        <div className="flex flex-col">
-          <BodyText as="span" className="text-base font-bold text-orange-600 tracking-tight">{v.chassis_no}</BodyText>
-          <BodyText as="span" className="px-3 py-1 rounded-md text-sm font-semibold bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-tighter w-fit mt-1">พร้อมขาย 1 คัน</BodyText>
-        </div>
+  {
+    header: 'No.',
+    align: 'center',
+    width: '50px',
+    render: (_, i) => <BodyText className="text-xs font-bold text-slate-400">{i + 1}</BodyText>
+  },
+  {
+    header: 'ยี่ห้อ',
+    render: (v) => <BodyText className="text-sm font-bold text-slate-800 uppercase tracking-tight leading-none">{v.brand}</BodyText>
+  },
+  {
+    header: 'รุ่นรถ / สี',
+    render: (v) => (
+      <div className="flex flex-col">
+        <BodyText className="text-sm font-bold text-slate-800 mb-0.5">{v.model_desc}</BodyText>
+        <BodyText className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest">{v.color}</BodyText>
+      </div>
+    )
+  },
+  {
+    header: 'แบบ (TH)',
+    render: (v) => <BodyText className="text-sm font-bold text-orange-600 uppercase tracking-widest">{(v as any).type_code || '-'}</BodyText>
+  },
+  {
+    header: 'ขนาด CC',
+    align: 'center',
+    render: (v) => <BodyText className="text-sm font-semibold text-slate-500 tabular-nums">{v.engine_size ? `${v.engine_size} CC` : '-'}</BodyText>
+  },
+  {
+    header: 'เลขตัวถัง (VIN)',
+    render: (v) => <BodyText className="text-sm font-bold text-slate-700 tracking-tight">{v.chassis_no}</BodyText>
+  },
+  {
+    header: 'เลขเครื่องยนต์',
+    render: (v) => <BodyText className="text-sm font-medium text-slate-500 tracking-tight">{v.engine_no || '-'}</BodyText>
+  },
+  {
+    header: 'สถานะ',
+    align: 'center',
+    render: (v) => (
+      (v.transfer_status === 'รอโอนย้าย' || v.transfer_status === 'Pending') ? (
+        <span className="px-2.5 py-1 rounded-md bg-slate-100 text-slate-500 border border-slate-200 text-[10px] font-bold uppercase tracking-widest shadow-sm">
+          รอโอนย้าย
+        </span>
+      ) : (
+        <span className="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-600 border border-emerald-100 text-[10px] font-bold uppercase tracking-widest shadow-sm">
+          พร้อมขาย
+        </span>
       )
-    },
-    {
-      header: 'รุ่น / ยี่ห้อ',
-      render: (v) => (
-        <div>
-          <div className="font-bold text-gray-900 uppercase tracking-tight leading-none mb-1 text-sm">{v.brand}</div>
-          <div className="text-sm font-semibold text-gray-500">{v.model_desc}</div>
-        </div>
-      )
-    },
-    {
-      header: 'สเปก / สี',
-      render: (v) => (
-        <div>
-          <div className="text-[11px] font-bold text-gray-400 uppercase tracking-widest mb-0.5">{v.type_code}</div>
-          <div className="text-sm font-bold text-gray-800">{v.color}</div>
-        </div>
-      )
-    },
-    {
-      header: 'ขนาดเครื่อง',
-      render: (v) => <BodyText as="span" className="text-sm font-bold text-gray-900 tabular-nums">{v.engine_size} CC</BodyText>
-    },
-    {
-      header: 'เลขเครื่อง',
-      render: (v) => <BodyText as="span" className="text-sm font-bold text-gray-500">{v.engine_no || '-'}</BodyText>
-    },
-    {
-      header: 'สถานะโอน',
-      align: 'center',
-      render: (v) => <BodyText as="span" className="px-3 py-1 bg-gray-950 text-orange-500 rounded-lg text-[11px] font-bold border border-gray-800 uppercase tracking-widest shadow-lg">{v.transfer_status || 'PS'}</BodyText>
-    },
-    {
-      header: 'อายุ',
-      align: 'center',
-      render: (v) => agingBadge(v.aging_days || 0)
-    }
-  ];
+    )
+  },
+  {
+    header: 'อายุ',
+    align: 'center',
+    render: (v) => agingBadge(v.aging_days || 0)
+  }
+];
 
   const stepItems = [
     {
@@ -245,25 +257,13 @@ const TransferReceivingPage = () => {
               activeBranches={activeBranches} activeWarehouses={filteredWarehouses}
               />
           ) : (
-            <DashboardMainTable<TransferReceivingVehicle>
-              title="รายการสินค้าที่ตรวจสอบและรับเข้า"
-              icon={TbPackageImport}
-              columns={vehiclesColumns}
-              data={vehicles}
-              emptyMessage="-- ไม่พบข้อมูลรถที่จะรับเข้า --"
-              headerActions={
-                <div className="flex items-center gap-4">
-                  <BodyText as="span" className="text-xs font-bold text-orange-500 mt-0.5 uppercase tracking-widest leading-none bg-orange-50 px-3 py-1 rounded-md">สถานะ: พร้อมเข้าคลังสินค้า</BodyText>
-                  <BodyText as="span" className="text-sm font-bold bg-orange-500/10 text-orange-500 px-5 py-2.5 rounded-full border border-orange-500/20 uppercase tracking-widest leading-none">Total: {vehicles.length} Units</BodyText>
-                </div>
-              }
-              footer={
-                <div className="bg-gray-50/80 px-10 py-6 border-t border-gray-100 flex items-center justify-between w-full">
-                  <BodyText as="span" className="text-xs font-bold text-gray-400 uppercase tracking-widest leading-none">พนักงานรับของ: <BodyText as="span" className="text-gray-900">{formData.receiver_staff_id || 'ยังไม่ระบุ'}</BodyText></BodyText>
-                  <BodyText as="span" className="text-xl font-bold text-orange-600 tracking-tighter uppercase leading-none">{vehicles.length} Units <BodyText as="span" className="text-xs tracking-widest ml-1">Confirmed</BodyText></BodyText>
-                </div>
-              }
-            />
+            <div className="bg-white p-6 rounded-lg shadow-sm border border-slate-200">
+              <SectionTitle as="h3" className="text-slate-800 font-bold text-base mb-6 tracking-wide">รายการสินค้าที่ตรวจสอบและรับเข้า</SectionTitle>
+              <DataGrid
+                columns={vehiclesColumns}
+                data={vehicles}
+              />
+            </div>
           )}
         </div>
       </div>

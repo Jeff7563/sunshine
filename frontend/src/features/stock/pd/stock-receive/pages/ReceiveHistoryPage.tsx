@@ -125,16 +125,16 @@ const ReceiveHistoryPage = () => {
       <section aria-labelledby="stock-dashboard-summary-heading" className="space-y-4">
         <SectionTitle as="h2" id="stock-dashboard-summary-heading" className="sr-only">Stock dashboard summary</SectionTitle>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-          <div onClick={() => setStatusFilter('all')} className="cursor-pointer">
+          <div onClick={() => setStatusFilter('all')} className={`cursor-pointer transition-all ${statusFilter === 'all' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
             <MetricCard icon={<TbBuildingWarehouse size={20} />} title="รถใหม่ในสต็อก" value={`${totalVehicles} คัน`} trend="ตรวจสอบความถูกต้องและสภาพรถ" trendUp={true} />
           </div>
-          <div onClick={() => setStatusFilter('all')} className="cursor-pointer">
+          <div onClick={() => setStatusFilter('all')} className={`cursor-pointer transition-all ${statusFilter === 'all' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
             <MetricCard icon={<TbFileDescription size={20} />} title="บิลรับรถทั้งหมด" value={`${items.length} รายการ`} trend="รออนุมัติหรือตรวจสอบ" trendUp={false} />
           </div>
-          <div onClick={() => setStatusFilter('received')} className="cursor-pointer">
+          <div onClick={() => setStatusFilter('received')} className={`cursor-pointer transition-all ${statusFilter === 'received' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
             <MetricCard icon={<TbCalendarSearch size={20} />} title="ยืนยันการรับแล้ว" value={`${items.filter(i => i.status === 'received').length} รายการ`} trend="นำเข้าสต็อกเรียบร้อย" trendUp={true} />
           </div>
-          <div onClick={() => setStatusFilter('cancelled')} className="cursor-pointer opacity-80">
+          <div onClick={() => setStatusFilter('cancelled')} className={`cursor-pointer transition-all ${statusFilter === 'cancelled' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
             <MetricCard icon={<TbBan size={20} />} title="ยกเลิกรายการ" value={`${items.filter(i => i.status === 'cancelled').length} รายการ`} trend="รายการที่ไม่ใช้งาน" trendUp={false} />
           </div>
         </div>

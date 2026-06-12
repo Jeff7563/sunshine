@@ -1,8 +1,9 @@
-import { StickyFormHeader, ScrollToTop, PageHeader, Button, StepFormLayout } from '@/components';
+import DataGrid from '../../../../../components/data-display/DataGrid';
+import { StickyFormHeader, ScrollToTop, Button, StepFormLayout } from '@/components';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { TbShieldCheck, TbX, TbFolder, TbArrowLeft, TbClipboardList, TbPrinter, TbRefresh, TbBuildingWarehouse, TbCalendarSearch, TbBan } from 'react-icons/tb';
+import { TbTruckDelivery, TbShieldCheck, TbX, TbFolder, TbClipboardList, TbPrinter, TbRefresh, TbBuildingWarehouse, TbCalendarSearch, TbBan } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 
 import { DashboardMainTable } from '@/components/data-display';
@@ -39,6 +40,7 @@ const formatMetaDate = (dateStr?: string) => {
     });
   } catch { return dateStr; }
 };
+
 const getColumns = (branches: any[], warehouses: any[], activeTab: string): ColumnDefinition<any>[] => [
   {
     header: 'เลขที่ใบโอนย้าย',
@@ -56,8 +58,8 @@ const getColumns = (branches: any[], warehouses: any[], activeTab: string): Colu
       const fromWH = warehouses.find(w => w.id === item.from_warehouse_id);
       return (
         <div className="flex flex-col">
-          <BodyText as="span" className="text-[14px] font-bold text-gray-800">{fromBranch?.branch_name || '-'}</BodyText>
-          <BodyText as="span" className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{fromWH?.warehouse_name || '-'}</BodyText>
+          <BodyText as="div" className="text-sm font-bold text-gray-800">สาขา: <BodyText as="span" className="font-semibold">{fromBranch?.branch_name || '-'}</BodyText></BodyText>
+          <BodyText as="div" className="text-xs font-bold text-gray-500 mt-1">คลัง: <BodyText as="span" className="font-semibold">{fromWH?.warehouse_name || '-'}</BodyText></BodyText>
         </div>
       );
     }
@@ -69,8 +71,8 @@ const getColumns = (branches: any[], warehouses: any[], activeTab: string): Colu
       const toWH = warehouses.find(w => w.id === item.to_warehouse_id);
       return (
         <div className="flex flex-col">
-          <BodyText as="span" className="text-[14px] font-bold text-gray-800">{toBranch?.branch_name || '-'}</BodyText>
-          <BodyText as="span" className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{toWH?.warehouse_name || '-'}</BodyText>
+          <BodyText as="div" className="text-sm font-bold text-gray-800">สาขา: <BodyText as="span" className="font-semibold">{toBranch?.branch_name || '-'}</BodyText></BodyText>
+          <BodyText as="div" className="text-xs font-bold text-gray-500 mt-1">คลัง: <BodyText as="span" className="font-semibold">{toWH?.warehouse_name || '-'}</BodyText></BodyText>
         </div>
       );
     }
@@ -89,7 +91,7 @@ const getColumns = (branches: any[], warehouses: any[], activeTab: string): Colu
           {item.status === 'cancelled' ? <TbX size={20} /> : <TbShieldCheck size={20} />}
         </div>
         {item.status !== 'pending' && (
-          <BodyText as="span" className={`text-[10px] font-black uppercase tracking-widest ${item.status === 'cancelled' ? 'text-red-600' : 'text-emerald-600'}`}>
+          <BodyText as="span" className={`text-xs font-black uppercase tracking-widest ${item.status === 'cancelled' ? 'text-red-600' : 'text-emerald-600'}`}>
             {item.status === 'cancelled' ? 'ปฏิเสธ' : 'อนุมัติแล้ว'}
           </BodyText>
         )}
@@ -104,52 +106,60 @@ const getVehiclesColumns = (
   setVehicles: React.Dispatch<React.SetStateAction<any[]>>
 ): ColumnDefinition<TransferVehicle>[] => [
   {
-    header: '#',
+    header: 'No.',
     align: 'center',
-    width: '60px',
-    render: (_, i) => <BodyText as="span" className="text-sm font-semibold text-gray-300">{i + 1}</BodyText>
+    width: '50px',
+    render: (_, i) => <BodyText className="text-xs font-bold text-slate-400">{i + 1}</BodyText>
   },
   {
     header: 'ยี่ห้อ',
-    render: (v) => <BodyText as="span" className="text-sm font-semibold text-gray-800">{v.brand}</BodyText>
+    render: (v) => <BodyText className="text-sm font-bold text-slate-800 uppercase tracking-tight leading-none">{v.brand}</BodyText>
   },
   {
     header: 'รุ่นรถ / สี',
     render: (v) => (
-      <div>
-        <div className="font-semibold text-gray-700 leading-none mb-1 text-sm">{v.model_desc}</div>
-        <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{v.color}</div>
+      <div className="flex flex-col">
+        <BodyText className="text-sm font-bold text-slate-800 mb-0.5">{v.model_desc}</BodyText>
+        <BodyText className="text-[11px] font-semibold text-slate-500 uppercase tracking-widest">{v.color}</BodyText>
       </div>
     )
   },
   {
+    header: 'แบบ (TH)',
+    render: (v) => <BodyText className="text-sm font-bold text-orange-600 uppercase tracking-widest">{(v as any).type_code || '-'}</BodyText>
+  },
+  {
     header: 'ขนาด CC',
     align: 'center',
-    render: (v) => <BodyText as="span" className="text-sm font-semibold text-gray-800 tracking-tighter">{v.engine_size ? `${v.engine_size} CC` : '-'}</BodyText>
+    render: (v) => <BodyText className="text-sm font-semibold text-slate-500 tabular-nums">{v.engine_size ? `${v.engine_size} CC` : '-'}</BodyText>
   },
   {
     header: 'เลขตัวถัง (VIN)',
-    render: (v) => <BodyText as="span" className="text-sm font-semibold text-orange-600 tracking-tight">{v.chassis_no}</BodyText>
+    render: (v) => <BodyText className="text-sm font-bold text-slate-700 tracking-tight">{v.chassis_no}</BodyText>
   },
   {
     header: 'เลขเครื่องยนต์',
-    render: (v) => <BodyText as="span" className="text-sm font-semibold text-gray-700 tracking-tight">{v.engine_no || '-'}</BodyText>
+    render: (v) => <BodyText className="text-sm font-medium text-slate-500 tracking-tight">{v.engine_no || '-'}</BodyText>
   },
   {
-    header: 'สถานะสต็อก',
+    header: 'สถานะ',
     align: 'center',
     render: (v) => (
       (v.transfer_status === 'รอโอนย้าย' || v.transfer_status === 'Pending') ? (
-        <BodyText as="span" className="px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-[0.15em] shadow-sm bg-gray-50 text-gray-500 border border-gray-200">รอโอนย้าย</BodyText>
+        <span className="px-2.5 py-1 rounded-md bg-slate-100 text-slate-500 border border-slate-200 text-[10px] font-bold uppercase tracking-widest shadow-sm">
+          รอโอนย้าย
+        </span>
       ) : (
-        <BodyText as="span" className="px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-[0.15em] shadow-sm bg-orange-50 text-orange-600 border border-orange-100">พร้อมขาย</BodyText>
+        <span className="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-600 border border-emerald-100 text-[10px] font-bold uppercase tracking-widest shadow-sm">
+          พร้อมขาย
+        </span>
       )
     )
   },
   {
     header: 'ผลการอนุมัติ',
     align: 'center',
-    width: '160px',
+    width: '180px',
     render: (v, i) => (
       formData.status === 'pending' ? (
         <div className="flex items-center justify-center gap-2" onClickCapture={(e) => e.stopPropagation()}>
@@ -160,9 +170,10 @@ const getVehiclesColumns = (
               newVehicles[i].approved_status = 'Approved';
               setVehicles(newVehicles);
             }}
-            className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all border ${v.approved_status === 'Approved' ? 'bg-orange-500 border-orange-600 text-white shadow-lg shadow-orange-200' : 'bg-white border-gray-200 text-gray-300 hover:border-orange-300 hover:text-orange-500'}`}
+            className={`group flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all border ${v.approved_status === 'Approved' ? 'bg-emerald-500 border-emerald-600 text-white shadow-md shadow-emerald-200' : 'bg-white border-slate-200 text-slate-400 hover:border-emerald-300 hover:text-emerald-500 hover:bg-emerald-50'}`}
           >
-            <TbShieldCheck size={20} />
+            <TbShieldCheck size={16} />
+            <span className="text-[10px] font-bold uppercase tracking-widest">อนุมัติ</span>
           </button>
           <button
             title="ปฏิเสธ"
@@ -171,16 +182,17 @@ const getVehiclesColumns = (
               newVehicles[i].approved_status = 'Rejected';
               setVehicles(newVehicles);
             }}
-            className={`w-10 h-10 rounded-xl flex items-center justify-center transition-all border ${v.approved_status === 'Rejected' ? 'bg-gray-900 border-gray-950 text-white shadow-lg shadow-gray-200' : 'bg-white border-gray-200 text-gray-300 hover:border-red-300 hover:text-red-500'}`}
+            className={`group flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all border ${v.approved_status === 'Rejected' ? 'bg-red-500 border-red-600 text-white shadow-md shadow-red-200' : 'bg-white border-slate-200 text-slate-400 hover:border-red-300 hover:text-red-500 hover:bg-red-50'}`}
           >
-            <TbX size={20} />
+            <TbX size={16} />
+            <span className="text-[10px] font-bold uppercase tracking-widest">ปฏิเสธ</span>
           </button>
         </div>
       ) : (
         <div className="flex items-center justify-center">
-          <div className={`flex items-center gap-2 px-4 py-2 rounded-xl border ${v.approved_status === 'Rejected' ? 'bg-red-50 border-red-100 text-red-600' : 'bg-emerald-50 border-emerald-100 text-emerald-600'}`}>
+          <div className={`flex items-center gap-2 px-4 py-2 rounded-xl border shadow-sm ${v.approved_status === 'Rejected' ? 'bg-red-50 border-red-100 text-red-600' : 'bg-emerald-50 border-emerald-100 text-emerald-600'}`}>
             {v.approved_status === 'Rejected' ? <TbX size={16} /> : <TbShieldCheck size={16} />}
-            <BodyText as="span" className="text-[11px] font-bold uppercase tracking-widest">{v.approved_status === 'Rejected' ? 'ปฏิเสธ' : 'อนุมัติแล้ว'}</BodyText>
+            <BodyText className="text-[10px] font-bold uppercase tracking-widest">{v.approved_status === 'Rejected' ? 'ปฏิเสธ' : 'อนุมัติแล้ว'}</BodyText>
           </div>
         </div>
       )
@@ -210,33 +222,6 @@ const StatusBadge = ({ status }: { status: string }) => {
   );
 };
 
-const SummaryCardsGroup = ({ pendingCount, approvedCount, rejectedCount, activeTab, setActiveTab }: any) => (
-  <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
-    <SummaryCard 
-      icon={TbShieldCheck} color="orange" label="รายการรออนุมัติ" 
-      value={pendingCount} unit="รายการ"
-      isActive={activeTab === 'pending'} onClick={() => setActiveTab('pending')} 
-    />
-    <SummaryCard 
-      icon={TbShieldCheck} color="emerald" label="อนุมัติแล้ว" 
-      value={approvedCount} unit="รายการ"
-      isActive={activeTab === 'history'} onClick={() => setActiveTab('history')} 
-    />
-    <SummaryCard 
-      icon={TbX} color="red" label="ปฏิเสธ/ยกเลิก" 
-      value={rejectedCount} unit="รายการ"
-      isActive={activeTab === 'history'} onClick={() => setActiveTab('history')} 
-    />
-  </div>
-);
-
-const HeaderActions = ({ activeTab, setActiveTab }: any) => (
-  <div className="flex gap-2 bg-gray-900 p-1.5 rounded-xl border border-gray-800">
-    <button onClick={() => setActiveTab('pending')} className={`px-5 py-2 rounded-lg text-sm font-bold transition-all ${activeTab === 'pending' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}>คิวรอ</button>
-    <button onClick={() => setActiveTab('history')} className={`px-5 py-2 rounded-lg text-sm font-bold transition-all ${activeTab === 'history' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}>ประวัติ</button>
-  </div>
-);
-
 const TransferApprovalPage = () => {
   const navigate = useNavigate();
   const auth = useAuth();
@@ -256,6 +241,9 @@ const TransferApprovalPage = () => {
   const [activeTab, setActiveTab] = useState<'pending' | 'history'>('pending');
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
+  const [dateFrom, setDateFrom] = useState('');
+  const [dateTo, setDateTo] = useState('');
+
   const mockPendingItem = {
     id: 9999,
     transfer_no: 'TR-20260612-001',
@@ -275,43 +263,40 @@ const TransferApprovalPage = () => {
   };
 
   const pendingApprovals = [...savedItems.filter(i => i.status === 'pending'), mockPendingItem];
-  const historyApprovals = savedItems.filter(i => i.status === 'approved' || i.status === 'cancelled' || i.status === 'received' || i.status === 'completed');
-  const approvedToday = historyApprovals.filter(i => i.status !== 'cancelled').length;
-  const rejectedToday = historyApprovals.filter(i => i.status === 'cancelled').length;
+  const historyApprovals = savedItems.filter(i => i.status !== 'pending');
+
+  const approvedToday = historyApprovals.filter(i => i.status === 'approved' && i.created_date === today).length;
+  const rejectedToday = historyApprovals.filter(i => i.status === 'cancelled' && i.created_date === today).length;
 
   const handleSelect = (item: any) => {
-    setFormData({ ...item, approval_no: item.approval_no || `APP-${today.replace(/-/g, '').slice(2)}-${item.id}` });
+    setFormData(item);
     setVehicles(item.vehicles || []);
     setViewMode('form');
   };
 
-  const isPending = formData.status?.toLowerCase() === 'pending';
+  const isPending = formData.status === 'pending';
 
-  const handleApprove = async () => {
-    // 1. ตรวจสอบว่าเลือกผลการอนุมัติครบทุกคันหรือยัง
-    const unselectedVehicles = vehicles.filter(v => v.approved_status !== 'Approved' && v.approved_status !== 'Rejected');
-    if (unselectedVehicles.length > 0) {
-      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุผลการอนุมัติ (อนุมัติ/ปฏิเสธ) ให้ครบทุกคันก่อนบันทึก');
+  const handleApprove = () => {
+    const unreviewed = vehicles.some(v => v.approved_status === 'Pending' || !v.approved_status);
+    if (unreviewed) {
+      Alert.error('ไม่สามารถอนุมัติได้', 'กรุณาตรวจสอบและเลือกอนุมัติหรือปฏิเสธรถทุกคันในรายการ');
       return;
     }
-
-    const result = await Alert.confirm('ยืนยันการอนุมัติ', `คุณต้องการอนุมัติเอกสารเลขที่ ${formData.transfer_no} หรือไม่?`, 'question');
-    if (result.isConfirmed) {
-      try {
-        Alert.info('กำลังดำเนินการ...', 'กรุณารอสักครู่ขณะระบบกำลังบันทึกข้อมูล');
-        await approveItem(formData.id, userName, vehicles);
-        Alert.success('ดำเนินการอนุมัติสำเร็จ');
-        setViewMode('list');
-      } catch (err: any) {
-        Alert.error('เกิดข้อผิดพลาด', err.message || 'ไม่สามารถบันทึกข้อมูลได้');
-      }
+    const allRejected = vehicles.every(v => v.approved_status === 'Rejected');
+    if (allRejected) {
+      Alert.error('ไม่อนุมัติรถทุกคัน', 'หากปฏิเสธรถทั้งหมด กรุณาใช้ปุ่ม "ปฏิเสธรายการนี้" ด้านบนแทน');
+      return;
     }
+    Alert.confirm('ยืนยันการอนุมัติ', 'คุณตรวจสอบข้อมูลถูกต้องแล้วใช่หรือไม่?').then(r => {
+      if (r.isConfirmed) {
+        approveItem(formData.id, vehicles);
+        Alert.success('อนุมัติสำเร็จ');
+        setViewMode('list');
+      }
+    });
   };
 
-  const handleReject = () => {
-    setVoidModalOpen(true);
-  };
-
+  const handleReject = () => setVoidModalOpen(true);
 
   const steps = [
     {
@@ -337,71 +322,7 @@ const TransferApprovalPage = () => {
         <StickyFormHeader
           title={viewMode === 'list' ? "รายการรออนุมัติโอนย้าย" : "อนุมัติการโอนย้ายรถ"} 
           icon={TbShieldCheck}
-          onBack={viewMode === 'list' ? (
-        <div className="flex flex-col gap-6 pb-10 min-h-0 w-full relative z-10 p-4 bg-gray-50/50 rounded-2xl">
-          
-          <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-2 px-2">
-            <div>
-              <div className="flex items-center gap-2">
-                <SectionTitle as="h1" className="text-2xl font-bold text-gray-900">เลือกรายการอนุมัติโอนย้าย</SectionTitle>
-                <BodyText as="span" className="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">Transfer Approval</BodyText>
-              </div>
-              <BodyText as="p" className="mt-1 text-sm text-gray-500">ตรวจสอบและกรองเอกสารโอนย้ายทั้งหมดเพื่อดำเนินการอนุมัติ</BodyText>
-            </div>
-            <div className="flex items-center">
-              <button
-                type="button"
-                className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm border border-gray-200 hover:bg-gray-50 transition"
-              >
-                <TbRefresh className="h-4 w-4" />
-                รีเฟรชข้อมูล
-              </button>
-            </div>
-          </header>
-
-          <section aria-labelledby="approval-summary-heading" className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-              <div onClick={() => setStatusFilter('all')} className={`cursor-pointer transition-all ${statusFilter === 'all' ? 'ring-2 ring-gray-900 rounded-2xl shadow-sm' : 'opacity-80 hover:opacity-100'}`}>
-                <MetricCard icon={<TbBuildingWarehouse size={20} />} title="รายการโอนย้ายทั้งหมด" value={`${savedItems.length + 1} รายการ`} trend="รวมประวัติและคิวรอ" trendUp={true} />
-              </div>
-              <div onClick={() => setStatusFilter('pending')} className={`cursor-pointer transition-all ${statusFilter === 'pending' ? 'ring-2 ring-orange-500 rounded-2xl shadow-sm' : 'opacity-80 hover:opacity-100'}`}>
-                <MetricCard icon={<TbShieldCheck size={20} />} title="รายการรออนุมัติ" value={`${pendingApprovals.length} รายการ`} trend="รอตรวจสอบการโอนย้าย" trendUp={false} />
-              </div>
-              <div onClick={() => setStatusFilter('approved')} className={`cursor-pointer transition-all ${statusFilter === 'approved' ? 'ring-2 ring-emerald-500 rounded-2xl shadow-sm' : 'opacity-80 hover:opacity-100'}`}>
-                <MetricCard icon={<TbCalendarSearch size={20} />} title="อนุมัติแล้ว" value={`${approvedToday} รายการ`} trend="โอนย้ายสำเร็จ" trendUp={true} />
-              </div>
-              <div onClick={() => setStatusFilter('cancelled')} className={`cursor-pointer transition-all ${statusFilter === 'cancelled' ? 'ring-2 ring-red-500 rounded-2xl shadow-sm' : 'opacity-80 hover:opacity-100'}`}>
-                <MetricCard icon={<TbBan size={20} />} title="ปฏิเสธ/ยกเลิก" value={`${rejectedToday} รายการ`} trend="รายการที่ไม่ผ่านอนุมัติ" trendUp={false} />
-              </div>
-            </div>
-          </section>
-
-          <div className="flex flex-col gap-4">
-            <FilterPanel
-              filters={{ searchTerm, dateFrom: '', dateTo: '', branch: 'all', documentType: 'all', vehicleType: 'all', vehicleCondition: 'all', source: 'all', status: statusFilter, openForSale: 'all' }}
-              onChange={(c) => { if (c.searchTerm !== undefined) setSearchTerm(c.searchTerm); if (c.status !== undefined) setStatusFilter(c.status); }}
-              onReset={() => { setSearchTerm(''); setStatusFilter('all'); }}
-              hideSource={true}
-              hideOpenForSale={true}
-              customDocumentOptions={['ใบโอนย้าย', 'อื่นๆ']}
-            />
-
-            <div className="w-full">
-              <DashboardMainTable<any>
-                title="รายการประวัติโอนย้ายสต็อก"
-                subtitle={`Total: ${statusFilter === 'all' ? savedItems.length + 1 : statusFilter === 'pending' ? pendingApprovals.length : historyApprovals.length} Documents`}
-                icon={TbClipboardList}
-                isWhiteHeader={true}
-                columns={getColumns(branches, warehouses, 'all')}
-                data={(statusFilter === 'all' ? [...pendingApprovals, ...historyApprovals] : statusFilter === 'pending' ? pendingApprovals : historyApprovals.filter(i => statusFilter === 'approved' ? i.status === 'approved' : i.status === 'cancelled')).filter(i => i.transfer_no.toLowerCase().includes(searchTerm.toLowerCase()))}
-                emptyMessage="ไม่มีรายการในขณะนี้"
-                onRowClick={handleSelect}
-                rowClassName={() => 'hover:bg-gray-50 cursor-pointer'}
-              />
-            </div>
-          </div>
-
-        </div>) : () => setViewMode('list')}
+          onBack={viewMode === 'list' ? () => navigate('/stock/transfer') : () => setViewMode('list')}
           onSave={viewMode === 'form' && isPending ? () => handleApprove() : undefined}
           recorderName={viewMode === 'form' ? (formData.created_by || userName || '-') : undefined}
           recordDate={viewMode === 'form' ? (formatMetaDate(formData.created_date) || '-') : undefined}
@@ -437,50 +358,91 @@ const TransferApprovalPage = () => {
       }
     >
       {viewMode === 'list' ? (
-        <div className="flex flex-col gap-6 pb-10 min-h-0 w-full relative z-10 p-2">
+        <div className="flex flex-col gap-6 pb-10 min-h-0 w-full relative z-10 p-4 bg-gray-50/50 rounded-2xl border border-gray-100">
           
+          <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-2 px-2">
+            <div>
+              <div className="flex items-center gap-2">
+                <SectionTitle as="h1" className="text-2xl font-bold text-gray-900">เลือกรายการอนุมัติโอนย้าย</SectionTitle>
+                <BodyText as="span" className="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">Transfer Approval</BodyText>
+              </div>
+              <BodyText as="p" className="mt-1 text-sm text-gray-500">ตรวจสอบและกรองเอกสารโอนย้ายทั้งหมดเพื่อดำเนินการอนุมัติ</BodyText>
+            </div>
+            <div className="flex items-center">
+              <button
+                type="button"
+                onClick={() => window.location.reload()}
+                className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm border border-gray-200 hover:bg-gray-50 transition"
+              >
+                <TbRefresh className="h-4 w-4" />
+                <BodyText as="span">รีเฟรชข้อมูล</BodyText>
+              </button>
+            </div>
+          </header>
+
           <section aria-labelledby="approval-summary-heading" className="space-y-4">
-            <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-              <div onClick={() => setActiveTab('pending')} className={`cursor-pointer transition-all ${activeTab === 'pending' ? 'ring-2 ring-orange-500 rounded-2xl shadow-sm' : 'opacity-80 hover:opacity-100'}`}>
+            <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+              <div onClick={() => setStatusFilter('all')} className={`cursor-pointer transition-all ${statusFilter === 'all' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
+                <MetricCard icon={<TbBuildingWarehouse size={20} />} title="รายการโอนย้ายทั้งหมด" value={`${savedItems.length + 1} รายการ`} trend="รวมประวัติและคิวรอ" trendUp={true} />
+              </div>
+              <div onClick={() => setStatusFilter('pending')} className={`cursor-pointer transition-all ${statusFilter === 'pending' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
                 <MetricCard icon={<TbShieldCheck size={20} />} title="รายการรออนุมัติ" value={`${pendingApprovals.length} รายการ`} trend="รอตรวจสอบการโอนย้าย" trendUp={false} />
               </div>
-              <div onClick={() => setActiveTab('history')} className={`cursor-pointer transition-all ${activeTab === 'history' ? 'ring-2 ring-emerald-500 rounded-2xl shadow-sm' : 'opacity-80 hover:opacity-100'}`}>
-                <MetricCard icon={<TbShieldCheck size={20} />} title="อนุมัติแล้ว (วันนี้)" value={`${approvedToday} รายการ`} trend="โอนย้ายสำเร็จ" trendUp={true} />
+              <div onClick={() => setStatusFilter('approved')} className={`cursor-pointer transition-all ${statusFilter === 'approved' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
+                <MetricCard icon={<TbCalendarSearch size={20} />} title="อนุมัติแล้ว" value={`${approvedToday} รายการ`} trend="โอนย้ายสำเร็จ" trendUp={true} />
               </div>
-              <div onClick={() => setActiveTab('history')} className={`cursor-pointer transition-all ${activeTab === 'history' ? 'ring-2 ring-red-500 rounded-2xl shadow-sm' : 'opacity-80 hover:opacity-100'}`}>
-                <MetricCard icon={<TbX size={20} />} title="ปฏิเสธ/ยกเลิก (วันนี้)" value={`${rejectedToday} รายการ`} trend="รายการที่ไม่ผ่านอนุมัติ" trendUp={false} />
+              <div onClick={() => setStatusFilter('cancelled')} className={`cursor-pointer transition-all ${statusFilter === 'cancelled' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
+                <MetricCard icon={<TbBan size={20} />} title="ปฏิเสธ/ยกเลิก" value={`${rejectedToday} รายการ`} trend="รายการที่ไม่ผ่านอนุมัติ" trendUp={false} />
               </div>
             </div>
           </section>
 
-          <div className="w-full">
-            <DashboardMainTable<any>
-              title={activeTab === 'pending' ? 'รายการคิวรออนุมัติ' : 'ประวัติการอนุมัติโอนย้าย'}
-              subtitle={`รวมทั้งหมด ${activeTab === 'pending' ? pendingApprovals.length : historyApprovals.length} รายการ`}
-              icon={TbClipboardList}
-              isWhiteHeader={true}
-              headerActions={
-                <div className="flex items-center">
-                  <button onClick={() => setActiveTab('pending')} className={`px-4 py-1.5 text-sm font-semibold rounded-l-lg border transition-colors ${activeTab === 'pending' ? 'bg-orange-50 text-orange-600 border-orange-200 z-10' : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50'}`}>คิวรอ</button>
-                  <button onClick={() => setActiveTab('history')} className={`px-4 py-1.5 text-sm font-semibold rounded-r-lg border -ml-px transition-colors ${activeTab === 'history' ? 'bg-orange-50 text-orange-600 border-orange-200 z-10' : 'bg-white text-gray-500 border-gray-200 hover:bg-gray-50'}`}>ประวัติ</button>
-                </div>
-              }
-              columns={getColumns(branches, warehouses, activeTab)}
-              data={activeTab === 'pending' ? pendingApprovals : historyApprovals}
-              emptyMessage={activeTab === 'pending' ? 'ไม่มีรายการคอยอนุมัติในขณะนี้' : 'ยังไม่มีประวัติการอนุมัติ'}
-              onRowClick={handleSelect}
-              rowClassName={() => 'hover:bg-gray-50 cursor-pointer'}
+          <div className="flex flex-col gap-4">
+            <FilterPanel
+              filters={{ searchTerm, dateFrom, dateTo, branch: 'all', documentType: 'all', vehicleType: 'all', vehicleCondition: 'all', source: 'all', status: statusFilter, openForSale: 'all' }}
+              onChange={(c) => { if (c.searchTerm !== undefined) setSearchTerm(c.searchTerm); if (c.status !== undefined) setStatusFilter(c.status); if (c.dateFrom !== undefined) setDateFrom(c.dateFrom); if (c.dateTo !== undefined) setDateTo(c.dateTo); }}
+              onReset={() => { setSearchTerm(''); setStatusFilter('all'); setDateFrom(''); setDateTo(''); }}
+              hideSource={true}
+              hideOpenForSale={true}
+              hideVehicleCondition={true}
+              hideVehicleType={true}
+              customDocumentOptions={['ใบโอนย้ายสต็อก']}
+              customStatusOptions={[
+                { value: 'all', label: 'ทั้งหมด' },
+                { value: 'pending', label: 'รออนุมัติ' },
+                { value: 'approved', label: 'อนุมัติแล้ว' },
+                { value: 'cancelled', label: 'ปฏิเสธ/ยกเลิก' }
+              ]}
+              searchPlaceholder="ค้นหาเลขที่เอกสาร, รหัสสาขา..."
             />
+
+            <div className="w-full">
+              <DashboardMainTable<any>
+                title="รายการประวัติโอนย้ายสต็อก"
+                subtitle={`Total: ${statusFilter === 'all' ? savedItems.length + 1 : statusFilter === 'pending' ? pendingApprovals.length : historyApprovals.length} Documents`}
+                icon={TbClipboardList}
+                isWhiteHeader={true}
+                columns={getColumns(branches, warehouses, 'all')}
+                data={(statusFilter === 'all' ? [...pendingApprovals, ...historyApprovals] : statusFilter === 'pending' ? pendingApprovals : historyApprovals.filter(i => statusFilter === 'approved' ? i.status === 'approved' : i.status === 'cancelled')).filter(i => {
+                  const matchSearch = i.transfer_no.toLowerCase().includes(searchTerm.toLowerCase());
+                  const matchDateFrom = dateFrom ? i.transfer_date >= dateFrom : true;
+                  const matchDateTo = dateTo ? i.transfer_date <= dateTo : true;
+                  return matchSearch && matchDateFrom && matchDateTo;
+                })}
+                emptyMessage="ไม่มีรายการในขณะนี้"
+                onRowClick={handleSelect}
+                rowClassName={() => 'hover:bg-gray-50 cursor-pointer'}
+              />
+            </div>
           </div>
 
         </div>
       ) : (
-        <div className="flex-1 min-h-0 bg-white rounded-2xl shadow-sm border border-gray-200 flex flex-col min-w-0 p-8 space-y-10">
+        <div className="flex-1 min-h-0 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 p-8 space-y-10">
           <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-2">
-            <div>
-              <SectionTitle as="h2" className="text-xl font-bold text-gray-900">ตรวจสอบรายละเอียด</SectionTitle>
-              <BodyText className="text-sm text-gray-500 mt-1">ข้อมูลเอกสารขออนุมัติโอนย้ายสต็อก</BodyText>
-            </div>
+            <BodyText className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-2">
+              ตรวจสอบรายละเอียดเอกสารขออนุมัติ
+            </BodyText>
             <div className="flex items-center gap-4 shrink-0">
               <StatusBadge status={formData.status} />
             </div>
@@ -488,35 +450,19 @@ const TransferApprovalPage = () => {
 
           <ApprovalReviewHeader formData={formData} branches={branches} warehouses={warehouses} />
 
-          <div className="mt-8 border-t border-gray-100 pt-8">
-            <DashboardMainTable
-              title="รายการรถที่โอนย้ายในเอกสารฉบับนี้"
-              icon={TbFolder}
-              isWhiteHeader={true}
-              columns={getVehiclesColumns(formData, vehicles, setVehicles)}
-              data={vehicles}
-              emptyMessage="-- ไม่พบข้อมูลรถในเอกสาร --"
-              footer={
-                <div className="bg-gray-50 px-8 py-5 border-t border-gray-200 flex items-center justify-between rounded-b-2xl">
-                  <div className="flex items-center gap-6">
-                    <div className="flex items-center gap-2 text-sm text-gray-600 font-medium">
-                      <span>บันทึกโดย:</span>
-                      <span className="text-gray-900 font-bold">{formData.created_by || 'ADMIN'}</span>
-                    </div>
-                    <div className="flex items-center gap-2 text-sm text-gray-500">
-                      <TbFolder size={16} />
-                      <span>เมื่อ {formatMetaDate(formData.created_date)}</span>
-                    </div>
-                  </div>
-                  <div className="flex items-center gap-3">
-                    <BodyText as="span" className="text-sm font-semibold text-gray-500">รวมจำนวนรถทั้งหมด:</BodyText>
-                    <BodyText as="span" className="px-4 py-1.5 bg-gray-900 text-white rounded-lg text-sm font-bold">
-                      {vehicles.length} คัน
-                    </BodyText>
-                  </div>
+          <div className="mt-8">
+            <div className="bg-white rounded-[2rem] shadow-sm border border-slate-200 overflow-hidden">
+              <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+                <SectionTitle as="h3" className="text-slate-800 font-bold tracking-wide">รายการรถที่โอนย้ายในเอกสารฉบับนี้</SectionTitle>
+                <div className="px-3 py-1 bg-slate-50 rounded-lg border border-slate-200 shadow-sm">
+                  <BodyText className="text-[11px] font-bold text-slate-500 uppercase tracking-widest">{vehicles.length} Units</BodyText>
                 </div>
-              }
-            />
+              </div>
+              <DataGrid
+                columns={getVehiclesColumns(formData, vehicles, setVehicles)}
+                data={vehicles}
+              />
+            </div>
           </div>
         </div>
       )}
