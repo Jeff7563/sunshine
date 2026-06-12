@@ -3,24 +3,31 @@
 // Purpose: Define request/response contracts and frontend data models for this module.
 
 export interface OgBranchRecord {
-  branch_id: number;
-  wherework_id: number | null;
-  wherework_name: string;
-  branch_name: string;
-  branch_code: string;
-  branch_status: number | null;
-  zone_id: number | null;
-  zone_name: string;
-  province_id: number | null;
-  province_name: string;
+  og_branch_id: number;
+  og_branch_name: string;
+  og_branch_code: string;
+  og_branch_status: boolean;
+  og_branch_province_id: number;
+  created_at?: string;
+  updated_at?: string;
 }
 
 export interface OgBranchListParams {
-  db?: 'intranet';
-  table?: 'branch';
-  branch_id?: number;
-  wherework_id?: number;
-  zone_id?: number;
+  search?: string;
   province_id?: number;
-  branch_status?: number;
+  branch_status?: boolean;
+}
+
+export interface CreateOgBranchRequest {
+  og_branch_name: string;
+  og_branch_code: string;
+  og_branch_status: boolean;
+  og_branch_province_id: number;
+}
+
+export interface UpdateOgBranchRequest {
+  og_branch_name?: string;
+  og_branch_code?: string;
+  og_branch_status?: boolean;
+  og_branch_province_id?: number;
 }

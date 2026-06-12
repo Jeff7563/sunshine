@@ -4,43 +4,17 @@
 
 import { requestJson } from '../../shared';
 import { unwrapRows, type ApiResponse } from '../shared';
-import type { OgBranchListParams, OgBranchRecord } from './types';
-
-interface BackendOgBranch {
-  BranchID?: number;
-  WhereworkID?: number | null;
-  WhereworkName?: string | null;
-  BranchName?: string | null;
-  BranchCode?: string | null;
-  BranchStatus?: number | null;
-  ZoneID?: number | null;
-  ZoneName?: string | null;
-  ProvinceID?: number | null;
-  ProvinceName?: string | null;
-}
-
-const toOgBranchRecord = (item: BackendOgBranch): OgBranchRecord => ({
-  branch_id: Number(item.BranchID ?? 0),
-  wherework_id: item.WhereworkID ?? null,
-  wherework_name: item.WhereworkName ?? '',
-  branch_name: item.BranchName ?? '',
-  branch_code: item.BranchCode ?? '',
-  branch_status: item.BranchStatus ?? null,
-  zone_id: item.ZoneID ?? null,
-  zone_name: item.ZoneName ?? '',
-  province_id: item.ProvinceID ?? null,
-  province_name: item.ProvinceName ?? '',
-
-});
+import type { 
+  OgBranchListParams, 
+  OgBranchRecord, 
+  CreateOgBranchRequest, 
+  UpdateOgBranchRequest 
+} from './types';
 
 const buildQueryString = (params?: OgBranchListParams): string => {
   const query = new URLSearchParams();
-  query.set('db', params?.db ?? 'intranet');
-  query.set('table', params?.table ?? 'branch');
-
-  if (params?.branch_id !== undefined) query.set('branch_id', String(params.branch_id));
-  if (params?.wherework_id !== undefined) query.set('wherework_id', String(params.wherework_id));
-  if (params?.zone_id !== undefined) query.set('zone_id', String(params.zone_id));
+  
+  if (params?.search) query.set('search', params.search);
   if (params?.province_id !== undefined) query.set('province_id', String(params.province_id));
   if (params?.branch_status !== undefined) query.set('branch_status', String(params.branch_status));
 
@@ -50,21 +24,58 @@ const buildQueryString = (params?: OgBranchListParams): string => {
 export const ogBranchAPI = {
   list: async (params?: OgBranchListParams): Promise<OgBranchRecord[]> => {
     const qs = buildQueryString(params);
-    const res = await requestJson<ApiResponse<BackendOgBranch[]> | BackendOgBranch[]>(
+    const res = await requestJson<ApiResponse<OgBranchRecord[]> | OgBranchRecord[]>(
       `/api/og-branch?${qs}`,
       { method: 'GET' },
       'Failed to fetch branch list'
     );
 
-    return unwrapRows(res).map(toOgBranchRecord);
+    return unwrapRows(res);
   },
 
-  listByCascade: async (params: {
-    wherework_id?: number;
-    zone_id?: number;
-    province_id?: number;
-    branch_status?: number;
-  }): Promise<OgBranchRecord[]> => {
-    return ogBranchAPI.list(params);
+  getById: async (id: number): Promise<OgBranchRecord> => {
+    const res = await requestJson<ApiResponse<OgBranchRecord>>(
+      `/api/og-branch/${id}`,
+      { method: 'GET' },
+      'Failed to fetch branch'
+    );
+    // requestJson already parses the JSON, and assuming ApiResponse structure has data field:
+    // If it's unwrapped by an interceptor, it might directly be the record.
+    return (res as any).data ?? res;
   },
+
+  create: async (data: CreateOgBranchRequest): Promise<number> => {
+    const res = await requestJson<ApiResponse<number>>(
+      `/api/og-branch`,
+      { 
+        method: 'POST',
+        body: JSON.stringify(data),
+        headers: { 'Content-Type': 'application/json' }
+      },
+      'Failed to create branch'
+    );
+    return (res as any).data ?? res;
+  },
+
+  update: async (id: number, data: UpdateOgBranchRequest): Promise<boolean> => {
+    const res = await requestJson<ApiResponse<boolean>>(
+      `/api/og-branch/${id}`,
+      { 
+        method: 'PUT',
+        body: JSON.stringify(data),
+        headers: { 'Content-Type': 'application/json' }
+      },
+      'Failed to update branch'
+    );
+    return (res as any).data ?? res;
+  },
+
+  delete: async (id: number): Promise<boolean> => {
+    const res = await requestJson<ApiResponse<boolean>>(
+      `/api/og-branch/${id}`,
+      { method: 'DELETE' },
+      'Failed to delete branch'
+    );
+    return (res as any).data ?? res;
+  }
 };
