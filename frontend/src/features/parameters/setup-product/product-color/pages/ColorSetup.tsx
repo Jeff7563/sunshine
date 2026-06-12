@@ -59,7 +59,12 @@ const mapToApiPayload = (form: ColorFormData): PdProductColorUpsertPayload => ({
   is_active: form.is_active,
 });
 
-const ColorSetup = () => {
+interface ColorSetupProps {
+  hideTable?: boolean;
+  hideForm?: boolean;
+}
+
+const ColorSetup = ({ hideTable = false, hideForm = false }: ColorSetupProps) => {
   const {
     data: apiData,
     createColor,
@@ -217,73 +222,77 @@ const ColorSetup = () => {
         />
       </div>
 
-      <FormSection
-        id="form-section"
-        title={editingId !== null ? "แก้ไขข้อมูลสีรถ" : "เพิ่มสีรถใหม่"}
-      >
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <FormInput
-            label="ชื่อสี"
-            placeholder="เช่น สีแดง"
-            required
-            value={formData.color_name}
-            onChange={(v) => updateField("color_name", v as string)}
-          />
-          <div>
+      {!hideForm && (
+        <FormSection
+          id="form-section"
+          title={editingId !== null ? "แก้ไขข้อมูลสีรถ" : "เพิ่มสีรถใหม่"}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <FormInput
-              label="หมายเหตุ / รายละเอียดเพิ่มเติม"
-              placeholder="ระบุหมายเหตุหรือรายละเอียดเพิ่มเติม..."
-              value={formData.remark}
-              onChange={(v) => updateField("remark", v as string)}
+              label="ชื่อสี"
+              placeholder="เช่น สีแดง"
+              required
+              value={formData.color_name}
+              onChange={(v) => updateField("color_name", v as string)}
             />
-          </div>
-          <div className="mt-9">
-            <IsActive
-              value={formData.is_active}
-              onChange={(v) => updateField("is_active", v)}
-            />
-          </div>
-        </div>
-
-        <SetupFormActions
-          editingId={editingId}
-          onCancel={resetForm}
-          onSubmit={handleSubmit}
-        />
-      </FormSection>
-
-      <DashboardMainTable<ColorItem>
-        title="รายการข้อมูลสีรถ"
-        subtitle="สีรถทั้งหมด"
-        icon={FaPalette}
-        columns={columns}
-        data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูลสีรถ"}
-        headerActions={
-          <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหา Color ID, ชื่อสี, หมายเหตุ..."
-            />
-
-            {editingId !== null && (
-              <SetupAddButton
-                onClick={resetForm}
-                label="เพิ่มสีรถใหม่"
+            <div>
+              <FormInput
+                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
+                placeholder="ระบุหมายเหตุหรือรายละเอียดเพิ่มเติม..."
+                value={formData.remark}
+                onChange={(v) => updateField("remark", v as string)}
               />
-            )}
+            </div>
+            <div className="mt-9">
+              <IsActive
+                value={formData.is_active ?? true}
+                onChange={(v) => updateField("is_active", v)}
+              />
+            </div>
           </div>
-        }
-        pagination={{
-          currentPage: pagination.currentPage,
-          totalItems: pagination.totalItems,
-          pageSize: pagination.pageSize ?? 10,
-          onPageChange: pagination.setCurrentPage,
-          onPageSizeChange: () => {},
-          pageSizeOptions: [10, 20, 50],
-        }}
-      />
+
+          <SetupFormActions
+            editingId={editingId}
+            onCancel={resetForm}
+            onSubmit={handleSubmit}
+          />
+        </FormSection>
+      )}
+
+      {!hideTable && (
+        <DashboardMainTable<ColorItem>
+          title="รายการข้อมูลสีรถ"
+          subtitle="สีรถทั้งหมด"
+          icon={FaPalette}
+          columns={columns}
+          data={pagination.pagedItems}
+          emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูลสีรถ"}
+          headerActions={
+            <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+              <SearchFilter
+                value={searchTerm}
+                onChange={setSearchTerm}
+                placeholder="ค้นหา Color ID, ชื่อสี, หมายเหตุ..."
+              />
+
+              {editingId !== null && (
+                <SetupAddButton
+                  onClick={resetForm}
+                  label="เพิ่มสีรถใหม่"
+                />
+              )}
+            </div>
+          }
+          pagination={{
+            currentPage: pagination.currentPage,
+            totalItems: pagination.totalItems,
+            pageSize: pagination.pageSize ?? 10,
+            onPageChange: pagination.setCurrentPage,
+            onPageSizeChange: () => {},
+            pageSizeOptions: [10, 20, 50],
+          }}
+        />
+      )}
       
       {detailItem && (
         <ModalFrame 

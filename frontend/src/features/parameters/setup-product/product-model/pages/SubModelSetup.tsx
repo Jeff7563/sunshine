@@ -163,7 +163,7 @@ const SubModelSetup = () => {
 
         <div className="mt-4">
           <IsActive
-            value={formData.is_active}
+            value={formData.is_active ?? true}
             onChange={(v) => updateField("is_active", v)}
           />
         </div>

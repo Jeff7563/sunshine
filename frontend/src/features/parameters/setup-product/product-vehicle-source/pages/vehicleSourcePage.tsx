@@ -18,7 +18,12 @@ const VEHICLE_SOURCE_INITIAL_FORM: VehicleSourceFormData = {
   is_active: true,
 };
 
-const VehicleSourcePage = () => {
+interface VehicleSourcePageProps {
+  hideTable?: boolean;
+  hideForm?: boolean;
+}
+
+const VehicleSourcePage = ({ hideTable = false, hideForm = false }: VehicleSourcePageProps) => {
   const {
     editingId,
     searchTerm,
@@ -108,73 +113,77 @@ const VehicleSourcePage = () => {
         icon={FaCar}
       />
 
-      <FormSection
-        id="form-section"
-        title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
-      >
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <FormInput
-            label="รหัส"
-            placeholder="เช่น IN, DOM"
-            value={formData.source_code}
-            onChange={(v) => updateField("source_code", v as string)}
-            required
-          />
-
-          <FormInput
-            label="ชื่อที่มา"
-            placeholder="เช่น ซื้อในประเทศ, นำเข้า"
-            value={formData.source_name}
-            onChange={(v) => updateField("source_name", v as string)}
-            required
-          />
-
-          <div className="mt-8">
-            <IsActive
-              value={formData.is_active}
-              onChange={(v) => updateField("is_active", v)}
+      {!hideForm && (
+        <FormSection
+          id="form-section"
+          title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <FormInput
+              label="รหัส"
+              placeholder="เช่น IN, DOM"
+              value={formData.source_code}
+              onChange={(v) => updateField("source_code", v as string)}
+              required
             />
-          </div>
-        </div>
 
-        <SetupFormActions
-          editingId={editingId}
-          onCancel={resetForm}
-          onSubmit={handleSubmit}
-        />
-      </FormSection>
-
-      <DashboardMainTable<any>
-        title="รายการข้อมูลที่บันทึกแล้ว"
-        subtitle="ประเภทที่มาของรถ"
-        icon={FaCar}
-        columns={columns}
-        data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
-        headerActions={
-          <>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหารหัส, ชื่อที่มา..."
+            <FormInput
+              label="ชื่อที่มา"
+              placeholder="เช่น ซื้อในประเทศ, นำเข้า"
+              value={formData.source_name}
+              onChange={(v) => updateField("source_name", v as string)}
+              required
             />
-            {editingId !== null && (
-              <SetupAddButton
-                onClick={resetForm}
-                label="เพิ่มที่มาของรถใหม่"
+
+            <div className="mt-8">
+              <IsActive
+                value={formData.is_active ?? true}
+                onChange={(v) => updateField("is_active", v)}
               />
-            )}
-          </>
-        }
-        pagination={{
-          currentPage: pagination.currentPage,
-          totalItems: pagination.totalItems,
-          pageSize: 10,
-          onPageChange: (page) => pagination.setCurrentPage(page),
-          onPageSizeChange: () => {},
-          pageSizeOptions: [10, 20, 50],
-        }}
-      />
+            </div>
+          </div>
+
+          <SetupFormActions
+            editingId={editingId}
+            onCancel={resetForm}
+            onSubmit={handleSubmit}
+          />
+        </FormSection>
+      )}
+
+      {!hideTable && (
+        <DashboardMainTable<any>
+          title="รายการข้อมูลที่บันทึกแล้ว"
+          subtitle="ประเภทที่มาของรถ"
+          icon={FaCar}
+          columns={columns}
+          data={pagination.pagedItems}
+          emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
+          headerActions={
+            <>
+              <SearchFilter
+                value={searchTerm}
+                onChange={setSearchTerm}
+                placeholder="ค้นหารหัส, ชื่อที่มา..."
+              />
+              {editingId !== null && (
+                <SetupAddButton
+                  onClick={resetForm}
+                  label="เพิ่มที่มาของรถใหม่"
+                />
+              )}
+            </>
+          }
+          pagination={{
+            currentPage: pagination.currentPage,
+            totalItems: pagination.totalItems,
+            pageSize: 10,
+            onPageChange: (page) => pagination.setCurrentPage(page),
+            onPageSizeChange: () => {},
+            pageSizeOptions: [10, 20, 50],
+          }}
+        />
+      )}
     </div>
   );
 };

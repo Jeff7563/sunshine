@@ -9,35 +9,35 @@ import SetupAddButton from "@/features/parameters/shared/components/SetupAddButt
 import SetupFormActions from '../../shared/components/SetupFormActions';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import SearchFilter from '../../../shared/components/SearchFilter';
-import type { ProductTypeItem, ProductTypeFormData } from '../types';
 import { usePdProductType } from '@/regionAPI/pd/pd_product_type/hook';
-import type { PdProductTypeUpsertPayload } from '@/regionAPI/pd/pd_product_type/types';
+import type { PdProductTypeUpsertPayload, PdProductTypeRecord } from '@/regionAPI/pd/pd_product_type/types';
 import type { ColumnDefinition } from '@/components';
 import { Alert } from '@/utils/sweetalert';
 import { usePagination } from '@/shared';
 import { filterItems } from '../../../shared/utils/filterUtils';
 
-const INITIAL_PRODUCT_TYPE_FORM: ProductTypeFormData = {
-  category_name: '',
+// Local UI type derived from PdProductType
+interface ProductTypeItem extends PdProductTypeRecord {
+  id: number; // Added for UI components requiring unique id field
+}
+
+const INITIAL_PRODUCT_TYPE_FORM: PdProductTypeUpsertPayload = {
+  name: '',
   remark: '',
   is_active: true,
 };
 
-const toProductTypeItem = (row: { category_id: number; category_name: string; remark?: string; is_active: boolean }): ProductTypeItem => ({
+const toProductTypeItem = (row: PdProductTypeRecord): ProductTypeItem => ({
+  ...row,
   id: row.category_id,
-  category_id: row.category_id,
-  category_name: row.category_name,
-  remark: row.remark,
-  is_active: row.is_active,
 });
 
-const toApiPayload = (form: ProductTypeFormData): PdProductTypeUpsertPayload => ({
-  name: form.category_name,
-  remark: form.remark,
-  is_active: form.is_active,
-});
+interface ProductSetupProps {
+  hideTable?: boolean;
+  hideForm?: boolean;
+}
 
-const ProductSetup = () => {
+const ProductSetup = ({ hideTable = false, hideForm = false }: ProductSetupProps) => {
   const {
     data: typeRows,
     loading,
@@ -46,10 +46,11 @@ const ProductSetup = () => {
     updateProductType,
     deleteProductType,
   } = usePdProductType();
+  
   const items = typeRows.map(toProductTypeItem);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
-  const [formData, setFormData] = useState<ProductTypeFormData>(INITIAL_PRODUCT_TYPE_FORM);
+  const [formData, setFormData] = useState<PdProductTypeUpsertPayload>(INITIAL_PRODUCT_TYPE_FORM);
 
   const filteredItems = filterItems({
     items,
@@ -64,17 +65,17 @@ const ProductSetup = () => {
   });
 
   const handleSubmit = async () => {
-    if (!formData.category_name) {
+    if (!formData.name) {
       Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณากรอกชื่อประเภทสินค้า');
       return;
     }
 
     try {
       if (editingId !== null) {
-        await updateProductType(editingId, toApiPayload(formData));
+        await updateProductType(editingId, formData);
         Alert.success('อัพเดตสำเร็จ', 'ประเภทสินค้าถูกอัพเดตเรียบร้อยแล้ว');
       } else {
-        await createProductType(toApiPayload(formData));
+        await createProductType(formData);
         Alert.success('บันทึกสำเร็จ', 'ประเภทสินค้าถูกบันทึกเรียบร้อยแล้ว');
       }
       resetForm();
@@ -87,7 +88,7 @@ const ProductSetup = () => {
   const handleEdit = (item: ProductTypeItem) => {
     setEditingId(item.category_id);
     setFormData({
-      category_name: item.category_name,
+      name: item.category_name,
       remark: item.remark ?? '',
       is_active: item.is_active !== false,
     });
@@ -113,9 +114,9 @@ const ProductSetup = () => {
     setEditingId(null);
   };
 
-  const updateField = <K extends keyof ProductTypeFormData>(
+  const updateField = <K extends keyof PdProductTypeUpsertPayload>(
     key: K,
-    value: ProductTypeFormData[K]
+    value: PdProductTypeUpsertPayload[K]
   ) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
@@ -130,7 +131,7 @@ const ProductSetup = () => {
       key: 'remark',
       render: (item) => item.remark || '-',
     },
-        {
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -176,65 +177,69 @@ const ProductSetup = () => {
     <div className="space-y-6">
       <SetupPageHeader title="ประเภทสินค้า" subtitle="จัดการข้อมูลประเภทสินค้าที่ใช้ในระบบ" icon={FaPencil} />
 
-      <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          <FormInput
-            label="ชื่อประเภทสินค้า"
-            placeholder="เช่น เครื่องใช้ไฟฟ้า"
-            value={formData.category_name}
-            onChange={(v) => updateField('category_name', v as string)}
-            required
-          />
-          <div className="lg:col-span-3">
+      {!hideForm && (
+        <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <FormInput
-              label="หมายเหตุ / รายละเอียดเพิ่มเติม"
-              placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับประเภทสินค้านี้..."
-              type="textarea"
-              rows={2}
-              value={formData.remark}
-              onChange={(v) => updateField('remark', v as string)}
+              label="ชื่อประเภทสินค้า"
+              placeholder="เช่น เครื่องใช้ไฟฟ้า"
+              value={formData.name || ''}
+              onChange={(v) => updateField('name', v as string)}
+              required
             />
-          </div>
-        </div>
-
-        <div className="mt-4">
-          <IsActive value={formData.is_active} onChange={(v) => updateField('is_active', v)} />
-        </div>
-
-        <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit} />
-      </FormSection>
-
-      <DashboardMainTable<ProductTypeItem>
-        title="รายการข้อมูลที่บันทึกแล้ว"
-        subtitle={`${pagination.totalItems} รายการ`}
-        icon={FaPencil}
-        columns={columns}
-        data={pagination.pagedItems}
-        emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
-        headerActions={
-          <>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหารหัส, ชื่อประเภท, หมายเหตุ..."
-            />
-            {editingId !== null && (
-              <SetupAddButton
-                onClick={resetForm}
-                label="เพิ่มประเภทสินค้าใหม่"
+            <div className="lg:col-span-3">
+              <FormInput
+                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
+                placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับประเภทสินค้านี้..."
+                type="textarea"
+                rows={2}
+                value={formData.remark || ''}
+                onChange={(v) => updateField('remark', v as string)}
               />
-            )}
-          </>
-        }
-        pagination={{
-          currentPage: pagination.currentPage,
-          totalItems: pagination.totalItems,
-          pageSize: pagination.pageSize ?? 10,
-          onPageChange: pagination.setCurrentPage,
-          onPageSizeChange: () => {},
-          pageSizeOptions: [10, 20, 50],
-        }}
-      />
+            </div>
+          </div>
+
+          <div className="mt-4">
+            <IsActive value={formData.is_active ?? true} onChange={(v) => updateField('is_active', v)} />
+          </div>
+
+          <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit} />
+        </FormSection>
+      )}
+
+      {!hideTable && (
+        <DashboardMainTable<ProductTypeItem>
+          title="รายการข้อมูลที่บันทึกแล้ว"
+          subtitle={`${pagination.totalItems} รายการ`}
+          icon={FaPencil}
+          columns={columns}
+          data={pagination.pagedItems}
+          emptyMessage={searchTerm ? 'ไม่พบข้อมูลที่ค้นหา' : 'ไม่พบข้อมูล'}
+          headerActions={
+            <>
+              <SearchFilter
+                value={searchTerm}
+                onChange={setSearchTerm}
+                placeholder="ค้นหารหัส, ชื่อประเภท, หมายเหตุ..."
+              />
+              {editingId !== null && (
+                <SetupAddButton
+                  onClick={resetForm}
+                  label="เพิ่มประเภทสินค้าใหม่"
+                />
+              )}
+            </>
+          }
+          pagination={{
+            currentPage: pagination.currentPage,
+            totalItems: pagination.totalItems,
+            pageSize: pagination.pageSize ?? 10,
+            onPageChange: pagination.setCurrentPage,
+            onPageSizeChange: () => {},
+            pageSizeOptions: [10, 20, 50],
+          }}
+        />
+      )}
     </div>
   );
 };

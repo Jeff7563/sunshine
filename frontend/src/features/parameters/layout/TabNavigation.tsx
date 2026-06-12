@@ -32,6 +32,7 @@ const parametersMenuItems: NavMenuItem[] = [
     label: "Setup สินค้า",
     icon: TbBox,
     children: [
+      { path: "/parameters/setup-product/pages/ProductSetupWizard", label: 'ประกอบสินค้า' },
       {
         label: "ข้อมูลหลัก",
         children: [

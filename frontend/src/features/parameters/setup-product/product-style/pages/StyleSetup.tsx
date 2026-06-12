@@ -58,7 +58,12 @@ const mapToApiPayload = (
   is_active: form.is_active,
 });
 
-const StyleSetup = () => {
+interface StyleSetupProps {
+  hideTable?: boolean;
+  hideForm?: boolean;
+}
+
+const StyleSetup = ({ hideTable = false, hideForm = false }: StyleSetupProps) => {
   const {
     data: apiData,
     createDesignStyle,
@@ -206,72 +211,76 @@ const StyleSetup = () => {
         icon={FaSwatchbook}
       />
 
-      <FormSection
-        id="form-section"
-        title={editingId !== null ? "แก้ไขแบบสินค้า" : "เพิ่มแบบสินค้าใหม่"}
-      >
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <FormInput
-            label="ชื่อแบบสินค้า"
-            placeholder="เช่น สปอร์ต"
-            required
-            value={formData.name}
-            onChange={(v) => updateField("name", v as string)}
-          />
-          <div className="">
+      {!hideForm && (
+        <FormSection
+          id="form-section"
+          title={editingId !== null ? "แก้ไขแบบสินค้า" : "เพิ่มแบบสินค้าใหม่"}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <FormInput
-              label="หมายเหตุ / รายละเอียดเพิ่มเติม"
-              placeholder="ระบุหมายเหตุหรือรายละเอียดเพิ่มเติม..."
-              value={formData.remark}
-              onChange={(v) => updateField("remark", v as string)}
+              label="ชื่อแบบสินค้า"
+              placeholder="เช่น สปอร์ต"
+              required
+              value={formData.name}
+              onChange={(v) => updateField("name", v as string)}
             />
-          </div>
-          <div className="mt-9">
-            <IsActive
-              value={formData.is_active}
-              onChange={(v) => updateField("is_active", v)}
-            />
-          </div>
-        </div>
-
-        <SetupFormActions
-          editingId={editingId}
-          onCancel={resetForm}
-          onSubmit={handleSubmit}
-        />
-      </FormSection>
-
-      <DashboardMainTable<StyleItem>
-        title="รายการแบบสินค้า"
-        subtitle="แบบสินค้าทั้งหมด"
-        icon={FaSwatchbook}
-        columns={columns}
-        data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
-        headerActions={
-          <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหา ID, ชื่อ, หมายเหตุ..."
-            />
-            {editingId !== null && (
-              <SetupAddButton
-                onClick={resetForm}
-                label="เพิ่มแบบสินค้าใหม่"
+            <div className="">
+              <FormInput
+                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
+                placeholder="ระบุหมายเหตุหรือรายละเอียดเพิ่มเติม..."
+                value={formData.remark}
+                onChange={(v) => updateField("remark", v as string)}
               />
-            )}
+            </div>
+            <div className="mt-9">
+              <IsActive
+                value={formData.is_active ?? true}
+                onChange={(v) => updateField("is_active", v)}
+              />
+            </div>
           </div>
-        }
-        pagination={{
-          currentPage: pagination.currentPage,
-          totalItems: pagination.totalItems,
-          pageSize: pagination.pageSize ?? 10,
-          onPageChange: pagination.setCurrentPage,
-          onPageSizeChange: () => {},
-          pageSizeOptions: [10, 20, 50],
-        }}
-      />
+
+          <SetupFormActions
+            editingId={editingId}
+            onCancel={resetForm}
+            onSubmit={handleSubmit}
+          />
+        </FormSection>
+      )}
+
+      {!hideTable && (
+        <DashboardMainTable<StyleItem>
+          title="รายการแบบสินค้า"
+          subtitle="แบบสินค้าทั้งหมด"
+          icon={FaSwatchbook}
+          columns={columns}
+          data={pagination.pagedItems}
+          emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
+          headerActions={
+            <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+              <SearchFilter
+                value={searchTerm}
+                onChange={setSearchTerm}
+                placeholder="ค้นหา ID, ชื่อ, หมายเหตุ..."
+              />
+              {editingId !== null && (
+                <SetupAddButton
+                  onClick={resetForm}
+                  label="เพิ่มแบบสินค้าใหม่"
+                />
+              )}
+            </div>
+          }
+          pagination={{
+            currentPage: pagination.currentPage,
+            totalItems: pagination.totalItems,
+            pageSize: pagination.pageSize ?? 10,
+            onPageChange: pagination.setCurrentPage,
+            onPageSizeChange: () => {},
+            pageSizeOptions: [10, 20, 50],
+          }}
+        />
+      )}
     </div>
   );
 };

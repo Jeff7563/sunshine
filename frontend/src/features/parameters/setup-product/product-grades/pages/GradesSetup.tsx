@@ -67,7 +67,12 @@ const mapToApiPayload = (form: GradeFormData): PdProductGradeUpsertPayload => ({
   is_active: form.is_active,
 });
 
-const GradesSetup = () => {
+interface GradesSetupProps {
+  hideTable?: boolean;
+  hideForm?: boolean;
+}
+
+const GradesSetup = ({ hideTable = false, hideForm = false }: GradesSetupProps) => {
   const {
     data: apiData,
     createGrade,
@@ -243,84 +248,88 @@ const GradesSetup = () => {
         icon={FaLayerGroup}
       />
 
-      <FormSection
-        id="form-section"
-        title={editingId !== null ? "แก้ไขข้อมูล" : "เพิ่มข้อมูลใหม่"}
-      >
-        <div className="mb-6 w-[500px]">
-            <SegmentedControl
-              label="ทิศทางสินค้า"
-              options={DIRECTION_OPTIONS}
-              value={formData.grade_direction}
-              onChange={(v) => updateField("grade_direction", v as ProductDirection)}
-            />
-          </div>
-        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
-          <div>
-            <FormInput
-              label="ชื่อเกรด"
-              placeholder="เช่น A"
-              required
-              value={formData.grade_name}
-              onChange={(v) => updateField("grade_name", v as string)}
-            />
-          </div>
-
-          <div>
-            <FormInput
-              label="รายละเอียด / หมายเหตุ"
-              placeholder="ใส่ข้อมูลเพิ่มเติมเกี่ยวกับเกรดสินค้า..."
-              value={formData.grade_description}
-              onChange={(v) => updateField("grade_description", v as string)}
-            />
-          </div>
-
-          <div className="flex items-center h-11 ">
-            <IsActive
-              value={formData.is_active}
-              onChange={(v) => updateField("is_active", v)}
-            />
-          </div>
-        </div>
-
-        <SetupFormActions
-          editingId={editingId}
-          onCancel={resetForm}
-          onSubmit={handleSubmit}
-        />
-      </FormSection>
-
-      <DashboardMainTable<GradeItem>
-        title="รายการข้อมูลเกรดสินค้าทั้งหมด"
-        subtitle="เกรดสินค้า"
-        icon={FaLayerGroup}
-        columns={columns}
-        data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ยังไม่มีข้อมูล"}
-        headerActions={
-          <>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหาชื่อเกรด, รายละเอียด..."
-            />
-            {editingId !== null && (
-              <SetupAddButton
-                onClick={resetForm}
-                label="เพิ่มเกรดสินค้าใหม่"
+      {!hideForm && (
+        <FormSection
+          id="form-section"
+          title={editingId !== null ? "แก้ไขข้อมูล" : "เพิ่มข้อมูลใหม่"}
+        >
+          <div className="mb-6 w-[500px]">
+              <SegmentedControl
+                label="ทิศทางสินค้า"
+                options={DIRECTION_OPTIONS}
+                value={formData.grade_direction}
+                onChange={(v) => updateField("grade_direction", v as ProductDirection)}
               />
-            )}
-          </>
-        }
-        pagination={{
-          currentPage: pagination.currentPage,
-          totalItems: pagination.totalItems,
-          pageSize: pagination.pageSize ?? 10,
-          onPageChange: pagination.setCurrentPage,
-          onPageSizeChange: () => {},
-          pageSizeOptions: [10, 20, 50],
-        }}
-      />
+            </div>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
+            <div>
+              <FormInput
+                label="ชื่อเกรด"
+                placeholder="เช่น A"
+                required
+                value={formData.grade_name}
+                onChange={(v) => updateField("grade_name", v as string)}
+              />
+            </div>
+
+            <div>
+              <FormInput
+                label="รายละเอียด / หมายเหตุ"
+                placeholder="ใส่ข้อมูลเพิ่มเติมเกี่ยวกับเกรดสินค้า..."
+                value={formData.grade_description}
+                onChange={(v) => updateField("grade_description", v as string)}
+              />
+            </div>
+
+            <div className="flex items-center h-11 ">
+              <IsActive
+                value={formData.is_active ?? true}
+                onChange={(v) => updateField("is_active", v)}
+              />
+            </div>
+          </div>
+
+          <SetupFormActions
+            editingId={editingId}
+            onCancel={resetForm}
+            onSubmit={handleSubmit}
+          />
+        </FormSection>
+      )}
+
+      {!hideTable && (
+        <DashboardMainTable<GradeItem>
+          title="รายการข้อมูลเกรดสินค้าทั้งหมด"
+          subtitle="เกรดสินค้า"
+          icon={FaLayerGroup}
+          columns={columns}
+          data={pagination.pagedItems}
+          emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ยังไม่มีข้อมูล"}
+          headerActions={
+            <>
+              <SearchFilter
+                value={searchTerm}
+                onChange={setSearchTerm}
+                placeholder="ค้นหาชื่อเกรด, รายละเอียด..."
+              />
+              {editingId !== null && (
+                <SetupAddButton
+                  onClick={resetForm}
+                  label="เพิ่มเกรดสินค้าใหม่"
+                />
+              )}
+            </>
+          }
+          pagination={{
+            currentPage: pagination.currentPage,
+            totalItems: pagination.totalItems,
+            pageSize: pagination.pageSize ?? 10,
+            onPageChange: pagination.setCurrentPage,
+            onPageSizeChange: () => {},
+            pageSizeOptions: [10, 20, 50],
+          }}
+        />
+      )}
       
       {detailItem && (
         <ModalFrame 

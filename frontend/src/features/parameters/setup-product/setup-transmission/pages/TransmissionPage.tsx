@@ -9,7 +9,7 @@ import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
+import SearchFilter from "../../../shared/components/SearchFilter";
 import type { ColumnDefinition } from "@/components";
 
 // ─── Types ─────────────────────────────────────────────────────────────
@@ -114,7 +114,12 @@ const getTransmissionTypeDisplay = (type: "manual" | "automatic") => {
 
 // ─── Component ──────────────────────────────────────────────────────────
 
-const TransmissionPage = () => {
+interface TransmissionPageProps {
+  hideTable?: boolean;
+  hideForm?: boolean;
+}
+
+const TransmissionPage = ({ hideTable = false, hideForm = false }: TransmissionPageProps) => {
   const {
     editingId,
     searchTerm,
@@ -225,122 +230,126 @@ const TransmissionPage = () => {
         icon={FaCar}
       />
 
-      <FormSection
-        id="form-section"
-        title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
-      >
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <LookupInput
-            label="ยี่ห้อรถ"
-            placeholder="เลือกยี่ห้อรถ..."
-            value={formData.brand_id ? String(formData.brand_id) : ""}
-            displayValue={getBrandDisplay(formData.brand_id)}
-            onChange={(value) => {
-              const parsed = Number(value);
-              updateField("brand_id", Number.isNaN(parsed) ? 0 : parsed);
-            }}
-            onSelect={(item) =>
-              updateField(
-                "brand_id",
-                Number((item as BrandLookupItem).brand_id ?? 0),
-              )
-            }
-            lookupColumns={[
-              { key: "brand_id", label: "รหัสยี่ห้อ", width: "30%" },
-              { key: "brand_name", label: "ชื่อยี่ห้อ", width: "70%" },
-            ]}
-            lookupData={
-              brandLookupData as unknown as Record<string, unknown>[]
-            }
-            lookupTitle="เลือกยี่ห้อรถ"
-            required
-          />
-
-          <LookupInput
-            label="รุ่นรถ"
-            placeholder="เลือกรุ่นรถ..."
-            value={formData.model_id ? String(formData.model_id) : ""}
-            displayValue={getModelDisplay(formData.model_id)}
-            onChange={(value) => {
-              const parsed = Number(value);
-              updateField("model_id", Number.isNaN(parsed) ? 0 : parsed);
-            }}
-            onSelect={(item) =>
-              updateField(
-                "model_id",
-                Number((item as ModelLookupItem).model_id ?? 0),
-              )
-            }
-            lookupColumns={[
-              { key: "model_id", label: "รหัสรุ่น", width: "30%" },
-              { key: "model_name", label: "ชื่อรุ่น", width: "70%" },
-            ]}
-            lookupData={
-              modelLookupData as unknown as Record<string, unknown>[]
-            }
-            lookupTitle="เลือกรุ่นรถ"
-            required
-          />
-
-          <SegmentedControl
-            label="ประเภทระบบเกียร์"
-            options={[
-              { label: "เกียร์ (Manual)", value: "manual" },
-              { label: "ออโต้ (Automatic)", value: "automatic" },
-            ]}
-            value={formData.transmission_type}
-            onChange={(value) =>
-              updateField(
-                "transmission_type",
-                value as "manual" | "automatic",
-              )
-            }
-            required
-          />
-
-          <div className="mt-4">
-            <IsActive
-              value={formData.is_active}
-              onChange={(v) => updateField("is_active", v)}
+      {!hideForm && (
+        <FormSection
+          id="form-section"
+          title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+            <LookupInput
+              label="ยี่ห้อรถ"
+              placeholder="เลือกยี่ห้อรถ..."
+              value={formData.brand_id ? String(formData.brand_id) : ""}
+              displayValue={getBrandDisplay(formData.brand_id)}
+              onChange={(value) => {
+                const parsed = Number(value);
+                updateField("brand_id", Number.isNaN(parsed) ? 0 : parsed);
+              }}
+              onSelect={(item) =>
+                updateField(
+                  "brand_id",
+                  Number((item as BrandLookupItem).brand_id ?? 0),
+                )
+              }
+              lookupColumns={[
+                { key: "brand_id", label: "รหัสยี่ห้อ", width: "30%" },
+                { key: "brand_name", label: "ชื่อยี่ห้อ", width: "70%" },
+              ]}
+              lookupData={
+                brandLookupData as unknown as Record<string, unknown>[]
+              }
+              lookupTitle="เลือกยี่ห้อรถ"
+              required
             />
+
+            <LookupInput
+              label="รุ่นรถ"
+              placeholder="เลือกรุ่นรถ..."
+              value={formData.model_id ? String(formData.model_id) : ""}
+              displayValue={getModelDisplay(formData.model_id)}
+              onChange={(value) => {
+                const parsed = Number(value);
+                updateField("model_id", Number.isNaN(parsed) ? 0 : parsed);
+              }}
+              onSelect={(item) =>
+                updateField(
+                  "model_id",
+                  Number((item as ModelLookupItem).model_id ?? 0),
+                )
+              }
+              lookupColumns={[
+                { key: "model_id", label: "รหัสรุ่น", width: "30%" },
+                { key: "model_name", label: "ชื่อรุ่น", width: "70%" },
+              ]}
+              lookupData={
+                modelLookupData as unknown as Record<string, unknown>[]
+              }
+              lookupTitle="เลือกรุ่นรถ"
+              required
+            />
+
+            <SegmentedControl
+              label="ประเภทระบบเกียร์"
+              options={[
+                { label: "เกียร์ (Manual)", value: "manual" },
+                { label: "ออโต้ (Automatic)", value: "automatic" },
+              ]}
+              value={formData.transmission_type}
+              onChange={(value) =>
+                updateField(
+                  "transmission_type",
+                  value as "manual" | "automatic",
+                )
+              }
+              required
+            />
+
+            <div className="mt-4">
+              <IsActive
+                value={formData.is_active ?? true}
+                onChange={(v) => updateField("is_active", v)}
+              />
+            </div>
           </div>
-        </div>
 
-        <SetupFormActions
-          editingId={editingId}
-          onCancel={resetForm}
-          onSubmit={handleSubmit}
+          <SetupFormActions
+            editingId={editingId}
+            onCancel={resetForm}
+            onSubmit={handleSubmit}
+          />
+        </FormSection>
+      )}
+
+      {!hideTable && (
+        <DashboardMainTable<TransmissionItem>
+          title="รายการข้อมูลที่บันทึกแล้ว"
+          subtitle="ตั้งค่าระบบเกียร์/ออโต้"
+          icon={FaCar}
+          columns={columns}
+          data={pagination.pagedItems}
+          emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
+          headerActions={
+            <>
+              <SearchFilter
+                value={searchTerm}
+                onChange={setSearchTerm}
+                placeholder="ค้นหายี่ห้อ, รุ่น..."
+              />
+              {editingId !== null && (
+                <SetupAddButton onClick={resetForm} label="เพิ่มระบบเกียร์ใหม่" />
+              )}
+            </>
+          }
+          pagination={{
+            currentPage: pagination.currentPage,
+            totalItems: pagination.totalItems,
+            pageSize: 10,
+            onPageChange: (page) => pagination.setCurrentPage(page),
+            onPageSizeChange: () => {},
+            pageSizeOptions: [10, 20, 50],
+          }}
         />
-      </FormSection>
-
-      <DashboardMainTable<TransmissionItem>
-        title="รายการข้อมูลที่บันทึกแล้ว"
-        subtitle="ตั้งค่าระบบเกียร์/ออโต้"
-        icon={FaCar}
-        columns={columns}
-        data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
-        headerActions={
-          <>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหายี่ห้อ, รุ่น..."
-            />
-            {editingId !== null && (
-              <SetupAddButton onClick={resetForm} label="เพิ่มระบบเกียร์ใหม่" />
-            )}
-          </>
-        }
-        pagination={{
-          currentPage: pagination.currentPage,
-          totalItems: pagination.totalItems,
-          pageSize: 10,
-          onPageChange: (page) => pagination.setCurrentPage(page),
-          onPageSizeChange: () => {},
-          pageSizeOptions: [10, 20, 50],
-        }}
-      />
+      )}
     </div>
   );
 };

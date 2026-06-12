@@ -52,7 +52,12 @@ const mapToApiPayload = (form: SizeFormData): PdProductSizeUpsertPayload => ({
   is_active: form.is_active,
 });
 
-const SizeSetup = () => {
+interface SizeSetupProps {
+  hideTable?: boolean;
+  hideForm?: boolean;
+}
+
+const SizeSetup = ({ hideTable = false, hideForm = false }: SizeSetupProps) => {
   const {
     data: apiData,
     createSize,
@@ -185,10 +190,12 @@ const SizeSetup = () => {
       align: "center",
       width: "120px",
       render: (item) => (
-        <ActionButtons
-          onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.id)}
-        />
+        <div className="flex items-center justify-center gap-2">
+          <ActionButtons
+            onEdit={() => handleEdit(item)}
+            onDelete={() => handleDelete(item.id)}
+          />
+        </div>
       ),
     },
   ];
@@ -201,74 +208,78 @@ const SizeSetup = () => {
         icon={FaRulerCombined}
       />
 
-      <FormSection
-        id="form-section"
-        title={
-          editingId !== null ? "แก้ไขขนาดกระบอกสูบ" : "เพิ่มขนาดกระบอกสูบใหม่"
-        }
-      >
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-          <FormInput
-            label="ขนาด (ซีซี)"
-            placeholder="เช่น 125"
-            required
-            value={formData.size_cc}
-            onChange={(v) => updateField("size_cc", v as string)}
-          />
-          <div>
+      {!hideForm && (
+        <FormSection
+          id="form-section"
+          title={
+            editingId !== null ? "แก้ไขขนาดกระบอกสูบ" : "เพิ่มขนาดกระบอกสูบใหม่"
+          }
+        >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <FormInput
-              label="หมายเหตุ / รายละเอียดเพิ่มเติม"
-              placeholder="ระบุหมายเหตุหรือรายละเอียดเพิ่มเติม..."
-              value={formData.remark}
-              onChange={(v) => updateField("remark", v as string)}
+              label="ขนาด (ซีซี)"
+              placeholder="เช่น 125"
+              required
+              value={formData.size_cc}
+              onChange={(v) => updateField("size_cc", v as string)}
             />
-          </div>
-          <div className="mt-9">
-            <IsActive
-              value={formData.is_active}
-              onChange={(v) => updateField("is_active", v)}
-            />
-          </div>
-        </div>
-
-        <SetupFormActions
-          editingId={editingId}
-          onCancel={resetForm}
-          onSubmit={handleSubmit}
-        />
-      </FormSection>
-
-      <DashboardMainTable<SizeItem>
-        title="รายการขนาดกระบอกสูบ"
-        subtitle="ขนาดกระบอกสูบทั้งหมด (ซีซี)"
-        icon={FaRulerCombined}
-        columns={columns}
-        data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
-        headerActions={
-          <>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหา Size ID, ขนาด (ซีซี), หมายเหตุ..."
-            />
-            {editingId !== null && (
-              <SetupAddButton
-                onClick={resetForm}
-                label="เพิ่มขนาดกระบอกสูบใหม่"
+            <div>
+              <FormInput
+                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
+                placeholder="ระบุหมายเหตุหรือรายละเอียดเพิ่มเติม..."
+                value={formData.remark}
+                onChange={(v) => updateField("remark", v as string)}
               />
-            )}
-          </>
-        }
-        pagination={{
-          currentPage: pagination.currentPage,
-          totalItems: pagination.totalItems,
-          pageSize: pagination.pageSize ?? 10,
-          onPageChange: pagination.setCurrentPage,
-          onPageSizeChange: () => {},
-          pageSizeOptions: [10, 20, 50],
-        }}
-      />
+            </div>
+            <div className="mt-9">
+              <IsActive
+                value={formData.is_active ?? true}
+                onChange={(v) => updateField("is_active", v)}
+              />
+            </div>
+          </div>
+
+          <SetupFormActions
+            editingId={editingId}
+            onCancel={resetForm}
+            onSubmit={handleSubmit}
+          />
+        </FormSection>
+      )}
+
+      {!hideTable && (
+        <DashboardMainTable<SizeItem>
+          title="รายการขนาดกระบอกสูบ"
+          subtitle="ขนาดกระบอกสูบทั้งหมด (ซีซี)"
+          icon={FaRulerCombined}
+          columns={columns}
+          data={pagination.pagedItems}
+          emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
+          headerActions={
+            <>
+              <SearchFilter
+                value={searchTerm}
+                onChange={setSearchTerm}
+                placeholder="ค้นหา Size ID, ขนาด (ซีซี), หมายเหตุ..."
+              />
+              {editingId !== null && (
+                <SetupAddButton
+                  onClick={resetForm}
+                  label="เพิ่มขนาดกระบอกสูบใหม่"
+                />
+              )}
+            </>
+          }
+          pagination={{
+            currentPage: pagination.currentPage,
+            totalItems: pagination.totalItems,
+            pageSize: pagination.pageSize ?? 10,
+            onPageChange: pagination.setCurrentPage,
+            onPageSizeChange: () => {},
+            pageSizeOptions: [10, 20, 50],
+          }}
+        />
+      )}
     </div>
   );
 };

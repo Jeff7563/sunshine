@@ -62,7 +62,12 @@ const toApiPayload = (form: BrandFormData): PdProductBrandUpsertPayload => ({
 
 // --- Component ----------------------------------------------------------------
 
-const BrandSetup = () => {
+interface BrandSetupProps {
+  hideTable?: boolean;
+  hideForm?: boolean;
+}
+
+const BrandSetup = ({ hideTable = false, hideForm = false }: BrandSetupProps) => {
   const [items, setItems] = useState<BrandItem[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -246,72 +251,76 @@ const BrandSetup = () => {
         icon={FaPencil}
       />
 
-      <FormSection
-        id="form-section"
-        title={editingId !== null ? "แก้ไขยี่ห้อ" : "เพิ่มยี่ห้อใหม่"}
-        icon={FaPencil}
-      >
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
-          <FormInput
-            label="ชื่อยี่ห้อ"
-            placeholder="เช่น Honda"
-            value={formData.brand_name}
-            onChange={(v) => updateField("brand_name", v as string)}
-            required
-          />
-          <div>
+      {!hideForm && (
+        <FormSection
+          id="form-section"
+          title={editingId !== null ? "แก้ไขยี่ห้อ" : "เพิ่มยี่ห้อใหม่"}
+          icon={FaPencil}
+        >
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
             <FormInput
-              label="หมายเหตุ / รายละเอียดเพิ่มเติม"
-              placeholder="ระบุรายละเอียดเพิ่มเติมของยี่ห้อ..."
-              value={formData.remark}
-              onChange={(v) => updateField("remark", v as string)}
+              label="ชื่อยี่ห้อ"
+              placeholder="เช่น Honda"
+              value={formData.brand_name}
+              onChange={(v) => updateField("brand_name", v as string)}
+              required
             />
-          </div>
-          <div>
-            <IsActive
-              value={formData.is_active}
-              onChange={(v) => updateField("is_active", v)}
-            />
-          </div>
-        </div>
-
-        <SetupFormActions
-          editingId={editingId}
-          onCancel={resetForm}
-          onSubmit={handleSubmit}
-        />
-      </FormSection>
-
-      <DashboardMainTable<BrandItem>
-        title="รายการยี่ห้อ"
-        subtitle="ยี่ห้อทั้งหมด"
-        icon={FaPencil}
-        columns={columns}
-        data={pagination.pagedItems as BrandItem[]}
-        headerActions={
-          <>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหา รหัสยี่ห้อ, ชื่อยี่ห้อ, หมายเหตุ..."
-            />
-            {editingId !== null && (
-              <SetupAddButton
-                onClick={resetForm}
-                label="เพิ่มยี่ห้อใหม่"
+            <div>
+              <FormInput
+                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
+                placeholder="ระบุรายละเอียดเพิ่มเติมของยี่ห้อ..."
+                value={formData.remark}
+                onChange={(v) => updateField("remark", v as string)}
               />
-            )}
-          </>
-        }
-        pagination={{
-          currentPage: pagination.currentPage,
-          totalItems: pagination.totalItems,
-          pageSize: pagination.pageSize ?? 10,
-          onPageChange: pagination.setCurrentPage,
-          onPageSizeChange: () => {},
-          pageSizeOptions: [10, 20, 50],
-        }}
-      />
+            </div>
+            <div>
+              <IsActive
+                value={formData.is_active ?? true}
+                onChange={(v) => updateField("is_active", v)}
+              />
+            </div>
+          </div>
+
+          <SetupFormActions
+            editingId={editingId}
+            onCancel={resetForm}
+            onSubmit={handleSubmit}
+          />
+        </FormSection>
+      )}
+
+      {!hideTable && (
+        <DashboardMainTable<BrandItem>
+          title="รายการยี่ห้อ"
+          subtitle="ยี่ห้อทั้งหมด"
+          icon={FaPencil}
+          columns={columns}
+          data={pagination.pagedItems as BrandItem[]}
+          headerActions={
+            <>
+              <SearchFilter
+                value={searchTerm}
+                onChange={setSearchTerm}
+                placeholder="ค้นหา รหัสยี่ห้อ, ชื่อยี่ห้อ, หมายเหตุ..."
+              />
+              {editingId !== null && (
+                <SetupAddButton
+                  onClick={resetForm}
+                  label="เพิ่มยี่ห้อใหม่"
+                />
+              )}
+            </>
+          }
+          pagination={{
+            currentPage: pagination.currentPage,
+            totalItems: pagination.totalItems,
+            pageSize: pagination.pageSize ?? 10,
+            onPageChange: pagination.setCurrentPage,
+            onPageSizeChange: () => {},
+            pageSizeOptions: [10, 20, 50],
+          }}
+        />
+      )}
       
       {detailItem && (
         <ModalFrame 

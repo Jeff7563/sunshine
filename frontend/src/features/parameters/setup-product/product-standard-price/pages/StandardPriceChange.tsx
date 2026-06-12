@@ -19,6 +19,9 @@ import type {
   LookupColorItem,
 } from "../types";
 
+import type { ColumnDefinition } from "@/components";
+import { DatePicker } from "@/components/forms";
+
 const STANDARD_PRICE_CHANGE_INITIAL_FORM: StandardPriceChangeFormData = {
   brand_id: "",
   model_id: "",
@@ -34,8 +37,6 @@ const STANDARD_PRICE_CHANGE_INITIAL_FORM: StandardPriceChangeFormData = {
   is_active: true,
 };
 
-import type { ColumnDefinition } from "@/components";
-import { DatePicker } from "@/components/forms";
 
 // Mock lookup data - ในการใช้งานจริงจะดึงจาก API
 const brandLookupData: LookupBrandItem[] = [];
@@ -71,7 +72,17 @@ const getColorDisplay = (colorId: number | "") => {
   return `${selected.color_id} - ${selected.color_name}`;
 };
 
-const StandardPriceChange = () => {
+interface StandardPriceChangeProps {
+  hideTable?: boolean;
+  hideForm?: boolean;
+  isWizard?: boolean;
+}
+
+const StandardPriceChange = ({
+  hideTable,
+  hideForm,
+  isWizard = false,
+}: StandardPriceChangeProps) => {
   const {
     editingId,
     searchTerm,
@@ -231,215 +242,228 @@ const StandardPriceChange = () => {
         icon={FaMoneyBillTrendUp}
       />
 
-      <FormSection
-        id="form-section"
-        title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
-      >
-        <div className="mb-6 pb-4 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-            <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
-            ข้อมูลพื้นฐาน
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
-            <LookupInput
-              label="ยี่ห้อ"
-              placeholder="เลือกยี่ห้อ..."
-              value={formData.brand_id ? String(formData.brand_id) : ""}
-              displayValue={getBrandDisplay(formData.brand_id)}
-              onChange={(value) => {
-                const parsed = Number(value);
-                updateField("brand_id", Number.isNaN(parsed) || value === "" ? "" : parsed);
-              }}
-              onSelect={(item) =>
-                updateField("brand_id", Number(item.brand_id ?? 0))
-              }
-              lookupColumns={[
-                { key: "brand_id", label: "Brand ID", width: "30%" },
-                { key: "brand_name", label: "ชื่อยี่ห้อ", width: "70%" },
-              ]}
-              lookupData={
-                brandLookupData as unknown as Record<string, unknown>[]
-              }
-              lookupTitle="เลือกยี่ห้อสินค้า"
-              required
-            />
+      {!hideForm && (
+        <FormSection
+          id="form-section"
+          title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
+        >
+          <div className="mb-6 pb-4 border-b border-gray-200">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+              ข้อมูลพื้นฐาน
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+              <LookupInput
+                label="ยี่ห้อ"
+                placeholder="เลือกยี่ห้อ..."
+                value={formData.brand_id ? String(formData.brand_id) : ""}
+                displayValue={getBrandDisplay(formData.brand_id)}
+                onChange={(value) => {
+                  const parsed = Number(value);
+                  updateField(
+                    "brand_id",
+                    Number.isNaN(parsed) || value === "" ? "" : parsed,
+                  );
+                }}
+                onSelect={(item) =>
+                  updateField("brand_id", Number(item.brand_id ?? 0))
+                }
+                lookupColumns={[
+                  { key: "brand_id", label: "Brand ID", width: "30%" },
+                  { key: "brand_name", label: "ชื่อยี่ห้อ", width: "70%" },
+                ]}
+                lookupData={brandLookupData as unknown as Record<string, unknown>[]}
+                lookupTitle="เลือกยี่ห้อสินค้า"
+                required
+              />
 
-            <LookupInput
-              label="รุ่น"
-              placeholder="เลือกรุ่น..."
-              value={formData.model_id ? String(formData.model_id) : ""}
-              displayValue={getModelDisplay(formData.model_id)}
-              onChange={(value) => {
-                const parsed = Number(value);
-                updateField("model_id", Number.isNaN(parsed) || value === "" ? "" : parsed);
-              }}
-              onSelect={(item) =>
-                updateField("model_id", Number(item.model_id ?? 0))
-              }
-              lookupColumns={[
-                { key: "model_id", label: "Model ID", width: "30%" },
-                { key: "model_name", label: "ชื่อรุ่น", width: "70%" },
-              ]}
-              lookupData={
-                modelLookupData as unknown as Record<string, unknown>[]
-              }
-              lookupTitle="เลือกรุ่นสินค้า"
-              required
-            />
+              <LookupInput
+                label="รุ่น"
+                placeholder="เลือกรุ่น..."
+                value={formData.model_id ? String(formData.model_id) : ""}
+                displayValue={getModelDisplay(formData.model_id)}
+                onChange={(value) => {
+                  const parsed = Number(value);
+                  updateField(
+                    "model_id",
+                    Number.isNaN(parsed) || value === "" ? "" : parsed,
+                  );
+                }}
+                onSelect={(item) =>
+                  updateField("model_id", Number(item.model_id ?? 0))
+                }
+                lookupColumns={[
+                  { key: "model_id", label: "Model ID", width: "30%" },
+                  { key: "model_name", label: "ชื่อรุ่น", width: "70%" },
+                ]}
+                lookupData={modelLookupData as unknown as Record<string, unknown>[]}
+                lookupTitle="เลือกรุ่นสินค้า"
+                required
+              />
 
-            <LookupInput
-              label="แบบ"
-              placeholder="เลือกแบบ..."
-              value={formData.design_id ? String(formData.design_id) : ""}
-              displayValue={getDesignDisplay(formData.design_id)}
-              onChange={(value) => {
-                const parsed = Number(value);
-                updateField("design_id", Number.isNaN(parsed) || value === "" ? "" : parsed);
-              }}
-              onSelect={(item) =>
-                updateField("design_id", Number(item.design_id ?? 0))
-              }
-              lookupColumns={[
-                { key: "design_id", label: "Design ID", width: "30%" },
-                { key: "design_name", label: "ชื่อแบบ", width: "70%" },
-              ]}
-              lookupData={
-                designLookupData as unknown as Record<string, unknown>[]
-              }
-              lookupTitle="เลือกแบบสินค้า"
-              required
-            />
+              <LookupInput
+                label="แบบ"
+                placeholder="เลือกแบบ..."
+                value={formData.design_id ? String(formData.design_id) : ""}
+                displayValue={getDesignDisplay(formData.design_id)}
+                onChange={(value) => {
+                  const parsed = Number(value);
+                  updateField(
+                    "design_id",
+                    Number.isNaN(parsed) || value === "" ? "" : parsed,
+                  );
+                }}
+                onSelect={(item) =>
+                  updateField("design_id", Number(item.design_id ?? 0))
+                }
+                lookupColumns={[
+                  { key: "design_id", label: "Design ID", width: "30%" },
+                  { key: "design_name", label: "ชื่อแบบ", width: "70%" },
+                ]}
+                lookupData={designLookupData as unknown as Record<string, unknown>[]}
+                lookupTitle="เลือกแบบสินค้า"
+                required
+              />
 
-            <LookupInput
-              label="สี"
-              placeholder="เลือกสี..."
-              value={formData.color_id ? String(formData.color_id) : ""}
-              displayValue={getColorDisplay(formData.color_id)}
-              onChange={(value) => {
-                const parsed = Number(value);
-                updateField("color_id", Number.isNaN(parsed) || value === "" ? "" : parsed);
-              }}
-              onSelect={(item) =>
-                updateField("color_id", Number(item.color_id ?? 0))
-              }
-              lookupColumns={[
-                { key: "color_id", label: "Color ID", width: "30%" },
-                { key: "color_name", label: "ชื่อสี", width: "70%" },
-              ]}
-              lookupData={
-                colorLookupData as unknown as Record<string, unknown>[]
-              }
-              lookupTitle="เลือกสีสินค้า"
-              required
-            />
+              <LookupInput
+                label="สี"
+                placeholder="เลือกสี..."
+                value={formData.color_id ? String(formData.color_id) : ""}
+                displayValue={getColorDisplay(formData.color_id)}
+                onChange={(value) => {
+                  const parsed = Number(value);
+                  updateField(
+                    "color_id",
+                    Number.isNaN(parsed) || value === "" ? "" : parsed,
+                  );
+                }}
+                onSelect={(item) =>
+                  updateField("color_id", Number(item.color_id ?? 0))
+                }
+                lookupColumns={[
+                  { key: "color_id", label: "Color ID", width: "30%" },
+                  { key: "color_name", label: "ชื่อสี", width: "70%" },
+                ]}
+                lookupData={colorLookupData as unknown as Record<string, unknown>[]}
+                lookupTitle="เลือกสีสินค้า"
+                required
+              />
+            </div>
           </div>
-        </div>
 
-        <div className="mb-6 pb-4 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-            <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
-            ข้อมูลราคา
-          </h3>
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <FormInput
-              label="ราคาเดิม"
-              placeholder="ระบุราคาเดิม..."
-              value={formData.old_price}
-              onChange={(value) => {
-                const parsed = Number(value);
-                updateField("old_price", Number.isNaN(parsed) || value === "" ? "" : parsed);
-              }}
-              type="number"
-              allowDigitsOnly
-            />
-
-            <FormInput
-              label="ราคาใหม่"
-              placeholder="ระบุราคาใหม่..."
-              value={formData.new_price}
-              onChange={(value) => {
-                const parsed = Number(value);
-                updateField("new_price", Number.isNaN(parsed) || value === "" ? "" : parsed);
-              }}
-              type="number"
-              allowDigitsOnly
-              required
-            />
-
-            <DatePicker
-              label="วันที่เปลี่ยนราคา"
-              value={formData.change_date}
-              onChange={(value) =>
-                updateField("change_date", value as string)
-              }
-              required
-            />
-          </div>
-        </div>
-
-        <div>
-          <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-            <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
-            หมายเหตุและสถานะ
-          </h3>
-
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end w-full max-w-2xl">
-            <div className="md:col-span-2">
+          <div className="mb-6 pb-4 border-b border-gray-200">
+            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+              ข้อมูลราคา
+            </h3>
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <FormInput
-                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
-                placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับการเปลี่ยนราคา..."
-                value={formData.remark}
-                onChange={(v) => updateField("remark", v as string)}
+                label="ราคาเดิม"
+                placeholder="ระบุราคาเดิม..."
+                value={formData.old_price}
+                onChange={(value) => {
+                  const parsed = Number(value);
+                  updateField(
+                    "old_price",
+                    Number.isNaN(parsed) || value === "" ? "" : parsed,
+                  );
+                }}
+                type="number"
+                allowDigitsOnly
               />
-            </div>
 
-            <div className="flex items-center h-11 w-max">
-              <IsActive
-                value={formData.is_active}
-                onChange={(v) => updateField("is_active", v)}
+              <FormInput
+                label="ราคาใหม่"
+                placeholder="ระบุราคาใหม่..."
+                value={formData.new_price}
+                onChange={(value) => {
+                  const parsed = Number(value);
+                  updateField(
+                    "new_price",
+                    Number.isNaN(parsed) || value === "" ? "" : parsed,
+                  );
+                }}
+                type="number"
+                allowDigitsOnly
+                required
+              />
+
+              <DatePicker
+                label="วันที่เปลี่ยนราคา"
+                value={formData.change_date}
+                onChange={(value) => updateField("change_date", value as string)}
+                required
               />
             </div>
           </div>
-        </div>
 
-        <SetupFormActions
-          editingId={editingId}
-          onCancel={resetForm}
-          onSubmit={handleSubmit}
-        />
-      </FormSection>
+          <div>
+            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+              หมายเหตุและสถานะ
+            </h3>
 
-      <DashboardMainTable<any>
-        title="รายการข้อมูลที่บันทึกแล้ว"
-        subtitle="เปลี่ยนราคามาตรฐาน"
-        icon={FaMoneyBillTrendUp}
-        columns={columns}
-        data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
-        headerActions={
-          <>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหา brand, model, design, color..."
-            />
-            {editingId !== null && (
-              <SetupAddButton
-                onClick={resetForm}
-                label="เพิ่มรายการเปลี่ยนราคาใหม่"
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end w-full max-w-2xl">
+              <div className="md:col-span-2">
+                <FormInput
+                  label="หมายเหตุ / รายละเอียดเพิ่มเติม"
+                  placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับการเปลี่ยนราคา..."
+                  value={formData.remark}
+                  onChange={(v) => updateField("remark", v as string)}
+                />
+              </div>
+
+              <div className="flex items-center h-11 w-max">
+                <IsActive
+                  value={formData.is_active ?? true}
+                  onChange={(v) => updateField("is_active", v)}
+                />
+              </div>
+            </div>
+          </div>
+
+          <SetupFormActions
+            editingId={editingId}
+            onCancel={resetForm}
+            onSubmit={handleSubmit}
+          />
+        </FormSection>
+      )}
+
+      {!hideTable && (
+        <DashboardMainTable<any>
+          title="รายการข้อมูลที่บันทึกแล้ว"
+          subtitle="เปลี่ยนราคามาตรฐาน"
+          icon={FaMoneyBillTrendUp}
+          columns={columns}
+          data={pagination.pagedItems}
+          emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
+          headerActions={
+            <>
+              <SearchFilter
+                value={searchTerm}
+                onChange={setSearchTerm}
+                placeholder="ค้นหา brand, model, design, color..."
               />
-            )}
-          </>
-        }
-        pagination={{
-          currentPage: pagination.currentPage,
-          totalItems: pagination.totalItems,
-          pageSize: 10,
-          onPageChange: (page) => pagination.setCurrentPage(page),
-          onPageSizeChange: () => {},
-          pageSizeOptions: [10, 20, 50],
-        }}
-      />
+              {editingId !== null && (
+                <SetupAddButton
+                  onClick={resetForm}
+                  label="เพิ่มรายการเปลี่ยนราคาใหม่"
+                />
+              )}
+            </>
+          }
+          pagination={{
+            currentPage: pagination.currentPage,
+            totalItems: pagination.totalItems,
+            pageSize: 10,
+            onPageChange: (page) => pagination.setCurrentPage(page),
+            onPageSizeChange: () => {},
+            pageSizeOptions: [10, 20, 50],
+          }}
+        />
+      )}
+
     </div>
   );
 };
