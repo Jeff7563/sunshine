@@ -36,7 +36,12 @@ type BrandLookupItem = {
   brand_name: string;
 };
 
-const ModelSetup = () => {
+interface ModelSetupProps {
+  hideTable?: boolean;
+  hideForm?: boolean;
+}
+
+const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) => {
   const [brandLookupData, setBrandLookupData] = useState<BrandLookupItem[]>([]);
 
   const getBrandDisplay = (brandId: number) => {
@@ -75,7 +80,6 @@ const ModelSetup = () => {
 
   const [items, setItems] = useState<PdProductModelRecord[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [formData, setFormData] = useState<ModelFormData>(MODEL_INITIAL_FORM);
 
@@ -121,7 +125,6 @@ const ModelSetup = () => {
   const resetForm = () => {
     setFormData(MODEL_INITIAL_FORM);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleEdit = (item: PdProductModelRecord) => {
@@ -138,7 +141,6 @@ const ModelSetup = () => {
       model_year: anyItem.model_year ?? new Date().getFullYear(),
       is_active: anyItem.is_active ?? anyItem.isActive ?? true,
     });
-    setShowForm(true);
     document
       .getElementById("form-section")
       ?.scrollIntoView({ behavior: "smooth" });
@@ -268,7 +270,7 @@ const ModelSetup = () => {
         icon={FaSitemap}
       />
 
-      {(showForm || editingId !== null) && (
+      {!hideForm && (
         <FormSection
           id="form-section"
           title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
@@ -336,7 +338,7 @@ const ModelSetup = () => {
           </div>
           <div className="mt-4">
             <IsActive
-              value={formData.is_active}
+              value={formData.is_active ?? true}
               onChange={(v) => updateField("is_active", v)}
             />
           </div>
@@ -349,35 +351,40 @@ const ModelSetup = () => {
         </FormSection>
       )}
 
-      <DashboardMainTable<any>
-        title="รุ่นสินค้าหลัก"
-        subtitle="จัดการข้อมูลรุ่นสินค้าหลักที่ใช้ในระบบ"
-        icon={FaSitemap}
-        columns={columns}
-        data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
-        headerActions={
-          <>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหา model_id, model_name, brand_id..."
-            />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
-            )}
-          </>
-        }
-        pagination={{
-          currentPage: pagination.currentPage,
-          totalItems: pagination.totalItems,
-          pageSize: 10,
+      {!hideTable && (
+        <DashboardMainTable<any>
+          title="รุ่นสินค้าหลัก"
+          subtitle="จัดการข้อมูลรุ่นสินค้าหลักที่ใช้ในระบบ"
+          icon={FaSitemap}
+          columns={columns}
+          data={pagination.pagedItems}
+          emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
+          headerActions={
+            <>
+              <SearchFilter
+                value={searchTerm}
+                onChange={setSearchTerm}
+                placeholder="ค้นหา model_id, model_name, brand_id..."
+              />
+              {editingId !== null && (
+                <SetupAddButton
+                  onClick={resetForm}
+                  label="เพิ่มรุ่นสินค้าหลักใหม่"
+                />
+              )}
+            </>
+          }
+          pagination={{
+            currentPage: pagination.currentPage,
+            totalItems: pagination.totalItems,
+            pageSize: 10,
 
-          onPageChange: (page) => pagination.setCurrentPage(page),
-          onPageSizeChange: () => {},
-          pageSizeOptions: [10, 20, 50],
-        }}
-      />
+            onPageChange: (page) => pagination.setCurrentPage(page),
+            onPageSizeChange: () => {},
+            pageSizeOptions: [10, 20, 50],
+          }}
+        />
+      )}
     </div>
   );
 };

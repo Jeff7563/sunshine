@@ -1,5 +1,6 @@
 import { useState, useEffect, useRef } from 'react';
 import { Alert } from '@/utils/sweetalert';
+import Swal from 'sweetalert2';
 import { useStockReceive } from '../hooks/useStockReceive';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
@@ -9,6 +10,7 @@ import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { trackChanges, createAuditEntry } from '@/features/stock/utils/auditLogger';
+import { showVehicleConfirmAlert, ConfirmHeaderField } from '@/utils/vehicleConfirmAlert';
 import type { StockReceiveFormData, ReceiveVehicleFormData, ReceiveVehicleItem, StockReceiveItem } from '../types';
 import { type ImportedFileInfo } from '../components/ReceiveTabContent';
 import { DateFilterValue } from '@/components/data-display';
@@ -65,7 +67,7 @@ export const useStockReceiveForm = () => {
 
   // === State ===
   const [searchTerm, setSearchTerm] = useState('');
-  const [activeTab, setActiveTab] = useState<'receive' | 'vehicles'>('receive');
+  const [activeTab, setActiveTab] = useState<'receive' | 'vehicle_form' | 'vehicle_list'>('receive');
   const [editingId, setEditingId] = useState<number | null>(null);
   const [selectedReceiveId, setSelectedReceiveId] = useState<number | null>(null);
   const [isFormOpen, setIsFormOpen] = useState(false);
@@ -455,7 +457,7 @@ export const useStockReceiveForm = () => {
     requestCancel(id, reason);
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!validateForm()) {
       setActiveTab('receive');
       Alert.warning('ข้อมูลยังไม่ครบ', 'กรุณากรอกข้อมูลที่มีเครื่องหมาย * ให้ครบก่อนบันทึก');
@@ -466,6 +468,36 @@ export const useStockReceiveForm = () => {
       Alert.warning('ยังไม่มีรายการเลขถัง', 'กรุณาเพิ่มรายการเลขถังอย่างน้อย 1 รายการ');
       return;
     }
+
+    const branchName = branches.find(b => b.id === formData.branch_id)?.branch_name || '-';
+    const warehouseName = warehouses.find(w => w.id === formData.warehouse_id)?.warehouse_name || '-';
+    
+    const headerFields: ConfirmHeaderField[] = [
+      { label: 'เลขที่ใบรับ', value: formData.receive_id || '<span class="text-slate-400 font-normal italic">รอสร้างอัตโนมัติ</span>' },
+      { label: 'ผู้บันทึก / วันที่บันทึก', value: `${formData.created_by || '-'} <span class="font-normal text-slate-500">(${formData.created_date || '-'})</span>` },
+      { label: 'สาขารับเข้า', value: branchName },
+      { label: 'คลังสินค้า', value: warehouseName },
+      
+      { label: 'รหัส/ชื่อผู้จำหน่าย', value: `${formData.supplier_id ? `[${formData.supplier_id}] ` : ''}${formData.creditor_name || '-'}` },
+      { label: 'วันที่รับเข้า', value: formData.receive_date || '-' },
+      { label: 'ใบส่งสินค้า / วันที่', value: `${formData.delivery_no || '-'} <span class="font-normal text-slate-500 text-[11px]">(${formData.delivery_date || '-'})</span>` },
+      { label: 'ใบกำกับภาษี / วันที่', value: `${formData.invoice_no || '-'} <span class="font-normal text-slate-500 text-[11px]">(${formData.invoice_date || '-'})</span>` },
+      
+      { label: 'ผู้ออกใบกำกับภาษี', value: formData.invoice_issuer_name || '-' },
+      { label: 'สภาพรถรับเข้า', value: formData.condition || '-' },
+      { label: 'ประเภทที่มา', value: formData.source_from || '-' },
+      { label: 'หมายเหตุ', value: formData.remark || '-' },
+    ];
+
+    const result = await showVehicleConfirmAlert({
+      headerFields,
+      vehicleList,
+      title: 'ตรวจสอบและยืนยันการบันทึก',
+      headerTitle: 'บันทึกข้อมูลเอกสารรับสินค้า',
+    });
+
+    if (!result.isConfirmed) return;
+
 
     const vehicleData: ReceiveVehicleFormData[] = vehicleList.map(v => ({
       ...v,
@@ -734,8 +766,7 @@ export const useStockReceiveForm = () => {
     } else {
       Alert.success(`นำเข้าข้อมูลรถจำนวน ${validItems.length} รายการเรียบร้อยแล้ว`);
     }
-
-    setActiveTab('vehicles');
+    setActiveTab('vehicle_list');
   };
 
   const handleCancelImport = () => {

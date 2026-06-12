@@ -88,7 +88,6 @@ const VendorPage = () => {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
     useState<VendorCompanyFormData>(defaultFormData);
-  const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -227,7 +226,6 @@ const VendorPage = () => {
       remark: item.remark || "",
       is_active: item.is_active !== undefined ? item.is_active : true,
     });
-    setShowForm(true);
     document
       .getElementById("form-section")
       ?.scrollIntoView({ behavior: "smooth" });
@@ -252,7 +250,6 @@ const VendorPage = () => {
   const resetForm = () => {
     setFormData(defaultFormData);
     setEditingId(null);
-    setShowForm(false);
   };
 
   // Lookup handlers
@@ -289,8 +286,8 @@ const VendorPage = () => {
           placeholder="ค้นหาชื่อเจ้าหนี้, เบอร์โทรศัพท์, เลขประจำตัวผู้เสียภาษี..."
         />
       </div>
-      {!showForm && editingId === null && (
-        <SetupAddButton onClick={() => setShowForm(true)} />
+      {editingId !== null && (
+        <SetupAddButton onClick={resetForm} label="เพิ่มข้อมูลเจ้าหนี้ใหม่" />
       )}
     </>
   );
@@ -309,11 +306,10 @@ const VendorPage = () => {
         </div>
       )}
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={editingId ? "แก้ไขข้อมูลเจ้าหนี้" : "เพิ่มข้อมูลเจ้าหนี้ใหม่"}
-        >
+      <FormSection
+        id="form-section"
+        title={editingId ? "แก้ไขข้อมูลเจ้าหนี้" : "เพิ่มข้อมูลเจ้าหนี้ใหม่"}
+      >
           <div className="mb-6 pb-4 border-b border-gray-200">
             <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
               <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
@@ -525,7 +521,6 @@ const VendorPage = () => {
             onSubmit={handleSubmit}
           />
         </FormSection>
-      )}
 
       <DashboardMainTable
         title="รายชื่อผู้ขาย"

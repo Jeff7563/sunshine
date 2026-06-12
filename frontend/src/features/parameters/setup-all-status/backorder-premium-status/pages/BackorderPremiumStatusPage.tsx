@@ -23,8 +23,6 @@ const INITIAL_PENDING_FREEBIE_STATUS_FORM: PendingFreebieStatusFormData = {
 const BackorderPremiumStatusPage = () => {
   const {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,
@@ -163,50 +161,48 @@ const BackorderPremiumStatusPage = () => {
         icon={FaGift}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={editingId !== null ? "แก้ไขข้อมูล" : "เพิ่มข้อมูลใหม่"}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
-            <InputField
-              label="รหัสสถานะ"
-              placeholder="เช่น PENDING, READY"
-              required
-              value={formData.pending_freebie_status_code}
-              onChange={(e) => updateField("pending_freebie_status_code", e.target.value)}
-            />
-
-            <InputField
-              label="ชื่อสถานะ"
-              placeholder="เช่น รอตรวจสอบ"
-              required
-              value={formData.pending_freebie_status_name}
-              onChange={(e) => updateField("pending_freebie_status_name", e.target.value)}
-            />
-
-            <InputField
-              label="หมายเหตุ"
-              placeholder="ใส่ข้อมูลเพิ่มเติม..."
-              value={formData.pending_freebie_status_remarks}
-              onChange={(e) => updateField("pending_freebie_status_remarks", e.target.value)}
-            />
-
-            <div className="flex items-center h-[42px]">
-              <IsActive
-                value={formData.is_active}
-                onChange={(v) => updateField("is_active", v)}
-              />
-            </div>
-          </div>
-
-          <SetupFormActions
-            editingId={editingId}
-            onCancel={resetForm}
-            onSubmit={handleSubmit}
+      <FormSection
+        id="form-section"
+        title={editingId !== null ? "แก้ไขข้อมูล" : "เพิ่มข้อมูลใหม่"}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
+          <InputField
+            label="รหัสสถานะ"
+            placeholder="เช่น PENDING, READY"
+            required
+            value={formData.pending_freebie_status_code}
+            onChange={(e) => updateField("pending_freebie_status_code", e.target.value)}
           />
-        </FormSection>
-      )}
+
+          <InputField
+            label="ชื่อสถานะ"
+            placeholder="เช่น รอตรวจสอบ"
+            required
+            value={formData.pending_freebie_status_name}
+            onChange={(e) => updateField("pending_freebie_status_name", e.target.value)}
+          />
+
+          <InputField
+            label="หมายเหตุ"
+            placeholder="ใส่ข้อมูลเพิ่มเติม..."
+            value={formData.pending_freebie_status_remarks}
+            onChange={(e) => updateField("pending_freebie_status_remarks", e.target.value)}
+          />
+
+          <div className="flex items-center h-[42px]">
+            <IsActive
+              value={formData.is_active}
+              onChange={(v) => updateField("is_active", v)}
+            />
+          </div>
+        </div>
+
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+        />
+      </FormSection>
 
       <DashboardMainTable<PendingFreebieStatusItem>
         title="รายการข้อมูลสถานะของแถมทั้งหมด"
@@ -222,8 +218,11 @@ const BackorderPremiumStatusPage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหารหัส, ชื่อสถานะ, หมายเหตุ..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton
+                onClick={resetForm}
+                label="เพิ่มข้อมูลใหม่"
+              />
             )}
           </>
         }

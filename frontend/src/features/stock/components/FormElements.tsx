@@ -89,7 +89,7 @@ export const FormInput: React.FC<FormInputProps> = ({
 
   return (
     <div className={isHorizontal ? 'flex items-center gap-4 group/field' : 'space-y-1.5 text-left'}>
-      <label className={isHorizontal ? `${labelWidth} shrink-0 text-right text-sm font-bold text-gray-700 leading-tight` : 'text-sm font-bold text-gray-700 block cursor-pointer'}>
+      <label className={isHorizontal ? `${labelWidth} shrink-0 text-right text-xs font-bold text-gray-700 tracking-tight leading-tight` : 'text-xs font-bold text-gray-700 tracking-tight block cursor-pointer'}>
         {label} {required && <span className="text-rose-500 ml-1">*</span>}
       </label>
       <div className={`flex-1 flex flex-col ${isHorizontal ? '' : 'w-full'}`}>
@@ -136,7 +136,7 @@ export const LookupInput: React.FC<LookupInputProps> = ({
 
   return (
     <div className={isHorizontal ? 'flex items-center gap-4 group/field' : 'space-y-1.5 text-left'}>
-      <label className={isHorizontal ? `${labelWidth} shrink-0 text-right text-sm font-bold text-gray-700 leading-tight` : 'text-sm font-bold text-gray-700 block cursor-pointer'}>
+      <label className={isHorizontal ? `${labelWidth} shrink-0 text-right text-xs font-bold text-gray-700 tracking-tight leading-tight` : 'text-xs font-bold text-gray-700 tracking-tight block cursor-pointer'}>
         {label} {required && <span className="text-rose-500 ml-1">*</span>}
       </label>
       <div className={`flex-1 flex flex-col ${isHorizontal ? '' : 'w-full'}`}>
@@ -173,7 +173,7 @@ export const FormSelect: React.FC<FormSelectProps> = ({
 
   return (
     <div className={isHorizontal ? 'flex items-center gap-4 group/field' : 'space-y-1.5 text-left'}>
-      <label className={isHorizontal ? `${labelWidth} shrink-0 text-right text-sm font-bold text-gray-700 leading-tight` : 'text-sm font-bold text-gray-700 block cursor-pointer'}>
+      <label className={isHorizontal ? `${labelWidth} shrink-0 text-right text-xs font-bold text-gray-700 tracking-tight leading-tight` : 'text-xs font-bold text-gray-700 tracking-tight block cursor-pointer'}>
         {label} {required && <span className="text-rose-500 ml-1">*</span>}
       </label>
       <div className={`flex-1 flex flex-col ${isHorizontal ? '' : 'w-full'}`}>

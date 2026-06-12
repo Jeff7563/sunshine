@@ -52,7 +52,12 @@ const mapToApiPayload = (form: SizeFormData): PdProductSizeUpsertPayload => ({
   is_active: form.is_active,
 });
 
-const SizeSetup = () => {
+interface SizeSetupProps {
+  hideTable?: boolean;
+  hideForm?: boolean;
+}
+
+const SizeSetup = ({ hideTable = false, hideForm = false }: SizeSetupProps) => {
   const {
     data: apiData,
     createSize,
@@ -61,7 +66,6 @@ const SizeSetup = () => {
   } = usePdProductSize();
 
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [formData, setFormData] = useState<SizeFormData>(INITIAL_SIZE_FORM);
 
@@ -96,7 +100,6 @@ const SizeSetup = () => {
   const resetForm = () => {
     setFormData(INITIAL_SIZE_FORM);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleEdit = (item: SizeItem) => {
@@ -106,7 +109,6 @@ const SizeSetup = () => {
       remark: item.remark ?? "",
       is_active: item.is_active !== false,
     });
-    setShowForm(true);
     document
       .getElementById("form-section")
       ?.scrollIntoView({ behavior: "smooth" });
@@ -188,10 +190,12 @@ const SizeSetup = () => {
       align: "center",
       width: "120px",
       render: (item) => (
-        <ActionButtons
-          onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.id)}
-        />
+        <div className="flex items-center justify-center gap-2">
+          <ActionButtons
+            onEdit={() => handleEdit(item)}
+            onDelete={() => handleDelete(item.id)}
+          />
+        </div>
       ),
     },
   ];
@@ -204,7 +208,7 @@ const SizeSetup = () => {
         icon={FaRulerCombined}
       />
 
-      {(showForm || editingId !== null) && (
+      {!hideForm && (
         <FormSection
           id="form-section"
           title={
@@ -229,7 +233,7 @@ const SizeSetup = () => {
             </div>
             <div className="mt-9">
               <IsActive
-                value={formData.is_active}
+                value={formData.is_active ?? true}
                 onChange={(v) => updateField("is_active", v)}
               />
             </div>
@@ -243,34 +247,39 @@ const SizeSetup = () => {
         </FormSection>
       )}
 
-      <DashboardMainTable<SizeItem>
-        title="รายการขนาดกระบอกสูบ"
-        subtitle="ขนาดกระบอกสูบทั้งหมด (ซีซี)"
-        icon={FaRulerCombined}
-        columns={columns}
-        data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
-        headerActions={
-          <>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหา Size ID, ขนาด (ซีซี), หมายเหตุ..."
-            />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
-            )}
-          </>
-        }
-        pagination={{
-          currentPage: pagination.currentPage,
-          totalItems: pagination.totalItems,
-          pageSize: pagination.pageSize ?? 10,
-          onPageChange: pagination.setCurrentPage,
-          onPageSizeChange: () => {},
-          pageSizeOptions: [10, 20, 50],
-        }}
-      />
+      {!hideTable && (
+        <DashboardMainTable<SizeItem>
+          title="รายการขนาดกระบอกสูบ"
+          subtitle="ขนาดกระบอกสูบทั้งหมด (ซีซี)"
+          icon={FaRulerCombined}
+          columns={columns}
+          data={pagination.pagedItems}
+          emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
+          headerActions={
+            <>
+              <SearchFilter
+                value={searchTerm}
+                onChange={setSearchTerm}
+                placeholder="ค้นหา Size ID, ขนาด (ซีซี), หมายเหตุ..."
+              />
+              {editingId !== null && (
+                <SetupAddButton
+                  onClick={resetForm}
+                  label="เพิ่มขนาดกระบอกสูบใหม่"
+                />
+              )}
+            </>
+          }
+          pagination={{
+            currentPage: pagination.currentPage,
+            totalItems: pagination.totalItems,
+            pageSize: pagination.pageSize ?? 10,
+            onPageChange: pagination.setCurrentPage,
+            onPageSizeChange: () => {},
+            pageSizeOptions: [10, 20, 50],
+          }}
+        />
+      )}
     </div>
   );
 };

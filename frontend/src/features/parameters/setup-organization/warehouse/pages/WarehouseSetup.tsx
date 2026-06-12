@@ -31,8 +31,6 @@ const WarehouseSetup = () => {
 
   const {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,
@@ -163,96 +161,94 @@ const WarehouseSetup = () => {
         icon={FaWarehouse}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={
-            editingId !== null ? "แก้ไขข้อมูลคลังสินค้า" : "เพิ่มคลังสินค้าใหม่"
-          }
-          icon={TbBuildingWarehouse}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <LookupInput
-              label="บริษัท"
-              placeholder="เลือกบริษัท..."
-              required
-              value={String(formData.company_id ?? "")}
-              displayValue={getCompanyDisplay(formData.company_id)}
-              onSelect={(item: any) => updateField("company_id", item.id)}
-              onChange={() => {}}
-              lookupTitle="บริษัท"
-              lookupColumns={[
-                { key: "license_key", label: "License Key", width: "25%" },
-                { key: "company_name", label: "ชื่อบริษัท", width: "75%" },
-              ]}
-              lookupData={MOCK_COMPANIES as any}
-            />
-            <LookupInput
-              label="สาขา"
-              placeholder="เลือกสาขา..."
-              required
-              value={number(formData.branch_id)}
-              displayValue={getBranchDisplay(formData.branch_id)}
-              onSelect={(item: any) => updateField("branch_id", item.branch_id)}
-              onChange={() => {}}
-              lookupTitle="สาขา"
-              lookupColumns={[
-                { key: "branch_code", label: "รหัสสาขา", width: "30%" },
-                { key: "branch_name", label: "ชื่อสาขา", width: "70%" },
-              ]}
-              lookupData={branchData as any}
-            />
-            <FormInput
-              label="รหัสคลัง"
-              placeholder="เช่น W01"
-              required
-              value={formData.warehouse_code}
-              onChange={(v: string | number | boolean) =>
-                updateField("warehouse_code", v as string)
-              }
-            />
-            <FormInput
-              label="ชื่อคลังสินค้า"
-              placeholder="เช่น คลัง 1"
-              required
-              value={formData.warehouse_name}
-              onChange={(v: string | number | boolean) =>
-                updateField("warehouse_name", v as string)
-              }
-            />
-            <div className="flex flex-col gap-2">
-              <label className="text-sm font-medium text-gray-700">
-                ประเภทคลัง
-              </label>
-              <select
-                className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:ring-2 focus:ring-orangeUKH transition-all"
-                value={formData.warehouse_type}
-                onChange={(e) =>
-                  updateField("warehouse_type", e.target.value as any)
-                }
-              >
-                <option value="available_for_sale">
-                  พร้อมขาย (Available for Sale)
-                </option>
-                <option value="storage_only">
-                  จัดเก็บเท่านั้น (Storage Only)
-                </option>
-              </select>
-            </div>
-          </div>
-          <div className="mt-4">
-            <IsActive
-              value={!!formData.is_active}
-              onChange={(v: boolean) => updateField("is_active", v)}
-            />
-          </div>
-          <SetupFormActions
-            editingId={editingId}
-            onCancel={resetForm}
-            onSubmit={handleSubmit}
+      <FormSection
+        id="form-section"
+        title={
+          editingId !== null ? "แก้ไขข้อมูลคลังสินค้า" : "เพิ่มคลังสินค้าใหม่"
+        }
+        icon={TbBuildingWarehouse}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <LookupInput
+            label="บริษัท"
+            placeholder="เลือกบริษัท..."
+            required
+            value={String(formData.company_id ?? "")}
+            displayValue={getCompanyDisplay(formData.company_id)}
+            onSelect={(item: any) => updateField("company_id", item.id)}
+            onChange={() => {}}
+            lookupTitle="บริษัท"
+            lookupColumns={[
+              { key: "license_key", label: "License Key", width: "25%" },
+              { key: "company_name", label: "ชื่อบริษัท", width: "75%" },
+            ]}
+            lookupData={MOCK_COMPANIES as any}
           />
-        </FormSection>
-      )}
+          <LookupInput
+            label="สาขา"
+            placeholder="เลือกสาขา..."
+            required
+            value={number(formData.branch_id)}
+            displayValue={getBranchDisplay(formData.branch_id)}
+            onSelect={(item: any) => updateField("branch_id", item.branch_id)}
+            onChange={() => {}}
+            lookupTitle="สาขา"
+            lookupColumns={[
+              { key: "branch_code", label: "รหัสสาขา", width: "30%" },
+              { key: "branch_name", label: "ชื่อสาขา", width: "70%" },
+            ]}
+            lookupData={branchData as any}
+          />
+          <FormInput
+            label="รหัสคลัง"
+            placeholder="เช่น W01"
+            required
+            value={formData.warehouse_code}
+            onChange={(v: string | number | boolean) =>
+              updateField("warehouse_code", v as string)
+            }
+          />
+          <FormInput
+            label="ชื่อคลังสินค้า"
+            placeholder="เช่น คลัง 1"
+            required
+            value={formData.warehouse_name}
+            onChange={(v: string | number | boolean) =>
+              updateField("warehouse_name", v as string)
+            }
+          />
+          <div className="flex flex-col gap-2">
+            <label className="text-sm font-medium text-gray-700">
+              ประเภทคลัง
+            </label>
+            <select
+              className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:ring-2 focus:ring-orangeUKH transition-all"
+              value={formData.warehouse_type}
+              onChange={(e) =>
+                updateField("warehouse_type", e.target.value as any)
+              }
+            >
+              <option value="available_for_sale">
+                พร้อมขาย (Available for Sale)
+              </option>
+              <option value="storage_only">
+                จัดเก็บเท่านั้น (Storage Only)
+              </option>
+            </select>
+          </div>
+        </div>
+        <div className="mt-4">
+          <IsActive
+            value={!!formData.is_active}
+            onChange={(v: boolean) => updateField("is_active", v)}
+          />
+        </div>
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+        />
+      </FormSection>
 
       <DashboardMainTable<WarehouseItem>
         title="รายการคลังสินค้า"
@@ -268,8 +264,8 @@ const WarehouseSetup = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหาด้วยรหัส, ชื่อ, สาขา..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton onClick={resetForm} label="เพิ่มคลังสินค้าใหม่" />
             )}
           </>
         }

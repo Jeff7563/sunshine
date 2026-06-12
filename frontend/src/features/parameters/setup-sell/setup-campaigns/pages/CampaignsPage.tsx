@@ -49,10 +49,9 @@ const defaultFormData: CampaignFormData = {
 const CampaignsPage = () => {
   const { data, loading } = useCampaign();
   const [items, setItems] = useState<CampaignItem[]>([]);
-  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<CampaignFormData>(defaultFormData);
-  const [searchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
@@ -148,7 +147,6 @@ const CampaignsPage = () => {
   const resetForm = () => {
     setFormData(defaultFormData);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleSubmit = async () => {
@@ -195,7 +193,6 @@ const CampaignsPage = () => {
       end_time: item.end_time,
       is_active: item.is_active ?? true,
     });
-    setShowForm(true);
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -222,8 +219,15 @@ const CampaignsPage = () => {
 
   const headerActions = (
     <>
-      {!showForm && editingId === null && (
-        <SetupAddButton onClick={() => setShowForm(true)} />
+      <div className="w-80">
+        <SearchFilter
+          value={searchTerm}
+          onChange={setSearchTerm}
+          placeholder="ค้นหารหัส, ชื่อแคมเปญ..."
+        />
+      </div>
+      {editingId !== null && (
+        <SetupAddButton onClick={resetForm} label="เพิ่มแคมเปญใหม่" />
       )}
     </>
   );
@@ -236,104 +240,102 @@ const CampaignsPage = () => {
         icon={TbSpeakerphone}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          ref={formSectionRef}
-          title={
-            editingId !== null ? "แก้ไขข้อมูลแคมเปญ" : "เพิ่มข้อมูลแคมเปญใหม่"
-          }
-          icon={TbSpeakerphone}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div>
-              <LookupInput<CampaignLookupItem>
-                label="รหัสแคมเปญ"
-                placeholder="เลือกรหัสแคมเปญ..."
-                value={formData.code}
-                onChange={(value) => setFormData({ ...formData, code: value })}
-                onSelect={(item) => {
-                  setFormData({
-                    ...formData,
-                    code: String(item.code ?? ""),
-                    campaign_name: String(item.campaign_name ?? ""),
-                    description: String(item.description ?? ""),
-                    start_time: String(item.start_time ?? ""),
-                    end_time: String(item.end_time ?? ""),
-                  });
-                }}
-                lookupColumns={campaignLookupColumns}
-                lookupData={CAMPAIGN_LOOKUP_DATA}
-                lookupTitle="เลือกรหัสแคมเปญ"
-                displayValue={getCampaignDisplay(formData.code, items)}
-                required
-              />
-            </div>
-            <FormInput
-              label="ชื่อแคมเปญ"
-              placeholder="ระบุชื่อแคมเปญ"
-              value={formData.campaign_name}
-              onChange={(value) =>
-                setFormData({ ...formData, campaign_name: String(value) })
-              }
+      <FormSection
+        ref={formSectionRef}
+        title={
+          editingId !== null ? "แก้ไขข้อมูลแคมเปญ" : "เพิ่มข้อมูลแคมเปญใหม่"
+        }
+        icon={TbSpeakerphone}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <LookupInput<CampaignLookupItem>
+              label="รหัสแคมเปญ"
+              placeholder="เลือกรหัสแคมเปญ..."
+              value={formData.code}
+              onChange={(value) => setFormData({ ...formData, code: value })}
+              onSelect={(item) => {
+                setFormData({
+                  ...formData,
+                  code: String(item.code ?? ""),
+                  campaign_name: String(item.campaign_name ?? ""),
+                  description: String(item.description ?? ""),
+                  start_time: String(item.start_time ?? ""),
+                  end_time: String(item.end_time ?? ""),
+                });
+              }}
+              lookupColumns={campaignLookupColumns}
+              lookupData={CAMPAIGN_LOOKUP_DATA}
+              lookupTitle="เลือกรหัสแคมเปญ"
+              displayValue={getCampaignDisplay(formData.code, items)}
               required
             />
-            <FormInput
-              label="เวลาที่เริ่ม"
-              type="time"
-              value={formData.start_time}
-              onChange={(value) =>
-                setFormData({ ...formData, start_time: String(value) })
-              }
-              required
-            />
-            <FormInput
-              label="เวลาที่สิ้นสุด"
-              type="time"
-              value={formData.end_time}
-              onChange={(value) =>
-                setFormData({ ...formData, end_time: String(value) })
-              }
-              required
-            />
-            <FormInput
-              label="คำอธิบาย"
-              placeholder="ระบุคำอธิบาย"
-              value={formData.description}
-              onChange={(value) =>
-                setFormData({ ...formData, description: String(value) })
-              }
-            />
-            <div className="flex items-center">
-              <IsActive
-                value={Boolean(formData.is_active ?? true)}
-                onChange={(v) => setFormData({ ...formData, is_active: v })}
-              />
-            </div>
           </div>
+          <FormInput
+            label="ชื่อแคมเปญ"
+            placeholder="ระบุชื่อแคมเปญ"
+            value={formData.campaign_name}
+            onChange={(value) =>
+              setFormData({ ...formData, campaign_name: String(value) })
+            }
+            required
+          />
+          <FormInput
+            label="เวลาที่เริ่ม"
+            type="time"
+            value={formData.start_time}
+            onChange={(value) =>
+              setFormData({ ...formData, start_time: String(value) })
+            }
+            required
+          />
+          <FormInput
+            label="เวลาที่สิ้นสุด"
+            type="time"
+            value={formData.end_time}
+            onChange={(value) =>
+              setFormData({ ...formData, end_time: String(value) })
+            }
+            required
+          />
+          <FormInput
+            label="คำอธิบาย"
+            placeholder="ระบุคำอธิบาย"
+            value={formData.description}
+            onChange={(value) =>
+              setFormData({ ...formData, description: String(value) })
+            }
+          />
+          <div className="flex items-center">
+            <IsActive
+              value={Boolean(formData.is_active ?? true)}
+              onChange={(v) => setFormData({ ...formData, is_active: v })}
+            />
+          </div>
+        </div>
 
-          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-            <button
-              onClick={handleSubmit}
-              disabled={isSaving}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isSaving
-                ? "กำลังบันทึก..."
-                : editingId !== null
-                  ? "บันทึกการแก้ไข"
-                  : "บันทึกข้อมูล"}
-            </button>
-            <button
-              onClick={resetForm}
-              disabled={isSaving}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
-          </div>
-        </FormSection>
-      )}
+        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+          <button
+            onClick={handleSubmit}
+            disabled={isSaving}
+            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {isSaving
+              ? "กำลังบันทึก..."
+              : editingId !== null
+                ? "บันทึกการแก้ไข"
+                : "บันทึกข้อมูล"}
+          </button>
+          <button
+            onClick={resetForm}
+            disabled={isSaving}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <TbX className="w-4 h-4" />
+            ยกเลิก
+          </button>
+        </div>
+      </FormSection>
 
       <DashboardMainTable
         title="รายการแคมเปญ"

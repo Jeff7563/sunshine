@@ -163,7 +163,13 @@ const mapFormDataToApiPayload = (
   is_active: form.is_active,
 });
 
-const PriceSetup = () => {
+interface PriceSetupProps {
+  hideTable?: boolean;
+  hideForm?: boolean;
+  isWizard?: boolean;
+}
+
+const PriceSetup = ({ hideTable, hideForm, isWizard = false }: PriceSetupProps) => {
   // Main data hook
   const {
     data: apiData,
@@ -252,7 +258,6 @@ const PriceSetup = () => {
   );
 
   // UI State
-  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
   const [formData, setFormData] = useState<PriceFormData>(INITIAL_PRICE_FORM);
@@ -294,7 +299,6 @@ const PriceSetup = () => {
   const resetForm = () => {
     setFormData(INITIAL_PRICE_FORM);
     setEditingId(null);
-    setShowForm(false);
     setSubmitError(null);
   };
 
@@ -315,7 +319,9 @@ const PriceSetup = () => {
       product_type_id: item.product_type_id,
     });
     setEditingId(item.price_config_id);
-    setShowForm(true);
+    document
+      .getElementById("form-section")
+      ?.scrollIntoView({ behavior: "smooth" });
   };
 
   // Handle delete
@@ -444,7 +450,7 @@ const PriceSetup = () => {
         icon={FaMoneyBillWave}
       />
 
-      {(showForm || editingId !== null) && (
+      {!hideForm && (
         <FormSection
           id="form-section"
           title={
@@ -458,7 +464,7 @@ const PriceSetup = () => {
               {submitError}
             </div>
           )}
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
             <LookupInput
               label="สภาพรถ"
               placeholder="เลือกสภาพรถ..."
@@ -646,7 +652,7 @@ const PriceSetup = () => {
 
           <div className="mt-4">
             <IsActive
-              value={formData.is_active}
+              value={formData.is_active ?? true}
               onChange={(v) => updateField("is_active", v)}
             />
           </div>
@@ -658,34 +664,40 @@ const PriceSetup = () => {
         </FormSection>
       )}
 
-      <DashboardMainTable<PriceItem>
-        title="รายการตั้งค่าราคากลาง"
-        subtitle="ข้อมูลราคากลางทั้งหมด"
-        icon={FaMoneyBillWave}
-        columns={columns}
-        data={pagedItems}
-        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
-        headerActions={
-          <>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหา Price Config ID, เงื่อนไข, ยี่ห้อ, รุ่น..."
-            />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
-            )}
-          </>
-        }
-        pagination={{
-          currentPage,
-          totalItems,
-          pageSize,
-          onPageChange: setCurrentPage,
-          onPageSizeChange: () => {},
-          pageSizeOptions: [10, 20, 50],
-        }}
-      />
+      {!hideTable && (
+        <DashboardMainTable<PriceItem>
+          title="รายการตั้งค่าราคากลาง"
+          subtitle="ข้อมูลราคากลางทั้งหมด"
+          icon={FaMoneyBillWave}
+          columns={columns}
+          data={pagedItems}
+          emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
+          headerActions={
+            <>
+              <SearchFilter
+                value={searchTerm}
+                onChange={setSearchTerm}
+                placeholder="ค้นหา Price Config ID, เงื่อนไข, ยี่ห้อ, รุ่น..."
+              />
+              {editingId !== null && (
+                <SetupAddButton
+                  onClick={resetForm}
+                  label="เพิ่มราคามาตรฐานใหม่"
+                />
+              )}
+            </>
+          }
+          pagination={{
+            currentPage,
+            totalItems,
+            pageSize,
+            onPageChange: setCurrentPage,
+            onPageSizeChange: () => {},
+            pageSizeOptions: [10, 20, 50],
+          }}
+        />
+      )}
+
     </div>
   );
 };

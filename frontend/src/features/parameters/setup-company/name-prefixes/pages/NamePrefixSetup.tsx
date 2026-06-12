@@ -32,11 +32,9 @@ const NamePrefixSetup = () => {
   const [formData, setFormData] = useState<NamePrefixFormData>(
     INITIAL_NAME_PREFIX_FORM as any,
   );
-  const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const formSectionRef = useRef<HTMLDivElement>(null);
 
   const filteredItems = useMemo(
     () =>
@@ -133,8 +131,9 @@ const NamePrefixSetup = () => {
       remark: item.remark ?? "",
       is_active: item.is_active,
     });
-    setShowForm(true);
-    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
+    document
+      .getElementById("form-section")
+      ?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleDelete = async (id: number) => {
@@ -154,7 +153,6 @@ const NamePrefixSetup = () => {
   const resetForm = () => {
     setFormData(INITIAL_NAME_PREFIX_FORM as any);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const headerActions = (
@@ -166,8 +164,8 @@ const NamePrefixSetup = () => {
           placeholder="ค้นหารหัส, คำนำหน้าชื่อ..."
         />
       </div>
-      {!showForm && editingId === null && (
-        <SetupAddButton onClick={() => setShowForm(true)} />
+      {editingId !== null && (
+        <SetupAddButton onClick={resetForm} label="เพิ่มข้อมูลใหม่" />
       )}
     </>
   );
@@ -180,58 +178,56 @@ const NamePrefixSetup = () => {
         icon={TbUser}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          ref={formSectionRef}
-          title={editingId ? "แก้ไขคำนำหน้าชื่อ" : "เพิ่มคำนำหน้าชื่อใหม่"}
-          className="transition-all"
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <FormInput
-              label="รหัสคำนำหน้า"
-              placeholder="เช่น 01, 02"
-              value={formData.code}
-              onChange={(value) =>
-                setFormData({ ...formData, code: String(value) })
-              }
-              required
-            />
-            <FormInput
-              label="คำนำหน้าชื่อ"
-              placeholder="ระบุคำนำหน้าชื่อ"
-              value={formData.name}
-              onChange={(value) =>
-                setFormData({ ...formData, name: String(value) })
-              }
-              required
-            />
-            <FormInput
-              label="หมายเหตุ"
-              placeholder="หมายเหตุ (ถ้ามี)"
-              value={formData.remark ?? ""}
-              onChange={(value) =>
-                setFormData({ ...formData, remark: String(value) })
-              }
-            />
-          </div>
+      <FormSection
+        id="form-section"
+        title={editingId ? "แก้ไขคำนำหน้าชื่อ" : "เพิ่มคำนำหน้าชื่อใหม่"}
+        className="transition-all"
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <FormInput
+            label="รหัสคำนำหน้า"
+            placeholder="เช่น 01, 02"
+            value={formData.code}
+            onChange={(value) =>
+              setFormData({ ...formData, code: String(value) })
+            }
+            required
+          />
+          <FormInput
+            label="คำนำหน้าชื่อ"
+            placeholder="ระบุคำนำหน้าชื่อ"
+            value={formData.name}
+            onChange={(value) =>
+              setFormData({ ...formData, name: String(value) })
+            }
+            required
+          />
+          <FormInput
+            label="หมายเหตุ"
+            placeholder="หมายเหตุ (ถ้ามี)"
+            value={formData.remark ?? ""}
+            onChange={(value) =>
+              setFormData({ ...formData, remark: String(value) })
+            }
+          />
+        </div>
 
-          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-            <button
-              onClick={handleSubmit}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-            >
-              {editingId ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
-            </button>
-            <button
-              onClick={resetForm}
-              className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all active:scale-95"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
-          </div>
+        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+          <button
+            onClick={handleSubmit}
+            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+          >
+            {editingId ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
+          </button>
+          <button
+            onClick={resetForm}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+          >
+            <TbX className="w-4 h-4" />
+            ยกเลิก
+          </button>
+        </div>
       </FormSection>
-      )}
 
       <DashboardMainTable<NamePrefix>
         title="รายการคำนำหน้าชื่อ"

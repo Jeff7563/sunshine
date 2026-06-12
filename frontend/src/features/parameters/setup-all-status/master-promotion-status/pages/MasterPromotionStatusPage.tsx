@@ -23,8 +23,6 @@ const INITIAL_MASTER_PROMOTION_STATUS_FORM: MasterPromotionStatusFormData = {
 const MasterPromotionStatusPage = () => {
   const {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,
@@ -155,56 +153,54 @@ const MasterPromotionStatusPage = () => {
         icon={FaBullhorn}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={editingId !== null ? "แก้ไขข้อมูล" : "เพิ่มข้อมูลใหม่"}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
-            <div>
-              <FormInput
-                label="รหัสสถานะ"
-                placeholder="เช่น ACTIVE, PENDING"
-                required
-                value={formData.master_promotion_status_code}
-                onChange={(v) => updateField("master_promotion_status_code", v as string)}
-              />
-            </div>
-
-            <div>
-              <FormInput
-                label="ชื่อสถานะ"
-                placeholder="เช่น ใช้งานได้"
-                required
-                value={formData.master_promotion_status_name}
-                onChange={(v) => updateField("master_promotion_status_name", v as string)}
-              />
-            </div>
-
-            <div>
-              <FormInput
-                label="หมายเหตุ"
-                placeholder="ใส่ข้อมูลเพิ่มเติม..."
-                value={formData.master_promotion_status_remarks}
-                onChange={(v) => updateField("master_promotion_status_remarks", v as string)}
-              />
-            </div>
-
-            <div className="flex items-center h-11">
-              <IsActive
-                value={formData.is_active}
-                onChange={(v) => updateField("is_active", v)}
-              />
-            </div>
+      <FormSection
+        id="form-section"
+        title={editingId !== null ? "แก้ไขข้อมูล" : "เพิ่มข้อมูลใหม่"}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
+          <div>
+            <FormInput
+              label="รหัสสถานะ"
+              placeholder="เช่น ACTIVE, PENDING"
+              required
+              value={formData.master_promotion_status_code}
+              onChange={(v) => updateField("master_promotion_status_code", v as string)}
+            />
           </div>
 
-          <SetupFormActions
-            editingId={editingId}
-            onCancel={resetForm}
-            onSubmit={handleSubmit}
-          />
-        </FormSection>
-      )}
+          <div>
+            <FormInput
+              label="ชื่อสถานะ"
+              placeholder="เช่น ใช้งานได้"
+              required
+              value={formData.master_promotion_status_name}
+              onChange={(v) => updateField("master_promotion_status_name", v as string)}
+            />
+          </div>
+
+          <div>
+            <FormInput
+              label="หมายเหตุ"
+              placeholder="ใส่ข้อมูลเพิ่มเติม..."
+              value={formData.master_promotion_status_remarks}
+              onChange={(v) => updateField("master_promotion_status_remarks", v as string)}
+            />
+          </div>
+
+          <div className="flex items-center h-11">
+            <IsActive
+              value={formData.is_active}
+              onChange={(v) => updateField("is_active", v)}
+            />
+          </div>
+        </div>
+
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+        />
+      </FormSection>
 
       <DashboardMainTable<MasterPromotionStatusItem>
         title="รายการข้อมูลสถานะโปรโมชันกลางทั้งหมด"
@@ -220,8 +216,11 @@ const MasterPromotionStatusPage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหารหัส, ชื่อสถานะ, หมายเหตุ..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton
+                onClick={resetForm}
+                label="เพิ่มข้อมูลใหม่"
+              />
             )}
           </>
         }
