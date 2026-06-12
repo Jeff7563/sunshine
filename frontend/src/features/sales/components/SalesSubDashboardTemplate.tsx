@@ -1,5 +1,5 @@
-import React, { useState } from 'react';
-import { TbRefresh, TbChevronLeft, TbChevronRight } from 'react-icons/tb';
+import React from 'react';
+import { TbRefresh } from 'react-icons/tb';
 
 interface SalesSubDashboardTemplateProps {
   title: string;
@@ -14,7 +14,6 @@ interface SalesSubDashboardTemplateProps {
     onClick: () => void;
   };
   children: React.ReactNode;
-  filtersOpenDefault?: boolean;
 }
 
 export const SalesSubDashboardTemplate: React.FC<SalesSubDashboardTemplateProps> = ({
@@ -26,20 +25,7 @@ export const SalesSubDashboardTemplate: React.FC<SalesSubDashboardTemplateProps>
   filterPanel,
   actionButton,
   children,
-  filtersOpenDefault = true,
 }) => {
-  const [filtersOpen, setFiltersOpen] = useState(filtersOpenDefault);
-
-  const FilterToggleIcon = ({ size = 22 }: { size?: number }) => (
-    <button
-      type="button"
-      onClick={() => setFiltersOpen((prev) => !prev)}
-      className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-white/20 bg-white/10 text-white transition hover:bg-white/20"
-      aria-label={filtersOpen ? 'ปิดแผงตัวกรอง' : 'เปิดแผงตัวกรอง'}
-    >
-      {filtersOpen ? <TbChevronLeft size={size} /> : <TbChevronRight size={size} />}
-    </button>
-  );
 
   return (
     <div className="space-y-6 p-8">
@@ -83,22 +69,10 @@ export const SalesSubDashboardTemplate: React.FC<SalesSubDashboardTemplateProps>
         </section>
       )}
 
-      <div className={`grid gap-6 items-start ${filterPanel ? 'xl:grid-cols-[auto_minmax(0,1fr)]' : 'grid-cols-1'}`}>
-        {filterPanel && React.isValidElement(filterPanel) 
-          ? React.cloneElement(filterPanel as React.ReactElement<any>, { isOpen: filtersOpen }) 
-          : filterPanel}
-
-        <div className="space-y-6">
-          {/* We pass the FilterToggleIcon to the child if it needs to render it in its header */}
-          {React.Children.map(children, child => {
-             if (React.isValidElement(child) && filterPanel) {
-                // This is a bit hacky, but allows injecting the toggle icon into DashboardMainTable
-                return React.cloneElement(child as React.ReactElement<any>, { 
-                  icon: child.props.icon || FilterToggleIcon 
-                });
-             }
-             return child;
-          })}
+      <div className="flex flex-col gap-6">
+        {filterPanel}
+        <div className="w-full">
+          {children}
         </div>
       </div>
     </div>

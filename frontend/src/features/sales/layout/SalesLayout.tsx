@@ -46,7 +46,6 @@ const salesMenuItems: NavMenuItem[] = [
     {
       label: 'ใบเสนอราคา',
       children: [
-        { path: '/sales/quotation/dashboard', label: 'Dashboard ใบเสนอราคา' },
         { path: '/sales/quotation', label: 'ใบเสนอราคา' },
         {
           label: 'ประเมินราคารถ',
@@ -60,7 +59,6 @@ const salesMenuItems: NavMenuItem[] = [
     {
       label: 'การจอง',
       children: [
-        { path: '/sales/booking/dashboard', label: 'Dashboard การจอง' },
         { path: '/sales/booking', label: 'บันทึกการจอง' },
         { path: '/sales/deposit-receipt', label: 'บันทึกรับเงินมัดจำจากลูกหนี้' },
         {
@@ -75,7 +73,6 @@ const salesMenuItems: NavMenuItem[] = [
     {
       label: 'ใบคำขอ',
       children: [
-        { path: '/sales/installment/dashboard', label: 'Dashboard ใบคำขอ' },
         {
           label: 'บันทึกใบคำขอสินเชื่อ',
           children: [
@@ -91,7 +88,6 @@ const salesMenuItems: NavMenuItem[] = [
     {
       label: 'บันทึกการขาย',
       children: [
-        { path: '/sales/order/dashboard', label: 'Dashboard บันทึกการขาย' },
         { path: '/sales/order', label: 'บันทึกการขายสด' },
         { path: '/sales/finance', label: 'บันทึกการขายไฟแนนซ์' },
         {
@@ -115,14 +111,12 @@ const salesMenuItems: NavMenuItem[] = [
     {
       label: 'บันทึกสรุปรายได้ประจำเดือนรายสัญญา',
       children: [
-        { path: '/sales/mrr/dashboard', label: 'Dashboard รายได้ประจำเดือน' },
         { path: '/sales/mrr', label: 'บันทึกรายได้ประจำเดือน' },
       ],
     },
     {
       label: 'ย้ายข้อมูลออกจากระบบงาน',
       children: [
-        { path: '/sales/sales-transfer/moved-system-data/dashboard', label: 'Dashboard ย้ายข้อมูล' },
         { path: '/sales/sales-transfer/moved-system-data', label: 'บันทึกย้ายข้อมูล' },    
       ],
     },

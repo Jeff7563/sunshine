@@ -1,0 +1,248 @@
+import { useState } from 'react';
+import { createPortal } from 'react-dom';
+import { TbFilter, TbX, TbSearch } from 'react-icons/tb';
+import DatePicker from '@/components/forms/DatePicker';
+import type { SalesDashboardFilters, SalesSource, VehicleCondition, VehicleType, SalesStatus } from '@/features/sales/sales-dashboard/types';
+
+interface FilterPanelProps {
+  filters: SalesDashboardFilters;
+  onChange: (changes: Partial<SalesDashboardFilters>) => void;
+  onReset: () => void;
+  isOpen?: boolean; // deprecated prop, kept for compatibility if passed
+  hideSource?: boolean;
+  hideOpenForSale?: boolean;
+  customDocumentOptions?: string[];
+  customStatusOptions?: { value: string; label: string }[];
+}
+
+const branchOptions = ['all', 'สาขากรุงเทพ', 'สาขาราชบุรี', 'สาขาชลบุรี', 'สาขานครปฐม', 'สาขาสุราษฎร์ธานี'];
+
+// Map of Source -> Document Types
+const documentTypeBySource: Record<string, string[]> = {
+  'บันทึกการขาย': [
+    'ใบเสนอราคา', 'บันทึกประเมินราคารถ', 'บันทึกการจอง', 'บันทึกรับเงินมัดจำจากลูกหนี้', 
+    'บันทึกคืนเงินมัดจำ', 'อนุมัติคืนเงินมัดจำ', 'บันทึกใบคำขอสินเชื่อ', 'บันทึกอนุมัติพิจารณาสินเชื่อ',
+    'บันทึกใบคำขอเช่าซื้อ', 'บันทึกใบคำขอขายสด', 'บันทึกใบคำขอขายไฟแนนซ์', 'บันทึกการขายสด',
+    'บันทึกการขายไฟแนนซ์', 'บันทึกการขายเช่าซื้อ', 'บันทึกแก้ไขสัญญาเช่าซื้อ', 'บันทึกการขายส่งเอเย่นต์',
+    'บันทึกประวัติลูกค้า', 'บันทึกรายได้ประจำเดือน', 'บันทึกย้ายข้อมูล'
+  ],
+  'สอบถามข้อมูล': [
+    'สอบถามใบคำขอ', 'ประวัติลูกค้า', 'ประวัติผู้ค้ำประกัน', 'สอบถามกลุ่มลูกค้า',
+    'สอบถามสัญญาที่ถูกยกเลิก', 'ข้อมูลที่ย้ายออกจากระบบแล้ว', 'คำนวณค่างวดและราคาขาย'
+  ],
+  'เครื่องมืออื่น ๆ': [
+    'สร้าง Dawnpay กรณียกเลิกใบเสร็จ', 'แก้ไขต้นทุนขายส่ง', 'ปรับปรุง EFRATE'
+  ],
+};
+
+// All document types (flattened)
+const allDocumentOptions = Array.from(new Set(Object.values(documentTypeBySource).flat()));
+
+// The user defined "Source" as the top navbar menus
+const sourceOptions: string[] = ['all', 'บันทึกการขาย', 'สอบถามข้อมูล', 'รายงาน', 'รายการความเคลื่อนไหว', 'ประวัติการขายทั้งหมด', 'เครื่องมืออื่น ๆ'];
+
+const defaultStatusOptions = [
+  { value: 'all', label: 'ทั้งหมด' },
+  { value: 'active', label: 'ใช้งาน' },
+  { value: 'cancelled', label: 'ยกเลิก' },
+  { value: 'pending', label: 'รอดำเนินการ' },
+];
+const openForSaleOptions: SalesDashboardFilters['openForSale'][] = ['all', 'opened', 'not-opened'];
+
+const labelForType: Record<VehicleType | 'all', string> = { all: 'ทั้งหมด', new: 'รถใหม่', used: 'รถมือสอง' };
+const labelForCondition: Record<VehicleCondition | 'all', string> = { all: 'ทั้งหมด', new: 'สภาพใหม่', old: 'สภาพเก่า' };
+const labelForSource = (src: string) => src === 'all' ? 'ทั้งหมด' : src;
+const labelForOpenSale: Record<SalesDashboardFilters['openForSale'], string> = { all: 'ทั้งหมด', opened: 'เปิดขายแล้ว', 'not-opened': 'ยังไม่เปิดขาย' };
+
+const vehicleTypeOptions: (VehicleType | 'all')[] = ['all', 'new', 'used'];
+const vehicleConditionOptions: (VehicleCondition | 'all')[] = ['all', 'new', 'old'];
+
+export const FilterPanel = ({ 
+  filters, onChange, onReset, 
+  hideSource = false, hideOpenForSale = false,
+  customDocumentOptions, customStatusOptions
+}: FilterPanelProps) => {
+  const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
+  
+  // Dynamic document options based on selected source
+  let currentDocOptions = allDocumentOptions;
+  if (filters.source && filters.source !== 'all' && documentTypeBySource[filters.source]) {
+    currentDocOptions = documentTypeBySource[filters.source];
+  }
+  const documentOptions = customDocumentOptions || ['all', ...currentDocOptions];
+  
+  const statusOptions = customStatusOptions || defaultStatusOptions;
+
+  const handleSourceChange = (newSource: string) => {
+    // If the currently selected document type is not in the new source's options, reset it
+    let newDocType = filters.documentType;
+    if (newSource !== 'all' && newDocType && newDocType !== 'all') {
+      const validDocs = documentTypeBySource[newSource] || [];
+      if (!validDocs.includes(newDocType)) {
+        newDocType = 'all';
+      }
+    }
+    onChange({ source: newSource as any, documentType: newDocType });
+  };
+
+  // Count active filters (excluding search and dates for badge count)
+  let activeCount = 0;
+  if (filters.branch && filters.branch !== 'all') activeCount++;
+  if (filters.documentType && filters.documentType !== 'all') activeCount++;
+  if (filters.vehicleType && filters.vehicleType !== 'all') activeCount++;
+  if (filters.vehicleCondition && filters.vehicleCondition !== 'all') activeCount++;
+  if (!hideSource && filters.source && filters.source !== 'all') activeCount++;
+  if (filters.status && filters.status !== 'all') activeCount++;
+  if (!hideOpenForSale && filters.openForSale && filters.openForSale !== 'all') activeCount++;
+
+  return (
+    <div className="w-full flex flex-col gap-3 relative z-40">
+      {/* Top Quick Filter Bar */}
+      <div className="bg-white border border-slate-200 rounded-2xl p-2 flex flex-col lg:flex-row gap-2 shadow-sm items-center">
+        <div className="flex-1 relative w-full">
+          <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
+          <input
+            type="search"
+            value={filters.searchTerm || ''}
+            onChange={(e) => onChange({ searchTerm: e.target.value })}
+            placeholder="ค้นหาเลขสัญญา, ชื่อลูกค้า..."
+            className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] font-semibold focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
+          />
+        </div>
+        
+        <div className="flex items-center gap-2 w-full lg:w-auto overflow-x-auto custom-scrollbar pb-1 lg:pb-0">
+          <div className="w-[140px] shrink-0">
+            <DatePicker value={filters.dateFrom || ''} onChange={(v) => onChange({ dateFrom: v })} placeholder="จากวันที่" />
+          </div>
+          <div className="w-[140px] shrink-0">
+            <DatePicker value={filters.dateTo || ''} onChange={(v) => onChange({ dateTo: v })} placeholder="ถึงวันที่" />
+          </div>
+          <button
+            onClick={() => setIsAdvancedOpen(true)}
+            className="shrink-0 flex items-center gap-2 px-4 py-2.5 bg-slate-50 border border-slate-200 text-slate-700 rounded-xl text-[13px] font-bold hover:bg-slate-100 hover:text-orange-600 transition-colors"
+          >
+            <TbFilter size={18} />
+            <span>ตัวกรองเพิ่มเติม</span>
+            {activeCount > 0 && (
+              <span className="bg-orange-500 text-white text-[10px] w-5 h-5 flex items-center justify-center rounded-full ml-1">
+                {activeCount}
+              </span>
+            )}
+          </button>
+        </div>
+      </div>
+
+      {/* Active Filter Chips */}
+      {activeCount > 0 && (
+        <div className="flex flex-wrap items-center gap-2 px-1">
+          <span className="text-[12px] font-bold text-slate-500 mr-1">กำลังกรองตาม:</span>
+          {filters.branch && filters.branch !== 'all' && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-orange-50 border border-orange-100 text-orange-700 rounded-lg text-[11px] font-bold">
+              สาขา: {filters.branch} <TbX className="cursor-pointer hover:text-red-500" onClick={() => onChange({ branch: 'all' })} />
+            </span>
+          )}
+          {filters.documentType && filters.documentType !== 'all' && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-orange-50 border border-orange-100 text-orange-700 rounded-lg text-[11px] font-bold">
+              ประเภท: {filters.documentType} <TbX className="cursor-pointer hover:text-red-500" onClick={() => onChange({ documentType: 'all' })} />
+            </span>
+          )}
+          {filters.status && filters.status !== 'all' && (
+            <span className="inline-flex items-center gap-1.5 px-3 py-1 bg-orange-50 border border-orange-100 text-orange-700 rounded-lg text-[11px] font-bold">
+              สถานะ: {statusOptions.find(o => o.value === filters.status)?.label} <TbX className="cursor-pointer hover:text-red-500" onClick={() => onChange({ status: 'all' })} />
+            </span>
+          )}
+          <button onClick={onReset} className="text-[11px] font-bold text-slate-400 hover:text-red-500 underline ml-2">ล้างทั้งหมด</button>
+        </div>
+      )}
+
+      {/* Advanced Filter Slide-over Modal */}
+      {isAdvancedOpen && createPortal(
+        <>
+          <div className="fixed inset-0 bg-slate-900/40 backdrop-blur-sm z-[200]" onClick={() => setIsAdvancedOpen(false)} />
+          <div className="fixed top-0 right-0 h-full w-full sm:w-[380px] bg-white shadow-2xl z-[210] flex flex-col animate-in slide-in-from-right duration-300 border-l border-slate-200">
+            <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
+              <div className="flex items-center gap-3">
+                <div className="p-2 bg-white rounded-lg border border-slate-200 text-orange-500">
+                  <TbFilter size={20} />
+                </div>
+                <div>
+                  <h3 className="font-bold text-slate-800">ตัวกรองขั้นสูง</h3>
+                  <p className="text-[11px] text-slate-500">ปรับแต่งเงื่อนไขการค้นหาเพิ่มเติม</p>
+                </div>
+              </div>
+              <button onClick={() => setIsAdvancedOpen(false)} className="p-2 text-slate-400 hover:bg-slate-200 hover:text-slate-700 rounded-xl transition">
+                <TbX size={20} />
+              </button>
+            </div>
+
+            <div className="flex-1 overflow-y-auto p-6 space-y-5 custom-scrollbar">
+              <div>
+                <label className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-2 block">สาขา</label>
+                <select value={filters.branch || 'all'} onChange={(e) => onChange({ branch: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10">
+                  {branchOptions.map(o => <option key={o} value={o}>{o === 'all' ? 'ทั้งหมด' : o}</option>)}
+                </select>
+              </div>
+
+              {!hideSource && (
+                <div>
+                  <label className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-2 block">แหล่งที่มา</label>
+                  <select value={filters.source || 'all'} onChange={(e) => handleSourceChange(e.target.value)} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10">
+                    {sourceOptions.map(o => <option key={o} value={o}>{labelForSource(o)}</option>)}
+                  </select>
+                </div>
+              )}
+              
+              <div>
+                <label className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-2 block">ประเภทเอกสาร</label>
+                <select value={filters.documentType || 'all'} onChange={(e) => onChange({ documentType: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10">
+                  {documentOptions.map(o => <option key={o} value={o}>{o === 'all' ? 'ทั้งหมด' : o}</option>)}
+                </select>
+              </div>
+
+              <div>
+                <label className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-2 block">สถานะ</label>
+                <select value={filters.status || 'all'} onChange={(e) => onChange({ status: e.target.value as SalesStatus | 'all' })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10">
+                  {statusOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
+                </select>
+              </div>
+
+              <div className="grid grid-cols-2 gap-4">
+                <div>
+                  <label className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-2 block">ประเภทรถ</label>
+                  <select value={filters.vehicleType || 'all'} onChange={(e) => onChange({ vehicleType: e.target.value as VehicleType | 'all' })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10">
+                    {vehicleTypeOptions.map(o => <option key={o} value={o}>{labelForType[o]}</option>)}
+                  </select>
+                </div>
+                <div>
+                  <label className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-2 block">สภาพรถ</label>
+                  <select value={filters.vehicleCondition || 'all'} onChange={(e) => onChange({ vehicleCondition: e.target.value as VehicleCondition | 'all' })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10">
+                    {vehicleConditionOptions.map(o => <option key={o} value={o}>{labelForCondition[o]}</option>)}
+                  </select>
+                </div>
+              </div>
+
+              {!hideOpenForSale && (
+                <div>
+                  <label className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-2 block">เปิดขาย</label>
+                  <select value={filters.openForSale || 'all'} onChange={(e) => onChange({ openForSale: e.target.value as SalesDashboardFilters['openForSale'] })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10">
+                    {openForSaleOptions.map(o => <option key={o} value={o}>{labelForOpenSale[o]}</option>)}
+                  </select>
+                </div>
+              )}
+            </div>
+
+            <div className="p-6 border-t border-slate-100 bg-white grid grid-cols-2 gap-3 shrink-0">
+              <button onClick={() => { onReset(); setIsAdvancedOpen(false); }} className="py-2.5 bg-slate-100 text-slate-600 rounded-xl text-[13px] font-bold hover:bg-slate-200 transition">
+                ล้างค่าทั้งหมด
+              </button>
+              <button onClick={() => setIsAdvancedOpen(false)} className="py-2.5 bg-orange-500 text-white rounded-xl text-[13px] font-bold hover:bg-orange-600 shadow-sm shadow-orange-500/20 transition">
+                ดูผลลัพธ์
+              </button>
+            </div>
+          </div>
+        </>,
+        document.body
+      )}
+    </div>
+  );
+};
