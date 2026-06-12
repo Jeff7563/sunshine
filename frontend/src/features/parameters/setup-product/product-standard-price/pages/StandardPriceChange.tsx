@@ -252,7 +252,7 @@ const StandardPriceChange = ({
               <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
               ข้อมูลพื้นฐาน
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className={`grid gap-4 md:gap-6 ${isWizard ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'}`}>
               <LookupInput
                 label="ยี่ห้อ"
                 placeholder="เลือกยี่ห้อ..."
@@ -356,7 +356,7 @@ const StandardPriceChange = ({
               <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
               ข้อมูลราคา
             </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <div className={`grid gap-4 md:gap-6 ${isWizard ? 'grid-cols-2' : 'grid-cols-1 md:grid-cols-3'}`}>
               <FormInput
                 label="ราคาเดิม"
                 placeholder="ระบุราคาเดิม..."
@@ -432,8 +432,8 @@ const StandardPriceChange = ({
 
       {!hideTable && (
         <DashboardMainTable<any>
-          title="รายการข้อมูลที่บันทึกแล้ว"
-          subtitle="เปลี่ยนราคามาตรฐาน"
+          title="เปลี่ยนราคามาตรฐาน"
+          subtitle="จัดการเปลี่ยนราคามาตรฐาน"
           icon={FaMoneyBillTrendUp}
           columns={columns}
           data={pagination.pagedItems}
