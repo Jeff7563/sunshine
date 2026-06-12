@@ -1,5 +1,5 @@
 import { LookupInput } from '@/features/stock/components/FormElements';
-import { FormSection, FormField } from '@/components';
+import { FormField, DashboardGridLayout, DashboardGridColumn, DatePicker } from '@/components';
 import type { TransferWarehouseFormData } from '../types';
 import type { BranchItem, WarehouseItem } from '@/features/stock/types';
 
@@ -22,80 +22,136 @@ const WarehouseTransferHeaderForm = ({
 }: WarehouseTransferHeaderFormProps) => {
 
   return (
-    <div className="p-8 space-y-8">
+    <div className="bg-transparent flex flex-col gap-6">
+      <div className="relative z-10">
+        <div className={`pt-4 ${isReadOnly ? 'pointer-events-none' : ''}`}>
+          
+          <DashboardGridLayout>
+            
+            {/* Column 1: ข้อมูลเอกสาร */}
+            <DashboardGridColumn title="ข้อมูลเอกสาร">
+              <FormField label="เลขที่เอกสาร">
+                <input
+                  type="text"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-medium cursor-default select-none"
+                  value={formData.transfer_no || 'ระบบจะรันเลขให้อัตโนมัติ'}
+                  readOnly
+                />
+              </FormField>
 
-      <FormSection title="ข้อมูลเอกสาร" cols={2} showDivider={false}>
-        <FormField label="เลขที่เอกสาร">
-          <div className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-500 text-xs font-semibold cursor-default select-none">
-            {formData.transfer_no || 'ระบบจะรันเลขให้อัตโนมัติ'}
-          </div>
-        </FormField>
+              <FormField label="วันที่โอนย้าย" required>
+                <DatePicker
+                  value={formData.transfer_date}
+                  onChange={(val: string) => handleInputChange('transfer_date', val)}
+                  disabled={isReadOnly}
+                />
+              </FormField>
 
-        <FormField label="วันที่โอนย้าย" required>
-          <input
-            type="date"
-            value={formData.transfer_date}
-            onChange={e => handleInputChange('transfer_date', e.target.value)}
-            disabled={isReadOnly}
-            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-xs font-semibold text-gray-800 outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all bg-white shadow-sm disabled:bg-gray-50 disabled:text-gray-400"
-          />
-        </FormField>
-      </FormSection>
+              <FormField label="พนักงานที่โอน">
+                <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-orange-500 transition-all bg-white shadow-sm">
+                  <input
+                    type="text"
+                    readOnly
+                    value={formData.transfer_staff_id}
+                    placeholder="เลือกเจ้าหน้าที่ผู้โอน..."
+                    onClick={isReadOnly ? undefined : () => setModal('staff', true)}
+                    className="w-full px-3 py-2 text-sm font-medium outline-none cursor-pointer bg-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setModal('staff', true)}
+                    disabled={isReadOnly}
+                    className="w-10 bg-orange-500 text-white flex items-center justify-center shrink-0 hover:bg-orange-600 transition-colors disabled:opacity-50"
+                  >
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" /></svg>
+                  </button>
+                </div>
+              </FormField>
+            </DashboardGridColumn>
 
-      <FormSection title="ต้นทาง → ปลายทาง" cols={2} showDivider={true}>
-        <FormField label="สาขาที่โอน" required>
-          <LookupInput
-            label=""
-            value={activeBranches.find(b => b.id === formData.from_branch_id)?.branch_name ?? ''}
-            onClick={isReadOnly ? undefined : () => setModal('branch', true)}
-            placeholder="เลือกสาขา..."
-            disabled={isReadOnly}
-          />
-        </FormField>
+            {/* Column 2: สาขาและคลังสินค้า */}
+            <DashboardGridColumn title="สาขาและคลังสินค้า">
+              <FormField label="สาขาที่โอน" required>
+                <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-orange-500 transition-all bg-white shadow-sm">
+                  <input
+                    type="text"
+                    readOnly
+                    value={activeBranches.find(b => b.id === formData.from_branch_id)?.branch_name ?? ''}
+                    placeholder="เลือกสาขา..."
+                    onClick={isReadOnly ? undefined : () => setModal('branch', true)}
+                    className="w-full px-3 py-2 text-sm font-medium outline-none cursor-pointer bg-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setModal('branch', true)}
+                    disabled={isReadOnly}
+                    className="w-10 bg-orange-500 text-white flex items-center justify-center shrink-0 hover:bg-orange-600 transition-colors disabled:opacity-50"
+                  >
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" /></svg>
+                  </button>
+                </div>
+              </FormField>
 
-        <FormField label="พนักงานที่โอน">
-          <LookupInput
-            label=""
-            value={formData.transfer_staff_id}
-            onClick={isReadOnly ? undefined : () => setModal('staff', true)}
-            placeholder="เจ้าหน้าที่ผู้โอน..."
-            disabled={isReadOnly}
-          />
-        </FormField>
+              <FormField label="จากคลังต้นทาง" required>
+                <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-orange-500 transition-all bg-white shadow-sm">
+                  <input
+                    type="text"
+                    readOnly
+                    value={branchWarehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name ?? ''}
+                    placeholder="เลือกคลังต้นทาง..."
+                    onClick={isReadOnly ? undefined : () => setModal('fromWarehouse', true)}
+                    className="w-full px-3 py-2 text-sm font-medium outline-none cursor-pointer bg-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setModal('fromWarehouse', true)}
+                    disabled={isReadOnly}
+                    className="w-10 bg-orange-500 text-white flex items-center justify-center shrink-0 hover:bg-orange-600 transition-colors disabled:opacity-50"
+                  >
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" /></svg>
+                  </button>
+                </div>
+              </FormField>
 
-        <FormField label="จากคลังต้นทาง" required>
-          <LookupInput
-            label=""
-            value={branchWarehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name ?? ''}
-            onClick={isReadOnly ? undefined : () => setModal('fromWarehouse', true)}
-            placeholder="เลือกคลังต้นทาง..."
-            disabled={isReadOnly}
-          />
-        </FormField>
+              <FormField label="ไปคลังปลายทาง" required>
+                <div className="flex rounded-lg overflow-hidden border border-slate-200 focus-within:border-orange-500 transition-all bg-white shadow-sm">
+                  <input
+                    type="text"
+                    readOnly
+                    value={branchWarehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name ?? ''}
+                    placeholder="เลือกคลังปลายทาง..."
+                    onClick={isReadOnly ? undefined : () => setModal('toWarehouse', true)}
+                    className="w-full px-3 py-2 text-sm font-medium outline-none cursor-pointer bg-white"
+                  />
+                  <button
+                    type="button"
+                    onClick={() => setModal('toWarehouse', true)}
+                    disabled={isReadOnly}
+                    className="w-10 bg-orange-500 text-white flex items-center justify-center shrink-0 hover:bg-orange-600 transition-colors disabled:opacity-50"
+                  >
+                    <svg className="w-4 h-4" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M3 7v10a2 2 0 002 2h14a2 2 0 002-2V9a2 2 0 00-2-2h-6l-2-2H5a2 2 0 00-2 2z" /></svg>
+                  </button>
+                </div>
+              </FormField>
+            </DashboardGridColumn>
 
-        <FormField label="ไปคลังปลายทาง" required>
-          <LookupInput
-            label=""
-            value={branchWarehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name ?? ''}
-            onClick={isReadOnly ? undefined : () => setModal('toWarehouse', true)}
-            placeholder="เลือกคลังปลายทาง..."
-            disabled={isReadOnly}
-          />
-        </FormField>
-      </FormSection>
+            {/* Column 3: หมายเหตุ */}
+            <DashboardGridColumn title="หมายเหตุ">
+              <FormField label="รายละเอียดเพิ่มเติม">
+                <textarea
+                  value={formData.remark}
+                  onChange={e => handleInputChange('remark', e.target.value)}
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-800 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10 transition-all min-h-[160px] shadow-sm disabled:bg-slate-50 disabled:text-slate-400"
+                  placeholder="ระบุหมายเหตุการโอนย้าย..."
+                  disabled={isReadOnly}
+                />
+              </FormField>
+            </DashboardGridColumn>
 
-      <FormSection cols={1} showDivider={true} title="หมายเหตุ">
-        <FormField label="หมายเหตุ">
-          <textarea
-            value={formData.remark}
-            onChange={e => handleInputChange('remark', e.target.value)}
-            className="w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-xs font-semibold text-gray-800 outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all min-h-[100px] shadow-sm disabled:bg-gray-50 disabled:text-gray-400"
-            placeholder="ระบุรายละเอียดเพิ่มเติม..."
-            disabled={isReadOnly}
-          />
-        </FormField>
-      </FormSection>
+          </DashboardGridLayout>
 
+        </div>
+      </div>
     </div>
   );
 };

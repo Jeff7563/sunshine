@@ -1,4 +1,5 @@
 import { FaXmark } from 'react-icons/fa6';
+import { DatePicker } from '@/components';
 import { LookupField } from '@/features/stock/components';
 import type { StockTransferFormData } from '../types';
 
@@ -52,11 +53,9 @@ const TransferFormHeader = ({
           <label className={labelClass}>
             วันที่โอนย้าย <span className="text-red-500">*</span>
           </label>
-          <input
-            type="date"
+          <DatePicker
             value={formData.transfer_date}
-            onChange={(e) => setFormData((p: any) => ({ ...p, transfer_date: e.target.value }))}
-            className={inputClass}
+            onChange={(val: string) => setFormData((p: any) => ({ ...p, transfer_date: val }))}
           />
         </div>
         <div className="space-y-2">

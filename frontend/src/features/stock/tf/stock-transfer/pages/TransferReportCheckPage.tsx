@@ -1,4 +1,4 @@
-import { LookupModal, LookupField, PageHeader, ScrollToTop, ActionSpeedDial } from '@/components';
+import { LookupModal, LookupField, PageHeader, ScrollToTop, DatePicker } from '@/components';
 import { useState } from 'react';
 import { FaPrint } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
@@ -79,13 +79,11 @@ const TransferReportCheckPage = () => {
           </div>
           <div className="space-y-2">
             <label className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">เริ่มต้นวันที่ (From Date)</label>
-            <input type="date" value={filters.date_from} onChange={(e) => setFilters((p) => ({ ...p, date_from: e.target.value }))}
-              className={`${inputClass} font-bold text-gray-700`} />
+            <DatePicker value={filters.date_from} onChange={(val: string) => setFilters((p) => ({ ...p, date_from: val }))} />
           </div>
           <div className="space-y-2">
             <label className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">สิ้นสุดวันที่ (To Date)</label>
-            <input type="date" value={filters.date_to} onChange={(e) => setFilters((p) => ({ ...p, date_to: e.target.value }))}
-              className={`${inputClass} font-bold text-gray-700`} />
+            <DatePicker value={filters.date_to} onChange={(val: string) => setFilters((p) => ({ ...p, date_to: val }))} />
           </div>
           <div className="flex items-end justify-end">
             <button onClick={() => globalThis.print()}
@@ -213,11 +211,6 @@ const TransferReportCheckPage = () => {
         data={activeBranches as any[]} onClose={() => setToBranchModalOpen(false)}
         onSelect={(b) => { setFilters((p) => ({ ...p, to_branch_id: Number(b.id) })); setToBranchModalOpen(false); }} />
       <ScrollToTop />
-      <ActionSpeedDial 
-        onAction={(action) => {
-          Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์');
-        }} 
-      />
     </div>
   );
 };

@@ -1,5 +1,6 @@
-import { DateInput } from '@/features/stock/components/FormElements';
-import { FormTable } from '@/components';
+import { useState } from 'react';
+import DatePicker from '@/components/forms/DatePicker';
+import { FormTable, Pagination } from '@/components';
 import type { FormColumnDefinition } from '@/components';
 import { FaCar, FaCheck, FaRotate } from 'react-icons/fa6';
  
@@ -41,6 +42,16 @@ const RetroactiveVehicleTable = ({
   selectedCount
 }: RetroactiveVehicleTableProps) => {
 
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(5);
+
+  // Pagination Logic
+  const totalItems = vehicles.length;
+  // If the user deletes rows, ensure currentPage is still valid
+  const validCurrentPage = Math.min(currentPage, Math.max(1, Math.ceil(totalItems / pageSize)));
+  const startIndex = (validCurrentPage - 1) * pageSize;
+  const pagedVehicles = vehicles.slice(startIndex, startIndex + pageSize);
+
   const columns: FormColumnDefinition<InvoiceVehicle>[] = [
     {
       header: (
@@ -52,6 +63,7 @@ const RetroactiveVehicleTable = ({
           disabled={vehicles.every(v => v.isSold)}
         />
       ),
+      headerClassName: 'bg-white',
       width: '60px',
       align: 'center',
       render: (v) => (
@@ -66,19 +78,22 @@ const RetroactiveVehicleTable = ({
     },
     {
       header: 'เลขตัวถัง',
+      headerClassName: 'bg-white',
       render: (v) => <span className="font-semibold text-gray-800 tracking-tight">{v.chassis_no}</span>
     },
     {
       header: 'รุ่นรถ',
+      headerClassName: 'bg-white',
       render: (v) => (
         <div className="flex items-center gap-2">
           <span className="font-semibold text-gray-600">{v.model_name}</span>
-          {v.isSold && <span className="px-2 py-0.5 rounded text-xs font-bold bg-gray-100 text-gray-500">ขายแล้ว</span>}
+          {v.isSold && <span className="px-2 py-0.5 rounded text-sm font-bold bg-gray-100 text-gray-500">ขายแล้ว</span>}
         </div>
       )
     },
     {
       header: 'เลขที่ใบกำกับภาษี',
+      headerClassName: 'bg-white',
       width: '200px',
       render: (v) => (
         <div className="py-1">
@@ -86,22 +101,23 @@ const RetroactiveVehicleTable = ({
             value={v.invoice_no}
             onChange={(e) => onUpdateField(v.id, 'invoice_no', e.target.value)}
             onBlur={() => onCheckDuplicate?.(v.id, v.invoice_no)}
-            className={`w-full rounded-xl border ${v.error ? 'border-red-300 bg-red-50 focus:border-red-500 focus:ring-red-500/10' : 'border-gray-100 bg-white focus:border-orange-500 focus:ring-orange-500/10'} px-4 py-2.5 text-sm font-semibold text-gray-900 outline-none transition-all shadow-sm disabled:bg-gray-50/50 disabled:text-gray-400 disabled:cursor-not-allowed`}
+            className={`w-full px-4 py-2.5 rounded-xl border ${v.error ? 'border-rose-300 bg-red-50 focus:border-rose-500 focus:ring-rose-500/10' : 'border-gray-200 bg-white hover:border-orange-500 focus:border-orange-500 focus:ring-orange-500/10'} text-sm font-semibold text-gray-800 outline-none transition-all shadow-sm disabled:bg-gray-50/50 disabled:text-gray-400 disabled:cursor-not-allowed`}
             placeholder="ระบุเลขที่..."
             disabled={v.isSold}
           />
-          {v.error && <p className="text-xs text-red-500 font-bold mt-1.5 tracking-widest uppercase">{v.error}</p>}
+          {v.error && <p className="text-sm text-red-500 font-bold mt-1.5 tracking-widest uppercase">{v.error}</p>}
         </div>
       )
     },
     {
       header: 'วันที่ใบกำกับ',
+      headerClassName: 'bg-white',
       width: '180px',
       render: (v) => (
         <div className="py-1">
-          <DateInput
+          <DatePicker
             value={v.invoice_date}
-            onChange={(e) => onUpdateField(v.id, 'invoice_date', e.target.value)}
+            onChange={(val) => onUpdateField(v.id, 'invoice_date', val)}
             disabled={v.isSold}
           />
         </div>
@@ -109,13 +125,14 @@ const RetroactiveVehicleTable = ({
     },
     {
       header: 'ผู้ออกใบกำกับ',
+      headerClassName: 'bg-white',
       width: '250px',
       render: (v) => (
         <div className="py-1">
           <input
             value={v.invoice_issuer_name}
             onChange={(e) => onUpdateField(v.id, 'invoice_issuer_name', e.target.value)}
-            className="w-full rounded-xl border border-gray-100 bg-white px-4 py-2.5 text-sm font-semibold text-gray-900 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all shadow-sm disabled:bg-gray-50/50 disabled:text-gray-400 disabled:cursor-not-allowed"
+            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-800 outline-none bg-white transition-all hover:border-orange-500 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-sm disabled:bg-gray-50/50 disabled:text-gray-400 disabled:cursor-not-allowed"
             placeholder="ระบุชื่อผู้ออก..."
             disabled={v.isSold}
           />
@@ -130,41 +147,42 @@ const RetroactiveVehicleTable = ({
         title={`รายการรถ (${vehicles.length} คัน)`}
         icon={FaCar}
         columns={columns}
-        data={vehicles}
+        data={pagedVehicles}
+        isWhiteHeader={true}
         headerRight={
-          <div className="flex items-center gap-3">
-            <button
-              onClick={onApplySelected}
-              disabled={!someSelected}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold bg-white/10 hover:bg-white/20 text-white border border-white/10 transition-all disabled:opacity-40 disabled:cursor-not-allowed"
-            >
-              <FaCheck className="w-3.5 h-3.5" />
-              อัปเดตเฉพาะคัน ({selectedCount})
-            </button>
-            <button
-              onClick={onApplyAll}
-              className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-bold bg-orange-500 hover:bg-orange-600 text-white transition-all shadow-sm"
-            >
-              <FaRotate className="w-3.5 h-3.5" />
-              อัปเดตทั้งบิล
-            </button>
+          <div className="flex items-center gap-4 text-sm font-semibold bg-white px-5 py-2.5 rounded-xl border border-gray-200 shadow-sm">
+            <div className="flex items-baseline gap-2">
+               <span className="text-gray-500 text-xs font-semibold">ทั้งหมด</span>
+               <span className="text-gray-900 font-bold text-base">{vehicles.length} <span className="text-xs font-normal text-gray-500">คัน</span></span>
+            </div>
+            <div className="w-[1px] h-5 bg-gray-200"></div>
+            <div className="flex items-baseline gap-2">
+               <span className="text-gray-500 text-xs font-semibold">มีใบกำกับแล้ว</span>
+               <span className="text-orange-600 font-bold text-base">{vehicles.filter((v) => v.invoice_no && !v.isSold).length} <span className="text-xs font-normal text-gray-500">คัน</span></span>
+            </div>
+            <div className="w-[1px] h-5 bg-gray-200"></div>
+            <div className="flex items-baseline gap-2">
+               <span className="text-gray-500 text-xs font-semibold">ยังไม่มีข้อมูล</span>
+               <span className="text-red-500 font-bold text-base">{vehicles.filter((v) => !v.invoice_no && !v.isSold).length} <span className="text-xs font-normal text-gray-500">คัน</span></span>
+            </div>
+            <div className="w-[1px] h-5 bg-gray-200"></div>
+            <div className="flex items-baseline gap-2">
+               <span className="text-gray-500 text-xs font-semibold">ขายแล้ว</span>
+               <span className="text-gray-500 font-bold text-base">{vehicles.filter((v) => v.isSold).length} <span className="text-xs font-normal text-gray-500">คัน</span></span>
+            </div>
           </div>
         }
         footer={
-          <div className="px-6 py-5 flex flex-wrap gap-8 text-sm font-semibold bg-white border-t border-gray-100">
-            <div className="flex items-center gap-2">
-               <span className="text-gray-400 uppercase tracking-widest text-xs font-bold">ทั้งหมด</span>
-               <span className="text-gray-900 px-3 py-1 bg-gray-50 rounded-lg border border-gray-100 shadow-sm">{vehicles.length} คัน</span>
-            </div>
-            <div className="flex items-center gap-2">
-               <span className="text-gray-400 uppercase tracking-widest text-xs font-bold">มีใบกำกับแล้ว</span>
-               <span className="text-orange-600 px-3 py-1 bg-orange-50 rounded-lg border border-orange-100 shadow-sm">{vehicles.filter((v) => v.invoice_no).length} คัน</span>
-            </div>
-            <div className="flex items-center gap-2">
-               <span className="text-gray-400 uppercase tracking-widest text-xs font-bold">ยังไม่มีข้อมูล</span>
-               <span className="text-red-500 px-3 py-1 bg-red-50 rounded-lg border border-red-100 shadow-sm">{vehicles.filter((v) => !v.invoice_no).length} คัน</span>
-            </div>
-          </div>
+          vehicles.length > 0 && (
+            <Pagination
+              currentPage={validCurrentPage}
+              totalItems={totalItems}
+              pageSize={pageSize}
+              onPageChange={setCurrentPage}
+              onPageSizeChange={setPageSize}
+              pageSizeOptions={[5, 10, 20, 30]}
+            />
+          )
         }
       />
     </div>

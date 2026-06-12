@@ -10,10 +10,10 @@ interface ApprovalReviewHeaderProps {
 }
 
 const ApprovalReviewHeader = ({ formData, branches, warehouses }: ApprovalReviewHeaderProps) => {
-  const fromBranch = branches.find(b => b.id === formData.from_branch_id || b.branch_id === formData.from_branch_id);
-  const toBranch = branches.find(b => b.id === formData.to_branch_id || b.branch_id === formData.to_branch_id);
-  const fromWH = warehouses.find(w => w.id === formData.from_warehouse_id);
-  const toWH = warehouses.find(w => w.id === formData.to_warehouse_id);
+  const fromBranch = branches.find(b => b.id === Number(formData.dispatch_branch_id) || b.branch_id === Number(formData.dispatch_branch_id));
+  const toBranch = branches.find(b => b.id === Number(formData.receiving_branch_id) || b.branch_id === Number(formData.receiving_branch_id));
+  const fromWH = warehouses.find(w => w.id === Number(formData.to_warehouse_id));
+  const toWH = warehouses.find(w => w.id === Number(formData.to_warehouse_id));
 
   return (
     <div className="grid grid-cols-1 xl:grid-cols-12 gap-10 relative z-10">
