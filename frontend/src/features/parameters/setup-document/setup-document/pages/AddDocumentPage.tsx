@@ -89,8 +89,6 @@ const INITIAL_DOCUMENTS: Document[] = [
 const DocumentCategoryForm = () => {
   const {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,
@@ -172,42 +170,40 @@ const DocumentCategoryForm = () => {
         icon={TbFolder}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <FormInput
-              label="ชื่อหมวดหมู่เอกสาร"
-              placeholder="ระบุชื่อหมวดหมู่เอกสาร"
-              value={formData.category_name}
-              onChange={(v) => updateField("category_name", v as string)}
-              required
-            />
-
-            <FormInput
-              label="รายละเอียด"
-              placeholder="ระบุรายละเอียด (ถ้ามี)"
-              value={formData.description}
-              onChange={(v) => updateField("description", v as string)}
-            />
-          </div>
-
-          <div className="mt-4">
-            <IsActive
-              value={formData.is_active}
-              onChange={(v) => updateField("is_active", v)}
-            />
-          </div>
-
-          <SetupFormActions
-            editingId={editingId}
-            onCancel={resetForm}
-            onSubmit={handleSubmit}
+      <FormSection
+        id="form-section"
+        title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <FormInput
+            label="ชื่อหมวดหมู่เอกสาร"
+            placeholder="ระบุชื่อหมวดหมู่เอกสาร"
+            value={formData.category_name}
+            onChange={(v) => updateField("category_name", v as string)}
+            required
           />
-        </FormSection>
-      )}
+
+          <FormInput
+            label="รายละเอียด"
+            placeholder="ระบุรายละเอียด (ถ้ามี)"
+            value={formData.description}
+            onChange={(v) => updateField("description", v as string)}
+          />
+        </div>
+
+        <div className="mt-4">
+          <IsActive
+            value={formData.is_active}
+            onChange={(v) => updateField("is_active", v)}
+          />
+        </div>
+
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+        />
+      </FormSection>
 
       <DashboardMainTable<any>
         title="รายการข้อมูลที่บันทึกแล้ว"
@@ -225,8 +221,8 @@ const DocumentCategoryForm = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา ชื่อหมวดหมู่เอกสาร..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton onClick={resetForm} label="เพิ่มหมวดหมู่เอกสารใหม่" />
             )}
           </>
         }
@@ -256,8 +252,6 @@ const DocumentForm = ({
 
   const {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,
@@ -355,61 +349,59 @@ const DocumentForm = ({
         icon={TbFileText}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-            <FormInput
-              label="หมวดหมู่เอกสาร"
-              type="select"
-              options={categoryOptions}
-              value={formData.category_id}
-              onChange={(v) => updateField("category_id", v as string)}
-              required
-              disabled={editingId !== null}
-            />
-
-            <FormInput
-              label="ชื่อเอกสาร"
-              placeholder="ระบุชื่อเอกสาร"
-              value={formData.document_name}
-              onChange={(v) => updateField("document_name", v as string)}
-              required
-            />
-
-            <FormInput
-              label="รหัสเอกสาร"
-              placeholder="ระบุรหัสเอกสาร (เช่น: SO, INV)"
-              value={formData.document_code}
-              onChange={(v) => updateField("document_code", (v as string).toUpperCase())}
-              required
-              maxLength={10}
-            />
-
-            <FormInput
-              label="รายละเอียด"
-              placeholder="ระบุรายละเอียด (ถ้ามี)"
-              value={formData.description}
-              onChange={(v) => updateField("description", v as string)}
-            />
-          </div>
-
-          <div className="mt-4">
-            <IsActive
-              value={formData.is_active}
-              onChange={(v) => updateField("is_active", v)}
-            />
-          </div>
-
-          <SetupFormActions
-            editingId={editingId}
-            onCancel={resetForm}
-            onSubmit={handleSubmit}
+      <FormSection
+        id="form-section"
+        title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+          <FormInput
+            label="หมวดหมู่เอกสาร"
+            type="select"
+            options={categoryOptions}
+            value={formData.category_id}
+            onChange={(v) => updateField("category_id", v as string)}
+            required
+            disabled={editingId !== null}
           />
-        </FormSection>
-      )}
+
+          <FormInput
+            label="ชื่อเอกสาร"
+            placeholder="ระบุชื่อเอกสาร"
+            value={formData.document_name}
+            onChange={(v) => updateField("document_name", v as string)}
+            required
+          />
+
+          <FormInput
+            label="รหัสเอกสาร"
+            placeholder="ระบุรหัสเอกสาร (เช่น: SO, INV)"
+            value={formData.document_code}
+            onChange={(v) => updateField("document_code", (v as string).toUpperCase())}
+            required
+            maxLength={10}
+          />
+
+          <FormInput
+            label="รายละเอียด"
+            placeholder="ระบุรายละเอียด (ถ้ามี)"
+            value={formData.description}
+            onChange={(v) => updateField("description", v as string)}
+          />
+        </div>
+
+        <div className="mt-4">
+          <IsActive
+            value={formData.is_active}
+            onChange={(v) => updateField("is_active", v)}
+          />
+        </div>
+
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+        />
+      </FormSection>
 
       <DashboardMainTable<any>
         title="รายการข้อมูลที่บันทึกแล้ว"
@@ -427,8 +419,8 @@ const DocumentForm = ({
               onChange={setSearchTerm}
               placeholder="ค้นหา ชื่อเอกสาร, รหัสเอกสาร..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton onClick={resetForm} label="เพิ่มเอกสารใหม่" />
             )}
           </>
         }

@@ -54,11 +54,10 @@ const defaultFormData: CollectionZoneFormData = {
 const CollectionZones = () => {
   const { data, loading } = useCollectionZone();
   const [items, setItems] = useState<CollectionZoneItem[]>([]);
-  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
     useState<CollectionZoneFormData>(defaultFormData);
-  const [searchTerm] = useState("");
+  const [searchTerm, setSearchTerm] = useState("");
   const [isSaving, setIsSaving] = useState(false);
   const formSectionRef = useRef<HTMLDivElement>(null);
 
@@ -176,7 +175,6 @@ const CollectionZones = () => {
   const resetForm = () => {
     setFormData(defaultFormData);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleSubmit = async () => {
@@ -225,7 +223,6 @@ const CollectionZones = () => {
       province: item.province,
       is_active: item.is_active ?? true,
     });
-    setShowForm(true);
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -245,17 +242,20 @@ const CollectionZones = () => {
       console.error("Error deleting collection zone:", err);
       await Alert.error(
         "ลบไม่สำเร็จ",
-        err instanceof Error
-          ? err.message
-          : "ไม่สามารถลบข้อมูลเขตบริหารหนี้ได้",
+        err instanceof Error ? err.message : "ไม่สามารถลบข้อมูลเขตบริหารหนี้ได้",
       );
     }
   };
 
   const headerActions = (
     <>
-      {!showForm && editingId === null && (
-        <SetupAddButton onClick={() => setShowForm(true)} />
+      <SearchFilter
+        value={searchTerm}
+        onChange={setSearchTerm}
+        placeholder="ค้นหารหัสเขต, ชื่อเขต..."
+      />
+      {editingId !== null && (
+        <SetupAddButton onClick={resetForm} label="เพิ่มเขตบริหารหนี้ใหม่" />
       )}
     </>
   );
@@ -268,145 +268,143 @@ const CollectionZones = () => {
         icon={TbMapPin}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          ref={formSectionRef}
-          title={
-            editingId !== null
-              ? "แก้ไขข้อมูลเขตบริหารหนี้"
-              : "เพิ่มข้อมูลเขตบริหารหนี้ใหม่"
-          }
-          icon={TbMapPin}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <div>
-              <LookupInput
-                label="รหัสเขต"
-                placeholder="เลือกรหัสเขต..."
-                value={formData.zone_code}
-                onChange={(value) =>
-                  setFormData({ ...formData, zone_code: value })
-                }
-                onSelect={(item) => {
-                  setFormData({
-                    ...formData,
-                    zone_code: String(item.zone_code ?? ""),
-                    zone_name: String(item.zone_name ?? ""),
-                    tambon: String(item.tambon ?? ""),
-                    amphoe: String(item.amphoe ?? ""),
-                    province: String(item.province ?? ""),
-                  });
-                }}
-                lookupColumns={zoneLookupColumns}
-                lookupData={COLLECTION_ZONE_LOOKUP_DATA}
-                lookupTitle="เลือกรหัสเขต"
-                displayValue={getZoneDisplay(formData.zone_code, items)}
-                required
-              />
-            </div>
-            <FormInput
-              label="ชื่อเขตบริหารหนี้"
-              placeholder="ระบุชื่อเขตบริหารหนี้"
-              value={formData.zone_name}
+      <FormSection
+        ref={formSectionRef}
+        title={
+          editingId !== null
+            ? "แก้ไขข้อมูลเขตบริหารหนี้"
+            : "เพิ่มข้อมูลเขตบริหารหนี้ใหม่"
+        }
+        icon={TbMapPin}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <div>
+            <LookupInput
+              label="รหัสเขต"
+              placeholder="เลือกรหัสเขต..."
+              value={formData.zone_code}
               onChange={(value) =>
-                setFormData({ ...formData, zone_name: String(value) })
+                setFormData({ ...formData, zone_code: value })
               }
+              onSelect={(item) => {
+                setFormData({
+                  ...formData,
+                  zone_code: String(item.zone_code ?? ""),
+                  zone_name: String(item.zone_name ?? ""),
+                  tambon: String(item.tambon ?? ""),
+                  amphoe: String(item.amphoe ?? ""),
+                  province: String(item.province ?? ""),
+                });
+              }}
+              lookupColumns={zoneLookupColumns}
+              lookupData={COLLECTION_ZONE_LOOKUP_DATA}
+              lookupTitle="เลือกรหัสเขต"
+              displayValue={getZoneDisplay(formData.zone_code, items)}
               required
             />
-            <div>
-              <LookupInput
-                label="ตำบล/แขวง"
-                placeholder="เลือกตำบล/แขวง..."
-                value={formData.tambon}
-                displayValue={formData.tambon}
-                onChange={(value) =>
-                  setFormData({ ...formData, tambon: value })
-                }
-                onSelect={(item) => {
-                  setFormData({
-                    ...formData,
-                    tambon: String(item.tambonName ?? ""),
-                  });
-                }}
-                lookupColumns={tambonLookupColumns}
-                lookupData={TAMBON_LOOKUP_DATA}
-                lookupTitle="เลือกตำบล/แขวง"
-                required
-              />
-            </div>
-            <div>
-              <LookupInput
-                label="อำเภอ/เขต"
-                placeholder="เลือกอำเภอ/เขต..."
-                value={formData.amphoe}
-                displayValue={formData.amphoe}
-                onChange={(value) =>
-                  setFormData({ ...formData, amphoe: value })
-                }
-                onSelect={(item) => {
-                  setFormData({
-                    ...formData,
-                    amphoe: String(item.amphurName ?? ""),
-                  });
-                }}
-                lookupColumns={amphoeLookupColumns}
-                lookupData={AMPHOE_LOOKUP_DATA}
-                lookupTitle="เลือกอำเภอ/เขต"
-                required
-              />
-            </div>
-            <div>
-              <LookupInput
-                label="จังหวัด"
-                placeholder="เลือกจังหวัด..."
-                value={formData.province}
-                displayValue={formData.province}
-                onChange={(value) =>
-                  setFormData({ ...formData, province: value })
-                }
-                onSelect={(item) => {
-                  setFormData({
-                    ...formData,
-                    province: String(item.provinceName ?? ""),
-                  });
-                }}
-                lookupColumns={provinceLookupColumns}
-                lookupData={PROVINCE_LOOKUP_DATA}
-                lookupTitle="เลือกจังหวัด"
-                required
-              />
-            </div>
-            <div className="flex items-center">
-              <IsActive
-                value={Boolean(formData.is_active ?? true)}
-                onChange={(v) => setFormData({ ...formData, is_active: v })}
-              />
-            </div>
           </div>
+          <FormInput
+            label="ชื่อเขตบริหารหนี้"
+            placeholder="ระบุชื่อเขตบริหารหนี้"
+            value={formData.zone_name}
+            onChange={(value) =>
+              setFormData({ ...formData, zone_name: String(value) })
+            }
+            required
+          />
+          <div>
+            <LookupInput
+              label="ตำบล/แขวง"
+              placeholder="เลือกตำบล/แขวง..."
+              value={formData.tambon}
+              displayValue={formData.tambon}
+              onChange={(value) =>
+                setFormData({ ...formData, tambon: value })
+              }
+              onSelect={(item) => {
+                setFormData({
+                  ...formData,
+                  tambon: String(item.tambonName ?? ""),
+                });
+              }}
+              lookupColumns={tambonLookupColumns}
+              lookupData={TAMBON_LOOKUP_DATA}
+              lookupTitle="เลือกตำบล/แขวง"
+              required
+            />
+          </div>
+          <div>
+            <LookupInput
+              label="อำเภอ/เขต"
+              placeholder="เลือกอำเภอ/เขต..."
+              value={formData.amphoe}
+              displayValue={formData.amphoe}
+              onChange={(value) =>
+                setFormData({ ...formData, amphoe: value })
+              }
+              onSelect={(item) => {
+                setFormData({
+                  ...formData,
+                  amphoe: String(item.amphurName ?? ""),
+                });
+              }}
+              lookupColumns={amphoeLookupColumns}
+              lookupData={AMPHOE_LOOKUP_DATA}
+              lookupTitle="เลือกอำเภอ/เขต"
+              required
+            />
+          </div>
+          <div>
+            <LookupInput
+              label="จังหวัด"
+              placeholder="เลือกจังหวัด..."
+              value={formData.province}
+              displayValue={formData.province}
+              onChange={(value) =>
+                setFormData({ ...formData, province: value })
+              }
+              onSelect={(item) => {
+                setFormData({
+                  ...formData,
+                  province: String(item.provinceName ?? ""),
+                });
+              }}
+              lookupColumns={provinceLookupColumns}
+              lookupData={PROVINCE_LOOKUP_DATA}
+              lookupTitle="เลือกจังหวัด"
+              required
+            />
+          </div>
+          <div className="flex items-center">
+            <IsActive
+              value={Boolean(formData.is_active ?? true)}
+              onChange={(v) => setFormData({ ...formData, is_active: v })}
+            />
+          </div>
+        </div>
 
-          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-            <button
-              onClick={handleSubmit}
-              disabled={isSaving}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              {isSaving
-                ? "กำลังบันทึก..."
-                : editingId !== null
-                  ? "บันทึกการแก้ไข"
-                  : "บันทึกข้อมูล"}
-            </button>
-            <button
-              onClick={resetForm}
-              disabled={isSaving}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
-          </div>
-        </FormSection>
-      )}
+        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+          <button
+            onClick={handleSubmit}
+            disabled={isSaving}
+            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            {isSaving
+              ? "กำลังบันทึก..."
+              : editingId !== null
+                ? "บันทึกการแก้ไข"
+                : "บันทึกข้อมูล"}
+          </button>
+          <button
+            onClick={resetForm}
+            disabled={isSaving}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+          >
+            <TbX className="w-4 h-4" />
+            ยกเลิก
+          </button>
+        </div>
+      </FormSection>
 
       <DashboardMainTable
         title="รายการเขตบริหารหนี้"

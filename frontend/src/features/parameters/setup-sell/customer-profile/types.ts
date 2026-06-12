@@ -8,34 +8,34 @@ export type CustomerEntityTab = CtmPartyTypeRecord['code'];
 
 export interface ThaiTambon {
 	[key: string]: string;
-    tambonCode: string;
-    tambonName: string;
-    amphurCode: string;
-    amphurName: string;
-    provinceCode: string;
-    provinceName: string;
-    zipCode: string;
+	tambonCode: string;
+	tambonName: string;
+	amphurCode: string;
+	amphurName: string;
+	provinceCode: string;
+	provinceName: string;
+	zipCode: string;
 }
 
 export interface CustomerAddress {
-    id: number;
-    houseNo: string;
-    soi: string;
-    road: string;
-    village: string;
-    tambonCode: string;
-    tambonName: string;
-    amphurCode: string;
-    amphurName: string;
-    provinceCode: string;
-    provinceName: string;
-    zipCode: string;
-    phone: string;
+	id: number;
+	houseNo: string;
+	soi: string;
+	road: string;
+	village: string;
+	tambonCode: string;
+	tambonName: string;
+	amphurCode: string;
+	amphurName: string;
+	provinceCode: string;
+	provinceName: string;
+	zipCode: string;
+	phone: string;
 	phone2: string;
-    email: string;
-    remarks: string;
-    lat: number | null;
-    lng: number | null;
+	email: string;
+	remarks: string;
+	lat: number | null;
+	lng: number | null;
 }
 
 // CustomerAddressOrderKey is now the code from CtmAddressTypeRecord API
@@ -49,36 +49,36 @@ export interface CustomerAddressOrderItem {
 
 export type OrganizationType = 'head-office' | 'branch';
 
-export type CustomerProfileTab = 'history' | 'address';
+export type CustomerProfileTab = 'history' | 'address' | 'save';
 
 export type CompanyType = 'บริษัทจำกัด' | 'ห้างหุ้นส่วน' | 'บริษัทมหาชนจำกัด' | 'หน่วยงานราชการ';
 
 export interface PersonSearchFields {
 	cardNumber: string;
-    firstName: string;
-    lastName: string;
-    customerGroup: string;
-    customerGrade: string;
+	firstName: string;
+	lastName: string;
+	customerGroup: string;
+	customerGrade: string;
 }
 
 export interface CompanySearchFields {
 	taxId: string;
-    companyName: string;
-    directorName: string;
-    customerGroup: string;
-    customerGrade: string;
+	companyName: string;
+	directorName: string;
+	customerGroup: string;
+	customerGrade: string;
 }
 
 export interface CreditHistoryRecord {
-    requestNo: string;
-    contractType: string;
-    requestStatus: string;
-    contractNo: string;
-    saleDate: string;
-    chassisNo: string;
-    vehicleCondition: string;
-    contractItemStatus: string;
-    contractStatus: string;
+	requestNo: string;
+	contractType: string;
+	requestStatus: string;
+	contractNo: string;
+	saleDate: string;
+	chassisNo: string;
+	vehicleCondition: string;
+	contractItemStatus: string;
+	contractStatus: string;
 }
 
 export interface CustomerProfileFormFields {
@@ -91,7 +91,7 @@ export interface CustomerProfileFormFields {
 	lastName: string;
 	customerType: CustomerType;
 	isWholesale: boolean;
-	taxId: number | null;
+	taxId: string;
 	receivableAccountCode: string;
 	organizationType: OrganizationType;
 	branchCode: string;

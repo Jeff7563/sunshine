@@ -1,7 +1,19 @@
 /**
- * Generic Modal Frame Component
- * Reusable modal wrapper for all features in the application
+ * ModalFrame Component
+ * * หน้าที่หลัก: 
+ * เป็น Wrapper Component สำหรับสร้างหน้าต่าง Popup (Modal) แบบอเนกประสงค์
+ * ช่วยให้ไม่ต้องเขียนโค้ดจัดการ Backdrop, การล็อก Scroll, และการแสดงผลทับซ้อนบ่อยๆ
+ * * การทำงาน:
+ * 1. ใช้ createPortal เพื่อย้าย Modal ไปอยู่ที่ระดับ body ป้องกันปัญหา Z-index ซ้อนทับ
+ * 2. จัดการ Overflow: ล็อก Scroll ของหน้าเว็บหลักอัตโนมัติเมื่อ Modal เปิด และคืนค่าเมื่อปิด
+ * 3. มีระบบ Click Outside: กดคลิกที่พื้นหลัง (Backdrop) เพื่อปิด Modal ได้
+ * 4. ยืดหยุ่น: ปรับขนาดความกว้างได้ผ่าน maxWidth และใส่เนื้อหาอะไรก็ได้ผ่าน children
+ * * วิธีใช้:
+ * <ModalFrame title="หัวข้อ" onClose={() => setOpen(false)}>
+ * <YourContent />
+ * </ModalFrame>
  */
+
 import type { ReactNode } from 'react';
 import { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';

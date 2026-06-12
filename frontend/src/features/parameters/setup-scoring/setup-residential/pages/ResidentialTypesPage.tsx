@@ -27,7 +27,6 @@ const defaultFormData: ResidentialTypeFormData = {
 const ResidentialTypesPage = () => {
   const { data, loading, error } = useResidentialTypes();
   const [items, setItems] = useState<ResidentialTypeItem[]>([]);
-  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [formData, setFormData] =
     useState<ResidentialTypeFormData>(defaultFormData);
@@ -119,7 +118,6 @@ const ResidentialTypesPage = () => {
   const resetForm = () => {
     setFormData(defaultFormData);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleSubmit = async () => {
@@ -173,7 +171,6 @@ const ResidentialTypesPage = () => {
       score: item.score,
       is_active: item.is_active ?? true,
     });
-    setShowForm(true);
     document
       .getElementById("form-section")
       ?.scrollIntoView({ behavior: "smooth" });
@@ -209,6 +206,19 @@ const ResidentialTypesPage = () => {
     }
   };
 
+  const headerActions = (
+    <>
+      <SearchFilter
+        value={searchTerm}
+        onChange={setSearchTerm}
+        placeholder="ค้นหารหัส, คำอธิบาย, คะแนน..."
+      />
+      {editingId !== null && (
+        <SetupAddButton onClick={resetForm} label="เพิ่มลักษณะที่อยู่ใหม่" />
+      )}
+    </>
+  );
+
   return (
     <div className="space-y-6">
       <SetupPageHeader
@@ -217,76 +227,74 @@ const ResidentialTypesPage = () => {
         icon={TbHome}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={
-            editingId !== null
-              ? "แก้ไขข้อมูลลักษณะที่อยู่อาศัย"
-              : "เพิ่มข้อมูลลักษณะที่อยู่อาศัยใหม่"
-          }
-          icon={TbHome}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <FormInput
-              label="รหัสลักษณะที่อยู่"
-              placeholder="ระบุรหัสลักษณะที่อยู่"
-              value={formData.residential_type_code}
-              onChange={(value) =>
-                setFormData({
-                  ...formData,
-                  residential_type_code: String(value),
-                })
-              }
-              required
+      <FormSection
+        id="form-section"
+        title={
+          editingId !== null
+            ? "แก้ไขข้อมูลลักษณะที่อยู่อาศัย"
+            : "เพิ่มข้อมูลลักษณะที่อยู่อาศัยใหม่"
+        }
+        icon={TbHome}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <FormInput
+            label="รหัสลักษณะที่อยู่"
+            placeholder="ระบุรหัสลักษณะที่อยู่"
+            value={formData.residential_type_code}
+            onChange={(value) =>
+              setFormData({
+                ...formData,
+                residential_type_code: String(value),
+              })
+            }
+            required
+          />
+          <FormInput
+            label="คำอธิบายลักษณะที่อยู่อาศัย"
+            placeholder="ระบุคำอธิบายลักษณะที่อยู่อาศัย"
+            value={formData.residential_type_description}
+            onChange={(value) =>
+              setFormData({
+                ...formData,
+                residential_type_description: String(value),
+              })
+            }
+            required
+          />
+          <FormInput
+            label="คะแนน"
+            placeholder="ระบุคะแนน"
+            type="number"
+            value={formData.score}
+            onChange={(value) =>
+              setFormData({ ...formData, score: value as number | "" })
+            }
+            required
+          />
+          <div className="flex items-center">
+            <IsActive
+              value={Boolean(formData.is_active ?? true)}
+              onChange={(v) => setFormData({ ...formData, is_active: v })}
             />
-            <FormInput
-              label="คำอธิบายลักษณะที่อยู่อาศัย"
-              placeholder="ระบุคำอธิบายลักษณะที่อยู่อาศัย"
-              value={formData.residential_type_description}
-              onChange={(value) =>
-                setFormData({
-                  ...formData,
-                  residential_type_description: String(value),
-                })
-              }
-              required
-            />
-            <FormInput
-              label="คะแนน"
-              placeholder="ระบุคะแนน"
-              type="number"
-              value={formData.score}
-              onChange={(value) =>
-                setFormData({ ...formData, score: value as number | "" })
-              }
-              required
-            />
-            <div className="flex items-center">
-              <IsActive
-                value={Boolean(formData.is_active ?? true)}
-                onChange={(v) => setFormData({ ...formData, is_active: v })}
-              />
-            </div>
           </div>
+        </div>
 
-          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-            <button
-              onClick={handleSubmit}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-            >
-              {editingId !== null ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
-            </button>
-            <button
-              onClick={resetForm}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
-          </div>
-        </FormSection>
-      )}
+        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+          <button
+            onClick={handleSubmit}
+            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+          >
+            {editingId !== null ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
+          </button>
+          <button
+            onClick={resetForm}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+          >
+            <TbX className="w-4 h-4" />
+            ยกเลิก
+          </button>
+        </div>
+      </FormSection>
 
       <DashboardMainTable
         title="รายการข้อมูลลักษณะที่อยู่อาศัย"
@@ -296,18 +304,7 @@ const ResidentialTypesPage = () => {
         data={filteredItems}
         loading={loading}
         error={error}
-        headerActions={
-          <>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหารหัส, คำอธิบาย, คะแนน..."
-            />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
-            )}
-          </>
-        }
+        headerActions={headerActions}
       />
     </div>
   );

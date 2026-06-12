@@ -16,6 +16,7 @@ interface ReceiveFormProps {
     receiveTab: 'receive' | 'items';
     setReceiveTab: (tab: 'receive' | 'items') => void;
     items: any[];
+    vatConfigs?: any[];
     onSave: () => void;
     onBack: () => void;
     onNew: () => void;
@@ -36,7 +37,7 @@ interface ReceiveFormProps {
 }
 
 const ReceiveForm: React.FC<ReceiveFormProps> = ({
-    form, setForm, receiveTab, setReceiveTab, items, onSave, onBack, onNew, onInquiry,
+    form, setForm, receiveTab, setReceiveTab, items, vatConfigs, onSave, onBack, onNew, onInquiry,
     onLookupSupplier, onLookupWarehouse, onLookupBranch, onLookupEmployee, onLookupPO, onImportExcel, onEditItem, onDeleteItem,
     onAddNewItem, onLoadDemo, onDownloadSample, editingId, records
 }) => {
@@ -64,18 +65,18 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                 topOffset="top-[64px]"
             />
 
-            <div className="flex gap-8 px-10 border-b border-gray-200">
+            <div className="flex gap-8 px-10 border-b border-gray-200 bg-white shrink-0">
                 <button
                     type="button"
                     onClick={() => { setReceiveTab('receive'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                    className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${receiveTab === 'receive' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
+                    className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all uppercase tracking-widest ${receiveTab === 'receive' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                 >
                     <TbTruckDelivery size={20} /> รับสินค้าเข้าสต็อก
                 </button>
                 <button
                     type="button"
                     onClick={() => { setReceiveTab('items'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                    className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${receiveTab === 'items' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
+                    className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all uppercase tracking-widest ${receiveTab === 'items' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                 >
                     <TbFileText size={20} /> รายการสินค้า
                 </button>
@@ -198,7 +199,10 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                     </FormRow>
                                     <FormRow label="อัตราภาษี (%)">
                                         <div className="flex gap-2 w-full">
-                                            {[0, 3, 5, 7].map(v => (
+                                            {(vatConfigs && vatConfigs.length > 0 
+                                                ? vatConfigs.filter(v => v.is_active).map(v => v.rate) 
+                                                : [0, 3, 5, 7]
+                                            ).map(v => (
                                                 <button
                                                     key={v}
                                                     type="button"

@@ -16,10 +16,8 @@ const INITIAL_PRODUCTS: Product[] = [
         description: 'หมวกกันน็อกมาตรฐานเต็มใบ',
         stock: 120,
         retailPrice: 1200,
-        specialPrice: 999,
-        couponDiscount: 50,
-        isFlashSale: true,
-        bundlePromotion: 'ซื้อคู่ลด 10%',
+        salesPrice: 999,
+        vatRate: 7,
         color: 'Black',
         size: 'L',
         orderStatus: 'processing'
@@ -32,21 +30,21 @@ const INITIAL_PRODUCTS: Product[] = [
         description: 'ถุงมือสำหรับขับขี่ทั่วไป',
         stock: 45,
         retailPrice: 450,
-        specialPrice: 390,
-        couponDiscount: 0,
-        isFlashSale: false,
-        bundlePromotion: '-',
+        salesPrice: 390,
+        vatRate: 7,
         color: 'Gray',
         size: 'M',
         orderStatus: 'pending'
     }
 ];
 
+import { TbPlus } from 'react-icons/tb';
+
 // Import Modular Components
 import Header from '../components/Header';
-import FilterBar from '../components/FilterBar';
 import ProductTable from '../components/ProductTable';
 import ProductModal from '../components/ProductModal';
+import { FeatureCard } from '@/features/premiums/components';
 
 const ProductManagementPage = ({ onBack }: { onBack?: () => void }) => {
     // --- State Management ---
@@ -69,7 +67,7 @@ const ProductManagementPage = ({ onBack }: { onBack?: () => void }) => {
             
             // Search by price (if input is a number)
             const priceSearch = !Number.isNaN(Number(search)) && search !== '' ? 
-                                p.retailPrice <= Number(search) || p.specialPrice <= Number(search) : true;
+                                p.retailPrice <= Number(search) || p.salesPrice <= Number(search) : true;
 
             return matchSearch && matchCategory && priceSearch;
         });
@@ -105,8 +103,28 @@ const ProductManagementPage = ({ onBack }: { onBack?: () => void }) => {
             {/* Header with Role Selector */}
             <Header role={role} setRole={setRole} onBack={onBack} />
 
-            {/* Filter Bar */}
-            <FilterBar 
+            {/* NEW: Feature Card for Adding Product - McLaren V4 Style */}
+            <div className="max-w-md">
+                <FeatureCard 
+                    variant="accent"
+                    icon={TbPlus}
+                    title="เพิ่มข้อมูลสินค้าใหม่"
+                    description="ลงทะเบียนสินค้าพรีเมียมหรืออะไหล่ใหม่เข้าสู่ระบบ"
+                    onClick={() => {
+                        setEditingProduct(null);
+                        setIsModalOpen(true);
+                    }}
+                />
+            </div>
+
+            {/* Product Table (Now uses DashboardMainTable with integrated filters) */}
+            <ProductTable 
+                products={filteredProducts}
+                onEdit={(p) => {
+                    setEditingProduct(p);
+                    setIsModalOpen(true);
+                }}
+                onDelete={handleDelete}
                 search={search}
                 setSearch={setSearch}
                 filterCategory={filterCategory}
@@ -115,16 +133,6 @@ const ProductManagementPage = ({ onBack }: { onBack?: () => void }) => {
                     setEditingProduct(null);
                     setIsModalOpen(true);
                 }}
-            />
-
-            {/* Product Table */}
-            <ProductTable 
-                products={filteredProducts}
-                onEdit={(p) => {
-                    setEditingProduct(p);
-                    setIsModalOpen(true);
-                }}
-                onDelete={handleDelete}
             />
 
             {/* Add/Edit Product Modal */}

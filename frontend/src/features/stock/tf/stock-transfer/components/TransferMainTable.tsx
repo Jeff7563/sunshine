@@ -1,6 +1,6 @@
 import { FaListUl, FaPencil, FaTrash } from 'react-icons/fa6';
-import { Pagination } from '../../components';
-import { formatDate } from '../../utils/formatDate';
+import { Pagination } from '@/components';
+import { formatDate } from '@/features/stock/utils/formatDate';
 
 interface TransferMainTableProps {
   filteredItems: any[];

@@ -1,7 +1,7 @@
-import { LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, ActionSpeedDial } from '@/components';
+import { LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, StepFormLayout, PageTitle } from '@/components';
 import { useState, useMemo } from 'react';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { TbPackageImport, TbFileDescription } from 'react-icons/tb';
+import { TbPackageImport, TbFileDescription, TbArrowsLeftRight } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
 
@@ -12,8 +12,7 @@ import { useSetupWarehouse } from '@/features/parameters/setup-organization/ware
 
 import { DashboardMainTable } from '@/components/data-display';
 import type { ColumnDefinition  } from '@/components';
-import type { BranchItem } from '@/features/parameters/setup-organization/branch/types';
-import type { WarehouseItem } from '@/features/parameters/setup-organization/warehouse/types';
+import type { BranchItem, WarehouseItem } from '@/features/stock/types';
 
 import { useTransferForm } from '../hooks/useTransferForm';
 import { useStockTransfer } from '../hooks/useStockTransfer';
@@ -25,7 +24,7 @@ const today = new Date().toISOString().split('T')[0] ?? '';
 
 const emptyForm: TransferReceivingFormData = {
   transfer_date: '', transfer_no: '', receive_date: today,
-  from_branch_id: 0, to_branch_id: 0, to_warehouse_id: 0,
+  dispatch_branch_id: 0, receiving_branch_id: 0, to_warehouse_id: 0,
   sender_staff_id: '', receiver_staff_id: '', approver_id: '',
   created_by: '', created_date: '',
 };
@@ -87,7 +86,7 @@ const TransferReceivingPage = () => {
 
   const activeBranches = (branches || []).filter((b: BranchItem) => b.is_active);
   const activeWarehouses = (warehouses || []).filter((w: WarehouseItem) => w.is_active);
-  const filteredWarehouses = activeWarehouses.filter((w: WarehouseItem) => w.branch_id === formData.to_branch_id);
+  const filteredWarehouses = activeWarehouses.filter((w: WarehouseItem) => w.branch_id === formData.receiving_branch_id);
 
   const inquiryData = useMemo(() => {
     return savedItems.filter(i => i.status === 'approved').map(item => ({
@@ -151,9 +150,26 @@ const TransferReceivingPage = () => {
     }
   ];
 
+  const stepItems = [
+    {
+      id: 'header',
+      title: 'ข้อมูลส่ง/รับโอน',
+      subtitle: 'รายละเอียดการรับเข้าสินค้า',
+      isActive: activeTab === 'header',
+      onClick: () => setActiveTab('header')
+    },
+    {
+      id: 'vehicles',
+      title: 'รายการสินค้าที่ได้รับ',
+      subtitle: `${vehicles.length} คันที่รับเข้า`,
+      isActive: activeTab === 'vehicles',
+      onClick: () => setActiveTab('vehicles')
+    }
+  ];
+
   return (
-    <div className="relative min-h-0">
-      <div className="flex flex-col h-full bg-white">
+    <StepFormLayout
+      header={
         <StickyFormHeader
           title="บันทึกรับเข้าสินค้าจากการโอนย้าย" icon={TbPackageImport}
           onBack={() => navigate('/stock/transfer')} onSave={handleSubmit}
@@ -175,8 +191,8 @@ const TransferReceivingPage = () => {
                   ...formData,
                   transfer_no: item.transfer_no,
                   transfer_date: item.transfer_date,
-                  from_branch_id: item.from_branch_id,
-                  to_branch_id: item.to_branch_id || 0,
+                  dispatch_branch_id: item.from_branch_id,
+                  receiving_branch_id: item.to_branch_id || 0,
                   sender_staff_id: item.transfer_staff_id,
                   approver_id: item.approver_id || '',
                   remark: item.remark
@@ -199,65 +215,66 @@ const TransferReceivingPage = () => {
             />
           }
         />
-
-        <div className="sticky top-[145px] z-20 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0 shadow-sm">
-          <button onClick={() => setActiveTab('header')} className={`px-8 py-5 text-sm border-b-[3px] relative -mb-[px] ${activeTab === 'header' ? 'text-gray-950 border-orange-500 font-bold' : 'text-gray-400 font-bold hover:text-gray-600 border-transparent'}`}>
-            <div className="flex items-center gap-3"><TbPackageImport size={20} className={activeTab === 'header' ? 'text-orange-500' : 'text-gray-300'} /> ข้อมูลส่ง/รับโอน </div>
-          </button>
-          <button onClick={() => setActiveTab('vehicles')} className={`px-8 py-5 text-sm border-b-[3px] relative -mb-[px] ${activeTab === 'vehicles' ? 'text-gray-950 border-orange-500 font-bold' : 'text-gray-400 font-bold hover:text-gray-600 border-transparent'}`}>
-            <div className="flex items-center gap-3">
-              <TbFileDescription size={20} className={activeTab === 'vehicles' ? 'text-orange-500' : 'text-gray-300'} /> รายการสินค้าที่ได้รับ 
-              {vehicles.length > 0 && <span className="bg-orange-500 text-white rounded-full text-[10px] w-5 h-5 flex items-center justify-center font-bold ml-2">{vehicles.length}</span>}
-            </div>
-          </button>
+      }
+      steps={stepItems}
+      tools={
+        <button 
+          type="button"
+          onClick={() => Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด')}
+          className="w-full flex items-center gap-3 p-3 text-left bg-zinc-50 hover:bg-indigo-50 border border-zinc-100 hover:border-indigo-200 text-zinc-700 hover:text-indigo-700 rounded-xl transition-all"
+        >
+          <TbArrowsLeftRight className="w-5 h-5 text-indigo-500" />
+          <span className="text-[13px] font-semibold">พิมพ์ใบโอนย้าย</span>
+        </button>
+      }
+    >
+      <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
+          <div className="flex items-center gap-2 text-zinc-800">
+            {activeTab === 'header' ? (
+              <><TbPackageImport className="text-orange-500 w-6 h-6" /> <PageTitle>ข้อมูลส่ง/รับโอน</PageTitle></>
+            ) : (
+              <><TbFileDescription className="text-orange-500 w-6 h-6" /> <PageTitle>รายการสินค้าที่ได้รับ</PageTitle></>
+            )}
+          </div>
         </div>
 
-        <div className="flex-1 min-h-0 bg-gray-50/30 overflow-auto">
+        <div className="p-6">
           {activeTab === 'header' ? (
             <ReceivingHeaderForm
               formData={formData} handleInputChange={handleInputChange} setModal={setModal}
               activeBranches={activeBranches} activeWarehouses={filteredWarehouses}
               />
           ) : (
-            <div className="p-8 w-full">
-              <DashboardMainTable<TransferReceivingVehicle>
-                title="รายการสินค้าที่ตรวจสอบและรับเข้า"
-                icon={TbPackageImport}
-                columns={vehiclesColumns}
-                data={vehicles}
-                emptyMessage="-- ไม่พบข้อมูลรถที่จะรับเข้า --"
-                headerActions={
-                  <div className="flex items-center gap-4">
-                    <span className="text-xs font-bold text-orange-500 mt-0.5 uppercase tracking-widest leading-none bg-orange-50 px-3 py-1 rounded-md">สถานะ: พร้อมเข้าคลังสินค้า</span>
-                    <span className="text-sm font-bold bg-orange-500/10 text-orange-500 px-5 py-2.5 rounded-full border border-orange-500/20 uppercase tracking-widest leading-none">Total: {vehicles.length} Units</span>
-                  </div>
-                }
-                footer={
-                  <div className="bg-gray-50/80 px-10 py-6 border-t border-gray-100 flex items-center justify-between w-full">
-                    <span className="text-xs font-bold text-gray-400 uppercase tracking-widest leading-none">พนักงานรับของ: <span className="text-gray-900">{formData.receiver_staff_id || 'ยังไม่ระบุ'}</span></span>
-                    <span className="text-xl font-bold text-orange-600 tracking-tighter uppercase leading-none">{vehicles.length} Units <span className="text-xs tracking-widest ml-1">Confirmed</span></span>
-                  </div>
-                }
-              />
-            </div>
+            <DashboardMainTable<TransferReceivingVehicle>
+              title="รายการสินค้าที่ตรวจสอบและรับเข้า"
+              icon={TbPackageImport}
+              columns={vehiclesColumns}
+              data={vehicles}
+              emptyMessage="-- ไม่พบข้อมูลรถที่จะรับเข้า --"
+              headerActions={
+                <div className="flex items-center gap-4">
+                  <span className="text-xs font-bold text-orange-500 mt-0.5 uppercase tracking-widest leading-none bg-orange-50 px-3 py-1 rounded-md">สถานะ: พร้อมเข้าคลังสินค้า</span>
+                  <span className="text-sm font-bold bg-orange-500/10 text-orange-500 px-5 py-2.5 rounded-full border border-orange-500/20 uppercase tracking-widest leading-none">Total: {vehicles.length} Units</span>
+                </div>
+              }
+              footer={
+                <div className="bg-gray-50/80 px-10 py-6 border-t border-gray-100 flex items-center justify-between w-full">
+                  <span className="text-xs font-bold text-gray-400 uppercase tracking-widest leading-none">พนักงานรับของ: <span className="text-gray-900">{formData.receiver_staff_id || 'ยังไม่ระบุ'}</span></span>
+                  <span className="text-xl font-bold text-orange-600 tracking-tighter uppercase leading-none">{vehicles.length} Units <span className="text-xs tracking-widest ml-1">Confirmed</span></span>
+                </div>
+              }
+            />
           )}
         </div>
       </div>
-      <LookupModal open={!!modals.dispatchBranch} title="สาขาต้นทาง" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('from_branch_id', b.id); setModal('dispatchBranch', false); }} onClose={() => setModal('dispatchBranch', false)} />
-      <LookupModal open={!!modals.receiveBranch} title="สาขารับงาน" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('to_branch_id', b.id); setModal('receiveBranch', false); }} onClose={() => setModal('receiveBranch', false)} />
+      <LookupModal open={!!modals.dispatchBranch} title="สาขาต้นทาง" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('dispatch_branch_id', b.id); setModal('dispatchBranch', false); }} onClose={() => setModal('dispatchBranch', false)} />
+      <LookupModal open={!!modals.receiveBranch} title="สาขารับงาน" data={activeBranches} columns={[{ key: 'branch_name', label: 'ชื่อสาขา' }]} onSelect={b => { handleInputChange('receiving_branch_id', b.id); setModal('receiveBranch', false); }} onClose={() => setModal('receiveBranch', false)} />
       <LookupModal open={!!modals.warehouse} title="คลังสินค้า" data={filteredWarehouses} columns={[{ key: 'warehouse_name', label: 'ชื่อคลัง' }]} onSelect={w => { handleInputChange('to_warehouse_id', w.id); setModal('warehouse', false); }} onClose={() => setModal('warehouse', false)} />
       <LookupModal open={!!modals.sender} title="เจ้าหน้าที่ส่งโอน" data={[{ id: 1, emp_code: 'S01', name: 'นายมานะ' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('sender_staff_id', `${s.emp_code} - ${s.name}`); setModal('sender', false); }} onClose={() => setModal('sender', false)} />
       <LookupModal open={!!modals.receiver} title="พนักงานรับของ" data={[{ id: 1, emp_code: 'R01', name: 'นายปิติ' }]} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={s => { handleInputChange('receiver_staff_id', `${s.emp_code} - ${s.name}`); setModal('receiver', false); }} onClose={() => setModal('receiver', false)} />
       <ScrollToTop />
-      <ActionSpeedDial 
-        actions={['transfer_form']} 
-        onAction={(action) => {
-          if (action === 'transfer_form') {
-            Alert.info('กำลังพิมพ์ใบโอนย้าย...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด');
-          }
-        }} 
-      />
-    </div>
+    </StepFormLayout>
   );
 };
 

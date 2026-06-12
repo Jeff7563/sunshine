@@ -1,4 +1,4 @@
-import { InquiryButton, SearchBar, PageHeader, ScrollToTop, Pagination, ActionSpeedDial } from '@/components';
+import { PageHeader, Pagination, ScrollToTop, InquiryButton, SearchBar } from '@/components';
 import { useState, useMemo } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { FaListUl } from 'react-icons/fa6';
@@ -15,14 +15,16 @@ const TransferHistoryPage = () => {
 
   const filteredItems = items
     .filter((item) => statusFilter === 'all' || item.status === statusFilter)
-    .filter(
-      (item) =>
-        item.transfer_code.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.transfer_date.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.from_warehouse_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.to_warehouse_name.toLowerCase().includes(searchTerm.toLowerCase()) ||
-        item.vehicles.some((v) => v.chassis_no.toLowerCase().includes(searchTerm.toLowerCase()))
-    );
+    .filter((item) => {
+      const searchLower = searchTerm.toLowerCase();
+      return (
+        item.transfer_no.toLowerCase().includes(searchLower) ||
+        item.transfer_date.toLowerCase().includes(searchLower) ||
+        (item.from_warehouse_name || '').toLowerCase().includes(searchLower) ||
+        (item.to_warehouse_name || '').toLowerCase().includes(searchLower) ||
+        item.vehicles.some((v) => v.chassis_no.toLowerCase().includes(searchLower))
+      );
+    });
 
   const {
     currentPage, pageSize, paginatedItems, totalItems,
@@ -150,7 +152,7 @@ const TransferHistoryPage = () => {
               ) : (
                 paginatedItems.map((item) => (
                   <tr key={item.id} className="hover:bg-orange-50/30 transition-all border-b border-gray-50 last:border-0 group/row">
-                    <td className="px-8 py-5 font-bold text-orange-600 tracking-tight">{item.transfer_code}</td>
+                    <td className="px-8 py-5 font-bold text-orange-600 tracking-tight">{item.transfer_no}</td>
                     <td className="px-6 py-5 font-bold text-gray-500 tabular-nums">{formatDate(item.transfer_date)}</td>
                     <td className="px-6 py-5">
                       <div className="flex flex-col">
@@ -185,11 +187,6 @@ const TransferHistoryPage = () => {
         </div>
       </section>
       <ScrollToTop />
-      <ActionSpeedDial 
-        onAction={(action: string) => {
-          Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์');
-        }} 
-      />
     </div>
   );
 };

@@ -24,7 +24,6 @@ const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
 const DepartmentPage = () => {
   const { data, loading, error } = useDepartment();
   const [items, setItems] = useState<DepartmentResult[]>([]);
-  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
     useState<DepartmentFormData>(DEPT_INITIAL_FORM);
@@ -153,7 +152,6 @@ const DepartmentPage = () => {
       remark: item.remark,
       is_active: item.is_active,
     });
-    setShowForm(true);
     formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
   };
 
@@ -171,7 +169,6 @@ const DepartmentPage = () => {
   const resetForm = () => {
     setFormData(DEPT_INITIAL_FORM);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const headerActions = (
@@ -183,8 +180,8 @@ const DepartmentPage = () => {
           placeholder="ค้นหาชื่อแผนก, ประเภทองค์กร..."
         />
       </div>
-      {!showForm && editingId === null && (
-        <SetupAddButton onClick={() => setShowForm(true)} />
+      {editingId !== null && (
+        <SetupAddButton onClick={resetForm} label="เพิ่มแผนกใหม่" />
       )}
     </>
   );
@@ -204,72 +201,70 @@ const DepartmentPage = () => {
       />
 
       {/* Form Section */}
-      {(showForm || editingId !== null) && (
-        <FormSection
-          ref={formSectionRef}
-          title={editingId !== null ? "แก้ไขข้อมูลแผนก" : "เพิ่มข้อมูลแผนกใหม่"}
-          icon={TbBuildingSkyscraper}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <FormInput
-              label="ชื่อแผนก"
-              placeholder="ระบุชื่อแผนก"
-              value={formData.dept_name}
-              onChange={(value) =>
-                setFormData({ ...formData, dept_name: String(value) })
-              }
-              required
-            />
+      <FormSection
+        ref={formSectionRef}
+        title={editingId !== null ? "แก้ไขข้อมูลแผนก" : "เพิ่มข้อมูลแผนกใหม่"}
+        icon={TbBuildingSkyscraper}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <FormInput
+            label="ชื่อแผนก"
+            placeholder="ระบุชื่อแผนก"
+            value={formData.dept_name}
+            onChange={(value) =>
+              setFormData({ ...formData, dept_name: String(value) })
+            }
+            required
+          />
 
-            {/* org_type select */}
-            <FormInput
-              label="ประเภทองค์กร"
-              type="select"
-              value={formData.org_type}
-              onChange={(value) =>
-                setFormData({ ...formData, org_type: String(value) })
-              }
-              options={ORG_TYPE_OPTIONS.map((opt) => ({
-                value: opt,
-                label: opt,
-              }))}
-            />
+          {/* org_type select */}
+          <FormInput
+            label="ประเภทองค์กร"
+            type="select"
+            value={formData.org_type}
+            onChange={(value) =>
+              setFormData({ ...formData, org_type: String(value) })
+            }
+            options={ORG_TYPE_OPTIONS.map((opt) => ({
+              value: opt,
+              label: opt,
+            }))}
+          />
 
-            <FormInput
-              label="หมายเหตุ"
-              placeholder="ระบุหมายเหตุ (ถ้ามี)"
-              value={formData.remark}
-              onChange={(value) =>
-                setFormData({ ...formData, remark: String(value) })
-              }
-            />
+          <FormInput
+            label="หมายเหตุ"
+            placeholder="ระบุหมายเหตุ (ถ้ามี)"
+            value={formData.remark}
+            onChange={(value) =>
+              setFormData({ ...formData, remark: String(value) })
+            }
+          />
 
-            {/* is_active toggle */}
-            <div>
-              <IsActive
-                value={formData.is_active}
-                onChange={(v) => setFormData({ ...formData, is_active: v })}
-              />
-            </div>
+          {/* is_active toggle */}
+          <div>
+            <IsActive
+              value={formData.is_active}
+              onChange={(v) => setFormData({ ...formData, is_active: v })}
+            />
           </div>
+        </div>
 
-          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-            <button
-              onClick={handleSubmit}
-              className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-orange-200/50"
-            >
-              {editingId !== null ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
-            </button>
-            <button
-              onClick={resetForm}
-              className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all active:scale-95"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
-          </div>
-        </FormSection>
-      )}
+        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+          <button
+            onClick={handleSubmit}
+            className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-orange-200/50"
+          >
+            {editingId !== null ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
+          </button>
+          <button
+            onClick={resetForm}
+            className="px-6 py-2.5 border border-gray-200 rounded-xl hover:bg-gray-100 text-sm font-bold text-gray-600 transition-all active:scale-95"
+          >
+            <TbX className="w-4 h-4" />
+            ยกเลิก
+          </button>
+        </div>
+      </FormSection>
 
       <DashboardMainTable
         title="รายการแผนก"

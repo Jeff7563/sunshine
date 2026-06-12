@@ -9,7 +9,7 @@ import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
+import SearchFilter from "../../../shared/components/SearchFilter";
 import type { ColumnDefinition } from "@/components";
 
 // ─── Types ─────────────────────────────────────────────────────────────
@@ -114,11 +114,14 @@ const getTransmissionTypeDisplay = (type: "manual" | "automatic") => {
 
 // ─── Component ──────────────────────────────────────────────────────────
 
-const TransmissionPage = () => {
+interface TransmissionPageProps {
+  hideTable?: boolean;
+  hideForm?: boolean;
+}
+
+const TransmissionPage = ({ hideTable = false, hideForm = false }: TransmissionPageProps) => {
   const {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,
@@ -227,7 +230,7 @@ const TransmissionPage = () => {
         icon={FaCar}
       />
 
-      {(showForm || editingId !== null) && (
+      {!hideForm && (
         <FormSection
           id="form-section"
           title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
@@ -303,7 +306,7 @@ const TransmissionPage = () => {
 
             <div className="mt-4">
               <IsActive
-                value={formData.is_active}
+                value={formData.is_active ?? true}
                 onChange={(v) => updateField("is_active", v)}
               />
             </div>
@@ -317,34 +320,36 @@ const TransmissionPage = () => {
         </FormSection>
       )}
 
-      <DashboardMainTable<TransmissionItem>
-        title="รายการข้อมูลที่บันทึกแล้ว"
-        subtitle="ตั้งค่าระบบเกียร์/ออโต้"
-        icon={FaCar}
-        columns={columns}
-        data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
-        headerActions={
-          <>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหายี่ห้อ, รุ่น..."
-            />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
-            )}
-          </>
-        }
-        pagination={{
-          currentPage: pagination.currentPage,
-          totalItems: pagination.totalItems,
-          pageSize: 10,
-          onPageChange: (page) => pagination.setCurrentPage(page),
-          onPageSizeChange: () => {},
-          pageSizeOptions: [10, 20, 50],
-        }}
-      />
+      {!hideTable && (
+        <DashboardMainTable<TransmissionItem>
+          title="รายการข้อมูลที่บันทึกแล้ว"
+          subtitle="ตั้งค่าระบบเกียร์/ออโต้"
+          icon={FaCar}
+          columns={columns}
+          data={pagination.pagedItems}
+          emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
+          headerActions={
+            <>
+              <SearchFilter
+                value={searchTerm}
+                onChange={setSearchTerm}
+                placeholder="ค้นหายี่ห้อ, รุ่น..."
+              />
+              {editingId !== null && (
+                <SetupAddButton onClick={resetForm} label="เพิ่มระบบเกียร์ใหม่" />
+              )}
+            </>
+          }
+          pagination={{
+            currentPage: pagination.currentPage,
+            totalItems: pagination.totalItems,
+            pageSize: 10,
+            onPageChange: (page) => pagination.setCurrentPage(page),
+            onPageSizeChange: () => {},
+            pageSizeOptions: [10, 20, 50],
+          }}
+        />
+      )}
     </div>
   );
 };

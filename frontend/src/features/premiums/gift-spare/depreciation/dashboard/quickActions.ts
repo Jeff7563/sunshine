@@ -8,6 +8,7 @@ import {
     TbTruckReturn,
     TbAdjustments,
 } from 'react-icons/tb';
+import { TbTruckDelivery } from 'react-icons/tb';
 import { syncGiftSpareHubToUrl, type GiftSpareHubView } from '../../giftSpareHubView';
 
 export type GiftSpareDashboardAction = {
@@ -39,6 +40,7 @@ export function applyGiftSpareQuickAction(
 export const GIFT_SPARE_DASHBOARD_ACTIONS: GiftSpareDashboardAction[] = [
     { label: 'รับสินค้าเข้าสต็อก', icon: TbBuildingWarehouse, desc: 'บันทึกรับของแถมใหม่เข้าสู่คลัง', path: '/premiums/receive' },
     { label: 'ขายสินค้าหน้าร้าน', icon: TbShoppingCart, desc: 'ขายปลีกตัดสต๊อกทันที', path: '/premiums/sales' },
+        { label: 'บันทึกจ่ายค้างของแถม', icon: TbTruckDelivery, desc: 'บันทึกการจ่ายของแถมที่ค้างอยู่', path: '/premiums/backlog' },
     { label: 'ติดตามใบสั่งซื้อ', icon: TbClipboardList, desc: 'ตรวจสอบสถานะการสั่งซื้อและกำหนดรับของ', view: 'track-order' },
     { label: 'เบิกสินค้า (Picking Slip)', icon: TbFileExport, desc: 'จ่ายของตามสัญญา/Port', path: '/premiums/withdrawal' },
     { label: 'ส่งคืนผู้จำหน่าย', icon: TbTruckReturn, desc: 'บันทึกส่งของคืน Vendor', path: '/premiums/return-vendor' },

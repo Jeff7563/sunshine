@@ -131,8 +131,6 @@ const getSubstituteDisplay = (substituteId: string) => {
 const ProductMasterList = () => {
   const {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,
@@ -301,275 +299,273 @@ const ProductMasterList = () => {
         icon={FaBox}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
-        >
-          {/* ข้อมูลพื้นฐานสินค้า */}
-          <div className="mb-6 pb-4 border-b border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
-              ข้อมูลพื้นฐานสินค้า
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <LookupInput
-                label="ประเภทสินค้า"
-                placeholder="เลือกประเภท..."
-                value={formData.category_id ? String(formData.category_id) : ""}
-                displayValue={getCategoryDisplay(formData.category_id)}
-                onChange={(value) => {
-                  const parsed = Number(value);
-                  updateField("category_id", Number.isNaN(parsed) ? 0 : parsed);
-                }}
-                onSelect={(item) =>
-                  updateField("category_id", Number(item.category_id ?? 0))
-                }
-                lookupColumns={[
-                  { key: "category_id", label: "Category ID", width: "30%" },
-                  { key: "category_name", label: "ชื่อประเภท", width: "70%" },
-                ]}
-                lookupData={
-                  categoryLookupData as unknown as Record<string, unknown>[]
-                }
-                lookupTitle="เลือกประเภทสินค้า"
-                required
-              />
+      <FormSection
+        id="form-section"
+        title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
+      >
+        {/* ข้อมูลพื้นฐานสินค้า */}
+        <div className="mb-6 pb-4 border-b border-gray-200">
+          <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+            ข้อมูลพื้นฐานสินค้า
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <LookupInput
+              label="ประเภทสินค้า"
+              placeholder="เลือกประเภท..."
+              value={formData.category_id ? String(formData.category_id) : ""}
+              displayValue={getCategoryDisplay(formData.category_id)}
+              onChange={(value) => {
+                const parsed = Number(value);
+                updateField("category_id", Number.isNaN(parsed) ? 0 : parsed);
+              }}
+              onSelect={(item) =>
+                updateField("category_id", Number(item.category_id ?? 0))
+              }
+              lookupColumns={[
+                { key: "category_id", label: "Category ID", width: "30%" },
+                { key: "category_name", label: "ชื่อประเภท", width: "70%" },
+              ]}
+              lookupData={
+                categoryLookupData as unknown as Record<string, unknown>[]
+              }
+              lookupTitle="เลือกประเภทสินค้า"
+              required
+            />
 
+            <FormInput
+              label="รหัสสินค้า"
+              placeholder="เช่น PRD001"
+              value={formData.product_id ? String(formData.product_id) : ""}
+              onChange={(v) => updateField("product_id", Number(v) || 0)}
+              type="number"
+            />
+
+            <LookupInput
+              label="กลุ่มสินค้า"
+              placeholder="เลือกกลุ่มสินค้า..."
+              value={formData.product_group ?? ""}
+              displayValue={getProductGroupDisplay(formData.product_group ?? "")}
+              onChange={(v) => updateField("product_group", v as string)}
+              onSelect={(item) =>
+                updateField(
+                  "product_group",
+                  (item as ProductGroupLookupItem).product_group_name,
+                )
+              }
+              lookupColumns={[
+                {
+                  key: "product_group_id",
+                  label: "Group ID",
+                  width: "30%",
+                },
+                {
+                  key: "product_group_name",
+                  label: "กลุ่มสินค้า",
+                  width: "70%",
+                },
+              ]}
+              lookupData={
+                productGroupLookupData as unknown as Record<string, unknown>[]
+              }
+              lookupTitle="เลือกกลุ่มสินค้า"
+            />
+
+            <div className="md:col-span-1">
               <FormInput
-                label="รหัสสินค้า"
-                placeholder="เช่น PRD001"
-                value={formData.product_id ? String(formData.product_id) : ""}
-                onChange={(v) => updateField("product_id", Number(v) || 0)}
-                type="number"
-              />
-
-              <LookupInput
-                label="กลุ่มสินค้า"
-                placeholder="เลือกกลุ่มสินค้า..."
-                value={formData.product_group ?? ""}
-                displayValue={getProductGroupDisplay(formData.product_group ?? "")}
-                onChange={(v) => updateField("product_group", v as string)}
-                onSelect={(item) =>
-                  updateField(
-                    "product_group",
-                    (item as ProductGroupLookupItem).product_group_name,
-                  )
-                }
-                lookupColumns={[
-                  {
-                    key: "product_group_id",
-                    label: "Group ID",
-                    width: "30%",
-                  },
-                  {
-                    key: "product_group_name",
-                    label: "กลุ่มสินค้า",
-                    width: "70%",
-                  },
-                ]}
-                lookupData={
-                  productGroupLookupData as unknown as Record<string, unknown>[]
-                }
-                lookupTitle="เลือกกลุ่มสินค้า"
-              />
-
-              <div className="md:col-span-1">
-                <FormInput
-                  label="ชื่อสินค้า - ไทย"
-                  placeholder="ระบุชื่อสินค้าภาษาไทย..."
-                  value={formData.product_name_th}
-                  onChange={(v) => updateField("product_name_th", v as string)}
-                  required
-                />
-              </div>
-
-              <div className="md:col-span-1">
-                <FormInput
-                  label="ชื่อสินค้า - อังกฤษ"
-                  placeholder="Enter product name in English..."
-                  value={formData.product_name_en}
-                  onChange={(v) => updateField("product_name_en", v as string)}
-                />
-              </div>
-
-              <LookupInput
-                label="ยี่ห้อ"
-                placeholder="เลือกยี่ห้อ..."
-                value={formData.brand_id ? String(formData.brand_id) : ""}
-                displayValue={getBrandDisplay(formData.brand_id)}
-                onChange={(value) => {
-                  const parsed = Number(value);
-                  updateField("brand_id", Number.isNaN(parsed) ? 0 : parsed);
-                }}
-                onSelect={(item) =>
-                  updateField("brand_id", Number(item.brand_id ?? 0))
-                }
-                lookupColumns={[
-                  { key: "brand_id", label: "Brand ID", width: "30%" },
-                  { key: "brand_name", label: "ชื่อยี่ห้อ", width: "70%" },
-                ]}
-                lookupData={
-                  brandLookupData as unknown as Record<string, unknown>[]
-                }
-                lookupTitle="เลือกยี่ห้อสินค้า"
+                label="ชื่อสินค้า - ไทย"
+                placeholder="ระบุชื่อสินค้าภาษาไทย..."
+                value={formData.product_name_th}
+                onChange={(v) => updateField("product_name_th", v as string)}
                 required
               />
-
-              <LookupInput
-                label="หน่วยนับ - ไทย"
-                placeholder="เลือกหน่วยนับ..."
-                value={formData.unit_th ?? ""}
-                displayValue={getUnitDisplay(formData.unit_th ?? "")}
-                onChange={(v) => updateField("unit_th", v as string)}
-                onSelect={(item) => updateField("unit_th", (item as UnitLookupItem).unit_th)}
-                lookupColumns={[
-                  { key: "unit_id", label: "Unit ID", width: "30%" },
-                  { key: "unit_th", label: "หน่วยนับ", width: "70%" },
-                ]}
-                lookupData={unitLookupData as unknown as Record<string, unknown>[]}
-                lookupTitle="เลือกหน่วยนับ"
-                required
-              />
-
-              <LookupInput
-                label="รหัสเบอร์แทน"
-                placeholder="เลือกรหัสเบอร์แทน..."
-                value={formData.substitute_id ?? ""}
-                displayValue={getSubstituteDisplay(formData.substitute_id ?? "")}
-                onChange={(v) => updateField("substitute_id", v as string)}
-                onSelect={(item) =>
-                  updateField(
-                    "substitute_id",
-                    String((item as SubstituteLookupItem).product_id),
-                  )
-                }
-                lookupColumns={[
-                  { key: "product_id", label: "Product ID", width: "20%" },
-                  { key: "product_name_th", label: "ชื่อสินค้า (ไทย)", width: "50%" },
-                  { key: "product_name_en", label: "ชื่อสินค้า (อังกฤษ)", width: "30%" },
-                ]}
-                lookupData={
-                  substituteLookupData as unknown as Record<string, unknown>[]
-                }
-                lookupTitle="เลือกรหัสเบอร์แทน"
-              />
-
-              <div className="lg:col-span-1">
-                <FormInput
-                  label="ใช้กับรุ่น"
-                  placeholder="ระบุรุ่นสินค้าที่ใช้ได้ (คั่นด้วยลูกน้ำ)..."
-                  value={formData.compatible_models}
-                  onChange={(v) => updateField("compatible_models", v as string)}
-                />
-              </div>
             </div>
-          </div>
 
-          {/* ข้อมูลราคา */}
-          <div className="mb-6 pb-4 border-b border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
-              ข้อมูลราคา
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <div className="md:col-span-1">
               <FormInput
-                label="ราคาทุนมาตรฐาน"
-                placeholder="0.00"
-                value={formData.standard_cost}
-                onChange={(v) => updateField("standard_cost", Number(v) || 0)}
-                type="number"
+                label="ชื่อสินค้า - อังกฤษ"
+                placeholder="Enter product name in English..."
+                value={formData.product_name_en}
+                onChange={(v) => updateField("product_name_en", v as string)}
               />
+            </div>
 
-              <FormInput
-                label="ราคาขายระดับ 1"
-                placeholder="0.00"
-                value={formData.price_level_1}
-                onChange={(v) => updateField("price_level_1", Number(v) || 0)}
-                type="number"
-              />
+            <LookupInput
+              label="ยี่ห้อ"
+              placeholder="เลือกยี่ห้อ..."
+              value={formData.brand_id ? String(formData.brand_id) : ""}
+              displayValue={getBrandDisplay(formData.brand_id)}
+              onChange={(value) => {
+                const parsed = Number(value);
+                updateField("brand_id", Number.isNaN(parsed) ? 0 : parsed);
+              }}
+              onSelect={(item) =>
+                updateField("brand_id", Number(item.brand_id ?? 0))
+              }
+              lookupColumns={[
+                { key: "brand_id", label: "Brand ID", width: "30%" },
+                { key: "brand_name", label: "ชื่อยี่ห้อ", width: "70%" },
+              ]}
+              lookupData={
+                brandLookupData as unknown as Record<string, unknown>[]
+              }
+              lookupTitle="เลือกยี่ห้อสินค้า"
+              required
+            />
 
-              <FormInput
-                label="ราคาขายระดับ 2"
-                placeholder="0.00"
-                value={formData.price_level_2}
-                onChange={(v) => updateField("price_level_2", Number(v) || 0)}
-                type="number"
-              />
+            <LookupInput
+              label="หน่วยนับ - ไทย"
+              placeholder="เลือกหน่วยนับ..."
+              value={formData.unit_th ?? ""}
+              displayValue={getUnitDisplay(formData.unit_th ?? "")}
+              onChange={(v) => updateField("unit_th", v as string)}
+              onSelect={(item) => updateField("unit_th", (item as UnitLookupItem).unit_th)}
+              lookupColumns={[
+                { key: "unit_id", label: "Unit ID", width: "30%" },
+                { key: "unit_th", label: "หน่วยนับ", width: "70%" },
+              ]}
+              lookupData={unitLookupData as unknown as Record<string, unknown>[]}
+              lookupTitle="เลือกหน่วยนับ"
+              required
+            />
 
+            <LookupInput
+              label="รหัสเบอร์แทน"
+              placeholder="เลือกรหัสเบอร์แทน..."
+              value={formData.substitute_id ?? ""}
+              displayValue={getSubstituteDisplay(formData.substitute_id ?? "")}
+              onChange={(v) => updateField("substitute_id", v as string)}
+              onSelect={(item) =>
+                updateField(
+                  "substitute_id",
+                  String((item as SubstituteLookupItem).product_id),
+                )
+              }
+              lookupColumns={[
+                { key: "product_id", label: "Product ID", width: "20%" },
+                { key: "product_name_th", label: "ชื่อสินค้า (ไทย)", width: "50%" },
+                { key: "product_name_en", label: "ชื่อสินค้า (อังกฤษ)", width: "30%" },
+              ]}
+              lookupData={
+                substituteLookupData as unknown as Record<string, unknown>[]
+              }
+              lookupTitle="เลือกรหัสเบอร์แทน"
+            />
+
+            <div className="lg:col-span-1">
               <FormInput
-                label="ราคาขายระดับ 3"
-                placeholder="0.00"
-                value={formData.price_level_3}
-                onChange={(v) => updateField("price_level_3", Number(v) || 0)}
-                type="number"
+                label="ใช้กับรุ่น"
+                placeholder="ระบุรุ่นสินค้าที่ใช้ได้ (คั่นด้วยลูกน้ำ)..."
+                value={formData.compatible_models}
+                onChange={(v) => updateField("compatible_models", v as string)}
               />
             </div>
           </div>
+        </div>
 
-          {/* ข้อมูลสต็อกและตั้งค่า */}
-          <div>
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
-              ข้อมูลสต็อกและตั้งค่า
-            </h3>
-            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-              <FormInput
-                label="สต็อกต่ำสุด"
-                placeholder="0"
-                value={formData.min_stock}
-                onChange={(v) => updateField("min_stock", Number(v) || 0)}
-                type="number"
+        {/* ข้อมูลราคา */}
+        <div className="mb-6 pb-4 border-b border-gray-200">
+          <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+            ข้อมูลราคา
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
+            <FormInput
+              label="ราคาทุนมาตรฐาน"
+              placeholder="0.00"
+              value={formData.standard_cost}
+              onChange={(v) => updateField("standard_cost", Number(v) || 0)}
+              type="number"
+            />
+
+            <FormInput
+              label="ราคาขายระดับ 1"
+              placeholder="0.00"
+              value={formData.price_level_1}
+              onChange={(v) => updateField("price_level_1", Number(v) || 0)}
+              type="number"
+            />
+
+            <FormInput
+              label="ราคาขายระดับ 2"
+              placeholder="0.00"
+              value={formData.price_level_2}
+              onChange={(v) => updateField("price_level_2", Number(v) || 0)}
+              type="number"
+            />
+
+            <FormInput
+              label="ราคาขายระดับ 3"
+              placeholder="0.00"
+              value={formData.price_level_3}
+              onChange={(v) => updateField("price_level_3", Number(v) || 0)}
+              type="number"
+            />
+          </div>
+        </div>
+
+        {/* ข้อมูลสต็อกและตั้งค่า */}
+        <div>
+          <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+            ข้อมูลสต็อกและตั้งค่า
+          </h3>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+            <FormInput
+              label="สต็อกต่ำสุด"
+              placeholder="0"
+              value={formData.min_stock}
+              onChange={(v) => updateField("min_stock", Number(v) || 0)}
+              type="number"
+            />
+
+            <FormInput
+              label="สต็อกสูงสุด"
+              placeholder="0"
+              value={formData.max_stock}
+              onChange={(v) => updateField("max_stock", Number(v) || 0)}
+              type="number"
+            />
+
+        
+            <SegmentedControl
+              label="วัสดุสิ้นเปลือง"
+              options={CONSUMABLE_OPTIONS}
+              value={formData.is_consumable}
+              onChange={(v) => updateField("is_consumable", v as number)}
+            />
+
+            
+            <SegmentedControl
+              label="ราคาสุทธิ"
+              options={NET_PRICE_OPTIONS}
+              value={formData.is_net_price}
+              onChange={(v) => updateField("is_net_price", v as number)}
+            />
+
+            
+            <SegmentedControl
+              label="เลิกผลิต"
+              options={DISCONTINUED_OPTIONS}
+              value={formData.is_discontinued}
+              onChange={(v) => updateField("is_discontinued", v as number)}
+            />
+
+            <div className="flex items-end">
+              <IsActive
+                value={formData.is_active}
+                onChange={(v) => updateField("is_active", v)}
               />
-
-              <FormInput
-                label="สต็อกสูงสุด"
-                placeholder="0"
-                value={formData.max_stock}
-                onChange={(v) => updateField("max_stock", Number(v) || 0)}
-                type="number"
-              />
-
-          
-              <SegmentedControl
-                label="วัสดุสิ้นเปลือง"
-                options={CONSUMABLE_OPTIONS}
-                value={formData.is_consumable}
-                onChange={(v) => updateField("is_consumable", v as number)}
-              />
-
-              
-              <SegmentedControl
-                label="ราคาสุทธิ"
-                options={NET_PRICE_OPTIONS}
-                value={formData.is_net_price}
-                onChange={(v) => updateField("is_net_price", v as number)}
-              />
-
-              
-              <SegmentedControl
-                label="เลิกผลิต"
-                options={DISCONTINUED_OPTIONS}
-                value={formData.is_discontinued}
-                onChange={(v) => updateField("is_discontinued", v as number)}
-              />
-
-              <div className="flex items-end">
-                <IsActive
-                  value={formData.is_active}
-                  onChange={(v) => updateField("is_active", v)}
-                />
-              </div>
             </div>
           </div>
+        </div>
 
-          <SetupFormActions
-            editingId={editingId}
-            onCancel={resetForm}
-            onSubmit={handleSubmit}
-          />
-        </FormSection>
-      )}
+        <SetupFormActions
+          editingId={editingId}
+          onCancel={resetForm}
+          onSubmit={handleSubmit}
+        />
+      </FormSection>
 
       <DashboardMainTable<ProductMasterItem>
         title="รายการข้อมูลที่บันทึกแล้ว"
@@ -585,8 +581,11 @@ const ProductMasterList = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหา Product ID, ชื่อสินค้า, ยี่ห้อ..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton
+                onClick={resetForm}
+                label="เพิ่มสินค้าหลักใหม่"
+              />
             )}
           </>
         }

@@ -1,8 +1,8 @@
-import { StickyFormHeader, ScrollToTop, PageHeader, ActionSpeedDial, Button } from '@/components';
+import { StickyFormHeader, ScrollToTop, PageHeader, Button, StepFormLayout } from '@/components';
 import { useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { TbShieldCheck, TbX, TbFolder, TbArrowLeft, TbClipboardList } from 'react-icons/tb';
+import { TbShieldCheck, TbX, TbFolder, TbArrowLeft, TbClipboardList, TbPrinter } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 
 
@@ -277,7 +277,7 @@ const TransferApprovalPage = () => {
     if (result.isConfirmed) {
       try {
         Alert.info('กำลังดำเนินการ...', 'กรุณารอสักครู่ขณะระบบกำลังบันทึกข้อมูล');
-        await approveItem(formData.id, vehicles);
+        await approveItem(formData.id, userName, vehicles);
         Alert.success('ดำเนินการอนุมัติสำเร็จ');
         setViewMode('list');
       } catch (err: any) {
@@ -336,40 +336,48 @@ const TransferApprovalPage = () => {
 
         </div>
         <ScrollToTop />
-        <ActionSpeedDial
-          onAction={(action) => {
-            Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์');
-          }}
-        />
       </div>
     );
   }
 
   return (
-    <div className="h-full flex flex-col bg-gray-50/20 overflow-auto">
-      <StickyFormHeader
-        title="อนุมัติการโอนย้ายรถ" icon={TbShieldCheck}
-        onBack={() => setViewMode('list')}
-        onSave={isPending ? () => handleApprove() : undefined}
-        recorderName={formData.created_by || userName || '-'}
-        recordDate={formatMetaDate(formData.created_date) || '-'}
-        docNo={formData.approval_no || '--'} docLabel="เลขที่อนุมัติ"
-        saveLabel={isPending ? "ยืนยันอนุมัติทั้งหมด" : undefined}
-        extraActions={
-          isPending ? (
-            <Button
-              variant="danger"
-              icon={TbX}
-              onClick={handleReject}
-              className="!bg-red-500 !text-white !border-red-500 hover:!bg-red-600 shadow-lg shadow-red-200/50 rounded-xl px-6 py-2.5"
-            >
-              ปฏิเสธรายการนี้
-            </Button>
-          ) : undefined
-        }
-      />
-
-      <div className="flex-1 min-h-0 p-8 space-y-10">
+    <StepFormLayout
+      header={
+        <StickyFormHeader
+          title="อนุมัติการโอนย้ายรถ" icon={TbShieldCheck}
+          onBack={() => setViewMode('list')}
+          onSave={isPending ? () => handleApprove() : undefined}
+          recorderName={formData.created_by || userName || '-'}
+          recordDate={formatMetaDate(formData.created_date) || '-'}
+          docNo={formData.approval_no || '--'} docLabel="เลขที่อนุมัติ"
+          saveLabel={isPending ? "ยืนยันอนุมัติทั้งหมด" : undefined}
+          extraActions={
+            isPending ? (
+              <Button
+                variant="danger"
+                icon={TbX}
+                onClick={handleReject}
+                className="!bg-red-500 !text-white !border-red-500 hover:!bg-red-600 shadow-lg shadow-red-200/50 rounded-xl px-6 py-2.5"
+              >
+                ปฏิเสธรายการนี้
+              </Button>
+            ) : undefined
+          }
+        />
+      }
+      steps={[]} // Single page view for approval
+      tools={
+        <button 
+          type="button"
+          onClick={() => Alert.info('กำลังพิมพ์ใบอนุมัติ...', 'ระบบกำลังเตรียมไฟล์เพื่อดาวน์โหลด')}
+          className="w-full flex items-center gap-3 p-3 text-left bg-zinc-50 hover:bg-purple-50 border border-zinc-100 hover:border-purple-200 text-zinc-700 hover:text-purple-700 rounded-xl transition-all"
+        >
+          <TbPrinter className="w-5 h-5 text-purple-500" />
+          <span className="text-[13px] font-semibold">พิมพ์ใบอนุมัติ</span>
+        </button>
+      }
+    >
+      <div className="flex-1 min-h-0 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 p-8 space-y-10">
         <div className="flex flex-col sm:flex-row sm:items-start justify-between gap-4 mb-2">
           <BodyText className="text-xs font-bold text-gray-400 uppercase tracking-widest mt-2">
             ตรวจสอบรายละเอียดเอกสารขออนุมัติ
@@ -416,11 +424,6 @@ const TransferApprovalPage = () => {
         </div>
       </div>
       <ScrollToTop />
-      <ActionSpeedDial
-        onAction={(action) => {
-          Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์');
-        }}
-      />
 
       <VoidModal
         open={voidModalOpen}
@@ -437,7 +440,7 @@ const TransferApprovalPage = () => {
         requestedBy={userName}
         voidDate={formatMetaDate(new Date().toISOString())}
       />
-    </div>
+    </StepFormLayout>
   );
 };
 

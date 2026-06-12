@@ -31,6 +31,11 @@ export interface BacklogFormData {
   date: string;
   chassis: string;
   contractNo: string;
+  customer?: string;
+  giftDetails?: string;
+  reason?: string;
+  status?: string;
+  approver?: string;
   branch: string;
   recorder: string;
   remarks: string;

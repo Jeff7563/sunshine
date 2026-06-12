@@ -34,11 +34,9 @@ const CustomerGradeSetup = () => {
   const [formData, setFormData] = useState<CustomerGradeFormData>(
     INITIAL_CUSTOMER_GRADE_FORM,
   );
-  const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
-  const formSectionRef = useRef<HTMLDivElement>(null);
 
   const items = useMemo<CustomerGrade[]>(
     () =>
@@ -156,8 +154,9 @@ const CustomerGradeSetup = () => {
       remark: item.remark || "",
       is_active: item.is_active,
     });
-    setShowForm(true);
-    formSectionRef.current?.scrollIntoView({ behavior: "smooth" });
+    document
+      .getElementById("form-section")
+      ?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleDelete = async (id: number) => {
@@ -178,7 +177,6 @@ const CustomerGradeSetup = () => {
   const resetForm = () => {
     setFormData(INITIAL_CUSTOMER_GRADE_FORM);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const headerActions = (
@@ -190,8 +188,8 @@ const CustomerGradeSetup = () => {
           placeholder="ค้นหารหัสเกรด, รายละเอียด..."
         />
       </div>
-      {!showForm && editingId === null && (
-        <SetupAddButton onClick={() => setShowForm(true)} />
+      {editingId !== null && (
+        <SetupAddButton onClick={resetForm} label="เพิ่มข้อมูลใหม่" />
       )}
     </>
   );
@@ -204,74 +202,72 @@ const CustomerGradeSetup = () => {
         icon={TbStar}
       />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          ref={formSectionRef}
-          title={editingId ? "แก้ไขข้อมูลเกรดลูกค้า" : "เพิ่มข้อมูลเกรดลูกค้า"}
-          className="transition-all"
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+      <FormSection
+        id="form-section"
+        title={editingId ? "แก้ไขข้อมูลเกรดลูกค้า" : "เพิ่มข้อมูลเกรดลูกค้า"}
+        className="transition-all"
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <FormInput
+            label="ระดับเกรด"
+            placeholder="เช่น A, B, C, D"
+            value={formData.code}
+            onChange={(value) =>
+              setFormData({ ...formData, code: String(value) })
+            }
+            required
+          />
+          <div>
             <FormInput
-              label="ระดับเกรด"
-              placeholder="เช่น A, B, C, D"
-              value={formData.code}
+              label="รายละเอียดเกรด"
+              placeholder="รายละเอียดเกณฑ์การจัดเกรดลูกค้า"
+              value={formData.name}
               onChange={(value) =>
-                setFormData({ ...formData, code: String(value) })
+                setFormData({ ...formData, name: String(value) })
               }
               required
             />
-            <div>
-              <FormInput
-                label="รายละเอียดเกรด"
-                placeholder="รายละเอียดเกณฑ์การจัดเกรดลูกค้า"
-                value={formData.name}
-                onChange={(value) =>
-                  setFormData({ ...formData, name: String(value) })
-                }
-                required
-              />
-            </div>
-            <div >
-              <FormInput
-                label="หมายเหตุ"
-                placeholder="หมายเหตุเพิ่มเติม (ถ้ามี)"
-                value={formData.remark ?? ""}
-                onChange={(value) =>
-                  setFormData({ ...formData, remark: String(value) })
-                }
-              />
-            </div>
-            <SegmentedControl
-              
-              label="อนุญาตวงเงินเครดิต"
-              options={[
-                { label: "อนุญาต", value: "allow" },
-                { label: "ไม่อนุญาต", value: "deny" },
-              ]}
-              value={formData.allow_credit ? "allow" : "deny"}
+          </div>
+          <div >
+            <FormInput
+              label="หมายเหตุ"
+              placeholder="หมายเหตุเพิ่มเติม (ถ้ามี)"
+              value={formData.remark ?? ""}
               onChange={(value) =>
-                setFormData({ ...formData, allow_credit: value === "allow" })
+                setFormData({ ...formData, remark: String(value) })
               }
             />
           </div>
+          <SegmentedControl
+            
+            label="อนุญาตวงเงินเครดิต"
+            options={[
+              { label: "อนุญาต", value: "allow" },
+              { label: "ไม่อนุญาต", value: "deny" },
+            ]}
+            value={formData.allow_credit ? "allow" : "deny"}
+            onChange={(value) =>
+              setFormData({ ...formData, allow_credit: value === "allow" })
+            }
+          />
+        </div>
 
-          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-            <button
-              onClick={handleSubmit}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-            >
-              {editingId ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
-            </button>
-            <button
-              onClick={resetForm}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
-          </div>
-        </FormSection>
-      )}
+        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+          <button
+            onClick={handleSubmit}
+            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+          >
+            {editingId ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
+          </button>
+          <button
+            onClick={resetForm}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+          >
+            <TbX className="w-4 h-4" />
+            ยกเลิก
+          </button>
+        </div>
+      </FormSection>
 
       <DashboardMainTable
         title="รายการเกรดลูกค้า"

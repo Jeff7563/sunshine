@@ -26,7 +26,6 @@ const defaultFormData: CareerFormData = {
 const CareersPage = () => {
   const { data, loading, error } = useCareer();
   const [items, setItems] = useState<CareerItem[]>([]);
-  const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] = useState<CareerFormData>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState('');
@@ -96,7 +95,6 @@ const CareersPage = () => {
   const resetForm = () => {
     setFormData(defaultFormData);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleSubmit = async () => {
@@ -130,7 +128,6 @@ const CareersPage = () => {
       score: item.score ?? 0,
       is_active: item.is_active ?? true,
     });
-    setShowForm(true);
     document.getElementById('form-section')?.scrollIntoView({ behavior: 'smooth' });
   };
 
@@ -153,49 +150,47 @@ const CareersPage = () => {
     <div className="space-y-6">
       <SetupPageHeader title="อาชีพ" subtitle="จัดการข้อมูลอาชีพที่ใช้ในระบบ" icon={TbBriefcase} />
 
-      {(showForm || editingId !== null) && (
-        <FormSection
-          id="form-section"
-          title={editingId !== null ? 'แก้ไขข้อมูลอาชีพ' : 'เพิ่มข้อมูลอาชีพใหม่'}
-          icon={TbBriefcase}
-        >
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-            <FormInput
-              label="ชื่ออาชีพ"
-              placeholder="ระบุชื่ออาชีพ"
-              value={formData.career_name}
-              onChange={(value) => setFormData({ ...formData, career_name: String(value) })}
-              required
-            />
-            <FormInput
-              label="คะแนน"
-              placeholder="ระบุคะแนน"
-              value={String(formData.score)}
-              onChange={(value) => setFormData({ ...formData, score: Number(value) })}
-              required
-            />
-            <div className="flex items-center">
-              <IsActive value={Boolean(formData.is_active ?? true)} onChange={(v) => setFormData({ ...formData, is_active: v })} />
-            </div>
+      <FormSection
+        id="form-section"
+        title={editingId !== null ? 'แก้ไขข้อมูลอาชีพ' : 'เพิ่มข้อมูลอาชีพใหม่'}
+        icon={TbBriefcase}
+      >
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+          <FormInput
+            label="ชื่ออาชีพ"
+            placeholder="ระบุชื่ออาชีพ"
+            value={formData.career_name}
+            onChange={(value) => setFormData({ ...formData, career_name: String(value) })}
+            required
+          />
+          <FormInput
+            label="คะแนน"
+            placeholder="ระบุคะแนน"
+            value={String(formData.score)}
+            onChange={(value) => setFormData({ ...formData, score: Number(value) })}
+            required
+          />
+          <div className="flex items-center">
+            <IsActive value={Boolean(formData.is_active ?? true)} onChange={(v) => setFormData({ ...formData, is_active: v })} />
           </div>
+        </div>
 
-          <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
-            <button
-              onClick={handleSubmit}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
-            >
-              {editingId !== null ? 'บันทึกการแก้ไข' : 'บันทึกข้อมูล'}
-            </button>
-            <button
-              onClick={resetForm}
-              className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
-            >
-              <TbX className="w-4 h-4" />
-              ยกเลิก
-            </button>
-          </div>
-        </FormSection>
-      )}
+        <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
+          <button
+            onClick={handleSubmit}
+            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+          >
+            {editingId !== null ? 'บันทึกการแก้ไข' : 'บันทึกข้อมูล'}
+          </button>
+          <button
+            onClick={resetForm}
+            className="flex items-center gap-2 px-5 py-2.5 rounded-lg text-sm font-semibold text-gray-600 hover:bg-gray-100 active:scale-95 transition-all"
+          >
+            <TbX className="w-4 h-4" />
+            ยกเลิก
+          </button>
+        </div>
+      </FormSection>
 
       <DashboardMainTable
         title="รายการข้อมูลอาชีพ"
@@ -212,8 +207,8 @@ const CareersPage = () => {
               onChange={setSearchTerm}
               placeholder="ค้นหาชื่ออาชีพ..."
             />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
+            {editingId !== null && (
+              <SetupAddButton onClick={resetForm} label="เพิ่มอาชีพใหม่" />
             )}
           </>
         }

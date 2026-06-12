@@ -1,4 +1,5 @@
-import { FaBoxesStacked } from "react-icons/fa6";
+import { FaBoxesStacked, FaEye } from "react-icons/fa6";
+import { useState } from "react";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "@/features/parameters/shared/components/IsActive";
@@ -11,12 +12,16 @@ import ActionButtons from "@/features/parameters/shared/components/ActionButtons
 import { useProductGroupCrud } from "../hooks";
 import type { ProductGroupItem } from "../types";
 import type { ColumnDefinition } from '@/components';
+import ModalFrame from "@/components/ui/Modal/ModalFrame";
 
-const ProductGroupPage = () => {
+interface ProductGroupPageProps {
+  hideTable?: boolean;
+  hideForm?: boolean;
+}
+
+const ProductGroupPage = ({ hideTable = false, hideForm = false }: ProductGroupPageProps) => {
   const {
     editingId,
-    showForm,
-    setShowForm,
     searchTerm,
     setSearchTerm,
     formData,
@@ -27,6 +32,8 @@ const ProductGroupPage = () => {
     handleDelete,
     resetForm,
   } = useProductGroupCrud();
+  
+  const [detailItem, setDetailItem] = useState<ProductGroupItem | null>(null);
 
   const columns: ColumnDefinition<ProductGroupItem>[] = [
     {
@@ -63,12 +70,21 @@ const ProductGroupPage = () => {
     {
       header: "จัดการ",
       align: "center",
-      width: "120px",
+      width: "160px",
       render: (item) => (
-        <ActionButtons
-          onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.group_id)}
-        />
+        <div className="flex gap-2 justify-center">
+            <button 
+                onClick={() => setDetailItem(item)}
+                className="p-2 text-slate-500 hover:text-blue-600 transition-colors"
+                title="ดูรายละเอียด"
+            >
+                <FaEye />
+            </button>
+            <ActionButtons
+                onEdit={() => handleEdit(item)}
+                onDelete={() => handleDelete(item.group_id)}
+            />
+        </div>
       ),
     },
   ];
@@ -81,7 +97,7 @@ const ProductGroupPage = () => {
         icon={FaBoxesStacked}
       />
 
-      {(showForm || editingId !== null) && (
+      {!hideForm && (
         <FormSection
           id="form-section"
           title={editingId !== null ? "แก้ไขข้อมูล" : "เพิ่มข้อมูลใหม่"}
@@ -117,7 +133,7 @@ const ProductGroupPage = () => {
 
             <div className="flex items-center h-11">
               <IsActive
-                value={formData.is_active}
+                value={formData.is_active ?? true}
                 onChange={(v) => updateField("is_active", v)}
               />
             </div>
@@ -131,34 +147,64 @@ const ProductGroupPage = () => {
         </FormSection>
       )}
 
-      <DashboardMainTable<ProductGroupItem>
-        title="รายการข้อมูลกลุ่มสินค้าทั้งหมด"
-        subtitle="กลุ่มสินค้า"
-        icon={FaBoxesStacked}
-        columns={columns}
-        data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ยังไม่มีข้อมูล"}
-        headerActions={
-          <>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหารหัสกลุ่ม, ชื่อกลุ่ม, หมายเหตุ..."
-            />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
-            )}
-          </>
-        }
-        pagination={{
-          currentPage: pagination.currentPage,
-          totalItems: pagination.totalItems,
-          pageSize: pagination.pageSize ?? 10,
-          onPageChange: pagination.setCurrentPage,
-          onPageSizeChange: () => {},
-          pageSizeOptions: [10, 20, 50],
-        }}
-      />
+      {!hideTable && (
+        <DashboardMainTable<ProductGroupItem>
+          title="รายการข้อมูลกลุ่มสินค้าทั้งหมด"
+          subtitle="กลุ่มสินค้า"
+          icon={FaBoxesStacked}
+          columns={columns}
+          data={pagination.pagedItems}
+          emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ยังไม่มีข้อมูล"}
+          headerActions={
+            <>
+              <SearchFilter
+                value={searchTerm}
+                onChange={setSearchTerm}
+                placeholder="ค้นหารหัสกลุ่ม, ชื่อกลุ่ม, หมายเหตุ..."
+              />
+              {editingId !== null && (
+                <SetupAddButton
+                  onClick={resetForm}
+                  label="เพิ่มกลุ่มสินค้าใหม่"
+                />
+              )}
+            </>
+          }
+          pagination={{
+            currentPage: pagination.currentPage,
+            totalItems: pagination.totalItems,
+            pageSize: pagination.pageSize ?? 10,
+            onPageChange: pagination.setCurrentPage,
+            onPageSizeChange: () => {},
+            pageSizeOptions: [10, 20, 50],
+          }}
+        />
+      )}
+      
+      {detailItem && (
+        <ModalFrame 
+            title="รายละเอียดกลุ่มสินค้า" 
+            onClose={() => setDetailItem(null)}
+            subtitle={`รหัสกลุ่ม: ${detailItem.group_code}`}
+        >
+            <div className="space-y-4">
+                <div>
+                    <label className="text-sm text-slate-500">ชื่อกลุ่มสินค้า</label>
+                    <p className="font-medium text-slate-900">{detailItem.group_name}</p>
+                </div>
+                <div>
+                    <label className="text-sm text-slate-500">หมายเหตุ</label>
+                    <p className="text-slate-900">{detailItem.group_remark || '-'}</p>
+                </div>
+                <div>
+                    <label className="text-sm text-slate-500">สถานะ</label>
+                    <p className={(detailItem.is_active ?? detailItem.isActive !== false) ? "text-green-600" : "text-red-600"}>
+                        {(detailItem.is_active ?? detailItem.isActive !== false) ? "ใช้งาน" : "ไม่ใช้งาน"}
+                    </p>
+                </div>
+            </div>
+        </ModalFrame>
+      )}
     </div>
   );
 };

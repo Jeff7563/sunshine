@@ -16,6 +16,7 @@ import SizeSetup from '@/features/parameters/setup-product/product-size/pages/Si
 import PriceSetup from '@/features/parameters/setup-product/product-price/pages/PriceSetup';
 import ConditionsSetup from '@/features/parameters/setup-product/product-conditions/pages/ConditionsSetup';
 import GradesSetup from '@/features/parameters/setup-product/product-grades/pages/GradesSetup';
+import ProductSetupWizard from '@/features/parameters/setup-product/pages/ProductSetupWizard';
 import StatusSetup from '@/features/parameters/setup-all-status/product-status/pages/StatusSetup';
 import InsuranceSetup from '@/features/parameters/setup-company/insurance-companies/pages/InsuranceSetup';
 import FinanceSetup from '@/features/parameters/setup-company/finance-companies/pages/FinanceSetup';
@@ -165,14 +166,16 @@ import PremiumsLayout from '@/features/premiums/transfer/PremiumsLayout';
 import PremiumsReceivePage from '@/features/premiums/product/receive/pages/PremiumsReceivePage';
 import WarehouseTransferPage from '@/features/premiums/transfer/warehouse/WarehouseTransferPage';
 import InTransitItemsPage from '@/features/premiums/transfer/in-transit/InTransitItemsPage';
-import PremiumsReturnPage from '@/features/premiums/product/return/PremiumsReturnPage';
+import ReturnExchangePage from '@/features/premiums/product/return/return-exchange/pages/ReturnExchangePage';import PremiumsReturnPage from '@/features/premiums/product/return/pages/PremiumsReturnPage';import PremiumsReturnApprovePage from '@/features/premiums/product/return/pages/PremiumsReturnApprovePage';
 import PremiumsWithdrawalPage from '@/features/premiums/gift-spare/withdrawal/PremiumsWithdrawalPage';
 import PremiumsPriceUpdatePage from '@/features/premiums/product/price-update/PremiumsPriceUpdatePage';
 import InventoryDepreciationPage from '@/features/premiums/product/depreciation/pages/InventoryDepreciationPage';
 import PremiumsReturnVendorPage from '@/features/premiums/product/return-vendor/PremiumsReturnVendorPage';
 import WarehouseStatusPage from '@/features/premiums/gift-spare/warehouse-status/pages/WarehouseStatusPage';
 import PremiumsAdjustmentPage from '@/features/premiums/product/adjustment/pages/PremiumsAdjustmentPage';
+import PremiumsTaxInvoiceStockCutPage from '@/features/premiums/product/return/tax-invoice/pages/PremiumsTaxInvoiceStockCutPage';
 import PremiumsBacklogPage from '@/features/premiums/product/backlog/pages/PremiumsBacklogPage';
+import ProductManagementPage from '@/features/premiums/product-management/pages/ProductManagementPage';
 import { BrandSetupPage, ProductGroupSetupPage, ProductMasterPage, ProductBranchSetupPage } from '@/features/premiums/setup';
 import {
   ReceiveReportPage,
@@ -348,7 +351,7 @@ const AppRoutes = () => {
           <Route path="setup-all-status/new-sales-status" element={<NewSalesStatusPage />} />
           <Route path="setup-all-status/backorder-premium-status" element={<BackorderPremiumStatusPage />} />
           <Route path="setup-all-status/master-promotion-status" element={<MasterPromotionStatusPage />} />
-          
+          <Route path="setup-product/pages/ProductSetupWizard" element={<ProductSetupWizard/>}/>
         </Route>
 
         <Route path="menu-management" element={<MenuManagement />} />
@@ -489,7 +492,6 @@ const AppRoutes = () => {
           <Route path="tools/efrate" element={<EfratePage />} />
           <Route path="all-history" element={<AllHistoryPage />} />
 
-
         </Route>
 
         {/* Finance Management */}
@@ -545,11 +547,15 @@ const AppRoutes = () => {
           <Route path="warehouse-status" element={<WarehouseStatusPage />} />
           <Route path="transfer" element={<WarehouseTransferPage />} />
           <Route path="in-transit" element={<InTransitItemsPage />} />
-          <Route path="return-exchange" element={<PremiumsReturnPage />} />
+          <Route path="return" element={<PremiumsReturnPage />} />
+          <Route path="return-exchange" element={<ReturnExchangePage />} />
+          <Route path="return-approve" element={<PremiumsReturnApprovePage />} />
           <Route path="return-vendor" element={<PremiumsReturnVendorPage />} />
+          <Route path="tax-invoice-stock-cut" element={<PremiumsTaxInvoiceStockCutPage />} />
           <Route path="adjustment" element={<PremiumsAdjustmentPage />} />
           <Route path="withdrawal" element={<PremiumsWithdrawalPage />} />
           <Route path="backlog" element={<PremiumsBacklogPage />} />
+          <Route path="product-management" element={<ProductManagementPage />} />
           <Route path="depreciation" element={<InventoryDepreciationPage />} />
           <Route path="price-update" element={<PremiumsPriceUpdatePage />} />
           <Route path="promotions" element={<SalesPromotionPage />} />

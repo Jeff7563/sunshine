@@ -71,6 +71,22 @@ export const useTransferVehicles = <T extends { id: number; chassis_no: string; 
     setSelectedTargetIds(new Set());
   }, [targetVehicles, selectedTargetIds]);
 
+  const moveItemToTarget = useCallback((id: number) => {
+    const item = sourceVehicles.find(v => v.id === id);
+    if (!item) return;
+    setTargetVehicles(prev => [...prev, item]);
+    setSourceVehicles(prev => prev.filter(v => v.id !== id));
+    setSelectedSourceIds(prev => { const next = new Set(prev); next.delete(id); return next; });
+  }, [sourceVehicles]);
+
+  const moveItemToSource = useCallback((id: number) => {
+    const item = targetVehicles.find(v => v.id === id);
+    if (!item) return;
+    setSourceVehicles(prev => [...prev, item]);
+    setTargetVehicles(prev => prev.filter(v => v.id !== id));
+    setSelectedTargetIds(prev => { const next = new Set(prev); next.delete(id); return next; });
+  }, [targetVehicles]);
+
   const resetSelection = useCallback((newSource: T[] = []) => {
     setSourceVehicles(newSource);
     setTargetVehicles([]);
@@ -94,6 +110,8 @@ export const useTransferVehicles = <T extends { id: number; chassis_no: string; 
     selectAllTarget,
     moveToTarget,
     moveToSource,
+    moveItemToTarget,
+    moveItemToSource,
     resetSelection
   };
 };

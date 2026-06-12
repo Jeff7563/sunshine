@@ -58,7 +58,12 @@ const mapToApiPayload = (
   is_active: form.is_active,
 });
 
-const StyleSetup = () => {
+interface StyleSetupProps {
+  hideTable?: boolean;
+  hideForm?: boolean;
+}
+
+const StyleSetup = ({ hideTable = false, hideForm = false }: StyleSetupProps) => {
   const {
     data: apiData,
     createDesignStyle,
@@ -66,7 +71,6 @@ const StyleSetup = () => {
     deleteDesignStyle,
   } = usePdProductDesignStyle();
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [showForm, setShowForm] = useState(false);
   const [searchTerm, setSearchTerm] = useState("");
   const [formData, setFormData] = useState<StyleFormData>(INITIAL_STYLE_FORM);
 
@@ -101,7 +105,6 @@ const StyleSetup = () => {
   const resetForm = () => {
     setFormData(INITIAL_STYLE_FORM);
     setEditingId(null);
-    setShowForm(false);
   };
 
   const handleEdit = (item: StyleItem) => {
@@ -111,7 +114,6 @@ const StyleSetup = () => {
       remark: item.remark ?? "",
       is_active: item.is_active ?? item.isActive !== false,
     });
-    setShowForm(true);
     document
       .getElementById("form-section")
       ?.scrollIntoView({ behavior: "smooth" });
@@ -209,7 +211,7 @@ const StyleSetup = () => {
         icon={FaSwatchbook}
       />
 
-      {(showForm || editingId !== null) && (
+      {!hideForm && (
         <FormSection
           id="form-section"
           title={editingId !== null ? "แก้ไขแบบสินค้า" : "เพิ่มแบบสินค้าใหม่"}
@@ -232,7 +234,7 @@ const StyleSetup = () => {
             </div>
             <div className="mt-9">
               <IsActive
-                value={formData.is_active}
+                value={formData.is_active ?? true}
                 onChange={(v) => updateField("is_active", v)}
               />
             </div>
@@ -246,34 +248,39 @@ const StyleSetup = () => {
         </FormSection>
       )}
 
-      <DashboardMainTable<StyleItem>
-        title="รายการแบบสินค้า"
-        subtitle="แบบสินค้าทั้งหมด"
-        icon={FaSwatchbook}
-        columns={columns}
-        data={pagination.pagedItems}
-        emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
-        headerActions={
-          <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
-            <SearchFilter
-              value={searchTerm}
-              onChange={setSearchTerm}
-              placeholder="ค้นหา ID, ชื่อ, หมายเหตุ..."
-            />
-            {!showForm && editingId === null && (
-              <SetupAddButton onClick={() => setShowForm(true)} />
-            )}
-          </div>
-        }
-        pagination={{
-          currentPage: pagination.currentPage,
-          totalItems: pagination.totalItems,
-          pageSize: pagination.pageSize ?? 10,
-          onPageChange: pagination.setCurrentPage,
-          onPageSizeChange: () => {},
-          pageSizeOptions: [10, 20, 50],
-        }}
-      />
+      {!hideTable && (
+        <DashboardMainTable<StyleItem>
+          title="รายการแบบสินค้า"
+          subtitle="แบบสินค้าทั้งหมด"
+          icon={FaSwatchbook}
+          columns={columns}
+          data={pagination.pagedItems}
+          emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
+          headerActions={
+            <div style={{ display: "flex", gap: "8px", alignItems: "center" }}>
+              <SearchFilter
+                value={searchTerm}
+                onChange={setSearchTerm}
+                placeholder="ค้นหา ID, ชื่อ, หมายเหตุ..."
+              />
+              {editingId !== null && (
+                <SetupAddButton
+                  onClick={resetForm}
+                  label="เพิ่มแบบสินค้าใหม่"
+                />
+              )}
+            </div>
+          }
+          pagination={{
+            currentPage: pagination.currentPage,
+            totalItems: pagination.totalItems,
+            pageSize: pagination.pageSize ?? 10,
+            onPageChange: pagination.setCurrentPage,
+            onPageSizeChange: () => {},
+            pageSizeOptions: [10, 20, 50],
+          }}
+        />
+      )}
     </div>
   );
 };

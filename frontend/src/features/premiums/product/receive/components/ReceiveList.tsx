@@ -2,18 +2,26 @@
  * ส่วนแสดงผล: รายการประวัติการรับสินค้า (History List)
  * ทำหน้าที่แสดงตารางข้อมูลการรับสินค้าที่เคยบันทึกไว้ พร้อมระบบค้นหาและจัดการเบื้องต้น
  */
-import React from 'react';
+import React from "react";
 import {
-    TbTruckDelivery, TbDownload, TbFileText, TbEdit, TbX
-} from 'react-icons/tb';
-import { PageHeader, DashboardMainTable, ScrollToTop } from '@/features/premiums/components';
-import FeatureCard from '@/components/data-display/FeatureCard';
+    TbTruckDelivery,
+    TbDownload,
+    TbFileText,
+    TbEdit,
+    TbX,
+} from "react-icons/tb";
+import {
+    PageHeader,
+    DashboardMainTable,
+    ScrollToTop,
+} from "@/features/premiums/components";
+import FeatureCard from "@/components/data-display/FeatureCard";
 
 interface ReceiveListProps {
     records: any[];
     search: string;
     setSearch: (val: string) => void;
-    setView: (view: 'list' | 'entry') => void;
+    setView: (view: "list" | "entry") => void;
     onExport: () => void;
     onEdit: (record: any) => void;
     onDelete: (id: number, e: React.MouseEvent) => void;
@@ -21,12 +29,19 @@ interface ReceiveListProps {
 }
 
 const ReceiveList: React.FC<ReceiveListProps> = ({
-    records, search, setSearch, setView, onExport, onEdit, onDelete, onBack
+    records,
+    search,
+    setSearch,
+    setView,
+    onExport,
+    onEdit,
+    onDelete,
+    onBack,
 }) => {
     const [dateFilter, setDateFilter] = React.useState<any>({
-        mode: 'range',
-        from: '',
-        to: ''
+        mode: "range",
+        from: "",
+        to: "",
     });
     return (
         <div className="p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
@@ -38,8 +53,8 @@ const ReceiveList: React.FC<ReceiveListProps> = ({
                         title="บันทึกรับสินค้าเข้าสต็อก"
                         onBack={onBack}
                         breadcrumbs={[
-                            { label: 'พรีเมียม / ของแถม' },
-                            { label: 'รับสินค้าเข้าสต็อก', active: true }
+                            { label: "พรีเมียม / ของแถม" },
+                            { label: "รับสินค้าเข้าสต็อก", active: true },
                         ]}
                     />
                 </div>
@@ -51,7 +66,10 @@ const ReceiveList: React.FC<ReceiveListProps> = ({
                         title="บันทึกรับสินค้า"
                         description="บันทึกรับสินค้าเข้าสต็อกจากผู้จัดจำหน่าย"
                         variant="accent"
-                        onClick={() => { setView('entry'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
+                        onClick={() => {
+                            setView("entry");
+                            window.scrollTo({ top: 0, behavior: "smooth" });
+                        }}
                     />
                 </div>
 
@@ -60,17 +78,21 @@ const ReceiveList: React.FC<ReceiveListProps> = ({
                     title="รายการประวัติการรับสินค้า"
                     subtitle="RECENT PREMIUMS RECEIVING HISTORY"
                     icon={TbFileText}
-                    data={records.filter(r => r.docNo.toLowerCase().includes(search.toLowerCase()) || r.supplier.toLowerCase().includes(search.toLowerCase()))}
+                    data={records.filter(
+                        (r) =>
+                            r.docNo.toLowerCase().includes(search.toLowerCase()) ||
+                            r.supplier.toLowerCase().includes(search.toLowerCase()),
+                    )}
                     searchConfig={{
                         value: search,
                         onChange: (val) => setSearch(val),
-                        placeholder: "ค้นหาเลขที่ใบรับ, ชื่อผู้จำหน่าย..."
+                        placeholder: "ค้นหาเลขที่ใบรับ, ชื่อผู้จำหน่าย...",
                     }}
-                    onAsk={() => window.alert('สอบถามข้อมูล')}
+                    onAsk={() => window.alert("สอบถามข้อมูล")}
                     dateFilter={{
                         value: dateFilter,
                         onChange: (val) => setDateFilter(val),
-                        label: 'กรองวันที่'
+                        label: "กรองวันที่",
                     }}
                     headerActions={
                         <button
@@ -82,48 +104,60 @@ const ReceiveList: React.FC<ReceiveListProps> = ({
                     }
                     columns={[
                         {
-                            header: 'เลขที่ใบรับ',
-                            key: 'docNo',
-                            className: 'text-orange-600 font-bold group-hover:underline',
-                            width: '180px'
+                            header: "เลขที่ใบรับ",
+                            key: "docNo",
+                            className: "text-orange-600 font-bold group-hover:underline",
+                            width: "180px",
                         },
-                        { header: 'วันที่รับ', key: 'receiveDate', width: '140px' },
-                        { header: 'ผู้จำหน่าย', key: 'supplier' },
+                        { header: "วันที่รับ", key: "receiveDate", width: "140px" },
+                        { header: "ผู้จำหน่าย", key: "supplier" },
                         {
-                            header: 'ผู้บันทึก',
+                            header: "ผู้บันทึก",
                             render: (item: any) => (
                                 <div className="flex flex-col">
                                     <span className="text-slate-700">{item.recordedBy}</span>
-                                    <span className="text-[10px] text-slate-400">{item.recordedAt}</span>
+                                    <span className="text-[10px] text-slate-400">
+                                        {item.recordedAt}
+                                    </span>
                                 </div>
                             ),
-                            width: '180px'
+                            width: "180px",
                         },
-                        { header: 'จำนวน', key: 'qty', align: 'right', className: 'font-bold text-slate-900' },
                         {
-                            header: 'คลัง',
+                            header: "จำนวน",
+                            key: "qty",
+                            align: "right",
+                            className: "font-bold text-slate-900",
+                        },
+                        {
+                            header: "คลัง",
                             render: (item: any) => (
                                 <span className="px-3 py-1 bg-slate-50 text-slate-500 rounded-lg text-[10px] font-bold border border-slate-100 uppercase">
                                     {item.warehouse}
                                 </span>
                             ),
-                            align: 'center'
+                            align: "center",
                         },
                         {
-                            header: 'สถานะ',
+                            header: "สถานะ",
                             render: (item: any) => (
-                                <span className={`px-4 py-1 rounded-full text-[10px] font-bold uppercase border ${item.status === 'เรียบร้อย' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-orange-50 text-orange-600 border-orange-100'}`}>
+                                <span
+                                    className={`px-4 py-1 rounded-full text-[10px] font-bold uppercase border ${item.status === "เรียบร้อย" ? "bg-emerald-50 text-emerald-600 border-emerald-100" : "bg-orange-50 text-orange-600 border-orange-100"}`}
+                                >
                                     {item.status}
                                 </span>
                             ),
-                            align: 'center'
+                            align: "center",
                         },
                         {
-                            header: 'จัดการ',
+                            header: "จัดการ",
                             render: (item: any) => (
                                 <div className="flex items-center gap-1">
                                     <button
-                                        onClick={(e) => { e.stopPropagation(); onEdit(item); }}
+                                        onClick={(e) => {
+                                            e.stopPropagation();
+                                            onEdit(item);
+                                        }}
                                         className="p-2 text-slate-300 hover:text-orange-500 hover:bg-orange-50 rounded-lg transition-all"
                                         title="แก้ไขรายการ"
                                     >
@@ -138,9 +172,9 @@ const ReceiveList: React.FC<ReceiveListProps> = ({
                                     </button>
                                 </div>
                             ),
-                            align: 'center',
-                            width: '80px'
-                        }
+                            align: "center",
+                            width: "80px",
+                        },
                     ]}
                     onRowClick={(record) => onEdit(record)}
                 />
