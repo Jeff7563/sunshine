@@ -4,7 +4,7 @@ import { FormField, DashboardGridLayout, DashboardGridColumn } from '@/component
 import { DatePicker, SegmentedControl } from '@/components/forms';
 import { ModalFrame } from '@/components/ui/Modal';
 import VendorPage from '@/features/parameters/setup-company/vendor-companies/pages/VendorPage';
-import type { StockReceiveFormData, ReceiveVehicleItem } from '../types';
+import type { StockReceiveFormData } from '../types';
 
 type BranchOption = { id: number; branch_code?: string; branch_name: string; is_active?: boolean; };
 type WarehouseOption = { id: number; warehouse_code?: string; warehouse_name: string; branch_id?: number; is_active?: boolean; };

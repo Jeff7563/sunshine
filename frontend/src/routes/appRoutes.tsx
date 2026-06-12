@@ -45,6 +45,7 @@ import {
   TransferReportCheckPage,
   TransferReportAccountPage,
   TransferApprovalPage,
+  TransferInquiryPage,
   VehicleEditDetailPage,
   VehicleEditChassisPage,
   RecallHQPage,
@@ -63,6 +64,8 @@ import {
   ReportTransferExcelPage,
   StockDesignStandardV4,
   StockExtrasHubPage,
+  StockDashboardPage,
+  ReceiveHistoryPage,
 } from '@/features/stock';
 import { InquiryByConditionsPage, InquiryByReceivingDatePage, StockOnDatePage, VehicleStockQueryPage, InquirySellableStockPage, InquiryInTransitPage } from '@/features/inquiry';
 import TabNavigation from '@/features/inquiry/layout/TabNavigation';
@@ -362,8 +365,10 @@ const AppRoutes = () => {
             </ProtectedModuleRoute>
           }
         >
-          <Route index element={<Navigate to="/stock/receive" replace />} />
+          <Route index element={<Navigate to="/stock/dashboard" replace />} />
+          <Route path="dashboard" element={<StockDashboardPage />} />
           <Route path="receive" element={<StockReceivePage />} />
+          <Route path="receive/history" element={<ReceiveHistoryPage />} />
           <Route path="receive/tax-invoice" element={<RetroactiveTaxInvoicePage />} />
           <Route path="cost" element={<StockCostPage />} />
           <Route path="repair" element={<StockRepairPage />} />
@@ -374,6 +379,7 @@ const AppRoutes = () => {
           <Route path="transfer/history" element={<TransferHistoryPage />} />
           <Route path="transfer/import" element={<TransferImportPage />} />
           <Route path="transfer/approval" element={<TransferApprovalPage />} />
+          <Route path="transfer/inquiry" element={<TransferInquiryPage />} />
           <Route path="vehicle-edit/detail" element={<VehicleEditDetailPage />} />
           <Route path="vehicle-edit/chassis" element={<VehicleEditChassisPage />} />
           <Route path="recall" element={<RecallHQPage />} />

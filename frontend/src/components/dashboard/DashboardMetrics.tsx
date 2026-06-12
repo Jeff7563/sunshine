@@ -56,7 +56,7 @@ export const DashboardMetrics = ({ role = 'branch', data }: DashboardMetricsProp
   );
 };
 
-interface MetricCardProps {
+export interface MetricCardProps {
   title: string;
   value: string | number;
   icon: React.ReactNode;
@@ -64,7 +64,7 @@ interface MetricCardProps {
   trendUp?: boolean;
 }
 
-const MetricCard = ({ title, value, icon, trend, trendUp = true }: MetricCardProps) => {
+export const MetricCard = ({ title, value, icon, trend, trendUp = true }: MetricCardProps) => {
   return (
     <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
       <div className="flex justify-between items-start mb-2 relative z-10">

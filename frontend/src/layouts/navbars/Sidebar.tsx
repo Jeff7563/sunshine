@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { TbChevronDown, TbChevronRight, TbChevronLeft, TbLayoutGrid, TbLogout, TbMenu2, TbX } from 'react-icons/tb';
+import { TbChevronRight, TbLayoutGrid, TbLogout } from 'react-icons/tb';
 import { useModule } from '../../hooks/useModule';
 
 interface SidebarProps {
