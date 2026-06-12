@@ -11,7 +11,7 @@ import {
 } from 'react-icons/tb';
 import { DashboardMainTable, SummaryCard } from '@/components/data-display';
 import { SalesSubDashboardTemplate } from '../../../components/SalesSubDashboardTemplate';
-import { FilterPanel } from '../../../sales-dashboard/components/FilterPanel';
+import { FilterPanel } from '@/components/dashboard/FilterPanel';
 import { useSalesDashboardStore } from '../../../sales-dashboard/store';
 import Button from '@/components/forms/Button';
 

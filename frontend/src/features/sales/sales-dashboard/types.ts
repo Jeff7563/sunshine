@@ -1,6 +1,6 @@
 export type VehicleType = 'new' | 'used';
 export type VehicleCondition = 'new' | 'old';
-export type SalesSource = 'direct-sale' | 'booking' | 'reservation' | 'loan-application' | 'other';
+export type SalesSource = string;
 export type SalesStatus = 'active' | 'cancelled' | 'pending';
 
 export interface SalesDashboardCase {
