@@ -11,7 +11,7 @@
 
 import React from 'react';
 import type { IconType } from 'react-icons';
-import { TbArrowLeft, TbDeviceFloppy, TbPlus, TbSearch, TbUserCircle, TbCalendar } from 'react-icons/tb';
+import { TbArrowLeft, TbDeviceFloppy, TbPlus, TbSearch, TbUserCircle, TbCalendar, TbCreditCard, TbPrinter } from 'react-icons/tb';
 import PageHeader from './PageHeader';
 import { BodyText } from '../data-display/Typography';
 import { useAuth } from '@/features/auth/hooks/useAuth';
@@ -25,6 +25,8 @@ interface StickyFormHeaderProps {
   onNew?: () => void;
   onInquiry?: () => void;
   onVoid?: () => void;
+  onReceivePayment?: () => void;
+  onPrintTaxInvoice?: () => void;
   voidLabel?: string;
   isNew?: boolean;
   recorderName?: string;
@@ -47,6 +49,8 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
   onNew,
   onInquiry,
   onVoid,
+  onReceivePayment,
+  onPrintTaxInvoice,
   voidLabel = 'ปิดใบงาน',
   isNew = true,
   recorderName: propRecorderName = '-',
@@ -164,6 +168,28 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
 
         {/* Extra actions */}
         {extraActions}
+
+        {/* Receive Payment Button */}
+        {onReceivePayment && (
+          <Button
+            variant="outline"
+            onClick={onReceivePayment}
+            icon={TbCreditCard}
+          >
+            รับชำระ
+          </Button>
+        )}
+
+        {/* Print Tax Invoice Button */}
+        {onPrintTaxInvoice && (
+          <Button
+            variant="outline"
+            onClick={onPrintTaxInvoice}
+            icon={TbPrinter}
+          >
+            พิมพ์ใบกำกับภาษี
+          </Button>
+        )}
 
         {/* Divider */}
         <div className="w-px h-5 bg-gray-200" />

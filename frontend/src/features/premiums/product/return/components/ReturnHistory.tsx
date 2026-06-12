@@ -2,9 +2,10 @@
  * รายการประวัติรับคืน — โครงอิง ReceiveList
  */
 import React, { useState } from 'react';
-import { TbArrowBackUp, TbFileText } from 'react-icons/tb';
+import { TbArrowBackUp, TbFileText, TbFileInvoice } from 'react-icons/tb';
 import { PageHeader, DashboardMainTable, ScrollToTop } from '@/features/premiums/components';
 import FeatureCard from '@/components/data-display/FeatureCard';
+import { useNavigate } from 'react-router-dom';
 import type { ReturnRecord } from '../constants';
 
 interface ReturnHistoryProps {
@@ -31,6 +32,7 @@ const ReturnHistory: React.FC<ReturnHistoryProps> = ({
     });
 
     const isApproveMode = mode === 'approve';
+    const navigate = useNavigate();
 
     const filtered = records.filter(
         r =>
@@ -46,32 +48,40 @@ const ReturnHistory: React.FC<ReturnHistoryProps> = ({
                 <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm">
                     <PageHeader
                         icon={TbArrowBackUp}
-                        title={isApproveMode ? "อนุมัติรับคืน / เปลี่ยนสินค้า" : "บันทึกรับคืน / เปลี่ยนสินค้า"}
+                        title={isApproveMode ? "อนุมัติใบกำกับภาษี ค่าอื่นๆ" : "บันทึก/ออกใบกำกับภาษี ค่าอื่นๆ (ไม่ตัดสต็อก)"}
                         onBack={() => window.history.back()}
                         breadcrumbs={[
                             { label: 'พรีเมียม / ของแถม' },
-                            { label: isApproveMode ? 'อนุมัติคืนสินค้า' : 'คืน/เปลี่ยนสินค้า', active: true },
+                            { label: isApproveMode ? 'อนุมัติใบกำกับ' : 'ใบกำกับภาษีค่าอื่นๆ', active: true },
                         ]}
                     />
                 </div>
 
                 {/* Action Buttons Section */}
                 {!isApproveMode && (
-                    <div className="max-w-md">
+                    <div className="grid grid-cols-1 sm:grid-cols-2 gap-4 max-w-2xl">
                         <FeatureCard
                             icon={TbArrowBackUp}
-                            title="สร้างใบรับคืนใหม่"
-                            description="บันทึกรับคืนหรือเปลี่ยนสินค้าพรีเมียม"
+                            title="สร้างใบกำกับใหม่"
+                            description="บันทึกออกใบกำกับภาษีค่าบริการหรือค่าอื่นๆ"
                             variant="accent"
                             onClick={onNew}
+                        />
+
+                        <FeatureCard
+                            icon={TbFileInvoice}
+                            title="บันทึก/ออกใบกำกับภาษี"
+                            description="ออกใบกำกับภาษี (ตัดสต็อก)"
+                            variant="cta"
+                            onClick={() => navigate('/premiums/tax-invoice-stock-cut')}
                         />
                     </div>
                 )}
 
                 {/* History Table Standard V4 */}
                 <DashboardMainTable
-                    title={isApproveMode ? "รายการรออนุมัติรับคืนและเปลี่ยนสินค้าล่าสุด" : "รายการรับคืนและเปลี่ยนสินค้าล่าสุด"}
-                    subtitle="RECENT RETURNS & EXCHANGE RECORDS"
+                    title={isApproveMode ? "รายการรออนุมัติใบกำกับภาษีล่าสุด" : "รายการใบกำกับภาษีค่าอื่นๆล่าสุด"}
+                    subtitle="RECENT TAX INVOICES (OTHER CHARGES)"
                     icon={TbFileText}
                     data={filtered}
                     searchConfig={{

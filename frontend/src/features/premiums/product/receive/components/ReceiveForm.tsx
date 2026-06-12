@@ -16,6 +16,7 @@ interface ReceiveFormProps {
     receiveTab: 'receive' | 'items';
     setReceiveTab: (tab: 'receive' | 'items') => void;
     items: any[];
+    vatConfigs?: any[];
     onSave: () => void;
     onBack: () => void;
     onNew: () => void;
@@ -36,7 +37,7 @@ interface ReceiveFormProps {
 }
 
 const ReceiveForm: React.FC<ReceiveFormProps> = ({
-    form, setForm, receiveTab, setReceiveTab, items, onSave, onBack, onNew, onInquiry,
+    form, setForm, receiveTab, setReceiveTab, items, vatConfigs, onSave, onBack, onNew, onInquiry,
     onLookupSupplier, onLookupWarehouse, onLookupBranch, onLookupEmployee, onLookupPO, onImportExcel, onEditItem, onDeleteItem,
     onAddNewItem, onLoadDemo, onDownloadSample, editingId, records
 }) => {
@@ -198,7 +199,10 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                     </FormRow>
                                     <FormRow label="อัตราภาษี (%)">
                                         <div className="flex gap-2 w-full">
-                                            {[0, 3, 5, 7].map(v => (
+                                            {(vatConfigs && vatConfigs.length > 0 
+                                                ? vatConfigs.filter(v => v.is_active).map(v => v.rate) 
+                                                : [0, 3, 5, 7]
+                                            ).map(v => (
                                                 <button
                                                     key={v}
                                                     type="button"

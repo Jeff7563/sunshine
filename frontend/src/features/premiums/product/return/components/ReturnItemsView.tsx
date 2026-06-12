@@ -28,11 +28,11 @@ const ReturnItemsView: React.FC<ReturnItemsViewProps> = ({ items, onAddItem, rea
     return (
         <div className="w-full flex flex-col flex-1 min-h-0">
         <DashboardMainTable
-            title="รายการสินค้าคืน / สินค้าเปลี่ยน"
-            subtitle="RETURN & EXCHANGE ITEMS"
+            title="รายการเบ็ดเตล็ด"
+            subtitle="MISCELLANEOUS ITEMS & CHARGES"
             icon={TbFileText}
             data={items}
-            emptyMessage="ยังไม่มีรายการสินค้า กรุณาเพิ่มรายการ"
+            emptyMessage="ยังไม่มีรายการ กรุณาเพิ่มรายการ"
             columns={[
                 {
                     header: 'ลำดับ',
@@ -50,7 +50,7 @@ const ReturnItemsView: React.FC<ReturnItemsViewProps> = ({ items, onAddItem, rea
                     ),
                 },
                 {
-                    header: 'จำนวนคืน',
+                    header: 'จำนวน',
                     render: (item: ReturnLineItem) => (
                         <span className="font-bold text-slate-900">{item.returnQty}</span>
                     ),
@@ -58,7 +58,7 @@ const ReturnItemsView: React.FC<ReturnItemsViewProps> = ({ items, onAddItem, rea
                     width: '100px',
                 },
                 {
-                    header: 'สภาพสินค้า',
+                    header: 'รายละเอียด',
                     key: 'condition',
                     width: '140px',
                 },
@@ -86,7 +86,7 @@ const ReturnItemsView: React.FC<ReturnItemsViewProps> = ({ items, onAddItem, rea
                         onClick={onAddItem}
                         className="flex items-center gap-2 px-6 py-2.5 bg-orange-500 text-white rounded-xl text-sm font-bold hover:bg-black transition-all shadow-sm"
                     >
-                        <TbPlus size={18} /> เพิ่มรายการสินค้า
+                        <TbPlus size={18} /> เพิ่มรายการเบ็ดเตล็ด
                     </button>
                 ) : undefined
             }
@@ -94,7 +94,7 @@ const ReturnItemsView: React.FC<ReturnItemsViewProps> = ({ items, onAddItem, rea
                 items.length > 0 ? (
                     <div className="bg-slate-50/50 border-t border-slate-100 px-8 py-5 flex flex-col md:flex-row md:items-center md:justify-end gap-4 md:gap-10">
                         <div className="flex items-center gap-3">
-                            <span className="text-xs font-bold uppercase tracking-widest text-slate-400">จำนวนคืนรวม</span>
+                            <span className="text-xs font-bold uppercase tracking-widest text-slate-400">จำนวนรวม</span>
                             <span className="text-lg font-black text-slate-800">{totalQty}</span>
                         </div>
                         <div className="flex items-center gap-3">

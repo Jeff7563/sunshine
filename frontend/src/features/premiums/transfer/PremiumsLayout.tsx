@@ -17,6 +17,7 @@ import {
   TbTruckReturn,
   TbArrowsRightLeft,
   TbChevronDown,
+  TbFileInvoice,
 } from 'react-icons/tb';
 import type { IconType } from 'react-icons';
 import ProductManagementPage from '@/features/premiums/product-management/pages/ProductManagementPage';
@@ -52,7 +53,9 @@ const premiumMenuItems: NavMenuItem[] = [
       { path: '/premiums/sales', label: 'ขายสินค้า/ของแถมหน้าร้าน', icon: TbShoppingCart },
       { path: '/premiums/withdrawal', label: 'เบิกสินค้า (Picking Slip)', icon: TbFileExport },
       { path: '/premiums/return-vendor', label: 'ส่งคืนผู้จำหน่าย (Return Note)', icon: TbTruckReturn },
-      { path: '/premiums/return-exchange', label: 'รับคืน/เปลี่ยนสินค้า', icon: TbArrowsRightLeft },
+      { path: '/premiums/return', label: 'บันทึก/ออกใบกำกับภาษี ค่าอื่นๆ (ไม่ตัดสต็อก)', icon: TbArrowsRightLeft },
+      { path: '/premiums/return-exchange', label: '>ใบรับคืนสินค้าจากหน้าร้าน', icon: TbArrowsRightLeft },
+      { path: '/premiums/tax-invoice-stock-cut', label: 'ออกใบกำกับภาษี (ตัดสต็อก)', icon: TbFileInvoice },
     ],
   },
   {

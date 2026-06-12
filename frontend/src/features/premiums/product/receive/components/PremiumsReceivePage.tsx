@@ -45,6 +45,7 @@ import { useVendorCompany } from '@/regionAPI';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse';
 import { useNumberSetup } from '@/features/parameters/setup-document/setup-number';
 import { usePdProductType } from '@/regionAPI/pd/pd_product_type/hook';
+import { useVatConfig } from '@/regionAPI/vat';
 
 const PremiumsReceivePage = () => {
     // API Data
@@ -54,6 +55,7 @@ const PremiumsReceivePage = () => {
     const { items: apiWarehouses } = useSetupWarehouse();
     const { activeDocumentCodes: taxPrefixes } = useNumberSetup(); // Defaults to 'tax' tab
     const { data: apiProductTypes } = usePdProductType();
+    const { data: vatConfigs } = useVatConfig();
 
     // Navigation & View States
     const [view, setView] = useState<'list' | 'entry'>('list');
@@ -348,6 +350,7 @@ const PremiumsReceivePage = () => {
                     receiveTab={receiveTab}
                     setReceiveTab={setReceiveTab}
                     items={items}
+                    vatConfigs={vatConfigs}
                     onSave={submitReceive}
                     onBack={() => setView('list')}
                     onNew={handleNewTransaction}
