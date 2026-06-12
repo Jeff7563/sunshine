@@ -229,7 +229,7 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                                     )}
                                 </div>
                                 <span className="truncate text-[10px] text-zinc-500 uppercase tracking-wider mt-0.5">
-                                    DEP {departmentKey}
+                                    DEP {departmentKey} {account?.branch_name && `| สาขา ${account.branch_name}`}
                                 </span>
                             </div>
                         </div>
