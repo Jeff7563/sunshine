@@ -1,7 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from '@/layouts';
 import { ProtectedRoute, ProtectedModuleRoute } from '@/features/auth';
-import AdminRoute from '@/features/auth/components/AdminRoute';
 import Login from '@/features/auth/components/Login';
 import { Dashboard } from '@/features/dashboard';
 import { MotorcycleList } from '@/features/motorcycles';
@@ -109,9 +108,7 @@ import { CanceledContractPage } from '@/features/sales/sales-inquiry/canceled-co
 import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage, SalesTransactionPage, SalesTransactionDetailPage } from '@/features/sales';
 import OrderDashboardPage from '@/features/sales/sales-order/pages/OrderDashboardPage';
 import BookingApprovalPage from '@/features/sales/sales-booking-approval/pages/BookingApprovalPage';
-import SalesBookingPageImport from '@/features/sales/sales-booking/pages/SalesBookingPage';
 import SalesBookingRefundPage from '@/features/sales/sales-booking-refund/pages/SalesBookingRefundPage';
-import RefundLandingPage from '@/features/sales/sales-booking-refund/pages/RefundLandingPage';
 import BookingRefundApprovalPage from '@/features/sales/sales-booking-refund-approval/pages/BookingRefundApprovalPage';
 import BookingDashboardPage from '@/features/sales/sales-booking/pages/BookingDashboardPage';
 import { DepositReceiptPage } from '@/features/sales/sales-deposit-receipt/pages/DepositReceiptPage';

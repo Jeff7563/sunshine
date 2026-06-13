@@ -17,6 +17,7 @@ interface FormInputProps {
   maxLength?: number; // จำกัดจำนวนตัวอักษร
   allowNoThai?: boolean; // ห้ามกรอกอักษรไทย (สำหรับ email)
   dateYearMode?: 'be' | 'ce';
+  onAdd?: () => void; // callback สำหรับปุ่ม + เพิ่ม
 }
 
 const FormInput = ({
@@ -35,6 +36,7 @@ const FormInput = ({
   maxLength,
   allowNoThai = false,
   dateYearMode = 'be',
+  onAdd,
 }: FormInputProps) => {
   const handleChange = (e: React.ChangeEvent<HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement>) => {
     let inputValue = e.target.value;
@@ -77,18 +79,29 @@ const FormInput = ({
           placeholder={placeholder}
         />
       ) : type === 'select' ? (
-        <select
-          value={value}
-          onChange={handleChange}
-          disabled={disabled}
-          className={`w-full px-4 py-2.5 rounded-xl border outline-none transition-all disabled:bg-gray-50 disabled:text-gray-500 text-sm bg-white ${error ? 'border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20' : 'border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20'}`}
-        >
-          {options.map((option) => (
-            <option key={String(option.value)} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
+        <div className="flex gap-2 w-full">
+          <select
+            value={value}
+            onChange={handleChange}
+            disabled={disabled}
+            className={`flex-1 px-4 py-2.5 rounded-xl border outline-none transition-all disabled:bg-gray-50 disabled:text-gray-500 text-sm bg-white ${error ? 'border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/20' : 'border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20'}`}
+          >
+            {options.map((option) => (
+              <option key={String(option.value)} value={option.value}>
+                {option.label}
+              </option>
+            ))}
+          </select>
+          {onAdd && (
+            <button
+              type="button"
+              onClick={onAdd}
+              className="shrink-0 bg-white hover:bg-brand-50 text-brand-500 border border-brand-200 hover:border-brand-500 px-3 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 active:scale-95 shadow-sm flex items-center gap-1"
+            >
+              <span>+ เพิ่ม</span>
+            </button>
+          )}
+        </div>
       ) : type === 'date' ? (
         <DatePicker
           value={String(value)}

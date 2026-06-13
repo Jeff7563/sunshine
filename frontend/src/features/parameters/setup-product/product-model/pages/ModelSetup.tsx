@@ -16,6 +16,7 @@ import { usePagination } from "../../../../../shared";
 import { filterItems } from "../../../shared/utils/filterUtils";
 import { usePdProductModel } from "@/regionAPI/pd/pd_product_model/hook";
 import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand/hook";
+import { usePdProductType } from "@/regionAPI/pd/pd_product_type/hook";
 import type {
   PdProductModelRecord,
   PdProductModelUpsertPayload,
@@ -23,6 +24,7 @@ import type {
 import type { ModelFormData } from "../types";
 
 const MODEL_INITIAL_FORM: ModelFormData = {
+  product_type_id: null,
   model_name: "",
   secondary_model_name: "",
   brand_id: 0,
@@ -37,11 +39,24 @@ interface ModelSetupProps {
 }
 
 const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) => {
+  const { data: typeRows = [] } = usePdProductType();
   const { data: brandRows = [], createBrand } = usePdProductBrand();
+  const [formData, setFormData] = useState<ModelFormData>(MODEL_INITIAL_FORM);
   
-  const brandOptions = useMemo(() => 
-    brandRows.map((b) => ({ value: b.id, label: b.name })),
-  [brandRows]);
+  const productTypeOptions = useMemo(() => 
+    [{ value: "", label: "-- เลือกประเภทสินค้า --" }, ...typeRows.map((t) => ({ value: t.category_id, label: t.category_name }))],
+  [typeRows]);
+
+  const brandOptions = useMemo(() => {
+    let filteredBrands = brandRows;
+    if (formData.product_type_id) {
+      filteredBrands = filteredBrands.filter(b => b.product_type_id === formData.product_type_id);
+    }
+    return [
+      { value: "", label: "-- เลือกยี่ห้อ --" },
+      ...filteredBrands.map((b) => ({ value: b.id, label: b.name }))
+    ];
+  }, [brandRows, formData.product_type_id]);
 
   const getBrandDisplay = (brandId: number) => {
     if (!brandId) return "";
@@ -62,7 +77,6 @@ const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) =>
   const [items, setItems] = useState<PdProductModelRecord[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
-  const [formData, setFormData] = useState<ModelFormData>(MODEL_INITIAL_FORM);
   
   const updateField = <K extends keyof ModelFormData>(
     key: K,
@@ -110,7 +124,10 @@ const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) =>
     const modelId = anyItem.id;
     setEditingId(modelId);
 
+    const modelBrand = brandRows.find(b => b.id === anyItem.brand_id);
+
     setFormData({
+      product_type_id: modelBrand?.product_type_id ?? null,
       model_name: anyItem.name ?? "",
       secondary_model_name:
         anyItem.secondary_model_name ?? anyItem.secondaryModelName ?? "",
@@ -254,11 +271,14 @@ const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) =>
         >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
             <FormInput
-              label="ชื่อรุ่นหลัก"
-              placeholder="เช่น CB150R"
-              value={formData.model_name}
-              onChange={(v) => updateField("model_name", v as string)}
-              required
+              type="select"
+              label="ประเภทสินค้า"
+              options={productTypeOptions}
+              value={formData.product_type_id || ""}
+              onChange={(v) => {
+                updateField("product_type_id", v ? Number(v) : null);
+                updateField("brand_id", 0); // reset brand when product type changes
+              }}
             />
 
             <InlineCreateSelect
@@ -268,10 +288,22 @@ const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) =>
               value={formData.brand_id}
               onChange={(val) => updateField("brand_id", Number(val))}
               onCreate={async (name) => {
-                const res = await createBrand({ name, remark: "", is_active: true });
+                if (!formData.product_type_id) {
+                    Alert.warning("กรุณาเลือกประเภทสินค้าก่อน", "คุณต้องเลือกประเภทสินค้าก่อนที่จะเพิ่มยี่ห้อใหม่");
+                    throw new Error("Missing product_type_id");
+                }
+                const res = await createBrand({ name, remark: "", is_active: true, product_type_id: formData.product_type_id });
                 Alert.success("สำเร็จ", `เพิ่มยี่ห้อ "${name}" เรียบร้อยแล้ว`);
                 return { id: res.id, name: res.name };
               }}
+              required
+            />
+
+            <FormInput
+              label="ชื่อรุ่นหลัก"
+              placeholder="เช่น CB150R"
+              value={formData.model_name}
+              onChange={(v) => updateField("model_name", v as string)}
               required
             />
 
