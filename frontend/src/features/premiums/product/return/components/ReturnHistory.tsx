@@ -84,17 +84,24 @@ const ReturnHistory: React.FC<ReturnHistoryProps> = ({
                     subtitle="RECENT TAX INVOICES (OTHER CHARGES)"
                     icon={TbFileText}
                     data={filtered}
-                    searchConfig={{
-                        value: search,
-                        onChange: (val) => setSearch(val),
-                        placeholder: "ค้นหาเลขที่เอกสาร, รหัสสินค้า..."
-                    }}
-                    onAsk={() => window.alert('สอบถามข้อมูล')}
                     dateFilter={{
                         value: dateFilter,
-                        onChange: (val) => setDateFilter(val),
+                        onChange: setDateFilter,
                         label: 'กรองวันที่'
                     }}
+                    headerActions={
+                        <div className="flex flex-col md:flex-row items-center gap-4">
+                            <div className="relative group w-full md:w-96">
+                                <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-orange-500 transition-colors" size={20} />
+                                <input
+                                    value={search}
+                                    onChange={(e) => setSearch(e.target.value)}
+                                    placeholder="ค้นหาเลขที่เอกสาร, รหัสสินค้า..."
+                                    className="text-sm font-semibold w-full pl-12 pr-4 py-2.5 rounded-xl border border-gray-800 bg-gray-900 text-white focus:bg-gray-800 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none shadow-sm transition-all"
+                                />
+                            </div>
+                        </div>
+                    }
                     columns={[
                         {
                             header: 'เลขที่เอกสาร',

@@ -167,6 +167,8 @@ import PremiumsReceivePage from '@/features/premiums/product/receive/pages/Premi
 import WarehouseTransferPage from '@/features/premiums/transfer/warehouse/WarehouseTransferPage';
 import InTransitItemsPage from '@/features/premiums/transfer/in-transit/InTransitItemsPage';
 import ReturnExchangePage from '@/features/premiums/product/return/return-exchange/pages/ReturnExchangePage';import PremiumsReturnPage from '@/features/premiums/product/return/pages/PremiumsReturnPage';import PremiumsReturnApprovePage from '@/features/premiums/product/return/pages/PremiumsReturnApprovePage';
+import PickingSlipPage from '@/features/premiums/gift-spare/picking-slip/pages/PickingSlipPage';
+import ServiceReturnPage from '@/features/premiums/gift-spare/service-return/pages/ServiceReturnPage';
 import PremiumsWithdrawalPage from '@/features/premiums/gift-spare/withdrawal/PremiumsWithdrawalPage';
 import PremiumsPriceUpdatePage from '@/features/premiums/product/price-update/PremiumsPriceUpdatePage';
 import InventoryDepreciationPage from '@/features/premiums/product/depreciation/pages/InventoryDepreciationPage';
@@ -557,6 +559,8 @@ const AppRoutes = () => {
           <Route path="adjustment" element={<PremiumsAdjustmentPage />} />
           <Route path="withdrawal" element={<PremiumsWithdrawalPage />} />
           <Route path="backlog" element={<PremiumsBacklogPage />} />
+          <Route path="picking-slip" element={<PickingSlipPage />} />
+          <Route path="service-return" element={<ServiceReturnPage />} />
           <Route path="product-management" element={<ProductManagementPage />} />
           <Route path="depreciation" element={<InventoryDepreciationPage />} />
           <Route path="price-update" element={<PremiumsPriceUpdatePage />} />

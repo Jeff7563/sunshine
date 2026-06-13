@@ -30,7 +30,7 @@ import {
 import { Alert } from '@/utils/sweetalert';
 
 // นำเข้า Shared Components ส่วนกลาง
-import { DashboardMainTable, SummaryCard, StatusBadge, PageTitle, FeatureCard } from '@/components/data-display';
+import { DashboardMainTable, SummaryCard, StatusBadge, PageTitle, FeatureCard, SectionTitle, BodyText } from '@/components/data-display';
 
 // ─── HELPER: CODE PREVIEW CARD ────────────────────────────────────────────────
 interface CodePlaygroundProps {

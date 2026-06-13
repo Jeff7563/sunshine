@@ -21,6 +21,8 @@ const INITIAL_PRODUCTS: Product[] = [
         color: 'Black',
         size: 'L',
         orderStatus: 'processing'
+            ,warehouse_id: 1,
+            warehouse_name: 'คลังหลัก (Main)'
     },
     {
         id: 2,
@@ -35,6 +37,8 @@ const INITIAL_PRODUCTS: Product[] = [
         color: 'Gray',
         size: 'M',
         orderStatus: 'pending'
+            ,warehouse_id: 2,
+            warehouse_name: 'คลังหน้าร้าน (Showroom)'
     }
 ];
 
@@ -93,7 +97,16 @@ const ProductManagementPage = ({ onBack }: { onBack?: () => void }) => {
         }
     };
 
-    const handleSave = () => {
+    const handleSave = (product: Product) => {
+        if (product.id && products.some(p => p.id === product.id)) {
+            // update
+            setProducts(prev => prev.map(p => p.id === product.id ? product : p));
+        } else {
+            // add new (assign new id)
+            const nextId = products.length > 0 ? Math.max(...products.map(p => p.id)) + 1 : 1;
+            setProducts(prev => [{ ...product, id: nextId }, ...prev]);
+        }
+
         void Swal.fire('สำเร็จ', 'บันทึกข้อมูลสินค้าเรียบร้อย', 'success');
         setIsModalOpen(false);
     };

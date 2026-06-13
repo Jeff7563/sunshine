@@ -52,6 +52,8 @@ const premiumMenuItems: NavMenuItem[] = [
       { path: '/premiums/receive', label: 'บันทึกรับสินค้าเข้าสต็อก', icon: TbBuildingWarehouse },
       { path: '/premiums/sales', label: 'ขายสินค้า/ของแถมหน้าร้าน', icon: TbShoppingCart },
       { path: '/premiums/withdrawal', label: 'เบิกสินค้า (Picking Slip)', icon: TbFileExport },
+      { path: '/premiums/picking-slip', label: 'บันทึกใบจ่ายสินค้าเข้าศูนย์บริการ', icon: TbFileExport },
+      { path: '/premiums/service-return', label: 'บันทึกใบรับคืนสินค้าจากศูนย์บริการ', icon: TbArrowsRightLeft },
       { path: '/premiums/return-vendor', label: 'ส่งคืนผู้จำหน่าย (Return Note)', icon: TbTruckReturn },
       { path: '/premiums/return', label: 'บันทึก/ออกใบกำกับภาษี ค่าอื่นๆ (ไม่ตัดสต็อก)', icon: TbArrowsRightLeft },
       { path: '/premiums/return-exchange', label: '>ใบรับคืนสินค้าจากหน้าร้าน', icon: TbArrowsRightLeft },

@@ -15,6 +15,8 @@ import CreditNoteList from '../components/CreditNoteList';
 import CreditNoteForm from '../components/CreditNoteForm';
 import CreditNoteSidebar from '../components/CreditNoteSidebar';
 
+import CreditNoteItemsTable, { CreditNoteItem } from '../components/CreditNoteItemsTable';
+
 const INITIAL_FORM = {
     docNo: 'CN-' + Date.now().toString().slice(-6),
     branch: '',
@@ -31,8 +33,9 @@ const INITIAL_FORM = {
     creditNoteDate: '',
     reason: '',
     paymentType: 'cash',
-    vatType: 'inc',
-    remark: ''
+    vatType: 'inc' as 'inc' | 'ex',
+    remark: '',
+    specialDiscount: 0
 };
 
 export default function CreditNotePage() {
@@ -45,7 +48,7 @@ export default function CreditNotePage() {
         { id: 1, docNo: 'CN-26050001', returnDate: '2026-05-15', customerName: 'นายสมชาย ใจดี', reason: 'สินค้าชำรุด' }
     ]);
     const [form, setForm] = useState(INITIAL_FORM);
-    const [items, setItems] = useState<any[]>([]);
+    const [items, setItems] = useState<CreditNoteItem[]>([]);
 
     // Handlers
     const handleSave = () => {
@@ -55,12 +58,14 @@ export default function CreditNotePage() {
 
     const handleNew = () => {
         setForm(INITIAL_FORM);
+        setItems([]);
         setView('entry');
         window.scrollTo({ top: 0, behavior: 'smooth' });
     };
 
     const handleEdit = (record: any) => {
         setForm({ ...INITIAL_FORM, ...record });
+        setItems([]); // In real app, fetch items from API
         setView('entry');
     };
 
@@ -97,7 +102,7 @@ export default function CreditNotePage() {
                     <LineTabs
                         tabs={[
                             { id: 'info', label: 'ข้อมูลเอกสาร', icon: TbFileText },
-                            { id: 'items', label: 'รายการรับคืน', icon: TbList },
+                            { id: 'items', label: 'รายการรับคืน', icon: TbList, badge: items.length },
                         ]}
                         activeTab={entryTab}
                         onChange={(tabId) => {
@@ -130,7 +135,18 @@ export default function CreditNotePage() {
                                 </div>
                             </div>
                         ) : (
-                            <div className="p-4 bg-white rounded-lg shadow">รายการรับคืนสินค้า</div>
+                            <div className="max-w-full">
+                                <CreditNoteItemsTable 
+                                    items={items}
+                                    specialDiscount={form.specialDiscount}
+                                    onSpecialDiscountChange={(val) => setForm({ ...form, specialDiscount: val })}
+                                    onAddItem={() => {}}
+                                    onEditItem={() => {}}
+                                    onRemoveItem={(id) => setItems(items.filter(it => it.id !== id))}
+                                    vatRate={form.vatRate}
+                                    vatType={form.vatType}
+                                />
+                            </div>
                         )}
                     </main>
                 </div>

@@ -43,7 +43,7 @@ export const InputNew = ({
 }: React.InputHTMLAttributes<HTMLInputElement> & { hasBtn?: boolean }) => (
     <input
         {...props}
-        className={`w-full px-4 py-2.5 text-sm font-black text-slate-700 outline-none transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden ${
+        className={`w-full px-4 py-2.5 text-sm font-bold text-slate-700 outline-none transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden ${
             hasBtn
                 ? props.readOnly
                     ? 'rounded-l-xl border border-r-0 bg-slate-50 text-slate-500 border-slate-100 border-dashed'
