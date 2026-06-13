@@ -57,7 +57,7 @@ const Pagination = ({
             <select
               value={pageSize}
               onChange={(e) => onPageSizeChange(Number(e.target.value))}
-              className="px-2 py-1 rounded-lg border border-gray-200 text-sm bg-white cursor-pointer focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 outline-none"
+              className="px-2 py-1 rounded-lg border border-gray-200 text-sm bg-white cursor-pointer focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none"
             >
               {pageSizeOptions.map((size) => (
                 <option key={size} value={size}>
@@ -99,7 +99,7 @@ const Pagination = ({
               onClick={() => onPageChange(page)}
               className={`w-8 h-8 rounded-lg flex items-center justify-center text-sm font-semibold transition-all ${
                 currentPage === page
-                  ? "bg-orange-500 text-white shadow-lg shadow-orange-200 rounded-xl"
+                  ? "bg-primary-500 text-white shadow-lg shadow-primary-200 rounded-xl"
                   : "text-gray-500 hover:bg-gray-100"
               }`}
             >

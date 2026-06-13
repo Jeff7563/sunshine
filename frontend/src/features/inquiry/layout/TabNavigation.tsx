@@ -58,7 +58,7 @@ const TabNavigation = () => {
       <div className="flex items-center justify-between gap-3">
         <Link
           to="/inquiry-dashboard"
-          className="inline-flex items-center gap-2 rounded-2xl border border-orange-200 bg-white px-4 py-2.5 text-sm font-semibold text-orangeUKH shadow-sm transition-all hover:-translate-y-0.5 hover:bg-orange-50 hover:shadow-md"
+          className="inline-flex items-center gap-2 rounded-2xl border border-primary-200 bg-white px-4 py-2.5 text-sm font-semibold text-primary-500 shadow-sm transition-all hover:-translate-y-0.5 hover:bg-primary-50 hover:shadow-md"
         >
           <TbArrowLeft className="h-4 w-4" />
           กลับหน้ารวมเมนูแบบสอบถาม

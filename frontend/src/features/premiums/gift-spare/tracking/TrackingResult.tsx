@@ -17,8 +17,8 @@ const TrackingResult: React.FC<TrackingResultProps> = ({ order, isSearching }) =
         return (
             <div className="border border-slate-200 rounded-2xl p-20 flex flex-col items-center justify-center text-center bg-white">
                 <div className="relative mb-6">
-                    <div className="w-16 h-16 border-4 border-orange-50 border-t-orange-500 rounded-full animate-spin" />
-                    <div className="absolute inset-0 flex items-center justify-center text-orange-500">
+                    <div className="w-16 h-16 border-4 border-primary-50 border-t-primary-500 rounded-full animate-spin" />
+                    <div className="absolute inset-0 flex items-center justify-center text-primary-500">
                         <TbTruckDelivery size={22} />
                     </div>
                 </div>
@@ -33,7 +33,7 @@ const TrackingResult: React.FC<TrackingResultProps> = ({ order, isSearching }) =
     if (!order) {
         return (
             <div className="border border-dashed border-slate-200 rounded-2xl p-20 flex flex-col items-center justify-center text-center">
-                <div className="w-20 h-20 rounded-2xl bg-orange-50 flex items-center justify-center text-orange-300 mb-6">
+                <div className="w-20 h-20 rounded-2xl bg-primary-50 flex items-center justify-center text-primary-300 mb-6">
                     <TbSearch size={40} />
                 </div>
                 <SectionTitle className="text-xl font-bold text-slate-800 tracking-tight">ยังไม่มีข้อมูลการค้นหา</SectionTitle>
@@ -62,8 +62,8 @@ const TrackingResult: React.FC<TrackingResultProps> = ({ order, isSearching }) =
                                 <span className="text-2xl font-bold text-slate-900 tracking-tight">{order.statusLabel}</span>
                                 <span className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider ${
                                     order.statusType === 'SUCCESS'
-                                        ? 'bg-emerald-100 text-emerald-700'
-                                        : 'bg-orange-100 text-orange-700'
+                                        ? 'bg-primary-100 text-primary-700'
+                                        : 'bg-primary-100 text-primary-700'
                                 }`}>
                                     {order.statusType}
                                 </span>
@@ -74,14 +74,14 @@ const TrackingResult: React.FC<TrackingResultProps> = ({ order, isSearching }) =
                         <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">
                             รหัสติดตามพัสดุ
                         </BodyText>
-                        <BodyText className="text-2xl font-bold text-orange-600 tracking-tight">{order.trackingNumber}</BodyText>
+                        <BodyText className="text-2xl font-bold text-primary-600 tracking-tight">{order.trackingNumber}</BodyText>
                     </div>
                 </div>
 
                 <div className="relative px-2 pb-2">
                     <div className="absolute top-[22px] left-[48px] right-[48px] h-1 bg-slate-100 z-0 rounded-full" />
                     <div
-                        className="absolute top-[22px] left-[48px] h-1 bg-orange-500 z-0 rounded-full transition-all duration-500"
+                        className="absolute top-[22px] left-[48px] h-1 bg-primary-500 z-0 rounded-full transition-all duration-500"
                         style={{
                             width: `${order.timeline.length > 1 ? ((activeCount - 1) / (order.timeline.length - 1)) * 100 : 0}%`,
                         }}
@@ -91,7 +91,7 @@ const TrackingResult: React.FC<TrackingResultProps> = ({ order, isSearching }) =
                             <div key={i} className="flex flex-col items-center">
                                 <div
                                     className={`w-11 h-11 rounded-xl flex items-center justify-center border-2 border-white shadow-md ${
-                                        step.active ? 'bg-orange-500 text-white' : 'bg-white text-slate-300'
+                                        step.active ? 'bg-primary-500 text-white' : 'bg-white text-slate-300'
                                     }`}
                                 >
                                     {step.active && i < activeCount - 1 ? (
@@ -123,7 +123,7 @@ const TrackingResult: React.FC<TrackingResultProps> = ({ order, isSearching }) =
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="border border-slate-200 rounded-2xl p-8 bg-white">
                     <div className="flex items-center gap-3 mb-6 pb-4 border-b border-slate-50">
-                        <div className="p-2.5 bg-orange-50 rounded-xl text-orange-500">
+                        <div className="p-2.5 bg-primary-50 rounded-xl text-primary-500">
                             <TbUser size={22} />
                         </div>
                         <SectionTitle className="text-lg font-bold text-slate-800">ข้อมูลผู้รับสินค้า</SectionTitle>
@@ -144,7 +144,7 @@ const TrackingResult: React.FC<TrackingResultProps> = ({ order, isSearching }) =
 
                 <div className="border border-slate-200 rounded-2xl p-8 bg-white flex flex-col">
                     <div className="flex items-center gap-3 mb-6 pb-4 border-b border-slate-50">
-                        <div className="p-2.5 bg-orange-50 rounded-xl text-orange-500">
+                        <div className="p-2.5 bg-primary-50 rounded-xl text-primary-500">
                             <TbBox size={22} />
                         </div>
                         <SectionTitle className="text-lg font-bold text-slate-800">รายละเอียดรายการ</SectionTitle>
@@ -162,9 +162,9 @@ const TrackingResult: React.FC<TrackingResultProps> = ({ order, isSearching }) =
                             </div>
                         ))}
                     </div>
-                    <div className="mt-6 pt-6 border-t border-orange-100 flex justify-between items-end">
+                    <div className="mt-6 pt-6 border-t border-primary-100 flex justify-between items-end">
                         <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">ยอดรวมสุทธิ</BodyText>
-                        <span className="text-2xl font-bold text-orange-600 tracking-tight">
+                        <span className="text-2xl font-bold text-primary-600 tracking-tight">
                             ฿{order.total.toLocaleString()}
                         </span>
                     </div>

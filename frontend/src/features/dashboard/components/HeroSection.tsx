@@ -16,7 +16,7 @@ const HeroSection: React.FC = () => {
                 <span className="text-xl sm:text-2xl lg:text-3xl font-semibold tracking-wide text-zinc-800 mb-[-2px] sm:mb-[-4px] lg:mb-[-8px] z-10 w-full lg:w-auto text-left lg:ml-1">
                   ยินดีต้อนรับเข้าสู่ระบบ
                 </span>
-                <span className="text-5xl sm:text-6xl lg:text-[7.5rem] font-black tracking-normal leading-[0.9] text-transparent bg-clip-text bg-gradient-to-r from-zinc-900 via-zinc-700 to-orange-500">
+                <span className="text-5xl sm:text-6xl lg:text-[7.5rem] font-black tracking-normal leading-[0.9] text-transparent bg-clip-text bg-gradient-to-r from-zinc-900 via-zinc-700 to-primary-500">
                   UIUKH
                 </span>
               </h1>
@@ -28,7 +28,7 @@ const HeroSection: React.FC = () => {
                   <p className="text-xs text-zinc-500">รถพร้อมขายทั้งหมด</p>
                 </div>
                 <div className="flex flex-col items-center text-center">
-                  <p className="text-2xl sm:text-3xl font-extrabold text-orange-500 mb-1">0</p>
+                  <p className="text-2xl sm:text-3xl font-extrabold text-primary-500 mb-1">0</p>
                   <p className="text-xs text-zinc-500">รายการรอโอนย้าย</p>
                 </div>
                 <div className="flex flex-col items-center text-center">
@@ -43,7 +43,7 @@ const HeroSection: React.FC = () => {
           <div className="lg:col-span-5 relative">
             <div className="relative mx-auto lg:ml-auto lg:mr-0 w-full max-w-[420px] aspect-square rounded-3xl bg-white border border-zinc-200 p-8 flex flex-col justify-between overflow-hidden shadow-xl">
               {/* Decorative Orange Light Core */}
-              <div className="absolute -right-20 -bottom-20 w-60 h-60 bg-orange-500/10 blur-[80px] rounded-full"></div>
+              <div className="absolute -right-20 -bottom-20 w-60 h-60 bg-primary-500/10 blur-[80px] rounded-full"></div>
 
               {/* Top details */}
               <div className="flex justify-between items-start z-10">
@@ -69,7 +69,7 @@ const HeroSection: React.FC = () => {
               <div className="border-t border-zinc-100 pt-5 z-10">
                 <div className="flex flex-wrap gap-2">
                   <span className="bg-zinc-50 border border-zinc-100 px-2 py-1.5 rounded-md text-[11px] text-zinc-600 font-medium">
-                    <i className="fa-solid fa-code-branch text-orange-500 mr-1.5"></i> Version 0.0.1
+                    <i className="fa-solid fa-code-branch text-primary-500 mr-1.5"></i> Version 0.0.1
                   </span>
                 </div>
               </div>

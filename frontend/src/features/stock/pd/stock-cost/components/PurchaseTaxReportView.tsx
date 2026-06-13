@@ -76,7 +76,7 @@ const PurchaseTaxReportView = ({ filters, data, onBack, branchName }: PurchaseTa
           </button>
           <button
             onClick={handleExportExcel}
-            className="px-6 py-2 bg-emerald-600 text-white rounded-xl text-sm font-semibold hover:bg-emerald-700 flex items-center gap-2 shadow-lg shadow-emerald-100 transition-all "
+            className="px-6 py-2 bg-primary-600 text-white rounded-xl text-sm font-semibold hover:bg-primary-700 flex items-center gap-2 shadow-lg shadow-primary-100 transition-all "
           >
             <TbDownload size={18} /> ส่งออก Excel
           </button>
@@ -91,9 +91,9 @@ const PurchaseTaxReportView = ({ filters, data, onBack, branchName }: PurchaseTa
             {totalBeforeVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
           </BodyText>
         </div>
-        <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center text-center group hover:border-emerald-200 transition-all">
+        <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center text-center group hover:border-primary-200 transition-all">
           <BodyText as="span" className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-1">ยอดภาษีมูลค่าเพิ่ม</BodyText>
-          <BodyText as="span" className="text-2xl font-semibold text-emerald-600 tracking-tight tabular-nums">
+          <BodyText as="span" className="text-2xl font-semibold text-primary-600 tracking-tight tabular-nums">
             {totalVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
           </BodyText>
         </div>
@@ -150,7 +150,7 @@ const PurchaseTaxReportView = ({ filters, data, onBack, branchName }: PurchaseTa
                     <td className="px-6 py-4 text-right tabular-nums text-gray-600">
                       {(Number(item.amount_before_tax) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                     </td>
-                    <td className="px-6 py-4 text-right tabular-nums text-emerald-600 font-medium">
+                    <td className="px-6 py-4 text-right tabular-nums text-primary-600 font-medium">
                       {(Number(item.vat_amount) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                     </td>
                     <td className="px-6 py-4 text-right tabular-nums font-semibold text-gray-800">
@@ -167,7 +167,7 @@ const PurchaseTaxReportView = ({ filters, data, onBack, branchName }: PurchaseTa
                   <td className="px-6 py-5 text-right tabular-nums text-gray-800">
                     {totalBeforeVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                   </td>
-                  <td className="px-6 py-5 text-right tabular-nums text-emerald-600 underline decoration-double">
+                  <td className="px-6 py-5 text-right tabular-nums text-primary-600 underline decoration-double">
                     {totalVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                   </td>
                   <td className="px-6 py-5 text-right tabular-nums text-blue-700 bg-blue-50/50">

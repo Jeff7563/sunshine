@@ -98,9 +98,9 @@ export const IncomeContractForm = ({
                             <Field label="ต้นทุนค่าซ่อม"><InputField hideLabel type="text" inputMode="decimal" value={form.repairCost} onChange={(e: any) => handleChange('repairCost', e.target.value)} /></Field>
                             <Field label="ค่าคอมบุคคลภายนอก"><InputField hideLabel type="text" inputMode="decimal" value={form.externalCommission} onChange={(e: any) => handleChange('externalCommission', e.target.value)} /></Field>
                             <Field label="ค่าใช้จ่ายอื่นๆ"><InputField hideLabel type="text" inputMode="decimal" value={form.otherCost} onChange={(e: any) => handleChange('otherCost', e.target.value)} /></Field>
-                            <div className="md:col-span-1 group rounded-xl bg-white hover:bg-orange-500 border border-gray-200 hover:border-orange-500 p-3 flex flex-col justify-center items-end shadow-sm transition-all duration-300 cursor-default">
-                                <span className="text-xs font-bold text-orange-600 group-hover:text-white transition-colors duration-300 mb-1">รวม (ต้นทุน)</span>
-                                <span className="text-lg font-bold tabular-nums text-orange-600 group-hover:text-white transition-colors duration-300">฿{formatCurrency(totalCost)}</span>
+                            <div className="md:col-span-1 group rounded-xl bg-white hover:bg-primary-500 border border-gray-200 hover:border-primary-500 p-3 flex flex-col justify-center items-end shadow-sm transition-all duration-300 cursor-default">
+                                <span className="text-xs font-bold text-primary-600 group-hover:text-white transition-colors duration-300 mb-1">รวม (ต้นทุน)</span>
+                                <span className="text-lg font-bold tabular-nums text-primary-600 group-hover:text-white transition-colors duration-300">฿{formatCurrency(totalCost)}</span>
                             </div>
                         </FormSection>
 
@@ -116,14 +116,14 @@ export const IncomeContractForm = ({
                             <Field label="รายได้อื่นๆ"><InputField hideLabel type="text" inputMode="decimal" value={form.revenueOther} onChange={(e: any) => handleChange('revenueOther', e.target.value)} /></Field>
                             
                             {/* Empty space in the 3rd row (cols 2, 3, 4) is used for these summaries */}
-                            <div className="md:col-span-1 group rounded-xl bg-white hover:bg-orange-500 border border-gray-200 hover:border-orange-500 p-3 flex flex-col justify-center items-end shadow-sm transition-all duration-300 cursor-default">
-                                <span className="text-xs font-bold text-orange-600 group-hover:text-white transition-colors duration-300 mb-1">รวม (รายได้)</span>
-                                <span className="text-lg font-bold tabular-nums text-orange-600 group-hover:text-white transition-colors duration-300">฿{formatCurrency(totalRevenue)}</span>
+                            <div className="md:col-span-1 group rounded-xl bg-white hover:bg-primary-500 border border-gray-200 hover:border-primary-500 p-3 flex flex-col justify-center items-end shadow-sm transition-all duration-300 cursor-default">
+                                <span className="text-xs font-bold text-primary-600 group-hover:text-white transition-colors duration-300 mb-1">รวม (รายได้)</span>
+                                <span className="text-lg font-bold tabular-nums text-primary-600 group-hover:text-white transition-colors duration-300">฿{formatCurrency(totalRevenue)}</span>
                             </div>
                             
-                            <div className="md:col-span-2 group rounded-xl bg-white hover:bg-orange-500 border border-gray-200 hover:border-orange-500 shadow-sm hover:shadow-orange-500/20 transition-all duration-300 flex flex-col justify-center items-end p-3 cursor-default">
-                                <span className="text-xs font-bold text-orange-600 group-hover:text-white transition-colors duration-300 mb-1">รวมทั้งสิ้น (กำไร/ขาดทุน)</span>
-                                <span className="text-2xl font-black tabular-nums tracking-tight text-orange-600 group-hover:text-white transition-colors duration-300">
+                            <div className="md:col-span-2 group rounded-xl bg-white hover:bg-primary-500 border border-gray-200 hover:border-primary-500 shadow-sm hover:shadow-primary-500/20 transition-all duration-300 flex flex-col justify-center items-end p-3 cursor-default">
+                                <span className="text-xs font-bold text-primary-600 group-hover:text-white transition-colors duration-300 mb-1">รวมทั้งสิ้น (กำไร/ขาดทุน)</span>
+                                <span className="text-2xl font-black tabular-nums tracking-tight text-primary-600 group-hover:text-white transition-colors duration-300">
                                     ฿{formatCurrency(totalRevenue - totalCost)}
                                 </span>
                             </div>
@@ -137,7 +137,7 @@ export const IncomeContractForm = ({
                         {/* Modern Header */}
                         <div className="px-6 py-5 border-b border-slate-100 bg-white/50 flex items-center justify-between print:hidden">
                             <div className="flex items-center gap-3">
-                                <div className="w-10 h-10 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center">
+                                <div className="w-10 h-10 rounded-2xl bg-primary-50 text-primary-500 flex items-center justify-center">
                                     <TbPrinter size={22} />
                                 </div>
                                 <div>
@@ -155,19 +155,19 @@ export const IncomeContractForm = ({
                             <div className="grid gap-4">
                                 <div className="grid grid-cols-[120px_1fr] items-center gap-3">
                                     <label className="text-sm font-bold text-slate-600 text-left">สาขา</label>
-                                    <input type="text" readOnly value={form.branch} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm font-medium text-slate-800 outline-none focus:border-orange-500 transition-colors" />
+                                    <input type="text" readOnly value={form.branch} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm font-medium text-slate-800 outline-none focus:border-primary-500 transition-colors" />
                                 </div>
                                 <div className="grid grid-cols-[120px_1fr] items-center gap-3">
                                     <label className="text-sm font-bold text-slate-600 text-left">เลขสัญญา</label>
-                                    <input type="text" readOnly value={form.contractNo} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm font-medium text-slate-800 outline-none focus:border-orange-500 transition-colors" />
+                                    <input type="text" readOnly value={form.contractNo} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm font-medium text-slate-800 outline-none focus:border-primary-500 transition-colors" />
                                 </div>
                                 <div className="grid grid-cols-[120px_1fr] items-center gap-3">
                                     <label className="text-sm font-bold text-slate-600 text-left">ชื่อ-นามสกุล</label>
-                                    <input type="text" readOnly value={form.customerName} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm font-medium text-slate-800 outline-none focus:border-orange-500 transition-colors" />
+                                    <input type="text" readOnly value={form.customerName} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm font-medium text-slate-800 outline-none focus:border-primary-500 transition-colors" />
                                 </div>
                                 <div className="grid grid-cols-[120px_1fr] items-center gap-3">
                                     <label className="text-sm font-bold text-slate-600 text-left">เลขตัวถัง</label>
-                                    <input type="text" readOnly value={form.chassisNo} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm font-medium text-slate-800 outline-none focus:border-orange-500 transition-colors" />
+                                    <input type="text" readOnly value={form.chassisNo} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm font-medium text-slate-800 outline-none focus:border-primary-500 transition-colors" />
                                 </div>
                                 <div className="grid grid-cols-[120px_1fr] items-center gap-3">
                                     <label className="text-sm font-bold text-slate-600 text-left">เดือน/ปี</label>

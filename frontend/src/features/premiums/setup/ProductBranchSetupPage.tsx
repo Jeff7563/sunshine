@@ -114,13 +114,13 @@ const ProductBranchSetupPage = () => {
             <div className="flex gap-8 px-14 border-b border-slate-200 bg-white shadow-sm">
                 <button 
                     onClick={() => setActiveTab('info')}
-                    className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${activeTab === 'info' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
+                    className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${activeTab === 'info' ? 'text-primary-600 border-primary-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                 >
                     <TbInfoCircle size={20} /> รายละเอียดสินค้า
                 </button>
                 <button 
                     onClick={() => setActiveTab('history')}
-                    className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${activeTab === 'history' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
+                    className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${activeTab === 'history' ? 'text-primary-600 border-primary-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                 >
                     <TbHistory size={20} /> ประวัติและ Option
                 </button>

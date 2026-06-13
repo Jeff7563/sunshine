@@ -11,7 +11,7 @@ export const unwrap = (res: any) => {
  */
 export const ROLE_COLORS: Record<string, string> = {
   ADMIN: 'bg-slate-200 text-slate-800',
-  DEVOPS: 'bg-orange-100 text-orange-700',
+  DEVOPS: 'bg-primary-100 text-primary-700',
   SUPERVISOR: 'bg-slate-100 text-slate-700',
   STAFF: 'bg-amber-100 text-amber-700',
 };
@@ -21,7 +21,7 @@ export const ROLE_COLORS: Record<string, string> = {
  */
 export const ROLE_COLORS_WITH_BORDER: Record<string, string> = {
   ADMIN: 'bg-slate-200 text-slate-800 border-slate-300',
-  DEVOPS: 'bg-orange-100 text-orange-700 border-orange-200',
+  DEVOPS: 'bg-primary-100 text-primary-700 border-primary-200',
   SUPERVISOR: 'bg-slate-100 text-slate-700 border-slate-200',
   STAFF: 'bg-amber-100 text-amber-700 border-amber-200',
 };

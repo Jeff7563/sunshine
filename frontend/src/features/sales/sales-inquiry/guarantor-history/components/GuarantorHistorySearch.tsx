@@ -36,7 +36,7 @@ export const GuarantorHistorySearch: React.FC<GuarantorHistorySearchProps> = ({ 
   const [fromDate, setFromDate] = useState('');
   const [toDate, setToDate] = useState('');
 
-  const inputCls = "w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 outline-none transition-all hover:border-orange-500 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10";
+  const inputCls = "w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 outline-none transition-all hover:border-primary-500 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10";
 
   return (
     <>
@@ -52,7 +52,7 @@ export const GuarantorHistorySearch: React.FC<GuarantorHistorySearchProps> = ({ 
         displayKey="guarantorCode"
       />
 
-      <Card className="mb-6 shadow-sm shadow-orange-100/50">
+      <Card className="mb-6 shadow-sm shadow-primary-100/50">
         <CardHeader title="เงื่อนไขการค้นหา" />
         <div className="p-6">
           <div className="flex flex-col lg:flex-row gap-6">

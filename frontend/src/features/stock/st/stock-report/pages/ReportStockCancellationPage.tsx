@@ -65,7 +65,7 @@ const ReportStockCancellationPage = () => {
 
   const paginatedLogs = processedData.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
-  const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
+  const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-primary-300';
   const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
 
   const getDocTypeLabel = (type: string) => {
@@ -101,7 +101,7 @@ const ReportStockCancellationPage = () => {
               setProcessedData(filteredLogs);
               setShouldScroll(true);
             }} 
-            className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-600 shadow-lg shadow-orange-200/50 transition-all"
+            className="flex items-center gap-3 px-8 py-2.5 bg-primary-500 hover:bg-primary-600 text-white rounded-xl text-[13px] font-bold border border-primary-600 shadow-lg shadow-primary-200/50 transition-all"
           >
             <TbPlayerPlay size={18} /> ??????????????
           </button>
@@ -142,7 +142,7 @@ const ReportStockCancellationPage = () => {
                   },
                   {
                     header: '????????????',
-                    render: (row: CancelLogItem) => <BodyText as="span" className="text-base font-semibold text-orange-600">{row.ref_doc_no}</BodyText>
+                    render: (row: CancelLogItem) => <BodyText as="span" className="text-base font-semibold text-primary-600">{row.ref_doc_no}</BodyText>
                   },
                   {
                     header: '????????????',
@@ -196,10 +196,10 @@ const ReportStockCancellationPage = () => {
                   className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
                     filters.doc_type === val 
                       ? 'bg-gray-950 text-white border-gray-800 shadow-xl' 
-                      : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
+                      : 'bg-white text-gray-500 border-gray-100 hover:border-primary-200 hover:text-primary-600'
                   }`}
                 >
-                  {filters.doc_type === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
+                  {filters.doc_type === val && <div className="w-1 h-5 bg-primary-500 rounded-full" />}
                   {label}
                 </button>
               ))}

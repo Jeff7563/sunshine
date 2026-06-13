@@ -24,7 +24,7 @@ const DataField = ({ label, value, highlight, badge }: DataFieldProps) => {
                     {value || '-'}
                 </span>
             ) : (
-                <p className={`text-sm md:text-base font-medium ${highlight ? 'text-orangeUKH font-bold' : 'text-gray-700'}`}>
+                <p className={`text-sm md:text-base font-medium ${highlight ? 'text-primary-500 font-bold' : 'text-gray-700'}`}>
                     {value || '-'}
                 </p>
             )}

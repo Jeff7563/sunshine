@@ -14,7 +14,7 @@ interface ProductMasterPricingProps {
 const FormField = ({ label, children, icon: Icon, required }: any) => (
     <div className="flex flex-col gap-2 group">
         <label className="text-xs font-black text-slate-500 uppercase tracking-wider flex items-center gap-2">
-            {Icon && <Icon size={14} className="text-slate-300 group-focus-within:text-orange-500 transition-colors" />}
+            {Icon && <Icon size={14} className="text-slate-300 group-focus-within:text-primary-500 transition-colors" />}
             {label} {required && <span className="text-rose-500">*</span>}
         </label>
         {children}
@@ -24,7 +24,7 @@ const FormField = ({ label, children, icon: Icon, required }: any) => (
 const InputV4 = (props: React.InputHTMLAttributes<HTMLInputElement>) => (
     <input 
         {...props}
-        className={`w-full px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all shadow-sm ${props.className || ''}`}
+        className={`w-full px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all shadow-sm ${props.className || ''}`}
     />
 );
 
@@ -50,16 +50,16 @@ const ProductMasterPricing: React.FC<ProductMasterPricingProps> = ({
                  </FormField>
 
                  <FormField label="ราคาขายระดับ 1">
-                    <InputV4 type="number" value={form.sellPrice1} onChange={(e) => setForm({...form, sellPrice1: parseFloat(e.target.value)})} className="text-right font-black text-orange-600 bg-orange-50/30" />
+                    <InputV4 type="number" value={form.sellPrice1} onChange={(e) => setForm({...form, sellPrice1: parseFloat(e.target.value)})} className="text-right font-black text-primary-600 bg-primary-50/30" />
                  </FormField>
                  <FormField label="ราคาขายระดับ 2">
-                    <InputV4 type="number" value={form.sellPrice2} onChange={(e) => setForm({...form, sellPrice2: parseFloat(e.target.value)})} className="text-right font-black text-orange-600 bg-orange-50/30" />
+                    <InputV4 type="number" value={form.sellPrice2} onChange={(e) => setForm({...form, sellPrice2: parseFloat(e.target.value)})} className="text-right font-black text-primary-600 bg-primary-50/30" />
                  </FormField>
                  <FormField label="ราคาขายระดับ 3">
-                    <InputV4 type="number" value={form.sellPrice3} onChange={(e) => setForm({...form, sellPrice3: parseFloat(e.target.value)})} className="text-right font-black text-orange-600 bg-orange-50/30" />
+                    <InputV4 type="number" value={form.sellPrice3} onChange={(e) => setForm({...form, sellPrice3: parseFloat(e.target.value)})} className="text-right font-black text-primary-600 bg-primary-50/30" />
                  </FormField>
                  <FormField label="ราคาขายระดับ 4">
-                    <InputV4 type="number" value={form.sellPrice4} onChange={(e) => setForm({...form, sellPrice4: parseFloat(e.target.value)})} className="text-right font-black text-orange-600 bg-orange-50/30" />
+                    <InputV4 type="number" value={form.sellPrice4} onChange={(e) => setForm({...form, sellPrice4: parseFloat(e.target.value)})} className="text-right font-black text-primary-600 bg-primary-50/30" />
                  </FormField>
             </div>
         </div>

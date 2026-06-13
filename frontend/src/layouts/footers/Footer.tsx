@@ -5,7 +5,7 @@ const Footer = () => {
                 <div className="flex flex-col md:flex-row justify-between items-center gap-4">
                     <div className="flex flex-col items-center md:items-start">
                         <p className="text-[13px] font-black text-slate-900 tracking-wide uppercase">
-                            UI<span className="text-orange-500">UKH</span>
+                            UI<span className="text-primary-500">UKH</span>
                         </p>
                         <p className="text-[11px] text-slate-500 font-medium mt-0.5">
                             Management System &copy; {new Date().getFullYear()}

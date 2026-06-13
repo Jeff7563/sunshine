@@ -85,7 +85,7 @@ const SalesPromotionPage = () => {
         const n = new Date();
         if (n < s) return { label: 'เร็วๆ นี้', color: 'bg-blue-50 text-blue-600 border-blue-100' };
         if (n > e) return { label: 'หมดอายุ', color: 'bg-slate-50 text-slate-400 border-slate-100' };
-        return { label: 'ใช้งานอยู่', color: 'bg-emerald-50 text-emerald-600 border-emerald-100' };
+        return { label: 'ใช้งานอยู่', color: 'bg-primary-50 text-primary-600 border-primary-100' };
     };
 
     return (

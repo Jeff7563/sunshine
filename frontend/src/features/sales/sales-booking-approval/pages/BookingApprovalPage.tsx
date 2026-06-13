@@ -51,7 +51,7 @@ const BookingApprovalPage: React.FC = () => {
         >
           <TbArrowLeft size={20} />
         </button>
-        <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm ml-2">
+        <div className="p-2.5 bg-primary-50 rounded-lg border border-primary-100 text-primary-500 shadow-sm ml-2">
           <TbCheck size={22} />
         </div>
         <div>

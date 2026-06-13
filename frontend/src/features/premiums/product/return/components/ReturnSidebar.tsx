@@ -20,7 +20,7 @@ const ReturnSidebar: React.FC<ReturnSidebarProps> = ({ form, setForm, readOnly =
         <div className="flex flex-col space-y-8 text-left">
             <div className="space-y-2 pb-6 border-b border-slate-200/80">
                 <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">เลขที่เอกสารคืน</BodyText>
-                <BodyText className="text-3xl font-bold text-orange-600 tracking-tight leading-none">{form.docNo || '--'}</BodyText>
+                <BodyText className="text-3xl font-bold text-primary-600 tracking-tight leading-none">{form.docNo || '--'}</BodyText>
                 <BodyText className="text-xs font-semibold text-slate-500 mt-1">เวลา {form.time}</BodyText>
             </div>
 
@@ -30,7 +30,7 @@ const ReturnSidebar: React.FC<ReturnSidebarProps> = ({ form, setForm, readOnly =
                     <span
                         className={`px-3 py-1 rounded-full text-[10px] font-bold uppercase border ${
                             form.status === 'สำเร็จ' || form.status === 'อนุมัติแล้ว'
-                                ? 'bg-emerald-50 text-emerald-600 border-emerald-100'
+                                ? 'bg-primary-50 text-primary-600 border-primary-100'
                                 : form.status === 'ไม่อนุมัติ'
                                 ? 'bg-red-50 text-red-600 border-red-100'
                                 : 'bg-amber-50 text-amber-600 border-amber-100'
@@ -48,7 +48,7 @@ const ReturnSidebar: React.FC<ReturnSidebarProps> = ({ form, setForm, readOnly =
                         value={form.reason}
                         readOnly={readOnly}
                         onChange={e => setForm({ ...form, reason: e.target.value })}
-                        className={`w-full h-36 px-4 py-3 border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 outline-none resize-none shadow-sm ${readOnly ? 'bg-slate-50 cursor-not-allowed' : 'bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-400'}`}
+                        className={`w-full h-36 px-4 py-3 border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 outline-none resize-none shadow-sm ${readOnly ? 'bg-slate-50 cursor-not-allowed' : 'bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-400'}`}
                         placeholder="ระบุรายละเอียดหรือเหตุผลในการขอเปลี่ยน/คืนสินค้า..."
                     />
                 </div>

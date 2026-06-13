@@ -410,7 +410,7 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
               <span className={res.level === 0 ? 'text-zinc-950 font-semibold tracking-wide truncate' : 'text-zinc-600 font-medium truncate'}>
                 {res.resource_name}
               </span>
-              <span className={`${pillClass} border-orange-500 bg-orange-500 text-white font-mono shrink-0`}>
+              <span className={`${pillClass} border-primary-500 bg-primary-500 text-white font-mono shrink-0`}>
                 {res.resource_code}
               </span>
             </div>
@@ -442,7 +442,7 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
                 type="checkbox"
                 checked={isActive}
                 onChange={(e) => setMatrixCell(res.resource_id, actionId, e.target.checked)}
-                className="w-4 h-4 cursor-pointer appearance-none border border-zinc-300 bg-white checked:bg-orange-500 checked:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500"
+                className="w-4 h-4 cursor-pointer appearance-none border border-zinc-300 bg-white checked:bg-primary-500 checked:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
                 aria-label={`${res.resource_code}-${String(action.action_code ?? actionId)}`}
               />
             </td>
@@ -600,7 +600,7 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
             <button
               onClick={handleSaveMatrix}
               disabled={saving}
-              className="px-5 py-2 bg-orange-500 disabled:opacity-60 text-white rounded-md text-xs font-medium uppercase tracking-[0.16em] shadow transition-all flex items-center gap-2"
+              className="px-5 py-2 bg-primary-500 disabled:opacity-60 text-white rounded-md text-xs font-medium uppercase tracking-[0.16em] shadow transition-all flex items-center gap-2"
             >
               <Save className="w-4 h-4" />
               {saving ? 'กำลังบันทึก...' : 'บันทึก Matrix สิทธิ์'}

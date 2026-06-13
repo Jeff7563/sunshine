@@ -49,7 +49,7 @@ export const ApprovalDetailsTab: React.FC<ApprovalDetailsTabProps> = ({ data, on
             label="เงินจองรวมภาษี" 
             value={data.total_booking_amount?.toLocaleString('th-TH')} 
             disabled
-            className="text-right font-bold text-orange-600"
+            className="text-right font-bold text-primary-600"
           />
           <InputField 
             label="รหัสลูกค้า" 
@@ -101,7 +101,7 @@ export const ApprovalDetailsTab: React.FC<ApprovalDetailsTabProps> = ({ data, on
       <div className="bg-white rounded-2xl shadow-sm border border-gray-200 overflow-hidden">
         <div className="p-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/50 rounded-t-2xl">
           <div className="flex items-center gap-3">
-            <div className="w-8 h-8 rounded-lg bg-orange-100 text-orange-600 flex items-center justify-center">
+            <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center">
               <TbCar className="w-5 h-5" />
             </div>
             <h3 className="font-semibold text-gray-900">รายละเอียดตัวรถและสต็อก</h3>
@@ -156,10 +156,10 @@ export const ApprovalDetailsTab: React.FC<ApprovalDetailsTabProps> = ({ data, on
               </div>
             </>
           ) : (
-             <div className="col-span-1 md:col-span-2 lg:col-span-3 p-4 bg-orange-50 rounded-xl border border-orange-100 mt-2 flex flex-col items-center justify-center text-center">
-               <TbCar className="w-8 h-8 text-orange-300 mb-2" />
-               <p className="text-sm text-orange-800 font-medium">ยังไม่ได้ระบุตัวรถ</p>
-               <p className="text-xs text-orange-600 mt-1">กรุณากดปุ่ม "ค้นหาสต็อก" เพื่อเลือกตัวรถ</p>
+             <div className="col-span-1 md:col-span-2 lg:col-span-3 p-4 bg-primary-50 rounded-xl border border-primary-100 mt-2 flex flex-col items-center justify-center text-center">
+               <TbCar className="w-8 h-8 text-primary-300 mb-2" />
+               <p className="text-sm text-primary-800 font-medium">ยังไม่ได้ระบุตัวรถ</p>
+               <p className="text-xs text-primary-600 mt-1">กรุณากดปุ่ม "ค้นหาสต็อก" เพื่อเลือกตัวรถ</p>
              </div>
           )}
         </div>

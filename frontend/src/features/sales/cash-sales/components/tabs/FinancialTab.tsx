@@ -132,7 +132,7 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
                 <td className="px-4 py-3 text-center text-gray-500">VAT</td>
                 <td className="px-4 py-3 text-right font-medium">0.00</td>
                 <td className="px-4 py-3 text-center">
-                  <input type="checkbox" className="rounded border-gray-300 text-orange-500 focus:ring-orange-500" />
+                  <input type="checkbox" className="rounded border-gray-300 text-primary-500 focus:ring-primary-500" />
                 </td>
               </tr>
               {/* Add more rows if needed */}
@@ -142,13 +142,13 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
                 <td className="px-4 py-3 text-center text-gray-500">No VAT</td>
                 <td className="px-4 py-3 text-right font-medium">0.00</td>
                 <td className="px-4 py-3 text-center">
-                  <input type="checkbox" className="rounded border-gray-300 text-orange-500 focus:ring-orange-500" />
+                  <input type="checkbox" className="rounded border-gray-300 text-primary-500 focus:ring-primary-500" />
                 </td>
               </tr>
             </tbody>
           </table>
           <div className="p-3 bg-gray-50 border-t border-gray-200 flex justify-between items-center text-sm">
-             <button type="button" className="text-orange-600 hover:text-orange-700 font-medium">+ เพิ่มรายการ</button>
+             <button type="button" className="text-primary-600 hover:text-primary-700 font-medium">+ เพิ่มรายการ</button>
              <span className="text-rose-500 font-medium text-xs">โปรดตรวจสอบรายการที่ต้องเก็บเงินจากลูกค้าอีกครั้ง หลังจากบันทึกแล้วจะไม่สามารถแก้ได้</span>
           </div>
         </div>

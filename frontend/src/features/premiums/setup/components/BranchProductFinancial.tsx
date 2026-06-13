@@ -15,7 +15,7 @@ interface BranchProductFinancialProps {
 
 const FormField = ({ label, children, icon: Icon }: any) => (
     <div className="flex flex-col gap-2 group">
-        <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest flex items-center gap-2 group-focus-within:text-orange-500 transition-colors">
+        <label className="text-[10px] font-semibold text-slate-400 uppercase tracking-widest flex items-center gap-2 group-focus-within:text-primary-500 transition-colors">
             {Icon && <Icon size={12} />}
             {label}
         </label>
@@ -26,7 +26,7 @@ const FormField = ({ label, children, icon: Icon }: any) => (
 const InputV4 = (props: React.InputHTMLAttributes<HTMLInputElement>) => (
     <input 
         {...props}
-        className={`w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all shadow-sm ${props.className || ''}`}
+        className={`w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-semibold text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all shadow-sm ${props.className || ''}`}
     />
 );
 
@@ -38,12 +38,12 @@ const BranchProductFinancial: React.FC<BranchProductFinancialProps> = ({
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-8">
              {/* Cost & Purchase */}
              <div className="lg:col-span-1 bg-slate-900 rounded-[40px] p-10 text-white space-y-8 shadow-2xl shadow-slate-200">
-                <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 mb-4 border-l-4 border-orange-500 pl-4">ต้นทุนและราคาซื้อ</h3>
+                <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-500 mb-4 border-l-4 border-primary-500 pl-4">ต้นทุนและราคาซื้อ</h3>
                 <FormField label="ต้นทุนเฉลี่ย">
-                    <input value={form.avgCost} readOnly className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-right font-semibold text-xl text-emerald-400 outline-none" />
+                    <input value={form.avgCost} readOnly className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-right font-semibold text-xl text-primary-400 outline-none" />
                 </FormField>
                 <FormField label="ราคาซื้อปกติ">
-                    <input value={form.buyPrice} onChange={(e:any) => setForm({...form, buyPrice: parseFloat(e.target.value)})} className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-right font-semibold text-xl outline-none focus:border-orange-500 transition-all" />
+                    <input value={form.buyPrice} onChange={(e:any) => setForm({...form, buyPrice: parseFloat(e.target.value)})} className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-right font-semibold text-xl outline-none focus:border-primary-500 transition-all" />
                 </FormField>
                 <FormField label="ราคาซื้อเร่งด่วน">
                     <input value={form.urgentBuyPrice} onChange={(e:any) => setForm({...form, urgentBuyPrice: parseFloat(e.target.value)})} className="w-full bg-white/5 border border-white/10 rounded-xl px-4 py-3 text-right font-semibold text-xl text-rose-400 outline-none focus:border-rose-500 transition-all" />
@@ -71,7 +71,7 @@ const BranchProductFinancial: React.FC<BranchProductFinancialProps> = ({
 
              {/* Min/Max & Supplier */}
              <div className="lg:col-span-1 bg-white border border-slate-200 rounded-[40px] p-10 space-y-8 shadow-xl">
-                <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 mb-4 border-l-4 border-emerald-500 pl-4">นโยบายสต็อก & คู่ค้า</h3>
+                <h3 className="text-xs font-semibold uppercase tracking-[0.2em] text-slate-400 mb-4 border-l-4 border-primary-500 pl-4">นโยบายสต็อก & คู่ค้า</h3>
                 <div className="grid grid-cols-2 gap-6">
                     <FormField label="สต็อกต่ำสุด">
                         <InputV4 type="number" value={form.minStock} onChange={(e) => setForm({...form, minStock: parseFloat(e.target.value)})} className="text-right" />
@@ -96,13 +96,13 @@ const BranchProductFinancial: React.FC<BranchProductFinancialProps> = ({
             {/* Quick Actions */}
             <div className="lg:col-span-3 flex flex-wrap gap-4 pt-6">
                  <button className="flex items-center gap-3 px-6 py-4 bg-white border border-slate-200 text-slate-700 rounded-2xl font-bold text-xs hover:shadow-lg transition-all active:scale-95">
-                    <TbBuildingWarehouse size={20} className="text-orange-500" /> ดูสต็อกคงเหลือ
+                    <TbBuildingWarehouse size={20} className="text-primary-500" /> ดูสต็อกคงเหลือ
                  </button>
                  <button className="flex items-center gap-3 px-6 py-4 bg-white border border-slate-200 text-slate-700 rounded-2xl font-bold text-xs hover:shadow-lg transition-all active:scale-95">
                     <TbMapPin size={20} className="text-blue-500" /> ที่เก็บ
                  </button>
                  <button className="flex items-center gap-3 px-6 py-4 bg-white border border-slate-200 text-slate-700 rounded-2xl font-bold text-xs hover:shadow-lg transition-all active:scale-95">
-                    <TbTruckDelivery size={20} className="text-emerald-500" /> Vendor
+                    <TbTruckDelivery size={20} className="text-primary-500" /> Vendor
                  </button>
             </div>
         </div>

@@ -151,7 +151,7 @@ const FormattedDateInput: React.FC<{
         readOnly
         placeholder={placeholder}
         value={displayValue}
-        className="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-lg outline-none bg-white text-gray-800 font-bold pr-10 cursor-pointer focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10 shadow-sm"
+        className="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-lg outline-none bg-white text-gray-800 font-bold pr-10 cursor-pointer focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 shadow-sm"
       />
       {/* Native Hidden Date Input overlapping completely */}
       <input
@@ -234,7 +234,7 @@ const DateFilterSidebar: React.FC<{
         </button>
         <button
           onClick={apply}
-          className="flex-1 py-2 text-xs font-bold text-white bg-orange-500 rounded-lg hover:bg-orange-600 transition-colors"
+          className="flex-1 py-2 text-xs font-bold text-white bg-primary-500 rounded-lg hover:bg-primary-600 transition-colors"
         >
           ยืนยัน
         </button>
@@ -300,7 +300,7 @@ function DashboardMainTable<T extends { id?: number | string }>({
         {/* Left: Icon + Title */}
         <div className="flex items-center gap-3">
           <div className={`p-2.5 rounded-lg shrink-0
-            ${isWhiteHeader ? 'bg-orange-50 text-orange-500' : 'bg-white/10 text-orange-400'}
+            ${isWhiteHeader ? 'bg-primary-50 text-primary-500' : 'bg-white/10 text-primary-400'}
           `}>
             <Icon size={22} />
           </div>
@@ -363,7 +363,7 @@ function DashboardMainTable<T extends { id?: number | string }>({
                 className={`
                   h-10 flex items-center gap-2 px-4 rounded-xl text-sm font-semibold
                   border transition-all shadow-sm
-                  ${activeDateLabel ? 'bg-orange-500 text-white border-orange-500 hover:bg-orange-600' : ''}
+                  ${activeDateLabel ? 'bg-primary-500 text-white border-primary-500 hover:bg-primary-600' : ''}
                   ${(!activeDateLabel && isWhiteHeader) ? 'bg-white text-gray-500 border-gray-200 hover:border-gray-300 hover:text-gray-700' : ''}
                   ${(!activeDateLabel && !isWhiteHeader) ? 'bg-white/10 text-gray-300 border-white/20 hover:bg-white/20' : ''}
                 `}
@@ -457,7 +457,7 @@ function DashboardMainTable<T extends { id?: number | string }>({
                 rowClassName={(item: T) => {
                   const isCancelled = (item as any).status === 'cancelled' || (item as any).current_status === 'C' || (item as any).stock_status === 'รถคืน';
                   const customClass = rowClassName?.(item) || getRowStyle?.(item) || '';
-                  return `transition-colors ${onRowClick ? 'hover:bg-orange-50/40' : ''} ${isCancelled ? 'opacity-60' : ''} ${customClass}`;
+                  return `transition-colors ${onRowClick ? 'hover:bg-primary-50/40' : ''} ${isCancelled ? 'opacity-60' : ''} ${customClass}`;
                 }}
                 summaryRow={summaryRow}
               />

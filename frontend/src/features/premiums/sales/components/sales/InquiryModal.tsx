@@ -40,8 +40,8 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                 {/* Dark Header */}
                 <div className="flex items-center justify-between px-8 py-6 bg-[#1a1a1a]">
                     <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 flex items-center justify-center bg-[#2a2a2a] rounded-xl border border-orange-500/40">
-                            <TbFolder size={22} className="text-orange-500" />
+                        <div className="w-10 h-10 flex items-center justify-center bg-[#2a2a2a] rounded-xl border border-primary-500/40">
+                            <TbFolder size={22} className="text-primary-500" />
                         </div>
                         <div>
                             <h3 className="text-lg font-bold text-white tracking-tight">สอบถามรายการขาย / ใบเสร็จ</h3>
@@ -53,14 +53,14 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                     </button>
                 </div>
                 {/* Orange top-border line */}
-                <div className="h-[3px] bg-orange-500" />
+                <div className="h-[3px] bg-primary-500" />
 
                 <div className="p-0 bg-white text-left">
                     {/* Search Row */}
                     <div className="flex items-center gap-4 px-8 py-6 border-b border-slate-100">
                         <span className="text-sm font-bold text-slate-500 shrink-0">ค้นหาตาม</span>
                         <select 
-                            className="h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm min-w-[200px]"
+                            className="h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm min-w-[200px]"
                             value={searchType}
                             onChange={(e) => setSearchType(e.target.value)}
                         >
@@ -72,7 +72,7 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                             <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
                             <input 
                                 autoFocus
-                                className="w-full h-11 pl-12 pr-4 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm transition-all" 
+                                className="w-full h-11 pl-12 pr-4 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm transition-all" 
                                 placeholder="พิมพ์คำค้นหา..." 
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -88,9 +88,9 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                             <thead className="bg-white text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
                                 <tr className="divide-x divide-slate-50">
                                     <th className="px-6 py-6 w-20 text-center">ลำดับ</th>
-                                    <th className={`px-6 py-6 ${searchType === 'docNo' ? 'bg-orange-50/60 text-orange-600' : ''}`}>เลขที่ใบเสร็จ</th>
-                                    <th className={`px-6 py-6 ${searchType === 'date' ? 'bg-orange-50/60 text-orange-600' : ''}`}>วันที่ขาย</th>
-                                    <th className={`px-6 py-6 ${searchType === 'customer' ? 'bg-orange-50/60 text-orange-600' : ''}`}>รายชื่อลูกค้า</th>
+                                    <th className={`px-6 py-6 ${searchType === 'docNo' ? 'bg-primary-50/60 text-primary-600' : ''}`}>เลขที่ใบเสร็จ</th>
+                                    <th className={`px-6 py-6 ${searchType === 'date' ? 'bg-primary-50/60 text-primary-600' : ''}`}>วันที่ขาย</th>
+                                    <th className={`px-6 py-6 ${searchType === 'customer' ? 'bg-primary-50/60 text-primary-600' : ''}`}>รายชื่อลูกค้า</th>
                                     <th className="px-6 py-6 text-right">ยอดเงินรวม</th>
                                 </tr>
                             </thead>
@@ -105,9 +105,9 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                                         onDoubleClick={() => onSelect(r)}
                                     >
                                         <td className="px-6 py-5 text-center text-slate-400">{index + 1}</td>
-                                        <td className={`px-6 py-5 font-bold ${searchType === 'docNo' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-800'}`}>{r.docNo}</td>
-                                        <td className={`px-6 py-5 font-medium ${searchType === 'date' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-500'}`}>{r.date}</td>
-                                        <td className={`px-6 py-5 font-bold ${searchType === 'customer' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-800'}`}>{r.customer}</td>
+                                        <td className={`px-6 py-5 font-bold ${searchType === 'docNo' ? 'bg-primary-50/40 text-primary-600' : 'text-slate-800'}`}>{r.docNo}</td>
+                                        <td className={`px-6 py-5 font-medium ${searchType === 'date' ? 'bg-primary-50/40 text-primary-600' : 'text-slate-500'}`}>{r.date}</td>
+                                        <td className={`px-6 py-5 font-bold ${searchType === 'customer' ? 'bg-primary-50/40 text-primary-600' : 'text-slate-800'}`}>{r.customer}</td>
                                         <td className="px-6 py-5 text-right font-black text-slate-900">฿{r.amount.toLocaleString()}</td>
                                     </tr>
                                 ))}
@@ -123,7 +123,7 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                             <button onClick={onClose} className="px-8 py-3 text-xs font-bold text-slate-400 hover:text-slate-600 transition-all uppercase tracking-widest">ยกเลิก</button>
                             <button 
                                 onClick={onClose}
-                                className="px-12 py-4 bg-orange-100 text-orange-600 rounded-[20px] text-xs font-bold uppercase tracking-[0.2em] hover:bg-orange-200 transition-all active:scale-95 shadow-sm"
+                                className="px-12 py-4 bg-primary-100 text-primary-600 rounded-[20px] text-xs font-bold uppercase tracking-[0.2em] hover:bg-primary-200 transition-all active:scale-95 shadow-sm"
                             >
                                 ตกลง
                             </button>

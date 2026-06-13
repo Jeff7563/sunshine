@@ -8,7 +8,7 @@ const PriceUpdateTable: React.FC = () => {
         <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm overflow-hidden animate-in slide-in-from-bottom-4 duration-500">
             <div className="bg-slate-900 p-8 flex items-center justify-between">
                 <div className="flex items-center gap-6">
-                    <div className="w-14 h-14 bg-white/5 border border-white/5 rounded-2xl flex items-center justify-center text-orange-500 shadow-inner">
+                    <div className="w-14 h-14 bg-white/5 border border-white/5 rounded-2xl flex items-center justify-center text-primary-500 shadow-inner">
                         <TbReceipt size={32} />
                     </div>
                     <div>
@@ -19,12 +19,12 @@ const PriceUpdateTable: React.FC = () => {
                 <div className="flex items-center gap-4">
                     <div className="bg-white/5 px-6 py-3 rounded-2xl flex items-center gap-3 border border-white/5 hidden md:flex">
                         <div className="relative">
-                            <TbSettings className="text-orange-500 animate-spin-slow" size={20} />
-                            <div className="absolute inset-0 bg-orange-500 rounded-full blur-lg opacity-20 animate-pulse" />
+                            <TbSettings className="text-primary-500 animate-spin-slow" size={20} />
+                            <div className="absolute inset-0 bg-primary-500 rounded-full blur-lg opacity-20 animate-pulse" />
                         </div>
                         <span className="text-[10px] font-black text-white uppercase tracking-widest">Auto-Calculation Mode</span>
                     </div>
-                    <button className="flex items-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl text-sm font-black hover:bg-orange-700 transition-all active:scale-95 shadow-xl shadow-orange-900/20 group">
+                    <button className="flex items-center gap-3 px-8 py-3.5 bg-primary-600 text-white rounded-2xl text-sm font-black hover:bg-primary-700 transition-all active:scale-95 shadow-xl shadow-primary-900/20 group">
                         <TbPlus size={20} className="group-hover:rotate-90 transition-transform" /> เพิ่มรายการ (F2)
                     </button>
                 </div>
@@ -44,30 +44,30 @@ const PriceUpdateTable: React.FC = () => {
                             <tr className="bg-slate-900 text-[10px] font-black text-slate-500 uppercase tracking-widest">
                                 <th className="px-4 py-3 text-right border-r border-white/5">Level 1</th>
                                 <th className="px-4 py-3 text-right border-r border-white/5">Level 2</th>
-                                <th className="px-4 py-3 text-right border-r border-white/5 text-orange-500">Level 3</th>
+                                <th className="px-4 py-3 text-right border-r border-white/5 text-primary-500">Level 3</th>
                                 <th className="px-4 py-3 text-right border-r border-white/5 bg-slate-800/50">Level 1</th>
                                 <th className="px-4 py-3 text-right border-r border-white/5 bg-slate-800/50">Level 2</th>
                                 <th className="px-4 py-3 text-right bg-slate-800/50">Level 3</th>
                             </tr>
                         </thead>
                         <tbody className="bg-white/50 font-sans">
-                            <tr className="border-b border-slate-100 group hover:bg-orange-50/40 transition-all">
+                            <tr className="border-b border-slate-100 group hover:bg-primary-50/40 transition-all">
                                 <td className="px-6 py-8 text-center text-slate-300 font-black">1</td>
                                 <td className="px-8 py-8 border-r border-slate-100">
                                     <div className="flex gap-2 items-center">
-                                        <span className="text-orange-600 font-black tracking-tight">GIFT-001</span>
-                                        <TbSearch className="text-slate-300 group-hover:text-orange-400 cursor-pointer" />
+                                        <span className="text-primary-600 font-black tracking-tight">GIFT-001</span>
+                                        <TbSearch className="text-slate-300 group-hover:text-primary-400 cursor-pointer" />
                                     </div>
                                     <BodyText className="text-[11px] font-black text-slate-400 mt-1 uppercase tracking-tight">หมวกกันน็อคเต็มใบ Premium</BodyText>
                                 </td>
                                 <td className="px-3 border-r border-slate-100">
-                                    <input type="text" defaultValue="1,250.00" className="w-full px-3 py-3 bg-orange-50/50 border border-orange-100 rounded-xl text-right text-base font-black text-orange-700 outline-none focus:bg-white focus:ring-4 focus:ring-orange-500/10 transition-all shadow-inner" />
+                                    <input type="text" defaultValue="1,250.00" className="w-full px-3 py-3 bg-primary-50/50 border border-primary-100 rounded-xl text-right text-base font-black text-primary-700 outline-none focus:bg-white focus:ring-4 focus:ring-primary-500/10 transition-all shadow-inner" />
                                 </td>
                                 <td className="px-3 border-r border-slate-100">
-                                    <input type="text" defaultValue="1,100.00" className="w-full px-3 py-3 bg-orange-50/50 border border-orange-100 rounded-xl text-right text-base font-black text-orange-700 outline-none focus:bg-white focus:ring-4 focus:ring-orange-500/10 transition-all shadow-inner" />
+                                    <input type="text" defaultValue="1,100.00" className="w-full px-3 py-3 bg-primary-50/50 border border-primary-100 rounded-xl text-right text-base font-black text-primary-700 outline-none focus:bg-white focus:ring-4 focus:ring-primary-500/10 transition-all shadow-inner" />
                                 </td>
                                 <td className="px-3 border-r border-slate-100">
-                                    <input type="text" defaultValue="1,000.00" className="w-full px-3 py-3 bg-orange-50/50 border border-orange-100 rounded-xl text-right text-base font-black text-orange-700 outline-none focus:bg-white focus:ring-4 focus:ring-orange-500/10 transition-all shadow-inner" />
+                                    <input type="text" defaultValue="1,000.00" className="w-full px-3 py-3 bg-primary-50/50 border border-primary-100 rounded-xl text-right text-base font-black text-primary-700 outline-none focus:bg-white focus:ring-4 focus:ring-primary-500/10 transition-all shadow-inner" />
                                 </td>
                                 <td className="px-6 text-right text-slate-400 border-r border-slate-100 bg-slate-50/50 font-black text-sm">1,100.00</td>
                                 <td className="px-6 text-right text-slate-400 border-r border-slate-100 bg-slate-50/50 font-black text-sm">1,000.00</td>

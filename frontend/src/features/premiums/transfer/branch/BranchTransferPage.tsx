@@ -162,7 +162,7 @@ const BranchTransferPage = () => {
                 placeholder={placeholder}
                 onChange={(e) => onChange && onChange(e.target.value)}
                 readOnly={readOnly}
-                className={`w-full px-3 py-2 border ${readOnly ? 'bg-gray-100' : 'bg-white'} border-gray-300 rounded focus:border-orange-500 focus:ring-1 focus:ring-orange-200 outline-none transition-all text-sm font-bold`}
+                className={`w-full px-3 py-2 border ${readOnly ? 'bg-gray-100' : 'bg-white'} border-gray-300 rounded focus:border-primary-500 focus:ring-1 focus:ring-primary-200 outline-none transition-all text-sm font-bold`}
             />
             {Icon && (
                 <div className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400">
@@ -179,7 +179,7 @@ const BranchTransferPage = () => {
                 <div className="max-w-full mx-auto space-y-6">
                     <div className="flex justify-between items-center bg-white p-6 border border-gray-200 rounded-lg shadow-sm">
                         <div className="flex items-center gap-4">
-                            <div className="p-3 bg-orange-600 text-white rounded shadow-lg">
+                            <div className="p-3 bg-primary-600 text-white rounded shadow-lg">
                                 <TbArrowLeftRight size={28} />
                             </div>
                             <div>
@@ -188,7 +188,7 @@ const BranchTransferPage = () => {
                             </div>
                         </div>
                         <div className="flex gap-2">
-                            <button onClick={() => setView('entry')} className="flex items-center gap-2 px-4 py-2 bg-orange-600 text-white rounded font-bold hover:bg-orange-700 transition-all shadow-sm active:scale-95">
+                            <button onClick={() => setView('entry')} className="flex items-center gap-2 px-4 py-2 bg-primary-600 text-white rounded font-bold hover:bg-primary-700 transition-all shadow-sm active:scale-95">
                                 <TbPlus size={18} /> สร้างใบโอนใหม่
                             </button>
                             <button className="flex items-center gap-2 px-4 py-2 bg-white border border-gray-300 text-gray-600 rounded font-bold hover:bg-gray-50 transition-all shadow-sm active:scale-95">
@@ -203,7 +203,7 @@ const BranchTransferPage = () => {
                             <div className="relative">
                                 <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                                 <input 
-                                    className="pl-10 pr-4 py-2 border border-gray-300 rounded text-sm focus:border-orange-500 outline-none w-64 font-bold"
+                                    className="pl-10 pr-4 py-2 border border-gray-300 rounded text-sm focus:border-primary-500 outline-none w-64 font-bold"
                                     placeholder="ค้นหาเลขที่ใบโอน..."
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
@@ -222,8 +222,8 @@ const BranchTransferPage = () => {
                             </thead>
                             <tbody className="divide-y divide-gray-200 text-sm">
                                 {records.map(r => (
-                                    <tr key={r.id} className="hover:bg-orange-50 transition-colors cursor-pointer group" onClick={() => setView('entry')}>
-                                        <td className="px-6 py-3 font-bold text-orange-600">
+                                    <tr key={r.id} className="hover:bg-primary-50 transition-colors cursor-pointer group" onClick={() => setView('entry')}>
+                                        <td className="px-6 py-3 font-bold text-primary-600">
                                             <div>{r.docNo}</div>
                                             <div className="text-[10px] text-gray-400 font-bold">{r.date}</div>
                                         </td>
@@ -258,7 +258,7 @@ const BranchTransferPage = () => {
                 {/* Header Section */}
                 <div className="bg-gray-200 px-4 py-2 border-b border-gray-300 flex justify-between items-center">
                     <SectionTitle className="text-sm font-bold text-gray-700 uppercase tracking-wide flex items-center gap-2">
-                        <TbArrowLeftRight size={18} className="text-orange-600" />
+                        <TbArrowLeftRight size={18} className="text-primary-600" />
                         บันทึกใบโอนย้ายสินค้าระหว่างสาขา
                     </SectionTitle>
                     <button onClick={() => setView('list')} className="text-gray-500 hover:text-red-600 transition-colors p-1">
@@ -270,13 +270,13 @@ const BranchTransferPage = () => {
                 <div className="flex bg-gray-50 border-b border-gray-300">
                     <button 
                         onClick={() => setTab('info')}
-                        className={`px-8 py-3 text-sm font-bold border-r border-gray-300 transition-all ${tab === 'info' ? 'bg-white text-orange-600 border-b-2 border-b-orange-600 shadow-[0_-4px_0_inset_#ea580c]' : 'text-gray-500 hover:bg-gray-100'}`}
+                        className={`px-8 py-3 text-sm font-bold border-r border-gray-300 transition-all ${tab === 'info' ? 'bg-white text-primary-600 border-b-2 border-b-primary-600 shadow-[0_-4px_0_inset_#ea580c]' : 'text-gray-500 hover:bg-gray-100'}`}
                     >
                         ข้อมูลการโอนย้าย
                     </button>
                     <button 
                         onClick={() => setTab('items')}
-                        className={`px-8 py-3 text-sm font-bold border-r border-gray-300 transition-all ${tab === 'items' ? 'bg-white text-orange-600 border-b-2 border-b-orange-600 shadow-[0_-4px_0_inset_#ea580c]' : 'text-gray-500 hover:bg-gray-100'}`}
+                        className={`px-8 py-3 text-sm font-bold border-r border-gray-300 transition-all ${tab === 'items' ? 'bg-white text-primary-600 border-b-2 border-b-primary-600 shadow-[0_-4px_0_inset_#ea580c]' : 'text-gray-500 hover:bg-gray-100'}`}
                     >
                         รายการสินค้าที่โอน ({selectedItems.length})
                     </button>
@@ -305,7 +305,7 @@ const BranchTransferPage = () => {
                                         <select 
                                             value={form.from_branch_id}
                                             onChange={(e) => setForm({...form, from_branch_id: Number(e.target.value)})}
-                                            className="w-full px-3 py-2 border border-gray-300 rounded focus:border-orange-500 outline-none text-sm font-bold bg-white"
+                                            className="w-full px-3 py-2 border border-gray-300 rounded focus:border-primary-500 outline-none text-sm font-bold bg-white"
                                         >
                                             <option value={0}>กรุณาเลือกสาขาต้นทาง</option>
                                             {uiBranches.map(b => <option key={b.id} value={b.id}>{b.branch_name}</option>)}
@@ -318,7 +318,7 @@ const BranchTransferPage = () => {
                                         <select 
                                             value={form.to_branch_id}
                                             onChange={(e) => setForm({...form, to_branch_id: Number(e.target.value)})}
-                                            className="w-full px-3 py-2 border border-gray-300 rounded focus:border-orange-500 outline-none text-sm font-bold bg-white"
+                                            className="w-full px-3 py-2 border border-gray-300 rounded focus:border-primary-500 outline-none text-sm font-bold bg-white"
                                         >
                                             <option value={0}>กรุณาเลือกสาขาปลายทาง</option>
                                             {uiBranches.map(b => <option key={b.id} value={b.id}>{b.branch_name}</option>)}
@@ -328,16 +328,16 @@ const BranchTransferPage = () => {
                             </div>
 
                             <div className="space-y-6">
-                                <div className="border border-orange-100 p-8 rounded-xl bg-orange-50/30 space-y-4 shadow-inner">
-                                    <BodyText className="text-xs font-semibold text-orange-600 uppercase tracking-[0.2em] text-center mb-4 border-b border-orange-100 pb-2">สรุปรายการโอนย้าย</BodyText>
+                                <div className="border border-primary-100 p-8 rounded-xl bg-primary-50/30 space-y-4 shadow-inner">
+                                    <BodyText className="text-xs font-semibold text-primary-600 uppercase tracking-[0.2em] text-center mb-4 border-b border-primary-100 pb-2">สรุปรายการโอนย้าย</BodyText>
                                     <div className="flex justify-between items-center">
                                         <span className="text-sm font-bold text-gray-500">จำนวนรายการที่เลือก</span>
-                                        <span className="text-2xl font-semibold text-orange-600">{selectedItems.length} <span className="text-xs">รายการ</span></span>
+                                        <span className="text-2xl font-semibold text-primary-600">{selectedItems.length} <span className="text-xs">รายการ</span></span>
                                     </div>
-                                    <div className="pt-4 border-t border-orange-100">
+                                    <div className="pt-4 border-t border-primary-100">
                                         <BodyText className="text-xs font-bold text-gray-500 mb-2">หมายเหตุเพิ่มเติม</BodyText>
                                         <textarea 
-                                            className="w-full p-3 border border-gray-300 rounded text-sm h-32 outline-none focus:border-orange-500 font-bold" 
+                                            className="w-full p-3 border border-gray-300 rounded text-sm h-32 outline-none focus:border-primary-500 font-bold" 
                                             placeholder="ระบุหมายเหตุการโอนย้าย (ถ้ามี)..."
                                             value={form.note}
                                             onChange={(e) => setForm({...form, note: e.target.value})}
@@ -353,12 +353,12 @@ const BranchTransferPage = () => {
                                 <div className="flex-1 min-w-[200px] space-y-1.5">
                                     <label className="text-[10px] font-medium text-gray-400 uppercase tracking-widest ml-1">รหัสสินค้า / เลขตัวถัง</label>
                                     <div className="relative group">
-                                        <TbBox className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-orange-500 transition-colors" />
+                                        <TbBox className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-primary-500 transition-colors" />
                                         <input 
                                             type="text"
                                             value={manualEntry.code}
                                             onChange={(e) => setManualEntry({ ...manualEntry, code: e.target.value })}
-                                            className="w-full pl-10 pr-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-sm font-bold text-white outline-none focus:border-orange-500 transition-all"
+                                            className="w-full pl-10 pr-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-sm font-bold text-white outline-none focus:border-primary-500 transition-all"
                                             placeholder="ระบุรหัส..."
                                         />
                                     </div>
@@ -369,7 +369,7 @@ const BranchTransferPage = () => {
                                         type="text"
                                         value={manualEntry.name}
                                         onChange={(e) => setManualEntry({ ...manualEntry, name: e.target.value })}
-                                        className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-sm font-bold text-white outline-none focus:border-orange-500 transition-all"
+                                        className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-sm font-bold text-white outline-none focus:border-primary-500 transition-all"
                                         placeholder="ระบุชื่อสินค้า..."
                                     />
                                 </div>
@@ -379,13 +379,13 @@ const BranchTransferPage = () => {
                                         type="number"
                                         value={manualEntry.price}
                                         onChange={(e) => setManualEntry({ ...manualEntry, price: e.target.value })}
-                                        className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-sm font-bold text-orange-500 outline-none focus:border-orange-500 transition-all text-right"
+                                        className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-sm font-bold text-primary-500 outline-none focus:border-primary-500 transition-all text-right"
                                         placeholder="0.00"
                                     />
                                 </div>
                                 <button 
                                     onClick={handleAddManualItem}
-                                    className="flex items-center gap-2 px-6 py-2.5 bg-orange-600 text-white rounded-lg font-semibold text-sm hover:bg-orange-700 transition-all active:scale-95 shadow-lg shadow-orange-600/20"
+                                    className="flex items-center gap-2 px-6 py-2.5 bg-primary-600 text-white rounded-lg font-semibold text-sm hover:bg-primary-700 transition-all active:scale-95 shadow-lg shadow-primary-600/20"
                                 >
                                     <TbPlus size={20} /> เพิ่มรายการ
                                 </button>
@@ -405,10 +405,10 @@ const BranchTransferPage = () => {
                                         <button
                                             key={v.id}
                                             onClick={() => handleSelectVehicle(v)}
-                                            className="w-full px-6 py-4 text-left hover:bg-orange-50 group transition-all flex items-center justify-between"
+                                            className="w-full px-6 py-4 text-left hover:bg-primary-50 group transition-all flex items-center justify-between"
                                         >
                                             <div className="flex items-center gap-4">
-                                                <div className="p-2 bg-gray-50 text-gray-400 rounded-lg border border-gray-200 group-hover:bg-white group-hover:text-orange-500 group-hover:border-orange-200 transition-all">
+                                                <div className="p-2 bg-gray-50 text-gray-400 rounded-lg border border-gray-200 group-hover:bg-white group-hover:text-primary-500 group-hover:border-primary-200 transition-all">
                                                     <TbBox size={20} />
                                                 </div>
                                                 <div>
@@ -416,15 +416,15 @@ const BranchTransferPage = () => {
                                                     <BodyText className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{v.brand} {v.model}</BodyText>
                                                 </div>
                                             </div>
-                                            <TbPlus className="text-gray-300 group-hover:text-orange-500 transition-colors" size={20} />
+                                            <TbPlus className="text-gray-300 group-hover:text-primary-500 transition-colors" size={20} />
                                         </button>
                                     ))}
                                 </div>
                             </div>
 
                             {/* Selected Items */}
-                            <div className="flex flex-col border-2 border-orange-100 rounded-lg overflow-hidden bg-white shadow-md">
-                                <div className="px-4 py-3 bg-orange-600 text-white flex justify-between items-center">
+                            <div className="flex flex-col border-2 border-primary-100 rounded-lg overflow-hidden bg-white shadow-md">
+                                <div className="px-4 py-3 bg-primary-600 text-white flex justify-between items-center">
                                     <span className="text-xs font-bold uppercase tracking-widest flex items-center gap-2">
                                         <TbTruckDelivery size={16} /> รายการที่เลือกโอน
                                     </span>
@@ -441,7 +441,7 @@ const BranchTransferPage = () => {
                                                             <div key={v.id} className="px-6 py-4 flex flex-col gap-3 hover:bg-gray-50 transition-colors group">
                                                                 <div className="flex items-center justify-between">
                                                                     <div className="flex items-center gap-4">
-                                                                        <div className="p-2 bg-orange-50 text-orange-600 rounded-lg border border-orange-100">
+                                                                        <div className="p-2 bg-primary-50 text-primary-600 rounded-lg border border-primary-100">
                                                                             <TbBox size={20} />
                                                                         </div>
                                                                         <div>
@@ -463,7 +463,7 @@ const BranchTransferPage = () => {
                                                                     <div className="relative flex-1 max-w-[180px]">
                                                                         <input 
                                                                             type="number" 
-                                                                            className="w-full pl-3 pr-10 py-1.5 border border-gray-200 rounded-lg text-sm font-bold text-orange-600 focus:border-orange-500 outline-none text-right bg-orange-50/30"
+                                                                            className="w-full pl-3 pr-10 py-1.5 border border-gray-200 rounded-lg text-sm font-bold text-primary-600 focus:border-primary-500 outline-none text-right bg-primary-50/30"
                                                                             placeholder="0.00"
                                                                         />
                                                                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-gray-300 uppercase">THB</span>
@@ -498,7 +498,7 @@ const BranchTransferPage = () => {
                         </button>
                         <button 
                             onClick={submitRecord}
-                            className="flex items-center gap-3 px-12 py-3 bg-orange-600 text-white rounded font-bold text-sm hover:bg-orange-700 transition-all shadow-lg active:scale-95 shadow-orange-200"
+                            className="flex items-center gap-3 px-12 py-3 bg-primary-600 text-white rounded font-bold text-sm hover:bg-primary-700 transition-all shadow-lg active:scale-95 shadow-primary-200"
                         >
                             <TbCheck size={20} /> ยืนยันการบันทึกใบโอนย้าย
                         </button>

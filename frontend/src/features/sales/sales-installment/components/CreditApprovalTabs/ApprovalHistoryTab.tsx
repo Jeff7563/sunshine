@@ -2,7 +2,7 @@ import React from 'react';
 import DataGrid, { DataGridColumn } from '@/components/data-display/DataGrid';
 
 export const ApprovalHistoryTab = () => {
-  const thCls = "bg-orange-50 text-orange-800 text-[13px] font-bold border-b-2 border-orange-200";
+  const thCls = "bg-primary-50 text-primary-800 text-[13px] font-bold border-b-2 border-primary-200";
 
   const columns: DataGridColumn<any>[] = [
     { key: 'branch', header: 'สาขา', headerClassName: thCls },

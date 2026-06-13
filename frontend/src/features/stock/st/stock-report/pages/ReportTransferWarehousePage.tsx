@@ -124,13 +124,13 @@ const ReportTransferWarehousePage = () => {
     setCurrentPage(1);
   }, [filters, transferStatus, sortOrder, items]);
 
-  const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
+  const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-primary-300';
   const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
 
   const LookupInput = ({ label, value, onClick, fullWidth }: { label: string; value: string; onClick: () => void; fullWidth?: boolean }) => (
     <div className={`flex flex-col group/field ${fullWidth ? 'col-span-2' : ''}`}>
       <BodyText as="label" className={labelCls}>{label}</BodyText>
-      <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
+      <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-primary-300 focus-within:ring-4 focus-within:ring-primary-500/10 focus-within:border-primary-500">
         <input
           readOnly
           value={value}
@@ -140,7 +140,7 @@ const ReportTransferWarehousePage = () => {
         />
         <button
           onClick={onClick}
-          className="px-4 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-colors"
+          className="px-4 bg-primary-500 text-white flex items-center justify-center hover:bg-primary-600 transition-colors"
         >
           <TbFolder size={20} />
         </button>
@@ -171,7 +171,7 @@ const ReportTransferWarehousePage = () => {
               setShowResults(true);
               setShouldScroll(true);
             }}
-            className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-600 shadow-lg shadow-orange-200/50 transition-all"
+            className="flex items-center gap-3 px-8 py-2.5 bg-primary-500 hover:bg-primary-600 text-white rounded-xl text-[13px] font-bold border border-primary-600 shadow-lg shadow-primary-200/50 transition-all"
           >
             <TbPlayerPlay size={18} /> ประมวลผลหน้าจอ
           </button>
@@ -214,7 +214,7 @@ const ReportTransferWarehousePage = () => {
                     },
                     {
                       header: 'เลขที่ใบโอน',
-                      render: (row) => <BodyText as="span" className="text-orange-600 font-bold tracking-tight">{row.transfer_no}</BodyText>
+                      render: (row) => <BodyText as="span" className="text-primary-600 font-bold tracking-tight">{row.transfer_no}</BodyText>
                     },
                     {
                       header: 'วันที่โอน',
@@ -240,9 +240,9 @@ const ReportTransferWarehousePage = () => {
                       header: 'สถานะ',
                       align: 'center',
                       render: (row) => row.status === 'completed' ? (
-                        <BodyText as="span" className="px-3 py-1 rounded-lg text-xs font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest shadow-sm">โอนแล้ว</BodyText>
+                        <BodyText as="span" className="px-3 py-1 rounded-lg text-xs font-bold bg-primary-50 text-primary-600 border border-primary-100 uppercase tracking-widest shadow-sm">โอนแล้ว</BodyText>
                       ) : (
-                        <BodyText as="span" className="px-3 py-1 rounded-lg text-xs font-bold bg-orange-50 text-orange-600 border border-orange-100 uppercase tracking-widest shadow-sm">รอโอน</BodyText>
+                        <BodyText as="span" className="px-3 py-1 rounded-lg text-xs font-bold bg-primary-50 text-primary-600 border border-primary-100 uppercase tracking-widest shadow-sm">รอโอน</BodyText>
                       )
                     }
                   ]}
@@ -256,7 +256,7 @@ const ReportTransferWarehousePage = () => {
                   footer={
                     <div className="bg-gray-50/80 px-10 py-6 border-t-2 border-gray-100 flex justify-end items-center gap-4">
                       <BodyText as="span" className="text-sm font-bold text-gray-400 uppercase tracking-widest">สรุปยอดรวมทั้งสิ้น:</BodyText>
-                      <BodyText as="span" className="text-[20px] font-bold text-orange-600 tracking-tighter uppercase">{processedData.length} คัน</BodyText>
+                      <BodyText as="span" className="text-[20px] font-bold text-primary-600 tracking-tighter uppercase">{processedData.length} คัน</BodyText>
                     </div>
                   }
                 />
@@ -292,10 +292,10 @@ const ReportTransferWarehousePage = () => {
                   onClick={() => setSortOrder(val as SortOrder)}
                   className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${sortOrder === val
                       ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
-                      : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
+                      : 'bg-white text-gray-500 border-gray-100 hover:border-primary-200 hover:text-primary-600'
                     }`}
                 >
-                  {sortOrder === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
+                  {sortOrder === val && <div className="w-1 h-5 bg-primary-500 rounded-full" />}
                   {label}
                 </button>
               ))}
@@ -315,10 +315,10 @@ const ReportTransferWarehousePage = () => {
                   onClick={() => setPrintType(val as PrintType)}
                   className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${printType === val
                       ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
-                      : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
+                      : 'bg-white text-gray-500 border-gray-100 hover:border-primary-200 hover:text-primary-600'
                     }`}
                 >
-                  {printType === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
+                  {printType === val && <div className="w-1 h-5 bg-primary-500 rounded-full" />}
                   {label}
                 </button>
               ))}
@@ -339,10 +339,10 @@ const ReportTransferWarehousePage = () => {
                   onClick={() => setTransferStatus(val as TransferStatus)}
                   className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${transferStatus === val
                       ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
-                      : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
+                      : 'bg-white text-gray-500 border-gray-100 hover:border-primary-200 hover:text-primary-600'
                     }`}
                 >
-                  {transferStatus === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
+                  {transferStatus === val && <div className="w-1 h-5 bg-primary-500 rounded-full" />}
                   {label}
                 </button>
               ))}
@@ -360,7 +360,7 @@ const ReportTransferWarehousePage = () => {
               <div className="bg-gray-50 rounded-2xl border border-gray-100 p-4 space-y-3 shadow-inner">
                 <div className="flex justify-between items-center">
                   <BodyText as="span" className="text-[12px] font-bold text-gray-400">โอนย้ายแล้ว</BodyText>
-                  <BodyText as="span" className="text-[14px] font-bold text-emerald-600">{processedData.filter(v => v.status === 'completed').length} รายการ</BodyText>
+                  <BodyText as="span" className="text-[14px] font-bold text-primary-600">{processedData.filter(v => v.status === 'completed').length} รายการ</BodyText>
                 </div>
                 <div className="flex justify-between items-center">
                   <BodyText as="span" className="text-[12px] font-bold text-gray-400">รอโอนย้าย</BodyText>

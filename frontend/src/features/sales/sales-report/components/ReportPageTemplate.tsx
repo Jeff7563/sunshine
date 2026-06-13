@@ -117,7 +117,7 @@ export const ReportPageTemplate = ({
       <button
         type="button"
         onClick={onClick}
-        className="flex h-11 w-full items-center justify-between rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-900 transition hover:border-orange-500"
+        className="flex h-11 w-full items-center justify-between rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-900 transition hover:border-primary-500"
       >
         <span className={`truncate text-left ${value ? 'text-gray-900' : 'text-gray-400'}`}>
           {value || '-- ทั้งหมด --'}
@@ -147,7 +147,7 @@ export const ReportPageTemplate = ({
               />
               <div className="flex flex-col">
                 <label className={labelCls} htmlFor="sales_code">รหัสพนักงานขาย</label>
-                <div className="relative flex overflow-hidden rounded-lg border border-gray-300 bg-white focus-within:border-orange-500">
+                <div className="relative flex overflow-hidden rounded-lg border border-gray-300 bg-white focus-within:border-primary-500">
                   <input
                     id="sales_code"
                     type="text"
@@ -158,7 +158,7 @@ export const ReportPageTemplate = ({
                   />
                   <button
                     onClick={() => setModal('sales', true)}
-                    className="flex h-11 w-12 items-center justify-center bg-orange-500 text-white transition-colors hover:bg-orange-600"
+                    className="flex h-11 w-12 items-center justify-center bg-primary-500 text-white transition-colors hover:bg-primary-600"
                   >
                     <TbFolder size={20} />
                   </button>
@@ -170,7 +170,7 @@ export const ReportPageTemplate = ({
                 <label htmlFor="date_from" className={labelCls}>วันที่ (จาก)</label>
                 <input
                   id="date_from"
-                  className="h-11 w-full rounded-lg border border-gray-300 px-4 text-sm font-semibold text-gray-900 outline-none focus:border-orange-500"
+                  className="h-11 w-full rounded-lg border border-gray-300 px-4 text-sm font-semibold text-gray-900 outline-none focus:border-primary-500"
                   value={filters.date_from}
                   onChange={(e) => setFilters((p) => ({ ...p, date_from: e.target.value }))}
                   placeholder="เลือกวันที่เริ่มต้น"
@@ -251,7 +251,7 @@ export const ReportPageTemplate = ({
       rightPanel={
         <>
           <div className="flex items-center gap-2 border-b border-gray-200 pb-3">
-            <TbFilter size={18} className="text-orange-500" />
+            <TbFilter size={18} className="text-primary-500" />
             <h3 className="text-[14px] font-bold text-gray-800">ตัวกรองข้อมูล</h3>
           </div>
 

@@ -252,7 +252,7 @@ const DepartmentPage = () => {
         <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
           <button
             onClick={handleSubmit}
-            className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-orange-200/50"
+            className="px-8 py-2.5 bg-primary-500 hover:bg-primary-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-primary-200/50"
           >
             {editingId !== null ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
           </button>

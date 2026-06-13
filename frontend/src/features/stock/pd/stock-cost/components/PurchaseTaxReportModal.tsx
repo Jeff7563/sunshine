@@ -23,7 +23,7 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors, onViewRe
     report_type: 'all',
   });
 
-  const inputClass = "w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm font-bold text-gray-700 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all shadow-sm";
+  const inputClass = "w-full px-4 py-3 bg-white border border-gray-200 rounded-xl text-sm font-bold text-gray-700 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all shadow-sm";
   const labelClass = "text-[10px] font-bold text-gray-400 uppercase tracking-widest mb-1.5 block px-1";
 
   const handlePreview = () => {
@@ -46,9 +46,9 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors, onViewRe
 
         {/* Header Branding - V4 Style */}
         <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm relative overflow-hidden">
-          <div className="absolute top-0 right-0 w-48 h-48 bg-orange-50 rounded-full blur-3xl opacity-60 -translate-y-1/2 translate-x-1/2" />
+          <div className="absolute top-0 right-0 w-48 h-48 bg-primary-50 rounded-full blur-3xl opacity-60 -translate-y-1/2 translate-x-1/2" />
           <div className="relative z-10 flex items-center gap-6">
-            <div className="p-4 bg-orange-500 text-white rounded-2xl shadow-xl shadow-orange-200 border border-orange-400">
+            <div className="p-4 bg-primary-500 text-white rounded-2xl shadow-xl shadow-primary-200 border border-primary-400">
               <TbReceiptTax size={40} />
             </div>
             <div>
@@ -63,8 +63,8 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors, onViewRe
 
           {/* Date Range Block */}
           <div className="bg-white rounded-3xl p-6 border border-gray-100 shadow-sm space-y-5">
-            <div className="flex items-center gap-3 mb-2 text-orange-500">
-              <div className="p-2 bg-orange-50 rounded-lg">
+            <div className="flex items-center gap-3 mb-2 text-primary-500">
+              <div className="p-2 bg-primary-50 rounded-lg">
                 <TbCalendarSearch size={20} />
               </div>
               <BodyText as="span" className="text-[11px] font-bold uppercase tracking-[0.2em]">ระบุช่วงเวลา (Date Range)</BodyText>
@@ -132,8 +132,8 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors, onViewRe
 
         {/* Sorting & Options */}
         <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm">
-          <div className="flex items-center gap-3 mb-6 text-emerald-500 border-b border-gray-50 pb-4">
-            <div className="p-2 bg-emerald-50 rounded-lg">
+          <div className="flex items-center gap-3 mb-6 text-primary-500 border-b border-gray-50 pb-4">
+            <div className="p-2 bg-primary-50 rounded-lg">
               <TbSortAscending size={20} />
             </div>
             <BodyText as="span" className="text-[11px] font-bold uppercase tracking-[0.2em]">การเรียงลำดับและประเภท (Options)</BodyText>
@@ -193,7 +193,7 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors, onViewRe
             <button 
               type="button"
               onClick={handlePreview}
-              className="px-8 py-3.5 bg-white border-2 border-orange-200 text-orange-600 rounded-2xl text-sm font-bold hover:bg-orange-50 transition-all flex items-center gap-2.5 shadow-sm active:scale-95"
+              className="px-8 py-3.5 bg-white border-2 border-primary-200 text-primary-600 rounded-2xl text-sm font-bold hover:bg-primary-50 transition-all flex items-center gap-2.5 shadow-sm active:scale-95"
             >
               <TbPrinter size={20} />
               พิมพ์ตัวอย่างรายงาน
@@ -201,7 +201,7 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors, onViewRe
             <button 
               type="button"
               onClick={handleExport}
-              className="px-10 py-3.5 bg-orange-500 text-white rounded-2xl text-sm font-bold hover:bg-orange-600 transition-all flex items-center gap-2.5 shadow-xl shadow-orange-200/50 border border-orange-400 active:scale-95"
+              className="px-10 py-3.5 bg-primary-500 text-white rounded-2xl text-sm font-bold hover:bg-primary-600 transition-all flex items-center gap-2.5 shadow-xl shadow-primary-200/50 border border-primary-400 active:scale-95"
             >
               <TbDownload size={20} />
               ส่งออกไฟล์ Excel

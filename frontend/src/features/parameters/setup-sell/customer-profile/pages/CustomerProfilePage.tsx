@@ -154,7 +154,7 @@ export default function CustomerProfilePage({
                     onClick={() => setEntityTab(code as CustomerEntityTab)}
                     className={`px-4 py-2 rounded-full text-sm font-semibold transition-all focus:outline-none ${
                       isActive
-                        ? "bg-orange-50 text-orange-600 shadow-sm"
+                        ? "bg-primary-50 text-primary-600 shadow-sm"
                         : "text-gray-600 hover:bg-gray-200"
                     }`}
                   >

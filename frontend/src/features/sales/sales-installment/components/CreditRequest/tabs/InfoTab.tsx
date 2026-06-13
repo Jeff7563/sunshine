@@ -60,7 +60,7 @@ export const InfoTab = ({ formState, setIsNewCustomerModalOpen }: any) => {
         {formData.applicationType === "finance_sale" && (
           <Field label="บริษัทไฟแนนซ์" required className="col-span-4">
             <select
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 outline-none transition-all focus:border-orange-300 focus:ring-4 focus:ring-orange-500/10"
+              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 outline-none transition-all focus:border-primary-300 focus:ring-4 focus:ring-primary-500/10"
               value={formData.financeCompany || ""}
               onChange={(e) => setField("financeCompany", e.target.value)}
             >
@@ -186,7 +186,7 @@ export const InfoTab = ({ formState, setIsNewCustomerModalOpen }: any) => {
                   <div
                     className={`w-16 h-16 flex items-center justify-center text-3xl font-bold text-white shadow-inner rounded-xl ${
                       formData.approvalStatus === "W"
-                        ? "bg-orange-500"
+                        ? "bg-primary-500"
                         : formData.approvalStatus === "P"
                           ? "bg-green-500"
                           : formData.approvalStatus === "C"
@@ -207,7 +207,7 @@ export const InfoTab = ({ formState, setIsNewCustomerModalOpen }: any) => {
                   <div
                     className={
                       formData.approvalStatus === "W"
-                        ? "text-orange-600 font-bold text-[14px]"
+                        ? "text-primary-600 font-bold text-[14px]"
                         : ""
                     }
                   >

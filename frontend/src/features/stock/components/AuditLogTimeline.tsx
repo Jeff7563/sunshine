@@ -14,10 +14,10 @@ const AuditLogTimeline: React.FC<AuditLogTimelineProps> = ({
 }) => {
   const getActionIcon = (type: AuditActionLog['action_type']) => {
     switch (type) {
-      case 'RECEIVE': return <TbPlus className="text-emerald-500" />;
+      case 'RECEIVE': return <TbPlus className="text-primary-500" />;
       case 'TRANSFER_INT': return <TbBuildingWarehouse className="text-purple-500" />;
-      case 'TRANSFER_EXT': return <TbArrowsTransferDown className="text-orange-500" />;
-      case 'CREATE': return <TbPlus className="text-emerald-500" />;
+      case 'TRANSFER_EXT': return <TbArrowsTransferDown className="text-primary-500" />;
+      case 'CREATE': return <TbPlus className="text-primary-500" />;
       case 'UPDATE': return <TbEdit className="text-blue-500" />;
       case 'DELETE': return <TbTrash className="text-red-500" />;
       case 'CANCEL': 
@@ -43,9 +43,9 @@ const AuditLogTimeline: React.FC<AuditLogTimelineProps> = ({
   const getActionClass = (type: AuditActionLog['action_type']) => {
     switch (type) {
       case 'RECEIVE':
-      case 'CREATE': return 'bg-emerald-50 text-emerald-600 border-emerald-100';
+      case 'CREATE': return 'bg-primary-50 text-primary-600 border-primary-100';
       case 'TRANSFER_INT': return 'bg-purple-50 text-purple-600 border-purple-100';
-      case 'TRANSFER_EXT': return 'bg-orange-50 text-orange-600 border-orange-100';
+      case 'TRANSFER_EXT': return 'bg-primary-50 text-primary-600 border-primary-100';
       case 'UPDATE': return 'bg-blue-50 text-blue-600 border-blue-100';
       default: return 'bg-rose-50 text-rose-600 border-rose-100';
     }

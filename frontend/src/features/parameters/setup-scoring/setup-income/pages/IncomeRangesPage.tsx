@@ -63,7 +63,7 @@ const IncomeRangesPage = () => {
       key: "income_group_code",
       width: "20%",
       render: (item) => (
-        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-orange-100 text-orange-700">
+        <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-primary-100 text-primary-700">
           {item.income_group_code}
         </span>
       ),
@@ -332,7 +332,7 @@ const IncomeRangesPage = () => {
         <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
           <button
             onClick={handleSubmit}
-            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+            className="flex items-center gap-2 bg-primary-500 text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
           >
             {editingId !== null ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
           </button>

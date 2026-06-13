@@ -50,7 +50,7 @@ export const PriceTab = ({
                                   name="carStatus"
                                   checked={formData.carStatus === v}
                                   onChange={() => setField('carStatus', v)}
-                                  className="h-4 w-4 accent-orange-500"
+                                  className="h-4 w-4 accent-primary-500"
                                 />
                                 {v === 'new' ? 'รถใหม่' : 'รถเก่า'}
                               </label>
@@ -139,7 +139,7 @@ export const PriceTab = ({
                   <div className="h-full">
                     <h3 className="mb-4 text-sm font-bold text-gray-900">ตั้งค่าและสรุปยอด</h3>
                     <div className="space-y-6">
-                      <div className="rounded-xl border border-dashed border-orange-200 bg-orange-50/30 p-4 space-y-4">
+                      <div className="rounded-xl border border-dashed border-primary-200 bg-primary-50/30 p-4 space-y-4">
                         <Field label="อัตราดอกเบี้ย">
                           <div className="mt-1 flex gap-4">
                             {(['month', 'year'] as const).map((v) => (
@@ -149,7 +149,7 @@ export const PriceTab = ({
                                   name="ratePeriod"
                                   checked={formData.interestRatePeriod === v}
                                   onChange={() => setField('interestRatePeriod', v)}
-                                  className="h-4 w-4 accent-orange-500"
+                                  className="h-4 w-4 accent-primary-500"
                                 />
                                 {v === 'month' ? 'ต่อเดือน' : 'ต่อปี'}
                               </label>
@@ -168,7 +168,7 @@ export const PriceTab = ({
                                   name="roundType"
                                   checked={formData.roundType === opt.value}
                                   onChange={() => setField('roundType', opt.value)}
-                                  className="h-4 w-4 accent-orange-500"
+                                  className="h-4 w-4 accent-primary-500"
                                 />
                                 {opt.label}
                               </label>

@@ -73,8 +73,8 @@ export const ApprovalDetailModal: React.FC<ApprovalDetailModalProps> = ({
               </span>
               <span className="text-gray-500 col-span-1">ยอดมัดจำเดิม:</span>
               <span className="font-medium text-gray-900 col-span-2 tabular-nums">฿{item.original_deposit_amount.toLocaleString()}</span>
-              <span className="text-gray-500 col-span-1 text-orange-600 font-medium">ยอดเงินคืน:</span>
-              <span className="font-bold text-orange-600 col-span-2 tabular-nums text-base">฿{item.refund_amount.toLocaleString()}</span>
+              <span className="text-gray-500 col-span-1 text-primary-600 font-medium">ยอดเงินคืน:</span>
+              <span className="font-bold text-primary-600 col-span-2 tabular-nums text-base">฿{item.refund_amount.toLocaleString()}</span>
               <span className="text-gray-500 col-span-1">มูลค่าส่วนต่าง:</span>
               <span className="font-medium text-gray-900 col-span-2 tabular-nums">฿{item.difference_amount.toLocaleString()}</span>
             </div>
@@ -113,7 +113,7 @@ export const ApprovalDetailModal: React.FC<ApprovalDetailModalProps> = ({
         </div>
 
         {/* Reasons and Remarks */}
-        <div className="space-y-4 bg-orange-50/50 p-4 rounded-xl border border-orange-100">
+        <div className="space-y-4 bg-primary-50/50 p-4 rounded-xl border border-primary-100">
           <h4 className="font-bold text-gray-900">เหตุผลและรายละเอียด</h4>
           <div className="text-sm space-y-3">
             <div>
@@ -137,7 +137,7 @@ export const ApprovalDetailModal: React.FC<ApprovalDetailModalProps> = ({
               <select
                 value={localStatus}
                 onChange={(e) => setLocalStatus(e.target.value as RefundStatus)}
-                className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2.5 bg-white focus:ring-2 focus:ring-orange-400 focus:border-orange-400 font-semibold text-gray-700 shadow-sm"
+                className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2.5 bg-white focus:ring-2 focus:ring-primary-400 focus:border-primary-400 font-semibold text-gray-700 shadow-sm"
               >
                 <option value="" disabled>เลือกสถานะ...</option>
                 {statusOptions.map((status) => (
@@ -149,7 +149,7 @@ export const ApprovalDetailModal: React.FC<ApprovalDetailModalProps> = ({
               <button
                 disabled={!localStatus}
                 onClick={() => { if (localStatus) onApprove(item.id, localStatus); }}
-                className="px-6 py-2.5 text-sm font-bold text-white bg-orange-500 hover:bg-orange-600 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed rounded-xl transition-all shadow-sm flex items-center gap-2"
+                className="px-6 py-2.5 text-sm font-bold text-white bg-primary-500 hover:bg-primary-600 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed rounded-xl transition-all shadow-sm flex items-center gap-2"
               >
                 <TbCheck size={18} /> ยืนยัน
               </button>

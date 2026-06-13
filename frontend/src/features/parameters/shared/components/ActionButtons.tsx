@@ -12,7 +12,7 @@ const ActionButtons = ({ onEdit, onDelete }: ActionButtonsProps) => (
   <div className="flex items-center justify-center gap-2">
     <button
       onClick={onEdit}
-      className="p-2 rounded-lg text-orange-500 hover:bg-orange-50 hover:text-orange-600 transition-colors"
+      className="p-2 rounded-lg text-primary-500 hover:bg-primary-50 hover:text-primary-600 transition-colors"
       title="แก้ไข"
     >
       <TbEdit className="w-4 h-4" />

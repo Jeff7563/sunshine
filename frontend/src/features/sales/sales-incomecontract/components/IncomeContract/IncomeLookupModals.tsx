@@ -36,7 +36,7 @@ export function BranchPickerModal({
             >
                 {/* Header */}
                 <div className="flex items-center gap-3 px-6 py-5">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-500 text-white shadow">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-primary-500 text-white shadow">
                         <TbFolder className="h-5 w-5" />
                     </span>
                     <p className="text-base font-semibold text-white flex-1">เลือกคลังสินค้า / สาขา</p>
@@ -73,11 +73,11 @@ export function BranchPickerModal({
                             }}
                             className="w-full flex items-center gap-3 rounded-2xl px-4 py-3 text-left hover:bg-white/10 transition-colors group"
                         >
-                            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-gray-400 group-hover:text-orange-400 transition-colors shrink-0">
+                            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-gray-400 group-hover:text-primary-400 transition-colors shrink-0">
                                 <TbFolder className="h-4 w-4" />
                             </span>
                             <div>
-                                <p className="text-sm font-semibold text-white group-hover:text-orange-400 transition-colors">
+                                <p className="text-sm font-semibold text-white group-hover:text-primary-400 transition-colors">
                                     {w.warehouse_name}
                                 </p>
                                 <p className="text-xs text-gray-400">รหัสคลัง: {w.warehouse_code} {w.branch_name ? `(${w.branch_name})` : ''}</p>
@@ -132,7 +132,7 @@ export function MonthYearPicker({
 
     return (
         <div ref={ref} className="relative w-full">
-            <div className="flex h-[42px] rounded-xl overflow-hidden border border-gray-200 focus-within:border-orange-500 bg-white shadow-sm">
+            <div className="flex h-[42px] rounded-xl overflow-hidden border border-gray-200 focus-within:border-primary-500 bg-white shadow-sm">
                 <button
                     type="button"
                     onClick={() => setOpen(!open)}
@@ -145,7 +145,7 @@ export function MonthYearPicker({
                 <button
                     type="button"
                     onClick={() => setOpen(!open)}
-                    className="w-12 flex items-center justify-center shrink-0 transition-colors bg-orange-500 text-white hover:bg-orange-600 active:bg-orange-700 cursor-pointer"
+                    className="w-12 flex items-center justify-center shrink-0 transition-colors bg-primary-500 text-white hover:bg-primary-600 active:bg-primary-700 cursor-pointer"
                 >
                     <TbCalendarMonth size={20} />
                 </button>
@@ -158,7 +158,7 @@ export function MonthYearPicker({
                         <button
                             type="button"
                             onClick={() => setPickerYear((y) => y - 1)}
-                            className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-orange-50 text-gray-500 hover:text-orange-600 transition-colors"
+                            className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-primary-50 text-gray-500 hover:text-primary-600 transition-colors"
                         >
                             <TbChevronLeft className="h-4 w-4" />
                         </button>
@@ -166,7 +166,7 @@ export function MonthYearPicker({
                         <button
                             type="button"
                             onClick={() => setPickerYear((y) => y + 1)}
-                            className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-orange-50 text-gray-500 hover:text-orange-600 transition-colors"
+                            className="h-8 w-8 rounded-lg flex items-center justify-center hover:bg-primary-50 text-gray-500 hover:text-primary-600 transition-colors"
                         >
                             <TbChevronRight className="h-4 w-4" />
                         </button>
@@ -188,8 +188,8 @@ export function MonthYearPicker({
                                     }}
                                     className={`py-2.5 rounded-xl text-xs font-semibold transition-all ${
                                         isSelected
-                                            ? 'bg-orange-500 text-white shadow-md shadow-orange-500/30'
-                                            : 'text-gray-700 hover:bg-orange-50 hover:text-orange-700'
+                                            ? 'bg-primary-500 text-white shadow-md shadow-primary-500/30'
+                                            : 'text-gray-700 hover:bg-primary-50 hover:text-primary-700'
                                     }`}
                                 >
                                     {name}
@@ -234,7 +234,7 @@ export function ContractPickerModal({
             >
                 {/* Header */}
                 <div className="flex items-center gap-3 px-6 py-5">
-                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-orange-500 text-white shadow">
+                    <span className="inline-flex h-10 w-10 items-center justify-center rounded-2xl bg-primary-500 text-white shadow">
                         <TbFileText className="h-5 w-5" />
                     </span>
                     <p className="text-base font-semibold text-white flex-1">เลือกประเภทสัญญา</p>
@@ -271,11 +271,11 @@ export function ContractPickerModal({
                             }}
                             className="w-full flex items-center gap-3 rounded-2xl px-4 py-3 text-left hover:bg-white/10 transition-colors group"
                         >
-                            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-gray-400 group-hover:text-orange-400 transition-colors shrink-0">
+                            <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-white/10 text-gray-400 group-hover:text-primary-400 transition-colors shrink-0">
                                 <TbFileText className="h-4 w-4" />
                             </span>
                             <div>
-                                <p className="text-sm font-semibold text-white group-hover:text-orange-400 transition-colors">
+                                <p className="text-sm font-semibold text-white group-hover:text-primary-400 transition-colors">
                                     {c.name}
                                 </p>
                                 <p className="text-xs text-gray-400">รหัส: {c.code}</p>

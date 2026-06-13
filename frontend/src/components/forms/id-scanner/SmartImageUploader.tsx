@@ -62,7 +62,7 @@ export const SmartImageUploader = ({
                 title: 'ไฟล์ไม่รองรับ',
                 text: `ไม่รองรับไฟล์ .${fileExt} รองรับเฉพาะ .JPG, .PNG และ .PDF`,
                 confirmButtonText: 'ตกลง',
-                confirmButtonColor: '#f97316'
+                confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316'
             });
             e.target.value = "";
             return;
@@ -111,7 +111,7 @@ export const SmartImageUploader = ({
                 title: 'รูปภาพมีปัญหา',
                 text: 'ไม่สามารถอ่านไฟล์ภาพนี้ได้ อาจเป็นไฟล์ที่ไม่รองรับหรือไฟล์เสีย กรุณาลองใช้รูปอื่น',
                 confirmButtonText: 'ตกลง',
-                confirmButtonColor: '#f97316'
+                confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316'
             });
             setState('idle');
         };

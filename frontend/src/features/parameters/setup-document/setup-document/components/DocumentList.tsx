@@ -21,7 +21,7 @@ const DocumentList: React.FC<DocumentListProps> = ({ documents, getCategoryName 
       {documents.map((document) => (
         <div
           key={document.id}
-          className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl border border-gray-100 hover:border-orange-200 hover:bg-orange-50/30 transition-all group"
+          className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl border border-gray-100 hover:border-primary-200 hover:bg-primary-50/30 transition-all group"
         >
           <div className="p-2.5 bg-blue-100 text-blue-600 rounded-lg shrink-0">
             <TbFileText size={20} />
@@ -32,7 +32,7 @@ const DocumentList: React.FC<DocumentListProps> = ({ documents, getCategoryName 
                 {document.documentName}
               </BodyText>
               {document.documentCode && (
-                <span className="px-2 py-0.5 bg-orange-100 text-orange-700 text-xs font-semibold rounded-full shrink-0">
+                <span className="px-2 py-0.5 bg-primary-100 text-primary-700 text-xs font-semibold rounded-full shrink-0">
                   {document.documentCode}
                 </span>
               )}
@@ -54,7 +54,7 @@ const DocumentList: React.FC<DocumentListProps> = ({ documents, getCategoryName 
           <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
             <button
               type="button"
-              className="p-2 text-gray-400 hover:text-orange-600 hover:bg-orange-100 rounded-lg transition-colors"
+              className="p-2 text-gray-400 hover:text-primary-600 hover:bg-primary-100 rounded-lg transition-colors"
               title="แก้ไข"
             >
               <TbEdit size={16} />

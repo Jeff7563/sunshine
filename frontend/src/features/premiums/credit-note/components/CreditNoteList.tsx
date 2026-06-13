@@ -62,7 +62,7 @@ const CreditNoteList: React.FC<CreditNoteListProps> = ({
                         </button>
                     }
                     columns={[
-                        { header: 'เลขที่ใบลดหนี้', key: 'docNo', className: 'text-orange-600 font-bold', width: '180px' },
+                        { header: 'เลขที่ใบลดหนี้', key: 'docNo', className: 'text-primary-600 font-bold', width: '180px' },
                         { header: 'วันที่', key: 'returnDate', width: '140px' },
                         { header: 'ชื่อลูกค้า', key: 'customerName' },
                         { header: 'สาเหตุ', key: 'reason' },
@@ -70,7 +70,7 @@ const CreditNoteList: React.FC<CreditNoteListProps> = ({
                             header: 'จัดการ',
                             render: (item: any) => (
                                 <div className="flex items-center gap-1">
-                                    <button onClick={() => onEdit(item)} className="p-2 text-slate-300 hover:text-orange-500 rounded-lg transition-all" title="แก้ไขรายการ">
+                                    <button onClick={() => onEdit(item)} className="p-2 text-slate-300 hover:text-primary-500 rounded-lg transition-all" title="แก้ไขรายการ">
                                         <TbEdit size={18} />
                                     </button>
                                 </div>

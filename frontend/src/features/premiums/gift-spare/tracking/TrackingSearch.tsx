@@ -27,7 +27,7 @@ const TrackingSearch: React.FC<TrackingSearchProps> = ({
     return (
         <div className="p-0 relative">
             <div className="flex items-start gap-5 mb-10 pb-8 border-b border-slate-50">
-                <div className="w-14 h-14 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 shrink-0 shadow-inner">
+                <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shrink-0 shadow-inner">
                     <TbSearch size={32} />
                 </div>
                 <div>
@@ -89,7 +89,7 @@ const TrackingSearch: React.FC<TrackingSearchProps> = ({
                     <button
                         type="submit"
                         disabled={isSearching}
-                        className="w-full py-4 bg-orange-500 text-white rounded-2xl text-sm font-bold hover:bg-black shadow-sm flex items-center justify-center gap-3 disabled:opacity-60"
+                        className="w-full py-4 bg-primary-500 text-white rounded-2xl text-sm font-bold hover:bg-black shadow-sm flex items-center justify-center gap-3 disabled:opacity-60"
                     >
                         {isSearching ? (
                             <>

@@ -91,7 +91,7 @@ export const VehicleDetailsTab = ({ formData, set, setModal }: any) => {
                   <button
                     type="button"
                     onClick={() => setIsVehicleDetailOpen(true)}
-                    className="h-[30px] px-4 bg-orange-50 border border-orange-200 rounded-lg text-xs font-bold text-orange-700 hover:bg-orange-100 flex items-center gap-1.5 transition-all shadow-sm"
+                    className="h-[30px] px-4 bg-primary-50 border border-primary-200 rounded-lg text-xs font-bold text-primary-700 hover:bg-primary-100 flex items-center gap-1.5 transition-all shadow-sm"
                   >
                     <TbCar size={16} />
                     รายละเอียดตัวถัง
@@ -160,7 +160,7 @@ export const VehicleDetailsTab = ({ formData, set, setModal }: any) => {
                 label="เงินจองรวมภาษี"
                 value={formData.booking_amount || ''}
                 onChange={(e) => set('booking_amount', e.target.value)}
-                className="text-right font-bold text-orange-600 border-orange-200 bg-orange-50"
+                className="text-right font-bold text-primary-600 border-primary-200 bg-primary-50"
               />
               <InputField
                 label="ราคารถมาตรฐาน"

@@ -164,7 +164,7 @@ const ModuleHealthPage: React.FC = () => {
     let status = 'Stable';
     let color = 'text-blue-500';
     if (avg < 200) { status = 'Fast'; color = 'text-green-500'; }
-    else if (avg > 500) { status = 'Slow'; color = 'text-orange-500'; }
+    else if (avg > 500) { status = 'Slow'; color = 'text-primary-500'; }
     else if (avg > 1000) { status = 'Critical'; color = 'text-red-500'; }
 
     return { avg, p95, status, color };
@@ -254,7 +254,7 @@ const ModuleHealthPage: React.FC = () => {
             >
               <FaArrowLeft className="text-sm group-hover:-translate-x-1 transition-transform" />
             </button>
-            <div className="p-2 bg-orange-500 rounded-xl text-white shadow-lg shadow-orange-200">
+            <div className="p-2 bg-primary-500 rounded-xl text-white shadow-lg shadow-primary-200">
               <FaLayerGroup />
             </div>
             <div>

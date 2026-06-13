@@ -88,10 +88,10 @@ const OtherApproveReport = () => {
                 key={item.value}
                 type="button"
                 onClick={() => setFilters((prev) => ({ ...prev, condition: item.value }))}
-                className={`flex w-full items-center justify-between rounded-3xl px-4 py-4 text-sm font-semibold transition ${selected ? 'bg-slate-950 text-white shadow-[0_16px_40px_rgba(15,23,42,0.2)]' : 'border border-gray-200 bg-white text-slate-500 hover:border-orange-300'}`}
+                className={`flex w-full items-center justify-between rounded-3xl px-4 py-4 text-sm font-semibold transition ${selected ? 'bg-slate-950 text-white shadow-[0_16px_40px_rgba(15,23,42,0.2)]' : 'border border-gray-200 bg-white text-slate-500 hover:border-primary-300'}`}
               >
                 <span className="flex items-center gap-3">
-                  <span className={`h-7 w-1 rounded-full ${selected ? 'bg-orange-500' : 'bg-transparent'}`} />
+                  <span className={`h-7 w-1 rounded-full ${selected ? 'bg-primary-500' : 'bg-transparent'}`} />
                   <span>{item.label}</span>
                 </span>
               </button>
@@ -116,10 +116,10 @@ const OtherApproveReport = () => {
                 key={value}
                 type="button"
                 onClick={() => setFilters((prev) => ({ ...prev, orderBy: value }))}
-                className={`flex w-full items-center justify-between rounded-3xl px-4 py-4 text-sm font-semibold transition ${selected ? 'bg-slate-950 text-white shadow-[0_16px_40px_rgba(15,23,42,0.2)]' : 'border border-gray-200 bg-white text-slate-500 hover:border-orange-300'}`}
+                className={`flex w-full items-center justify-between rounded-3xl px-4 py-4 text-sm font-semibold transition ${selected ? 'bg-slate-950 text-white shadow-[0_16px_40px_rgba(15,23,42,0.2)]' : 'border border-gray-200 bg-white text-slate-500 hover:border-primary-300'}`}
               >
                 <span className="flex items-center gap-3">
-                  <span className={`h-7 w-1 rounded-full ${selected ? 'bg-orange-500' : 'bg-transparent'}`} />
+                  <span className={`h-7 w-1 rounded-full ${selected ? 'bg-primary-500' : 'bg-transparent'}`} />
                   <span>{value}</span>
                 </span>
               </button>
@@ -144,7 +144,7 @@ const OtherApproveReport = () => {
                 className={`flex w-full items-center justify-between rounded-3xl px-4 py-4 text-sm font-semibold transition ${selected ? 'bg-slate-950 text-white shadow-[0_16px_40px_rgba(15,23,42,0.2)]' : 'border border-gray-200 bg-white text-slate-500'}`}
               >
                 <span className="flex items-center gap-3">
-                  <span className={`h-7 w-1 rounded-full ${selected ? 'bg-orange-500' : 'bg-transparent'}`} />
+                  <span className={`h-7 w-1 rounded-full ${selected ? 'bg-primary-500' : 'bg-transparent'}`} />
                   <span>{item.label}</span>
                 </span>
               </div>

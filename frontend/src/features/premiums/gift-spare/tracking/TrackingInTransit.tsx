@@ -39,7 +39,7 @@ const TrackingInTransit: React.FC<TrackingInTransitProps> = ({
                 {
                     header: 'เลขที่โอน / ใบส่งของ',
                     key: 'transfer_code',
-                    className: 'text-orange-600 font-bold',
+                    className: 'text-primary-600 font-bold',
                     width: '200px',
                 },
                 { header: 'วันที่โอน', key: 'transfer_date', width: '140px' },
@@ -75,7 +75,7 @@ const TrackingInTransit: React.FC<TrackingInTransitProps> = ({
                     <button
                         type="button"
                         onClick={onExport}
-                        className="flex items-center justify-center gap-2 px-6 py-2.5 bg-emerald-500 text-white rounded-xl text-sm font-bold hover:bg-emerald-600 shadow-sm shrink-0"
+                        className="flex items-center justify-center gap-2 px-6 py-2.5 bg-primary-500 text-white rounded-xl text-sm font-bold hover:bg-primary-600 shadow-sm shrink-0"
                     >
                         <TbDownload size={18} /> Export Excel
                     </button>
@@ -86,7 +86,7 @@ const TrackingInTransit: React.FC<TrackingInTransitProps> = ({
                     <div className="flex items-center gap-8">
                         <div>
                             <span className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">จำนวนใบโอนระหว่างทาง</span>
-                            <span className="text-2xl font-bold text-orange-400">{filteredRows.length}</span>
+                            <span className="text-2xl font-bold text-primary-400">{filteredRows.length}</span>
                             <span className="text-xs text-slate-500 ml-1">ใบ</span>
                         </div>
                         <div className="w-px h-10 bg-slate-700 hidden md:block" />
@@ -98,7 +98,7 @@ const TrackingInTransit: React.FC<TrackingInTransitProps> = ({
                             <span className="text-xs text-slate-500 ml-1">รายการ</span>
                         </div>
                     </div>
-                    <span className="text-sm font-bold text-emerald-400 uppercase tracking-wide">In-Transit Status: Active</span>
+                    <span className="text-sm font-bold text-primary-400 uppercase tracking-wide">In-Transit Status: Active</span>
                 </div>
             }
         />

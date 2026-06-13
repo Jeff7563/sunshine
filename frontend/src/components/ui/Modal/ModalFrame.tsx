@@ -61,10 +61,10 @@ const ModalFrame = ({ title, onClose, children, maxWidth = '6xl', subtitle }: Mo
         <div className="fixed inset-0 z-[9999] flex items-center justify-center p-3 sm:p-4">
             <div className="absolute inset-0 z-0 bg-black/45 backdrop-blur-[2px]" onClick={onClose} />
             <section
-                className={`relative z-10 w-full ${maxWidthClass} bg-white rounded-2xl border border-orange-100 shadow-[0_20px_55px_rgba(15,23,42,0.16)] flex flex-col max-h-[90vh] animate-in fade-in zoom-in duration-200`}
+                className={`relative z-10 w-full ${maxWidthClass} bg-white rounded-2xl border border-primary-100 shadow-[0_20px_55px_rgba(15,23,42,0.16)] flex flex-col max-h-[90vh] animate-in fade-in zoom-in duration-200`}
                 onClick={(e) => e.stopPropagation()}
             >
-                <header className="shrink-0 px-5 sm:px-6 py-4 border-b border-orange-100 flex items-start justify-between gap-3 bg-gradient-to-r from-orange-50 via-white to-slate-50 rounded-t-2xl">
+                <header className="shrink-0 px-5 sm:px-6 py-4 border-b border-primary-100 flex items-start justify-between gap-3 bg-gradient-to-r from-primary-50 via-white to-slate-50 rounded-t-2xl">
                     <div>
                         <PageTitle as="h3" className="text-lg font-black text-slate-900 leading-tight">{title}</PageTitle>
                         {subtitle && <BodyText className="text-sm text-slate-500 mt-1">{subtitle}</BodyText>}
@@ -72,7 +72,7 @@ const ModalFrame = ({ title, onClose, children, maxWidth = '6xl', subtitle }: Mo
                     <button
                         type="button"
                         onClick={onClose}
-                        className="w-9 h-9 rounded-lg hover:bg-orange-100 text-slate-500 hover:text-orange-700 flex items-center justify-center transition-all"
+                        className="w-9 h-9 rounded-lg hover:bg-primary-100 text-slate-500 hover:text-primary-700 flex items-center justify-center transition-all"
                         aria-label="Close modal"
                     >
                         <FaTimes className="w-4 h-4" />

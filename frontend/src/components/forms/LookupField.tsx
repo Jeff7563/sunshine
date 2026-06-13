@@ -43,7 +43,7 @@ const LookupField = ({
     )}
     <div className={`flex h-[42px] rounded-xl overflow-hidden border transition-all shadow-sm ${disabled
       ? 'border-gray-100 bg-gray-50'
-      : 'border-gray-200 focus-within:border-orange-500 bg-white'
+      : 'border-gray-200 focus-within:border-primary-500 bg-white'
       }`}>
       {/* Text input */}
       <input
@@ -71,7 +71,7 @@ const LookupField = ({
           w-12 flex items-center justify-center shrink-0 transition-colors
           ${disabled
             ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-            : 'bg-orange-500 text-white hover:bg-orange-600 active:bg-orange-700 cursor-pointer'
+            : 'bg-primary-500 text-white hover:bg-primary-600 active:bg-primary-700 cursor-pointer'
           }
         `}
       >

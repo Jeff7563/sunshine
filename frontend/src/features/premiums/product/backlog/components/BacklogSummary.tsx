@@ -103,10 +103,10 @@ export const BacklogSummary: React.FC<BacklogSummaryProps> = ({
                                     if (onNew) return onNew();
                                     return window.alert('บันทึกจ่ายค้างของแถม');
                                 }}
-                                className="inline-flex items-center gap-2 px-3 py-2 bg-white text-orange-600 rounded-full text-sm font-semibold shadow-sm hover:shadow-md transition-shadow"
+                                className="inline-flex items-center gap-2 px-3 py-2 bg-white text-primary-600 rounded-full text-sm font-semibold shadow-sm hover:shadow-md transition-shadow"
                             >
-                                <span className="p-2 rounded-full bg-orange-50 flex items-center justify-center">
-                                    <TbTruckDelivery size={14} className="text-orange-600" />
+                                <span className="p-2 rounded-full bg-primary-50 flex items-center justify-center">
+                                    <TbTruckDelivery size={14} className="text-primary-600" />
                                 </span>
                                 บันทึก
                             </button>
@@ -124,7 +124,7 @@ export const BacklogSummary: React.FC<BacklogSummaryProps> = ({
                             header: 'เลขที่เอกสาร',
                             render: (item: any) => (
                                 <div className="flex flex-col">
-                                    <span className="text-orange-600 font-bold tracking-tight group-hover:underline">{item.docNo}</span>
+                                    <span className="text-primary-600 font-bold tracking-tight group-hover:underline">{item.docNo}</span>
                                     <div className="flex items-center gap-2 text-slate-400 text-[10px] mt-0.5">
                                         <TbCalendar size={12} />
                                         <span>{item.date}</span>
@@ -151,7 +151,7 @@ export const BacklogSummary: React.FC<BacklogSummaryProps> = ({
                         {
                             header: 'สถานะ',
                             render: (item: any) => (
-                                <span className="px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-bold uppercase tracking-wider border border-emerald-100 shadow-sm">
+                                <span className="px-4 py-1.5 bg-primary-50 text-primary-600 rounded-full text-[10px] font-bold uppercase tracking-wider border border-primary-100 shadow-sm">
                                     {item.status}
                                 </span>
                             ),

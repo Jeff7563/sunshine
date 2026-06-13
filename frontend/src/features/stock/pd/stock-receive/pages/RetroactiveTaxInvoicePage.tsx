@@ -232,15 +232,15 @@ const RetroactiveTaxInvoicePage = () => {
   };
 
   const sideLabel = "text-[12px] font-bold text-gray-700 uppercase tracking-widest mb-2 block ml-1";
-  const classicInput = "w-full px-5 py-3 rounded-2xl border border-gray-100 bg-white text-sm font-bold text-gray-800 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all shadow-sm";
+  const classicInput = "w-full px-5 py-3 rounded-2xl border border-gray-100 bg-white text-sm font-bold text-gray-800 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all shadow-sm";
 
   const allSelected = vehicles.length > 0 && vehicles.every((v) => v.selected);
   const someSelected = vehicles.some((v) => v.selected);
 
   const displayItems = items;
 
-  const activeTabClass = (isActive: boolean) => `w-full text-left p-3 rounded-xl border-2 transition-all ${isActive ? 'border-orange-500 bg-orange-50/50' : 'border-transparent hover:bg-zinc-50'}`;
-  const tabIconClass = (isActive: boolean) => `w-8 h-8 shrink-0 rounded-full flex items-center justify-center font-black text-sm ${isActive ? 'bg-orange-500 text-white' : 'bg-zinc-100 text-zinc-400'}`;
+  const activeTabClass = (isActive: boolean) => `w-full text-left p-3 rounded-xl border-2 transition-all ${isActive ? 'border-primary-500 bg-primary-50/50' : 'border-transparent hover:bg-zinc-50'}`;
+  const tabIconClass = (isActive: boolean) => `w-8 h-8 shrink-0 rounded-full flex items-center justify-center font-black text-sm ${isActive ? 'bg-primary-500 text-white' : 'bg-zinc-100 text-zinc-400'}`;
 
   const stepItems = [
     {
@@ -288,7 +288,7 @@ const RetroactiveTaxInvoicePage = () => {
       <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
             <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
               <div className="flex items-center gap-2 text-zinc-800">
-                <TbFileInvoice className="text-orange-500 w-6 h-6" /> 
+                <TbFileInvoice className="text-primary-500 w-6 h-6" /> 
                 <SectionTitle as="h2" className="text-lg font-bold">
                   {mode === 'add' ? 'บันทึกใบกำกับภาษีใหม่' : 'แก้ไขประวัติใบกำกับภาษี'}
                 </SectionTitle>
@@ -304,7 +304,7 @@ const RetroactiveTaxInvoicePage = () => {
                     <div className="flex items-center gap-4">
                       <div>
                         <SectionTitle as="h3" className="text-xs font-bold text-gray-600 uppercase tracking-widest mb-1">เลขที่รับเข้า (Receive ID)</SectionTitle>
-                        <div className="text-2xl font-bold text-orange-600 tracking-wide">{receiveDoc.receive_id}</div>
+                        <div className="text-2xl font-bold text-primary-600 tracking-wide">{receiveDoc.receive_id}</div>
                       </div>
                     </div>
 

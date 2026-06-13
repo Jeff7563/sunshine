@@ -39,19 +39,19 @@ const ProductTable: React.FC<ProductTableProps> = ({
                 <div className="flex items-center bg-white/10 rounded-xl p-1 border border-white/5">
                     <button
                         onClick={() => setFilterCategory('All')}
-                        className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${filterCategory === 'All' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
+                        className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${filterCategory === 'All' ? 'bg-primary-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
                     >
                         ทั้งหมด
                     </button>
                     <button
                         onClick={() => setFilterCategory('ของแถม')}
-                        className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${filterCategory === 'ของแถม' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
+                        className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${filterCategory === 'ของแถม' ? 'bg-primary-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
                     >
                         ของแถม
                     </button>
                     <button
                         onClick={() => setFilterCategory('อะไหล่')}
-                        className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${filterCategory === 'อะไหล่' ? 'bg-orange-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
+                        className={`px-4 py-1.5 rounded-lg text-xs font-bold transition-all ${filterCategory === 'อะไหล่' ? 'bg-primary-500 text-white shadow-sm' : 'text-gray-400 hover:text-white'}`}
                     >
                         อะไหล่
                     </button>
@@ -61,7 +61,7 @@ const ProductTable: React.FC<ProductTableProps> = ({
                 <div className="flex items-center gap-3">
                     <button 
                         onClick={onAddNew}
-                        className="flex items-center justify-center gap-2 bg-white text-gray-950 px-4 py-2 rounded-xl text-xs font-bold hover:bg-orange-500 hover:text-white transition-all active:scale-95 shadow-sm"
+                        className="flex items-center justify-center gap-2 bg-white text-gray-950 px-4 py-2 rounded-xl text-xs font-bold hover:bg-primary-500 hover:text-white transition-all active:scale-95 shadow-sm"
                     >
                         <TbPlus size={16} /> เพิ่มสินค้า
                     </button>
@@ -78,7 +78,7 @@ const ProductTable: React.FC<ProductTableProps> = ({
                     header: 'ข้อมูลสินค้า',
                     render: (p: Product) => (
                         <div className="flex items-center gap-4">
-                            <div className="w-10 h-10 rounded-xl bg-orange-50 flex items-center justify-center text-orange-600 border border-orange-100 shadow-sm">
+                            <div className="w-10 h-10 rounded-xl bg-primary-50 flex items-center justify-center text-primary-600 border border-primary-100 shadow-sm">
                                 <TbBox size={20} />
                             </div>
                             <div>
@@ -86,7 +86,7 @@ const ProductTable: React.FC<ProductTableProps> = ({
                                 <div className="flex items-center gap-2 mt-0.5">
                                     <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{p.sku}</span>
                                     <span className="w-1 h-1 rounded-full bg-gray-300" />
-                                    <span className="text-[10px] font-bold text-orange-500">{p.category}</span>
+                                    <span className="text-[10px] font-bold text-primary-500">{p.category}</span>
                                 </div>
                             </div>
                         </div>
@@ -138,7 +138,7 @@ const ProductTable: React.FC<ProductTableProps> = ({
                         <div className="flex items-center justify-end gap-1">
                             <button 
                                 onClick={(e) => { e.stopPropagation(); onEdit(p); }}
-                                className="p-2.5 text-gray-400 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-all"
+                                className="p-2.5 text-gray-400 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-all"
                                 title="แก้ไข"
                             >
                                 <TbEdit size={18} />

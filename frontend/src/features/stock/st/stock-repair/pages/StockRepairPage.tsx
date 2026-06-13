@@ -213,10 +213,10 @@ const StockRepairPage = () => {
           />
         )}
         <div className="sticky top-[145px] z-20 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
-          <button type="button" onClick={() => setActiveTab('info')} className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'info' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
+          <button type="button" onClick={() => setActiveTab('info')} className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'info' ? 'text-primary-600 border-primary-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
             <div className="flex items-center gap-2"><TbTools size={18} /> ข้อมูลการซ่อม (Info)</div>
           </button>
-          <button type="button" onClick={() => setActiveTab('parts')} className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'parts' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
+          <button type="button" onClick={() => setActiveTab('parts')} className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'parts' ? 'text-primary-600 border-primary-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
             <div className="flex items-center gap-2">
               <TbTools size={18} /> รายการอะไหล่ (Parts)
               {repairLines.length > 0 && <BodyText as="span" className="bg-gray-100 text-gray-500 rounded text-[10px] px-1.5 py-0.5 ml-1">{repairLines.length}</BodyText>}
@@ -224,7 +224,7 @@ const StockRepairPage = () => {
           </button>
           <div className="flex-1" />
           <div className="flex items-center pr-10">
-            <BodyText as="span" className="px-3 py-1 bg-orange-50 border border-orange-100 rounded-lg text-[10px] font-bold text-orange-600 uppercase tracking-widest italic">{editingId ? `แก้ไข / ${formData.job_no}` : 'รายการใหม่'}</BodyText>
+            <BodyText as="span" className="px-3 py-1 bg-primary-50 border border-primary-100 rounded-lg text-[10px] font-bold text-primary-600 uppercase tracking-widest italic">{editingId ? `แก้ไข / ${formData.job_no}` : 'รายการใหม่'}</BodyText>
           </div>
         </div>
         <div className="flex-1 min-h-0 bg-transparent p-8">

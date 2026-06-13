@@ -185,7 +185,7 @@ export const SalesFinanceForm = ({
                             <Button
                                 type="button"
                                 variant="secondary"
-                                className="bg-orangeUKH text-white flex items-center gap-2 h-10 px-4"
+                                className="bg-primary-500 text-white flex items-center gap-2 h-10 px-4"
                                 onClick={() => setDetailModalOpen(true)}
                             >
                                 <FaInfo className="w-4 h-4" />

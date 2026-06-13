@@ -44,7 +44,7 @@ const MovementReportFilters: React.FC<MovementReportFiltersProps> = ({
             <div className="lg:col-span-8 space-y-6">
                 <div className="bg-white rounded-[40px] border border-gray-100 p-10 shadow-sm">
                     <div className="flex items-center gap-4 mb-10">
-                        <div className="p-2.5 bg-orange-100 text-orange-600 rounded-xl shadow-inner">
+                        <div className="p-2.5 bg-primary-100 text-primary-600 rounded-xl shadow-inner">
                             <TbFilter size={20} />
                         </div>
                         <div>
@@ -61,9 +61,9 @@ const MovementReportFilters: React.FC<MovementReportFiltersProps> = ({
                                     type="date" 
                                     value={filters.fromDate}
                                     onChange={(e) => setFilters({...filters, fromDate: e.target.value})}
-                                    className="w-full px-6 py-4 bg-white border border-gray-100 rounded-2xl text-base font-semibold text-gray-700 shadow-sm focus:border-orange-500 outline-none transition-all"
+                                    className="w-full px-6 py-4 bg-white border border-gray-100 rounded-2xl text-base font-semibold text-gray-700 shadow-sm focus:border-primary-500 outline-none transition-all"
                                 />
-                                <TbCalendar className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-300 pointer-events-none group-hover:text-orange-500 transition-colors" size={20} />
+                                <TbCalendar className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-300 pointer-events-none group-hover:text-primary-500 transition-colors" size={20} />
                             </div>
                         </div>
                         <div className="space-y-3">
@@ -73,9 +73,9 @@ const MovementReportFilters: React.FC<MovementReportFiltersProps> = ({
                                     type="date" 
                                     value={filters.toDate}
                                     onChange={(e) => setFilters({...filters, toDate: e.target.value})}
-                                    className="w-full px-6 py-4 bg-white border border-gray-100 rounded-2xl text-base font-semibold text-gray-700 shadow-sm focus:border-orange-500 outline-none transition-all"
+                                    className="w-full px-6 py-4 bg-white border border-gray-100 rounded-2xl text-base font-semibold text-gray-700 shadow-sm focus:border-primary-500 outline-none transition-all"
                                 />
-                                <TbCalendar className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-300 pointer-events-none group-hover:text-orange-500 transition-colors" size={20} />
+                                <TbCalendar className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-300 pointer-events-none group-hover:text-primary-500 transition-colors" size={20} />
                             </div>
                         </div>
                     </div>
@@ -112,7 +112,7 @@ const MovementReportFilters: React.FC<MovementReportFiltersProps> = ({
             <div className="lg:col-span-4 space-y-6">
                 <div className="bg-white rounded-[32px] border border-gray-100 p-8 shadow-sm h-full">
                     <div className="flex items-center gap-3 mb-6">
-                        <TbSettings className="text-emerald-500" />
+                        <TbSettings className="text-primary-500" />
                         <SectionTitle className="text-base font-semibold text-gray-800">รูปแบบการแสดงผล</SectionTitle>
                     </div>
                     
@@ -127,7 +127,7 @@ const MovementReportFilters: React.FC<MovementReportFiltersProps> = ({
                                     <button 
                                         key={opt.id}
                                         onClick={() => setOption(opt.id)}
-                                        className={`flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold transition-all border ${option === opt.id ? 'bg-emerald-600 text-white border-emerald-600 shadow-md' : 'bg-white text-gray-500 border-gray-100 hover:border-emerald-200'}`}
+                                        className={`flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold transition-all border ${option === opt.id ? 'bg-primary-600 text-white border-primary-600 shadow-md' : 'bg-white text-gray-500 border-gray-100 hover:border-primary-200'}`}
                                     >
                                         {opt.label}
                                         {option === opt.id && <TbArrowRight size={18} />}
@@ -138,7 +138,7 @@ const MovementReportFilters: React.FC<MovementReportFiltersProps> = ({
 
                         <div className="pt-6 border-t border-gray-50">
                             <label className="flex items-center gap-3 cursor-pointer group">
-                                <div className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all ${onlyMovement ? 'bg-orange-500 border-orange-500' : 'border-gray-200 group-hover:border-orange-300'}`}>
+                                <div className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all ${onlyMovement ? 'bg-primary-500 border-primary-500' : 'border-gray-200 group-hover:border-primary-300'}`}>
                                     <input 
                                         type="checkbox" 
                                         checked={onlyMovement}

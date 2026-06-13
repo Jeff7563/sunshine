@@ -53,7 +53,7 @@ const PremiumsAdjustmentPage = () => {
             text: 'คุณต้องการบันทึกการปรับปรุงยอดสินค้าใช่หรือไม่?',
             icon: 'question',
             showCancelButton: true,
-            confirmButtonColor: '#f97316',
+            confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
             cancelButtonColor: '#94a3b8',
             confirmButtonText: 'ยืนยันการบันทึก',
             cancelButtonText: 'ยกเลิก',
@@ -68,7 +68,7 @@ const PremiumsAdjustmentPage = () => {
                     title: 'สำเร็จ',
                     text: 'บันทึกการปรับปรุงสต๊อกเรียบร้อยแล้ว',
                     icon: 'success',
-                    confirmButtonColor: '#f97316',
+                    confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
                     customClass: {
                         popup: 'rounded-[2.5rem]',
                         confirmButton: 'rounded-xl px-8 py-3 font-bold'

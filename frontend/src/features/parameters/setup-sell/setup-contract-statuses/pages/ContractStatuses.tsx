@@ -326,7 +326,7 @@ const ContractStatuses = () => {
                           | "do_not_notify",
                       })
                     }
-                    className="w-4 h-4 text-orangeUKH focus:ring-orange-500"
+                    className="w-4 h-4 text-primary-500 focus:ring-primary-500"
                   />
                   <span className="text-sm text-gray-700">แจ้งเตือน</span>
                 </label>
@@ -344,7 +344,7 @@ const ContractStatuses = () => {
                           | "do_not_notify",
                       })
                     }
-                    className="w-4 h-4 text-orangeUKH focus:ring-orange-500"
+                    className="w-4 h-4 text-primary-500 focus:ring-primary-500"
                   />
                   <span className="text-sm text-gray-700">ไม่แจ้งเตือน</span>
                 </label>
@@ -367,7 +367,7 @@ const ContractStatuses = () => {
             <button
               onClick={handleSubmit}
               disabled={isSaving}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 bg-primary-500 text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSaving
                 ? "กำลังบันทึก..."

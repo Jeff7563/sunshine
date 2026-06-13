@@ -51,7 +51,7 @@ const AssetDetailsModal = ({ open, onClose, data }: any) => {
         </div>
 
         <div className="px-6 py-4 border-t border-gray-100 flex justify-end bg-gray-50/50">
-          <button onClick={onClose} className="px-6 py-2.5 bg-gray-900 hover:bg-orange-500 text-white font-bold rounded-xl transition-colors shadow-sm">
+          <button onClick={onClose} className="px-6 py-2.5 bg-gray-900 hover:bg-primary-500 text-white font-bold rounded-xl transition-colors shadow-sm">
             ปิดหน้าต่าง
           </button>
         </div>
@@ -127,7 +127,7 @@ export const PaymentTab = ({ formData, setField, importExcelRef, handleExcelImpo
                   </td>
                   <td className="px-2 py-1"><input type="text" className={`${gridInputCls} font-medium`} style={{ minWidth: '130px' }} placeholder="-" value={row.chassisNo ?? ''} onChange={(e) => updateRow({ chassisNo: e.target.value })} /></td>
                   <td className="px-2 py-1"><input type="text" className={gridInputCls} style={{ minWidth: '110px' }} placeholder="-" value={row.productCode ?? ''} onChange={(e) => updateRow({ productCode: e.target.value })} /></td>
-                  <td className="px-2 py-1"><input type="text" min={0} className={`${gridInputCls} text-right font-bold text-orange-600`} style={{ minWidth: '110px' }} value={row.salePrice || ''} placeholder="0.00" onChange={(e) => updateRow({ salePrice: Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0 })} /></td>
+                  <td className="px-2 py-1"><input type="text" min={0} className={`${gridInputCls} text-right font-bold text-primary-600`} style={{ minWidth: '110px' }} value={row.salePrice || ''} placeholder="0.00" onChange={(e) => updateRow({ salePrice: Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0 })} /></td>
                   <td className="px-2 py-1"><div className={`${gridReadOnlyCls} text-right tabular-nums text-gray-500`} style={{ minWidth: '110px' }}>{productValue.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
                   <td className="px-2 py-1"><div className={`${gridReadOnlyCls} text-right tabular-nums text-gray-500`} style={{ minWidth: '100px' }}>{vat.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
                   <td className="px-2 py-1"><div className={`${gridReadOnlyCls} text-right tabular-nums font-bold text-gray-900 bg-gray-50/50 rounded`} style={{ minWidth: '120px' }}>{salePriceIncVat.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>

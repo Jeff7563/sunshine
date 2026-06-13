@@ -68,7 +68,7 @@ const ReportTransferByChassisPage = () => {
     setShouldScroll(true);
   };
 
-  const inputClass = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm';
+  const inputClass = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none bg-white transition-all shadow-sm';
   const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
 
   return (
@@ -97,10 +97,10 @@ const ReportTransferByChassisPage = () => {
       <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 space-y-8">
         <section className="bg-white rounded-[2.5rem] border border-gray-100 p-10 space-y-8 shadow-sm transition-all hover:shadow-xl hover:shadow-gray-200/30">
           <div className="flex items-center gap-4">
-              <div className="p-3 bg-gray-950 rounded-2xl text-orange-500 shadow-lg border border-gray-800"><FaMagnifyingGlass size={24} /></div>
+              <div className="p-3 bg-gray-950 rounded-2xl text-primary-500 shadow-lg border border-gray-800"><FaMagnifyingGlass size={24} /></div>
               <div>
                   <SectionTitle as="h3" className="text-[16px] font-bold tracking-tight text-gray-950 uppercase">ระบุเงื่อนไขการค้นหา <BodyText as="span" className="text-gray-400 font-medium ml-2 opacity-60">Search Criteria</BodyText></SectionTitle>
-                  <BodyText as="p" className="text-[10px] font-bold text-orange-500 mt-0.5 uppercase tracking-[0.2em] leading-none">Vehicle Movement History Lookup</BodyText>
+                  <BodyText as="p" className="text-[10px] font-bold text-primary-500 mt-0.5 uppercase tracking-[0.2em] leading-none">Vehicle Movement History Lookup</BodyText>
               </div>
           </div>
 
@@ -109,7 +109,7 @@ const ReportTransferByChassisPage = () => {
               <BodyText as="label" className={labelCls}>เลขตัวถัง หรือ เลขที่โอน</BodyText>
               <div className="relative">
                 <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleSearch()} placeholder="ระบุเลขเพื่อค้นหา..." className={`${inputClass} pl-12 h-14 bg-gray-50/50 border-gray-100 group-focus-within/field:bg-white transition-all`} />
-                <FaMagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within/field:text-orange-500 transition-colors" size={20} />
+                <FaMagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within/field:text-primary-500 transition-colors" size={20} />
               </div>
             </div>
           </div>
@@ -147,7 +147,7 @@ const ReportTransferByChassisPage = () => {
               },
               {
                 header: 'เลขที่ใบโอน',
-                render: (v) => <BodyText as="span" className="text-orange-600 font-bold text-[14px] tracking-tight">{v.transfer_no}</BodyText>
+                render: (v) => <BodyText as="span" className="text-primary-600 font-bold text-[14px] tracking-tight">{v.transfer_no}</BodyText>
               },
               {
                 header: 'วันที่โอน',
@@ -161,9 +161,9 @@ const ReportTransferByChassisPage = () => {
                 header: 'สถานะ',
                 align: 'center',
                 render: (v) => v.current_status === 'transferred' ? (
-                  <BodyText as="span" className="px-3 py-1 rounded-lg text-[10px] font-bold bg-gray-950 text-orange-500 border border-gray-800 uppercase tracking-widest shadow-md">โอนแล้ว</BodyText>
+                  <BodyText as="span" className="px-3 py-1 rounded-lg text-[10px] font-bold bg-gray-950 text-primary-500 border border-gray-800 uppercase tracking-widest shadow-md">โอนแล้ว</BodyText>
                 ) : (
-                  <BodyText as="span" className="px-3 py-1 rounded-lg text-[10px] font-bold bg-orange-50 text-orange-600 border border-orange-100 uppercase tracking-widest shadow-sm">รอโอน</BodyText>
+                  <BodyText as="span" className="px-3 py-1 rounded-lg text-[10px] font-bold bg-primary-50 text-primary-600 border border-primary-100 uppercase tracking-widest shadow-sm">รอโอน</BodyText>
                 )
               }
             ]}

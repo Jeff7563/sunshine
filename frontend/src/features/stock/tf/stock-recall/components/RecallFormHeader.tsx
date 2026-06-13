@@ -24,10 +24,10 @@ const RecallFormHeader = ({
       {/* Main Content Section (8 cols) */}
       <div className="xl:col-span-8 space-y-8">
         <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-xl shadow-gray-200/20 p-10 relative overflow-hidden group/form transition-all">
-          <div className="absolute top-0 right-0 w-96 h-96 bg-orange-50/50 rounded-full blur-[100px] opacity-40 -translate-y-1/2 translate-x-1/2 pointer-events-none group-hover/form:opacity-60 transition-opacity" />
+          <div className="absolute top-0 right-0 w-96 h-96 bg-primary-50/50 rounded-full blur-[100px] opacity-40 -translate-y-1/2 translate-x-1/2 pointer-events-none group-hover/form:opacity-60 transition-opacity" />
 
           <div className="flex items-center gap-5 mb-10 border-b border-gray-50 pb-8 relative z-10">
-            <div className="w-16 h-16 rounded-2xl bg-orange-50 text-orange-500 flex items-center justify-center border border-orange-100 shadow-sm transition-transform group-hover/form:scale-110">
+            <div className="w-16 h-16 rounded-2xl bg-primary-50 text-primary-500 flex items-center justify-center border border-primary-100 shadow-sm transition-transform group-hover/form:scale-110">
               <TbArrowBackUp size={36} />
             </div>
             <div>
@@ -40,10 +40,10 @@ const RecallFormHeader = ({
             {/* Recall No */}
             <div className="space-y-3 group/field">
               <BodyText as="span" className="text-base font-semibold text-slate-500 uppercase ml-1 tracking-tight block">
-                เลขที่เรียกกลับ <BodyText as="span" className="text-orange-500">*</BodyText>
+                เลขที่เรียกกลับ <BodyText as="span" className="text-primary-500">*</BodyText>
               </BodyText>
-              <div className="w-full px-6 py-4 rounded-[1.5rem] border border-slate-100 bg-slate-50/50 text-lg font-semibold text-slate-900 flex items-center gap-3 transition-all group-hover/field:border-orange-200">
-                <BodyText as="span" className="w-2 h-2 bg-orange-400 rounded-full animate-pulse" />
+              <div className="w-full px-6 py-4 rounded-[1.5rem] border border-slate-100 bg-slate-50/50 text-lg font-semibold text-slate-900 flex items-center gap-3 transition-all group-hover/field:border-primary-200">
+                <BodyText as="span" className="w-2 h-2 bg-primary-400 rounded-full animate-pulse" />
                 {form.recall_no || 'AUTO GENERATED'}
               </div>
             </div>
@@ -57,7 +57,7 @@ const RecallFormHeader = ({
                 value={form.recall_date}
                 onChange={e => setForm(p => ({ ...p, recall_date: e.target.value }))}
                 disabled={isReadOnly}
-                className="w-full px-6 py-4 rounded-[1.5rem] border border-gray-100 bg-white text-base font-semibold text-gray-900 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/5 outline-none transition-all group-hover/field:border-orange-100 shadow-sm disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed"
+                className="w-full px-6 py-4 rounded-[1.5rem] border border-gray-100 bg-white text-base font-semibold text-gray-900 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/5 outline-none transition-all group-hover/field:border-primary-100 shadow-sm disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed"
               />
             </div>
 
@@ -72,13 +72,13 @@ const RecallFormHeader = ({
                     return b ? `${b.branch_code} - ${b.branch_name}` : '';
                   })()}
                   placeholder="คลิกเลือกสาขาที่ต้องการเรียกเก็บรถ..."
-                  className={`w-full px-6 py-4 rounded-l-[1.5rem] border border-gray-100 text-base font-semibold text-gray-900 outline-none bg-white caret-transparent group-hover/field:border-orange-200 shadow-sm transition-all border-r-0 ${isReadOnly ? 'cursor-not-allowed bg-gray-50 text-gray-400' : 'cursor-pointer'}`}
+                  className={`w-full px-6 py-4 rounded-l-[1.5rem] border border-gray-100 text-base font-semibold text-gray-900 outline-none bg-white caret-transparent group-hover/field:border-primary-200 shadow-sm transition-all border-r-0 ${isReadOnly ? 'cursor-not-allowed bg-gray-50 text-gray-400' : 'cursor-pointer'}`}
                   onClick={() => !isReadOnly && onOpenBranchModal()}
                 />
                 <button 
                   disabled={isReadOnly}
                   onClick={onOpenBranchModal} 
-                  className="px-8 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-all rounded-r-[1.5rem] border border-orange-500 shadow-lg shadow-orange-200/20 shrink-0 disabled:bg-gray-300 disabled:border-gray-300 disabled:shadow-none"
+                  className="px-8 bg-primary-500 text-white flex items-center justify-center hover:bg-primary-600 transition-all rounded-r-[1.5rem] border border-primary-500 shadow-lg shadow-primary-200/20 shrink-0 disabled:bg-gray-300 disabled:border-gray-300 disabled:shadow-none"
                 >
                   <TbFolder size={22} className="group-hover/lookup:scale-110 transition-transform" />
                 </button>
@@ -88,7 +88,7 @@ const RecallFormHeader = ({
             {/* Remark */}
             <div className="md:col-span-2 space-y-3 group/field">
               <div className="flex items-center gap-2 ml-1">
-                <TbChecklist className="text-orange-500" size={18} />
+                <TbChecklist className="text-primary-500" size={18} />
                 <BodyText as="label" htmlFor="remark" className="text-base font-semibold text-slate-500 uppercase tracking-tight">หมายเหตุเพิ่มเติม</BodyText>
               </div>
               <textarea
@@ -97,7 +97,7 @@ const RecallFormHeader = ({
                 onChange={e => setForm(p => ({ ...p, remark: e.target.value }))}
                 disabled={isReadOnly}
                 rows={4}
-                className="w-full px-8 py-6 rounded-[2rem] border border-slate-100 bg-slate-50/20 text-base font-semibold text-slate-800 focus:border-orange-500 focus:bg-white focus:ring-4 focus:ring-orange-500/5 outline-none transition-all resize-none group-hover/field:border-slate-200 shadow-sm disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed"
+                className="w-full px-8 py-6 rounded-[2rem] border border-slate-100 bg-slate-50/20 text-base font-semibold text-slate-800 focus:border-primary-500 focus:bg-white focus:ring-4 focus:ring-primary-500/5 outline-none transition-all resize-none group-hover/field:border-slate-200 shadow-sm disabled:bg-gray-50 disabled:text-gray-400 disabled:cursor-not-allowed"
                 placeholder="ระบุเหตุผลในการเรียกเก็บ หรือรายละเอียดอื่นๆ..."
               />
             </div>
@@ -142,7 +142,7 @@ const RecallFormHeader = ({
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
                     <BodyText as="span" className="text-sm font-semibold text-gray-500">สถานะเอกสาร</BodyText>
-                    <BodyText as="span" className={`px-3 py-1 rounded-lg text-xs font-bold border uppercase tracking-widest ${form.status === 'cancelled' ? 'bg-red-50 text-red-600 border-red-100' : 'bg-orange-50 text-orange-600 border-orange-100'}`}>
+                    <BodyText as="span" className={`px-3 py-1 rounded-lg text-xs font-bold border uppercase tracking-widest ${form.status === 'cancelled' ? 'bg-red-50 text-red-600 border-red-100' : 'bg-primary-50 text-primary-600 border-primary-100'}`}>
                       {form.status === 'cancelled' ? 'Cancelled' : 'Draft'}
                     </BodyText>
                   </div>

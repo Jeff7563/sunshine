@@ -128,7 +128,7 @@ export const SalesFinanceDashboard = ({
                         key: 'saleDocumentNo',
                         width: '14%',
                         render: (item) => (
-                            <span className="text-sm font-bold text-orange-600 tracking-tight uppercase whitespace-nowrap font-mono">
+                            <span className="text-sm font-bold text-primary-600 tracking-tight uppercase whitespace-nowrap font-mono">
                                 {item.saleDocumentNo}
                             </span>
                         ),
@@ -202,7 +202,7 @@ export const SalesFinanceDashboard = ({
                                     </button>
                                     <button
                                         onClick={(e) => { e.stopPropagation(); onComplete(item.id); }}
-                                        className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-emerald-600 hover:border-emerald-500 hover:bg-emerald-50 hover:shadow-lg transition-all group/btn"
+                                        className="w-10 h-10 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-primary-600 hover:border-primary-500 hover:bg-primary-50 hover:shadow-lg transition-all group/btn"
                                     >
                                         <FaCircleCheck className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
                                     </button>

@@ -31,10 +31,10 @@ const HealthSidebar: React.FC<HealthSidebarProps> = ({
             <button
               key={sm.id}
               onClick={() => setSelectedSubModuleId(sm.id)}
-              className={`w-full text-left p-4 flex items-center justify-between transition-all group ${selectedSubModuleId === sm.id ? 'bg-orange-50 text-orange-600' : 'hover:bg-gray-50 text-gray-600'}`}
+              className={`w-full text-left p-4 flex items-center justify-between transition-all group ${selectedSubModuleId === sm.id ? 'bg-primary-50 text-primary-600' : 'hover:bg-gray-50 text-gray-600'}`}
             >
               <div className="flex items-center gap-3">
-                <div className={`w-2 h-2 rounded-full ${selectedSubModuleId === sm.id ? 'bg-orange-500 animate-pulse' : 'bg-gray-300'}`} />
+                <div className={`w-2 h-2 rounded-full ${selectedSubModuleId === sm.id ? 'bg-primary-500 animate-pulse' : 'bg-gray-300'}`} />
                 <span className="text-sm font-semibold">{sm.name}</span>
               </div>
               <FaChevronRight className={`text-xs transition-transform ${selectedSubModuleId === sm.id ? 'translate-x-1' : 'opacity-0 group-hover:opacity-100'}`} />
@@ -52,7 +52,7 @@ const HealthSidebar: React.FC<HealthSidebarProps> = ({
           <span className="text-xs font-bold text-gray-400">UPTIME</span>
         </div>
         <div className="mt-4 flex items-center gap-2">
-          <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest ${healthScore.status === 'Excellent' ? 'bg-green-100 text-green-600' : 'bg-orange-100 text-orange-600'}`}>
+          <span className={`px-2 py-0.5 rounded-full text-[9px] font-black uppercase tracking-widest ${healthScore.status === 'Excellent' ? 'bg-green-100 text-green-600' : 'bg-primary-100 text-primary-600'}`}>
             {healthScore.status}
           </span>
           <div className="flex-1 h-1.5 bg-gray-100 rounded-full overflow-hidden">

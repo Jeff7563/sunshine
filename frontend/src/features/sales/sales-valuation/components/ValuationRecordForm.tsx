@@ -213,13 +213,13 @@ const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(({ open, o
           value={evaluatedPrice}
           onChange={(e) => setEvaluatedPrice(e.target.value)}
           placeholder="0.00"
-          className="text-lg font-bold text-orange-600"
+          className="text-lg font-bold text-primary-600"
           required
         />
         <label className="flex flex-col">
           <span className="text-sm font-bold text-gray-700 mb-1.5">หมายเหตุการประเมิน</span>
           <textarea 
-            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all outline-none text-sm min-h-[80px]"
+            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all outline-none text-sm min-h-[80px]"
             value={remark}
             onChange={(e) => setRemark(e.target.value)}
             placeholder="สรุปสภาพรถและเหตุผลการให้ราคา..."
@@ -242,7 +242,7 @@ const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(({ open, o
         variant="primary" 
         onClick={handleSave}
         icon={TbDeviceFloppy}
-        className="bg-orange-600 hover:bg-orange-700 shadow-lg px-8"
+        className="bg-primary-600 hover:bg-primary-700 shadow-lg px-8"
       >
         บันทึกผลการประเมิน
       </Button>
@@ -269,7 +269,7 @@ const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(({ open, o
     <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm animate-in fade-in duration-300" onClick={onClose} />
       <div className="z-10 w-full max-w-4xl max-h-[90vh] overflow-y-auto animate-in zoom-in-95 duration-200">
-        <FormCard title="บันทึกผลการประเมินราคารถ" className="shadow-xl border-t-4 border-t-orange-500">
+        <FormCard title="บันทึกผลการประเมินราคารถ" className="shadow-xl border-t-4 border-t-primary-500">
           {FormFields}
           {ActionButtons}
         </FormCard>

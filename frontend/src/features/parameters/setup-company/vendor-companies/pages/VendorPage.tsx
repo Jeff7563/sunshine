@@ -138,7 +138,7 @@ const VendorPage = () => {
         <span
           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
             item.vendor_type === "goods"
-              ? "bg-orange-50 text-orange-700"
+              ? "bg-primary-50 text-primary-700"
               : "bg-blue-50 text-blue-700"
           }`}
         >
@@ -312,7 +312,7 @@ const VendorPage = () => {
       >
           <div className="mb-6 pb-4 border-b border-gray-200">
             <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+              <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
               ข้อมูลพื้นฐาน
             </h3>
 
@@ -361,7 +361,7 @@ const VendorPage = () => {
                       vendor_type: e.target.value as any,
                     })
                   }
-                  className="w-full h-11 px-3 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none transition-all text-sm bg-white shadow-sm"
+                  className="w-full h-11 px-3 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-100 outline-none transition-all text-sm bg-white shadow-sm"
                 >
                   {VENDOR_TYPE_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>
@@ -376,7 +376,7 @@ const VendorPage = () => {
           {/* ข้อมูลที่อยู่และการติดต่อ */}
           <div className="mb-6 pb-4 border-b border-gray-200">
             <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+              <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
               ข้อมูลที่อยู่และการติดต่อ
             </h3>
 
@@ -424,7 +424,7 @@ const VendorPage = () => {
 
           <div className="mb-6">
             <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+              <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
               ข้อมูลบัญชีและภาษี
             </h3>
 
@@ -496,7 +496,7 @@ const VendorPage = () => {
                       default_payment_method: e.target.value as any,
                     })
                   }
-                  className="w-full h-11 px-3 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-100 outline-none transition-all text-sm bg-white shadow-sm"
+                  className="w-full h-11 px-3 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-100 outline-none transition-all text-sm bg-white shadow-sm"
                 >
                   {PAYMENT_METHOD_OPTIONS.map((opt) => (
                     <option key={opt.value} value={opt.value}>

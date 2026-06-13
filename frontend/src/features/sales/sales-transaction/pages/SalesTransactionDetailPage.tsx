@@ -34,7 +34,7 @@ const SalesTransactionDetailPage = () => {
         {/* Back Button */}
         <button
           onClick={() => navigate('/sales/transaction')}
-          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-600 hover:text-orange-600 transition-colors"
+          className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-gray-600 hover:text-primary-600 transition-colors"
         >
           <TbArrowLeft size={18} />
           <span>กลับไปรายการธุรกรรม</span>
@@ -42,7 +42,7 @@ const SalesTransactionDetailPage = () => {
 
         {/* Page Title */}
         <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm">
+          <div className="p-2.5 bg-primary-50 rounded-lg border border-primary-100 text-primary-500 shadow-sm">
             <FaMotorcycle size={22} />
           </div>
           <div>
@@ -52,9 +52,9 @@ const SalesTransactionDetailPage = () => {
         </div>
 
         {/* Transaction ID Badge */}
-        <div className="inline-flex items-center gap-2 px-4 py-2 bg-orange-50 border border-orange-200 rounded-lg">
+        <div className="inline-flex items-center gap-2 px-4 py-2 bg-primary-50 border border-primary-200 rounded-lg">
           <span className="text-sm font-medium text-gray-600">เลขที่เอกสาร:</span>
-          <span className="text-lg font-bold text-orange-600">{transaction.invoice_no}</span>
+          <span className="text-lg font-bold text-primary-600">{transaction.invoice_no}</span>
         </div>
       </section>
 

@@ -56,7 +56,7 @@ export const RetroactiveTaxEntry: React.FC<RetroactiveTaxEntryProps> = ({
                         </div>
 
                         <div className="flex items-center gap-4 mb-8 pb-6 border-b border-slate-100 relative z-10">
-                            <div className="w-12 h-12 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 shadow-inner">
+                            <div className="w-12 h-12 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shadow-inner">
                                 <TbFileText size={28} />
                             </div>
                             <div>
@@ -74,7 +74,7 @@ export const RetroactiveTaxEntry: React.FC<RetroactiveTaxEntryProps> = ({
                                         type="date"
                                         value={form.date}
                                         onChange={(e) => setForm({ ...form, date: e.target.value })}
-                                        className="w-full pl-12 pr-5 py-3.5 rounded-2xl border border-slate-200 text-sm font-bold text-slate-700 bg-white outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all shadow-sm"
+                                        className="w-full pl-12 pr-5 py-3.5 rounded-2xl border border-slate-200 text-sm font-bold text-slate-700 bg-white outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition-all shadow-sm"
                                     />
                                 </div>
                             </div>
@@ -102,21 +102,21 @@ export const RetroactiveTaxEntry: React.FC<RetroactiveTaxEntryProps> = ({
                                         type="number"
                                         value={form.originalTax}
                                         onChange={(e) => setForm({ ...form, originalTax: parseFloat(e.target.value) })}
-                                        className="w-full pl-12 pr-5 py-3.5 rounded-2xl border border-slate-200 text-sm font-bold text-slate-700 bg-slate-50/30 outline-none focus:bg-white focus:border-orange-500 transition-all shadow-inner"
+                                        className="w-full pl-12 pr-5 py-3.5 rounded-2xl border border-slate-200 text-sm font-bold text-slate-700 bg-slate-50/30 outline-none focus:bg-white focus:border-primary-500 transition-all shadow-inner"
                                         placeholder="0.00"
                                     />
                                 </div>
                             </div>
 
                             <div className="flex flex-col gap-1.5">
-                                <label className="text-[11px] font-bold text-orange-500 uppercase tracking-widest px-1">ยอดภาษีที่ปรับปรุงใหม่ (บาท)</label>
+                                <label className="text-[11px] font-bold text-primary-500 uppercase tracking-widest px-1">ยอดภาษีที่ปรับปรุงใหม่ (บาท)</label>
                                 <div className="relative">
-                                    <TbExchange className="absolute left-4 top-1/2 -translate-y-1/2 text-orange-500" size={20} />
+                                    <TbExchange className="absolute left-4 top-1/2 -translate-y-1/2 text-primary-500" size={20} />
                                     <input
                                         type="number"
                                         value={form.adjustedTax}
                                         onChange={(e) => setForm({ ...form, adjustedTax: parseFloat(e.target.value) })}
-                                        className="w-full pl-12 pr-5 py-3.5 rounded-2xl border border-orange-200 text-lg font-black text-slate-800 bg-orange-50/10 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all shadow-inner"
+                                        className="w-full pl-12 pr-5 py-3.5 rounded-2xl border border-primary-200 text-lg font-black text-slate-800 bg-primary-50/10 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition-all shadow-inner"
                                         placeholder="0.00"
                                     />
                                 </div>
@@ -125,11 +125,11 @@ export const RetroactiveTaxEntry: React.FC<RetroactiveTaxEntryProps> = ({
                             <div className="md:col-span-2 bg-slate-900 rounded-[2rem] p-8 text-white flex justify-between items-center shadow-xl border border-slate-800">
                                 <div>
                                     <BodyText className="text-[10px] font-black text-slate-400 uppercase tracking-[0.2em] mb-1">ส่วนต่างที่ต้องปรับปรุง</BodyText>
-                                    <BodyText className={`text-4xl font-black tracking-tighter ${difference >= 0 ? 'text-emerald-400' : 'text-rose-400'}`}>
+                                    <BodyText className={`text-4xl font-black tracking-tighter ${difference >= 0 ? 'text-primary-400' : 'text-rose-400'}`}>
                                         {difference >= 0 ? '+' : ''}{difference.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                     </BodyText>
                                 </div>
-                                <div className={`w-16 h-16 rounded-2xl flex items-center justify-center border-2 ${difference >= 0 ? 'bg-emerald-500/10 border-emerald-500/20 text-emerald-500' : 'bg-rose-500/10 border-rose-500/20 text-rose-500'}`}>
+                                <div className={`w-16 h-16 rounded-2xl flex items-center justify-center border-2 ${difference >= 0 ? 'bg-primary-500/10 border-primary-500/20 text-primary-500' : 'bg-rose-500/10 border-rose-500/20 text-rose-500'}`}>
                                     <TbCalculator size={32} />
                                 </div>
                             </div>
@@ -146,7 +146,7 @@ export const RetroactiveTaxEntry: React.FC<RetroactiveTaxEntryProps> = ({
                                         <button
                                             key={reason}
                                             onClick={() => setForm({ ...form, reason })}
-                                            className={`px-5 py-3 rounded-xl text-xs font-bold text-left transition-all border ${form.reason === reason ? 'bg-orange-500 border-orange-500 text-white shadow-lg shadow-orange-200' : 'bg-white border-slate-100 text-slate-500 hover:border-orange-200'}`}
+                                            className={`px-5 py-3 rounded-xl text-xs font-bold text-left transition-all border ${form.reason === reason ? 'bg-primary-500 border-primary-500 text-white shadow-lg shadow-primary-200' : 'bg-white border-slate-100 text-slate-500 hover:border-primary-200'}`}
                                         >
                                             {reason}
                                         </button>
@@ -160,7 +160,7 @@ export const RetroactiveTaxEntry: React.FC<RetroactiveTaxEntryProps> = ({
                                     value={form.remark}
                                     onChange={(e) => setForm({ ...form, remark: e.target.value })}
                                     rows={3}
-                                    className="w-full px-5 py-4 bg-slate-50/50 border border-slate-100 rounded-[1.5rem] text-sm font-medium text-slate-600 outline-none focus:bg-white focus:border-orange-500 transition-all resize-none shadow-inner"
+                                    className="w-full px-5 py-4 bg-slate-50/50 border border-slate-100 rounded-[1.5rem] text-sm font-medium text-slate-600 outline-none focus:bg-white focus:border-primary-500 transition-all resize-none shadow-inner"
                                     placeholder="ระบุรายละเอียดเพิ่มเติมเพื่อการตรวจสอบ..."
                                 />
                             </div>

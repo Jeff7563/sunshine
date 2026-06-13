@@ -104,8 +104,8 @@ function TransferVehicleSelection<T extends Vehicle>({
             }}
             className={`w-7 h-7 rounded-full flex items-center justify-center transition-all border-2 mx-auto ${
               v._isSelected 
-                ? 'bg-orange-500 border-orange-500 text-white shadow-md shadow-orange-500/40 hover:bg-orange-600 hover:border-orange-600' 
-                : 'bg-white border-gray-300 text-transparent hover:border-orange-400'
+                ? 'bg-primary-500 border-primary-500 text-white shadow-md shadow-primary-500/40 hover:bg-primary-600 hover:border-primary-600' 
+                : 'bg-white border-gray-300 text-transparent hover:border-primary-400'
             } disabled:opacity-50 disabled:cursor-not-allowed`}
           >
             <FaCheck size={12} className={v._isSelected ? 'opacity-100' : 'opacity-0'} />
@@ -139,7 +139,7 @@ function TransferVehicleSelection<T extends Vehicle>({
     {
       header: 'แบบ (TH)',
       render: (v) => (
-        <div className="text-[13px] font-medium text-orange-600 uppercase tracking-widest">{v.type_code || '-'}</div>
+        <div className="text-[13px] font-medium text-primary-600 uppercase tracking-widest">{v.type_code || '-'}</div>
       ),
     },
     {
@@ -173,7 +173,7 @@ function TransferVehicleSelection<T extends Vehicle>({
       align: 'center',
       render: (v) => {
         if (v._isSelected) {
-          return <span className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-orange-500 text-white shadow-sm uppercase tracking-widest text-nowrap">เตรียมโอนย้าย</span>;
+          return <span className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-primary-500 text-white shadow-sm uppercase tracking-widest text-nowrap">เตรียมโอนย้าย</span>;
         }
 
         const isPending = v.transfer_status === 'Pending' || v.transfer_status === 'รอโอนย้าย';
@@ -186,7 +186,7 @@ function TransferVehicleSelection<T extends Vehicle>({
           return <span className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-600 border border-indigo-100 uppercase tracking-widest text-nowrap">รอโอนย้าย</span>;
         }
         
-        return <span className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest text-nowrap">พร้อมขาย</span>;
+        return <span className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-primary-50 text-primary-600 border border-primary-100 uppercase tracking-widest text-nowrap">พร้อมขาย</span>;
       },
     },
   ];
@@ -196,25 +196,25 @@ function TransferVehicleSelection<T extends Vehicle>({
       
       {/* Branch / Warehouse Route Banner */}
       {(fromBranchName || fromWarehouseName || toBranchName || toWarehouseName) && (
-        <div className="bg-orange-50/50 border border-orange-100/50 rounded-2xl p-4 flex flex-col md:flex-row items-center gap-4 text-[13px] font-medium shadow-sm mb-2">
+        <div className="bg-primary-50/50 border border-primary-100/50 rounded-2xl p-4 flex flex-col md:flex-row items-center gap-4 text-[13px] font-medium shadow-sm mb-2">
           <div className="flex items-center gap-2.5 text-gray-800">
-            <span className="bg-white text-orange-600 border border-orange-200 px-3 py-1 rounded-lg text-[11px] font-semibold uppercase tracking-widest shadow-sm">ต้นทาง</span>
-            {fromBranchName && <span>สาขา: <span className="text-orange-700 font-semibold">{fromBranchName}</span></span>}
+            <span className="bg-white text-primary-600 border border-primary-200 px-3 py-1 rounded-lg text-[11px] font-semibold uppercase tracking-widest shadow-sm">ต้นทาง</span>
+            {fromBranchName && <span>สาขา: <span className="text-primary-700 font-semibold">{fromBranchName}</span></span>}
             {(fromBranchName && fromWarehouseName) && <span className="text-gray-300">|</span>}
-            {fromWarehouseName && <span>คลังส่งออก: <span className="text-orange-700 font-semibold">{fromWarehouseName}</span></span>}
+            {fromWarehouseName && <span>คลังส่งออก: <span className="text-primary-700 font-semibold">{fromWarehouseName}</span></span>}
           </div>
           
           <div className="hidden md:flex flex-1 items-center justify-center">
-            <div className="w-full max-w-[100px] h-px bg-gradient-to-r from-transparent via-orange-300 to-transparent"></div>
-            <div className="text-orange-400 mx-2 text-[10px] uppercase tracking-widest font-semibold">To</div>
-            <div className="w-full max-w-[100px] h-px bg-gradient-to-r from-transparent via-orange-300 to-transparent"></div>
+            <div className="w-full max-w-[100px] h-px bg-gradient-to-r from-transparent via-primary-300 to-transparent"></div>
+            <div className="text-primary-400 mx-2 text-[10px] uppercase tracking-widest font-semibold">To</div>
+            <div className="w-full max-w-[100px] h-px bg-gradient-to-r from-transparent via-primary-300 to-transparent"></div>
           </div>
 
           <div className="flex items-center gap-2.5 text-gray-800">
-            <span className="bg-white text-emerald-600 border border-emerald-200 px-3 py-1 rounded-lg text-[11px] font-semibold uppercase tracking-widest shadow-sm">ปลายทาง</span>
-            {toBranchName && <span>สาขา: <span className="text-emerald-700 font-semibold">{toBranchName}</span></span>}
+            <span className="bg-white text-primary-600 border border-primary-200 px-3 py-1 rounded-lg text-[11px] font-semibold uppercase tracking-widest shadow-sm">ปลายทาง</span>
+            {toBranchName && <span>สาขา: <span className="text-primary-700 font-semibold">{toBranchName}</span></span>}
             {(toBranchName && toWarehouseName) && <span className="text-gray-300">|</span>}
-            {toWarehouseName && <span>คลังรับรถ: <span className="text-emerald-700 font-semibold">{toWarehouseName}</span></span>}
+            {toWarehouseName && <span>คลังรับรถ: <span className="text-primary-700 font-semibold">{toWarehouseName}</span></span>}
           </div>
         </div>
       )}
@@ -235,10 +235,10 @@ function TransferVehicleSelection<T extends Vehicle>({
           <div className="w-px h-10 bg-gray-200"></div>
 
           <div className="flex flex-col">
-            <span className="text-[11px] font-medium text-orange-500 uppercase tracking-widest mb-1">จำนวนที่เลือกเพื่อโอนย้าย</span>
+            <span className="text-[11px] font-medium text-primary-500 uppercase tracking-widest mb-1">จำนวนที่เลือกเพื่อโอนย้าย</span>
             <div className="flex items-end gap-2">
-              <span className="text-2xl font-bold text-orange-600 leading-none">{targetVehicles.length}</span>
-              <span className="text-[13px] font-medium text-orange-500/70 leading-none pb-0.5">คัน</span>
+              <span className="text-2xl font-bold text-primary-600 leading-none">{targetVehicles.length}</span>
+              <span className="text-[13px] font-medium text-primary-500/70 leading-none pb-0.5">คัน</span>
             </div>
           </div>
         </div>
@@ -255,9 +255,9 @@ function TransferVehicleSelection<T extends Vehicle>({
             </button>
             <button 
               onClick={() => setFilterMode('selected')}
-              className={`px-4 py-2 rounded-lg text-[13px] font-medium transition-all flex items-center gap-2 ${filterMode === 'selected' ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-500 hover:text-orange-600'}`}
+              className={`px-4 py-2 rounded-lg text-[13px] font-medium transition-all flex items-center gap-2 ${filterMode === 'selected' ? 'bg-white text-primary-600 shadow-sm' : 'text-gray-500 hover:text-primary-600'}`}
             >
-              เฉพาะที่เลือก {targetVehicles.length > 0 && <span className="bg-orange-100 text-orange-600 px-2 py-0.5 rounded-full text-[10px] font-semibold">{targetVehicles.length}</span>}
+              เฉพาะที่เลือก {targetVehicles.length > 0 && <span className="bg-primary-100 text-primary-600 px-2 py-0.5 rounded-full text-[10px] font-semibold">{targetVehicles.length}</span>}
             </button>
           </div>
 
@@ -269,7 +269,7 @@ function TransferVehicleSelection<T extends Vehicle>({
               placeholder="ค้นหาเลขตัวถัง, รุ่น..." 
               value={searchTerm}
               onChange={(e) => onSearchChange(e.target.value)}
-              className="pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-[13px] font-semibold focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all w-64"
+              className="pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-[13px] font-semibold focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all w-64"
             />
           </div>
         </div>
@@ -293,7 +293,7 @@ function TransferVehicleSelection<T extends Vehicle>({
             const isPending = v.transfer_status === 'Pending' || v.transfer_status === 'รอโอนย้าย';
             const isSold = !!v.contract_no;
             if (!v._isSelected && (isPending || isSold)) return 'opacity-50 bg-gray-50/50';
-            if (v._isSelected) return 'bg-orange-50/80 hover:bg-orange-100/50 transition-colors cursor-pointer border-l-4 border-orange-500';
+            if (v._isSelected) return 'bg-primary-50/80 hover:bg-primary-100/50 transition-colors cursor-pointer border-l-4 border-primary-500';
             return 'hover:bg-gray-50 cursor-pointer transition-colors border-l-4 border-transparent';
           }}
           onRowClick={(v) => {

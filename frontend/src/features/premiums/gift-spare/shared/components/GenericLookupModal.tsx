@@ -35,7 +35,7 @@ export const GenericLookupModal: React.FC<GenericLookupModalProps> = ({
             <div className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                     <h3 className="text-lg font-bold text-slate-800 flex items-center gap-3">
-                        <div className="p-2 bg-white rounded-xl shadow-sm border border-slate-100 text-orange-500">
+                        <div className="p-2 bg-white rounded-xl shadow-sm border border-slate-100 text-primary-500">
                             <Icon size={20} />
                         </div>
                         {title}
@@ -46,10 +46,10 @@ export const GenericLookupModal: React.FC<GenericLookupModalProps> = ({
                 </div>
                 <div className="p-8 space-y-6">
                     <div className="relative group">
-                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-orange-500 transition-colors" size={20} />
+                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
                         <input 
                             autoFocus
-                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all" 
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all" 
                             placeholder={searchPlaceholder} 
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -68,13 +68,13 @@ export const GenericLookupModal: React.FC<GenericLookupModalProps> = ({
                                 {filteredData.map((item, i) => (
                                     <tr 
                                         key={i} 
-                                        className="hover:bg-orange-50 cursor-pointer group transition-all"
+                                        className="hover:bg-primary-50 cursor-pointer group transition-all"
                                         onClick={() => onSelect(item)}
                                     >
                                         {columns.map((col, idx) => (
                                             <td 
                                                 key={idx} 
-                                                className={`px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-orange-200 text-sm font-bold ${idx === 0 ? 'rounded-l-2xl border-l text-orange-600' : 'text-slate-800'} ${idx === columns.length - 1 ? 'rounded-r-2xl border-r' : ''}`}
+                                                className={`px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-primary-200 text-sm font-bold ${idx === 0 ? 'rounded-l-2xl border-l text-primary-600' : 'text-slate-800'} ${idx === columns.length - 1 ? 'rounded-r-2xl border-r' : ''}`}
                                             >
                                                 {item[col.key]}
                                             </td>

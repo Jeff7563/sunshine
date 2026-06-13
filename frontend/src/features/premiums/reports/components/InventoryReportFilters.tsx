@@ -31,7 +31,7 @@ const InputField = ({ label, value, onChange, placeholder, icon: Icon = TbFolder
                 placeholder={placeholder}
                 className="w-full pl-4 pr-10 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-semibold text-gray-700 shadow-sm focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all"
             />
-            <button className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-gray-300 hover:text-orange-600 hover:bg-orange-50 rounded-xl transition-all">
+            <button className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-gray-300 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-all">
                 <Icon size={18} />
             </button>
         </div>
@@ -46,7 +46,7 @@ const InventoryReportFilters: React.FC<InventoryReportFiltersProps> = ({
             <div className="lg:col-span-8 space-y-6">
                 <div className="bg-white rounded-[40px] border border-gray-100 p-10 shadow-sm">
                     <div className="flex items-center gap-4 mb-10">
-                        <div className="p-2.5 bg-orange-100 text-orange-600 rounded-xl shadow-inner">
+                        <div className="p-2.5 bg-primary-100 text-primary-600 rounded-xl shadow-inner">
                             <TbFilter size={20} />
                         </div>
                         <div>
@@ -87,9 +87,9 @@ const InventoryReportFilters: React.FC<InventoryReportFiltersProps> = ({
                                     type="number"
                                     value={filters.year}
                                     onChange={(e) => setFilters({...filters, year: e.target.value})}
-                                    className="flex-1 px-5 py-3.5 bg-white border border-gray-100 rounded-[20px] text-base font-semibold text-center text-gray-700 shadow-sm focus:border-orange-500 outline-none transition-all"
+                                    className="flex-1 px-5 py-3.5 bg-white border border-gray-100 rounded-[20px] text-base font-semibold text-center text-gray-700 shadow-sm focus:border-primary-500 outline-none transition-all"
                                 />
-                                <button className="p-3.5 bg-white text-gray-300 rounded-[20px] hover:text-orange-600 transition-all border border-gray-100 shadow-sm active:scale-95">
+                                <button className="p-3.5 bg-white text-gray-300 rounded-[20px] hover:text-primary-600 transition-all border border-gray-100 shadow-sm active:scale-95">
                                     <TbLock size={20} />
                                 </button>
                             </div>
@@ -123,7 +123,7 @@ const InventoryReportFilters: React.FC<InventoryReportFiltersProps> = ({
                                     <select 
                                         value={filters.priceLevel}
                                         onChange={(e) => setFilters({...filters, priceLevel: e.target.value})}
-                                        className="w-full px-5 py-3.5 bg-white border border-gray-100 rounded-[20px] text-base font-semibold text-gray-700 shadow-sm outline-none appearance-none cursor-pointer focus:border-orange-500 transition-all"
+                                        className="w-full px-5 py-3.5 bg-white border border-gray-100 rounded-[20px] text-base font-semibold text-gray-700 shadow-sm outline-none appearance-none cursor-pointer focus:border-primary-500 transition-all"
                                     >
                                         {[1,2,3,4].map(n => <option key={n} value={n.toString()}>ระดับ {n}</option>)}
                                     </select>
@@ -161,7 +161,7 @@ const InventoryReportFilters: React.FC<InventoryReportFiltersProps> = ({
             <div className="lg:col-span-4 space-y-6">
                 <div className="bg-white rounded-[32px] border border-gray-100 p-8 shadow-sm">
                     <div className="flex items-center gap-3 mb-6">
-                        <TbFilter className="text-orange-500" />
+                        <TbFilter className="text-primary-500" />
                         <SectionTitle className="text-base font-semibold text-gray-800">ตัวเลือกรายงาน</SectionTitle>
                     </div>
 
@@ -178,7 +178,7 @@ const InventoryReportFilters: React.FC<InventoryReportFiltersProps> = ({
                                     <button
                                         key={opt.id}
                                         onClick={() => setReportOption(opt.id)}
-                                        className={`px-3 py-2 rounded-xl text-sm font-semibold transition-all border ${reportOption === opt.id ? 'bg-orange-600 text-white border-orange-600' : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200'}`}
+                                        className={`px-3 py-2 rounded-xl text-sm font-semibold transition-all border ${reportOption === opt.id ? 'bg-primary-600 text-white border-primary-600' : 'bg-white text-gray-500 border-gray-100 hover:border-primary-200'}`}
                                     >
                                         {opt.label}
                                     </button>
@@ -197,7 +197,7 @@ const InventoryReportFilters: React.FC<InventoryReportFiltersProps> = ({
                                     <button
                                         key={opt.id}
                                         onClick={() => setSortOption(opt.id)}
-                                        className={`px-3 py-2 rounded-xl text-sm font-semibold transition-all border ${sortOption === opt.id ? 'bg-emerald-600 text-white border-emerald-600' : 'bg-white text-gray-500 border-gray-100 hover:border-emerald-200'}`}
+                                        className={`px-3 py-2 rounded-xl text-sm font-semibold transition-all border ${sortOption === opt.id ? 'bg-primary-600 text-white border-primary-600' : 'bg-white text-gray-500 border-gray-100 hover:border-primary-200'}`}
                                     >
                                         {opt.label}
                                     </button>
@@ -212,7 +212,7 @@ const InventoryReportFilters: React.FC<InventoryReportFiltersProps> = ({
                             { id: 'noConsumables', label: 'ไม่รวมวัสดุสิ้นเปลือง' },
                         ].map((flag: any) => (
                             <label key={flag.id} className="flex items-center gap-3 cursor-pointer group">
-                                <div className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all ${flags[flag.id as keyof typeof flags] ? 'bg-orange-500 border-orange-500' : 'border-gray-200 group-hover:border-orange-300'}`}>
+                                <div className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all ${flags[flag.id as keyof typeof flags] ? 'bg-primary-500 border-primary-500' : 'border-gray-200 group-hover:border-primary-300'}`}>
                                     <input
                                         type="checkbox"
                                         checked={flags[flag.id as keyof typeof flags]}

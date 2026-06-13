@@ -22,7 +22,7 @@ export const CustomerGroupTab: React.FC<CustomerGroupTabProps> = ({ isLoading })
         loading={isLoading}
         columns={[
           { header: 'No.', render: (_, idx) => <span className="font-bold text-gray-400">{idx + 1}</span>, align: 'center', width: '60px' },
-          { header: 'รหัสลูกค้า', key: 'customerCode', className: 'font-bold text-orange-600' },
+          { header: 'รหัสลูกค้า', key: 'customerCode', className: 'font-bold text-primary-600' },
           { header: 'คำนำหน้า', key: 'prefix' },
           { header: 'ชื่อ', key: 'firstName' },
           { header: 'ชื่อสกุล', key: 'lastName' },
@@ -38,7 +38,7 @@ export const CustomerGroupTab: React.FC<CustomerGroupTabProps> = ({ isLoading })
           { header: 'อาชีพ', key: 'occupation' },
           { header: 'ที่ทำงาน', key: 'workplace' },
           { header: 'หัวหน้างาน', key: 'manager' },
-          { header: 'เกรดลูกค้า', key: 'grade', render: (item) => <span className={`font-bold ${item.grade === 'A' ? 'text-green-600' : 'text-orange-600'}`}>{item.grade}</span> },
+          { header: 'เกรดลูกค้า', key: 'grade', render: (item) => <span className={`font-bold ${item.grade === 'A' ? 'text-green-600' : 'text-primary-600'}`}>{item.grade}</span> },
           { header: 'กลุ่มลูกค้า', key: 'group' },
         ]}
         data={mockData}
@@ -46,7 +46,7 @@ export const CustomerGroupTab: React.FC<CustomerGroupTabProps> = ({ isLoading })
       />
 
       {/* Address Section */}
-      <div className="rounded-2xl border border-gray-100 bg-white overflow-hidden shadow-sm shadow-orange-100/50 mt-6">
+      <div className="rounded-2xl border border-gray-100 bg-white overflow-hidden shadow-sm shadow-primary-100/50 mt-6">
         <div className="p-6">
           <SectionTitle className="mb-4 border-b border-gray-100 pb-2 text-gray-800">
             ที่อยู่
@@ -54,7 +54,7 @@ export const CustomerGroupTab: React.FC<CustomerGroupTabProps> = ({ isLoading })
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-y-4 gap-x-6 relative">
             
             <div className="absolute right-0 top-[-50px]">
-              <button className="flex items-center gap-2 px-4 py-1.5 bg-white border border-gray-200 text-gray-600 text-xs font-bold rounded-lg hover:border-orange-500 hover:text-orange-600 transition-colors shadow-sm">
+              <button className="flex items-center gap-2 px-4 py-1.5 bg-white border border-gray-200 text-gray-600 text-xs font-bold rounded-lg hover:border-primary-500 hover:text-primary-600 transition-colors shadow-sm">
                 ? ที่อยู่อื่น
               </button>
             </div>

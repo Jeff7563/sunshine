@@ -366,7 +366,7 @@ function UserPermissionMatrixModal({
                       type="checkbox"
                       checked={onlyGrantedRows}
                       onChange={(e) => setOnlyGrantedRows(e.target.checked)}
-                      className="w-3.5 h-3.5 border-zinc-300 accent-orange-500"
+                      className="w-3.5 h-3.5 border-zinc-300 accent-primary-500"
                     />
                     แสดงเฉพาะแถวที่มีสิทธิ์
                   </label>
@@ -401,7 +401,7 @@ function UserPermissionMatrixModal({
                               onClick={() => handleToggleActionColumn(Number(a.action_id))}
                               className={`px-1.5 py-0.5 border rounded-lg text-[8px] uppercase tracking-wide ${
                                 isActionAllSelected(Number(a.action_id))
-                                  ? 'bg-orange-500 text-white border-orange-500'
+                                  ? 'bg-primary-500 text-white border-primary-500'
                                   : 'bg-white text-zinc-500 border-zinc-300'
                               }`}
                             >
@@ -451,7 +451,7 @@ function UserPermissionMatrixModal({
                                   <span className={res.level === 0 ? 'text-zinc-950 font-semibold truncate' : 'text-zinc-600 font-medium truncate'}>
                                     {res.resource_name}
                                   </span>
-                                  <span className="inline-flex items-center rounded-full border px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-[0.14em] border-orange-500 bg-orange-500 text-white font-mono shrink-0">
+                                  <span className="inline-flex items-center rounded-full border px-1.5 py-0.5 text-[8px] font-semibold uppercase tracking-[0.14em] border-primary-500 bg-primary-500 text-white font-mono shrink-0">
                                     {res.resource_code}
                                   </span>
                                 </div>
@@ -468,7 +468,7 @@ function UserPermissionMatrixModal({
                                     onClick={() => handleToggle(Number(res.resource_id), Number(a.action_id))}
                                     className={`w-8 h-8 rounded-md border font-bold transition-all ${
                                       active
-                                        ? 'bg-orange-500 border-orange-500 text-white shadow-sm'
+                                        ? 'bg-primary-500 border-primary-500 text-white shadow-sm'
                                         : 'bg-white border-zinc-300 text-zinc-400'
                                     }`}
                                     aria-label={`toggle-${res.resource_id}-${a.action_id}`}
@@ -536,7 +536,7 @@ function UserPermissionMatrixModal({
           <button
             onClick={handleSave}
             disabled={saving}
-            className="px-5 py-2 bg-orange-500 disabled:opacity-60 text-white rounded-md text-xs font-medium uppercase tracking-wider shadow transition-all flex items-center gap-2"
+            className="px-5 py-2 bg-primary-500 disabled:opacity-60 text-white rounded-md text-xs font-medium uppercase tracking-wider shadow transition-all flex items-center gap-2"
           >
             <Save className="w-4 h-4" />
             {saving ? 'กำลังบันทึก...' : 'บันทึกสิทธิ์รายบุคคล'}
@@ -602,7 +602,7 @@ export default function UsersTab({
           <span className={`${pillClass} border-slate-200 bg-white text-slate-700`}>
             Users {safeUsers.length}
           </span>
-          <span className={`${pillClass} border-orange-500 bg-orange-500 text-white`}>
+          <span className={`${pillClass} border-primary-500 bg-primary-500 text-white`}>
             Roles {safeRoles.length}
           </span>
         </div>
@@ -633,7 +633,7 @@ export default function UsersTab({
                   </span>
                 </td>
                 <td className="py-3 px-3 text-zinc-500 whitespace-nowrap">
-                  <span className={`${pillClass} border-orange-500 bg-orange-500 text-white`}>
+                  <span className={`${pillClass} border-primary-500 bg-primary-500 text-white`}>
                     {u.branch || u.branch_name || (u.branch_id != null ? `BR ${u.branch_id}` : '-')}
                   </span>
                 </td>
@@ -643,7 +643,7 @@ export default function UsersTab({
                       <span className={`${pillClass} border-zinc-200 bg-zinc-100 text-zinc-500`}>ไม่มีกลุ่มสิทธิ์</span>
                     ) : (
                       userRoles.map((rCode: string) => (
-                        <span key={rCode} className={`${pillClass} border-orange-500 bg-orange-500 text-white font-mono`}>{rCode}</span>
+                        <span key={rCode} className={`${pillClass} border-primary-500 bg-primary-500 text-white font-mono`}>{rCode}</span>
                       ))
                     )}
                   </div>
@@ -658,7 +658,7 @@ export default function UsersTab({
                     </button>
                     <button
                       onClick={() => setSelectedUser(u)}
-                      className="text-[10px] font-medium uppercase tracking-[0.16em] border border-orange-500 bg-orange-500 text-white rounded-full px-3 py-1.5 transition-all whitespace-nowrap shadow-sm"
+                      className="text-[10px] font-medium uppercase tracking-[0.16em] border border-primary-500 bg-primary-500 text-white rounded-full px-3 py-1.5 transition-all whitespace-nowrap shadow-sm"
                     >
                       กำหนดบทบาท
                     </button>
@@ -713,7 +713,7 @@ export default function UsersTab({
                             : [...selectedRoles, r.role_code];
                           setSelectedUser({ ...selectedUser, roles: updatedCodes });
                         }}
-                        className={`w-4 h-4 rounded-md border ${isAssigned ? 'border-orange-500 bg-orange-500' : 'border-zinc-300 bg-white'}`}
+                        className={`w-4 h-4 rounded-md border ${isAssigned ? 'border-primary-500 bg-primary-500' : 'border-zinc-300 bg-white'}`}
                         aria-label={`toggle-role-${r.role_id}`}
                       />
                       <div className="flex-1">
@@ -745,7 +745,7 @@ export default function UsersTab({
                     const selectedRoles = Array.isArray(selectedUser?.roles) ? selectedUser.roles : [];
                     handleSaveUserRoles(selectedUser.user_id, selectedRoles);
                   }}
-                  className="px-4 py-2 bg-orange-500 text-white rounded-full text-xs font-medium uppercase tracking-[0.16em] shadow transition-all flex items-center gap-2"
+                  className="px-4 py-2 bg-primary-500 text-white rounded-full text-xs font-medium uppercase tracking-[0.16em] shadow transition-all flex items-center gap-2"
                 >
                   <Save className="w-3.5 h-3.5" />
                   บันทึกสิทธิ์

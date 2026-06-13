@@ -171,7 +171,7 @@ const LookupModal = ({
         {/* Header */}
         <div className="bg-white px-6 py-4 flex items-center justify-between border-b border-slate-200 shrink-0">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-orange-50 rounded-xl border border-orange-100/50 text-orange-500">
+            <div className="p-2.5 bg-primary-50 rounded-xl border border-primary-100/50 text-primary-500">
               <TbFolder size={24} />
             </div>
             <div>
@@ -216,7 +216,7 @@ const LookupModal = ({
               value={searchText}
               onChange={(e) => { setSearchText(e.target.value); setSelectedIdx(null); }}
               placeholder="พิมพ์คำค้นหา..."
-              className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] font-semibold text-slate-700 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10 outline-none transition-all h-[42px]"
+              className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] font-semibold text-slate-700 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all h-[42px]"
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
             />
           </div>
@@ -224,8 +224,8 @@ const LookupModal = ({
             onClick={handleSearch}
             className={`px-6 h-[42px] rounded-xl text-[13px] font-bold flex items-center gap-2 transition-all ${
               searchText.trim()
-                ? 'bg-orange-500 text-white hover:bg-orange-600 shadow-sm'
-                : 'bg-white border border-slate-200 text-slate-600 hover:border-orange-500 hover:text-orange-500'
+                ? 'bg-primary-500 text-white hover:bg-primary-600 shadow-sm'
+                : 'bg-white border border-slate-200 text-slate-600 hover:border-primary-500 hover:text-primary-500'
             }`}
           >
             <FaMagnifyingGlass size={14} /> ค้นหา
@@ -241,7 +241,7 @@ const LookupModal = ({
                 {columns.map((col) => (
                   <th 
                     key={col.key} 
-                    className={`px-6 py-3 cursor-pointer whitespace-nowrap hover:bg-slate-100 transition-colors select-none ${searchColumn === col.key ? 'text-orange-600' : ''}`}
+                    className={`px-6 py-3 cursor-pointer whitespace-nowrap hover:bg-slate-100 transition-colors select-none ${searchColumn === col.key ? 'text-primary-600' : ''}`}
                     style={col.width ? { width: col.width } : undefined}
                     onClick={() => handleSort(col.key)}
                   >
@@ -249,8 +249,8 @@ const LookupModal = ({
                       {col.label}
                       <span className="text-slate-400 flex flex-col justify-center text-[10px]">
                         {sortConfig?.key !== col.key && <FaSort className="opacity-30" />}
-                        {sortConfig?.key === col.key && sortConfig.direction === 'asc' && <FaSortUp className="text-orange-500" />}
-                        {sortConfig?.key === col.key && sortConfig.direction === 'desc' && <FaSortDown className="text-orange-500" />}
+                        {sortConfig?.key === col.key && sortConfig.direction === 'asc' && <FaSortUp className="text-primary-500" />}
+                        {sortConfig?.key === col.key && sortConfig.direction === 'desc' && <FaSortDown className="text-primary-500" />}
                       </span>
                     </div>
                   </th>
@@ -286,7 +286,7 @@ const LookupModal = ({
                     onDoubleClick={() => handleRowDoubleClick(idx)}
                     className={`group cursor-pointer transition-colors ${
                       selectedIdx === idx
-                        ? 'bg-orange-50/60'
+                        ? 'bg-primary-50/60'
                         : 'hover:bg-slate-50'
                     }`}
                   >
@@ -298,7 +298,7 @@ const LookupModal = ({
                         key={col.key} 
                         className={`px-6 py-3.5 text-[13px] font-semibold whitespace-nowrap ${
                           searchColumn === col.key 
-                            ? 'text-orange-600' 
+                            ? 'text-primary-600' 
                             : 'text-slate-700'
                         }`}
                       >
@@ -327,7 +327,7 @@ const LookupModal = ({
                 <button
                   onClick={() => { setCurrentPage((p) => Math.max(1, p - 1)); setSelectedIdx(null); }}
                   disabled={safePage <= 1}
-                  className="w-7 h-7 flex items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-orange-500 disabled:opacity-30 disabled:hover:bg-transparent"
+                  className="w-7 h-7 flex items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-primary-500 disabled:opacity-30 disabled:hover:bg-transparent"
                 >
                   <FaMagnifyingGlass className="rotate-180" size={10} />
                 </button>
@@ -337,7 +337,7 @@ const LookupModal = ({
                 <button
                   onClick={() => { setCurrentPage((p) => Math.min(totalPages, p + 1)); setSelectedIdx(null); }}
                   disabled={safePage >= totalPages}
-                  className="w-7 h-7 flex items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-orange-500 disabled:opacity-30 disabled:hover:bg-transparent"
+                  className="w-7 h-7 flex items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-primary-500 disabled:opacity-30 disabled:hover:bg-transparent"
                 >
                   <FaMagnifyingGlass size={10} />
                 </button>
@@ -358,7 +358,7 @@ const LookupModal = ({
               className={`px-8 py-2 rounded-xl text-[13px] font-bold transition-all shadow-sm ${
                 selectedIdx === null
                   ? 'bg-slate-100 text-slate-400 cursor-not-allowed'
-                  : 'bg-orange-500 text-white hover:bg-orange-600'
+                  : 'bg-primary-500 text-white hover:bg-primary-600'
               }`}
             >
               ตกลง

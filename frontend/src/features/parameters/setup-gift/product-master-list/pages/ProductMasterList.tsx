@@ -306,7 +306,7 @@ const ProductMasterList = () => {
         {/* ข้อมูลพื้นฐานสินค้า */}
         <div className="mb-6 pb-4 border-b border-gray-200">
           <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-            <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+            <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
             ข้อมูลพื้นฐานสินค้า
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -466,7 +466,7 @@ const ProductMasterList = () => {
         {/* ข้อมูลราคา */}
         <div className="mb-6 pb-4 border-b border-gray-200">
           <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-            <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+            <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
             ข้อมูลราคา
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -507,7 +507,7 @@ const ProductMasterList = () => {
         {/* ข้อมูลสต็อกและตั้งค่า */}
         <div>
           <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-            <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+            <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
             ข้อมูลสต็อกและตั้งค่า
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">

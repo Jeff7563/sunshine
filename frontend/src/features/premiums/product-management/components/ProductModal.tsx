@@ -18,7 +18,7 @@ const FormInput = ({ label, placeholder, type = "text", defaultValue }: any) => 
             type={type} 
             placeholder={placeholder}
             defaultValue={defaultValue}
-            className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-sm font-semibold text-gray-700 focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 outline-none transition-all placeholder:text-gray-300"
+            className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-sm font-semibold text-gray-700 focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all placeholder:text-gray-300"
         />
     </div>
 );
@@ -47,7 +47,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
                 <div className="p-10 overflow-y-auto grid grid-cols-1 md:grid-cols-2 gap-8">
                     {/* General Info */}
                     <div className="space-y-6">
-                        <div className="flex items-center gap-3 text-orange-600 border-b border-orange-100 pb-2">
+                        <div className="flex items-center gap-3 text-primary-600 border-b border-primary-100 pb-2">
                             <TbInfoCircle size={20} />
                             <h4 className="text-base font-bold">ข้อมูลทั่วไป</h4>
                         </div>
@@ -56,7 +56,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
                             <FormInput label="SKU" placeholder="HEL-XXXX" defaultValue={editingProduct?.sku} />
                             <div className="space-y-2">
                                 <label className="text-sm font-bold text-gray-500 ml-1">หมวดหมู่</label>
-                                <select className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-sm font-semibold focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 outline-none">
+                                <select className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-sm font-semibold focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none">
                                     <option>ของแถม</option>
                                     <option>อะไหล่</option>
                                 </select>
@@ -64,7 +64,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
                         </div>
                         <div className="space-y-2">
                             <label className="text-sm font-bold text-gray-500 ml-1">รายละเอียดสินค้า</label>
-                            <textarea className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-sm font-semibold h-32 focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 outline-none" defaultValue={editingProduct?.description} />
+                            <textarea className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-sm font-semibold h-32 focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none" defaultValue={editingProduct?.description} />
                         </div>
                         <div className="grid grid-cols-3 gap-4">
                             <FormInput label="สี" placeholder="Black" defaultValue={editingProduct?.color} />
@@ -99,7 +99,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
                         </div>
                         
                         <div className="mt-12 p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100 relative overflow-hidden group">
-                            <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/5 rounded-full blur-2xl group-hover:bg-orange-500/10 transition-colors" />
+                            <div className="absolute top-0 right-0 w-32 h-32 bg-primary-500/5 rounded-full blur-2xl group-hover:bg-primary-500/10 transition-colors" />
                             <BodyText className="text-[10px] font-bold text-slate-400 uppercase mb-4 tracking-[0.2em] text-center">Summary Price Preview</BodyText>
                             <div className="space-y-3 relative z-10">
                                 <div className="flex justify-between items-center text-sm font-bold text-slate-500">
@@ -112,7 +112,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
                                 </div>
                                 <div className="flex justify-between items-center pt-2">
                                     <span className="text-base font-bold text-slate-700">ราคาสุทธิ (Net Price)</span>
-                                    <span className="text-3xl font-black text-orange-600">฿{editingProduct?.salesPrice?.toLocaleString() || '0'}</span>
+                                    <span className="text-3xl font-black text-primary-600">฿{editingProduct?.salesPrice?.toLocaleString() || '0'}</span>
                                 </div>
                             </div>
                         </div>
@@ -121,7 +121,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
 
                 <div className="px-10 py-8 bg-gray-50/80 border-t border-gray-100 flex justify-end gap-3">
                     <button onClick={onClose} className="px-8 py-3.5 bg-white border border-gray-200 text-gray-500 rounded-2xl text-sm font-bold hover:bg-gray-100 transition-all">ยกเลิก</button>
-                    <button onClick={onSave} className="px-10 py-3.5 bg-orange-600 text-white rounded-2xl text-sm font-bold hover:bg-orange-700 transition-all shadow-lg shadow-orange-200 active:scale-95 flex items-center gap-2">
+                    <button onClick={onSave} className="px-10 py-3.5 bg-primary-600 text-white rounded-2xl text-sm font-bold hover:bg-primary-700 transition-all shadow-lg shadow-primary-200 active:scale-95 flex items-center gap-2">
                         <TbCheck size={20} /> บันทึกข้อมูล
                     </button>
                 </div>

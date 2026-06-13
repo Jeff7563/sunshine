@@ -14,7 +14,7 @@ export const FeesAndInsuranceTab = ({ formState, readOnly }: any) => {
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Field label="ทะเบียน + พ.ร.บ. (ฟรี/จ่ายเอง)">
             <select
-              className="w-full h-10 px-3 rounded-lg border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all text-sm"
+              className="w-full h-10 px-3 rounded-lg border border-gray-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-none transition-all text-sm"
               value={formData.actPaymentType}
               onChange={(e) => setField('actPaymentType', e.target.value)}
             >
@@ -37,7 +37,7 @@ export const FeesAndInsuranceTab = ({ formState, readOnly }: any) => {
 
           <Field label="ประกันภัยรถหาย (ฟรี/จ่ายเอง)">
             <select
-              className="w-full h-10 px-3 rounded-lg border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all text-sm"
+              className="w-full h-10 px-3 rounded-lg border border-gray-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-none transition-all text-sm"
               value={formData.insurancePaymentType}
               onChange={(e) => setField('insurancePaymentType', e.target.value)}
             >
@@ -49,7 +49,7 @@ export const FeesAndInsuranceTab = ({ formState, readOnly }: any) => {
           <div className="grid grid-cols-2 gap-4">
             <Field label="จำนวนปีที่เอาประกัน">
               <select
-                className="w-full h-10 px-3 rounded-lg border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all text-sm"
+                className="w-full h-10 px-3 rounded-lg border border-gray-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-none transition-all text-sm"
                 value={formData.insuranceYears}
                 onChange={(e) => setField('insuranceYears', e.target.value)}
               >

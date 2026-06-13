@@ -36,13 +36,13 @@ const RetroactiveBatchForm = ({
   inputCls,
 }: RetroactiveBatchFormProps) => {
   const finalLabelCls = labelCls || "text-sm font-bold text-gray-700 tracking-tight block cursor-pointer";
-  const finalInputCls = inputCls || "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-800 outline-none bg-white transition-all hover:border-orange-500 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-sm";
+  const finalInputCls = inputCls || "w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-800 outline-none bg-white transition-all hover:border-primary-500 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-sm";
 
   return (
     <div className="w-full">
       <div className="grid grid-cols-1 md:grid-cols-4 gap-4 items-end">
         <div className="space-y-1.5 group/field text-left">
-          <BodyText as="label" htmlFor="invoice_no" className={finalLabelCls}>เลขที่ใบกำกับภาษี <BodyText as="span" className="text-orange-500 ml-1">*</BodyText></BodyText>
+          <BodyText as="label" htmlFor="invoice_no" className={finalLabelCls}>เลขที่ใบกำกับภาษี <BodyText as="span" className="text-primary-500 ml-1">*</BodyText></BodyText>
           <input
             id="invoice_no"
             value={batchForm.invoice_no}
@@ -78,7 +78,7 @@ const RetroactiveBatchForm = ({
                 title="อัปเดตเฉพาะคันที่เลือก"
                 className={`flex-1 flex items-center justify-center gap-1.5 rounded-xl font-bold text-sm transition-all border ${
                   someSelected
-                    ? 'bg-orange-50 text-orange-600 border-orange-200 hover:bg-orange-100'
+                    ? 'bg-primary-50 text-primary-600 border-primary-200 hover:bg-primary-100'
                     : 'bg-gray-50 text-gray-400 border-gray-200 cursor-not-allowed'
                 }`}
               >

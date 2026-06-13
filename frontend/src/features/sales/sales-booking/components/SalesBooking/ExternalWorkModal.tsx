@@ -81,7 +81,7 @@ const ExternalWorkModal = ({ open, onClose, newAcc, setNewAcc, addAccessory }: E
                   value="Y"
                   checked={newAcc.is_gift === 'Y'}
                   onChange={() => setNewAcc((prev) => ({ ...prev, is_gift: 'Y' }))}
-                  className="text-orange-500 focus:ring-orange-500"
+                  className="text-primary-500 focus:ring-primary-500"
                 />
                 ของแถม
               </label>
@@ -92,7 +92,7 @@ const ExternalWorkModal = ({ open, onClose, newAcc, setNewAcc, addAccessory }: E
                   value="N"
                   checked={newAcc.is_gift === 'N'}
                   onChange={() => setNewAcc((prev) => ({ ...prev, is_gift: 'N' }))}
-                  className="text-orange-500 focus:ring-orange-500"
+                  className="text-primary-500 focus:ring-primary-500"
                 />
                 งานนอก
               </label>

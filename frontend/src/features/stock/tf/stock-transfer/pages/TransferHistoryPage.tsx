@@ -43,7 +43,7 @@ const TransferHistoryPage = () => {
 
   const statusBadge = (status: string) => {
     switch (status) {
-      case 'completed': return <BodyText as="span" className="px-3 py-1 bg-orange-50 text-orange-600 rounded-lg text-xs font-bold border border-orange-200 uppercase tracking-widest">โอนแล้ว</BodyText>;
+      case 'completed': return <BodyText as="span" className="px-3 py-1 bg-primary-50 text-primary-600 rounded-lg text-xs font-bold border border-primary-200 uppercase tracking-widest">โอนแล้ว</BodyText>;
       case 'cancelled': return <BodyText as="span" className="px-3 py-1 bg-gray-50 text-gray-400 rounded-lg text-xs font-bold border border-gray-200 uppercase tracking-widest">ยกเลิก</BodyText>;
       default: return null;
     }
@@ -65,39 +65,39 @@ const TransferHistoryPage = () => {
       {/* Summary Cards (clickable for status filter) */}
       <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
         <button onClick={() => setStatusFilter('all')}
-          className={`bg-white rounded-[2rem] shadow-sm border-2 p-6 text-left transition-all relative overflow-hidden group ${statusFilter === 'all' ? 'border-orange-500 shadow-lg shadow-orange-200/20' : 'border-gray-100 hover:border-orange-200'}`}>
+          className={`bg-white rounded-[2rem] shadow-sm border-2 p-6 text-left transition-all relative overflow-hidden group ${statusFilter === 'all' ? 'border-primary-500 shadow-lg shadow-primary-200/20' : 'border-gray-100 hover:border-primary-200'}`}>
           <div className="flex items-center gap-4">
-            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-inner ${statusFilter === 'all' ? 'bg-orange-500 text-white' : 'bg-gray-50 text-gray-400 group-hover:bg-gray-900 group-hover:text-orange-500'}`}><TbFileCheck size={24} /></div>
+            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-inner ${statusFilter === 'all' ? 'bg-primary-500 text-white' : 'bg-gray-50 text-gray-400 group-hover:bg-gray-900 group-hover:text-primary-500'}`}><TbFileCheck size={24} /></div>
             <div>
               <BodyText as="p" className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] leading-none mb-2">ทั้งหมด</BodyText>
-              <BodyText as="p" className={`text-2xl font-bold tracking-tight leading-none ${statusFilter === 'all' ? 'text-orange-600' : 'text-gray-950'}`}>{summary.totalTransfers}</BodyText>
+              <BodyText as="p" className={`text-2xl font-bold tracking-tight leading-none ${statusFilter === 'all' ? 'text-primary-600' : 'text-gray-950'}`}>{summary.totalTransfers}</BodyText>
             </div>
           </div>
         </button>
         <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-6 flex items-center gap-4 group">
-          <div className="w-12 h-12 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-400 group-hover:bg-gray-950 group-hover:text-orange-500 transition-all shadow-inner"><TbBuildingWarehouse size={24} /></div>
+          <div className="w-12 h-12 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-400 group-hover:bg-gray-950 group-hover:text-primary-500 transition-all shadow-inner"><TbBuildingWarehouse size={24} /></div>
           <div>
             <BodyText as="p" className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">จำนวนรถ</BodyText>
             <BodyText as="p" className="text-2xl font-bold text-gray-950 tracking-tight leading-none">{summary.totalVehicles} <BodyText as="span" className="text-sm font-bold text-gray-300 uppercase tracking-widest ml-1">Units</BodyText></BodyText>
           </div>
         </div>
         <button onClick={() => setStatusFilter('completed')}
-          className={`bg-white rounded-[2rem] shadow-sm border-2 p-6 text-left transition-all relative overflow-hidden group ${statusFilter === 'completed' ? 'border-orange-500 shadow-lg shadow-orange-200/20' : 'border-gray-100 hover:border-orange-200'}`}>
+          className={`bg-white rounded-[2rem] shadow-sm border-2 p-6 text-left transition-all relative overflow-hidden group ${statusFilter === 'completed' ? 'border-primary-500 shadow-lg shadow-primary-200/20' : 'border-gray-100 hover:border-primary-200'}`}>
           <div className="flex items-center gap-4">
-            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-inner ${statusFilter === 'completed' ? 'bg-orange-500 text-white' : 'bg-gray-50 text-gray-400 group-hover:bg-gray-900 group-hover:text-orange-500'}`}><TbFileCheck size={24} /></div>
+            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-inner ${statusFilter === 'completed' ? 'bg-primary-500 text-white' : 'bg-gray-50 text-gray-400 group-hover:bg-gray-900 group-hover:text-primary-500'}`}><TbFileCheck size={24} /></div>
             <div>
               <BodyText as="p" className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">โอนแล้ว</BodyText>
-              <BodyText as="p" className={`text-2xl font-bold tracking-tight leading-none ${statusFilter === 'completed' ? 'text-orange-600' : 'text-gray-950'}`}>{summary.completed}</BodyText>
+              <BodyText as="p" className={`text-2xl font-bold tracking-tight leading-none ${statusFilter === 'completed' ? 'text-primary-600' : 'text-gray-950'}`}>{summary.completed}</BodyText>
             </div>
           </div>
         </button>
         <button onClick={() => setStatusFilter('cancelled')}
-          className={`bg-white rounded-[2rem] shadow-sm border-2 p-6 text-left transition-all relative overflow-hidden group ${statusFilter === 'cancelled' ? 'border-orange-500 shadow-lg shadow-orange-200/20' : 'border-gray-100 hover:border-orange-200'}`}>
+          className={`bg-white rounded-[2rem] shadow-sm border-2 p-6 text-left transition-all relative overflow-hidden group ${statusFilter === 'cancelled' ? 'border-primary-500 shadow-lg shadow-primary-200/20' : 'border-gray-100 hover:border-primary-200'}`}>
           <div className="flex items-center gap-4">
-            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-inner ${statusFilter === 'cancelled' ? 'bg-orange-500 text-white' : 'bg-gray-50 text-gray-400 group-hover:bg-gray-900 group-hover:text-orange-500'}`}><TbClockHour4 size={24} /></div>
+            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-inner ${statusFilter === 'cancelled' ? 'bg-primary-500 text-white' : 'bg-gray-50 text-gray-400 group-hover:bg-gray-900 group-hover:text-primary-500'}`}><TbClockHour4 size={24} /></div>
             <div>
               <BodyText as="p" className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">ยกเลิก</BodyText>
-              <BodyText as="p" className={`text-2xl font-bold tracking-tight leading-none ${statusFilter === 'cancelled' ? 'text-orange-600' : 'text-gray-950'}`}>{summary.cancelled}</BodyText>
+              <BodyText as="p" className={`text-2xl font-bold tracking-tight leading-none ${statusFilter === 'cancelled' ? 'text-primary-600' : 'text-gray-950'}`}>{summary.cancelled}</BodyText>
             </div>
           </div>
         </button>
@@ -126,13 +126,13 @@ const TransferHistoryPage = () => {
 
       {/* Data Table */}
       <section className="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden group/maintable">
-        <div className="bg-gray-950 px-10 py-6 border-b-2 border-orange-500 flex items-center justify-between">
+        <div className="bg-gray-950 px-10 py-6 border-b-2 border-primary-500 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner"><FaListUl size={18} /></div>
+            <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-primary-500 shadow-inner"><FaListUl size={18} /></div>
             <SectionTitle as="h3" className="text-white font-bold text-base tracking-[0.05em] uppercase">รายการประวัติโอนย้าย</SectionTitle>
           </div>
-          <div className="px-5 py-2 bg-orange-500/10 rounded-full border border-orange-500/20 backdrop-blur-md">
-            <BodyText as="span" className="text-xs text-orange-500 font-bold uppercase tracking-[0.2em]">Archived Data</BodyText>
+          <div className="px-5 py-2 bg-primary-500/10 rounded-full border border-primary-500/20 backdrop-blur-md">
+            <BodyText as="span" className="text-xs text-primary-500 font-bold uppercase tracking-[0.2em]">Archived Data</BodyText>
           </div>
         </div>
         <div className="overflow-x-auto">
@@ -152,8 +152,8 @@ const TransferHistoryPage = () => {
                 <tr><td colSpan={6} className="px-10 py-24 text-center text-gray-300 font-bold italic opacity-60">ไม่พบข้อมูลประวัติการโอนย้าย</td></tr>
               ) : (
                 paginatedItems.map((item) => (
-                  <tr key={item.id} className="hover:bg-orange-50/30 transition-all border-b border-gray-50 last:border-0 group/row">
-                    <td className="px-8 py-5 font-bold text-orange-600 tracking-tight"><BodyText as="span" className="font-bold text-orange-600 text-sm tracking-tight">{item.transfer_no}</BodyText></td>
+                  <tr key={item.id} className="hover:bg-primary-50/30 transition-all border-b border-gray-50 last:border-0 group/row">
+                    <td className="px-8 py-5 font-bold text-primary-600 tracking-tight"><BodyText as="span" className="font-bold text-primary-600 text-sm tracking-tight">{item.transfer_no}</BodyText></td>
                     <td className="px-6 py-5 font-bold text-gray-500 tabular-nums"><BodyText as="span" className="font-bold text-gray-500 text-sm tabular-nums">{formatDate(item.transfer_date)}</BodyText></td>
                     <td className="px-6 py-5">
                       <div className="flex flex-col">

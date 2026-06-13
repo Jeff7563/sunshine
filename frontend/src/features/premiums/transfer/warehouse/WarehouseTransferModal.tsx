@@ -64,7 +64,7 @@ const WarehouseTransferModal = ({
             <div className="flex flex-col gap-8 max-w-6xl">
                 {/* Modern Transaction Header */}
                 <div className="flex items-center gap-5 pb-6 border-b border-gray-100">
-                    <div className="p-4 bg-orange-600 text-white rounded-[20px] shadow-xl shadow-orange-100 rotate-3">
+                    <div className="p-4 bg-primary-600 text-white rounded-[20px] shadow-xl shadow-primary-100 rotate-3">
                         <TbBuildingWarehouse size={28} />
                     </div>
                     <div>
@@ -78,18 +78,18 @@ const WarehouseTransferModal = ({
                     {/* Left Side: Date & Document */}
                     <div className="space-y-6">
                         <div className="flex items-center gap-3">
-                            <div className="w-1.5 h-5 bg-orange-500 rounded-full" />
+                            <div className="w-1.5 h-5 bg-primary-500 rounded-full" />
                             <h4 className="text-sm font-semibold text-gray-800 uppercase tracking-widest">ข้อมูลการโอนย้าย</h4>
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-1">
                                 <InputLabel>เลขที่ใบโอนย้าย</InputLabel>
                                 <div className="relative group">
-                                    <TbFileText className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-orange-500 transition-colors" size={16} />
+                                    <TbFileText className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-primary-500 transition-colors" size={16} />
                                     <input
                                         value={form.transfer_no || ''}
                                         onChange={(e) => onFormChange((prev: any) => ({ ...prev, transfer_no: e.target.value }))}
-                                        className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-100 bg-white shadow-sm focus:border-orange-500 outline-none transition-all font-bold text-xs"
+                                        className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-100 bg-white shadow-sm focus:border-primary-500 outline-none transition-all font-bold text-xs"
                                         placeholder="TRF-XXXXX"
                                     />
                                 </div>
@@ -97,12 +97,12 @@ const WarehouseTransferModal = ({
                             <div className="space-y-1">
                                 <InputLabel>วันที่โอนย้าย</InputLabel>
                                 <div className="relative group">
-                                    <TbCalendar className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-orange-500 transition-colors" size={16} />
+                                    <TbCalendar className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-primary-500 transition-colors" size={16} />
                                     <input
                                         type="date"
                                         value={form.transfer_date}
                                         onChange={(e) => onFormChange((prev: any) => ({ ...prev, transfer_date: e.target.value }))}
-                                        className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-100 bg-white shadow-sm focus:border-orange-500 outline-none transition-all font-bold text-xs"
+                                        className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-100 bg-white shadow-sm focus:border-primary-500 outline-none transition-all font-bold text-xs"
                                     />
                                 </div>
                             </div>
@@ -116,7 +116,7 @@ const WarehouseTransferModal = ({
                     {/* Right Side: Branches & Staff */}
                     <div className="space-y-6">
                         <div className="flex items-center gap-3">
-                            <div className="w-1.5 h-5 bg-emerald-500 rounded-full" />
+                            <div className="w-1.5 h-5 bg-primary-500 rounded-full" />
                             <h4 className="text-sm font-semibold text-gray-800 uppercase tracking-widest">สถานที่และผู้รับผิดชอบ</h4>
                         </div>
                         <div className="grid grid-cols-2 gap-4">
@@ -125,7 +125,7 @@ const WarehouseTransferModal = ({
                                 <select
                                     value={form.from_warehouse_id}
                                     onChange={(e) => onFormChange((prev: any) => ({ ...prev, from_warehouse_id: Number(e.target.value) }))}
-                                    className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-white shadow-sm focus:border-orange-500 outline-none transition-all font-medium text-xs"
+                                    className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-white shadow-sm focus:border-primary-500 outline-none transition-all font-medium text-xs"
                                 >
                                     <option value={0}>เลือกคลังต้นทาง</option>
                                     {fromWarehouses.map((w) => <option key={w.id} value={w.id}>{w.warehouse_name}</option>)}
@@ -136,7 +136,7 @@ const WarehouseTransferModal = ({
                                 <select
                                     value={form.to_warehouse_id}
                                     onChange={(e) => onFormChange((prev: any) => ({ ...prev, to_warehouse_id: Number(e.target.value) }))}
-                                    className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-white shadow-sm focus:border-orange-500 outline-none transition-all font-medium text-xs"
+                                    className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-white shadow-sm focus:border-primary-500 outline-none transition-all font-medium text-xs"
                                 >
                                     <option value={0}>เลือกคลังปลายทาง</option>
                                     {toWarehouses.map((w) => <option key={w.id} value={w.id}>{w.warehouse_name}</option>)}
@@ -147,7 +147,7 @@ const WarehouseTransferModal = ({
                                 <select
                                     value={form.from_branch_id}
                                     onChange={(e) => onFormChange((prev: any) => ({ ...prev, from_branch_id: Number(e.target.value) }))}
-                                    className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-white shadow-sm focus:border-orange-500 outline-none transition-all font-medium text-xs"
+                                    className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-white shadow-sm focus:border-primary-500 outline-none transition-all font-medium text-xs"
                                 >
                                     <option value={0}>เลือกสาขา</option>
                                     {activeBranches.map((b) => <option key={b.id} value={b.id}>{b.branch_name}</option>)}
@@ -156,11 +156,11 @@ const WarehouseTransferModal = ({
                             <div className="space-y-1">
                                 <InputLabel>พนักงานผู้โอน</InputLabel>
                                 <div className="relative group">
-                                    <TbUser className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-orange-500 transition-colors" size={16} />
+                                    <TbUser className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within:text-primary-500 transition-colors" size={16} />
                                     <input
                                         value={form.transfer_staff_id}
                                         onChange={(e) => onFormChange((prev: any) => ({ ...prev, transfer_staff_id: e.target.value }))}
-                                        className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-100 bg-white shadow-sm focus:border-orange-500 outline-none transition-all font-bold text-xs"
+                                        className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-100 bg-white shadow-sm focus:border-primary-500 outline-none transition-all font-bold text-xs"
                                         placeholder="รหัสพนักงาน..."
                                     />
                                 </div>
@@ -169,9 +169,9 @@ const WarehouseTransferModal = ({
                         <div className="bg-gray-900 p-5 rounded-[28px] text-white flex justify-between items-center shadow-lg">
                             <div className="flex flex-col">
                                 <span className="text-[9px] font-medium uppercase tracking-widest text-gray-500">สถานะการโอนย้าย</span>
-                                <span className="text-lg font-semibold text-orange-400">DRAFT : รอการเลือกสินค้า</span>
+                                <span className="text-lg font-semibold text-primary-400">DRAFT : รอการเลือกสินค้า</span>
                             </div>
-                            <TbDeviceFloppy className="text-emerald-500" size={28} />
+                            <TbDeviceFloppy className="text-primary-500" size={28} />
                         </div>
                     </div>
                 </div>
@@ -191,10 +191,10 @@ const WarehouseTransferModal = ({
                                 <button
                                     key={v.id}
                                     onClick={() => onSelectVehicle(v)}
-                                    className="w-full px-6 py-4 text-left hover:bg-orange-50 group transition-all flex items-center justify-between"
+                                    className="w-full px-6 py-4 text-left hover:bg-primary-50 group transition-all flex items-center justify-between"
                                 >
                                     <div className="flex items-center gap-4">
-                                        <div className="p-2.5 bg-gray-100 text-gray-400 rounded-xl group-hover:bg-white group-hover:text-orange-500 transition-all border border-transparent group-hover:border-orange-100">
+                                        <div className="p-2.5 bg-gray-100 text-gray-400 rounded-xl group-hover:bg-white group-hover:text-primary-500 transition-all border border-transparent group-hover:border-primary-100">
                                             <TbBox size={20} />
                                         </div>
                                         <div>
@@ -202,15 +202,15 @@ const WarehouseTransferModal = ({
                                             <BodyText className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">{v.brand} {v.model}</BodyText>
                                         </div>
                                     </div>
-                                    <TbPlus className="text-gray-300 group-hover:text-orange-500 transition-colors" size={18} />
+                                    <TbPlus className="text-gray-300 group-hover:text-primary-500 transition-colors" size={18} />
                                 </button>
                             ))}
                         </div>
                     </div>
 
                     {/* Right: Selected Items (Price Editing) */}
-                    <div className="flex flex-col border-2 border-orange-100 rounded-[32px] overflow-hidden bg-white shadow-xl shadow-orange-900/5">
-                        <div className="px-6 py-4 bg-orange-600 flex justify-between items-center text-white">
+                    <div className="flex flex-col border-2 border-primary-100 rounded-[32px] overflow-hidden bg-white shadow-xl shadow-primary-900/5">
+                        <div className="px-6 py-4 bg-primary-600 flex justify-between items-center text-white">
                             <span className="text-xs font-semibold uppercase tracking-widest flex items-center gap-2">
                                 <TbShoppingCart size={18} /> รายการที่ต้องการโอน (แก้ไขราคา)
                             </span>
@@ -218,7 +218,7 @@ const WarehouseTransferModal = ({
                         </div>
                         <div className="flex-1 overflow-y-auto divide-y divide-gray-50 min-h-[300px]">
                             {selectedVehicles.length === 0 ? (
-                                <div className="flex flex-col items-center justify-center h-full text-orange-200 gap-2 opacity-50">
+                                <div className="flex flex-col items-center justify-center h-full text-primary-200 gap-2 opacity-50">
                                     <TbTruckDelivery size={48} strokeWidth={1} />
                                     <BodyText className="text-xs font-bold">เลือกสินค้าเพื่อเริ่มต้นการโอน</BodyText>
                                 </div>
@@ -227,7 +227,7 @@ const WarehouseTransferModal = ({
                                     <div key={v.id} className="px-6 py-5 flex flex-col gap-4 hover:bg-gray-50 transition-colors">
                                         <div className="flex items-center justify-between">
                                             <div className="flex items-center gap-4">
-                                                <div className="p-2.5 bg-orange-50 text-orange-600 rounded-xl">
+                                                <div className="p-2.5 bg-primary-50 text-primary-600 rounded-xl">
                                                     <TbBox size={20} />
                                                 </div>
                                                 <div>
@@ -246,10 +246,10 @@ const WarehouseTransferModal = ({
                                                 <input
                                                     type="number"
                                                     defaultValue={v.price || 0}
-                                                    className="w-full pl-3 pr-10 py-1.5 bg-orange-50/50 border border-orange-100 rounded-xl text-sm font-semibold text-orange-700 outline-none focus:bg-white focus:border-orange-500 transition-all text-right"
+                                                    className="w-full pl-3 pr-10 py-1.5 bg-primary-50/50 border border-primary-100 rounded-xl text-sm font-semibold text-primary-700 outline-none focus:bg-white focus:border-primary-500 transition-all text-right"
                                                     placeholder="0.00"
                                                 />
-                                                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-orange-300">THB</span>
+                                                <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-primary-300">THB</span>
                                             </div>
                                         </div>
                                     </div>
@@ -265,7 +265,7 @@ const WarehouseTransferModal = ({
                     <button
                         onClick={onSubmit}
                         disabled={selectedVehicles.length === 0}
-                        className={`flex items-center gap-3 px-12 py-3 rounded-2xl font-semibold text-sm uppercase tracking-widest transition-all shadow-xl active:scale-95 ${selectedVehicles.length > 0 ? 'bg-orange-600 text-white hover:bg-orange-700 shadow-orange-100' : 'bg-gray-100 text-gray-300 cursor-not-allowed shadow-none'
+                        className={`flex items-center gap-3 px-12 py-3 rounded-2xl font-semibold text-sm uppercase tracking-widest transition-all shadow-xl active:scale-95 ${selectedVehicles.length > 0 ? 'bg-primary-600 text-white hover:bg-primary-700 shadow-primary-100' : 'bg-gray-100 text-gray-300 cursor-not-allowed shadow-none'
                             }`}
                     >
                         <TbCheck size={20} /> ยืนยันการบันทึกโอนย้าย

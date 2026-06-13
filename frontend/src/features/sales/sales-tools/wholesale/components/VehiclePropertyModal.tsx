@@ -63,10 +63,10 @@ const VehiclePropertyModal = ({
 
       <div className="relative z-10 w-full max-w-4xl bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         {/* Header */}
-        <div className="bg-gray-950 px-8 py-5 flex items-center justify-between border-b-2 border-orange-500 shrink-0">
+        <div className="bg-gray-950 px-8 py-5 flex items-center justify-between border-b-2 border-primary-500 shrink-0">
           <div className="flex items-center gap-4">
             <div className="p-2 bg-gray-900 rounded-lg border border-gray-800">
-              <FaCar className="text-orange-500" size={24} />
+              <FaCar className="text-primary-500" size={24} />
             </div>
             <div>
               <h3 className="text-xl font-semibold text-white tracking-tight">
@@ -90,7 +90,7 @@ const VehiclePropertyModal = ({
         <div className="flex-1 overflow-y-auto p-8 space-y-8">
           <div>
             <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <span className="w-1 h-5 bg-orange-500 rounded-full" />
+              <span className="w-1 h-5 bg-primary-500 rounded-full" />
               ข้อมูลยานพาหนะและเครื่องยนต์
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -286,7 +286,7 @@ const VehiclePropertyModal = ({
           {/* Section 2: System Status */}
           <div className="pb-4 border-b border-gray-100">
             <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <span className="w-1 h-5 bg-orange-500 rounded-full" />
+              <span className="w-1 h-5 bg-primary-500 rounded-full" />
               สถานะในระบบ
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -339,7 +339,7 @@ const VehiclePropertyModal = ({
           {/* Section 3: Additional Info */}
           <div>
             <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <span className="w-1 h-5 bg-orange-500 rounded-full" />
+              <span className="w-1 h-5 bg-primary-500 rounded-full" />
               ข้อมูลเพิ่มเติม
             </h3>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -411,7 +411,7 @@ const VehiclePropertyModal = ({
               <button
                 type="button"
                 onClick={handleSave}
-                className="px-10 py-2.5 rounded-xl text-base font-semibold bg-orange-500 text-white shadow-lg shadow-orange-200 border border-orange-400"
+                className="px-10 py-2.5 rounded-xl text-base font-semibold bg-primary-500 text-white shadow-lg shadow-primary-200 border border-primary-400"
               >
                 บันทึก
               </button>

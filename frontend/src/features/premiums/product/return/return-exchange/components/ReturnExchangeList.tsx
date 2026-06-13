@@ -66,7 +66,7 @@ const ReturnExchangeList: React.FC<ReturnExchangeListProps> = ({
                         placeholder: "ค้นหาเลขที่ใบคืน, ชื่อลูกค้า...",
                     }}
                     columns={[
-                        { header: "เลขที่ใบคืน", key: "returnNo", className: "text-orange-600 font-bold", width: "180px" },
+                        { header: "เลขที่ใบคืน", key: "returnNo", className: "text-primary-600 font-bold", width: "180px" },
                         { header: "วันที่คืน", key: "returnDate", width: "140px" },
                         { header: "ลูกค้า", key: "customerName" },
                         { header: "สาเหตุที่คืน", key: "returnReason" },
@@ -79,7 +79,7 @@ const ReturnExchangeList: React.FC<ReturnExchangeListProps> = ({
                             header: "จัดการ",
                             render: (item: any) => (
                                 <div className="flex items-center gap-1">
-                                    <button onClick={() => onEdit(item)} className="p-2 text-slate-300 hover:text-orange-500 rounded-lg transition-all" title="แก้ไขรายการ">
+                                    <button onClick={() => onEdit(item)} className="p-2 text-slate-300 hover:text-primary-500 rounded-lg transition-all" title="แก้ไขรายการ">
                                         <TbEdit size={18} />
                                     </button>
                                     <button onClick={() => onDelete(item.id)} className="p-2 text-slate-300 hover:text-rose-500 rounded-lg transition-all" title="ลบรายการ">

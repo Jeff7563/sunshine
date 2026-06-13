@@ -137,7 +137,7 @@ const ReturnForm: React.FC<ReturnFormProps> = ({
                         placeholder="INV-XXXXX"
                         onClick={onLookupInvoice}
                         readOnly={false}
-                        customClass="w-full px-4 py-2.5 text-sm font-bold bg-transparent outline-none text-orange-600"
+                        customClass="w-full px-4 py-2.5 text-sm font-bold bg-transparent outline-none text-primary-600"
                     />
                 </FormField>
 
@@ -159,7 +159,7 @@ const ReturnForm: React.FC<ReturnFormProps> = ({
                         <button
                             type="button"
                             onClick={() => handleFieldChange('paymentType', 'cash')}
-                            className={`py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center justify-center gap-1 ${form.paymentType === 'cash' ? 'bg-orange-500 text-white shadow-sm' : 'text-slate-500 hover:text-orange-600'}`}
+                            className={`py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center justify-center gap-1 ${form.paymentType === 'cash' ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 hover:text-primary-600'}`}
                             disabled={readOnly}
                         >
                             เงินสด
@@ -167,7 +167,7 @@ const ReturnForm: React.FC<ReturnFormProps> = ({
                         <button
                             type="button"
                             onClick={() => handleFieldChange('paymentType', 'credit')}
-                            className={`py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center justify-center gap-1 ${form.paymentType === 'credit' ? 'bg-orange-500 text-white shadow-sm' : 'text-slate-500 hover:text-orange-600'}`}
+                            className={`py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center justify-center gap-1 ${form.paymentType === 'credit' ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 hover:text-primary-600'}`}
                             disabled={readOnly}
                         >
                             เครดิต
@@ -180,7 +180,7 @@ const ReturnForm: React.FC<ReturnFormProps> = ({
                         <button
                             type="button"
                             onClick={() => handleFieldChange('vatOption', 'include')}
-                            className={`py-1.5 rounded-lg text-[10px] font-bold transition-all ${form.vatOption === 'include' ? 'bg-orange-500 text-white shadow-sm' : 'text-slate-500 hover:text-orange-600'}`}
+                            className={`py-1.5 rounded-lg text-[10px] font-bold transition-all ${form.vatOption === 'include' ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 hover:text-primary-600'}`}
                             disabled={readOnly}
                         >
                             รวม VAT
@@ -188,7 +188,7 @@ const ReturnForm: React.FC<ReturnFormProps> = ({
                         <button
                             type="button"
                             onClick={() => handleFieldChange('vatOption', 'exclude')}
-                            className={`py-1.5 rounded-lg text-[10px] font-bold transition-all ${form.vatOption === 'exclude' ? 'bg-orange-500 text-white shadow-sm' : 'text-slate-500 hover:text-orange-600'}`}
+                            className={`py-1.5 rounded-lg text-[10px] font-bold transition-all ${form.vatOption === 'exclude' ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 hover:text-primary-600'}`}
                             disabled={readOnly}
                         >
                             แยก VAT
@@ -211,7 +211,7 @@ const ReturnForm: React.FC<ReturnFormProps> = ({
                                 id="discountItemsInBaht"
                                 checked={form.discountItemsInBaht}
                                 onChange={(e) => handleFieldChange('discountItemsInBaht', e.target.checked)}
-                                className="w-4 h-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500 transition-all cursor-pointer"
+                                className="w-4 h-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 transition-all cursor-pointer"
                                 disabled={readOnly}
                             />
                             <label htmlFor="discountItemsInBaht" className="text-[10px] font-extrabold text-gray-500 uppercase tracking-wider cursor-pointer select-none">

@@ -99,7 +99,7 @@ const ReturnHistory: React.FC<ReturnHistoryProps> = ({
                         {
                             header: 'เลขที่เอกสาร',
                             key: 'docNo',
-                            className: 'text-orange-600 font-bold group-hover:underline',
+                            className: 'text-primary-600 font-bold group-hover:underline',
                             width: '180px',
                         },
                         {
@@ -145,7 +145,7 @@ const ReturnHistory: React.FC<ReturnHistoryProps> = ({
                                 <span
                                     className={`px-4 py-1 rounded-full text-[10px] font-bold uppercase border ${
                                         r.status === 'สำเร็จ'
-                                            ? 'bg-emerald-50 text-emerald-600 border-emerald-100'
+                                            ? 'bg-primary-50 text-primary-600 border-primary-100'
                                             : 'bg-amber-50 text-amber-600 border-amber-100'
                                     }`}
                                 >

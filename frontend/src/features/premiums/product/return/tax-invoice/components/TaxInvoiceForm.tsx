@@ -59,7 +59,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
               readOnly={readOnly}
               className="font-bold"
             />
-            <p className="text-[10px] text-orange-600 font-bold italic leading-none">** ใช้อ้างอิงในระบบลูกหนี้ **</p>
+            <p className="text-[10px] text-primary-600 font-bold italic leading-none">** ใช้อ้างอิงในระบบลูกหนี้ **</p>
           </div>
         </FormField>
 
@@ -83,7 +83,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
             placeholder="ระบุเลขที่ใบกำกับ..."
             onClick={() => {}}
             readOnly={false}
-            customClass={`${standardInputClass} text-orange-600`}
+            customClass={`${standardInputClass} text-primary-600`}
           />
         </FormField>
 
@@ -257,7 +257,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
             <button
               type="button"
               onClick={() => handleFieldChange('paymentType', 'cash')}
-              className={`py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center justify-center gap-1 ${form.paymentType === 'cash' ? 'bg-orange-500 text-white shadow-sm' : 'text-slate-500 hover:text-orange-600'}`}
+              className={`py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center justify-center gap-1 ${form.paymentType === 'cash' ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 hover:text-primary-600'}`}
               disabled={readOnly}
             >
               เงินสด
@@ -265,7 +265,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
             <button
               type="button"
               onClick={() => handleFieldChange('paymentType', 'credit')}
-              className={`py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center justify-center gap-1 ${form.paymentType === 'credit' ? 'bg-orange-500 text-white shadow-sm' : 'text-slate-500 hover:text-orange-600'}`}
+              className={`py-1.5 rounded-lg text-[10px] font-bold transition-all flex items-center justify-center gap-1 ${form.paymentType === 'credit' ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 hover:text-primary-600'}`}
               disabled={readOnly}
             >
               เครดิต
@@ -278,7 +278,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
             <button
               type="button"
               onClick={() => handleFieldChange('vatOption', 'include')}
-              className={`py-1.5 rounded-lg text-[10px] font-bold transition-all ${form.vatOption === 'include' ? 'bg-orange-500 text-white shadow-sm' : 'text-slate-500 hover:text-orange-600'}`}
+              className={`py-1.5 rounded-lg text-[10px] font-bold transition-all ${form.vatOption === 'include' ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 hover:text-primary-600'}`}
               disabled={readOnly}
             >
               รวม
@@ -286,7 +286,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
             <button
               type="button"
               onClick={() => handleFieldChange('vatOption', 'exclude')}
-              className={`py-1.5 rounded-lg text-[10px] font-bold transition-all ${form.vatOption === 'exclude' ? 'bg-orange-500 text-white shadow-sm' : 'text-slate-500 hover:text-orange-600'}`}
+              className={`py-1.5 rounded-lg text-[10px] font-bold transition-all ${form.vatOption === 'exclude' ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 hover:text-primary-600'}`}
               disabled={readOnly}
             >
               แยก
@@ -309,7 +309,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
                 id="discountItemsInBaht"
                 checked={form.discountItemsInBaht}
                 onChange={(e) => handleFieldChange('discountItemsInBaht', e.target.checked)}
-                className="w-4 h-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500 transition-all cursor-pointer"
+                className="w-4 h-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 transition-all cursor-pointer"
                 disabled={readOnly}
               />
               <label htmlFor="discountItemsInBaht" className="text-[10px] font-extrabold text-gray-500 uppercase tracking-wider cursor-pointer select-none">
@@ -326,7 +326,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
           <textarea
             value={form.remarkHeader}
             onChange={(e) => handleFieldChange('remarkHeader', e.target.value)}
-            className="w-full h-32 px-4 py-3 bg-white border border-gray-200 rounded-2xl text-sm font-bold text-gray-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-400 transition-all resize-none shadow-inner"
+            className="w-full h-32 px-4 py-3 bg-white border border-gray-200 rounded-2xl text-sm font-bold text-gray-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-400 transition-all resize-none shadow-inner"
             placeholder="ระบุข้อความเพื่อแสดงในหัวเอกสาร..."
             readOnly={readOnly}
           />

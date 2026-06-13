@@ -27,7 +27,7 @@ const ProductMasterHistory: React.FC<ProductMasterHistoryProps> = ({
             {/* Header */}
             <div className="flex flex-col md:flex-row justify-between items-center gap-6 bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm">
                 <div className="flex items-center gap-5">
-                    <div className="w-16 h-16 bg-orange-600 text-white rounded-2xl flex items-center justify-center shadow-xl shadow-orange-200">
+                    <div className="w-16 h-16 bg-primary-600 text-white rounded-2xl flex items-center justify-center shadow-xl shadow-primary-200">
                         <TbBox size={32} />
                     </div>
                     <div>
@@ -41,7 +41,7 @@ const ProductMasterHistory: React.FC<ProductMasterHistoryProps> = ({
                     </button>
                     <button
                         onClick={onNew}
-                        className="flex items-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-2xl font-semibold text-sm hover:bg-orange-600 transition-all shadow-xl active:scale-95"
+                        className="flex items-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-2xl font-semibold text-sm hover:bg-primary-600 transition-all shadow-xl active:scale-95"
                     >
                         <TbPlus size={20} /> เพิ่มสินค้าใหม่
                     </button>
@@ -55,10 +55,10 @@ const ProductMasterHistory: React.FC<ProductMasterHistoryProps> = ({
                     icon={TbBox}
                     data={products.filter(p => p.nameTh.toLowerCase().includes(search.toLowerCase()) || p.id.toLowerCase().includes(search.toLowerCase()))}
                     columns={[
-                        { header: 'รหัสสินค้า', key: 'id', width: '180px', className: 'font-black text-orange-600' },
+                        { header: 'รหัสสินค้า', key: 'id', width: '180px', className: 'font-black text-primary-600' },
                         { header: 'ชื่อสินค้า (ไทย)', key: 'nameTh', className: 'font-bold text-slate-800' },
                         { header: 'กลุ่ม', key: 'group', width: '120px', align: 'center', className: 'font-bold text-indigo-600', render: (v: any) => v },
-                        { header: 'ยี่ห้อ', key: 'brand', width: '120px', align: 'center', className: 'font-bold text-emerald-600', render: (v: any) => v },
+                        { header: 'ยี่ห้อ', key: 'brand', width: '120px', align: 'center', className: 'font-bold text-primary-600', render: (v: any) => v },
                         { header: 'ราคาซื้อ', key: 'buyPrice', width: '120px', align: 'right', render: (v: any) => `฿${v.toLocaleString()}` },
                         { header: 'สต็อกคงเหลือ', key: 'stock', width: '120px', align: 'right', render: () => '1,240' },
                         {
@@ -68,7 +68,7 @@ const ProductMasterHistory: React.FC<ProductMasterHistoryProps> = ({
                             align: 'center',
                             render: (item: any) => (
                                 <div className="flex justify-center gap-2">
-                                    <button onClick={() => onEdit(item)} className="p-2 text-slate-400 hover:text-orange-600 hover:bg-orange-50 rounded-lg transition-all">
+                                    <button onClick={() => onEdit(item)} className="p-2 text-slate-400 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-all">
                                         <TbEdit size={18} />
                                     </button>
                                     <button className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all">

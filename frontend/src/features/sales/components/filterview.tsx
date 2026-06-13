@@ -111,7 +111,7 @@ export function FilterView({
                                 <button
                                     onClick={onSearch}
                                     disabled={loading}
-                                    className="px-5 py-2 border-2 border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-sm font-bold text-orange-600 flex items-center gap-2 transition-all active:scale-95"
+                                    className="px-5 py-2 border-2 border-primary-200 rounded-xl bg-primary-50 hover:bg-primary-100 text-sm font-bold text-primary-600 flex items-center gap-2 transition-all active:scale-95"
                                 >
                                     {loading
                                         ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

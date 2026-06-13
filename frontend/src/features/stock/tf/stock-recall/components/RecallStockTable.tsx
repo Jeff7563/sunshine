@@ -37,14 +37,14 @@ interface RecallStockTableProps {
 
 const agingBadge = (days: number) => {
   if (days > 180) return <BodyText as="span" className="px-3 py-1.5 rounded-full text-sm font-semibold bg-gray-50 text-gray-400 border border-gray-200 uppercase tracking-tighter">DEAD STOCK ({days} วัน)</BodyText>;
-  if (days > 90) return <BodyText as="span" className="px-3 py-1.5 rounded-full text-sm font-semibold bg-orange-50 text-orange-600 border border-orange-200 uppercase tracking-tighter">{days} วัน</BodyText>;
+  if (days > 90) return <BodyText as="span" className="px-3 py-1.5 rounded-full text-sm font-semibold bg-primary-50 text-primary-600 border border-primary-200 uppercase tracking-tighter">{days} วัน</BodyText>;
   return <BodyText as="span" className="px-3 py-1.5 rounded-full text-sm font-semibold bg-gray-50 text-gray-500 border border-gray-100 uppercase tracking-tighter">{days} วัน</BodyText>;
 };
 
 const statusBadge = (status: StockStatus) => {
   const styles: Record<string, string> = {
-    'พร้อมขาย': 'bg-emerald-50 text-emerald-600 border-emerald-100',
-    'รับเทิร์น': 'bg-orange-50 text-orange-600 border-orange-100',
+    'พร้อมขาย': 'bg-primary-50 text-primary-600 border-primary-100',
+    'รับเทิร์น': 'bg-primary-50 text-primary-600 border-primary-100',
     'ประมูล': 'bg-purple-50 text-purple-600 border-purple-100',
     'รับซื้อ': 'bg-blue-50 text-blue-600 border-blue-100',
     'รถคืน': 'bg-red-50 text-red-500 border-red-100',
@@ -54,7 +54,7 @@ const statusBadge = (status: StockStatus) => {
 
 const conditionBadge = (condition?: string) => {
   const base = "px-2.5 py-1 rounded text-sm font-semibold shadow-sm whitespace-nowrap";
-  if (condition === 'ใหม่' || condition === 'รถใหม่') return <BodyText as="span" className={`${base} bg-emerald-600 text-white px-3 py-1.5`}>รถใหม่</BodyText>;
+  if (condition === 'ใหม่' || condition === 'รถใหม่') return <BodyText as="span" className={`${base} bg-primary-600 text-white px-3 py-1.5`}>รถใหม่</BodyText>;
   return <BodyText as="span" className={`${base} bg-slate-500 text-white px-3 py-1.5`}>มือสอง</BodyText>;
 };
 
@@ -70,7 +70,7 @@ const RecallStockTable = ({
   return (
     <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden group/table relative">
       {/* Table Header / Controls */}
-      <div className="bg-gray-950 px-8 py-5 flex items-center justify-between border-b-2 border-orange-500 gap-6">
+      <div className="bg-gray-950 px-8 py-5 flex items-center justify-between border-b-2 border-primary-500 gap-6">
         <SectionTitle as="h3" className="text-white font-semibold text-base uppercase shrink-0 tracking-widest">รายการรถในสต็อก</SectionTitle>
         <div className="flex items-center gap-3 flex-1 justify-end">
           <button 
@@ -89,7 +89,7 @@ const RecallStockTable = ({
           </select>
           <div className="relative w-full max-w-sm">
             <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
-            <input type="text" placeholder="ค้นหาเลขตัวถัง, เลขเครื่อง, ทะเบียน..." value={vehicleSearch} onChange={e => setVehicleSearch(e.target.value)} className="w-full bg-gray-900 text-white border border-gray-800 rounded-lg pl-10 pr-4 py-2 text-sm font-semibold outline-none focus:bg-gray-800 focus:border-orange-500/50 transition-all shadow-inner placeholder:text-gray-600" />
+            <input type="text" placeholder="ค้นหาเลขตัวถัง, เลขเครื่อง, ทะเบียน..." value={vehicleSearch} onChange={e => setVehicleSearch(e.target.value)} className="w-full bg-gray-900 text-white border border-gray-800 rounded-lg pl-10 pr-4 py-2 text-sm font-semibold outline-none focus:bg-gray-800 focus:border-primary-500/50 transition-all shadow-inner placeholder:text-gray-600" />
           </div>
         </div>
       </div>
@@ -97,7 +97,7 @@ const RecallStockTable = ({
       <div className="overflow-x-auto relative">
         {/* Selection Summary Bar */}
         {selectionSummary && !isReadOnly && (
-          <div className="sticky bottom-0 left-0 right-0 bg-orange-600 text-white px-8 py-4 flex items-center justify-between shadow-[0_-10px_40px_rgba(234,88,12,0.3)] animate-in slide-in-from-bottom duration-300 z-20">
+          <div className="sticky bottom-0 left-0 right-0 bg-primary-600 text-white px-8 py-4 flex items-center justify-between shadow-[0_-10px_40px_rgba(234,88,12,0.3)] animate-in slide-in-from-bottom duration-300 z-20">
             <div className="flex items-center gap-8">
               <div className="flex items-center gap-3">
                 <div className="p-2.5 bg-white/20 rounded-xl"><TbChecklist size={22} /></div>
@@ -125,7 +125,7 @@ const RecallStockTable = ({
             </div>
             <div className="flex items-center gap-4">
               <button onClick={() => setSelectedIds(new Set())} className="px-6 py-2.5 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-sm font-semibold transition-all active:scale-95">ล้างข้อมูล</button>
-              <button onClick={onConfirmSelection} className="px-10 py-3 bg-white text-orange-600 rounded-2xl text-sm font-semibold hover:bg-orange-50 transition-all shadow-xl active:scale-95 uppercase tracking-tight">ยืนยันรายการ</button>
+              <button onClick={onConfirmSelection} className="px-10 py-3 bg-white text-primary-600 rounded-2xl text-sm font-semibold hover:bg-primary-50 transition-all shadow-xl active:scale-95 uppercase tracking-tight">ยืนยันรายการ</button>
             </div>
           </div>
         )}
@@ -142,21 +142,21 @@ const RecallStockTable = ({
               <th className="px-6 py-5">รุ่น</th>
               <th className="px-6 py-5">สี</th>
               <th className="px-6 py-5 text-center">คลัง</th>
-              <th className="px-6 py-5 text-center cursor-pointer hover:bg-orange-50 transition-colors group/sort" onClick={() => { setDateSort('none'); setAgingSort(agingSort === 'desc' ? 'asc' : agingSort === 'asc' ? 'none' : 'desc'); }}>
+              <th className="px-6 py-5 text-center cursor-pointer hover:bg-primary-50 transition-colors group/sort" onClick={() => { setDateSort('none'); setAgingSort(agingSort === 'desc' ? 'asc' : agingSort === 'asc' ? 'none' : 'desc'); }}>
                 <div className="flex items-center justify-center gap-2">
                   อายุสต็อก
-                  {agingSort === 'desc' && <TbSortDescending className="text-orange-500" size={18} />}
-                  {agingSort === 'asc' && <TbSortAscending className="text-orange-500" size={18} />}
-                  {agingSort === 'none' && <TbArrowsSort className="text-gray-300 group-hover/sort:text-orange-300" size={18} />}
+                  {agingSort === 'desc' && <TbSortDescending className="text-primary-500" size={18} />}
+                  {agingSort === 'asc' && <TbSortAscending className="text-primary-500" size={18} />}
+                  {agingSort === 'none' && <TbArrowsSort className="text-gray-300 group-hover/sort:text-primary-300" size={18} />}
                 </div>
               </th>
               <th className="px-6 py-5 text-center">สถานะ</th>
-              <th className="px-6 py-5 text-center cursor-pointer hover:bg-orange-50 transition-colors group/sort" onClick={() => { setAgingSort('none'); setDateSort(dateSort === 'desc' ? 'asc' : dateSort === 'asc' ? 'none' : 'desc'); }}>
+              <th className="px-6 py-5 text-center cursor-pointer hover:bg-primary-50 transition-colors group/sort" onClick={() => { setAgingSort('none'); setDateSort(dateSort === 'desc' ? 'asc' : dateSort === 'asc' ? 'none' : 'desc'); }}>
                 <div className="flex items-center justify-center gap-2">
                   วันที่
-                  {dateSort === 'desc' && <TbSortDescending className="text-orange-500" size={18} />}
-                  {dateSort === 'asc' && <TbSortAscending className="text-orange-500" size={18} />}
-                  {dateSort === 'none' && <TbArrowsSort className="text-gray-300 group-hover/sort:text-orange-300" size={18} />}
+                  {dateSort === 'desc' && <TbSortDescending className="text-primary-500" size={18} />}
+                  {dateSort === 'asc' && <TbSortAscending className="text-primary-500" size={18} />}
+                  {dateSort === 'none' && <TbArrowsSort className="text-gray-300 group-hover/sort:text-primary-300" size={18} />}
                 </div>
               </th>
             </tr>
@@ -167,7 +167,7 @@ const RecallStockTable = ({
             ) : paginatedVehicles.map(v => {
               const isSelected = selectedIds.has(v.id);
               return (
-                <tr key={v.id} className={`transition-all border-b border-slate-50 last:border-0 ${isSelected ? 'bg-orange-50/40' : 'bg-white'} ${isReadOnly ? 'cursor-default' : 'cursor-pointer hover:bg-orange-50/20'}`}
+                <tr key={v.id} className={`transition-all border-b border-slate-50 last:border-0 ${isSelected ? 'bg-primary-50/40' : 'bg-white'} ${isReadOnly ? 'cursor-default' : 'cursor-pointer hover:bg-primary-50/20'}`}
                   onClick={() => { 
                     if (isReadOnly) return;
                     const n = new Set(selectedIds); 
@@ -175,11 +175,11 @@ const RecallStockTable = ({
                     setSelectedIds(n); 
                   }}>
                   <td className="px-6 py-6 text-center">
-                    <div className={`w-6 h-6 mx-auto rounded-lg border-2 flex items-center justify-center transition-all ${isSelected ? 'bg-orange-500 border-orange-500 text-white shadow-lg shadow-orange-500/30' : 'border-slate-200 bg-white'} ${isReadOnly && isSelected ? 'opacity-50' : ''}`}>
+                    <div className={`w-6 h-6 mx-auto rounded-lg border-2 flex items-center justify-center transition-all ${isSelected ? 'bg-primary-500 border-primary-500 text-white shadow-lg shadow-primary-500/30' : 'border-slate-200 bg-white'} ${isReadOnly && isSelected ? 'opacity-50' : ''}`}>
                       {isSelected && <FaCheck size={10} />}
                     </div>
                   </td>
-                  <td className="px-6 py-6 font-semibold text-orange-600 tracking-tight text-sm tabular-nums">{v.chassis_no}</td>
+                  <td className="px-6 py-6 font-semibold text-primary-600 tracking-tight text-sm tabular-nums">{v.chassis_no}</td>
                   <td className="px-6 py-6 font-semibold text-slate-600 text-sm tabular-nums">{v.engine_no}</td>
                   <td className="px-6 py-6 font-semibold text-slate-700 text-sm">{v.license_plate || '-'}</td>
                   <td className="px-6 py-6">
@@ -212,7 +212,7 @@ const RecallStockTable = ({
       <div className="bg-slate-50/50 px-10 py-5 border-t border-slate-100 flex items-center justify-between">
         <BodyText as="span" className="text-sm font-semibold text-slate-500 uppercase tracking-widest leading-none">Total: {filteredVehicles.length} Vehicles</BodyText>
         {whFilter !== 'all' && (
-          <button onClick={() => setWhFilter('all')} className="text-sm font-semibold text-orange-500 hover:text-orange-700 uppercase underline underline-offset-8 transition-colors">
+          <button onClick={() => setWhFilter('all')} className="text-sm font-semibold text-primary-500 hover:text-primary-700 uppercase underline underline-offset-8 transition-colors">
             Clear Warehouse Filter
           </button>
         )}

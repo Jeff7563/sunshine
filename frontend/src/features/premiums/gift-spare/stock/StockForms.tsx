@@ -27,10 +27,10 @@ const FormInput = ({ label, value, onChange, placeholder, type = "text", icon: I
                 value={value}
                 onChange={onChange}
                 placeholder={placeholder}
-                className="text-sm font-semibold w-full pl-4 pr-10 py-3 bg-white text-gray-800 border border-gray-200 rounded-xl shadow-sm focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all"
+                className="text-sm font-semibold w-full pl-4 pr-10 py-3 bg-white text-gray-800 border border-gray-200 rounded-xl shadow-sm focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all"
             />
             {Icon && (
-                <div className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 group-hover:text-orange-500 transition-colors">
+                <div className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 group-hover:text-primary-500 transition-colors">
                     <Icon size={18} />
                 </div>
             )}
@@ -72,7 +72,7 @@ const StockForms: React.FC<StockFormsProps> = ({
                             const currentForm = view === 'cut-pending' ? cutForm : depreciationForm;
                             onUpdateStock(currentForm.itemCode, currentForm.qty);
                         })}
-                        className="flex items-center gap-2 px-8 py-2 bg-orange-500 text-white rounded text-base font-semibold hover:bg-black shadow-md"
+                        className="flex items-center gap-2 px-8 py-2 bg-primary-500 text-white rounded text-base font-semibold hover:bg-black shadow-md"
                     >
                         <TbCheck size={20} /> บันทึกข้อมูล
                     </button>
@@ -96,7 +96,7 @@ const StockForms: React.FC<StockFormsProps> = ({
                         <FormInput label="อัตราค่าเสื่อม (%)" value={depreciationForm.rate} type="number" onChange={(e) => setDepreciationForm({ ...depreciationForm, rate: Number(e.target.value) || 0 })} icon={TbTrendingDown} />
                         <div className="md:col-span-2 space-y-2">
                             <label className="text-base font-semibold text-gray-500">เหตุผลการปรับปรุง</label>
-                            <textarea className="text-base font-semibold w-full p-4 border border-gray-300 rounded h-32 focus:border-orange-500 outline-none shadow-sm" placeholder="ระบุเหตุผล เช่น สินค้าชำรุดจากการขนส่ง, เก่าเก็บ ฯลฯ" />
+                            <textarea className="text-base font-semibold w-full p-4 border border-gray-300 rounded h-32 focus:border-primary-500 outline-none shadow-sm" placeholder="ระบุเหตุผล เช่น สินค้าชำรุดจากการขนส่ง, เก่าเก็บ ฯลฯ" />
                         </div>
                     </div>
                 )}

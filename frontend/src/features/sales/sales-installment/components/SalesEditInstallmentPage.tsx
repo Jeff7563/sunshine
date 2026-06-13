@@ -104,7 +104,7 @@ const SalesEditInstallmentPage: React.FC = () => {
       text: 'ข้อมูลที่คุณกรอกหรือค้นหาไว้จะถูกล้างทั้งหมด',
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#f97316', // orange-500 for primary actions
+      confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316', // primary-500 for primary actions
       cancelButtonColor: '#9ca3af',
       confirmButtonText: 'ยืนยัน',
       cancelButtonText: 'ยกเลิก'
@@ -125,7 +125,7 @@ const SalesEditInstallmentPage: React.FC = () => {
         title: 'ข้อมูลไม่ครบ',
         text: 'กรุณาค้นหาและตรวจสอบข้อมูลสัญญาก่อนบันทึก',
         icon: 'error',
-        confirmButtonColor: '#f97316'
+        confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316'
       });
       return;
     }
@@ -135,7 +135,7 @@ const SalesEditInstallmentPage: React.FC = () => {
       text: `ต้องการแก้ไขข้อมูลสัญญาเช่าซื้อเลขที่ ${formData.contract_no} ใช่หรือไม่?`,
       icon: 'question',
       showCancelButton: true,
-      confirmButtonColor: '#f97316',
+      confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
       cancelButtonColor: '#9ca3af',
       confirmButtonText: 'บันทึกข้อมูล',
       cancelButtonText: 'ยกเลิก'
@@ -152,7 +152,7 @@ const SalesEditInstallmentPage: React.FC = () => {
             title: 'บันทึกสำเร็จ',
             text: 'ระบบได้ทำการแก้ไขข้อมูลสัญญาเช่าซื้อเรียบร้อยแล้ว',
             icon: 'success',
-            confirmButtonColor: '#f97316'
+            confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316'
           });
           setFormData(emptyForm);
         }, 1200);

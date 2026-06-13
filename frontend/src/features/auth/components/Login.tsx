@@ -7,11 +7,7 @@ import { useOnClickOutside } from 'usehooks-ts';
 import { toast } from 'sonner';
 import loginCover from '../../../assets/logo/image.jpg';
 import defaultLogo from '../../../assets/logo/logoukhblack2.png';
-
-// ฟังก์ชันแปลงสี Hex เป็นสีที่อ่อน/เข้มขึ้น (แบบง่ายๆ)
-const adjustColor = (color: string, amount: number) => {
-  return '#' + color.replace(/^#/, '').replace(/../g, color => ('0'+Math.min(255, Math.max(0, parseInt(color, 16) + amount)).toString(16)).substr(-2));
-};
+import { applyTheme } from '../../../utils';
 
 const Login = () => {
   const [username, setUsername] = useState('');
@@ -42,17 +38,7 @@ const Login = () => {
   // เซ็ต Theme ตามบริษัทที่เลือก
   const selectedCompany = companies.find(c => c.id === selectedCompanyId);
   useEffect(() => {
-    if (selectedCompany?.web_setting_color) {
-      const hex = selectedCompany.web_setting_color;
-      document.documentElement.style.setProperty('--color-primary-500', hex);
-      document.documentElement.style.setProperty('--color-primary-600', adjustColor(hex, -20));
-      document.documentElement.style.setProperty('--color-primary-50', adjustColor(hex, 180));
-    } else {
-      // สีส้มตั้งต้น
-      document.documentElement.style.setProperty('--color-primary-500', '#f97316');
-      document.documentElement.style.setProperty('--color-primary-600', '#ea580c');
-      document.documentElement.style.setProperty('--color-primary-50', '#fff7ed');
-    }
+    applyTheme(selectedCompany?.web_setting_color || null);
   }, [selectedCompany]);
 
   // ตั้งค่าบริษัทเริ่มต้นอัตโนมัติเมื่อดึงข้อมูลเสร็จ
@@ -73,6 +59,11 @@ const Login = () => {
         web_setting_id: selectedCompanyId !== '' ? selectedCompanyId : undefined
       });
       if (result.success) {
+        if (selectedCompany?.web_setting_color) {
+          localStorage.setItem('primaryColor', selectedCompany.web_setting_color);
+        } else {
+          localStorage.removeItem('primaryColor');
+        }
         toast.success('เข้าสู่ระบบสำเร็จ', {
           description: 'ยินดีต้อนรับเข้าใช้งานระบบ',
         });

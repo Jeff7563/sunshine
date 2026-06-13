@@ -48,7 +48,7 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
                 {/* Header */}
                 <div className="px-8 py-6 border-b border-gray-50 flex justify-between items-center bg-gray-50/30">
                     <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 bg-orange-50 text-orange-500 rounded-xl flex items-center justify-center shadow-inner">
+                        <div className="w-10 h-10 bg-primary-50 text-primary-500 rounded-xl flex items-center justify-center shadow-inner">
                             <TbAlertCircle size={24} />
                         </div>
                         <div>
@@ -67,7 +67,7 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
                         <div>
                             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-1">รายการสินค้า</span>
                             <BodyText className="text-sm font-bold text-gray-800">{item.name}</BodyText>
-                            <span className="text-[11px] font-bold text-orange-600 uppercase tracking-tighter">{item.code}</span>
+                            <span className="text-[11px] font-bold text-primary-600 uppercase tracking-tighter">{item.code}</span>
                         </div>
                         <div className="text-right">
                             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-1">ยอดปัจจุบัน</span>
@@ -82,7 +82,7 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
                             <div className="flex p-1 bg-gray-50 rounded-xl border border-gray-100 h-[52px]">
                                 <button 
                                     onClick={() => setAdjustType('plus')}
-                                    className={`flex-1 rounded-lg text-xs font-bold transition-all ${adjustType === 'plus' ? 'bg-white text-emerald-600 shadow-sm border border-emerald-50' : 'text-gray-400 hover:text-gray-600'}`}
+                                    className={`flex-1 rounded-lg text-xs font-bold transition-all ${adjustType === 'plus' ? 'bg-white text-primary-600 shadow-sm border border-primary-50' : 'text-gray-400 hover:text-gray-600'}`}
                                 >
                                     เพิ่มสต็อก (+)
                                 </button>
@@ -102,7 +102,7 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
                                     type="number"
                                     value={diffQty || ''}
                                     onChange={(e) => setDiffQty(Math.max(0, parseInt(e.target.value) || 0))}
-                                    className="w-full px-5 py-3.5 bg-gray-50 border border-gray-100 rounded-xl text-lg font-black text-gray-900 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/5 transition-all shadow-inner [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                    className="w-full px-5 py-3.5 bg-gray-50 border border-gray-100 rounded-xl text-lg font-black text-gray-900 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/5 transition-all shadow-inner [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                     placeholder="0"
                                 />
                                 <span className="absolute right-5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-gray-300 uppercase tracking-widest pointer-events-none">QTY</span>
@@ -120,7 +120,7 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
                                 <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">APPROVER</span>
                             </div>
                             <div className="relative">
-                                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-300 group-focus-within:text-orange-500 transition-colors">
+                                <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none text-gray-300 group-focus-within:text-primary-500 transition-colors">
                                     <TbUserCheck size={20} />
                                 </div>
                                 <input
@@ -138,7 +138,7 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
                                 <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">REMARKS</span>
                             </div>
                             <div className="relative">
-                                <div className="absolute top-4 left-4 pointer-events-none text-gray-300 group-focus-within:text-orange-500 transition-colors">
+                                <div className="absolute top-4 left-4 pointer-events-none text-gray-300 group-focus-within:text-primary-500 transition-colors">
                                     <TbMessage2 size={20} />
                                 </div>
                                 <textarea
@@ -152,13 +152,13 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
                     </div>
 
                     {/* Result Preview */}
-                    <div className="bg-orange-50/40 rounded-2xl p-6 border border-orange-100/40 flex items-center justify-between mt-2">
-                        <span className="text-[11px] font-bold text-orange-400 uppercase tracking-widest italic">New Inventory Balance:</span>
+                    <div className="bg-primary-50/40 rounded-2xl p-6 border border-primary-100/40 flex items-center justify-between mt-2">
+                        <span className="text-[11px] font-bold text-primary-400 uppercase tracking-widest italic">New Inventory Balance:</span>
                         <div className="flex items-baseline gap-2">
-                            <span className="text-3xl font-black text-orange-600 tracking-tighter leading-none">
+                            <span className="text-3xl font-black text-primary-600 tracking-tighter leading-none">
                                 {finalQty.toLocaleString()}
                             </span>
-                            <span className="text-xs font-bold text-orange-400 uppercase tracking-widest">PCS</span>
+                            <span className="text-xs font-bold text-primary-400 uppercase tracking-widest">PCS</span>
                         </div>
                     </div>
                 </div>
@@ -168,7 +168,7 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
                     <button 
                         onClick={handleConfirm}
                         disabled={diffQty === 0 && reason === ''}
-                        className="px-10 py-3 bg-gray-900 text-white rounded-xl text-[11px] font-bold uppercase tracking-widest hover:bg-orange-600 transition-all shadow-lg shadow-gray-200 active:scale-95 flex items-center gap-2 disabled:opacity-50 disabled:pointer-events-none"
+                        className="px-10 py-3 bg-gray-900 text-white rounded-xl text-[11px] font-bold uppercase tracking-widest hover:bg-primary-600 transition-all shadow-lg shadow-gray-200 active:scale-95 flex items-center gap-2 disabled:opacity-50 disabled:pointer-events-none"
                     >
                         <TbCheck size={16} /> ยืนยันปรับปรุงยอด
                     </button>

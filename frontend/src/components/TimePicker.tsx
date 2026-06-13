@@ -65,12 +65,12 @@ const CustomTimePicker = ({
         onClick={() => setIsOpen(!isOpen)}
         className={`flex items-center gap-3 h-11 w-full bg-white border ${
           isOpen
-            ? "border-orange-500 ring-2 ring-orange-100"
+            ? "border-primary-500 ring-2 ring-primary-100"
             : "border-gray-200"
         } rounded-xl px-4 shadow-sm cursor-pointer transition-all select-none`}
       >
         <FiClock
-          className={`text-base ${isOpen ? "text-orange-500" : "text-gray-400"}`}
+          className={`text-base ${isOpen ? "text-primary-500" : "text-gray-400"}`}
         />
         <span
           className={`text-sm font-medium ${value ? "text-gray-800" : "text-gray-400"}`}
@@ -98,7 +98,7 @@ const CustomTimePicker = ({
                     onClick={() => handleSelectHour(h)}
                     className={`py-1.5 text-xs font-semibold rounded-lg transition-colors ${
                       currentHour === h
-                        ? "bg-orange-500 text-white shadow-sm"
+                        ? "bg-primary-500 text-white shadow-sm"
                         : "text-gray-600 hover:bg-gray-50"
                     }`}
                   >
@@ -133,7 +133,7 @@ const CustomTimePicker = ({
           <button
             type="button"
             onClick={() => setIsOpen(false)}
-            className="w-full py-2 bg-orange-50 hover:bg-orange-100 text-orange-600 text-xs font-bold rounded-xl transition-colors text-center"
+            className="w-full py-2 bg-primary-50 hover:bg-primary-100 text-primary-600 text-xs font-bold rounded-xl transition-colors text-center"
           >
             ตกลง
           </button>

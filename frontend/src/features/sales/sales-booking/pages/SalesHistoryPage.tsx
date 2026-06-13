@@ -40,7 +40,7 @@ const SalesHistoryPage = () => {
 
       {/* Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-        <div className="bg-gradient-to-br from-green-50 to-emerald-50 rounded-xl p-6 border border-green-200">
+        <div className="bg-gradient-to-br from-green-50 to-primary-50 rounded-xl p-6 border border-green-200">
           <div className="flex items-center justify-between">
             <div>
               <p className="text-sm text-gray-600 mb-1">ยอดขายทั้งหมด</p>
@@ -82,7 +82,7 @@ const SalesHistoryPage = () => {
       {/* Table */}
       <div className="bg-white rounded-xl shadow-sm border border-gray-200 overflow-hidden">
         <table className="w-full">
-          <thead className="bg-gradient-to-r from-green-50 to-emerald-50 border-b-2 border-green-200">
+          <thead className="bg-gradient-to-r from-green-50 to-primary-50 border-b-2 border-green-200">
             <tr>
               <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700">เลขที่ขาย</th>
               <th className="px-4 py-3 text-left text-xs font-semibold text-gray-700">วันที่</th>

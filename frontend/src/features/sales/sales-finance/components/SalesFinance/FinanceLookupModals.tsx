@@ -68,12 +68,12 @@ export const FinanceLookupModals = ({
             
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-right border-collapse">
-                <thead className="bg-orange-50 text-orange-800">
+                <thead className="bg-primary-50 text-primary-800">
                   <tr>
-                    <th className="py-3 px-6 text-left font-semibold border border-orange-200">รายการ</th>
-                    <th className="py-3 px-6 font-semibold border border-orange-200">ยอดเงินรวมภาษี</th>
-                    <th className="py-3 px-6 font-semibold border border-orange-200">มูลค่าสินค้า</th>
-                    <th className="py-3 px-6 font-semibold border border-orange-200">ภาษีมูลค่าเพิ่ม</th>
+                    <th className="py-3 px-6 text-left font-semibold border border-primary-200">รายการ</th>
+                    <th className="py-3 px-6 font-semibold border border-primary-200">ยอดเงินรวมภาษี</th>
+                    <th className="py-3 px-6 font-semibold border border-primary-200">มูลค่าสินค้า</th>
+                    <th className="py-3 px-6 font-semibold border border-primary-200">ภาษีมูลค่าเพิ่ม</th>
                   </tr>
                 </thead>
                 <tbody>

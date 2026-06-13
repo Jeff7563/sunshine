@@ -130,13 +130,13 @@ const ReportReceiveSummaryPage = () => {
   const grandTotal = summaryRows.reduce((s, r) => s + r.total, 0);
   const grandCount = summaryRows.reduce((s, r) => s + r.count, 0);
 
-  const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
+  const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-primary-300';
   const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
 
   const LookupInput = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
     <div className="flex flex-col group/field">
       <BodyText as="label" className={labelCls}>{label}</BodyText>
-      <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
+      <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-primary-300 focus-within:ring-4 focus-within:ring-primary-500/10 focus-within:border-primary-500">
         <input
           readOnly
           value={value}
@@ -146,7 +146,7 @@ const ReportReceiveSummaryPage = () => {
         />
         <button
           onClick={onClick}
-          className="px-4 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-colors"
+          className="px-4 bg-primary-500 text-white flex items-center justify-center hover:bg-primary-600 transition-colors"
         >
           <TbFolder size={20} />
         </button>
@@ -193,7 +193,7 @@ const ReportReceiveSummaryPage = () => {
               setProcessedData(summaryRows);
               setShouldScroll(true);
             }}
-            className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all  shadow-xl shadow-orange-200/50"
+            className="flex items-center gap-3 px-8 py-2.5 bg-primary-500 hover:bg-primary-600 text-white rounded-xl text-[13px] font-bold border border-primary-400 transition-all  shadow-xl shadow-primary-200/50"
           >
             <TbPlayerPlay size={18} /> ประมวลผลหน้าจอ
           </button>
@@ -253,7 +253,7 @@ const ReportReceiveSummaryPage = () => {
                   {
                     header: 'รหัสเจ้าหนี้',
                     key: 'creditor_code',
-                    render: (row) => <BodyText as="span" className="text-orange-600 font-bold tracking-tight">{row.creditor_code}</BodyText>
+                    render: (row) => <BodyText as="span" className="text-primary-600 font-bold tracking-tight">{row.creditor_code}</BodyText>
                   },
                   {
                     header: 'ชื่อเจ้าหนี้',
@@ -288,7 +288,7 @@ const ReportReceiveSummaryPage = () => {
                         </div>
                       </div>
                       <div className="flex flex-col items-end">
-                        <BodyText as="span" className="text-base font-semibold text-orange-500 mb-2">มูลค่าราคาทุนรวมสุทธิ</BodyText>
+                        <BodyText as="span" className="text-base font-semibold text-primary-500 mb-2">มูลค่าราคาทุนรวมสุทธิ</BodyText>
                         <div className="flex items-baseline gap-2">
                           <BodyText as="span" className="text-4xl font-black text-gray-950 tracking-tighter tabular-nums leading-none">{processedData.reduce((s, r) => s + r.total, 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
                           <BodyText as="span" className="text-sm font-bold text-gray-400 uppercase">บาท</BodyText>
@@ -319,10 +319,10 @@ const ReportReceiveSummaryPage = () => {
                   onClick={() => setPrintType(val as PrintType)}
                   className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${printType === val
                     ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
-                    : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
+                    : 'bg-white text-gray-500 border-gray-100 hover:border-primary-200 hover:text-primary-600'
                     }`}
                 >
-                  {printType === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
+                  {printType === val && <div className="w-1 h-5 bg-primary-500 rounded-full" />}
                   {label}
                 </button>
               ))}
@@ -339,10 +339,10 @@ const ReportReceiveSummaryPage = () => {
                   onClick={() => setStockStatus(val)}
                   className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${stockStatus === val
                     ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
-                    : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
+                    : 'bg-white text-gray-500 border-gray-100 hover:border-primary-200 hover:text-primary-600'
                     }`}
                 >
-                  {stockStatus === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
+                  {stockStatus === val && <div className="w-1 h-5 bg-primary-500 rounded-full" />}
                   {label}
                 </button>
               ))}

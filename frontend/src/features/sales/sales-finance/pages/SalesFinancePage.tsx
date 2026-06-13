@@ -157,7 +157,7 @@ export const SalesFinancePage = () => {
 	);
 
 	const actionConfig: ActionType[] = [
-		{ label: 'บันทึกจัดไฟแนนซ์ใหม่', icon: MdOutlineBookmarkAdd, onClick: handleNew, color: 'bg-orange-500 hover:bg-orange-600' }
+		{ label: 'บันทึกจัดไฟแนนซ์ใหม่', icon: MdOutlineBookmarkAdd, onClick: handleNew, color: 'bg-primary-500 hover:bg-primary-600' }
 	];
 
 	return (

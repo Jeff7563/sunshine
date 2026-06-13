@@ -34,7 +34,7 @@ const StockMovementHistory = ({ stock, movements, onBack }: StockMovementHistory
     const getTypeIcon = (type: StockMovement['type']) => {
         switch (type) {
             case 'in':
-                return <TbArrowDown size={20} className="text-emerald-500" />;
+                return <TbArrowDown size={20} className="text-primary-500" />;
             case 'out':
                 return <TbArrowUp size={20} className="text-red-500" />;
             case 'adjust':
@@ -44,7 +44,7 @@ const StockMovementHistory = ({ stock, movements, onBack }: StockMovementHistory
 
     const getTypeBadge = (type: StockMovement['type']) => {
         const styles = {
-            in: 'bg-emerald-50 text-emerald-600 border-emerald-200',
+            in: 'bg-primary-50 text-primary-600 border-primary-200',
             out: 'bg-red-50 text-red-600 border-red-200',
             adjust: 'bg-blue-50 text-blue-600 border-blue-200'
         };
@@ -77,14 +77,14 @@ const StockMovementHistory = ({ stock, movements, onBack }: StockMovementHistory
                 </div>
 
                 {/* Product Info Card */}
-                <div className="bg-gradient-to-br from-orange-500 to-orange-600 rounded-3xl p-8 text-white shadow-xl shadow-orange-100">
+                <div className="bg-gradient-to-br from-primary-500 to-primary-600 rounded-3xl p-8 text-white shadow-xl shadow-primary-100">
                     <div className="flex items-start justify-between">
                         <div className="flex items-start gap-6">
                             <div className="p-4 bg-white/20 backdrop-blur-sm rounded-2xl">
                                 <TbPackage size={32} />
                             </div>
                             <div>
-                                <div className="text-sm font-medium text-orange-100 mb-1">{stock.sku}</div>
+                                <div className="text-sm font-medium text-primary-100 mb-1">{stock.sku}</div>
                                 <h2 className="text-3xl font-bold tracking-tight mb-2">{stock.name}</h2>
                                 <div className="flex items-center gap-4 text-sm">
                                     <div className="flex items-center gap-2">
@@ -97,24 +97,24 @@ const StockMovementHistory = ({ stock, movements, onBack }: StockMovementHistory
                             </div>
                         </div>
                         <div className="text-right">
-                            <div className="text-sm text-orange-100 mb-1">สต็อกปัจจุบัน</div>
+                            <div className="text-sm text-primary-100 mb-1">สต็อกปัจจุบัน</div>
                             <div className="text-5xl font-bold">{stock.stock.toLocaleString()}</div>
-                            <div className="text-sm text-orange-100 mt-1">รายการ</div>
+                            <div className="text-sm text-primary-100 mt-1">รายการ</div>
                         </div>
                     </div>
                 </div>
 
                 {/* Statistics Row */}
                 <div className="grid grid-cols-3 gap-6">
-                    <div className="bg-emerald-50 border border-emerald-100 rounded-2xl p-6">
+                    <div className="bg-primary-50 border border-primary-100 rounded-2xl p-6">
                         <div className="flex items-center justify-between mb-2">
-                            <TbArrowDown size={24} className="text-emerald-500" />
-                            <span className="text-[10px] font-medium text-emerald-600 uppercase tracking-widest">รับเข้าเดือนนี้</span>
+                            <TbArrowDown size={24} className="text-primary-500" />
+                            <span className="text-[10px] font-medium text-primary-600 uppercase tracking-widest">รับเข้าเดือนนี้</span>
                         </div>
-                        <div className="text-3xl font-bold text-emerald-700">
+                        <div className="text-3xl font-bold text-primary-700">
                             {movements.filter(m => m.type === 'in').reduce((sum, m) => sum + m.quantity, 0).toLocaleString()}
                         </div>
-                        <BodyText className="text-[10px] text-emerald-600 mt-1">รายการ</BodyText>
+                        <BodyText className="text-[10px] text-primary-600 mt-1">รายการ</BodyText>
                     </div>
 
                     <div className="bg-red-50 border border-red-100 rounded-2xl p-6">
@@ -206,7 +206,7 @@ const StockMovementHistory = ({ stock, movements, onBack }: StockMovementHistory
                         <div className="flex items-center gap-8">
                             <div>
                                 <BodyText className="text-[10px] font-medium text-slate-500 uppercase tracking-widest">รายการทั้งหมด</BodyText>
-                                <div className="text-2xl font-semibold text-orange-400 mt-1">{movements.length}</div>
+                                <div className="text-2xl font-semibold text-primary-400 mt-1">{movements.length}</div>
                             </div>
                             <div className="w-px h-8 bg-slate-800" />
                             <div>

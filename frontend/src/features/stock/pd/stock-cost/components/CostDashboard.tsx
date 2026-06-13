@@ -30,7 +30,7 @@ interface CostDashboardProps {
 const statusBadge = (status: string) => {
   const base = "px-3 py-1 rounded-full text-sm font-semibold uppercase tracking-widest shadow-sm border whitespace-nowrap inline-flex items-center justify-center gap-1.5";
   switch (status) {
-    case 'recorded': return <BodyText as="span" className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200`}>✓ บันทึกต้นทุนแล้ว</BodyText>;
+    case 'recorded': return <BodyText as="span" className={`${base} bg-primary-50 text-primary-600 border-primary-200`}>✓ บันทึกต้นทุนแล้ว</BodyText>;
     case 'pending': return <BodyText as="span" className={`${base} bg-amber-50 text-amber-600 border-amber-200`}>◷ รอดำเนินการ</BodyText>;
     case 'cancelled': return <BodyText as="span" className={`${base} bg-red-50 text-red-500 border-red-200`}>✕ ยกเลิกรายการ</BodyText>;
     default: return null;
@@ -48,7 +48,7 @@ const CostDashboard = ({
     <div className="space-y-6 p-8">
       <section className="space-y-4">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm">
+          <div className="p-2.5 bg-primary-50 rounded-lg border border-primary-100 text-primary-500 shadow-sm">
             <TbCurrencyBaht size={22} />
           </div>
           <div>

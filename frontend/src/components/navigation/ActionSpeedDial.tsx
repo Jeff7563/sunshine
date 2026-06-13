@@ -71,7 +71,7 @@ const ActionSpeedDial: React.FC<ActionSpeedDialProps> = ({ actions, onAction }) 
         <button
           onClick={() => setIsOpen(!isOpen)}
           className={`w-14 h-14 rounded-2xl shadow-2xl transition-all duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] group relative overflow-hidden z-20 flex items-center justify-center pointer-events-auto ${
-            isOpen ? 'bg-gray-950 text-white rotate-180' : 'bg-orange-500 text-white active:scale-90'
+            isOpen ? 'bg-gray-950 text-white rotate-180' : 'bg-primary-500 text-white active:scale-90'
           }`}
         >
           <div className="absolute inset-0 bg-gradient-to-tr from-white/20 to-transparent opacity-0 group-hover:opacity-100 transition-opacity" />
@@ -109,7 +109,7 @@ const ActionSpeedDial: React.FC<ActionSpeedDialProps> = ({ actions, onAction }) 
                   {action.label}
                 </span>
               </div>
-              <div className={`${action.color} text-white p-3.5 rounded-2xl shadow-xl group-hover:scale-110 active:scale-90 transition-all duration-300 shadow-orange-500/10`}>
+              <div className={`${action.color} text-white p-3.5 rounded-2xl shadow-xl group-hover:scale-110 active:scale-90 transition-all duration-300 shadow-primary-500/10`}>
                 <action.icon size={22} />
               </div>
             </button>

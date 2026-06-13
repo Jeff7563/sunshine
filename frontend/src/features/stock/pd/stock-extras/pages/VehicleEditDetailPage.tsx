@@ -255,7 +255,7 @@ const VehicleEditDetailPage = () => {
 
               <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
                 <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                  <TbLayoutColumns className="text-orange-500" size={20} />
+                  <TbLayoutColumns className="text-primary-500" size={20} />
                   <BodyText as="span" className="text-xl font-semibold text-slate-800 tracking-tight">ข้อมูลการแจ้งย้าย</BodyText>
                 </div>
                 <div className="p-8 grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-6">
@@ -267,7 +267,7 @@ const VehicleEditDetailPage = () => {
 
               <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
                 <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                  <TbCar className="text-orange-500" size={20} />
+                  <TbCar className="text-primary-500" size={20} />
                   <BodyText as="span" className="text-xl font-semibold text-slate-800 tracking-tight">ข้อมูลหลักของรถ</BodyText>
                 </div>
                 <div className="p-8 grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-6">
@@ -310,7 +310,7 @@ const VehicleEditDetailPage = () => {
 
                 <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
                   <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                    <TbSettings className="text-emerald-500" size={20} />
+                    <TbSettings className="text-primary-500" size={20} />
                     <BodyText as="span" className="text-xl font-semibold text-slate-800 tracking-tight">เทคนิคและทะเบียน</BodyText>
                   </div>
                   <div className="p-8 space-y-5">
@@ -333,7 +333,7 @@ const VehicleEditDetailPage = () => {
                   rows={4}
                   value={formData.edit_reason}
                   onChange={handleChange('edit_reason')}
-                  className="w-full px-5 py-4 rounded-2xl border border-orange-200 text-sm font-semibold text-slate-800 outline-none bg-orange-50/30 focus:bg-white focus:border-orange-500 transition-all resize-none shadow-inner placeholder:text-orange-300"
+                  className="w-full px-5 py-4 rounded-2xl border border-primary-200 text-sm font-semibold text-slate-800 outline-none bg-primary-50/30 focus:bg-white focus:border-primary-500 transition-all resize-none shadow-inner placeholder:text-primary-300"
                   placeholder="กรุณาระบุเหตุผลในการแก้ไขข้อมูลครั้งนี้..."
                 />
               </SidebarSection>
@@ -348,7 +348,7 @@ const VehicleEditDetailPage = () => {
                         โหมดอ้างอิงสัญญา
                       </BodyText>
                     ) : (
-                      <BodyText as="span" className="text-sm font-semibold inline-flex px-4 py-1.5 rounded-full bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/10 animate-in fade-in zoom-in-95 duration-300">
+                      <BodyText as="span" className="text-sm font-semibold inline-flex px-4 py-1.5 rounded-full bg-primary-400 text-slate-950 shadow-lg shadow-primary-500/10 animate-in fade-in zoom-in-95 duration-300">
                         รถในสต็อก
                       </BodyText>
                     )}
@@ -385,7 +385,7 @@ const VehicleEditDetailPage = () => {
                 <div className="bg-slate-50/50 rounded-[2rem] p-6 border border-slate-100 space-y-4">
                   {saleTypeOptions.map(s => (
                     <div key={s.value} className="flex items-center gap-4 group">
-                      <div className="w-10 h-10 flex items-center justify-center bg-white rounded-xl border border-slate-200 text-base font-black text-orange-500 shadow-sm group-hover:scale-110 transition-transform">{s.value}</div>
+                      <div className="w-10 h-10 flex items-center justify-center bg-white rounded-xl border border-slate-200 text-base font-black text-primary-500 shadow-sm group-hover:scale-110 transition-transform">{s.value}</div>
                       <BodyText as="span" className="text-base font-semibold text-slate-600 tracking-tight">{s.label.split(' - ')[1]}</BodyText>
                     </div>
                   ))}

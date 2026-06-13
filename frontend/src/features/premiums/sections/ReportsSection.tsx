@@ -436,14 +436,14 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
         <div className="space-y-4">
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-5">
-                    <BodyText className="text-xs uppercase tracking-wide text-orange-700">รายการเคลื่อนไหวล่าสุด</BodyText>
+                    <BodyText className="text-xs uppercase tracking-wide text-primary-700">รายการเคลื่อนไหวล่าสุด</BodyText>
                     <BodyText className="text-3xl font-bold text-zinc-900 mt-2">{movementCount}</BodyText>
                     <BodyText className="text-xs text-zinc-600 mt-2 flex items-center gap-1">
                         <TbTrendingUp size={14} /> รวมข้อมูลการจ่าย/ขายของแถมที่บันทึกในระบบ
                     </BodyText>
                 </div>
-                <div className="rounded-2xl border border-orange-200 bg-orange-50 p-5 text-zinc-900">
-                    <BodyText className="text-xs uppercase tracking-wide text-orange-700">รายการค้างที่เสี่ยงสต็อกไม่พอ</BodyText>
+                <div className="rounded-2xl border border-primary-200 bg-primary-50 p-5 text-zinc-900">
+                    <BodyText className="text-xs uppercase tracking-wide text-primary-700">รายการค้างที่เสี่ยงสต็อกไม่พอ</BodyText>
                     <BodyText className="text-3xl font-bold mt-2">{pendingCount}</BodyText>
                     <BodyText className="text-xs text-zinc-600 mt-2 flex items-center gap-1">
                         <TbPackages size={14} /> ใช้ติดตามกรณีค้างของแถมและของไม่พอจ่าย
@@ -462,12 +462,12 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
                                 type="button"
                                 onClick={() => changeCategory(category)}
                                 className={`rounded-xl border text-sm px-4 py-3 flex items-center justify-between ${isActive
-                                    ? 'border-orange-300 bg-orange-50 text-orange-700'
-                                    : 'border-zinc-200 text-zinc-700 hover:border-orange-300 hover:text-zinc-900'
+                                    ? 'border-primary-300 bg-primary-50 text-primary-700'
+                                    : 'border-zinc-200 text-zinc-700 hover:border-primary-300 hover:text-zinc-900'
                                     }`}
                             >
                                 {categoryLabels[category]}
-                                <TbArrowRight size={16} className="text-orange-500" />
+                                <TbArrowRight size={16} className="text-primary-500" />
                             </button>
                         );
                     })}
@@ -647,7 +647,7 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
                                             <td className="py-3 pr-4 text-zinc-700">{stock.qty}</td>
                                             <td className="py-3 pr-4 text-zinc-700">{stock.days} วัน</td>
                                             <td className="py-3">
-                                                <span className="inline-flex items-center rounded-full bg-orange-100 text-orange-700 px-2.5 py-1 text-xs">
+                                                <span className="inline-flex items-center rounded-full bg-primary-100 text-primary-700 px-2.5 py-1 text-xs">
                                                     <TbPackage size={13} className="mr-1" /> {stock.status}
                                                 </span>
                                             </td>
@@ -686,7 +686,7 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
                                     <div className="text-right">
                                         <span
                                             className={`inline-flex rounded-full px-2.5 py-1 text-xs ${movement.status === 'จ่ายแล้ว'
-                                                ? 'bg-emerald-100 text-emerald-700'
+                                                ? 'bg-primary-100 text-primary-700'
                                                 : 'bg-zinc-100 text-zinc-700'
                                                 }`}
                                         >
@@ -738,7 +738,7 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
                         <button
                             type="button"
                             onClick={() => setCurrentPage(1)}
-                            className="inline-flex items-center gap-1 rounded-lg border border-orange-300 px-3 py-1.5 text-xs text-orange-700"
+                            className="inline-flex items-center gap-1 rounded-lg border border-primary-300 px-3 py-1.5 text-xs text-primary-700"
                         >
                             <TbRotate size={14} /> กลับหน้าแรก
                         </button>

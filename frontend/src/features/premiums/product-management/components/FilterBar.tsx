@@ -17,7 +17,7 @@ const FilterBar: React.FC<FilterBarProps> = ({
                     <select 
                         value={filterCategory}
                         onChange={(e) => setFilterCategory(e.target.value)}
-                        className="w-full px-6 py-3.5 bg-white border border-gray-100 rounded-2xl text-sm font-semibold text-gray-700 shadow-sm focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 outline-none appearance-none cursor-pointer transition-all"
+                        className="w-full px-6 py-3.5 bg-white border border-gray-100 rounded-2xl text-sm font-semibold text-gray-700 shadow-sm focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none appearance-none cursor-pointer transition-all"
                     >
                         <option value="All">ทุกหมวดหมู่สินค้า</option>
                         <option value="ของแถม">ของแถม (Premiums)</option>

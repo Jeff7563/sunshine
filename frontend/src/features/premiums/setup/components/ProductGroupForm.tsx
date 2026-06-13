@@ -38,7 +38,7 @@ const ProductGroupForm: React.FC<ProductGroupFormProps> = ({
                 </div>
 
                 <div className="flex items-start gap-6 mb-12 pb-8 border-b border-slate-50 relative z-10">
-                    <div className="w-14 h-14 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 shrink-0 shadow-inner">
+                    <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shrink-0 shadow-inner">
                         <TbSettings size={32} />
                     </div>
                     <div>
@@ -56,7 +56,7 @@ const ProductGroupForm: React.FC<ProductGroupFormProps> = ({
                                 type="text" 
                                 value={form.id}
                                 onChange={(e) => setForm({...form, id: e.target.value.toUpperCase()})}
-                                className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-black text-orange-600 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all uppercase"
+                                className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-black text-primary-600 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all uppercase"
                                 placeholder="เช่น GP, OL..."
                             />
                             <button className="px-4 py-3.5 bg-slate-100 text-slate-600 rounded-2xl text-xs font-bold hover:bg-slate-200 transition-all">
@@ -72,7 +72,7 @@ const ProductGroupForm: React.FC<ProductGroupFormProps> = ({
                             type="text" 
                             value={form.accountId}
                             onChange={(e) => setForm({...form, accountId: e.target.value})}
-                            className="w-full px-5 py-3.5 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all shadow-sm font-mono"
+                            className="w-full px-5 py-3.5 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all shadow-sm font-mono"
                             placeholder="ระบุรหัสบัญชี..."
                         />
                     </div>
@@ -84,7 +84,7 @@ const ProductGroupForm: React.FC<ProductGroupFormProps> = ({
                             type="text" 
                             value={form.name}
                             onChange={(e) => setForm({...form, name: e.target.value})}
-                            className="w-full px-5 py-3.5 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all shadow-sm"
+                            className="w-full px-5 py-3.5 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all shadow-sm"
                             placeholder="ระบุชื่อกลุ่มสินค้า..."
                         />
                     </div>
@@ -93,7 +93,7 @@ const ProductGroupForm: React.FC<ProductGroupFormProps> = ({
                     <div className="md:col-span-2 grid grid-cols-1 md:grid-cols-2 gap-10 mt-4 p-10 bg-slate-50/50 rounded-[32px] border border-slate-100 shadow-inner">
                         <div className="flex flex-col gap-4">
                             <div className="flex items-center gap-3 mb-2">
-                                <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center text-orange-500 shadow-sm border border-slate-100">
+                                <div className="w-8 h-8 bg-white rounded-lg flex items-center justify-center text-primary-500 shadow-sm border border-slate-100">
                                     <TbPercentage size={16} />
                                 </div>
                                 <label className="text-sm font-black text-slate-700 uppercase tracking-tight">Limit ส่วนลดไม่เกิน</label>
@@ -103,7 +103,7 @@ const ProductGroupForm: React.FC<ProductGroupFormProps> = ({
                                     type="number" 
                                     value={form.limitDiscount}
                                     onChange={(e) => setForm({...form, limitDiscount: parseFloat(e.target.value)})}
-                                    className="w-full pl-6 pr-12 py-4 bg-white border border-slate-200 rounded-2xl text-xl font-black text-slate-800 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all shadow-sm"
+                                    className="w-full pl-6 pr-12 py-4 bg-white border border-slate-200 rounded-2xl text-xl font-black text-slate-800 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all shadow-sm"
                                 />
                                 <span className="absolute right-6 top-1/2 -translate-y-1/2 text-slate-300 font-black text-xl">%</span>
                             </div>

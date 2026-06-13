@@ -10,13 +10,13 @@ const PriceUpdateForm: React.FC = () => {
             <div className="lg:col-span-8">
                 <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm p-10 relative overflow-hidden h-full">
                     <div className="flex items-center gap-4 mb-8">
-                        <div className="w-1.5 h-6 bg-orange-600 rounded-full" />
+                        <div className="w-1.5 h-6 bg-primary-600 rounded-full" />
                         <h3 className="text-xl font-black text-slate-800 tracking-tight uppercase">ข้อมูลพื้นฐานการปรับปรุงราคา</h3>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
                         <FormRow label="วันที่เริ่มมีผล" icon={TbCalendar}>
-                            <input type="date" className="w-full px-5 py-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all shadow-sm" defaultValue="2026-04-25" />
+                            <input type="date" className="w-full px-5 py-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all shadow-sm" defaultValue="2026-04-25" />
                         </FormRow>
                         <FormRow label="พนักงานผู้บันทึก" icon={TbUser}>
                             <input className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-400 outline-none cursor-not-allowed" value="SP137 - สมพร ใจดี" readOnly />
@@ -40,7 +40,7 @@ const PriceUpdateForm: React.FC = () => {
                     <TbCurrencyDollar className="absolute -right-6 -bottom-6 text-white/5 group-hover:scale-110 transition-transform duration-700" size={240} />
                     <div className="relative z-10 space-y-8">
                         <div className="flex items-center gap-4">
-                            <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-orange-500 border border-white/5 shadow-inner">
+                            <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-primary-500 border border-white/5 shadow-inner">
                                 <TbTrendingUp size={24} />
                             </div>
                             <h4 className="text-lg font-black tracking-tight uppercase">สรุปการเปลี่ยนแปลง</h4>
@@ -49,15 +49,15 @@ const PriceUpdateForm: React.FC = () => {
                             <div className="flex justify-between items-end border-b border-white/10 pb-4">
                                 <div className="flex flex-col">
                                     <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">รายการที่ปรับราคา</span>
-                                    <span className="text-3xl font-black text-orange-500 tracking-tighter">1 รายการ</span>
+                                    <span className="text-3xl font-black text-primary-500 tracking-tighter">1 รายการ</span>
                                 </div>
                                 <div className="flex flex-col items-end">
                                     <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">สถานะ</span>
-                                    <span className="text-xs font-black text-emerald-400 uppercase tracking-widest bg-emerald-400/10 px-3 py-1 rounded-full">พร้อมบันทึก</span>
+                                    <span className="text-xs font-black text-primary-400 uppercase tracking-widest bg-primary-400/10 px-3 py-1 rounded-full">พร้อมบันทึก</span>
                                 </div>
                             </div>
                             <div className="flex items-center gap-4 bg-white/5 p-4 rounded-2xl border border-white/5">
-                                <TbClock className="text-orange-500" size={20} />
+                                <TbClock className="text-primary-500" size={20} />
                                 <div className="flex flex-col">
                                     <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest">บันทึกเวลาล่าสุด</span>
                                     <span className="text-sm font-bold">25/04/2026 07:00</span>

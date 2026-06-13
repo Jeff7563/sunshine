@@ -20,9 +20,9 @@ const CategoryList: React.FC<CategoryListProps> = ({ categories }) => {
       {categories.map((category) => (
         <div
           key={category.id}
-          className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl border border-gray-100 hover:border-orange-200 hover:bg-orange-50/30 transition-all group"
+          className="flex items-center gap-4 p-4 bg-gray-50 rounded-xl border border-gray-100 hover:border-primary-200 hover:bg-primary-50/30 transition-all group"
         >
-          <div className="p-2.5 bg-orange-100 text-orange-600 rounded-lg shrink-0">
+          <div className="p-2.5 bg-primary-100 text-primary-600 rounded-lg shrink-0">
             <TbFolder size={20} />
           </div>
           <div className="flex-1 min-w-0">
@@ -38,7 +38,7 @@ const CategoryList: React.FC<CategoryListProps> = ({ categories }) => {
           <div className="flex items-center gap-2 opacity-0 group-hover:opacity-100 transition-opacity">
             <button
               type="button"
-              className="p-2 text-gray-400 hover:text-orange-600 hover:bg-orange-100 rounded-lg transition-colors"
+              className="p-2 text-gray-400 hover:text-primary-600 hover:bg-primary-100 rounded-lg transition-colors"
               title="แก้ไข"
             >
               <TbEdit size={16} />

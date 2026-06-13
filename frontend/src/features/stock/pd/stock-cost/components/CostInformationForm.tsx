@@ -40,7 +40,7 @@ const DateInput = ({ value, onChange, disabled, placeholder = "วว/ดด/ป
         onClick={handleClick}
         disabled={disabled}
         placeholder={placeholder}
-        className="w-full px-4 py-2.5 pr-10 rounded-xl border border-gray-200 hover:border-orange-500 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-semibold bg-white cursor-pointer"
+        className="w-full px-4 py-2.5 pr-10 rounded-xl border border-gray-200 hover:border-primary-500 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-semibold bg-white cursor-pointer"
       />
       <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
         <TbCalendar size={18} />
@@ -114,7 +114,7 @@ const CostInformationForm = ({
             </FormField>
 
             <FormField label="เลขใบรับสินค้า" required>
-              <div className="flex rounded-xl overflow-hidden border border-gray-200 focus-within:border-orange-500 transition-all bg-white shadow-sm">
+              <div className="flex rounded-xl overflow-hidden border border-gray-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
                 <input
                   type="text"
                   readOnly
@@ -126,7 +126,7 @@ const CostInformationForm = ({
                 <button
                   type="button"
                   onClick={openReceiveModal}
-                  className="w-12 bg-orange-500 text-white flex items-center justify-center shrink-0 hover:bg-orange-600 transition-colors"
+                  className="w-12 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
                 >
                   <TbFolder size={20} />
                 </button>
@@ -134,7 +134,7 @@ const CostInformationForm = ({
             </FormField>
 
             <FormField label="บันทึกที่สาขา">
-              <div className="flex rounded-xl overflow-hidden border border-gray-200 focus-within:border-orange-500 transition-all bg-white shadow-sm">
+              <div className="flex rounded-xl overflow-hidden border border-gray-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
                 <input
                   type="text"
                   readOnly
@@ -146,7 +146,7 @@ const CostInformationForm = ({
                 <button
                   type="button"
                   onClick={setBranchModalOpen}
-                  className="w-12 bg-orange-500 text-white flex items-center justify-center shrink-0 hover:bg-orange-600 transition-colors"
+                  className="w-12 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
                 >
                   <TbFolder size={20} />
                 </button>
@@ -160,7 +160,7 @@ const CostInformationForm = ({
                 onChange={(e) => setFormData(p => ({ ...p, delivery_no: e.target.value }))}
                 placeholder="ระบุเลขที่ใบส่งของ..."
                 disabled={isReadOnly}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-semibold bg-white"
+                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-semibold bg-white"
               />
             </FormField>
 
@@ -174,7 +174,7 @@ const CostInformationForm = ({
             </FormField>
 
             <FormField label="ผู้รับสินค้า">
-              <div className="flex rounded-xl overflow-hidden border border-gray-200 focus-within:border-orange-500 transition-all bg-white shadow-sm">
+              <div className="flex rounded-xl overflow-hidden border border-gray-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
                 <input
                   type="text"
                   readOnly
@@ -186,7 +186,7 @@ const CostInformationForm = ({
                 <button
                   type="button"
                   onClick={setEmployeeModalOpen}
-                  className="w-12 bg-orange-500 text-white flex items-center justify-center shrink-0 hover:bg-orange-600 transition-colors"
+                  className="w-12 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
                 >
                   <TbFolder size={20} />
                 </button>
@@ -194,7 +194,7 @@ const CostInformationForm = ({
             </FormField>
 
             <FormField label="รหัสเจ้าหนี้ / ผู้จำหน่าย">
-              <div className="flex rounded-xl overflow-hidden border border-gray-200 focus-within:border-orange-500 transition-all bg-white shadow-sm">
+              <div className="flex rounded-xl overflow-hidden border border-gray-200 focus-within:border-primary-500 transition-all bg-white shadow-sm">
                 <input
                   type="text"
                   readOnly
@@ -206,7 +206,7 @@ const CostInformationForm = ({
                 <button
                   type="button"
                   onClick={setCreditorModalOpen}
-                  className="w-12 bg-orange-500 text-white flex items-center justify-center shrink-0 hover:bg-orange-600 transition-colors"
+                  className="w-12 bg-primary-500 text-white flex items-center justify-center shrink-0 hover:bg-primary-600 transition-colors"
                 >
                   <TbFolder size={20} />
                 </button>
@@ -225,8 +225,8 @@ const CostInformationForm = ({
                     disabled={isReadOnly}
                     onClick={() => setFormData(p => ({ ...p, payment_type: type.id as 1 | 2 }))}
                     className={`flex-1 flex items-center justify-center text-xs font-bold transition-all rounded-xl ${formData.payment_type === type.id
-                      ? 'bg-orange-500 text-white shadow-md'
-                      : 'text-gray-400 hover:text-orange-500 hover:bg-orange-50/30'
+                      ? 'bg-primary-500 text-white shadow-md'
+                      : 'text-gray-400 hover:text-primary-500 hover:bg-primary-50/30'
                       } ${isReadOnly ? 'cursor-not-allowed opacity-70' : ''}`}
                   >
                     {type.label}
@@ -242,7 +242,7 @@ const CostInformationForm = ({
                 value={formData.credit_days || 0}
                 onChange={(e) => setFormData(p => ({ ...p, credit_days: Number(e.target.value.replace(/\D/g, '')) }))}
                 disabled={isReadOnly || formData.payment_type === 1}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-semibold bg-white"
+                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-semibold bg-white"
               />
             </FormField>
 
@@ -259,7 +259,7 @@ const CostInformationForm = ({
                 rows={2} 
                 placeholder="ระบุข้อความ..."
                 disabled={isReadOnly}
-                className={`w-full px-4 py-3 rounded-2xl border border-gray-200 text-xs focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none font-semibold text-gray-900 transition-all shadow-sm resize-none min-h-[80px] bg-white ${isReadOnly ? 'cursor-not-allowed' : ''}`} 
+                className={`w-full px-4 py-3 rounded-2xl border border-gray-200 text-xs focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none font-semibold text-gray-900 transition-all shadow-sm resize-none min-h-[80px] bg-white ${isReadOnly ? 'cursor-not-allowed' : ''}`} 
               />
             </FormField>
           </FormSection>
@@ -273,7 +273,7 @@ const CostInformationForm = ({
                 onChange={(e) => setFormData(p => ({ ...p, tax_invoice_no: e.target.value }))}
                 disabled={isReadOnly}
                 placeholder="ระบุเลขใบกำกับ..."
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-semibold bg-white uppercase"
+                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-semibold bg-white uppercase"
               />
             </FormField>
 
@@ -286,8 +286,8 @@ const CostInformationForm = ({
                     disabled={isReadOnly}
                     onClick={() => setFormData(p => ({ ...p, vat_rate: rate }))}
                     className={`flex-1 flex items-center justify-center text-xs font-bold transition-all rounded-xl ${formData.vat_rate === rate
-                      ? 'bg-orange-500 text-white shadow-md'
-                      : 'text-gray-400 hover:text-orange-500 hover:bg-orange-50/30'
+                      ? 'bg-primary-500 text-white shadow-md'
+                      : 'text-gray-400 hover:text-primary-500 hover:bg-primary-50/30'
                       } ${isReadOnly ? 'cursor-not-allowed' : ''}`}
                   >
                     {rate === 7 ? 'VAT 7%' : 'Non-VAT (0%)'}
@@ -303,7 +303,7 @@ const CostInformationForm = ({
                 onChange={e => setFormData(p => ({ ...p, invoice_issuer_name: e.target.value }))}
                 placeholder="ชื่อบริษัทผู้ออกใบกำกับ..."
                 disabled={isReadOnly}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-xs font-semibold bg-white"
+                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-semibold bg-white"
               />
             </FormField>
 
@@ -328,8 +328,8 @@ const CostInformationForm = ({
             <FormField label="สถานะเอกสาร">
               <div className="flex p-1 bg-gray-50 rounded-2xl border border-gray-200 h-[42px]">
                 {[
-                  { id: 'pending', label: 'รอดำเนินการ', activeColor: 'bg-orange-500' },
-                  { id: 'recorded', label: 'บันทึกแล้ว', activeColor: 'bg-emerald-500' },
+                  { id: 'pending', label: 'รอดำเนินการ', activeColor: 'bg-primary-500' },
+                  { id: 'recorded', label: 'บันทึกแล้ว', activeColor: 'bg-primary-500' },
                   { id: 'cancelled', label: 'ยกเลิก', activeColor: 'bg-rose-500' }
                 ].map((status) => (
                   <button

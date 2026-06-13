@@ -12,7 +12,7 @@ const SelectInput = ({ label, value, onChange, options, className = '' }: any) =
     <select
       value={value}
       onChange={onChange}
-      className="w-full bg-white px-3 py-2 text-[15px] font-medium text-gray-800 outline-none transition-all rounded-xl border border-gray-200 focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10"
+      className="w-full bg-white px-3 py-2 text-[15px] font-medium text-gray-800 outline-none transition-all rounded-xl border border-gray-200 focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10"
     >
       {options.map((opt: any) => (
         <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -69,7 +69,7 @@ export default function SalesInstallmentCreditInquiryPage() {
     { key: 'branch', header: 'สาขา', align: 'center' },
     { key: 'contractType', header: 'ประเภทสัญญา', align: 'center' },
     { key: 'carCondition', header: 'สภาพรถ', align: 'center' },
-    { key: 'reqNo', header: 'เลขที่ใบคำขอ', align: 'center', className: 'font-semibold text-orange-600' },
+    { key: 'reqNo', header: 'เลขที่ใบคำขอ', align: 'center', className: 'font-semibold text-primary-600' },
     { key: 'reqDate', header: 'วันที่สร้างใบคำขอ', align: 'center' },
     { key: 'buyerName', header: 'ชื่อผู้ซื้อ' },
     { key: 'createdBy', header: 'ผู้บันทึกใบคำขอ' },
@@ -96,7 +96,7 @@ export default function SalesInstallmentCreditInquiryPage() {
       
       {/* Page Header */}
       <div className="flex items-center gap-4 mb-8">
-        <div className="p-3 bg-orange-100 text-orange-600 rounded-xl">
+        <div className="p-3 bg-primary-100 text-primary-600 rounded-xl">
           <TbFileSearch size={28} />
         </div>
         <div>

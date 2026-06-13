@@ -22,7 +22,7 @@ const PromotionUsageHistory: React.FC<PromotionUsageHistoryProps> = ({
     return (
         <div className="min-h-screen bg-gray-50/50 -mt-6 -mx-6 px-8 py-8 animate-in fade-in duration-500 space-y-8">
             <div className="flex items-center gap-4">
-                <button onClick={onBack} className="p-3 bg-white border border-gray-200 text-gray-400 hover:text-orange-600 rounded-lg shadow-sm transition-all">
+                <button onClick={onBack} className="p-3 bg-white border border-gray-200 text-gray-400 hover:text-primary-600 rounded-lg shadow-sm transition-all">
                     <TbArrowLeft size={24} />
                 </button>
                 <div>
@@ -52,7 +52,7 @@ const PromotionUsageHistory: React.FC<PromotionUsageHistoryProps> = ({
                                 </td>
                                 <td className="px-6 py-4 text-right font-black text-gray-800 text-lg">฿{rec.saleAmount.toLocaleString()}</td>
                                 <td className="px-6 py-4 text-center">
-                                    <span className="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-black border border-emerald-100 uppercase">ตรวจสอบแล้ว</span>
+                                    <span className="px-3 py-1 bg-primary-50 text-primary-600 rounded-full text-[10px] font-black border border-primary-100 uppercase">ตรวจสอบแล้ว</span>
                                 </td>
                             </tr>
                         ))}

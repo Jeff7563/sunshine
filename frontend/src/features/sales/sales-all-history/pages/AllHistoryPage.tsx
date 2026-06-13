@@ -102,7 +102,7 @@ const AllHistoryPage = () => {
     <div className="space-y-6 p-8">
       <section className="space-y-4">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orangeUKH shadow-sm">
+          <div className="p-2.5 bg-primary-50 rounded-lg border border-primary-100 text-primary-500 shadow-sm">
             <TbChartBar size={22} />
           </div>
           <div>
@@ -157,7 +157,7 @@ const AllHistoryPage = () => {
             key: "docNo",
             width: "14%",
             render: (item) => (
-              <span className="text-sm font-semibold text-orangeUKH whitespace-nowrap">
+              <span className="text-sm font-semibold text-primary-500 whitespace-nowrap">
                 {item.docNo}
               </span>
             ),
@@ -211,7 +211,7 @@ const AllHistoryPage = () => {
             width: "13%",
             align: "center",
             render: (item) => (
-              <span className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold bg-orange-50 text-orangeUKH border border-orange-100 whitespace-nowrap">
+              <span className="inline-flex items-center px-3 py-1.5 rounded-lg text-xs font-bold bg-primary-50 text-primary-500 border border-primary-100 whitespace-nowrap">
                 {categoryTextMap[item.category]}
               </span>
             ),
@@ -222,7 +222,7 @@ const AllHistoryPage = () => {
             align: "right",
             width: "12%",
             render: (item) => (
-              <span className="text-sm font-bold text-orangeUKH whitespace-nowrap">
+              <span className="text-sm font-bold text-primary-500 whitespace-nowrap">
                 {formatMoney(item.amount)}
               </span>
             ),
@@ -232,7 +232,7 @@ const AllHistoryPage = () => {
             width: "10%",
             align: "center",
             render: () => (
-              <span className="inline-flex items-center gap-1.5 rounded-full border border-orange-100 bg-orange-50 px-2.5 py-1 text-xs font-semibold text-orangeUKH whitespace-nowrap">
+              <span className="inline-flex items-center gap-1.5 rounded-full border border-primary-100 bg-primary-50 px-2.5 py-1 text-xs font-semibold text-primary-500 whitespace-nowrap">
                 <TbClipboardList className="w-3.5 h-3.5" />
                 บันทึกแล้ว
               </span>

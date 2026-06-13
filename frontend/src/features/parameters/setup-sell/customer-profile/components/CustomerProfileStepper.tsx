@@ -86,8 +86,8 @@ const CustomerProfileStepper = ({
                       status === "completed"
                         ? "bg-green-500 border-green-500 text-white"
                         : status === "current"
-                        ? "bg-orange-500 border-orange-500 text-white shadow-lg shadow-orange-200/60"
-                        : "bg-white border-gray-300 text-gray-400 group-hover:border-orange-300"
+                        ? "bg-primary-500 border-primary-500 text-white shadow-lg shadow-primary-200/60"
+                        : "bg-white border-gray-300 text-gray-400 group-hover:border-primary-300"
                     }`}
                   >
                     {status === "completed" ? (
@@ -102,7 +102,7 @@ const CustomerProfileStepper = ({
                     <p
                       className={`text-sm font-semibold transition-colors ${
                         status === "current"
-                          ? "text-orange-600"
+                          ? "text-primary-600"
                           : status === "completed"
                           ? "text-green-600"
                           : "text-gray-500 group-hover:text-gray-700"
@@ -123,7 +123,7 @@ const CustomerProfileStepper = ({
                         (status === "completed" ||
                           (status === "current" &&
                             STEPS[index + 1]?.id !== "save"))
-                          ? "bg-orange-500"
+                          ? "bg-primary-500"
                           : "bg-gray-200"
                       }`}
                     />

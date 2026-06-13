@@ -47,7 +47,7 @@ const SalesDashboardPage = () => {
         <div>
           <div className="flex items-center gap-2">
             <h1 className="text-2xl font-bold text-gray-900">รวมเคสการขายทั้งหมด</h1>
-            <span className="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">Sales Dashboard</span>
+            <span className="px-2.5 py-0.5 rounded-full bg-primary-100 text-primary-700 text-xs font-bold">Sales Dashboard</span>
           </div>
           <p className="mt-1 text-sm text-gray-500">ตรวจสอบและกรองเคสขายสด, จอง, สินเชื่อ และสถานะการเปิดขาย</p>
         </div>

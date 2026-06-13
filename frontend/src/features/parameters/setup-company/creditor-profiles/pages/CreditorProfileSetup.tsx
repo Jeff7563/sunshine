@@ -55,7 +55,7 @@ const CreditorProfileSetup = () => {
         icon: 'warning',
         title: 'ข้อมูลไม่ครบถ้วน',
         text: 'กรุณากรอกข้อมูลที่จำเป็นทั้งหมด',
-        confirmButtonColor: '#f97316',
+        confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
       });
       return;
     }
@@ -74,7 +74,7 @@ const CreditorProfileSetup = () => {
       icon: 'success',
       title: editingId ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
       text: editingId ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
-      confirmButtonColor: '#f97316',
+      confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
     });
 
     resetForm();
@@ -103,7 +103,7 @@ const CreditorProfileSetup = () => {
           icon: 'success',
           title: 'ลบสำเร็จ',
           text: 'ข้อมูลถูกลบเรียบร้อยแล้ว',
-          confirmButtonColor: '#f97316',
+          confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
         });
       }
     });
@@ -197,7 +197,7 @@ const CreditorProfileSetup = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, creditorType: e.target.value as 'individual' | 'legal-entity' })
                   }
-                  className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
+                  className="w-4 h-4 text-primary-500 focus:ring-primary-500"
                 />
                 <span className="text-sm text-gray-700">บุคคล</span>
               </label>
@@ -210,7 +210,7 @@ const CreditorProfileSetup = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, creditorType: e.target.value as 'individual' | 'legal-entity' })
                   }
-                  className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
+                  className="w-4 h-4 text-primary-500 focus:ring-primary-500"
                 />
                 <span className="text-sm text-gray-700">นิติบุคคล</span>
               </label>
@@ -280,7 +280,7 @@ const CreditorProfileSetup = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, defaultPaymentMethod: e.target.value as 'cash' | 'credit' | 'advance' })
                   }
-                  className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
+                  className="w-4 h-4 text-primary-500 focus:ring-primary-500"
                 />
                 <span className="text-sm text-gray-700">เงินสดทันที</span>
               </label>
@@ -293,7 +293,7 @@ const CreditorProfileSetup = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, defaultPaymentMethod: e.target.value as 'cash' | 'credit' | 'advance' })
                   }
-                  className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
+                  className="w-4 h-4 text-primary-500 focus:ring-primary-500"
                 />
                 <span className="text-sm text-gray-700">เงินเชื่อเครดิต</span>
               </label>
@@ -306,7 +306,7 @@ const CreditorProfileSetup = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, defaultPaymentMethod: e.target.value as 'cash' | 'credit' | 'advance' })
                   }
-                  className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
+                  className="w-4 h-4 text-primary-500 focus:ring-primary-500"
                 />
                 <span className="text-sm text-gray-700">เงินมัดจำล่วงหน้า</span>
               </label>
@@ -348,7 +348,7 @@ const CreditorProfileSetup = () => {
         <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
           <button
             onClick={handleSubmit}
-            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+            className="flex items-center gap-2 bg-primary-500 text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
           >
             {editingId ? 'อัพเดตข้อมูล' : 'บันทึกข้อมูล'}
           </button>

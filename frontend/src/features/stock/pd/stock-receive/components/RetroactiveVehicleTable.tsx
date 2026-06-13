@@ -60,7 +60,7 @@ const RetroactiveVehicleTable = ({
           type="checkbox"
           checked={allSelected}
           onChange={(e) => onToggleSelectAll(e.target.checked)}
-          className="w-5 h-5 rounded-lg accent-orange-500 cursor-pointer disabled:opacity-50"
+          className="w-5 h-5 rounded-lg accent-primary-500 cursor-pointer disabled:opacity-50"
           disabled={vehicles.every(v => v.isSold)}
         />
       ),
@@ -72,7 +72,7 @@ const RetroactiveVehicleTable = ({
           type="checkbox"
           checked={v.selected}
           onChange={() => onToggleSelect(v.id)}
-          className="w-5 h-5 rounded-lg accent-orange-500 cursor-pointer disabled:opacity-50"
+          className="w-5 h-5 rounded-lg accent-primary-500 cursor-pointer disabled:opacity-50"
           disabled={v.isSold}
         />
       )
@@ -102,7 +102,7 @@ const RetroactiveVehicleTable = ({
             value={v.invoice_no}
             onChange={(e) => onUpdateField(v.id, 'invoice_no', e.target.value)}
             onBlur={() => onCheckDuplicate?.(v.id, v.invoice_no)}
-            className={`w-full px-4 py-2.5 rounded-xl border ${v.error ? 'border-rose-300 bg-red-50 focus:border-rose-500 focus:ring-rose-500/10' : 'border-gray-200 bg-white hover:border-orange-500 focus:border-orange-500 focus:ring-orange-500/10'} text-sm font-semibold text-gray-800 outline-none transition-all shadow-sm disabled:bg-gray-50/50 disabled:text-gray-400 disabled:cursor-not-allowed`}
+            className={`w-full px-4 py-2.5 rounded-xl border ${v.error ? 'border-rose-300 bg-red-50 focus:border-rose-500 focus:ring-rose-500/10' : 'border-gray-200 bg-white hover:border-primary-500 focus:border-primary-500 focus:ring-primary-500/10'} text-sm font-semibold text-gray-800 outline-none transition-all shadow-sm disabled:bg-gray-50/50 disabled:text-gray-400 disabled:cursor-not-allowed`}
             placeholder="ระบุเลขที่..."
             disabled={v.isSold}
           />
@@ -133,7 +133,7 @@ const RetroactiveVehicleTable = ({
           <input
             value={v.invoice_issuer_name}
             onChange={(e) => onUpdateField(v.id, 'invoice_issuer_name', e.target.value)}
-            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-800 outline-none bg-white transition-all hover:border-orange-500 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-sm disabled:bg-gray-50/50 disabled:text-gray-400 disabled:cursor-not-allowed"
+            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-800 outline-none bg-white transition-all hover:border-primary-500 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-sm disabled:bg-gray-50/50 disabled:text-gray-400 disabled:cursor-not-allowed"
             placeholder="ระบุชื่อผู้ออก..."
             disabled={v.isSold}
           />
@@ -159,7 +159,7 @@ const RetroactiveVehicleTable = ({
             <div className="w-[1px] h-5 bg-gray-200"></div>
             <div className="flex items-baseline gap-2">
                <BodyText as="span" className="text-gray-500 text-xs font-semibold">มีใบกำกับแล้ว</BodyText>
-               <BodyText as="span" className="text-orange-600 font-bold text-base">{vehicles.filter((v) => v.invoice_no && !v.isSold).length} <BodyText as="span" className="text-xs font-normal text-gray-500">คัน</BodyText></BodyText>
+               <BodyText as="span" className="text-primary-600 font-bold text-base">{vehicles.filter((v) => v.invoice_no && !v.isSold).length} <BodyText as="span" className="text-xs font-normal text-gray-500">คัน</BodyText></BodyText>
             </div>
             <div className="w-[1px] h-5 bg-gray-200"></div>
             <div className="flex items-baseline gap-2">

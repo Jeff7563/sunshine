@@ -24,8 +24,8 @@ const PageHeader = ({ icon: Icon, title, subtitle, breadcrumbs }: PageHeaderProp
   <div className="flex items-center gap-3">
     {/* Icon wrapper */}
     {Icon && (
-      <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 shrink-0">
-        <Icon className="w-5 h-5 text-orange-500" />
+      <div className="p-2.5 bg-primary-50 rounded-lg border border-primary-100 shrink-0">
+        <Icon className="w-5 h-5 text-primary-500" />
       </div>
     )}
 
@@ -46,8 +46,8 @@ const PageHeader = ({ icon: Icon, title, subtitle, breadcrumbs }: PageHeaderProp
               <BodyText
                 as="span"
                 className={`text-[11px] font-medium
-                  ${item.active ? 'text-orange-500' : 'text-gray-400'}
-                  ${item.onClick ? 'cursor-pointer hover:text-orange-500 transition-colors font-semibold' : 'font-normal'}
+                  ${item.active ? 'text-primary-500' : 'text-gray-400'}
+                  ${item.onClick ? 'cursor-pointer hover:text-primary-500 transition-colors font-semibold' : 'font-normal'}
                 `}
                 onClick={item.onClick}
               >

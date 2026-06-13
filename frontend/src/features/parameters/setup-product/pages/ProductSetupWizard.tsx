@@ -225,14 +225,14 @@ const ProductSetupWizard: React.FC = () => {
       {/* Top Header */}
       <header className="bg-white/95 backdrop-blur-md border-b border-neutralTrue-100 py-4 px-6 flex justify-between items-center shadow-sm sticky top-0 z-40">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-brand-500 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-brand-500/10">
+          <div className="w-10 h-10 rounded-xl bg-primary-500 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-primary-500/10">
             P
           </div>
           <div>
             <span className="font-bold text-neutralTrue-800 tracking-wide text-lg block leading-tight">
               Setup-สินค้า
             </span>
-            <p className="text-[10px] text-brand-500 uppercase font-black tracking-widest mt-0.5">
+            <p className="text-[10px] text-primary-500 uppercase font-black tracking-widest mt-0.5">
               Product Master
             </p>
           </div>
@@ -267,7 +267,7 @@ const ProductSetupWizard: React.FC = () => {
                             onClick={() => setActiveStepId(step.id)}
                             className={`w-full flex items-center justify-between p-3 rounded-xl transition-all duration-200 group relative ${
                               isActive
-                                ? "bg-brand-50 text-brand-500 font-bold border border-brand-100/50 shadow-sm"
+                                ? "bg-primary-50 text-primary-500 font-bold border border-primary-100/50 shadow-sm"
                                 : "text-neutralTrue-600 hover:bg-neutralTrue-50 hover:text-neutralTrue-900"
                             }`}
                           >
@@ -275,9 +275,9 @@ const ProductSetupWizard: React.FC = () => {
                               <div
                                 className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 text-[12px] font-black ${
                                   isActive
-                                    ? "bg-white border-2 border-brand-500 text-brand-500 ring-4 ring-brand-50"
+                                    ? "bg-white border-2 border-primary-500 text-primary-500 ring-4 ring-primary-50"
                                     : isCompleted
-                                      ? "bg-brand-500 text-white"
+                                      ? "bg-primary-500 text-white"
                                       : "bg-white border-2 border-neutralTrue-200 text-neutralTrue-400"
                                 }`}
                               >
@@ -292,7 +292,7 @@ const ProductSetupWizard: React.FC = () => {
                               </span>
                             </div>
                             {isActive && (
-                              <div className="w-1.5 h-1.5 rounded-full bg-brand-500 shadow-[0_0_8px_rgba(249,115,22,0.6)] shrink-0 ml-2"></div>
+                              <div className="w-1.5 h-1.5 rounded-full bg-primary-500 shadow-sm shadow-primary-500/60 shrink-0 ml-2"></div>
                             )}
                           </button>
                         );
@@ -309,14 +309,14 @@ const ProductSetupWizard: React.FC = () => {
         <section className="lg:col-span-3 space-y-6">
           <div className="bg-white rounded-[32px] p-6 md:p-8 shadow-sm border border-neutralTrue-100 min-h-[600px] relative overflow-hidden flex flex-col justify-between">
             {/* Background Accent */}
-            <div className="absolute top-0 right-0 w-80 h-80 bg-brand-50/40 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none"></div>
+            <div className="absolute top-0 right-0 w-80 h-80 bg-primary-50/40 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none"></div>
 
             <div>
               {/* Content Header */}
               <div className="relative flex justify-end sm:flex-row sm:items-start gap-4 ">
                 <button
                   onClick={() => setIsModalOpen(true)}
-                  className="flex items-center justify-center gap-2 bg-white hover:bg-brand-50 border border-neutralTrue-200 hover:border-brand-200 text-neutralTrue-700 hover:text-brand-500 px-4 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 shadow-sm active:scale-95 whitespace-nowrap self-start"
+                  className="flex items-center justify-center gap-2 bg-white hover:bg-primary-50 border border-neutralTrue-200 hover:border-primary-200 text-neutralTrue-700 hover:text-primary-500 px-4 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 shadow-sm active:scale-95 whitespace-nowrap self-start"
                 >
                   <FaTableList className="w-3.5 h-3.5" />
                   <span>ดูรายการข้อมูลปัจจุบัน</span>
@@ -355,7 +355,7 @@ const ProductSetupWizard: React.FC = () => {
                 <button
                   type="button"
                   onClick={handleNext}
-                  className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold px-6 py-3 rounded-xl transition-all duration-200 shadow-md shadow-brand-500/10 active:scale-95"
+                  className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-primary-500 hover:bg-primary-600 text-white text-xs font-bold px-6 py-3 rounded-xl transition-all duration-200 shadow-md shadow-primary-500/10 active:scale-95"
                 >
                   {activeIndex === STEP_SEQUENCE.length - 1 ? (
                     <>

@@ -13,7 +13,7 @@ export const inputCls =
 export const readOnlyCls =
   'w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-500 text-[15px] font-medium cursor-default select-none';
 export const searchBtn =
-  'inline-flex items-center gap-2 rounded-xl bg-orange-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-orange-200/50 hover:bg-orange-600 transition-all active:scale-[0.98]';
+  'inline-flex items-center gap-2 rounded-xl bg-primary-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-primary-200/50 hover:bg-primary-600 transition-all active:scale-[0.98]';
 export const primaryBtn =
   'inline-flex items-center gap-2 rounded-xl bg-green-500 px-6 py-2.5 text-sm font-bold text-white shadow-lg shadow-green-200/50 hover:bg-green-600 transition-all active:scale-[0.98]';
 export const dangerBtn =
@@ -21,7 +21,7 @@ export const dangerBtn =
 export const ghostBtn =
   'inline-flex items-center gap-2 rounded-xl border border-gray-200 bg-white px-5 py-2.5 text-sm font-bold text-gray-600 hover:bg-gray-50 transition-all active:scale-[0.98]';
 export const secondaryBtn =
-  'inline-flex items-center gap-2 rounded-xl border-2 border-orange-200 bg-orange-50 px-5 py-2.5 text-sm font-bold text-orange-600 hover:bg-orange-100 transition-all active:scale-[0.98]';
+  'inline-flex items-center gap-2 rounded-xl border-2 border-primary-200 bg-primary-50 px-5 py-2.5 text-sm font-bold text-primary-600 hover:bg-primary-100 transition-all active:scale-[0.98]';
 export const tableActionBtn =
   'h-9 rounded-xl border border-gray-200 bg-white px-4 text-sm font-semibold text-gray-600 hover:bg-gray-50 hover:border-gray-300 transition-all active:scale-[0.98] whitespace-nowrap disabled:opacity-40 disabled:cursor-not-allowed';
 
@@ -41,7 +41,7 @@ export const CardHeader = ({ title, count, children }: { title: string; count?: 
     <div className="flex items-center gap-3">
       {children}
       {count !== undefined && (
-        <span className="text-xs font-bold text-orange-600 bg-orange-50 border border-orange-100 px-2.5 py-1 rounded-lg shadow-sm">{count} รายการ</span>
+        <span className="text-xs font-bold text-primary-600 bg-primary-50 border border-primary-100 px-2.5 py-1 rounded-lg shadow-sm">{count} รายการ</span>
       )}
     </div>
   </div>
@@ -81,7 +81,7 @@ export const UnitInput = ({
       className={readOnly ? readOnlyCls : inputCls}
       style={{ paddingRight: 46 }}
     />
-    <span className="pointer-events-none absolute right-3 text-[11px] font-bold uppercase text-gray-400 group-focus-within:text-orange-500 transition-colors">
+    <span className="pointer-events-none absolute right-3 text-[11px] font-bold uppercase text-gray-400 group-focus-within:text-primary-500 transition-colors">
       {unit}
     </span>
   </div>
@@ -90,7 +90,7 @@ export const UnitInput = ({
 export const Divider = () => <div className="my-4 h-px bg-gray-100" />;
 
 export const SectionLabel = ({ children }: { children: React.ReactNode }) => (
-  <p className="mb-4 text-sm font-bold uppercase tracking-widest text-orange-500">{children}</p>
+  <p className="mb-4 text-sm font-bold uppercase tracking-widest text-primary-500">{children}</p>
 );
 
 export const StatusBadge = ({ label, color, status }: { label: string; color: string; status?: string }) => (
@@ -133,7 +133,7 @@ export const CollapsibleSection = ({
             {subtitle && <p className="text-xs text-gray-400 mt-0.5">{subtitle}</p>}
           </div>
           {badge && (
-            <span className="ml-1 px-2 py-0.5 rounded-full bg-orange-100 text-orange-600 text-xs font-bold border border-orange-200">
+            <span className="ml-1 px-2 py-0.5 rounded-full bg-primary-100 text-primary-600 text-xs font-bold border border-primary-200">
               {badge}
             </span>
           )}

@@ -185,7 +185,7 @@ export const AccessoriesTab = ({
               type="number"
               value={nonGiftTotal || 0}
               readOnly
-              className="bg-gray-50 font-medium text-right text-emerald-600"
+              className="bg-gray-50 font-medium text-right text-primary-600"
             />
             <div className="pt-2">
               <InputField

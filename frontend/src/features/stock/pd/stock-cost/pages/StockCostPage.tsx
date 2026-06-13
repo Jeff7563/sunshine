@@ -150,10 +150,10 @@ const StockCostPage = () => {
         }
       />
       <div className="sticky top-[145px] z-20 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
-        <button type="button" onClick={() => setActiveTab('cost')} className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'cost' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
+        <button type="button" onClick={() => setActiveTab('cost')} className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'cost' ? 'text-primary-600 border-primary-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
           <div className="flex items-center gap-2"><TbCurrencyBaht size={18} /> ข้อมูลต้นทุนหลัก</div>
         </button>
-        <button type="button" onClick={() => setActiveTab('vehicles')} className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'vehicles' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
+        <button type="button" onClick={() => setActiveTab('vehicles')} className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'vehicles' ? 'text-primary-600 border-primary-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
           <div className="flex items-center gap-2">
             <TbFileDescription size={18} /> รายการเลขถังรถ
             {vehicleList.length > 0 && <BodyText as="span" className="bg-gray-100 text-gray-500 rounded text-[10px] px-1.5 py-0.5 ml-1">{vehicleList.length}</BodyText>}
@@ -161,7 +161,7 @@ const StockCostPage = () => {
         </button>
         <div className="flex-1" />
         <div className="flex items-center pr-10">
-          <BodyText as="span" className="px-3 py-1 bg-orange-50 border border-orange-100 rounded-lg text-[10px] font-bold text-orange-600 uppercase tracking-widest italic">
+          <BodyText as="span" className="px-3 py-1 bg-primary-50 border border-primary-100 rounded-lg text-[10px] font-bold text-primary-600 uppercase tracking-widest italic">
             {editingId ? `Edit / ${formData.cost_code}` : 'New Transaction'}
           </BodyText>
         </div>

@@ -262,7 +262,7 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                             <button
                                 key={tab.id}
                                 onClick={() => setEntryTab(tab.id as any)}
-                                className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${entryTab === tab.id ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
+                                className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${entryTab === tab.id ? 'text-primary-600 border-primary-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                             >
                                 <tab.icon size={20} />
                                 {tab.label}

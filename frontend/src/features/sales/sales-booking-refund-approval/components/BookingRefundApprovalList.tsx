@@ -55,7 +55,7 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
             >
               <TbArrowLeft size={20} />
             </button>
-            <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm ml-2">
+            <div className="p-2.5 bg-primary-50 rounded-lg border border-primary-100 text-primary-500 shadow-sm ml-2">
               <TbChecklist size={22} />
             </div>
             <div>
@@ -71,7 +71,7 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
                 placeholder="ค้นหาเลขที่ใบคืน, ชื่อลูกค้า..." 
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-64 pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-orange-500 focus:border-orange-500 shadow-sm"
+                className="w-64 pl-10 pr-4 py-2 text-sm border border-gray-200 rounded-xl focus:ring-2 focus:ring-primary-500 focus:border-primary-500 shadow-sm"
               />
               <div className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400">
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -91,7 +91,7 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
                   onClick={() => setStatusFilter(opt.value)}
                   className={`px-4 py-1.5 text-sm font-semibold rounded-lg transition-all whitespace-nowrap ${
                     statusFilter === opt.value
-                      ? 'bg-orange-500 text-white shadow-sm'
+                      ? 'bg-primary-500 text-white shadow-sm'
                       : 'text-gray-500 hover:text-gray-800 hover:bg-gray-50'
                   }`}
                 >
@@ -151,7 +151,7 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
                     <div className="col-span-3 flex justify-between items-center mb-1">
                       <BodyText as="span" className="text-xs font-bold text-gray-400 uppercase tracking-widest">คืนเงินโดย</BodyText>
                       <BodyText as="span" className="text-sm font-bold text-gray-700 bg-white px-2 py-0.5 rounded-md shadow-sm border border-gray-100 flex items-center gap-1.5">
-                        {item.refund_method === 'cash' ? <><TbCash className="text-emerald-500" size={16} /> เงินสด</> : <><TbBuildingBank className="text-blue-500" size={16} /> เงินโอน</>}
+                        {item.refund_method === 'cash' ? <><TbCash className="text-primary-500" size={16} /> เงินสด</> : <><TbBuildingBank className="text-blue-500" size={16} /> เงินโอน</>}
                       </BodyText>
                     </div>
                     <div className="col-span-1">
@@ -163,8 +163,8 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
                       <BodyText className="text-sm font-bold text-gray-700">฿{item.difference_amount.toLocaleString()}</BodyText>
                     </div>
                     <div className="col-span-1 border-l pl-3">
-                      <BodyText className="text-xs font-bold text-orange-500 mb-0.5">ยอดคืนลูกค้า</BodyText>
-                      <BodyText className="text-base font-black text-orange-600">฿{item.refund_amount.toLocaleString()}</BodyText>
+                      <BodyText className="text-xs font-bold text-primary-500 mb-0.5">ยอดคืนลูกค้า</BodyText>
+                      <BodyText className="text-base font-black text-primary-600">฿{item.refund_amount.toLocaleString()}</BodyText>
                     </div>
                   </div>
 
@@ -226,7 +226,7 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
                             ...prev,
                             [item.id]: { ...prev[item.id], status: e.target.value as RefundStatus }
                           }))}
-                          className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-orange-400 focus:border-orange-400 font-semibold text-gray-700 shadow-sm"
+                          className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2 bg-white focus:ring-2 focus:ring-primary-400 focus:border-primary-400 font-semibold text-gray-700 shadow-sm"
                         >
                           <option value="" disabled>เลือกสถานะ...</option>
                           {statusOptions.map((status) => (
@@ -245,7 +245,7 @@ export const BookingRefundApprovalList: React.FC<BookingRefundApprovalListProps>
                             setPendingSelection(prev => { const n = { ...prev }; delete n[item.id]; return n; });
                           }
                         }}
-                        className="px-4 py-2 h-10 text-sm font-bold text-white bg-orange-500 hover:bg-orange-600 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed rounded-xl transition-all shadow-sm flex items-center gap-1.5"
+                        className="px-4 py-2 h-10 text-sm font-bold text-white bg-primary-500 hover:bg-primary-600 disabled:bg-gray-200 disabled:text-gray-400 disabled:cursor-not-allowed rounded-xl transition-all shadow-sm flex items-center gap-1.5"
                       >
                         <TbCheck size={16} /> ยืนยัน
                       </button>

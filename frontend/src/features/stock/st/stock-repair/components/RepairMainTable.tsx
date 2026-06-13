@@ -54,7 +54,7 @@ const RepairMainTable = ({
       case 'cancelled':
         return <BodyText as="span" className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-100 shadow-sm uppercase tracking-wider"><FaBan className="w-3 h-3" /> ยกเลิกแล้ว</BodyText>;
       case 'completed':
-        return <BodyText as="span" className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 shadow-sm uppercase tracking-wider"><FaCheck className="w-3 h-3" /> เสร็จสิ้น</BodyText>;
+        return <BodyText as="span" className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-primary-50 text-primary-600 border border-primary-100 shadow-sm uppercase tracking-wider"><FaCheck className="w-3 h-3" /> เสร็จสิ้น</BodyText>;
       default:
         return <BodyText as="span" className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-green-50 text-green-600 border border-green-100 shadow-sm uppercase tracking-wider"><FaCheck className="w-3 h-3" /> ปกติ</BodyText>;
     }
@@ -66,7 +66,7 @@ const RepairMainTable = ({
       width: '12rem',
       render: (item) => (
         <>
-          <BodyText as="div" className="font-semibold text-orange-600 text-base tracking-tight">{item.job_no}</BodyText>
+          <BodyText as="div" className="font-semibold text-primary-600 text-base tracking-tight">{item.job_no}</BodyText>
           <BodyText as="div" className="text-xs font-bold text-gray-400 mt-1 uppercase">โดย: {item.created_by || 'system'}</BodyText>
         </>
       )

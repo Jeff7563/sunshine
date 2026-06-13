@@ -81,14 +81,14 @@ const SegmentedControl = <T extends string | number>({
                   className={`
                     w-5 h-5 rounded-full border-2 transition-all duration-200 flex items-center justify-center
                     ${isActive 
-                      ? 'border-orange-500 bg-orange-50' 
-                      : 'border-gray-300 bg-white group-hover:border-orange-400'
+                      ? 'border-primary-500 bg-primary-50' 
+                      : 'border-gray-300 bg-white group-hover:border-primary-400'
                     }
                   `}
                 >
                   <div 
                     className={`
-                      w-2.5 h-2.5 rounded-full bg-orange-500 transition-all duration-200
+                      w-2.5 h-2.5 rounded-full bg-primary-500 transition-all duration-200
                       ${isActive ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}
                     `}
                   />

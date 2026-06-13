@@ -62,13 +62,13 @@ const LookupInput = <T extends object>({
             placeholder={placeholder}
             value={displayValue || value}
             onChange={(e) => onChange(e.target.value)}
-            className="flex-grow pl-4 py-2.5 rounded-l-xl border border-gray-200 border-r-0 text-sm focus:ring-2 focus:ring-brand-500/20 focus:border-brand-500 outline-none transition-all"
+            className="flex-grow pl-4 py-2.5 rounded-l-xl border border-gray-200 border-r-0 text-sm focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 outline-none transition-all"
           />
 
           <button
             type="button"
             onClick={() => setShowModal(true)}
-            className="bg-brand-500 hover:bg-brand-600 px-4 flex items-center justify-center text-white rounded-r-xl transition-all active:scale-95 border border-brand-500"
+            className="bg-primary-500 hover:bg-primary-600 px-4 flex items-center justify-center text-white rounded-r-xl transition-all active:scale-95 border border-primary-500"
           >
             <TbFolder className="w-4 h-4" />
           </button>
@@ -78,7 +78,7 @@ const LookupInput = <T extends object>({
           <button
             type="button"
             onClick={onAdd}
-            className="shrink-0 bg-white hover:bg-brand-50 text-brand-500 border border-brand-200 hover:border-brand-500 px-3 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 active:scale-95 shadow-sm flex items-center gap-1"
+            className="shrink-0 bg-white hover:bg-primary-50 text-primary-500 border border-primary-200 hover:border-primary-500 px-3 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 active:scale-95 shadow-sm flex items-center gap-1"
           >
             <span>+ เพิ่ม</span>
           </button>

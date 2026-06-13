@@ -24,19 +24,19 @@ export const ProductLookupModal: React.FC<ProductLookupModalProps> = ({ isOpen, 
             <div className="bg-white w-full max-w-4xl rounded-[3rem] shadow-2xl border border-slate-100 overflow-hidden flex flex-col animate-in zoom-in-95 duration-300">
                 
                 {/* Modal Header */}
-                <div className="bg-[#fffbf2] p-8 border-b border-orange-100 flex items-center justify-between">
+                <div className="bg-[#fffbf2] p-8 border-b border-primary-100 flex items-center justify-between">
                     <div className="flex items-center gap-5">
-                        <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center text-orange-500 shadow-lg shadow-orange-100 border border-orange-50">
+                        <div className="w-14 h-14 bg-white rounded-2xl flex items-center justify-center text-primary-500 shadow-lg shadow-primary-100 border border-primary-50">
                             <TbPackage size={28} />
                         </div>
                         <div>
-                            <h3 className="text-xl font-black text-orange-800 uppercase tracking-tight">สอบถามข้อมูลสินค้า</h3>
-                            <BodyText className="text-[10px] font-black text-orange-400 uppercase tracking-[0.2em] mt-1">Product Information & Inventory Lookup</BodyText>
+                            <h3 className="text-xl font-black text-primary-800 uppercase tracking-tight">สอบถามข้อมูลสินค้า</h3>
+                            <BodyText className="text-[10px] font-black text-primary-400 uppercase tracking-[0.2em] mt-1">Product Information & Inventory Lookup</BodyText>
                         </div>
                     </div>
                     <button 
                         onClick={onClose}
-                        className="w-12 h-12 flex items-center justify-center bg-white rounded-2xl text-slate-400 hover:text-orange-500 hover:bg-orange-50 transition-all border border-transparent hover:border-orange-100 active:scale-90"
+                        className="w-12 h-12 flex items-center justify-center bg-white rounded-2xl text-slate-400 hover:text-primary-500 hover:bg-primary-50 transition-all border border-transparent hover:border-primary-100 active:scale-90"
                     >
                         <TbX size={24} />
                     </button>
@@ -45,11 +45,11 @@ export const ProductLookupModal: React.FC<ProductLookupModalProps> = ({ isOpen, 
                 {/* Search Bar Area */}
                 <div className="p-8 border-b border-slate-50">
                     <div className="relative group">
-                        <TbSearch className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-orange-500 transition-colors" size={20} />
+                        <TbSearch className="absolute left-6 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-primary-500 transition-colors" size={20} />
                         <input 
                             type="text" 
                             placeholder="ค้นหารหัสสินค้า, ชื่อสินค้า (Part Name)..."
-                            className="w-full pl-16 pr-8 py-5 bg-slate-50 border border-slate-200 rounded-[2rem] text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-8 focus:ring-orange-500/5 focus:border-orange-500 transition-all shadow-inner placeholder:text-slate-300"
+                            className="w-full pl-16 pr-8 py-5 bg-slate-50 border border-slate-200 rounded-[2rem] text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-8 focus:ring-primary-500/5 focus:border-primary-500 transition-all shadow-inner placeholder:text-slate-300"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                         />
@@ -69,8 +69,8 @@ export const ProductLookupModal: React.FC<ProductLookupModalProps> = ({ isOpen, 
                         </thead>
                         <tbody className="divide-y divide-slate-50">
                             {filteredProducts.map(product => (
-                                <tr key={product.code} className="group hover:bg-orange-50/50 transition-all cursor-default">
-                                    <td className="px-6 py-6 font-black text-orange-600 tracking-tight text-sm">
+                                <tr key={product.code} className="group hover:bg-primary-50/50 transition-all cursor-default">
+                                    <td className="px-6 py-6 font-black text-primary-600 tracking-tight text-sm">
                                         {product.code}
                                     </td>
                                     <td className="px-6 py-6 text-sm font-bold text-slate-700">
@@ -82,7 +82,7 @@ export const ProductLookupModal: React.FC<ProductLookupModalProps> = ({ isOpen, 
                                         </span>
                                     </td>
                                     <td className="px-6 py-6 text-center">
-                                        <button className="w-10 h-10 flex items-center justify-center bg-white border border-slate-100 rounded-xl text-slate-300 group-hover:text-orange-500 group-hover:border-orange-200 group-hover:shadow-md transition-all active:scale-90 mx-auto">
+                                        <button className="w-10 h-10 flex items-center justify-center bg-white border border-slate-100 rounded-xl text-slate-300 group-hover:text-primary-500 group-hover:border-primary-200 group-hover:shadow-md transition-all active:scale-90 mx-auto">
                                             <TbChevronRight size={20} />
                                         </button>
                                     </td>

@@ -19,7 +19,7 @@ const TabsBar: React.FC<TabsBarProps> = ({ tabs, activeTab, onTabChange }) => {
             onClick={() => onTabChange(tab.id)}
             className={`flex items-center gap-2 border-b-2 px-4 py-3 text-sm font-medium transition-all duration-200 ${
               activeTab === tab.id
-                ? 'border-orangeUKH bg-white text-orangeUKH'
+                ? 'border-primary-500 bg-white text-primary-500'
                 : 'border-transparent text-gray-500 hover:bg-gray-100 hover:text-gray-700'
             }`}
           >

@@ -43,11 +43,11 @@ const Modal = ({
         }`}
       >
         {/* Modal Header - Premium Dark Style */}
-        <header className="bg-gray-950 px-8 py-6 flex items-center justify-between shrink-0 relative overflow-hidden border-b-2 border-orange-500">
-          <div className="absolute top-0 right-0 w-64 h-64 bg-orange-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
+        <header className="bg-gray-950 px-8 py-6 flex items-center justify-between shrink-0 relative overflow-hidden border-b-2 border-primary-500">
+          <div className="absolute top-0 right-0 w-64 h-64 bg-primary-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
 
           <div className="relative z-10 flex items-center gap-5">
-            <div className="p-3 bg-gray-900 rounded-2xl text-orange-500 shadow-inner border border-gray-800">
+            <div className="p-3 bg-gray-900 rounded-2xl text-primary-500 shadow-inner border border-gray-800">
               {icon}
             </div>
             <div>

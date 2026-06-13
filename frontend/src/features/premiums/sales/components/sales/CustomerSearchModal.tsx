@@ -36,7 +36,7 @@ const CustomerSearchModal: React.FC<CustomerSearchModalProps> = ({
             html: `
                 <div className="flex flex-col gap-4 mt-4 text-left p-4 bg-slate-50 rounded-2xl border border-slate-100">
                     <div className="flex items-center gap-3">
-                        <div className="w-10 h-10 bg-orange-100 text-orange-600 rounded-lg flex items-center justify-center font-bold">
+                        <div className="w-10 h-10 bg-primary-100 text-primary-600 rounded-lg flex items-center justify-center font-bold">
                             <TbUser size={20} />
                         </div>
                         <div>
@@ -46,7 +46,7 @@ const CustomerSearchModal: React.FC<CustomerSearchModalProps> = ({
                     </div>
                     <div className="pl-[52px]">
                         <BodyText className="text-[10px] font-black text-slate-300 uppercase tracking-widest">รุ่นรถมอเตอร์ไซค์</BodyText>
-                        <BodyText className="text-sm font-bold text-orange-600">${customer.bikeModel}</BodyText>
+                        <BodyText className="text-sm font-bold text-primary-600">${customer.bikeModel}</BodyText>
                     </div>
                     <div className="pl-[52px]">
                         <BodyText className="text-[10px] font-black text-slate-300 uppercase tracking-widest">ของแถมที่เคยได้</BodyText>
@@ -67,7 +67,7 @@ const CustomerSearchModal: React.FC<CustomerSearchModalProps> = ({
             <div className="relative w-full max-w-4xl bg-white rounded-[40px] shadow-2xl overflow-hidden animate-in slide-in-from-bottom-8 duration-300">
                 <div className="p-10 bg-[#1a1a1a] flex justify-between items-center text-white">
                     <div className="flex items-center gap-5">
-                        <div className="w-14 h-14 bg-[#2a2a2a] rounded-2xl flex items-center justify-center text-orange-500 border border-orange-500/20">
+                        <div className="w-14 h-14 bg-[#2a2a2a] rounded-2xl flex items-center justify-center text-primary-500 border border-primary-500/20">
                             <TbUser size={32} />
                         </div>
                         <div>
@@ -86,7 +86,7 @@ const CustomerSearchModal: React.FC<CustomerSearchModalProps> = ({
                         <input 
                             type="text"
                             placeholder="ค้นหาชื่อลูกค้า, เบอร์โทรศัพท์ หรือรหัส..."
-                            className="w-full pl-14 pr-6 py-5 bg-slate-50 border border-slate-100 rounded-3xl text-lg font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all shadow-inner"
+                            className="w-full pl-14 pr-6 py-5 bg-slate-50 border border-slate-100 rounded-3xl text-lg font-bold text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all shadow-inner"
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
                         />
@@ -96,21 +96,21 @@ const CustomerSearchModal: React.FC<CustomerSearchModalProps> = ({
                         {customers.filter(c => c.name.includes(searchQuery) || c.id.includes(searchQuery)).map(customer => (
                             <div 
                                 key={customer.id} 
-                                className="group bg-white border border-slate-100 p-8 rounded-[32px] hover:border-orange-200 hover:shadow-xl hover:shadow-orange-100/30 transition-all cursor-pointer relative overflow-hidden active:scale-95"
+                                className="group bg-white border border-slate-100 p-8 rounded-[32px] hover:border-primary-200 hover:shadow-xl hover:shadow-primary-100/30 transition-all cursor-pointer relative overflow-hidden active:scale-95"
                                 onClick={() => handleSelectCustomer(customer)}
                             >
                                 <div className="flex flex-col gap-5">
                                     <div className="flex items-center justify-between">
-                                        <div className="w-12 h-12 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 group-hover:bg-orange-50 group-hover:text-orange-500 transition-colors shadow-sm">
+                                        <div className="w-12 h-12 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 group-hover:bg-primary-50 group-hover:text-primary-500 transition-colors shadow-sm">
                                             <TbUser size={24} />
                                         </div>
-                                        <span className="text-[10px] font-bold text-slate-300 group-hover:text-orange-300 uppercase tracking-widest">{customer.id}</span>
+                                        <span className="text-[10px] font-bold text-slate-300 group-hover:text-primary-300 uppercase tracking-widest">{customer.id}</span>
                                     </div>
                                     <div>
-                                        <h4 className="text-xl font-bold text-slate-800 group-hover:text-orange-600 transition-colors mb-1">{customer.name}</h4>
+                                        <h4 className="text-xl font-bold text-slate-800 group-hover:text-primary-600 transition-colors mb-1">{customer.name}</h4>
                                         <BodyText className="text-xs font-bold text-slate-400 mb-3">{customer.tel}</BodyText>
                                         
-                                        <div className="bg-slate-50 rounded-2xl p-4 space-y-3 border border-slate-100 group-hover:bg-white group-hover:border-orange-100 transition-all">
+                                        <div className="bg-slate-50 rounded-2xl p-4 space-y-3 border border-slate-100 group-hover:bg-white group-hover:border-primary-100 transition-all">
                                             <div>
                                                 <BodyText className="text-[10px] font-black text-slate-300 uppercase tracking-tighter">รุ่นรถที่ครอบครอง</BodyText>
                                                 <BodyText className="text-xs font-bold text-slate-700">{customer.bikeModel}</BodyText>
@@ -130,7 +130,7 @@ const CustomerSearchModal: React.FC<CustomerSearchModalProps> = ({
                                             <BodyText className="text-[10px] font-black text-slate-300 uppercase tracking-tighter">ซื้อล่าสุด</BodyText>
                                             <BodyText className="text-xs font-bold text-slate-600">{customer.lastPurchase}</BodyText>
                                         </div>
-                                        <button type="button" className="bg-orange-600 text-white px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider shadow-lg shadow-orange-100 opacity-0 group-hover:opacity-100 transition-all">เลือกข้อมูล</button>
+                                        <button type="button" className="bg-primary-600 text-white px-4 py-2 rounded-xl text-[10px] font-bold uppercase tracking-wider shadow-lg shadow-primary-100 opacity-0 group-hover:opacity-100 transition-all">เลือกข้อมูล</button>
                                     </div>
                                 </div>
                             </div>

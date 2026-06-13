@@ -101,7 +101,7 @@ export function FinanceTab({ formData, setField }: Readonly<FinanceTabProps>) {
                         name="carStatus"
                         checked={formData.carStatus === v}
                         onChange={() => setField('carStatus', v)}
-                        className="h-4 w-4 accent-orange-500"
+                        className="h-4 w-4 accent-primary-500"
                       />
                       {v === 'new' ? 'ใหม่' : 'เก่า'}
                     </label>
@@ -280,7 +280,7 @@ export function FinanceTab({ formData, setField }: Readonly<FinanceTabProps>) {
                         name="interestRatePeriod"
                         checked={formData.interestRatePeriod === v}
                         onChange={() => setField('interestRatePeriod', v)}
-                        className="h-4 w-4 accent-orange-500"
+                        className="h-4 w-4 accent-primary-500"
                       />
                       {v === 'month' ? 'ต่อเดือน' : 'ต่อปี'}
                     </label>
@@ -297,7 +297,7 @@ export function FinanceTab({ formData, setField }: Readonly<FinanceTabProps>) {
                         name="roundType"
                         checked={formData.roundType === v}
                         onChange={() => setField('roundType', v)}
-                        className="h-4 w-4 accent-orange-500"
+                        className="h-4 w-4 accent-primary-500"
                       />
                       {v === 'none' ? 'ไม่ปัด' : `ปัด ${v} บาท`}
                     </label>
@@ -335,7 +335,7 @@ export function FinanceTab({ formData, setField }: Readonly<FinanceTabProps>) {
                 <UnitInput
                   value={formData.contractTotal}
                   placeholder="0" unit="บาท"
-                  className="font-bold text-orange-600"
+                  className="font-bold text-primary-600"
                   onChange={(e: any) => setField('contractTotal', Number(String(e.target.value).replace(/[^0-9.]/g, '')))}
                 />
               </Field>

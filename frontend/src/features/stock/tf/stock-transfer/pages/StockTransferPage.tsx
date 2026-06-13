@@ -264,9 +264,9 @@ const StockTransferPage = () => {
           <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
             <div className="flex items-center gap-2 text-zinc-800">
               {activeTab === 'header' ? (
-                <><TbBuildingWarehouse className="text-orange-500 w-6 h-6" /> <PageTitle>ข้อมูลการโอนย้าย</PageTitle></>
+                <><TbBuildingWarehouse className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลการโอนย้าย</PageTitle></>
               ) : (
-                <><TbFileDescription className="text-orange-500 w-6 h-6" /> <PageTitle>เลือกรถที่ต้องการโอน</PageTitle></>
+                <><TbFileDescription className="text-primary-500 w-6 h-6" /> <PageTitle>เลือกรถที่ต้องการโอน</PageTitle></>
               )}
             </div>
             {(formData as any).status === 'completed' && <BodyText as="span" className="px-3 py-1.5 rounded-lg bg-green-50 text-green-600 text-xs font-bold border border-green-200">Completed</BodyText>}

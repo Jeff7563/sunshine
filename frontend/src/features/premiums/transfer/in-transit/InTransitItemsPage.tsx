@@ -35,7 +35,7 @@ const InTransitItemsPage = () => {
         <div className="bg-white rounded-3xl border border-gray-100 shadow-sm p-10 min-h-[500px] animate-in fade-in duration-700">
              <div className="flex flex-col md:flex-row md:items-center justify-between gap-6 mb-10 border-b border-gray-50 pb-8">
                 <div className="flex items-center gap-5">
-                    <div className="p-4 bg-orange-50 rounded-2xl text-orange-600 shadow-inner">
+                    <div className="p-4 bg-primary-50 rounded-2xl text-primary-600 shadow-inner">
                         <TbTruckDelivery size={32} />
                     </div>
                     <div>
@@ -45,12 +45,12 @@ const InTransitItemsPage = () => {
                 </div>
                 
                 <div className="relative w-full md:w-80 group">
-                    <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-orange-500 transition-colors" size={20} />
+                    <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-colors" size={20} />
                     <input
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="ค้นหาเลขที่โอน..."
-                        className="w-full pl-12 pr-4 py-3.5 rounded-2xl border border-gray-100 bg-gray-50 focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-50 outline-none transition-all font-bold text-sm"
+                        className="w-full pl-12 pr-4 py-3.5 rounded-2xl border border-gray-100 bg-gray-50 focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-50 outline-none transition-all font-bold text-sm"
                     />
                 </div>
             </div>
@@ -70,7 +70,7 @@ const InTransitItemsPage = () => {
                     <div className="flex flex-col gap-1">
                         <span className="text-[10px] font-medium text-slate-500 uppercase tracking-[0.2em]">จำนวนใบโอนระหว่างทาง</span>
                         <div className="flex items-baseline gap-2">
-                            <span className="text-3xl font-semibold tracking-tighter text-orange-400">1</span>
+                            <span className="text-3xl font-semibold tracking-tighter text-primary-400">1</span>
                             <span className="text-[10px] font-medium text-slate-600 uppercase tracking-widest ml-0.5">ใบ</span>
                         </div>
                     </div>
@@ -86,7 +86,7 @@ const InTransitItemsPage = () => {
                 <div className="flex flex-col items-end gap-1">
                     <span className="text-[10px] font-medium text-slate-500 uppercase tracking-[0.2em]">สถานะการขนส่ง</span>
                     <div className="flex items-baseline gap-2">
-                        <span className="text-2xl font-semibold text-emerald-400 tracking-tighter uppercase">In-Transit Status: Active</span>
+                        <span className="text-2xl font-semibold text-primary-400 tracking-tighter uppercase">In-Transit Status: Active</span>
                     </div>
                 </div>
             </div>

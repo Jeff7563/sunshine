@@ -54,7 +54,7 @@ export const CreditApprovalDashboard = ({
         searchConfig={{ value: searchTerm, onChange: setSearchTerm, placeholder: "ค้นหา เลขที่คำขอ, ชื่อลูกค้า..." }}
         data={paginatedRows}
         columns={[
-          { key: 'creditRequestNo', header: 'เลขที่คำขอ', sortable: true, render: (row: any) => <span className="text-sm font-bold text-orange-600 tracking-tight uppercase whitespace-nowrap font-mono">{row.creditRequestNo}</span> },
+          { key: 'creditRequestNo', header: 'เลขที่คำขอ', sortable: true, render: (row: any) => <span className="text-sm font-bold text-primary-600 tracking-tight uppercase whitespace-nowrap font-mono">{row.creditRequestNo}</span> },
           { key: 'branchCode', header: 'สาขา', render: (row: any) => <span className="text-sm font-semibold text-gray-950">{row.branchCode}</span> },
           { key: 'customerName', header: 'ชื่อลูกค้า', render: (row: any) => <span className="text-sm font-semibold text-gray-950">{row.customerName}</span> },
           { key: 'salespersonId', header: 'พนักงานขาย', render: (row: any) => <span className="text-sm font-semibold text-gray-950 font-mono">{row.salespersonId}</span> },

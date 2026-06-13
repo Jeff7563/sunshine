@@ -30,7 +30,7 @@ export const LineTabs: React.FC<LineTabsProps> = ({ tabs, activeTab, onChange, r
             onClick={() => onChange(tab.id)}
             className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[2px] ${
               isActive 
-                ? 'text-orange-600 border-orange-500 font-semibold' 
+                ? 'text-primary-600 border-primary-500 font-semibold' 
                 : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'
             }`}
           >

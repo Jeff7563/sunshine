@@ -27,7 +27,7 @@ const MoveDataRecordPage: React.FC = () => {
       text: 'ข้อมูลที่คุณกรอกหรือค้นหาไว้จะถูกล้างทั้งหมด',
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#f97316', // orange-500
+      confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316', // primary-500
       cancelButtonColor: '#9ca3af',
       confirmButtonText: 'ยืนยัน',
       cancelButtonText: 'ยกเลิก'
@@ -50,7 +50,7 @@ const MoveDataRecordPage: React.FC = () => {
         title: 'แจ้งเตือน',
         text: 'กรุณาค้นหาและตรวจสอบข้อมูลสัญญาก่อนบันทึก',
         icon: 'error',
-        confirmButtonColor: '#f97316'
+        confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316'
       });
       return;
     }
@@ -133,7 +133,7 @@ const MoveDataRecordPage: React.FC = () => {
                   type="text"
                   value={branch}
                   onChange={(e) => setBranch(e.target.value)}
-                  className="h-[42px] w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 focus:border-orange-500 focus:outline-none shadow-sm transition-all"
+                  className="h-[42px] w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 focus:border-primary-500 focus:outline-none shadow-sm transition-all"
                   placeholder="สาขาของสัญญา"
                 />
               </div>

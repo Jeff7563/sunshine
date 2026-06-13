@@ -73,7 +73,7 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
           <Field label="มีหน้าออกใบกำกับ" className="col-span-12 md:col-span-4">
             <div className="flex items-center gap-4 h-[42px] px-3">
               <label className="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" className="rounded border-gray-300 text-orange-500 focus:ring-orange-500" 
+                <input type="checkbox" className="rounded border-gray-300 text-primary-500 focus:ring-primary-500" 
                   checked={formData.hasInvoice || false} 
                   onChange={(e) => setField('hasInvoice', e.target.checked)} 
                 />

@@ -57,7 +57,7 @@ const SalesForm: React.FC<SalesFormProps> = ({
                             <button
                                 type="button"
                                 onClick={onBranchSearch}
-                                className="flex items-center justify-center px-3.5 bg-orange-500 hover:bg-orange-600 text-white rounded-r-xl transition-all shadow-sm active:scale-95"
+                                className="flex items-center justify-center px-3.5 bg-primary-500 hover:bg-primary-600 text-white rounded-r-xl transition-all shadow-sm active:scale-95"
                             >
                                 <TbFolder size={18} />
                             </button>
@@ -69,7 +69,7 @@ const SalesForm: React.FC<SalesFormProps> = ({
                             <button
                                 type="button"
                                 onClick={onPOSearch}
-                                className="flex items-center justify-center px-3.5 bg-orange-500 hover:bg-orange-600 text-white rounded-r-xl transition-all shadow-sm active:scale-95"
+                                className="flex items-center justify-center px-3.5 bg-primary-500 hover:bg-primary-600 text-white rounded-r-xl transition-all shadow-sm active:scale-95"
                             >
                                 <TbFolder size={18} />
                             </button>
@@ -81,7 +81,7 @@ const SalesForm: React.FC<SalesFormProps> = ({
                             <button
                                 type="button"
                                 onClick={onStaffSearch}
-                                className="flex items-center justify-center px-3.5 bg-orange-500 hover:bg-orange-600 text-white rounded-r-xl transition-all shadow-sm active:scale-95"
+                                className="flex items-center justify-center px-3.5 bg-primary-500 hover:bg-primary-600 text-white rounded-r-xl transition-all shadow-sm active:scale-95"
                             >
                                 <TbFolder size={18} />
                             </button>
@@ -102,7 +102,7 @@ const SalesForm: React.FC<SalesFormProps> = ({
                             <button
                                 type="button"
                                 onClick={onCustomerSearch}
-                                className="flex items-center justify-center px-3.5 bg-orange-500 hover:bg-orange-600 text-white rounded-r-xl transition-all shadow-sm active:scale-95"
+                                className="flex items-center justify-center px-3.5 bg-primary-500 hover:bg-primary-600 text-white rounded-r-xl transition-all shadow-sm active:scale-95"
                             >
                                 <TbFolder size={18} />
                             </button>
@@ -129,7 +129,7 @@ const SalesForm: React.FC<SalesFormProps> = ({
                             <button
                                 type="button"
                                 onClick={onProductSearch}
-                                className="flex items-center justify-center px-3.5 bg-orange-500 hover:bg-orange-600 text-white rounded-r-xl transition-all shadow-sm active:scale-95"
+                                className="flex items-center justify-center px-3.5 bg-primary-500 hover:bg-primary-600 text-white rounded-r-xl transition-all shadow-sm active:scale-95"
                             >
                                 <TbFolder size={18} />
                             </button>

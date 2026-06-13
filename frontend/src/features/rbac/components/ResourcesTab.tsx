@@ -99,7 +99,7 @@ export default function ResourcesTab({
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-semibold text-xs text-zinc-900 truncate">{node.resource_name}</span>
-                <span className={`${pillClass} border-orange-500 bg-orange-500 text-white font-mono`}>
+                <span className={`${pillClass} border-primary-500 bg-primary-500 text-white font-mono`}>
                   {node.resource_code}
                 </span>
                 <span className={`${pillClass} border-slate-200 bg-slate-100 text-slate-700`}>
@@ -270,7 +270,7 @@ export default function ResourcesTab({
 
             <button
               type="submit"
-              className="w-full bg-orange-500 text-white rounded-full py-2 text-xs font-medium uppercase tracking-[0.16em] transition-all flex items-center justify-center gap-1.5 mt-1 shadow-sm"
+              className="w-full bg-primary-500 text-white rounded-full py-2 text-xs font-medium uppercase tracking-[0.16em] transition-all flex items-center justify-center gap-1.5 mt-1 shadow-sm"
             >
               <Plus className="w-4 h-4" />
               บันทึกโครงสร้าง
@@ -293,7 +293,7 @@ export default function ResourcesTab({
 
               return (
                 <div key={module.module_id} className="flex flex-col gap-2">
-                  <div className="flex items-center gap-2 px-3 py-1.5 bg-orange-500 text-white text-[10px] font-semibold uppercase tracking-widest rounded-xl">
+                  <div className="flex items-center gap-2 px-3 py-1.5 bg-primary-500 text-white text-[10px] font-semibold uppercase tracking-widest rounded-xl">
                     <Package className="w-3.5 h-3.5" />
                     <span>{module.module_name} ({module.module_code})</span>
                   </div>

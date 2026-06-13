@@ -86,7 +86,7 @@ export const AccessoriesTab = ({
                                     </span>
                                   </td>
                                   <td className="px-3 py-2.5">
-                                    <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold ${acc.is_gift === 'Y' ? 'bg-emerald-50 text-emerald-600' : 'bg-gray-50 text-gray-500'}`}>
+                                    <span className={`inline-flex items-center px-2 py-0.5 rounded-md text-xs font-bold ${acc.is_gift === 'Y' ? 'bg-primary-50 text-primary-600' : 'bg-gray-50 text-gray-500'}`}>
                                       {acc.is_gift}
                                     </span>
                                   </td>

@@ -34,8 +34,8 @@ export interface ActionOption {
 
 export const DOCUMENT_ACTIONS: ActionOption[] = [
   { id: 'print_form', label: 'พิมพ์ Form', icon: TbPrinter, color: 'bg-blue-500' },
-  { id: 'receipt', label: 'ใบรับสินค้า', icon: TbFileInvoice, color: 'bg-emerald-500' },
-  { id: 'export_excel', label: 'Export to Excel', icon: TbFileExport, color: 'bg-orange-500' },
+  { id: 'receipt', label: 'ใบรับสินค้า', icon: TbFileInvoice, color: 'bg-primary-500' },
+  { id: 'export_excel', label: 'Export to Excel', icon: TbFileExport, color: 'bg-primary-500' },
   { id: 'transfer_form', label: 'ใบโอนย้าย', icon: TbArrowsLeftRight, color: 'bg-indigo-500' },
   { id: 'print_booking', label: 'ใบจอง', icon: TbFileInvoice, color: 'bg-amber-500' },
   { id: 'tax_invoice', label: 'ใบกำกับ', icon: TbFileInvoice, color: 'bg-rose-500' },
@@ -48,5 +48,5 @@ export const DOCUMENT_ACTIONS: ActionOption[] = [
   { id: 'print_estimate', label: 'พิมพ์ใบประเมินราคา', icon: TbFileInvoice, color: 'bg-yellow-500' },
   { id: 'installment_table', label: 'ตารางค่างวด', icon: TbFileInvoice, color: 'bg-indigo-500' },
   { id: 'notes', label: 'หมายเหตุ', icon: TbFileInvoice, color: 'bg-gray-500' },
-  { id: 'external_work', label: 'งานนอก + ของแถมอื่นๆ', icon: TbPlus, color: 'bg-orange-600' },
+  { id: 'external_work', label: 'งานนอก + ของแถมอื่นๆ', icon: TbPlus, color: 'bg-primary-600' },
 ];

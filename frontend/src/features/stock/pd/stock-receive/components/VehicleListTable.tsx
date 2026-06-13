@@ -14,13 +14,13 @@ type Props = {
 
 const getConditionClass = (condition: string | undefined, defaultCondition: string) => {
   const cond = condition || defaultCondition;
-  if (cond === 'รถใหม่') return 'bg-orange-50 text-orange-600 border border-orange-100';
+  if (cond === 'รถใหม่') return 'bg-primary-50 text-primary-600 border border-primary-100';
   if (cond === 'รถมือสอง') return 'bg-indigo-50 text-indigo-600 border border-indigo-100';
   return 'bg-gray-50 text-gray-400 border border-gray-200';
 };
 
 const getStatusClass = (status: string | undefined) => {
-  if (status === 'พร้อมขาย') return 'bg-emerald-50 text-emerald-600 border-emerald-100';
+  if (status === 'พร้อมขาย') return 'bg-primary-50 text-primary-600 border-primary-100';
   if (status === 'จองแล้ว') return 'bg-amber-50 text-amber-600 border-amber-100';
   return 'bg-gray-50 text-gray-500 border-gray-100';
 };
@@ -159,7 +159,7 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
                       <BodyText as="span" className="text-indigo-600">{v.current_status || '-'}</BodyText>
                     </div>
                   </td>
-                  <td className="px-3 py-2 text-right font-semibold text-emerald-600 text-xs tabular-nums tracking-tight">
+                  <td className="px-3 py-2 text-right font-semibold text-primary-600 text-xs tabular-nums tracking-tight">
                     {((v.sale_price_vat ?? 0)).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                   </td>
                   {!isReadOnly && (
@@ -203,8 +203,8 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
                       onClick={() => setCurrentPage(pageNum)}
                       className={`w-8 h-8 rounded-lg text-sm font-semibold transition-all ${
                         currentPage === pageNum
-                          ? 'bg-orange-500 text-white shadow-lg shadow-orange-200'
-                          : 'bg-white border border-gray-300 text-gray-600 hover:border-orange-400 hover:text-orange-600'
+                          ? 'bg-primary-500 text-white shadow-lg shadow-primary-200'
+                          : 'bg-white border border-gray-300 text-gray-600 hover:border-primary-400 hover:text-primary-600'
                       }`}
                     >
                       {pageNum}

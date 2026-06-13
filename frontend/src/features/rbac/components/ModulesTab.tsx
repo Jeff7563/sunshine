@@ -128,7 +128,7 @@ export default function ModulesTab({
             </div>
             <button
               type="submit"
-              className="w-full bg-orange-500 text-white rounded-lg py-2 text-xs font-medium uppercase tracking-[0.16em] transition-all flex items-center justify-center gap-1.5 shadow-sm"
+              className="w-full bg-primary-500 text-white rounded-lg py-2 text-xs font-medium uppercase tracking-[0.16em] transition-all flex items-center justify-center gap-1.5 shadow-sm"
             >
               <Plus className="w-4 h-4" />
               เพิ่มโมดูล
@@ -151,7 +151,7 @@ export default function ModulesTab({
               {modules.map(m => (
                 <tr key={m.module_id} className="transition-colors">
                   <td className="py-4 px-4 font-mono font-medium text-zinc-900">
-                    <span className={`${pillClass} border-orange-500 bg-orange-500 text-white`}>{m.module_code}</span>
+                    <span className={`${pillClass} border-primary-500 bg-primary-500 text-white`}>{m.module_code}</span>
                   </td>
                   <td className="py-4 px-4 font-semibold text-zinc-700">{m.module_name}</td>
                   <td className="py-4 px-4 font-mono text-[11px] text-zinc-500">{m.icon || '-'}</td>

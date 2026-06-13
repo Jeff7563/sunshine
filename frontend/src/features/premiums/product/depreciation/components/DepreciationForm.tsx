@@ -19,7 +19,7 @@ export const FormInputField = ({ value, onChange, icon: Icon, readOnly = false, 
             onChange={(e) => onChange && onChange(e.target.value)}
             readOnly={readOnly}
             placeholder={placeholder}
-            className={`text-base font-semibold w-full px-3 py-2 border ${readOnly ? 'bg-gray-100' : 'bg-white'} border-gray-300 rounded focus:border-orange-500 focus:ring-1 focus:ring-orange-200 outline-none transition-all`}
+            className={`text-base font-semibold w-full px-3 py-2 border ${readOnly ? 'bg-gray-100' : 'bg-white'} border-gray-300 rounded focus:border-primary-500 focus:ring-1 focus:ring-primary-200 outline-none transition-all`}
         />
         {Icon && (
             <div className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400">
@@ -54,7 +54,7 @@ const DepreciationForm: React.FC<DepreciationFormProps> = ({
 
                 {/* Document Information Group */}
                 <div className="xl:col-span-2 flex items-center gap-4 pb-2">
-                    <div className="w-1.5 h-6 bg-orange-500 rounded-full" />
+                    <div className="w-1.5 h-6 bg-primary-500 rounded-full" />
                     <h3 className="text-sm font-black text-slate-800 uppercase tracking-[0.2em]">ข้อมูลการบันทึก</h3>
                 </div>
 
@@ -77,7 +77,7 @@ const DepreciationForm: React.FC<DepreciationFormProps> = ({
                             type="date"
                             value={form.depDate}
                             onChange={(e) => setForm({ ...form, depDate: e.target.value })}
-                            className="w-full px-5 py-3 bg-white border border-slate-200 rounded-2xl font-bold text-sm text-slate-700 outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all shadow-sm" 
+                            className="w-full px-5 py-3 bg-white border border-slate-200 rounded-2xl font-bold text-sm text-slate-700 outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition-all shadow-sm" 
                         />
                     </div>
                 </div>
@@ -106,7 +106,7 @@ const DepreciationForm: React.FC<DepreciationFormProps> = ({
                         <input 
                             type="number"
                             defaultValue="1"
-                            className="w-full px-5 py-3 bg-white border border-slate-200 rounded-2xl font-bold text-sm text-slate-700 outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all shadow-sm" 
+                            className="w-full px-5 py-3 bg-white border border-slate-200 rounded-2xl font-bold text-sm text-slate-700 outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition-all shadow-sm" 
                         />
                         <TbPlus className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
                     </div>
@@ -130,7 +130,7 @@ const DepreciationForm: React.FC<DepreciationFormProps> = ({
                         value={form.refDoc}
                         onChange={(e) => setForm({ ...form, refDoc: e.target.value })}
                         placeholder="ระบุเลขที่เอกสารอ้างอิง..."
-                        className="w-full px-5 py-3 bg-white border border-slate-200 rounded-2xl font-bold text-sm text-slate-700 outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all shadow-sm" 
+                        className="w-full px-5 py-3 bg-white border border-slate-200 rounded-2xl font-bold text-sm text-slate-700 outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition-all shadow-sm" 
                     />
                 </div>
 
@@ -165,32 +165,32 @@ const DepreciationForm: React.FC<DepreciationFormProps> = ({
 
             {/* Right Column: Status & Remark */}
             <div className="col-span-4 space-y-6">
-                <div className="bg-[#fffbf2] border-2 border-orange-200 rounded-[2.5rem] p-10 flex flex-col items-center gap-4 shadow-xl shadow-orange-900/5 relative overflow-hidden">
-                    <div className="absolute top-0 right-0 p-6 text-orange-200/40 pointer-events-none">
+                <div className="bg-[#fffbf2] border-2 border-primary-200 rounded-[2.5rem] p-10 flex flex-col items-center gap-4 shadow-xl shadow-primary-900/5 relative overflow-hidden">
+                    <div className="absolute top-0 right-0 p-6 text-primary-200/40 pointer-events-none">
                         <TbTrendingDown size={100} />
                     </div>
-                    <span className="text-[11px] font-black text-orange-400 uppercase tracking-[0.3em] relative z-10">สถานะรายการ</span>
-                    <span className="text-3xl font-black text-orange-600 tracking-tighter relative z-10 uppercase">รอดำเนินการ</span>
+                    <span className="text-[11px] font-black text-primary-400 uppercase tracking-[0.3em] relative z-10">สถานะรายการ</span>
+                    <span className="text-3xl font-black text-primary-600 tracking-tighter relative z-10 uppercase">รอดำเนินการ</span>
                 </div>
 
-                <div className="bg-[#fffbf2] rounded-[2.5rem] border border-orange-200 p-10 space-y-10 shadow-sm relative overflow-hidden">
-                    <div className="absolute top-0 right-0 p-8 text-orange-100 opacity-50 pointer-events-none">
+                <div className="bg-[#fffbf2] rounded-[2.5rem] border border-primary-200 p-10 space-y-10 shadow-sm relative overflow-hidden">
+                    <div className="absolute top-0 right-0 p-8 text-primary-100 opacity-50 pointer-events-none">
                         <TbFileText size={120} />
                     </div>
                     
-                    <div className="p-6 bg-orange-100/40 rounded-2xl border border-orange-200/60 flex items-start gap-4 relative z-10">
-                        <TbInfoCircle className="text-orange-500 shrink-0 mt-1" size={24} />
-                        <BodyText className="text-[11px] font-bold text-orange-700 leading-relaxed uppercase tracking-tight">
+                    <div className="p-6 bg-primary-100/40 rounded-2xl border border-primary-200/60 flex items-start gap-4 relative z-10">
+                        <TbInfoCircle className="text-primary-500 shrink-0 mt-1" size={24} />
+                        <BodyText className="text-[11px] font-bold text-primary-700 leading-relaxed uppercase tracking-tight">
                             ระบบจะทำการปรับลดมูลค่าสินค้าตามอัตราที่ระบุ และบันทึกประวัติการเปลี่ยนแปลงทันที
                         </BodyText>
                     </div>
 
                     <div className="space-y-4 relative z-10">
-                        <label className="text-[11px] font-black text-orange-400 uppercase tracking-[0.2em] ml-1 flex items-center gap-2">
+                        <label className="text-[11px] font-black text-primary-400 uppercase tracking-[0.2em] ml-1 flex items-center gap-2">
                             <TbFileText size={16} /> หมายเหตุ / เหตุผล
                         </label>
                         <textarea 
-                            className="w-full h-52 p-6 bg-white border border-orange-200 rounded-[2rem] text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-400 transition-all resize-none shadow-inner"
+                            className="w-full h-52 p-6 bg-white border border-primary-200 rounded-[2rem] text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-400 transition-all resize-none shadow-inner"
                             placeholder="ระบุเหตุผล เช่น สินค้าชำรุด, ตกรุ่น..."
                             value={form.remark}
                             onChange={(e) => setForm({ ...form, remark: e.target.value })}

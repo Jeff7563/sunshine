@@ -55,7 +55,7 @@ const SumIncomeReport = () => {
           <div className="w-full max-w-4xl grid grid-cols-1 gap-4 md:grid-cols-3">
             <div>
               <label className="mb-1 block text-sm font-semibold text-gray-700">รหัสสาขา</label>
-              <div className="relative flex items-center rounded-lg border border-gray-300 bg-white focus-within:border-orange-500">
+              <div className="relative flex items-center rounded-lg border border-gray-300 bg-white focus-within:border-primary-500">
                 <input
                   type="text"
                   value={branchCode}
@@ -63,14 +63,14 @@ const SumIncomeReport = () => {
                   placeholder="ระบุรหัสสาขา"
                   className="h-11 w-full rounded-l-lg border-none px-4 text-sm font-semibold text-gray-900 outline-none"
                 />
-                <button type="button" className="h-11 w-12 flex items-center justify-center rounded-r-lg bg-orange-500 text-white">
+                <button type="button" className="h-11 w-12 flex items-center justify-center rounded-r-lg bg-primary-500 text-white">
                   <TbFolder size={20} />
                 </button>
               </div>
             </div>
             <div>
               <label className="mb-1 block text-sm font-semibold text-gray-700">จากเลขที่สัญญา</label>
-              <div className="relative flex items-center rounded-lg border border-gray-300 bg-white focus-within:border-orange-500">
+              <div className="relative flex items-center rounded-lg border border-gray-300 bg-white focus-within:border-primary-500">
                 <input
                   type="text"
                   value={fromContract}
@@ -78,14 +78,14 @@ const SumIncomeReport = () => {
                   placeholder="ระบุเลขที่สัญญา"
                   className="h-11 w-full rounded-l-lg border-none px-4 text-sm font-semibold text-gray-900 outline-none"
                 />
-                <button type="button" className="h-11 w-12 flex items-center justify-center rounded-r-lg bg-orange-500 text-white">
+                <button type="button" className="h-11 w-12 flex items-center justify-center rounded-r-lg bg-primary-500 text-white">
                   <TbFolder size={20} />
                 </button>
               </div>
             </div>
             <div>
               <label className="mb-1 block text-sm font-semibold text-gray-700">ถึงเลขที่สัญญา</label>
-              <div className="relative flex items-center rounded-lg border border-gray-300 bg-white focus-within:border-orange-500">
+              <div className="relative flex items-center rounded-lg border border-gray-300 bg-white focus-within:border-primary-500">
                 <input
                   type="text"
                   value={toContract}
@@ -93,7 +93,7 @@ const SumIncomeReport = () => {
                   placeholder="ระบุเลขที่สัญญา"
                   className="h-11 w-full rounded-l-lg border-none px-4 text-sm font-semibold text-gray-900 outline-none"
                 />
-                <button type="button" className="h-11 w-12 flex items-center justify-center rounded-r-lg bg-orange-500 text-white">
+                <button type="button" className="h-11 w-12 flex items-center justify-center rounded-r-lg bg-primary-500 text-white">
                   <TbFolder size={20} />
                 </button>
               </div>
@@ -103,7 +103,7 @@ const SumIncomeReport = () => {
               <select
                 value={month}
                 onChange={(e) => setMonth(e.target.value)}
-                className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-900 outline-none focus:border-orange-500"
+                className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-900 outline-none focus:border-primary-500"
               >
                 {monthOptions.map((option) => (
                   <option key={option.val} value={option.val}>{option.label}</option>
@@ -115,7 +115,7 @@ const SumIncomeReport = () => {
               <select
                 value={year}
                 onChange={(e) => setYear(e.target.value)}
-                className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-900 outline-none focus:border-orange-500"
+                className="h-11 w-full rounded-lg border border-gray-300 bg-white px-4 text-sm font-semibold text-gray-900 outline-none focus:border-primary-500"
               >
                 {yearOptions.map((option) => (
                   <option key={option.val} value={option.val}>{option.label}</option>
@@ -126,7 +126,7 @@ const SumIncomeReport = () => {
               <button
                 type="button"
                 onClick={() => setProcessedData([{ id: 1, data: 'Mock Data' }])}
-                className="w-full h-11 rounded-lg bg-orange-500 text-white font-bold hover:bg-orange-600 transition-colors"
+                className="w-full h-11 rounded-lg bg-primary-500 text-white font-bold hover:bg-primary-600 transition-colors"
               >
                 แสดงผล
               </button>

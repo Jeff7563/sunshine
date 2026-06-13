@@ -43,7 +43,7 @@ export const QuotationList: React.FC<QuotationListProps> = ({ items, onOpenQuota
       case 'issued':
         return <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-700 border border-blue-200 flex items-center gap-1 w-max">ออกเอกสารแล้ว</span>;
       case 'approved':
-        return <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center gap-1 w-max"><TbCheck/> อนุมัติ</span>;
+        return <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-primary-100 text-primary-700 border border-primary-200 flex items-center gap-1 w-max"><TbCheck/> อนุมัติ</span>;
       case 'rejected':
         return <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-red-100 text-red-700 border border-red-200 flex items-center gap-1 w-max"><TbX/> ไม่อนุมัติ</span>;
       case 'cancelled':

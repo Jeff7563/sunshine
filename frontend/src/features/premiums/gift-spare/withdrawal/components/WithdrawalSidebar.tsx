@@ -16,7 +16,7 @@ const WithdrawalSidebar: React.FC<WithdrawalSidebarProps> = ({ form, setForm, on
         <div className="flex flex-col space-y-8 relative overflow-hidden text-left">
             <div className="space-y-2 pb-6 border-b border-slate-200/80 relative z-10">
                 <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">เลขที่ใบเบิกสินค้า</BodyText>
-                <BodyText className="text-3xl font-bold text-orange-600 tracking-tight leading-none">{form.docNo}</BodyText>
+                <BodyText className="text-3xl font-bold text-primary-600 tracking-tight leading-none">{form.docNo}</BodyText>
             </div>
 
             <div className="space-y-4 relative z-10">
@@ -27,7 +27,7 @@ const WithdrawalSidebar: React.FC<WithdrawalSidebarProps> = ({ form, setForm, on
                         role="switch"
                         aria-checked={form.autoInvoice}
                         onClick={() => setForm({ ...form, autoInvoice: !form.autoInvoice })}
-                        className={`w-12 h-6 rounded-full p-1 ${form.autoInvoice ? 'bg-orange-500' : 'bg-slate-200'}`}
+                        className={`w-12 h-6 rounded-full p-1 ${form.autoInvoice ? 'bg-primary-500' : 'bg-slate-200'}`}
                     >
                         <span
                             className={`block w-4 h-4 rounded-full bg-white ${form.autoInvoice ? 'ml-6' : 'ml-0'}`}
@@ -40,14 +40,14 @@ const WithdrawalSidebar: React.FC<WithdrawalSidebarProps> = ({ form, setForm, on
                     <button
                         type="button"
                         onClick={() => setForm({ ...form, vatType: 'include' })}
-                        className={`py-3 rounded-xl text-xs font-bold transition-all ${form.vatType === 'include' ? 'bg-orange-500 text-white shadow-md shadow-orange-200/60' : 'text-slate-500 hover:text-orange-600'}`}
+                        className={`py-3 rounded-xl text-xs font-bold transition-all ${form.vatType === 'include' ? 'bg-primary-500 text-white shadow-md shadow-primary-200/60' : 'text-slate-500 hover:text-primary-600'}`}
                     >
                         รวม VAT
                     </button>
                     <button
                         type="button"
                         onClick={() => setForm({ ...form, vatType: 'exclude' })}
-                        className={`py-3 rounded-xl text-xs font-bold transition-all ${form.vatType === 'exclude' ? 'bg-orange-500 text-white shadow-md shadow-orange-200/60' : 'text-slate-500 hover:text-orange-600'}`}
+                        className={`py-3 rounded-xl text-xs font-bold transition-all ${form.vatType === 'exclude' ? 'bg-primary-500 text-white shadow-md shadow-primary-200/60' : 'text-slate-500 hover:text-primary-600'}`}
                     >
                         แยก VAT
                     </button>
@@ -69,7 +69,7 @@ const WithdrawalSidebar: React.FC<WithdrawalSidebarProps> = ({ form, setForm, on
                     <textarea
                         value={form.remark}
                         onChange={e => setForm({ ...form, remark: e.target.value })}
-                        className="w-full h-28 px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-400 resize-none"
+                        className="w-full h-28 px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-400 resize-none"
                         placeholder="ระบุข้อความ..."
                     />
                 </div>
@@ -77,7 +77,7 @@ const WithdrawalSidebar: React.FC<WithdrawalSidebarProps> = ({ form, setForm, on
                 <button
                     type="button"
                     onClick={onInquiry}
-                    className="w-full py-4 bg-orange-500 text-white border border-orange-500 rounded-2xl text-sm font-bold hover:bg-black hover:border-black shadow-sm flex items-center justify-center gap-3"
+                    className="w-full py-4 bg-primary-500 text-white border border-primary-500 rounded-2xl text-sm font-bold hover:bg-black hover:border-black shadow-sm flex items-center justify-center gap-3"
                 >
                     <TbSearch size={20} /> สอบถาม / ค้นหาประวัติ
                 </button>
@@ -90,7 +90,7 @@ const WithdrawalSidebar: React.FC<WithdrawalSidebarProps> = ({ form, setForm, on
                 </div>
                 <button
                     type="button"
-                    className="p-3 bg-slate-50 text-slate-400 hover:text-orange-600 hover:bg-orange-50 rounded-xl border border-slate-100"
+                    className="p-3 bg-slate-50 text-slate-400 hover:text-primary-600 hover:bg-primary-50 rounded-xl border border-slate-100"
                     aria-label="พิมพ์"
                 >
                     <TbPrinter size={22} />

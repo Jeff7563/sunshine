@@ -50,7 +50,7 @@ const CustomerProfileSidebar = ({
 
   const readerStatusClass = readerStatus
     ? readerStatus.reachable
-      ? "border-emerald-200 bg-emerald-50 text-emerald-700"
+      ? "border-primary-200 bg-primary-50 text-primary-700"
       : "border-amber-200 bg-amber-50 text-amber-700"
     : "border-gray-200 bg-gray-50 text-gray-500";
 
@@ -76,7 +76,7 @@ const CustomerProfileSidebar = ({
                   type="button"
                   onClick={onReadThaiIdCard}
                   disabled={disabled || readingCard || !onReadThaiIdCard}
-                  className="inline-flex items-center justify-center gap-1 rounded-lg border border-orange-200 bg-orange-50 px-3 py-1.5 text-xs font-semibold text-orange-700 transition-all hover:border-orange-300 hover:bg-orange-100 disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-400"
+                  className="inline-flex items-center justify-center gap-1 rounded-lg border border-primary-200 bg-primary-50 px-3 py-1.5 text-xs font-semibold text-primary-700 transition-all hover:border-primary-300 hover:bg-primary-100 disabled:cursor-not-allowed disabled:border-gray-200 disabled:bg-gray-100 disabled:text-gray-400"
                   title="อ่านข้อมูลจากบัตรประชาชน"
                 >
                   <TbUserScan size={14} />

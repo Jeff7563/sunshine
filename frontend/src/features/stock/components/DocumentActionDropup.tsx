@@ -6,7 +6,7 @@ export interface DropupAction {
   label: string;
   icon: React.ReactNode;
   onClick: () => void;
-  colorClass?: string; // e.g., 'text-orange-600 hover:bg-orange-50'
+  colorClass?: string; // e.g., 'text-primary-600 hover:bg-primary-50'
 }
 
 interface DocumentActionDropupProps {

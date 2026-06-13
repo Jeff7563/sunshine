@@ -20,7 +20,7 @@ const SearchFilter = ({
         value={value}
         onChange={(e) => onChange(e.target.value)}
         placeholder={placeholder}
-        className="w-full pl-10 pr-9 py-2 rounded-xl border border-gray-200 bg-white text-gray-700 placeholder-gray-400 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all text-sm"
+        className="w-full pl-10 pr-9 py-2 rounded-xl border border-gray-200 bg-white text-gray-700 placeholder-gray-400 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-none transition-all text-sm"
       />
       {value && (
         <button

@@ -16,15 +16,15 @@ const ReceivingReportTable: React.FC<ReceivingReportTableProps> = ({ data }) => 
             <div className="p-8 border-b border-gray-50 bg-gray-50/30 flex justify-between items-center">
                 <h3 className="text-xl font-semibold text-gray-800 flex items-center gap-4">
                     <div className="p-2.5 bg-white rounded-xl shadow-sm">
-                        <TbTable size={24} className="text-orange-600" />
+                        <TbTable size={24} className="text-primary-600" />
                     </div>
                     รายละเอียดการรับสินค้า (Goods Receiving Details)
                 </h3>
                 <div className="flex items-center gap-4">
-                    <div className="px-5 py-2 bg-emerald-50 text-emerald-700 rounded-2xl text-sm font-semibold border border-emerald-100">
+                    <div className="px-5 py-2 bg-primary-50 text-primary-700 rounded-2xl text-sm font-semibold border border-primary-100">
                         มูลค่ารับรวม: 84,200.00 บาท
                     </div>
-                    <span className="px-5 py-2 bg-orange-50 text-orange-700 rounded-2xl text-sm font-semibold border border-orange-100">
+                    <span className="px-5 py-2 bg-primary-50 text-primary-700 rounded-2xl text-sm font-semibold border border-primary-100">
                         พบ {data.length} รายการรับเข้า
                     </span>
                 </div>
@@ -45,11 +45,11 @@ const ReceivingReportTable: React.FC<ReceivingReportTableProps> = ({ data }) => 
                     </thead>
                     <tbody className="divide-y divide-gray-50">
                         {data.map((item, idx) => (
-                            <tr key={idx} className="hover:bg-orange-50/20 transition-all group cursor-pointer">
+                            <tr key={idx} className="hover:bg-primary-50/20 transition-all group cursor-pointer">
                                 <td className="px-8 py-7 text-sm font-semibold text-gray-400 group-hover:text-gray-600">{item.date}</td>
                                 <td className="px-8 py-7">
                                     <div className="flex flex-col">
-                                        <span className="text-base font-semibold text-orange-600 tracking-tight">{item.id}</span>
+                                        <span className="text-base font-semibold text-primary-600 tracking-tight">{item.id}</span>
                                         <span className="text-sm font-semibold text-gray-300">{item.inv}</span>
                                     </div>
                                 </td>
@@ -62,11 +62,11 @@ const ReceivingReportTable: React.FC<ReceivingReportTableProps> = ({ data }) => 
                                     </span>
                                 </td>
                                 <td className="px-8 py-7 text-right text-lg font-bold text-gray-800">{item.count}</td>
-                                <td className="px-8 py-7 text-right text-lg font-bold text-orange-600">
+                                <td className="px-8 py-7 text-right text-lg font-bold text-primary-600">
                                     {item.total > 0 ? item.total.toLocaleString() : '-'}
                                 </td>
                                 <td className="px-8 py-7 text-center">
-                                    <span className={`px-4 py-2 rounded-xl text-sm font-semibold ${item.status === 'สำเร็จ' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-orange-50 text-orange-600 border border-orange-100'}`}>
+                                    <span className={`px-4 py-2 rounded-xl text-sm font-semibold ${item.status === 'สำเร็จ' ? 'bg-primary-50 text-primary-600 border border-primary-100' : 'bg-primary-50 text-primary-600 border border-primary-100'}`}>
                                         {item.status}
                                     </span>
                                 </td>
@@ -77,7 +77,7 @@ const ReceivingReportTable: React.FC<ReceivingReportTableProps> = ({ data }) => 
             </div>
 
             <div className="p-10 border-t border-gray-50 bg-gray-50/20 text-center">
-                <button className="group flex items-center gap-3 mx-auto px-8 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-semibold text-gray-400 hover:text-orange-600 hover:border-orange-100 transition-all shadow-sm">
+                <button className="group flex items-center gap-3 mx-auto px-8 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-semibold text-gray-400 hover:text-primary-600 hover:border-primary-100 transition-all shadow-sm">
                     ดูรายการรับสินค้าเพิ่มเติม (LOAD MORE)
                     <TbChevronDown className="group-hover:translate-y-0.5 transition-transform" />
                 </button>

@@ -38,11 +38,11 @@ export const BookingApprovalList: React.FC<BookingApprovalListProps> = ({ items,
   const getStatusBadge = (status: BookingApprovalItem['approval_status']) => {
     switch(status) {
       case 'pending':
-        return <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-orange-100 text-orange-700 border border-orange-200 flex items-center gap-1 w-max"><TbClock/> รออนุมัติ</span>;
+        return <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-primary-100 text-primary-700 border border-primary-200 flex items-center gap-1 w-max"><TbClock/> รออนุมัติ</span>;
       case 'wait_order':
         return <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-blue-100 text-blue-700 border border-blue-200 flex items-center gap-1 w-max"><TbClock/> รอสั่งสินค้า</span>;
       case 'approved':
-        return <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-emerald-100 text-emerald-700 border border-emerald-200 flex items-center gap-1 w-max"><TbCheck/> อนุมัติแล้ว</span>;
+        return <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-primary-100 text-primary-700 border border-primary-200 flex items-center gap-1 w-max"><TbCheck/> อนุมัติแล้ว</span>;
       case 'rejected':
         return <span className="px-2.5 py-1 text-xs font-medium rounded-full bg-red-100 text-red-700 border border-red-200 flex items-center gap-1 w-max"><TbX/> ไม่อนุมัติ</span>;
       default: return null;

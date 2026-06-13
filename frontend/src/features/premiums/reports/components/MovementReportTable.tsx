@@ -16,12 +16,12 @@ const MovementReportTable: React.FC<MovementReportTableProps> = ({ data }) => {
             <div className="p-8 border-b border-gray-50 bg-gray-50/30 flex justify-between items-center">
                 <h3 className="text-xl font-semibold text-gray-800 flex items-center gap-4">
                     <div className="p-2.5 bg-white rounded-xl shadow-sm">
-                        <TbTable size={24} className="text-orange-600" />
+                        <TbTable size={24} className="text-primary-600" />
                     </div>
                     รายละเอียดการเคลื่อนไหวสต็อก (Stock Movement Analysis)
                 </h3>
                 <div className="flex items-center gap-4">
-                    <span className="px-5 py-2 bg-orange-50 text-orange-700 rounded-2xl text-sm font-semibold border border-orange-100">
+                    <span className="px-5 py-2 bg-primary-50 text-primary-700 rounded-2xl text-sm font-semibold border border-primary-100">
                         {data.length} รายการพบในรอบบัญชี
                     </span>
                 </div>
@@ -43,24 +43,24 @@ const MovementReportTable: React.FC<MovementReportTableProps> = ({ data }) => {
                     </thead>
                     <tbody className="divide-y divide-gray-50">
                         {data.map((item, idx) => (
-                            <tr key={idx} className="hover:bg-orange-50/20 transition-all group cursor-pointer">
+                            <tr key={idx} className="hover:bg-primary-50/20 transition-all group cursor-pointer">
                                 <td className="px-8 py-7 text-sm font-semibold text-gray-400">{idx + 1}</td>
                                 <td className="px-8 py-7 text-sm font-semibold text-gray-700">{item.date}</td>
-                                <td className="px-8 py-7 text-sm font-semibold text-orange-600 tracking-tight">{item.doc}</td>
+                                <td className="px-8 py-7 text-sm font-semibold text-primary-600 tracking-tight">{item.doc}</td>
                                 <td className="px-8 py-7">
                                     <div className="flex flex-col">
-                                        <span className={`text-sm font-semibold px-2 py-0.5 rounded-md w-fit mb-1 ${item.type === 'RECEIVE' ? 'bg-emerald-50 text-emerald-600' : 'bg-rose-50 text-rose-600'}`}>
+                                        <span className={`text-sm font-semibold px-2 py-0.5 rounded-md w-fit mb-1 ${item.type === 'RECEIVE' ? 'bg-primary-50 text-primary-600' : 'bg-rose-50 text-rose-600'}`}>
                                             {item.type}
                                         </span>
                                         <span className="text-sm font-semibold text-gray-500">{item.desc}</span>
                                     </div>
                                 </td>
-                                <td className="px-8 py-7 text-right text-base font-semibold text-emerald-600">{item.in > 0 ? `+${item.in}` : '-'}</td>
+                                <td className="px-8 py-7 text-right text-base font-semibold text-primary-600">{item.in > 0 ? `+${item.in}` : '-'}</td>
                                 <td className="px-8 py-7 text-right text-base font-semibold text-rose-600">{item.out > 0 ? `-${item.out}` : '-'}</td>
                                 <td className="px-8 py-7 text-right text-xl font-bold text-gray-800">{item.balance}</td>
                                 <td className="px-8 py-7">
                                     <div className="flex items-center gap-3">
-                                        <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-sm font-semibold text-gray-400 group-hover:bg-orange-600 group-hover:text-white transition-all">
+                                        <div className="w-8 h-8 rounded-lg bg-gray-100 flex items-center justify-center text-sm font-semibold text-gray-400 group-hover:bg-primary-600 group-hover:text-white transition-all">
                                             {item.user.charAt(0)}
                                         </div>
                                         <span className="text-sm font-semibold text-gray-600">{item.user}</span>
@@ -73,7 +73,7 @@ const MovementReportTable: React.FC<MovementReportTableProps> = ({ data }) => {
             </div>
 
             <div className="p-10 border-t border-gray-50 bg-gray-50/20 text-center">
-                <button className="group flex items-center gap-3 mx-auto px-8 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-semibold text-gray-400 hover:text-orange-600 hover:border-orange-100 transition-all shadow-sm">
+                <button className="group flex items-center gap-3 mx-auto px-8 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-semibold text-gray-400 hover:text-primary-600 hover:border-primary-100 transition-all shadow-sm">
                     ดูประวัติการเคลื่อนไหวเพิ่มเติม (LOAD MORE)
                     <TbChevronDown className="group-hover:translate-y-0.5 transition-transform" />
                 </button>

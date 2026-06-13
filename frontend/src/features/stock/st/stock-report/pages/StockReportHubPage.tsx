@@ -41,12 +41,12 @@ type ReportCategory = {
 };
 
 const orangeUKHTone = {
-  softBg: 'bg-orange-50',
-  softBorder: 'border-orange-200',
-  softText: 'text-orange-700',
-  iconBg: 'bg-orange-100',
-  iconText: 'text-orange-600',
-  cardGlow: 'hover:shadow-orange-200/70',
+  softBg: 'bg-primary-50',
+  softBorder: 'border-primary-200',
+  softText: 'text-primary-700',
+  iconBg: 'bg-primary-100',
+  iconText: 'text-primary-600',
+  cardGlow: 'hover:shadow-primary-200/70',
 };
 
 const reportCategories: ReportCategory[] = [
@@ -167,11 +167,11 @@ const StockReportHubPage = () => {
     <div className="bg-gray-50/30 p-8 flex flex-col gap-8 min-h-[calc(100vh-180px)]">
       {/* Header Banner */}
       <div className="relative overflow-hidden bg-white p-10 rounded-3xl border border-gray-100 shadow-xl shadow-gray-200/50">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-3xl opacity-60 -translate-y-1/2 translate-x-1/2" />
+        <div className="absolute top-0 right-0 w-64 h-64 bg-primary-50 rounded-full blur-3xl opacity-60 -translate-y-1/2 translate-x-1/2" />
         <div className="relative z-10 flex flex-col gap-6 xl:flex-row xl:items-center xl:justify-between">
           <div>
             <div className="flex items-center gap-4 mb-4">
-              <div className="p-3 bg-orange-500 text-white rounded-2xl shadow-lg shadow-orange-100">
+              <div className="p-3 bg-primary-500 text-white rounded-2xl shadow-lg shadow-primary-100">
                 <TbChartBar size={28} />
               </div>
               <div>
@@ -188,7 +188,7 @@ const StockReportHubPage = () => {
               <button
                 key={cat.id}
                 onClick={() => document.getElementById(cat.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-                className="flex items-center gap-2 px-5 py-2.5 bg-gray-50 hover:bg-orange-500 hover:text-white text-gray-600 rounded-2xl text-[13px] font-bold border border-gray-100 transition-all shadow-sm hover:shadow-lg hover:shadow-orange-200"
+                className="flex items-center gap-2 px-5 py-2.5 bg-gray-50 hover:bg-primary-500 hover:text-white text-gray-600 rounded-2xl text-[13px] font-bold border border-gray-100 transition-all shadow-sm hover:shadow-lg hover:shadow-primary-200"
               >
                 <cat.icon size={18} />
                 {cat.categoryLabel.replace('หมวด', '')}
@@ -239,7 +239,7 @@ const StockReportHubPage = () => {
                     <Link key={item.path} to={item.path} className={cardClassName}>
                       <div className={`absolute top-0 right-0 w-24 h-24 rounded-full blur-2xl opacity-50 -translate-y-1/2 translate-x-1/2 transition-colors ${category.tone.iconBg}`} />
 
-                      <div className={`p-4 rounded-2xl transition-all duration-300 ${category.tone.iconBg} ${category.tone.iconText} group-hover:text-white group-hover:bg-orange-500 group-hover:shadow-lg group-hover:rotate-6`}>
+                      <div className={`p-4 rounded-2xl transition-all duration-300 ${category.tone.iconBg} ${category.tone.iconText} group-hover:text-white group-hover:bg-primary-500 group-hover:shadow-lg group-hover:rotate-6`}>
                         <ItemIcon size={28} />
                       </div>
 
@@ -248,7 +248,7 @@ const StockReportHubPage = () => {
                       </div>
 
                       <div className="relative z-10 w-full">
-                        <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-1.5 transition-colors group-hover:text-orange-600">
+                        <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-1.5 transition-colors group-hover:text-primary-600">
                           {item.title}
                         </SectionTitle>
                         <BodyText as="p" className="text-sm font-medium text-gray-500 leading-relaxed">

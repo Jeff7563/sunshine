@@ -78,15 +78,15 @@ export const SetTemplatePage = () => {
       {(error || notice) && (
         <div className="shrink-0 space-y-2 px-4 pt-3 sm:px-6">
           {error && (
-            <div className="flex items-center gap-3 rounded-xl border border-orange-200 bg-orange-50 px-4 py-3 shadow-sm">
-              <TbAlertCircle size={18} className="flex-shrink-0 text-orange-600" />
-              <p className="text-sm text-orange-800">{error}</p>
+            <div className="flex items-center gap-3 rounded-xl border border-primary-200 bg-primary-50 px-4 py-3 shadow-sm">
+              <TbAlertCircle size={18} className="flex-shrink-0 text-primary-600" />
+              <p className="text-sm text-primary-800">{error}</p>
             </div>
           )}
           {notice && (
-            <div className="flex items-center gap-3 rounded-xl border border-emerald-200 bg-emerald-50 px-4 py-3 shadow-sm">
-              <TbCheck size={18} className="flex-shrink-0 text-emerald-600" />
-              <p className="text-sm text-emerald-800">{notice}</p>
+            <div className="flex items-center gap-3 rounded-xl border border-primary-200 bg-primary-50 px-4 py-3 shadow-sm">
+              <TbCheck size={18} className="flex-shrink-0 text-primary-600" />
+              <p className="text-sm text-primary-800">{notice}</p>
             </div>
           )}
         </div>
@@ -94,7 +94,7 @@ export const SetTemplatePage = () => {
 
       {loading ? (
         <div className="flex flex-1 items-center justify-center p-8">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-orange-500 border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary-500 border-t-transparent" />
         </div>
       ) : (
         <div className="min-h-0 flex-1 overflow-y-auto p-4 pt-3 sm:p-6 sm:pt-4">
@@ -111,7 +111,7 @@ export const SetTemplatePage = () => {
               <select
                 value={activeDepartmentId ?? ''}
                 onChange={(e) => setSelectedDepartmentId(e.target.value ? Number(e.target.value) : null)}
-                className="min-w-[16rem] rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-orange-500"
+                className="min-w-[16rem] rounded-xl border border-slate-300 bg-white px-3 py-2 text-sm outline-none focus:border-primary-500"
               >
                 {departments.map((department) => (
                   <option key={department.department_id} value={department.department_id}>
@@ -138,7 +138,7 @@ export const SetTemplatePage = () => {
 
             {loadingDepartmentPerms ? (
               <div className="flex h-24 items-center justify-center rounded-xl border border-slate-200 bg-white">
-                <div className="h-5 w-5 animate-spin rounded-full border-2 border-orange-500 border-t-transparent" />
+                <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary-500 border-t-transparent" />
               </div>
             ) : !departmentPermissionDetail || departmentPermissionDetail.menus.length === 0 ? (
               <div className="rounded-xl border border-dashed border-slate-300 bg-white px-4 py-8 text-center text-sm text-slate-600">
@@ -178,7 +178,7 @@ export const SetTemplatePage = () => {
                                     checked={permission.is_allow}
                                     disabled={busyKey === key}
                                     onChange={(e) => onToggle(menu.menu_id, permission.permission_id, e.target.checked)}
-                                    className="h-4 w-4 rounded border-slate-300 accent-orange-500"
+                                    className="h-4 w-4 rounded border-slate-300 accent-primary-500"
                                   />
                                 </td>
                               );

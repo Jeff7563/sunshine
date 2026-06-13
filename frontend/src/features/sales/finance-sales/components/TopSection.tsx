@@ -12,7 +12,7 @@ export const TopSection = ({ formState, readOnly }: any) => {
       <div className="space-y-4">
         <div className="flex items-center justify-between">
           <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-            <TbIdBadge className="text-orange-500" size={18} />
+            <TbIdBadge className="text-primary-500" size={18} />
             ข้อมูลผู้ซื้อ (ตามบัตรประชาชน)
           </h3>
           {!readOnly && (

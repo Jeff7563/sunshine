@@ -219,7 +219,7 @@ const StandardPriceChange = ({
         >
           <div className="mb-6 pb-4 border-b border-gray-200">
             <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+              <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
               ข้อมูลพื้นฐาน
             </h3>
             <div className={`grid gap-4 md:gap-6 ${isWizard ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'}`}>
@@ -287,7 +287,7 @@ const StandardPriceChange = ({
 
           <div className="mb-6 pb-4 border-b border-gray-200">
             <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+              <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
               ข้อมูลราคา
             </h3>
             <div className={`grid gap-4 md:gap-6 ${isWizard ? 'grid-cols-2' : 'grid-cols-1 md:grid-cols-3'}`}>
@@ -333,7 +333,7 @@ const StandardPriceChange = ({
 
           <div>
             <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+              <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
               หมายเหตุและสถานะ
             </h3>
 

@@ -198,7 +198,7 @@ export const BookingRefundForm: React.FC<BookingRefundFormProps> = ({ item, onCl
               label="ยอดเงินคืนลูกค้า (บาท) *" 
               value={formData.refund_amount} 
               onChange={(e) => handleChange('refund_amount', Number(e.target.value))} 
-              className="font-bold text-orange-600 border-orange-200 focus:border-orange-500 text-right"
+              className="font-bold text-primary-600 border-primary-200 focus:border-primary-500 text-right"
             />
             <Input 
               label="มูลค่าส่วนต่าง (บาท)" 
@@ -232,7 +232,7 @@ export const BookingRefundForm: React.FC<BookingRefundFormProps> = ({ item, onCl
                     name="system_type" 
                     checked={formData.system_type === 'parts'}
                     onChange={() => handleChange('system_type', 'parts')}
-                    className="w-4 h-4 text-orange-500 border-gray-300 focus:ring-orange-500"
+                    className="w-4 h-4 text-primary-500 border-gray-300 focus:ring-primary-500"
                   />
                   <span className="text-sm font-medium text-gray-700">อะไหล่</span>
                 </label>
@@ -242,7 +242,7 @@ export const BookingRefundForm: React.FC<BookingRefundFormProps> = ({ item, onCl
                     name="system_type" 
                     checked={formData.system_type === 'sales'}
                     onChange={() => handleChange('system_type', 'sales')}
-                    className="w-4 h-4 text-orange-500 border-gray-300 focus:ring-orange-500"
+                    className="w-4 h-4 text-primary-500 border-gray-300 focus:ring-primary-500"
                   />
                   <span className="text-sm font-medium text-gray-700">ขาย</span>
                 </label>
@@ -256,7 +256,7 @@ export const BookingRefundForm: React.FC<BookingRefundFormProps> = ({ item, onCl
                 rows={2}
                 value={formData.remarks}
                 onChange={(e) => handleChange('remarks', e.target.value)}
-                className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500 transition-colors bg-white shadow-sm"
+                className="w-full border border-gray-300 rounded-lg p-3 text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 transition-colors bg-white shadow-sm"
               />
             </div>
           </FormSection>

@@ -39,7 +39,7 @@ const StockDashboardPage = () => {
         <div className="flex items-center justify-between pb-2 border-b border-slate-200/60">
           <div>
             <SectionTitle as="h1" className="text-xl font-black text-slate-800 tracking-tight flex items-center gap-2">
-              <BodyText as="span" className="p-1.5 bg-orange-100 text-orange-600 rounded-lg">
+              <BodyText as="span" className="p-1.5 bg-primary-100 text-primary-600 rounded-lg">
                 <TbBuildingWarehouse size={22} />
               </BodyText>
               แดชบอร์ดบริหารสต็อกสินค้า

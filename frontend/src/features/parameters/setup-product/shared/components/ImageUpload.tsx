@@ -111,12 +111,12 @@ const ImageUpload = ({
           onDragLeave={handleDragLeave}
           className={`border-2 border-dashed rounded-xl p-8 flex flex-col items-center justify-center cursor-pointer transition-all
             ${isDragging
-              ? 'border-orangeUKH bg-orangeUKH/20'
-              : 'border-gray-300 hover:border-orangeUKH hover:bg-gray-50'
+              ? 'border-primary-500 bg-primary-500/20'
+              : 'border-gray-300 hover:border-primary-500 hover:bg-gray-50'
             }`}
         >
-          <div className="flex items-center justify-center w-16 h-16 rounded-full bg-orangeUKH/10 mb-4">
-            <FaCloudArrowUp className="text-orangeUKH w-8 h-8" />
+          <div className="flex items-center justify-center w-16 h-16 rounded-full bg-primary-500/10 mb-4">
+            <FaCloudArrowUp className="text-primary-500 w-8 h-8" />
           </div>
           <div className="text-center">
             <p className="text-sm font-medium text-gray-700 mb-1">
@@ -154,7 +154,7 @@ const ImageUpload = ({
             <FaTrash className="w-4 h-4" />
           </button>
           <div className="mt-2 flex items-center gap-2 text-sm text-gray-600">
-            <FaImage className="text-orangeUKH w-4 h-4" />
+            <FaImage className="text-primary-500 w-4 h-4" />
             <span className="truncate max-w-xs">
               {value?.name || 'รูปภาพ'}
             </span>

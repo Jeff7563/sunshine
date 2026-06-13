@@ -120,7 +120,7 @@ export const IdCardGuidelineModal: React.FC<IdCardGuidelineModalProps> = ({ isOp
                 <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gray-50/50">
                     <div>
                         <h3 className="text-xl font-bold text-gray-800 flex items-center gap-2">
-                            <TbAlertTriangle className="text-orange-500 w-6 h-6" />
+                            <TbAlertTriangle className="text-primary-500 w-6 h-6" />
                             ข้อแนะนำในการถ่ายรูปบัตรประชาชน
                         </h3>
                         <p className="text-sm text-gray-500 mt-1">เพื่อให้ระบบอ่านข้อมูลได้อย่างถูกต้องแม่นยำ กรุณาหลีกเลี่ยงข้อผิดพลาดเหล่านี้</p>
@@ -179,7 +179,7 @@ export const IdCardGuidelineModal: React.FC<IdCardGuidelineModalProps> = ({ isOp
                             onClose();
                             onProceed();
                         }}
-                        className="px-6 py-2.5 text-sm font-semibold text-white bg-orange-500 rounded-xl hover:bg-orange-600 shadow-sm hover:shadow-md transition-all active:scale-95 flex items-center gap-2"
+                        className="px-6 py-2.5 text-sm font-semibold text-white bg-primary-500 rounded-xl hover:bg-primary-600 shadow-sm hover:shadow-md transition-all active:scale-95 flex items-center gap-2"
                     >
                         เข้าใจแล้ว, อัปโหลดบัตร
                     </button>

@@ -8,7 +8,7 @@ const BrandValues: React.FC = () => {
         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
 
           <div className="flex items-center gap-5 p-5 rounded-2xl hover:bg-white hover:shadow-md transition-all border border-transparent hover:border-zinc-200">
-            <div className="text-orange-500 shrink-0 text-[40px]">
+            <div className="text-primary-500 shrink-0 text-[40px]">
               <FaWarehouse />
             </div>
             <div className="text-left">
@@ -18,7 +18,7 @@ const BrandValues: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-5 p-5 rounded-2xl hover:bg-white hover:shadow-md transition-all border border-transparent hover:border-zinc-200">
-            <div className="text-orange-500 shrink-0 text-[40px]">
+            <div className="text-primary-500 shrink-0 text-[40px]">
               <FaWrench />
             </div>
             <div className="text-left">
@@ -28,7 +28,7 @@ const BrandValues: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-5 p-5 rounded-2xl hover:bg-white hover:shadow-md transition-all border border-transparent hover:border-zinc-200">
-            <div className="text-orange-500 shrink-0 text-[40px]">
+            <div className="text-primary-500 shrink-0 text-[40px]">
               <FaFileInvoiceDollar />
             </div>
             <div className="text-left">
@@ -38,7 +38,7 @@ const BrandValues: React.FC = () => {
           </div>
 
           <div className="flex items-center gap-5 p-5 rounded-2xl hover:bg-white hover:shadow-md transition-all border border-transparent hover:border-zinc-200">
-            <div className="text-orange-500 shrink-0 text-[40px]">
+            <div className="text-primary-500 shrink-0 text-[40px]">
               <FaBoxesStacked />
             </div>
             <div className="text-left">

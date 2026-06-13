@@ -104,7 +104,7 @@ export const CustomerFormModal = ({
             <button
               type="button"
               onClick={handleSubmit}
-              className="px-8 py-2 bg-gradient-to-br from-emerald-500 to-emerald-600 text-white rounded-lg hover:from-emerald-600 hover:to-emerald-700 text-sm font-bold flex items-center gap-2 shadow-md shadow-emerald-200 transition-all hover:-translate-y-0.5"
+              className="px-8 py-2 bg-gradient-to-br from-primary-500 to-primary-600 text-white rounded-lg hover:from-primary-600 hover:to-primary-700 text-sm font-bold flex items-center gap-2 shadow-md shadow-primary-200 transition-all hover:-translate-y-0.5"
             >
               บันทึกข้อมูล
             </button>

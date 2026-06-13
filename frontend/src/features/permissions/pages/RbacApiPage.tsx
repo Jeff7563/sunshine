@@ -45,7 +45,7 @@ export const RbacApiPage = () => {
                 onClick={() => setActiveTab(tab.key)}
                 className={
                   isActive
-                    ? 'rounded-full bg-orange-500 px-4 py-2 text-xs font-semibold text-white shadow-sm'
+                    ? 'rounded-full bg-primary-500 px-4 py-2 text-xs font-semibold text-white shadow-sm'
                     : 'rounded-full border border-slate-300 bg-white px-4 py-2 text-xs font-semibold text-slate-700 hover:bg-slate-50'
                 }
               >
@@ -73,7 +73,7 @@ export const RbacApiPage = () => {
             </div>
           )}
           {notice && (
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+            <div className="flex items-center gap-2 rounded-xl border border-primary-200 bg-primary-50 px-3 py-2 text-sm text-primary-800">
               <TbCheck size={16} /> {notice}
             </div>
           )}
@@ -82,7 +82,7 @@ export const RbacApiPage = () => {
 
       {loading && activeTab === 'overview' ? (
         <div className="flex min-h-[16rem] items-center justify-center rounded-2xl border border-slate-200 bg-white">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-orange-500 border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary-500 border-t-transparent" />
         </div>
       ) : (
         <>

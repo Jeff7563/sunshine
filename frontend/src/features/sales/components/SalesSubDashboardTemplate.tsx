@@ -31,7 +31,7 @@ export const SalesSubDashboardTemplate: React.FC<SalesSubDashboardTemplateProps>
     <div className="space-y-6 p-8">
       <header className="flex flex-col gap-4 rounded-3xl border border-gray-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div>
-          <p className="text-sm font-semibold text-orange-600">{categoryLabel}</p>
+          <p className="text-sm font-semibold text-primary-600">{categoryLabel}</p>
           <h1 className="mt-2 text-3xl font-bold text-gray-950">{title}</h1>
           <p className="mt-2 text-sm text-gray-500">{subtitle}</p>
         </div>
@@ -51,7 +51,7 @@ export const SalesSubDashboardTemplate: React.FC<SalesSubDashboardTemplateProps>
             <button
               type="button"
               onClick={actionButton.onClick}
-              className="inline-flex items-center gap-2 rounded-2xl bg-orange-500 px-4 py-3 text-sm font-bold text-white shadow-sm shadow-orange-500/20 transition hover:bg-orange-600"
+              className="inline-flex items-center gap-2 rounded-2xl bg-primary-500 px-4 py-3 text-sm font-bold text-white shadow-sm shadow-primary-500/20 transition hover:bg-primary-600"
             >
               <actionButton.icon className="h-5 w-5" />
               {actionButton.label}

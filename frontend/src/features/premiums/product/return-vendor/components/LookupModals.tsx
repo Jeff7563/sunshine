@@ -19,7 +19,7 @@ export const SimpleLookupModal: React.FC<{
                     <button 
                         key={item.code}
                         onClick={() => onSelect(`${item.code} - ${item.name}`)}
-                        className="w-full p-6 text-left bg-slate-50 hover:bg-orange-50 hover:text-orange-600 rounded-2xl text-base font-bold transition-all border border-slate-100"
+                        className="w-full p-6 text-left bg-slate-50 hover:bg-primary-50 hover:text-primary-600 rounded-2xl text-base font-bold transition-all border border-slate-100"
                     >
                         {item.code} - {item.name}
                     </button>
@@ -38,7 +38,7 @@ export const SupplierLookupModal: React.FC<{
         <div className="relative w-full max-w-4xl bg-white rounded-[40px] shadow-2xl overflow-hidden">
             <div className="flex items-center justify-between px-10 py-8 bg-slate-900 text-white">
                 <div className="flex items-center gap-4">
-                    <TbBuildingStore size={28} className="text-orange-500" />
+                    <TbBuildingStore size={28} className="text-primary-500" />
                     <h3 className="text-xl font-bold tracking-tight">เลือกผู้จำหน่าย / คู่ค้า</h3>
                 </div>
                 <button onClick={onClose}><TbX size={24} /></button>
@@ -47,7 +47,7 @@ export const SupplierLookupModal: React.FC<{
                 <div className="flex gap-4">
                     <div className="flex-1 relative">
                         <TbSearch className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-300" size={20} />
-                        <input className="w-full h-14 pl-14 pr-6 bg-slate-50 border border-slate-100 rounded-2xl text-base font-bold outline-none focus:bg-white focus:border-orange-500 transition-all" placeholder="พิมพ์ชื่อผู้จำหน่าย หรือรหัสเจ้าหนี้..." />
+                        <input className="w-full h-14 pl-14 pr-6 bg-slate-50 border border-slate-100 rounded-2xl text-base font-bold outline-none focus:bg-white focus:border-primary-500 transition-all" placeholder="พิมพ์ชื่อผู้จำหน่าย หรือรหัสเจ้าหนี้..." />
                     </div>
                     <button className="px-8 bg-slate-900 text-white rounded-2xl text-sm font-bold hover:bg-slate-800 transition-all">ค้นหา</button>
                 </div>
@@ -63,14 +63,14 @@ export const SupplierLookupModal: React.FC<{
                         </thead>
                         <tbody className="text-sm font-bold text-slate-700">
                             {MOCK_VENDORS.map((vendor: { code: string, name: string, branch: string, tel: string, credit: number, taxId: string }) => (
-                                <tr key={vendor.code} className="border-t border-slate-50 hover:bg-orange-50/50 transition-colors group">
-                                    <td className="px-6 py-5 text-orange-600">{vendor.code}</td>
+                                <tr key={vendor.code} className="border-t border-slate-50 hover:bg-primary-50/50 transition-colors group">
+                                    <td className="px-6 py-5 text-primary-600">{vendor.code}</td>
                                     <td className="px-6 py-5">{vendor.name}</td>
                                     <td className="px-6 py-5 text-slate-400 font-medium">{vendor.tel}</td>
                                     <td className="px-6 py-5 text-center">
                                         <button 
                                             onClick={() => onSelect(`${vendor.code} - ${vendor.name}`)}
-                                            className="px-4 py-2 bg-orange-500 text-white rounded-xl text-xs hover:bg-orange-600 transition-all active:scale-95 shadow-sm"
+                                            className="px-4 py-2 bg-primary-500 text-white rounded-xl text-xs hover:bg-primary-600 transition-all active:scale-95 shadow-sm"
                                         >
                                             เลือก
                                         </button>

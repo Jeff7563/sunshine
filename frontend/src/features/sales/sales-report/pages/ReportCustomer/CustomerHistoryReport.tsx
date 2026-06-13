@@ -114,7 +114,7 @@ const CustomerHistoryReport = () => {
                   text: 'ต้องเลือกตัวลูกค้าเก่าก่อนเพื่อเข้าสู่หน้ารายละเอียดลูกค้าเก่า',
                   icon: 'warning',
                   confirmButtonText: 'โอเค',
-                  confirmButtonColor: '#f97316',
+                  confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
                 });
                 return;
               }
@@ -160,7 +160,7 @@ const CustomerHistoryReport = () => {
                     placeholder="1"
                     min="1"
                     max="100"
-                    className="w-20 px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500"
+                    className="w-20 px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500"
                   />
                   <span className="text-sm text-gray-600">-</span>
                   <input
@@ -170,7 +170,7 @@ const CustomerHistoryReport = () => {
                     placeholder="100"
                     min="1"
                     max="100"
-                    className="w-20 px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500"
+                    className="w-20 px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500"
                   />
                 </div>
               </div>
@@ -207,7 +207,7 @@ const CustomerHistoryReport = () => {
                     value={creditLimit}
                     onChange={(e) => setCreditLimit(e.target.value)}
                     placeholder="ระบุวงเงิน..."
-                    className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500"
+                    className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500"
                   />
                 </div>
                 <div>
@@ -217,7 +217,7 @@ const CustomerHistoryReport = () => {
                     value={monthlyIncome}
                     onChange={(e) => setMonthlyIncome(e.target.value)}
                     placeholder="ระบุรายได้..."
-                    className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500"
+                    className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500"
                   />
                 </div>
                 <div>
@@ -227,7 +227,7 @@ const CustomerHistoryReport = () => {
                     value={yearlyIncome}
                     onChange={(e) => setYearlyIncome(e.target.value)}
                     placeholder="ระบุรายได้..."
-                    className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500"
+                    className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500"
                   />
                 </div>
               </div>
@@ -239,7 +239,7 @@ const CustomerHistoryReport = () => {
                       type="checkbox"
                       checked={specifyExpiryDate}
                       onChange={(e) => setSpecifyExpiryDate(e.target.checked)}
-                      className="w-4 h-4 accent-orange-600 border-gray-300 rounded focus:ring-orange-500"
+                      className="w-4 h-4 accent-primary-600 border-gray-300 rounded focus:ring-primary-500"
                     />
                     <span className="text-sm font-semibold text-gray-700">ระบุวันหมดอายุ</span>
                   </label>
@@ -250,7 +250,7 @@ const CustomerHistoryReport = () => {
                         type="date"
                         value={expiryStartDate}
                         onChange={(e) => setExpiryStartDate(e.target.value)}
-                        className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500 disabled:bg-gray-100 disabled:text-gray-400"
+                        className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500 disabled:bg-gray-100 disabled:text-gray-400"
                         disabled={!specifyExpiryDate}
                         required={specifyExpiryDate}
                       />
@@ -261,7 +261,7 @@ const CustomerHistoryReport = () => {
                         type="date"
                         value={expiryEndDate}
                         onChange={(e) => setExpiryEndDate(e.target.value)}
-                        className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500 disabled:bg-gray-100 disabled:text-gray-400"
+                        className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500 disabled:bg-gray-100 disabled:text-gray-400"
                         disabled={!specifyExpiryDate}
                         required={specifyExpiryDate}
                       />
@@ -275,7 +275,7 @@ const CustomerHistoryReport = () => {
                       type="checkbox"
                       checked={specifyBirthDate}
                       onChange={(e) => setSpecifyBirthDate(e.target.checked)}
-                      className="w-4 h-4 accent-orange-600 border-gray-300 rounded focus:ring-orange-500"
+                      className="w-4 h-4 accent-primary-600 border-gray-300 rounded focus:ring-primary-500"
                     />
                     <span className="text-sm font-semibold text-gray-700">ระบุวันเกิด</span>
                   </label>
@@ -283,7 +283,7 @@ const CustomerHistoryReport = () => {
                     type="date"
                     value={birthDate}
                     onChange={(e) => setBirthDate(e.target.value)}
-                    className="px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500 disabled:bg-gray-100 disabled:text-gray-400 ml-2 max-w-[200px]"
+                    className="px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500 disabled:bg-gray-100 disabled:text-gray-400 ml-2 max-w-[200px]"
                     disabled={!specifyBirthDate}
                     required={specifyBirthDate}
                   />
@@ -301,7 +301,7 @@ const CustomerHistoryReport = () => {
                         value="old"
                         checked={customerTypeFilter === 'old'}
                         onChange={() => setCustomerTypeFilter('old')}
-                        className="w-4 h-4 accent-orange-600 border-gray-300 focus:ring-orange-500"
+                        className="w-4 h-4 accent-primary-600 border-gray-300 focus:ring-primary-500"
                       />
                       <span className="text-sm font-semibold text-gray-700">ลูกค้าเก่า</span>
                     </label>
@@ -312,7 +312,7 @@ const CustomerHistoryReport = () => {
                         value="new"
                         checked={customerTypeFilter === 'new'}
                         onChange={() => setCustomerTypeFilter('new')}
-                        className="w-4 h-4 accent-orange-600 border-gray-300 focus:ring-orange-500"
+                        className="w-4 h-4 accent-primary-600 border-gray-300 focus:ring-primary-500"
                       />
                       <span className="text-sm font-semibold text-gray-700">ลูกค้าใหม่</span>
                     </label>
@@ -323,7 +323,7 @@ const CustomerHistoryReport = () => {
                         value="all"
                         checked={customerTypeFilter === 'all'}
                         onChange={() => setCustomerTypeFilter('all')}
-                        className="w-4 h-4 accent-orange-600 border-gray-300 focus:ring-orange-500"
+                        className="w-4 h-4 accent-primary-600 border-gray-300 focus:ring-primary-500"
                       />
                       <span className="text-sm font-semibold text-gray-700">ทั้งหมด</span>
                     </label>
@@ -336,7 +336,7 @@ const CustomerHistoryReport = () => {
                       type="checkbox"
                       checked={showGuarantorOnly}
                       onChange={(e) => setShowGuarantorOnly(e.target.checked)}
-                      className="w-4 h-4 accent-orange-600 border-gray-300 rounded focus:ring-orange-500"
+                      className="w-4 h-4 accent-primary-600 border-gray-300 rounded focus:ring-primary-500"
                     />
                     <span className="text-sm font-semibold text-gray-700">
                       แสดงรายการที่เป็นผู้ค้ำอย่างเดียวไม่มีการซื้อด้วย
@@ -356,7 +356,7 @@ const CustomerHistoryReport = () => {
                         value="member"
                         checked={isMember}
                         onChange={() => setIsMember(true)}
-                        className="w-4 h-4 accent-orange-600 border-gray-300 focus:ring-orange-500"
+                        className="w-4 h-4 accent-primary-600 border-gray-300 focus:ring-primary-500"
                       />
                       <span className="text-sm font-semibold text-gray-700">เป็นสมาชิก</span>
                     </label>
@@ -367,7 +367,7 @@ const CustomerHistoryReport = () => {
                         value="non-member"
                         checked={!isMember}
                         onChange={() => setIsMember(false)}
-                        className="w-4 h-4 accent-orange-600 border-gray-300 focus:ring-orange-500"
+                        className="w-4 h-4 accent-primary-600 border-gray-300 focus:ring-primary-500"
                       />
                       <span className="text-sm font-semibold text-gray-700">ไม่เป็นสมาชิก</span>
                     </label>
@@ -381,7 +381,7 @@ const CustomerHistoryReport = () => {
                       value={memberNumber}
                       onChange={(e) => setMemberNumber(e.target.value)}
                       placeholder="ระบุเลขที่สมาชิก..."
-                      className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500"
+                      className="w-full px-3 py-1.5 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500"
                     />
                   </div>
                 )}
@@ -399,7 +399,7 @@ const CustomerHistoryReport = () => {
                     value={productType}
                     onChange={(e) => setProductType(e.target.value)}
                     placeholder="ระบุประเภทรถ"
-                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500"
+                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500"
                   />
                 </div>
                 <div>
@@ -409,7 +409,7 @@ const CustomerHistoryReport = () => {
                     value={productModel}
                     onChange={(e) => setProductModel(e.target.value)}
                     placeholder="ระบุรุ่นสินค้า"
-                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500"
+                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500"
                   />
                 </div>
                 <div>
@@ -419,7 +419,7 @@ const CustomerHistoryReport = () => {
                     value={productBrand}
                     onChange={(e) => setProductBrand(e.target.value)}
                     placeholder="ระบุยี่ห้อสินค้า"
-                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500"
+                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500"
                   />
                 </div>
               </div>
@@ -432,7 +432,7 @@ const CustomerHistoryReport = () => {
                     value={productStyle}
                     onChange={(e) => setProductStyle(e.target.value)}
                     placeholder="ระบุแบบ"
-                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500"
+                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500"
                   />
                 </div>
                 <div>
@@ -442,7 +442,7 @@ const CustomerHistoryReport = () => {
                     value={productColor}
                     onChange={(e) => setProductColor(e.target.value)}
                     placeholder="ระบุสี"
-                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500"
+                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500"
                   />
                 </div>
                 <div>
@@ -452,7 +452,7 @@ const CustomerHistoryReport = () => {
                     value={branch}
                     onChange={(e) => setBranch(e.target.value)}
                     placeholder="ระบุสาขา"
-                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500"
+                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500"
                   />
                 </div>
               </div>
@@ -464,7 +464,7 @@ const CustomerHistoryReport = () => {
                     type="date"
                     value={saleFromDate}
                     onChange={(e) => setSaleFromDate(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500"
+                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500"
                   />
                 </div>
                 <div>
@@ -473,7 +473,7 @@ const CustomerHistoryReport = () => {
                     type="date"
                     value={saleToDate}
                     onChange={(e) => setSaleToDate(e.target.value)}
-                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500"
+                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500"
                   />
                 </div>
                 <div>
@@ -483,7 +483,7 @@ const CustomerHistoryReport = () => {
                     value={contractNumber}
                     onChange={(e) => setContractNumber(e.target.value)}
                     placeholder="ระบุเลขที่สัญญา"
-                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-orange-500"
+                    className="w-full px-3 py-2 text-sm border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary-500"
                   />
                 </div>
               </div>
@@ -499,7 +499,7 @@ const CustomerHistoryReport = () => {
                         value="new"
                         checked={productStatus === 'new'}
                         onChange={() => setProductStatus('new')}
-                        className="w-4 h-4 accent-orange-600 border-gray-300 focus:ring-orange-500"
+                        className="w-4 h-4 accent-primary-600 border-gray-300 focus:ring-primary-500"
                       />
                       <span className="text-sm font-semibold text-gray-700">รถใหม่</span>
                     </label>
@@ -510,7 +510,7 @@ const CustomerHistoryReport = () => {
                         value="old"
                         checked={productStatus === 'old'}
                         onChange={() => setProductStatus('old')}
-                        className="w-4 h-4 accent-orange-600 border-gray-300 focus:ring-orange-500"
+                        className="w-4 h-4 accent-primary-600 border-gray-300 focus:ring-primary-500"
                       />
                       <span className="text-sm font-semibold text-gray-700">รถเก่า</span>
                     </label>
@@ -521,7 +521,7 @@ const CustomerHistoryReport = () => {
                         value="all"
                         checked={productStatus === 'all'}
                         onChange={() => setProductStatus('all')}
-                        className="w-4 h-4 accent-orange-600 border-gray-300 focus:ring-orange-500"
+                        className="w-4 h-4 accent-primary-600 border-gray-300 focus:ring-primary-500"
                       />
                       <span className="text-sm font-semibold text-gray-700">ทั้งหมด</span>
                     </label>
@@ -535,7 +535,7 @@ const CustomerHistoryReport = () => {
                         type="checkbox"
                         checked={reportSaleCash}
                         onChange={(e) => setReportSaleCash(e.target.checked)}
-                        className="w-4 h-4 accent-orange-600 border-gray-300 rounded focus:ring-orange-500"
+                        className="w-4 h-4 accent-primary-600 border-gray-300 rounded focus:ring-primary-500"
                       />
                       <span className="text-sm text-gray-700">ขายสด</span>
                     </label>
@@ -544,7 +544,7 @@ const CustomerHistoryReport = () => {
                         type="checkbox"
                         checked={reportSaleInstallment}
                         onChange={(e) => setReportSaleInstallment(e.target.checked)}
-                        className="w-4 h-4 accent-orange-600 border-gray-300 rounded focus:ring-orange-500"
+                        className="w-4 h-4 accent-primary-600 border-gray-300 rounded focus:ring-primary-500"
                       />
                       <span className="text-sm text-gray-700">ขายผ่อน</span>
                     </label>
@@ -553,7 +553,7 @@ const CustomerHistoryReport = () => {
                         type="checkbox"
                         checked={reportSaleFinance}
                         onChange={(e) => setReportSaleFinance(e.target.checked)}
-                        className="w-4 h-4 accent-orange-600 border-gray-300 rounded focus:ring-orange-500"
+                        className="w-4 h-4 accent-primary-600 border-gray-300 rounded focus:ring-primary-500"
                       />
                       <span className="text-sm text-gray-700">ขายไฟแนนซ์</span>
                     </label>
@@ -562,7 +562,7 @@ const CustomerHistoryReport = () => {
                         type="checkbox"
                         checked={reportSaleAgent}
                         onChange={(e) => setReportSaleAgent(e.target.checked)}
-                        className="w-4 h-4 accent-orange-600 border-gray-300 rounded focus:ring-orange-500"
+                        className="w-4 h-4 accent-primary-600 border-gray-300 rounded focus:ring-primary-500"
                       />
                       <span className="text-sm text-gray-700">ขายส่งเอเย่นต์</span>
                     </label>
@@ -573,8 +573,8 @@ const CustomerHistoryReport = () => {
           )}
 
           {activeTab === 'new' && (
-            <div className="mt-6 p-4 bg-orange-50 rounded-md border border-orange-200 text-center">
-              <p className="text-sm text-orange-800">
+            <div className="mt-6 p-4 bg-primary-50 rounded-md border border-primary-200 text-center">
+              <p className="text-sm text-primary-800">
                 ***ลูกค้าใหม่ คือ ยังไม่ได้เปิดขาย , ลูกค้าเก่า คือ ลูกค้าที่เปิดขายแล้ว***
               </p>
             </div>

@@ -77,7 +77,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
       {/* Header Bar */}
       <div className="sticky top-0 z-50 bg-white px-8 py-5 border-b border-slate-200 flex items-center justify-between shadow-sm shrink-0">
         <div className="flex items-center gap-6">
-          <button onClick={onBack} className="p-2.5 bg-white border border-slate-200 rounded-lg text-slate-400 hover:text-orange-500 hover:border-orange-100 transition-all shadow-sm">
+          <button onClick={onBack} className="p-2.5 bg-white border border-slate-200 rounded-lg text-slate-400 hover:text-primary-500 hover:border-primary-100 transition-all shadow-sm">
             <FaArrowLeft size={16} />
           </button>
           <div className="flex items-center gap-4">
@@ -120,10 +120,10 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                   onChange={(e) => setSearchValue(e.target.value.toUpperCase())}
                   onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                   placeholder={searchType === 'chassis_no' ? 'ระบุหมายเลขตัวถัง...' : 'ระบุเลขที่สัญญา...'}
-                  className="w-full pl-5 pr-32 py-3 bg-white border border-slate-200 rounded-xl text-base font-semibold focus:border-orange-500 outline-none transition-all shadow-sm placeholder:text-slate-300"
+                  className="w-full pl-5 pr-32 py-3 bg-white border border-slate-200 rounded-xl text-base font-semibold focus:border-primary-500 outline-none transition-all shadow-sm placeholder:text-slate-300"
                 />
                 <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
-                  <button onClick={() => setIsLookupOpen(true)} className="w-10 h-10 bg-slate-50 border border-slate-200 text-slate-400 rounded-lg flex items-center justify-center hover:text-orange-500 transition-all">
+                  <button onClick={() => setIsLookupOpen(true)} className="w-10 h-10 bg-slate-50 border border-slate-200 text-slate-400 rounded-lg flex items-center justify-center hover:text-primary-500 transition-all">
                     <FaListUl size={14} />
                   </button>
                   <button onClick={() => handleSearch()} disabled={isSearching} className="px-4 h-10 bg-slate-800 text-white rounded-lg font-bold flex items-center gap-2 hover:bg-slate-900 transition-all disabled:opacity-50">
@@ -150,7 +150,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                     </div>
                   </div>
                   <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
-                    <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center border border-emerald-100">
+                    <div className="w-12 h-12 bg-primary-50 text-primary-600 rounded-lg flex items-center justify-center border border-primary-100">
                       <TbBuildingWarehouse size={24} />
                     </div>
                     <div>
@@ -189,7 +189,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                             <td className="px-4 py-3 text-sm font-semibold text-slate-500 border-r border-slate-100">{item.transfer_date}</td>
                             <td className="px-4 py-3 text-sm font-bold text-slate-800 border-r border-slate-100">{item.transfer_no}</td>
                             <td className="px-4 py-3 text-sm border-r border-slate-100">
-                              <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase border ${item.type === 'branch' ? 'bg-slate-100 text-slate-600 border-slate-200' : 'bg-orange-50 text-orange-600 border-orange-100'}`}>
+                              <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase border ${item.type === 'branch' ? 'bg-slate-100 text-slate-600 border-slate-200' : 'bg-primary-50 text-primary-600 border-primary-100'}`}>
                                 {item.type === 'branch' ? 'โอนต่างสาขา' : 'โอนคลัง'}
                               </span>
                             </td>
@@ -264,7 +264,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                     ].map((row, idx) => (
                       <div key={idx} className="space-y-1.5">
                         <BodyText as="p" className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">{row.label}</BodyText>
-                        <BodyText as="p" className={`text-sm font-bold px-3 py-2 rounded-lg border ${row.highlight ? 'text-orange-600 bg-orange-50 border-orange-100' : 'text-slate-700 bg-slate-50 border-slate-200'}`}>{row.value || '-'}</BodyText>
+                        <BodyText as="p" className={`text-sm font-bold px-3 py-2 rounded-lg border ${row.highlight ? 'text-primary-600 bg-primary-50 border-primary-100' : 'text-slate-700 bg-slate-50 border-slate-200'}`}>{row.value || '-'}</BodyText>
                       </div>
                     ))}
                   </div>

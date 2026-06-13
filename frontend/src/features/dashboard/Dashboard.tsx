@@ -45,7 +45,7 @@ const Dashboard = () => {
                 <h2 className="text-2xl font-semibold tracking-tight">{item.value}</h2>
                 <span
                   className={`rounded-full px-2 py-1 text-xs font-semibold ${
-                    item.delta.startsWith('+') ? 'bg-emerald-100 text-emerald-700' : 'bg-rose-100 text-rose-700'
+                    item.delta.startsWith('+') ? 'bg-primary-100 text-primary-700' : 'bg-rose-100 text-rose-700'
                   }`}
                 >
                   {item.delta}

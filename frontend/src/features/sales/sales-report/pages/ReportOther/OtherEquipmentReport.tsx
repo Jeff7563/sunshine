@@ -153,10 +153,10 @@ const OtherEquipmentReport = () => {
             return (
               <label
                 key={value}
-                className={`group flex items-center justify-between rounded-2xl border px-4 py-3 text-sm font-semibold transition ${selected ? 'border-transparent bg-slate-950 text-white shadow-lg' : 'border-gray-200 bg-white text-slate-700 hover:border-orange-300'}`}
+                className={`group flex items-center justify-between rounded-2xl border px-4 py-3 text-sm font-semibold transition ${selected ? 'border-transparent bg-slate-950 text-white shadow-lg' : 'border-gray-200 bg-white text-slate-700 hover:border-primary-300'}`}
               >
                 <span className="flex items-center gap-3">
-                  <span className={`h-7 w-1 rounded-full ${selected ? 'bg-orange-500' : 'bg-transparent'}`} />
+                  <span className={`h-7 w-1 rounded-full ${selected ? 'bg-primary-500' : 'bg-transparent'}`} />
                   <span>{value}</span>
                 </span>
                 <input
@@ -181,10 +181,10 @@ const OtherEquipmentReport = () => {
             return (
               <label
                 key={value}
-                className={`group flex items-center justify-between rounded-2xl border px-4 py-3 text-sm font-semibold transition ${selected ? 'border-transparent bg-slate-950 text-white shadow-lg' : 'border-gray-200 bg-white text-slate-700 hover:border-orange-300'}`}
+                className={`group flex items-center justify-between rounded-2xl border px-4 py-3 text-sm font-semibold transition ${selected ? 'border-transparent bg-slate-950 text-white shadow-lg' : 'border-gray-200 bg-white text-slate-700 hover:border-primary-300'}`}
               >
                 <span className="flex items-center gap-3">
-                  <span className={`h-7 w-1 rounded-full ${selected ? 'bg-orange-500' : 'bg-transparent'}`} />
+                  <span className={`h-7 w-1 rounded-full ${selected ? 'bg-primary-500' : 'bg-transparent'}`} />
                   <span>{value}</span>
                 </span>
                 <input

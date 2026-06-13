@@ -82,7 +82,7 @@ export const showVehicleConfirmAlert = async ({
           </h4>
           <div class="mb-2 pb-2 border-b border-slate-100">
             <label class="flex items-center gap-2 text-[12px] cursor-pointer hover:bg-slate-50 p-1.5 rounded transition-colors">
-              <input type="checkbox" checked class="v-chk-all rounded border-slate-300 text-orange-500 focus:ring-orange-500 cursor-pointer" onchange="
+              <input type="checkbox" checked class="v-chk-all rounded border-slate-300 text-primary-500 focus:ring-primary-500 cursor-pointer" onchange="
                 const isChecked = this.checked;
                 document.querySelectorAll('.v-chk').forEach(c => c.checked = isChecked);
                 document.querySelectorAll('.v-row').forEach(r => r.style.display = isChecked ? 'table-row' : 'none');
@@ -96,7 +96,7 @@ export const showVehicleConfirmAlert = async ({
               const display = page === 1 ? 'flex' : 'none';
               return `
               <label class="v-chk-item items-start gap-2 text-[11px] cursor-pointer hover:bg-slate-50 p-2 rounded border border-transparent hover:border-slate-200 transition-all" data-page="${page}" style="display: ${display};">
-                <input type="checkbox" checked class="v-chk rounded border-slate-300 text-orange-500 focus:ring-orange-500 cursor-pointer mt-0.5" data-idx="${i}" onchange="
+                <input type="checkbox" checked class="v-chk rounded border-slate-300 text-primary-500 focus:ring-primary-500 cursor-pointer mt-0.5" data-idx="${i}" onchange="
                   document.getElementById('row-${i}').style.display = this.checked ? 'table-row' : 'none';
                   if(!this.checked) document.querySelector('.v-chk-all').checked = false;
                   
@@ -188,7 +188,7 @@ export const showVehicleConfirmAlert = async ({
                       <div class="font-bold text-red-600">${v.total_cost ? v.total_cost.toLocaleString('th-TH') : '0'}</div>
                       <div class="text-[10px] text-slate-400">รถ: ${v.cost_total || '0'} | ซ่อม: ${v.repair_total || '0'}</div>
                     </td>
-                    <td class="py-2 px-2 font-semibold text-emerald-600 text-[13px]">
+                    <td class="py-2 px-2 font-semibold text-primary-600 text-[13px]">
                       ${v.sale_price_vat ? v.sale_price_vat.toLocaleString('th-TH') : '0'}
                     </td>
                     <td class="py-2 px-2">
@@ -214,7 +214,7 @@ export const showVehicleConfirmAlert = async ({
     html: summaryHtml,
     icon: 'info',
     showCancelButton: true,
-    confirmButtonColor: '#f97316',
+    confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
     cancelButtonColor: '#64748b',
     confirmButtonText,
     cancelButtonText,

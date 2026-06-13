@@ -132,8 +132,8 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
 
       {/* ?? Sorting & Options */}
       <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm">
-        <div className="flex items-center gap-3 text-emerald-600 border-b border-gray-50 pb-4 mb-6">
-          <div className="p-2 bg-emerald-50 rounded-lg">
+        <div className="flex items-center gap-3 text-primary-600 border-b border-gray-50 pb-4 mb-6">
+          <div className="p-2 bg-primary-50 rounded-lg">
             <TbSortAscending size={22} />
           </div>
           <BodyText as="span" className="text-sm font-semibold uppercase tracking-[0.2em]">ตัวเลือกรายงาน</BodyText>

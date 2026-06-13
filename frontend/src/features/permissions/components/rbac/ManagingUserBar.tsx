@@ -39,7 +39,7 @@ export const ManagingUserBar = ({
       <div className="hidden h-7 w-px shrink-0 bg-slate-200 sm:block" aria-hidden />
 
       <div className="flex min-w-0 flex-1 flex-wrap items-center gap-1.5">
-        <TbShield size={14} className="shrink-0 text-orange-500" aria-hidden />
+        <TbShield size={14} className="shrink-0 text-primary-500" aria-hidden />
         {user.roles.length === 0 ? (
           <span className="text-[11px] text-slate-400">ไม่มี role</span>
         ) : (
@@ -74,7 +74,7 @@ export const ManagingUserBar = ({
         <select
           value={roleId ?? ''}
           onChange={(e) => onRoleIdChange(e.target.value ? Number(e.target.value) : null)}
-          className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] outline-none focus:border-orange-400 sm:max-w-[11rem] sm:flex-none"
+          className="min-w-0 flex-1 rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-[11px] outline-none focus:border-primary-400 sm:max-w-[11rem] sm:flex-none"
         >
           <option value="">+ role</option>
           {availableRoles.map((role) => (
@@ -87,7 +87,7 @@ export const ManagingUserBar = ({
           type="button"
           onClick={onAddRole}
           disabled={!roleId || busyKey === `role-add-${roleId}`}
-          className="shrink-0 rounded-lg bg-orange-500 px-2.5 py-1 text-[11px] font-semibold text-white disabled:opacity-50"
+          className="shrink-0 rounded-lg bg-primary-500 px-2.5 py-1 text-[11px] font-semibold text-white disabled:opacity-50"
         >
           เพิ่ม
         </button>

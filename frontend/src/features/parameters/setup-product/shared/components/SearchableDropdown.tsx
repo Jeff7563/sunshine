@@ -67,7 +67,7 @@ const SearchableDropdown = ({
         <button
           type="button"
           onClick={handleToggle}
-          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orangeUKH focus:ring-4 focus:ring-orangeUKH/10 outline-none transition-all bg-white text-left flex items-center justify-between"
+          className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all bg-white text-left flex items-center justify-between"
         >
           <span className={value ? 'text-gray-900' : 'text-gray-400'}>
             {value || placeholder}
@@ -94,7 +94,7 @@ const SearchableDropdown = ({
                 placeholder="ค้นหา..."
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
-                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/10 outline-none text-sm"
+                className="w-full px-3 py-2 rounded-lg border border-gray-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none text-sm"
                 autoFocus
               />
             </div>
@@ -109,7 +109,7 @@ const SearchableDropdown = ({
                     key={`${option}-${index}`}
                     type="button"
                     onClick={() => handleSelect(option)}
-                    className="w-full px-4 py-2.5 text-left text-sm hover:bg-orangeUKH/20 transition-colors text-gray-700"
+                    className="w-full px-4 py-2.5 text-left text-sm hover:bg-primary-500/20 transition-colors text-gray-700"
                   >
                     {option}
                   </button>

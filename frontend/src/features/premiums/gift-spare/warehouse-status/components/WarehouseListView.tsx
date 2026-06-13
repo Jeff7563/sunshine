@@ -59,7 +59,7 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
             {/* Header Section */}
             <div className="bg-[#0A0A0A] px-6 py-4 flex flex-col md:flex-row md:items-center justify-between gap-4">
                 <div className="flex items-center gap-3">
-                    <div className="p-2.5 rounded-lg bg-white/10 text-orange-400">
+                    <div className="p-2.5 rounded-lg bg-white/10 text-primary-400">
                         <TbBuildingWarehouse size={22} />
                     </div>
                     <div>
@@ -81,7 +81,7 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
                         <button onClick={() => setViewMode('table')} className={getWarehouseToggleButtonClass(viewMode === 'table')}><TbLayoutList size={16} /></button>
                     </div>
                     
-                    <button onClick={onAdd} className="bg-white text-gray-900 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-orange-500 hover:text-white transition-all">
+                    <button onClick={onAdd} className="bg-white text-gray-900 px-4 py-2 rounded-lg text-sm font-semibold hover:bg-primary-500 hover:text-white transition-all">
                         <TbPlus size={18} className="mr-1 inline" /> เพิ่มคลัง
                     </button>
                 </div>
@@ -97,7 +97,7 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
                         <div className="w-px h-10 bg-gray-100" />
                         <div className="flex flex-col items-end gap-1">
                             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-none">คลังที่ใช้งานอยู่</span>
-                            <span className="text-xl font-black text-emerald-500 tracking-tight">{stats.activeWarehouses} <span className="text-xs text-gray-300 font-bold">แห่ง</span></span>
+                            <span className="text-xl font-black text-primary-500 tracking-tight">{stats.activeWarehouses} <span className="text-xs text-gray-300 font-bold">แห่ง</span></span>
                         </div>
                     </div>
                 </div>
@@ -107,18 +107,18 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
                 {viewMode === 'grid' ? (
                     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pt-2">
                         {filteredWarehouses.map(w => (
-                            <div key={w.id} className="bg-white border border-gray-100 rounded-[2rem] shadow-sm hover:shadow-xl hover:shadow-gray-200/50 transition-all duration-500 group overflow-hidden flex flex-col relative border-b-[3px] hover:border-b-orange-500">
+                            <div key={w.id} className="bg-white border border-gray-100 rounded-[2rem] shadow-sm hover:shadow-xl hover:shadow-gray-200/50 transition-all duration-500 group overflow-hidden flex flex-col relative border-b-[3px] hover:border-b-primary-500">
                                 <div className="p-6 border-b border-gray-50 flex justify-between items-center bg-gray-50/50 relative">
-                                    <div className="p-3.5 bg-white text-gray-400 rounded-2xl shadow-inner border border-gray-100 group-hover:text-orange-500 group-hover:bg-orange-50 transition-all duration-300">
+                                    <div className="p-3.5 bg-white text-gray-400 rounded-2xl shadow-inner border border-gray-100 group-hover:text-primary-500 group-hover:bg-primary-50 transition-all duration-300">
                                         <TbBuildingWarehouse size={28} />
                                     </div>
-                                    <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest shadow-sm border ${w.status === 'active' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-gray-100 text-gray-400 border-gray-200'}`}>
+                                    <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest shadow-sm border ${w.status === 'active' ? 'bg-primary-50 text-primary-600 border-primary-100' : 'bg-gray-100 text-gray-400 border-gray-200'}`}>
                                         {getWarehouseStatusLabel(w.status)}
                                     </span>
                                 </div>
 
                                 <div className="p-8 flex-1 flex flex-col">
-                                    <h3 className="text-xl font-black text-gray-900 mb-1.5 tracking-tight group-hover:text-orange-600 transition-colors">
+                                    <h3 className="text-xl font-black text-gray-900 mb-1.5 tracking-tight group-hover:text-primary-600 transition-colors">
                                         {w.name}
                                     </h3>
                                     <div className="flex items-center gap-2 text-gray-400 mb-8">
@@ -127,7 +127,7 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
                                     </div>
 
                                     <div className="grid grid-cols-2 gap-4 mt-auto mb-6">
-                                        <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100 group-hover:border-orange-100 group-hover:bg-orange-50/30 transition-colors">
+                                        <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100 group-hover:border-primary-100 group-hover:bg-primary-50/30 transition-colors">
                                             <BodyText className="text-[10px] font-black text-gray-400 mb-1 uppercase tracking-widest">ของแถม</BodyText>
                                             <BodyText className="text-2xl font-black text-gray-800 tracking-tighter">{w.premiumsCount.toLocaleString()}</BodyText>
                                         </div>
@@ -146,15 +146,15 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
                                             <TbChevronRight className="text-rose-400" size={18} />
                                         </div>
                                     ) : (
-                                        <div className="p-4 bg-emerald-50/30 rounded-2xl border border-emerald-100 flex items-center gap-2">
-                                            <TbCheck className="text-emerald-500" size={18} />
-                                            <span className="text-[11px] font-black uppercase tracking-widest text-emerald-600">สถานะปกติ</span>
+                                        <div className="p-4 bg-primary-50/30 rounded-2xl border border-primary-100 flex items-center gap-2">
+                                            <TbCheck className="text-primary-500" size={18} />
+                                            <span className="text-[11px] font-black uppercase tracking-widest text-primary-600">สถานะปกติ</span>
                                         </div>
                                     )}
 
                                     <button
                                         onClick={() => onSelect(w)}
-                                        className={`mt-6 w-full py-4 rounded-2xl text-[12px] font-black uppercase tracking-[0.2em] transition-all duration-300 bg-gray-900 text-white hover:bg-orange-500 shadow-lg shadow-gray-200 hover:shadow-orange-200`}
+                                        className={`mt-6 w-full py-4 rounded-2xl text-[12px] font-black uppercase tracking-[0.2em] transition-all duration-300 bg-gray-900 text-white hover:bg-primary-500 shadow-lg shadow-gray-200 hover:shadow-primary-200`}
                                     >
                                         จัดการคลังสินค้า
                                     </button>
@@ -179,7 +179,7 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
                                     <tr key={w.id} className="hover:bg-gray-50/50 transition-all group last:border-0">
                                         <td className="px-8 py-5">
                                             <div className="flex flex-col">
-                                                <span className="font-bold text-gray-800 text-sm tracking-tight mb-1 group-hover:text-orange-600 transition-colors">{w.name}</span>
+                                                <span className="font-bold text-gray-800 text-sm tracking-tight mb-1 group-hover:text-primary-600 transition-colors">{w.name}</span>
                                                 <div className="flex items-center gap-2 text-gray-400 font-semibold text-xs uppercase tracking-wide">
                                                     <TbMapPin size={12} className="text-gray-300" />
                                                     <span>{w.location}</span>
@@ -190,7 +190,7 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
                                             <div className="flex flex-col items-end gap-1">
                                                 <span className="text-lg font-black text-gray-900 tracking-tighter">{w.totalItems.toLocaleString()}</span>
                                                 <div className="flex gap-3">
-                                                    <span className="text-[10px] font-bold text-orange-400 uppercase">ของแถม: {w.premiumsCount}</span>
+                                                    <span className="text-[10px] font-bold text-primary-400 uppercase">ของแถม: {w.premiumsCount}</span>
                                                     <span className="text-[10px] font-bold text-blue-400 uppercase">อะไหล่: {w.sparesCount}</span>
                                                 </div>
                                             </div>
@@ -202,7 +202,7 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
                                                     <span>{w.lowStockCount} สต็อกต่ำ</span>
                                                 </div>
                                             ) : (
-                                                <span className="px-3 py-1 bg-emerald-50 text-emerald-600 rounded-full border border-emerald-100 text-[10px] font-bold uppercase tracking-wider">ปกติ</span>
+                                                <span className="px-3 py-1 bg-primary-50 text-primary-600 rounded-full border border-primary-100 text-[10px] font-bold uppercase tracking-wider">ปกติ</span>
                                             )}
                                         </td>
                                         <td className="px-8 py-5 font-semibold text-gray-600">{w.manager}</td>
@@ -227,11 +227,11 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
                         <div className="flex flex-col gap-1.5">
                             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">จำนวนคลังทั้งหมด</span>
                             <div className="flex items-baseline gap-2">
-                                <span className="text-4xl font-black tracking-tighter text-gray-900 group-hover:text-orange-500 transition-colors">{stats.totalWarehouses}</span>
+                                <span className="text-4xl font-black tracking-tighter text-gray-900 group-hover:text-primary-500 transition-colors">{stats.totalWarehouses}</span>
                                 <span className="text-xs font-bold text-gray-300 uppercase tracking-widest">Units</span>
                             </div>
                         </div>
-                        <div className="hidden md:block w-px h-12 bg-gray-100 group-hover:bg-orange-100 transition-colors" />
+                        <div className="hidden md:block w-px h-12 bg-gray-100 group-hover:bg-primary-100 transition-colors" />
                         <div className="flex flex-col gap-1.5">
                             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">รายการสต๊อกต่ำ</span>
                             <div className="flex items-baseline gap-2">
@@ -244,7 +244,7 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
                     <div className="mt-6 md:mt-0 flex flex-col items-center md:items-end gap-1.5 relative z-10">
                         <span className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em]">ยอดรวมสินค้าคงคลังรวม</span>
                         <div className="flex items-baseline gap-3">
-                            <span className="text-5xl font-black text-gray-900 tracking-tighter leading-none group-hover:text-orange-600 transition-colors duration-500">
+                            <span className="text-5xl font-black text-gray-900 tracking-tighter leading-none group-hover:text-primary-600 transition-colors duration-500">
                                 {stats.totalItems.toLocaleString()}
                             </span>
                             <span className="text-xl font-bold text-gray-300 uppercase tracking-tighter">ชิ้น</span>

@@ -118,8 +118,8 @@ const ReturnVendorForm: React.FC<ReturnVendorFormProps> = ({
                 recordDate={editingId ? (records.find(r => r.id === editingId)?.recordedAt ?? new Date().toLocaleString('th-TH')) : new Date().toLocaleString('th-TH')}
                 docNo={f.docNo}
                 docLabel="เลขที่ใบส่งคืน"
-                newButtonClassName="px-4 py-2 bg-orange-500 hover:bg-black text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors"
-                saveButtonClassName="px-5 py-2 bg-orange-500 hover:bg-black text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
+                newButtonClassName="px-4 py-2 bg-primary-500 hover:bg-black text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors"
+                saveButtonClassName="px-5 py-2 bg-primary-500 hover:bg-black text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
                 topOffset="top-[64px]"
             />
 
@@ -127,14 +127,14 @@ const ReturnVendorForm: React.FC<ReturnVendorFormProps> = ({
                 <button
                     type="button"
                     onClick={() => { setActiveTab('info'); window.scrollTo(0, 0); }}
-                    className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${activeTab === 'info' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
+                    className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${activeTab === 'info' ? 'text-primary-600 border-primary-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                 >
                     <TbTruckReturn size={20} /> ใบส่งคืนผู้จำหน่าย
                 </button>
                 <button
                     type="button"
                     onClick={() => { setActiveTab('items'); window.scrollTo(0, 0); }}
-                    className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${activeTab === 'items' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
+                    className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${activeTab === 'items' ? 'text-primary-600 border-primary-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                 >
                     <TbFileText size={20} /> รายการสินค้า ({items.length})
                 </button>
@@ -146,7 +146,7 @@ const ReturnVendorForm: React.FC<ReturnVendorFormProps> = ({
                         <div className="lg:col-span-8">
                             <div className="p-0 relative">
                                 <div className="flex items-start gap-5 mb-12 pb-8 border-b border-slate-50">
-                                    <div className="w-14 h-14 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 shrink-0 shadow-inner">
+                                    <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shrink-0 shadow-inner">
                                         <TbTruckReturn size={32} />
                                     </div>
                                     <div>
@@ -243,7 +243,7 @@ const ReturnVendorForm: React.FC<ReturnVendorFormProps> = ({
                                     header: 'รหัส / รายการ',
                                     render: (item: ReturnVendorItem) => (
                                         <div>
-                                            <div className="text-orange-600 font-bold text-sm">{item.code}</div>
+                                            <div className="text-primary-600 font-bold text-sm">{item.code}</div>
                                             <div className="text-xs text-slate-400 font-semibold mt-0.5">{item.name}</div>
                                         </div>
                                     ),
@@ -279,7 +279,7 @@ const ReturnVendorForm: React.FC<ReturnVendorFormProps> = ({
                                 {
                                     header: 'ยอดรวม',
                                     render: (item: ReturnVendorItem) => (
-                                        <span className="font-bold text-orange-600">฿{item.total.toLocaleString()}</span>
+                                        <span className="font-bold text-primary-600">฿{item.total.toLocaleString()}</span>
                                     ),
                                     align: 'right',
                                     width: '120px',
@@ -289,7 +289,7 @@ const ReturnVendorForm: React.FC<ReturnVendorFormProps> = ({
                                 <button
                                     type="button"
                                     onClick={onAddItem}
-                                    className="flex items-center gap-2 px-6 py-2.5 bg-orange-500 text-white rounded-xl text-sm font-bold hover:bg-black transition-all shadow-sm"
+                                    className="flex items-center gap-2 px-6 py-2.5 bg-primary-500 text-white rounded-xl text-sm font-bold hover:bg-black transition-all shadow-sm"
                                 >
                                     <TbPlus size={18} /> เพิ่มรายการ
                                 </button>
@@ -303,7 +303,7 @@ const ReturnVendorForm: React.FC<ReturnVendorFormProps> = ({
                                         </div>
                                         <div className="flex items-center gap-3">
                                             <span className="text-xs font-bold uppercase tracking-widest text-slate-400">ยอดสุทธิ</span>
-                                            <span className="text-xl font-black text-orange-600">฿{grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                            <span className="text-xl font-black text-primary-600">฿{grandTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                                         </div>
                                     </div>
                                 ) : null

@@ -172,7 +172,7 @@ const CompanyCustomerForm = ({
                                 onFieldChange('organizationType', 'head-office');
                                 onFieldChange('branchCode', '');
                             }}
-                            className="h-4 w-4 text-orange-500 focus:ring-orange-500"
+                            className="h-4 w-4 text-primary-500 focus:ring-primary-500"
                         />
                         สำนักงานใหญ่
                     </label>
@@ -182,7 +182,7 @@ const CompanyCustomerForm = ({
                             value="branch"
                             checked={form.organizationType === 'branch'}
                             onChange={() => onFieldChange('organizationType', 'branch')}
-                            className="h-4 w-4 text-orange-500 focus:ring-orange-500"
+                            className="h-4 w-4 text-primary-500 focus:ring-primary-500"
                         />
                         สาขา
                     </label>

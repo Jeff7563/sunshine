@@ -33,7 +33,7 @@ export default function RolesTab({
         </div>
         <div className="flex flex-wrap gap-2">
           <span className={`${pillClass} border-slate-200 bg-white text-slate-700`}>{roles.length} roles</span>
-          <span className={`${pillClass} border-orange-500 bg-orange-500 text-white`}>Role Center</span>
+          <span className={`${pillClass} border-primary-500 bg-primary-500 text-white`}>Role Center</span>
         </div>
       </div>
 
@@ -44,7 +44,7 @@ export default function RolesTab({
               <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-950">เพิ่มบทบาทใหม่</h3>
               <p className="mt-1 text-[11px] text-zinc-500">สร้าง role code ให้ชัด แล้วค่อยส่งไปจัดสิทธิ์ใน Matrix</p>
             </div>
-            <span className={`${pillClass} border-orange-500 bg-orange-500 text-white`}>New</span>
+            <span className={`${pillClass} border-primary-500 bg-primary-500 text-white`}>New</span>
           </div>
 
           <form onSubmit={handleCreateRole} className="mt-4 flex flex-col gap-3">
@@ -81,7 +81,7 @@ export default function RolesTab({
             </div>
             <button
               type="submit"
-              className="w-full bg-orange-500 text-white rounded-xl py-2.5 text-xs font-medium uppercase tracking-[0.14em] transition-all flex items-center justify-center gap-1.5 shadow-sm"
+              className="w-full bg-primary-500 text-white rounded-xl py-2.5 text-xs font-medium uppercase tracking-[0.14em] transition-all flex items-center justify-center gap-1.5 shadow-sm"
             >
               <Plus className="w-4 h-4" />
               เพิ่มบทบาท
@@ -113,7 +113,7 @@ export default function RolesTab({
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className={`${pillClass} border-orange-500 bg-orange-500 text-white`}>{r.role_code}</span>
+                          <span className={`${pillClass} border-primary-500 bg-primary-500 text-white`}>{r.role_code}</span>
                           <span className={`${pillClass} border-slate-200 bg-slate-100 text-slate-700`}>ID {r.role_id}</span>
                         </div>
                         <h4 className="mt-2 text-sm font-semibold text-zinc-950">{r.role_name}</h4>

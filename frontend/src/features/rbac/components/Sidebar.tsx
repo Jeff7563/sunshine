@@ -25,7 +25,7 @@ export default function Sidebar({ activeTab, setActiveTab, canAccessDevopsTabs }
           <p className="text-[10px] font-bold uppercase tracking-[0.22em] text-slate-600">RBAC Workspace</p>
           <p className="mt-1 text-[11px] text-slate-500">Control panel สำหรับสิทธิ์และโครงสร้าง</p>
           <div className="mt-3 flex items-center gap-2">
-            <span className="inline-flex items-center rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-emerald-700">
+            <span className="inline-flex items-center rounded-full border border-primary-200 bg-primary-50 px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-primary-700">
               Live
             </span>
             <span className="inline-flex items-center rounded-full border border-slate-200 bg-white px-2.5 py-1 text-[9px] font-semibold uppercase tracking-[0.16em] text-slate-600">
@@ -43,7 +43,7 @@ export default function Sidebar({ activeTab, setActiveTab, canAccessDevopsTabs }
                 onClick={() => setActiveTab(tab.id)}
                 className={`w-full flex items-center justify-between rounded-lg border px-3 py-3 transition-all text-left group ${
                   isActive
-                    ? 'border-orange-500 bg-orange-500 text-white shadow-sm'
+                    ? 'border-primary-500 bg-primary-500 text-white shadow-sm'
                     : 'border-slate-200 bg-white text-slate-700'
                 }`}
               >

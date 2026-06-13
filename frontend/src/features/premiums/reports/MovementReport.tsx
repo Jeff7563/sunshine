@@ -39,7 +39,7 @@ const MovementReport = () => {
             ) : (
                 <div className="mt-8 bg-white rounded-[40px] border border-gray-100 p-16 text-center shadow-sm border-dashed">
                     <div className="max-w-md mx-auto space-y-6">
-                        <div className="w-24 h-24 bg-orange-50 rounded-[32px] flex items-center justify-center mx-auto text-orange-200 mb-4 animate-pulse">
+                        <div className="w-24 h-24 bg-primary-50 rounded-[32px] flex items-center justify-center mx-auto text-primary-200 mb-4 animate-pulse">
                             <TbTable size={48} />
                         </div>
                         <h3 className="text-2xl font-bold text-gray-800">พร้อมประมวลผลข้อมูล</h3>

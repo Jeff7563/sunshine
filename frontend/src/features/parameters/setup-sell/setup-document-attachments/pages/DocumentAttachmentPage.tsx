@@ -214,7 +214,7 @@ const DocumentAttachmentPage = () => {
       align: "center",
       width: "15%",
       render: (item) => (
-        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-orange-50 text-orangeUKH border border-orange-100">
+        <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full text-xs font-semibold bg-primary-50 text-primary-500 border border-primary-100">
           <TbPhoto className="w-3.5 h-3.5" />
           {countPhotos(item)} / {PHOTO_FIELDS.length}
         </span>
@@ -316,7 +316,7 @@ const DocumentAttachmentPage = () => {
           {/* ── Photo fields ── */}
           <div className="border-t border-gray-100 pt-5">
             <h4 className="text-sm font-semibold text-gray-600 mb-4 flex items-center gap-2">
-              <span className="p-1 bg-orange-50 rounded border border-orange-100 text-orange-500">
+              <span className="p-1 bg-primary-50 rounded border border-primary-100 text-primary-500">
                 <TbPhoto className="w-4 h-4" />
               </span>
               รูปภาพเอกสารแนบ
@@ -446,7 +446,7 @@ const DocumentAttachmentPage = () => {
             <button
               onClick={handleSubmit}
               disabled={isSaving}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 bg-primary-500 text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSaving
                 ? "กำลังบันทึก..."

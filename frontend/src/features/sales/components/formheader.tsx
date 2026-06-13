@@ -41,7 +41,7 @@ export function FormHeader({ filter, onBack, onSave }: Readonly<FormHeaderProps>
 
                     <button
                         onClick={onSave}
-                        className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-orange-200/50 flex items-center gap-2"
+                        className="px-8 py-2.5 bg-primary-500 hover:bg-primary-600 text-white rounded-xl text-sm font-bold shadow-lg shadow-primary-200/50 flex items-center gap-2"
                     >
                         <FaFloppyDisk size={14} /> บันทึก
                     </button>

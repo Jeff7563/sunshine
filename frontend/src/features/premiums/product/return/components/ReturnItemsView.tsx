@@ -44,7 +44,7 @@ const ReturnItemsView: React.FC<ReturnItemsViewProps> = ({ items, onAddItem, rea
                     header: 'รหัส / รายการ',
                     render: (item: ReturnLineItem) => (
                         <div>
-                            <div className="text-orange-600 font-bold text-sm">{item.itemCode}</div>
+                            <div className="text-primary-600 font-bold text-sm">{item.itemCode}</div>
                             <div className="text-xs text-slate-400 font-semibold mt-0.5">{item.itemName}</div>
                         </div>
                     ),
@@ -73,7 +73,7 @@ const ReturnItemsView: React.FC<ReturnItemsViewProps> = ({ items, onAddItem, rea
                 {
                     header: 'มูลค่า',
                     render: (item: ReturnLineItem) => (
-                        <span className="font-bold text-orange-600">฿{item.amount.toLocaleString()}</span>
+                        <span className="font-bold text-primary-600">฿{item.amount.toLocaleString()}</span>
                     ),
                     align: 'right',
                     width: '120px',
@@ -84,7 +84,7 @@ const ReturnItemsView: React.FC<ReturnItemsViewProps> = ({ items, onAddItem, rea
                     <button
                         type="button"
                         onClick={onAddItem}
-                        className="flex items-center gap-2 px-6 py-2.5 bg-orange-500 text-white rounded-xl text-sm font-bold hover:bg-black transition-all shadow-sm"
+                        className="flex items-center gap-2 px-6 py-2.5 bg-primary-500 text-white rounded-xl text-sm font-bold hover:bg-black transition-all shadow-sm"
                     >
                         <TbPlus size={18} /> เพิ่มรายการเบ็ดเตล็ด
                     </button>
@@ -99,7 +99,7 @@ const ReturnItemsView: React.FC<ReturnItemsViewProps> = ({ items, onAddItem, rea
                         </div>
                         <div className="flex items-center gap-3">
                             <span className="text-xs font-bold uppercase tracking-widest text-slate-400">มูลค่ารวม</span>
-                            <span className="text-xl font-black text-orange-600">
+                            <span className="text-xl font-black text-primary-600">
                                 ฿{totalAmount.toLocaleString()}
                             </span>
                         </div>

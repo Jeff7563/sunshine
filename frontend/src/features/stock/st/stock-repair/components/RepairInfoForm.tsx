@@ -28,8 +28,8 @@ const RepairInfoForm = ({
   isReadOnly = false
 }: RepairInfoFormProps) => {
   const grades: { id: VehicleGrade; label: string; color: string }[] = [
-    { id: 'A+', label: 'เกรด A+', color: 'bg-emerald-600 shadow-emerald-200' },
-    { id: 'A', label: 'เกรด A', color: 'bg-emerald-500 shadow-emerald-100' },
+    { id: 'A+', label: 'เกรด A+', color: 'bg-primary-600 shadow-primary-200' },
+    { id: 'A', label: 'เกรด A', color: 'bg-primary-500 shadow-primary-100' },
     { id: 'B', label: 'เกรด B', color: 'bg-blue-500 shadow-blue-100' },
     { id: 'C', label: 'เกรด C', color: 'bg-amber-500 shadow-amber-100' },
   ];
@@ -48,7 +48,7 @@ const RepairInfoForm = ({
     <div className="bg-transparent flex flex-col gap-6">
       <section className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-2">
         <div className="flex items-center gap-3 shrink-0">
-          <div className="p-2.5 bg-orange-100 text-orange-600 rounded-xl">
+          <div className="p-2.5 bg-primary-100 text-primary-600 rounded-xl">
             <TbTools size={24} />
           </div>
           <div>
@@ -92,7 +92,7 @@ const RepairInfoForm = ({
           onChange={e => setFormData({ ...formData, record_no: e.target.value })}
           readOnly={isReadOnly}
           placeholder="ระบุเลขที่เอกสารอ้างอิง..."
-          className="bg-orange-50/20 text-orange-700 font-bold"
+          className="bg-primary-50/20 text-primary-700 font-bold"
         />
 
         <InputField
@@ -128,7 +128,7 @@ const RepairInfoForm = ({
           value={formData.contract_no || ''}
           readOnly
           placeholder="ดึงข้อมูลอัตโนมัติจากระบบขาย..."
-          className="text-orange-600 font-bold bg-slate-50"
+          className="text-primary-600 font-bold bg-slate-50"
         />
 
         <InputField
@@ -224,7 +224,7 @@ const RepairInfoForm = ({
                 disabled={isReadOnly}
                 onClick={() => setFormData({ ...formData, vat_rate: rate })}
                 className={`flex-1 h-full text-xs font-bold transition-all rounded-lg ${formData.vat_rate === rate
-                  ? 'bg-emerald-600 text-white shadow-md'
+                  ? 'bg-primary-600 text-white shadow-md'
                   : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'
                   } ${isReadOnly ? 'opacity-80 cursor-not-allowed' : ''}`}
               >

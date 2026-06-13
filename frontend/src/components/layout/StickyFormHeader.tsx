@@ -3,8 +3,8 @@
  * McLaren: Deep black (0A0A0A) header, orange primary button, gray secondary
  *
  * Buttons:
- *   - Save:   bg-gray-950 hover:bg-orange-500 (solid black, hover orange)
- *   - New:    bg-gray-950 hover:bg-orange-500 (solid black, hover orange)
+ *   - Save:   bg-gray-950 hover:bg-primary-500 (solid black, hover orange)
+ *   - New:    bg-gray-950 hover:bg-primary-500 (solid black, hover orange)
  *   - Void:   border-gray-300 text-gray-500 hover:bg-gray-50
  *   - Inquiry: border-gray-300 text-gray-600 hover:bg-gray-50
  */
@@ -132,7 +132,7 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
               <BodyText as="span" className="text-sm font-bold text-gray-500 leading-tight">
                 {docLabel}
               </BodyText>
-              <BodyText as="span" className="text-sm font-extrabold text-orange-600 uppercase tracking-wide leading-none mt-1">
+              <BodyText as="span" className="text-sm font-extrabold text-primary-600 uppercase tracking-wide leading-none mt-1">
                 {docNo || '--'}
               </BodyText>
             </div>

@@ -39,7 +39,7 @@ export const RepairCostSummary: React.FC<RepairCostSummaryProps> = ({
                     />
                     <button 
                         onClick={onNew}
-                        className="flex items-center justify-center gap-3 px-8 py-2.5 bg-orange-500 text-white rounded-xl font-bold text-sm hover:bg-orange-600 transition-all shadow-lg shadow-orange-200/50 active:scale-95 group"
+                        className="flex items-center justify-center gap-3 px-8 py-2.5 bg-primary-500 text-white rounded-xl font-bold text-sm hover:bg-primary-600 transition-all shadow-lg shadow-primary-200/50 active:scale-95 group"
                     >
                         <TbPlus size={20} className="group-hover:rotate-90 transition-transform duration-300" />
                         บันทึกต้นทุนใหม่
@@ -64,7 +64,7 @@ export const RepairCostSummary: React.FC<RepairCostSummaryProps> = ({
                         { 
                             header: 'เลขที่เอกสาร', 
                             key: 'docNo', 
-                            className: 'text-orange-600 font-black tracking-tight',
+                            className: 'text-primary-600 font-black tracking-tight',
                             width: '180px'
                         },
                         { header: 'วันที่บันทึก', key: 'date', width: '140px' },
@@ -81,7 +81,7 @@ export const RepairCostSummary: React.FC<RepairCostSummaryProps> = ({
                             render: (item: any) => (
                                 <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border shadow-sm ${
                                     item.status === 'เรียบร้อย' 
-                                    ? 'bg-emerald-50 text-emerald-600 border-emerald-100' 
+                                    ? 'bg-primary-50 text-primary-600 border-primary-100' 
                                     : 'bg-amber-50 text-amber-600 border-amber-100'
                                 }`}>
                                     {item.status}

@@ -88,7 +88,7 @@ export const WarehouseDetailView: React.FC<WarehouseDetailViewProps> = ({ wareho
                             </h2>
                             <div className="flex flex-wrap items-center gap-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">
                                 <span className="flex items-center gap-2 bg-gray-50 px-2.5 py-1 rounded-lg border border-gray-100">
-                                    <TbMapPin size={14} className="text-orange-500" /> {warehouse.location}
+                                    <TbMapPin size={14} className="text-primary-500" /> {warehouse.location}
                                 </span>
                                 <span className="flex items-center gap-2 bg-gray-50 px-2.5 py-1 rounded-lg border border-gray-100">
                                     <TbUser size={14} className="text-gray-300" /> ผู้รับผิดชอบ: {warehouse.manager}
@@ -97,7 +97,7 @@ export const WarehouseDetailView: React.FC<WarehouseDetailViewProps> = ({ wareho
                         </div>
                     </div>
                     <div className="flex items-center gap-3">
-                        <span className={`px-5 py-2.5 rounded-xl text-[9px] font-bold uppercase tracking-[0.15em] shadow-sm border ${warehouse.status === 'active' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-gray-100 text-gray-400 border-gray-200'}`}>
+                        <span className={`px-5 py-2.5 rounded-xl text-[9px] font-bold uppercase tracking-[0.15em] shadow-sm border ${warehouse.status === 'active' ? 'bg-primary-50 text-primary-600 border-primary-100' : 'bg-gray-100 text-gray-400 border-gray-200'}`}>
                             สถานะระบบ: {getWarehouseStatusLabel(warehouse.status)}
                         </span>
                         <button className={`p-3 rounded-xl ${warehouseIconButtonClass}`}>
@@ -112,23 +112,23 @@ export const WarehouseDetailView: React.FC<WarehouseDetailViewProps> = ({ wareho
                 <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm relative group overflow-hidden hover:border-gray-200 transition-all">
                     <div className="flex justify-between items-start mb-4">
                         <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest">สต๊อกสินค้าทั้งหมด</span>
-                        <div className="p-2.5 bg-gray-50 text-gray-400 rounded-xl group-hover:text-orange-500 transition-colors"><TbPackage size={20} /></div>
+                        <div className="p-2.5 bg-gray-50 text-gray-400 rounded-xl group-hover:text-primary-500 transition-colors"><TbPackage size={20} /></div>
                     </div>
                     <div className="flex items-baseline gap-2">
-                        <span className="text-4xl font-black text-gray-900 tracking-tighter group-hover:text-orange-600 transition-colors">{warehouse.totalItems.toLocaleString()}</span>
+                        <span className="text-4xl font-black text-gray-900 tracking-tighter group-hover:text-primary-600 transition-colors">{warehouse.totalItems.toLocaleString()}</span>
                         <span className="text-[10px] font-bold text-gray-400 uppercase">รายการ</span>
                     </div>
                     <p className="text-[9px] font-bold text-gray-300 mt-3 uppercase tracking-widest border-t border-gray-50 pt-3">Global SKU Inventory</p>
                 </div>
 
-                <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm relative overflow-hidden group hover:border-emerald-100 transition-all">
+                <div className="bg-white p-6 rounded-3xl border border-gray-100 shadow-sm relative overflow-hidden group hover:border-primary-100 transition-all">
                     <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest mb-4 block">พรีเมียม / ของแถม</span>
                     <div className="flex items-baseline gap-2 mb-6">
-                        <span className="text-4xl font-black text-emerald-600 tracking-tighter">{warehouse.premiumsCount.toLocaleString()}</span>
+                        <span className="text-4xl font-black text-primary-600 tracking-tighter">{warehouse.premiumsCount.toLocaleString()}</span>
                         <span className="text-[10px] font-bold text-gray-300 uppercase">ชิ้น</span>
                     </div>
                     <div className="w-full bg-gray-50 h-1.5 rounded-full overflow-hidden border border-gray-100 shadow-inner">
-                        <div className="bg-emerald-500 h-full transition-all duration-1000 group-hover:bg-emerald-400" style={{ width: `${warehouse.totalItems ? (warehouse.premiumsCount / warehouse.totalItems) * 100 : 0}%` }} />
+                        <div className="bg-primary-500 h-full transition-all duration-1000 group-hover:bg-primary-400" style={{ width: `${warehouse.totalItems ? (warehouse.premiumsCount / warehouse.totalItems) * 100 : 0}%` }} />
                     </div>
                 </div>
 
@@ -186,18 +186,18 @@ export const WarehouseDetailView: React.FC<WarehouseDetailViewProps> = ({ wareho
                                 <tbody className="divide-y divide-gray-50 text-sm">
                                     {items.map((item, idx) => (
                                         <tr key={idx} className="hover:bg-gray-50/50 transition-colors group text-xs font-semibold">
-                                            <td className="px-6 py-4 font-bold text-orange-600 tracking-tight">{item.code}</td>
+                                            <td className="px-6 py-4 font-bold text-primary-600 tracking-tight">{item.code}</td>
                                             <td className="px-6 py-4 text-gray-700">{item.name}</td>
                                             <td className="px-6 py-4 text-right font-black text-gray-900 tracking-tighter text-sm">{item.qty.toLocaleString()}</td>
                                             <td className="px-6 py-4 text-center">
-                                                <span className={`px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider border shadow-sm ${item.status === 'Healthy' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-rose-50 text-rose-600 border-rose-100'}`}>
+                                                <span className={`px-3 py-1 rounded-full text-[9px] font-bold uppercase tracking-wider border shadow-sm ${item.status === 'Healthy' ? 'bg-primary-50 text-primary-600 border-primary-100' : 'bg-rose-50 text-rose-600 border-rose-100'}`}>
                                                     {item.status === 'Healthy' ? 'ปกติ' : 'วิกฤต'}
                                                 </span>
                                             </td>
                                             <td className="px-6 py-4 text-center">
                                                 <button 
                                                     onClick={() => handleAdjustClick(item)}
-                                                    className="p-2 bg-white border border-gray-100 rounded-lg text-gray-400 hover:text-orange-600 hover:border-orange-200 transition-all shadow-sm hover:shadow-orange-100 active:scale-90"
+                                                    className="p-2 bg-white border border-gray-100 rounded-lg text-gray-400 hover:text-primary-600 hover:border-primary-200 transition-all shadow-sm hover:shadow-primary-100 active:scale-90"
                                                     title="ปรับปรุงยอดสต็อก"
                                                 >
                                                     <TbEdit size={16} />
@@ -233,22 +233,22 @@ export const WarehouseDetailView: React.FC<WarehouseDetailViewProps> = ({ wareho
                             ].map((log, idx) => (
                                 <div key={idx} className="flex gap-5 relative group">
                                     <div className={`w-8 h-8 rounded-xl border-2 flex-shrink-0 z-10 bg-white flex items-center justify-center transition-all duration-300 shadow-sm ${
-                                        log.type === 'รับเข้า' ? 'border-emerald-50' :
-                                        log.type === 'เบิกจ่าย' ? 'border-orange-50' : 'border-blue-50'
+                                        log.type === 'รับเข้า' ? 'border-primary-50' :
+                                        log.type === 'เบิกจ่าย' ? 'border-primary-50' : 'border-blue-50'
                                         }`}>
                                         <div className={`w-2 h-2 rounded-full ${
-                                            log.type === 'รับเข้า' ? 'bg-emerald-500' :
-                                            log.type === 'เบิกจ่าย' ? 'bg-orange-500' : 'bg-blue-500'
+                                            log.type === 'รับเข้า' ? 'bg-primary-500' :
+                                            log.type === 'เบิกจ่าย' ? 'bg-primary-500' : 'bg-blue-500'
                                             }`} />
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <div className="flex justify-between items-start gap-3 mb-0.5">
-                                            <h4 className="text-xs font-bold text-gray-900 tracking-tight leading-snug group-hover:text-orange-600 transition-colors">{log.detail}</h4>
-                                            <span className={`text-xs font-black tracking-tighter whitespace-nowrap ${log.qty.startsWith('+') ? 'text-emerald-600' : 'text-rose-600'}`}>{log.qty}</span>
+                                            <h4 className="text-xs font-bold text-gray-900 tracking-tight leading-snug group-hover:text-primary-600 transition-colors">{log.detail}</h4>
+                                            <span className={`text-xs font-black tracking-tighter whitespace-nowrap ${log.qty.startsWith('+') ? 'text-primary-600' : 'text-rose-600'}`}>{log.qty}</span>
                                         </div>
                                         <div className="flex items-center gap-2 text-[9px] font-bold text-gray-400 uppercase tracking-widest">
                                             <span>{log.type}</span>
-                                            <span className="w-0.5 h-0.5 rounded-full bg-orange-100" />
+                                            <span className="w-0.5 h-0.5 rounded-full bg-primary-100" />
                                             <span>{log.time}</span>
                                         </div>
                                     </div>

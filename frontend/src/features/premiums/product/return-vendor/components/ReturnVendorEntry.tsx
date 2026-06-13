@@ -89,7 +89,7 @@ export const ReturnVendorEntry: React.FC<ReturnVendorEntryProps> = ({
                     <button
                         key={tab.id}
                         onClick={() => { setActiveTab(tab.id as any); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                        className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${activeTab === tab.id ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
+                        className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${activeTab === tab.id ? 'text-primary-600 border-primary-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                     >
                         <tab.icon size={20} />
                         {tab.label}
@@ -113,7 +113,7 @@ export const ReturnVendorEntry: React.FC<ReturnVendorEntryProps> = ({
 
                                     {/* Card Header */}
                                     <div className="flex items-center gap-4 mb-8 pb-6 border-b border-slate-100 relative z-10">
-                                        <div className="w-12 h-12 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 shadow-inner">
+                                        <div className="w-12 h-12 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shadow-inner">
                                             <TbFileText size={28} />
                                         </div>
                                         <div>
@@ -139,7 +139,7 @@ export const ReturnVendorEntry: React.FC<ReturnVendorEntryProps> = ({
                                                 type="date"
                                                 value={form.returnDate}
                                                 onChange={(e) => setForm({ ...form, returnDate: e.target.value })}
-                                                className="w-full px-5 py-3 rounded-2xl border border-gray-200 text-sm font-bold text-gray-700 bg-white outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all shadow-sm"
+                                                className="w-full px-5 py-3 rounded-2xl border border-gray-200 text-sm font-bold text-gray-700 bg-white outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition-all shadow-sm"
                                             />
                                         </div>
 
@@ -166,7 +166,7 @@ export const ReturnVendorEntry: React.FC<ReturnVendorEntryProps> = ({
                                                 type="date"
                                                 value={form.invoiceDate}
                                                 onChange={(e) => setForm({ ...form, invoiceDate: e.target.value })}
-                                                className="w-full px-5 py-3 rounded-2xl border border-gray-200 text-sm font-bold text-gray-700 bg-white outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all shadow-sm"
+                                                className="w-full px-5 py-3 rounded-2xl border border-gray-200 text-sm font-bold text-gray-700 bg-white outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition-all shadow-sm"
                                             />
                                         </div>
 
@@ -201,7 +201,7 @@ export const ReturnVendorEntry: React.FC<ReturnVendorEntryProps> = ({
                                                 type="date"
                                                 value={form.dueDate}
                                                 onChange={(e) => setForm({ ...form, dueDate: e.target.value })}
-                                                className="w-full px-5 py-3 rounded-2xl border border-gray-200 text-sm font-bold text-gray-700 bg-white outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all shadow-sm"
+                                                className="w-full px-5 py-3 rounded-2xl border border-gray-200 text-sm font-bold text-gray-700 bg-white outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition-all shadow-sm"
                                             />
                                         </div>
 
@@ -212,7 +212,7 @@ export const ReturnVendorEntry: React.FC<ReturnVendorEntryProps> = ({
                                                 type="date"
                                                 value={form.debitNoteDate}
                                                 onChange={(e) => setForm({ ...form, debitNoteDate: e.target.value })}
-                                                className="w-full px-5 py-3 rounded-2xl border border-gray-200 text-sm font-bold text-gray-700 bg-white outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all shadow-sm"
+                                                className="w-full px-5 py-3 rounded-2xl border border-gray-200 text-sm font-bold text-gray-700 bg-white outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition-all shadow-sm"
                                             />
                                         </div>
                                     </div>
@@ -235,7 +235,7 @@ export const ReturnVendorEntry: React.FC<ReturnVendorEntryProps> = ({
                                                 value={form.remark}
                                                 onChange={(e) => setForm({ ...form, remark: e.target.value })}
                                                 rows={4}
-                                                className="w-full px-5 py-4 bg-slate-50/50 border border-slate-100 rounded-2xl text-sm font-medium text-slate-600 placeholder:text-slate-300 outline-none focus:bg-white focus:border-orange-500 transition-all resize-none shadow-inner"
+                                                className="w-full px-5 py-4 bg-slate-50/50 border border-slate-100 rounded-2xl text-sm font-medium text-slate-600 placeholder:text-slate-300 outline-none focus:bg-white focus:border-primary-500 transition-all resize-none shadow-inner"
                                                 placeholder="ระบุสาเหตุการส่งคืนสินค้า..."
                                             />
                                         </div>
@@ -245,17 +245,17 @@ export const ReturnVendorEntry: React.FC<ReturnVendorEntryProps> = ({
 
                             {/* ─── Sidebar (ขวา 4 คอลัมน์) ─── */}
                             <div className="lg:col-span-4 flex flex-col gap-8">
-                                <div className="bg-[#fffbf2] border border-orange-200 shadow-xl shadow-orange-100/50 rounded-[32px] p-10 flex flex-col space-y-10 relative overflow-hidden">
+                                <div className="bg-[#fffbf2] border border-primary-200 shadow-xl shadow-primary-100/50 rounded-[32px] p-10 flex flex-col space-y-10 relative overflow-hidden">
                                     {/* Background Glow */}
-                                    <div className="absolute top-0 right-0 p-6 text-orange-200/40 pointer-events-none">
+                                    <div className="absolute top-0 right-0 p-6 text-primary-200/40 pointer-events-none">
                                         <TbFileText size={100} />
                                     </div>
 
                                     {/* Section 1: Doc Info */}
-                                    <div className="space-y-2 pb-8 border-b border-orange-200/60 relative z-10">
-                                        <BodyText className="text-sm font-semibold text-orange-400 uppercase tracking-widest opacity-80">เลขที่ใบส่งคืน</BodyText>
-                                        <BodyText className="text-3xl font-bold text-orange-600 tracking-tight leading-none mb-6">01R2-150300002</BodyText>
-                                        <div className="bg-white/50 rounded-2xl p-1 border border-orange-100">
+                                    <div className="space-y-2 pb-8 border-b border-primary-200/60 relative z-10">
+                                        <BodyText className="text-sm font-semibold text-primary-400 uppercase tracking-widest opacity-80">เลขที่ใบส่งคืน</BodyText>
+                                        <BodyText className="text-3xl font-bold text-primary-600 tracking-tight leading-none mb-6">01R2-150300002</BodyText>
+                                        <div className="bg-white/50 rounded-2xl p-1 border border-primary-100">
                                             <LookupField
                                                 label="รหัสผู้จำหน่าย (Vendor)"
                                                 value={selectedSupplier}
@@ -269,23 +269,23 @@ export const ReturnVendorEntry: React.FC<ReturnVendorEntryProps> = ({
                                     {/* Section 2: VAT Configuration */}
                                     <div className="space-y-8 relative z-10">
                                         <div className="flex flex-col gap-3">
-                                            <label className="text-sm font-semibold text-orange-400 uppercase tracking-widest opacity-80 px-1">อัตราภาษี (%)</label>
-                                            <div className="flex items-center gap-3 bg-white rounded-2xl border border-orange-200 p-1 pl-4 shadow-sm">
+                                            <label className="text-sm font-semibold text-primary-400 uppercase tracking-widest opacity-80 px-1">อัตราภาษี (%)</label>
+                                            <div className="flex items-center gap-3 bg-white rounded-2xl border border-primary-200 p-1 pl-4 shadow-sm">
                                                 <input
                                                     type="number"
                                                     value={form.vatRate}
                                                     onChange={(e) => setForm({ ...form, vatRate: parseFloat(e.target.value) })}
                                                     className="flex-1 bg-transparent text-lg font-bold text-gray-700 outline-none text-right"
                                                 />
-                                                <div className="px-4 py-2 bg-orange-50 text-orange-500 font-black rounded-xl border-l border-orange-100">%</div>
+                                                <div className="px-4 py-2 bg-primary-50 text-primary-500 font-black rounded-xl border-l border-primary-100">%</div>
                                             </div>
                                         </div>
 
                                         <div className="space-y-4">
-                                            <BodyText className="text-sm font-semibold text-orange-400 uppercase tracking-widest opacity-80 px-1 flex items-center gap-2">
+                                            <BodyText className="text-sm font-semibold text-primary-400 uppercase tracking-widest opacity-80 px-1 flex items-center gap-2">
                                                 <TbReceipt size={16} /> บันทึกจำนวนเงินแบบ
                                             </BodyText>
-                                            <div className="grid grid-cols-2 gap-2 p-1.5 bg-orange-100/40 rounded-2xl border border-orange-200/60">
+                                            <div className="grid grid-cols-2 gap-2 p-1.5 bg-primary-100/40 rounded-2xl border border-primary-200/60">
                                                 {[
                                                     { val: 'include', label: 'รวม VAT' },
                                                     { val: 'exclude', label: 'แยก VAT' }
@@ -294,7 +294,7 @@ export const ReturnVendorEntry: React.FC<ReturnVendorEntryProps> = ({
                                                         key={opt.val}
                                                         type="button"
                                                         onClick={() => setVatMode(opt.val as any)}
-                                                        className={`py-3 rounded-xl text-sm font-bold transition-all ${vatMode === opt.val ? 'bg-orange-500 text-white shadow-lg shadow-orange-200/50' : 'text-orange-400 hover:text-orange-600'}`}
+                                                        className={`py-3 rounded-xl text-sm font-bold transition-all ${vatMode === opt.val ? 'bg-primary-500 text-white shadow-lg shadow-primary-200/50' : 'text-primary-400 hover:text-primary-600'}`}
                                                     >
                                                         {opt.label}
                                                     </button>
@@ -305,11 +305,11 @@ export const ReturnVendorEntry: React.FC<ReturnVendorEntryProps> = ({
 
                                     {/* Section 3: Summary Card */}
                                     <div className="bg-gray-950 rounded-[2.5rem] p-8 text-white shadow-2xl relative overflow-hidden border border-gray-800">
-                                        <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500 rounded-full blur-[80px] opacity-10 -translate-y-1/2 translate-x-1/2" />
+                                        <div className="absolute top-0 right-0 w-32 h-32 bg-primary-500 rounded-full blur-[80px] opacity-10 -translate-y-1/2 translate-x-1/2" />
                                         <div className="relative z-10 space-y-5">
                                             <div className="flex justify-between items-center border-b border-white/10 pb-4">
                                                 <h3 className="font-bold uppercase tracking-widest text-xs text-gray-400">สรุปยอดเงิน</h3>
-                                                <span className="px-3 py-1 bg-orange-500/10 text-orange-400 rounded-full text-[10px] font-bold border border-orange-500/20">TAX SUMMARY</span>
+                                                <span className="px-3 py-1 bg-primary-500/10 text-primary-400 rounded-full text-[10px] font-bold border border-primary-500/20">TAX SUMMARY</span>
                                             </div>
                                             <div className="space-y-3">
                                                 <div className="flex justify-between text-sm">
@@ -318,12 +318,12 @@ export const ReturnVendorEntry: React.FC<ReturnVendorEntryProps> = ({
                                                 </div>
                                                 <div className="flex justify-between text-sm">
                                                     <span className="text-gray-400">ภาษีมูลค่าเพิ่ม ({form.vatRate}%)</span>
-                                                    <span className="font-bold text-orange-400">134.40</span>
+                                                    <span className="font-bold text-primary-400">134.40</span>
                                                 </div>
                                             </div>
                                             <div className="pt-5 border-t border-white/10 flex justify-between items-end">
                                                 <div>
-                                                    <BodyText className="text-[10px] font-black text-emerald-400 uppercase tracking-widest mb-1">ยอดสุทธิ</BodyText>
+                                                    <BodyText className="text-[10px] font-black text-primary-400 uppercase tracking-widest mb-1">ยอดสุทธิ</BodyText>
                                                     <BodyText className="text-4xl font-black tracking-tighter text-white">2,054.40</BodyText>
                                                 </div>
                                                 <span className="text-xs text-gray-500 font-bold mb-1">THB</span>
@@ -339,7 +339,7 @@ export const ReturnVendorEntry: React.FC<ReturnVendorEntryProps> = ({
                         <div className="bg-white rounded-[2rem] border border-slate-200 p-8 shadow-sm">
                             <div className="flex items-center justify-between mb-6">
                                 <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 bg-orange-50 rounded-xl flex items-center justify-center text-orange-500">
+                                    <div className="w-10 h-10 bg-primary-50 rounded-xl flex items-center justify-center text-primary-500">
                                         <TbPackage size={24} />
                                     </div>
                                     <div>
@@ -347,7 +347,7 @@ export const ReturnVendorEntry: React.FC<ReturnVendorEntryProps> = ({
                                         <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider italic">Return Items List</BodyText>
                                     </div>
                                 </div>
-                                <button className="flex items-center gap-2 px-6 py-3 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-lg shadow-orange-100 active:scale-95">
+                                <button className="flex items-center gap-2 px-6 py-3 bg-primary-600 text-white rounded-2xl font-bold text-sm hover:bg-primary-700 transition-all shadow-lg shadow-primary-100 active:scale-95">
                                     <TbPlus size={18} /> เพิ่มรายการ
                                 </button>
                             </div>
@@ -369,7 +369,7 @@ export const ReturnVendorEntry: React.FC<ReturnVendorEntryProps> = ({
                                             <tr key={item.id} className="hover:bg-white transition-colors">
                                                 <td className="px-6 py-5 text-center text-slate-300">{idx + 1}</td>
                                                 <td className="px-6 py-5">
-                                                    <div className="text-orange-600 font-bold">{item.code}</div>
+                                                    <div className="text-primary-600 font-bold">{item.code}</div>
                                                     <div className="text-xs text-slate-400 mt-0.5 font-medium">{item.name}</div>
                                                 </td>
                                                 <td className="px-6 py-5 text-center">

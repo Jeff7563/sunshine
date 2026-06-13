@@ -62,7 +62,7 @@ const SalesTransactionPage = () => {
       {/* ── Header Section ──────────────────────────────────────────────────── */}
       <section className="space-y-4">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm">
+          <div className="p-2.5 bg-primary-50 rounded-lg border border-primary-100 text-primary-500 shadow-sm">
             <FaMotorcycle size={22} />
           </div>
           <div>
@@ -119,7 +119,7 @@ const SalesTransactionPage = () => {
             key: 'invoice_no',
             width: '15%',
             render: (item: SalesTransaction) => (
-              <span className="text-sm font-semibold text-orange-600 tracking-tight whitespace-nowrap">
+              <span className="text-sm font-semibold text-primary-600 tracking-tight whitespace-nowrap">
                 {item.invoice_no}
               </span>
             ),
@@ -197,7 +197,7 @@ const SalesTransactionPage = () => {
                   e.stopPropagation();
                   handleViewDetail(item);
                 }}
-                className="w-10 h-10 rounded-xl flex items-center justify-center border-2 border-gray-100 bg-white text-gray-600 hover:border-orange-400 hover:text-orange-500 hover:bg-orange-50 hover:shadow-lg transition-all group/btn"
+                className="w-10 h-10 rounded-xl flex items-center justify-center border-2 border-gray-100 bg-white text-gray-600 hover:border-primary-400 hover:text-primary-500 hover:bg-primary-50 hover:shadow-lg transition-all group/btn"
                 title="ดูรายละเอียด"
               >
                 <TbEye className="w-5 h-5 group-hover/btn:scale-110 transition-transform" />

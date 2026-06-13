@@ -98,7 +98,7 @@ const TransferReceivingPage = () => {
 
   const agingBadge = (days: number) => {
     if (days > 180) return <BodyText as="span" className="px-3 py-1 rounded-full text-[10px] font-bold bg-gray-50 text-gray-400 border border-gray-200 uppercase tracking-widest leading-none">DEAD STOCK ({days} วัน)</BodyText>;
-    if (days > 90) return <BodyText as="span" className="px-3 py-1 rounded-full text-[10px] font-bold bg-orange-50 text-orange-600 border border-orange-200 uppercase tracking-widest leading-none">{days} วัน</BodyText>;
+    if (days > 90) return <BodyText as="span" className="px-3 py-1 rounded-full text-[10px] font-bold bg-primary-50 text-primary-600 border border-primary-200 uppercase tracking-widest leading-none">{days} วัน</BodyText>;
     return <BodyText as="span" className="px-3 py-1 rounded-full text-[10px] font-bold bg-gray-50 text-gray-500 border border-gray-100 uppercase tracking-widest leading-none">{days} วัน</BodyText>;
   };
 
@@ -124,7 +124,7 @@ const TransferReceivingPage = () => {
   },
   {
     header: 'แบบ (TH)',
-    render: (v) => <BodyText className="text-sm font-bold text-orange-600 uppercase tracking-widest">{(v as any).type_code || '-'}</BodyText>
+    render: (v) => <BodyText className="text-sm font-bold text-primary-600 uppercase tracking-widest">{(v as any).type_code || '-'}</BodyText>
   },
   {
     header: 'ขนาด CC',
@@ -148,7 +148,7 @@ const TransferReceivingPage = () => {
           รอโอนย้าย
         </span>
       ) : (
-        <span className="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-600 border border-emerald-100 text-[10px] font-bold uppercase tracking-widest shadow-sm">
+        <span className="px-2.5 py-1 rounded-md bg-primary-50 text-primary-600 border border-primary-100 text-[10px] font-bold uppercase tracking-widest shadow-sm">
           พร้อมขาย
         </span>
       )
@@ -243,9 +243,9 @@ const TransferReceivingPage = () => {
         <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
           <div className="flex items-center gap-2 text-zinc-800">
             {activeTab === 'header' ? (
-              <><TbPackageImport className="text-orange-500 w-6 h-6" /> <PageTitle>ข้อมูลส่ง/รับโอน</PageTitle></>
+              <><TbPackageImport className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลส่ง/รับโอน</PageTitle></>
             ) : (
-              <><TbFileDescription className="text-orange-500 w-6 h-6" /> <PageTitle>รายการสินค้าที่ได้รับ</PageTitle></>
+              <><TbFileDescription className="text-primary-500 w-6 h-6" /> <PageTitle>รายการสินค้าที่ได้รับ</PageTitle></>
             )}
           </div>
         </div>

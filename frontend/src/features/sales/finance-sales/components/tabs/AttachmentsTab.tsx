@@ -17,7 +17,7 @@ export const AttachmentsTab = ({ formState, readOnly }: any) => {
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
           <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
-            <TbPaperclip className="text-orange-500" size={24} />
+            <TbPaperclip className="text-primary-500" size={24} />
             รายการเอกสารประกอบการพิจารณา (ขายส่งไฟแนนซ์)
           </h3>
         </div>

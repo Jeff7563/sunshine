@@ -9,10 +9,10 @@ const EfratePage = () => {
     <div className="bg-gray-50/30 p-8 flex flex-col gap-8 min-h-[calc(100vh-180px)]">
       {/* Header Banner */}
       <div className="relative overflow-hidden bg-white p-10 rounded-3xl border border-gray-100 shadow-xl shadow-gray-200/50">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-3xl opacity-60 -translate-y-1/2 translate-x-1/2" />
+        <div className="absolute top-0 right-0 w-64 h-64 bg-primary-50 rounded-full blur-3xl opacity-60 -translate-y-1/2 translate-x-1/2" />
         <div className="relative z-10 flex flex-col gap-6">
           <div className="flex items-center gap-4">
-            <div className="p-3 bg-orange-500 text-white rounded-2xl shadow-lg shadow-orange-100">
+            <div className="p-3 bg-primary-500 text-white rounded-2xl shadow-lg shadow-primary-100">
               <TbAdjustmentsHorizontal size={28} />
             </div>
             <div>

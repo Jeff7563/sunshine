@@ -111,7 +111,7 @@ export const FilterPanel = ({
             value={filters.searchTerm || ''}
             onChange={(e) => onChange({ searchTerm: e.target.value })}
             placeholder={searchPlaceholder || "ค้นหาเลขสัญญา, ชื่อลูกค้า..."}
-            className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] font-semibold focus:bg-white focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all"
+            className="w-full pl-10 pr-4 py-2.5 bg-slate-50 border border-slate-200 rounded-xl text-[13px] font-semibold focus:bg-white focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-none transition-all"
           />
         </div>
         
@@ -124,12 +124,12 @@ export const FilterPanel = ({
           </div>
           <button
             onClick={() => setIsAdvancedOpen(true)}
-            className="shrink-0 flex items-center gap-2 px-4 py-2.5 bg-slate-50 border border-slate-200 text-slate-700 rounded-xl text-[13px] font-bold hover:bg-slate-100 hover:text-orange-600 transition-colors"
+            className="shrink-0 flex items-center gap-2 px-4 py-2.5 bg-slate-50 border border-slate-200 text-slate-700 rounded-xl text-[13px] font-bold hover:bg-slate-100 hover:text-primary-600 transition-colors"
           >
             <TbFilter size={18} />
             <BodyText as="span" className="font-semibold text-sm">ตัวกรองเพิ่มเติม</BodyText>
             {activeCount > 0 && (
-              <BodyText as="span" className="bg-orange-500 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full ml-1 font-bold">
+              <BodyText as="span" className="bg-primary-500 text-white text-xs w-5 h-5 flex items-center justify-center rounded-full ml-1 font-bold">
                 {activeCount}
               </BodyText>
             )}
@@ -142,17 +142,17 @@ export const FilterPanel = ({
         <div className="flex flex-wrap items-center gap-2 px-1">
           <BodyText as="span" className="text-xs font-bold text-slate-500 mr-1">กำลังกรองตาม:</BodyText>
           {filters.branch && filters.branch !== 'all' && (
-            <BodyText as="span" className="inline-flex items-center gap-1.5 px-3 py-1 bg-orange-50 border border-orange-100 text-orange-700 rounded-lg text-xs font-bold">
+            <BodyText as="span" className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary-50 border border-primary-100 text-primary-700 rounded-lg text-xs font-bold">
               สาขา: {filters.branch} <TbX className="cursor-pointer hover:text-red-500" onClick={() => onChange({ branch: 'all' })} />
             </BodyText>
           )}
           {filters.documentType && filters.documentType !== 'all' && (
-            <BodyText as="span" className="inline-flex items-center gap-1.5 px-3 py-1 bg-orange-50 border border-orange-100 text-orange-700 rounded-lg text-xs font-bold">
+            <BodyText as="span" className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary-50 border border-primary-100 text-primary-700 rounded-lg text-xs font-bold">
               ประเภท: {filters.documentType} <TbX className="cursor-pointer hover:text-red-500" onClick={() => onChange({ documentType: 'all' })} />
             </BodyText>
           )}
           {filters.status && filters.status !== 'all' && (
-            <BodyText as="span" className="inline-flex items-center gap-1.5 px-3 py-1 bg-orange-50 border border-orange-100 text-orange-700 rounded-lg text-xs font-bold">
+            <BodyText as="span" className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary-50 border border-primary-100 text-primary-700 rounded-lg text-xs font-bold">
               สถานะ: {statusOptions.find(s => s.value === filters.status)?.label || filters.status} <TbX className="cursor-pointer hover:text-red-500" onClick={() => onChange({ status: 'all' })} />
             </BodyText>
           )}
@@ -169,7 +169,7 @@ export const FilterPanel = ({
           <div className="fixed top-0 right-0 h-full w-full sm:w-[380px] bg-white shadow-2xl z-[210] flex flex-col animate-in slide-in-from-right duration-300 border-l border-slate-200">
             <div className="px-6 py-4 border-b border-slate-100 flex items-center justify-between bg-slate-50">
               <div className="flex items-center gap-3">
-                <div className="p-2 bg-white rounded-lg border border-slate-200 text-orange-500">
+                <div className="p-2 bg-white rounded-lg border border-slate-200 text-primary-500">
                   <TbFilter size={20} />
                 </div>
                 <div>
@@ -185,7 +185,7 @@ export const FilterPanel = ({
             <div className="flex-1 overflow-y-auto p-6 space-y-5 custom-scrollbar">
               <div>
                 <label className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-2 block">สาขา</label>
-                <select value={filters.branch || 'all'} onChange={(e) => onChange({ branch: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10">
+                <select value={filters.branch || 'all'} onChange={(e) => onChange({ branch: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10">
                   {branchOptions.map(o => <option key={o} value={o}>{o === 'all' ? 'ทั้งหมด' : o}</option>)}
                 </select>
               </div>
@@ -193,7 +193,7 @@ export const FilterPanel = ({
               {!hideSource && (
                 <div>
                   <label className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-2 block">แหล่งที่มา</label>
-                  <select value={filters.source || 'all'} onChange={(e) => handleSourceChange(e.target.value)} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10">
+                  <select value={filters.source || 'all'} onChange={(e) => handleSourceChange(e.target.value)} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10">
                     {sourceOptions.map(o => <option key={o} value={o}>{labelForSource(o)}</option>)}
                   </select>
                 </div>
@@ -201,14 +201,14 @@ export const FilterPanel = ({
               
               <div>
                 <label className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-2 block">ประเภทเอกสาร</label>
-                <select value={filters.documentType || 'all'} onChange={(e) => onChange({ documentType: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10">
+                <select value={filters.documentType || 'all'} onChange={(e) => onChange({ documentType: e.target.value })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10">
                   {documentOptions.map(o => <option key={o} value={o}>{o === 'all' ? 'ทั้งหมด' : o}</option>)}
                 </select>
               </div>
 
               <div>
                 <label className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-2 block">สถานะ</label>
-                <select value={filters.status || 'all'} onChange={(e) => onChange({ status: e.target.value as SalesStatus | 'all' })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10">
+                <select value={filters.status || 'all'} onChange={(e) => onChange({ status: e.target.value as SalesStatus | 'all' })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10">
                   {statusOptions.map(o => <option key={o.value} value={o.value}>{o.label}</option>)}
                 </select>
               </div>
@@ -216,13 +216,13 @@ export const FilterPanel = ({
               <div className="grid grid-cols-2 gap-4">
                 <div>
                   <label className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-2 block">ประเภทรถ</label>
-                  <select value={filters.vehicleType || 'all'} onChange={(e) => onChange({ vehicleType: e.target.value as VehicleType | 'all' })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10">
+                  <select value={filters.vehicleType || 'all'} onChange={(e) => onChange({ vehicleType: e.target.value as VehicleType | 'all' })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10">
                     {vehicleTypeOptions.map(o => <option key={o} value={o}>{labelForType[o]}</option>)}
                   </select>
                 </div>
                 <div>
                   <label className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-2 block">สภาพรถ</label>
-                  <select value={filters.vehicleCondition || 'all'} onChange={(e) => onChange({ vehicleCondition: e.target.value as VehicleCondition | 'all' })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10">
+                  <select value={filters.vehicleCondition || 'all'} onChange={(e) => onChange({ vehicleCondition: e.target.value as VehicleCondition | 'all' })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10">
                     {vehicleConditionOptions.map(o => <option key={o} value={o}>{labelForCondition[o]}</option>)}
                   </select>
                 </div>
@@ -231,7 +231,7 @@ export const FilterPanel = ({
               {!hideOpenForSale && (
                 <div>
                   <label className="text-[12px] font-bold uppercase tracking-wider text-slate-500 mb-2 block">เปิดขาย</label>
-                  <select value={filters.openForSale || 'all'} onChange={(e) => onChange({ openForSale: e.target.value as SalesDashboardFilters['openForSale'] })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10">
+                  <select value={filters.openForSale || 'all'} onChange={(e) => onChange({ openForSale: e.target.value as SalesDashboardFilters['openForSale'] })} className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-semibold text-slate-700 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10">
                     {openForSaleOptions.map(o => <option key={o} value={o}>{labelForOpenSale[o]}</option>)}
                   </select>
                 </div>
@@ -242,7 +242,7 @@ export const FilterPanel = ({
               <button onClick={() => { onReset(); setIsAdvancedOpen(false); }} className="py-2.5 bg-slate-100 text-slate-600 rounded-xl text-[13px] font-bold hover:bg-slate-200 transition">
                 ล้างค่าทั้งหมด
               </button>
-              <button onClick={() => setIsAdvancedOpen(false)} className="py-2.5 bg-orange-500 text-white rounded-xl text-[13px] font-bold hover:bg-orange-600 shadow-sm shadow-orange-500/20 transition">
+              <button onClick={() => setIsAdvancedOpen(false)} className="py-2.5 bg-primary-500 text-white rounded-xl text-[13px] font-bold hover:bg-primary-600 shadow-sm shadow-primary-500/20 transition">
                 ดูผลลัพธ์
               </button>
             </div>

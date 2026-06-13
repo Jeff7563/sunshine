@@ -157,13 +157,13 @@ export const SharedAccessoriesForm: React.FC<SharedAccessoriesFormProps> = ({
 
             {/* Column 2 */}
             <div className="space-y-3">
-              <div className="flex items-center justify-between p-2 bg-white rounded-xl border border-orange-100 shadow-sm">
-                <span className="text-[13px] font-bold text-orange-600 pl-3">ยอดจ่ายแทนลูกค้า</span>
+              <div className="flex items-center justify-between p-2 bg-white rounded-xl border border-primary-100 shadow-sm">
+                <span className="text-[13px] font-bold text-primary-600 pl-3">ยอดจ่ายแทนลูกค้า</span>
                 <input
                   type="text"
                   value={paidOnBehalf || ''}
                   onChange={(e) => setField('paidOnBehalf', Number(e.target.value.replace(/[^0-9.]/g, '')))}
-                  className="bg-orange-50 rounded-lg px-4 py-2 w-48 text-right text-[15px] font-black text-orange-700 border border-orange-200 outline-none focus:ring-2 focus:ring-orange-500/20"
+                  className="bg-primary-50 rounded-lg px-4 py-2 w-48 text-right text-[15px] font-black text-primary-700 border border-primary-200 outline-none focus:ring-2 focus:ring-primary-500/20"
                   placeholder="0.00"
                 />
               </div>

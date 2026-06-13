@@ -73,14 +73,14 @@ export const MetricCard = ({ title, value, icon, trend, trendUp = true }: Metric
           <BodyText className="text-slate-500 font-semibold text-sm">{title}</BodyText>
           <SectionTitle className="text-2xl font-bold text-slate-800 mt-1">{value}</SectionTitle>
         </div>
-        <div className={`p-2.5 rounded-xl ${trendUp ? 'bg-emerald-50 text-emerald-500' : 'bg-orange-50 text-orange-500'}`}>
+        <div className={`p-2.5 rounded-xl ${trendUp ? 'bg-primary-50 text-primary-500' : 'bg-primary-50 text-primary-500'}`}>
           {icon}
         </div>
       </div>
       
       {trend && (
         <div className="flex items-center gap-1.5 mt-2 relative z-10">
-          <BodyText className={`text-xs font-bold ${trendUp ? 'text-emerald-600' : 'text-orange-600'}`}>
+          <BodyText className={`text-xs font-bold ${trendUp ? 'text-primary-600' : 'text-primary-600'}`}>
             {trend}
           </BodyText>
         </div>

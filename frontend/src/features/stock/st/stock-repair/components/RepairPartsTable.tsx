@@ -57,7 +57,7 @@ const RepairPartsTable = ({
       render: (_, idx) => {
         const isSelected = selectedIndices.includes(idx);
         return (
-          <button type="button" onClick={() => !isReadOnly && toggleSelect(idx)} disabled={isReadOnly} className={`${isSelected ? 'text-orange-500' : 'text-gray-300 hover:text-gray-400'} ${isReadOnly ? 'opacity-50 cursor-not-allowed' : ''}`}>
+          <button type="button" onClick={() => !isReadOnly && toggleSelect(idx)} disabled={isReadOnly} className={`${isSelected ? 'text-primary-500' : 'text-gray-300 hover:text-gray-400'} ${isReadOnly ? 'opacity-50 cursor-not-allowed' : ''}`}>
             {isSelected ? <TbCircleCheckFilled size={24} /> : <TbCircle size={24} />}
           </button>
         );
@@ -127,7 +127,7 @@ const RepairPartsTable = ({
         icon={TbFileDescription}
         columns={columns}
         data={repairLines}
-        rowClassName={(_, idx) => selectedIndices.includes(idx) ? 'bg-orange-50/30' : ''}
+        rowClassName={(_, idx) => selectedIndices.includes(idx) ? 'bg-primary-50/30' : ''}
         emptyContent={
           <div className="py-20 flex flex-col items-center justify-center">
             <div className="p-5 bg-gray-50 rounded-full border border-gray-100 shadow-inner mb-4">

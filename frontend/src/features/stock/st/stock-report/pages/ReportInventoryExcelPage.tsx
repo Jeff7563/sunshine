@@ -66,13 +66,13 @@ const ReportInventoryExcelPage = () => {
     return true;
   });
 
-  const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
+  const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-primary-300';
   const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
 
   const LookupInput = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
     <div className="flex flex-col group/field">
       <BodyText as="label" className={labelCls}>{label}</BodyText>
-      <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
+      <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-primary-300 focus-within:ring-4 focus-within:ring-primary-500/10 focus-within:border-primary-500">
         <input
           readOnly
           value={value}
@@ -82,7 +82,7 @@ const ReportInventoryExcelPage = () => {
         />
         <button
           onClick={onClick}
-          className="px-4 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-colors"
+          className="px-4 bg-primary-500 text-white flex items-center justify-center hover:bg-primary-600 transition-colors"
         >
           <TbFolder size={20} />
         </button>
@@ -107,7 +107,7 @@ const ReportInventoryExcelPage = () => {
         </div>
 
         <div className="flex items-center gap-3">
-          <button onClick={() => exportRawToExcel(allVehicles, 'InventoryExcelReport.xlsx')} className="flex items-center gap-3 px-8 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[13px] font-bold border border-emerald-500 transition-all shadow-emerald-200/50">
+          <button onClick={() => exportRawToExcel(allVehicles, 'InventoryExcelReport.xlsx')} className="flex items-center gap-3 px-8 py-2.5 bg-primary-600 hover:bg-primary-700 text-white rounded-xl text-[13px] font-bold border border-primary-500 transition-all shadow-primary-200/50">
             <TbTableExport size={18} /> ส่งออกข้อมูล Excel
           </button>
         </div>
@@ -161,10 +161,10 @@ const ReportInventoryExcelPage = () => {
                   onClick={() => setProductStatus(val as ProductStatus)}
                   className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${productStatus === val
                     ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
-                    : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
+                    : 'bg-white text-gray-500 border-gray-100 hover:border-primary-200 hover:text-primary-600'
                     }`}
                 >
-                  {productStatus === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
+                  {productStatus === val && <div className="w-1 h-5 bg-primary-500 rounded-full" />}
                   {label}
                 </button>
               ))}
@@ -183,10 +183,10 @@ const ReportInventoryExcelPage = () => {
                   onClick={() => setIncludeReserved(val)}
                   className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${includeReserved === val
                     ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
-                    : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
+                    : 'bg-white text-gray-500 border-gray-100 hover:border-primary-200 hover:text-primary-600'
                     }`}
                 >
-                  {includeReserved === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
+                  {includeReserved === val && <div className="w-1 h-5 bg-primary-500 rounded-full" />}
                   {label}
                 </button>
               ))}
@@ -204,7 +204,7 @@ const ReportInventoryExcelPage = () => {
                 <BodyText as="span" className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">Inventory</BodyText>
                 <div className="flex items-baseline gap-1">
                   <BodyText as="span" className="text-[24px] font-bold text-white tracking-tighter">{allVehicles.length}</BodyText>
-                  <BodyText as="span" className="text-[10px] font-bold text-orange-500 uppercase">Units</BodyText>
+                  <BodyText as="span" className="text-[10px] font-bold text-primary-500 uppercase">Units</BodyText>
                 </div>
               </div>
               <div className="w-full h-px bg-gray-800" />

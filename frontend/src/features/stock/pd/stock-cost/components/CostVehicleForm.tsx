@@ -61,7 +61,7 @@ const CostVehicleForm = ({
       header: 'ต้นทุนก่อนภาษี',
       align: 'right',
       render: (item) => (
-        <div className="inline-flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-4 py-2 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-400 transition-all shadow-sm">
+        <div className="inline-flex items-center gap-2 bg-white border border-gray-200 rounded-xl px-4 py-2 focus-within:ring-4 focus-within:ring-primary-500/10 focus-within:border-primary-400 transition-all shadow-sm">
           <BodyText as="span" className="text-xs font-semibold text-gray-400 uppercase leading-none">THB</BodyText>
           <input type="text" inputMode="decimal" value={item.cost_price || ''} onChange={(e) => handleVehicleCostChange(item.id, Number(e.target.value.replace(/[^0-9.]/g, '')))}
             className={`w-24 bg-transparent outline-none text-right font-semibold text-gray-900 text-sm ${isReadOnly ? 'pointer-events-none opacity-50' : ''}`} placeholder="0.00" disabled={isReadOnly} />
@@ -120,7 +120,7 @@ const CostVehicleForm = ({
         footer={
           <div className="bg-gray-50/50 px-8 py-10 flex flex-col xl:flex-row items-center justify-between gap-8">
             <div className="flex items-center gap-5">
-              <div className="p-4 bg-white border border-gray-200 rounded-2xl text-emerald-500 shadow-sm"><TbInfoCircle size={28} /></div>
+              <div className="p-4 bg-white border border-gray-200 rounded-2xl text-primary-500 shadow-sm"><TbInfoCircle size={28} /></div>
               <div className="flex flex-col select-none">
                 <BodyText as="span" className="text-sm font-bold text-gray-800 uppercase tracking-wider mb-1.5">ตรวจสอบความถูกต้องทางภาษี</BodyText>
                 <BodyText as="p" className="text-sm font-semibold text-gray-400 leading-relaxed max-w-xs">ยอดภาษีคำนวณตามอัตรากรมสรรพากร ({vatRate}%) เพื่อความถูกต้องของราคาทุนรายคัน</BodyText>

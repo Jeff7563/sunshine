@@ -28,7 +28,7 @@ export const FormRow = ({
                 <button
                     type="button"
                     onClick={onBtnClick}
-                    className="flex items-center justify-center px-3.5 bg-orange-500 hover:bg-orange-600 text-white rounded-r-xl transition-all shadow-sm active:scale-95 shrink-0"
+                    className="flex items-center justify-center px-3.5 bg-primary-500 hover:bg-primary-600 text-white rounded-r-xl transition-all shadow-sm active:scale-95 shrink-0"
                 >
                     <BtnIcon size={18} />
                 </button>
@@ -47,10 +47,10 @@ export const InputNew = ({
             hasBtn
                 ? props.readOnly
                     ? 'rounded-l-xl border border-r-0 bg-slate-50 text-slate-500 border-slate-100 border-dashed'
-                    : 'rounded-l-xl border border-r-0 border-slate-200 bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm'
+                    : 'rounded-l-xl border border-r-0 border-slate-200 bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm'
                 : props.readOnly
                   ? 'rounded-xl bg-slate-50 text-slate-500 border border-slate-100 border-dashed'
-                  : 'rounded-xl border border-slate-200 bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm'
+                  : 'rounded-xl border border-slate-200 bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm'
         }`}
     />
 );

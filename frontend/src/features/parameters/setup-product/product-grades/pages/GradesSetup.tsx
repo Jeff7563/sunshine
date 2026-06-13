@@ -186,7 +186,7 @@ const GradesSetup = ({ hideTable = false, hideForm = false }: GradesSetupProps) 
           className={`px-2.5 py-1 rounded-lg text-xs font-bold ${
             item.grade_direction === "inbound"
               ? "bg-blue-50 text-blue-600 border border-blue-200"
-              : "bg-orange-50 text-orange-600 border border-orange-200"
+              : "bg-primary-50 text-primary-600 border border-primary-200"
           }`}
         >
           {item.grade_direction === "inbound" ? "สินค้าขาเข้า" : "สินค้าขาออก"}

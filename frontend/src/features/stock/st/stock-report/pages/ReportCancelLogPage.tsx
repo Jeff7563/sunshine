@@ -86,7 +86,7 @@ const ReportCancelLogPage = () => {
 
   const paginatedLogs = processedData.slice((currentPage - 1) * pageSize, currentPage * pageSize);
 
-  const inputClass = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm';
+  const inputClass = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none bg-white transition-all shadow-sm';
   const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
 
   const getDocTypeLabel = (type: string) => {
@@ -118,7 +118,7 @@ const ReportCancelLogPage = () => {
               setShowResults(true);
               setShouldScroll(true);
             }} 
-            className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all shadow-xl shadow-orange-200/50"
+            className="flex items-center gap-3 px-8 py-2.5 bg-primary-500 hover:bg-primary-600 text-white rounded-xl text-[13px] font-bold border border-primary-400 transition-all shadow-xl shadow-primary-200/50"
           >
             <TbPlayerPlay size={18} /> ประมวลผลหน้าจอ
           </button>
@@ -166,7 +166,7 @@ const ReportCancelLogPage = () => {
                     {
                       header: 'เลขที่เอกสารยกเลิก',
                       key: 'cancel_no',
-                      render: (row) => <BodyText as="span" className="text-orange-600 font-bold tracking-tight">{row.cancel_no}</BodyText>
+                      render: (row) => <BodyText as="span" className="text-primary-600 font-bold tracking-tight">{row.cancel_no}</BodyText>
                     },
                     {
                       header: 'เอกสารอ้างอิง / วันที่เอกสาร',
@@ -190,7 +190,7 @@ const ReportCancelLogPage = () => {
                       render: (row) => (
                         <div className="flex flex-col">
                           <BodyText as="span" className="text-gray-950 font-bold tracking-tight">{row.chassis_no}</BodyText>
-                          {row.contract_no !== '-' && <BodyText as="span" className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mt-0.5">CONTRACT: {row.contract_no}</BodyText>}
+                          {row.contract_no !== '-' && <BodyText as="span" className="text-[10px] font-bold text-primary-600 uppercase tracking-widest mt-0.5">CONTRACT: {row.contract_no}</BodyText>}
                         </div>
                       )
                     },

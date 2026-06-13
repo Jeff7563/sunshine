@@ -321,8 +321,8 @@ const PremiumsWithdrawalPage = () => {
                     recordDate={form.date}
                     docNo={form.docNo}
                     docLabel="เลขที่เอกสารเบิก"
-                    newButtonClassName="px-4 py-2 bg-orange-500 hover:bg-black text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors"
-                    saveButtonClassName="px-5 py-2 bg-orange-500 hover:bg-black text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
+                    newButtonClassName="px-4 py-2 bg-primary-500 hover:bg-black text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors"
+                    saveButtonClassName="px-5 py-2 bg-primary-500 hover:bg-black text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
                     topOffset="top-[64px]"
                 />
 
@@ -333,7 +333,7 @@ const PremiumsWithdrawalPage = () => {
                             setActiveTab('form');
                             window.scrollTo(0, 0);
                         }}
-                        className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all uppercase tracking-widest ${activeTab === 'form' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
+                        className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all uppercase tracking-widest ${activeTab === 'form' ? 'text-primary-600 border-primary-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                     >
                         <TbClipboardList size={20} /> ฟอร์มการเบิก
                     </button>
@@ -343,7 +343,7 @@ const PremiumsWithdrawalPage = () => {
                             setActiveTab('items');
                             window.scrollTo(0, 0);
                         }}
-                        className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all uppercase tracking-widest ${activeTab === 'items' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
+                        className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all uppercase tracking-widest ${activeTab === 'items' ? 'text-primary-600 border-primary-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                     >
                         <TbFileText size={20} /> รายการสินค้า ({withdrawalItems.length})
                     </button>

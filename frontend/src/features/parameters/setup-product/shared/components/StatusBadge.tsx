@@ -15,7 +15,7 @@ const StatusBadge = ({ isActive, onChange, type = 'status' }: StatusBadgeProps) 
       onClick={() => onChange?.(!isActive)}
       className={`inline-flex items-center px-3 py-1 rounded-full text-xs font-bold border cursor-pointer hover:opacity-80 ${
         isActive !== false
-          ? 'bg-emerald-50 text-emerald-600 border-emerald-200'
+          ? 'bg-primary-50 text-primary-600 border-primary-200'
           : 'bg-gray-100 text-gray-500 border-gray-200'
       }`}
     >

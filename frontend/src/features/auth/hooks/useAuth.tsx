@@ -41,6 +41,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
 
   const clearAuthState = () => {
     localStorage.removeItem('auth_token');
+    localStorage.removeItem('primaryColor');
     setToken(null);
     clearSessionState();
   };

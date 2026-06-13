@@ -54,7 +54,7 @@ const OrderTrackingPage = ({ onBack }: OrderTrackingPageProps) => {
                 title: 'กรอกข้อมูลไม่ครบ',
                 text: 'กรุณาระบุหมายเลขคำสั่งซื้อหรือรหัสติดตามพัสดุ',
                 icon: 'warning',
-                confirmButtonColor: '#f97316',
+                confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
             });
             return;
         }
@@ -76,7 +76,7 @@ const OrderTrackingPage = ({ onBack }: OrderTrackingPageProps) => {
                     title: 'ไม่พบข้อมูล',
                     text: 'ไม่พบหมายเลขใบสั่งซื้อหรือรหัสติดตามพัสดุที่ระบุ กรุณาตรวจสอบอีกครั้ง',
                     icon: 'warning',
-                    confirmButtonColor: '#f97316',
+                    confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
                 });
             }
             setIsSearching(false);
@@ -144,8 +144,8 @@ const OrderTrackingPage = ({ onBack }: OrderTrackingPageProps) => {
                 docLabel="เลขที่อ้างอิง"
                 recorderName="SP137"
                 recordDate={new Date().toLocaleDateString('th-TH')}
-                newButtonClassName="px-4 py-2 bg-orange-500 hover:bg-black text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors"
-                saveButtonClassName="px-5 py-2 bg-orange-500 hover:bg-black text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
+                newButtonClassName="px-4 py-2 bg-primary-500 hover:bg-black text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors"
+                saveButtonClassName="px-5 py-2 bg-primary-500 hover:bg-black text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
                 topOffset="top-[64px]"
             />
 
@@ -158,7 +158,7 @@ const OrderTrackingPage = ({ onBack }: OrderTrackingPageProps) => {
                     }}
                     className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${
                         activeTab === 'track'
-                            ? 'text-orange-600 border-orange-600'
+                            ? 'text-primary-600 border-primary-600'
                             : 'text-slate-400 border-transparent hover:text-slate-600'
                     }`}
                 >
@@ -172,7 +172,7 @@ const OrderTrackingPage = ({ onBack }: OrderTrackingPageProps) => {
                     }}
                     className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${
                         activeTab === 'inTransit'
-                            ? 'text-orange-600 border-orange-600'
+                            ? 'text-primary-600 border-primary-600'
                             : 'text-slate-400 border-transparent hover:text-slate-600'
                     }`}
                 >

@@ -40,11 +40,11 @@ export const DepositPartsTable: React.FC<DepositPartsTableProps> = ({ parts, onC
 
   return (
     <div className="border border-gray-200 rounded-2xl overflow-hidden bg-white mt-4">
-      <div className="bg-orange-50/50 p-4 border-b border-gray-200 flex justify-between items-center">
-        <h3 className="font-semibold text-orange-800">รายการอะไหล่</h3>
+      <div className="bg-primary-50/50 p-4 border-b border-gray-200 flex justify-between items-center">
+        <h3 className="font-semibold text-primary-800">รายการอะไหล่</h3>
         <button 
           onClick={handleAdd}
-          className="text-xs font-bold text-orange-600 bg-orange-100 hover:bg-orange-200 px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors"
+          className="text-xs font-bold text-primary-600 bg-primary-100 hover:bg-primary-200 px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors"
         >
           <TbPlus size={14} /> เพิ่มรายการ
         </button>
@@ -78,7 +78,7 @@ export const DepositPartsTable: React.FC<DepositPartsTableProps> = ({ parts, onC
                       value={part.part_code}
                       onChange={e => handleChange(part.id, 'part_code', e.target.value)}
                       placeholder="เช่น PT-001"
-                      className="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/50 uppercase font-mono"
+                      className="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/50 uppercase font-mono"
                     />
                   </td>
                   <td className="p-2">
@@ -87,7 +87,7 @@ export const DepositPartsTable: React.FC<DepositPartsTableProps> = ({ parts, onC
                       value={part.part_name}
                       onChange={e => handleChange(part.id, 'part_name', e.target.value)}
                       placeholder="ระบุชื่ออะไหล่"
-                      className="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/50"
+                      className="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/50"
                     />
                   </td>
                   <td className="p-2">
@@ -99,7 +99,7 @@ export const DepositPartsTable: React.FC<DepositPartsTableProps> = ({ parts, onC
                         const val = e.target.value.replace(/[^0-9.]/g, '');
                         handleChange(part.id, 'quantity', Number(val));
                       }}
-                      className="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/50 text-right"
+                      className="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/50 text-right"
                     />
                   </td>
                   <td className="p-2">
@@ -111,7 +111,7 @@ export const DepositPartsTable: React.FC<DepositPartsTableProps> = ({ parts, onC
                         const val = e.target.value.replace(/[^0-9.]/g, '');
                         handleChange(part.id, 'unit_price', Number(val));
                       }}
-                      className="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-orange-500/50 text-right"
+                      className="w-full px-3 py-1.5 border border-gray-200 rounded-lg text-sm focus:outline-none focus:ring-2 focus:ring-primary-500/50 text-right"
                     />
                   </td>
                   <td className="p-3 text-right font-semibold text-gray-800 bg-gray-50/50">

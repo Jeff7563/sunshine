@@ -62,7 +62,7 @@ export const CustomerProfileTab: React.FC<{ isLoading?: boolean }> = ({ isLoadin
         loading={isLoading}
         columns={[
           { header: 'No.', render: (_, idx) => <span className="font-bold text-gray-400">{idx + 1}</span>, align: 'center', width: '60px' },
-          { header: 'รหัสลูกค้า', key: 'customerCode', className: 'font-bold text-orange-600' },
+          { header: 'รหัสลูกค้า', key: 'customerCode', className: 'font-bold text-primary-600' },
           { header: 'คำนำหน้า', key: 'prefix' },
           { header: 'ชื่อ', key: 'firstName' },
           { header: 'นามสกุล', key: 'lastName' },
@@ -83,7 +83,7 @@ export const CustomerProfileTab: React.FC<{ isLoading?: boolean }> = ({ isLoadin
             key: 'grade', 
             align: 'center',
             render: (item) => (
-              <span className={`px-2 py-0.5 rounded-md font-bold ${item.grade === 'A' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>
+              <span className={`px-2 py-0.5 rounded-md font-bold ${item.grade === 'A' ? 'bg-green-100 text-green-700' : 'bg-primary-100 text-primary-700'}`}>
                 {item.grade}
               </span>
             )

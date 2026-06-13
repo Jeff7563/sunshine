@@ -235,12 +235,12 @@ const TransferWarehousePage = () => {
         <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
           <div className="flex items-center gap-2 text-zinc-800">
             {activeTab === 'header' ? (
-              <><TbBuildingWarehouse className="text-orange-500 w-6 h-6" /> <PageTitle>ข้อมูลการโอนย้าย</PageTitle></>
+              <><TbBuildingWarehouse className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลการโอนย้าย</PageTitle></>
             ) : (
-              <><TbFileDescription className="text-orange-500 w-6 h-6" /> <PageTitle>รายการรถที่โอนย้าย</PageTitle></>
+              <><TbFileDescription className="text-primary-500 w-6 h-6" /> <PageTitle>รายการรถที่โอนย้าย</PageTitle></>
             )}
           </div>
-          <BodyText as="span" className="px-3 py-1.5 bg-orange-50 border border-orange-100 rounded-lg text-xs font-semibold text-orange-600 uppercase tracking-widest italic">
+          <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-semibold text-primary-600 uppercase tracking-widest italic">
             {formData.transfer_no ? `View Mode / ${formData.transfer_no}` : 'รายการใหม่'}
           </BodyText>
         </div>

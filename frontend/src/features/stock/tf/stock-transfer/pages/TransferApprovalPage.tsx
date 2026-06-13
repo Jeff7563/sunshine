@@ -44,7 +44,7 @@ const formatMetaDate = (dateStr?: string) => {
 const getColumns = (branches: any[], warehouses: any[], activeTab: string): ColumnDefinition<any>[] => [
   {
     header: 'เลขที่ใบโอนย้าย',
-    render: (item) => <BodyText as="span" className="font-semibold text-orange-600 tracking-tight text-sm">{item.transfer_no}</BodyText>
+    render: (item) => <BodyText as="span" className="font-semibold text-primary-600 tracking-tight text-sm">{item.transfer_no}</BodyText>
   },
   {
     header: 'วันที่โอน',
@@ -87,11 +87,11 @@ const getColumns = (branches: any[], warehouses: any[], activeTab: string): Colu
     align: 'center',
     render: (item) => (
       <div className="flex items-center justify-center gap-2">
-        <div className={`p-2.5 rounded-xl border shadow-sm transition-all ${item.status === 'cancelled' ? 'bg-red-50 border-red-100 text-red-500' : 'bg-emerald-50 border-emerald-100 text-emerald-500'}`}>
+        <div className={`p-2.5 rounded-xl border shadow-sm transition-all ${item.status === 'cancelled' ? 'bg-red-50 border-red-100 text-red-500' : 'bg-primary-50 border-primary-100 text-primary-500'}`}>
           {item.status === 'cancelled' ? <TbX size={20} /> : <TbShieldCheck size={20} />}
         </div>
         {item.status !== 'pending' && (
-          <BodyText as="span" className={`text-xs font-black uppercase tracking-widest ${item.status === 'cancelled' ? 'text-red-600' : 'text-emerald-600'}`}>
+          <BodyText as="span" className={`text-xs font-black uppercase tracking-widest ${item.status === 'cancelled' ? 'text-red-600' : 'text-primary-600'}`}>
             {item.status === 'cancelled' ? 'ปฏิเสธ' : 'อนุมัติแล้ว'}
           </BodyText>
         )}
@@ -126,7 +126,7 @@ const getVehiclesColumns = (
   },
   {
     header: 'แบบ (TH)',
-    render: (v) => <BodyText className="text-sm font-bold text-orange-600 uppercase tracking-widest">{(v as any).type_code || '-'}</BodyText>
+    render: (v) => <BodyText className="text-sm font-bold text-primary-600 uppercase tracking-widest">{(v as any).type_code || '-'}</BodyText>
   },
   {
     header: 'ขนาด CC',
@@ -150,7 +150,7 @@ const getVehiclesColumns = (
           รอโอนย้าย
         </span>
       ) : (
-        <span className="px-2.5 py-1 rounded-md bg-emerald-50 text-emerald-600 border border-emerald-100 text-[10px] font-bold uppercase tracking-widest shadow-sm">
+        <span className="px-2.5 py-1 rounded-md bg-primary-50 text-primary-600 border border-primary-100 text-[10px] font-bold uppercase tracking-widest shadow-sm">
           พร้อมขาย
         </span>
       )
@@ -170,7 +170,7 @@ const getVehiclesColumns = (
               newVehicles[i].approved_status = 'Approved';
               setVehicles(newVehicles);
             }}
-            className={`group flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all border ${v.approved_status === 'Approved' ? 'bg-emerald-500 border-emerald-600 text-white shadow-md shadow-emerald-200' : 'bg-white border-slate-200 text-slate-400 hover:border-emerald-300 hover:text-emerald-500 hover:bg-emerald-50'}`}
+            className={`group flex items-center gap-1.5 px-3 py-1.5 rounded-xl transition-all border ${v.approved_status === 'Approved' ? 'bg-primary-500 border-primary-600 text-white shadow-md shadow-primary-200' : 'bg-white border-slate-200 text-slate-400 hover:border-primary-300 hover:text-primary-500 hover:bg-primary-50'}`}
           >
             <TbShieldCheck size={16} />
             <span className="text-[10px] font-bold uppercase tracking-widest">อนุมัติ</span>
@@ -190,7 +190,7 @@ const getVehiclesColumns = (
         </div>
       ) : (
         <div className="flex items-center justify-center">
-          <div className={`flex items-center gap-2 px-4 py-2 rounded-xl border shadow-sm ${v.approved_status === 'Rejected' ? 'bg-red-50 border-red-100 text-red-600' : 'bg-emerald-50 border-emerald-100 text-emerald-600'}`}>
+          <div className={`flex items-center gap-2 px-4 py-2 rounded-xl border shadow-sm ${v.approved_status === 'Rejected' ? 'bg-red-50 border-red-100 text-red-600' : 'bg-primary-50 border-primary-100 text-primary-600'}`}>
             {v.approved_status === 'Rejected' ? <TbX size={16} /> : <TbShieldCheck size={16} />}
             <BodyText className="text-[10px] font-bold uppercase tracking-widest">{v.approved_status === 'Rejected' ? 'ปฏิเสธ' : 'อนุมัติแล้ว'}</BodyText>
           </div>
@@ -203,7 +203,7 @@ const getVehiclesColumns = (
 const StatusBadge = ({ status }: { status: string }) => {
   if (['approved', 'completed', 'received'].includes(status)) {
     return (
-      <BodyText as="span" className="px-5 py-2 bg-emerald-50 text-emerald-600 border border-emerald-200 rounded-xl text-sm font-bold shadow-sm">
+      <BodyText as="span" className="px-5 py-2 bg-primary-50 text-primary-600 border border-primary-200 rounded-xl text-sm font-bold shadow-sm">
         อนุมัติแล้ว
       </BodyText>
     );
@@ -364,7 +364,7 @@ const TransferApprovalPage = () => {
             <div>
               <div className="flex items-center gap-2">
                 <SectionTitle as="h1" className="text-2xl font-bold text-gray-900">เลือกรายการอนุมัติโอนย้าย</SectionTitle>
-                <BodyText as="span" className="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">Transfer Approval</BodyText>
+                <BodyText as="span" className="px-2.5 py-0.5 rounded-full bg-primary-100 text-primary-700 text-xs font-bold">Transfer Approval</BodyText>
               </div>
               <BodyText as="p" className="mt-1 text-sm text-gray-500">ตรวจสอบและกรองเอกสารโอนย้ายทั้งหมดเพื่อดำเนินการอนุมัติ</BodyText>
             </div>

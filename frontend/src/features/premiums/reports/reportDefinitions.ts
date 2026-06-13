@@ -57,7 +57,7 @@ export const premiumReportDefinitions: PremiumReportDefinition[] = [
         title: 'รายงานการเคลื่อนไหว',
         description: 'ประวัติการ เข้า-ออก สินค้า',
         icon: TbHistory,
-        color: 'bg-emerald-50 text-emerald-600 border-emerald-100',
+        color: 'bg-primary-50 text-primary-600 border-primary-100',
         path: 'movement',
     },
     {
@@ -116,7 +116,7 @@ export const premiumReportDefinitions: PremiumReportDefinition[] = [
         title: 'รายงานผลโปรโมชัน',
         description: 'วิเคราะห์ประสิทธิภาพโปรโมชัน',
         icon: TbChartBar,
-        color: 'bg-orange-50 text-orange-600 border-orange-100',
+        color: 'bg-primary-50 text-primary-600 border-primary-100',
         path: 'promotion-performance',
     },
 ];

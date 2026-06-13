@@ -29,7 +29,7 @@ const formatMetaDate = (dateStr?: string) => {
 
 const docStatusBadge = (status: string) => {
   const base = "px-3 py-1 rounded-full text-sm font-semibold uppercase shadow-sm border whitespace-nowrap";
-  if (status === 'completed') return <BodyText as="span" className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200 px-4 py-1.5`}>✓ เสร็จสิ้น</BodyText>;
+  if (status === 'completed') return <BodyText as="span" className={`${base} bg-primary-50 text-primary-600 border-primary-200 px-4 py-1.5`}>✓ เสร็จสิ้น</BodyText>;
   return <BodyText as="span" className={`${base} bg-gray-50 text-gray-400 border-gray-200 px-4 py-1.5`}>ยกเลิก</BodyText>;
 };
 
@@ -229,18 +229,18 @@ const RecallHQPage = () => {
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-8">
         <div className="space-y-6">
           <section className="bg-white rounded-2xl border border-gray-200 shadow-sm p-8 relative overflow-hidden">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-3xl opacity-40 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
+            <div className="absolute top-0 right-0 w-64 h-64 bg-primary-50 rounded-full blur-3xl opacity-40 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
             <div className="relative z-10">
               <div className="flex items-center gap-4 mb-8">
-                <div className="p-3 bg-orange-50 rounded-xl border border-orange-100 text-orange-500 shadow-sm"><TbArrowBackUp size={32} /></div>
+                <div className="p-3 bg-primary-50 rounded-xl border border-primary-100 text-primary-500 shadow-sm"><TbArrowBackUp size={32} /></div>
                 <SectionTitle as="h1" className="text-2xl font-bold text-gray-900 tracking-tight">เรียกเก็บรถเข้าสำนักงานใหญ่</SectionTitle>
               </div>
               <SectionTitle as="h3" className="text-xl font-semibold text-gray-800 tracking-tight mb-4 px-1">รายการบันทึกด่วน</SectionTitle>
               <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-                <button onClick={handleNew} className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-6 py-6 hover:border-orange-300 hover:shadow-md transition-all group shadow-sm">
+                <button onClick={handleNew} className="text-left rounded-xl border border-primary-100 bg-gradient-to-br from-primary-50 to-white px-6 py-6 hover:border-primary-300 hover:shadow-md transition-all group shadow-sm">
                   <div className="flex items-center gap-3 mb-3">
-                    <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600"><FaPlus size={18} /></div>
-                    <BodyText as="p" className="font-semibold text-gray-800 text-base group-hover:text-orange-700 transition-colors">เริ่มรายการใหม่</BodyText>
+                    <div className="p-2.5 bg-primary-100 text-primary-700 rounded-lg group-hover:bg-primary-500 group-hover:text-white transition-colors shadow-inner border border-primary-200 group-hover:border-primary-600"><FaPlus size={18} /></div>
+                    <BodyText as="p" className="font-semibold text-gray-800 text-base group-hover:text-primary-700 transition-colors">เริ่มรายการใหม่</BodyText>
                   </div>
                   <BodyText as="p" className="text-sm font-semibold text-gray-400 leading-relaxed group-hover:text-gray-500 transition-colors">เปิดใบเรียกกลับรถจากทุกสาขา เข้าสู่สต็อกส่วนกลาง HQ</BodyText>
                 </button>
@@ -270,7 +270,7 @@ const RecallHQPage = () => {
             data={paginatedHistory}
             rowClassName={(item: RecallHistoryItem) => item.status === 'cancelled' ? 'border-l-[6px] border-l-red-500 bg-red-50/10 opacity-70 transition-all grayscale-[0.3]' : ''}
             columns={[
-              { header: 'เลขที่ใบเรียกเก็บ', key: 'recall_no', render: (item: RecallHistoryItem) => <BodyText as="span" className={`text-base font-bold tracking-tight ${item.status === 'cancelled' ? 'text-gray-400' : 'text-orange-600'}`}>{item.recall_no}</BodyText> },
+              { header: 'เลขที่ใบเรียกเก็บ', key: 'recall_no', render: (item: RecallHistoryItem) => <BodyText as="span" className={`text-base font-bold tracking-tight ${item.status === 'cancelled' ? 'text-gray-400' : 'text-primary-600'}`}>{item.recall_no}</BodyText> },
               { header: 'วันที่บันทึก', key: 'recall_date', render: (item: RecallHistoryItem) => <BodyText as="span" className={`text-base font-semibold tabular-nums ${item.status === 'cancelled' ? 'text-gray-400' : 'text-gray-950'}`}>{item.recall_date}</BodyText> },
               { header: 'สาขาต้นทาง', key: 'from_branch_name', render: (item: RecallHistoryItem) => <BodyText as="span" className={`text-base font-semibold ${item.status === 'cancelled' ? 'text-gray-400' : 'text-gray-950'}`}>{item.from_branch_name}</BodyText> },
               { header: 'ผู้บันทึก', render: (item: RecallHistoryItem) => (<div className="flex flex-col"><BodyText as="span" className={`text-base font-semibold ${item.status === 'cancelled' ? 'text-gray-400' : 'text-gray-950'}`}>{item.created_by}</BodyText><BodyText as="span" className="text-sm font-semibold text-gray-400 uppercase">STAFF</BodyText></div>) },

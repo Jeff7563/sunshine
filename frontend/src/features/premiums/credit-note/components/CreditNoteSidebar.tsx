@@ -22,7 +22,7 @@ const CreditNoteSidebar: React.FC<CreditNoteSidebarProps> = ({
         <div className="flex flex-col space-y-8 relative overflow-hidden text-left bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm">
             <div className="space-y-2 pb-6 border-b border-slate-200/80">
                 <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">เลขที่ใบลดหนี้</BodyText>
-                <BodyText className="text-3xl font-bold text-orange-600 tracking-tight leading-none">{form.docNo || '--'}</BodyText>
+                <BodyText className="text-3xl font-bold text-primary-600 tracking-tight leading-none">{form.docNo || '--'}</BodyText>
             </div>
 
             <div className="space-y-6">
@@ -31,14 +31,14 @@ const CreditNoteSidebar: React.FC<CreditNoteSidebarProps> = ({
                     <button
                         type="button"
                         onClick={() => setForm({ ...form, paymentType: 'cash' })}
-                        className={`py-3 rounded-xl text-xs font-bold transition-all ${form.paymentType === 'cash' ? 'bg-orange-500 text-white shadow-md shadow-orange-200/60' : 'text-slate-500 hover:text-orange-600'}`}
+                        className={`py-3 rounded-xl text-xs font-bold transition-all ${form.paymentType === 'cash' ? 'bg-primary-500 text-white shadow-md shadow-primary-200/60' : 'text-slate-500 hover:text-primary-600'}`}
                     >
                         จ่ายคืนเงินสด
                     </button>
                     <button
                         type="button"
                         onClick={() => setForm({ ...form, paymentType: 'debt' })}
-                        className={`py-3 rounded-xl text-xs font-bold transition-all ${form.paymentType === 'debt' ? 'bg-orange-500 text-white shadow-md shadow-orange-200/60' : 'text-slate-500 hover:text-orange-600'}`}
+                        className={`py-3 rounded-xl text-xs font-bold transition-all ${form.paymentType === 'debt' ? 'bg-primary-500 text-white shadow-md shadow-primary-200/60' : 'text-slate-500 hover:text-primary-600'}`}
                     >
                         ลดยอดลูกหนี้
                     </button>
@@ -49,14 +49,14 @@ const CreditNoteSidebar: React.FC<CreditNoteSidebarProps> = ({
                     <button
                         type="button"
                         onClick={() => setForm({ ...form, vatType: 'inc' })}
-                        className={`py-3 rounded-xl text-xs font-bold transition-all ${form.vatType === 'inc' ? 'bg-orange-500 text-white shadow-md shadow-orange-200/60' : 'text-slate-500 hover:text-orange-600'}`}
+                        className={`py-3 rounded-xl text-xs font-bold transition-all ${form.vatType === 'inc' ? 'bg-primary-500 text-white shadow-md shadow-primary-200/60' : 'text-slate-500 hover:text-primary-600'}`}
                     >
                         รวม VAT
                     </button>
                     <button
                         type="button"
                         onClick={() => setForm({ ...form, vatType: 'ex' })}
-                        className={`py-3 rounded-xl text-xs font-bold transition-all ${form.vatType === 'ex' ? 'bg-orange-500 text-white shadow-md shadow-orange-200/60' : 'text-slate-500 hover:text-orange-600'}`}
+                        className={`py-3 rounded-xl text-xs font-bold transition-all ${form.vatType === 'ex' ? 'bg-primary-500 text-white shadow-md shadow-primary-200/60' : 'text-slate-500 hover:text-primary-600'}`}
                     >
                         แยก VAT
                     </button>
@@ -67,7 +67,7 @@ const CreditNoteSidebar: React.FC<CreditNoteSidebarProps> = ({
                     <textarea
                         value={form.remark}
                         onChange={e => setForm({ ...form, remark: e.target.value })}
-                        className="w-full h-28 px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-400 resize-none"
+                        className="w-full h-28 px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-400 resize-none"
                         placeholder="ระบุหมายเหตุ..."
                     />
                 </div>

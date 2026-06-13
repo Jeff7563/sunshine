@@ -63,7 +63,7 @@ const InTransitItemsPage = () => {
                                         <span className="px-3 py-1 bg-amber-50 text-amber-600 rounded-full text-xs font-bold border border-amber-100">ระหว่างขนส่ง</span>
                                     </td>
                                     <td className="px-8 py-6 text-center">
-                                        <button className="px-4 py-2 bg-emerald-600 text-white rounded-xl text-xs font-bold hover:bg-emerald-700 transition-all flex items-center gap-2 mx-auto">
+                                        <button className="px-4 py-2 bg-primary-600 text-white rounded-xl text-xs font-bold hover:bg-primary-700 transition-all flex items-center gap-2 mx-auto">
                                             <TbCheck size={14} /> ยืนยันการรับ
                                         </button>
                                     </td>

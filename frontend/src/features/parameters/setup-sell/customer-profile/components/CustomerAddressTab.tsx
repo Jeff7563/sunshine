@@ -481,9 +481,9 @@ const CustomerAddressTab = ({
     >
       {/* header bar */}
       <div
-        className={`${isModal ? "mb-5 rounded-2xl border border-orange-100 bg-gradient-to-r from-orange-50 via-white to-orange-50/30 px-5 py-4" : "border-b border-orange-100 bg-white px-6 py-4"} flex items-center gap-3`}
+        className={`${isModal ? "mb-5 rounded-2xl border border-primary-100 bg-gradient-to-r from-primary-50 via-white to-primary-50/30 px-5 py-4" : "border-b border-primary-100 bg-white px-6 py-4"} flex items-center gap-3`}
       >
-        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-orange-100 bg-orange-50 text-orange-500">
+        <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl border border-primary-100 bg-primary-50 text-primary-500">
           <TbMap2 size={20} />
         </div>
         <div>
@@ -499,11 +499,11 @@ const CustomerAddressTab = ({
       </div>
 
       <div
-        className={`${isModal ? "bg-transparent p-0" : "bg-gradient-to-b from-orange-50/40 via-white to-white p-4 sm:p-5 lg:p-6"}`}
+        className={`${isModal ? "bg-transparent p-0" : "bg-gradient-to-b from-primary-50/40 via-white to-white p-4 sm:p-5 lg:p-6"}`}
       >
         {pendingOrderKey ? (
           <div
-            className={`mb-4 rounded-2xl border border-orange-100 bg-orange-50/80 px-4 py-3 text-sm text-orange-700 ${isModal ? "mx-auto max-w-5xl" : ""}`}
+            className={`mb-4 rounded-2xl border border-primary-100 bg-primary-50/80 px-4 py-3 text-sm text-primary-700 ${isModal ? "mx-auto max-w-5xl" : ""}`}
           >
             กำลังเพิ่มที่อยู่เพื่อใช้งานกับรายการที่เลือกไว้
             ระบบจะเสนอให้ผูกกับลำดับนี้หลังบันทึกโดยอัตโนมัติ
@@ -520,10 +520,10 @@ const CustomerAddressTab = ({
           {/* ── LEFT: address list ── */}
           {!isModal ? (
             <div className="space-y-4 xl:sticky xl:top-5 xl:self-start">
-              <div className="rounded-2xl border border-orange-100 bg-white p-4 shadow-sm">
+              <div className="rounded-2xl border border-primary-100 bg-white p-4 shadow-sm">
                 <div className="flex items-start justify-between gap-3">
                   <div>
-                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-600">
+                    <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary-600">
                       รายการที่อยู่
                     </p>
                     <p className="mt-1 text-xs text-gray-400">
@@ -535,7 +535,7 @@ const CustomerAddressTab = ({
                       type="button"
                       onClick={handleAdd}
                       title="เพิ่มที่อยู่"
-                      className="p-1.5 rounded-lg bg-orange-50 text-orange-500 hover:bg-orange-100 transition-colors"
+                      className="p-1.5 rounded-lg bg-primary-50 text-primary-500 hover:bg-primary-100 transition-colors"
                     >
                       <TbPlus size={16} />
                     </button>
@@ -554,7 +554,7 @@ const CustomerAddressTab = ({
                 <div className="mt-4 overflow-hidden rounded-2xl border border-gray-100">
                   <table className="min-w-full text-sm">
                     <thead>
-                      <tr className="bg-orange-50 text-[11px] font-bold uppercase tracking-wide text-orange-700">
+                      <tr className="bg-primary-50 text-[11px] font-bold uppercase tracking-wide text-primary-700">
                         <th className="w-12 px-3 py-2 text-center">ลำดับ</th>
                         <th className="px-3 py-2 text-left">บ้านเลขที่</th>
                       </tr>
@@ -566,7 +566,7 @@ const CustomerAddressTab = ({
                           onClick={() => setSelectedId(addr.id)}
                           className={`cursor-pointer border-t border-gray-100 transition-colors ${
                             addr.id === selectedId
-                              ? "bg-orange-50 font-semibold text-orange-700"
+                              ? "bg-primary-50 font-semibold text-primary-700"
                               : "bg-white text-gray-700 hover:bg-gray-50"
                           }`}
                         >
@@ -595,7 +595,7 @@ const CustomerAddressTab = ({
               className={`rounded-2xl border border-gray-200 bg-white p-5 shadow-sm ${isModal ? "min-w-0" : ""}`}
             >
               <div className="mb-5 border-b border-gray-100 pb-4">
-                <p className="text-xs font-bold uppercase tracking-[0.18em] text-orange-600">
+                <p className="text-xs font-bold uppercase tracking-[0.18em] text-primary-600">
                   รายละเอียดที่อยู่
                 </p>
               </div>
@@ -628,8 +628,8 @@ const CustomerAddressTab = ({
                             key={option.key}
                             className={`group flex cursor-pointer items-center justify-between rounded-xl border p-4 shadow-sm transition-all duration-200 select-none ${
                               checked
-                                ? "border-orange-500 bg-orange-50 text-orange-900 ring-2 ring-orange-500/20"
-                                : "border-gray-200 bg-white text-gray-700 hover:border-orange-200 hover:bg-orange-50/30 active:scale-[0.99]"
+                                ? "border-primary-500 bg-primary-50 text-primary-900 ring-2 ring-primary-500/20"
+                                : "border-gray-200 bg-white text-gray-700 hover:border-primary-200 hover:bg-primary-50/30 active:scale-[0.99]"
                             }`}
                           >
                             <div className="flex flex-col gap-0.5">
@@ -653,7 +653,7 @@ const CustomerAddressTab = ({
                               <div
                                 className={`h-5 w-5 rounded-full border-2 transition-all duration-200 flex items-center justify-center ${
                                   checked
-                                    ? "border-orange-500 bg-orange-500"
+                                    ? "border-primary-500 bg-primary-500"
                                     : "border-gray-300 bg-white group-hover:border-gray-400"
                                 }`}
                               >
@@ -886,7 +886,7 @@ const CustomerAddressTab = ({
                         type="button"
                         onClick={handleMapSearch}
                         disabled={!mapFilterProvince || isSearching}
-                        className="flex items-center gap-1.5 rounded-xl bg-orange-500 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-orange-600 disabled:opacity-40"
+                        className="flex items-center gap-1.5 rounded-xl bg-primary-500 px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary-600 disabled:opacity-40"
                       >
                         <TbSearch size={15} />
                         {isSearching ? "..." : "ค้นหา"}
@@ -922,7 +922,7 @@ const CustomerAddressTab = ({
                   <button
                     type="button"
                     onClick={onNext}
-                    className="inline-flex items-center gap-2 rounded-lg bg-orange-500 px-5 py-2.5 text-sm font-medium text-white transition-all hover:bg-orange-600 active:scale-95"
+                    className="inline-flex items-center gap-2 rounded-lg bg-primary-500 px-5 py-2.5 text-sm font-medium text-white transition-all hover:bg-primary-600 active:scale-95"
                     title="ไปยังข้อมูลทั่วไป (CRM)"
                   >
                     <span>ถัดไป</span>

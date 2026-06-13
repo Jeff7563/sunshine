@@ -13,11 +13,11 @@ interface ReportTableProps {
 
 const getActionBadge = (action: AuditRecord['action']) => {
     const styles = {
-        add: 'bg-orange-50 text-orange-600 border-orange-100',
-        edit: 'bg-orange-100 text-orange-700 border-orange-200',
+        add: 'bg-primary-50 text-primary-600 border-primary-100',
+        edit: 'bg-primary-100 text-primary-700 border-primary-200',
         delete: 'bg-rose-50 text-rose-600 border-rose-100',
-        transfer: 'bg-orange-50 text-orange-600 border-orange-100',
-        sale: 'bg-orange-600 text-white border-orange-600'
+        transfer: 'bg-primary-50 text-primary-600 border-primary-100',
+        sale: 'bg-primary-600 text-white border-primary-600'
     };
     const icons = {
         add: <TbPlus size={14} />,
@@ -46,13 +46,13 @@ const ReportTable: React.FC<ReportTableProps> = ({ type, data }) => {
             <div className="p-8 border-b border-gray-50 bg-gray-50/30 flex justify-between items-center">
                 <h3 className="text-xl font-semibold text-gray-800 flex items-center gap-4">
                     <div className="p-2 bg-white rounded-xl shadow-sm">
-                        <TbFileDescription size={24} className="text-orange-600" />
+                        <TbFileDescription size={24} className="text-primary-600" />
                     </div>
                     {type === 'non-moving' ? 'รายการสินค้าที่ไม่มีการเคลื่อนไหว (Aging Report)' : 
                      type === 'stock-balance' ? 'รายการสินค้าคงเหลือแยกตามคลัง (Stock Balance)' :
                      'รายละเอียดประวัติการทำรายการ (Audit Trail)'}
                 </h3>
-                <span className="px-5 py-2 bg-orange-50 text-orange-700 rounded-2xl text-sm font-semibold border border-orange-100">
+                <span className="px-5 py-2 bg-primary-50 text-primary-700 rounded-2xl text-sm font-semibold border border-primary-100">
                     {data.length} รายการพบ
                 </span>
             </div>
@@ -91,19 +91,19 @@ const ReportTable: React.FC<ReportTableProps> = ({ type, data }) => {
                     </thead>
                     <tbody className="divide-y divide-gray-50">
                         {data.map((record) => (
-                            <tr key={record.id} className="hover:bg-orange-50/20 transition-all group cursor-pointer">
+                            <tr key={record.id} className="hover:bg-primary-50/20 transition-all group cursor-pointer">
                                 <td className="px-8 py-7 text-sm font-semibold text-gray-400 group-hover:text-gray-600 transition-colors">
-                                    {type === 'non-moving' || type === 'stock-balance' ? <span className="text-orange-600 font-semibold">{record.target}</span> : record.date}
+                                    {type === 'non-moving' || type === 'stock-balance' ? <span className="text-primary-600 font-semibold">{record.target}</span> : record.date}
                                 </td>
                                 <td className="px-8 py-7">
                                     {type === 'non-moving' || type === 'stock-balance' ? (
                                         <span className="text-base font-semibold text-gray-700 leading-tight">{record.details}</span>
                                     ) : (
                                         <div className="flex items-center gap-4">
-                                            <div className="w-11 h-11 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-400 font-semibold group-hover:bg-orange-600 group-hover:text-white transition-all shadow-sm">
+                                            <div className="w-11 h-11 rounded-2xl bg-gray-100 flex items-center justify-center text-gray-400 font-semibold group-hover:bg-primary-600 group-hover:text-white transition-all shadow-sm">
                                                 {record.operator.charAt(0)}
                                             </div>
-                                            <span className="text-base font-semibold text-gray-700 group-hover:text-orange-700 transition-colors">{record.operator}</span>
+                                            <span className="text-base font-semibold text-gray-700 group-hover:text-primary-700 transition-colors">{record.operator}</span>
                                         </div>
                                     )}
                                 </td>
@@ -112,7 +112,7 @@ const ReportTable: React.FC<ReportTableProps> = ({ type, data }) => {
                                         {getActionBadge(record.action)}
                                     </div>
                                 </td>
-                                <td className="px-8 py-7 font-semibold text-orange-600 text-base">
+                                <td className="px-8 py-7 font-semibold text-primary-600 text-base">
                                     {type === 'non-moving' ? record.lastActive : 
                                      type === 'stock-balance' ? (record.id % 2 === 0 ? 'DP / เครื่องสำรองไฟ' : 'DP / -') :
                                      record.target}
@@ -129,7 +129,7 @@ const ReportTable: React.FC<ReportTableProps> = ({ type, data }) => {
                                         </span>
                                     ) : (
                                         record.amount !== undefined ? (
-                                            <span className={`text-xl font-bold ${record.amount > 0 ? 'text-emerald-500' : 'text-rose-500'}`}>
+                                            <span className={`text-xl font-bold ${record.amount > 0 ? 'text-primary-500' : 'text-rose-500'}`}>
                                                 {record.amount > 0 ? `+${record.amount}` : record.amount}
                                             </span>
                                         ) : (
@@ -148,7 +148,7 @@ const ReportTable: React.FC<ReportTableProps> = ({ type, data }) => {
                 </table>
             </div>
             <div className="p-10 border-t border-gray-50 bg-gray-50/20 text-center">
-                <button className="group flex items-center gap-3 mx-auto px-8 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-semibold text-gray-400 hover:text-orange-600 hover:border-orange-100 transition-all shadow-sm">
+                <button className="group flex items-center gap-3 mx-auto px-8 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-semibold text-gray-400 hover:text-primary-600 hover:border-primary-100 transition-all shadow-sm">
                     {type === 'non-moving' ? 'ดูสินค้าที่ไม่เคลื่อนไหวเพิ่มเติม' : 'ดูข้อมูลเพิ่มเติมทั้งหมด (LOAD MORE)'}
                     <TbChevronDown className="group-hover:translate-y-0.5 transition-transform" />
                 </button>

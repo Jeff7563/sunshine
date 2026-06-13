@@ -17,7 +17,7 @@ export type Separator = '-' | '/' | '.' | '';
 
 export type SegmentColorClass =
   | 'bg-blue-100 text-blue-700 border-blue-300'
-  | 'bg-orange-100 text-orangeUKH border-orange-300'
+  | 'bg-primary-100 text-primary-500 border-primary-300'
   | 'bg-purple-100 text-purple-700 border-purple-300'
   | 'bg-teal-100 text-teal-700 border-teal-300'
   | 'bg-green-100 text-green-700 border-green-300';

@@ -12,7 +12,7 @@ export const AddressTab = ({ formState, setModalOpen, mocks, readOnly }: any) =>
         <h3 className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ที่อยู่ปัจจุบัน</h3>
         <div className="grid grid-cols-12 gap-4">
           <Field label="ที่อยู่ปัจจุบัน (บ้านเลขที่, ซอย, ถนน)" className="col-span-12" required>
-            <textarea className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 min-h-[80px] bg-white" value={formData.currentAddress || ''} onChange={(e) => setField('currentAddress', e.target.value)} />
+            <textarea className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 min-h-[80px] bg-white" value={formData.currentAddress || ''} onChange={(e) => setField('currentAddress', e.target.value)} />
           </Field>
           <div className="col-span-12">
             <ThailandAddressSelector 
@@ -49,7 +49,7 @@ export const AddressTab = ({ formState, setModalOpen, mocks, readOnly }: any) =>
         <div className="flex items-center justify-between border-b pb-2 mb-4">
           <h3 className="text-base font-bold text-gray-800">ที่อยู่จัดส่งเอกสาร</h3>
           <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" className="rounded border-gray-300 text-orange-500 focus:ring-orange-500"
+            <input type="checkbox" className="rounded border-gray-300 text-primary-500 focus:ring-primary-500"
               checked={formData.shippingSameAsCurrent}
               onChange={(e) => setField('shippingSameAsCurrent', e.target.checked)}
             />
@@ -59,7 +59,7 @@ export const AddressTab = ({ formState, setModalOpen, mocks, readOnly }: any) =>
         <div className="grid grid-cols-12 gap-4">
           <Field label="ที่อยู่จัดส่งเอกสาร (บ้านเลขที่, ซอย, ถนน)" className="col-span-12" required={!formData.shippingSameAsCurrent}>
             <textarea
-              className={`w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 min-h-[80px] ${formData.shippingSameAsCurrent ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'}`}
+              className={`w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 min-h-[80px] ${formData.shippingSameAsCurrent ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'}`}
               value={formData.shippingSameAsCurrent ? formData.currentAddress : (formData.shippingAddress || '')}
               onChange={(e) => setField('shippingAddress', e.target.value)}
               disabled={formData.shippingSameAsCurrent}
@@ -88,7 +88,7 @@ export const AddressTab = ({ formState, setModalOpen, mocks, readOnly }: any) =>
         <div className="flex items-center justify-between border-b pb-2 mb-4">
           <h3 className="text-base font-bold text-gray-800">ที่อยู่ตามทะเบียนบ้าน</h3>
           <label className="flex items-center gap-2 cursor-pointer">
-            <input type="checkbox" className="rounded border-gray-300 text-orange-500 focus:ring-orange-500"
+            <input type="checkbox" className="rounded border-gray-300 text-primary-500 focus:ring-primary-500"
               checked={formData.registeredSameAsCurrent}
               onChange={(e) => setField('registeredSameAsCurrent', e.target.checked)}
             />
@@ -98,7 +98,7 @@ export const AddressTab = ({ formState, setModalOpen, mocks, readOnly }: any) =>
         <div className="grid grid-cols-12 gap-4">
           <Field label="ที่อยู่ตามทะเบียนบ้าน (บ้านเลขที่, ซอย, ถนน)" className="col-span-12" required={!formData.registeredSameAsCurrent}>
             <textarea
-              className={`w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 min-h-[80px] ${formData.registeredSameAsCurrent ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'}`}
+              className={`w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 min-h-[80px] ${formData.registeredSameAsCurrent ? 'bg-gray-100 cursor-not-allowed text-gray-500' : 'bg-white'}`}
               value={formData.registeredSameAsCurrent ? formData.currentAddress : (formData.registeredAddress || '')}
               onChange={(e) => setField('registeredAddress', e.target.value)}
               disabled={formData.registeredSameAsCurrent}

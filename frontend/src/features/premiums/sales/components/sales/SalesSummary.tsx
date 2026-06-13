@@ -33,7 +33,7 @@ const SalesSummary: React.FC<SalesSummaryProps> = ({
 
             <div className="space-y-2 pb-6 border-b border-slate-200/80 relative z-10">
                 <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">เลขที่ใบกำกับ/ใบเสร็จ</BodyText>
-                <BodyText className="text-3xl font-bold text-orange-600 tracking-tight leading-none mb-4">{headerForm.invoiceNo}</BodyText>
+                <BodyText className="text-3xl font-bold text-primary-600 tracking-tight leading-none mb-4">{headerForm.invoiceNo}</BodyText>
 
                 <div className="pt-4 border-t border-slate-200/80">
                     <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">ยอดรวมสุทธิ (Inc. VAT)</BodyText>
@@ -51,14 +51,14 @@ const SalesSummary: React.FC<SalesSummaryProps> = ({
                     <button
                         type="button"
                         onClick={() => setHeaderForm({ ...headerForm, paymentMethod: 'cash' })}
-                        className={`py-3 rounded-xl text-xs font-bold transition-all ${headerForm.paymentMethod === 'cash' ? 'bg-orange-500 text-white shadow-md shadow-orange-200/60' : 'text-slate-500 hover:text-orange-600'}`}
+                        className={`py-3 rounded-xl text-xs font-bold transition-all ${headerForm.paymentMethod === 'cash' ? 'bg-primary-500 text-white shadow-md shadow-primary-200/60' : 'text-slate-500 hover:text-primary-600'}`}
                     >
                         เงินสด
                     </button>
                     <button
                         type="button"
                         onClick={() => setHeaderForm({ ...headerForm, paymentMethod: 'credit' })}
-                        className={`py-3 rounded-xl text-xs font-bold transition-all ${headerForm.paymentMethod === 'credit' ? 'bg-orange-500 text-white shadow-md shadow-orange-200/60' : 'text-slate-500 hover:text-orange-600'}`}
+                        className={`py-3 rounded-xl text-xs font-bold transition-all ${headerForm.paymentMethod === 'credit' ? 'bg-primary-500 text-white shadow-md shadow-primary-200/60' : 'text-slate-500 hover:text-primary-600'}`}
                     >
                         เครดิต
                     </button>
@@ -68,7 +68,7 @@ const SalesSummary: React.FC<SalesSummaryProps> = ({
             <button
                 type="button"
                 onClick={onCustomerSearch}
-                className="w-full py-4 bg-orange-500 text-white border border-orange-500 rounded-2xl text-sm font-bold hover:bg-black hover:border-black transition-all shadow-sm flex items-center justify-center gap-3 active:scale-95 relative z-10"
+                className="w-full py-4 bg-primary-500 text-white border border-primary-500 rounded-2xl text-sm font-bold hover:bg-black hover:border-black transition-all shadow-sm flex items-center justify-center gap-3 active:scale-95 relative z-10"
             >
                 <TbUser size={20} /> ค้นหา / ดึงประวัติลูกค้า
             </button>

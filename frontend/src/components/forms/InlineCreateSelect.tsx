@@ -113,7 +113,7 @@ const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
           onClick={() => !disabled && setIsOpen(!isOpen)}
           className={`
             w-full h-[42px] px-4 rounded-xl border flex items-center justify-between cursor-pointer transition-all
-            ${isOpen ? 'border-orange-500 ring-2 ring-orange-500/10' : 'border-gray-200 hover:border-gray-300'}
+            ${isOpen ? 'border-primary-500 ring-2 ring-primary-500/10' : 'border-gray-200 hover:border-gray-300'}
             ${disabled ? 'bg-gray-50 cursor-not-allowed text-gray-400 border-gray-100' : 'bg-white'}
             ${error ? 'border-red-300 ring-2 ring-red-500/10' : ''}
           `}
@@ -132,7 +132,7 @@ const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
                 <input
                   autoFocus
                   type="text"
-                  className="w-full pl-9 pr-4 py-2 text-sm bg-white border border-gray-200 rounded-lg outline-none focus:border-orange-500 transition-all"
+                  className="w-full pl-9 pr-4 py-2 text-sm bg-white border border-gray-200 rounded-lg outline-none focus:border-primary-500 transition-all"
                   placeholder="ค้นหา..."
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
@@ -154,11 +154,11 @@ const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
                     onClick={() => handleSelect(opt.value)}
                     className={`
                       px-4 py-2.5 text-sm cursor-pointer transition-colors flex items-center justify-between
-                      ${opt.value === value ? 'bg-orange-50 text-orange-600 font-bold' : 'text-gray-700 hover:bg-gray-50'}
+                      ${opt.value === value ? 'bg-primary-50 text-primary-600 font-bold' : 'text-gray-700 hover:bg-gray-50'}
                     `}
                   >
                     {opt.label}
-                    {opt.value === value && <div className="w-1.5 h-1.5 rounded-full bg-orange-500" />}
+                    {opt.value === value && <div className="w-1.5 h-1.5 rounded-full bg-primary-500" />}
                   </div>
                 ))
               ) : !searchTerm ? (
@@ -171,19 +171,19 @@ const InlineCreateSelect: React.FC<InlineCreateSelectProps> = ({
                 <div
                   onClick={handleCreate}
                   className={`
-                    px-4 py-3 text-sm cursor-pointer border-t border-gray-50 bg-orange-50/30 hover:bg-orange-50 transition-colors flex items-center gap-3 text-orange-600 font-semibold
+                    px-4 py-3 text-sm cursor-pointer border-t border-gray-50 bg-primary-50/30 hover:bg-primary-50 transition-colors flex items-center gap-3 text-primary-600 font-semibold
                     ${isCreating ? 'opacity-50 pointer-events-none' : ''}
                   `}
                 >
-                  <div className="w-8 h-8 rounded-lg bg-orange-100 flex items-center justify-center shrink-0">
+                  <div className="w-8 h-8 rounded-lg bg-primary-100 flex items-center justify-center shrink-0">
                     {isCreating ? (
-                      <div className="w-3 h-3 border-2 border-orange-600 border-t-transparent rounded-full animate-spin" />
+                      <div className="w-3 h-3 border-2 border-primary-600 border-t-transparent rounded-full animate-spin" />
                     ) : (
                       <FaPlus className="w-3 h-3" />
                     )}
                   </div>
                   <div className="flex flex-col">
-                    <span className="text-xs text-orange-500 font-medium">ไม่พบข้อมูล?</span>
+                    <span className="text-xs text-primary-500 font-medium">ไม่พบข้อมูล?</span>
                     <span>➕ เพิ่มข้อมูลใหม่: "{searchTerm}"</span>
                   </div>
                 </div>

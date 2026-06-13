@@ -30,7 +30,7 @@ export const AccessoriesTab = ({ formState, readOnly }: any) => {
     }));
   };
 
-  const thCls = "bg-orange-50 text-orange-800 text-[13px] font-bold border-b-2 border-orange-200";
+  const thCls = "bg-primary-50 text-primary-800 text-[13px] font-bold border-b-2 border-primary-200";
 
   const columns: DataGridColumn<any>[] = [
     { 
@@ -83,7 +83,7 @@ export const AccessoriesTab = ({ formState, readOnly }: any) => {
       <div className="flex items-center justify-between">
         <div className="flex items-center gap-3">
           <h3 className="text-base font-bold text-gray-800">รายการของแถม</h3>
-          <span className="text-xs font-bold text-orange-600 bg-orange-50 border border-orange-100 px-2.5 py-1 rounded-lg shadow-sm">{accessories.length} รายการ</span>
+          <span className="text-xs font-bold text-primary-600 bg-primary-50 border border-primary-100 px-2.5 py-1 rounded-lg shadow-sm">{accessories.length} รายการ</span>
         </div>
         {!readOnly && (
           <Button variant="primary" size="sm" icon={FaPlus} onClick={addAccessory}>

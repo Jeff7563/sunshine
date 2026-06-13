@@ -37,7 +37,7 @@ export const FormCard: React.FC<FormCardProps> = ({
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 border-b border-gray-100 pb-6">
         <div className="flex items-center gap-4">
           {Icon && (
-            <div className="p-2.5 bg-orange-50 text-orange-500 rounded-xl border border-orange-100 shrink-0">
+            <div className="p-2.5 bg-primary-50 text-primary-500 rounded-xl border border-primary-100 shrink-0">
               <Icon size={28} />
             </div>
           )}
@@ -185,7 +185,7 @@ export const DashboardGridLayout: React.FC<DashboardGridLayoutProps> = ({ childr
 export interface DashboardGridColumnProps {
   /** Column Title */
   title: string;
-  /** Optional color class for the title (e.g. text-orange-600) */
+  /** Optional color class for the title (e.g. text-primary-600) */
   titleColor?: string;
   /** Form fields */
   children: React.ReactNode;

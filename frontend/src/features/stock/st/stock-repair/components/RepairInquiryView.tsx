@@ -180,11 +180,11 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
       {/* Header Bar */}
       <div className="sticky top-0 z-50 bg-white/80 backdrop-blur-md px-8 py-5 border-b border-gray-100 flex items-center justify-between shadow-sm shrink-0">
         <div className="flex items-center gap-6">
-          <button onClick={onBack} className="p-2.5 bg-white border border-gray-100 rounded-2xl text-gray-400 hover:text-orange-500 hover:border-orange-100 transition-all shadow-sm active:scale-95">
+          <button onClick={onBack} className="p-2.5 bg-white border border-gray-100 rounded-2xl text-gray-400 hover:text-primary-500 hover:border-primary-100 transition-all shadow-sm active:scale-95">
             <FaArrowLeft size={16} />
           </button>
           <div className="flex items-center gap-3 shrink-0">
-            <div className="p-2.5 bg-orange-100 text-orange-600 rounded-xl">
+            <div className="p-2.5 bg-primary-100 text-primary-600 rounded-xl">
               <FaListUl size={18} />
             </div>
             <div>
@@ -212,13 +212,13 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
               <div className="flex bg-white p-1 rounded-xl border border-gray-200 w-full sm:w-fit shadow-sm shrink-0">
                 <button
                   onClick={() => setSearchType('chassis_no')}
-                  className={`flex-1 sm:flex-none px-5 py-2 rounded-lg text-sm font-bold transition-all ${searchType === 'chassis_no' ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}
+                  className={`flex-1 sm:flex-none px-5 py-2 rounded-lg text-sm font-bold transition-all ${searchType === 'chassis_no' ? 'bg-primary-50 text-primary-600 border border-primary-100' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}
                 >
                   เลขตัวถัง
                 </button>
                 <button
                   onClick={() => setSearchType('contract_no')}
-                  className={`flex-1 sm:flex-none px-5 py-2 rounded-lg text-sm font-bold transition-all ${searchType === 'contract_no' ? 'bg-orange-50 text-orange-600 border border-orange-100' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}
+                  className={`flex-1 sm:flex-none px-5 py-2 rounded-lg text-sm font-bold transition-all ${searchType === 'contract_no' ? 'bg-primary-50 text-primary-600 border border-primary-100' : 'text-gray-500 hover:text-gray-700 hover:bg-gray-50'}`}
                 >
                   เลขที่สัญญา
                 </button>
@@ -228,14 +228,14 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                 <input
                   type="text"
                   placeholder={searchType === 'chassis_no' ? "ระบุหมายเลขตัวถัง..." : "ระบุเลขที่สัญญา..."}
-                  className="w-full pl-4 pr-12 py-2.5 bg-white border border-gray-200 rounded-xl text-base font-bold text-gray-800 placeholder:text-gray-400 placeholder:font-medium focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all shadow-sm"
+                  className="w-full pl-4 pr-12 py-2.5 bg-white border border-gray-200 rounded-xl text-base font-bold text-gray-800 placeholder:text-gray-400 placeholder:font-medium focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all shadow-sm"
                   value={searchValue}
                   onChange={(e) => setSearchValue(e.target.value.toUpperCase())}
                   onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                 />
                 <button
                   onClick={() => handleSearch()}
-                  className="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 bg-orange-500 hover:bg-orange-600 text-white rounded-lg transition-all shadow-sm active:scale-95 flex items-center justify-center"
+                  className="absolute right-1 top-1/2 -translate-y-1/2 w-8 h-8 bg-primary-500 hover:bg-primary-600 text-white rounded-lg transition-all shadow-sm active:scale-95 flex items-center justify-center"
                 >
                   {isSearching ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <TbSearch size={16} />}
                 </button>
@@ -264,8 +264,8 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                     headerActions={
                       <div className="flex items-center gap-2 px-3 py-1 bg-white/5 rounded-full border border-white/10">
                         <BodyText as="span" className="text-xs font-bold text-gray-400">ประวัติการซ่อม</BodyText>
-                        <BodyText as="span" className="w-1 h-1 rounded-full bg-orange-500" />
-                        <BodyText as="span" className="text-xs font-black text-orange-500">{repairHistory.length} รายการ</BodyText>
+                        <BodyText as="span" className="w-1 h-1 rounded-full bg-primary-500" />
+                        <BodyText as="span" className="text-xs font-black text-primary-500">{repairHistory.length} รายการ</BodyText>
                       </div>
                     }
                     data={repairHistory}
@@ -284,7 +284,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                         header: <BodyText as="span" className="text-sm font-semibold uppercase tracking-widest text-gray-400 italic">เลขที่ JOB</BodyText>,
                         render: (item: RepairInquiryItem) => (
                           <div className="flex flex-col group/job cursor-pointer">
-                            <BodyText as="span" className="text-sm font-semibold text-gray-900 tracking-tight uppercase group-hover/job:text-orange-500 transition-colors">{item.job_no}</BodyText>
+                            <BodyText as="span" className="text-sm font-semibold text-gray-900 tracking-tight uppercase group-hover/job:text-primary-500 transition-colors">{item.job_no}</BodyText>
                             <BodyText as="span" className="text-sm font-semibold text-gray-400 italic">{item.branch_id}</BodyText>
                           </div>
                         )
@@ -306,7 +306,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                         )
                       },
                       {
-                        header: <BodyText as="span" className="text-sm font-semibold uppercase tracking-widest text-orange-400 italic">ยอดสุทธิ</BodyText>,
+                        header: <BodyText as="span" className="text-sm font-semibold uppercase tracking-widest text-primary-400 italic">ยอดสุทธิ</BodyText>,
                         align: 'right',
                         render: (item: RepairInquiryItem) => <BodyText as="span" className="text-sm font-semibold text-gray-900 tabular-nums">{item.cost_net.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
                       },
@@ -325,7 +325,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                         align: 'center',
                         render: () => (
                           <div className="flex justify-center">
-                            <button className="w-8 h-8 rounded-full flex items-center justify-center bg-white border border-gray-200 text-gray-400 hover:text-orange-500 hover:border-orange-500 hover:bg-orange-50 transition-all shadow-sm">
+                            <button className="w-8 h-8 rounded-full flex items-center justify-center bg-white border border-gray-200 text-gray-400 hover:text-primary-500 hover:border-primary-500 hover:bg-primary-50 transition-all shadow-sm">
                               <TbFileDescription size={16} />
                             </button>
                           </div>
@@ -341,7 +341,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                         <div className="h-8 w-px bg-gray-200" />
                         <div className="flex items-center gap-4">
                           <BodyText as="span" className="text-sm font-bold text-gray-500 uppercase tracking-widest">ยอดรวมค่าซ่อมสุทธิ</BodyText>
-                          <BodyText as="span" className="text-xl font-bold text-orange-500 tabular-nums">{totals.total.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
+                          <BodyText as="span" className="text-xl font-bold text-primary-500 tabular-nums">{totals.total.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
                         </div>
                       </div>
                     }
@@ -353,7 +353,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                   {/* Matching Header */}
                   <div className="bg-[#0A0A0A] px-6 py-4 flex items-center justify-center shrink-0 relative z-10 h-[72px]">
                     <div className="flex items-center gap-3">
-                      <TbTools className="text-orange-500" size={20} />
+                      <TbTools className="text-primary-500" size={20} />
                       <BodyText as="span" className="text-white font-bold text-sm tracking-wider">ข้อมูลรถ</BodyText>
                     </div>
                   </div>
@@ -361,7 +361,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                   <div className="p-8 flex-1 flex flex-col gap-6 relative z-10 border-l border-gray-200">
                     <div className="flex flex-col items-center text-center pb-2 relative z-10">
                       <BodyText as="p" className="text-sm font-semibold text-gray-400 uppercase tracking-[0.1em] mb-1">{vehicleInfo.brand_name}</BodyText>
-                      <SectionTitle as="h2" className="text-3xl font-black text-orange-500 tracking-tight">{vehicleInfo.model_name}</SectionTitle>
+                      <SectionTitle as="h2" className="text-3xl font-black text-primary-500 tracking-tight">{vehicleInfo.model_name}</SectionTitle>
                     </div>
 
                     <div className="h-px bg-gray-100 w-full relative z-10" />
@@ -441,8 +441,8 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                             <td className="px-6 py-4 text-sm font-semibold text-gray-400 text-center border-r border-gray-200">{idx + 1}</td>
                             <td className="px-6 py-4 border-r border-gray-200">
                               <div className="flex items-center gap-3">
-                                <div className={'w-2 h-2 rounded-full ' + (item.type.includes('รับ') ? 'bg-emerald-500' : 'bg-blue-500')} />
-                                <BodyText as="span" className={'text-sm font-semibold ' + (item.type.includes('รับ') ? 'text-emerald-600' : 'text-blue-600')}>{item.type}</BodyText>
+                                <div className={'w-2 h-2 rounded-full ' + (item.type.includes('รับ') ? 'bg-primary-500' : 'bg-blue-500')} />
+                                <BodyText as="span" className={'text-sm font-semibold ' + (item.type.includes('รับ') ? 'text-primary-600' : 'text-blue-600')}>{item.type}</BodyText>
                               </div>
                             </td>
                             <td className="px-6 py-4 text-sm font-semibold text-gray-700 tabular-nums border-r border-gray-200">{item.date}</td>

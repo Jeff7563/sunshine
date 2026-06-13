@@ -127,13 +127,13 @@ const ReportInventoryPage = () => {
     setCurrentPage, setPageSize,
   } = usePagination(processedData);
 
-  const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
+  const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-primary-300';
   const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
 
   const LookupInput = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
     <div className="flex flex-col group/field">
       <BodyText as="label" className={labelCls}>{label}</BodyText>
-      <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
+      <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-primary-300 focus-within:ring-4 focus-within:ring-primary-500/10 focus-within:border-primary-500">
         <input 
           readOnly 
           value={value} 
@@ -143,7 +143,7 @@ const ReportInventoryPage = () => {
         />
         <button 
           onClick={onClick}
-          className="px-4 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-colors"
+          className="px-4 bg-primary-500 text-white flex items-center justify-center hover:bg-primary-600 transition-colors"
         >
           <TbFolder size={20} />
         </button>
@@ -161,7 +161,7 @@ const ReportInventoryPage = () => {
     if (Number.isNaN(days)) return '-';
     if (days > 180) return <BodyText as="span" className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-600 border border-rose-100">{days} วัน</BodyText>;
     if (days > 90) return <BodyText as="span" className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-600 border border-amber-100">{days} วัน</BodyText>;
-    return <BodyText as="span" className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-100">{days} วัน</BodyText>;
+    return <BodyText as="span" className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-primary-50 text-primary-600 border border-primary-100">{days} วัน</BodyText>;
   };
 
   return (
@@ -189,7 +189,7 @@ const ReportInventoryPage = () => {
               setProcessedData(allVehicles);
               setShouldScroll(true);
             }} 
-            className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all  shadow-xl shadow-orange-200/50"
+            className="flex items-center gap-3 px-8 py-2.5 bg-primary-500 hover:bg-primary-600 text-white rounded-xl text-[13px] font-bold border border-primary-400 transition-all  shadow-xl shadow-primary-200/50"
           >
             <TbPlayerPlay size={18} /> ประมวลผลหน้าจอ
           </button>
@@ -249,7 +249,7 @@ const ReportInventoryPage = () => {
                   },
                   {
                     header: 'รถ (ยี่ห้อ/รุ่น)',
-                    render: (v) => <BodyText as="span" className="text-orange-600 font-bold">{v.brand} {v.model_desc}</BodyText>
+                    render: (v) => <BodyText as="span" className="text-primary-600 font-bold">{v.brand} {v.model_desc}</BodyText>
                   },
                   {
                     header: 'สีรถ',
@@ -263,7 +263,7 @@ const ReportInventoryPage = () => {
                     header: 'สถานะ',
                     align: 'center',
                     render: (v) => v.stock_status ? (
-                      <BodyText as="span" className="px-3 py-1 rounded-lg text-xs font-bold bg-gray-950 text-orange-500 border border-gray-800 uppercase tracking-widest shadow-md">
+                      <BodyText as="span" className="px-3 py-1 rounded-lg text-xs font-bold bg-gray-950 text-primary-500 border border-gray-800 uppercase tracking-widest shadow-md">
                         {v.stock_status}
                       </BodyText>
                     ) : '-'
@@ -284,7 +284,7 @@ const ReportInventoryPage = () => {
                 footer={
                   <div className="bg-gray-50/80 px-10 py-6 border-t-2 border-gray-100 flex justify-end items-center gap-4">
                     <BodyText as="span" className="text-sm font-bold text-gray-400 uppercase tracking-widest">สรุปสินค้าคงเหลือทั้งสิ้น:</BodyText>
-                    <BodyText as="span" className="text-2xl font-black text-orange-600 tracking-tighter uppercase">{processedData.length} คัน</BodyText>
+                    <BodyText as="span" className="text-2xl font-black text-primary-600 tracking-tighter uppercase">{processedData.length} คัน</BodyText>
                   </div>
                 }
               />
@@ -310,10 +310,10 @@ const ReportInventoryPage = () => {
                   className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
                     sortOrder === val 
                       ? 'bg-gray-950 text-white border-gray-800 shadow-xl' 
-                      : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
+                      : 'bg-white text-gray-500 border-gray-100 hover:border-primary-200 hover:text-primary-600'
                   }`}
                 >
-                  {sortOrder === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
+                  {sortOrder === val && <div className="w-1 h-5 bg-primary-500 rounded-full" />}
                   {label}
                 </button>
               ))}
@@ -334,10 +334,10 @@ const ReportInventoryPage = () => {
                   className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
                     printType === val 
                       ? 'bg-gray-950 text-white border-gray-800 shadow-xl' 
-                      : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
+                      : 'bg-white text-gray-500 border-gray-100 hover:border-primary-200 hover:text-primary-600'
                   }`}
                 >
-                  {printType === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
+                  {printType === val && <div className="w-1 h-5 bg-primary-500 rounded-full" />}
                   {label}
                 </button>
               ))}
@@ -355,10 +355,10 @@ const ReportInventoryPage = () => {
                   className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
                     stockStatus === val 
                       ? 'bg-gray-950 text-white border-gray-800 shadow-xl' 
-                      : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
+                      : 'bg-white text-gray-500 border-gray-100 hover:border-primary-200 hover:text-primary-600'
                   }`}
                 >
-                  {stockStatus === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
+                  {stockStatus === val && <div className="w-1 h-5 bg-primary-500 rounded-full" />}
                   {label}
                 </button>
               ))}

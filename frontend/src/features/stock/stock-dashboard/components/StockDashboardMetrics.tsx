@@ -53,14 +53,14 @@ const MetricCard = ({ title, value, icon, trend, trendUp = true }: MetricCardPro
           <BodyText className="text-slate-500 font-semibold">{title}</BodyText>
           <SectionTitle className="font-bold text-slate-800 mt-0.5">{value}</SectionTitle>
         </div>
-        <div className={`p-2.5 rounded-xl ${trendUp ? 'bg-emerald-50 text-emerald-500' : 'bg-orange-50 text-orange-500'}`}>
+        <div className={`p-2.5 rounded-xl ${trendUp ? 'bg-primary-50 text-primary-500' : 'bg-primary-50 text-primary-500'}`}>
           {icon}
         </div>
       </div>
 
       {trend && (
         <div className="flex items-center gap-1.5 mt-1 relative z-10">
-          <BodyText as="span" className={`text-xs font-bold ${trendUp ? 'text-emerald-600' : 'text-orange-600'}`}>
+          <BodyText as="span" className={`text-xs font-bold ${trendUp ? 'text-primary-600' : 'text-primary-600'}`}>
             {trend}
           </BodyText>
         </div>

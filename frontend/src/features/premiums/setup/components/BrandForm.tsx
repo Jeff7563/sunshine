@@ -38,7 +38,7 @@ const BrandForm: React.FC<BrandFormProps> = ({
                 </div>
 
                 <div className="flex items-start gap-6 mb-12 pb-8 border-b border-slate-50 relative z-10">
-                    <div className="w-14 h-14 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 shrink-0 shadow-inner">
+                    <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shrink-0 shadow-inner">
                         <TbEdit size={32} />
                     </div>
                     <div>
@@ -56,7 +56,7 @@ const BrandForm: React.FC<BrandFormProps> = ({
                                 type="text" 
                                 value={form.id}
                                 onChange={(e) => setForm({...form, id: e.target.value.toUpperCase()})}
-                                className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-black text-orange-600 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all uppercase"
+                                className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-black text-primary-600 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all uppercase"
                                 placeholder="ระบุรหัสยี่ห้อ (เช่น H, Y, S)..."
                             />
                             <button className="px-6 py-3.5 bg-slate-900 text-white rounded-2xl text-xs font-bold hover:bg-slate-700 transition-all shadow-lg active:scale-95 flex items-center gap-2 whitespace-nowrap">
@@ -73,7 +73,7 @@ const BrandForm: React.FC<BrandFormProps> = ({
                                 type="text" 
                                 value={form.name}
                                 onChange={(e) => setForm({...form, name: e.target.value})}
-                                className="w-full px-5 py-3.5 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all shadow-sm"
+                                className="w-full px-5 py-3.5 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all shadow-sm"
                                 placeholder="ระบุชื่อยี่ห้อสินค้า..."
                             />
                         </div>

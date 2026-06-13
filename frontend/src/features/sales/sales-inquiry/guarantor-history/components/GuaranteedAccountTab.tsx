@@ -20,7 +20,7 @@ export const GuaranteedAccountTab: React.FC<GuaranteedAccountTabProps> = ({ isLo
         loading={isLoading}
         columns={[
           { header: 'NO.', render: (_, idx) => <span className="font-bold text-gray-400">{idx + 1}</span>, align: 'center', width: '60px' },
-          { header: 'เลขที่สัญญา', key: 'contractNo', className: 'font-bold text-orange-600' },
+          { header: 'เลขที่สัญญา', key: 'contractNo', className: 'font-bold text-primary-600' },
           { header: 'สาขา', key: 'branch' },
           { header: 'รหัสลูกค้า', key: 'customerCode' },
           { header: 'ชื่อ', key: 'firstName' },

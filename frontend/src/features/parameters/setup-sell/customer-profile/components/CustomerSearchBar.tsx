@@ -19,7 +19,7 @@ export const PersonSearchBar = ({ search, customerGroupOptions, customerGradeOpt
 
     return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
-        <p className="text-xs font-bold uppercase tracking-widest text-orange-600">ตัวเลือกการค้นหา — บุคคล</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-primary-600">ตัวเลือกการค้นหา — บุคคล</p>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <div className="space-y-1">
                 <label className="text-xs font-semibold text-gray-600">เลขที่บัตร</label>
@@ -85,7 +85,7 @@ export const PersonSearchBar = ({ search, customerGroupOptions, customerGradeOpt
             </button>
             <button
                 onClick={onSearch}
-                className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-orange-500 text-sm font-bold text-white hover:bg-orange-600 transition-colors shadow-sm"
+                className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-primary-500 text-sm font-bold text-white hover:bg-primary-600 transition-colors shadow-sm"
             >
                 <TbSearch size={15} /> ค้นหา
             </button>
@@ -111,7 +111,7 @@ export const CompanySearchBar = ({ search, customerGroupOptions, customerGradeOp
 
     return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
-        <p className="text-xs font-bold uppercase tracking-widest text-orange-600">ตัวเลือกการค้นหา — นิติบุคคล</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-primary-600">ตัวเลือกการค้นหา — นิติบุคคล</p>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <div className="space-y-1">
                 <label className="text-xs font-semibold text-gray-600">เลขประจำตัวผู้เสียภาษี</label>
@@ -177,7 +177,7 @@ export const CompanySearchBar = ({ search, customerGroupOptions, customerGradeOp
             </button>
             <button
                 onClick={onSearch}
-                className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-orange-500 text-sm font-bold text-white hover:bg-orange-600 transition-colors shadow-sm"
+                className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-primary-500 text-sm font-bold text-white hover:bg-primary-600 transition-colors shadow-sm"
             >
                 <TbSearch size={15} /> ค้นหา
             </button>

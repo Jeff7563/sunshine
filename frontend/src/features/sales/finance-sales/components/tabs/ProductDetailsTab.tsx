@@ -39,7 +39,7 @@ export const ProductDetailsTab = ({ formState, setModalOpen, readOnly }: any) =>
             <InputField hideLabel value={formData.cc || ''} onChange={(e) => setField('cc', e.target.value)} />
           </Field>
           <Field label="สภาพรถ" className="col-span-12 md:col-span-4">
-            <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white h-[42px]" 
+            <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]" 
               value={formData.condition || ''} 
               onChange={(e) => setField('condition', e.target.value)}
             >

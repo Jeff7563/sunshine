@@ -138,7 +138,7 @@ const TransferImportPage = () => {
             customTrigger={InquiryCustomTrigger}
           />
           <button onClick={() => { setIsFormOpen(true); setSelectedTransferId(null); }}
-            className="bg-orange-500 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-orange-200/50 hover:bg-orange-600 hover:-translate-y-0.5 transition-all flex items-center gap-2 border border-orange-400">
+            className="bg-primary-500 text-white px-6 py-2.5 rounded-xl text-sm font-bold shadow-lg shadow-primary-200/50 hover:bg-primary-600 hover:-translate-y-0.5 transition-all flex items-center gap-2 border border-primary-400">
             <FaPlus className="w-3.5 h-3.5" /> รับสินค้าจากใบโอน
           </button>
         </div>

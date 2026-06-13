@@ -14,7 +14,7 @@ export const ProductDetailsTab = ({ formState, setModalOpen, readOnly }: any) =>
           <Field label="เลขตัวถัง" className="col-span-12 md:col-span-5" required>
             <div className="flex gap-2">
               <InputField hideLabel value={formData.chassisNo || ''} onChange={(e) => setField('chassisNo', e.target.value)} />
-              <button type="button" onClick={() => setModalOpen?.('chassisDetail', true)} className="inline-flex items-center gap-1 px-3 py-2 rounded-md border border-orange-200 bg-orange-50 text-orange-600 text-xs font-semibold hover:bg-orange-100 transition-colors shrink-0">
+              <button type="button" onClick={() => setModalOpen?.('chassisDetail', true)} className="inline-flex items-center gap-1 px-3 py-2 rounded-md border border-primary-200 bg-primary-50 text-primary-600 text-xs font-semibold hover:bg-primary-100 transition-colors shrink-0">
                 รายละเอียดตัวถัง
               </button>
             </div>
@@ -47,7 +47,7 @@ export const ProductDetailsTab = ({ formState, setModalOpen, readOnly }: any) =>
             <InputField hideLabel value={formData.cc || ''} onChange={(e) => setField('cc', e.target.value)} />
           </Field>
           <Field label="สภาพรถ" className="col-span-12 md:col-span-4">
-            <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white h-[42px]" 
+            <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]" 
               value={formData.condition || ''} 
               onChange={(e) => setField('condition', e.target.value)}
             >

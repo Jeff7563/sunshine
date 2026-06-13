@@ -333,7 +333,7 @@ const PaymentTypeSetup = () => {
       >
         <div className="mb-6 pb-4 border-b border-gray-200">
           <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-            <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+            <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
             ข้อมูลประเภทการชำระเงิน
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -380,7 +380,7 @@ const PaymentTypeSetup = () => {
 
         <div className="mb-6 pb-4 border-b border-gray-200">
           <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-            <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+            <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
             ข้อมูลบัญชีที่เกี่ยวข้อง
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
@@ -439,7 +439,7 @@ const PaymentTypeSetup = () => {
 
         <div>
           <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-            <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+            <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
             เงื่อนไขและสถานะ
           </h3>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-start">
@@ -454,7 +454,7 @@ const PaymentTypeSetup = () => {
                       issue_receipt_immediately: e.target.checked,
                     })
                   }
-                  className="w-4 h-4 text-orange-500 border-gray-300 rounded focus:ring-orange-500"
+                  className="w-4 h-4 text-primary-500 border-gray-300 rounded focus:ring-primary-500"
                 />
                 <span className="text-sm text-gray-700">ออกใบเสร็จทันที</span>
               </label>
@@ -468,7 +468,7 @@ const PaymentTypeSetup = () => {
                       send_to_payin: e.target.checked,
                     })
                   }
-                  className="w-4 h-4 text-orange-500 border-gray-300 rounded focus:ring-orange-500"
+                  className="w-4 h-4 text-primary-500 border-gray-300 rounded focus:ring-primary-500"
                 />
                 <span className="text-sm text-gray-700">ส่ง payin</span>
               </label>

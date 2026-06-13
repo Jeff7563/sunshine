@@ -52,7 +52,7 @@ export default function LookupModal({
               value={searchTerm}
               onChange={(e) => setSearchTerm(e.target.value)}
               autoFocus
-              className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-200 text-sm font-semibold focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500"
+              className="w-full pl-10 pr-4 py-2.5 rounded-lg border border-slate-200 text-sm font-semibold focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500"
             />
           </div>
         </div>
