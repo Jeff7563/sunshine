@@ -30,9 +30,9 @@ export const DashboardMetrics = ({ role = 'branch', data }: DashboardMetricsProp
   if (role === 'executive') {
     return (
       <>
-        <MetricCard title="รายได้รวม YTD" value={formatCurrency(stats.totalRevenue)} icon={<TbTrendingUp />} trend={`+${stats.growth}% เทียบกับปีที่แล้ว`} trendUp />
-        <MetricCard title="เป้าหมายภาพรวม" value={`${stats.targetProgress}%`} icon={<TbTarget />} trend="สาขาส่วนใหญ่ทำเป้าได้ตามกำหนด" trendUp />
-        <MetricCard title="งานรออนุมัติระดับสูง" value={String(stats.pendingTasks)} icon={<TbClipboardList />} trend="ต้องการตรวจสอบ" trendUp={false} />
+        <MetricCard title="รายได้รวม YTD" value={formatCurrency(stats.totalRevenue ?? 0)} icon={<TbTrendingUp />} trend={`+${stats.growth ?? 0}% เทียบกับปีที่แล้ว`} trendUp />
+        <MetricCard title="เป้าหมายภาพรวม" value={`${stats.targetProgress ?? 0}%`} icon={<TbTarget />} trend="สาขาส่วนใหญ่ทำเป้าได้ตามกำหนด" trendUp />
+        <MetricCard title="งานรออนุมัติระดับสูง" value={String(stats.pendingTasks ?? 0)} icon={<TbClipboardList />} trend="ต้องการตรวจสอบ" trendUp={false} />
       </>
     );
   }
@@ -40,9 +40,9 @@ export const DashboardMetrics = ({ role = 'branch', data }: DashboardMetricsProp
   if (role === 'hq') {
     return (
       <>
-        <MetricCard title="ยอดขายรวมทุกสาขา (เดือนนี้)" value={formatCurrency(stats.totalRevenue / 2)} icon={<TbTrendingUp />} trend={`+${stats.growth}% เทียบกับเดือนที่แล้ว`} trendUp />
+        <MetricCard title="ยอดขายรวมทุกสาขา (เดือนนี้)" value={formatCurrency((stats.totalRevenue ?? 0) / 2)} icon={<TbTrendingUp />} trend={`+${stats.growth ?? 0}% เทียบกับเดือนที่แล้ว`} trendUp />
         <MetricCard title="สาขาที่ทำยอดดีที่สุด" value="สาขาเชียงใหม่" icon={<TbCheck />} trend="ยอดขายเติบโตสูงสุด" trendUp />
-        <MetricCard title="งานที่ต้องตรวจสอบ" value={String(stats.pendingTasks * 3)} icon={<TbClipboardList />} trend="จาก 5 สาขา" trendUp={false} />
+        <MetricCard title="งานที่ต้องตรวจสอบ" value={String((stats.pendingTasks ?? 0) * 3)} icon={<TbClipboardList />} trend="จาก 5 สาขา" trendUp={false} />
       </>
     );
   }
@@ -50,9 +50,9 @@ export const DashboardMetrics = ({ role = 'branch', data }: DashboardMetricsProp
   // default: branch
   return (
     <>
-      <MetricCard title="ยอดขายของสาขาวันนี้" value={formatCurrency(stats.todaySales)} icon={<TbTrendingUp />} trend="สูงกว่าค่าเฉลี่ย 5%" trendUp />
-      <MetricCard title="งานที่รอดำเนินการ" value={String(stats.pendingTasks)} icon={<TbClipboardList />} trend="รีบจัดการภายในวันนี้" trendUp={false} />
-      <MetricCard title="เป้าหมายส่วนตัว (KPI)" value={`${stats.targetProgress}%`} icon={<TbTarget />} trend="เหลืออีก 25% จะถึงเป้า" trendUp />
+      <MetricCard title="ยอดขายของสาขาวันนี้" value={formatCurrency(stats.todaySales ?? 0)} icon={<TbTrendingUp />} trend="สูงกว่าค่าเฉลี่ย 5%" trendUp />
+      <MetricCard title="งานที่รอดำเนินการ" value={String(stats.pendingTasks ?? 0)} icon={<TbClipboardList />} trend="รีบจัดการภายในวันนี้" trendUp={false} />
+      <MetricCard title="เป้าหมายส่วนตัว (KPI)" value={`${stats.targetProgress ?? 0}%`} icon={<TbTarget />} trend="เหลืออีก 25% จะถึงเป้า" trendUp />
     </>
   );
 };

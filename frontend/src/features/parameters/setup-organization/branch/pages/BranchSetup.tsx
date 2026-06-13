@@ -1,6 +1,6 @@
 import { TbBuilding } from "react-icons/tb";
 import { FaBuilding } from "react-icons/fa6";
-import { useState, useMemo } from "react";
+import { useState, useMemo, useEffect } from "react";
 
 import FormInput from "../../../shared/components/FormInput";
 import FormSection from "../../../shared/components/FormSection";
@@ -16,9 +16,10 @@ import SetupFormActions from "@/features/parameters/setup-product/shared/compone
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
 import { useOgBranch } from "@/regionAPI/og/og_branch/hook";
-import { useOgProvince } from "@/regionAPI/og/og_province/hook";
+import { useThailandGeography } from "@/regionAPI/th/hook";
 import type { OgBranchRecord } from "@/regionAPI/og/og_branch/types";
-import type { OgProvinceRecord } from "@/regionAPI/og/og_province/types";
+import type { ThProvince } from "@/regionAPI/th/types";
+import { Alert } from "@/utils/sweetalert";
 
 const DEFAULT_FORM_DATA = {
   og_branch_code: "",
@@ -31,12 +32,17 @@ type BranchFormData = typeof DEFAULT_FORM_DATA;
 
 const BranchSetup = () => {
   const {
-    data: apiBranches,
+    data: apiBranches = [],
     createBranch,
     updateBranch,
     deleteBranch,
   } = useOgBranch();
-  const { data: provinces } = useOgProvince();
+  const { provinces = [], loadProvinces } = useThailandGeography();
+  console.log(provinces)
+
+  useEffect(() => {
+    loadProvinces();
+  }, [loadProvinces]);
 
   const [editingId, setEditingId] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
@@ -44,40 +50,81 @@ const BranchSetup = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
+ 
+  const getProvinceName = (provinceId: number | string) => {
+    if (!provinceId || Number(provinceId) === 0) return "";
+    const provList = provinces ?? [];
+
+    // ลองค้นหาจาก ID ปกติก่อน
+    let found = provList.find((p) => p && String(p.id) === String(provinceId));
+
+    //ถ้าเจอเป็น 0 ให้ +1
+    if (!found || found.id === 0) {
+      found = provList.find(
+        (p, index) => p && String(index + 1) === String(provinceId),
+      );
+    }
+
+    return found ? found.name_th : "-";
+  };
+
   const updateField = (key: keyof BranchFormData, value: any) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
 
   const handleEdit = (item: OgBranchRecord) => {
+    if (!item) return;
     setEditingId(item.og_branch_id);
     setFormData({
-      og_branch_code: item.og_branch_code,
-      og_branch_name: item.og_branch_name,
-      og_branch_status: item.og_branch_status,
-      og_branch_province_id: item.og_branch_province_id,
+      og_branch_code: item.og_branch_code ?? "",
+      og_branch_name: item.og_branch_name ?? "",
+      og_branch_status: item.og_branch_status ?? true,
+      og_branch_province_id: item.og_branch_province_id
+        ? Number(item.og_branch_province_id)
+        : 0,
     });
   };
 
-
-
   const handleDelete = async (id: number) => {
     if (confirm("คุณแน่ใจหรือไม่ที่จะลบสาขานี้?")) {
-      await deleteBranch(id);
-      resetForm();
+      try {
+        await deleteBranch(id);
+        Alert.success("สำเร็จ", "ลบข้อมูลสาขาเรียบร้อยแล้ว");
+        resetForm();
+      } catch (error) {
+        console.error(error);
+        Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถลบข้อมูลสาขาได้");
+      }
     }
   };
 
   const handleSubmit = async () => {
     if (!formData.og_branch_code || !formData.og_branch_name) {
-      alert("กรุณากรอกรหัสและชื่อสาขา");
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสและชื่อสาขา");
       return;
     }
-    if (editingId) {
-      await updateBranch(editingId, formData);
-    } else {
-      await createBranch(formData);
+
+    if (
+      !formData.og_branch_province_id ||
+      Number(formData.og_branch_province_id) === 0
+    ) {
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณาเลือกจังหวัด");
+      return;
     }
-    resetForm();
+
+    try {
+      if (editingId) {
+        await updateBranch(editingId, formData);
+        Alert.success("สำเร็จ", "แก้ไขข้อมูลสาขาเรียบร้อยแล้ว");
+      } else {
+        await createBranch(formData);
+        Alert.success("สำเร็จ", "เพิ่มสาขาใหม่เรียบร้อยแล้ว");
+      }
+      resetForm();
+    } catch (error) {
+      console.error(error);
+      Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลสาขาได้");
+    }
   };
 
   const resetForm = () => {
@@ -86,12 +133,21 @@ const BranchSetup = () => {
   };
 
   const filteredItems = useMemo(() => {
-    return apiBranches.filter(
+    const list = apiBranches ?? [];
+    return list.filter(
       (item) =>
-        item.og_branch_code.includes(searchTerm) ||
-        item.og_branch_name.includes(searchTerm),
+        item &&
+        (String(item.og_branch_code ?? "")
+          .toLowerCase()
+          .includes(searchTerm.toLowerCase()) ||
+          String(item.og_branch_name ?? "")
+            .toLowerCase()
+            .includes(searchTerm.toLowerCase()) ||
+          getProvinceName(item.og_branch_province_id)
+            .toLowerCase()
+            .includes(searchTerm.toLowerCase())),
     );
-  }, [apiBranches, searchTerm]);
+  }, [apiBranches, searchTerm, provinces]);
 
   const pagedItems = useMemo(() => {
     return filteredItems.slice(
@@ -115,33 +171,43 @@ const BranchSetup = () => {
       header: "จังหวัด",
       key: "og_branch_province_id",
       width: "15%",
-      render: (item: OgBranchRecord) =>
-        provinces.find((p) => p.province_id === item.og_branch_province_id)
-          ?.province_name || "-",
+      render: (item: OgBranchRecord) => {
+        if (!item || !item.og_branch_province_id) return "";
+
+        return getProvinceName(item.og_branch_province_id);
+      },
     },
     {
       header: "สถานะทำงาน",
       key: "og_branch_status",
       align: "center",
       width: "10%",
-      render: (item: OgBranchRecord) => (
-        <span
-          className={item.og_branch_status ? "text-green-600" : "text-gray-500"}
-        >
-          {item.og_branch_status ? "ทำงาน" : "ไม่ทำงาน"}
-        </span>
-      ),
+      render: (item: OgBranchRecord) => {
+        if (!item) return "-";
+        return (
+          <span
+            className={
+              item.og_branch_status ? "text-green-600" : "text-gray-500"
+            }
+          >
+            {item.og_branch_status ? "ทำงาน" : "ไม่ทำงาน"}
+          </span>
+        );
+      },
     },
     {
       header: "จัดการ",
       align: "center",
       width: "100px",
-      render: (item: OgBranchRecord) => (
-        <ActionButtons
-          onEdit={() => handleEdit(item)}
-          onDelete={() => handleDelete(item.og_branch_id)}
-        />
-      ),
+      render: (item: OgBranchRecord) => {
+        if (!item) return null;
+        return (
+          <ActionButtons
+            onEdit={() => handleEdit(item)}
+            onDelete={() => handleDelete(item.og_branch_id)}
+          />
+        );
+      },
     },
   ];
 
@@ -173,26 +239,41 @@ const BranchSetup = () => {
             value={formData.og_branch_name}
             onChange={(v: any) => updateField("og_branch_name", v)}
           />
+
           <LookupInput
             label="จังหวัด"
-            placeholder="เช่น กรุงเทพมหานคร"
-            value={String(formData.og_branch_province_id)}
-            displayValue={
-              provinces.find(
-                (p) => p.province_id === formData.og_branch_province_id,
-              )?.province_name || ""
+            placeholder="เช่น สกลนคร"
+            value={
+              !formData.og_branch_province_id ||
+              formData.og_branch_province_id === 0
+                ? ""
+                : String(formData.og_branch_province_id)
             }
-            onChange={() => {}}
-            onSelect={(item: OgProvinceRecord) => {
-              updateField("og_branch_province_id", item.province_id);
+            displayValue={getProvinceName(formData.og_branch_province_id)}
+            onSelect={(item: ThProvince) => {
+              if (item) {
+                let targetId = item.id;
+
+                if (!targetId || targetId === 0) {
+                  const provList = provinces ?? [];
+                  const idx = provList.findIndex(
+                    (p) => p && p.name_th === item.name_th,
+                  );
+                  if (idx >= 0) {
+                    targetId = idx + 1;
+                  }
+                }
+
+                if (targetId) {
+                  updateField("og_branch_province_id", Number(targetId));
+                }
+              }
             }}
-            lookupColumns={[
-              { key: "province_id", label: "รหัส", width: "30%" },
-              { key: "province_name", label: "จังหวัด", width: "70%" },
-            ]}
-            lookupData={provinces}
+            lookupColumns={[{ key: "name_th", label: "จังหวัด", width: "70%" }]}
+            lookupData={provinces ?? []}
             lookupTitle="ค้นหาจังหวัด"
             selectOnRowClick={true}
+            selectedRowId={formData.og_branch_province_id || null}
           />
         </div>
         <div className="mt-4">
@@ -213,8 +294,10 @@ const BranchSetup = () => {
         subtitle="ข้อมูลสาขาทั้งหมด"
         icon={FaBuilding}
         columns={columns}
-        // ใส่ฟังก์ชันแมปค่าดักตรงนี้ เพื่อแปลง og_branch_id มาเป็น id ที่ตารางต้องการ
-        data={pagedItems.map((item) => ({ ...item, id: item.og_branch_id }))}
+        data={pagedItems.map((item) => ({
+          ...item,
+          id: item ? item.og_branch_id : Math.random(),
+        }))}
         emptyMessage={searchTerm ? "ไม่พบข้อมูลที่ค้นหา" : "ไม่พบข้อมูล"}
         headerActions={
           <>

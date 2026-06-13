@@ -6,6 +6,7 @@ import { useState, useMemo, useRef, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { FaMagnifyingGlass, FaXmark, FaSort, FaSortUp, FaSortDown } from 'react-icons/fa6';
 import { TbFolder } from 'react-icons/tb';
+import { GoArrowDown } from "react-icons/go";
 
 export interface LookupColumn {
   key: string;
@@ -22,8 +23,6 @@ export interface LookupModalProps {
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   onSelect: (row: any) => void;
   onClose: () => void;
-  /** column key ที่จะ return กลับเป็น display text */
-
   /** lazy mode: ไม่แสดงข้อมูลจนกว่าจะกดค้นหา (ป้องกัน data overload) */
   lazy?: boolean;
   /** row id ที่ต้องการ highlight เมื่อเปิด modal */
@@ -69,24 +68,26 @@ const LookupModal = ({
   }, [open, columns]);
 
   const filtered = useMemo(() => {
-    // In lazy mode, don't show data until user has searched
     if (lazy && !hasSearched) return [];
     if (!data) return [];
     
     let result = [...data];
     if (searchText) {
       result = result.filter((row) => {
+        if (!row) return false;
         const val = String(row[searchColumn] ?? '').toLowerCase();
         return val.includes(searchText.toLowerCase());
       });
     }
 
-    if (sortConfig) {
+    const currentSort = sortConfig;
+    if (currentSort) {
       result.sort((a, b) => {
-        const aVal = String(a[sortConfig.key] ?? '').toLowerCase();
-        const bVal = String(b[sortConfig.key] ?? '').toLowerCase();
-        if (aVal < bVal) return sortConfig.direction === 'asc' ? -1 : 1;
-        if (aVal > bVal) return sortConfig.direction === 'asc' ? 1 : -1;
+        if (!a || !b) return 0;
+        const aVal = String(a[currentSort.key] ?? '').toLowerCase();
+        const bVal = String(b[currentSort.key] ?? '').toLowerCase();
+        if (aVal < bVal) return currentSort.direction === 'asc' ? -1 : 1;
+        if (aVal > bVal) return currentSort.direction === 'asc' ? 1 : -1;
         return 0;
       });
     }
@@ -110,7 +111,12 @@ const LookupModal = ({
       return;
     }
 
-    const nextIdx = paginatedData.findIndex((row) => String(row.id ?? '') === String(selectedRowId));
+    const nextIdx = paginatedData.findIndex((row) => {
+      if (!row) return false;
+      // Defensive ID check
+      const id = row.id || row.province_id || row.ProvinceID || row.og_branch_id;
+      return String(id ?? "") === String(selectedRowId);
+    });
     setSelectedIdx(nextIdx >= 0 ? nextIdx : null);
   }, [open, paginatedData, selectedRowId]);
 
@@ -148,7 +154,7 @@ const LookupModal = ({
 
   const handleRowClick = (idx: number) => {
     setSelectedIdx(idx);
-    if (selectOnRowClick) {
+    if (selectOnRowClick && paginatedData[idx]) {
       onSelect(paginatedData[idx]);
       onClose();
     }
@@ -162,10 +168,9 @@ const LookupModal = ({
       <div 
         className="absolute inset-0 bg-slate-900/40 backdrop-blur-sm" 
         onClick={onClose}
-        onKeyDown={(e) => { if (e.key === 'Enter') onClose(); }}
       />
 
-      {/* Modal - Modern Form Style */}
+      {/* Modal */}
       <div className="relative z-10 w-full max-w-[1200px] bg-white rounded-2xl shadow-xl border border-slate-200 overflow-hidden flex flex-col max-h-[90vh] animate-in zoom-in-95 duration-200">
         
         {/* Header */}
@@ -187,7 +192,7 @@ const LookupModal = ({
           </button>
         </div>
 
-        {/* Advanced Filters (if any) */}
+        {/* Advanced Filters */}
         {advancedFilters && (
           <div className="bg-slate-50/50 border-b border-slate-200">
             {advancedFilters}
@@ -278,7 +283,9 @@ const LookupModal = ({
                 </tr>
               )}
               {(!lazy || hasSearched) && paginatedData.length > 0 && paginatedData.map((row, idx) => {
-                const uniqueKey = row && columns.length > 0 ? String(row[columns[0].key] || idx) + '-' + idx : `row-${idx}`;
+                if (!row) return null;
+                const firstColumn = columns[0];
+                const uniqueKey = firstColumn ? String(row[firstColumn.key] || idx) + '-' + idx : `row-${idx}`;
                 return (
                   <tr
                     key={uniqueKey}
@@ -294,6 +301,7 @@ const LookupModal = ({
                       {(safePage - 1) * PAGE_SIZE + idx + 1}
                     </td>
                     {columns.map((col) => (
+                      /* 🟢 แก้ไขเสร็จสมบูรณ์: เปลี่ยนจาก th เป็น td และดึงข้อมูลฟิลด์ขึ้นมาแสดงอย่างถูกต้องตามมาตรฐาน HTML */
                       <td 
                         key={col.key} 
                         className={`px-6 py-3.5 text-[13px] font-semibold whitespace-nowrap ${
@@ -329,7 +337,7 @@ const LookupModal = ({
                   disabled={safePage <= 1}
                   className="w-7 h-7 flex items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-orange-500 disabled:opacity-30 disabled:hover:bg-transparent"
                 >
-                  <FaMagnifyingGlass className="rotate-180" size={10} />
+                  <GoArrowDown className="rotate-180" size={10} />
                 </button>
                 <span className="text-[12px] font-bold text-slate-700 min-w-[3rem] text-center">
                   {safePage} / {totalPages}
@@ -339,7 +347,7 @@ const LookupModal = ({
                   disabled={safePage >= totalPages}
                   className="w-7 h-7 flex items-center justify-center rounded-md text-slate-400 hover:bg-slate-100 hover:text-orange-500 disabled:opacity-30 disabled:hover:bg-transparent"
                 >
-                  <FaMagnifyingGlass size={10} />
+                  <GoArrowDown size={10} />
                 </button>
               </div>
             )}
