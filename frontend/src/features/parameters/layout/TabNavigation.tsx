@@ -307,6 +307,27 @@ const TabNavigation = () => {
   const [hoveredMenu, setHoveredMenu] = useState<string | null>(null);
   const dropdownRef = useRef<HTMLDivElement>(null);
   const timeoutRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const containerRef = useRef<HTMLUListElement>(null);
+  const [visibleCount, setVisibleCount] = useState(parametersMenuItems.length);
+
+  useEffect(() => {
+    const observer = new ResizeObserver((entries) => {
+      for (const entry of entries) {
+        const width = entry.contentRect.width;
+        // ปรับสมการให้แม่นยำขึ้น (เมนูเฉลี่ยกว้างประมาณ 105px - 110px)
+        // ถ้าความกว้างพอสำหรับ 10 เมนู (ประมาณ 1150px) ก็ให้โชว์ครบหมดโดยไม่มีปุ่มเพิ่มเติม
+        // บังคับให้ขนาดอ้างอิงความกว้างเผื่อไว้ที่ 125px ต่อเมนู เพื่อความปลอดภัยไม่ให้เมนูล้น
+        const estimatedItemWidth = 125; 
+        const max = Math.floor(width / estimatedItemWidth);
+        setVisibleCount(max >= parametersMenuItems.length ? parametersMenuItems.length : Math.max(1, max - 1));
+      }
+    });
+
+    if (containerRef.current) {
+      observer.observe(containerRef.current);
+    }
+    return () => observer.disconnect();
+  }, []);
 
   const isSubMenuActive = (menu: SubMenuItem): boolean => {
     if (menu.path && menu.path !== "#") return location.pathname === menu.path;
@@ -318,7 +339,7 @@ const TabNavigation = () => {
     return item.children?.some(isSubMenuActive) ?? false;
   };
 
-  const renderDropdownItems = (items: SubMenuItem[], level = 0): ReactNode => {
+  const renderDropdownItems = (items: SubMenuItem[], level = 0, openLeft = false): ReactNode => {
     return items.map((child, index) => {
       const hasNestedChildren = !!child.children?.length;
       const isActive = isSubMenuActive(child);
@@ -330,9 +351,9 @@ const TabNavigation = () => {
         group: level === 0 ? "group/sub0" : level === 1 ? "group/sub1" : "group/sub2",
         hover: level === 0 ? "group-hover/sub0:block" : level === 1 ? "group-hover/sub1:block" : "group-hover/sub2:block",
         dot: level === 0 ? "group-hover/sub0:bg-orange-400" : level === 1 ? "group-hover/sub1:bg-orange-400" : "group-hover/sub2:bg-orange-400",
-        chevron: level === 0 ? "group-hover/sub0:text-orange-500 group-hover/sub0:translate-x-0.5" :
-                 level === 1 ? "group-hover/sub1:text-orange-500 group-hover/sub1:translate-x-0.5" :
-                 "group-hover/sub2:text-orange-500 group-hover/sub2:translate-x-0.5"
+        chevron: level === 0 ? `group-hover/sub0:text-orange-500 ${openLeft ? 'group-hover/sub0:-translate-x-0.5' : 'group-hover/sub0:translate-x-0.5'}` :
+                 level === 1 ? `group-hover/sub1:text-orange-500 ${openLeft ? 'group-hover/sub1:-translate-x-0.5' : 'group-hover/sub1:translate-x-0.5'}` :
+                 `group-hover/sub2:text-orange-500 ${openLeft ? 'group-hover/sub2:-translate-x-0.5' : 'group-hover/sub2:translate-x-0.5'}`
       };
 
       if (hasNestedChildren) {
@@ -347,12 +368,12 @@ const TabNavigation = () => {
                 <span className={`w-1.5 h-1.5 rounded-full ${isActive ? "bg-orange-400" : `bg-gray-300 ${levelConfig.dot}`}`} />
                 {child.label}
               </span>
-              <TbChevronRight className={`w-3.5 h-3.5 text-gray-400 transition-transform ${levelConfig.chevron}`} />
+              <TbChevronRight className={`w-3.5 h-3.5 text-gray-400 transition-transform ${openLeft ? 'rotate-180' : ''} ${levelConfig.chevron}`} />
             </div>
 
-            <div className={`absolute left-full top-0 z-[60] hidden ${levelConfig.hover} pl-1`}>
+            <div className={`absolute ${openLeft ? 'right-full pr-1' : 'left-full pl-1'} top-0 z-[60] hidden ${levelConfig.hover}`}>
               <div className="bg-white rounded-xl shadow-xl border border-gray-100 py-1 w-max">
-                {renderDropdownItems(child.children!, level + 1)}
+                {renderDropdownItems(child.children!, level + 1, openLeft)}
               </div>
             </div>
           </div>
@@ -428,8 +449,8 @@ const TabNavigation = () => {
             </div>
           </div>
 
-          <ul className="flex items-center flex-1 px-2">
-            {parametersMenuItems.map((item) => {
+          <ul ref={containerRef} className="flex items-center flex-1 px-2 min-w-0">
+            {parametersMenuItems.slice(0, visibleCount).map((item) => {
               const Icon = item.icon;
               const active = isMenuActive(item);
               const hasChildren = item.children && item.children.length > 0;
@@ -515,6 +536,61 @@ const TabNavigation = () => {
                 </li>
               );
             })}
+
+            {/* ปุ่ม "เพิ่มเติม ▾" สำหรับเมนูที่ล้นจอ */}
+            {visibleCount < parametersMenuItems.length && (
+              <li
+                onMouseEnter={() => handleMenuEnter('more-dropdown')}
+                onMouseLeave={handleMenuLeave}
+                className="relative z-50 ml-auto"
+              >
+                <div
+                  className={`flex items-center gap-1.5 px-3 py-3 transition-all text-[13.5px] font-semibold whitespace-nowrap group relative cursor-default
+                    ${
+                      parametersMenuItems.slice(visibleCount).some(isMenuActive)
+                        ? "text-orange-600"
+                        : "text-gray-500 hover:text-gray-900"
+                    }`}
+                >
+                  <span className="font-bold">เพิ่มเติม</span>
+                  <TbChevronDown
+                    className={`w-3.5 h-3.5 transition-transform ${
+                      hoveredMenu === 'more-dropdown'
+                        ? "rotate-180 text-orange-500"
+                        : "text-gray-300"
+                    }`}
+                  />
+                  {parametersMenuItems.slice(visibleCount).some(isMenuActive) && (
+                    <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-orange-500 rounded-full" />
+                  )}
+                </div>
+
+                {hoveredMenu === 'more-dropdown' && (
+                  <div
+                    ref={dropdownRef}
+                    role="presentation"
+                    onMouseEnter={handleDropdownEnter}
+                    onMouseLeave={handleDropdownLeave}
+                    onKeyDown={() => {}}
+                    className="absolute top-full right-0 z-[100] pt-1"
+                  >
+                    <div className="bg-white rounded-xl shadow-xl border border-gray-100 py-2 w-max overflow-visible">
+                      <div className="py-1">
+                        {renderDropdownItems(
+                          parametersMenuItems.slice(visibleCount).map(m => ({
+                            label: m.label,
+                            path: m.path,
+                            children: m.children
+                          })),
+                          0,
+                          true // openLeft = true
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                )}
+              </li>
+            )}
           </ul>
         </div>
       </nav>

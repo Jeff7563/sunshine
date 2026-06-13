@@ -1,25 +1,77 @@
-import { useState, type FormEvent } from 'react';
+import { useState, useEffect, useRef, type FormEvent, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
-import { FaEye, FaEyeSlash, FaSpinner } from 'react-icons/fa6';
+import { useWebSetting } from '../../../regionAPI/wbst/web_setting/hook';
+import { FaEye, FaEyeSlash, FaSpinner, FaChevronDown, FaMagnifyingGlass } from 'react-icons/fa6';
+import { useOnClickOutside } from 'usehooks-ts';
 import { toast } from 'sonner';
 import loginCover from '../../../assets/logo/image.jpg';
-import logoUkh from '../../../assets/logo/logoukhblack2.png';
+import defaultLogo from '../../../assets/logo/logoukhblack2.png';
+
+// ฟังก์ชันแปลงสี Hex เป็นสีที่อ่อน/เข้มขึ้น (แบบง่ายๆ)
+const adjustColor = (color: string, amount: number) => {
+  return '#' + color.replace(/^#/, '').replace(/../g, color => ('0'+Math.min(255, Math.max(0, parseInt(color, 16) + amount)).toString(16)).substr(-2));
+};
 
 const Login = () => {
   const [username, setUsername] = useState('');
   const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
+  const [selectedCompanyId, setSelectedCompanyId] = useState<number | ''>('');
+  
+  // สถานะสำหรับ Searchable Dropdown
+  const [isCompanyOpen, setIsCompanyOpen] = useState(false);
+  const [searchCompany, setSearchCompany] = useState('');
+  const companyDropdownRef = useRef<HTMLDivElement>(null);
+  
+  useOnClickOutside(companyDropdownRef, () => setIsCompanyOpen(false));
+
   const { login } = useAuth();
   const navigate = useNavigate();
+  const { data: companies, loading: loadingCompanies } = useWebSetting();
+
+  // กรองบริษัทตามคำค้นหา
+  const filteredCompanies = useMemo(() => {
+    if (!searchCompany.trim()) return companies;
+    return companies.filter(c => 
+      c.web_setting_name.toLowerCase().includes(searchCompany.toLowerCase())
+    );
+  }, [companies, searchCompany]);
+
+  // เซ็ต Theme ตามบริษัทที่เลือก
+  const selectedCompany = companies.find(c => c.id === selectedCompanyId);
+  useEffect(() => {
+    if (selectedCompany?.web_setting_color) {
+      const hex = selectedCompany.web_setting_color;
+      document.documentElement.style.setProperty('--color-primary-500', hex);
+      document.documentElement.style.setProperty('--color-primary-600', adjustColor(hex, -20));
+      document.documentElement.style.setProperty('--color-primary-50', adjustColor(hex, 180));
+    } else {
+      // สีส้มตั้งต้น
+      document.documentElement.style.setProperty('--color-primary-500', '#f97316');
+      document.documentElement.style.setProperty('--color-primary-600', '#ea580c');
+      document.documentElement.style.setProperty('--color-primary-50', '#fff7ed');
+    }
+  }, [selectedCompany]);
+
+  // ตั้งค่าบริษัทเริ่มต้นอัตโนมัติเมื่อดึงข้อมูลเสร็จ
+  useEffect(() => {
+    if (companies.length > 0 && selectedCompanyId === '') {
+      setSelectedCompanyId(companies[0].id);
+    }
+  }, [companies, selectedCompanyId]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
     setLoading(true);
 
     try {
-      const result = await login({ username, password });
+      const result = await login({ 
+        username, 
+        password,
+        web_setting_id: selectedCompanyId !== '' ? selectedCompanyId : undefined
+      });
       if (result.success) {
         toast.success('เข้าสู่ระบบสำเร็จ', {
           description: 'ยินดีต้อนรับเข้าใช้งานระบบ',
@@ -46,11 +98,17 @@ const Login = () => {
       <div className="mx-auto flex min-h-[calc(100vh-2rem)] max-w-[1040px] items-center justify-center sm:min-h-[calc(100vh-4rem)]">
         <div className="relative grid w-full max-w-[940px] overflow-hidden rounded-[8px] border border-[#e8e8e8] bg-white shadow-[0_20px_50px_rgba(0,0,0,0.08)] md:grid-cols-[1fr_1fr]">
           <section className="order-2 px-8 py-10 md:order-2 md:px-16 md:py-16">
-            <img src={logoUkh} alt="UIUKH Logo" className="mx-auto mb-4 h-10 w-auto object-contain" />
-            <h1 className="text-[42px] font-semibold leading-none tracking-[-0.02em] text-[#f28a2f]">Welcome back</h1>
+            <img 
+              src={selectedCompany?.web_setting_logo || defaultLogo} 
+              alt="Company Logo" 
+              className="mx-auto mb-4 h-10 w-auto object-contain transition-all duration-300" 
+            />
+            <h1 className="text-[42px] font-semibold leading-none tracking-[-0.02em] text-primary-500 transition-colors duration-300">Welcome back</h1>
             <p className="mt-3 text-sm leading-6 text-[#6f7582]">เข้าสู่ระบบเพื่อเริ่มงานของคุณ</p>
 
             <form onSubmit={handleSubmit} className="mt-8 space-y-5">
+
+
               <div>
                 <label htmlFor="username" className="mb-2 block text-sm font-medium text-[#1e2530]">UKHID</label>
                 <input
@@ -58,7 +116,7 @@ const Login = () => {
                   type="text"
                   value={username}
                   onChange={(e) => setUsername(e.target.value)}
-                  className="h-12 w-full rounded-md border border-[#cfd5df] bg-[#f8f9fb] px-3 text-base text-[#1b2330] outline-none transition focus:border-[#df7f35] focus:ring-2 focus:ring-[#ffd5b2]"
+                  className="h-12 w-full rounded-md border border-[#cfd5df] bg-[#f8f9fb] px-3 text-base text-[#1b2330] outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100"
                   placeholder="Enter your UKHID"
                   required
                   disabled={loading}
@@ -74,7 +132,7 @@ const Login = () => {
                     type={showPassword ? 'text' : 'password'}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
-                    className="h-12 w-full rounded-md border border-[#cfd5df] bg-[#f8f9fb] px-3 pr-10 text-base text-[#1b2330] outline-none transition focus:border-[#df7f35] focus:ring-2 focus:ring-[#ffd5b2]"
+                    className="h-12 w-full rounded-md border border-[#cfd5df] bg-[#f8f9fb] px-3 pr-10 text-base text-[#1b2330] outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100"
                     placeholder="••••••••••••"
                     required
                     disabled={loading}
@@ -92,6 +150,69 @@ const Login = () => {
                 </div>
               </div>
 
+              <div>
+                <label className="mb-2 block text-sm font-medium text-[#1e2530]">บริษัท / สาขา</label>
+                <div className="relative" ref={companyDropdownRef}>
+                  <div
+                    onClick={() => {
+                      if (!loading && !loadingCompanies) setIsCompanyOpen(!isCompanyOpen);
+                    }}
+                    className={`flex h-12 w-full items-center justify-between rounded-md border border-[#cfd5df] bg-[#f8f9fb] px-3 text-base outline-none transition focus:border-primary-400 focus:ring-2 focus:ring-primary-100 ${
+                      loading || loadingCompanies ? 'cursor-not-allowed opacity-60' : 'cursor-pointer hover:border-primary-400'
+                    } ${isCompanyOpen ? 'border-primary-400 ring-2 ring-primary-100' : ''}`}
+                    tabIndex={0}
+                  >
+                    <span className={selectedCompanyId !== '' ? 'text-[#1b2330]' : 'text-gray-400'}>
+                      {selectedCompanyId !== '' 
+                        ? companies.find(c => c.id === selectedCompanyId)?.web_setting_name 
+                        : '-- เลือกบริษัท --'}
+                    </span>
+                    <FaChevronDown className={`text-gray-400 transition-transform ${isCompanyOpen ? 'rotate-180' : ''}`} />
+                  </div>
+
+                  {isCompanyOpen && (
+                    <div className="absolute left-0 right-0 z-50 mt-1 overflow-hidden rounded-md border border-gray-200 bg-white shadow-xl">
+                      <div className="flex items-center border-b border-gray-100 px-3">
+                        <FaMagnifyingGlass className="text-gray-400" />
+                        <input
+                          type="text"
+                          placeholder="ค้นหาชื่อบริษัท..."
+                          value={searchCompany}
+                          onChange={(e) => setSearchCompany(e.target.value)}
+                          className="w-full border-none px-2 py-3 text-sm text-gray-700 outline-none placeholder:text-gray-400"
+                          autoFocus
+                        />
+                      </div>
+                      <ul className="max-h-60 overflow-y-auto py-1">
+                        {filteredCompanies.length > 0 ? (
+                          filteredCompanies.map((company) => (
+                            <li
+                              key={company.id}
+                              onClick={() => {
+                                setSelectedCompanyId(company.id);
+                                setIsCompanyOpen(false);
+                                setSearchCompany('');
+                              }}
+                              className={`cursor-pointer px-4 py-2.5 text-sm transition-colors ${
+                                selectedCompanyId === company.id
+                                  ? 'bg-primary-50 text-primary-700 font-semibold'
+                                  : 'text-gray-700 hover:bg-gray-50'
+                              }`}
+                            >
+                              {company.web_setting_name}
+                            </li>
+                          ))
+                        ) : (
+                          <li className="px-4 py-3 text-center text-sm text-gray-500">
+                            ไม่พบบริษัทที่ค้นหา
+                          </li>
+                        )}
+                      </ul>
+                    </div>
+                  )}
+                </div>
+              </div>
+
               <div className="flex items-center text-sm">
                 <div className="flex items-center gap-2">
                   <input id="remember" type="checkbox" className="h-4 w-4 rounded border border-[#ccd2dc]" />
@@ -104,7 +225,7 @@ const Login = () => {
               <button
                 type="submit"
                 disabled={loading}
-                className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-md bg-black text-base font-semibold text-white shadow-[0_10px_18px_rgba(0,0,0,0.16)] hover:bg-[#f28a2f] disabled:cursor-not-allowed disabled:opacity-60"
+                className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-md bg-black text-base font-semibold text-white shadow-[0_10px_18px_rgba(0,0,0,0.16)] transition-colors duration-300 hover:bg-primary-500 disabled:cursor-not-allowed disabled:opacity-60"
               >
                 {loading ? (
                   <>
