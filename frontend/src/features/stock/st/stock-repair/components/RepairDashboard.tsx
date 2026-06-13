@@ -1,9 +1,11 @@
 import { FaPlus, FaMagnifyingGlass } from 'react-icons/fa6';
 import { TbTools } from 'react-icons/tb';
 import { SummaryCard, SearchBar, FeatureCard, InquiryButton } from '@/components';
+
 import type { DateFilterValue } from '@/components';
 import type { StockRepairItem } from '../types';
 import RepairMainTable from './RepairMainTable';
+import { PageTitle } from '@/components/data-display/Typography';
 
 interface RepairDashboardProps {
   items: StockRepairItem[];
@@ -36,9 +38,9 @@ const RepairDashboard = ({
     <div className="space-y-6 p-8">
       <div className="flex items-center gap-4 mb-8">
         <div className="p-3 bg-orange-50 rounded-xl border border-orange-100 text-orange-500 shadow-sm"><TbTools size={32} /></div>
-        <h1 className="text-2xl font-bold text-gray-950 tracking-tight">การจัดการต้นทุนและประวัติงานซ่อม</h1>
+        <PageTitle>การจัดการต้นทุนและประวัติงานซ่อม</PageTitle>
       </div>
-      
+
       <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6 mb-8">
         <FeatureCard
           title="บันทึกงานซ่อมใหม่"

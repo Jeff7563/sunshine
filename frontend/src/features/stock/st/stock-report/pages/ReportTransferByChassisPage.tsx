@@ -6,11 +6,13 @@ import { FaMagnifyingGlass } from 'react-icons/fa6';
 import { useStockTransfer } from '../../../tf/stock-transfer/hooks/useStockTransfer';
 import { PageHeader, ScrollToTop  } from '@/components';
 import { DashboardMainTable } from '@/components/data-display';
+
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { usePagination } from '../../../hooks/usePagination';
 import type { Account } from '@/features/auth/types';
 import { StockTransferItem, TransferVehicle } from '../../../tf/stock-transfer/types';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface ChassisTransferHistory extends TransferVehicle {
   transfer_no: string;
@@ -27,7 +29,7 @@ const ReportTransferByChassisPage = () => {
   const auth = useAuth();
   const account = auth?.account as Account | null;
   const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
-  
+
   const [searchTerm, setSearchTerm] = useState('');
   const [shouldScroll, setShouldScroll] = useState(false);
 
@@ -97,14 +99,14 @@ const ReportTransferByChassisPage = () => {
           <div className="flex items-center gap-4">
               <div className="p-3 bg-gray-950 rounded-2xl text-orange-500 shadow-lg border border-gray-800"><FaMagnifyingGlass size={24} /></div>
               <div>
-                  <h3 className="text-[16px] font-bold tracking-tight text-gray-950 uppercase">ระบุเงื่อนไขการค้นหา <span className="text-gray-400 font-medium ml-2 opacity-60">Search Criteria</span></h3>
-                  <p className="text-[10px] font-bold text-orange-500 mt-0.5 uppercase tracking-[0.2em] leading-none">Vehicle Movement History Lookup</p>
+                  <SectionTitle as="h3" className="text-[16px] font-bold tracking-tight text-gray-950 uppercase">ระบุเงื่อนไขการค้นหา <BodyText as="span" className="text-gray-400 font-medium ml-2 opacity-60">Search Criteria</BodyText></SectionTitle>
+                  <BodyText as="p" className="text-[10px] font-bold text-orange-500 mt-0.5 uppercase tracking-[0.2em] leading-none">Vehicle Movement History Lookup</BodyText>
               </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
             <div className="relative group/field">
-              <label className={labelCls}>เลขตัวถัง หรือ เลขที่โอน</label>
+              <BodyText as="label" className={labelCls}>เลขตัวถัง หรือ เลขที่โอน</BodyText>
               <div className="relative">
                 <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} onKeyDown={(e) => e.key === 'Enter' && handleSearch()} placeholder="ระบุเลขเพื่อค้นหา..." className={`${inputClass} pl-12 h-14 bg-gray-50/50 border-gray-100 group-focus-within/field:bg-white transition-all`} />
                 <FaMagnifyingGlass className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within/field:text-orange-500 transition-colors" size={20} />
@@ -124,44 +126,44 @@ const ReportTransferByChassisPage = () => {
                 header: '#',
                 width: '60px',
                 align: 'center',
-                render: (_, idx) => <span className="text-gray-400 font-bold">{(currentPage - 1) * pageSize + idx + 1}</span>
+                render: (_, idx) => <BodyText as="span" className="text-gray-400 font-bold">{(currentPage - 1) * pageSize + idx + 1}</BodyText>
               },
               {
                 header: 'เลขตัวถัง (VIN)',
-                render: (v) => <span className="text-[14px] font-bold text-gray-950 tracking-tight leading-none">{v.chassis_no}</span>
+                render: (v) => <BodyText as="span" className="text-[14px] font-bold text-gray-950 tracking-tight leading-none">{v.chassis_no}</BodyText>
               },
               {
                 header: 'เลขเครื่อง',
-                render: (v) => <span className="text-[12px] text-gray-400 font-bold tabular-nums">{v.engine_no}</span>
+                render: (v) => <BodyText as="span" className="text-[12px] text-gray-400 font-bold tabular-nums">{v.engine_no}</BodyText>
               },
               {
                 header: 'ยี่ห้อ / รุ่น / สี',
                 render: (v) => (
                   <div className="flex flex-col">
-                    <span className="text-[14px] font-bold text-gray-950 uppercase tracking-tight leading-none mb-1">{v.brand} {v.model}</span>
-                    <span className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">{v.color}</span>
+                    <BodyText as="span" className="text-[14px] font-bold text-gray-950 uppercase tracking-tight leading-none mb-1">{v.brand} {v.model}</BodyText>
+                    <BodyText as="span" className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">{v.color}</BodyText>
                   </div>
                 )
               },
               {
                 header: 'เลขที่ใบโอน',
-                render: (v) => <span className="text-orange-600 font-bold text-[14px] tracking-tight">{v.transfer_no}</span>
+                render: (v) => <BodyText as="span" className="text-orange-600 font-bold text-[14px] tracking-tight">{v.transfer_no}</BodyText>
               },
               {
                 header: 'วันที่โอน',
-                render: (v) => <span className="text-gray-700 font-bold text-[14px]">{v.transfer_date}</span>
+                render: (v) => <BodyText as="span" className="text-gray-700 font-bold text-[14px]">{v.transfer_date}</BodyText>
               },
               {
                 header: 'จากสาขา',
-                render: (v) => <span className="text-gray-700 font-bold text-[14px]">{v.from_branch_name}</span>
+                render: (v) => <BodyText as="span" className="text-gray-700 font-bold text-[14px]">{v.from_branch_name}</BodyText>
               },
               {
                 header: 'สถานะ',
                 align: 'center',
                 render: (v) => v.current_status === 'transferred' ? (
-                  <span className="px-3 py-1 rounded-lg text-[10px] font-bold bg-gray-950 text-orange-500 border border-gray-800 uppercase tracking-widest shadow-md">โอนแล้ว</span>
+                  <BodyText as="span" className="px-3 py-1 rounded-lg text-[10px] font-bold bg-gray-950 text-orange-500 border border-gray-800 uppercase tracking-widest shadow-md">โอนแล้ว</BodyText>
                 ) : (
-                  <span className="px-3 py-1 rounded-lg text-[10px] font-bold bg-orange-50 text-orange-600 border border-orange-100 uppercase tracking-widest shadow-sm">รอโอน</span>
+                  <BodyText as="span" className="px-3 py-1 rounded-lg text-[10px] font-bold bg-orange-50 text-orange-600 border border-orange-100 uppercase tracking-widest shadow-sm">รอโอน</BodyText>
                 )
               }
             ]}
@@ -176,8 +178,8 @@ const ReportTransferByChassisPage = () => {
         </section>
         <div className="max-w-[300px]">
           <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><span className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</span></div>
-            <p className="text-[13px] font-bold text-gray-800">{userName}</p>
+            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
+            <BodyText as="p" className="text-[13px] font-bold text-gray-800">{userName}</BodyText>
           </div>
         </div>
       </div>

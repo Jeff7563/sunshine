@@ -9,12 +9,14 @@ import { useSetupWarehouse } from '../../../../parameters/setup-organization/war
 import { useSetupProduct } from '@/features/parameters/setup-product';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { DashboardMainTable } from '@/components/data-display';
+
 import { usePagination } from '../../../hooks/usePagination';
 import { StockReceiveItem } from '../../../pd/stock-receive/types';
 import type { Account } from '@/features/auth/types';
 import type { BranchItem as StockBranch } from '@/features/stock/types';
 import type { WarehouseItem as StockWarehouse } from '@/features/stock/types';
 import type { MotorcycleBrand, MotorcycleModel, MotorcycleColor } from '@/features/motorcycles/types';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface CreditorItem {
   supplier_id: string;
@@ -66,7 +68,6 @@ const ReportInventoryPage = () => {
     product_type: '', product_type_name: '',
     creditor_code: '', creditor_name: '',
   });
-
 
   const [sortOrder, setSortOrder] = useState<SortOrder>('by_model_type_color');
   const [stockStatus, setStockStatus] = useState<StockStatusFilter>('all');
@@ -131,7 +132,7 @@ const ReportInventoryPage = () => {
 
   const LookupInput = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
     <div className="flex flex-col group/field">
-      <label className={labelCls}>{label}</label>
+      <BodyText as="label" className={labelCls}>{label}</BodyText>
       <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
         <input 
           readOnly 
@@ -158,9 +159,9 @@ const ReportInventoryPage = () => {
 
   const agingBadge = (days: number) => {
     if (Number.isNaN(days)) return '-';
-    if (days > 180) return <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-600 border border-rose-100">{days} วัน</span>;
-    if (days > 90) return <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-600 border border-amber-100">{days} วัน</span>;
-    return <span className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-100">{days} วัน</span>;
+    if (days > 180) return <BodyText as="span" className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-600 border border-rose-100">{days} วัน</BodyText>;
+    if (days > 90) return <BodyText as="span" className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-600 border border-amber-100">{days} วัน</BodyText>;
+    return <BodyText as="span" className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-100">{days} วัน</BodyText>;
   };
 
   return (
@@ -202,13 +203,13 @@ const ReportInventoryPage = () => {
 
           <div className="grid grid-cols-2 gap-5">
             {/* Row 1 */}
-            <div className="space-y-2"><label className={labelCls}>ณ วันที่</label><input type="date" value={filters.date_as_of} onChange={(e) => setFilters((p) => ({ ...p, date_as_of: e.target.value }))} className={inputCls} /></div>
+            <div className="space-y-2"><BodyText as="label" className={labelCls}>ณ วันที่</BodyText><input type="date" value={filters.date_as_of} onChange={(e) => setFilters((p) => ({ ...p, date_as_of: e.target.value }))} className={inputCls} /></div>
             <LookupInput label="สี" value={filters.color_name} onClick={() => setModal('color', true)} />
 
             {/* Row 2 */}
             <LookupInput label="ยี่ห้อ" value={filters.brand_name} onClick={() => setModal('brand', true)} />
             <div className="space-y-2">
-              <label className={labelCls}>ขนาด {'>='}</label>
+              <BodyText as="label" className={labelCls}>ขนาด {'>='}</BodyText>
               <input type="text" inputMode="numeric" value={filters.engine_size_min} onWheel={(e) => e.currentTarget.blur()} onChange={(e) => setFilters((p) => ({ ...p, engine_size_min: e.target.value.replace(/[^0-9.]/g, '') }))} className={inputCls} />
             </div>
 
@@ -227,8 +228,6 @@ const ReportInventoryPage = () => {
             </div>
           </div>
 
-
-
           {/* Result Table Section */}
           {processedData.length > 0 && (
             <div ref={tableRef} className="mt-8 print-section">
@@ -242,31 +241,31 @@ const ReportInventoryPage = () => {
                     header: '#',
                     width: '60px',
                     align: 'center',
-                    render: (_, i) => <span className="text-gray-400 font-bold">{(currentPage - 1) * pageSize + i + 1}</span>
+                    render: (_, i) => <BodyText as="span" className="text-gray-400 font-bold">{(currentPage - 1) * pageSize + i + 1}</BodyText>
                   },
                   {
                     header: 'เลขตัวถัง (VIN)',
-                    render: (v) => <span className="text-gray-950 font-bold tracking-tight">{v.chassis_no}</span>
+                    render: (v) => <BodyText as="span" className="text-gray-950 font-bold tracking-tight">{v.chassis_no}</BodyText>
                   },
                   {
                     header: 'รถ (ยี่ห้อ/รุ่น)',
-                    render: (v) => <span className="text-orange-600 font-bold">{v.brand} {v.model_desc}</span>
+                    render: (v) => <BodyText as="span" className="text-orange-600 font-bold">{v.brand} {v.model_desc}</BodyText>
                   },
                   {
                     header: 'สีรถ',
-                    render: (v) => <span className="text-gray-500 font-bold">{v.color}</span>
+                    render: (v) => <BodyText as="span" className="text-gray-500 font-bold">{v.color}</BodyText>
                   },
                   {
                     header: 'คลังสินค้า',
-                    render: (v) => <span className="text-gray-700 font-bold">{v.warehouse_name || '-'}</span>
+                    render: (v) => <BodyText as="span" className="text-gray-700 font-bold">{v.warehouse_name || '-'}</BodyText>
                   },
                   {
                     header: 'สถานะ',
                     align: 'center',
                     render: (v) => v.stock_status ? (
-                      <span className="px-3 py-1 rounded-lg text-xs font-bold bg-gray-950 text-orange-500 border border-gray-800 uppercase tracking-widest shadow-md">
+                      <BodyText as="span" className="px-3 py-1 rounded-lg text-xs font-bold bg-gray-950 text-orange-500 border border-gray-800 uppercase tracking-widest shadow-md">
                         {v.stock_status}
-                      </span>
+                      </BodyText>
                     ) : '-'
                   },
                   {
@@ -284,8 +283,8 @@ const ReportInventoryPage = () => {
                 }}
                 footer={
                   <div className="bg-gray-50/80 px-10 py-6 border-t-2 border-gray-100 flex justify-end items-center gap-4">
-                    <span className="text-sm font-bold text-gray-400 uppercase tracking-widest">สรุปสินค้าคงเหลือทั้งสิ้น:</span>
-                    <span className="text-2xl font-black text-orange-600 tracking-tighter uppercase">{processedData.length} คัน</span>
+                    <BodyText as="span" className="text-sm font-bold text-gray-400 uppercase tracking-widest">สรุปสินค้าคงเหลือทั้งสิ้น:</BodyText>
+                    <BodyText as="span" className="text-2xl font-black text-orange-600 tracking-tighter uppercase">{processedData.length} คัน</BodyText>
                   </div>
                 }
               />
@@ -295,11 +294,11 @@ const ReportInventoryPage = () => {
 
         {/* Right: Filter Panel */}
         <div className="w-[280px] shrink-0 overflow-y-auto p-6 space-y-6 bg-white border-l border-gray-100">
-          <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><h3 className="text-[14px] font-bold text-gray-700">ตัวกรองข้อมูล</h3></div>
+          <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><SectionTitle as="h3" className="!text-[14px] font-bold text-gray-700">ตัวกรองข้อมูล</SectionTitle></div>
 
           {/* การเรียงรายงาน */}
           <div className="space-y-3">
-            <label className="text-base font-semibold text-gray-700 ml-1">การเรียงลำดับ</label>
+            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">การเรียงลำดับ</BodyText>
             <div className="grid grid-cols-1 gap-2">
               {[
                 { val: 'by_receive_date', label: 'วันที่รับสินค้า' },
@@ -323,7 +322,7 @@ const ReportInventoryPage = () => {
 
           {/* การวางแนว */}
           <div className="space-y-3">
-            <label className="text-base font-semibold text-gray-700 ml-1">การวางแนวพิมพ์</label>
+            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">การวางแนวพิมพ์</BodyText>
             <div className="grid grid-cols-1 gap-2">
               {[
                 { val: 'horizontal', label: 'แนวนอน' },
@@ -347,7 +346,7 @@ const ReportInventoryPage = () => {
 
           {/* สถานะสินค้า */}
           <div className="space-y-3">
-            <label className="text-base font-semibold text-gray-700 ml-1">สถานะสินค้า</label>
+            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">สถานะสินค้า</BodyText>
             <div className="grid grid-cols-1 gap-2">
               {stockStatusOptions.map(({ val, label }) => (
                 <button 
@@ -367,17 +366,17 @@ const ReportInventoryPage = () => {
           </div>
 
           <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><span className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</span></div>
-            <p className="text-[13px] font-bold text-gray-800">{userName}</p>
+            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
+            <BodyText as="p" className="text-[13px] font-bold text-gray-800">{userName}</BodyText>
           </div>
 
           {allVehicles.length > 0 && (
             <div className="space-y-2">
-              <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">สรุปผล</label>
+              <BodyText as="label" className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">สรุปผล</BodyText>
               <div className="bg-gray-50 rounded-2xl border border-gray-100 p-4 space-y-3 shadow-inner">
                 <div className="flex justify-between items-center">
-                  <span className="text-[12px] font-bold text-gray-400">จำนวนรายการ</span>
-                  <span className="text-[14px] font-bold text-gray-900">{allVehicles.length} คัน</span>
+                  <BodyText as="span" className="text-[12px] font-bold text-gray-400">จำนวนรายการ</BodyText>
+                  <BodyText as="span" className="text-[14px] font-bold text-gray-900">{allVehicles.length} คัน</BodyText>
                 </div>
               </div>
             </div>
@@ -394,7 +393,7 @@ const ReportInventoryPage = () => {
       <LookupModal open={modals.storage_status} title="เลือกสถานที่เก็บ" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'สถานะ' }]} data={[]} onClose={() => setModal('storage_status', false)} onSelect={(s: any) => { setFilters(p => ({ ...p, storage_status: String(s.code), storage_status_name: String(s.name) })); setModal('storage_status', false); }} />
       <LookupModal open={modals.product_type} title="เลือกประเภทสินค้า" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ประเภท' }]} data={[]} onClose={() => setModal('product_type', false)} onSelect={(t: any) => { setFilters(p => ({ ...p, product_type: String(t.code), product_type_name: String(t.name) })); setModal('product_type', false); }} />
       <LookupModal open={modals.creditor} title="เลือกเจ้าหนี้" columns={[{ key: 'supplier_id', label: 'รหัส' }, { key: 'creditor_name', label: 'ชื่อเจ้าหนี้' }]} data={Array.from(new Map(items.map(i => [i.supplier_id, { supplier_id: i.supplier_id, creditor_name: i.creditor_name }])).values())} onClose={() => setModal('creditor', false)} onSelect={(c: any) => { setFilters(p => ({ ...p, creditor_code: String(c.supplier_id), creditor_name: String(c.creditor_name) })); setModal('creditor', false); }} />
-      
+
       <ScrollToTop containerRef={scrollRef} />
     </div>
   );

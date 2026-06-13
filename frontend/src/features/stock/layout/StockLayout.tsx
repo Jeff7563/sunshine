@@ -14,31 +14,92 @@ import type { IconType } from 'react-icons';
 
 import { SubNavbar  } from '@/components';
 
-interface NavMenuItem {
-  id: string;
-  label: string;
-  icon: IconType;
-  path: string;
-}
+import { SubNavbarItem } from '@/components/navigation/SubNavbar';
 
-const stockMenuItems: NavMenuItem[] = [
-  { id: 'receive', label: 'รับสินค้าเข้าสต็อก', icon: TbBuildingWarehouse, path: '/stock/receive' },
-  { id: 'cost', label: 'บันทึกต้นทุนสินค้ารับ', icon: TbCurrencyBaht, path: '/stock/cost' },
-  { id: 'repair', label: 'บันทึกต้นทุนค่าซ่อมรถ', icon: TbTools, path: '/stock/repair' },
-  { id: 'transfer', label: 'การโอนย้ายสต็อก', icon: TbArrowsTransferDown, path: '/stock/transfer' },
-  { id: 'recall', label: 'เรียกคืนรถ', icon: TbArrowBackUp, path: '/stock/recall' },
-  { id: 'report', label: 'รายงาน', icon: TbFileReport, path: '/stock/report' },
-  { id: 'extras', label: 'เพิ่มเติม', icon: TbGridDots, path: '/stock/extras' },
+const stockMenuItems: SubNavbarItem[] = [
+  { id: 'dashboard', label: 'แดชบอร์ด', icon: TbGridDots, path: '/stock/dashboard' },
+  { 
+    id: 'manage', 
+    label: 'จัดการสต็อก', 
+    icon: TbPackage, 
+    children: [
+      { 
+        label: 'รับสินค้าเข้าสต็อก', 
+        children: [
+          { label: 'บันทึกรับรถเข้าสต็อก', path: '/stock/receive' },
+          { label: 'ใบกำกับภาษีย้อนหลัง', path: '/stock/receive/tax-invoice' },
+          { label: 'ประวัติรับเข้าสต็อก', path: '/stock/receive/history' }
+        ]
+      },
+      { 
+        label: 'การโอนย้ายสต็อก', 
+        children: [
+          { label: 'สร้างใบโอนใหม่', path: '/stock/transfer' },
+          { label: 'โอนย้ายคลัง', path: '/stock/transfer/warehouse' },
+          { label: 'อนุมัติโอนย้าย', path: '/stock/transfer/approval' },
+          { label: 'รับรถโอนย้าย', path: '/stock/transfer/receiving' },
+          { label: 'สอบถามรายคัน', path: '/stock/transfer/inquiry' },
+          { label: 'ประวัติการโอนย้าย', path: '/stock/transfer/history' }
+        ]
+      },
+      { label: 'เรียกคืนรถ', path: '/stock/recall' },
+    ]
+  },
+  { 
+    id: 'finance', 
+    label: 'บันทึกต้นทุน/ซ่อม', 
+    icon: TbCurrencyBaht, 
+    children: [
+      { label: 'บันทึกต้นทุนสินค้ารับ', path: '/stock/cost' },
+      { label: 'บันทึกต้นทุนค่าซ่อมรถ', path: '/stock/repair' },
+    ]
+  },
   { id: 'inquiry', label: 'สอบถามสต็อก', icon: FaMagnifyingGlass, path: '/stock/inquiry' },
+  { 
+    id: 'report', 
+    label: 'รายงาน', 
+    icon: TbFileReport, 
+    children: [
+      {
+        label: 'รายงานรับเข้า',
+        children: [
+          { label: 'รายงานสรุปการรับเข้า', path: '/stock/report/receive-summary' },
+          { label: 'รายงานต้นทุนสินค้ารับ', path: '/stock/report/receive-cost' },
+          { label: 'รายงานรับเข้า (Excel)', path: '/stock/report/receive-excel' },
+        ]
+      },
+      {
+        label: 'รายงานโอนย้าย',
+        children: [
+          { label: 'รายงานตรวจสอบการโอน', path: '/stock/report/transfer-check' },
+          { label: 'รายงานบัญชีโอนย้าย', path: '/stock/report/transfer-account' },
+          { label: 'รายงานรับโอนสินค้า', path: '/stock/report/receive-transfer' },
+          { label: 'รายงานโอนย้ายรายคัน', path: '/stock/report/transfer-chassis' },
+          { label: 'รายงานโอนย้ายระหว่างคลัง', path: '/stock/report/transfer-warehouse' },
+          { label: 'รายงานสินค้าระหว่างทาง', path: '/stock/report/in-transit' },
+          { label: 'รายงานโอนย้าย (Excel)', path: '/stock/report/transfer-excel' },
+        ]
+      },
+      {
+        label: 'รายงานคงคลัง',
+        children: [
+          { label: 'รายงานสินค้าคงเหลือ', path: '/stock/report/inventory' },
+          { label: 'รายงานสินค้าคงเหลือ (Excel)', path: '/stock/report/inventory-excel' },
+        ]
+      },
+      { label: 'รายงานยกเลิกเอกสาร', path: '/stock/report/cancel-log' },
+    ]
+  },
+  { id: 'extras', label: 'เพิ่มเติม', icon: TbGridDots, path: '/stock/extras' },
 ];
 
 const StockLayout = () => {
   const location = useLocation();
 
   const activeItem = stockMenuItems.find(item => {
-    if (item.id === 'transfer') return location.pathname.startsWith('/stock/transfer');
-    if (item.id === 'repair') return location.pathname.startsWith('/stock/repair');
-    if (item.id === 'recall') return location.pathname.startsWith('/stock/recall');
+    if (item.children) {
+      return item.children.some(child => location.pathname.startsWith(child.path));
+    }
     if (item.id === 'report') return location.pathname.startsWith('/stock/report') && !location.pathname.includes('cancel-log');
     if (item.id === 'extras') return location.pathname.startsWith('/stock/extras') || location.pathname.startsWith('/stock/vehicle-edit') || location.pathname.includes('cancel-log');
     return location.pathname === item.path;

@@ -5,6 +5,7 @@ import { DashboardMainTable, LookupModal, SummaryCard } from '@/components';
 import { AuditLogTimeline } from '@/features/stock/components';
 import { Alert } from '@/utils/sweetalert';
 import { useVehicleMaster } from '@/features/stock/hooks/useVehicleMaster';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface TransferInquiryViewProps {
   onBack: () => void;
@@ -72,41 +73,39 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
   };
 
   return (
-    <div className="flex flex-col h-full bg-white">
+    <div className="flex flex-col h-full bg-slate-50">
       {/* Header Bar */}
-      <div className="sticky top-0 z-50 bg-white/80 backdrop-blur-md px-8 py-5 border-b border-gray-100 flex items-center justify-between shadow-sm shrink-0">
+      <div className="sticky top-0 z-50 bg-white px-8 py-5 border-b border-slate-200 flex items-center justify-between shadow-sm shrink-0">
         <div className="flex items-center gap-6">
-          <button onClick={onBack} className="p-2.5 bg-white border border-gray-100 rounded-2xl text-gray-400 hover:text-orange-500 hover:border-orange-100 transition-all shadow-sm active:scale-95">
+          <button onClick={onBack} className="p-2.5 bg-white border border-slate-200 rounded-lg text-slate-400 hover:text-orange-500 hover:border-orange-100 transition-all shadow-sm">
             <FaArrowLeft size={16} />
           </button>
           <div className="flex items-center gap-4">
-            <div className="w-1.5 h-8 bg-orange-500 rounded-full" />
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">สอบถามประวัติการโอนย้ายรายคัน</h1>
+            <SectionTitle as="h1" className="text-2xl font-bold text-slate-900 tracking-tight">สอบถามประวัติการโอนย้ายรายคัน</SectionTitle>
           </div>
         </div>
       </div>
 
-      <div className="flex-1 overflow-auto bg-gray-50/20 custom-scrollbar">
-        <div className="p-10 max-w-[1800px] mx-auto space-y-10">
-          
+      <div className="flex-1 overflow-auto custom-scrollbar">
+        <div className="p-10 max-w-[1600px] mx-auto space-y-8">
+
           {/* Search Panel */}
-          <section className="bg-white rounded-[2.5rem] border border-gray-100 shadow-xl shadow-gray-200/5 p-8 relative overflow-hidden group/search">
-            <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-[80px] opacity-20 -translate-y-1/2 translate-x-1/2" />
-            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-8">
-              <div className="space-y-6">
-                <div className="flex items-center gap-4">
-                  <div className="p-3 bg-gray-50 text-gray-400 border border-gray-100 group-hover/search:text-orange-500 group-hover/search:bg-orange-50 transition-all">
+          <section className="bg-white rounded-xl border border-slate-200 shadow-sm p-6 relative">
+            <div className="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+              <div className="space-y-4">
+                <div className="flex items-center gap-3">
+                  <div className="p-2 bg-slate-50 text-slate-400 border border-slate-100 rounded-lg">
                     <TbHistory size={20} />
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 tracking-tight">ค้นหาประวัติการเคลื่อนย้ายรถ</h3>
+                  <SectionTitle as="h3" className="text-lg font-bold text-slate-800 tracking-tight">ค้นหาประวัติการเคลื่อนย้ายรถ</SectionTitle>
                 </div>
 
-                <div className="bg-gray-50 p-1.5 rounded-2xl flex items-center gap-1 border border-gray-100 w-fit">
+                <div className="bg-slate-50 p-1 rounded-lg flex items-center gap-1 border border-slate-100 w-fit">
                   {['chassis_no', 'contract_no'].map((type) => (
                     <button
                       key={type}
                       onClick={() => setSearchType(type as any)}
-                      className={`px-6 py-2 rounded-xl text-sm font-semibold transition-all ${searchType === type ? 'bg-white text-orange-600 shadow-sm border border-orange-50' : 'text-gray-400 hover:text-gray-600'}`}
+                      className={`px-6 py-2 rounded-md text-sm font-semibold transition-all ${searchType === type ? 'bg-white text-slate-800 shadow-sm border border-slate-200' : 'text-slate-500 hover:text-slate-700'}`}
                     >
                       {type === 'chassis_no' ? 'เลขตัวถัง' : 'เลขที่สัญญา'}
                     </button>
@@ -114,22 +113,22 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                 </div>
               </div>
 
-              <div className="w-full lg:w-[500px] relative group/input">
+              <div className="w-full lg:w-[500px] relative">
                 <input
                   type="text"
                   value={searchValue}
                   onChange={(e) => setSearchValue(e.target.value.toUpperCase())}
                   onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                   placeholder={searchType === 'chassis_no' ? 'ระบุหมายเลขตัวถัง...' : 'ระบุเลขที่สัญญา...'}
-                  className="w-full pl-6 pr-36 py-4 bg-gray-50 border border-gray-100 rounded-[1.5rem] text-lg font-semibold focus:bg-white focus:border-orange-500 outline-none transition-all shadow-inner placeholder:text-gray-300"
+                  className="w-full pl-5 pr-32 py-3 bg-white border border-slate-200 rounded-xl text-base font-semibold focus:border-orange-500 outline-none transition-all shadow-sm placeholder:text-slate-300"
                 />
-                <div className="absolute right-2 top-1/2 -translate-y-1/2 flex items-center gap-2">
-                  <button onClick={() => setIsLookupOpen(true)} className="w-12 h-12 bg-white border border-gray-100 text-gray-400 rounded-xl flex items-center justify-center hover:text-orange-500 transition-all shadow-sm">
-                    <FaListUl size={16} />
+                <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
+                  <button onClick={() => setIsLookupOpen(true)} className="w-10 h-10 bg-slate-50 border border-slate-200 text-slate-400 rounded-lg flex items-center justify-center hover:text-orange-500 transition-all">
+                    <FaListUl size={14} />
                   </button>
-                  <button onClick={() => handleSearch()} disabled={isSearching} className="px-6 h-12 bg-orange-500 text-white rounded-xl font-bold flex items-center gap-2 hover:bg-orange-600 shadow-lg shadow-orange-500/20 active:scale-95 disabled:opacity-50">
-                    {isSearching ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <TbSearch size={20} />}
-                    <span>ค้นหา</span>
+                  <button onClick={() => handleSearch()} disabled={isSearching} className="px-4 h-10 bg-slate-800 text-white rounded-lg font-bold flex items-center gap-2 hover:bg-slate-900 transition-all disabled:opacity-50">
+                    {isSearching ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <TbSearch size={18} />}
+                    <BodyText as="span" className="text-sm">ค้นหา</BodyText>
                   </button>
                 </div>
               </div>
@@ -137,40 +136,76 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
           </section>
 
           {hasResult && (
-            <div className="flex flex-col xl:flex-row gap-10">
+            <div className="flex flex-col xl:flex-row gap-8">
               {/* History Table */}
-              <div className="flex-1 space-y-10 min-w-0">
-                <section className="grid grid-cols-1 md:grid-cols-3 gap-8">
-                  <SummaryCard label="จำนวนครั้งที่โอนย้าย" value={transferHistory.length} unit="ครั้ง" icon={TbArrowsTransferDown} color="orange" isActive />
-                  <SummaryCard label="สถานะปัจจุบัน" value={vehicleInfo.status} unit="" icon={TbBuildingWarehouse} color="emerald" isActive />
-                  <SummaryCard label="ตำแหน่งปัจจุบัน" value={vehicleInfo.warehouse_id} unit="" icon={TbUserCircle} color="blue" isActive />
+              <div className="flex-1 space-y-8 min-w-0">
+                <section className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div className="w-12 h-12 bg-slate-50 text-slate-500 rounded-lg flex items-center justify-center border border-slate-100">
+                      <TbArrowsTransferDown size={24} />
+                    </div>
+                    <div>
+                      <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-0.5">จำนวนครั้งที่โอนย้าย</BodyText>
+                      <BodyText className="text-lg font-bold text-slate-800">{transferHistory.length} ครั้ง</BodyText>
+                    </div>
+                  </div>
+                  <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div className="w-12 h-12 bg-emerald-50 text-emerald-600 rounded-lg flex items-center justify-center border border-emerald-100">
+                      <TbBuildingWarehouse size={24} />
+                    </div>
+                    <div>
+                      <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-0.5">สถานะปัจจุบัน</BodyText>
+                      <BodyText className="text-lg font-bold text-slate-800">{vehicleInfo.status}</BodyText>
+                    </div>
+                  </div>
+                  <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
+                    <div className="w-12 h-12 bg-blue-50 text-blue-600 rounded-lg flex items-center justify-center border border-blue-100">
+                      <TbUserCircle size={24} />
+                    </div>
+                    <div>
+                      <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-0.5">ตำแหน่งปัจจุบัน</BodyText>
+                      <BodyText className="text-lg font-bold text-slate-800">{vehicleInfo.warehouse_id}</BodyText>
+                    </div>
+                  </div>
                 </section>
 
-                <div className="bg-white rounded-[3rem] border border-gray-100 shadow-xl shadow-gray-200/10 overflow-hidden">
-                  <DashboardMainTable
-                    title="ประวัติการเคลื่อนย้ายรถ"
-                    icon={TbHistory}
-                    data={transferHistory as any[]}
-                    columns={[
-                      { header: 'วันที่', render: (item) => <span className="font-semibold text-gray-500">{item.transfer_date}</span> },
-                      { header: 'เลขที่เอกสาร', render: (item) => <span className="font-bold text-orange-600">{item.transfer_no}</span> },
-                      { 
-                        header: 'ประเภท', 
-                        render: (item) => (
-                          <span className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase border ${item.type === 'branch' ? 'bg-blue-50 text-blue-600 border-blue-100' : 'bg-purple-50 text-purple-600 border-purple-100'}`}>
-                            {item.type === 'branch' ? 'โอนต่างสาขา' : 'โอนคลัง'}
-                          </span>
-                        )
-                      },
-                      { header: 'จาก', render: (item) => <span className="font-semibold text-gray-700">{item.from}</span> },
-                      { header: 'ไปยัง', render: (item) => <span className="font-semibold text-gray-950 underline decoration-orange-500/30 underline-offset-4">{item.to}</span> },
-                      { header: 'ผู้บันทึก', render: (item) => <span className="text-gray-400 font-semibold italic">{item.user}</span> }
-                    ]}
-                  />
+                <div className="bg-white p-6 rounded-lg shadow-sm border border-slate-200">
+                  <SectionTitle as="h3" className="text-slate-800 font-bold text-base mb-6 tracking-wide">ประวัติการเคลื่อนย้ายรถ</SectionTitle>
+                  <div className="border border-slate-200 rounded-lg overflow-hidden">
+                    <table className="w-full text-left border-collapse">
+                      <thead>
+                        <tr className="bg-slate-50 border-b border-slate-200">
+                          <th className="px-4 py-3 text-sm font-bold text-slate-600 border-r border-slate-200">วันที่</th>
+                          <th className="px-4 py-3 text-sm font-bold text-slate-600 border-r border-slate-200">เลขที่เอกสาร</th>
+                          <th className="px-4 py-3 text-sm font-bold text-slate-600 border-r border-slate-200">ประเภท</th>
+                          <th className="px-4 py-3 text-sm font-bold text-slate-600 border-r border-slate-200">จาก</th>
+                          <th className="px-4 py-3 text-sm font-bold text-slate-600 border-r border-slate-200">ไปยัง</th>
+                          <th className="px-4 py-3 text-sm font-bold text-slate-600">ผู้บันทึก</th>
+                        </tr>
+                      </thead>
+                      <tbody className="bg-white">
+                        {transferHistory.map((item, idx) => (
+                          <tr key={idx} className="border-b border-slate-100 last:border-0 hover:bg-slate-50 transition-colors">
+                            <td className="px-4 py-3 text-sm font-semibold text-slate-500 border-r border-slate-100">{item.transfer_date}</td>
+                            <td className="px-4 py-3 text-sm font-bold text-slate-800 border-r border-slate-100">{item.transfer_no}</td>
+                            <td className="px-4 py-3 text-sm border-r border-slate-100">
+                              <span className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase border ${item.type === 'branch' ? 'bg-slate-100 text-slate-600 border-slate-200' : 'bg-orange-50 text-orange-600 border-orange-100'}`}>
+                                {item.type === 'branch' ? 'โอนต่างสาขา' : 'โอนคลัง'}
+                              </span>
+                            </td>
+                            <td className="px-4 py-3 text-sm font-semibold text-slate-600 border-r border-slate-100">{item.from}</td>
+                            <td className="px-4 py-3 text-sm font-bold text-slate-900 border-r border-slate-100">{item.to}</td>
+                            <td className="px-4 py-3 text-sm font-medium text-slate-400 italic">{item.user}</td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
                 </div>
 
                 {/* Audit Trail Timeline - เพิ่มประวัติการแก้ไขข้อมูล */}
-                <div className="animate-in fade-in slide-in-from-bottom-4 duration-700">
+                <div className="bg-white p-6 rounded-lg shadow-sm border border-slate-200">
+                  <SectionTitle as="h3" className="text-slate-800 font-bold text-base mb-6 tracking-wide">ไทม์ไลน์การดำเนินงาน</SectionTitle>
                   <AuditLogTimeline 
                     logs={[
                       {
@@ -212,25 +247,24 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
               </div>
 
               {/* Vehicle Sidebar */}
-              <aside className="xl:w-[400px] shrink-0">
-                <section className="bg-gray-950 rounded-[3rem] p-10 border border-orange-500/20 shadow-2xl relative overflow-hidden flex flex-col gap-8">
-                  <div className="relative z-10 flex flex-col items-center text-center">
-                    <div className="w-16 h-16 bg-white/5 rounded-[1.5rem] flex items-center justify-center text-orange-500 mb-6 border border-white/10 shadow-inner">
+              <aside className="xl:w-[350px] shrink-0">
+                <section className="bg-white rounded-xl p-6 border border-slate-200 shadow-sm relative overflow-hidden flex flex-col gap-6">
+                  <div className="relative z-10 flex flex-col items-center text-center pb-6 border-b border-slate-100">
+                    <div className="w-16 h-16 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 mb-4 border border-slate-200">
                       <TbArrowsTransferDown size={32} />
                     </div>
-                    <p className="text-base font-semibold text-white/60 uppercase tracking-[0.1em] mb-1">{vehicleInfo.brand_name}</p>
-                    <h2 className="text-4xl font-black text-white tracking-tighter mb-2">{vehicleInfo.model_name}</h2>
-                    <div className="w-10 h-1 bg-orange-500 rounded-full" />
+                    <BodyText as="p" className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">{vehicleInfo.brand_name}</BodyText>
+                    <SectionTitle as="h2" className="text-2xl font-bold text-slate-800 tracking-tight">{vehicleInfo.model_name}</SectionTitle>
                   </div>
-                  <div className="relative z-10 space-y-6">
+                  <div className="relative z-10 space-y-4">
                     {[
                       { label: 'หมายเลขตัวถัง', value: vehicleInfo.chassis_no, highlight: false },
                       { label: 'เลขที่สัญญา', value: vehicleInfo.contract_no, highlight: true },
                       { label: 'ทะเบียนรถ', value: vehicleInfo.license_plate, highlight: false },
                     ].map((row, idx) => (
-                      <div key={idx} className="space-y-1">
-                        <p className="text-xs font-semibold text-white/30 uppercase">{row.label}</p>
-                        <p className={`text-base font-semibold p-3 rounded-xl border ${row.highlight ? 'text-orange-400 bg-orange-500/5 border-orange-500/10' : 'text-white bg-white/5 border-white/5'}`}>{row.value}</p>
+                      <div key={idx} className="space-y-1.5">
+                        <BodyText as="p" className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">{row.label}</BodyText>
+                        <BodyText as="p" className={`text-sm font-bold px-3 py-2 rounded-lg border ${row.highlight ? 'text-orange-600 bg-orange-50 border-orange-100' : 'text-slate-700 bg-slate-50 border-slate-200'}`}>{row.value || '-'}</BodyText>
                       </div>
                     ))}
                   </div>
@@ -264,6 +298,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
       />
     </div>
   );
+
 };
 
 export default TransferInquiryView;

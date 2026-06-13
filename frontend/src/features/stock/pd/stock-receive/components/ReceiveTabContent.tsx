@@ -4,7 +4,7 @@ import { FormField, DashboardGridLayout, DashboardGridColumn } from '@/component
 import { DatePicker, SegmentedControl } from '@/components/forms';
 import { ModalFrame } from '@/components/ui/Modal';
 import VendorPage from '@/features/parameters/setup-company/vendor-companies/pages/VendorPage';
-import type { StockReceiveFormData, ReceiveVehicleItem } from '../types';
+import type { StockReceiveFormData } from '../types';
 
 type BranchOption = { id: number; branch_code?: string; branch_name: string; is_active?: boolean; };
 type WarehouseOption = { id: number; warehouse_code?: string; warehouse_name: string; branch_id?: number; is_active?: boolean; };
@@ -12,6 +12,7 @@ type CreditorOption = { supplier_id: string; creditor_name: string; };
 type ReceiveFormErrors = { branch_id?: string; receive_date?: string; receive_id?: string; source_from?: string; };
 
 import type { Dispatch, SetStateAction } from 'react';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 /** ข้อมูลไฟล์ Excel ที่ import เข้ามา */
 export type ImportedFileInfo = {
@@ -35,7 +36,6 @@ type Props = {
   isReadOnly?: boolean;
 };
 
-
 const sourceOptions = [
   { value: '', label: '-- โปรดเลือกประเภท --' },
   { value: 'พร้อมขาย', label: 'พร้อมขาย' },
@@ -52,7 +52,6 @@ const ReceiveTabContent = ({
   existingItems = [], editingItemId,
   isReadOnly = false,
 }: Props) => {
-
 
   // ── Invoice No ซ้ำ ──
   const [invoiceDuplicate, setInvoiceDuplicate] = useState<string | null>(null);
@@ -81,8 +80,6 @@ const ReceiveTabContent = ({
     setInvoiceDuplicate(duplicateMsg);
   };
 
-
-
   const hasCreditorMatch = !(formData.supplier_id || '').trim() || creditorOptions.some(
     (c) => (c.supplier_id || '').toLowerCase() === (formData.supplier_id || '').trim().toLowerCase()
   );
@@ -106,10 +103,10 @@ const ReceiveTabContent = ({
       <div className="relative z-10">
           {/* Header Area */}
           <div className={`pt-4 ${isReadOnly ? 'pointer-events-none' : ''}`}>
-            
+
             {/* Dashboard 3-Column Layout */}
             <DashboardGridLayout>
-              
+
               {/* Column 1: ข้อมูลทั่วไป (General Info) */}
               <DashboardGridColumn title="ข้อมูลทั่วไป">
                   <FormField label="เลขที่ใบรับ">
@@ -270,7 +267,7 @@ const ReceiveTabContent = ({
                       disabled={isReadOnly}
                     />
                   </FormField>
-                  
+
                   <FormField label="หมายเหตุ">
                     <textarea
                       value={formData.remark || ''}
@@ -313,37 +310,37 @@ const ReceiveTabContent = ({
                       className="w-full px-3 py-2 rounded-lg border border-orange-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10 outline-none transition-all text-sm font-semibold bg-white shadow-inner shadow-orange-50/50"
                     />
                   </FormField>
-                  
+
                   <div className="mt-6 pt-4 border-t border-slate-200">
                     <div className="flex flex-col gap-2">
-                      <span className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">สถานะเอกสารภาษี</span>
+                      <BodyText as="span" className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">สถานะเอกสารภาษี</BodyText>
                       {invoiceDuplicate ? (
                         <div className="flex items-center gap-1.5 text-rose-600 bg-rose-50 px-2 py-1 rounded-md w-fit border border-rose-200 mb-2 shadow-sm">
-                          <span className="relative flex h-2 w-2">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
-                            <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
-                          </span>
-                          <span className="text-[10px] font-bold uppercase tracking-wider">⚠️ พบเลขซ้ำในระบบ</span>
+                          <BodyText as="span" className="relative flex h-2 w-2">
+                            <BodyText as="span" className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></BodyText>
+                            <BodyText as="span" className="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></BodyText>
+                          </BodyText>
+                          <BodyText as="span" className="text-[10px] font-bold uppercase tracking-wider">⚠️ พบเลขซ้ำในระบบ</BodyText>
                         </div>
                       ) : formData.invoice_no ? (
                         <div className="flex items-center gap-1.5 text-emerald-700 bg-emerald-50 px-2 py-1 rounded-md w-fit border border-emerald-200 mb-2 shadow-sm">
-                          <span className="relative flex h-2 w-2">
-                            <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
-                            <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
-                          </span>
-                          <span className="text-[10px] font-bold uppercase tracking-wider">พร้อมใช้งาน</span>
+                          <BodyText as="span" className="relative flex h-2 w-2">
+                            <BodyText as="span" className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></BodyText>
+                            <BodyText as="span" className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></BodyText>
+                          </BodyText>
+                          <BodyText as="span" className="text-[10px] font-bold uppercase tracking-wider">พร้อมใช้งาน</BodyText>
                         </div>
                       ) : (
                         <div className="flex items-center gap-1.5 text-orange-600 bg-white px-2 py-1 rounded-md w-fit border border-orange-200 mb-2 shadow-sm">
-                          <span className="relative flex h-2 w-2">
-                            <span className="relative inline-flex rounded-full h-2 w-2 bg-orange-400"></span>
-                          </span>
-                          <span className="text-[10px] font-bold uppercase tracking-wider">รอข้อมูลเลขที่ใบกำกับ...</span>
+                          <BodyText as="span" className="relative flex h-2 w-2">
+                            <BodyText as="span" className="relative inline-flex rounded-full h-2 w-2 bg-orange-400"></BodyText>
+                          </BodyText>
+                          <BodyText as="span" className="text-[10px] font-bold uppercase tracking-wider">รอข้อมูลเลขที่ใบกำกับ...</BodyText>
                         </div>
                       )}
-                      <p className="text-xs text-orange-700 font-medium leading-relaxed mt-1.5">
+                      <BodyText as="p" className="text-xs text-orange-700 font-medium leading-relaxed mt-1.5">
                         ข้อมูลที่ระบุในส่วนนี้จะถูกใช้เป็นค่าเริ่มต้นให้กับรถทุกคันโดยอัตโนมัติ เพื่อประหยัดเวลาในการคีย์เอกสาร
-                      </p>
+                      </BodyText>
                     </div>
                   </div>
               </DashboardGridColumn>

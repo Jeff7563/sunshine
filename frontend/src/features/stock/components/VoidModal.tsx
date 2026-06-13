@@ -2,6 +2,7 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { TbAlertTriangle, TbX, TbChevronDown, TbLoader2 } from 'react-icons/tb';
 import { useRejectionReason } from '@/features/parameters/setup-rejection-reasons/hooks/useRejectionReason';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface VoidModalProps {
   open: boolean;
@@ -44,7 +45,7 @@ const VoidModal = ({ open, onClose, onConfirm, docNo, docType, title, requestedB
                 <TbAlertTriangle size={26} />
               </div>
               <div>
-                <h3 className="text-xl font-semibold tracking-tight text-white">{title || 'ยกเลิกเอกสาร'}</h3>
+                <SectionTitle as="h3" className="text-xl font-semibold tracking-tight text-white">{title || 'ยกเลิกเอกสาร'}</SectionTitle>
               </div>
             </div>
 
@@ -67,7 +68,7 @@ const VoidModal = ({ open, onClose, onConfirm, docNo, docType, title, requestedB
               { label: 'วันที่ยกเลิก', value: voidDate || '-' },
             ].map((item, idx) => (
               <div key={idx} className="flex items-center justify-between gap-6 border-b border-slate-50 pb-4 last:border-0 last:pb-0">
-                <span className="text-base font-semibold text-slate-500 shrink-0 uppercase tracking-tight">{item.label}</span>
+                <BodyText as="span" className="text-base font-semibold text-slate-500 shrink-0 uppercase tracking-tight">{item.label}</BodyText>
                 <div className={`px-5 py-2.5 rounded-2xl text-base font-semibold flex-1 text-right max-w-[280px] ${item.highlight ? 'bg-rose-50 text-rose-600 border border-rose-100' : 'bg-slate-50/80 text-slate-800'}`}>
                   {item.value}
                 </div>
@@ -76,14 +77,14 @@ const VoidModal = ({ open, onClose, onConfirm, docNo, docType, title, requestedB
           </div>
 
           <div className="pt-2 flex flex-col gap-3">
-            <label className="text-base font-semibold text-slate-500 flex items-center gap-2">
-              เหตุผลการยกเลิก <span className="text-rose-500">*</span>
-            </label>
+            <BodyText as="label" className="text-base font-semibold text-slate-500 flex items-center gap-2">
+              เหตุผลการยกเลิก <BodyText as="span" className="text-rose-500">*</BodyText>
+            </BodyText>
 
             {loadingReasons ? (
               <div className="flex items-center gap-3 px-5 py-4 rounded-3xl border border-rose-100 bg-rose-50/20 text-slate-400">
                 <TbLoader2 size={18} className="animate-spin text-rose-400" />
-                <span className="text-base font-semibold">กำลังโหลดรายการเหตุผล...</span>
+                <BodyText as="span" className="text-base font-semibold">กำลังโหลดรายการเหตุผล...</BodyText>
               </div>
             ) : (
               <div className="relative">
@@ -107,9 +108,9 @@ const VoidModal = ({ open, onClose, onConfirm, docNo, docType, title, requestedB
             )}
 
             {selectedReason?.description && (
-              <p className="text-sm font-semibold text-slate-400 italic px-2">
+              <BodyText as="p" className="text-sm font-semibold text-slate-400 italic px-2">
                 💬 {selectedReason.description}
-              </p>
+              </BodyText>
             )}
           </div>
 

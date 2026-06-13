@@ -2,6 +2,7 @@ import React from 'react';
 import { createPortal } from 'react-dom';
 import { FaXmark } from 'react-icons/fa6';
 import { TbPackage } from 'react-icons/tb';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface ModalProps {
   title: string;
@@ -44,14 +45,14 @@ const Modal = ({
         {/* Modal Header - Premium Dark Style */}
         <header className="bg-gray-950 px-8 py-6 flex items-center justify-between shrink-0 relative overflow-hidden border-b-2 border-orange-500">
           <div className="absolute top-0 right-0 w-64 h-64 bg-orange-500/10 rounded-full blur-3xl -translate-y-1/2 translate-x-1/2" />
-          
+
           <div className="relative z-10 flex items-center gap-5">
             <div className="p-3 bg-gray-900 rounded-2xl text-orange-500 shadow-inner border border-gray-800">
               {icon}
             </div>
             <div>
-              <h3 className="text-xl font-bold text-white tracking-tight">{title}</h3>
-              <p className="text-[11px] font-bold text-gray-500 mt-1 uppercase tracking-[0.2em] opacity-80 leading-none">Sunshine Stock Management V4</p>
+              <SectionTitle as="h3" className="text-xl font-bold text-white tracking-tight">{title}</SectionTitle>
+              <BodyText as="p" className="text-[11px] font-bold text-gray-500 mt-1 uppercase tracking-[0.2em] opacity-80 leading-none">Sunshine Stock Management V4</BodyText>
             </div>
           </div>
 

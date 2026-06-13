@@ -1,5 +1,6 @@
 import React from 'react';
 import { FormField as Field, InputField, LookupField } from '@/components/forms';
+import { TbPlus, TbTrash } from 'react-icons/tb';
 import { UnitInput } from '../../../../components/SalesUI';
 
 export const OccupationTab = ({ formState, setModalOpen, mocks, readOnly }: any) => {
@@ -94,35 +95,101 @@ export const OccupationTab = ({ formState, setModalOpen, mocks, readOnly }: any)
         </div>
 
         <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-          <h3 className="text-base font-bold text-gray-800 border-b pb-2 mb-4">หลักทรัพย์ / ที่ดิน</h3>
-          <div className="space-y-4">
-            <div className="grid grid-cols-12 gap-4">
-              <Field label="ประเภทที่ดิน" className="col-span-12 md:col-span-6">
-                <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white h-[42px]" value={formData.landType || ''} onChange={(e) => setField('landType', e.target.value)}>
-                  <option value="">เลือก...</option>
-                  <option value="own">ตัวเอง</option>
-                  <option value="rent">เช่า</option>
-                </select>
-              </Field>
-              <Field label="จำนวน (ไร่)" className="col-span-12 md:col-span-6">
-                <UnitInput type="text" value={formData.landArea || ''} onChange={(e) => setField('landArea', e.target.value)} unit="ไร่" />
-              </Field>
-            </div>
-            <div className="grid grid-cols-12 gap-4">
-              <Field label="สมุดเกษตรกร" className="col-span-12">
-                <div className="flex gap-4 mt-2">
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input type="radio" name="farmerBook" value="yes" checked={formData.hasFarmerBook === 'yes'} onChange={() => setField('hasFarmerBook', 'yes')} />
-                    <span className="text-sm">มี</span>
-                  </label>
-                  <label className="flex items-center gap-2 cursor-pointer">
-                    <input type="radio" name="farmerBook" value="no" checked={formData.hasFarmerBook === 'no'} onChange={() => setField('hasFarmerBook', 'no')} />
-                    <span className="text-sm">ไม่มี</span>
-                  </label>
-                </div>
-              </Field>
-            </div>
+          <div className="flex justify-between items-center border-b pb-2 mb-4">
+            <h3 className="text-base font-bold text-gray-800">หลักทรัพย์ / ที่ดิน</h3>
+            <button
+              type="button"
+              onClick={() => {
+                const assets = formData.assets || [{}];
+                setField('assets', [...assets, {}]);
+              }}
+              className="flex items-center gap-1 text-sm text-orange-600 font-semibold hover:text-orange-700 bg-orange-50 px-3 py-1 rounded-lg"
+            >
+              <TbPlus size={16} />
+              เพิ่มสินทรัพย์
+            </button>
           </div>
+          
+          {(formData.assets || [{}]).map((asset: any, index: number) => (
+            <div key={index} className="space-y-4 p-4 border border-gray-100 rounded-lg bg-gray-50 relative">
+              {(formData.assets || [{}]).length > 1 && (
+                <button
+                  type="button"
+                  onClick={() => {
+                    const newAssets = formData.assets.filter((_: any, i: number) => i !== index);
+                    setField('assets', newAssets);
+                  }}
+                  className="absolute top-4 right-4 text-gray-400 hover:text-red-500 transition-colors"
+                >
+                  <TbTrash size={18} />
+                </button>
+              )}
+              <h4 className="text-sm font-semibold text-gray-700">สินทรัพย์ที่ {index + 1}</h4>
+              <div className="grid grid-cols-12 gap-4">
+                <Field label="ประเภทที่ดิน" className="col-span-12 md:col-span-6">
+                  <select 
+                    className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white h-[42px]" 
+                    value={asset.landType || ''} 
+                    onChange={(e) => {
+                      const newAssets = [...(formData.assets || [{}])];
+                      newAssets[index] = { ...newAssets[index], landType: e.target.value };
+                      setField('assets', newAssets);
+                    }}
+                  >
+                    <option value="">เลือก...</option>
+                    <option value="own">ตัวเอง</option>
+                    <option value="rent">เช่า</option>
+                  </select>
+                </Field>
+                <Field label="จำนวน (ไร่)" className="col-span-12 md:col-span-6">
+                  <UnitInput 
+                    type="text" 
+                    value={asset.landArea || ''} 
+                    onChange={(e) => {
+                      const newAssets = [...(formData.assets || [{}])];
+                      newAssets[index] = { ...newAssets[index], landArea: e.target.value };
+                      setField('assets', newAssets);
+                    }} 
+                    unit="ไร่" 
+                  />
+                </Field>
+              </div>
+              <div className="grid grid-cols-12 gap-4">
+                <Field label="สมุดเกษตรกร" className="col-span-12">
+                  <div className="flex gap-4 mt-2">
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input 
+                        type="radio" 
+                        name={`farmerBook_${index}`} 
+                        value="yes" 
+                        checked={asset.hasFarmerBook === 'yes'} 
+                        onChange={() => {
+                          const newAssets = [...(formData.assets || [{}])];
+                          newAssets[index] = { ...newAssets[index], hasFarmerBook: 'yes' };
+                          setField('assets', newAssets);
+                        }} 
+                      />
+                      <span className="text-sm">มี</span>
+                    </label>
+                    <label className="flex items-center gap-2 cursor-pointer">
+                      <input 
+                        type="radio" 
+                        name={`farmerBook_${index}`} 
+                        value="no" 
+                        checked={asset.hasFarmerBook === 'no'} 
+                        onChange={() => {
+                          const newAssets = [...(formData.assets || [{}])];
+                          newAssets[index] = { ...newAssets[index], hasFarmerBook: 'no' };
+                          setField('assets', newAssets);
+                        }} 
+                      />
+                      <span className="text-sm">ไม่มี</span>
+                    </label>
+                  </div>
+                </Field>
+              </div>
+            </div>
+          ))}
         </div>
       </div>
 

@@ -1,6 +1,5 @@
-
-
-import { FormField, BodyText } from '@/components';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { TbFileCheck, TbCalendar, TbUser, TbBuildingWarehouse, TbArrowRight, TbMapPin } from 'react-icons/tb';
 import type { TransferApprovalItem } from '../types';
 
 interface ApprovalReviewHeaderProps {
@@ -9,91 +8,84 @@ interface ApprovalReviewHeaderProps {
   warehouses: any[];
 }
 
+const InfoCard = ({ icon: Icon, label, value, highlight = false, valueClassName = '' }: any) => (
+  <div className={`px-4 py-3 rounded-2xl flex items-center gap-3 transition-all duration-300 ${highlight ? 'bg-orange-50/50 border border-orange-100/50' : 'bg-slate-50/50 border border-slate-100/50 hover:bg-slate-50'}`}>
+    <div className={`w-8 h-8 shrink-0 rounded-xl flex items-center justify-center shadow-sm ${highlight ? 'bg-orange-500 text-white' : 'bg-white text-slate-400 border border-slate-200'}`}>
+      <Icon size={16} />
+    </div>
+    <div className="flex-1 min-w-0">
+      <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">{label}</BodyText>
+      <BodyText className={`text-xs font-bold truncate ${valueClassName || 'text-slate-800'}`}>{value}</BodyText>
+    </div>
+  </div>
+);
+
 const ApprovalReviewHeader = ({ formData, branches, warehouses }: ApprovalReviewHeaderProps) => {
-  const fromBranch = branches.find(b => b.id === formData.from_branch_id || b.branch_id === formData.from_branch_id);
-  const toBranch = branches.find(b => b.id === formData.to_branch_id || b.branch_id === formData.to_branch_id);
-  const fromWH = warehouses.find(w => w.id === formData.from_warehouse_id);
-  const toWH = warehouses.find(w => w.id === formData.to_warehouse_id);
+  const fromBranch = branches.find(b => b.id === Number(formData.dispatch_branch_id) || b.branch_id === Number(formData.dispatch_branch_id));
+  const toBranch = branches.find(b => b.id === Number(formData.receiving_branch_id) || b.branch_id === Number(formData.receiving_branch_id));
+  const fromWH = warehouses.find(w => w.id === Number(formData.from_warehouse_id));
+  const toWH = warehouses.find(w => w.id === Number(formData.to_warehouse_id));
 
   return (
-    <div className="grid grid-cols-1 xl:grid-cols-12 gap-10 relative z-10">
-      {/* Left Column: Document Details */}
-      <div className="xl:col-span-7 grid grid-cols-1 md:grid-cols-2 gap-6 items-start">
-        <FormField label="เลขที่อนุมัติ">
-          <div className="w-full px-5 py-3 rounded-xl border border-orange-100 bg-orange-50/30 font-bold text-orange-600 shadow-inner">
-            <BodyText>{formData.approval_no || '-'}</BodyText>
+    <div className="flex flex-col gap-6 relative z-10 mb-8">
+      
+      {/* Routing Section - Top Level Header */}
+      <div className="flex flex-col md:flex-row items-center justify-between gap-6 pb-6 border-b border-slate-200/60">
+        
+        {/* Origin */}
+        <div className="flex items-center gap-4">
+          <div className="w-12 h-12 rounded-2xl bg-slate-100 text-slate-500 flex items-center justify-center shadow-sm border border-slate-200">
+            <TbBuildingWarehouse size={24} />
           </div>
-        </FormField>
-        <FormField label="เลขที่ใบโอนย้าย">
-          <div className="w-full px-5 py-3 rounded-xl border border-slate-100 bg-slate-50/50 font-bold text-slate-900 shadow-sm">
-            <BodyText>{formData.transfer_no || '-'}</BodyText>
-          </div>
-        </FormField>
-        <FormField label="วันที่โอนย้าย">
-          <div className="w-full px-5 py-3 rounded-xl border border-slate-200 bg-white font-semibold text-slate-800 shadow-sm">
-            <BodyText>{formData.transfer_date || '-'}</BodyText>
-          </div>
-        </FormField>
-        <FormField label="วันที่รับโอน">
-          <div className="w-full px-5 py-3 rounded-xl border border-slate-200 bg-white font-semibold text-slate-400 italic shadow-sm">
-            <BodyText>{formData.receive_date || 'รอการยืนยันวันที่รับจากปลายทาง'}</BodyText>
-          </div>
-        </FormField>
-        <FormField label="พนักงานผู้ส่งโอน" colSpan={2}>
-          <div className="w-full px-5 py-3 rounded-xl border border-slate-200 bg-white font-bold text-slate-900 shadow-sm">
-            <BodyText>{(formData as any).transfer_staff_id || '-'}</BodyText>
-          </div>
-        </FormField>
-      </div>
-
-      {/* Right Column: Routing Visualization */}
-      <div className="xl:col-span-5 grid grid-cols-1 gap-6">
-        <div className="bg-slate-50/30 p-8 rounded-[2rem] border border-slate-100/50 flex flex-col gap-6 relative">
-          <div className="flex items-center gap-6">
-            <div className="space-y-6 flex-1">
-              <div className="flex items-center gap-2">
-                <div className="w-1.5 h-4 bg-orange-400 rounded-full" />
-                <BodyText className="text-base font-semibold text-slate-500">ต้นทาง</BodyText>
-              </div>
-              <FormField label="สาขา">
-                <div className="w-full px-5 py-2.5 rounded-xl border border-slate-200 bg-white font-bold text-slate-800">
-                  <BodyText>{fromBranch?.branch_name || '-'}</BodyText>
-                </div>
-              </FormField>
+          <div className="flex flex-col">
+            <div className="flex items-center gap-2 mb-1">
+              <span className="px-2 py-0.5 bg-slate-800 text-white rounded text-[10px] font-bold tracking-widest uppercase shadow-sm">ต้นทาง</span>
+              <BodyText className="text-xs font-bold text-slate-500">{fromBranch?.branch_name || '-'}</BodyText>
             </div>
-            <div className="flex items-center justify-center pt-8">
-              <div className="w-10 h-10 rounded-full bg-white border border-slate-200 flex items-center justify-center text-slate-300 shadow-sm">
-                <span className="text-lg font-black">→</span>
-              </div>
-            </div>
-            <div className="space-y-6 flex-1">
-              <div className="flex items-center gap-2">
-                <div className="w-1.5 h-4 bg-emerald-400 rounded-full" />
-                <BodyText className="text-base font-semibold text-slate-500">ปลายทาง</BodyText>
-              </div>
-              <FormField label="สาขา">
-                <div className="w-full px-5 py-2.5 rounded-xl border border-slate-200 bg-white font-bold text-slate-800">
-                  <BodyText>{toBranch?.branch_name || '-'}</BodyText>
-                </div>
-              </FormField>
-            </div>
-          </div>
-
-          <div className="flex items-start gap-6 pt-4 border-t border-slate-100/50">
-            <div className="flex-1">
-              <FormField label="คลังต้นทาง">
-                <BodyText className="font-bold text-slate-600">{fromWH?.warehouse_name || '-'}</BodyText>
-              </FormField>
-            </div>
-            <div className="w-10 h-0 flex-shrink-0" />
-            <div className="flex-1">
-              <FormField label="คลังปลายทาง">
-                <BodyText className="font-bold text-emerald-600">{toWH?.warehouse_name || '-'}</BodyText>
-              </FormField>
+            <div className="flex items-center gap-1.5">
+              <TbMapPin className="text-orange-500" size={16} />
+              <BodyText className="text-base font-bold text-slate-800">{fromWH?.warehouse_name || '-'}</BodyText>
             </div>
           </div>
         </div>
+
+        {/* Arrow */}
+        <div className="flex-1 max-w-[200px] flex items-center justify-center relative">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t-2 border-dashed border-slate-200"></div>
+          </div>
+          <div className="relative w-10 h-10 rounded-full bg-orange-50 border border-orange-100 flex items-center justify-center text-orange-500 z-10 shadow-sm">
+            <TbArrowRight size={20} />
+          </div>
+        </div>
+
+        {/* Destination */}
+        <div className="flex items-center gap-4 text-right">
+          <div className="flex flex-col items-end">
+            <div className="flex items-center gap-2 mb-1">
+              <BodyText className="text-xs font-bold text-slate-500">{toBranch?.branch_name || '-'}</BodyText>
+              <span className="px-2 py-0.5 bg-emerald-500 text-white rounded text-[10px] font-bold tracking-widest uppercase shadow-sm">ปลายทาง</span>
+            </div>
+            <div className="flex items-center gap-1.5">
+              <BodyText className="text-base font-bold text-slate-800">{toWH?.warehouse_name || '-'}</BodyText>
+              <TbMapPin className="text-emerald-500" size={16} />
+            </div>
+          </div>
+          <div className="w-12 h-12 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center shadow-sm border border-emerald-100">
+            <TbBuildingWarehouse size={24} />
+          </div>
+        </div>
+
       </div>
+
+      {/* Document Info Cards */}
+      <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <InfoCard icon={TbFileCheck} label="เลขที่อนุมัติ" value={formData.approval_no || '-'} highlight valueClassName="text-orange-600 text-sm" />
+        <InfoCard icon={TbFileCheck} label="เลขที่ใบโอนย้าย" value={formData.transfer_no || '-'} />
+        <InfoCard icon={TbCalendar} label="วันที่โอนย้าย" value={formData.transfer_date || '-'} />
+        <InfoCard icon={TbUser} label="พนักงานผู้ส่งโอน" value={(formData as any).transfer_staff_id || '-'} />
+      </div>
+
     </div>
   );
 };

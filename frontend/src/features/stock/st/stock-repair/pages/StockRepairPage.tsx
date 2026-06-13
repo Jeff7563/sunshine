@@ -4,9 +4,6 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbTools } from 'react-icons/tb';
 import { useStockRepair } from '../hooks/useStockRepair';
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
-
-
-
 import type { DateFilterValue } from '@/components';
 import { VoidModal, VoidInformationBanner } from '../../../components';
 import type { StockRepairItem, StockRepairFormData, RepairLineFormData, AuthAccount, RepairStatus } from '../types';
@@ -19,6 +16,7 @@ import RepairDashboard from '../components/RepairDashboard';
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
+import { BodyText } from '@/components/data-display/Typography';
 
 const emptyForm: StockRepairFormData = {
   record_no: '', job_no: '', chassis_no: '', contract_no: '', brand: '', model_name: '', model_desc: '', sub_model: '', color: '',
@@ -85,7 +83,7 @@ const StockRepairPage = () => {
     if (key === 'chassis' && open) refreshVehicles();
     setModals(prev => ({ ...prev, [key]: open }));
   };
-  
+
   const [itemToVoid, setItemToVoid] = useState<number | null>(null);
 
   const handleOpenVoidModal = (id: number) => {
@@ -189,8 +187,6 @@ const StockRepairPage = () => {
     }
   };
 
-
-
   const renderContent = () => {
     const isReadOnly = formData.current_status === 'cancelled';
     if (viewMode === 'inquiry') return <RepairInquiryView onBack={() => setViewMode('dashboard')} />;
@@ -223,12 +219,12 @@ const StockRepairPage = () => {
           <button type="button" onClick={() => setActiveTab('parts')} className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'parts' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
             <div className="flex items-center gap-2">
               <TbTools size={18} /> รายการอะไหล่ (Parts)
-              {repairLines.length > 0 && <span className="bg-gray-100 text-gray-500 rounded text-[10px] px-1.5 py-0.5 ml-1">{repairLines.length}</span>}
+              {repairLines.length > 0 && <BodyText as="span" className="bg-gray-100 text-gray-500 rounded text-[10px] px-1.5 py-0.5 ml-1">{repairLines.length}</BodyText>}
             </div>
           </button>
           <div className="flex-1" />
           <div className="flex items-center pr-10">
-            <span className="px-3 py-1 bg-orange-50 border border-orange-100 rounded-lg text-[10px] font-bold text-orange-600 uppercase tracking-widest italic">{editingId ? `แก้ไข / ${formData.job_no}` : 'รายการใหม่'}</span>
+            <BodyText as="span" className="px-3 py-1 bg-orange-50 border border-orange-100 rounded-lg text-[10px] font-bold text-orange-600 uppercase tracking-widest italic">{editingId ? `แก้ไข / ${formData.job_no}` : 'รายการใหม่'}</BodyText>
           </div>
         </div>
         <div className="flex-1 min-h-0 bg-transparent p-8">
@@ -311,7 +307,7 @@ const StockRepairPage = () => {
       />
       <LookupModal open={modals.staff} title="เลือกพนักงาน" data={(employees || []).map(s => ({ ...s, emp_code: s.employee_code, name: `${s.first_name} ${s.last_name}` }))} columns={[{ key: 'emp_code', label: 'รหัส', width: '100px' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(s: any) => { setFormData({ ...formData, staff_id: s.emp_code, staff_name: s.name }); setModalOpen('staff', false); }} onClose={() => setModalOpen('staff', false)} />
       <LookupModal open={modals.mechanic} title="เลือกช่างเทคนิค" data={(employees || []).map(s => ({ ...s, emp_code: s.employee_code, name: `${s.first_name} ${s.last_name}` }))} columns={[{ key: 'emp_code', label: 'รหัส', width: '100px' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(m: any) => { setFormData({ ...formData, mechanic_id: m.emp_code, mechanic_name: m.name }); setModalOpen('mechanic', false); }} onClose={() => setModalOpen('mechanic', false)} />
-      
+
       <VoidModal 
         open={modals.void} 
         onClose={() => setModalOpen('void', false)} 

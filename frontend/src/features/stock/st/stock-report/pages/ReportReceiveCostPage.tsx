@@ -10,10 +10,12 @@ import { useSetupWarehouse as useStockWarehouse } from '../../../../parameters/s
 import { useSetupProduct as useMotorcycleCategories } from '@/features/parameters/setup-product';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { DashboardMainTable } from '@/components/data-display';
+
 import { usePagination } from '../../../hooks/usePagination';
 import { formatDate } from '../../../utils/formatDate';
 import type { Account } from '@/features/auth/types';
 import { StockReceiveItem } from '../../../pd/stock-receive/types';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 type SortOrder = 'by_receive_chassis' | 'by_date' | 'by_chassis' | 'by_brand_model';
 type StockStatusFilter = 'all' | 'new' | 'used';
@@ -115,7 +117,7 @@ const ReportReceiveCostPage = () => {
 
   const LookupInput = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
     <div className="flex flex-col group/field">
-      <label className={labelCls}>{label}</label>
+      <BodyText as="label" className={labelCls}>{label}</BodyText>
       <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
         <input
           readOnly
@@ -177,8 +179,8 @@ const ReportReceiveCostPage = () => {
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 space-y-5 border-r border-gray-100">
           {/* Row 1: วันที่ */}
           <div className="grid grid-cols-2 gap-5">
-            <div className="space-y-2"><label className={labelCls}>จากวันที่</label><input type="date" value={filters.date_from} onChange={(e) => setFilters((p) => ({ ...p, date_from: e.target.value }))} className={inputCls} /></div>
-            <div className="space-y-2"><label className={labelCls}>ถึงวันที่</label><input type="date" value={filters.date_to} onChange={(e) => setFilters((p) => ({ ...p, date_to: e.target.value }))} className={inputCls} /></div>
+            <div className="space-y-2"><BodyText as="label" className={labelCls}>จากวันที่</BodyText><input type="date" value={filters.date_from} onChange={(e) => setFilters((p) => ({ ...p, date_from: e.target.value }))} className={inputCls} /></div>
+            <div className="space-y-2"><BodyText as="label" className={labelCls}>ถึงวันที่</BodyText><input type="date" value={filters.date_to} onChange={(e) => setFilters((p) => ({ ...p, date_to: e.target.value }))} className={inputCls} /></div>
           </div>
           {/* Row 2: สถานที่รับรถ + เจ้าหนี้ */}
           <div className="grid grid-cols-2 gap-5">
@@ -198,7 +200,7 @@ const ReportReceiveCostPage = () => {
           {/* Row 5: ขนาด >= + สถานะที่เก็บ */}
           <div className="grid grid-cols-2 gap-5">
             <div className="space-y-2">
-              <label className={labelCls}>ขนาด {'>='}</label>
+              <BodyText as="label" className={labelCls}>ขนาด {'>='}</BodyText>
               <input type="text" inputMode="numeric" value={filters.engine_size_min} onWheel={(e) => e.currentTarget.blur()} onChange={(e) => setFilters((p) => ({ ...p, engine_size_min: e.target.value.replace(/[^0-9.]/g, '') }))} className={inputCls} />
             </div>
             <LookupInput label="สถานะที่เก็บ" value={filters.storage_status_name} onClick={() => setModal('storage_status', true)} />
@@ -208,7 +210,6 @@ const ReportReceiveCostPage = () => {
             <div />
             <LookupInput label="คลังที่เก็บ" value={filters.warehouse_name} onClick={() => setModal('warehouse', true)} />
           </div>
-
 
           {/* Result Table Section */}
           {processedData.length > 0 && (
@@ -223,32 +224,32 @@ const ReportReceiveCostPage = () => {
                     header: '#',
                     width: '60px',
                     align: 'center',
-                    render: (_, i) => <span className="text-gray-400 font-bold">{(currentPage - 1) * pageSize + i + 1}</span>
+                    render: (_, i) => <BodyText as="span" className="text-gray-400 font-bold">{(currentPage - 1) * pageSize + i + 1}</BodyText>
                   },
                   {
                     header: 'เลขที่รับสินค้า',
-                    render: (v) => <span className="text-orange-600 font-bold tracking-tight">{v.receive_id}</span>
+                    render: (v) => <BodyText as="span" className="text-orange-600 font-bold tracking-tight">{v.receive_id}</BodyText>
                   },
                   {
                     header: 'วันที่รับ',
-                    render: (v) => <span className="text-gray-600 font-bold tabular-nums">{formatDate(v.receive_date)}</span>
+                    render: (v) => <BodyText as="span" className="text-gray-600 font-bold tabular-nums">{formatDate(v.receive_date)}</BodyText>
                   },
                   {
                     header: 'เจ้าหนี้ (Supplier)',
-                    render: (v) => <span className="text-gray-700 font-bold">{v.creditor_name}</span>
+                    render: (v) => <BodyText as="span" className="text-gray-700 font-bold">{v.creditor_name}</BodyText>
                   },
                   {
                     header: 'เลขตัวถัง (VIN)',
-                    render: (v) => <span className="text-gray-950 font-bold tracking-tight">{v.chassis_no}</span>
+                    render: (v) => <BodyText as="span" className="text-gray-950 font-bold tracking-tight">{v.chassis_no}</BodyText>
                   },
                   {
                     header: 'รถ (ยี่ห้อ/รุ่น)',
-                    render: (v) => <span className="text-gray-950 font-bold uppercase tracking-tight">{v.brand} {v.model_desc}</span>
+                    render: (v) => <BodyText as="span" className="text-gray-950 font-bold uppercase tracking-tight">{v.brand} {v.model_desc}</BodyText>
                   },
                   {
                     header: 'ราคาทุน (Cost)',
                     align: 'right',
-                    render: (v) => <span className="text-gray-950 font-bold tabular-nums group-hover:text-orange-600 transition-colors">{(v.cost_price ?? 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                    render: (v) => <BodyText as="span" className="text-gray-950 font-bold tabular-nums group-hover:text-orange-600 transition-colors">{(v.cost_price ?? 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
                   }
                 ]}
                 pagination={{
@@ -262,16 +263,16 @@ const ReportReceiveCostPage = () => {
                   <div className="bg-gray-50/80 px-10 py-8 border-t-2 border-gray-100">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                       <div className="flex items-center gap-4">
-                        <span className="text-sm font-bold text-gray-400 uppercase tracking-widest">สรุปยอดรวมทั้งสิ้น:</span>
+                        <BodyText as="span" className="text-sm font-bold text-gray-400 uppercase tracking-widest">สรุปยอดรวมทั้งสิ้น:</BodyText>
                         <div className="px-4 py-2 bg-white rounded-xl border border-gray-100 shadow-inner">
-                          <span className="text-2xl font-black text-gray-950 tracking-tighter">{processedData.length} คัน</span>
+                          <BodyText as="span" className="text-2xl font-black text-gray-950 tracking-tighter">{processedData.length} คัน</BodyText>
                         </div>
                       </div>
                       <div className="flex flex-col items-end">
-                        <span className="text-base font-semibold text-orange-500 mb-2">มูลค่าราคาทุนรวมสุทธิ</span>
+                        <BodyText as="span" className="text-base font-semibold text-orange-500 mb-2">มูลค่าราคาทุนรวมสุทธิ</BodyText>
                         <div className="flex items-baseline gap-2">
-                          <span className="text-4xl font-black text-gray-950 tracking-tighter tabular-nums leading-none">{totalCost.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
-                          <span className="text-sm font-bold text-gray-400 uppercase">บาท</span>
+                          <BodyText as="span" className="text-4xl font-black text-gray-950 tracking-tighter tabular-nums leading-none">{totalCost.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
+                          <BodyText as="span" className="text-sm font-bold text-gray-400 uppercase">บาท</BodyText>
                         </div>
                       </div>
                     </div>
@@ -284,11 +285,11 @@ const ReportReceiveCostPage = () => {
 
         {/* Right: Filter Panel */}
         <div className="w-[280px] shrink-0 overflow-y-auto p-6 space-y-6 bg-white border-l border-gray-100">
-          <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><h3 className="text-[14px] font-bold text-gray-700">ตัวกรองข้อมูล</h3></div>
+          <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><SectionTitle as="h3" className="!text-[14px] font-bold text-gray-700">ตัวกรองข้อมูล</SectionTitle></div>
 
           {/* การเรียงรายงาน */}
           <div className="space-y-3">
-            <label className="text-base font-semibold text-gray-700 ml-1">การเรียงลำดับ</label>
+            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">การเรียงลำดับ</BodyText>
             <div className="grid grid-cols-1 gap-2">
               {[
                 { val: 'by_receive_chassis', label: 'ใบรับ, เลขตัวถัง' },
@@ -311,7 +312,7 @@ const ReportReceiveCostPage = () => {
 
           {/* สถานะรถ */}
           <div className="space-y-3">
-            <label className="text-base font-semibold text-gray-700 ml-1">สถานะรถ</label>
+            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">สถานะรถ</BodyText>
             <div className="grid grid-cols-1 gap-2">
               {[
                 { val: 'all', label: 'ทั้งหมด' },
@@ -335,7 +336,7 @@ const ReportReceiveCostPage = () => {
 
           {/* การวางแนวพิมพ์ */}
           <div className="space-y-3">
-            <label className="text-base font-semibold text-gray-700 ml-1">การวางแนวพิมพ์</label>
+            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">การวางแนวพิมพ์</BodyText>
             <div className="grid grid-cols-1 gap-2">
               {[
                 { val: 'horizontal', label: 'แนวนอน' },
@@ -358,7 +359,7 @@ const ReportReceiveCostPage = () => {
 
           {/* การวางแนว */}
           <div className="space-y-3">
-            <label className="text-base font-semibold text-gray-700 ml-1">ตัวกรองแหล่งที่มา</label>
+            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">ตัวกรองแหล่งที่มา</BodyText>
             <div className="grid grid-cols-1 gap-2">
               {sourceFrcOptions.map(({ val, label }) => (
                 <button
@@ -376,8 +377,8 @@ const ReportReceiveCostPage = () => {
             </div>
           </div>
           <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><span className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</span></div>
-            <p className="text-[13px] font-bold text-gray-800">{userName}</p>
+            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
+            <BodyText as="p" className="text-[13px] font-bold text-gray-800">{userName}</BodyText>
           </div>
         </div>
       </div>

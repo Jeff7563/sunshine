@@ -1,5 +1,6 @@
 import { FaListUl } from 'react-icons/fa6';
 import { Pagination } from '@/features/stock/components';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface ImportMainTableProps {
   filteredRecords: any[];
@@ -25,10 +26,10 @@ const ImportMainTable = ({
       <div className="bg-gray-950 px-10 py-6 border-b-2 border-orange-500 flex items-center justify-between">
         <div className="flex items-center gap-3">
           <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner"><FaListUl size={18} /></div>
-          <h3 className="text-white font-bold text-[15px] tracking-[0.05em] uppercase">รายการรับสินค้าจากโอนย้าย <span className="text-gray-500 font-medium ml-2 opacity-60">Import Logs</span></h3>
+          <SectionTitle as="h3" className="text-white font-bold text-[15px] tracking-[0.05em] uppercase">รายการรับสินค้าจากโอนย้าย <BodyText as="span" className="text-gray-500 font-medium ml-2 opacity-60">Import Logs</BodyText></SectionTitle>
         </div>
         <div className="px-5 py-2 bg-orange-500/10 rounded-full border border-orange-500/20 backdrop-blur-md">
-          <span className="text-[10px] text-orange-500 font-bold uppercase tracking-[0.2em]">Archived Data</span>
+          <BodyText as="span" className="text-[10px] text-orange-500 font-bold uppercase tracking-[0.2em]">Archived Data</BodyText>
         </div>
       </div>
       <div className="overflow-x-auto">
@@ -55,21 +56,21 @@ const ImportMainTable = ({
                   <td className="px-6 py-5 text-orange-600 font-bold">{r.transfer_code}</td>
                   <td className="px-6 py-5">
                     <div className="flex flex-col">
-                      <span className="text-[14px] font-bold text-gray-800">{r.from_warehouse_name}</span>
-                      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{r.from_branch_name}</span>
+                      <BodyText as="span" className="text-[14px] font-bold text-gray-800">{r.from_warehouse_name}</BodyText>
+                      <BodyText as="span" className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{r.from_branch_name}</BodyText>
                     </div>
                   </td>
                   <td className="px-6 py-5">
                     <div className="flex flex-col">
-                      <span className="text-[14px] font-bold text-gray-800">{r.to_warehouse_name}</span>
-                      <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{r.to_branch_name}</span>
+                      <BodyText as="span" className="text-[14px] font-bold text-gray-800">{r.to_warehouse_name}</BodyText>
+                      <BodyText as="span" className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{r.to_branch_name}</BodyText>
                     </div>
                   </td>
                   <td className="px-6 py-5 text-center">
-                    <span className="bg-gray-50 text-gray-700 px-3 py-1 rounded-lg text-[12px] font-bold border border-gray-200 shadow-sm">{r.vehicles.length} คัน</span>
+                    <BodyText as="span" className="bg-gray-50 text-gray-700 px-3 py-1 rounded-lg text-[12px] font-bold border border-gray-200 shadow-sm">{r.vehicles.length} คัน</BodyText>
                   </td>
                   <td className="px-10 py-5 text-center">
-                    <span className="px-3 py-1 bg-orange-50 text-orange-600 rounded-lg text-[10px] font-bold border border-orange-200 uppercase tracking-widest">รับแล้ว</span>
+                    <BodyText as="span" className="px-3 py-1 bg-orange-50 text-orange-600 rounded-lg text-[10px] font-bold border border-orange-200 uppercase tracking-widest">รับแล้ว</BodyText>
                   </td>
                 </tr>
               ))

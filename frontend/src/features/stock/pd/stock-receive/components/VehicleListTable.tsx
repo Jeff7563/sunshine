@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { FaTrash, FaPencil, FaAngleLeft, FaAngleRight } from 'react-icons/fa6';
 import type { ReceiveVehicleItem } from '../types';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 type Props = {
   vehicleList: ReceiveVehicleItem[];
@@ -46,14 +47,14 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
   return (
     <div className="overflow-hidden rounded-xl border border-slate-200 bg-white mt-6 flex flex-col shadow-sm">
       <div className="bg-slate-50 px-4 py-3 border-b border-slate-200 flex justify-between items-center">
-        <h5 className="text-sm font-semibold text-slate-800 uppercase tracking-wider">สรุปรายการรถ ({vehicleList.length} รายการ)</h5>
+        <SectionTitle as="h5" className="text-sm font-semibold text-slate-800 uppercase tracking-wider">สรุปรายการรถ ({vehicleList.length} รายการ)</SectionTitle>
         {totalPages > 1 && (
-          <span className="text-sm font-semibold text-gray-500 bg-white px-2 py-0.5 rounded-full border border-gray-200">
+          <BodyText as="span" className="text-sm font-semibold text-gray-500 bg-white px-2 py-0.5 rounded-full border border-gray-200">
             หน้า {currentPage} จาก {totalPages}
-          </span>
+          </BodyText>
         )}
       </div>
-      
+
       <div className="overflow-x-auto">
         <table className="w-full text-left text-sm whitespace-nowrap">
           <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
@@ -87,18 +88,18 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
                 <tr key={v.id} className={`hover:bg-slate-50/50 transition-colors divide-x divide-slate-200 ${editingVehicleId === v.id ? 'bg-amber-50/50' : ''}`}>
                   <td className="px-3 py-2 text-center text-xs text-slate-400 font-semibold">{startIndex + idx + 1}</td>
                   <td className="px-3 py-2">
-                    <span className="font-semibold text-slate-900 text-xs">{v.brand}</span>
+                    <BodyText as="span" className="font-semibold text-slate-900 text-xs">{v.brand}</BodyText>
                   </td>
                   <td className="px-3 py-2">
-                    <span className="text-[11px] font-semibold text-slate-600 leading-tight">{v.model_desc} {v.sub_model}</span>
+                    <BodyText as="span" className="text-[11px] font-semibold text-slate-600 leading-tight">{v.model_desc} {v.sub_model}</BodyText>
                   </td>
                   <td className="px-3 py-2">
-                    <span className="px-2 py-1 bg-slate-50 text-slate-600 rounded-md text-[11px] font-semibold border border-slate-200">
+                    <BodyText as="span" className="px-2 py-1 bg-slate-50 text-slate-600 rounded-md text-[11px] font-semibold border border-slate-200">
                       {v.tax_invoice_no || v.invoice_no || 'ระบุเลขที่...'}
-                    </span>
+                    </BodyText>
                   </td>
                   <td className="px-3 py-2">
-                    <span className="text-[11px] font-semibold text-slate-500 italic">
+                    <BodyText as="span" className="text-[11px] font-semibold text-slate-500 italic">
                       {(() => {
                         const dateStr = v.tax_invoice_date || v.invoice_date;
                         if (!dateStr) return 'วว/ดด/ปปปป';
@@ -112,50 +113,50 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
                         }
                         try { return new Date(dateStr).toLocaleDateString('th-TH'); } catch { return String(dateStr); }
                       })()}
-                    </span>
+                    </BodyText>
                   </td>
                   <td className="px-3 py-2 text-center">
-                    <span className="font-semibold text-slate-600 text-[11px]">{v.engine_size ? `${v.engine_size}` : '-'}</span>
+                    <BodyText as="span" className="font-semibold text-slate-600 text-[11px]">{v.engine_size ? `${v.engine_size}` : '-'}</BodyText>
                   </td>
                   <td className="px-3 py-2 text-center">
-                    <span className="text-[11px] font-semibold text-indigo-600">{v.manufacture_year || '-'}</span>
+                    <BodyText as="span" className="text-[11px] font-semibold text-indigo-600">{v.manufacture_year || '-'}</BodyText>
                   </td>
                   <td className="px-3 py-2">
-                    <span className="font-semibold text-blue-600 text-[11px] tracking-tight">{v.chassis_no}</span>
+                    <BodyText as="span" className="font-semibold text-blue-600 text-[11px] tracking-tight">{v.chassis_no}</BodyText>
                   </td>
                   <td className="px-3 py-2">
-                    <span className="text-[11px] font-semibold text-slate-500">{v.engine_no}</span>
+                    <BodyText as="span" className="text-[11px] font-semibold text-slate-500">{v.engine_no}</BodyText>
                   </td>
                   <td className="px-3 py-2 text-center">
-                    <span className="text-slate-600 text-[11px] font-semibold">{v.color}</span>
+                    <BodyText as="span" className="text-slate-600 text-[11px] font-semibold">{v.color}</BodyText>
                   </td>
                   <td className="px-3 py-2 text-center">
-                    <span className="px-2 py-0.5 bg-slate-100 text-[11px] font-semibold text-slate-600 rounded-md border border-slate-200">{v.location || '-'}</span>
+                    <BodyText as="span" className="px-2 py-0.5 bg-slate-100 text-[11px] font-semibold text-slate-600 rounded-md border border-slate-200">{v.location || '-'}</BodyText>
                   </td>
                   <td className="px-3 py-2 text-center">
-                    <span className="text-[11px] font-semibold text-slate-500 tabular-nums">{v.mileage?.toLocaleString() || 0} กม.</span>
+                    <BodyText as="span" className="text-[11px] font-semibold text-slate-500 tabular-nums">{v.mileage?.toLocaleString() || 0} กม.</BodyText>
                   </td>
                   <td className="px-3 py-2 text-center">
-                    <span className={`px-2 py-1 rounded-md text-[10px] font-semibold uppercase tracking-widest ${getConditionClass(v.condition, defaultCondition)}`}>
+                    <BodyText as="span" className={`px-2 py-1 rounded-md text-[10px] font-semibold uppercase tracking-widest ${getConditionClass(v.condition, defaultCondition)}`}>
                       {v.condition || defaultCondition}
-                    </span>
+                    </BodyText>
                   </td>
                   <td className="px-3 py-2 text-center">
-                    <span className={`px-2 py-1 rounded-full text-[10px] font-semibold border uppercase tracking-widest ${getStatusClass(v.stock_status)}`}>
+                    <BodyText as="span" className={`px-2 py-1 rounded-full text-[10px] font-semibold border uppercase tracking-widest ${getStatusClass(v.stock_status)}`}>
                       {v.stock_status || 'พร้อมขาย'}
-                    </span>
+                    </BodyText>
                   </td>
                   <td className="px-3 py-2 text-center">
-                    <span className="text-[11px] font-semibold text-rose-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-md">{v.aging_days || 0} วัน</span>
+                    <BodyText as="span" className="text-[11px] font-semibold text-rose-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-md">{v.aging_days || 0} วัน</BodyText>
                   </td>
                   <td className="px-3 py-2 text-center">
                     <div className="flex items-center gap-1 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-200 text-[11px] font-semibold justify-center min-w-[50px]">
-                      <span className="text-slate-600">{v.receive_condition || '-'}</span>
+                      <BodyText as="span" className="text-slate-600">{v.receive_condition || '-'}</BodyText>
                     </div>
                   </td>
                   <td className="px-3 py-2 text-center">
                     <div className="flex items-center gap-1 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200 text-[11px] font-semibold justify-center min-w-[50px]">
-                      <span className="text-indigo-600">{v.current_status || '-'}</span>
+                      <BodyText as="span" className="text-indigo-600">{v.current_status || '-'}</BodyText>
                     </div>
                   </td>
                   <td className="px-3 py-2 text-right font-semibold text-emerald-600 text-xs tabular-nums tracking-tight">
@@ -190,7 +191,7 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
             >
               <FaAngleLeft size={14} />
             </button>
-            
+
             <div className="flex items-center gap-1">
               {Array.from({ length: totalPages }).map((_, i) => {
                 const pageNum = i + 1;
@@ -211,7 +212,7 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
                   );
                 }
                 if (pageNum === currentPage - 2 || pageNum === currentPage + 2) {
-                  return <span key={pageNum} className="text-gray-400">...</span>;
+                  return <BodyText as="span" key={pageNum} className="text-gray-400">...</BodyText>;
                 }
                 return null;
               })}

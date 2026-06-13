@@ -1,6 +1,6 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { TbChevronDown, TbChevronRight, TbChevronLeft, TbLayoutGrid, TbLogout, TbMenu2, TbX } from 'react-icons/tb';
+import { TbChevronRight, TbLayoutGrid, TbLogout } from 'react-icons/tb';
 import { useModule } from '../../hooks/useModule';
 
 interface SidebarProps {
@@ -216,21 +216,12 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                         </div>
                         <div className="flex-1 overflow-hidden min-w-0">
                             <div className="w-[200px] flex flex-col justify-center">
-                                <div className="flex items-center gap-2">
-                                    <span className="truncate text-[12px] font-bold text-zinc-800 max-w-[80px]">{account?.acc_fname || 'User'}</span>
-                                    {displayRoleCodes.length > 0 && (
-                                        <div className="flex items-center gap-0.5 shrink-0">
-                                            {displayRoleCodes.slice(0, 2).map((code) => (
-                                                <span key={code} className="bg-zinc-100 border border-zinc-200 rounded px-1 text-[8px] font-bold uppercase text-zinc-600 leading-tight">
-                                                    {code}
-                                                </span>
-                                            ))}
-                                        </div>
-                                    )}
+                                <div className="text-[10px] text-zinc-500">
+                                    <p className="font-semibold text-zinc-800">{account?.acc_fname || 'User'}</p>
+                                    <p className="uppercase tracking-wider">
+                                        DEP {departmentKey} {account?.branch_name && `| สาขา ${account.branch_name}`}
+                                    </p>
                                 </div>
-                                <span className="truncate text-[10px] text-zinc-500 uppercase tracking-wider mt-0.5">
-                                    DEP {departmentKey} {account?.branch_name && `| สาขา ${account.branch_name}`}
-                                </span>
                             </div>
                         </div>
                     </div>
