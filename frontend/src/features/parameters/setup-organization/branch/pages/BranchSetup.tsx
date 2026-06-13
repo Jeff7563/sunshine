@@ -83,6 +83,7 @@ const BranchSetup = () => {
         ? Number(item.og_branch_province_id)
         : 0,
     });
+    document.getElementById("form-section")?.scrollIntoView({ behavior: "smooth" });
   };
 
   const handleDelete = async (id: number) => {
@@ -171,6 +172,7 @@ const BranchSetup = () => {
       header: "จังหวัด",
       key: "og_branch_province_id",
       width: "15%",
+      align: "center",
       render: (item: OgBranchRecord) => {
         if (!item || !item.og_branch_province_id) return "";
 
@@ -269,7 +271,7 @@ const BranchSetup = () => {
                 }
               }
             }}
-            lookupColumns={[{ key: "name_th", label: "จังหวัด", width: "70%" }]}
+            lookupColumns={[{ key: "name_th", label: "จังหวัด", width: "45%" }]}
             lookupData={provinces ?? []}
             lookupTitle="ค้นหาจังหวัด"
             selectOnRowClick={true}
