@@ -8,7 +8,7 @@ import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
-import { LookupInput } from "@/components";
+import { InlineCreateSelect } from "@/components/forms";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 import { usePdProductPrice } from "@/regionAPI/pd/pd_product_price";
 import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand";
@@ -17,12 +17,15 @@ import { usePdProductColor } from "@/regionAPI/pd/pd_product_color";
 import { usePdProductSize } from "@/regionAPI/pd/pd_product_size";
 import { usePdProductCondition } from "@/regionAPI/pd/pd_product_condition";
 import { usePdProductDesignStyle } from "@/regionAPI/pd/pd_product_design_style";
+import { usePdProductGrade } from "@/regionAPI/pd/pd_product_grade/hook";
+import { usePdProductType } from "@/regionAPI/pd/pd_product_type/hook";
 import type { ColumnDefinition } from "@/components";
 import type {
   PdProductPriceRecord,
   PdProductPriceUpsertPayload,
 } from "@/regionAPI/pd/pd_product_price";
 import type { PdLookupItem } from "@/regionAPI/pd/pd_shared";
+import { Alert } from "@/utils/sweetalert";
 
 // Local types for UI
 export interface PriceItem {
@@ -35,10 +38,12 @@ export interface PriceItem {
   design_id: number;
   color_id: number;
   size_id: number;
+  grade_id: number;
   cost_exclude_vat: number;
   sale_include_vat: number;
   remark?: string;
   is_active: boolean;
+  product_type_id: number;
 }
 
 export interface PriceFormData {
@@ -49,11 +54,12 @@ export interface PriceFormData {
   design_id: number | "";
   color_id: number | "";
   size_id: number | "";
+  grade_id: number | "";
   cost_exclude_vat: number | "";
   sale_include_vat: number | "";
   remark: string;
   is_active: boolean;
-  product_type_id?: number | "";
+  product_type_id: number | "";
 }
 
 const INITIAL_PRICE_FORM: PriceFormData = {
@@ -64,6 +70,7 @@ const INITIAL_PRICE_FORM: PriceFormData = {
   design_id: "",
   color_id: "",
   size_id: "",
+  grade_id: "",
   cost_exclude_vat: "",
   sale_include_vat: "",
   remark: "",
@@ -71,77 +78,31 @@ const INITIAL_PRICE_FORM: PriceFormData = {
   product_type_id: "",
 };
 
-// Lookup item types for type casting
-interface BrandLookupItem {
-  brand_id: number;
-  brand_name: string;
-}
-
-interface ModelLookupItem {
-  model_id: number;
-  model_name: string;
-}
-
-interface DesignLookupItem {
-  design_id: number;
-  design_name: string;
-}
-
-interface ColorLookupItem {
-  color_id: number;
-  color_name: string;
-}
-
-interface SizeLookupItem {
-  size_id: number;
-  size_cc: string;
-}
-
-interface ConditionLookupItem {
-  cond_id: number;
-  cond_name: string;
-}
-
 const formatPrice = (price: number) =>
   new Intl.NumberFormat("th-TH").format(price);
-
-const toInputValue = (value: number | "") => (value !== "" ? String(value) : "");
-const toNumberOrEmpty = (value: string): number | "" =>
-  value !== "" ? Number(value) : "";
-
-const getDisplayValue = <T extends Record<string, unknown>>(
-  value: number | "",
-  data: T[],
-  idKey: string,
-  nameKey: string,
-) => {
-  if (value === "") return "";
-  const selected = data.find((item) => Number(item[idKey] ?? 0) === value);
-  if (!selected) return String(value);
-  return ` ${String(selected[nameKey] ?? "")}`;
-};
 
 // Convert API record to UI item
 const mapApiRecordToPriceItem = (
   record: PdProductPriceRecord,
-  conditions: ConditionLookupItem[],
-): PriceItem & { product_type_id?: number } => {
-  const condition = conditions.find((c) => c.cond_id === record.condition_id);
+  conditions: PdLookupItem[],
+): PriceItem => {
+  const condition = conditions.find((c) => c.id === record.condition_id);
   return {
     id: record.price_id,
     price_config_id: record.price_id,
     condition_id: record.condition_id || 0,
-    cond_name: condition?.cond_name || String(record.condition_id || ""),
+    cond_name: condition?.name || String(record.condition_id || ""),
     brand_id: record.brand_id || 0,
     model_id: record.model_id || 0,
     design_id: record.design_style_id || 0,
     color_id: record.color_id || 0,
     size_id: record.size_id || 0,
+    grade_id: record.grade_id || 0,
     cost_exclude_vat: record.cost_price_ex_vat,
     sale_include_vat: record.retail_price_inc_vat,
     remark: record.remark,
     is_active: record.is_active ?? true,
-    product_type_id: record.product_type_id,
+    product_type_id: record.product_type_id || 0,
   };
 };
 
@@ -149,16 +110,16 @@ const mapApiRecordToPriceItem = (
 const mapFormDataToApiPayload = (
   form: PriceFormData,
 ): PdProductPriceUpsertPayload => ({
-  product_type_id: form.product_type_id || 1,
+  product_type_id: form.product_type_id !== "" ? form.product_type_id : 1,
   condition_id: form.condition_id !== "" ? form.condition_id : null,
   brand_id: form.brand_id !== "" ? form.brand_id : null,
   model_id: form.model_id !== "" ? form.model_id : null,
   design_style_id: form.design_id !== "" ? form.design_id : null,
   color_id: form.color_id !== "" ? form.color_id : null,
   size_id: form.size_id !== "" ? form.size_id : null,
-  cost_price_ex_vat: form.cost_exclude_vat !== "" ? form.cost_exclude_vat : 0,
-  retail_price_inc_vat:
-    form.sale_include_vat !== "" ? form.sale_include_vat : 0,
+  grade_id: form.grade_id !== "" ? form.grade_id : null,
+  cost_price_ex_vat: form.cost_exclude_vat as number,
+  retail_price_inc_vat: form.sale_include_vat as number,
   remark: form.remark,
   is_active: form.is_active,
 });
@@ -169,7 +130,7 @@ interface PriceSetupProps {
   isWizard?: boolean;
 }
 
-const PriceSetup = ({ hideTable, hideForm, isWizard = false }: PriceSetupProps) => {
+const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
   // Main data hook
   const {
     data: apiData,
@@ -179,83 +140,24 @@ const PriceSetup = ({ hideTable, hideForm, isWizard = false }: PriceSetupProps) 
   } = usePdProductPrice();
 
   // Lookup data hooks
-  const { data: brandData = [] } = usePdProductBrand();
-  const { data: modelData = [] } = usePdProductModel();
-  const { data: colorData = [] } = usePdProductColor();
+  const { data: brandData = [], createBrand } = usePdProductBrand();
+  const { data: modelData = [], createModel } = usePdProductModel();
+  const { data: colorData = [], createColor } = usePdProductColor();
   const { data: sizeData = [] } = usePdProductSize();
   const { data: conditionData = [] } = usePdProductCondition();
   const { data: designData = [] } = usePdProductDesignStyle();
+  const { data: gradeData = [], createGrade } = usePdProductGrade();
+  const { data: productTypeData = [], createProductType } = usePdProductType();
 
-  // Transform lookup data to format needed by LookupInput (memoized)
-  const brandLookup = useMemo(
-    () =>
-      brandData.map((b: PdLookupItem) => ({
-        id: b.id,
-        name: b.name,
-        brand_id: b.id,
-        brand_name: b.name,
-        is_active: b.is_active,
-      })),
-    [brandData],
-  );
-
-  const modelLookup = useMemo(
-    () =>
-      modelData.map((m: PdLookupItem) => ({
-        id: m.id,
-        name: m.name,
-        model_id: m.id,
-        model_name: m.name,
-        is_active: m.is_active,
-      })),
-    [modelData],
-  );
-
-  const colorLookup = useMemo(
-    () =>
-      colorData.map((c: PdLookupItem) => ({
-        id: c.id,
-        name: c.name,
-        color_id: c.id,
-        color_name: c.name,
-        is_active: c.is_active,
-      })),
-    [colorData],
-  );
-
-  const sizeLookup = useMemo(
-    () =>
-      sizeData.map((s: PdLookupItem) => ({
-        id: s.id,
-        name: s.name,
-        size_id: s.id,
-        size_cc: s.name,
-      })),
-    [sizeData],
-  );
-
-  const conditionLookup = useMemo(
-    () =>
-      conditionData.map((c: PdLookupItem) => ({
-        id: c.id,
-        name: c.name,
-        cond_id: c.id,
-        cond_name: c.name,
-        is_active: c.is_active,
-      })),
-    [conditionData],
-  );
-
-  const designLookup = useMemo(
-    () =>
-      designData.map((d: PdLookupItem) => ({
-        id: d.id,
-        name: d.name,
-        design_id: d.id,
-        design_name: d.name,
-      })),
-    [designData],
-  );
+  // Transform lookup data for Select components
+  const brandOptions = useMemo(() => brandData.map(b => ({ value: b.id, label: b.name })), [brandData]);
+  const modelOptions = useMemo(() => modelData.map(m => ({ value: m.id, label: m.name })), [modelData]);
+  const colorOptions = useMemo(() => colorData.map(c => ({ value: c.id, label: c.name })), [colorData]);
+  const sizeOptions = useMemo(() => sizeData.map(s => ({ value: s.id, label: s.name })), [sizeData]);
+  const conditionOptions = useMemo(() => conditionData.map(c => ({ value: c.id, label: c.name })), [conditionData]);
+  const designOptions = useMemo(() => designData.map(d => ({ value: d.id, label: d.name })), [designData]);
+  const gradeOptions = useMemo(() => gradeData.map(g => ({ value: g.id, label: g.name })), [gradeData]);
+  const productTypeOptions = useMemo(() => productTypeData.map(t => ({ value: t.category_id, label: t.category_name })), [productTypeData]);
 
   // UI State
   const [editingId, setEditingId] = useState<number | null>(null);
@@ -267,9 +169,9 @@ const PriceSetup = ({ hideTable, hideForm, isWizard = false }: PriceSetupProps) 
   // Map API records to UI items (memoized)
   const priceItems = useMemo(() => {
     return apiData.map((record) =>
-      mapApiRecordToPriceItem(record, conditionLookup),
+      mapApiRecordToPriceItem(record, conditionData),
     );
-  }, [apiData, conditionLookup]);
+  }, [apiData, conditionData]);
 
   // Filter items based on search term (memoized)
   const filteredItems = useMemo(() => {
@@ -279,12 +181,7 @@ const PriceSetup = ({ hideTable, hideForm, isWizard = false }: PriceSetupProps) 
       return (
         String(item.price_config_id).includes(searchLower) ||
         item.cond_name?.toLowerCase().includes(searchLower) ||
-        String(item.brand_id).includes(searchLower) ||
-        String(item.model_id).includes(searchLower) ||
-        String(item.design_id).includes(searchLower) ||
-        String(item.color_id).includes(searchLower) ||
-        String(item.size_id).includes(searchLower) ||
-        item.remark?.toLowerCase().includes(searchLower)
+        String(item.remark || "").toLowerCase().includes(searchLower)
       );
     });
   }, [priceItems, searchTerm]);
@@ -303,7 +200,7 @@ const PriceSetup = ({ hideTable, hideForm, isWizard = false }: PriceSetupProps) 
   };
 
   // Handle edit
-  const handleEdit = (item: PriceItem & { product_type_id?: number }) => {
+  const handleEdit = (item: PriceItem) => {
     setFormData({
       condition_id: item.condition_id || "",
       cond_name: String(item.cond_name),
@@ -312,11 +209,12 @@ const PriceSetup = ({ hideTable, hideForm, isWizard = false }: PriceSetupProps) 
       design_id: item.design_id || "",
       color_id: item.color_id || "",
       size_id: item.size_id || "",
+      grade_id: item.grade_id || "",
       cost_exclude_vat: item.cost_exclude_vat || "",
       sale_include_vat: item.sale_include_vat || "",
       remark: item.remark ?? "",
       is_active: item.is_active,
-      product_type_id: item.product_type_id,
+      product_type_id: item.product_type_id || "",
     });
     setEditingId(item.price_config_id);
     document
@@ -344,13 +242,11 @@ const PriceSetup = ({ hideTable, hideForm, isWizard = false }: PriceSetupProps) 
       isInvalidId(formData.condition_id) ||
       isInvalidId(formData.brand_id) ||
       isInvalidId(formData.model_id) ||
-      isInvalidId(formData.design_id) ||
       isInvalidId(formData.color_id) ||
-      isInvalidId(formData.size_id) ||
       formData.cost_exclude_vat === "" ||
       formData.sale_include_vat === ""
     ) {
-      setSubmitError("กรุณากรอกข้อมูลให้ครบถ้วน");
+      setSubmitError("กรุณากรอกข้อมูลให้ครบถ้วน (ยี่ห้อ, รุ่น, สี, ราคาทุน, ราคาขาย)");
       return;
     }
 
@@ -397,16 +293,8 @@ const PriceSetup = ({ hideTable, hideForm, isWizard = false }: PriceSetupProps) 
       key: "model_id",
     },
     {
-      header: "Design ID",
-      key: "design_id",
-    },
-    {
       header: "Color ID",
       key: "color_id",
-    },
-    {
-      header: "Size ID",
-      key: "size_id",
     },
     {
       header: "Cost Ex VAT",
@@ -422,7 +310,7 @@ const PriceSetup = ({ hideTable, hideForm, isWizard = false }: PriceSetupProps) 
       header: "สถานะ",
       key: "is_active",
       align: "center",
-      width: "150px",
+      width: "100px",
       render: (item) => (
         <span className={item.is_active ? "text-green-600" : "text-red-600"}>
           {item.is_active ? "เปิด" : "ปิด"}
@@ -465,170 +353,113 @@ const PriceSetup = ({ hideTable, hideForm, isWizard = false }: PriceSetupProps) 
             </div>
           )}
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 md:gap-6">
-            <LookupInput
+            <InlineCreateSelect
+              label="ประเภทสินค้า"
+              placeholder="เลือกประเภทสินค้า..."
+              options={productTypeOptions}
+              value={formData.product_type_id}
+              onChange={(val) => updateField("product_type_id", val as number)}
+              onCreate={async (name) => {
+                const res = await createProductType({ name, remark: "", is_active: true });
+                Alert.success("สำเร็จ", `เพิ่มประเภทสินค้า "${name}" เรียบร้อยแล้ว`);
+                return { id: res.category_id, name: res.category_name };
+              }}
+            />
+            
+            <InlineCreateSelect
               label="สภาพรถ"
               placeholder="เลือกสภาพรถ..."
-              value={toInputValue(formData.condition_id)}
-              displayValue={getDisplayValue(
-                formData.condition_id,
-                conditionLookup,
-                "cond_id",
-                "cond_name",
-              )}
-              onChange={(value) =>
-                updateField("condition_id", toNumberOrEmpty(value))
-              }
-              onSelect={(item) =>
-                updateField(
-                  "condition_id",
-                  Number((item as ConditionLookupItem).cond_id ?? 0),
-                )
-              }
-              lookupColumns={[
-                { key: "cond_id", label: "รหัสสภาพ", width: "120px" },
-                { key: "cond_name", label: "ชื่อสภาพรถ" },
-              ]}
-              lookupData={conditionLookup}
-              lookupTitle="เลือกสภาพรถ"
+              options={conditionOptions}
+              value={formData.condition_id}
+              onChange={(val) => updateField("condition_id", val as number)}
+              noCreate
               required
             />
-            <LookupInput
+
+            <InlineCreateSelect
               label="ยี่ห้อ"
-              placeholder="ค้นหายี่ห้อ..."
-              value={toInputValue(formData.brand_id)}
-              displayValue={getDisplayValue(
-                formData.brand_id,
-                brandLookup,
-                "brand_id",
-                "brand_name",
-              )}
-              onChange={(value) =>
-                updateField("brand_id", toNumberOrEmpty(value))
-              }
-              onSelect={(item) =>
-                updateField(
-                  "brand_id",
-                  Number((item as BrandLookupItem).brand_id ?? 0),
-                )
-              }
-              lookupColumns={[
-                { key: "brand_id", label: "รหัสยี่ห้อ", width: "120px" },
-                { key: "brand_name", label: "ชื่อยี่ห้อ" },
-              ]}
-              lookupData={brandLookup}
-              lookupTitle="เลือกยี่ห้อ"
+              placeholder="ค้นหาหรือเพิ่มยี่ห้อ..."
+              options={brandOptions}
+              value={formData.brand_id}
+              onChange={(val) => updateField("brand_id", val as number)}
+              onCreate={async (name) => {
+                const res = await createBrand({ name, remark: "", is_active: true });
+                Alert.success("สำเร็จ", `เพิ่มยี่ห้อ "${name}" เรียบร้อยแล้ว`);
+                return { id: res.id, name: res.name };
+              }}
+              required
             />
-            <LookupInput
+
+            <InlineCreateSelect
               label="รุ่น"
-              placeholder="ค้นหารุ่น..."
-              value={toInputValue(formData.model_id)}
-              displayValue={getDisplayValue(
-                formData.model_id,
-                modelLookup,
-                "model_id",
-                "model_name",
-              )}
-              onChange={(value) =>
-                updateField("model_id", toNumberOrEmpty(value))
-              }
-              onSelect={(item) =>
-                updateField(
-                  "model_id",
-                  Number((item as ModelLookupItem).model_id ?? 0),
-                )
-              }
-              lookupColumns={[
-                { key: "model_id", label: "รหัสรุ่น", width: "120px" },
-                { key: "model_name", label: "ชื่อรุ่น" },
-              ]}
-              lookupData={modelLookup}
-              lookupTitle="เลือกรุ่น"
+              placeholder="ค้นหาหรือเพิ่มรุ่น..."
+              options={modelOptions}
+              value={formData.model_id}
+              onChange={(val) => updateField("model_id", val as number)}
+              onCreate={async (name) => {
+                if (!formData.brand_id) {
+                  Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณาเลือกยี่ห้อสินค้าก่อนเพิ่มรุ่น");
+                  throw new Error("Brand required");
+                }
+                const res = await createModel({ brand_id: Number(formData.brand_id!), model_name: name, remark: "", is_active: true });
+                Alert.success("สำเร็จ", `เพิ่มรุ่น "${name}" เรียบร้อยแล้ว`);
+                return { id: res.id, name: res.name };
+              }}
+              required
             />
-            <LookupInput
-              label="สไตล์"
-              placeholder="ค้นหาสไตล์..."
-              value={toInputValue(formData.design_id)}
-              displayValue={getDisplayValue(
-                formData.design_id,
-                designLookup,
-                "design_id",
-                "design_name",
-              )}
-              onChange={(value) =>
-                updateField("design_id", toNumberOrEmpty(value))
-              }
-              onSelect={(item) =>
-                updateField(
-                  "design_id",
-                  Number((item as DesignLookupItem).design_id ?? 0),
-                )
-              }
-              lookupColumns={[
-                { key: "design_id", label: "รหัสสไตล์", width: "120px" },
-                { key: "design_name", label: "ชื่อสไตล์" },
-              ]}
-              lookupData={designLookup}
-              lookupTitle="เลือกสไตล์"
-            />
-            <LookupInput
+
+            <InlineCreateSelect
               label="สี"
-              placeholder="ค้นหาสี..."
-              value={toInputValue(formData.color_id)}
-              displayValue={getDisplayValue(
-                formData.color_id,
-                colorLookup,
-                "color_id",
-                "color_name",
-              )}
-              onChange={(value) =>
-                updateField("color_id", toNumberOrEmpty(value))
-              }
-              onSelect={(item) =>
-                updateField(
-                  "color_id",
-                  Number((item as ColorLookupItem).color_id ?? 0),
-                )
-              }
-              lookupColumns={[
-                { key: "color_id", label: "รหัสสี", width: "120px" },
-                { key: "color_name", label: "ชื่อสี" },
-              ]}
-              lookupData={colorLookup}
-              lookupTitle="เลือกสี"
+              placeholder="ค้นหาหรือเพิ่มสี..."
+              options={colorOptions}
+              value={formData.color_id}
+              onChange={(val) => updateField("color_id", val as number)}
+              onCreate={async (name) => {
+                const res = await createColor({ name, remark: "", is_active: true });
+                Alert.success("สำเร็จ", `เพิ่มสี "${name}" เรียบร้อยแล้ว`);
+                return { id: res.id, name: res.name };
+              }}
+              required
             />
-            <LookupInput
+
+            <InlineCreateSelect
+              label="เกรด"
+              placeholder="ค้นหาหรือเพิ่มเกรด..."
+              options={gradeOptions}
+              value={formData.grade_id}
+              onChange={(val) => updateField("grade_id", val as number)}
+              onCreate={async (name) => {
+                const res = await createGrade({ name, remark: "", grade_direction: "inbound", is_active: true });
+                Alert.success("สำเร็จ", `เพิ่มเกรด "${name}" เรียบร้อยแล้ว`);
+                return { id: res.id, name: res.name };
+              }}
+            />
+
+            <InlineCreateSelect
+              label="สไตล์"
+              placeholder="ค้นหาหรือเพิ่มสไตล์..."
+              options={designOptions}
+              value={formData.design_id}
+              onChange={(val) => updateField("design_id", val as number)}
+              noCreate
+            />
+
+            <InlineCreateSelect
               label="ขนาด (ซีซี)"
               placeholder="ค้นหาขนาด..."
-              value={toInputValue(formData.size_id)}
-              displayValue={getDisplayValue(
-                formData.size_id,
-                sizeLookup,
-                "size_id",
-                "size_cc",
-              )}
-              onChange={(value) =>
-                updateField("size_id", toNumberOrEmpty(value))
-              }
-              onSelect={(item) =>
-                updateField(
-                  "size_id",
-                  Number((item as SizeLookupItem).size_id ?? 0),
-                )
-              }
-              lookupColumns={[
-                { key: "size_id", label: "รหัสขนาด", width: "120px" },
-                { key: "size_cc", label: "ขนาด (ซีซี)" },
-              ]}
-              lookupData={sizeLookup}
-              lookupTitle="เลือกขนาด"
+              options={sizeOptions}
+              value={formData.size_id}
+              onChange={(val) => updateField("size_id", val as number)}
+              noCreate
             />
+
             <FormInput
               label="ราคาทุน (ไม่รวม VAT)"
               type="number"
               placeholder="0.00"
               value={formData.cost_exclude_vat}
               onChange={(v) =>
-                updateField("cost_exclude_vat", toNumberOrEmpty(v as string))
+                updateField("cost_exclude_vat", Number(v))
               }
               required
             />
@@ -638,16 +469,18 @@ const PriceSetup = ({ hideTable, hideForm, isWizard = false }: PriceSetupProps) 
               placeholder="0.00"
               value={formData.sale_include_vat}
               onChange={(v) =>
-                updateField("sale_include_vat", toNumberOrEmpty(v as string))
+                updateField("sale_include_vat", Number(v))
               }
               required
             />
-            <FormInput
-              label="หมายเหตุ"
-              placeholder="ระบุรายละเอียดเพิ่มเติม..."
-              value={formData.remark}
-              onChange={(v) => updateField("remark", v as string)}
-            />
+            <div className="lg:col-span-2">
+              <FormInput
+                label="หมายเหตุ"
+                placeholder="ระบุรายละเอียดเพิ่มเติม..."
+                value={formData.remark}
+                onChange={(v) => updateField("remark", v as string)}
+              />
+            </div>
           </div>
 
           <div className="mt-4">
@@ -677,7 +510,7 @@ const PriceSetup = ({ hideTable, hideForm, isWizard = false }: PriceSetupProps) 
               <SearchFilter
                 value={searchTerm}
                 onChange={setSearchTerm}
-                placeholder="ค้นหา Price Config ID, เงื่อนไข, ยี่ห้อ, รุ่น..."
+                placeholder="ค้นหา Price Config ID, เงื่อนไข, หมายเหตุ..."
               />
               {editingId !== null && (
                 <SetupAddButton

@@ -27,14 +27,16 @@ export const usePdProductType = () => {
 
   const createProductType = async (payload: PdProductTypeUpsertPayload) => {
     setError(null);
-    await pdProductTypeAPI.createProductType(payload);
+    const result = await pdProductTypeAPI.createProductType(payload);
     await fetchProductTypes();
+    return result;
   };
 
   const updateProductType = async (id: number, payload: PdProductTypeUpsertPayload) => {
     setError(null);
-    await pdProductTypeAPI.updateProductType(id, payload);
+    const result = await pdProductTypeAPI.updateProductType(id, payload);
     await fetchProductTypes();
+    return result;
   };
 
   const deleteProductType = async (id: number) => {

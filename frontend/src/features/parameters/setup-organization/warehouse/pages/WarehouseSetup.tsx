@@ -138,7 +138,8 @@ const WarehouseSetup = () => {
     },
   ];
 
-  const getBranchDisplay = (branchId: number | string) => {
+  const getBranchDisplay = (branchId: number | string | undefined) => {
+    if (branchId === undefined) return "";
     const branch = branchData.find(
       (b: BranchItem) => b.branch_id === Number(branchId),
     );
@@ -188,7 +189,7 @@ const WarehouseSetup = () => {
             label="สาขา"
             placeholder="เลือกสาขา..."
             required
-            value={number(formData.branch_id)}
+            value={formData.branch_id}
             displayValue={getBranchDisplay(formData.branch_id)}
             onSelect={(item: any) => updateField("branch_id", item.branch_id)}
             onChange={() => {}}

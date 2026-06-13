@@ -27,14 +27,16 @@ export const usePdProductDesignStyle = () => {
 
   const createDesignStyle = async (payload: PdProductDesignStyleUpsertPayload) => {
     setError(null);
-    await pdProductDesignStyleAPI.createDesignStyle(payload);
+    const result = await pdProductDesignStyleAPI.createDesignStyle(payload);
     await fetchDesignStyles();
+    return result;
   };
 
   const updateDesignStyle = async (id: number, payload: PdProductDesignStyleUpsertPayload) => {
     setError(null);
-    await pdProductDesignStyleAPI.updateDesignStyle(id, payload);
+    const result = await pdProductDesignStyleAPI.updateDesignStyle(id, payload);
     await fetchDesignStyles();
+    return result;
   };
 
   const deleteDesignStyle = async (id: number) => {

@@ -27,14 +27,16 @@ export const usePdProductModel = (brandId?: number) => {
 
   const createModel = async (payload: PdProductModelUpsertPayload) => {
     setError(null);
-    await pdProductModelAPI.createModel(payload);
+    const result = await pdProductModelAPI.createModel(payload);
     await fetchModels();
+    return result;
   };
 
   const updateModel = async (id: number, payload: PdProductModelUpsertPayload) => {
     setError(null);
-    await pdProductModelAPI.updateModel(id, payload);
+    const result = await pdProductModelAPI.updateModel(id, payload);
     await fetchModels();
+    return result;
   };
 
   const deleteModel = async (id: number) => {
