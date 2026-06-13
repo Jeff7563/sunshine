@@ -1,54 +1,52 @@
 // RegionAPI: API layer
 // File: pd\pd_product_unit_item\api.ts
-// Purpose: Call backend endpoints, map request/response payloads, and return typed data.
 
 import { requestJson } from '../../shared';
-import { type PdApiResponse, type PdLookupItem, unwrapPdRow, unwrapPdRows } from '../pd_shared';
-import type { PdProductUnitItemRecord, PdProductUnitItemUpsertPayload } from './types';
+import type { PdApiResponse } from '../pd_shared';
+import type { PdProductUnitItem, PdProductUnitItemUpsertPayload } from './types';
+
+const unwrap = <T>(res: PdApiResponse<T> | T): T =>
+    ((res as PdApiResponse<T>)?.data ?? res) as T;
+
+const BASE = '/api/pd-product-unit-items';
 
 export const pdProductUnitItemAPI = {
-  listUnitItems: async (): Promise<PdProductUnitItemRecord[]> => {
-    const res = await requestJson<PdApiResponse<PdLookupItem[]> | PdLookupItem[]>(
-      '/pd_product_unit_item',
-      { method: 'GET' },
-      'Failed to fetch unit items'
-    );
-    return unwrapPdRows(res);
-  },
+    list: async (): Promise<PdProductUnitItem[]> => {
+        const res = await requestJson<PdApiResponse<PdProductUnitItem[]> | PdProductUnitItem[]>(
+            BASE,
+            { method: 'GET' },
+            'Failed to fetch unit items'
+        );
+        return (unwrap(res) as PdProductUnitItem[]) ?? [];
+    },
 
-  createUnitItem: async (payload: PdProductUnitItemUpsertPayload): Promise<PdProductUnitItemRecord> => {
-    const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      '/pd_product_unit_item',
-      {
-        method: 'POST',
-        body: JSON.stringify(payload),
-      },
-      'Failed to create unit item'
-    );
-    const row = unwrapPdRow(res);
-    if (!row) throw new Error('Failed to create unit item');
-    return row;
-  },
+    create: async (payload: PdProductUnitItemUpsertPayload): Promise<PdProductUnitItem> => {
+        const res = await requestJson<PdApiResponse<PdProductUnitItem> | PdProductUnitItem>(
+            BASE,
+            { method: 'POST', body: JSON.stringify(payload) },
+            'Failed to create unit item'
+        );
+        const row = unwrap(res);
+        if (!row) throw new Error('Failed to create unit item');
+        return row as PdProductUnitItem;
+    },
 
-  updateUnitItem: async (id: number, payload: PdProductUnitItemUpsertPayload): Promise<PdProductUnitItemRecord> => {
-    const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      `/pd_product_unit_item/${id}`,
-      {
-        method: 'PUT',
-        body: JSON.stringify(payload),
-      },
-      'Failed to update unit item'
-    );
-    const row = unwrapPdRow(res);
-    if (!row) throw new Error('Failed to update unit item');
-    return row;
-  },
+    update: async (id: number, payload: PdProductUnitItemUpsertPayload): Promise<PdProductUnitItem> => {
+        const res = await requestJson<PdApiResponse<PdProductUnitItem> | PdProductUnitItem>(
+            `${BASE}/${id}`,
+            { method: 'PUT', body: JSON.stringify(payload) },
+            'Failed to update unit item'
+        );
+        const row = unwrap(res);
+        if (!row) throw new Error('Failed to update unit item');
+        return row as PdProductUnitItem;
+    },
 
-  deleteUnitItem: async (id: number): Promise<void> => {
-    await requestJson<unknown>(
-      `/pd_product_unit_item/${id}`,
-      { method: 'DELETE' },
-      'Failed to delete unit item'
-    );
-  },
+    delete: async (id: number): Promise<void> => {
+        await requestJson<unknown>(
+            `${BASE}/${id}`,
+            { method: 'DELETE' },
+            'Failed to delete unit item'
+        );
+    },
 };

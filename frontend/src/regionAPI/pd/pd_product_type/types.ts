@@ -9,6 +9,9 @@ export interface PdProductTypeRecord {
   category_name: string;
   // หมายเหตุของประเภทสินค้า
   remark?: string;
+  // ยี่ห้อที่ผูก
+  brand_id?: number | null;
+  brand_name?: string;
   // สถานะการใช้งาน
   is_active: boolean;
 }
@@ -18,6 +21,8 @@ export interface PdProductTypeUpsertPayload {
   name: string;
   // map ไป backend field `remark`
   remark?: string;
+  // map ไป backend field `brand_id`
+  brand_id?: number | null;
   // map ไป backend field `is_active`
   is_active?: boolean;
 }

@@ -52,6 +52,11 @@ const ProductSetup = ({ hideTable = false, hideForm = false }: ProductSetupProps
   const [searchTerm, setSearchTerm] = useState('');
   const [formData, setFormData] = useState<PdProductTypeUpsertPayload>(INITIAL_PRODUCT_TYPE_FORM);
 
+  const productTypeOptions = [
+    { value: "", label: "-- กรุณาเลือกประเภทสินค้า --" },
+    ...typeRows.map(row => ({ value: row.category_name, label: row.category_name }))
+  ];
+
   const filteredItems = filterItems({
     items,
     searchTerm,
@@ -181,22 +186,13 @@ const ProductSetup = ({ hideTable = false, hideForm = false }: ProductSetupProps
         <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <FormInput
+              type="select"
               label="ชื่อประเภทสินค้า"
-              placeholder="เช่น เครื่องใช้ไฟฟ้า"
+              options={productTypeOptions}
               value={formData.name || ''}
               onChange={(v) => updateField('name', v as string)}
               required
             />
-            <div className="lg:col-span-3">
-              <FormInput
-                label="หมายเหตุ / รายละเอียดเพิ่มเติม"
-                placeholder="ระบุรายละเอียดเพิ่มเติมเกี่ยวกับประเภทสินค้านี้..."
-                type="textarea"
-                rows={2}
-                value={formData.remark || ''}
-                onChange={(v) => updateField('remark', v as string)}
-              />
-            </div>
           </div>
 
           <div className="mt-4">

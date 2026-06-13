@@ -10,6 +10,9 @@ export interface PdProductBrandRecord {
   name: string;
   // หมายเหตุ
   remark?: string;
+  // ประเภทสินค้าที่อ้างอิง
+  product_type_id?: number | null;
+  product_type_name?: string;
   // สถานะการใช้งาน
   is_active?: boolean;
 }
@@ -19,6 +22,8 @@ export interface PdProductBrandViewModel {
   id: number;
   brand_id: number;
   brand_name: string;
+  product_type_id?: number | null;
+  product_type_name?: string;
   remark?: string;
   is_active: boolean;
 }
@@ -29,6 +34,8 @@ export interface PdProductBrandUpsertPayload {
   name: string;
   // map ไป backend field `code`
   code?: string;
+  // ประเภทสินค้าที่อ้างอิง
+  product_type_id?: number | null;
   // map ไป backend field `remark`
   remark?: string;
   // map ไป backend field `is_active`

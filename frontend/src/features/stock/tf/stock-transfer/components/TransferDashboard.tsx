@@ -1,5 +1,4 @@
 import { FeatureCard, PageTitle, DateFilterValue } from '@/components';
-import { SectionTitle } from '@/components/data-display/Typography';
 import { FaPlus } from 'react-icons/fa6';
 import { TbArrowsTransferDown, TbShieldCheck, TbBuildingWarehouse, TbPackageImport, TbHistory } from 'react-icons/tb';
 import { ScrollToTop } from '@/features/stock/components';
