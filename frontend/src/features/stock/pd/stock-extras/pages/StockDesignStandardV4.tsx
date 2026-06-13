@@ -30,10 +30,7 @@ import {
 import { Alert } from '@/utils/sweetalert';
 
 // นำเข้า Shared Components ส่วนกลาง
-import { DashboardMainTable, SummaryCard, StatusBadge, PageTitle, SectionTitle, BodyText, FeatureCard } from '@/components/data-display';
-
-
-
+import { DashboardMainTable, SummaryCard, StatusBadge, PageTitle, FeatureCard } from '@/components/data-display';
 
 // ─── HELPER: CODE PREVIEW CARD ────────────────────────────────────────────────
 interface CodePlaygroundProps {
@@ -59,16 +56,16 @@ const CodePlayground: React.FC<CodePlaygroundProps> = ({ title, description, pre
       <div className="p-5 border-b border-gray-100 bg-gray-50/20 flex-1 flex flex-col justify-between">
         <div className="mb-4">
           <div className="flex items-center justify-between">
-            <span className="text-xs font-bold text-gray-800 tracking-tight uppercase">{title}</span>
-            <span className="px-2 py-0.5 bg-orange-50 text-[9px] text-orange-600 font-bold border border-orange-100 rounded uppercase tracking-wider select-none">
+            <BodyText as="span" className="text-xs font-bold text-gray-800 tracking-tight uppercase">{title}</BodyText>
+            <BodyText as="span" className="px-2 py-0.5 bg-orange-50 text-[9px] text-orange-600 font-bold border border-orange-100 rounded uppercase tracking-wider select-none">
               Live Preview
-            </span>
+            </BodyText>
           </div>
-          <p className="text-[11px] text-gray-400 font-medium mt-0.5 leading-relaxed">{description}</p>
+          <BodyText as="p" className="text-[11px] text-gray-400 font-medium mt-0.5 leading-relaxed">{description}</BodyText>
 
           {filePath && (
             <div className="mt-2.5 flex items-center gap-1.5 bg-gray-100/60 border border-gray-200/50 rounded-lg px-2.5 py-1.5 w-fit">
-              <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wider select-none">File Path:</span>
+              <BodyText as="span" className="text-[9px] font-bold text-gray-400 uppercase tracking-wider select-none">File Path:</BodyText>
               <code className="text-[10px] font-mono font-semibold text-gray-600 bg-white/80 border border-gray-200/30 px-1.5 py-0.5 rounded shadow-sm select-all">
                 {filePath}
               </code>
@@ -92,12 +89,12 @@ const CodePlayground: React.FC<CodePlaygroundProps> = ({ title, description, pre
           {copied ? (
             <>
               <TbCheck className="text-emerald-500" size={12} />
-              <span className="text-emerald-500 font-bold">Copied!</span>
+              <BodyText as="span" className="text-emerald-500 font-bold">Copied!</BodyText>
             </>
           ) : (
             <>
               <TbCopy size={12} />
-              <span>Copy Code</span>
+              <BodyText as="span">Copy Code</BodyText>
             </>
           )}
         </button>
@@ -352,7 +349,7 @@ const StockDesignStandardV4 = () => {
                     </div>
                   </div>
                 }
-                code={`import { PageTitle, SectionTitle, BodyText } from '@/components/data-display';
+                code={`import { PageTitle } from '@/components/data-display';
 
 // 1. หัวข้อหลักของหน้าจอ (h1 - 24px)
 <PageTitle>การจัดการสต็อกและคลังสินค้า</PageTitle>
@@ -560,7 +557,7 @@ import { TbMotorbike, TbTools } from 'react-icons/tb';
                   <div>
                     <SectionTitle>DashboardMainTable (ตารางแสดงข้อมูลหลัก)</SectionTitle>
                     <div className="mt-1 flex items-center gap-1.5 bg-gray-100/60 border border-gray-200/50 rounded-lg px-2.5 py-1 w-fit">
-                      <span className="text-[9px] font-bold text-gray-400 uppercase tracking-wider select-none">File Path:</span>
+                      <BodyText as="span" className="text-[9px] font-bold text-gray-400 uppercase tracking-wider select-none">File Path:</BodyText>
                       <code className="text-[10px] font-mono font-semibold text-gray-600 bg-white/80 border border-gray-200/30 px-1.5 py-0.5 rounded shadow-sm select-all">src/components/DashboardMainTable.tsx</code>
                     </div>
                     <BodyText className="text-gray-400 font-medium text-xs mt-1.5 leading-relaxed">
@@ -574,7 +571,7 @@ import { TbMotorbike, TbTools } from 'react-icons/tb';
                   className="h-10 px-4 border border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-xs font-bold text-orange-600 flex items-center gap-2 transition-all shadow-sm"
                 >
                   <TbLoader className={tableLoading ? 'animate-spin' : ''} size={14} />
-                  <span>จำลองการดาวน์โหลดข้อมูล</span>
+                  <BodyText as="span">จำลองการดาวน์โหลดข้อมูล</BodyText>
                 </button>
               </div>
 
@@ -625,12 +622,13 @@ import { TbMotorbike, TbTools } from 'react-icons/tb';
                 preview={
                   <div className="flex items-center gap-3 text-xs font-medium text-gray-500 bg-gray-50 p-3 rounded-lg w-full">
                     <TbInfoCircle className="text-orange-500" size={16} />
-                    <span>สังเกตวิธีการใช้ฟอนต์ตัวเลขและจัดรูปแบบสถานะผ่าน prop render ในแต่ละคอลัมน์</span>
+                    <BodyText as="span">สังเกตวิธีการใช้ฟอนต์ตัวเลขและจัดรูปแบบสถานะผ่าน prop render ในแต่ละคอลัมน์</BodyText>
                   </div>
                 }
                 code={`import { DashboardMainTable, StatusBadge } from '@/components/data-display';
 
 import { TbMotorbike } from 'react-icons/tb';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 const columns = [
   { header: 'เลขที่เอกสาร', key: 'docNo', sortable: true },
@@ -738,7 +736,7 @@ import { TbBuildingWarehouse } from 'react-icons/tb';
                   {/* Interactive status selector */}
                   <div className="p-3 bg-orange-50/20 border border-orange-100 rounded-xl flex items-center justify-between gap-3 text-xs flex-wrap">
                     <div className="flex items-center gap-1.5">
-                      <span className="font-semibold text-gray-500">เลือกแบบทดสอบ:</span>
+                      <BodyText as="span" className="font-semibold text-gray-500">เลือกแบบทดสอบ:</BodyText>
                       <select
                         value={activeBadgeStatus}
                         onChange={(e) => setActiveBadgeStatus(e.target.value)}
@@ -753,7 +751,7 @@ import { TbBuildingWarehouse } from 'react-icons/tb';
                       </select>
                     </div>
                     <div className="flex items-center gap-2 bg-white px-3 py-1 border border-gray-100 rounded-lg">
-                      <span className="text-gray-400">ผลงาน:</span>
+                      <BodyText as="span" className="text-gray-400">ผลงาน:</BodyText>
                       <StatusBadge status={activeBadgeStatus} showDot size="md" />
                     </div>
                   </div>
@@ -843,7 +841,7 @@ const [error, setError] = useState('');
                   {datePickerValue && (
                     <div className="p-3 bg-gray-50 border border-gray-100 rounded-xl text-center">
                       <BodyText className="text-[11px] font-semibold text-gray-500">
-                        ค่าที่ส่งไป API (YYYY-MM-DD): <span className="text-orange-500 font-extrabold">{datePickerValue}</span>
+                        ค่าที่ส่งไป API (YYYY-MM-DD): <BodyText as="span" className="text-orange-500 font-extrabold">{datePickerValue}</BodyText>
                       </BodyText>
                     </div>
                   )}
@@ -966,7 +964,6 @@ const [calcMethod, setCalcMethod] = useState('method1');
                 </div>
               }
               code={`import { useState } from 'react';
-
 
 const [openLookup, setOpenLookup] = useState(false);
 const [carCode, setCarCode] = useState('');
@@ -1108,16 +1105,16 @@ import { TbUpload, TbPlus, TbDeviceFloppy } from 'react-icons/tb';
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="p-4 bg-orange-50/30 border border-orange-100 rounded-xl space-y-2">
-                  <span className="text-xs font-bold text-orange-600 uppercase tracking-wider block">1. FormCard</span>
-                  <p className="text-xs font-medium text-gray-500 leading-relaxed font-sans">การ์ดคอนเทนเนอร์หลัก สีขาวตัดขอบสีเทาอ่อนสุดคลีน มีการเว้นระยะขอบ (Padding) ที่เหมาะสม 10 หน่วย พร้อมรองรับชื่อฟอร์ม คำอธิบาย และปุ่มการกระทำมุมขวา</p>
+                  <BodyText as="span" className="text-xs font-bold text-orange-600 uppercase tracking-wider block">1. FormCard</BodyText>
+                  <BodyText as="p" className="text-xs font-medium text-gray-500 leading-relaxed font-sans">การ์ดคอนเทนเนอร์หลัก สีขาวตัดขอบสีเทาอ่อนสุดคลีน มีการเว้นระยะขอบ (Padding) ที่เหมาะสม 10 หน่วย พร้อมรองรับชื่อฟอร์ม คำอธิบาย และปุ่มการกระทำมุมขวา</BodyText>
                 </div>
                 <div className="p-4 bg-orange-50/30 border border-orange-100 rounded-xl space-y-2">
-                  <span className="text-xs font-bold text-orange-600 uppercase tracking-wider block">2. FormSection</span>
-                  <p className="text-xs font-medium text-gray-500 leading-relaxed font-sans">ตัวแบ่งหมวดหมู่ย่อยในฟอร์ม มีเส้นแบ่งแยกกลุ่มชัดเจน หัวข้อเป็นตัวพิมพ์ใหญ่กว้างดูพรีเมียม และควบคุม Grid ระบบคอลัมน์ได้อย่างยืดหยุ่น</p>
+                  <BodyText as="span" className="text-xs font-bold text-orange-600 uppercase tracking-wider block">2. FormSection</BodyText>
+                  <BodyText as="p" className="text-xs font-medium text-gray-500 leading-relaxed font-sans">ตัวแบ่งหมวดหมู่ย่อยในฟอร์ม มีเส้นแบ่งแยกกลุ่มชัดเจน หัวข้อเป็นตัวพิมพ์ใหญ่กว้างดูพรีเมียม และควบคุม Grid ระบบคอลัมน์ได้อย่างยืดหยุ่น</BodyText>
                 </div>
                 <div className="p-4 bg-orange-50/30 border border-orange-100 rounded-xl space-y-2">
-                  <span className="text-xs font-bold text-orange-600 uppercase tracking-wider block">3. FormField</span>
-                  <p className="text-xs font-medium text-gray-500 leading-relaxed font-sans">ส่วนครอบ Label ของช่องข้อมูล จัดวางข้อความกำกับ ตัวดอกจันแจ้งฟิลด์จำเป็น (*) และแสดงข้อความเตือนเมื่อกรอกข้อมูลผิดพลาดได้อย่างเป็นระบบ</p>
+                  <BodyText as="span" className="text-xs font-bold text-orange-600 uppercase tracking-wider block">3. FormField</BodyText>
+                  <BodyText as="p" className="text-xs font-medium text-gray-500 leading-relaxed font-sans">ส่วนครอบ Label ของช่องข้อมูล จัดวางข้อความกำกับ ตัวดอกจันแจ้งฟิลด์จำเป็น (*) และแสดงข้อความเตือนเมื่อกรอกข้อมูลผิดพลาดได้อย่างเป็นระบบ</BodyText>
                 </div>
               </div>
             </section>

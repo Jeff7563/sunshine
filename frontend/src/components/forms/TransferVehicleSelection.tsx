@@ -1,9 +1,8 @@
-
-import React, { useState } from 'react';
-import { FaArrowLeft, FaCheck } from 'react-icons/fa6';
-import { TbBuildingWarehouse, TbArrowsTransferDown } from 'react-icons/tb';
-import { DashboardMainTable, StatusBadge } from '../data-display';
-import type { ColumnDefinition } from '../data-display/DashboardMainTable';
+import React, { useState, useMemo } from 'react';
+import { FaCheck } from 'react-icons/fa6';
+import { TbSearch, TbFileDescription, TbCar, TbCheck, TbCircleDashed, TbBuilding, TbBuildingWarehouse, TbArrowRight } from 'react-icons/tb';
+import { DataGrid } from '../data-display';
+import type { DataGridColumn } from '../data-display/DataGrid';
 
 interface Vehicle {
   id: number;
@@ -25,114 +24,99 @@ interface Vehicle {
 interface TransferVehicleSelectionProps<T extends Vehicle> {
   sourceVehicles: T[];
   targetVehicles: T[];
-  selectedSourceIds: Set<number>;
-  selectedTargetIds: Set<number>;
   searchTerm: string;
   onSearchChange: (value: string) => void;
-  onToggleSource: (id: number) => void;
-  onToggleTarget: (id: number) => void;
-  onMoveToTarget: () => void;
-  onMoveToSource: () => void;
+  moveItemToTarget?: (id: number) => void;
+  moveItemToSource?: (id: number) => void;
   warehouses?: any[];
-  sourceTitle?: string;
-  targetTitle?: string;
   fromWarehouseName?: string;
   toWarehouseName?: string;
+  fromBranchName?: string;
+  toBranchName?: string;
   isReadOnly?: boolean;
 }
 
 function TransferVehicleSelection<T extends Vehicle>({
   sourceVehicles,
   targetVehicles,
-  selectedSourceIds,
-  selectedTargetIds,
   searchTerm,
   onSearchChange,
-  onToggleSource,
-  onToggleTarget,
-  onMoveToTarget,
-  onMoveToSource,
+  moveItemToTarget,
+  moveItemToSource,
   warehouses = [],
-  sourceTitle = "รถคงเหลือในคลังต้นทาง",
-  targetTitle = "รายการที่เลือกเตรียมโอนย้าย",
   fromWarehouseName,
   toWarehouseName,
+  fromBranchName,
+  toBranchName,
   isReadOnly = false
 }: TransferVehicleSelectionProps<T>) {
 
-  // ─── Select All helpers ───────────────────────────────────────────────────────
-  const selectableSourceIds = sourceVehicles
-    .filter(v => v.transfer_status !== 'Pending' && v.transfer_status !== 'รอโอนย้าย')
-    .map(v => v.id);
-  const allSourceSelected =
-    selectableSourceIds.length > 0 && selectedSourceIds.size === selectableSourceIds.length;
+  const [filterMode, setFilterMode] = useState<'all' | 'selected'>('all');
 
-  const handleSelectAllSource = () => {
-    if (allSourceSelected) {
-      selectableSourceIds.forEach(id => onToggleSource(id));
-    } else {
-      selectableSourceIds.filter(id => !selectedSourceIds.has(id)).forEach(id => onToggleSource(id));
-    }
-  };
+  const allVehicles = useMemo(() => {
+    return [
+      ...targetVehicles.map(v => ({ ...v, _isSelected: true })),
+      ...sourceVehicles.map(v => ({ ...v, _isSelected: false }))
+    ];
+  }, [sourceVehicles, targetVehicles]);
 
-  const allTargetSelected =
-    targetVehicles.length > 0 && selectedTargetIds.size === targetVehicles.length;
+  const displayedVehicles = useMemo(() => {
+    let result = allVehicles;
+    if (filterMode === 'selected') result = result.filter(v => v._isSelected);
+    
+    // Sort selected first
+    return result.sort((a, b) => {
+      if (a._isSelected && !b._isSelected) return -1;
+      if (!a._isSelected && b._isSelected) return 1;
+      return 0;
+    });
+  }, [allVehicles, filterMode]);
 
-  const handleSelectAllTarget = () => {
-    if (allTargetSelected) {
-      targetVehicles.forEach(v => onToggleTarget(v.id));
-    } else {
-      targetVehicles.filter(v => !selectedTargetIds.has(v.id)).forEach(v => onToggleTarget(v.id));
-    }
-  };
-
-  // ─── Shared checkbox renderer helper ─────────────────────────────────────────
-  const CheckboxCell = ({ checked, disabled }: { checked: boolean; disabled?: boolean }) => (
-    <div className="flex items-center justify-center">
-      <div
-        className={`w-6 h-6 rounded-full border-2 flex items-center justify-center transition-all ${
-          disabled
-            ? 'bg-gray-100 border-gray-200 cursor-not-allowed'
-            : checked
-            ? 'bg-orange-500 border-orange-500 text-white shadow-lg shadow-orange-200'
-            : 'bg-white border-gray-200 group-hover:border-orange-300'
-        }`}
-      >
-        {checked && <FaCheck size={10} />}
-      </div>
-    </div>
-  );
-
-  // ─── Source Table Columns ─────────────────────────────────────────────────────
-  const sourceColumns: ColumnDefinition<T>[] = [
+  const columns: DataGridColumn<T & { _isSelected: boolean }>[] = [
     {
-      header: (
-        <div className="flex items-center justify-center">
-          <div
-            onClick={e => { e.stopPropagation(); handleSelectAllSource(); }}
-            className={`w-6 h-6 rounded-full border-2 flex items-center justify-center cursor-pointer transition-all ${
-              allSourceSelected
-                ? 'bg-orange-500 border-orange-500 text-white shadow-lg shadow-orange-200'
-                : 'bg-white border-gray-300 hover:border-orange-400'
-            }`}
-          >
-            {allSourceSelected && <FaCheck size={10} />}
-          </div>
-        </div>
-      ),
-      width: '56px',
+      header: <span className="text-gray-400 font-bold uppercase tracking-widest text-[11px]">เลือก</span>,
+      width: '60px',
       align: 'center',
       render: (v) => {
         const isPending = v.transfer_status === 'Pending' || v.transfer_status === 'รอโอนย้าย';
         const isSold = !!v.contract_no;
-        const isLocked = isPending || isSold;
-        return <CheckboxCell checked={selectedSourceIds.has(v.id)} disabled={isLocked} />;
+        const isLocked = (!v._isSelected && (isPending || isSold));
+
+        if (isLocked) {
+          return (
+            <div className="flex justify-center">
+              <TbCircleDashed size={24} className="text-gray-300" />
+            </div>
+          );
+        }
+
+        return (
+          <button
+            type="button"
+            disabled={isReadOnly}
+            onClick={(e) => {
+              e.stopPropagation();
+              if (v._isSelected) {
+                if (moveItemToSource) moveItemToSource(v.id);
+              } else {
+                if (moveItemToTarget) moveItemToTarget(v.id);
+              }
+            }}
+            className={`w-7 h-7 rounded-full flex items-center justify-center transition-all border-2 mx-auto ${
+              v._isSelected 
+                ? 'bg-orange-500 border-orange-500 text-white shadow-md shadow-orange-500/40 hover:bg-orange-600 hover:border-orange-600' 
+                : 'bg-white border-gray-300 text-transparent hover:border-orange-400'
+            } disabled:opacity-50 disabled:cursor-not-allowed`}
+          >
+            <FaCheck size={12} className={v._isSelected ? 'opacity-100' : 'opacity-0'} />
+          </button>
+        );
       },
     },
     {
       header: 'จากคลัง',
       render: (v) => (
-        <span className="text-xs font-semibold text-gray-400 uppercase tracking-widest leading-tight">
+        <span className="text-[13px] font-medium text-gray-800 leading-tight">
           {(fromWarehouseName || warehouses.find((w: any) => w.id === v.from_warehouse_id)?.warehouse_name) ?? `ID: ${v.from_warehouse_id || '-'}`}
         </span>
       ),
@@ -140,45 +124,45 @@ function TransferVehicleSelection<T extends Vehicle>({
     {
       header: 'ยี่ห้อ',
       render: (v) => (
-        <div className="font-semibold text-gray-950 uppercase tracking-tight leading-none text-sm">{v.brand}</div>
+        <div className="font-semibold text-gray-900 uppercase tracking-tight leading-none text-[13px]">{v.brand}</div>
       ),
     },
     {
       header: 'รุ่น / สีรถ',
       render: (v) => (
         <div>
-          <div className="text-sm font-bold text-gray-700 mb-0.5">{v.model_desc || v.model_name}</div>
-          <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{v.color}</div>
+          <div className="text-[13px] font-medium text-gray-800 mb-0.5">{v.model_desc || v.model_name}</div>
+          <div className="text-[11px] font-normal text-gray-500 uppercase tracking-widest">{v.color}</div>
         </div>
       ),
     },
     {
       header: 'แบบ (TH)',
       render: (v) => (
-        <div className="text-sm font-semibold text-orange-500 uppercase tracking-widest">{v.type_code || '-'}</div>
+        <div className="text-[13px] font-medium text-orange-600 uppercase tracking-widest">{v.type_code || '-'}</div>
       ),
     },
     {
       header: 'ขนาดเครื่อง',
       align: 'center',
       render: (v) => (
-        <span className="font-semibold text-gray-400 tabular-nums text-sm">{v.engine_size || '-'} CC</span>
+        <span className="font-medium text-gray-500 tabular-nums text-[13px]">{v.engine_size || '-'} CC</span>
       ),
     },
     {
       header: 'เลขตัวถัง (VIN)',
       render: (v) => (
-        <span className="font-semibold text-gray-800 text-sm tracking-tight">{v.chassis_no}</span>
+        <span className="font-medium text-gray-900 text-[13px] tracking-tight">{v.chassis_no}</span>
       ),
     },
     {
       header: 'ประเภทสินค้า',
       align: 'center',
       render: (v) => (
-        <span className={`px-3 py-1.5 rounded-lg text-[11px] font-bold uppercase tracking-widest ${
+        <span className={`px-3 py-1.5 rounded-lg text-[11px] font-semibold uppercase tracking-widest ${
           v.condition === 'รถใหม่'
-            ? 'bg-orange-50 text-orange-600 border border-orange-100'
-            : 'bg-gray-50 text-gray-400 border border-gray-200'
+            ? 'bg-amber-50 text-amber-600 border border-amber-100'
+            : 'bg-gray-50 text-gray-500 border border-gray-200'
         }`}>
           {v.condition}
         </span>
@@ -188,179 +172,146 @@ function TransferVehicleSelection<T extends Vehicle>({
       header: 'สถานะ',
       align: 'center',
       render: (v) => {
+        if (v._isSelected) {
+          return <span className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-orange-500 text-white shadow-sm uppercase tracking-widest text-nowrap">เตรียมโอนย้าย</span>;
+        }
+
         const isPending = v.transfer_status === 'Pending' || v.transfer_status === 'รอโอนย้าย';
         const isSold = !!v.contract_no;
-        return isSold ? (
-          <span className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-red-50 text-red-600 border border-red-100 uppercase tracking-widest text-nowrap">ขายแล้ว</span>
-        ) : isPending ? (
-          <span className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-amber-50 text-amber-600 border border-amber-200 uppercase tracking-widest text-nowrap">รอโอนย้าย</span>
-        ) : (
-          <span className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest text-nowrap">พร้อมขาย</span>
-        );
+        
+        if (isSold) {
+          return <span className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-red-50 text-red-600 border border-red-100 uppercase tracking-widest text-nowrap">ขายแล้ว</span>;
+        }
+        if (isPending) {
+          return <span className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-indigo-50 text-indigo-600 border border-indigo-100 uppercase tracking-widest text-nowrap">รอโอนย้าย</span>;
+        }
+        
+        return <span className="px-3 py-1.5 rounded-lg text-[11px] font-semibold bg-emerald-50 text-emerald-600 border border-emerald-100 uppercase tracking-widest text-nowrap">พร้อมขาย</span>;
       },
     },
   ];
 
-  // ─── Target Table Columns ─────────────────────────────────────────────────────
-  const targetColumns: ColumnDefinition<T>[] = [
-    {
-      header: (
-        <div className="flex items-center justify-center">
-          <div
-            onClick={e => { e.stopPropagation(); handleSelectAllTarget(); }}
-            className={`w-6 h-6 rounded-full border-2 flex items-center justify-center cursor-pointer transition-all ${
-              allTargetSelected
-                ? 'bg-orange-500 border-orange-500 text-white shadow-lg shadow-orange-200'
-                : 'bg-white border-gray-300 hover:border-orange-400'
-            }`}
-          >
-            {allTargetSelected && <FaCheck size={10} />}
+  return (
+    <div className="w-full flex flex-col gap-6 pt-6 px-2 pb-10">
+      
+      {/* Branch / Warehouse Route Banner */}
+      {(fromBranchName || fromWarehouseName || toBranchName || toWarehouseName) && (
+        <div className="bg-orange-50/50 border border-orange-100/50 rounded-2xl p-4 flex flex-col md:flex-row items-center gap-4 text-[13px] font-medium shadow-sm mb-2">
+          <div className="flex items-center gap-2.5 text-gray-800">
+            <span className="bg-white text-orange-600 border border-orange-200 px-3 py-1 rounded-lg text-[11px] font-semibold uppercase tracking-widest shadow-sm">ต้นทาง</span>
+            {fromBranchName && <span>สาขา: <span className="text-orange-700 font-semibold">{fromBranchName}</span></span>}
+            {(fromBranchName && fromWarehouseName) && <span className="text-gray-300">|</span>}
+            {fromWarehouseName && <span>คลังส่งออก: <span className="text-orange-700 font-semibold">{fromWarehouseName}</span></span>}
+          </div>
+          
+          <div className="hidden md:flex flex-1 items-center justify-center">
+            <div className="w-full max-w-[100px] h-px bg-gradient-to-r from-transparent via-orange-300 to-transparent"></div>
+            <div className="text-orange-400 mx-2 text-[10px] uppercase tracking-widest font-semibold">To</div>
+            <div className="w-full max-w-[100px] h-px bg-gradient-to-r from-transparent via-orange-300 to-transparent"></div>
+          </div>
+
+          <div className="flex items-center gap-2.5 text-gray-800">
+            <span className="bg-white text-emerald-600 border border-emerald-200 px-3 py-1 rounded-lg text-[11px] font-semibold uppercase tracking-widest shadow-sm">ปลายทาง</span>
+            {toBranchName && <span>สาขา: <span className="text-emerald-700 font-semibold">{toBranchName}</span></span>}
+            {(toBranchName && toWarehouseName) && <span className="text-gray-300">|</span>}
+            {toWarehouseName && <span>คลังรับรถ: <span className="text-emerald-700 font-semibold">{toWarehouseName}</span></span>}
           </div>
         </div>
-      ),
-      width: '56px',
-      align: 'center',
-      render: (v) => <CheckboxCell checked={selectedTargetIds.has(v.id)} />,
-    },
-    {
-      header: 'ไปยังคลัง',
-      render: (v) => (
-        <span className="text-xs font-semibold text-orange-600/70 uppercase tracking-widest leading-tight">
-          {(toWarehouseName || warehouses.find((w: any) => w.id === v.to_warehouse_id)?.warehouse_name) ?? `ID: ${v.to_warehouse_id || '-'}`}
-        </span>
-      ),
-    },
-    {
-      header: 'ยี่ห้อ',
-      render: (v) => (
-        <div className="font-semibold text-gray-950 uppercase tracking-tight leading-none text-sm">{v.brand}</div>
-      ),
-    },
-    {
-      header: 'รุ่น / สีรถ',
-      render: (v) => (
-        <div>
-          <div className="text-sm font-bold text-gray-700 mb-0.5">{v.model_desc || v.model_name}</div>
-          <div className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{v.color}</div>
+      )}
+
+      {/* Top Action Bar & Summary */}
+      <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden flex flex-col md:flex-row items-center justify-between p-4 gap-4">
+        
+        {/* Left: Summary Stats */}
+        <div className="flex items-center gap-6 px-4">
+          <div className="flex flex-col">
+            <span className="text-[11px] font-medium text-gray-500 uppercase tracking-widest mb-1">รถทั้งหมดในคลังต้นทาง</span>
+            <div className="flex items-end gap-2">
+              <span className="text-2xl font-bold text-gray-800 leading-none">{allVehicles.length}</span>
+              <span className="text-[13px] font-medium text-gray-500 leading-none pb-0.5">คัน</span>
+            </div>
+          </div>
+          
+          <div className="w-px h-10 bg-gray-200"></div>
+
+          <div className="flex flex-col">
+            <span className="text-[11px] font-medium text-orange-500 uppercase tracking-widest mb-1">จำนวนที่เลือกเพื่อโอนย้าย</span>
+            <div className="flex items-end gap-2">
+              <span className="text-2xl font-bold text-orange-600 leading-none">{targetVehicles.length}</span>
+              <span className="text-[13px] font-medium text-orange-500/70 leading-none pb-0.5">คัน</span>
+            </div>
+          </div>
         </div>
-      ),
-    },
-    {
-      header: 'แบบ (TH)',
-      render: (v) => (
-        <div className="text-sm font-semibold text-orange-500 uppercase tracking-widest">{v.type_code || '-'}</div>
-      ),
-    },
-    {
-      header: 'ขนาดเครื่อง',
-      align: 'center',
-      render: (v) => (
-        <span className="font-semibold text-gray-400 tabular-nums text-sm">{v.engine_size || '-'} CC</span>
-      ),
-    },
-    {
-      header: 'เลขตัวถัง (VIN)',
-      render: (v) => (
-        <span className="font-semibold text-gray-800 text-sm tracking-tight">{v.chassis_no}</span>
-      ),
-    },
-    {
-      header: 'ประเภทสินค้า',
-      align: 'center',
-      render: (v) => (
-        <span className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-orange-500 text-white shadow-sm uppercase tracking-widest">{v.condition}</span>
-      ),
-    },
-    {
-      header: 'สถานะ',
-      align: 'center',
-      render: () => (
-        <span className="px-3 py-1.5 rounded-lg text-[11px] font-bold bg-orange-50 text-orange-600 border border-orange-100 uppercase tracking-widest text-nowrap">เตรียมโอนย้าย</span>
-      ),
-    },
-  ];
 
-  return (
-    <div className="h-full flex flex-col gap-4 pt-8 px-2 pb-8">
+        {/* Right: Search & Filters */}
+        <div className="flex items-center gap-3 w-full md:w-auto">
+          {/* Tabs */}
+          <div className="flex items-center bg-gray-100/80 p-1 rounded-xl">
+            <button 
+              onClick={() => setFilterMode('all')}
+              className={`px-4 py-2 rounded-lg text-[13px] font-medium transition-all ${filterMode === 'all' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+            >
+              แสดงทั้งหมด
+            </button>
+            <button 
+              onClick={() => setFilterMode('selected')}
+              className={`px-4 py-2 rounded-lg text-[13px] font-medium transition-all flex items-center gap-2 ${filterMode === 'selected' ? 'bg-white text-orange-600 shadow-sm' : 'text-gray-500 hover:text-orange-600'}`}
+            >
+              เฉพาะที่เลือก {targetVehicles.length > 0 && <span className="bg-orange-100 text-orange-600 px-2 py-0.5 rounded-full text-[10px] font-semibold">{targetVehicles.length}</span>}
+            </button>
+          </div>
 
-      {/* ── Top Table: Source ── */}
-      <div className="flex-1 min-h-0 w-full">
-        <DashboardMainTable<T>
-          title={sourceTitle}
-          subtitle={`Total: ${sourceVehicles.length} Units`}
-          icon={TbBuildingWarehouse}
-          searchConfig={{
-            value: searchTerm,
-            onChange: onSearchChange,
-            placeholder: 'ค้นหาเลขตัวถัง...',
+          {/* Search */}
+          <div className="relative">
+            <TbSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+            <input 
+              type="text" 
+              placeholder="ค้นหาเลขตัวถัง, รุ่น..." 
+              value={searchTerm}
+              onChange={(e) => onSearchChange(e.target.value)}
+              className="pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-[13px] font-semibold focus:outline-none focus:ring-2 focus:ring-orange-500/20 focus:border-orange-500 transition-all w-64"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Main Single Table */}
+      <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+        <DataGrid<T & { _isSelected: boolean }>
+          columns={columns}
+          data={displayedVehicles}
+          emptyMessage={
+            <div className="py-16 flex flex-col items-center justify-center text-gray-400">
+              <TbCar size={48} className="mb-4 text-gray-200" />
+              <p className="text-base font-bold text-gray-500">ไม่พบรายการรถ</p>
+              <p className="text-[13px] font-semibold mt-1">
+                {filterMode === 'selected' ? 'ยังไม่มีการเลือกรถเพื่อโอนย้าย' : 'ไม่พบข้อมูลในระบบ หรือลองเปลี่ยนคำค้นหา'}
+              </p>
+            </div>
+          }
+          rowClassName={(v) => {
+            const isPending = v.transfer_status === 'Pending' || v.transfer_status === 'รอโอนย้าย';
+            const isSold = !!v.contract_no;
+            if (!v._isSelected && (isPending || isSold)) return 'opacity-50 bg-gray-50/50';
+            if (v._isSelected) return 'bg-orange-50/80 hover:bg-orange-100/50 transition-colors cursor-pointer border-l-4 border-orange-500';
+            return 'hover:bg-gray-50 cursor-pointer transition-colors border-l-4 border-transparent';
           }}
-          columns={sourceColumns}
-          data={sourceVehicles}
-          emptyMessage="ไม่พบข้อมูลรถในคลังต้นทาง"
           onRowClick={(v) => {
             if (isReadOnly) return;
             const isPending = v.transfer_status === 'Pending' || v.transfer_status === 'รอโอนย้าย';
             const isSold = !!v.contract_no;
-            if (!isPending && !isSold) onToggleSource(v.id);
-          }}
-          rowClassName={(v) => {
-            const isPending = v.transfer_status === 'Pending' || v.transfer_status === 'รอโอนย้าย';
-            const isSold = !!v.contract_no;
-            if (isPending || isSold) return 'opacity-60 cursor-not-allowed';
-            if (selectedSourceIds.has(v.id)) return 'bg-orange-50/50';
-            return 'cursor-pointer';
+            const isLocked = (!v._isSelected && (isPending || isSold));
+            if (isLocked) return;
+            
+            if (v._isSelected) {
+              if (moveItemToSource) moveItemToSource(v.id);
+            } else {
+              if (moveItemToTarget) moveItemToTarget(v.id);
+            }
           }}
         />
       </div>
 
-      {/* ── Transfer Arrows ── */}
-      <div className="flex items-center justify-center gap-8 py-2 shrink-0">
-        <button
-          onClick={onMoveToTarget}
-          disabled={selectedSourceIds.size === 0 || isReadOnly}
-          className="group/btn flex items-center justify-center w-16 h-16 rounded-[2rem] bg-orange-500 text-white hover:bg-orange-600 disabled:opacity-20 shadow-xl shadow-orange-200/50 border-4 border-white transition-all"
-        >
-          <FaArrowLeft className="-rotate-90 group-hover/btn:-translate-y-1 transition-transform" size={24} />
-        </button>
-        <button
-          onClick={onMoveToSource}
-          disabled={selectedTargetIds.size === 0 || isReadOnly}
-          className="group/btn flex items-center justify-center w-16 h-16 rounded-[2rem] bg-gray-950 text-white hover:bg-black disabled:opacity-20 shadow-xl shadow-gray-900/10 border-4 border-white transition-all"
-        >
-          <FaArrowLeft className="rotate-90 group-hover/btn:translate-y-1 transition-transform" size={24} />
-        </button>
-      </div>
-
-      {/* ── Bottom Table: Target ── */}
-      <div className="flex-1 min-h-0 w-full mb-8">
-        <DashboardMainTable<T>
-          title={targetTitle}
-          subtitle={`Queue: ${targetVehicles.length} Units`}
-          icon={TbArrowsTransferDown}
-          headerActions={
-            <span className="text-xs font-semibold bg-white/20 text-white px-4 py-2 rounded-full border border-white/30 uppercase tracking-widest leading-none">
-              คิวโอนย้าย
-            </span>
-          }
-          columns={targetColumns}
-          data={targetVehicles}
-          emptyMessage="ยังไม่มีรายการรถที่เลือกเพื่อเตรียมโอนย้าย"
-          onRowClick={(v) => {
-            if (!isReadOnly) onToggleTarget(v.id);
-          }}
-          rowClassName={(v) =>
-            selectedTargetIds.has(v.id) ? 'bg-orange-50 cursor-pointer' : 'hover:bg-orange-50/20 cursor-pointer'
-          }
-          footer={
-            <div className="bg-orange-50 px-10 py-4 border-t border-orange-100 flex items-center justify-between">
-              <span className="text-sm font-semibold text-orange-400 uppercase tracking-widest leading-none">Total selected summary</span>
-              <span className="text-xl font-semibold text-orange-600 tracking-tighter uppercase leading-none">
-                {targetVehicles.length} <span className="text-sm tracking-widest ml-1">Units</span>
-              </span>
-            </div>
-          }
-        />
-      </div>
     </div>
   );
 }

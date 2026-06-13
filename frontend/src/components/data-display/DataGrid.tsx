@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { BodyText } from '@/components/data-display/Typography';
 import { TbChevronUp, TbChevronDown } from 'react-icons/tb';
 
 export interface DataGridColumn<T> {
@@ -86,7 +87,7 @@ export default function DataGrid<T extends { id?: number | string }>({
               const isCurrentSort = sortKey === col.key;
               
               // Default to White-Gray Theme
-              const defaultHeaderCls = 'bg-gray-50 text-gray-600 border-gray-200 font-bold text-[13px] border-b border-r';
+              const defaultHeaderCls = 'bg-gray-50 text-gray-600 border-gray-200 font-bold text-sm border-b border-r';
               const cls = col.headerClassName ?? defaultHeaderCls;
 
               return (
@@ -104,7 +105,7 @@ export default function DataGrid<T extends { id?: number | string }>({
                   style={{ width: col.width }}
                 >
                   <div className={`flex items-center gap-1 ${col.align === 'center' ? 'justify-center' : col.align === 'right' ? 'justify-end' : 'justify-start'}`}>
-                    <span>{col.header}</span>
+                    <BodyText as="span" className="text-sm font-bold">{col.header}</BodyText>
                     {isSortable && (
                       <div className="flex flex-col opacity-30 group-hover:opacity-100 transition-opacity ml-1">
                         <TbChevronUp size={10} className={isCurrentSort && sortDirection === 'asc' ? 'opacity-100 text-orange-500' : ''} />
@@ -148,14 +149,14 @@ export default function DataGrid<T extends { id?: number | string }>({
                     <td
                       key={col.key ? String(col.key) : 'col-data-' + cIndex}
                       className={`
-                        px-4 py-2 text-[13px] text-gray-700
+                        px-4 py-2 text-sm text-gray-700
                         border-r border-gray-100 last:border-r-0
                         ${col.align === 'center' ? 'text-center' : ''}
                         ${col.align === 'right' ? 'text-right' : ''}
                         ${cellCustomClass}
                       `}
                     >
-                      {col.render ? col.render(row, rIndex) : val}
+                      {col.render ? col.render(row, rIndex) : <BodyText as="span" className="text-sm">{val}</BodyText>}
                     </td>
                   );
                 })}
@@ -172,7 +173,7 @@ export default function DataGrid<T extends { id?: number | string }>({
                 return (
                   <td
                     key={'summary-col-' + cIndex}
-                    className={`px-4 py-3 text-[13px] text-gray-800 border-r border-gray-200 last:border-r-0 ${customAlign}`}
+                    className={`px-4 py-3 text-sm text-gray-800 border-r border-gray-200 last:border-r-0 ${customAlign}`}
                   >
                     {summaryContent}
                   </td>

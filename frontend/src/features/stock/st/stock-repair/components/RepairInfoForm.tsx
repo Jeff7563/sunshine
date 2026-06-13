@@ -1,6 +1,8 @@
 import { TbTools, TbUpload } from 'react-icons/tb';
 import { InputField, FormSection, Button, PageTitle, LookupField } from '@/components';
+
 import type { StockRepairFormData, BranchItem, VehicleGrade } from '../types';
+import { BodyText } from '@/components/data-display/Typography';
 
 interface RepairInfoFormProps {
   formData: StockRepairFormData;
@@ -74,7 +76,7 @@ const RepairInfoForm = ({
           )}
         </div>
       </section>
-      
+
       <div className={`space-y-10 pt-4 ${isReadOnly ? 'pointer-events-none' : ''}`}>
       <FormSection title="ข้อมูลงานซ่อมรถ" cols={3}>
         <InputField
@@ -175,7 +177,7 @@ const RepairInfoForm = ({
         />
 
         <div className="md:col-span-1 space-y-2">
-          <span className="text-sm font-bold text-gray-700 block cursor-pointer">เกรดรถ (ขาออก)</span>
+          <BodyText as="span" className="font-bold text-gray-700 block cursor-pointer">เกรดรถ (ขาออก)</BodyText>
           <div className="bg-gray-50 p-1.5 rounded-xl flex items-center gap-1.5 border border-gray-100 shadow-inner h-10">
             {grades.map(g => (
               <button
@@ -211,9 +213,9 @@ const RepairInfoForm = ({
           disabled={isReadOnly}
           placeholder="เลือกช่างประจำงาน..."
         />
-        
+
         <div className="space-y-2">
-          <span className="text-sm font-bold text-gray-700 block cursor-pointer">อัตรา VAT (%)</span>
+          <BodyText as="span" className="font-bold text-gray-700 block cursor-pointer">อัตรา VAT (%)</BodyText>
           <div className="flex p-1 bg-white border border-gray-200 rounded-xl shadow-inner h-10">
             {[0, 7].map((rate) => (
               <button

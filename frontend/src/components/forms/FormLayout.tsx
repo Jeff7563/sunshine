@@ -153,7 +153,7 @@ export const FormField: React.FC<FormFieldProps> = ({
   return (
     <div className={`space-y-1 text-left ${spanClass} ${className}`}>
       <div className="flex items-center justify-between">
-        <BodyText as="label" htmlFor={htmlFor} className="text-sm font-semibold text-slate-700 block cursor-pointer">
+        <BodyText as="label" htmlFor={htmlFor} className="text-[13px] font-medium text-slate-700 block cursor-pointer">
           {label}
           {required && <span className="text-rose-500 ml-1">*</span>}
         </BodyText>
@@ -203,7 +203,7 @@ export const DashboardGridColumn: React.FC<DashboardGridColumnProps> = ({
   className = '' 
 }) => (
   <div className={`flex flex-col ${className}`}>
-    <h3 className={`font-bold text-base ${titleColor} mb-5 pb-2 border-b border-slate-200 flex items-center gap-2`}>
+    <h3 className={`font-semibold text-base ${titleColor} mb-5 pb-2 border-b border-slate-200 flex items-center gap-2`}>
       {title}
     </h3>
     <div className="space-y-4">

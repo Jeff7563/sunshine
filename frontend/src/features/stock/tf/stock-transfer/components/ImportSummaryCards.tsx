@@ -1,4 +1,5 @@
 import { TbFileCheck, TbBuildingWarehouse, TbClockHour4 } from 'react-icons/tb';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface ImportSummaryCardsProps {
   totalDocs: number;
@@ -24,16 +25,16 @@ const ImportSummaryCards = ({
         <div className="flex items-center gap-4">
           <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-inner ${statusFilter === 'all' ? 'bg-orange-500 text-white' : 'bg-gray-50 text-gray-400 group-hover:bg-gray-950 group-hover:text-orange-500'}`}><TbFileCheck size={24} /></div>
           <div>
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] leading-none mb-2">รับทั้งหมด (Total)</p>
-            <p className={`text-2xl font-bold tracking-tight leading-none ${statusFilter === 'all' ? 'text-orange-600' : 'text-gray-950'}`}>{totalDocs}</p>
+            <BodyText as="p" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] leading-none mb-2">รับทั้งหมด (Total)</BodyText>
+            <BodyText as="p" className={`text-2xl font-bold tracking-tight leading-none ${statusFilter === 'all' ? 'text-orange-600' : 'text-gray-950'}`}>{totalDocs}</BodyText>
           </div>
         </div>
       </button>
       <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-6 flex items-center gap-4 group">
         <div className="w-12 h-12 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-400 group-hover:bg-gray-950 group-hover:text-orange-500 transition-all shadow-inner"><TbBuildingWarehouse size={24} /></div>
         <div>
-          <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">รถที่รับ (Vehicles)</p>
-          <p className="text-2xl font-bold text-gray-950 tracking-tight leading-none">{totalVehicles} <span className="text-sm font-bold text-gray-300 uppercase tracking-widest ml-1">Units</span></p>
+          <BodyText as="p" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">รถที่รับ (Vehicles)</BodyText>
+          <BodyText as="p" className="text-2xl font-bold text-gray-950 tracking-tight leading-none">{totalVehicles} <BodyText as="span" className="text-sm font-bold text-gray-300 uppercase tracking-widest ml-1">Units</BodyText></BodyText>
         </div>
       </div>
       <button onClick={() => setStatusFilter('imported')}
@@ -41,8 +42,8 @@ const ImportSummaryCards = ({
         <div className="flex items-center gap-4">
           <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-inner ${statusFilter === 'imported' ? 'bg-orange-500 text-white' : 'bg-gray-50 text-gray-400 group-hover:bg-gray-950 group-hover:text-orange-500'}`}><TbFileCheck size={24} /></div>
           <div>
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">รับแล้ว (Received)</p>
-            <p className={`text-2xl font-bold tracking-tight leading-none ${statusFilter === 'imported' ? 'text-orange-600' : 'text-gray-950'}`}>{importedDocs}</p>
+            <BodyText as="p" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">รับแล้ว (Received)</BodyText>
+            <BodyText as="p" className={`text-2xl font-bold tracking-tight leading-none ${statusFilter === 'imported' ? 'text-orange-600' : 'text-gray-950'}`}>{importedDocs}</BodyText>
           </div>
         </div>
       </button>
@@ -51,8 +52,8 @@ const ImportSummaryCards = ({
         <div className="flex items-center gap-4">
           <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-inner ${statusFilter === 'pending' ? 'bg-orange-500 text-white' : 'bg-gray-50 text-gray-400 group-hover:bg-gray-950 group-hover:text-orange-500'}`}><TbClockHour4 size={24} /></div>
           <div>
-            <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">รอโอนเข้า (Pending)</p>
-            <p className={`text-2xl font-bold tracking-tight leading-none ${statusFilter === 'pending' ? 'text-orange-600' : 'text-gray-950'}`}>{pendingCount}</p>
+            <BodyText as="p" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">รอโอนเข้า (Pending)</BodyText>
+            <BodyText as="p" className={`text-2xl font-bold tracking-tight leading-none ${statusFilter === 'pending' ? 'text-orange-600' : 'text-gray-950'}`}>{pendingCount}</BodyText>
           </div>
         </div>
       </button>

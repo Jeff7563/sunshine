@@ -1,4 +1,4 @@
-import { LookupModal, InquiryButton, SearchBar, PageHeader, ScrollToTop, ActionSpeedDial } from '@/components';
+import { LookupModal, InquiryButton, SearchBar, PageHeader, ScrollToTop } from '@/components';
 import { useState, useMemo } from 'react';
 import { FaPlus } from 'react-icons/fa6';
 import { TbPackageImport } from 'react-icons/tb';
@@ -178,11 +178,6 @@ const TransferImportPage = () => {
         onSelect={(row) => { setSelectedTransferId(Number(row.id)); setTransferLookupOpen(false); }}
       />
       <ScrollToTop />
-      <ActionSpeedDial 
-        onAction={(action: string) => {
-          Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์');
-        }} 
-      />
     </div>
   );
 };

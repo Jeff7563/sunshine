@@ -8,6 +8,7 @@ import { DashboardMainTable, LookupModal, SummaryCard, PageTitle, Button } from 
 import { Alert } from '@/utils/sweetalert';
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
 import { useStockRepair } from '../hooks/useStockRepair';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface RepairInquiryViewProps {
   onBack: () => void;
@@ -41,7 +42,6 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
   const fileInputRef = useRef<HTMLInputElement>(null);
   const { vehicles } = useVehicleMaster();
   const { items: allRepairItems } = useStockRepair();
-
 
   const totals = useMemo(() => {
     return repairHistory.reduce((acc, curr) => ({
@@ -109,8 +109,6 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
         cancelled_by: item.cancelled_by || '-',
         repair_items: item.repair_items // เก็บรายการอะไหล่ไว้โชว์ใน Modal
       }));
-
-
 
       setRepairHistory(historyForThisCar);
 
@@ -265,9 +263,9 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                     icon={TbHistory}
                     headerActions={
                       <div className="flex items-center gap-2 px-3 py-1 bg-white/5 rounded-full border border-white/10">
-                        <span className="text-xs font-bold text-gray-400">ประวัติการซ่อม</span>
-                        <span className="w-1 h-1 rounded-full bg-orange-500" />
-                        <span className="text-xs font-black text-orange-500">{repairHistory.length} รายการ</span>
+                        <BodyText as="span" className="text-xs font-bold text-gray-400">ประวัติการซ่อม</BodyText>
+                        <BodyText as="span" className="w-1 h-1 rounded-full bg-orange-500" />
+                        <BodyText as="span" className="text-xs font-black text-orange-500">{repairHistory.length} รายการ</BodyText>
                       </div>
                     }
                     data={repairHistory}
@@ -277,53 +275,53 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                     }}
                     columns={[
                       {
-                        header: <span className="text-sm font-semibold uppercase tracking-widest text-gray-400 italic">ลำดับ</span>,
+                        header: <BodyText as="span" className="text-sm font-semibold uppercase tracking-widest text-gray-400 italic">ลำดับ</BodyText>,
                         align: 'center',
                         width: '70px',
-                        render: (_, idx) => <span className="text-sm font-semibold text-gray-300 italic">{(idx ?? 0) + 1}</span>
+                        render: (_, idx) => <BodyText as="span" className="text-sm font-semibold text-gray-300 italic">{(idx ?? 0) + 1}</BodyText>
                       },
                       {
-                        header: <span className="text-sm font-semibold uppercase tracking-widest text-gray-400 italic">เลขที่ JOB</span>,
+                        header: <BodyText as="span" className="text-sm font-semibold uppercase tracking-widest text-gray-400 italic">เลขที่ JOB</BodyText>,
                         render: (item: RepairInquiryItem) => (
                           <div className="flex flex-col group/job cursor-pointer">
-                            <span className="text-sm font-semibold text-gray-900 tracking-tight uppercase group-hover/job:text-orange-500 transition-colors">{item.job_no}</span>
-                            <span className="text-sm font-semibold text-gray-400 italic">{item.branch_id}</span>
+                            <BodyText as="span" className="text-sm font-semibold text-gray-900 tracking-tight uppercase group-hover/job:text-orange-500 transition-colors">{item.job_no}</BodyText>
+                            <BodyText as="span" className="text-sm font-semibold text-gray-400 italic">{item.branch_id}</BodyText>
                           </div>
                         )
                       },
                       {
-                        header: <span className="text-sm font-semibold uppercase tracking-widest text-gray-400 italic">วันที่บันทึก</span>,
-                        render: (item: RepairInquiryItem) => <span className="text-sm font-semibold text-gray-500 tabular-nums">{item.record_date}</span>
+                        header: <BodyText as="span" className="text-sm font-semibold uppercase tracking-widest text-gray-400 italic">วันที่บันทึก</BodyText>,
+                        render: (item: RepairInquiryItem) => <BodyText as="span" className="text-sm font-semibold text-gray-500 tabular-nums">{item.record_date}</BodyText>
                       },
                       {
-                        header: <span className="text-sm font-semibold uppercase tracking-widest text-gray-400 italic">ช่าง / ผู้บันทึก</span>,
+                        header: <BodyText as="span" className="text-sm font-semibold uppercase tracking-widest text-gray-400 italic">ช่าง / ผู้บันทึก</BodyText>,
                         render: (item: RepairInquiryItem) => (
                           <div className="flex items-center gap-3">
                             <div className="w-8 h-8 bg-gray-50 rounded-full flex items-center justify-center text-gray-300 border border-gray-100"><TbUserCircle size={16} /></div>
                             <div className="flex flex-col">
-                              <span className="text-sm font-semibold text-gray-700">{item.mechanic_id}</span>
-                              <span className="text-sm font-semibold text-gray-400 uppercase tracking-tighter">Recorder: {item.created_by}</span>
+                              <BodyText as="span" className="text-sm font-semibold text-gray-700">{item.mechanic_id}</BodyText>
+                              <BodyText as="span" className="text-sm font-semibold text-gray-400 uppercase tracking-tighter">Recorder: {item.created_by}</BodyText>
                             </div>
                           </div>
                         )
                       },
                       {
-                        header: <span className="text-sm font-semibold uppercase tracking-widest text-orange-400 italic">ยอดสุทธิ</span>,
+                        header: <BodyText as="span" className="text-sm font-semibold uppercase tracking-widest text-orange-400 italic">ยอดสุทธิ</BodyText>,
                         align: 'right',
-                        render: (item: RepairInquiryItem) => <span className="text-sm font-semibold text-gray-900 tabular-nums">{item.cost_net.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                        render: (item: RepairInquiryItem) => <BodyText as="span" className="text-sm font-semibold text-gray-900 tabular-nums">{item.cost_net.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
                       },
                       {
-                        header: <span className="text-sm font-semibold uppercase tracking-widest text-indigo-400 italic">ภาษี</span>,
+                        header: <BodyText as="span" className="text-sm font-semibold uppercase tracking-widest text-indigo-400 italic">ภาษี</BodyText>,
                         align: 'right',
-                        render: (item: RepairInquiryItem) => <span className="text-sm font-semibold text-indigo-500/80 tabular-nums">{item.tax_amount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                        render: (item: RepairInquiryItem) => <BodyText as="span" className="text-sm font-semibold text-indigo-500/80 tabular-nums">{item.tax_amount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
                       },
                       {
-                        header: <span className="text-sm font-semibold uppercase tracking-widest text-gray-900 italic">ยอดรวมสุทธิ</span>,
+                        header: <BodyText as="span" className="text-sm font-semibold uppercase tracking-widest text-gray-900 italic">ยอดรวมสุทธิ</BodyText>,
                         align: 'right',
-                        render: (item: RepairInquiryItem) => <span className="text-base font-semibold text-gray-950 tabular-nums bg-gray-50 px-4 py-1.5 rounded-xl border border-gray-100">{item.total_amount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                        render: (item: RepairInquiryItem) => <BodyText as="span" className="text-base font-semibold text-gray-950 tabular-nums bg-gray-50 px-4 py-1.5 rounded-xl border border-gray-100">{item.total_amount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
                       },
                       {
-                        header: <span className="text-sm font-semibold uppercase tracking-widest text-gray-400 italic">Action</span>,
+                        header: <BodyText as="span" className="text-sm font-semibold uppercase tracking-widest text-gray-400 italic">Action</BodyText>,
                         align: 'center',
                         render: () => (
                           <div className="flex justify-center">
@@ -337,13 +335,13 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                     footer={
                       <div className="bg-gray-50/50 px-8 py-4 flex items-center justify-end gap-12 border-t border-gray-100">
                         <div className="flex items-center gap-4">
-                          <span className="text-sm font-semibold text-gray-400 uppercase tracking-widest">ต้นทุนสะสม</span>
-                          <span className="text-lg font-bold text-gray-700 tabular-nums">{totals.cost.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                          <BodyText as="span" className="text-sm font-semibold text-gray-400 uppercase tracking-widest">ต้นทุนสะสม</BodyText>
+                          <BodyText as="span" className="text-lg font-bold text-gray-700 tabular-nums">{totals.cost.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
                         </div>
                         <div className="h-8 w-px bg-gray-200" />
                         <div className="flex items-center gap-4">
-                          <span className="text-sm font-bold text-gray-500 uppercase tracking-widest">ยอดรวมค่าซ่อมสุทธิ</span>
-                          <span className="text-xl font-bold text-orange-500 tabular-nums">{totals.total.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                          <BodyText as="span" className="text-sm font-bold text-gray-500 uppercase tracking-widest">ยอดรวมค่าซ่อมสุทธิ</BodyText>
+                          <BodyText as="span" className="text-xl font-bold text-orange-500 tabular-nums">{totals.total.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
                         </div>
                       </div>
                     }
@@ -356,28 +354,28 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                   <div className="bg-[#0A0A0A] px-6 py-4 flex items-center justify-center shrink-0 relative z-10 h-[72px]">
                     <div className="flex items-center gap-3">
                       <TbTools className="text-orange-500" size={20} />
-                      <span className="text-white font-bold text-sm tracking-wider">ข้อมูลรถ</span>
+                      <BodyText as="span" className="text-white font-bold text-sm tracking-wider">ข้อมูลรถ</BodyText>
                     </div>
                   </div>
 
                   <div className="p-8 flex-1 flex flex-col gap-6 relative z-10 border-l border-gray-200">
                     <div className="flex flex-col items-center text-center pb-2 relative z-10">
-                      <p className="text-sm font-semibold text-gray-400 uppercase tracking-[0.1em] mb-1">{vehicleInfo.brand_name}</p>
-                      <h2 className="text-3xl font-black text-orange-500 tracking-tight">{vehicleInfo.model_name}</h2>
+                      <BodyText as="p" className="text-sm font-semibold text-gray-400 uppercase tracking-[0.1em] mb-1">{vehicleInfo.brand_name}</BodyText>
+                      <SectionTitle as="h2" className="text-3xl font-black text-orange-500 tracking-tight">{vehicleInfo.model_name}</SectionTitle>
                     </div>
 
                     <div className="h-px bg-gray-100 w-full relative z-10" />
 
                     <div className="relative z-10 space-y-5">
                       <div className="space-y-2">
-                        <span className="text-xs font-bold text-gray-500 uppercase tracking-widest block">หมายเลขตัวถัง</span>
+                        <BodyText as="span" className="text-xs font-bold text-gray-500 uppercase tracking-widest block">หมายเลขตัวถัง</BodyText>
                         <div className="bg-gray-50 border border-gray-200 rounded-xl p-3.5 text-gray-800 font-bold tracking-wider flex items-center shadow-inner">
                           {vehicleInfo.chassis_no}
                         </div>
                       </div>
                       {vehicleInfo.contract_no !== '-' && (
                         <div className="space-y-2">
-                          <span className="text-xs font-bold text-gray-500 uppercase tracking-widest block">เลขที่สัญญา</span>
+                          <BodyText as="span" className="text-xs font-bold text-gray-500 uppercase tracking-widest block">เลขที่สัญญา</BodyText>
                           <div className="bg-gray-50 border border-gray-200 rounded-xl p-3.5 text-gray-800 font-bold tracking-wider flex items-center shadow-inner">
                             {vehicleInfo.contract_no}
                           </div>
@@ -385,13 +383,13 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                       )}
                       <div className="grid grid-cols-2 gap-4">
                         <div className="space-y-2">
-                          <span className="text-xs font-bold text-gray-500 uppercase tracking-widest block">ทะเบียนรถ</span>
+                          <BodyText as="span" className="text-xs font-bold text-gray-500 uppercase tracking-widest block">ทะเบียนรถ</BodyText>
                           <div className="bg-gray-50 border border-gray-200 rounded-xl p-3.5 text-gray-800 font-bold flex items-center shadow-inner">
                             {vehicleInfo.license_plate}
                           </div>
                         </div>
                         <div className="space-y-2">
-                          <span className="text-xs font-bold text-gray-500 uppercase tracking-widest block">เลขภาษี</span>
+                          <BodyText as="span" className="text-xs font-bold text-gray-500 uppercase tracking-widest block">เลขภาษี</BodyText>
                           <div className="bg-gray-50 border border-gray-200 rounded-xl p-3.5 text-gray-800 font-bold flex items-center shadow-inner">
                             {vehicleInfo.tax_id}
                           </div>
@@ -399,12 +397,12 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                       </div>
                       <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-100 mt-2">
                         <div className="space-y-1">
-                          <span className="text-xs font-bold text-gray-400 uppercase tracking-widest block">วันที่รับเข้า</span>
-                          <span className="text-base font-black text-gray-900">12/03/2026</span>
+                          <BodyText as="span" className="text-xs font-bold text-gray-400 uppercase tracking-widest block">วันที่รับเข้า</BodyText>
+                          <BodyText as="span" className="text-base font-black text-gray-900">12/03/2026</BodyText>
                         </div>
                         <div className="space-y-1">
-                          <span className="text-xs font-bold text-gray-400 uppercase tracking-widest block">วันที่ขายออก</span>
-                          <span className="text-base font-black text-gray-900">{vehicleInfo.status === 'ขายแล้ว' ? '05/05/2026' : '-'}</span>
+                          <BodyText as="span" className="text-xs font-bold text-gray-400 uppercase tracking-widest block">วันที่ขายออก</BodyText>
+                          <BodyText as="span" className="text-base font-black text-gray-900">{vehicleInfo.status === 'ขายแล้ว' ? '05/05/2026' : '-'}</BodyText>
                         </div>
                       </div>
                     </div>
@@ -415,12 +413,12 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
               {/* Movement History (Receive/Sale) */}
               <div className="bg-white rounded-[2.5rem] border border-gray-200 shadow-sm overflow-hidden">
                   <div className="bg-gray-50/80 px-8 py-4 border-b border-gray-100 flex items-center justify-between">
-                    <h3 className="text-sm font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
+                    <SectionTitle as="h3" className="text-sm font-bold text-gray-700 uppercase tracking-wider flex items-center gap-2">
                       สรุปรายการรับเข้า - จำหน่ายรถ ({[
                         { type: 'รับเข้า (Receive)', date: '12/03/2026', location: 'สาขาสำนักงานใหญ่ (HQ)', user: 'ADMIN', note: 'รับรถเข้าสต็อกใหม่' },
                         { type: 'จำหน่าย (Sale)', date: vehicleInfo.status === 'ขายแล้ว' ? '05/05/2026' : '-', location: vehicleInfo.status === 'ขายแล้ว' ? 'ลูกค้า (C-690501-001)' : '-', user: 'SALE001', note: 'ปิดการขาย' }
                       ].filter(i => i.date !== '-').length} รายการ)
-                    </h3>
+                    </SectionTitle>
                   </div>
                   <div className="overflow-x-auto p-6">
                     <table className="w-full text-left border-collapse border border-gray-200 rounded-xl overflow-hidden shadow-sm">
@@ -444,7 +442,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                             <td className="px-6 py-4 border-r border-gray-200">
                               <div className="flex items-center gap-3">
                                 <div className={'w-2 h-2 rounded-full ' + (item.type.includes('รับ') ? 'bg-emerald-500' : 'bg-blue-500')} />
-                                <span className={'text-sm font-semibold ' + (item.type.includes('รับ') ? 'text-emerald-600' : 'text-blue-600')}>{item.type}</span>
+                                <BodyText as="span" className={'text-sm font-semibold ' + (item.type.includes('รับ') ? 'text-emerald-600' : 'text-blue-600')}>{item.type}</BodyText>
                               </div>
                             </td>
                             <td className="px-6 py-4 text-sm font-semibold text-gray-700 tabular-nums border-r border-gray-200">{item.date}</td>
@@ -452,7 +450,7 @@ const RepairInquiryView: React.FC<RepairInquiryViewProps> = ({ onBack }) => {
                             <td className="px-6 py-4 border-r border-gray-200">
                               <div className="flex items-center gap-2">
                                 <div className="w-6 h-6 bg-gray-100 rounded-full flex items-center justify-center text-gray-500 border border-gray-200"><TbUserCircle size={14} /></div>
-                                <span className="text-sm font-semibold text-gray-700">{item.user}</span>
+                                <BodyText as="span" className="text-sm font-semibold text-gray-700">{item.user}</BodyText>
                               </div>
                             </td>
                             <td className="px-6 py-4 text-sm font-semibold text-gray-500 italic">{item.note}</td>

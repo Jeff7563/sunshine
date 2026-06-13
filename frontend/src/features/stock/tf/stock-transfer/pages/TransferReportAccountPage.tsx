@@ -4,9 +4,11 @@ import { TbArrowsTransferDown, TbFileDescription } from 'react-icons/tb';
 import { useStockTransfer } from '../hooks/useStockTransfer';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import type { BranchItem } from '@/features/stock/types';
-import { LookupModal, LookupField, PageHeader, ActionSpeedDial, ScrollToTop } from '@/features/stock/components';
+import { LookupModal, LookupField, PageHeader, ScrollToTop } from '@/features/stock/components';
+import { DatePicker } from '@/components';
 import { Alert } from '@/utils/sweetalert';
 import { formatDate } from '@/features/stock/utils/formatDate';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 const TransferReportAccountPage = () => {
   const { items } = useStockTransfer();
@@ -70,14 +72,14 @@ const TransferReportAccountPage = () => {
       {/* Filter Section - Premium V4 Style */}
       <section className="bg-white rounded-[2.5rem] shadow-xl shadow-gray-200/30 border border-gray-100 p-10 relative overflow-hidden group/filter">
         <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50/50 rounded-full blur-[100px] opacity-40 -translate-y-1/2 translate-x-1/2 pointer-events-none" />
-        
+
         <div className="flex items-center gap-4 mb-10 border-b border-gray-50 pb-8 relative z-10">
           <div className="p-3.5 bg-orange-50 text-orange-500 rounded-2xl border border-orange-100 shadow-sm transition-transform group-hover/filter:rotate-3">
              <TbFileDescription size={26} />
           </div>
           <div>
-            <h3 className="text-xl font-bold text-gray-900 tracking-tight leading-none">เงื่อนไขการออกรายงาน (Account Filter)</h3>
-            <p className="text-[11px] font-bold text-gray-400 mt-1.5 uppercase tracking-[0.2em] opacity-80">Financial Report Parameters & Criteria</p>
+            <SectionTitle as="h3" className="text-xl font-bold text-gray-900 tracking-tight leading-none">เงื่อนไขการออกรายงาน (Account Filter)</SectionTitle>
+            <BodyText as="p" className="text-[11px] font-bold text-gray-400 mt-1.5 uppercase tracking-[0.2em] opacity-80">Financial Report Parameters & Criteria</BodyText>
           </div>
         </div>
 
@@ -89,7 +91,7 @@ const TransferReportAccountPage = () => {
             <LookupField label="สาขาปลายทาง (Destination Branch)" value={activeBranches.find((b: BranchItem) => b.id === filters.to_branch_id)?.branch_name ?? ''} placeholder="-- ทุกสาขา --" onClick={() => setToBranchModalOpen(true)} />
           </div>
           <div className="space-y-2">
-            <label htmlFor="vehicle_status" className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">สถานะรถ (Vehicle Condition)</label>
+            <BodyText as="label" htmlFor="vehicle_status" className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">สถานะรถ (Vehicle Condition)</BodyText>
             <select id="vehicle_status" value={filters.vehicle_status} onChange={(e) => setFilters((p) => ({ ...p, vehicle_status: e.target.value as 'new' | 'used' | 'all' }))}
               className={`${inputClass} bg-white cursor-pointer font-bold text-gray-700`}>
               <option value="all">ทั้งหมด (All Vehicles)</option>
@@ -98,14 +100,12 @@ const TransferReportAccountPage = () => {
             </select>
           </div>
           <div className="space-y-2">
-            <label htmlFor="date_from" className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">เริ่มต้นวันที่ (From Date)</label>
-            <input id="date_from" type="date" value={filters.date_from} onChange={(e) => setFilters((p) => ({ ...p, date_from: e.target.value }))}
-              className={`${inputClass} font-bold text-gray-700`} />
+            <BodyText as="label" htmlFor="date_from" className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">เริ่มต้นวันที่ (From Date)</BodyText>
+            <DatePicker value={filters.date_from} onChange={(val: string) => setFilters((p) => ({ ...p, date_from: val }))} />
           </div>
           <div className="space-y-2">
-            <label htmlFor="date_to" className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">สิ้นสุดวันที่ (To Date)</label>
-            <input id="date_to" type="date" value={filters.date_to} onChange={(e) => setFilters((p) => ({ ...p, date_to: e.target.value }))}
-              className={`${inputClass} font-bold text-gray-700`} />
+            <BodyText as="label" htmlFor="date_to" className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">สิ้นสุดวันที่ (To Date)</BodyText>
+            <DatePicker value={filters.date_to} onChange={(val: string) => setFilters((p) => ({ ...p, date_to: val }))} />
           </div>
           <div className="flex items-end justify-end">
             <button onClick={() => globalThis.print()}
@@ -124,11 +124,11 @@ const TransferReportAccountPage = () => {
                 <TbArrowsTransferDown size={24} />
              </div>
              <div>
-                <h3 className="font-bold text-xl tracking-tight leading-none">รายงานสรุปการโอนย้ายรถ (แยกตามบัญชี)</h3>
-                <p className="text-[10px] font-bold text-gray-400 mt-1.5 uppercase tracking-[0.2em] opacity-80">Inter-Branch Transfer Financial Audit Summary</p>
+                <SectionTitle as="h3" className="font-bold text-xl tracking-tight leading-none">รายงานสรุปการโอนย้ายรถ (แยกตามบัญชี)</SectionTitle>
+                <BodyText as="p" className="text-[10px] font-bold text-gray-400 mt-1.5 uppercase tracking-[0.2em] opacity-80">Inter-Branch Transfer Financial Audit Summary</BodyText>
              </div>
           </div>
-          <span className="px-5 py-2.5 bg-orange-500/10 rounded-full border border-orange-500/20 text-[10px] text-orange-500 font-bold uppercase tracking-[0.2em] shadow-inner">{reportRows.length} RECORDS FOUND</span>
+          <BodyText as="span" className="px-5 py-2.5 bg-orange-500/10 rounded-full border border-orange-500/20 text-[10px] text-orange-500 font-bold uppercase tracking-[0.2em] shadow-inner">{reportRows.length} RECORDS FOUND</BodyText>
         </div>
 
         <div className="overflow-x-auto">
@@ -152,8 +152,8 @@ const TransferReportAccountPage = () => {
                   <td colSpan={9} className="px-10 py-32 text-center">
                      <div className="flex flex-col items-center gap-4 text-gray-200">
                         <TbFileDescription size={64} />
-                        <p className="text-lg font-bold italic text-gray-300 uppercase tracking-widest leading-none">ไม่พบข้อมูลการโอนย้ายทางบัญชี</p>
-                        <p className="text-xs font-bold text-gray-300 uppercase tracking-widest opacity-50">Please adjust your financial filters</p>
+                        <BodyText as="p" className="text-lg font-bold italic text-gray-300 uppercase tracking-widest leading-none">ไม่พบข้อมูลการโอนย้ายทางบัญชี</BodyText>
+                        <BodyText as="p" className="text-xs font-bold text-gray-300 uppercase tracking-widest opacity-50">Please adjust your financial filters</BodyText>
                      </div>
                   </td>
                 </tr>
@@ -165,23 +165,23 @@ const TransferReportAccountPage = () => {
                     <td className="px-3 py-5 text-center">
                        {r.idx === 0 && (
                           <div className="flex flex-col items-center">
-                             <span className="text-[13px] font-bold text-gray-700">{r.item.from_branch_name}</span>
-                             <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest leading-none mt-0.5">Origin</span>
+                             <BodyText as="span" className="text-[13px] font-bold text-gray-700">{r.item.from_branch_name}</BodyText>
+                             <BodyText as="span" className="text-[9px] font-bold text-gray-400 uppercase tracking-widest leading-none mt-0.5">Origin</BodyText>
                           </div>
                        )}
                     </td>
                     <td className="px-3 py-5 text-center">
                        {r.idx === 0 && (
                           <div className="flex flex-col items-center">
-                             <span className="text-[13px] font-bold text-gray-700">{r.item.to_branch_name}</span>
-                             <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest leading-none mt-0.5">Destination</span>
+                             <BodyText as="span" className="text-[13px] font-bold text-gray-700">{r.item.to_branch_name}</BodyText>
+                             <BodyText as="span" className="text-[9px] font-bold text-gray-400 uppercase tracking-widest leading-none mt-0.5">Destination</BodyText>
                           </div>
                        )}
                     </td>
                     <td className="px-3 py-5">
                        <div className="flex flex-col leading-tight">
-                          <span className="font-bold text-gray-900 uppercase tracking-tight">{r.brand}</span>
-                          <span className="text-[11px] font-bold text-gray-500">{r.model || r.model_name}</span>
+                          <BodyText as="span" className="font-bold text-gray-900 uppercase tracking-tight">{r.brand}</BodyText>
+                          <BodyText as="span" className="text-[11px] font-bold text-gray-500">{r.model || r.model_name}</BodyText>
                        </div>
                     </td>
                     <td className="px-3 py-5 font-bold text-gray-800 text-[14px] tracking-tight group-hover:text-orange-600 transition-colors uppercase">{r.chassis_no}</td>
@@ -198,22 +198,22 @@ const TransferReportAccountPage = () => {
                   <td colSpan={6} className="px-10 py-8 text-right text-gray-400 uppercase tracking-[0.2em] text-[10px] font-bold border-r border-gray-100">Financial Summary Total ({reportRows.length} Units)</td>
                   <td className="px-3 py-8 text-right">
                      <div className="flex flex-col items-end gap-1">
-                        <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-none">Net Cost</span>
-                        <span className="text-xl font-black text-gray-700 tracking-tight">{fmt(totalCost)}</span>
+                        <BodyText as="span" className="text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-none">Net Cost</BodyText>
+                        <BodyText as="span" className="text-xl font-black text-gray-700 tracking-tight">{fmt(totalCost)}</BodyText>
                      </div>
                   </td>
                   <td className="px-3 py-8 text-right">
                      <div className="flex flex-col items-end gap-1 border-l border-gray-200/50 pl-4">
-                        <span className="text-[10px] font-bold text-indigo-400 uppercase tracking-widest leading-none">VAT Total</span>
-                        <span className="text-xl font-bold text-indigo-600 tracking-tight">{fmt(totalVat)}</span>
+                        <BodyText as="span" className="text-[10px] font-bold text-indigo-400 uppercase tracking-widest leading-none">VAT Total</BodyText>
+                        <BodyText as="span" className="text-xl font-bold text-indigo-600 tracking-tight">{fmt(totalVat)}</BodyText>
                      </div>
                   </td>
                   <td className="px-10 py-8 text-right">
                      <div className="flex flex-col items-end gap-1 border-l border-gray-200/50 pl-4">
-                        <span className="text-[10px] font-bold text-orange-500 uppercase tracking-widest leading-none">Grand Total</span>
+                        <BodyText as="span" className="text-[10px] font-bold text-orange-500 uppercase tracking-widest leading-none">Grand Total</BodyText>
                         <div className="flex items-baseline gap-2">
-                           <span className="text-sm font-bold text-gray-400">THB</span>
-                           <span className="text-3xl font-black text-gray-950 tracking-tighter">{fmt(totalSell)}</span>
+                           <BodyText as="span" className="text-sm font-bold text-gray-400">THB</BodyText>
+                           <BodyText as="span" className="text-3xl font-black text-gray-950 tracking-tighter">{fmt(totalSell)}</BodyText>
                         </div>
                      </div>
                   </td>
@@ -233,11 +233,6 @@ const TransferReportAccountPage = () => {
         data={activeBranches as any[]} onClose={() => setToBranchModalOpen(false)}
         onSelect={(b) => { setFilters((p) => ({ ...p, to_branch_id: Number(b.id) })); setToBranchModalOpen(false); }} />
       <ScrollToTop />
-      <ActionSpeedDial 
-        onAction={(action) => {
-          Alert.info(`กำลังดำเนินการ: ${action}`, 'ระบบกำลังเตรียมข้อมูลและดาวน์โหลดไฟล์');
-        }} 
-      />
     </div>
   );
 };

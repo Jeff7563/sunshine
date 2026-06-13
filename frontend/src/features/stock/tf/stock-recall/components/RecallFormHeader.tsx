@@ -1,6 +1,7 @@
 import { TbArrowBackUp, TbFolder, TbChecklist, TbSearch, TbUserCircle } from 'react-icons/tb';
 import type { RecallFormData } from '../types';
 import type { BranchItem } from '../../../types';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface RecallFormHeaderProps {
   form: RecallFormData;
@@ -30,26 +31,26 @@ const RecallFormHeader = ({
               <TbArrowBackUp size={36} />
             </div>
             <div>
-              <h2 className="text-2xl font-semibold text-gray-950 tracking-tight">ข้อมูลใบเรียกเก็บรถ</h2>
-              <p className="text-sm font-semibold text-slate-400 mt-1 uppercase tracking-widest">General Information</p>
+              <SectionTitle as="h2" className="text-2xl font-semibold text-gray-950 tracking-tight">ข้อมูลใบเรียกเก็บรถ</SectionTitle>
+              <BodyText as="p" className="text-sm font-semibold text-slate-400 mt-1 uppercase tracking-widest">General Information</BodyText>
             </div>
           </div>
 
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-10 gap-y-8 relative z-10">
             {/* Recall No */}
             <div className="space-y-3 group/field">
-              <span className="text-base font-semibold text-slate-500 uppercase ml-1 tracking-tight block">
-                เลขที่เรียกกลับ <span className="text-orange-500">*</span>
-              </span>
+              <BodyText as="span" className="text-base font-semibold text-slate-500 uppercase ml-1 tracking-tight block">
+                เลขที่เรียกกลับ <BodyText as="span" className="text-orange-500">*</BodyText>
+              </BodyText>
               <div className="w-full px-6 py-4 rounded-[1.5rem] border border-slate-100 bg-slate-50/50 text-lg font-semibold text-slate-900 flex items-center gap-3 transition-all group-hover/field:border-orange-200">
-                <span className="w-2 h-2 bg-orange-400 rounded-full animate-pulse" />
+                <BodyText as="span" className="w-2 h-2 bg-orange-400 rounded-full animate-pulse" />
                 {form.recall_no || 'AUTO GENERATED'}
               </div>
             </div>
 
             {/* Recall Date */}
             <div className="space-y-3 group/field">
-              <label htmlFor="recall_date" className="text-base font-semibold text-slate-500 uppercase ml-1 tracking-tight">วันที่เรียกเก็บ</label>
+              <BodyText as="label" htmlFor="recall_date" className="text-base font-semibold text-slate-500 uppercase ml-1 tracking-tight">วันที่เรียกเก็บ</BodyText>
               <input
                 id="recall_date"
                 type="date"
@@ -62,7 +63,7 @@ const RecallFormHeader = ({
 
             {/* From Branch */}
             <div className="md:col-span-2 space-y-3 group/field">
-              <span className="text-base font-semibold text-slate-500 uppercase ml-1 tracking-tight block">สาขาที่รถอยู่ (ต้นทาง)</span>
+              <BodyText as="span" className="text-base font-semibold text-slate-500 uppercase ml-1 tracking-tight block">สาขาที่รถอยู่ (ต้นทาง)</BodyText>
               <div className="flex group/lookup">
                 <input
                   readOnly
@@ -88,7 +89,7 @@ const RecallFormHeader = ({
             <div className="md:col-span-2 space-y-3 group/field">
               <div className="flex items-center gap-2 ml-1">
                 <TbChecklist className="text-orange-500" size={18} />
-                <label htmlFor="remark" className="text-base font-semibold text-slate-500 uppercase tracking-tight">หมายเหตุเพิ่มเติม</label>
+                <BodyText as="label" htmlFor="remark" className="text-base font-semibold text-slate-500 uppercase tracking-tight">หมายเหตุเพิ่มเติม</BodyText>
               </div>
               <textarea
                 id="remark"
@@ -111,12 +112,12 @@ const RecallFormHeader = ({
             <div className="p-3 bg-blue-50 text-blue-500 rounded-2xl border border-blue-100 shadow-sm transition-transform group-hover/sidebar:rotate-6">
               <TbUserCircle size={24} />
             </div>
-            <h5 className="text-xl font-semibold text-gray-800 tracking-tight">บุคลากรผู้รับผิดชอบ</h5>
+            <SectionTitle as="h5" className="text-xl font-semibold text-gray-800 tracking-tight">บุคลากรผู้รับผิดชอบ</SectionTitle>
           </div>
 
           <div className="space-y-6 relative z-10">
             <div className="space-y-3 group/field">
-              <span className="text-sm font-semibold text-slate-400 uppercase ml-1 tracking-widest block">พนักงานผู้ทำรายการ</span>
+              <BodyText as="span" className="text-sm font-semibold text-slate-400 uppercase ml-1 tracking-widest block">พนักงานผู้ทำรายการ</BodyText>
               <div className="flex group/lookup">
                 <input
                   readOnly
@@ -137,17 +138,17 @@ const RecallFormHeader = ({
 
             <div className="pt-4 space-y-4">
               <div className="bg-gray-50/50 rounded-2xl p-6 border border-dashed border-gray-200">
-                <p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-4 leading-none">สรุปรายการ</p>
+                <BodyText as="p" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-4 leading-none">สรุปรายการ</BodyText>
                 <div className="space-y-4">
                   <div className="flex justify-between items-center">
-                    <span className="text-sm font-semibold text-gray-500">สถานะเอกสาร</span>
-                    <span className={`px-3 py-1 rounded-lg text-xs font-bold border uppercase tracking-widest ${form.status === 'cancelled' ? 'bg-red-50 text-red-600 border-red-100' : 'bg-orange-50 text-orange-600 border-orange-100'}`}>
+                    <BodyText as="span" className="text-sm font-semibold text-gray-500">สถานะเอกสาร</BodyText>
+                    <BodyText as="span" className={`px-3 py-1 rounded-lg text-xs font-bold border uppercase tracking-widest ${form.status === 'cancelled' ? 'bg-red-50 text-red-600 border-red-100' : 'bg-orange-50 text-orange-600 border-orange-100'}`}>
                       {form.status === 'cancelled' ? 'Cancelled' : 'Draft'}
-                    </span>
+                    </BodyText>
                   </div>
                   <div className="flex justify-between items-center">
-                    <span className="text-sm font-semibold text-gray-500">จำนวนรถที่เลือก</span>
-                    <span className="text-base font-semibold text-gray-950 tabular-nums">{selectedIdsSize} คัน</span>
+                    <BodyText as="span" className="text-sm font-semibold text-gray-500">จำนวนรถที่เลือก</BodyText>
+                    <BodyText as="span" className="text-base font-semibold text-gray-950 tabular-nums">{selectedIdsSize} คัน</BodyText>
                   </div>
                 </div>
               </div>

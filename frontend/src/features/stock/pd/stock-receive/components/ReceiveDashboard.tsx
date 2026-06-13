@@ -1,11 +1,12 @@
 import { useState } from 'react';
 import { FaPencil } from 'react-icons/fa6';
 import { TbBuildingWarehouse, TbFileDescription, TbCalendarSearch, TbBan, TbReceiptTax, TbSearch } from 'react-icons/tb';
-import { SummaryCard, SearchBar, DashboardMainTable, InquiryButton, FeatureCard, StatusBadge, PageTitle, SectionTitle, DateFilterValue } from '@/components';
+import { SummaryCard, SearchBar, DashboardMainTable, InquiryButton, FeatureCard, StatusBadge, PageTitle DateFilterValue } from '@/components';
 import { VoidModal } from '@/features/stock/components';
 import { formatDate } from '@/features/stock/utils/formatDate';
 import { Alert } from '@/utils/sweetalert';
 import type { StockReceiveItem } from '../types';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface ReceiveDashboardProps {
   items: StockReceiveItem[];
@@ -55,12 +56,12 @@ const ReceiveDashboard = ({
 
   const handleCancelClick = (e: React.MouseEvent, item: StockReceiveItem) => {
     e.stopPropagation();
-    
+
     if (item.status === 'cancelled') {
       Alert.confirm('ลบรายการถาวร?', 'คุณต้องการลบรายการที่ยกเลิกแล้วออกจากระบบ?').then(r => { if (r.isConfirmed) onDelete(item.id); });
       return;
     }
-    
+
     // ป้องกันการยกเลิกถ้ารถถูกขายไปแล้วจริงๆ (เช็กจากเลขสัญญาในตัวรถ)
     const hasSoldVehicle = (item.vehicles || []).some(v => !!v.contract_no);
     if (hasSoldVehicle) {
@@ -148,11 +149,11 @@ const ReceiveDashboard = ({
             : ''
         }
         columns={[
-          { header: 'เลขที่ใบรับ', key: 'receive_id', width: '15%', render: (item) => <span className={`text-sm font-semibold tracking-tight whitespace-nowrap ${item.status === 'cancelled' ? 'text-slate-500' : 'text-orange-600'}`}>{item.receive_id}</span> },
-          { header: 'วันที่รับ', key: 'receive_date', width: '15%', render: (item) => <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{formatDate(item.receive_date)}</span> },
-          { header: 'เลขที่ใบส่ง', key: 'delivery_no', width: '15%', render: (item) => <span className="text-sm font-semibold text-gray-950 whitespace-nowrap">{item.delivery_no || '-'}</span> },
-          { header: 'ผู้จำหน่าย', width: '25%', render: (item) => <span className="text-sm font-semibold text-gray-950 uppercase truncate max-w-[300px]" title={item.creditor_name}>{item.creditor_name}</span> },
-          { header: 'จำนวนรถ', align: 'center', width: '10%', render: (item) => <span className="bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-semibold border border-gray-200 shadow-sm whitespace-nowrap">{(item.vehicles || []).length} คัน</span> },
+          { header: 'เลขที่ใบรับ', key: 'receive_id', width: '15%', render: (item) => <BodyText as="span" className={`text-sm font-semibold tracking-tight whitespace-nowrap ${item.status === 'cancelled' ? 'text-slate-500' : 'text-orange-600'}`}>{item.receive_id}</BodyText> },
+          { header: 'วันที่รับ', key: 'receive_date', width: '15%', render: (item) => <BodyText as="span" className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{formatDate(item.receive_date)}</BodyText> },
+          { header: 'เลขที่ใบส่ง', key: 'delivery_no', width: '15%', render: (item) => <BodyText as="span" className="text-sm font-semibold text-gray-950 whitespace-nowrap">{item.delivery_no || '-'}</BodyText> },
+          { header: 'ผู้จำหน่าย', width: '25%', render: (item) => <BodyText as="span" className="text-sm font-semibold text-gray-950 uppercase truncate max-w-[300px]" title={item.creditor_name}>{item.creditor_name}</BodyText> },
+          { header: 'จำนวนรถ', align: 'center', width: '10%', render: (item) => <BodyText as="span" className="bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-semibold border border-gray-200 shadow-sm whitespace-nowrap">{(item.vehicles || []).length} คัน</BodyText> },
           { header: 'สถานะ', align: 'center', width: '10%', render: (item) => statusBadge(item.status) },
           {
             header: 'เครื่องมือ', align: 'center', width: '10%',
@@ -173,7 +174,7 @@ const ReceiveDashboard = ({
                     <TbSearch className="w-5 h-5 group-hover/btn:scale-110 transition-transform" />
                   )}
                 </button>
-                
+
                 {item.status !== 'cancelled' && (
                   <button 
                     onClick={e => handleCancelClick(e, item)} 
@@ -189,7 +190,6 @@ const ReceiveDashboard = ({
         ]}
         pagination={{ currentPage, totalItems: filteredItems.length, pageSize, onPageChange: setCurrentPage, onPageSizeChange: s => { setPageSize(s); setCurrentPage(1); } }}
       />
-
 
       <VoidModal
         open={voidModalOpen}
