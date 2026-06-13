@@ -199,6 +199,8 @@ const login = async (credentials: LoginCredentials): Promise<AuthSession> => {
         body: JSON.stringify({
           username: credentials.username,
           password: credentials.password,
+          // ส่ง ID ของบริษัทที่เลือกลงไปให้ Backend ตรวจสอบสิทธิ์
+          web_setting_id: credentials.web_setting_id,
         }),
       },
       'Login failed'
