@@ -16,14 +16,21 @@ export const requestJson = async <T>(
   options: RequestInit,
   fallbackMessage: string
 ): Promise<T> => {
-  const res = await fetch(`${API_URL}${endpoint}`, {
-    ...options,
-    credentials: 'include',
-    headers: {
-      ...getHeaders(),
-      ...(options.headers || {}),
-    },
-  });
+  let res: Response;
+  try {
+    res = await fetch(`${API_URL}${endpoint}`, {
+      ...options,
+      credentials: 'include',
+      headers: {
+        ...getHeaders(),
+        ...(options.headers || {}),
+      },
+    });
+    console.log(`[API Connection Success] Connected to: ${endpoint}`);
+  } catch (error) {
+    console.error(`[API Connection Error] Failed to connect to: ${endpoint}. Backend might be down or unreachable.`, error);
+    throw error;
+  }
 
   if (!res.ok) {
     // 401 จาก auth endpoint เท่านั้นที่จะถือเป็น session failure

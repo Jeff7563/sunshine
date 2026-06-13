@@ -26,8 +26,17 @@ export const useWebSetting = (initialParams?: WebSettingListParams) => {
       return rows;
     } catch (err) {
       console.error('Error fetching web settings:', err);
-      setError('ไม่สามารถดึงข้อมูลตั้งค่าเว็บไซต์ได้');
-      throw err;
+      setError('ไม่สามารถดึงข้อมูลตั้งค่าเว็บไซต์ได้ (ใช้ Mock Data ทดสอบ UI ชั่วคราว)');
+      
+      // MOCK DATA: สำหรับทดสอบ UI หน้า Login ตอนที่ Backend พังหรือติด 401
+      const mockCompanies = [
+        { id: 991, web_setting_name: '🔵 (จำลอง) บจก. ซันไชน์ บลู', web_setting_color: '#3b82f6', web_setting_logo: '' },
+        { id: 992, web_setting_name: '🟢 (จำลอง) บจก. ซันไชน์ กรีน', web_setting_color: '#10b981', web_setting_logo: '' },
+        { id: 993, web_setting_name: '🔴 (จำลอง) บจก. ซันไชน์ เรด', web_setting_color: '#ef4444', web_setting_logo: '' }
+      ] as WebSettingRecord[];
+      
+      setData(mockCompanies);
+      return mockCompanies;
     } finally {
       setLoading(false);
     }
