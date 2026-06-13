@@ -190,7 +190,7 @@ const BranchSetup = () => {
               item.og_branch_status ? "text-green-600" : "text-gray-500"
             }
           >
-            {item.og_branch_status ? "ทำงาน" : "ไม่ทำงาน"}
+            {item.og_branch_status ? "เปิด" : "ปิด"}
           </span>
         );
       },
