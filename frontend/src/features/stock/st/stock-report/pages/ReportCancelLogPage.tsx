@@ -4,8 +4,10 @@ import { FaArrowLeft } from 'react-icons/fa6';
 import { TbReportAnalytics, TbDownload, TbPlayerPlay, TbHistory, TbUser, TbFilter } from 'react-icons/tb';
 import { PageHeader, ScrollToTop  } from '@/components';
 import { DashboardMainTable } from '@/components/data-display';
+
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { useAuth } from '@/features/auth/hooks/useAuth';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface CancelLogItem {
   id: number;
@@ -54,7 +56,7 @@ const ReportCancelLogPage = () => {
   const navigate = useNavigate();
   const auth = useAuth();
   const userName = (auth?.account as any)?.display_name || 'แอดมินระบบ';
-  
+
   const [filters, setFilters] = useState({ date_from: '', date_to: '', cancel_type: '' });
   const [processedData, setProcessedData] = useState<CancelLogItem[]>([]);
   const [shouldScroll, setShouldScroll] = useState(false);
@@ -128,10 +130,10 @@ const ReportCancelLogPage = () => {
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 border-r border-gray-100 flex flex-col space-y-8">
           <div className="bg-white rounded-[2.5rem] border border-gray-100 p-10 shadow-sm transition-all hover:shadow-xl hover:shadow-gray-200/30">
             <div className="grid grid-cols-2 gap-x-8 gap-y-6">
-              <div className="flex flex-col"><label htmlFor="filter-date-from" className={labelCls}>ตั้งแต่วันที่ยกเลิก</label><input id="filter-date-from" type="date" value={filters.date_from} onChange={(e) => setFilters((p: any) => ({ ...p, date_from: e.target.value }))} className={inputClass} /></div>
-              <div className="flex flex-col"><label htmlFor="filter-date-to" className={labelCls}>ถึงวันที่ยกเลิก</label><input id="filter-date-to" type="date" value={filters.date_to} onChange={(e) => setFilters((p: any) => ({ ...p, date_to: e.target.value }))} className={inputClass} /></div>
+              <div className="flex flex-col"><BodyText as="label" htmlFor="filter-date-from" className={labelCls}>ตั้งแต่วันที่ยกเลิก</BodyText><input id="filter-date-from" type="date" value={filters.date_from} onChange={(e) => setFilters((p: any) => ({ ...p, date_from: e.target.value }))} className={inputClass} /></div>
+              <div className="flex flex-col"><BodyText as="label" htmlFor="filter-date-to" className={labelCls}>ถึงวันที่ยกเลิก</BodyText><input id="filter-date-to" type="date" value={filters.date_to} onChange={(e) => setFilters((p: any) => ({ ...p, date_to: e.target.value }))} className={inputClass} /></div>
               <div className="flex flex-col">
-                <label htmlFor="filter-cancel-type" className={labelCls}>ประเภทเอกสารที่มีการยกเลิก</label>
+                <BodyText as="label" htmlFor="filter-cancel-type" className={labelCls}>ประเภทเอกสารที่มีการยกเลิก</BodyText>
                 <select id="filter-cancel-type" value={filters.cancel_type} onChange={(e) => setFilters((p: any) => ({ ...p, cancel_type: e.target.value }))} className={`${inputClass} cursor-pointer`}>
                   <option value="">ทั้งหมด</option>
                   <option value="STOCK_RECEIVE">การรับสินค้าเข้า (Stock Receive)</option>
@@ -156,50 +158,50 @@ const ReportCancelLogPage = () => {
                       header: 'วันที่ยกเลิก / ผู้ทำรายการ',
                       render: (row) => (
                         <div className="flex flex-col">
-                          <span className="text-gray-950 font-bold">{row.cancel_date}</span>
-                          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-none mt-1">BY: {row.created_by}</span>
+                          <BodyText as="span" className="text-gray-950 font-bold">{row.cancel_date}</BodyText>
+                          <BodyText as="span" className="text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-none mt-1">BY: {row.created_by}</BodyText>
                         </div>
                       )
                     },
                     {
                       header: 'เลขที่เอกสารยกเลิก',
                       key: 'cancel_no',
-                      render: (row) => <span className="text-orange-600 font-bold tracking-tight">{row.cancel_no}</span>
+                      render: (row) => <BodyText as="span" className="text-orange-600 font-bold tracking-tight">{row.cancel_no}</BodyText>
                     },
                     {
                       header: 'เอกสารอ้างอิง / วันที่เอกสาร',
                       render: (row) => (
                         <div className="flex flex-col">
-                          <span className="text-indigo-600 font-bold">{row.ref_doc_no}</span>
-                          <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-0.5">{row.ref_doc_date}</span>
+                          <BodyText as="span" className="text-indigo-600 font-bold">{row.ref_doc_no}</BodyText>
+                          <BodyText as="span" className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-0.5">{row.ref_doc_date}</BodyText>
                         </div>
                       )
                     },
                     {
                       header: 'ประเภทเอกสาร',
                       render: (row) => (
-                        <span className={`px-3 py-1 rounded-lg text-[10px] font-bold border ${row.cancel_type === 'STOCK_RECEIVE' ? 'bg-blue-50 text-blue-700 border-blue-100' : 'bg-purple-50 text-purple-700 border-purple-200'} uppercase tracking-widest`}>
+                        <BodyText as="span" className={`px-3 py-1 rounded-lg text-[10px] font-bold border ${row.cancel_type === 'STOCK_RECEIVE' ? 'bg-blue-50 text-blue-700 border-blue-100' : 'bg-purple-50 text-purple-700 border-purple-200'} uppercase tracking-widest`}>
                           {getDocTypeLabel(row.cancel_type)}
-                        </span>
+                        </BodyText>
                       )
                     },
                     {
                       header: 'เลขตัวถัง (VIN) / เลขที่สัญญา',
                       render: (row) => (
                         <div className="flex flex-col">
-                          <span className="text-gray-950 font-bold tracking-tight">{row.chassis_no}</span>
-                          {row.contract_no !== '-' && <span className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mt-0.5">CONTRACT: {row.contract_no}</span>}
+                          <BodyText as="span" className="text-gray-950 font-bold tracking-tight">{row.chassis_no}</BodyText>
+                          {row.contract_no !== '-' && <BodyText as="span" className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mt-0.5">CONTRACT: {row.contract_no}</BodyText>}
                         </div>
                       )
                     },
                     {
                       header: 'ยอดเงิน',
                       align: 'right',
-                      render: (row) => <span className="text-gray-950 font-bold tabular-nums">{row.amount.toLocaleString()} ฿</span>
+                      render: (row) => <BodyText as="span" className="text-gray-950 font-bold tabular-nums">{row.amount.toLocaleString()} ฿</BodyText>
                     },
                     {
                       header: 'สาเหตุการยกเลิก',
-                      render: (row) => <span className="text-gray-500 font-bold text-[13px] leading-tight block max-w-[200px]">{row.remark}</span>
+                      render: (row) => <BodyText as="span" className="text-gray-500 font-bold text-[13px] leading-tight block max-w-[200px]">{row.remark}</BodyText>
                     }
                   ]}
                   pagination={{
@@ -215,8 +217,8 @@ const ReportCancelLogPage = () => {
                   <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6 text-gray-400">
                     <TbFilter size={40} />
                   </div>
-                  <h3 className="text-xl font-bold text-gray-900 mb-2">ไม่พบประวัติการยกเลิก</h3>
-                  <p className="text-gray-500 font-medium">กรุณาตรวจสอบการเลือกวันที่อีกครั้ง</p>
+                  <SectionTitle as="h3" className="!text-xl font-bold text-gray-900 mb-2">ไม่พบประวัติการยกเลิก</SectionTitle>
+                  <BodyText className="text-gray-500 font-medium">กรุณาตรวจสอบการเลือกวันที่อีกครั้ง</BodyText>
                 </div>
               )}
             </div>
@@ -225,17 +227,17 @@ const ReportCancelLogPage = () => {
 
         {/* Right: Info Panel */}
         <div className="w-[280px] shrink-0 overflow-y-auto p-6 space-y-6 bg-white border-l border-gray-100">
-          <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><h3 className="text-[14px] font-bold text-gray-700">ข้อมูลผู้ใช้งาน</h3></div>
+          <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><SectionTitle as="h3" className="!text-[14px] font-bold text-gray-700">ข้อมูลผู้ใช้งาน</SectionTitle></div>
           <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><span className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</span></div>
-            <p className="text-[13px] font-bold text-gray-800">{userName}</p>
+            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
+            <BodyText as="p" className="text-[13px] font-bold text-gray-800">{userName}</BodyText>
           </div>
-          
+
           <div className="p-6 bg-amber-50 rounded-2xl border border-amber-100 flex items-start gap-4">
             <div className="p-2 bg-amber-500 text-white rounded-lg shrink-0"><TbReportAnalytics size={20} /></div>
             <div>
-              <h4 className="text-[14px] font-bold text-amber-900">คำแนะนำ</h4>
-              <p className="text-[12px] font-medium text-amber-700/80 mt-1 leading-relaxed">รายงานนี้จะแสดงเฉพาะเอกสารที่มีการกดยกเลิกในระบบแล้วเท่านั้น เพื่อใช้ในการตรวจสอบสาเหตุและผู้ทำรายการย้อนหลัง</p>
+              <SectionTitle as="h4" className="!text-[14px] font-bold text-amber-900">คำแนะนำ</SectionTitle>
+              <BodyText as="p" className="text-[12px] font-medium text-amber-700/80 mt-1 leading-relaxed">รายงานนี้จะแสดงเฉพาะเอกสารที่มีการกดยกเลิกในระบบแล้วเท่านั้น เพื่อใช้ในการตรวจสอบสาเหตุและผู้ทำรายการย้อนหลัง</BodyText>
             </div>
           </div>
         </div>

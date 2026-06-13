@@ -37,6 +37,7 @@ import SearchBar from '../forms/SearchBar';
 import Pagination from '../navigation/Pagination';
 import { TbAlertCircle, TbCalendar, TbX, TbChevronDown, TbSearch } from 'react-icons/tb';
 import DataGrid from './DataGrid';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 // ─── Column Definition ────────────────────────────────────────────────────────
 export interface ColumnDefinition<T> {
@@ -304,15 +305,15 @@ function DashboardMainTable<T extends { id?: number | string }>({
             <Icon size={22} />
           </div>
           <div>
-            <h3 className={`text-base font-semibold leading-tight
+            <SectionTitle as="h3" className={`text-base font-semibold leading-tight
               ${isWhiteHeader ? 'text-gray-900' : 'text-white'}
             `}>
               {title}
-            </h3>
+            </SectionTitle>
             {subtitle && (
-              <p className="text-xs font-normal text-gray-400 mt-0.5 tracking-wide">
+              <BodyText className="text-xs font-normal text-gray-400 mt-0.5 tracking-wide">
                 {subtitle}
-              </p>
+              </BodyText>
             )}
           </div>
         </div>

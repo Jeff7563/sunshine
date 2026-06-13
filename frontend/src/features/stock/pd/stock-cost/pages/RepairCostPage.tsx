@@ -11,7 +11,7 @@ import type { RepairCostFormData, RepairPartItem, RepairCostItem } from '../repa
 import type { BranchItem } from '../../../types';
 import { Alert } from '@/utils/sweetalert';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 const emptyRepairForm: RepairCostFormData = {
   job_no: '', record_date: new Date().toISOString().split('T')[0] ?? '',
@@ -156,21 +156,21 @@ const RepairCostPage = () => {
             </button>
             <div className="flex-1" />
             <div className="flex items-center pr-10">
-              <span className="px-3 py-1 bg-orange-50 border border-orange-100 rounded-lg text-[10px] font-bold text-orange-600 uppercase tracking-widest italic shadow-sm">
+              <BodyText as="span" className="px-3 py-1 bg-orange-50 border border-orange-100 rounded-lg text-[10px] font-bold text-orange-600 uppercase tracking-widest italic shadow-sm">
                 {editingId ? `Edit / ${formData.job_no}` : 'New Transaction'}
-              </span>
+              </BodyText>
             </div>
           </div>
 
           <div className="flex-1 p-8 max-w-[1600px] w-full mx-auto">
             {activeTab === 'info' ? (
               <div className="space-y-5 bg-gray-50/60 p-6 rounded-xl">
-                
+
                 {/* Card 1: ข้อมูลเอกสาร */}
                 <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden group/section">
                   <div className="bg-gray-950 px-6 py-3 border-b-2 border-orange-500 flex items-center gap-2">
                     <div className="p-1.5 bg-gray-900 border border-gray-800 text-gray-400 rounded-lg shadow-inner group-hover/section:text-orange-500 transition-colors"><TbFileDescription size={16} /></div>
-                    <span className="text-[12px] font-bold text-white uppercase tracking-[0.15em]">ข้อมูลเอกสารประกอบงานซ่อม</span>
+                    <BodyText as="span" className="text-[12px] font-bold text-white uppercase tracking-[0.15em]">ข้อมูลเอกสารประกอบงานซ่อม</BodyText>
                   </div>
                   <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
                     <FormInput 
@@ -198,7 +198,7 @@ const RepairCostPage = () => {
                 <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden group/section">
                   <div className="bg-gray-950 px-6 py-3 border-b-2 border-orange-500 flex items-center gap-2">
                     <div className="p-1.5 bg-gray-900 border border-gray-800 text-gray-400 rounded-lg shadow-inner group-hover/section:text-orange-500 transition-colors"><TbTools size={16} /></div>
-                    <span className="text-[12px] font-bold text-white uppercase tracking-[0.15em]">รายละเอียดรถที่เข้ารับบริการ</span>
+                    <BodyText as="span" className="text-[12px] font-bold text-white uppercase tracking-[0.15em]">รายละเอียดรถที่เข้ารับบริการ</BodyText>
                   </div>
                   <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
                     <LookupInput 
@@ -218,13 +218,13 @@ const RepairCostPage = () => {
                 <div className="bg-white rounded-[2rem] border border-gray-100 shadow-sm overflow-hidden group/section">
                   <div className="bg-gray-950 px-6 py-3 border-b-2 border-orange-500 flex items-center gap-2">
                     <div className="p-1.5 bg-gray-900 border border-gray-800 text-gray-400 rounded-lg shadow-inner group-hover/section:text-orange-500 transition-colors"><TbCurrencyBaht size={16} /></div>
-                    <span className="text-[12px] font-bold text-white uppercase tracking-[0.15em]">พนักงานและเงื่อนไขภาษี</span>
+                    <BodyText as="span" className="text-[12px] font-bold text-white uppercase tracking-[0.15em]">พนักงานและเงื่อนไขภาษี</BodyText>
                   </div>
                   <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
                     <LookupInput label="พนักงานผู้บันทึก" value={formData.staff_id} onClick={() => setStaffModalOpen(true)} />
                     <LookupInput label="รหัสช่างซ่อม" value={formData.mechanic_id} onClick={() => setMechanicModalOpen(true)} />
                     <div className="space-y-2">
-                      <label htmlFor="vat_rate" className="text-[13px] font-bold text-gray-700 leading-tight">ภาษีมูลค่าเพิ่ม (%)</label>
+                      <BodyText as="label" htmlFor="vat_rate" className="text-[13px] font-bold text-gray-700 leading-tight">ภาษีมูลค่าเพิ่ม (%)</BodyText>
                       <input 
                         id="vat_rate"
                         type="text" 
@@ -246,7 +246,7 @@ const RepairCostPage = () => {
                     />
                   </div>
                 </div>
-                
+
                 <div className="flex justify-end pt-4">
                   <button onClick={() => setActiveTab('parts')} className="bg-orange-500 text-white px-10 py-3.5 rounded-2xl text-sm font-bold shadow-lg shadow-orange-200/50 hover:bg-orange-600 transition-all flex items-center gap-3  border border-orange-400">
                     ถัดไป: สรุปรายการอะไหล่และค่าแรง <TbTools className="w-5 h-5" />
@@ -259,7 +259,7 @@ const RepairCostPage = () => {
                   <div className="bg-gray-950 px-8 py-5 flex justify-between items-center border-b-2 border-orange-500">
                     <div className="flex items-center gap-3">
                       <div className="p-2 bg-gray-900 border border-gray-800 text-orange-500 rounded-xl shadow-inner"><TbTools size={20} /></div>
-                      <h3 className="text-white font-bold text-[14px] uppercase tracking-[0.15em]">รายการอะไหล่ + ค่าแรง <span className="text-gray-500 font-medium ml-2 opacity-60">(Parts & Labor Items)</span></h3>
+                      <SectionTitle as="h3" className="text-white font-bold text-[14px] uppercase tracking-[0.15em]">รายการอะไหล่ + ค่าแรง <BodyText as="span" className="text-gray-500 font-medium ml-2 opacity-60">(Parts & Labor Items)</BodyText></SectionTitle>
                     </div>
                     <button onClick={() => setPartList([...partList, { item_name: '', quantity: 1, unit_cost: 0, item_vat: 0, total_inc_vat: 0 }])} className="px-5 py-2 bg-orange-500/10 border border-orange-500/20 text-orange-500 rounded-xl text-xs font-bold hover:bg-orange-500 hover:text-white transition-all  shadow-sm">
                       + เพิ่มรายการใหม่
@@ -300,13 +300,13 @@ const RepairCostPage = () => {
                 <div className="flex justify-end pt-4">
                    <div className="w-full sm:w-96 bg-gray-50/50 rounded-[2rem] p-8 border border-gray-100 space-y-5 shadow-inner relative overflow-hidden group/summary">
                       <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/5 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/2" />
-                      <div className="flex justify-between text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] leading-none"><span>Sub-Total (Excl. VAT)</span><span className="text-gray-700 text-[14px]">{goodsValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
-                      <div className="flex justify-between text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] leading-none"><span>Tax Amount ({formData.vat_rate}%)</span><span className="text-gray-700 text-[14px]">{vatAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span></div>
+                      <div className="flex justify-between text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] leading-none"><BodyText as="span">Sub-Total (Excl. VAT)</BodyText><BodyText as="span" className="text-gray-700 text-[14px]">{goodsValue.toLocaleString(undefined, { minimumFractionDigits: 2 })}</BodyText></div>
+                      <div className="flex justify-between text-[11px] font-bold text-gray-400 uppercase tracking-[0.2em] leading-none"><BodyText as="span">Tax Amount ({formData.vat_rate}%)</BodyText><BodyText as="span" className="text-gray-700 text-[14px]">{vatAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</BodyText></div>
                       <div className="pt-5 border-t border-gray-200 flex justify-between items-center relative z-10">
-                         <span className="font-bold text-[12px] text-gray-950 uppercase tracking-[0.15em] group-hover/summary:text-orange-500 transition-colors">Grand Total Net</span>
+                         <BodyText as="span" className="font-bold text-[12px] text-gray-950 uppercase tracking-[0.15em] group-hover/summary:text-orange-500 transition-colors">Grand Total Net</BodyText>
                          <div className="text-right">
-                           <span className="text-3xl font-bold text-orange-600 tracking-tighter leading-none">{netTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
-                           <p className="text-[10px] font-bold text-orange-300 uppercase tracking-[0.2em] mt-1">BAHT / THB</p>
+                           <BodyText as="span" className="text-3xl font-bold text-orange-600 tracking-tighter leading-none">{netTotal.toLocaleString(undefined, { minimumFractionDigits: 2 })}</BodyText>
+                           <BodyText as="p" className="text-[10px] font-bold text-orange-300 uppercase tracking-[0.2em] mt-1">BAHT / THB</BodyText>
                          </div>
                       </div>
                    </div>
@@ -336,15 +336,14 @@ const RepairCostPage = () => {
             </div>
           </div>
 
-
       <div className="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden group/maintable">
         <div className="bg-gray-950 px-10 py-6 border-b-2 border-orange-500 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner"><TbTools size={20} /></div>
-            <h3 className="text-white font-bold text-[15px] tracking-[0.05em] uppercase">รายการงานซ่อมล่าสุดที่บันทึกเข้าสต็อก <span className="text-gray-500 font-medium ml-2 opacity-60">Recent Repair Entries</span></h3>
+            <SectionTitle as="h3" className="text-white font-bold text-[15px] tracking-[0.05em] uppercase">รายการงานซ่อมล่าสุดที่บันทึกเข้าสต็อก <BodyText as="span" className="text-gray-500 font-medium ml-2 opacity-60">Recent Repair Entries</BodyText></SectionTitle>
           </div>
           <div className="px-5 py-2 bg-orange-500/10 rounded-full border border-orange-500/20 backdrop-blur-md">
-            <span className="text-[11px] text-orange-500 font-bold uppercase tracking-[0.2em]">Live Database</span>
+            <BodyText as="span" className="text-[11px] text-orange-500 font-bold uppercase tracking-[0.2em]">Live Database</BodyText>
           </div>
         </div>
         <div className="overflow-x-auto"><table className="w-full text-left">
@@ -369,9 +368,9 @@ const RepairCostPage = () => {
                   <td className="px-8 py-5 text-center text-[13px] font-bold text-gray-500 tabular-nums">{item.record_date}</td>
                   <td className="px-8 py-5 text-right font-bold text-gray-900 tracking-tight text-[15px]">{item.net_total.toLocaleString()}</td>
                   <td className="px-8 py-5 text-center">
-                    <span className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider border ${item.status === 'recorded' ? 'bg-orange-50 text-orange-600 border-orange-200' : 'bg-gray-50 text-gray-400 border-gray-200'}`}>
+                    <BodyText as="span" className={`px-3 py-1 rounded-lg text-[10px] font-bold uppercase tracking-wider border ${item.status === 'recorded' ? 'bg-orange-50 text-orange-600 border-orange-200' : 'bg-gray-50 text-gray-400 border-gray-200'}`}>
                       {item.status === 'recorded' ? 'บันทึกแล้ว' : 'รอบันทึก'}
-                    </span>
+                    </BodyText>
                   </td>
                   <td className="px-8 py-5 text-right"><button onClick={() => handleEdit(item)} className="p-2.5 opacity-0 group-hover:opacity-100 text-gray-400 hover:text-orange-500 hover:bg-orange-50 rounded-xl transition-all  border border-transparent hover:border-orange-100"><TbFileDescription size={20} /></button></td>
                 </tr>
@@ -386,7 +385,7 @@ const RepairCostPage = () => {
       <LookupModal open={chassisModalOpen} title="ค้นหารถ" data={uiVehicles} columns={[{ key: 'chassis_no', label: 'เลขตัวถัง' }, { key: 'license_plate', label: 'ทะเบียน' }]} onSelect={(v: VehicleItem) => { setFormData({...formData, ...v}); setChassisModalOpen(false); }} onClose={() => setChassisModalOpen(false)} />
       <LookupModal open={staffModalOpen} title="เลือกพนักงาน" data={uiStaff} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(s: StaffItem) => { setFormData({...formData, staff_id: s.emp_code}); setStaffModalOpen(false); }} onClose={() => setStaffModalOpen(false)} />
       <LookupModal open={mechanicModalOpen} title="เลือกช่าง" data={uiMechanics} columns={[{ key: 'emp_code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]} onSelect={(m: MechanicItem) => { setFormData({...formData, mechanic_id: m.emp_code}); setMechanicModalOpen(false); }} onClose={() => setMechanicModalOpen(false)} />
-      
+
       <ActionSpeedDial 
         actions={['export_excel', 'print_form']} 
         onAction={(action: string) => {

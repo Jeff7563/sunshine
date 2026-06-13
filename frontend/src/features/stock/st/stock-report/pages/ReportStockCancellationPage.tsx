@@ -4,9 +4,11 @@ import { FaArrowLeft } from 'react-icons/fa6';
 import { TbFilter, TbPrinter, TbDownload, TbUser, TbPlayerPlay, TbHistory, TbChartBar } from 'react-icons/tb';
 import { PageHeader, ScrollToTop  } from '@/components';
 import { DashboardMainTable } from '@/components/data-display';
+
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { Account } from '@/features/auth/types';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface CancelLogItem {
   id: number;
@@ -38,7 +40,7 @@ const ReportStockCancellationPage = () => {
     date_to: new Date().toISOString().split('T')[0], 
     doc_type: 'all' 
   });
-  
+
   const [processedData, setProcessedData] = useState<CancelLogItem[]>([]);
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
@@ -112,11 +114,11 @@ const ReportStockCancellationPage = () => {
         <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 space-y-5 border-r border-gray-100">
           <div className="grid grid-cols-2 gap-5">
             <div className="space-y-2">
-              <label className={labelCls}>???????????????????</label>
+              <BodyText as="label" className={labelCls}>???????????????????</BodyText>
               <input type="date" value={filters.date_from} onChange={(e) => setFilters(p => ({ ...p, date_from: e.target.value }))} className={inputCls} />
             </div>
             <div className="space-y-2">
-              <label className={labelCls}>???????????????</label>
+              <BodyText as="label" className={labelCls}>???????????????</BodyText>
               <input type="date" value={filters.date_to} onChange={(e) => setFilters(p => ({ ...p, date_to: e.target.value }))} className={inputCls} />
             </div>
           </div>
@@ -132,36 +134,36 @@ const ReportStockCancellationPage = () => {
                 columns={[
                   {
                     header: '????????????',
-                    render: (row: CancelLogItem) => <span className="text-base font-semibold text-gray-950">{row.cancel_date}</span>
+                    render: (row: CancelLogItem) => <BodyText as="span" className="text-base font-semibold text-gray-950">{row.cancel_date}</BodyText>
                   },
                   {
                     header: '?????????',
-                    render: (row: CancelLogItem) => <span className="text-base font-semibold text-gray-500">{row.cancelled_by}</span>
+                    render: (row: CancelLogItem) => <BodyText as="span" className="text-base font-semibold text-gray-500">{row.cancelled_by}</BodyText>
                   },
                   {
                     header: '????????????',
-                    render: (row: CancelLogItem) => <span className="text-base font-semibold text-orange-600">{row.ref_doc_no}</span>
+                    render: (row: CancelLogItem) => <BodyText as="span" className="text-base font-semibold text-orange-600">{row.ref_doc_no}</BodyText>
                   },
                   {
                     header: '????????????',
-                    render: (row: CancelLogItem) => <span className="text-base font-semibold text-gray-700">{row.doc_date}</span>
+                    render: (row: CancelLogItem) => <BodyText as="span" className="text-base font-semibold text-gray-700">{row.doc_date}</BodyText>
                   },
                   {
                     header: '??????',
-                    render: (row: CancelLogItem) => <span className="text-sm font-semibold bg-gray-100 px-2.5 py-1 rounded text-gray-500">{getDocTypeLabel(row.doc_type)}</span>
+                    render: (row: CancelLogItem) => <BodyText as="span" className="text-sm font-semibold bg-gray-100 px-2.5 py-1 rounded text-gray-500">{getDocTypeLabel(row.doc_type)}</BodyText>
                   },
                   {
                     header: '?????????',
-                    render: (row: CancelLogItem) => <span className="text-base font-semibold text-gray-800 tracking-tight">{row.chassis_no}</span>
+                    render: (row: CancelLogItem) => <BodyText as="span" className="text-base font-semibold text-gray-800 tracking-tight">{row.chassis_no}</BodyText>
                   },
                   {
                     header: '?????????',
                     align: 'right',
-                    render: (row: CancelLogItem) => <span className="text-base font-semibold text-gray-950 tabular-nums">{row.amount > 0 ? row.amount.toLocaleString(undefined, { minimumFractionDigits: 2 }) : '-'}</span>
+                    render: (row: CancelLogItem) => <BodyText as="span" className="text-base font-semibold text-gray-950 tabular-nums">{row.amount > 0 ? row.amount.toLocaleString(undefined, { minimumFractionDigits: 2 }) : '-'}</BodyText>
                   },
                   {
                     header: '???????????????',
-                    render: (row: CancelLogItem) => <p className="text-sm font-semibold text-gray-700 leading-tight max-w-[200px] truncate" title={row.cancel_reason}>{row.cancel_reason}</p>
+                    render: (row: CancelLogItem) => <BodyText as="p" className="text-sm font-semibold text-gray-700 leading-tight max-w-[200px] truncate" title={row.cancel_reason}>{row.cancel_reason}</BodyText>
                   }
                 ]}
                 pagination={{
@@ -178,10 +180,10 @@ const ReportStockCancellationPage = () => {
 
         {/* Right: Filter Panel */}
         <div className="w-[280px] shrink-0 overflow-y-auto p-6 space-y-6 bg-white border-l border-gray-100">
-          <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><h3 className="text-[14px] font-bold text-gray-700">?????????????</h3></div>
+          <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><SectionTitle as="h3" className="!text-[14px] font-bold text-gray-700">?????????????</SectionTitle></div>
 
           <div className="space-y-3">
-            <label className="text-base font-semibold text-gray-700 ml-1">?????????????????????</label>
+            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">?????????????????????</BodyText>
             <div className="grid grid-cols-1 gap-2">
               {[
                 { val: 'all', label: '???????' },
@@ -205,8 +207,8 @@ const ReportStockCancellationPage = () => {
           </div>
 
           <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><span className="text-[11px] font-bold uppercase tracking-widest">???????????????????????</span></div>
-            <p className="text-[13px] font-bold text-gray-800">{userName}</p>
+            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-bold uppercase tracking-widest">???????????????????????</BodyText></div>
+            <BodyText as="p" className="text-[13px] font-bold text-gray-800">{userName}</BodyText>
           </div>
         </div>
       </div>

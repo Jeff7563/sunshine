@@ -11,6 +11,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 
 import type { Account } from '@/features/auth/types';
 import { StockReceiveItem, ReceiveVehicleItem } from '../../../pd/stock-receive/types';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface ReceiveExcelItem extends ReceiveVehicleItem {
   receive_date: string;
@@ -67,7 +68,7 @@ const ReportReceiveExcelPage = () => {
 
   const LookupInput = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
     <div className="flex flex-col group/field">
-      <label className={labelCls}>{label}</label>
+      <BodyText as="label" className={labelCls}>{label}</BodyText>
       <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
         <input
           readOnly
@@ -124,8 +125,8 @@ const ReportReceiveExcelPage = () => {
               <LookupInput label="สถานที่รับรถ" value={filters.receive_status_name} onClick={() => setModal('receive_status', true)} />
               <div />
 
-              <div className="flex flex-col"><label className={labelCls}>จากวันที่</label><input type="date" value={filters.date_from} onChange={(e) => setFilters(p => ({ ...p, date_from: e.target.value }))} className={inputCls} /></div>
-              <div className="flex flex-col"><label className={labelCls}>ถึงวันที่</label><input type="date" value={filters.date_to} onChange={(e) => setFilters(p => ({ ...p, date_to: e.target.value }))} className={inputCls} /></div>
+              <div className="flex flex-col"><BodyText as="label" className={labelCls}>จากวันที่</BodyText><input type="date" value={filters.date_from} onChange={(e) => setFilters(p => ({ ...p, date_from: e.target.value }))} className={inputCls} /></div>
+              <div className="flex flex-col"><BodyText as="label" className={labelCls}>ถึงวันที่</BodyText><input type="date" value={filters.date_to} onChange={(e) => setFilters(p => ({ ...p, date_to: e.target.value }))} className={inputCls} /></div>
 
               <LookupInput label="ประเภทสินค้า" value={filters.product_type_name} onClick={() => setModal('product_type', true)} />
               <LookupInput label="ยี่ห้อ" value={filters.brand_name} onClick={() => setModal('brand', true)} />
@@ -134,7 +135,7 @@ const ReportReceiveExcelPage = () => {
               <LookupInput label="แบบ" value={filters.type_code_name} onClick={() => setModal('type_code', true)} />
 
               <LookupInput label="สี" value={filters.color_name} onClick={() => setModal('color', true)} />
-              <div className="flex flex-col"><label className={labelCls}>ขนาดเครื่องยนต์ {'>='}</label><input type="text" inputMode="numeric" value={filters.engine_size_min} onWheel={(e) => e.currentTarget.blur()} onChange={(e) => setFilters(p => ({ ...p, engine_size_min: e.target.value.replace(/[^0-9.]/g, '') }))} className={inputCls} /></div>
+              <div className="flex flex-col"><BodyText as="label" className={labelCls}>ขนาดเครื่องยนต์ {'>='}</BodyText><input type="text" inputMode="numeric" value={filters.engine_size_min} onWheel={(e) => e.currentTarget.blur()} onChange={(e) => setFilters(p => ({ ...p, engine_size_min: e.target.value.replace(/[^0-9.]/g, '') }))} className={inputCls} /></div>
             </div>
           </div>
 
@@ -142,33 +143,33 @@ const ReportReceiveExcelPage = () => {
           <div className="mt-8 p-6 bg-amber-50 rounded-2xl border border-amber-100 flex items-start gap-4">
             <div className="p-2 bg-amber-500 text-white rounded-lg"><TbFilter size={20} /></div>
             <div>
-              <h4 className="text-[14px] font-bold text-amber-900">คำแนะนำการออกรายงาน</h4>
-              <p className="text-[13px] font-medium text-amber-700/80 mt-0.5 leading-relaxed">ระบุเงื่อนไขที่ต้องการเพื่อคัดกรองข้อมูลก่อนส่งออกไฟล์ Excel ระบบจะทำการประมวลผลข้อมูลตามค่าที่เลือกไว้ในขณะนั้น</p>
+              <SectionTitle as="h4" className="!text-[14px] font-bold text-amber-900">คำแนะนำการออกรายงาน</SectionTitle>
+              <BodyText as="p" className="text-[13px] font-medium text-amber-700/80 mt-0.5 leading-relaxed">ระบุเงื่อนไขที่ต้องการเพื่อคัดกรองข้อมูลก่อนส่งออกไฟล์ Excel ระบบจะทำการประมวลผลข้อมูลตามค่าที่เลือกไว้ในขณะนั้น</BodyText>
             </div>
           </div>
         </div>
 
         {/* Right: Filter Panel */}
         <div className="w-[280px] shrink-0 overflow-y-auto p-6 space-y-6 bg-white border-l border-gray-100">
-          <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><h3 className="text-[14px] font-bold text-gray-700">ตัวกรองข้อมูล</h3></div>
+          <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><SectionTitle as="h3" className="!text-[14px] font-bold text-gray-700">ตัวกรองข้อมูล</SectionTitle></div>
 
           <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><span className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</span></div>
-            <p className="text-[13px] font-bold text-gray-800">{userName}</p>
+            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
+            <BodyText as="p" className="text-[13px] font-bold text-gray-800">{userName}</BodyText>
           </div>
 
           <div className="space-y-3">
-            <label className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">คาดการณ์ผลลัพธ์</label>
+            <BodyText as="label" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">คาดการณ์ผลลัพธ์</BodyText>
             <div className="bg-gray-950 rounded-2xl border border-gray-800 p-5 space-y-4 shadow-xl">
               <div className="flex justify-between items-center">
-                <span className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">Receiving</span>
+                <BodyText as="span" className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">Receiving</BodyText>
                 <div className="flex items-baseline gap-1">
-                  <span className="text-[24px] font-bold text-white tracking-tighter">{allVehicles.length}</span>
-                  <span className="text-[10px] font-bold text-orange-500 uppercase">Units</span>
+                  <BodyText as="span" className="text-[24px] font-bold text-white tracking-tighter">{allVehicles.length}</BodyText>
+                  <BodyText as="span" className="text-[10px] font-bold text-orange-500 uppercase">Units</BodyText>
                 </div>
               </div>
               <div className="w-full h-px bg-gray-800" />
-              <p className="text-[10px] font-medium text-gray-400 italic text-center">ตัวเลขจริงอาจเปลี่ยนแปลงตามระบบ</p>
+              <BodyText as="p" className="text-[10px] font-medium text-gray-400 italic text-center">ตัวเลขจริงอาจเปลี่ยนแปลงตามระบบ</BodyText>
             </div>
           </div>
         </div>

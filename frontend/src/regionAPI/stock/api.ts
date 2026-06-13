@@ -1,3 +1,6 @@
+/**
+ * @deprecated This module is deprecated. Please use the new `st` module (e.g., `st_warehouses`, etc.) instead.
+ */
 import { requestJson } from '../shared';
 
 interface ApiResponse<T> {

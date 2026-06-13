@@ -1,6 +1,8 @@
 import { FaXmark } from 'react-icons/fa6';
+import { DatePicker } from '@/components';
 import { LookupField } from '@/features/stock/components';
 import type { StockTransferFormData } from '../types';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface TransferFormHeaderProps {
   formData: StockTransferFormData;
@@ -37,9 +39,9 @@ const TransferFormHeader = ({
     <div className="p-8">
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
         <div className="space-y-2">
-          <label className={labelClass}>
-            เลขที่โอนย้าย <span className="text-red-500">*</span>
-          </label>
+          <BodyText as="label" className={labelClass}>
+            เลขที่โอนย้าย <BodyText as="span" className="text-red-500">*</BodyText>
+          </BodyText>
           <input
             type="text"
             value={formData.transfer_code}
@@ -49,18 +51,16 @@ const TransferFormHeader = ({
           />
         </div>
         <div className="space-y-2">
-          <label className={labelClass}>
-            วันที่โอนย้าย <span className="text-red-500">*</span>
-          </label>
-          <input
-            type="date"
+          <BodyText as="label" className={labelClass}>
+            วันที่โอนย้าย <BodyText as="span" className="text-red-500">*</BodyText>
+          </BodyText>
+          <DatePicker
             value={formData.transfer_date}
-            onChange={(e) => setFormData((p: any) => ({ ...p, transfer_date: e.target.value }))}
-            className={inputClass}
+            onChange={(val: string) => setFormData((p: any) => ({ ...p, transfer_date: val }))}
           />
         </div>
         <div className="space-y-2">
-          <label className={labelClass}>เลขที่ใบเรียกเก็บ</label>
+          <BodyText as="label" className={labelClass}>เลขที่ใบเรียกเก็บ</BodyText>
           <div className="flex">
             <input
               type="text"
@@ -118,7 +118,7 @@ const TransferFormHeader = ({
         </div>
 
         <div className="space-y-2 lg:col-span-3">
-          <label className={labelClass}>หมายเหตุ</label>
+          <BodyText as="label" className={labelClass}>หมายเหตุ</BodyText>
           <textarea
             rows={2}
             value={formData.note}

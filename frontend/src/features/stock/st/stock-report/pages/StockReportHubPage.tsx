@@ -13,6 +13,7 @@ import {
 } from 'react-icons/tb';
 import { Link } from 'react-router-dom';
 import { ScrollToTop  } from '@/components';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 type ReportItem = {
   title: string;
@@ -174,10 +175,10 @@ const StockReportHubPage = () => {
                 <TbChartBar size={28} />
               </div>
               <div>
-                <h1 className="text-3xl font-semibold text-gray-800 tracking-tight">ศูนย์รวมรายงานสต็อก</h1>
-                <p className="text-gray-500 font-medium mt-1">
+                <SectionTitle as="h1" className="text-3xl font-semibold text-gray-800 tracking-tight">ศูนย์รวมรายงานสต็อก</SectionTitle>
+                <BodyText as="p" className="text-gray-500 font-medium mt-1">
                   เลือกหมวดรายงานที่ต้องการเพื่อตรวจสอบข้อมูลการเคลื่อนไหวของสินค้าแบบ Real-time
-                </p>
+                </BodyText>
               </div>
             </div>
           </div>
@@ -213,8 +214,8 @@ const StockReportHubPage = () => {
                   </div>
                   <div>
                     <div className={sectionTagClassName}>{category.categoryLabel}</div>
-                    <h2 className="text-[18px] font-bold text-gray-800 tracking-tight">{category.title}</h2>
-                    <p className="text-sm font-medium text-gray-500 mt-1">{category.subtitle}</p>
+                    <SectionTitle as="h2" className="text-[18px] font-bold text-gray-800 tracking-tight">{category.title}</SectionTitle>
+                    <BodyText as="p" className="text-sm font-medium text-gray-500 mt-1">{category.subtitle}</BodyText>
                   </div>
                 </div>
 
@@ -233,7 +234,7 @@ const StockReportHubPage = () => {
                 {category.items.map((item) => {
                   const ItemIcon = item.icon;
                   const cardClassName = `group bg-white p-8 rounded-3xl border shadow-sm transition-all duration-300 active:scale-[0.98] flex flex-col items-start gap-5 relative overflow-hidden ${category.tone.softBorder} hover:shadow-xl ${category.tone.cardGlow}`;
-                  
+
                   return (
                     <Link key={item.path} to={item.path} className={cardClassName}>
                       <div className={`absolute top-0 right-0 w-24 h-24 rounded-full blur-2xl opacity-50 -translate-y-1/2 translate-x-1/2 transition-colors ${category.tone.iconBg}`} />
@@ -247,16 +248,16 @@ const StockReportHubPage = () => {
                       </div>
 
                       <div className="relative z-10 w-full">
-                        <h3 className="text-lg font-semibold text-gray-800 mb-1.5 transition-colors group-hover:text-orange-600">
+                        <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-1.5 transition-colors group-hover:text-orange-600">
                           {item.title}
-                        </h3>
-                        <p className="text-sm font-medium text-gray-500 leading-relaxed">
+                        </SectionTitle>
+                        <BodyText as="p" className="text-sm font-medium text-gray-500 leading-relaxed">
                           {item.description}
-                        </p>
+                        </BodyText>
                       </div>
 
                       <div className="mt-auto w-full pt-4 border-t border-gray-50 flex items-center justify-between text-[11px] font-bold text-gray-400 group-hover:text-gray-800 transition-colors uppercase tracking-[0.1em]">
-                        <span>เรียกดูรายงาน</span>
+                        <BodyText as="span">เรียกดูรายงาน</BodyText>
                         <TbArrowsTransferDown className="transition-all -rotate-90 opacity-0 group-hover:opacity-100 translate-x-4 group-hover:translate-x-0" />
                       </div>
                     </Link>

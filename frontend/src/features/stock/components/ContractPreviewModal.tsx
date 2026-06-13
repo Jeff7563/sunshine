@@ -1,5 +1,6 @@
 import { createPortal } from 'react-dom';
 import { TbFileText, TbX } from 'react-icons/tb';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface ContractPreviewModalProps {
   open: boolean;
@@ -44,7 +45,7 @@ const ContractPreviewModal = ({
               <div className="w-12 h-12 bg-blue-500/20 rounded-2xl flex items-center justify-center border border-blue-400/30 text-blue-400 shadow-lg shadow-blue-500/20">
                 <TbFileText size={26} />
               </div>
-              <h3 className="text-xl font-semibold tracking-tight text-white">ข้อมูลอ้างอิงสัญญา</h3>
+              <SectionTitle as="h3" className="text-xl font-semibold tracking-tight text-white">ข้อมูลอ้างอิงสัญญา</SectionTitle>
             </div>
             <button
               onClick={onClose}
@@ -60,13 +61,13 @@ const ContractPreviewModal = ({
           <div className="space-y-4">
             {details.map((item) => (
               <div key={item.label} className="flex items-center justify-between gap-6 border-b border-slate-50 pb-4 last:border-0 last:pb-0">
-                <span className="text-base font-semibold text-slate-500 shrink-0 uppercase tracking-tight">{item.label}</span>
+                <BodyText as="span" className="text-base font-semibold text-slate-500 shrink-0 uppercase tracking-tight">{item.label}</BodyText>
                 <div className={`px-5 py-2.5 rounded-2xl text-base font-semibold flex-1 text-right max-w-[280px] ${item.highlight ? 'bg-blue-50 text-blue-700 border border-blue-100' : 'bg-slate-50/80 text-slate-800'}`}>
                   {item.isStatus ? (
-                    <span className="text-blue-600 flex items-center justify-end gap-2">
-                      <span className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
+                    <BodyText as="span" className="text-blue-600 flex items-center justify-end gap-2">
+                      <BodyText as="span" className="w-2 h-2 rounded-full bg-blue-500 animate-pulse" />
                       {item.value}
-                    </span>
+                    </BodyText>
                   ) : item.value}
                 </div>
               </div>

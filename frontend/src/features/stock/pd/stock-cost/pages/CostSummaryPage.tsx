@@ -6,6 +6,7 @@ import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-or
 import type { PurchaseTaxReportFilter } from '../types';
 import { LookupModal, LookupField, PageHeader } from '../../components';
 import { formatDate } from '../../utils/formatDate';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 const defaultFilter: PurchaseTaxReportFilter = {
   branch_id: 0, creditor_code: '',
@@ -72,9 +73,9 @@ const CostSummaryPage = () => {
       {/* Filter Section */}
       <section className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
         <div className="p-6 border-b border-gray-50 bg-gray-50/50">
-          <h3 className="font-bold flex items-center gap-2 text-gray-700">
+          <SectionTitle as="h3" className="font-bold flex items-center gap-2 text-gray-700">
             <FaMagnifyingGlass className="text-accent-500 w-4 h-4" />เงื่อนไขการค้นหา
-          </h3>
+          </SectionTitle>
         </div>
         <div className="p-8">
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
@@ -84,25 +85,25 @@ const CostSummaryPage = () => {
             </div>
             {/* บริษัทเจ้าหนี้ */}
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-600">บริษัทเจ้าหนี้</label>
+              <BodyText as="label" className="text-sm font-semibold text-gray-600">บริษัทเจ้าหนี้</BodyText>
               <input type="text" value={filter.creditor_code} onChange={(e) => setFilter((p) => ({ ...p, creditor_code: e.target.value }))}
                 className={inputClass} placeholder="ค้นหารหัสเจ้าหนี้" />
             </div>
             {/* จากวันที่ */}
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-600">จากวันที่</label>
+              <BodyText as="label" className="text-sm font-semibold text-gray-600">จากวันที่</BodyText>
               <input type="date" value={filter.date_from} onChange={(e) => setFilter((p) => ({ ...p, date_from: e.target.value }))}
                 className={inputClass} />
             </div>
             {/* ถึงวันที่ */}
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-600">ถึงวันที่</label>
+              <BodyText as="label" className="text-sm font-semibold text-gray-600">ถึงวันที่</BodyText>
               <input type="date" value={filter.date_to} onChange={(e) => setFilter((p) => ({ ...p, date_to: e.target.value }))}
                 className={inputClass} />
             </div>
             {/* เรียงลำดับ */}
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-600">เรียงลำดับข้อมูล</label>
+              <BodyText as="label" className="text-sm font-semibold text-gray-600">เรียงลำดับข้อมูล</BodyText>
               <select value={filter.sort_by} onChange={(e) => setFilter((p) => ({ ...p, sort_by: e.target.value as PurchaseTaxReportFilter['sort_by'] }))}
                 className={`${inputClass} bg-white cursor-pointer`}>
                 <option value="tax_invoice_date">วันที่ใบกำกับ</option>
@@ -113,7 +114,7 @@ const CostSummaryPage = () => {
             </div>
             {/* ประเภทใบกำกับภาษี */}
             <div className="space-y-2">
-              <label className="text-sm font-semibold text-gray-600">ประเภทใบกำกับภาษี</label>
+              <BodyText as="label" className="text-sm font-semibold text-gray-600">ประเภทใบกำกับภาษี</BodyText>
               <select value={filter.tax_type} onChange={(e) => setFilter((p) => ({ ...p, tax_type: e.target.value as PurchaseTaxReportFilter['tax_type'] }))}
                 className={`${inputClass} bg-white cursor-pointer`}>
                 <option value="all">ทั้งหมด</option>
@@ -123,7 +124,7 @@ const CostSummaryPage = () => {
             </div>
             {/* ประเภทรายงาน */}
             <div className="space-y-2 lg:col-span-2">
-              <label className="text-sm font-semibold text-gray-600">ประเภทรายงาน</label>
+              <BodyText as="label" className="text-sm font-semibold text-gray-600">ประเภทรายงาน</BodyText>
               <select value={filter.report_type} onChange={(e) => setFilter((p) => ({ ...p, report_type: e.target.value as PurchaseTaxReportFilter['report_type'] }))}
                 className={`${inputClass} bg-white cursor-pointer`}>
                 <option value="all">ภาษีซื้อทั้งหมด</option>
@@ -151,11 +152,11 @@ const CostSummaryPage = () => {
           {/* Report Header */}
           <div className="p-6 border-b border-gray-50 flex items-center justify-between">
             <div>
-              <h3 className="font-bold text-gray-700">รายงานภาษีซื้อ</h3>
-              <p className="text-xs text-gray-400 mt-1">
+              <SectionTitle as="h3" className="font-bold text-gray-700">รายงานภาษีซื้อ</SectionTitle>
+              <BodyText as="p" className="text-xs text-gray-400 mt-1">
                 {filter.date_from && filter.date_to ? `${filter.date_from} ถึง ${filter.date_to}` : 'ทุกช่วงเวลา'}
                 {filter.creditor_code ? ` | เจ้าหนี้: ${filter.creditor_code}` : ''}
-              </p>
+              </BodyText>
             </div>
             <div className="flex gap-2">
               <button onClick={() => window.print()}
@@ -171,20 +172,20 @@ const CostSummaryPage = () => {
           {/* Summary Cards */}
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-6">
             <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-              <p className="text-xs text-gray-500">จำนวนเอกสาร</p>
-              <p className="text-xl font-bold text-gray-800 mt-1">{filteredItems.length} รายการ</p>
+              <BodyText as="p" className="text-xs text-gray-500">จำนวนเอกสาร</BodyText>
+              <BodyText as="p" className="text-xl font-bold text-gray-800 mt-1">{filteredItems.length} รายการ</BodyText>
             </div>
             <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-              <p className="text-xs text-gray-500">มูลค่าสินค้า</p>
-              <p className="text-xl font-bold text-gray-800 mt-1">{totals.goods.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</p>
+              <BodyText as="p" className="text-xs text-gray-500">มูลค่าสินค้า</BodyText>
+              <BodyText as="p" className="text-xl font-bold text-gray-800 mt-1">{totals.goods.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
             </div>
             <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
-              <p className="text-xs text-gray-500">ภาษีมูลค่าเพิ่ม</p>
-              <p className="text-xl font-bold text-blue-600 mt-1">{totals.vat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</p>
+              <BodyText as="p" className="text-xs text-gray-500">ภาษีมูลค่าเพิ่ม</BodyText>
+              <BodyText as="p" className="text-xl font-bold text-blue-600 mt-1">{totals.vat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
             </div>
             <div className="bg-accent-50 rounded-xl p-4 border border-accent-100">
-              <p className="text-xs text-accent-600">รวมมูลค่าสุทธิ</p>
-              <p className="text-xl font-bold text-accent-700 mt-1">{totals.net.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</p>
+              <BodyText as="p" className="text-xs text-accent-600">รวมมูลค่าสุทธิ</BodyText>
+              <BodyText as="p" className="text-xl font-bold text-accent-700 mt-1">{totals.net.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
             </div>
           </div>
 
@@ -216,15 +217,15 @@ const CostSummaryPage = () => {
                       <td className="px-6 py-4 text-gray-900 font-medium">{item.tax_invoice_no || '-'}</td>
                       <td className="px-6 py-4 text-gray-600">
                         <div>
-                          <p className="font-medium">{item.creditor_code}</p>
-                          <p className="text-xs text-gray-400">{item.creditor_name}</p>
+                          <BodyText as="p" className="font-medium">{item.creditor_code}</BodyText>
+                          <BodyText as="p" className="text-xs text-gray-400">{item.creditor_name}</BodyText>
                         </div>
                       </td>
                       <td className="px-6 py-4">
-                        <p className="text-xs text-gray-500">{item.receive_code}</p>
-                        <p className="text-xs text-gray-400 mt-0.5">
+                        <BodyText as="p" className="text-xs text-gray-500">{item.receive_code}</BodyText>
+                        <BodyText as="p" className="text-xs text-gray-400 mt-0.5">
                           {item.vehicles.map((v) => v.chassis_no).join(', ')}
-                        </p>
+                        </BodyText>
                       </td>
                       <td className="px-6 py-4 text-center text-gray-600">{item.vehicles.length}</td>
                       <td className="px-6 py-4 text-right text-gray-600">{item.goods_value.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>

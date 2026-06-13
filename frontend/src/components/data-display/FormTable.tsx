@@ -20,6 +20,7 @@ export interface FormTableProps<T> {
   emptyContent?: React.ReactNode;
   footer?: React.ReactNode;
   rowClassName?: (item: T, index: number) => string;
+  isWhiteHeader?: boolean;
 }
 
 const FormTable = <T extends any>({
@@ -30,18 +31,19 @@ const FormTable = <T extends any>({
   data,
   emptyContent,
   footer,
-  rowClassName
+  rowClassName,
+  isWhiteHeader
 }: FormTableProps<T>) => {
   return (
     <section className="bg-white rounded-xl border border-gray-100 overflow-hidden shadow-xl shadow-gray-200/40 transition-all flex flex-col">
       {/* Header Bar */}
-      <div className="bg-[#0A0A0A] border-b-2 border-orange-500 px-8 py-6 flex flex-col md:flex-row md:items-center justify-between gap-4">
+      <div className={`${isWhiteHeader ? 'bg-white border-b border-gray-100 px-5 py-3' : 'bg-[#0A0A0A] border-b-2 border-orange-500 px-8 py-6'} flex flex-col md:flex-row md:items-center justify-between gap-4`}>
         {/* Left: Icon + Title */}
-        <div className="flex items-center gap-4">
-          <div className="p-2.5 bg-white/10 rounded-xl border border-white/10 shadow-inner text-orange-400">
-            <Icon size={24} />
+        <div className={`flex items-center ${isWhiteHeader ? 'gap-3' : 'gap-4'}`}>
+          <div className={`rounded-xl border shadow-inner flex items-center justify-center ${isWhiteHeader ? 'bg-orange-50 border-orange-100 text-orange-500 w-9 h-9' : 'bg-white/10 border-white/10 text-orange-400 p-2.5'}`}>
+            <Icon size={isWhiteHeader ? 18 : 24} />
           </div>
-          <h3 className="text-xl font-semibold text-white tracking-tight">
+          <h3 className={`font-semibold tracking-tight ${isWhiteHeader ? 'text-[15px] text-gray-900' : 'text-xl text-white'}`}>
             {title}
           </h3>
         </div>

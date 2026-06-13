@@ -18,6 +18,7 @@ import { FormCard } from '@/components/forms/FormLayout';
 import { LineTabs } from '@/components/navigation/LineTabs';
 
 // Sub-components
+import ReturnHistory from './ReturnHistory';
 import ReturnForm from './ReturnForm';
 import ReturnItemsView, { type ReturnLineItem } from './ReturnItemsView';
 import ReturnInquiryModal from './ReturnInquiryModal';
@@ -135,53 +136,18 @@ const ReturnPageTemplate: React.FC<ReturnPageTemplateProps> = ({ mode = 'entry' 
     };
 
     if (view === 'list') {
-        const filtered = records.filter(
-            r =>
-                r.docNo.toLowerCase().includes(search.toLowerCase()) ||
-                (r.customerName?.toLowerCase().includes(search.toLowerCase()) ?? false)
-        );
-
         return (
-            <div className="flex flex-col min-h-screen bg-[#f8fafc] font-sans p-8 animate-in fade-in duration-700">
-                <div className="max-w-[1600px] mx-auto space-y-8 w-full">
-                    <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm">
-                        <PageHeader
-                            icon={TbFileInvoice}
-                            title="บันทึก/ออกใบกำกับภาษี ค่าอื่นๆ (ไม่ตัดสต็อก)"
-                            onBack={() => window.history.back()}
-                            breadcrumbs={[
-                                { label: 'พรีเมียม / ของแถม' },
-                                { label: 'ใบกำกับภาษีค่าอื่นๆ', active: true },
-                            ]}
-                        />
-                    </div>
-
-                    <DashboardMainTable
-                        title="รายการใบกำกับภาษีค่าอื่นๆล่าสุด"
-                        subtitle="RECENT TAX INVOICES (OTHER CHARGES)"
-                        icon={TbFileText}
-                        data={filtered}
-                        searchConfig={{
-                            value: search,
-                            onChange: setSearch,
-                            placeholder: "ค้นหาเลขที่เอกสาร, ชื่อลูกค้า..."
-                        }}
-                        columns={[
-                            { header: 'เลขที่เอกสาร', key: 'docNo', className: 'text-orange-600 font-bold' },
-                            { header: 'วันที่/เวลา', render: r => <div>{r.date} <span className="text-[10px] block text-slate-400">{r.time}</span></div> },
-                            { header: 'ชื่อลูกค้า', key: 'customerName' },
-                            { header: 'เลขที่ใบกำกับ', key: 'invoiceNo' },
-                            { header: 'ยอดรวม', render: r => <span className="font-bold">฿{r.amount.toLocaleString()}</span>, align: 'right' },
-                            { header: 'สถานะ', render: r => <span className="px-3 py-1 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-bold border border-emerald-100">{r.status}</span>, align: 'center' },
-                        ]}
+            <div className="flex flex-col min-h-screen bg-[#f8fafc] font-sans">
+                <main className="flex-1">
+                    <ReturnHistory
+                        mode={mode}
+                        records={records}
+                        search={search}
+                        setSearch={setSearch}
+                        onNew={handleNew}
                         onRowClick={loadRecord}
-                        headerActions={
-                            <button onClick={handleNew} className="flex items-center gap-2 px-6 py-2.5 bg-orange-500 text-white rounded-xl text-sm font-bold hover:bg-black transition-all shadow-sm">
-                                <TbPlus size={18} /> สร้างใบกำกับใหม่
-                            </button>
-                        }
                     />
-                </div>
+                </main>
                 <ScrollToTop />
             </div>
         );

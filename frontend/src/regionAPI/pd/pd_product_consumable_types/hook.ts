@@ -1,59 +1,59 @@
 // RegionAPI: Hook layer
-// File: pd\pd_product_color\hook.ts
+// File: pd\pd_product_consumable_types\hook.ts
 // Purpose: Wrap API calls with React state (data/loading/error) and CRUD helper methods.
 
 import { useEffect, useState } from 'react';
-import { pdProductColorAPI } from './api';
-import type { PdProductColorRecord, PdProductColorUpsertPayload } from './types';
+import { pdProductConsumableTypesAPI } from './api';
+import type { PdProductConsumableTypesRecord, PdProductConsumableTypesUpsertPayload } from './types';
 
-export const usePdProductColor = () => {
-  const [data, setData] = useState<PdProductColorRecord[]>([]);
+export const usePdProductConsumableTypes = () => {
+  const [data, setData] = useState<PdProductConsumableTypesRecord[]>([]);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  const fetchColors = async () => {
+  const fetchConsumables = async () => {
     setLoading(true);
     setError(null);
     try {
-      const result = await pdProductColorAPI.listColors();
+      const result = await pdProductConsumableTypesAPI.listConsumables();
       setData(result);
     } catch (err) {
-      console.error('Error fetching colors:', err);
-      setError('ไม่สามารถดึงข้อมูลสีได้');
+      console.error('Error fetching consumable types:', err);
+      setError('ไม่สามารถดึงข้อมูลประเภทวัสดุสิ้นเปลืองได้');
     } finally {
       setLoading(false);
     }
   };
 
-  const createColor = async (payload: PdProductColorUpsertPayload) => {
+  const createConsumable = async (payload: PdProductConsumableTypesUpsertPayload) => {
     setError(null);
-    await pdProductColorAPI.createColor(payload);
-    await fetchColors();
+    await pdProductConsumableTypesAPI.createConsumable(payload);
+    await fetchConsumables();
   };
 
-  const updateColor = async (id: number, payload: PdProductColorUpsertPayload) => {
+  const updateConsumable = async (id: number, payload: PdProductConsumableTypesUpsertPayload) => {
     setError(null);
-    await pdProductColorAPI.updateColor(id, payload);
-    await fetchColors();
+    await pdProductConsumableTypesAPI.updateConsumable(id, payload);
+    await fetchConsumables();
   };
 
-  const deleteColor = async (id: number) => {
+  const deleteConsumable = async (id: number) => {
     setError(null);
-    await pdProductColorAPI.deleteColor(id);
-    await fetchColors();
+    await pdProductConsumableTypesAPI.deleteConsumable(id);
+    await fetchConsumables();
   };
 
   useEffect(() => {
-    fetchColors();
+    fetchConsumables();
   }, []);
 
   return {
     data,
     loading,
     error,
-    refetch: fetchColors,
-    createColor,
-    updateColor,
-    deleteColor,
+    refetch: fetchConsumables,
+    createConsumable,
+    updateConsumable,
+    deleteConsumable,
   };
 };

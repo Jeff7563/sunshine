@@ -39,7 +39,7 @@ export const useStockTransfer = () => {
    */
   const addItem = useCallback(async (data: Partial<StockTransferItem>, type: TransferType = 'branch') => {
     const docStatus: TransferStatus = type === 'warehouse' ? 'completed' : 'pending';
-    const vehicleStatus = type === 'warehouse' ? 'Y' : 'เธฃเธญเน‚เธญเธ™เธขเน‰เธฒเธข';
+    const vehicleStatus = type === 'warehouse' ? 'Y' : 'รอโอนย้าย';
 
     const payload = {
       ...data,
@@ -49,10 +49,10 @@ export const useStockTransfer = () => {
       vehicles: (data.vehicles || []).map(v => ({ ...v, transfer_status: vehicleStatus }))
     };
 
-    // ๐Ÿ”— Sync with Master Vehicle if it's a direct warehouse move
+    // 🔗 Sync with Master Vehicle if it's a direct warehouse move
     if (type === 'warehouse' && data.vehicles) {
       data.vehicles.forEach(v => {
-        updateStockStatus(v.chassis_no, 'เธžเธฃเน‰เธญเธกเธ‚เธฒเธข', undefined, { id: Number(data.receiving_branch_id), name: data.receiving_branch_name || '' });
+        updateStockStatus(v.chassis_no, 'พร้อมขาย', undefined, { id: Number(data.to_branch_id), name: data.to_branch_name || '' });
       });
     }
 
@@ -129,13 +129,13 @@ export const useStockTransfer = () => {
     try {
       const result = await stockTransferApi.receive(id, { receiver_staff_id: receiverId, receive_date: receiveDate });
       
-      // ๐Ÿ”— Sync with Master Vehicle on success
+      // 🔗 Sync with Master Vehicle on success
       const currentItem = items.find(i => i.id === id);
       if (currentItem && currentItem.vehicles) {
         currentItem.vehicles.forEach(v => {
-          updateStockStatus(v.chassis_no, 'เธžเธฃเน‰เธญเธกเธ‚เธฒเธข', 
-            { id: Number(currentItem.receiving_branch_id), name: currentItem.receiving_branch_name || '' },
-            { id: Number(currentItem.to_warehouse_id), name: currentItem.to_warehouse_name || '' }
+          updateStockStatus(v.chassis_no, 'พร้อมขาย', 
+            { id: Number(currentItem.to_branch_id) || 0, name: currentItem.to_branch_name || '' },
+            { id: Number(currentItem.to_warehouse_id) || 0, name: currentItem.to_warehouse_name || '' }
           );
         });
       }

@@ -7,15 +7,14 @@ interface TransferSummaryCardsProps {
   items: any[];
   statusFilter: string;
   setStatusFilter: (status: string) => void;
-  userName: string;
 }
 
-const TransferSummaryCards = ({ items, statusFilter, setStatusFilter, userName }: TransferSummaryCardsProps) => {
+const TransferSummaryCards = ({ items, statusFilter, setStatusFilter }: TransferSummaryCardsProps) => {
   const cards = [
     { label: 'รายการโอนทั้งหมด', value: items.length, unit: 'รายการ', color: 'orange' as const, icon: TbArrowsTransferDown, status: 'all' },
     { label: 'รายการที่สำเร็จ', value: items.filter(i => i.status === 'completed').length, unit: 'รายการ', color: 'emerald' as const, icon: TbCircleCheck, status: 'completed' },
     { label: 'รอดำเนินการ/อนุมัติ', value: items.filter(i => i.status === 'pending').length, unit: 'รายการ', color: 'amber' as const, icon: TbClock, status: 'pending' },
-    { label: 'จำนวนรถรวม', value: items.reduce((acc, i) => acc + (i.vehicles?.length || 0), 0), unit: 'คัน', color: 'slate' as const, icon: TbTruck, status: 'none' },
+    { label: 'จำนวนรถรวม', value: items.reduce((acc, i) => acc + (i.vehicles?.length || 0), 0), unit: 'คัน', color: 'gray' as const, icon: TbTruck, status: 'none' },
   ];
 
   return (

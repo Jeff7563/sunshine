@@ -1,5 +1,6 @@
 import { FaMagnifyingGlass, FaFloppyDisk, FaXmark } from 'react-icons/fa6';
 import { TbPackageImport } from 'react-icons/tb';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface ImportSelectionFormProps {
   selectedTransfer: any;
@@ -22,16 +23,16 @@ const ImportSelectionForm = ({
         <div className="flex items-center gap-4">
           <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner"><TbPackageImport size={24} /></div>
           <div>
-            <h3 className="text-white font-bold text-[16px] tracking-tight uppercase">เลือกเลขที่โอนที่ต้องการรับเข้า</h3>
-            <p className="text-[10px] font-bold text-gray-500 mt-0.5 uppercase tracking-[0.2em]">Select Transfer Document to Import</p>
+            <SectionTitle as="h3" className="text-white font-bold text-[16px] tracking-tight uppercase">เลือกเลขที่โอนที่ต้องการรับเข้า</SectionTitle>
+            <BodyText as="p" className="text-[10px] font-bold text-gray-500 mt-0.5 uppercase tracking-[0.2em]">Select Transfer Document to Import</BodyText>
           </div>
         </div>
-        {!hasPending && <span className="text-[10px] text-orange-500 font-bold uppercase tracking-[0.2em] bg-orange-500/10 px-4 py-2 rounded-full border border-orange-500/20">No Pending Items</span>}
+        {!hasPending && <BodyText as="span" className="text-[10px] text-orange-500 font-bold uppercase tracking-[0.2em] bg-orange-500/10 px-4 py-2 rounded-full border border-orange-500/20">No Pending Items</BodyText>}
       </div>
       <div className="p-10 space-y-10">
         {/* Transfer Selection via Lookup */}
         <div className="space-y-3">
-          <label className="text-[13px] font-bold text-gray-700 leading-tight uppercase tracking-wide">เลขที่โอนย้าย (Transfer Reference) <span className="text-orange-500">*</span></label>
+          <BodyText as="label" className="text-[13px] font-bold text-gray-700 leading-tight uppercase tracking-wide">เลขที่โอนย้าย (Transfer Reference) <BodyText as="span" className="text-orange-500">*</BodyText></BodyText>
           <div className="flex items-center gap-3 max-w-2xl relative group/input">
             <div className="relative flex-1">
               <input type="text" readOnly
@@ -47,9 +48,9 @@ const ImportSelectionForm = ({
             </button>
           </div>
           {!hasPending && (
-            <p className="text-[11px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
+            <BodyText as="p" className="text-[11px] font-bold text-gray-400 uppercase tracking-widest flex items-center gap-2">
               <div className="w-1 h-1 rounded-full bg-gray-300" /> ไม่มีรายการโอนย้ายที่รอรับเข้าในระบบขณะนี้
-            </p>
+            </BodyText>
           )}
         </div>
 
@@ -57,19 +58,19 @@ const ImportSelectionForm = ({
         {selectedTransfer && (
           <div className="space-y-6    ">
             <div className="grid grid-cols-2 md:grid-cols-4 gap-6 p-8 bg-gray-50/50 rounded-[2rem] border border-gray-100 shadow-inner">
-              <div className="group/meta"><p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none group-hover/meta:text-orange-500 transition-colors">เลขที่โอน</p><p className="font-bold text-gray-950  tracking-tight text-[16px]">{selectedTransfer.transfer_code}</p></div>
-              <div className="group/meta"><p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none group-hover/meta:text-orange-500 transition-colors">วันที่โอน</p><p className="font-bold text-gray-800 tabular-nums">{selectedTransfer.transfer_date}</p></div>
-              <div className="group/meta"><p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none group-hover/meta:text-orange-500 transition-colors">จากสาขา/คลัง</p><p className="font-bold text-gray-800">{selectedTransfer.from_branch_name}</p><p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">{selectedTransfer.from_warehouse_name}</p></div>
-              <div className="group/meta"><p className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none group-hover/meta:text-orange-500 transition-colors">ไปยังสาขา/คลัง</p><p className="font-bold text-gray-800">{selectedTransfer.to_branch_name}</p><p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">{selectedTransfer.to_warehouse_name}</p></div>
+              <div className="group/meta"><BodyText as="p" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none group-hover/meta:text-orange-500 transition-colors">เลขที่โอน</BodyText><BodyText as="p" className="font-bold text-gray-950  tracking-tight text-[16px]">{selectedTransfer.transfer_code}</BodyText></div>
+              <div className="group/meta"><BodyText as="p" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none group-hover/meta:text-orange-500 transition-colors">วันที่โอน</BodyText><BodyText as="p" className="font-bold text-gray-800 tabular-nums">{selectedTransfer.transfer_date}</BodyText></div>
+              <div className="group/meta"><BodyText as="p" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none group-hover/meta:text-orange-500 transition-colors">จากสาขา/คลัง</BodyText><BodyText as="p" className="font-bold text-gray-800">{selectedTransfer.from_branch_name}</BodyText><BodyText as="p" className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">{selectedTransfer.from_warehouse_name}</BodyText></div>
+              <div className="group/meta"><BodyText as="p" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none group-hover/meta:text-orange-500 transition-colors">ไปยังสาขา/คลัง</BodyText><BodyText as="p" className="font-bold text-gray-800">{selectedTransfer.to_branch_name}</BodyText><BodyText as="p" className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">{selectedTransfer.to_warehouse_name}</BodyText></div>
             </div>
 
             {/* Vehicles Table */}
             <div className="border border-gray-100 rounded-[2rem] overflow-hidden shadow-sm bg-white group/table">
               <div className="bg-gray-50 px-8 py-4 border-b border-gray-100 flex items-center justify-between">
-                <h4 className="text-[12px] font-bold text-gray-950 uppercase tracking-[0.15em]">รายการรถในเอกสารสำหรับรับเข้า ({selectedTransfer.vehicles.length} คัน)</h4>
+                <SectionTitle as="h4" className="text-[12px] font-bold text-gray-950 uppercase tracking-[0.15em]">รายการรถในเอกสารสำหรับรับเข้า ({selectedTransfer.vehicles.length} คัน)</SectionTitle>
                 <div className="flex items-center gap-2">
                    <div className="w-1.5 h-1.5 rounded-full bg-orange-500 animate-pulse" />
-                   <span className="text-[10px] font-bold text-orange-500 uppercase tracking-widest">Awaiting Import</span>
+                   <BodyText as="span" className="text-[10px] font-bold text-orange-500 uppercase tracking-widest">Awaiting Import</BodyText>
                 </div>
               </div>
               <div className="max-h-[400px] overflow-y-auto">

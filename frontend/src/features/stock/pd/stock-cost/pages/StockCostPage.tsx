@@ -22,6 +22,7 @@ import PurchaseTaxReportView from '../components/PurchaseTaxReportView';
 import CostDashboard from '../components/CostDashboard';
 import type { PurchaseTaxReportFilter } from '../types';
 import type { BranchItem } from '../../../types';
+import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 const formatMetaDate = (dateStr?: string) => {
   if (!dateStr) return '-';
@@ -60,7 +61,7 @@ const StockCostPage = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
   const [dateFilterVal, setDateFilterVal] = useState<DateFilterValue>({ mode: 'all' });
-  
+
   const [itemToVoid, setItemToVoid] = useState<number | null>(null);
 
   const handleOpenVoidModal = (id: number) => {
@@ -91,9 +92,9 @@ const StockCostPage = () => {
       item.receive_ref_no.toLowerCase().includes(sTerm) ||
       item.creditor_name.toLowerCase().includes(sTerm) ||
       item.tax_invoice_no?.toLowerCase().includes(sTerm);
-      
+
     const matchesStatus = statusFilter === 'all' || item.status === statusFilter;
-    
+
     let matchesDate = true;
     if (dateFilterVal.mode !== 'all' && item.record_date) {
       matchesDate = checkDateMatch(item.record_date.split('T')[0] ?? '', dateFilterVal);
@@ -121,7 +122,7 @@ const StockCostPage = () => {
 
   const savedItem = editingId ? items.find(i => i.id === editingId) : null;
   const isCancelled = savedItem ? savedItem.status === 'cancelled' : false;
-  
+
   let viewMode = 'dashboard';
   if (reportFilters && reportView) viewMode = 'report_view';
   else if (reportFilters && !reportView) viewMode = 'report_setup';
@@ -155,14 +156,14 @@ const StockCostPage = () => {
         <button type="button" onClick={() => setActiveTab('vehicles')} className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'vehicles' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
           <div className="flex items-center gap-2">
             <TbFileDescription size={18} /> รายการเลขถังรถ
-            {vehicleList.length > 0 && <span className="bg-gray-100 text-gray-500 rounded text-[10px] px-1.5 py-0.5 ml-1">{vehicleList.length}</span>}
+            {vehicleList.length > 0 && <BodyText as="span" className="bg-gray-100 text-gray-500 rounded text-[10px] px-1.5 py-0.5 ml-1">{vehicleList.length}</BodyText>}
           </div>
         </button>
         <div className="flex-1" />
         <div className="flex items-center pr-10">
-          <span className="px-3 py-1 bg-orange-50 border border-orange-100 rounded-lg text-[10px] font-bold text-orange-600 uppercase tracking-widest italic">
+          <BodyText as="span" className="px-3 py-1 bg-orange-50 border border-orange-100 rounded-lg text-[10px] font-bold text-orange-600 uppercase tracking-widest italic">
             {editingId ? `Edit / ${formData.cost_code}` : 'New Transaction'}
-          </span>
+          </BodyText>
         </div>
       </div>
       <div className="flex-1 min-h-0 bg-transparent p-8">
