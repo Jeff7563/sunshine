@@ -27,7 +27,7 @@ export const useWebSetting = (initialParams?: WebSettingListParams) => {
     } catch (err) {
       console.error('Error fetching web settings:', err);
       setError('ไม่สามารถดึงข้อมูลตั้งค่าเว็บไซต์ได้');
-      return [];
+      throw err;
     } finally {
       setLoading(false);
     }

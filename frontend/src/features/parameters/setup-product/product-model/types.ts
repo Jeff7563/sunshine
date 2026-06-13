@@ -11,6 +11,7 @@ export interface ProductModelItem {
 }
 
 export interface ProductModelFormData {
+  product_type_id?: number | null;
   model_name: string;
   secondary_model_name: string;
   brand_id: number;
@@ -30,6 +31,8 @@ export interface SubModelItem {
 }
 
 export interface SubModelFormData {
+  product_type_id?: number | null;
+  brand_id?: number | null;
   sub_model_name: string;
   model_id: number;
   remark: string;

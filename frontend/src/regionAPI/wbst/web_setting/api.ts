@@ -3,7 +3,8 @@
 // Purpose: Call backend endpoints, map request/response payloads, and return typed data.
 
 import { requestJson } from '../../shared';
-import { unwrapRows, type ApiResponse } from '../shared';
+// แก้ไข Path จาก '../shared' เป็น '../../og/shared' เพราะไฟล์ Helpers สำหรับแกะข้อมูล ApiResponse ถูกเก็บไว้ที่นั่น (แก้บั๊ก Vite หาไฟล์ไม่เจอ)
+import { unwrapRows, type ApiResponse } from '../../og/shared';
 import type { 
   WebSettingListParams, 
   WebSettingRecord, 

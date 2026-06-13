@@ -5,6 +5,8 @@
 export interface LoginCredentials {
   username: string;
   password: string;
+  // เพิ่มเพื่อรองรับการเลือกบริษัท (Multi-Tenant) จากหน้า Login
+  web_setting_id?: number;
 }
 
 export interface UserModule {

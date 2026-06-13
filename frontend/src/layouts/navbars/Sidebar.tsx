@@ -210,15 +210,26 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                 <div className="p-3 border-t border-zinc-200/80 shrink-0">
                     <div className="flex items-center min-w-0 w-full">
                         <div className="w-[48px] flex items-center justify-center shrink-0">
-                            <div className="h-10 w-10 shrink-0 rounded-full bg-orange-500 text-white shadow-sm shadow-orange-500/20 text-[13px] font-black flex items-center justify-center">
+                            <div className="h-10 w-10 shrink-0 rounded-full bg-orange-500 text-white shadow-sm shadow-orange-500/20 text-[18px] font-extrabold flex items-center justify-center">
                                 {String(account?.acc_fname || 'U').charAt(0).toUpperCase()}
                             </div>
                         </div>
                         <div className="flex-1 overflow-hidden min-w-0">
                             <div className="w-[200px] flex flex-col justify-center">
                                 <div className="text-[10px] text-zinc-500">
-                                    <p className="font-semibold text-zinc-800">{account?.acc_fname || 'User'}</p>
-                                    <p className="uppercase tracking-wider">
+                                    <div className="flex items-center justify-between w-full">
+                                        <p className="font-semibold text-zinc-800 truncate">{account?.acc_fname || 'User'}</p>
+                                        {displayRoleCodes.length > 0 && (
+                                            <div className="flex items-center gap-1 shrink-0">
+                                                {displayRoleCodes.slice(0, 2).map((code) => (
+                                                    <span key={code} className="bg-orange-500 rounded px-2 py-0.5 text-[9px] font-bold uppercase text-white tracking-wide shadow-sm shadow-orange-500/20">
+                                                        {code}
+                                                    </span>
+                                                ))}
+                                            </div>
+                                        )}
+                                    </div>
+                                    <p className="uppercase tracking-wider mt-0.5">
                                         DEP {departmentKey} {account?.branch_name && `| สาขา ${account.branch_name}`}
                                     </p>
                                 </div>

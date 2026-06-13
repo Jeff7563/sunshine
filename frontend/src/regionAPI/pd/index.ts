@@ -23,3 +23,6 @@ export * from './pd_product_consumable_types';
 export * from './pd_product_discontinued_types';
 export * from './pd_product_style';
 export * from './pd_product_sub_types';
+export * from './pd_master_vehicle';
+export * from './pd_master_spare_part';
+export * from './pd_master_accessory';

@@ -12,23 +12,32 @@ import { LookupInput } from "@/components";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import type { SubModelItem, SubModelFormData } from "../types";
 import type { ColumnDefinition } from "@/components";
-
-const modelLookupData: Array<{ model_id: number; model_name: string }> = [];
+import { usePdProductType } from "@/regionAPI/pd/pd_product_type/hook";
+import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand/hook";
+import { usePdProductModel } from "@/regionAPI/pd/pd_product_model/hook";
+import { usePdProductSubmodel } from "@/regionAPI/pd/pd_product_submodel/hook";
+import { useMemo, useEffect } from "react";
 const INITIAL_SUB_MODEL_FORM: SubModelFormData = {
+  product_type_id: null,
+  brand_id: null,
   sub_model_name: "",
   model_id: 0,
   remark: "",
   is_active: true,
 };
 
-const getModelDisplay = (modelId: number) => {
-  if (!modelId) return "";
-  const selected = modelLookupData.find((item) => item.model_id === modelId);
-  if (!selected) return String(modelId);
-  return `${selected.model_id} - ${selected.model_name}`;
-};
-
 const SubModelSetup = () => {
+  const { data: typeRows = [] } = usePdProductType();
+  const { data: brandRows = [] } = usePdProductBrand();
+  const { data: modelRows = [] } = usePdProductModel();
+  const { data: submodelData = [], createSubmodel, updateSubmodel, deleteSubmodel, refetch } = usePdProductSubmodel();
+
+  const getModelDisplay = (modelId: number) => {
+    if (!modelId) return "";
+    const selected = modelRows.find((item) => item.id === modelId || item.model_id === modelId);
+    if (!selected) return String(modelId);
+    return `${selected.id || selected.model_id} - ${selected.name || selected.model_name}`;
+  };
   const {
     editingId,
     searchTerm,
@@ -41,7 +50,7 @@ const SubModelSetup = () => {
     handleDelete,
     resetForm,
   } = useSetupCrud<SubModelItem, SubModelFormData>({
-    initialData: [],
+    initialData: submodelData as any,
     initialForm: INITIAL_SUB_MODEL_FORM,
     idField: "sub_model_id",
     searchFields: ["sub_model_id", "sub_model_name", "model_id", "remark"],
@@ -55,8 +64,8 @@ const SubModelSetup = () => {
       sub_model_id: id,
       sub_model_name: form.sub_model_name,
       model_id: form.model_id,
-      model_name: modelLookupData.find((m) => m.model_id === form.model_id)
-        ?.model_name,
+      model_name: modelRows.find((m) => m.id === form.model_id || m.model_id === form.model_id)
+        ?.name,
       remark: form.remark,
       isActive: form.is_active,
       is_active: form.is_active,
@@ -67,7 +76,57 @@ const SubModelSetup = () => {
         : null,
     deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบรุ่นสินค้าย่อยนี้?",
     entityLabel: "รุ่นสินค้าย่อย",
+    onSave: async (form, id) => {
+      const payload = {
+        model_id: form.model_id,
+        submodel_name: form.sub_model_name,
+        remark: form.remark,
+        is_active: form.is_active,
+      };
+      if (id) {
+        await updateSubmodel(id, payload);
+      } else {
+        await createSubmodel(payload);
+      }
+    },
+    onDelete: async (id) => {
+      await deleteSubmodel(id);
+    },
   });
+
+  useEffect(() => {
+    refetch();
+  }, [refetch]);
+
+  const productTypeOptions = useMemo(() => 
+    [{ value: "", label: "-- เลือกประเภทสินค้า --" }, ...typeRows.map((t) => ({ value: t.category_id, label: t.category_name }))],
+  [typeRows]);
+
+  const brandOptions = useMemo(() => {
+    let filteredBrands = brandRows;
+    if (formData.product_type_id) {
+      filteredBrands = filteredBrands.filter(b => b.product_type_id === formData.product_type_id);
+    }
+    return [
+      { value: "", label: "-- เลือกยี่ห้อ --" },
+      ...filteredBrands.map((b) => ({ value: b.id, label: b.name }))
+    ];
+  }, [brandRows, formData.product_type_id]);
+
+  const filteredModelLookupData = useMemo(() => {
+    let filteredModels = modelRows;
+    if (formData.brand_id) {
+      filteredModels = filteredModels.filter(m => m.brand_id === formData.brand_id);
+    } else if (formData.product_type_id) {
+      // If brand is not selected but product_type is, show models for any brand of that product type
+      const validBrandIds = brandRows.filter(b => b.product_type_id === formData.product_type_id).map(b => b.id);
+      filteredModels = filteredModels.filter(m => validBrandIds.includes(m.brand_id));
+    }
+    return filteredModels.map(m => ({
+        model_id: m.id || m.model_id,
+        model_name: m.name || m.model_name
+    }));
+  }, [modelRows, formData.brand_id, formData.product_type_id, brandRows]);
 
   const columns: ColumnDefinition<SubModelItem>[] = [
     { header: "รหัสรุ่นสินค้ารอง", key: "sub_model_id", width: "14%" },
@@ -119,13 +178,27 @@ const SubModelSetup = () => {
         id="form-section"
         title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
       >
-        <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+        <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
           <FormInput
-            label="ชื่อรุ่นสินค้าย่อย"
-            placeholder="เช่น CB150R Standard"
-            value={formData.sub_model_name}
-            onChange={(v) => updateField("sub_model_name", v as string)}
-            required
+            type="select"
+            label="ประเภทสินค้า"
+            options={productTypeOptions}
+            value={formData.product_type_id || ""}
+            onChange={(v) => {
+              updateField("product_type_id", v ? Number(v) : null);
+              updateField("brand_id", null);
+              updateField("model_id", 0);
+            }}
+          />
+          <FormInput
+            type="select"
+            label="ยี่ห้อสินค้า"
+            options={brandOptions}
+            value={formData.brand_id || ""}
+            onChange={(v) => {
+              updateField("brand_id", v ? Number(v) : null);
+              updateField("model_id", 0);
+            }}
           />
 
           <LookupInput
@@ -146,9 +219,17 @@ const SubModelSetup = () => {
               { key: "model_name", label: "Model Name", width: "45%" },
             ]}
             lookupData={
-              modelLookupData as unknown as Record<string, unknown>[]
+              filteredModelLookupData as unknown as Record<string, unknown>[]
             }
             lookupTitle="เลือกรุ่นสินค้าหลัก"
+          />
+
+          <FormInput
+            label="ชื่อรุ่นสินค้าย่อย"
+            placeholder="เช่น CB150R Standard"
+            value={formData.sub_model_name}
+            onChange={(v) => updateField("sub_model_name", v as string)}
+            required
           />
 
           <div>
