@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import { TbPaperclip } from 'react-icons/tb';
 
 import { SmartImageUploader } from '@/components/forms/id-scanner';
@@ -16,10 +17,10 @@ export const AttachmentsTab = ({ formState, readOnly }: any) => {
     <div className={`space-y-8 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-90' : ''}`}>
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
-          <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
+          <SectionTitle as="h3" className="text-lg font-bold text-gray-800 flex items-center gap-2">
             <TbPaperclip className="text-primary-500" size={24} />
             รายการเอกสารประกอบการพิจารณา (ขายส่งไฟแนนซ์)
-          </h3>
+          </SectionTitle>
         </div>
         
         <div className="p-6">

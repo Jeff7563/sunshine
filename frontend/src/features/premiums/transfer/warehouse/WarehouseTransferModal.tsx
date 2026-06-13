@@ -69,7 +69,7 @@ const WarehouseTransferModal = ({
                     </div>
                     <div>
                         <SectionTitle className="text-2xl font-semibold text-gray-800 tracking-tight leading-none">บันทึกโอนย้ายระหว่างคลัง</SectionTitle>
-                        <BodyText className="mt-1.5 text-[10px] text-gray-400 font-bold uppercase tracking-[0.2em]">Internal Warehouse Inventory Transfer</BodyText>
+                        <BodyText className="mt-1.5 text-[10px] text-gray-400 font-medium uppercase tracking-[0.2em]">Internal Warehouse Inventory Transfer</BodyText>
                     </div>
                 </div>
 
@@ -79,7 +79,7 @@ const WarehouseTransferModal = ({
                     <div className="space-y-6">
                         <div className="flex items-center gap-3">
                             <div className="w-1.5 h-5 bg-primary-500 rounded-full" />
-                            <h4 className="text-sm font-semibold text-gray-800 uppercase tracking-widest">ข้อมูลการโอนย้าย</h4>
+                            <SectionTitle as="h4" className="text-sm font-semibold text-gray-800 uppercase tracking-widest">ข้อมูลการโอนย้าย</SectionTitle>
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-1">
@@ -89,7 +89,7 @@ const WarehouseTransferModal = ({
                                     <input
                                         value={form.transfer_no || ''}
                                         onChange={(e) => onFormChange((prev: any) => ({ ...prev, transfer_no: e.target.value }))}
-                                        className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-100 bg-white shadow-sm focus:border-primary-500 outline-none transition-all font-bold text-xs"
+                                        className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-100 bg-white shadow-sm focus:border-primary-500 outline-none transition-all font-normal text-xs"
                                         placeholder="TRF-XXXXX"
                                     />
                                 </div>
@@ -102,14 +102,14 @@ const WarehouseTransferModal = ({
                                         type="date"
                                         value={form.transfer_date}
                                         onChange={(e) => onFormChange((prev: any) => ({ ...prev, transfer_date: e.target.value }))}
-                                        className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-100 bg-white shadow-sm focus:border-primary-500 outline-none transition-all font-bold text-xs"
+                                        className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-100 bg-white shadow-sm focus:border-primary-500 outline-none transition-all font-normal text-xs"
                                     />
                                 </div>
                             </div>
                         </div>
                         <div className="p-5 bg-blue-50/50 rounded-3xl border border-blue-100 flex items-center gap-4">
                             <TbInfoCircle className="text-blue-500" size={20} />
-                            <BodyText className="text-[11px] font-bold text-blue-700 leading-relaxed">กรุณาตรวจสอบคลังสินค้าต้นทางและปลายทางให้ถูกต้องก่อนยืนยัน</BodyText>
+                            <BodyText className="text-[11px] font-medium text-blue-700 leading-relaxed">กรุณาตรวจสอบคลังสินค้าต้นทางและปลายทางให้ถูกต้องก่อนยืนยัน</BodyText>
                         </div>
                     </div>
 
@@ -117,7 +117,7 @@ const WarehouseTransferModal = ({
                     <div className="space-y-6">
                         <div className="flex items-center gap-3">
                             <div className="w-1.5 h-5 bg-primary-500 rounded-full" />
-                            <h4 className="text-sm font-semibold text-gray-800 uppercase tracking-widest">สถานที่และผู้รับผิดชอบ</h4>
+                            <SectionTitle as="h4" className="text-sm font-semibold text-gray-800 uppercase tracking-widest">สถานที่และผู้รับผิดชอบ</SectionTitle>
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-1">
@@ -125,7 +125,7 @@ const WarehouseTransferModal = ({
                                 <select
                                     value={form.from_warehouse_id}
                                     onChange={(e) => onFormChange((prev: any) => ({ ...prev, from_warehouse_id: Number(e.target.value) }))}
-                                    className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-white shadow-sm focus:border-primary-500 outline-none transition-all font-medium text-xs"
+                                    className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-white shadow-sm focus:border-primary-500 outline-none transition-all font-normal text-xs"
                                 >
                                     <option value={0}>เลือกคลังต้นทาง</option>
                                     {fromWarehouses.map((w) => <option key={w.id} value={w.id}>{w.warehouse_name}</option>)}
@@ -136,7 +136,7 @@ const WarehouseTransferModal = ({
                                 <select
                                     value={form.to_warehouse_id}
                                     onChange={(e) => onFormChange((prev: any) => ({ ...prev, to_warehouse_id: Number(e.target.value) }))}
-                                    className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-white shadow-sm focus:border-primary-500 outline-none transition-all font-medium text-xs"
+                                    className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-white shadow-sm focus:border-primary-500 outline-none transition-all font-normal text-xs"
                                 >
                                     <option value={0}>เลือกคลังปลายทาง</option>
                                     {toWarehouses.map((w) => <option key={w.id} value={w.id}>{w.warehouse_name}</option>)}
@@ -147,7 +147,7 @@ const WarehouseTransferModal = ({
                                 <select
                                     value={form.from_branch_id}
                                     onChange={(e) => onFormChange((prev: any) => ({ ...prev, from_branch_id: Number(e.target.value) }))}
-                                    className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-white shadow-sm focus:border-primary-500 outline-none transition-all font-medium text-xs"
+                                    className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-white shadow-sm focus:border-primary-500 outline-none transition-all font-normal text-xs"
                                 >
                                     <option value={0}>เลือกสาขา</option>
                                     {activeBranches.map((b) => <option key={b.id} value={b.id}>{b.branch_name}</option>)}
@@ -160,7 +160,7 @@ const WarehouseTransferModal = ({
                                     <input
                                         value={form.transfer_staff_id}
                                         onChange={(e) => onFormChange((prev: any) => ({ ...prev, transfer_staff_id: e.target.value }))}
-                                        className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-100 bg-white shadow-sm focus:border-primary-500 outline-none transition-all font-bold text-xs"
+                                        className="w-full pl-9 pr-4 py-2.5 rounded-xl border border-gray-100 bg-white shadow-sm focus:border-primary-500 outline-none transition-all font-normal text-xs"
                                         placeholder="รหัสพนักงาน..."
                                     />
                                 </div>
@@ -198,8 +198,8 @@ const WarehouseTransferModal = ({
                                             <TbBox size={20} />
                                         </div>
                                         <div>
-                                            <BodyText className="text-sm font-semibold text-gray-800 leading-none mb-1">{v.chassis_no}</BodyText>
-                                            <BodyText className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">{v.brand} {v.model}</BodyText>
+                                            <BodyText className="text-sm font-medium text-gray-800 leading-none mb-1">{v.chassis_no}</BodyText>
+                                            <BodyText className="text-[10px] font-medium text-gray-400 uppercase tracking-tighter">{v.brand} {v.model}</BodyText>
                                         </div>
                                     </div>
                                     <TbPlus className="text-gray-300 group-hover:text-primary-500 transition-colors" size={18} />
@@ -220,7 +220,7 @@ const WarehouseTransferModal = ({
                             {selectedVehicles.length === 0 ? (
                                 <div className="flex flex-col items-center justify-center h-full text-primary-200 gap-2 opacity-50">
                                     <TbTruckDelivery size={48} strokeWidth={1} />
-                                    <BodyText className="text-xs font-bold">เลือกสินค้าเพื่อเริ่มต้นการโอน</BodyText>
+                                    <BodyText className="text-xs font-medium">เลือกสินค้าเพื่อเริ่มต้นการโอน</BodyText>
                                 </div>
                             ) : (
                                 selectedVehicles.map((v: any) => (
@@ -231,8 +231,8 @@ const WarehouseTransferModal = ({
                                                     <TbBox size={20} />
                                                 </div>
                                                 <div>
-                                                    <BodyText className="text-sm font-semibold text-gray-800 leading-none mb-1">{v.chassis_no}</BodyText>
-                                                    <BodyText className="text-[10px] font-bold text-gray-400 uppercase tracking-tighter">{v.brand} {v.model}</BodyText>
+                                                    <BodyText className="text-sm font-medium text-gray-800 leading-none mb-1">{v.chassis_no}</BodyText>
+                                                    <BodyText className="text-[10px] font-medium text-gray-400 uppercase tracking-tighter">{v.brand} {v.model}</BodyText>
                                                 </div>
                                             </div>
                                             <button onClick={() => onRemoveVehicle(v.id)} className="p-1.5 text-gray-300 hover:text-red-500 transition-all">
@@ -246,7 +246,7 @@ const WarehouseTransferModal = ({
                                                 <input
                                                     type="number"
                                                     defaultValue={v.price || 0}
-                                                    className="w-full pl-3 pr-10 py-1.5 bg-primary-50/50 border border-primary-100 rounded-xl text-sm font-semibold text-primary-700 outline-none focus:bg-white focus:border-primary-500 transition-all text-right"
+                                                    className="w-full pl-3 pr-10 py-1.5 bg-primary-50/50 border border-primary-100 rounded-xl text-sm font-normal text-primary-700 outline-none focus:bg-white focus:border-primary-500 transition-all text-right"
                                                     placeholder="0.00"
                                                 />
                                                 <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-primary-300">THB</span>
@@ -276,4 +276,4 @@ const WarehouseTransferModal = ({
     );
 };
 
-export default WarehouseTransferModal;
+export default WarehouseTransferModal;

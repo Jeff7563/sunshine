@@ -78,7 +78,7 @@ const ReceivingSidebar: React.FC<ReceivingSidebarProps> = ({
                     <span className="text-sm font-black text-gray-400 uppercase tracking-widest">หมายเหตุเพิ่มเติม</span>
                 </div>
                 <textarea 
-                    className="w-full p-6 bg-white border border-gray-100 rounded-[2rem] text-base font-bold text-gray-700 outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/5 transition-all min-h-[150px] shadow-sm"
+                    className="w-full p-6 bg-white border border-gray-100 rounded-[2rem] text-base font-normal text-gray-700 outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/5 transition-all min-h-[150px] shadow-sm"
                     placeholder="ระบุข้อความ..."
                 />
             </div>

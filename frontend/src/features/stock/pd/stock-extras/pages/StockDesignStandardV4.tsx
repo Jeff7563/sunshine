@@ -56,8 +56,8 @@ const CodePlayground: React.FC<CodePlaygroundProps> = ({ title, description, pre
       <div className="p-5 border-b border-gray-100 bg-gray-50/20 flex-1 flex flex-col justify-between">
         <div className="mb-4">
           <div className="flex items-center justify-between">
-            <BodyText as="span" className="text-xs font-bold text-gray-800 tracking-tight uppercase">{title}</BodyText>
-            <BodyText as="span" className="px-2 py-0.5 bg-primary-50 text-[9px] text-primary-600 font-bold border border-primary-100 rounded uppercase tracking-wider select-none">
+            <BodyText as="span" className="text-xs font-medium text-gray-800 tracking-tight uppercase">{title}</BodyText>
+            <BodyText as="span" className="px-2 py-0.5 bg-primary-50 text-[9px] text-primary-600 font-medium border border-primary-100 rounded uppercase tracking-wider select-none">
               Live Preview
             </BodyText>
           </div>
@@ -65,7 +65,7 @@ const CodePlayground: React.FC<CodePlaygroundProps> = ({ title, description, pre
 
           {filePath && (
             <div className="mt-2.5 flex items-center gap-1.5 bg-gray-100/60 border border-gray-200/50 rounded-lg px-2.5 py-1.5 w-fit">
-              <BodyText as="span" className="text-[9px] font-bold text-gray-400 uppercase tracking-wider select-none">File Path:</BodyText>
+              <BodyText as="span" className="text-[9px] font-medium text-gray-400 uppercase tracking-wider select-none">File Path:</BodyText>
               <code className="text-[10px] font-mono font-semibold text-gray-600 bg-white/80 border border-gray-200/30 px-1.5 py-0.5 rounded shadow-sm select-all">
                 {filePath}
               </code>
@@ -89,7 +89,7 @@ const CodePlayground: React.FC<CodePlaygroundProps> = ({ title, description, pre
           {copied ? (
             <>
               <TbCheck className="text-primary-500" size={12} />
-              <BodyText as="span" className="text-primary-500 font-bold">Copied!</BodyText>
+              <BodyText as="span" className="text-primary-500 font-medium">Copied!</BodyText>
             </>
           ) : (
             <>
@@ -301,28 +301,28 @@ const StockDesignStandardV4 = () => {
                   <div className="p-4 bg-white border border-gray-200 rounded-xl flex items-center gap-3">
                     <div className="h-10 w-10 bg-white border-2 border-gray-100 rounded-lg flex items-center justify-center font-bold text-gray-300 text-sm">Aa</div>
                     <div>
-                      <BodyText className="text-gray-900 font-semibold text-xs">#FFFFFF (Pure White)</BodyText>
+                      <BodyText className="text-gray-900 font-medium text-xs">#FFFFFF (Pure White)</BodyText>
                       <BodyText className="text-gray-400 text-[10px] font-medium">การ์ด / ตาราง / คอนเทนต์หลัก</BodyText>
                     </div>
                   </div>
                   <div className="p-4 bg-white border border-gray-200 rounded-xl flex items-center gap-3">
                     <div className="h-10 w-10 bg-primary-500 rounded-lg flex items-center justify-center font-bold text-white text-sm">Aa</div>
                     <div>
-                      <BodyText className="text-gray-900 font-semibold text-xs">#F97316 (Kinetic Orange)</BodyText>
+                      <BodyText className="text-gray-900 font-medium text-xs">#F97316 (Kinetic Orange)</BodyText>
                       <BodyText className="text-gray-400 text-[10px] font-medium">ปุ่มหลัก / สถานะ active / ไฮไลท์</BodyText>
                     </div>
                   </div>
                   <div className="p-4 bg-white border border-gray-200 rounded-xl flex items-center gap-3">
                     <div className="h-10 w-10 bg-gray-950 rounded-lg flex items-center justify-center font-bold text-white text-sm">Aa</div>
                     <div>
-                      <BodyText className="text-gray-900 font-semibold text-xs">#0A0A0A (Deep Black)</BodyText>
+                      <BodyText className="text-gray-900 font-medium text-xs">#0A0A0A (Deep Black)</BodyText>
                       <BodyText className="text-gray-400 text-[10px] font-medium">แถบหัวตาราง / หัวมุม Navbar ย่อย</BodyText>
                     </div>
                   </div>
                   <div className="p-4 bg-white border border-gray-200 rounded-xl flex items-center gap-3">
                     <div className="h-10 w-10 bg-gray-400 rounded-lg flex items-center justify-center font-bold text-white text-sm">Aa</div>
                     <div>
-                      <BodyText className="text-gray-900 font-semibold text-xs">#9CA3AF (Neutral Grey)</BodyText>
+                      <BodyText className="text-gray-900 font-medium text-xs">#9CA3AF (Neutral Grey)</BodyText>
                       <BodyText className="text-gray-400 text-[10px] font-medium">ข้อความรอง / เส้นแบ่งขอบ / ตัวคั่น</BodyText>
                     </div>
                   </div>
@@ -475,8 +475,8 @@ import { TbTools } from 'react-icons/tb';
                     <TbGridDots size={20} />
                   </div>
                   <div>
-                    <BodyText className="text-gray-800 font-bold text-xs">ActionSpeedDial ปุ่มลอยตัว</BodyText>
-                    <BodyText className="text-gray-400 text-[10px] font-semibold">มองหาปุ่มกลมสีส้มลอยตัวด้านล่างซ้ายมือของหน้าจอเพื่อเริ่มกดทดสอบใช้งาน</BodyText>
+                    <BodyText className="text-gray-800 font-medium text-xs">ActionSpeedDial ปุ่มลอยตัว</BodyText>
+                    <BodyText className="text-gray-400 text-[10px] font-medium">มองหาปุ่มกลมสีส้มลอยตัวด้านล่างซ้ายมือของหน้าจอเพื่อเริ่มกดทดสอบใช้งาน</BodyText>
                   </div>
                 </div>
               }
@@ -557,7 +557,7 @@ import { TbMotorbike, TbTools } from 'react-icons/tb';
                   <div>
                     <SectionTitle>DashboardMainTable (ตารางแสดงข้อมูลหลัก)</SectionTitle>
                     <div className="mt-1 flex items-center gap-1.5 bg-gray-100/60 border border-gray-200/50 rounded-lg px-2.5 py-1 w-fit">
-                      <BodyText as="span" className="text-[9px] font-bold text-gray-400 uppercase tracking-wider select-none">File Path:</BodyText>
+                      <BodyText as="span" className="text-[9px] font-medium text-gray-400 uppercase tracking-wider select-none">File Path:</BodyText>
                       <code className="text-[10px] font-mono font-semibold text-gray-600 bg-white/80 border border-gray-200/30 px-1.5 py-0.5 rounded shadow-sm select-all">src/components/DashboardMainTable.tsx</code>
                     </div>
                     <BodyText className="text-gray-400 font-medium text-xs mt-1.5 leading-relaxed">
@@ -736,11 +736,11 @@ import { TbBuildingWarehouse } from 'react-icons/tb';
                   {/* Interactive status selector */}
                   <div className="p-3 bg-primary-50/20 border border-primary-100 rounded-xl flex items-center justify-between gap-3 text-xs flex-wrap">
                     <div className="flex items-center gap-1.5">
-                      <BodyText as="span" className="font-semibold text-gray-500">เลือกแบบทดสอบ:</BodyText>
+                      <BodyText as="span" className="font-medium text-gray-500">เลือกแบบทดสอบ:</BodyText>
                       <select
                         value={activeBadgeStatus}
                         onChange={(e) => setActiveBadgeStatus(e.target.value)}
-                        className="px-2 py-1 bg-white border border-gray-200 rounded-lg font-bold text-gray-700 outline-none"
+                        className="px-2 py-1 bg-white border border-gray-200 rounded-lg font-normal text-gray-700 outline-none"
                       >
                         <option value="pending">pending (รอตรวจรับ)</option>
                         <option value="completed">completed (ยืนยันรับเข้า)</option>
@@ -840,7 +840,7 @@ const [error, setError] = useState('');
                   />
                   {datePickerValue && (
                     <div className="p-3 bg-gray-50 border border-gray-100 rounded-xl text-center">
-                      <BodyText className="text-[11px] font-semibold text-gray-500">
+                      <BodyText className="text-[11px] font-medium text-gray-500">
                         ค่าที่ส่งไป API (YYYY-MM-DD): <BodyText as="span" className="text-primary-500 font-extrabold">{datePickerValue}</BodyText>
                       </BodyText>
                     </div>
@@ -1105,15 +1105,15 @@ import { TbUpload, TbPlus, TbDeviceFloppy } from 'react-icons/tb';
 
               <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
                 <div className="p-4 bg-primary-50/30 border border-primary-100 rounded-xl space-y-2">
-                  <BodyText as="span" className="text-xs font-bold text-primary-600 uppercase tracking-wider block">1. FormCard</BodyText>
+                  <BodyText as="span" className="text-xs font-medium text-primary-600 uppercase tracking-wider block">1. FormCard</BodyText>
                   <BodyText as="p" className="text-xs font-medium text-gray-500 leading-relaxed font-sans">การ์ดคอนเทนเนอร์หลัก สีขาวตัดขอบสีเทาอ่อนสุดคลีน มีการเว้นระยะขอบ (Padding) ที่เหมาะสม 10 หน่วย พร้อมรองรับชื่อฟอร์ม คำอธิบาย และปุ่มการกระทำมุมขวา</BodyText>
                 </div>
                 <div className="p-4 bg-primary-50/30 border border-primary-100 rounded-xl space-y-2">
-                  <BodyText as="span" className="text-xs font-bold text-primary-600 uppercase tracking-wider block">2. FormSection</BodyText>
+                  <BodyText as="span" className="text-xs font-medium text-primary-600 uppercase tracking-wider block">2. FormSection</BodyText>
                   <BodyText as="p" className="text-xs font-medium text-gray-500 leading-relaxed font-sans">ตัวแบ่งหมวดหมู่ย่อยในฟอร์ม มีเส้นแบ่งแยกกลุ่มชัดเจน หัวข้อเป็นตัวพิมพ์ใหญ่กว้างดูพรีเมียม และควบคุม Grid ระบบคอลัมน์ได้อย่างยืดหยุ่น</BodyText>
                 </div>
                 <div className="p-4 bg-primary-50/30 border border-primary-100 rounded-xl space-y-2">
-                  <BodyText as="span" className="text-xs font-bold text-primary-600 uppercase tracking-wider block">3. FormField</BodyText>
+                  <BodyText as="span" className="text-xs font-medium text-primary-600 uppercase tracking-wider block">3. FormField</BodyText>
                   <BodyText as="p" className="text-xs font-medium text-gray-500 leading-relaxed font-sans">ส่วนครอบ Label ของช่องข้อมูล จัดวางข้อความกำกับ ตัวดอกจันแจ้งฟิลด์จำเป็น (*) และแสดงข้อความเตือนเมื่อกรอกข้อมูลผิดพลาดได้อย่างเป็นระบบ</BodyText>
                 </div>
               </div>
@@ -1143,11 +1143,11 @@ import { TbUpload, TbPlus, TbDeviceFloppy } from 'react-icons/tb';
                     {/* Section 1 */}
                     <FormSection title="รายละเอียดการรับเข้า" showDivider={false} cols={3}>
                       <FormField label="เลขคัสซีตัวรถ" required>
-                        <input type="text" className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-medium" placeholder="เช่น ML163-XXX..." />
+                        <input type="text" className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-normal" placeholder="เช่น ML163-XXX..." />
                       </FormField>
 
                       <FormField label="ยี่ห้อรถยนต์/รถจักรยานยนต์">
-                        <select className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-medium bg-white">
+                        <select className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-normal bg-white">
                           <option>Honda</option>
                           <option>Yamaha</option>
                           <option>Kawasaki</option>
@@ -1155,27 +1155,27 @@ import { TbUpload, TbPlus, TbDeviceFloppy } from 'react-icons/tb';
                       </FormField>
 
                       <FormField label="ประเภทสต็อก">
-                        <input type="text" className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-500 text-xs font-medium cursor-default select-none" value="สต็อกพร้อมจำหน่าย (Readonly)" readOnly />
+                        <input type="text" className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-500 text-xs font-normal cursor-default select-none" value="สต็อกพร้อมจำหน่าย (Readonly)" readOnly />
                       </FormField>
                     </FormSection>
 
                     {/* Section 2 */}
                     <FormSection title="ข้อมูลเงื่อนไขและราคา" showDivider={true} cols={3}>
                       <FormField label="ราคาประเมินเบื้องต้น (บาท)">
-                        <input type="number" className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-medium" placeholder="0.00" />
+                        <input type="number" className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-normal" placeholder="0.00" />
                       </FormField>
 
                       <FormField label="อัตราภาษีมูลค่าเพิ่ม (%)">
-                        <input type="number" className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-medium" defaultValue={7} />
+                        <input type="number" className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-normal" defaultValue={7} />
                       </FormField>
 
                       <FormField label="หมายเหตุสถานะการประมูล" error="⚠️ มีประวัติการเคลมแชสซีจากศูนย์บริการ">
-                        <input type="text" className="w-full px-4 py-2.5 rounded-xl border border-rose-300 bg-rose-50/20 text-rose-900 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10 outline-none transition-all text-xs font-medium" defaultValue="เคลมทำสีฝาครอบเครื่องยนต์ขวา" />
+                        <input type="text" className="w-full px-4 py-2.5 rounded-xl border border-rose-300 bg-rose-50/20 text-rose-900 focus:border-rose-500 focus:ring-4 focus:ring-rose-500/10 outline-none transition-all text-xs font-normal" defaultValue="เคลมทำสีฝาครอบเครื่องยนต์ขวา" />
                       </FormField>
 
                       {/* ช่องพิเศษ Span 3 คอลัมน์ */}
                       <FormField label="รายละเอียดข้อเสนอเพิ่มเติม (ขยายกว้างเต็มหน้า)" colSpan={3}>
-                        <textarea className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-medium h-20" placeholder="ระบุข้อตกลงหรือบันทึกภายในเพิ่มเติม..." />
+                        <textarea className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-normal h-20" placeholder="ระบุข้อตกลงหรือบันทึกภายในเพิ่มเติม..." />
                       </FormField>
                     </FormSection>
                   </FormCard>

@@ -67,7 +67,7 @@ const RepairPartsTable = ({
       header: 'รายการสินค้า',
       render: (line, idx) => (
         <input type="text" value={line.item_name} onChange={e => updateLine(idx, 'item_name', e.target.value)} readOnly={isReadOnly}
-          className={`w-full bg-transparent border-none focus:ring-0 px-2 py-2 text-base font-semibold text-gray-900 placeholder:text-gray-300 ${isReadOnly ? 'cursor-not-allowed text-gray-500' : ''}`}
+          className={`w-full bg-transparent border-none focus:ring-0 px-2 py-2 text-base font-normal text-gray-900 placeholder:text-gray-300 ${isReadOnly ? 'cursor-not-allowed text-gray-500' : ''}`}
           placeholder="ชื่ออะไหล่ หรือ รายการซ่อม..." />
       )
     },
@@ -77,7 +77,7 @@ const RepairPartsTable = ({
       width: '8rem',
       render: (line, idx) => (
         <input type="text" inputMode="decimal" value={line.quantity} onChange={e => updateLine(idx, 'quantity', Number(e.target.value.replace(/[^0-9.]/g, '')))} readOnly={isReadOnly}
-          className={`w-full bg-transparent border-none focus:ring-0 px-2 py-2 text-center text-base font-semibold text-gray-900 ${isReadOnly ? 'cursor-not-allowed text-gray-500' : ''}`} />
+          className={`w-full bg-transparent border-none focus:ring-0 px-2 py-2 text-center text-base font-normal text-gray-900 ${isReadOnly ? 'cursor-not-allowed text-gray-500' : ''}`} />
       )
     },
     {
@@ -86,7 +86,7 @@ const RepairPartsTable = ({
       width: '10rem',
       render: (line, idx) => (
         <input type="text" inputMode="decimal" value={line.unit_cost} onChange={e => updateLine(idx, 'unit_cost', Number(e.target.value.replace(/[^0-9.]/g, '')))} readOnly={isReadOnly}
-          className={`w-full bg-transparent border-none focus:ring-0 px-2 py-2 text-right text-base font-semibold text-gray-900 tabular-nums ${isReadOnly ? 'cursor-not-allowed text-gray-500' : ''}`} />
+          className={`w-full bg-transparent border-none focus:ring-0 px-2 py-2 text-right text-base font-normal text-gray-900 tabular-nums ${isReadOnly ? 'cursor-not-allowed text-gray-500' : ''}`} />
       )
     },
     {
@@ -95,7 +95,7 @@ const RepairPartsTable = ({
       width: '10rem',
       render: (line) => {
         const lineTotal = line.quantity * (line.unit_cost || 0);
-        return <BodyText as="span" className="text-sm font-semibold text-gray-900 tabular-nums">{lineTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
+        return <BodyText as="span" className="text-sm font-medium text-gray-900 tabular-nums">{lineTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
       }
     },
     {
@@ -105,7 +105,7 @@ const RepairPartsTable = ({
       render: (line) => {
         const lineTotal = line.quantity * (line.unit_cost || 0);
         const lineWithVat = lineTotal * (1 + vatRate / 100);
-        return <BodyText as="span" className="text-sm font-bold text-gray-900 tabular-nums">{lineWithVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
+        return <BodyText as="span" className="text-sm font-medium text-gray-900 tabular-nums">{lineWithVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
       }
     },
     {
@@ -134,7 +134,7 @@ const RepairPartsTable = ({
               <TbTools className="w-8 h-8 text-gray-300" />
             </div>
             <SectionTitle as="h3" className="text-base font-bold text-gray-900 tracking-tight mb-1">ยังไม่มีรายการซ่อม/อะไหล่</SectionTitle>
-            <BodyText as="p" className="text-sm text-gray-500 font-semibold text-center max-w-sm leading-relaxed">
+            <BodyText as="p" className="text-sm text-gray-500 font-medium text-center max-w-sm leading-relaxed">
               คลิกปุ่ม &quot;เพิ่มรายการงานซ่อม&quot; ด้านล่างเพื่อเพิ่มข้อมูล
             </BodyText>
           </div>
@@ -159,23 +159,23 @@ const RepairPartsTable = ({
 
             <div className="flex flex-col">
               <div className="grid grid-cols-3 text-center mb-3">
-                <BodyText as="span" className="text-xs sm:text-sm font-semibold text-gray-500 uppercase tracking-wider">ยอดรวมก่อนภาษี</BodyText>
-                <BodyText as="span" className="text-xs sm:text-sm font-semibold text-gray-500 uppercase tracking-wider">ภาษีมูลค่าเพิ่ม</BodyText>
-                <BodyText as="span" className="text-xs sm:text-sm font-bold text-gray-800 uppercase tracking-wider">ยอดสุทธิ</BodyText>
+                <BodyText as="span" className="text-xs sm:text-sm font-medium text-gray-500 uppercase tracking-wider">ยอดรวมก่อนภาษี</BodyText>
+                <BodyText as="span" className="text-xs sm:text-sm font-medium text-gray-500 uppercase tracking-wider">ภาษีมูลค่าเพิ่ม</BodyText>
+                <BodyText as="span" className="text-xs sm:text-sm font-medium text-gray-800 uppercase tracking-wider">ยอดสุทธิ</BodyText>
               </div>
               <div className="grid grid-cols-3 divide-x divide-gray-200 bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
                 <div className="px-4 sm:px-8 py-4 sm:py-5 flex items-center justify-center bg-gray-50/50">
-                  <BodyText as="span" className="text-base sm:text-lg font-semibold text-gray-900 tabular-nums">
+                  <BodyText as="span" className="text-base sm:text-lg font-medium text-gray-900 tabular-nums">
                     {totalBeforeVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                   </BodyText>
                 </div>
                 <div className="px-4 sm:px-8 py-4 sm:py-5 flex items-center justify-center bg-gray-50/50">
-                  <BodyText as="span" className="text-base sm:text-lg font-semibold text-gray-900 tabular-nums">
+                  <BodyText as="span" className="text-base sm:text-lg font-medium text-gray-900 tabular-nums">
                     {totalVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                   </BodyText>
                 </div>
                 <div className="px-4 sm:px-8 py-4 sm:py-5 flex items-center justify-center bg-gray-100/50">
-                  <BodyText as="span" className="text-lg sm:text-xl font-bold text-gray-950 tabular-nums">
+                  <BodyText as="span" className="text-lg sm:text-xl font-medium text-gray-950 tabular-nums">
                     {totalAmount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                   </BodyText>
                 </div>

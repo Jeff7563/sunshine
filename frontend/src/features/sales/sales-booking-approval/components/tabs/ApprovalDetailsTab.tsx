@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React, { useState } from 'react';
 import { BookingApprovalItem } from '../../mocks/approval.mock';
 import { InputField, SelectField } from '@/components/forms';
@@ -27,7 +28,7 @@ export const ApprovalDetailsTab: React.FC<ApprovalDetailsTabProps> = ({ data, on
           <div className="w-8 h-8 rounded-lg bg-blue-100 text-blue-600 flex items-center justify-center">
             <TbUser className="w-5 h-5" />
           </div>
-          <h3 className="font-semibold text-gray-900">รายละเอียดผู้จอง</h3>
+          <SectionTitle as="h3" className="font-semibold text-gray-900">รายละเอียดผู้จอง</SectionTitle>
         </div>
         <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
           <InputField 
@@ -49,7 +50,7 @@ export const ApprovalDetailsTab: React.FC<ApprovalDetailsTabProps> = ({ data, on
             label="เงินจองรวมภาษี" 
             value={data.total_booking_amount?.toLocaleString('th-TH')} 
             disabled
-            className="text-right font-bold text-primary-600"
+            className="text-right font-normal text-primary-600"
           />
           <InputField 
             label="รหัสลูกค้า" 
@@ -104,7 +105,7 @@ export const ApprovalDetailsTab: React.FC<ApprovalDetailsTabProps> = ({ data, on
             <div className="w-8 h-8 rounded-lg bg-primary-100 text-primary-600 flex items-center justify-center">
               <TbCar className="w-5 h-5" />
             </div>
-            <h3 className="font-semibold text-gray-900">รายละเอียดตัวรถและสต็อก</h3>
+            <SectionTitle as="h3" className="font-semibold text-gray-900">รายละเอียดตัวรถและสต็อก</SectionTitle>
           </div>
           <Button
             variant="primary"
@@ -132,7 +133,7 @@ export const ApprovalDetailsTab: React.FC<ApprovalDetailsTabProps> = ({ data, on
                       <TbCheck className="w-5 h-5 text-green-600" />
                     </div>
                     <div>
-                      <h4 className="text-sm font-bold text-green-900 mb-1">ระบุตัวรถเรียบร้อยแล้ว</h4>
+                      <SectionTitle as="h4" className="text-sm font-bold text-green-900 mb-1">ระบุตัวรถเรียบร้อยแล้ว</SectionTitle>
                       <div className="grid grid-cols-2 gap-x-8 gap-y-2 text-sm mt-2">
                         <div><span className="text-gray-500">หมายเลขตัวถัง:</span> <span className="font-medium text-gray-900">{data.chassis_no}</span></div>
                         <div><span className="text-gray-500">สาขาที่รถอยู่:</span> <span className="font-medium text-gray-900">{data.branch_id}</span></div>

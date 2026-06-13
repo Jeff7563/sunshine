@@ -124,7 +124,7 @@ const ReportReceiveCostPage = () => {
           value={value}
           placeholder="-- ทั้งหมด --"
           onClick={onClick}
-          className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent"
+          className="w-full px-4 py-3 text-[14px] font-normal text-gray-950 outline-none cursor-pointer bg-transparent"
         />
         <button
           onClick={onClick}
@@ -224,32 +224,32 @@ const ReportReceiveCostPage = () => {
                     header: '#',
                     width: '60px',
                     align: 'center',
-                    render: (_, i) => <BodyText as="span" className="text-gray-400 font-bold">{(currentPage - 1) * pageSize + i + 1}</BodyText>
+                    render: (_, i) => <BodyText as="span" className="text-gray-400 font-medium">{(currentPage - 1) * pageSize + i + 1}</BodyText>
                   },
                   {
                     header: 'เลขที่รับสินค้า',
-                    render: (v) => <BodyText as="span" className="text-primary-600 font-bold tracking-tight">{v.receive_id}</BodyText>
+                    render: (v) => <BodyText as="span" className="text-primary-600 font-medium tracking-tight">{v.receive_id}</BodyText>
                   },
                   {
                     header: 'วันที่รับ',
-                    render: (v) => <BodyText as="span" className="text-gray-600 font-bold tabular-nums">{formatDate(v.receive_date)}</BodyText>
+                    render: (v) => <BodyText as="span" className="text-gray-600 font-medium tabular-nums">{formatDate(v.receive_date)}</BodyText>
                   },
                   {
                     header: 'เจ้าหนี้ (Supplier)',
-                    render: (v) => <BodyText as="span" className="text-gray-700 font-bold">{v.creditor_name}</BodyText>
+                    render: (v) => <BodyText as="span" className="text-gray-700 font-medium">{v.creditor_name}</BodyText>
                   },
                   {
                     header: 'เลขตัวถัง (VIN)',
-                    render: (v) => <BodyText as="span" className="text-gray-950 font-bold tracking-tight">{v.chassis_no}</BodyText>
+                    render: (v) => <BodyText as="span" className="text-gray-950 font-medium tracking-tight">{v.chassis_no}</BodyText>
                   },
                   {
                     header: 'รถ (ยี่ห้อ/รุ่น)',
-                    render: (v) => <BodyText as="span" className="text-gray-950 font-bold uppercase tracking-tight">{v.brand} {v.model_desc}</BodyText>
+                    render: (v) => <BodyText as="span" className="text-gray-950 font-medium uppercase tracking-tight">{v.brand} {v.model_desc}</BodyText>
                   },
                   {
                     header: 'ราคาทุน (Cost)',
                     align: 'right',
-                    render: (v) => <BodyText as="span" className="text-gray-950 font-bold tabular-nums group-hover:text-primary-600 transition-colors">{(v.cost_price ?? 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
+                    render: (v) => <BodyText as="span" className="text-gray-950 font-medium tabular-nums group-hover:text-primary-600 transition-colors">{(v.cost_price ?? 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
                   }
                 ]}
                 pagination={{
@@ -263,16 +263,16 @@ const ReportReceiveCostPage = () => {
                   <div className="bg-gray-50/80 px-10 py-8 border-t-2 border-gray-100">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                       <div className="flex items-center gap-4">
-                        <BodyText as="span" className="text-sm font-bold text-gray-400 uppercase tracking-widest">สรุปยอดรวมทั้งสิ้น:</BodyText>
+                        <BodyText as="span" className="text-sm font-medium text-gray-400 uppercase tracking-widest">สรุปยอดรวมทั้งสิ้น:</BodyText>
                         <div className="px-4 py-2 bg-white rounded-xl border border-gray-100 shadow-inner">
-                          <BodyText as="span" className="text-2xl font-black text-gray-950 tracking-tighter">{processedData.length} คัน</BodyText>
+                          <BodyText as="span" className="text-2xl font-medium text-gray-950 tracking-tighter">{processedData.length} คัน</BodyText>
                         </div>
                       </div>
                       <div className="flex flex-col items-end">
-                        <BodyText as="span" className="text-base font-semibold text-primary-500 mb-2">มูลค่าราคาทุนรวมสุทธิ</BodyText>
+                        <BodyText as="span" className="text-base font-medium text-primary-500 mb-2">มูลค่าราคาทุนรวมสุทธิ</BodyText>
                         <div className="flex items-baseline gap-2">
-                          <BodyText as="span" className="text-4xl font-black text-gray-950 tracking-tighter tabular-nums leading-none">{totalCost.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
-                          <BodyText as="span" className="text-sm font-bold text-gray-400 uppercase">บาท</BodyText>
+                          <BodyText as="span" className="text-4xl font-medium text-gray-950 tracking-tighter tabular-nums leading-none">{totalCost.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
+                          <BodyText as="span" className="text-sm font-medium text-gray-400 uppercase">บาท</BodyText>
                         </div>
                       </div>
                     </div>
@@ -289,7 +289,7 @@ const ReportReceiveCostPage = () => {
 
           {/* การเรียงรายงาน */}
           <div className="space-y-3">
-            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">การเรียงลำดับ</BodyText>
+            <BodyText as="label" className="text-base font-medium text-gray-700 ml-1">การเรียงลำดับ</BodyText>
             <div className="grid grid-cols-1 gap-2">
               {[
                 { val: 'by_receive_chassis', label: 'ใบรับ, เลขตัวถัง' },
@@ -312,7 +312,7 @@ const ReportReceiveCostPage = () => {
 
           {/* สถานะรถ */}
           <div className="space-y-3">
-            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">สถานะรถ</BodyText>
+            <BodyText as="label" className="text-base font-medium text-gray-700 ml-1">สถานะรถ</BodyText>
             <div className="grid grid-cols-1 gap-2">
               {[
                 { val: 'all', label: 'ทั้งหมด' },
@@ -336,7 +336,7 @@ const ReportReceiveCostPage = () => {
 
           {/* การวางแนวพิมพ์ */}
           <div className="space-y-3">
-            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">การวางแนวพิมพ์</BodyText>
+            <BodyText as="label" className="text-base font-medium text-gray-700 ml-1">การวางแนวพิมพ์</BodyText>
             <div className="grid grid-cols-1 gap-2">
               {[
                 { val: 'horizontal', label: 'แนวนอน' },
@@ -359,7 +359,7 @@ const ReportReceiveCostPage = () => {
 
           {/* การวางแนว */}
           <div className="space-y-3">
-            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">ตัวกรองแหล่งที่มา</BodyText>
+            <BodyText as="label" className="text-base font-medium text-gray-700 ml-1">ตัวกรองแหล่งที่มา</BodyText>
             <div className="grid grid-cols-1 gap-2">
               {sourceFrcOptions.map(({ val, label }) => (
                 <button
@@ -377,8 +377,8 @@ const ReportReceiveCostPage = () => {
             </div>
           </div>
           <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
-            <BodyText as="p" className="text-[13px] font-bold text-gray-800">{userName}</BodyText>
+            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-medium uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
+            <BodyText as="p" className="text-[13px] font-medium text-gray-800">{userName}</BodyText>
           </div>
         </div>
       </div>

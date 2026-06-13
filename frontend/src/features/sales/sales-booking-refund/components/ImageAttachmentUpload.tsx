@@ -37,7 +37,7 @@ const ImageBox: React.FC<ImageBoxProps> = ({ label, url, onUpload, onRemove, dis
   return (
     <div className="flex flex-col gap-2 h-full">
       <div className="min-h-[32px] flex items-end">
-        <BodyText className="text-[11px] font-bold text-gray-500 uppercase tracking-wide leading-snug">
+        <BodyText className="text-[11px] font-medium text-gray-500 uppercase tracking-wide leading-snug">
           {label}
         </BodyText>
       </div>

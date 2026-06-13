@@ -43,7 +43,7 @@ const InTransitItemsModal = ({
                         value={search}
                         onChange={(e) => onSearchChange(e.target.value)}
                         placeholder="ค้นหาเลขที่โอน, ประเภท, ต้นทาง, ปลายทาง..."
-                        className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-primary-500 transition-all font-bold text-sm outline-none"
+                        className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-primary-500 transition-all font-normal text-sm outline-none"
                     />
                 </div>
                 <div className="flex gap-2">
@@ -81,7 +81,7 @@ const InTransitItemsModal = ({
                                 <td colSpan={7} className="px-6 py-20 text-center text-gray-400">
                                     <div className="flex flex-col items-center gap-3">
                                         <TbTruckDelivery size={48} className="opacity-10" />
-                                        <BodyText className="font-bold">ไม่พบรายการสินค้าระหว่างทาง</BodyText>
+                                        <BodyText className="font-medium">ไม่พบรายการสินค้าระหว่างทาง</BodyText>
                                     </div>
                                 </td>
                             </tr>

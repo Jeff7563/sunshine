@@ -100,7 +100,7 @@ const ReportTransferByChassisPage = () => {
               <div className="p-3 bg-gray-950 rounded-2xl text-primary-500 shadow-lg border border-gray-800"><FaMagnifyingGlass size={24} /></div>
               <div>
                   <SectionTitle as="h3" className="text-[16px] font-bold tracking-tight text-gray-950 uppercase">ระบุเงื่อนไขการค้นหา <BodyText as="span" className="text-gray-400 font-medium ml-2 opacity-60">Search Criteria</BodyText></SectionTitle>
-                  <BodyText as="p" className="text-[10px] font-bold text-primary-500 mt-0.5 uppercase tracking-[0.2em] leading-none">Vehicle Movement History Lookup</BodyText>
+                  <BodyText as="p" className="text-[10px] font-medium text-primary-500 mt-0.5 uppercase tracking-[0.2em] leading-none">Vehicle Movement History Lookup</BodyText>
               </div>
           </div>
 
@@ -126,44 +126,44 @@ const ReportTransferByChassisPage = () => {
                 header: '#',
                 width: '60px',
                 align: 'center',
-                render: (_, idx) => <BodyText as="span" className="text-gray-400 font-bold">{(currentPage - 1) * pageSize + idx + 1}</BodyText>
+                render: (_, idx) => <BodyText as="span" className="text-gray-400 font-medium">{(currentPage - 1) * pageSize + idx + 1}</BodyText>
               },
               {
                 header: 'เลขตัวถัง (VIN)',
-                render: (v) => <BodyText as="span" className="text-[14px] font-bold text-gray-950 tracking-tight leading-none">{v.chassis_no}</BodyText>
+                render: (v) => <BodyText as="span" className="text-[14px] font-medium text-gray-950 tracking-tight leading-none">{v.chassis_no}</BodyText>
               },
               {
                 header: 'เลขเครื่อง',
-                render: (v) => <BodyText as="span" className="text-[12px] text-gray-400 font-bold tabular-nums">{v.engine_no}</BodyText>
+                render: (v) => <BodyText as="span" className="text-[12px] text-gray-400 font-medium tabular-nums">{v.engine_no}</BodyText>
               },
               {
                 header: 'ยี่ห้อ / รุ่น / สี',
                 render: (v) => (
                   <div className="flex flex-col">
-                    <BodyText as="span" className="text-[14px] font-bold text-gray-950 uppercase tracking-tight leading-none mb-1">{v.brand} {v.model}</BodyText>
-                    <BodyText as="span" className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">{v.color}</BodyText>
+                    <BodyText as="span" className="text-[14px] font-medium text-gray-950 uppercase tracking-tight leading-none mb-1">{v.brand} {v.model}</BodyText>
+                    <BodyText as="span" className="text-[11px] font-medium text-gray-400 uppercase tracking-widest">{v.color}</BodyText>
                   </div>
                 )
               },
               {
                 header: 'เลขที่ใบโอน',
-                render: (v) => <BodyText as="span" className="text-primary-600 font-bold text-[14px] tracking-tight">{v.transfer_no}</BodyText>
+                render: (v) => <BodyText as="span" className="text-primary-600 font-medium text-[14px] tracking-tight">{v.transfer_no}</BodyText>
               },
               {
                 header: 'วันที่โอน',
-                render: (v) => <BodyText as="span" className="text-gray-700 font-bold text-[14px]">{v.transfer_date}</BodyText>
+                render: (v) => <BodyText as="span" className="text-gray-700 font-medium text-[14px]">{v.transfer_date}</BodyText>
               },
               {
                 header: 'จากสาขา',
-                render: (v) => <BodyText as="span" className="text-gray-700 font-bold text-[14px]">{v.from_branch_name}</BodyText>
+                render: (v) => <BodyText as="span" className="text-gray-700 font-medium text-[14px]">{v.from_branch_name}</BodyText>
               },
               {
                 header: 'สถานะ',
                 align: 'center',
                 render: (v) => v.current_status === 'transferred' ? (
-                  <BodyText as="span" className="px-3 py-1 rounded-lg text-[10px] font-bold bg-gray-950 text-primary-500 border border-gray-800 uppercase tracking-widest shadow-md">โอนแล้ว</BodyText>
+                  <BodyText as="span" className="px-3 py-1 rounded-lg text-[10px] font-medium bg-gray-950 text-primary-500 border border-gray-800 uppercase tracking-widest shadow-md">โอนแล้ว</BodyText>
                 ) : (
-                  <BodyText as="span" className="px-3 py-1 rounded-lg text-[10px] font-bold bg-primary-50 text-primary-600 border border-primary-100 uppercase tracking-widest shadow-sm">รอโอน</BodyText>
+                  <BodyText as="span" className="px-3 py-1 rounded-lg text-[10px] font-medium bg-primary-50 text-primary-600 border border-primary-100 uppercase tracking-widest shadow-sm">รอโอน</BodyText>
                 )
               }
             ]}
@@ -178,8 +178,8 @@ const ReportTransferByChassisPage = () => {
         </section>
         <div className="max-w-[300px]">
           <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
-            <BodyText as="p" className="text-[13px] font-bold text-gray-800">{userName}</BodyText>
+            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-medium uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
+            <BodyText as="p" className="text-[13px] font-medium text-gray-800">{userName}</BodyText>
           </div>
         </div>
       </div>

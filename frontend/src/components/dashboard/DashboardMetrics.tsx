@@ -70,7 +70,7 @@ export const MetricCard = ({ title, value, icon, trend, trendUp = true }: Metric
     <div className="bg-white rounded-2xl border border-slate-200 p-4 shadow-sm hover:shadow-md transition-shadow relative overflow-hidden group">
       <div className="flex justify-between items-start mb-2 relative z-10">
         <div>
-          <BodyText className="text-slate-500 font-semibold text-sm">{title}</BodyText>
+          <BodyText className="text-slate-500 font-medium text-sm">{title}</BodyText>
           <SectionTitle className="text-2xl font-bold text-slate-800 mt-1">{value}</SectionTitle>
         </div>
         <div className={`p-2.5 rounded-xl ${trendUp ? 'bg-primary-50 text-primary-500' : 'bg-primary-50 text-primary-500'}`}>
@@ -80,7 +80,7 @@ export const MetricCard = ({ title, value, icon, trend, trendUp = true }: Metric
       
       {trend && (
         <div className="flex items-center gap-1.5 mt-2 relative z-10">
-          <BodyText className={`text-xs font-bold ${trendUp ? 'text-primary-600' : 'text-primary-600'}`}>
+          <BodyText className={`text-xs font-medium ${trendUp ? 'text-primary-600' : 'text-primary-600'}`}>
             {trend}
           </BodyText>
         </div>

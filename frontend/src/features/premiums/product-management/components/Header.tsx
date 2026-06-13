@@ -22,7 +22,7 @@ const Header: React.FC<HeaderProps> = ({ role, setRole, onBack }) => {
                     <SectionTitle className="text-2xl font-bold text-gray-800 flex items-center gap-2">
                         <TbPackage className="text-primary-600" /> จัดการข้อมูลสินค้า
                     </SectionTitle>
-                    <BodyText className="text-sm font-semibold text-gray-400">Inventory, Pricing & VAT Management Suite</BodyText>
+                    <BodyText className="text-sm font-medium text-gray-400">Inventory, Pricing & VAT Management Suite</BodyText>
                 </div>
             </div>
 

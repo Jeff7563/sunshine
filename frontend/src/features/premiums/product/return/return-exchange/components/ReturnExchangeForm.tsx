@@ -87,7 +87,7 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
                                     </div>
                                     <div>
                                         <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">ข้อมูลเอกสารรับคืนสินค้า</SectionTitle>
-                                        <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1 italic">Return Header Information</BodyText>
+                                        <BodyText className="text-xs font-medium text-slate-400 uppercase tracking-wider mt-1 italic">Return Header Information</BodyText>
                                     </div>
                                 </div>
 
@@ -141,7 +141,7 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
 
                                     <FormRow label="ระดับการขาย">
                                         <select
-                                            className="w-full h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all"
+                                            className="w-full h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all"
                                             value={form.salesLevel}
                                             onChange={e => setForm({ ...form, salesLevel: e.target.value })}
                                         >
@@ -162,7 +162,7 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
 
                                     <FormRow label="สาเหตุที่คืน" className="md:col-span-2">
                                         <select
-                                            className="w-full h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all"
+                                            className="w-full h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all"
                                             value={form.returnReason}
                                             onChange={e => setForm({ ...form, returnReason: e.target.value })}
                                         >
@@ -178,7 +178,7 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
 
                         <div className="lg:col-span-4 flex flex-col space-y-8 relative overflow-hidden text-left">
                             <div className="space-y-3 relative z-10">
-                                <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">ป้อนจำนวนเงินแบบ</BodyText>
+                                <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">ป้อนจำนวนเงินแบบ</BodyText>
                                 <div className="grid grid-cols-2 gap-2 p-1.5 bg-slate-50 rounded-2xl border border-slate-200">
                                     <button
                                         type="button"
@@ -198,19 +198,19 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
                             </div>
 
                             <div className="space-y-3 relative z-10">
-                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                                <label className="text-[10px] font-medium text-slate-400 uppercase tracking-wider block">
                                     หมายเหตุเพิ่มเติม
                                 </label>
                                 <textarea
                                     value={form.remark}
                                     onChange={(e) => setForm({ ...form, remark: e.target.value })}
-                                    className="w-full h-32 px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-400 transition-all resize-none"
+                                    className="w-full h-32 px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-normal text-slate-600 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-400 transition-all resize-none"
                                     placeholder="ระบุข้อความ..."
                                 />
                             </div>
 
                             <div className="flex flex-col gap-3 pt-2 relative z-10">
-                                <label className="w-full py-4 bg-primary-500 text-white rounded-2xl text-sm font-bold hover:bg-black transition-all shadow-sm flex items-center justify-center gap-3 cursor-pointer active:scale-95">
+                                <label className="w-full py-4 bg-primary-500 text-white rounded-2xl text-sm font-medium hover:bg-black transition-all shadow-sm flex items-center justify-center gap-3 cursor-pointer active:scale-95">
                                     <TbDownload size={20} /> นำเข้าข้อมูลจาก Excel
                                     <input type="file" className="hidden" accept=".xlsx, .xls" onChange={onImportExcel} />
                                 </label>

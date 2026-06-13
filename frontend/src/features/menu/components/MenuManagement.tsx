@@ -1,3 +1,4 @@
+import { PageTitle, SectionTitle } from '@/components';
 ﻿import { useState, useEffect } from 'react';
 import { TbPlus, TbPencil, TbTrash, TbList, TbChevronDown, TbChevronRight, TbReload, TbX } from 'react-icons/tb';
 import { menuManagementApi } from '../services/menuManagementApi';
@@ -298,7 +299,7 @@ const MenuManagement = () => {
             <TbList className="text-slate-700" size={24} />
           </div>
           <div>
-            <h1 className="text-xl font-semibold tracking-tight sm:text-2xl text-slate-900">จัดการเมนู</h1>
+            <PageTitle className="text-xl font-semibold tracking-tight sm:text-2xl text-slate-900">จัดการเมนู</PageTitle>
             <p className="text-sm text-slate-600">เพิ่ม แก้ไข และลบเมนูในระบบ</p>
           </div>
         </div>
@@ -362,7 +363,7 @@ const MenuManagement = () => {
                           <ParentIcon size={24} className="text-slate-700" />
                         </div>
                         <div>
-                          <h3 className="text-lg font-bold text-slate-800">{parentMenu.name}</h3>
+                          <SectionTitle as="h3" className="text-lg font-bold text-slate-800">{parentMenu.name}</SectionTitle>
                           <p className="text-xs text-slate-500">
                             {parentMenu.code} | ลำดับ {parentMenu.order_num} | {subMenus.length} เมนูย่อย
                           </p>
@@ -433,9 +434,9 @@ const MenuManagement = () => {
                               </div>
                               <SubIcon size={20} className="text-primary-500" />
                               <div>
-                                <h4 className="text-sm font-semibold text-slate-800">
+                                <SectionTitle as="h4" className="text-sm font-semibold text-slate-800">
                                   {subMenu.name}
-                                </h4>
+                                </SectionTitle>
                                 <p className="text-xs text-slate-500">
                                   {subMenu.code} | {subMenu.path}
                                 </p>
@@ -504,9 +505,9 @@ const MenuManagement = () => {
           <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
             <form onSubmit={handleSubmit}>
               <div className="border-b border-slate-200 px-5 py-4">
-                <h2 className="text-lg font-semibold text-slate-800">
+                <SectionTitle className="text-lg font-semibold text-slate-800">
                   {editingMenu ? 'แก้ไขเมนู' : 'เพิ่มเมนู'}
-                </h2>
+                </SectionTitle>
               </div>
 
               <div className="space-y-4 p-5">
@@ -646,7 +647,7 @@ const MenuManagement = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
           <div className="w-full max-w-md overflow-hidden rounded-lg bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-4">
-              <h2 className="text-lg font-semibold text-slate-900">สร้าง Module ใหม่</h2>
+              <SectionTitle className="text-lg font-semibold text-slate-900">สร้าง Module ใหม่</SectionTitle>
               <button
                 type="button"
                 onClick={closeModuleModal}

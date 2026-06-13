@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import { TbFileText } from "react-icons/tb";
 import type { CreditHistoryRecord } from '../types';
 
@@ -41,7 +42,7 @@ const CreditHistoryTable = ({ records = UI_RECORDS }: CreditHistoryTableProps) =
                 <TbFileText size={22} />
             </div>
             <div>
-                <h2 className="text-xl font-semibold tracking-tight text-gray-900">ประวัติการขออนุมัติสินเชื่อ</h2>
+                <SectionTitle className="text-xl font-semibold tracking-tight text-gray-900">ประวัติการขออนุมัติสินเชื่อ</SectionTitle>
                 <p className="mt-0.5 text-sm text-gray-400">แสดงตามสัญญาที่เปิดขายแล้ว</p>
             </div>
         </div>

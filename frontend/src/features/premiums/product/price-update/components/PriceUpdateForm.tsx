@@ -3,7 +3,6 @@ import { TbCalendar, TbUser, TbInfoCircle, TbCurrencyDollar, TbTrendingUp, TbClo
 import { FormRow } from '@/features/premiums/gift-spare/shared/components/FormRow';
 import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
-
 const PriceUpdateForm: React.FC = () => {
     return (
         <div className="grid grid-cols-1 lg:grid-cols-12 gap-10">
@@ -11,22 +10,22 @@ const PriceUpdateForm: React.FC = () => {
                 <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm p-10 relative overflow-hidden h-full">
                     <div className="flex items-center gap-4 mb-8">
                         <div className="w-1.5 h-6 bg-primary-600 rounded-full" />
-                        <h3 className="text-xl font-black text-slate-800 tracking-tight uppercase">ข้อมูลพื้นฐานการปรับปรุงราคา</h3>
+                        <SectionTitle as="h3" className="text-xl font-black text-slate-800 tracking-tight uppercase">ข้อมูลพื้นฐานการปรับปรุงราคา</SectionTitle>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
                         <FormRow label="วันที่เริ่มมีผล" icon={TbCalendar}>
-                            <input type="date" className="w-full px-5 py-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all shadow-sm" defaultValue="2026-04-25" />
+                            <input type="date" className="w-full px-5 py-4 bg-white border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all shadow-sm" defaultValue="2026-04-25" />
                         </FormRow>
                         <FormRow label="พนักงานผู้บันทึก" icon={TbUser}>
-                            <input className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-400 outline-none cursor-not-allowed" value="SP137 - สมพร ใจดี" readOnly />
+                            <input className="w-full px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-400 outline-none cursor-not-allowed" value="SP137 - สมพร ใจดี" readOnly />
                         </FormRow>
                         <div className="md:col-span-2">
                             <div className="p-5 bg-blue-50 border border-blue-100 rounded-[2rem] flex items-center gap-4">
                                 <div className="p-2.5 bg-white rounded-xl text-blue-500 shadow-sm border border-blue-50 shrink-0">
                                     <TbInfoCircle size={22} />
                                 </div>
-                                <BodyText className="text-xs font-bold text-blue-700 leading-relaxed">
+                                <BodyText className="text-xs font-medium text-blue-700 leading-relaxed">
                                     ราคาใหม่จะมีผลในการคำนวณเบิกจ่าย และแสดงผลในหน้ารายการสินค้าทันทีนับจากวันที่ที่ระบุเป็นวันที่เริ่มมีผล (Effective Date) กรุณาตรวจสอบความถูกต้องก่อนบันทึก
                                 </BodyText>
                             </div>
@@ -43,7 +42,7 @@ const PriceUpdateForm: React.FC = () => {
                             <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-primary-500 border border-white/5 shadow-inner">
                                 <TbTrendingUp size={24} />
                             </div>
-                            <h4 className="text-lg font-black tracking-tight uppercase">สรุปการเปลี่ยนแปลง</h4>
+                            <SectionTitle as="h4" className="text-lg font-black tracking-tight uppercase">สรุปการเปลี่ยนแปลง</SectionTitle>
                         </div>
                         <div className="space-y-6">
                             <div className="flex justify-between items-end border-b border-white/10 pb-4">
@@ -71,4 +70,4 @@ const PriceUpdateForm: React.FC = () => {
     );
 };
 
-export default PriceUpdateForm;
+export default PriceUpdateForm;

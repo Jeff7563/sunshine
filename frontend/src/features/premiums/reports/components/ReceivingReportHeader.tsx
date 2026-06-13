@@ -22,7 +22,7 @@ const ReceivingReportHeader: React.FC<ReceivingReportHeaderProps> = ({ onProcess
                     </div>
                     <div>
                         <SectionTitle className="text-2xl font-bold text-gray-800">รายงานการรับสินค้า</SectionTitle>
-                        <BodyText className="mt-1 text-sm font-semibold text-gray-400">Goods Receiving Analysis</BodyText>
+                        <BodyText className="mt-1 text-sm font-medium text-gray-400">Goods Receiving Analysis</BodyText>
                     </div>
                 </div>
                 
@@ -32,8 +32,8 @@ const ReceivingReportHeader: React.FC<ReceivingReportHeaderProps> = ({ onProcess
                             <TbLock size={20} />
                         </div>
                         <div>
-                            <BodyText className="text-sm font-semibold text-primary-500">สิทธิ์การเข้าถึง</BodyText>
-                            <BodyText className="text-base font-semibold text-primary-700 mt-0.5">ผู้จัดการ / แอดมิน</BodyText>
+                            <BodyText className="text-sm font-medium text-primary-500">สิทธิ์การเข้าถึง</BodyText>
+                            <BodyText className="text-base font-medium text-primary-700 mt-0.5">ผู้จัดการ / แอดมิน</BodyText>
                         </div>
                     </div>
 

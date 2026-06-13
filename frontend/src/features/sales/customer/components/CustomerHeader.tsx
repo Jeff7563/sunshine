@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import { TbUsers } from 'react-icons/tb';
 import { MdOutlinePersonAdd } from 'react-icons/md';
 
@@ -15,14 +16,14 @@ export const CustomerHeader = ({ onOpenNew }: CustomerHeaderProps) => {
             <TbUsers size={28} />
           </div>
           <div>
-            <h2 className="text-2xl font-black text-gray-800">การจัดการข้อมูลลูกค้า</h2>
+            <SectionTitle className="text-2xl font-black text-gray-800">การจัดการข้อมูลลูกค้า</SectionTitle>
             <p className="mt-1 text-sm font-medium text-gray-500">
               ศูนย์กลางการบันทึกและจัดการประวัติลูกค้า ที่อยู่ และข้อมูล CRM
             </p>
           </div>
         </div>
 
-        <h3 className="text-sm font-bold text-gray-700 mb-4 px-1">รายการบันทึกด่วน</h3>
+        <SectionTitle as="h3" className="text-sm font-bold text-gray-700 mb-4 px-1">รายการบันทึกด่วน</SectionTitle>
         <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
           <button
             onClick={onOpenNew}

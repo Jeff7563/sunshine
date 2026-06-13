@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 import { IconType } from 'react-icons';
 
@@ -43,9 +44,9 @@ const FormTable = <T extends any>({
           <div className={`rounded-xl border shadow-inner flex items-center justify-center ${isWhiteHeader ? 'bg-primary-50 border-primary-100 text-primary-500 w-9 h-9' : 'bg-white/10 border-white/10 text-primary-400 p-2.5'}`}>
             <Icon size={isWhiteHeader ? 18 : 24} />
           </div>
-          <h3 className={`font-semibold tracking-tight ${isWhiteHeader ? 'text-[15px] text-gray-900' : 'text-xl text-white'}`}>
+          <SectionTitle as="h3" className={`font-semibold tracking-tight ${isWhiteHeader ? 'text-[15px] text-gray-900' : 'text-xl text-white'}`}>
             {title}
-          </h3>
+          </SectionTitle>
         </div>
 
         {/* Right: Custom Chips / Actions */}

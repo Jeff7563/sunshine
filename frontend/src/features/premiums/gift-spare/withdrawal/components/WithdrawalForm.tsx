@@ -42,10 +42,10 @@ const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
                     <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">
                         บันทึกข้อมูลเอกสารใบเบิก
                     </SectionTitle>
-                    <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1 italic">
+                    <BodyText className="text-xs font-medium text-slate-400 uppercase tracking-wider mt-1 italic">
                         Picking Slip & Withdrawal Header
                     </BodyText>
-                    <BodyText className="text-xs font-semibold text-slate-400 mt-2">
+                    <BodyText className="text-xs font-medium text-slate-400 mt-2">
                         ช่องที่มี <span className="text-rose-500">*</span> จำเป็นต้องกรอกก่อนบันทึก
                     </BodyText>
                 </div>
@@ -136,7 +136,7 @@ const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
             <div className="mt-10 pt-8 border-t border-slate-100 space-y-4 relative z-10">
                 <div className="flex items-center gap-2">
                     <TbInfoCircle className="text-primary-500" size={18} />
-                    <BodyText className="text-sm font-bold text-slate-700">เกณฑ์การให้ส่วนลด</BodyText>
+                    <BodyText className="text-sm font-medium text-slate-700">เกณฑ์การให้ส่วนลด</BodyText>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                     {[

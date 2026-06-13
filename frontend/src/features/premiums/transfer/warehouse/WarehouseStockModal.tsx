@@ -89,7 +89,7 @@ const WarehouseStockModal = ({ isOpen, onClose, editingStock, onSave }: Warehous
                         <SectionTitle className="text-xl font-semibold text-gray-800 tracking-tight">
                             {editingStock ? 'แก้ไขข้อมูลสินค้า' : 'เพิ่มสินค้าใหม่'}
                         </SectionTitle>
-                        <BodyText className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-0.5">
+                        <BodyText className="text-[10px] text-gray-400 font-medium uppercase tracking-widest mt-0.5">
                             Warehouse Stock Management
                         </BodyText>
                     </div>
@@ -99,7 +99,7 @@ const WarehouseStockModal = ({ isOpen, onClose, editingStock, onSave }: Warehous
                 <div className="bg-gray-50/50 rounded-3xl p-6 border border-gray-100">
                     <div className="flex items-center gap-3 mb-4">
                         <div className="w-1.5 h-4 bg-primary-500 rounded-full" />
-                        <h4 className="text-sm font-semibold text-gray-800 uppercase tracking-widest">ข้อมูลสินค้า</h4>
+                        <SectionTitle as="h4" className="text-sm font-semibold text-gray-800 uppercase tracking-widest">ข้อมูลสินค้า</SectionTitle>
                     </div>
 
                     <div className="grid grid-cols-2 gap-4">
@@ -109,7 +109,7 @@ const WarehouseStockModal = ({ isOpen, onClose, editingStock, onSave }: Warehous
                                 type="text"
                                 value={form.sku}
                                 onChange={(e) => updateForm('sku', e.target.value)}
-                                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-primary-500 outline-none transition-all font-semibold text-sm"
+                                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-primary-500 outline-none transition-all font-normal text-sm"
                                 placeholder="PRM-XXX-000"
                             />
                         </div>
@@ -119,7 +119,7 @@ const WarehouseStockModal = ({ isOpen, onClose, editingStock, onSave }: Warehous
                             <select
                                 value={form.category}
                                 onChange={(e) => updateForm('category', e.target.value)}
-                                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-primary-500 outline-none transition-all font-semibold text-sm"
+                                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-primary-500 outline-none transition-all font-normal text-sm"
                             >
                                 <option value="ของแถม">ของแถม</option>
                                 <option value="อะไหล่">อะไหล่</option>
@@ -133,7 +133,7 @@ const WarehouseStockModal = ({ isOpen, onClose, editingStock, onSave }: Warehous
                                 type="text"
                                 value={form.name}
                                 onChange={(e) => updateForm('name', e.target.value)}
-                                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-primary-500 outline-none transition-all font-semibold text-sm"
+                                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-primary-500 outline-none transition-all font-normal text-sm"
                                 placeholder="ชื่อสินค้า..."
                             />
                         </div>
@@ -144,7 +144,7 @@ const WarehouseStockModal = ({ isOpen, onClose, editingStock, onSave }: Warehous
                                 value={form.description}
                                 onChange={(e) => updateForm('description', e.target.value)}
                                 rows={2}
-                                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-primary-500 outline-none transition-all font-medium text-sm resize-none"
+                                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-primary-500 outline-none transition-all font-normal text-sm resize-none"
                                 placeholder="รายละเอียดเพิ่มเติม..."
                             />
                         </div>
@@ -155,7 +155,7 @@ const WarehouseStockModal = ({ isOpen, onClose, editingStock, onSave }: Warehous
                 <div className="bg-gray-50/50 rounded-3xl p-6 border border-gray-100">
                     <div className="flex items-center gap-3 mb-4">
                         <div className="w-1.5 h-4 bg-blue-500 rounded-full" />
-                        <h4 className="text-sm font-semibold text-gray-800 uppercase tracking-widest">ตำแหน่งในคลัง</h4>
+                        <SectionTitle as="h4" className="text-sm font-semibold text-gray-800 uppercase tracking-widest">ตำแหน่งในคลัง</SectionTitle>
                     </div>
 
                     <div className="grid grid-cols-3 gap-4">
@@ -170,7 +170,7 @@ const WarehouseStockModal = ({ isOpen, onClose, editingStock, onSave }: Warehous
                                         updateForm('warehouseCode', e.target.value);
                                         updateForm('warehouse', warehouseName);
                                     }}
-                                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-primary-500 outline-none transition-all font-semibold text-sm"
+                                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-primary-500 outline-none transition-all font-normal text-sm"
                                 >
                                     <option value="WH-MAIN">คลังสินค้าหลัก</option>
                                     <option value="WH-FRT">คลังหน้าร้าน</option>
@@ -186,7 +186,7 @@ const WarehouseStockModal = ({ isOpen, onClose, editingStock, onSave }: Warehous
                                     type="text"
                                     value={form.location}
                                     onChange={(e) => updateForm('location', e.target.value.toUpperCase())}
-                                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-primary-500 outline-none transition-all font-semibold text-sm"
+                                    className="w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-primary-500 outline-none transition-all font-normal text-sm"
                                     placeholder="A-01-01"
                                 />
                             </div>
@@ -198,7 +198,7 @@ const WarehouseStockModal = ({ isOpen, onClose, editingStock, onSave }: Warehous
                                 type="date"
                                 value={form.lastUpdated}
                                 onChange={(e) => updateForm('lastUpdated', e.target.value)}
-                                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-primary-500 outline-none transition-all font-semibold text-sm"
+                                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-primary-500 outline-none transition-all font-normal text-sm"
                             />
                         </div>
                     </div>
@@ -208,7 +208,7 @@ const WarehouseStockModal = ({ isOpen, onClose, editingStock, onSave }: Warehous
                 <div className="bg-gray-50/50 rounded-3xl p-6 border border-gray-100">
                     <div className="flex items-center gap-3 mb-4">
                         <div className="w-1.5 h-4 bg-primary-500 rounded-full" />
-                        <h4 className="text-sm font-semibold text-gray-800 uppercase tracking-widest">สต็อกและราคา</h4>
+                        <SectionTitle as="h4" className="text-sm font-semibold text-gray-800 uppercase tracking-widest">สต็อกและราคา</SectionTitle>
                     </div>
 
                     <div className="grid grid-cols-2 gap-6">
@@ -226,7 +226,7 @@ const WarehouseStockModal = ({ isOpen, onClose, editingStock, onSave }: Warehous
                                         type="number"
                                         value={form.stock}
                                         onChange={(e) => updateForm('stock', parseInt(e.target.value) || 0)}
-                                        className="w-full px-3 py-2.5 rounded-xl border-2 border-primary-200 bg-primary-50/30 focus:border-primary-500 outline-none transition-all font-bold text-lg text-center text-primary-700"
+                                        className="w-full px-3 py-2.5 rounded-xl border-2 border-primary-200 bg-primary-50/30 focus:border-primary-500 outline-none transition-all font-normal text-lg text-center text-primary-700"
                                     />
                                 </div>
                                 <div className="space-y-1">
@@ -235,7 +235,7 @@ const WarehouseStockModal = ({ isOpen, onClose, editingStock, onSave }: Warehous
                                         type="number"
                                         value={form.minStock}
                                         onChange={(e) => updateForm('minStock', parseInt(e.target.value) || 0)}
-                                        className="w-full px-3 py-2.5 rounded-xl border border-amber-200 bg-amber-50/30 focus:border-amber-500 outline-none transition-all font-semibold text-sm text-center"
+                                        className="w-full px-3 py-2.5 rounded-xl border border-amber-200 bg-amber-50/30 focus:border-amber-500 outline-none transition-all font-normal text-sm text-center"
                                     />
                                 </div>
                                 <div className="space-y-1">
@@ -244,7 +244,7 @@ const WarehouseStockModal = ({ isOpen, onClose, editingStock, onSave }: Warehous
                                         type="number"
                                         value={form.maxStock}
                                         onChange={(e) => updateForm('maxStock', parseInt(e.target.value) || 0)}
-                                        className="w-full px-3 py-2.5 rounded-xl border border-blue-200 bg-blue-50/30 focus:border-blue-500 outline-none transition-all font-semibold text-sm text-center"
+                                        className="w-full px-3 py-2.5 rounded-xl border border-blue-200 bg-blue-50/30 focus:border-blue-500 outline-none transition-all font-normal text-sm text-center"
                                     />
                                 </div>
                             </div>
@@ -264,7 +264,7 @@ const WarehouseStockModal = ({ isOpen, onClose, editingStock, onSave }: Warehous
                                         type="number"
                                         value={form.costPrice}
                                         onChange={(e) => updateForm('costPrice', parseInt(e.target.value) || 0)}
-                                        className="w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-primary-500 outline-none transition-all font-semibold text-sm text-right"
+                                        className="w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-primary-500 outline-none transition-all font-normal text-sm text-right"
                                     />
                                 </div>
                                 <div className="space-y-1">
@@ -273,7 +273,7 @@ const WarehouseStockModal = ({ isOpen, onClose, editingStock, onSave }: Warehous
                                         type="number"
                                         value={form.retailPrice}
                                         onChange={(e) => updateForm('retailPrice', parseInt(e.target.value) || 0)}
-                                        className="w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-primary-500 outline-none transition-all font-semibold text-sm text-right"
+                                        className="w-full px-3 py-2.5 rounded-xl border border-gray-200 bg-white focus:border-primary-500 outline-none transition-all font-normal text-sm text-right"
                                     />
                                 </div>
                             </div>
@@ -326,4 +326,4 @@ const WarehouseStockModal = ({ isOpen, onClose, editingStock, onSave }: Warehous
     );
 };
 
-export default WarehouseStockModal;
+export default WarehouseStockModal;

@@ -1,3 +1,4 @@
+import { PageTitle, SectionTitle } from '@/components';
 import React from 'react';
 
 const HeroSection: React.FC = () => {
@@ -12,14 +13,14 @@ const HeroSection: React.FC = () => {
           {/* Hero Left: Content */}
           <div className="lg:col-span-7 flex flex-col items-center lg:items-start">
             <div className="w-fit">
-              <h1 className="flex flex-col items-center lg:items-start text-zinc-900">
+              <PageTitle className="flex flex-col items-center lg:items-start text-zinc-900">
                 <span className="text-xl sm:text-2xl lg:text-3xl font-semibold tracking-wide text-zinc-800 mb-[-2px] sm:mb-[-4px] lg:mb-[-8px] z-10 w-full lg:w-auto text-left lg:ml-1">
                   ยินดีต้อนรับเข้าสู่ระบบ
                 </span>
                 <span className="text-5xl sm:text-6xl lg:text-[7.5rem] font-black tracking-normal leading-[0.9] text-transparent bg-clip-text bg-gradient-to-r from-zinc-900 via-zinc-700 to-primary-500">
                   UIUKH
                 </span>
-              </h1>
+              </PageTitle>
 
               {/* Real-time Stats */}
               <div className="grid grid-cols-3 gap-4 pt-10 mt-6 border-t border-zinc-200 w-full">
@@ -49,7 +50,7 @@ const HeroSection: React.FC = () => {
               <div className="flex justify-between items-start z-10">
                 <div>
                   <span className="text-zinc-400 text-xs uppercase tracking-widest font-bold">System Identity</span>
-                  <h3 className="text-xl font-extrabold text-zinc-900 mt-1">UNGKUIHENG ERP</h3>
+                  <SectionTitle as="h3" className="text-xl font-extrabold text-zinc-900 mt-1">UNGKUIHENG ERP</SectionTitle>
                 </div>
                 <span className="bg-green-500/10 text-green-600 border border-green-500/20 text-[10px] font-black px-2.5 py-1 rounded-full uppercase flex items-center gap-1.5">
                   <span className="w-1.5 h-1.5 rounded-full bg-green-500 animate-pulse"></span> ONLINE

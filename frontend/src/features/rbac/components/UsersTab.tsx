@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 'use client';
 
 import { Fragment, useEffect, useMemo, useState } from 'react';
@@ -327,9 +328,9 @@ function UserPermissionMatrixModal({
       <div className="w-full max-w-[96vw] xl:max-w-[1280px] h-[90vh] bg-white border border-zinc-200 rounded-2xl shadow-[0_18px_50px_rgba(24,24,27,0.14)] flex flex-col overflow-hidden">
         <div className="shrink-0 border-b border-slate-200 px-4 md:px-6 py-3 flex items-center justify-between bg-slate-50">
           <div>
-            <h3 className="text-sm font-semibold tracking-[0.12em] uppercase text-zinc-900">
+            <SectionTitle as="h3" className="text-sm font-semibold tracking-[0.12em] uppercase text-zinc-900">
               กำหนดสิทธิ์รายบุคคล: @{user.username}
-            </h3>
+            </SectionTitle>
             <p className="mt-0.5 text-[11px] text-zinc-500">
               ปรับแต่ง permission ราย user แบบ resource/action โดยตรง
             </p>
@@ -595,7 +596,7 @@ export default function UsersTab({
     <div className="flex-1 flex flex-col gap-4">
       <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <h2 className="text-sm font-semibold tracking-[0.18em] uppercase text-zinc-950">จัดการข้อมูลผู้ใช้งานและกลุ่มบทบาท</h2>
+          <SectionTitle className="text-sm font-semibold tracking-[0.18em] uppercase text-zinc-950">จัดการข้อมูลผู้ใช้งานและกลุ่มบทบาท</SectionTitle>
           <p className="mt-1 text-xs text-zinc-500">ผู้ใช้จะได้รับสิทธิ์เฉพาะกลุ่ม (Role-based) เท่านั้น ไม่มีการเขียนสิทธิ์แบบ Custom ทับรายบุคคล</p>
         </div>
         <div className="flex flex-wrap gap-2">
@@ -679,7 +680,7 @@ export default function UsersTab({
           >
             <div className="px-4 py-3 border-b border-slate-200 flex justify-between items-center bg-slate-50">
               <div>
-                <h3 className="font-semibold text-xs tracking-[0.12em] uppercase text-zinc-950">สิทธิ์บทบาท: @{selectedUser.username}</h3>
+                <SectionTitle as="h3" className="font-semibold text-xs tracking-[0.12em] uppercase text-zinc-950">สิทธิ์บทบาท: @{selectedUser.username}</SectionTitle>
                 <p className="mt-0.5 text-[10px] text-zinc-500 uppercase tracking-[0.14em]">ปรับกลุ่มสิทธิ์แบบรวดเร็ว</p>
               </div>
               <button onClick={() => setSelectedUser(null)} className="text-zinc-500"><X className="w-4 h-4" /></button>

@@ -11,7 +11,7 @@ import GiftSpareSummaryCards from './GiftSpareSummaryCards';
 import StockAlerts from '../../stock/StockAlerts';
 import StockTable from '../../stock/StockTable';
 import { GiftStockItem } from '../../stock/constants';
-import { PageHeader } from '@/components';
+import { PageHeader, SectionTitle } from '@/components';
 
 interface GiftSpareDashboardProps {
     items: GiftStockItem[];
@@ -77,7 +77,7 @@ const GiftSpareDashboard: React.FC<GiftSpareDashboardProps> = ({
             <section className="animate-in fade-in slide-in-from-bottom-4 duration-500 delay-200">
                 <div className="flex items-center gap-3 px-2 mb-4">
                     <div className="w-1.5 h-5 bg-primary-600 rounded-full" />
-                    <h2 className="text-xl font-semibold text-gray-800">รายการสถานะสินค้าทั้งหมด</h2>
+                    <SectionTitle className="text-xl font-semibold text-gray-800">รายการสถานะสินค้าทั้งหมด</SectionTitle>
                 </div>
                 <StockTable
                     data={filteredItems}

@@ -3,7 +3,7 @@ import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import { InlineCreateSelect } from "@/components/forms";
 import IsActive from "../../../shared/components/IsActive";
-import { DashboardMainTable } from "@/components";
+import { DashboardMainTable, SectionTitle } from '@/components';
 import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
@@ -218,10 +218,10 @@ const StandardPriceChange = ({
           title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
         >
           <div className="mb-6 pb-4 border-b border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
               <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
               ข้อมูลพื้นฐาน
-            </h3>
+            </SectionTitle>
             <div className={`grid gap-4 md:gap-6 ${isWizard ? 'grid-cols-2' : 'grid-cols-1 sm:grid-cols-2 lg:grid-cols-4'}`}>
               <InlineCreateSelect
                 label="ยี่ห้อ"
@@ -286,10 +286,10 @@ const StandardPriceChange = ({
           </div>
 
           <div className="mb-6 pb-4 border-b border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
               <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
               ข้อมูลราคา
-            </h3>
+            </SectionTitle>
             <div className={`grid gap-4 md:gap-6 ${isWizard ? 'grid-cols-2' : 'grid-cols-1 md:grid-cols-3'}`}>
               <FormInput
                 label="ราคาเดิม"
@@ -332,10 +332,10 @@ const StandardPriceChange = ({
           </div>
 
           <div>
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
               <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
               หมายเหตุและสถานะ
-            </h3>
+            </SectionTitle>
 
             <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end w-full max-w-2xl">
               <div className="md:col-span-2">

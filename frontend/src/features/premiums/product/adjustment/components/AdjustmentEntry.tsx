@@ -101,7 +101,7 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                             <div className="flex items-center gap-4 mb-10 pb-6 border-b border-slate-50 relative z-10">
                                 <div className="w-1.5 h-8 bg-primary-500 rounded-full shadow-[0_0_15px_rgba(249,115,22,0.4)]" />
                                 <div className="flex flex-col">
-                                    <h3 className="text-xl font-semibold text-slate-800 tracking-tight uppercase">ข้อมูลพื้นฐานการปรับปรุง</h3>
+                                    <SectionTitle as="h3" className="text-xl font-semibold text-slate-800 tracking-tight uppercase">ข้อมูลพื้นฐานการปรับปรุง</SectionTitle>
                                     <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-widest mt-0.5">Legacy Core Data • System Sync</BodyText>
                                 </div>
                             </div>
@@ -123,14 +123,14 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                                     <label className="text-[11px] font-medium text-slate-400 uppercase tracking-widest px-1">วันที่ปรับปรุง (Adjustment Date)</label>
                                     <div className="relative group">
                                         <TbCalendar className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-primary-500 transition-colors" size={20} />
-                                        <input type="date" className="w-full pl-14 pr-6 py-4 bg-slate-50 border border-slate-200 rounded-[2rem] text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-8 focus:ring-primary-500/5 focus:border-primary-500 transition-all shadow-inner" defaultValue="2026-04-24" />
+                                        <input type="date" className="w-full pl-14 pr-6 py-4 bg-slate-50 border border-slate-200 rounded-[2rem] text-sm font-normal text-slate-700 outline-none focus:bg-white focus:ring-8 focus:ring-primary-500/5 focus:border-primary-500 transition-all shadow-inner" defaultValue="2026-04-24" />
                                     </div>
                                 </div>
                                 <div className="flex flex-col gap-2">
                                     <label className="text-[11px] font-medium text-slate-400 uppercase tracking-widest px-1">อ้างอิงเลขที่ปรับปรุงเดิม (Legacy Doc No)</label>
                                     <div className="relative group">
                                         <TbFileText className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-primary-500 transition-colors" size={20} />
-                                        <input className="w-full pl-14 pr-6 py-4 bg-slate-50 border border-slate-200 rounded-[2rem] text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-8 focus:ring-primary-500/5 focus:border-primary-500 transition-all shadow-inner placeholder:text-slate-300" placeholder="เช่น 01AJ-151100008..." />
+                                        <input className="w-full pl-14 pr-6 py-4 bg-slate-50 border border-slate-200 rounded-[2rem] text-sm font-normal text-slate-700 outline-none focus:bg-white focus:ring-8 focus:ring-primary-500/5 focus:border-primary-500 transition-all shadow-inner placeholder:text-slate-300" placeholder="เช่น 01AJ-151100008..." />
                                     </div>
                                 </div>
                             </div>
@@ -141,8 +141,8 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                                     <TbAlertCircle size={24} />
                                 </div>
                                 <div className="space-y-1">
-                                    <h4 className="text-xs font-semibold text-primary-800 uppercase tracking-widest">คำเตือนการปรับปรุงยอด (Security Notice)</h4>
-                                    <BodyText className="text-[11px] font-bold text-primary-600/80 leading-relaxed italic">
+                                    <SectionTitle as="h4" className="text-xs font-semibold text-primary-800 uppercase tracking-widest">คำเตือนการปรับปรุงยอด (Security Notice)</SectionTitle>
+                                    <BodyText className="text-[11px] font-medium text-primary-600/80 leading-relaxed italic">
                                         การปรับปรุงยอดสต๊อกด้วยมือ (Manual Adjustment) จะมีผลต่อมูลค่าสต๊อกและการคำนวณยอดคงเหลือทันที กรุณาระบุเหตุผลในการปรับปรุงให้ชัดเจนเพื่อการตรวจสอบย้อนหลังตามมาตรฐานระบบ V4
                                     </BodyText>
                                 </div>
@@ -163,7 +163,7 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                                     <div className="w-12 h-12 bg-white rounded-2xl flex items-center justify-center text-primary-500 shadow-lg shadow-primary-100 border border-primary-50">
                                         <TbTrendingUp size={24} />
                                     </div>
-                                    <h4 className="text-lg font-semibold tracking-tight uppercase text-primary-800">สรุปมูลค่าปรับยอด</h4>
+                                    <SectionTitle as="h4" className="text-lg font-semibold tracking-tight uppercase text-primary-800">สรุปมูลค่าปรับยอด</SectionTitle>
                                 </div>
 
                                 {/* ประเภทการปรับปรุง (Increment / Decrement) - ส้มอ่อน และ ขาว ตามโจทย์ */}
@@ -230,14 +230,14 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                                 <TbPackage size={32} />
                             </div>
                             <div>
-                                <h4 className="text-xl font-semibold text-white uppercase tracking-tight">รายการสินค้าที่ปรับยอด</h4>
+                                <SectionTitle as="h4" className="text-xl font-semibold text-white uppercase tracking-tight">รายการสินค้าที่ปรับยอด</SectionTitle>
                                 <BodyText className="text-slate-500 text-[10px] font-medium uppercase tracking-widest mt-1 italic">Stock Increment/Decrement List & Cost Calculation</BodyText>
                             </div>
                         </div>
                         <div className="flex items-center gap-4">
                             <div className="relative group hidden md:block">
                                 <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500 group-focus-within:text-primary-500 transition-colors" />
-                                <input type="text" placeholder="ค้นหา Part No / ชื่อสินค้า..." className="pl-12 pr-6 py-3 bg-white/5 border border-white/10 rounded-2xl text-white text-sm font-bold outline-none focus:border-primary-500/50 w-72 transition-all" />
+                                <input type="text" placeholder="ค้นหา Part No / ชื่อสินค้า..." className="pl-12 pr-6 py-3 bg-white/5 border border-white/10 rounded-2xl text-white text-sm font-normal outline-none focus:border-primary-500/50 w-72 transition-all" />
                             </div>
                             <button className="flex items-center gap-3 px-8 py-3.5 bg-primary-600 text-white rounded-2xl text-sm font-semibold hover:bg-primary-700 transition-all active:scale-95 shadow-xl shadow-primary-900/20 group">
                                 <TbPlus size={20} className="group-hover:rotate-90 transition-transform" /> เพิ่มรายการ (F2)
@@ -271,7 +271,7 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                                             </td>
                                             <td className="px-8 py-10 text-center border-r border-slate-100">
                                                 <div className="flex items-center justify-center gap-3">
-                                                    <input type="text" defaultValue={item.qty.toFixed(2)} className="w-24 px-4 py-3 bg-primary-50/50 border border-primary-100 rounded-xl text-center text-primary-600 font-semibold text-lg outline-none focus:bg-white focus:ring-4 focus:ring-primary-500/10 transition-all shadow-inner" />
+                                                    <input type="text" defaultValue={item.qty.toFixed(2)} className="w-24 px-4 py-3 bg-primary-50/50 border border-primary-100 rounded-xl text-center text-primary-600 font-normal text-lg outline-none focus:bg-white focus:ring-4 focus:ring-primary-500/10 transition-all shadow-inner" />
                                                     <span className="text-[10px] font-medium text-slate-400 uppercase tracking-widest">{item.unit}</span>
                                                 </div>
                                             </td>
@@ -310,7 +310,7 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                                                 <TbReceipt size={28} />
                                             </div>
                                             <div>
-                                                <h4 className="text-xl font-semibold text-primary-800 uppercase tracking-tight">เหตุผลการปรับปรุงยอด</h4>
+                                                <SectionTitle as="h4" className="text-xl font-semibold text-primary-800 uppercase tracking-tight">เหตุผลการปรับปรุงยอด</SectionTitle>
                                                 <BodyText className="text-[10px] font-medium text-primary-400 uppercase tracking-[0.2em] mt-1">Adjustment Reason & Audit Trail Details</BodyText>
                                             </div>
                                         </div>
@@ -340,7 +340,7 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
                                     <div className="relative group">
                                         <textarea
                                             id="adj-reason-area"
-                                            className="w-full h-32 px-8 py-6 bg-white/80 border border-primary-100 rounded-[2rem] text-sm font-bold text-primary-900 placeholder:text-primary-200 outline-none focus:ring-8 focus:ring-primary-500/5 focus:border-primary-500 transition-all resize-none shadow-inner"
+                                            className="w-full h-32 px-8 py-6 bg-white/80 border border-primary-100 rounded-[2rem] text-sm font-normal text-primary-900 placeholder:text-primary-200 outline-none focus:ring-8 focus:ring-primary-500/5 focus:border-primary-500 transition-all resize-none shadow-inner"
                                             placeholder="ระบุสาเหตุหรือรายละเอียดการปรับปรุงยอดสต๊อกในครั้งนี้เพิ่มเติมเพื่อใช้ประกอบการตรวจสอบย้อนหลัง..."
                                         />
                                         <div className="absolute right-6 bottom-6 text-primary-100 group-focus-within:text-primary-300 transition-colors pointer-events-none">
@@ -361,4 +361,4 @@ export const AdjustmentEntry: React.FC<AdjustmentEntryProps> = ({
             <ScrollToTop />
         </div>
     );
-};
+};

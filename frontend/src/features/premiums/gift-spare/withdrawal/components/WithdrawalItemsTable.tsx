@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 import { TbLayoutGrid, TbPlus, TbX, TbCheck, TbSearch } from 'react-icons/tb';
 import { DashboardMainTable } from '@/features/premiums/components';
@@ -32,20 +33,20 @@ const WithdrawalItemsTable: React.FC<WithdrawalItemsTableProps> = ({
         <div id="items-table-section" className="space-y-6">
             {showAddItem && (
                 <div className="border border-slate-200 rounded-2xl p-8 bg-white shadow-sm">
-                    <h4 className="text-lg font-black text-slate-800 mb-6 flex items-center gap-2">
+                    <SectionTitle as="h4" className="text-lg font-black text-slate-800 mb-6 flex items-center gap-2">
                         <TbPlus className="text-primary-500" size={24} /> เพิ่มรายการสินค้าที่เบิกใหม่
-                    </h4>
+                    </SectionTitle>
                     <div className="grid grid-cols-1 md:grid-cols-12 gap-6">
                         <div className="md:col-span-5">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">ค้นหาสินค้า (รหัส / ชื่อ)</label>
+                            <label className="text-[10px] font-medium text-slate-400 uppercase tracking-widest mb-2 block">ค้นหาสินค้า (รหัส / ชื่อ)</label>
                             <div className="relative">
                                 <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
-                                <input type="text" className="w-full h-12 pl-12 pr-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-50 outline-none transition-all" placeholder="พิมพ์เพื่อค้นหาสินค้า..." autoFocus />
+                                <input type="text" className="w-full h-12 pl-12 pr-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-50 outline-none transition-all" placeholder="พิมพ์เพื่อค้นหาสินค้า..." autoFocus />
                             </div>
                         </div>
                         <div className="md:col-span-3">
-                            <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest mb-2 block">จำนวน (ชิ้น)</label>
-                            <input type="number" min="1" className="w-full h-12 px-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-50 outline-none transition-all" placeholder="1" defaultValue="1" />
+                            <label className="text-[10px] font-medium text-slate-400 uppercase tracking-widest mb-2 block">จำนวน (ชิ้น)</label>
+                            <input type="number" min="1" className="w-full h-12 px-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-50 outline-none transition-all" placeholder="1" defaultValue="1" />
                         </div>
                         <div className="md:col-span-4 flex items-end gap-3">
                             <button

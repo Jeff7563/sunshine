@@ -35,7 +35,7 @@ const FormatConfigPanel: React.FC<FormatConfigPanelProps> = ({
               }
               maxLength={6}
               placeholder="เช่น BKK"
-              className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-bold uppercase text-blue-700 outline-none focus:border-transparent focus:ring-2 focus:ring-primary-400"
+              className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-normal uppercase text-blue-700 outline-none focus:border-transparent focus:ring-2 focus:ring-primary-400"
             />
           </div>
 

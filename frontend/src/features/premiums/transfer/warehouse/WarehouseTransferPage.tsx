@@ -262,14 +262,14 @@ const WarehouseTransferPage = () => {
                         </div>
                         <div>
                             <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-widest">สินค้าระหว่างทาง</BodyText>
-                            <BodyText className="text-2xl font-semibold text-slate-800">24 <span className="text-xs text-slate-400 font-bold uppercase tracking-widest ml-1">รายการ</span></BodyText>
+                            <BodyText className="text-2xl font-medium text-slate-800">24 <span className="text-xs text-slate-400 font-bold uppercase tracking-widest ml-1">รายการ</span></BodyText>
                         </div>
                     </div>
                 </div>
 
                 <div className="max-w-[1600px] mx-auto bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden pb-12">
                     <div className="p-8 border-b border-slate-50 flex flex-col md:flex-row justify-between items-center gap-6 bg-slate-50/30">
-                        <h3 className="font-semibold text-slate-800 text-lg uppercase tracking-tight">รายการโอนย้ายล่าสุด</h3>
+                        <SectionTitle as="h3" className="font-semibold text-slate-800 text-lg uppercase tracking-tight">รายการโอนย้ายล่าสุด</SectionTitle>
                         <SearchBar 
                             value={search} 
                             onChange={setSearch} 
@@ -386,7 +386,7 @@ const WarehouseTransferPage = () => {
                                         <input 
                                             readOnly 
                                             value={form.transfer_no}
-                                            className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-sm text-slate-400 outline-none" 
+                                            className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-2xl font-normal text-sm text-slate-400 outline-none" 
                                         />
                                         <TbFileText className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
                                     </div>
@@ -399,7 +399,7 @@ const WarehouseTransferPage = () => {
                                             type="date"
                                             value={form.transfer_date}
                                             onChange={(e) => setForm({ ...form, transfer_date: e.target.value })}
-                                            className="w-full px-5 py-3 bg-white border border-slate-200 rounded-2xl font-bold text-sm text-slate-700 outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition-all shadow-sm" 
+                                            className="w-full px-5 py-3 bg-white border border-slate-200 rounded-2xl font-normal text-sm text-slate-700 outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition-all shadow-sm" 
                                         />
                                         <TbCalendar className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-primary-500 transition-colors" size={18} />
                                     </div>
@@ -449,7 +449,7 @@ const WarehouseTransferPage = () => {
                                     
                                     <div className="p-6 bg-primary-100/40 rounded-2xl border border-primary-200/60 flex items-start gap-4 relative z-10">
                                         <TbInfoCircle className="text-primary-500 shrink-0 mt-1" size={24} />
-                                        <BodyText className="text-[11px] font-bold text-primary-700 leading-relaxed uppercase tracking-tight">
+                                        <BodyText className="text-[11px] font-medium text-primary-700 leading-relaxed uppercase tracking-tight">
                                             สินค้าจะอยู่ในสถานะ "ระหว่างทาง" (In-Transit) จนกว่าปลายทางจะกดรับ
                                         </BodyText>
                                     </div>
@@ -459,7 +459,7 @@ const WarehouseTransferPage = () => {
                                             <TbFileText size={16} /> หมายเหตุ (Remarks)
                                         </label>
                                         <textarea 
-                                            className="w-full h-40 p-6 bg-white border border-primary-200 rounded-[2rem] text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-400 transition-all resize-none shadow-inner"
+                                            className="w-full h-40 p-6 bg-white border border-primary-200 rounded-[2rem] text-sm font-normal text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-400 transition-all resize-none shadow-inner"
                                             placeholder="ระบุรายละเอียดการโอนย้าย..."
                                             value={form.remark}
                                             onChange={(e) => setForm({ ...form, remark: e.target.value })}
@@ -477,10 +477,10 @@ const WarehouseTransferPage = () => {
                                         <TbBox size={28} />
                                     </div>
                                     <div className="flex flex-col gap-3">
-                                        <h3 className="text-lg font-semibold text-white uppercase tracking-tight leading-none">เลือกสินค้าจากคลังต้นทาง</h3>
+                                        <SectionTitle as="h3" className="text-lg font-semibold text-white uppercase tracking-tight leading-none">เลือกสินค้าจากคลังต้นทาง</SectionTitle>
                                         <div className="relative group/search w-full md:w-80">
                                             <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
-                                            <input className="w-full pl-12 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-sm font-medium text-white placeholder:text-slate-600 outline-none focus:bg-white/10 focus:border-primary-500 transition-all shadow-inner" placeholder="ค้นหาเลขตัวถัง / ชื่อสินค้า..." />
+                                            <input className="w-full pl-12 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-sm font-normal text-white placeholder:text-slate-600 outline-none focus:bg-white/10 focus:border-primary-500 transition-all shadow-inner" placeholder="ค้นหาเลขตัวถัง / ชื่อสินค้า..." />
                                         </div>
                                     </div>
                                 </div>
@@ -515,8 +515,8 @@ const WarehouseTransferPage = () => {
                                                         <TbBox size={24} />
                                                     </div>
                                                     <div>
-                                                        <BodyText className="font-semibold text-gray-800 text-base leading-none mb-1 group-hover:text-primary-600 transition-colors">{v.chassis_no}</BodyText>
-                                                        <BodyText className="text-xs font-bold text-gray-400">{v.brand} {v.model} • <span className="text-[10px] uppercase tracking-wider">{v.color}</span></BodyText>
+                                                        <BodyText className="font-medium text-gray-800 text-base leading-none mb-1 group-hover:text-primary-600 transition-colors">{v.chassis_no}</BodyText>
+                                                        <BodyText className="text-xs font-medium text-gray-400">{v.brand} {v.model} • <span className="text-[10px] uppercase tracking-wider">{v.color}</span></BodyText>
                                                     </div>
                                                 </div>
                                                 <TbPlus className="text-gray-300 group-hover:text-primary-600 transition-all" size={24} />
@@ -537,7 +537,7 @@ const WarehouseTransferPage = () => {
                                         {selectedVehicles.length === 0 ? (
                                             <div className="h-full flex flex-col items-center justify-center text-primary-200 opacity-40 gap-4">
                                                 <TbTruckDelivery size={80} strokeWidth={1} />
-                                                <BodyText className="text-xs font-semibold uppercase tracking-[0.2em]">ยังไม่ได้เลือกสินค้า</BodyText>
+                                                <BodyText className="text-xs font-medium uppercase tracking-[0.2em]">ยังไม่ได้เลือกสินค้า</BodyText>
                                             </div>
                                         ) : (
                                             selectedVehicles.map(v => (
@@ -548,8 +548,8 @@ const WarehouseTransferPage = () => {
                                                                 <TbBox size={24} />
                                                             </div>
                                                             <div>
-                                                                <BodyText className="font-semibold text-gray-800 text-base leading-none mb-1">{v.chassis_no}</BodyText>
-                                                                <BodyText className="text-xs font-bold text-gray-400">{v.brand} {v.model}</BodyText>
+                                                                <BodyText className="font-medium text-gray-800 text-base leading-none mb-1">{v.chassis_no}</BodyText>
+                                                                <BodyText className="text-xs font-medium text-gray-400">{v.brand} {v.model}</BodyText>
                                                             </div>
                                                         </div>
                                                         <button onClick={() => handleRemove(v.id)} className="p-3 text-gray-300 hover:text-rose-600 transition-all rounded-xl hover:bg-rose-50">
@@ -563,7 +563,7 @@ const WarehouseTransferPage = () => {
                                                         <div className="relative flex-1 max-w-[200px]">
                                                             <input 
                                                                 type="number" 
-                                                                className="w-full pl-4 pr-12 py-2 bg-primary-50/50 border border-primary-200 rounded-lg text-sm font-semibold text-primary-700 outline-none focus:bg-white focus:border-primary-500 transition-all text-right"
+                                                                className="w-full pl-4 pr-12 py-2 bg-primary-50/50 border border-primary-200 rounded-lg text-sm font-normal text-primary-700 outline-none focus:bg-white focus:border-primary-500 transition-all text-right"
                                                                 placeholder="0.00"
                                                                 defaultValue={0}
                                                             />
@@ -622,4 +622,4 @@ const WarehouseTransferPage = () => {
     );
 };
 
-export default WarehouseTransferPage;
+export default WarehouseTransferPage;

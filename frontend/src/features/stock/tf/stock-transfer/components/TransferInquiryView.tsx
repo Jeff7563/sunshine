@@ -120,7 +120,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                   onChange={(e) => setSearchValue(e.target.value.toUpperCase())}
                   onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
                   placeholder={searchType === 'chassis_no' ? 'ระบุหมายเลขตัวถัง...' : 'ระบุเลขที่สัญญา...'}
-                  className="w-full pl-5 pr-32 py-3 bg-white border border-slate-200 rounded-xl text-base font-semibold focus:border-primary-500 outline-none transition-all shadow-sm placeholder:text-slate-300"
+                  className="w-full pl-5 pr-32 py-3 bg-white border border-slate-200 rounded-xl text-base font-normal focus:border-primary-500 outline-none transition-all shadow-sm placeholder:text-slate-300"
                 />
                 <div className="absolute right-1.5 top-1/2 -translate-y-1/2 flex items-center gap-1.5">
                   <button onClick={() => setIsLookupOpen(true)} className="w-10 h-10 bg-slate-50 border border-slate-200 text-slate-400 rounded-lg flex items-center justify-center hover:text-primary-500 transition-all">
@@ -145,8 +145,8 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                       <TbArrowsTransferDown size={24} />
                     </div>
                     <div>
-                      <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-0.5">จำนวนครั้งที่โอนย้าย</BodyText>
-                      <BodyText className="text-lg font-bold text-slate-800">{transferHistory.length} ครั้ง</BodyText>
+                      <BodyText className="text-xs font-medium text-slate-400 uppercase tracking-widest mb-0.5">จำนวนครั้งที่โอนย้าย</BodyText>
+                      <BodyText className="text-lg font-medium text-slate-800">{transferHistory.length} ครั้ง</BodyText>
                     </div>
                   </div>
                   <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
@@ -154,8 +154,8 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                       <TbBuildingWarehouse size={24} />
                     </div>
                     <div>
-                      <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-0.5">สถานะปัจจุบัน</BodyText>
-                      <BodyText className="text-lg font-bold text-slate-800">{vehicleInfo.status}</BodyText>
+                      <BodyText className="text-xs font-medium text-slate-400 uppercase tracking-widest mb-0.5">สถานะปัจจุบัน</BodyText>
+                      <BodyText className="text-lg font-medium text-slate-800">{vehicleInfo.status}</BodyText>
                     </div>
                   </div>
                   <div className="bg-white p-5 rounded-xl border border-slate-200 shadow-sm flex items-center gap-4">
@@ -163,8 +163,8 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                       <TbUserCircle size={24} />
                     </div>
                     <div>
-                      <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-0.5">ตำแหน่งปัจจุบัน</BodyText>
-                      <BodyText className="text-lg font-bold text-slate-800">{vehicleInfo.warehouse_id}</BodyText>
+                      <BodyText className="text-xs font-medium text-slate-400 uppercase tracking-widest mb-0.5">ตำแหน่งปัจจุบัน</BodyText>
+                      <BodyText className="text-lg font-medium text-slate-800">{vehicleInfo.warehouse_id}</BodyText>
                     </div>
                   </div>
                 </section>
@@ -253,7 +253,7 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                     <div className="w-16 h-16 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 mb-4 border border-slate-200">
                       <TbArrowsTransferDown size={32} />
                     </div>
-                    <BodyText as="p" className="text-xs font-bold text-slate-400 uppercase tracking-widest mb-1">{vehicleInfo.brand_name}</BodyText>
+                    <BodyText as="p" className="text-xs font-medium text-slate-400 uppercase tracking-widest mb-1">{vehicleInfo.brand_name}</BodyText>
                     <SectionTitle as="h2" className="text-2xl font-bold text-slate-800 tracking-tight">{vehicleInfo.model_name}</SectionTitle>
                   </div>
                   <div className="relative z-10 space-y-4">
@@ -263,8 +263,8 @@ const TransferInquiryView: React.FC<TransferInquiryViewProps> = ({ onBack }) => 
                       { label: 'ทะเบียนรถ', value: vehicleInfo.license_plate, highlight: false },
                     ].map((row, idx) => (
                       <div key={idx} className="space-y-1.5">
-                        <BodyText as="p" className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">{row.label}</BodyText>
-                        <BodyText as="p" className={`text-sm font-bold px-3 py-2 rounded-lg border ${row.highlight ? 'text-primary-600 bg-primary-50 border-primary-100' : 'text-slate-700 bg-slate-50 border-slate-200'}`}>{row.value || '-'}</BodyText>
+                        <BodyText as="p" className="text-[11px] font-medium text-slate-400 uppercase tracking-widest">{row.label}</BodyText>
+                        <BodyText as="p" className={`text-sm font-medium px-3 py-2 rounded-lg border ${row.highlight ? 'text-primary-600 bg-primary-50 border-primary-100' : 'text-slate-700 bg-slate-50 border-slate-200'}`}>{row.value || '-'}</BodyText>
                       </div>
                     ))}
                   </div>

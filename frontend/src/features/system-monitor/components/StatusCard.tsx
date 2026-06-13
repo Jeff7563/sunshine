@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 import { FaCheckCircle, FaExclamationCircle } from 'react-icons/fa';
 
@@ -32,7 +33,7 @@ const StatusCard: React.FC<StatusCardProps> = ({
     >
       <div className="flex justify-between items-start mb-4">
         <div>
-          <h3 className="text-base font-semibold text-gray-800 leading-tight">{name}</h3>
+          <SectionTitle as="h3" className="text-base font-semibold text-gray-800 leading-tight">{name}</SectionTitle>
           <div className={`mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-sm font-semibold ${
             status === 'online' ? 'bg-green-100 text-green-700' : 
             status === 'degraded' ? 'bg-primary-100 text-primary-700' : 

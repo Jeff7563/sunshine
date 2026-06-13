@@ -4,12 +4,10 @@
  */
 import { useState } from 'react';
 import { 
-    TbBuildingWarehouse, 
-    TbInfoCircle,
-    TbHistory
+    TbBuildingWarehouse, TbInfoCircle, TbHistory
 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
-import { StickyFormHeader, ScrollToTop  } from '@/components';
+import { StickyFormHeader, ScrollToTop, SectionTitle } from '@/components';
 
 // Import ui Data & Components
 import type { BranchProduct } from './types';
@@ -137,7 +135,7 @@ const ProductBranchSetupPage = () => {
                         <div className="w-24 h-24 bg-slate-50 rounded-full flex items-center justify-center text-slate-200 mb-8 border border-slate-100 shadow-inner">
                             <TbHistory size={48} />
                         </div>
-                        <h3 className="text-2xl font-black text-slate-800 mb-2 tracking-tight">ประวัติและ Option</h3>
+                        <SectionTitle as="h3" className="text-2xl font-black text-slate-800 mb-2 tracking-tight">ประวัติและ Option</SectionTitle>
                         <p className="text-sm font-bold text-slate-400 max-w-sm mx-auto italic">ส่วนข้อมูลประวัติการทำรายการและตั้งค่าตัวเลือกเสริมของสินค้าในสาขานี้</p>
                     </div>
                 )}

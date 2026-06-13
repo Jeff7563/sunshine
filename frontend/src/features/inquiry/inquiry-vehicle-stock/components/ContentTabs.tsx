@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import { FaCar, FaFileLines, FaDollarSign, FaFilter, FaWrench, FaClipboardList } from 'react-icons/fa6';
 import type { VehicleStockData } from '../types';
 
@@ -211,7 +212,7 @@ const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps)
                                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                                     <div className="bg-primary-50 px-6 py-4 border-b border-primary-100 flex items-center gap-2">
                                         <FaCar className="text-primary-500 w-5 h-5" />
-                                        <h2 className="font-bold text-primary-500">รายละเอียดตัวรถ</h2>
+                                        <SectionTitle className="font-bold text-primary-500">รายละเอียดตัวรถ</SectionTitle>
                                     </div>
                                     <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <DataField label="เลขตัวถัง" value={vehicleData.chassis} highlight />
@@ -229,7 +230,7 @@ const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps)
                                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                                     <div className="bg-gray-50 px-6 py-4 border-b border-gray-100 flex items-center gap-2">
                                         <FaFilter className="text-gray-600 w-5 h-5" />
-                                        <h2 className="font-bold text-gray-800">คุณลักษณะและสถานะ</h2>
+                                        <SectionTitle className="font-bold text-gray-800">คุณลักษณะและสถานะ</SectionTitle>
                                     </div>
                                     <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
                                         <DataField label="ยี่ห้อ" value={vehicleData.brand} />
@@ -248,7 +249,7 @@ const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps)
                                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                                     <div className="bg-gray-50 px-6 py-4 border-b border-gray-100 flex items-center gap-2">
                                         <FaFileLines className="text-gray-600 w-5 h-5" />
-                                        <h2 className="font-bold text-gray-800">ข้อมูลเอกสาร</h2>
+                                        <SectionTitle className="font-bold text-gray-800">ข้อมูลเอกสาร</SectionTitle>
                                     </div>
                                     <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm">
                                         <DocRow label="เลขที่ใบกำกับ" value={vehicleData.invoiceNo ?? ''} />
@@ -266,7 +267,7 @@ const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps)
                                 <div className="bg-gradient-to-br from-primary-500 to-red-600 text-white rounded-2xl shadow-xl p-6">
                                     <div className="flex items-center gap-2 mb-6">
                                         <FaDollarSign className="w-6 h-6" />
-                                        <h2 className="text-xl font-bold">สรุปยอดเงิน</h2>
+                                        <SectionTitle className="text-xl font-bold">สรุปยอดเงิน</SectionTitle>
                                     </div>
                                     <div className="space-y-6">
                                         <div className="flex justify-between items-end border-b border-white/20 pb-4">

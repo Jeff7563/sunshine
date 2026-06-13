@@ -118,7 +118,7 @@ export default function CreditNotePage() {
                                             <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">
                                                 ข้อมูลเอกสารใบลดหนี้
                                             </SectionTitle>
-                                            <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1 italic">
+                                            <BodyText className="text-xs font-medium text-slate-400 uppercase tracking-wider mt-1 italic">
                                                 Credit Note Header Information
                                             </BodyText>
                                         </div>

@@ -60,7 +60,7 @@ const SearchableDropdown = ({
 
   return (
     <div className="space-y-2" ref={dropdownRef}>
-      <label className="text-sm font-semibold text-gray-600">
+      <label className="text-sm font-medium text-gray-600">
         {label} {required && <span className="text-red-500">*</span>}
       </label>
       <div className="relative">

@@ -1,3 +1,4 @@
+import { PageTitle } from '@/components';
 
 import { TbAdjustmentsHorizontal } from 'react-icons/tb';
 import { TaxRateEditor } from '../components/TaxRateEditor';
@@ -16,7 +17,7 @@ const EfratePage = () => {
               <TbAdjustmentsHorizontal size={28} />
             </div>
             <div>
-              <h1 className="text-3xl font-semibold text-gray-800 tracking-tight">ปรับปรุงอัตรา EFRATE</h1>
+              <PageTitle className="text-3xl font-semibold text-gray-800 tracking-tight">ปรับปรุงอัตรา EFRATE</PageTitle>
               <p className="text-gray-500 font-medium mt-1">
                 จัดการและแก้ไขอัตราภาษี อัตราค่าธรรมเนียม และอัตราแลกเปลี่ยนที่ใช้ในระบบบัญชีและการเงิน
               </p>

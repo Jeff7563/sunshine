@@ -52,7 +52,7 @@ const Modal = ({
             </div>
             <div>
               <SectionTitle as="h3" className="text-xl font-bold text-white tracking-tight">{title}</SectionTitle>
-              <BodyText as="p" className="text-[11px] font-bold text-gray-500 mt-1 uppercase tracking-[0.2em] opacity-80 leading-none">Sunshine Stock Management V4</BodyText>
+              <BodyText as="p" className="text-[11px] font-medium text-gray-500 mt-1 uppercase tracking-[0.2em] opacity-80 leading-none">Sunshine Stock Management V4</BodyText>
             </div>
           </div>
 

@@ -32,7 +32,7 @@ const ProductGroupHistory: React.FC<ProductGroupHistoryProps> = ({
                     </div>
                     <div>
                         <PageTitle className="text-2xl font-black text-slate-800 tracking-tight">Setup กลุ่มสินค้า</PageTitle>
-                        <BodyText className="text-sm font-bold text-slate-400 mt-1 uppercase tracking-widest italic">Product Categories & Account Links</BodyText>
+                        <BodyText className="text-sm font-medium text-slate-400 mt-1 uppercase tracking-widest italic">Product Categories & Account Links</BodyText>
                     </div>
                 </div>
                 <button

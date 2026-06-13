@@ -256,7 +256,7 @@ const StockTransferPage = () => {
             className="w-full flex items-center gap-3 p-3 text-left bg-zinc-50 hover:bg-indigo-50 border border-zinc-100 hover:border-indigo-200 text-zinc-700 hover:text-indigo-700 rounded-xl transition-all"
           >
             <TbArrowsLeftRight className="w-5 h-5 text-indigo-500" />
-            <BodyText as="span" className="text-[13px] font-semibold">พิมพ์ใบโอนย้าย</BodyText>
+            <BodyText as="span" className="text-[13px] font-medium">พิมพ์ใบโอนย้าย</BodyText>
           </button>
         }
       >
@@ -269,7 +269,7 @@ const StockTransferPage = () => {
                 <><TbFileDescription className="text-primary-500 w-6 h-6" /> <PageTitle>เลือกรถที่ต้องการโอน</PageTitle></>
               )}
             </div>
-            {(formData as any).status === 'completed' && <BodyText as="span" className="px-3 py-1.5 rounded-lg bg-green-50 text-green-600 text-xs font-bold border border-green-200">Completed</BodyText>}
+            {(formData as any).status === 'completed' && <BodyText as="span" className="px-3 py-1.5 rounded-lg bg-green-50 text-green-600 text-xs font-medium border border-green-200">Completed</BodyText>}
           </div>
 
           <div className="p-6">

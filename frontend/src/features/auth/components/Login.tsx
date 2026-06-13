@@ -1,3 +1,4 @@
+import { PageTitle } from '@/components';
 import { useState, useEffect, useRef, type FormEvent, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
@@ -94,7 +95,7 @@ const Login = () => {
               alt="Company Logo" 
               className="mx-auto mb-4 h-10 w-auto object-contain transition-all duration-300" 
             />
-            <h1 className="text-[42px] font-semibold leading-none tracking-[-0.02em] text-primary-500 transition-colors duration-300">Welcome back</h1>
+            <PageTitle className="text-[42px] font-semibold leading-none tracking-[-0.02em] text-primary-500 transition-colors duration-300">Welcome back</PageTitle>
             <p className="mt-3 text-sm leading-6 text-[#6f7582]">เข้าสู่ระบบเพื่อเริ่มงานของคุณ</p>
 
             <form onSubmit={handleSubmit} className="mt-8 space-y-5">

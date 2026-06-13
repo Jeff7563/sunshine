@@ -151,7 +151,7 @@ const FormattedDateInput: React.FC<{
         readOnly
         placeholder={placeholder}
         value={displayValue}
-        className="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-lg outline-none bg-white text-gray-800 font-bold pr-10 cursor-pointer focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 shadow-sm"
+        className="w-full px-3 py-2.5 text-sm border border-gray-200 rounded-lg outline-none bg-white text-gray-800 font-normal pr-10 cursor-pointer focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 shadow-sm"
       />
       {/* Native Hidden Date Input overlapping completely */}
       <input

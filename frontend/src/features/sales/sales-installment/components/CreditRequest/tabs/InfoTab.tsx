@@ -3,7 +3,7 @@ import SegmentedControl from "@/components/forms/SegmentedControl";
 import { LookupField } from "../../../../../stock/components";
 import { readOnlyCls } from "../../../../components/SalesUI";
 import DatePicker from "@/components/forms/DatePicker";
-import { Button } from "@/components";
+import { Button, SectionTitle } from '@/components';
 
 const APPLICATION_TYPE_OPTIONS = [
   { label: "ขายสด (Cash Sale)", value: "cash_sale" },
@@ -32,9 +32,9 @@ export const InfoTab = ({ formState, setIsNewCustomerModalOpen }: any) => {
   return (
     <div className="space-y-6">
       <div>
-        <h3 className="text-sm font-bold text-gray-900">
+        <SectionTitle as="h3" className="text-sm font-bold text-gray-900">
           ข้อมูลใบคำขอสินเชื่อ
-        </h3>
+        </SectionTitle>
         <p className="text-xs text-gray-500 mt-1">
           รายละเอียดทั่วไปของคำขอสินเชื่อและลูกค้า
         </p>
@@ -60,7 +60,7 @@ export const InfoTab = ({ formState, setIsNewCustomerModalOpen }: any) => {
         {formData.applicationType === "finance_sale" && (
           <Field label="บริษัทไฟแนนซ์" required className="col-span-4">
             <select
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-medium text-gray-700 outline-none transition-all focus:border-primary-300 focus:ring-4 focus:ring-primary-500/10"
+              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-normal text-gray-700 outline-none transition-all focus:border-primary-300 focus:ring-4 focus:ring-primary-500/10"
               value={formData.financeCompany || ""}
               onChange={(e) => setField("financeCompany", e.target.value)}
             >

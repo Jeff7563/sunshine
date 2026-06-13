@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { inputCls, readOnlyCls } from '../../../../components/SalesUI';
@@ -22,7 +23,7 @@ const AssetDetailsModal = ({ open, onClose, data }: any) => {
     <div className="fixed inset-0 z-[9999] flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm animate-in fade-in duration-200">
       <div className="bg-white rounded-3xl w-full max-w-2xl shadow-xl flex flex-col overflow-hidden">
         <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
-          <h3 className="text-lg font-bold text-gray-900">รายละเอียดทรัพย์สิน</h3>
+          <SectionTitle as="h3" className="text-lg font-bold text-gray-900">รายละเอียดทรัพย์สิน</SectionTitle>
           <button onClick={onClose} className="p-2 text-gray-400 hover:text-gray-600 hover:bg-gray-200 rounded-xl transition-colors">
             <TbX size={20} />
           </button>
@@ -90,7 +91,7 @@ export const PaymentTab = ({ formData, setField, importExcelRef, handleExcelImpo
     <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm space-y-6">
       <div className="flex justify-between items-center mb-2">
         <div>
-          <h3 className="text-sm font-bold text-gray-900">รายการสินค้า</h3>
+          <SectionTitle as="h3" className="text-sm font-bold text-gray-900">รายการสินค้า</SectionTitle>
           <p className="text-xs text-gray-500 mt-1">บันทึกตัวเลขตัวถังและราคาขาย</p>
         </div>
       </div>
@@ -125,9 +126,9 @@ export const PaymentTab = ({ formData, setField, importExcelRef, handleExcelImpo
                   <td className="px-2 py-1 text-center">
                     <input type="radio" name="selectedRow" className="w-4 h-4 text-blue-600 focus:ring-blue-500 cursor-pointer" checked={selectedRowId === row.id} onChange={() => setSelectedRowId(row.id)} />
                   </td>
-                  <td className="px-2 py-1"><input type="text" className={`${gridInputCls} font-medium`} style={{ minWidth: '130px' }} placeholder="-" value={row.chassisNo ?? ''} onChange={(e) => updateRow({ chassisNo: e.target.value })} /></td>
+                  <td className="px-2 py-1"><input type="text" className={`${gridInputCls} font-normal`} style={{ minWidth: '130px' }} placeholder="-" value={row.chassisNo ?? ''} onChange={(e) => updateRow({ chassisNo: e.target.value })} /></td>
                   <td className="px-2 py-1"><input type="text" className={gridInputCls} style={{ minWidth: '110px' }} placeholder="-" value={row.productCode ?? ''} onChange={(e) => updateRow({ productCode: e.target.value })} /></td>
-                  <td className="px-2 py-1"><input type="text" min={0} className={`${gridInputCls} text-right font-bold text-primary-600`} style={{ minWidth: '110px' }} value={row.salePrice || ''} placeholder="0.00" onChange={(e) => updateRow({ salePrice: Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0 })} /></td>
+                  <td className="px-2 py-1"><input type="text" min={0} className={`${gridInputCls} text-right font-normal text-primary-600`} style={{ minWidth: '110px' }} value={row.salePrice || ''} placeholder="0.00" onChange={(e) => updateRow({ salePrice: Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0 })} /></td>
                   <td className="px-2 py-1"><div className={`${gridReadOnlyCls} text-right tabular-nums text-gray-500`} style={{ minWidth: '110px' }}>{productValue.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
                   <td className="px-2 py-1"><div className={`${gridReadOnlyCls} text-right tabular-nums text-gray-500`} style={{ minWidth: '100px' }}>{vat.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>
                   <td className="px-2 py-1"><div className={`${gridReadOnlyCls} text-right tabular-nums font-bold text-gray-900 bg-gray-50/50 rounded`} style={{ minWidth: '120px' }}>{salePriceIncVat.toLocaleString('th-TH', { minimumFractionDigits: 2, maximumFractionDigits: 2 })}</div></td>

@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { TbAlertTriangle, TbX, TbChevronDown, TbLoader2 } from 'react-icons/tb';
@@ -44,7 +45,7 @@ const VoidModal = ({ open, onClose, onConfirm, docNo, docType, title, requestedB
                 <TbAlertTriangle size={26} />
               </div>
               <div>
-                <h3 className="text-xl font-semibold tracking-tight text-white">{title || 'ยกเลิกเอกสาร'}</h3>
+                <SectionTitle as="h3" className="text-xl font-semibold tracking-tight text-white">{title || 'ยกเลิกเอกสาร'}</SectionTitle>
               </div>
             </div>
 
@@ -76,7 +77,7 @@ const VoidModal = ({ open, onClose, onConfirm, docNo, docType, title, requestedB
           </div>
 
           <div className="pt-2 flex flex-col gap-3">
-            <label className="text-base font-semibold text-slate-500 flex items-center gap-2">
+            <label className="text-base font-medium text-slate-500 flex items-center gap-2">
               เหตุผลการยกเลิก <span className="text-rose-500">*</span>
             </label>
 
@@ -90,7 +91,7 @@ const VoidModal = ({ open, onClose, onConfirm, docNo, docType, title, requestedB
                 <select
                   value={selectedReasonId}
                   onChange={(e) => setSelectedReasonId(e.target.value)}
-                  className="w-full appearance-none pl-5 pr-12 py-4 rounded-3xl border border-rose-100 text-base font-semibold text-slate-800 bg-rose-50/20 focus:bg-white focus:border-rose-400 focus:ring-4 focus:ring-rose-500/5 outline-none transition-all shadow-inner cursor-pointer"
+                  className="w-full appearance-none pl-5 pr-12 py-4 rounded-3xl border border-rose-100 text-base font-normal text-slate-800 bg-rose-50/20 focus:bg-white focus:border-rose-400 focus:ring-4 focus:ring-rose-500/5 outline-none transition-all shadow-inner cursor-pointer"
                 >
                   <option value="" disabled>— เลือกเหตุผลการยกเลิก —</option>
                   {reasons.filter(r => r.is_active !== false).map(r => (

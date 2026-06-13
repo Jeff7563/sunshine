@@ -36,7 +36,7 @@ const SegmentedControl = <T extends string | number>({
       {label && (
         <BodyText
           as="label"
-          className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-0.5"
+          className="text-xs font-medium text-gray-500 uppercase tracking-wide px-0.5"
         >
           {label}
           {required && <span className="text-rose-500 ml-1">*</span>}
@@ -95,20 +95,20 @@ const SegmentedControl = <T extends string | number>({
                 </div>
               </div>
 
-              {/* Label & Description */}
               <div className="flex flex-col">
-                <span 
+                <BodyText 
+                  as="span"
                   className={`
-                    text-sm font-semibold transition-colors
+                    font-medium transition-colors
                     ${isActive ? 'text-gray-900' : 'text-gray-600 group-hover:text-gray-800'}
                   `}
                 >
                   {option.label}
-                </span>
+                </BodyText>
                 {option.description && (
-                  <span className="text-xs text-gray-400 mt-0.5">
+                  <BodyText as="span" className="text-xs text-gray-400 mt-0.5">
                     {option.description}
-                  </span>
+                  </BodyText>
                 )}
               </div>
             </label>

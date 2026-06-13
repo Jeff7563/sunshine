@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 
 import { TbPlus, TbTrash, TbGift, TbSearch } from 'react-icons/tb';
 import Button from '@/components/forms/Button';
@@ -13,10 +14,10 @@ export const AccessoriesTab = ({
   return (
     <div className="space-y-6 animate-in slide-in-from-bottom-4 duration-500">
       <div className="flex items-center justify-between">
-        <h2 className="text-lg font-bold text-gray-800 flex items-center gap-2">
+        <SectionTitle className="text-lg font-bold text-gray-800 flex items-center gap-2">
           <TbGift className="w-5 h-5 text-blue-600" />
           รายการอุปกรณ์ และ ของแถม
-        </h2>
+        </SectionTitle>
         <div className="flex gap-2">
           <Button variant="outline" icon={TbSearch} onClick={() => setModal('accessory', true)}>
             ค้นหาอุปกรณ์ (ภายใน)
@@ -173,7 +174,7 @@ export const AccessoriesTab = ({
               type="number"
               value={totalWithGift || 0}
               readOnly
-              className="bg-blue-50 font-bold text-right text-blue-700 border-blue-200"
+              className="bg-blue-50 font-normal text-right text-blue-700 border-blue-200"
             />
           </div>
         </FormSection>
@@ -193,7 +194,7 @@ export const AccessoriesTab = ({
                 type="number"
                 value={paidOnBehalf || formData.paid_on_behalf || 0}
                 onChange={(e) => set('paid_on_behalf', Number(e.target.value))}
-                className="bg-cyan-50 font-bold text-right text-cyan-700 border-cyan-200"
+                className="bg-cyan-50 font-normal text-right text-cyan-700 border-cyan-200"
               />
             </div>
           </div>

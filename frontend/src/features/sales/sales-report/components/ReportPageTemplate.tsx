@@ -1,7 +1,7 @@
 import DatePicker from "@/components/forms/DatePicker";
 import { useState, useRef, useEffect, ReactNode } from 'react';
 import { TbFolder, TbFilter, TbUser, TbBookmarkPlus } from 'react-icons/tb';
-import { LookupModal, ScrollToTop } from '@/components';
+import { LookupModal, ScrollToTop, SectionTitle } from '@/components';
 import { DashboardMainTable } from '@/components/data-display';
 import { SalesReportLayout } from './SalesReportLayout';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
@@ -151,7 +151,7 @@ export const ReportPageTemplate = ({
                   <input
                     id="sales_code"
                     type="text"
-                    className="h-11 flex-1 px-4 text-sm font-semibold text-gray-900 outline-none"
+                    className="h-11 flex-1 px-4 text-sm font-normal text-gray-900 outline-none"
                     value={filters.sales_code}
                     placeholder="-- ทั้งหมด --"
                     onChange={(e) => setFilters((p) => ({ ...p, sales_code: e.target.value }))}
@@ -170,7 +170,7 @@ export const ReportPageTemplate = ({
                 <label htmlFor="date_from" className={labelCls}>วันที่ (จาก)</label>
                 <input
                   id="date_from"
-                  className="h-11 w-full rounded-lg border border-gray-300 px-4 text-sm font-semibold text-gray-900 outline-none focus:border-primary-500"
+                  className="h-11 w-full rounded-lg border border-gray-300 px-4 text-sm font-normal text-gray-900 outline-none focus:border-primary-500"
                   value={filters.date_from}
                   onChange={(e) => setFilters((p) => ({ ...p, date_from: e.target.value }))}
                   placeholder="เลือกวันที่เริ่มต้น"
@@ -252,7 +252,7 @@ export const ReportPageTemplate = ({
         <>
           <div className="flex items-center gap-2 border-b border-gray-200 pb-3">
             <TbFilter size={18} className="text-primary-500" />
-            <h3 className="text-[14px] font-bold text-gray-800">ตัวกรองข้อมูล</h3>
+            <SectionTitle as="h3" className="text-[14px] font-bold text-gray-800">ตัวกรองข้อมูล</SectionTitle>
           </div>
 
           {rightPanelContent}

@@ -30,8 +30,8 @@ const DepreciationItems: React.FC = () => {
                                         <TbBox size={20} />
                                     </div>
                                     <div>
-                                        <BodyText className="font-black text-slate-800 text-sm">HG-001</BodyText>
-                                        <BodyText className="text-[11px] font-bold text-slate-400 uppercase tracking-tight">หมวกกันน็อกเต็มใบ (RED)</BodyText>
+                                        <BodyText className="font-medium text-slate-800 text-sm">HG-001</BodyText>
+                                        <BodyText className="text-[11px] font-medium text-slate-400 uppercase tracking-tight">หมวกกันน็อกเต็มใบ (RED)</BodyText>
                                     </div>
                                 </div>
                             </td>
@@ -83,8 +83,8 @@ const DepreciationItems: React.FC = () => {
 
                 <div className="flex items-center gap-6 relative z-10">
                     <div className="text-right">
-                        <BodyText className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">สถานะตรวจสอบ</BodyText>
-                        <BodyText className="text-xs font-black text-primary-400 uppercase tracking-widest flex items-center justify-end gap-2">
+                        <BodyText className="text-[10px] font-medium text-slate-500 uppercase tracking-widest mb-1">สถานะตรวจสอบ</BodyText>
+                        <BodyText className="text-xs font-medium text-primary-400 uppercase tracking-widest flex items-center justify-end gap-2">
                             <div className="w-2 h-2 bg-primary-400 rounded-full animate-pulse" /> ข้อมูลถูกต้อง
                         </BodyText>
                     </div>

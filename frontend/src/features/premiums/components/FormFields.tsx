@@ -18,7 +18,7 @@ export const FormRow = ({
     required?: boolean;
 }) => (
     <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-4 group">
-        <label className="text-sm font-bold text-slate-600 md:w-36 lg:w-44 shrink-0">
+        <label className="text-sm font-medium text-slate-600 md:w-36 lg:w-44 shrink-0">
             {label}
             {required && <span className="text-rose-500 ml-1">*</span>}
         </label>
@@ -43,7 +43,7 @@ export const InputNew = ({
 }: React.InputHTMLAttributes<HTMLInputElement> & { hasBtn?: boolean }) => (
     <input
         {...props}
-        className={`w-full px-4 py-2.5 text-sm font-black text-slate-700 outline-none transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden ${
+        className={`w-full px-4 py-2.5 text-sm font-normal text-slate-700 outline-none transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden ${
             hasBtn
                 ? props.readOnly
                     ? 'rounded-l-xl border border-r-0 bg-slate-50 text-slate-500 border-slate-100 border-dashed'

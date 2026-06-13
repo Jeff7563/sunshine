@@ -24,7 +24,7 @@ body {
 
   /* ข้อความทั่วไป — Label / Card / ปุ่ม / cell ตาราง */
   .ui-body {
-    @apply text-base font-semibold text-gray-700;
+    @apply text-sm font-normal text-gray-700 leading-relaxed;
   }
 }
 

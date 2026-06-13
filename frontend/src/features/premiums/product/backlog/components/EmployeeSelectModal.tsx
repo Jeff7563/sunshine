@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 /**
  * หน้าต่างเลือกพนักงาน (Employee Selection Modal)
  */
@@ -29,8 +30,8 @@ export const EmployeeSelectModal: React.FC<EmployeeSelectModalProps> = ({
                             <TbUser size={28} />
                         </div>
                         <div>
-                            <h3 className="text-2xl font-bold text-gray-800 tracking-tight">เลือกพนักงาน</h3>
-                            <BodyText className="text-[10px] font-bold text-primary-500 uppercase tracking-widest mt-1 italic">Authorized Personnel Selection</BodyText>
+                            <SectionTitle as="h3" className="text-2xl font-bold text-gray-800 tracking-tight">เลือกพนักงาน</SectionTitle>
+                            <BodyText className="text-[10px] font-medium text-primary-500 uppercase tracking-widest mt-1 italic">Authorized Personnel Selection</BodyText>
                         </div>
                     </div>
                     <button onClick={onClose} className="p-3 bg-white text-gray-400 hover:text-rose-500 rounded-2xl transition-all shadow-sm border border-gray-100 active:scale-95">
@@ -40,7 +41,7 @@ export const EmployeeSelectModal: React.FC<EmployeeSelectModalProps> = ({
                 <div className="p-10 space-y-6">
                     <div className="relative group">
                         <TbSearch className="absolute left-5 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-colors" />
-                        <input className="w-full pl-13 pr-6 py-4 bg-slate-50 border border-gray-100 rounded-[2rem] text-sm font-bold outline-none focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all shadow-inner" placeholder="ค้นหาชื่อหรือรหัสพนักงาน..." />
+                        <input className="w-full pl-13 pr-6 py-4 bg-slate-50 border border-gray-100 rounded-[2rem] text-sm font-normal outline-none focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all shadow-inner" placeholder="ค้นหาชื่อหรือรหัสพนักงาน..." />
                     </div>
                     <div className="space-y-3 max-h-[450px] overflow-y-auto pr-3 custom-scrollbar">
                         {employees.map((emp) => {

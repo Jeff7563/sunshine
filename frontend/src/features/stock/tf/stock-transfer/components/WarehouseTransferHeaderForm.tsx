@@ -33,7 +33,7 @@ const WarehouseTransferHeaderForm = ({
               <FormField label="เลขที่เอกสาร">
                 <input
                   type="text"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-medium cursor-default select-none"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
                   value={formData.transfer_no || 'ระบบจะรันเลขให้อัตโนมัติ'}
                   readOnly
                 />
@@ -55,7 +55,7 @@ const WarehouseTransferHeaderForm = ({
                     value={formData.transfer_staff_id}
                     placeholder="เลือกเจ้าหน้าที่ผู้โอน..."
                     onClick={isReadOnly ? undefined : () => setModal('staff', true)}
-                    className="w-full px-3 py-2 text-sm font-medium outline-none cursor-pointer bg-white"
+                    className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white"
                   />
                   <button
                     type="button"
@@ -79,7 +79,7 @@ const WarehouseTransferHeaderForm = ({
                     value={activeBranches.find(b => b.id === formData.from_branch_id)?.branch_name ?? ''}
                     placeholder="เลือกสาขา..."
                     onClick={isReadOnly ? undefined : () => setModal('branch', true)}
-                    className="w-full px-3 py-2 text-sm font-medium outline-none cursor-pointer bg-white"
+                    className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white"
                   />
                   <button
                     type="button"
@@ -100,7 +100,7 @@ const WarehouseTransferHeaderForm = ({
                     value={branchWarehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name ?? ''}
                     placeholder="เลือกคลังต้นทาง..."
                     onClick={isReadOnly ? undefined : () => setModal('fromWarehouse', true)}
-                    className="w-full px-3 py-2 text-sm font-medium outline-none cursor-pointer bg-white"
+                    className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white"
                   />
                   <button
                     type="button"
@@ -121,7 +121,7 @@ const WarehouseTransferHeaderForm = ({
                     value={branchWarehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name ?? ''}
                     placeholder="เลือกคลังปลายทาง..."
                     onClick={isReadOnly ? undefined : () => setModal('toWarehouse', true)}
-                    className="w-full px-3 py-2 text-sm font-medium outline-none cursor-pointer bg-white"
+                    className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white"
                   />
                   <button
                     type="button"
@@ -141,7 +141,7 @@ const WarehouseTransferHeaderForm = ({
                 <textarea
                   value={formData.remark}
                   onChange={e => handleInputChange('remark', e.target.value)}
-                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm font-medium text-slate-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 transition-all min-h-[160px] shadow-sm disabled:bg-slate-50 disabled:text-slate-400"
+                  className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm font-normal text-slate-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 transition-all min-h-[160px] shadow-sm disabled:bg-slate-50 disabled:text-slate-400"
                   placeholder="ระบุหมายเหตุการโอนย้าย..."
                   disabled={isReadOnly}
                 />

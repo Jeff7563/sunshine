@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 ﻿'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
@@ -467,7 +468,7 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
     <div className="flex-1 flex flex-col gap-4">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3">
         <div>
-          <h2 className="text-sm font-semibold tracking-[0.12em] uppercase text-zinc-950">ตารางสิทธิ์ระบบสากล (Permission Matrix)</h2>
+          <SectionTitle className="text-sm font-semibold tracking-[0.12em] uppercase text-zinc-950">ตารางสิทธิ์ระบบสากล (Permission Matrix)</SectionTitle>
           <p className="mt-0.5 text-xs text-zinc-500">วิเคราะห์ความสัมพันธ์แบบสองมิติ (Resources/Modules vs Actions) โดยติ๊ก checkbox เพื่อกำหนดสิทธิ์</p>
         </div>
         
@@ -477,7 +478,7 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
           <select
             value={matrixSelectedRole || ''}
             onChange={e => setMatrixSelectedRole(Number(e.target.value))}
-            className="bg-white border border-zinc-300 rounded-full px-3 py-1.5 text-xs text-zinc-950 focus:border-slate-400 focus:outline-none font-medium uppercase tracking-[0.12em] shadow-sm"
+            className="bg-white border border-zinc-300 rounded-full px-3 py-1.5 text-xs text-zinc-950 focus:border-slate-400 focus:outline-none font-normal uppercase tracking-[0.12em] shadow-sm"
           >
             {safeRoles.map((r) => {
               const roleId = Number(r.role_id);

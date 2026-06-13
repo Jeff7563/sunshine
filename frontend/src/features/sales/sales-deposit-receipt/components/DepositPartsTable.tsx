@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React, { useState } from 'react';
 import { TbTrash, TbPlus } from 'react-icons/tb';
 import { DepositPart } from '../mocks/deposit-receipt.mock';
@@ -41,7 +42,7 @@ export const DepositPartsTable: React.FC<DepositPartsTableProps> = ({ parts, onC
   return (
     <div className="border border-gray-200 rounded-2xl overflow-hidden bg-white mt-4">
       <div className="bg-primary-50/50 p-4 border-b border-gray-200 flex justify-between items-center">
-        <h3 className="font-semibold text-primary-800">รายการอะไหล่</h3>
+        <SectionTitle as="h3" className="font-semibold text-primary-800">รายการอะไหล่</SectionTitle>
         <button 
           onClick={handleAdd}
           className="text-xs font-bold text-primary-600 bg-primary-100 hover:bg-primary-200 px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition-colors"

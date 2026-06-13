@@ -297,7 +297,7 @@ export default function TaxInvoicePageTemplate() {
                                 />
 
                                 <div className="flex flex-col gap-3 pt-8 border-t border-slate-100 mt-8 relative z-10">
-                                    <label className="w-full max-w-xs py-4 bg-primary-500 text-white rounded-2xl text-sm font-bold hover:bg-black transition-all shadow-sm flex items-center justify-center gap-3 cursor-pointer active:scale-95">
+                                    <label className="w-full max-w-xs py-4 bg-primary-500 text-white rounded-2xl text-sm font-medium hover:bg-black transition-all shadow-sm flex items-center justify-center gap-3 cursor-pointer active:scale-95">
                                         <TbDownload size={20} /> นำเข้าข้อมูลจาก Excel
                                         <input type="file" className="hidden" accept=".xlsx, .xls" onChange={handleImportExcel} />
                                     </label>

@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React, { useMemo, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { TbCheck, TbTruckDelivery } from 'react-icons/tb';
@@ -92,7 +93,7 @@ export const StockSelectionModal: React.FC<StockSelectionModalProps> = ({
               <TbTruckDelivery className="text-primary-500" size={24} />
             </div>
             <div>
-              <h3 className="text-xl font-semibold text-white tracking-tight">ค้นหาสต็อกที่ตรงกับใบจอง</h3>
+              <SectionTitle as="h3" className="text-xl font-semibold text-white tracking-tight">ค้นหาสต็อกที่ตรงกับใบจอง</SectionTitle>
               <p className="text-sm font-semibold text-gray-400 mt-0.5">รุ่น: {brand} {model} | สี: {color} | ขนาด: {size}</p>
             </div>
           </div>

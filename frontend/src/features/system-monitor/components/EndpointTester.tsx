@@ -1,3 +1,4 @@
+import { SectionTitle, BodyText } from '@/components';
 import React from 'react';
 import { FaShieldAlt, FaExclamationCircle, FaSearch, FaSyncAlt, FaFlask } from 'react-icons/fa';
 
@@ -54,7 +55,7 @@ const EndpointTester: React.FC<EndpointTesterProps> = ({
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden animate-fade-in">
       <div className="p-6 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
         <div>
-          <h2 className="text-xl font-bold text-gray-800">{subModule.name}</h2>
+          <SectionTitle className="text-xl font-bold text-gray-800">{subModule.name}</SectionTitle>
           <p className="text-sm font-medium text-gray-500 mt-1">{subModule.description}</p>
         </div>
       </div>
@@ -110,7 +111,7 @@ const EndpointTester: React.FC<EndpointTesterProps> = ({
                 <div className="px-6 pb-6 pt-2 bg-gray-50/50 border-t border-gray-100 animate-fade-in">
                   <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                     <div className="space-y-3">
-                      <h5 className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Interactive Payload</h5>
+                      <BodyText as="h5" className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Interactive Payload</BodyText>
                       {ep.method === 'GET' ? (
                         <div className="p-8 border-2 border-dashed border-gray-200 rounded-xl flex flex-col items-center justify-center text-gray-400 italic bg-white">
                           <FaSearch className="mb-2 opacity-30" />
@@ -121,13 +122,13 @@ const EndpointTester: React.FC<EndpointTesterProps> = ({
                           value={testResults[epId]?.requestBody ?? (getLatestRequestData(ep.url) || JSON.stringify(ep.sampleData || {}, null, 2))}
                           onChange={(e) => setTestResults((prev: any) => ({ ...prev, [epId]: { ...prev[epId], requestBody: e.target.value } }))}
                           rows={Math.max(8, (testResults[epId]?.requestBody ?? (getLatestRequestData(ep.url) || JSON.stringify(ep.sampleData || {}, null, 2))).split('\n').length)}
-                          className="w-full bg-white p-4 rounded-xl border border-gray-200 font-mono text-xs font-bold outline-none focus:ring-2 focus:ring-primary-100 focus:border-primary-300 resize-none"
+                          className="w-full bg-white p-4 rounded-xl border border-gray-200 font-mono text-xs font-normal outline-none focus:ring-2 focus:ring-primary-100 focus:border-primary-300 resize-none"
                         />
                       )}
                     </div>
 
                     <div className="space-y-3">
-                      <h5 className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Response Diagnostic</h5>
+                      <BodyText as="h5" className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Response Diagnostic</BodyText>
                       <div className={`p-4 rounded-xl border min-h-[160px] font-mono text-xs font-bold transition-all ${getStatusClass(result?.status)}`}>
                         {(() => {
                           if (result?.loading) {

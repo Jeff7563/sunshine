@@ -53,7 +53,7 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors, onViewRe
             </div>
             <div>
               <SectionTitle as="h3" className="text-2xl font-bold text-gray-900 tracking-tight">รายงานภาษีซื้อระบุช่วงเวลา</SectionTitle>
-              <BodyText as="p" className="text-sm font-bold text-gray-400 mt-1 uppercase tracking-widest opacity-80 leading-none italic">Detailed Purchase Tax Record Analysis</BodyText>
+              <BodyText as="p" className="text-sm font-medium text-gray-400 mt-1 uppercase tracking-widest opacity-80 leading-none italic">Detailed Purchase Tax Record Analysis</BodyText>
             </div>
           </div>
         </div>
@@ -67,7 +67,7 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors, onViewRe
               <div className="p-2 bg-primary-50 rounded-lg">
                 <TbCalendarSearch size={20} />
               </div>
-              <BodyText as="span" className="text-[11px] font-bold uppercase tracking-[0.2em]">ระบุช่วงเวลา (Date Range)</BodyText>
+              <BodyText as="span" className="text-[11px] font-medium uppercase tracking-[0.2em]">ระบุช่วงเวลา (Date Range)</BodyText>
             </div>
             <div className="space-y-4">
               <div>
@@ -97,7 +97,7 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors, onViewRe
               <div className="p-2 bg-blue-50 rounded-lg">
                 <TbFilter size={20} />
               </div>
-              <BodyText as="span" className="text-[11px] font-bold uppercase tracking-[0.2em]">เงื่อนไขเพิ่มเติม (Filters)</BodyText>
+              <BodyText as="span" className="text-[11px] font-medium uppercase tracking-[0.2em]">เงื่อนไขเพิ่มเติม (Filters)</BodyText>
             </div>
             <div className="space-y-4">
               <div>
@@ -136,7 +136,7 @@ const PurchaseTaxReportModal = ({ isOpen, onClose, branches, creditors, onViewRe
             <div className="p-2 bg-primary-50 rounded-lg">
               <TbSortAscending size={20} />
             </div>
-            <BodyText as="span" className="text-[11px] font-bold uppercase tracking-[0.2em]">การเรียงลำดับและประเภท (Options)</BodyText>
+            <BodyText as="span" className="text-[11px] font-medium uppercase tracking-[0.2em]">การเรียงลำดับและประเภท (Options)</BodyText>
           </div>
           <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
             <div>

@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 import { TbLoader, TbMapPin } from 'react-icons/tb';
 import { MdHistory } from 'react-icons/md';
@@ -53,7 +54,7 @@ export const GuarantorProfileTab: React.FC<GuarantorProfileTabProps> = ({ isLoad
         <div className="border-b border-gray-100 bg-gray-50/50 px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
             <TbMapPin className="text-primary-500" size={20} />
-            <h3 className="font-bold text-gray-800">ที่อยู่</h3>
+            <SectionTitle as="h3" className="font-bold text-gray-800">ที่อยู่</SectionTitle>
           </div>
           <button className="flex items-center gap-2 px-4 py-1.5 bg-white border border-gray-200 text-gray-600 text-xs font-bold rounded-lg hover:border-primary-500 hover:text-primary-600 transition-colors shadow-sm">
             ? ที่อยู่อื่น

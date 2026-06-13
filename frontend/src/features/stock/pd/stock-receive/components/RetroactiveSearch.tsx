@@ -55,7 +55,7 @@ const RetroactiveSearch = ({
           <input
             type="text"
             placeholder={searchType === 'receive_id' ? 'ระบุเลขที่รับเข้า...' : 'ระบุหมายเลขตัวถัง...'}
-            className="w-full pl-3 pr-[4.5rem] py-2 bg-white border border-gray-200 rounded-xl text-sm font-bold text-gray-800 placeholder:text-gray-400 placeholder:font-medium focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all shadow-sm"
+            className="w-full pl-3 pr-[4.5rem] py-2 bg-white border border-gray-200 rounded-xl text-sm font-normal text-gray-800 placeholder:text-gray-400 placeholder:font-normal focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all shadow-sm"
             value={searchValue}
             onChange={(e) => setSearchValue(e.target.value)}
             onKeyDown={(e) => e.key === 'Enter' && onSearch()}

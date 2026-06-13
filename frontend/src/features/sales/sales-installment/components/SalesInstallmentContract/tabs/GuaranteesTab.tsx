@@ -27,7 +27,7 @@ const TableRow = ({ row, idx, selected, onSelect, columns, onChange }: any) => {
             onChange={(e) => onChange(row.id, col.key, e.target.value)}
             placeholder={col.placeholder}
             className={`
-              w-full bg-transparent px-3 py-2 text-[15px] font-medium outline-none transition-all rounded-lg border border-transparent
+              w-full bg-transparent px-3 py-2 text-[15px] font-normal outline-none transition-all rounded-lg border border-transparent
               ${selected 
                 ? 'focus:bg-white focus:border-primary-200 focus:ring-4 focus:ring-primary-500/10' 
                 : 'group-hover:bg-white group-hover:border-gray-200 focus:bg-white focus:border-gray-200'}

@@ -51,7 +51,7 @@ export const StepFormLayout: React.FC<StepFormLayoutProps> = ({
                             {idx + 1}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <BodyText className={`text-sm font-bold truncate transition-colors duration-300 ${step.disabled ? 'text-gray-400' : step.isActive ? 'text-primary-700' : 'text-zinc-700'}`}>
+                            <BodyText className={`text-sm font-medium truncate transition-colors duration-300 ${step.disabled ? 'text-gray-400' : step.isActive ? 'text-primary-700' : 'text-zinc-700'}`}>
                               {step.title}
                             </BodyText>
                             {(step.subtitle || step.badge) && (

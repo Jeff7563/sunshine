@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import { FaPencil, FaTrash } from 'react-icons/fa6';
 import { TbUser, TbUsers } from 'react-icons/tb';
 import { InquiryButton, SearchBar, Pagination } from '../../../stock/components';
@@ -39,7 +40,7 @@ export const CustomerTable = ({
     <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 overflow-hidden">
       <div className="flex flex-col md:flex-row md:items-center justify-between gap-4 mb-6">
         <div>
-          <h3 className="text-lg font-black text-gray-800">รายชื่อลูกค้า (Customer Records)</h3>
+          <SectionTitle as="h3" className="text-lg font-black text-gray-800">รายชื่อลูกค้า (Customer Records)</SectionTitle>
           <p className="text-xs font-medium text-gray-500 mt-0.5">ค้นหาและจัดการข้อมูลลูกค้าที่บันทึกในระบบ</p>
         </div>
         <div className="flex items-center gap-3">

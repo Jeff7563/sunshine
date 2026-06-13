@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React, { ReactNode } from 'react';
 
 export interface ProductSpec {
@@ -52,9 +53,9 @@ const ProductCard: React.FC<ProductCardProps> = ({
         
         <div className="p-6">
           <div className="flex justify-between items-start mb-2 gap-2">
-            <h3 className="text-lg font-black text-zinc-900 group-hover:text-primary-500 transition-colors">
+            <SectionTitle as="h3" className="text-lg font-black text-zinc-900 group-hover:text-primary-500 transition-colors">
               {title}
-            </h3>
+            </SectionTitle>
             <span className={`text-xs px-2 py-1 rounded font-semibold whitespace-nowrap ${stockStyle}`}>
               {stockText}
             </span>

@@ -72,7 +72,7 @@ const ExternalWorkModal = ({ open, onClose, newAcc, setNewAcc, addAccessory }: E
 
         <div className="grid grid-cols-1 gap-4 sm:grid-cols-2">
           <div className="space-y-2">
-            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500">สถานะของแถม</label>
+            <label className="text-xs font-medium uppercase tracking-wide text-gray-500">สถานะของแถม</label>
             <div className="flex items-center gap-3">
               <label className="inline-flex items-center gap-2 text-sm">
                 <input
@@ -100,7 +100,7 @@ const ExternalWorkModal = ({ open, onClose, newAcc, setNewAcc, addAccessory }: E
           </div>
 
           <div className="space-y-2">
-            <label className="text-xs font-semibold uppercase tracking-wide text-gray-500">ยอดรวมโดยประมาณ</label>
+            <label className="text-xs font-medium uppercase tracking-wide text-gray-500">ยอดรวมโดยประมาณ</label>
             <div className="rounded-2xl border border-gray-200 bg-gray-50 px-4 py-3 text-right text-sm font-semibold text-gray-800">
               {newAcc.is_gift === 'Y' ? '0.00' : ((newAcc.quantity * newAcc.unit_price) - newAcc.discount).toLocaleString(undefined, { minimumFractionDigits: 2, maximumFractionDigits: 2 })}
             </div>

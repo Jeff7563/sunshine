@@ -27,7 +27,6 @@ import {
 import type { TransferVehicle } from '@/features/stock/tf/stock-transfer/types';
 import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
-
 interface BranchTransferForm {
     transfer_code: string;
     transfer_date: string;
@@ -149,7 +148,7 @@ const BranchTransferPage = () => {
 
     // Helper for entry form inputs
     const FieldLabel = ({ children }: any) => (
-        <label className="text-sm font-bold text-gray-600 min-w-[140px] text-right">
+        <label className="text-sm font-medium text-gray-600 min-w-[140px] text-right">
             {children}
         </label>
     );
@@ -162,7 +161,7 @@ const BranchTransferPage = () => {
                 placeholder={placeholder}
                 onChange={(e) => onChange && onChange(e.target.value)}
                 readOnly={readOnly}
-                className={`w-full px-3 py-2 border ${readOnly ? 'bg-gray-100' : 'bg-white'} border-gray-300 rounded focus:border-primary-500 focus:ring-1 focus:ring-primary-200 outline-none transition-all text-sm font-bold`}
+                className={`w-full px-3 py-2 border ${readOnly ? 'bg-gray-100' : 'bg-white'} border-gray-300 rounded focus:border-primary-500 focus:ring-1 focus:ring-primary-200 outline-none transition-all text-sm font-normal`}
             />
             {Icon && (
                 <div className="absolute right-2 top-1/2 -translate-y-1/2 text-gray-400">
@@ -184,7 +183,7 @@ const BranchTransferPage = () => {
                             </div>
                             <div>
                                 <PageTitle className="text-xl font-bold text-gray-800">โอนย้ายสินค้าระหว่างสาขา</PageTitle>
-                                <BodyText className="text-xs text-gray-500 font-semibold uppercase tracking-wider">จัดการรายการโอนย้ายสินค้าพรีเมียมและอะไหล่ภายในเครือข่าย</BodyText>
+                                <BodyText className="text-xs text-gray-500 font-medium uppercase tracking-wider">จัดการรายการโอนย้ายสินค้าพรีเมียมและอะไหล่ภายในเครือข่าย</BodyText>
                             </div>
                         </div>
                         <div className="flex gap-2">
@@ -199,11 +198,11 @@ const BranchTransferPage = () => {
 
                     <div className="bg-white border border-gray-200 rounded-lg shadow-sm overflow-hidden">
                         <div className="p-4 bg-gray-50 border-b border-gray-200 flex justify-between items-center">
-                            <h3 className="font-bold text-gray-700">ประวัติการโอนย้ายล่าสุด</h3>
+                            <SectionTitle as="h3" className="font-bold text-gray-700">ประวัติการโอนย้ายล่าสุด</SectionTitle>
                             <div className="relative">
                                 <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-400" />
                                 <input 
-                                    className="pl-10 pr-4 py-2 border border-gray-300 rounded text-sm focus:border-primary-500 outline-none w-64 font-bold"
+                                    className="pl-10 pr-4 py-2 border border-gray-300 rounded text-sm focus:border-primary-500 outline-none w-64 font-normal"
                                     placeholder="ค้นหาเลขที่ใบโอน..."
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
@@ -305,7 +304,7 @@ const BranchTransferPage = () => {
                                         <select 
                                             value={form.from_branch_id}
                                             onChange={(e) => setForm({...form, from_branch_id: Number(e.target.value)})}
-                                            className="w-full px-3 py-2 border border-gray-300 rounded focus:border-primary-500 outline-none text-sm font-bold bg-white"
+                                            className="w-full px-3 py-2 border border-gray-300 rounded focus:border-primary-500 outline-none text-sm font-normal bg-white"
                                         >
                                             <option value={0}>กรุณาเลือกสาขาต้นทาง</option>
                                             {uiBranches.map(b => <option key={b.id} value={b.id}>{b.branch_name}</option>)}
@@ -318,7 +317,7 @@ const BranchTransferPage = () => {
                                         <select 
                                             value={form.to_branch_id}
                                             onChange={(e) => setForm({...form, to_branch_id: Number(e.target.value)})}
-                                            className="w-full px-3 py-2 border border-gray-300 rounded focus:border-primary-500 outline-none text-sm font-bold bg-white"
+                                            className="w-full px-3 py-2 border border-gray-300 rounded focus:border-primary-500 outline-none text-sm font-normal bg-white"
                                         >
                                             <option value={0}>กรุณาเลือกสาขาปลายทาง</option>
                                             {uiBranches.map(b => <option key={b.id} value={b.id}>{b.branch_name}</option>)}
@@ -329,15 +328,15 @@ const BranchTransferPage = () => {
 
                             <div className="space-y-6">
                                 <div className="border border-primary-100 p-8 rounded-xl bg-primary-50/30 space-y-4 shadow-inner">
-                                    <BodyText className="text-xs font-semibold text-primary-600 uppercase tracking-[0.2em] text-center mb-4 border-b border-primary-100 pb-2">สรุปรายการโอนย้าย</BodyText>
+                                    <BodyText className="text-xs font-medium text-primary-600 uppercase tracking-[0.2em] text-center mb-4 border-b border-primary-100 pb-2">สรุปรายการโอนย้าย</BodyText>
                                     <div className="flex justify-between items-center">
                                         <span className="text-sm font-bold text-gray-500">จำนวนรายการที่เลือก</span>
                                         <span className="text-2xl font-semibold text-primary-600">{selectedItems.length} <span className="text-xs">รายการ</span></span>
                                     </div>
                                     <div className="pt-4 border-t border-primary-100">
-                                        <BodyText className="text-xs font-bold text-gray-500 mb-2">หมายเหตุเพิ่มเติม</BodyText>
+                                        <BodyText className="text-xs font-medium text-gray-500 mb-2">หมายเหตุเพิ่มเติม</BodyText>
                                         <textarea 
-                                            className="w-full p-3 border border-gray-300 rounded text-sm h-32 outline-none focus:border-primary-500 font-bold" 
+                                            className="w-full p-3 border border-gray-300 rounded text-sm h-32 outline-none focus:border-primary-500 font-normal" 
                                             placeholder="ระบุหมายเหตุการโอนย้าย (ถ้ามี)..."
                                             value={form.note}
                                             onChange={(e) => setForm({...form, note: e.target.value})}
@@ -358,7 +357,7 @@ const BranchTransferPage = () => {
                                             type="text"
                                             value={manualEntry.code}
                                             onChange={(e) => setManualEntry({ ...manualEntry, code: e.target.value })}
-                                            className="w-full pl-10 pr-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-sm font-bold text-white outline-none focus:border-primary-500 transition-all"
+                                            className="w-full pl-10 pr-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-sm font-normal text-white outline-none focus:border-primary-500 transition-all"
                                             placeholder="ระบุรหัส..."
                                         />
                                     </div>
@@ -369,7 +368,7 @@ const BranchTransferPage = () => {
                                         type="text"
                                         value={manualEntry.name}
                                         onChange={(e) => setManualEntry({ ...manualEntry, name: e.target.value })}
-                                        className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-sm font-bold text-white outline-none focus:border-primary-500 transition-all"
+                                        className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-sm font-normal text-white outline-none focus:border-primary-500 transition-all"
                                         placeholder="ระบุชื่อสินค้า..."
                                     />
                                 </div>
@@ -379,7 +378,7 @@ const BranchTransferPage = () => {
                                         type="number"
                                         value={manualEntry.price}
                                         onChange={(e) => setManualEntry({ ...manualEntry, price: e.target.value })}
-                                        className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-sm font-bold text-primary-500 outline-none focus:border-primary-500 transition-all text-right"
+                                        className="w-full px-4 py-2.5 bg-gray-800 border border-gray-700 rounded-lg text-sm font-normal text-primary-500 outline-none focus:border-primary-500 transition-all text-right"
                                         placeholder="0.00"
                                     />
                                 </div>
@@ -412,8 +411,8 @@ const BranchTransferPage = () => {
                                                     <TbBox size={20} />
                                                 </div>
                                                 <div>
-                                                    <BodyText className="text-sm font-bold text-gray-800 leading-none mb-1">{v.chassis_no}</BodyText>
-                                                    <BodyText className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{v.brand} {v.model}</BodyText>
+                                                    <BodyText className="text-sm font-medium text-gray-800 leading-none mb-1">{v.chassis_no}</BodyText>
+                                                    <BodyText className="text-[10px] font-medium text-gray-400 uppercase tracking-wider">{v.brand} {v.model}</BodyText>
                                                 </div>
                                             </div>
                                             <TbPlus className="text-gray-300 group-hover:text-primary-500 transition-colors" size={20} />
@@ -434,7 +433,7 @@ const BranchTransferPage = () => {
                                                     {selectedItems.length === 0 ? (
                                                         <div className="flex flex-col items-center justify-center h-full text-gray-300 gap-3 opacity-60 mt-10">
                                                             <TbTruckDelivery size={64} strokeWidth={1} />
-                                                            <BodyText className="text-xs font-bold uppercase tracking-widest">ยังไม่ได้เลือกรายการสินค้า</BodyText>
+                                                            <BodyText className="text-xs font-medium uppercase tracking-widest">ยังไม่ได้เลือกรายการสินค้า</BodyText>
                                                         </div>
                                                     ) : (
                                                         selectedItems.map((v) => (
@@ -445,8 +444,8 @@ const BranchTransferPage = () => {
                                                                             <TbBox size={20} />
                                                                         </div>
                                                                         <div>
-                                                                            <BodyText className="text-sm font-bold text-gray-800 leading-none mb-1">{v.chassis_no}</BodyText>
-                                                                            <BodyText className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{v.brand} {v.model}</BodyText>
+                                                                            <BodyText className="text-sm font-medium text-gray-800 leading-none mb-1">{v.chassis_no}</BodyText>
+                                                                            <BodyText className="text-[10px] font-medium text-gray-400 uppercase tracking-wider">{v.brand} {v.model}</BodyText>
                                                                         </div>
                                                                     </div>
                                                                     <button
@@ -463,7 +462,7 @@ const BranchTransferPage = () => {
                                                                     <div className="relative flex-1 max-w-[180px]">
                                                                         <input 
                                                                             type="number" 
-                                                                            className="w-full pl-3 pr-10 py-1.5 border border-gray-200 rounded-lg text-sm font-bold text-primary-600 focus:border-primary-500 outline-none text-right bg-primary-50/30"
+                                                                            className="w-full pl-3 pr-10 py-1.5 border border-gray-200 rounded-lg text-sm font-normal text-primary-600 focus:border-primary-500 outline-none text-right bg-primary-50/30"
                                                                             placeholder="0.00"
                                                                         />
                                                                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-[10px] font-bold text-gray-300 uppercase">THB</span>
@@ -509,4 +508,4 @@ const BranchTransferPage = () => {
     );
 };
 
-export default BranchTransferPage;
+export default BranchTransferPage;

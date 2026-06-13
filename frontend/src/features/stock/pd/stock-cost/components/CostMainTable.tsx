@@ -74,7 +74,7 @@ const CostMainTable = ({
                       <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100 text-gray-300">
                         <TbFileDescription size={48} />
                       </div>
-                      <BodyText as="p" className="font-semibold text-gray-400">-- ไม่พบข้อมูลเอกสารต้นทุนในระบบ --</BodyText>
+                      <BodyText as="p" className="font-medium text-gray-400">-- ไม่พบข้อมูลเอกสารต้นทุนในระบบ --</BodyText>
                    </div>
                 </td>
               </tr>
@@ -87,8 +87,8 @@ const CostMainTable = ({
                       {isCancelled && <div className="absolute left-0 top-0 bottom-0 w-1 bg-red-500 shadow-[0_0_8px_rgba(239,68,68,0.5)]" />}
                       <div className={`font-semibold tracking-tight ${isCancelled ? 'text-gray-400' : 'text-gray-800'}`}>{item.cost_code}</div>
                       <div className="flex items-center gap-2 mt-1">
-                         <BodyText as="span" className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest leading-none">Date:</BodyText>
-                         <BodyText as="span" className="text-[10px] font-semibold text-gray-400">{new Date(item.record_date).toLocaleDateString('th-TH')}</BodyText>
+                         <BodyText as="span" className="text-[10px] font-medium text-gray-400 uppercase tracking-widest leading-none">Date:</BodyText>
+                         <BodyText as="span" className="text-[10px] font-medium text-gray-400">{new Date(item.record_date).toLocaleDateString('th-TH')}</BodyText>
                       </div>
                       {item.cancel_reason && (
                         <div className="mt-2 text-[10px] text-rose-600 font-semibold bg-rose-100/50 px-2 py-0.5 rounded border border-rose-200 inline-block uppercase tracking-tighter">
@@ -102,8 +102,8 @@ const CostMainTable = ({
                       </div>
                       {item.delivery_no && (
                         <div className="flex items-center gap-1.5 mt-1">
-                          <BodyText as="span" className="text-[9px] font-semibold text-gray-300 uppercase tracking-widest leading-none">DN:</BodyText>
-                          <BodyText as="span" className="text-[10px] font-semibold text-gray-400 truncate max-w-[150px]" title={item.delivery_no}>
+                          <BodyText as="span" className="text-[9px] font-medium text-gray-300 uppercase tracking-widest leading-none">DN:</BodyText>
+                          <BodyText as="span" className="text-[10px] font-medium text-gray-400 truncate max-w-[150px]" title={item.delivery_no}>
                             {item.delivery_no}
                           </BodyText>
                         </div>
@@ -113,19 +113,19 @@ const CostMainTable = ({
                       </div>
                     </td>
                     <td className="px-6 py-5">
-                      <BodyText as="span" className="text-gray-500 font-semibold uppercase tracking-tight bg-gray-50 border border-gray-100 px-2 py-1 rounded-md text-[10px]">{item.supplier_id}</BodyText>
+                      <BodyText as="span" className="text-gray-500 font-medium uppercase tracking-tight bg-gray-50 border border-gray-100 px-2 py-1 rounded-md text-[10px]">{item.supplier_id}</BodyText>
                     </td>
                     <td className="px-6 py-5 text-center">
                       <div className="flex flex-col items-center gap-1.5">
                         {item.tax_invoice_no ? (
                           <>
-                            <BodyText as="span" className={`text-[11px] font-semibold px-2.5 py-1 rounded-lg border shadow-sm font-mono tracking-tighter ${isCancelled ? 'bg-gray-100 text-gray-400 border-gray-200' : 'bg-accent-50/50 text-accent-700 border-accent-100'}`}>
+                            <BodyText as="span" className={`text-[11px] font-medium px-2.5 py-1 rounded-lg border shadow-sm font-mono tracking-tighter ${isCancelled ? 'bg-gray-100 text-gray-400 border-gray-200' : 'bg-accent-50/50 text-accent-700 border-accent-100'}`}>
                               {item.tax_invoice_no}
                             </BodyText>
-                            <BodyText as="span" className="text-[9px] font-semibold text-gray-300 uppercase tracking-[0.2em]">{new Date(item.tax_invoice_date || '').toLocaleDateString('th-TH')}</BodyText>
+                            <BodyText as="span" className="text-[9px] font-medium text-gray-300 uppercase tracking-[0.2em]">{new Date(item.tax_invoice_date || '').toLocaleDateString('th-TH')}</BodyText>
                           </>
                         ) : (
-                          <BodyText as="span" className="text-gray-300 font-semibold italic">-</BodyText>
+                          <BodyText as="span" className="text-gray-300 font-medium italic">-</BodyText>
                         )}
                       </div>
                     </td>

@@ -3,7 +3,6 @@ import { TbSearch, TbPackage, TbX, TbInfoCircle, TbChevronRight } from 'react-ic
 import { MOCK_PRODUCTS } from '@/features/premiums/mockData';
 import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
-
 interface ProductLookupModalProps {
     isOpen: boolean;
     onClose: () => void;
@@ -30,8 +29,8 @@ export const ProductLookupModal: React.FC<ProductLookupModalProps> = ({ isOpen, 
                             <TbPackage size={28} />
                         </div>
                         <div>
-                            <h3 className="text-xl font-black text-primary-800 uppercase tracking-tight">สอบถามข้อมูลสินค้า</h3>
-                            <BodyText className="text-[10px] font-black text-primary-400 uppercase tracking-[0.2em] mt-1">Product Information & Inventory Lookup</BodyText>
+                            <SectionTitle as="h3" className="text-xl font-black text-primary-800 uppercase tracking-tight">สอบถามข้อมูลสินค้า</SectionTitle>
+                            <BodyText className="text-[10px] font-medium text-primary-400 uppercase tracking-[0.2em] mt-1">Product Information & Inventory Lookup</BodyText>
                         </div>
                     </div>
                     <button 
@@ -49,7 +48,7 @@ export const ProductLookupModal: React.FC<ProductLookupModalProps> = ({ isOpen, 
                         <input 
                             type="text" 
                             placeholder="ค้นหารหัสสินค้า, ชื่อสินค้า (Part Name)..."
-                            className="w-full pl-16 pr-8 py-5 bg-slate-50 border border-slate-200 rounded-[2rem] text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-8 focus:ring-primary-500/5 focus:border-primary-500 transition-all shadow-inner placeholder:text-slate-300"
+                            className="w-full pl-16 pr-8 py-5 bg-slate-50 border border-slate-200 rounded-[2rem] text-sm font-normal text-slate-700 outline-none focus:bg-white focus:ring-8 focus:ring-primary-500/5 focus:border-primary-500 transition-all shadow-inner placeholder:text-slate-300"
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
                         />
@@ -94,7 +93,7 @@ export const ProductLookupModal: React.FC<ProductLookupModalProps> = ({ isOpen, 
                     {filteredProducts.length === 0 && (
                         <div className="py-20 flex flex-col items-center justify-center text-slate-300">
                             <TbPackage size={64} className="mb-4 opacity-20" />
-                            <BodyText className="text-sm font-bold uppercase tracking-widest">ไม่พบข้อมูลสินค้าที่ค้นหา</BodyText>
+                            <BodyText className="text-sm font-medium uppercase tracking-widest">ไม่พบข้อมูลสินค้าที่ค้นหา</BodyText>
                         </div>
                     )}
                 </div>
@@ -102,9 +101,9 @@ export const ProductLookupModal: React.FC<ProductLookupModalProps> = ({ isOpen, 
                 {/* Footer Tip */}
                 <div className="p-8 bg-slate-50 flex items-center justify-center gap-3">
                     <TbInfoCircle className="text-slate-400" size={18} />
-                    <BodyText className="text-[10px] font-black text-slate-400 uppercase tracking-widest">เลือกสินค้าเพื่อดูรายละเอียดสต๊อกคงเหลือรายคลัง</BodyText>
+                    <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-widest">เลือกสินค้าเพื่อดูรายละเอียดสต๊อกคงเหลือรายคลัง</BodyText>
                 </div>
             </div>
         </div>
     );
-};
+};

@@ -15,13 +15,13 @@ const WithdrawalSidebar: React.FC<WithdrawalSidebarProps> = ({ form, setForm, on
     return (
         <div className="flex flex-col space-y-8 relative overflow-hidden text-left">
             <div className="space-y-2 pb-6 border-b border-slate-200/80 relative z-10">
-                <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">เลขที่ใบเบิกสินค้า</BodyText>
-                <BodyText className="text-3xl font-bold text-primary-600 tracking-tight leading-none">{form.docNo}</BodyText>
+                <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">เลขที่ใบเบิกสินค้า</BodyText>
+                <BodyText className="text-3xl font-medium text-primary-600 tracking-tight leading-none">{form.docNo}</BodyText>
             </div>
 
             <div className="space-y-4 relative z-10">
                 <div className="flex items-center justify-between">
-                    <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">ออกใบกำกับอัตโนมัติ</BodyText>
+                    <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">ออกใบกำกับอัตโนมัติ</BodyText>
                     <button
                         type="button"
                         role="switch"
@@ -35,7 +35,7 @@ const WithdrawalSidebar: React.FC<WithdrawalSidebarProps> = ({ form, setForm, on
                     </button>
                 </div>
 
-                <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">ป้อนจำนวนเงินแบบ</BodyText>
+                <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">ป้อนจำนวนเงินแบบ</BodyText>
                 <div className="grid grid-cols-2 gap-2 p-1.5 bg-slate-50 rounded-2xl border border-slate-200">
                     <button
                         type="button"
@@ -65,11 +65,11 @@ const WithdrawalSidebar: React.FC<WithdrawalSidebarProps> = ({ form, setForm, on
                 </div>
 
                 <div className="space-y-2 pt-4">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">หมายเหตุเพิ่มเติม</label>
+                    <label className="text-[10px] font-medium text-slate-400 uppercase tracking-wider block">หมายเหตุเพิ่มเติม</label>
                     <textarea
                         value={form.remark}
                         onChange={e => setForm({ ...form, remark: e.target.value })}
-                        className="w-full h-28 px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-400 resize-none"
+                        className="w-full h-28 px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-normal text-slate-600 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-400 resize-none"
                         placeholder="ระบุข้อความ..."
                     />
                 </div>
@@ -85,8 +85,8 @@ const WithdrawalSidebar: React.FC<WithdrawalSidebarProps> = ({ form, setForm, on
 
             <div className="border border-slate-200 rounded-2xl p-6 flex items-center justify-between bg-white shadow-sm relative z-10">
                 <div>
-                    <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">ใบส่งของ / ใบกำกับเดิม</BodyText>
-                    <BodyText className="text-lg font-bold text-slate-800 mt-1">{form.invoiceRef || '-'}</BodyText>
+                    <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">ใบส่งของ / ใบกำกับเดิม</BodyText>
+                    <BodyText className="text-lg font-medium text-slate-800 mt-1">{form.invoiceRef || '-'}</BodyText>
                 </div>
                 <button
                     type="button"

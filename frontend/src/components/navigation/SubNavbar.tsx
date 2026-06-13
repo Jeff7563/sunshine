@@ -1,6 +1,7 @@
 import React, { useState, useRef, useEffect, ReactNode } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { IconType } from "react-icons";
+import { SectionTitle, BodyText } from '@/components';
 import { TbChevronDown, TbChevronRight } from "react-icons/tb";
 
 export interface SubNavbarChild {
@@ -70,7 +71,7 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId, title, onAction 
             >
               <span className="flex items-center gap-2">
                 <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-primary-400' : `bg-gray-300 ${levelConfig.dot}`}`} />
-                {child.label}
+                <BodyText as="span" className={isActive ? 'font-semibold text-primary-700' : ''}>{child.label}</BodyText>
               </span>
               <TbChevronRight className={`w-3.5 h-3.5 text-gray-400 transition-transform ${openLeft ? 'rotate-180' : ''} ${levelConfig.chevron}`} />
             </div>
@@ -97,7 +98,7 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId, title, onAction 
             } text-gray-600 hover:bg-primary-50 hover:text-primary-700 group/item`}
           >
             <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-primary-400' : 'bg-gray-300 group-hover/item:bg-primary-400'}`} />
-            {child.label}
+            <BodyText as="span">{child.label}</BodyText>
           </button>
         );
       }
@@ -111,7 +112,7 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId, title, onAction 
             } text-gray-600 hover:bg-primary-50 hover:text-primary-700 group/item`}
           >
             <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-primary-400' : 'bg-gray-300 group-hover/item:bg-primary-400'}`} />
-            {child.label}
+            <BodyText as="span">{child.label}</BodyText>
           </span>
         );
       }
@@ -128,7 +129,7 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId, title, onAction 
           } group/link`}
         >
           <span className={`w-1.5 h-1.5 rounded-full ${isActive ? 'bg-primary-400' : 'bg-gray-300 group-hover/link:bg-primary-400'}`} />
-          {child.label}
+          <BodyText as="span" className={isActive ? 'font-semibold text-primary-700' : ''}>{child.label}</BodyText>
         </Link>
       );
     });
@@ -178,9 +179,9 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId, title, onAction 
         <div className="flex items-center gap-3 px-6 py-3 border-r border-gray-100 bg-gray-950 text-white rounded-l-2xl group transition-all w-48 shrink-0">
           <div className="w-1 h-5 bg-primary-500 rounded-full group-hover:h-6 transition-all shrink-0" />
           <div className="flex items-center gap-2 min-w-0">
-            <h3 className="font-bold text-sm truncate tracking-tight uppercase">
+            <SectionTitle as="h3" className="font-bold text-sm text-white truncate tracking-tight uppercase">
               {activeLabel}
-            </h3>
+            </SectionTitle>
           </div>
         </div>
 
@@ -207,7 +208,7 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId, title, onAction 
                       }`}
                   >
                     <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-primary-500' : 'text-gray-400 group-hover:text-gray-600'}`} />
-                    <span>{item.label}</span>
+                    <BodyText as="span" className="text-[13.5px] font-medium">{item.label}</BodyText>
                     <TbChevronDown className={`w-3.5 h-3.5 transition-transform ${hoveredMenu === item.id ? 'rotate-180 text-primary-500' : 'text-gray-300'}`} />
                     {active && (
                       <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-primary-400 rounded-full" />
@@ -223,7 +224,7 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId, title, onAction 
                       }`}
                   >
                     <Icon className={`w-[18px] h-[18px] flex-shrink-0 ${active ? 'text-primary-500' : 'text-gray-400 group-hover:text-gray-600'}`} />
-                    <span>{item.label}</span>
+                    <BodyText as="span" className="text-sm font-medium">{item.label}</BodyText>
                     {active && (
                       <span className="absolute bottom-0 left-3 right-3 h-0.5 bg-primary-400 rounded-full" />
                     )}
@@ -242,7 +243,7 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId, title, onAction 
                   >
                     <div className="bg-white rounded-xl shadow-xl border border-gray-100 py-2 w-max overflow-visible">
                       <div className="px-4 py-2 border-b border-gray-50">
-                        <p className="text-xs font-bold text-gray-400 uppercase tracking-wider">{item.label}</p>
+                        <BodyText as="p" className="text-xs font-medium text-gray-400 uppercase tracking-wider">{item.label}</BodyText>
                       </div>
                       <div className="py-1">
                         {renderDropdownItems(item.children!)}
@@ -268,7 +269,7 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId, title, onAction 
                     : "text-gray-500 hover:text-gray-900"
                   }`}
               >
-                <span>เพิ่มเติม</span>
+                <BodyText as="span" className="text-[13.5px] font-medium">เพิ่มเติม</BodyText>
                 <TbChevronDown
                   className={`w-3.5 h-3.5 transition-transform ${
                     hoveredMenu === 'more-dropdown' ? "rotate-180 text-primary-500" : "text-gray-300"

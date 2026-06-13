@@ -152,7 +152,7 @@ const CustomerHistoryReport = () => {
                   }}
                 />
                 <div className="flex items-center gap-3">
-                  <label className="text-sm font-semibold text-gray-700">ช่วงอายุ</label>
+                  <label className="text-sm font-medium text-gray-700">ช่วงอายุ</label>
                   <input
                     type="number"
                     value={ageFrom}
@@ -201,7 +201,7 @@ const CustomerHistoryReport = () => {
 
               <div className="grid grid-cols-1 md:grid-cols-3 gap-6 mb-6">
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-2 block">วงเงินเครดิต &gt;=</label>
+                  <label className="text-sm font-medium text-gray-700 mb-2 block">วงเงินเครดิต &gt;=</label>
                   <input
                     type="number"
                     value={creditLimit}
@@ -211,7 +211,7 @@ const CustomerHistoryReport = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-2 block">รายได้/เดือน</label>
+                  <label className="text-sm font-medium text-gray-700 mb-2 block">รายได้/เดือน</label>
                   <input
                     type="number"
                     value={monthlyIncome}
@@ -221,7 +221,7 @@ const CustomerHistoryReport = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-2 block">รายได้/ปี</label>
+                  <label className="text-sm font-medium text-gray-700 mb-2 block">รายได้/ปี</label>
                   <input
                     type="number"
                     value={yearlyIncome}
@@ -375,7 +375,7 @@ const CustomerHistoryReport = () => {
                 </div>
                 {isMember && (
                   <div>
-                    <label className="text-sm font-semibold text-gray-700 mb-2 block">เลขที่สมาชิก</label>
+                    <label className="text-sm font-medium text-gray-700 mb-2 block">เลขที่สมาชิก</label>
                     <input
                       type="text"
                       value={memberNumber}
@@ -393,7 +393,7 @@ const CustomerHistoryReport = () => {
             <div className="mb-6">
               <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-4">
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-2 block">ประเภทรถ</label>
+                  <label className="text-sm font-medium text-gray-700 mb-2 block">ประเภทรถ</label>
                   <input
                     type="text"
                     value={productType}
@@ -403,7 +403,7 @@ const CustomerHistoryReport = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-2 block">รุ่นสินค้า</label>
+                  <label className="text-sm font-medium text-gray-700 mb-2 block">รุ่นสินค้า</label>
                   <input
                     type="text"
                     value={productModel}
@@ -413,7 +413,7 @@ const CustomerHistoryReport = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-2 block">ยี่ห้อสินค้า</label>
+                  <label className="text-sm font-medium text-gray-700 mb-2 block">ยี่ห้อสินค้า</label>
                   <input
                     type="text"
                     value={productBrand}
@@ -426,7 +426,7 @@ const CustomerHistoryReport = () => {
 
               <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-4">
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-2 block">แบบ</label>
+                  <label className="text-sm font-medium text-gray-700 mb-2 block">แบบ</label>
                   <input
                     type="text"
                     value={productStyle}
@@ -436,7 +436,7 @@ const CustomerHistoryReport = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-2 block">สี</label>
+                  <label className="text-sm font-medium text-gray-700 mb-2 block">สี</label>
                   <input
                     type="text"
                     value={productColor}
@@ -446,7 +446,7 @@ const CustomerHistoryReport = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-2 block">ลูกค้าสาขา</label>
+                  <label className="text-sm font-medium text-gray-700 mb-2 block">ลูกค้าสาขา</label>
                   <input
                     type="text"
                     value={branch}
@@ -459,7 +459,7 @@ const CustomerHistoryReport = () => {
 
               <div className="grid grid-cols-1 xl:grid-cols-3 gap-6 mb-4 items-end">
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-2 block">ขายจากวันที่</label>
+                  <label className="text-sm font-medium text-gray-700 mb-2 block">ขายจากวันที่</label>
                   <input
                     type="date"
                     value={saleFromDate}
@@ -468,7 +468,7 @@ const CustomerHistoryReport = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-2 block">ถึงวันที่</label>
+                  <label className="text-sm font-medium text-gray-700 mb-2 block">ถึงวันที่</label>
                   <input
                     type="date"
                     value={saleToDate}
@@ -477,7 +477,7 @@ const CustomerHistoryReport = () => {
                   />
                 </div>
                 <div>
-                  <label className="text-sm font-semibold text-gray-700 mb-2 block">เลขที่สัญญา</label>
+                  <label className="text-sm font-medium text-gray-700 mb-2 block">เลขที่สัญญา</label>
                   <input
                     type="text"
                     value={contractNumber}

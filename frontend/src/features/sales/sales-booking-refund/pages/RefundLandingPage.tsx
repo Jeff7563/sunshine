@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TbReceipt, TbCheck, TbArrowLeft } from 'react-icons/tb';
@@ -27,7 +28,7 @@ const RefundLandingPage = () => {
             <TbReceipt size={24} />
           </div>
           <div>
-            <h3 className="font-bold text-gray-900">บันทึกคืนเงินมัดจำ</h3>
+            <SectionTitle as="h3" className="font-bold text-gray-900">บันทึกคืนเงินมัดจำ</SectionTitle>
             <p className="text-sm text-gray-500 mt-1">สร้างรายการขอคืนเงินมัดจำ</p>
           </div>
         </button>
@@ -40,7 +41,7 @@ const RefundLandingPage = () => {
             <TbCheck size={24} />
           </div>
           <div>
-            <h3 className="font-bold text-gray-900">อนุมัติคืนเงินมัดจำ</h3>
+            <SectionTitle as="h3" className="font-bold text-gray-900">อนุมัติคืนเงินมัดจำ</SectionTitle>
             <p className="text-sm text-gray-500 mt-1">ตรวจสอบและอนุมัติรายการคืนเงิน</p>
           </div>
         </button>

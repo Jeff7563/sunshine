@@ -2,7 +2,6 @@ import React from 'react';
 import { TbReceipt, TbSettings, TbPlus, TbSearch, TbTrash } from 'react-icons/tb';
 import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
-
 const PriceUpdateTable: React.FC = () => {
     return (
         <div className="bg-white rounded-[2.5rem] border border-slate-200 shadow-sm overflow-hidden animate-in slide-in-from-bottom-4 duration-500">
@@ -12,8 +11,8 @@ const PriceUpdateTable: React.FC = () => {
                         <TbReceipt size={32} />
                     </div>
                     <div>
-                        <h4 className="text-xl font-black text-white uppercase tracking-tight">รายการราคาสินค้า (SKU Setup)</h4>
-                        <BodyText className="text-slate-500 text-[10px] font-black uppercase tracking-widest mt-1 italic">Configure Pricing Levels for Selected Items</BodyText>
+                        <SectionTitle as="h4" className="text-xl font-black text-white uppercase tracking-tight">รายการราคาสินค้า (SKU Setup)</SectionTitle>
+                        <BodyText className="text-slate-500 text-[10px] font-medium uppercase tracking-widest mt-1 italic">Configure Pricing Levels for Selected Items</BodyText>
                     </div>
                 </div>
                 <div className="flex items-center gap-4">
@@ -58,16 +57,16 @@ const PriceUpdateTable: React.FC = () => {
                                         <span className="text-primary-600 font-black tracking-tight">GIFT-001</span>
                                         <TbSearch className="text-slate-300 group-hover:text-primary-400 cursor-pointer" />
                                     </div>
-                                    <BodyText className="text-[11px] font-black text-slate-400 mt-1 uppercase tracking-tight">หมวกกันน็อคเต็มใบ Premium</BodyText>
+                                    <BodyText className="text-[11px] font-medium text-slate-400 mt-1 uppercase tracking-tight">หมวกกันน็อคเต็มใบ Premium</BodyText>
                                 </td>
                                 <td className="px-3 border-r border-slate-100">
-                                    <input type="text" defaultValue="1,250.00" className="w-full px-3 py-3 bg-primary-50/50 border border-primary-100 rounded-xl text-right text-base font-black text-primary-700 outline-none focus:bg-white focus:ring-4 focus:ring-primary-500/10 transition-all shadow-inner" />
+                                    <input type="text" defaultValue="1,250.00" className="w-full px-3 py-3 bg-primary-50/50 border border-primary-100 rounded-xl text-right text-base font-normal text-primary-700 outline-none focus:bg-white focus:ring-4 focus:ring-primary-500/10 transition-all shadow-inner" />
                                 </td>
                                 <td className="px-3 border-r border-slate-100">
-                                    <input type="text" defaultValue="1,100.00" className="w-full px-3 py-3 bg-primary-50/50 border border-primary-100 rounded-xl text-right text-base font-black text-primary-700 outline-none focus:bg-white focus:ring-4 focus:ring-primary-500/10 transition-all shadow-inner" />
+                                    <input type="text" defaultValue="1,100.00" className="w-full px-3 py-3 bg-primary-50/50 border border-primary-100 rounded-xl text-right text-base font-normal text-primary-700 outline-none focus:bg-white focus:ring-4 focus:ring-primary-500/10 transition-all shadow-inner" />
                                 </td>
                                 <td className="px-3 border-r border-slate-100">
-                                    <input type="text" defaultValue="1,000.00" className="w-full px-3 py-3 bg-primary-50/50 border border-primary-100 rounded-xl text-right text-base font-black text-primary-700 outline-none focus:bg-white focus:ring-4 focus:ring-primary-500/10 transition-all shadow-inner" />
+                                    <input type="text" defaultValue="1,000.00" className="w-full px-3 py-3 bg-primary-50/50 border border-primary-100 rounded-xl text-right text-base font-normal text-primary-700 outline-none focus:bg-white focus:ring-4 focus:ring-primary-500/10 transition-all shadow-inner" />
                                 </td>
                                 <td className="px-6 text-right text-slate-400 border-r border-slate-100 bg-slate-50/50 font-black text-sm">1,100.00</td>
                                 <td className="px-6 text-right text-slate-400 border-r border-slate-100 bg-slate-50/50 font-black text-sm">1,000.00</td>
@@ -97,4 +96,4 @@ const PriceUpdateTable: React.FC = () => {
     );
 };
 
-export default PriceUpdateTable;
+export default PriceUpdateTable;

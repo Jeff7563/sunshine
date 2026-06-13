@@ -83,9 +83,9 @@ export const WarehouseDetailView: React.FC<WarehouseDetailViewProps> = ({ wareho
                             <TbArrowLeft size={28} />
                         </button>
                         <div>
-                            <h2 className={warehousePageTitleClass}>
+                            <SectionTitle className={warehousePageTitleClass}>
                                 {warehouse.name}
-                            </h2>
+                            </SectionTitle>
                             <div className="flex flex-wrap items-center gap-5 text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-1">
                                 <span className="flex items-center gap-2 bg-gray-50 px-2.5 py-1 rounded-lg border border-gray-100">
                                     <TbMapPin size={14} className="text-primary-500" /> {warehouse.location}
@@ -221,7 +221,7 @@ export const WarehouseDetailView: React.FC<WarehouseDetailViewProps> = ({ wareho
                     <div className="bg-white border border-gray-100 rounded-3xl shadow-sm overflow-hidden flex flex-col h-full border-b-4 border-b-gray-100 hover:border-gray-200 transition-colors">
                         <div className="px-6 py-6 border-b border-gray-50 flex items-center gap-3 bg-gray-50/20">
                             <div className="p-2 bg-white border border-gray-100 rounded-lg text-gray-400 shadow-sm"><TbHistory size={18} /></div>
-                            <h3 className="text-base font-bold text-gray-800 tracking-tight uppercase">Timeline กิจกรรม</h3>
+                            <SectionTitle as="h3" className="text-base font-bold text-gray-800 tracking-tight uppercase">Timeline กิจกรรม</SectionTitle>
                         </div>
                         <div className="p-6 space-y-8 flex-1 relative overflow-y-auto custom-scrollbar">
                             <div className="absolute left-[37px] top-8 bottom-8 w-0.5 bg-gray-100" />
@@ -243,7 +243,7 @@ export const WarehouseDetailView: React.FC<WarehouseDetailViewProps> = ({ wareho
                                     </div>
                                     <div className="flex-1 min-w-0">
                                         <div className="flex justify-between items-start gap-3 mb-0.5">
-                                            <h4 className="text-xs font-bold text-gray-900 tracking-tight leading-snug group-hover:text-primary-600 transition-colors">{log.detail}</h4>
+                                            <SectionTitle as="h4" className="text-xs font-bold text-gray-900 tracking-tight leading-snug group-hover:text-primary-600 transition-colors">{log.detail}</SectionTitle>
                                             <span className={`text-xs font-black tracking-tighter whitespace-nowrap ${log.qty.startsWith('+') ? 'text-primary-600' : 'text-rose-600'}`}>{log.qty}</span>
                                         </div>
                                         <div className="flex items-center gap-2 text-[9px] font-bold text-gray-400 uppercase tracking-widest">
@@ -268,4 +268,4 @@ export const WarehouseDetailView: React.FC<WarehouseDetailViewProps> = ({ wareho
             />
         </div>
     );
-};
+};

@@ -95,7 +95,7 @@ export function FinanceTab({ formData, setField }: Readonly<FinanceTabProps>) {
               <Field label="สถานะภาพรถ">
                 <div className="mt-2 flex gap-6">
                   {(['new', 'old'] as const).map((v) => (
-                    <label key={v} className="flex cursor-pointer items-center gap-2 text-sm font-bold text-gray-600">
+                    <label key={v} className="flex cursor-pointer items-center gap-2 text-sm font-medium text-gray-600">
                       <input
                         type="radio"
                         name="carStatus"
@@ -274,7 +274,7 @@ export function FinanceTab({ formData, setField }: Readonly<FinanceTabProps>) {
               <Field label="อัตราดอกเบี้ย">
                 <div className="mt-2 flex gap-4">
                   {(['month', 'year'] as const).map((v) => (
-                    <label key={v} className="flex cursor-pointer items-center gap-2 text-sm font-bold text-gray-600">
+                    <label key={v} className="flex cursor-pointer items-center gap-2 text-sm font-medium text-gray-600">
                       <input
                         type="radio"
                         name="interestRatePeriod"
@@ -291,7 +291,7 @@ export function FinanceTab({ formData, setField }: Readonly<FinanceTabProps>) {
               <Field label="คำนวณราคา">
                 <div className="mt-2 grid grid-cols-2 gap-y-3">
                   {(['none', '1', '5', '10'] as const).map((v) => (
-                    <label key={v} className="flex cursor-pointer items-center gap-2 text-sm font-bold text-gray-600">
+                    <label key={v} className="flex cursor-pointer items-center gap-2 text-sm font-medium text-gray-600">
                       <input
                         type="radio"
                         name="roundType"

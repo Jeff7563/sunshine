@@ -2,7 +2,7 @@ import { useState, useEffect } from "react";
 import { createPortal } from "react-dom";
 import { FaXmark, FaCar } from "react-icons/fa6";
 import FormInput from "@/features/parameters/shared/components/FormInput";
-import { LookupInput } from "@/components";
+import { LookupInput, SectionTitle } from '@/components';
 import type { VehicleItem } from "../types";
 import { INITIAL_VEHICLE_ITEM } from "../types";
 
@@ -69,9 +69,9 @@ const VehiclePropertyModal = ({
               <FaCar className="text-primary-500" size={24} />
             </div>
             <div>
-              <h3 className="text-xl font-semibold text-white tracking-tight">
+              <SectionTitle as="h3" className="text-xl font-semibold text-white tracking-tight">
                 รายละเอียดทรัพย์สิน
-              </h3>
+              </SectionTitle>
               <p className="text-sm text-gray-400 mt-0.5">
                 {formData.chassis_number
                   ? `เลขตัวถัง: ${formData.chassis_number}`
@@ -89,10 +89,10 @@ const VehiclePropertyModal = ({
 
         <div className="flex-1 overflow-y-auto p-8 space-y-8">
           <div>
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
               <span className="w-1 h-5 bg-primary-500 rounded-full" />
               ข้อมูลยานพาหนะและเครื่องยนต์
-            </h3>
+            </SectionTitle>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               {readOnly ? (
                 <FormInput
@@ -285,10 +285,10 @@ const VehiclePropertyModal = ({
 
           {/* Section 2: System Status */}
           <div className="pb-4 border-b border-gray-100">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
               <span className="w-1 h-5 bg-primary-500 rounded-full" />
               สถานะในระบบ
-            </h3>
+            </SectionTitle>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <FormInput
                 label="สถานะ"
@@ -338,10 +338,10 @@ const VehiclePropertyModal = ({
 
           {/* Section 3: Additional Info */}
           <div>
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
               <span className="w-1 h-5 bg-primary-500 rounded-full" />
               ข้อมูลเพิ่มเติม
-            </h3>
+            </SectionTitle>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
               <FormInput
                 label="เลขตัวถัง"

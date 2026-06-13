@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 /**
  * คอมโพเนนต์หน้าต่างค้นหาสินค้า (Product Search Modal)
  * ทำหน้าที่แสดงหน้าต่างสำหรับค้นหารายการสินค้าและของแถมในระบบ
@@ -40,8 +41,8 @@ const ProductSearchModal: React.FC<ProductSearchModalProps> = ({
                             <TbFolder size={32} />
                         </div>
                         <div>
-                            <h3 className="text-2xl font-bold tracking-tight text-white">ค้นหารายการสินค้า / ของแถม</h3>
-                            <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1 italic">Inventory & Premium Selection</BodyText>
+                            <SectionTitle as="h3" className="text-2xl font-bold tracking-tight text-white">ค้นหารายการสินค้า / ของแถม</SectionTitle>
+                            <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-wider mt-1 italic">Inventory & Premium Selection</BodyText>
                         </div>
                     </div>
                     <button onClick={onClose} className="p-2 text-slate-400 hover:text-white transition-colors">
@@ -59,7 +60,7 @@ const ProductSearchModal: React.FC<ProductSearchModalProps> = ({
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                                className="w-full h-12 pl-12 pr-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm transition-all"
+                                className="w-full h-12 pl-12 pr-4 bg-white border border-slate-200 rounded-2xl text-sm font-normal outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm transition-all"
                             />
                         </div>
                         <button onClick={handleSearch} className="h-12 px-10 bg-slate-900 text-white rounded-2xl text-sm font-bold hover:bg-slate-800 transition-all shadow-xl shadow-slate-200 flex items-center gap-3">

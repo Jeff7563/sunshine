@@ -78,7 +78,7 @@ const ReportInventoryExcelPage = () => {
           value={value}
           placeholder="-- ทั้งหมด --"
           onClick={onClick}
-          className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent"
+          className="w-full px-4 py-3 text-[14px] font-normal text-gray-950 outline-none cursor-pointer bg-transparent"
         />
         <button
           onClick={onClick}
@@ -149,7 +149,7 @@ const ReportInventoryExcelPage = () => {
           <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><SectionTitle as="h3" className="!text-[14px] font-bold text-gray-700">ตัวกรองข้อมูล</SectionTitle></div>
 
           <div className="space-y-3">
-            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">สถานะสินค้า</BodyText>
+            <BodyText as="label" className="text-base font-medium text-gray-700 ml-1">สถานะสินค้า</BodyText>
             <div className="grid grid-cols-1 gap-2">
               {[
                 { val: 'all', label: 'ทั้งหมด' },
@@ -172,7 +172,7 @@ const ReportInventoryExcelPage = () => {
           </div>
 
           <div className="space-y-3">
-            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">ข้อมูลจอง</BodyText>
+            <BodyText as="label" className="text-base font-medium text-gray-700 ml-1">ข้อมูลจอง</BodyText>
             <div className="grid grid-cols-1 gap-2">
               {[
                 { val: false, label: 'ไม่รวมรถจอง' },
@@ -193,18 +193,18 @@ const ReportInventoryExcelPage = () => {
             </div>
           </div>
           <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
-            <BodyText as="p" className="text-[13px] font-bold text-gray-800">{userName}</BodyText>
+            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-medium uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
+            <BodyText as="p" className="text-[13px] font-medium text-gray-800">{userName}</BodyText>
           </div>
 
           <div className="space-y-3">
-            <BodyText as="label" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">คาดการณ์ผลลัพธ์</BodyText>
+            <BodyText as="label" className="text-[10px] font-medium text-gray-400 uppercase tracking-[0.2em] ml-1">คาดการณ์ผลลัพธ์</BodyText>
             <div className="bg-gray-950 rounded-2xl border border-gray-800 p-5 space-y-4 shadow-xl">
               <div className="flex justify-between items-center">
-                <BodyText as="span" className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">Inventory</BodyText>
+                <BodyText as="span" className="text-[11px] font-medium text-gray-500 uppercase tracking-widest">Inventory</BodyText>
                 <div className="flex items-baseline gap-1">
-                  <BodyText as="span" className="text-[24px] font-bold text-white tracking-tighter">{allVehicles.length}</BodyText>
-                  <BodyText as="span" className="text-[10px] font-bold text-primary-500 uppercase">Units</BodyText>
+                  <BodyText as="span" className="text-[24px] font-medium text-white tracking-tighter">{allVehicles.length}</BodyText>
+                  <BodyText as="span" className="text-[10px] font-medium text-primary-500 uppercase">Units</BodyText>
                 </div>
               </div>
               <div className="w-full h-px bg-gray-800" />

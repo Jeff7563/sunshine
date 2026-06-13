@@ -4,6 +4,8 @@ import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import CustomerProfileSidebar from "../components/CustomerProfileSidebar";
 import CustomerProfileStepper from "../components/CustomerProfileStepper";
 
+import { BodyText } from "@/components";
+
 import {
   PersonSearchBar,
   CompanySearchBar,
@@ -158,7 +160,9 @@ export default function CustomerProfilePage({
                         : "text-gray-600 hover:bg-gray-200"
                     }`}
                   >
-                    {pt.name}
+                    <BodyText as="span" className={isActive ? 'font-semibold text-primary-600' : 'text-gray-600 font-semibold'}>
+                      {pt.name}
+                    </BodyText>
                   </button>
                 );
               }).filter(Boolean)}

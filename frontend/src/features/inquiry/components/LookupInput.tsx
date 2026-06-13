@@ -34,7 +34,7 @@ const LookupInput = ({
 
   return (
     <div>
-      <label className="block text-sm font-semibold text-gray-600 mb-1.5">
+      <label className="block text-sm font-medium text-gray-600 mb-1.5">
         {label}
       </label>
       <div className="flex w-full group">

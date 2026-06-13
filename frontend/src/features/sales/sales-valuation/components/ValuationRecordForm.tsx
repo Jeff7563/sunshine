@@ -213,7 +213,7 @@ const ValuationRecordForm = forwardRef<ValuationRecordFormRef, Props>(({ open, o
           value={evaluatedPrice}
           onChange={(e) => setEvaluatedPrice(e.target.value)}
           placeholder="0.00"
-          className="text-lg font-bold text-primary-600"
+          className="text-lg font-normal text-primary-600"
           required
         />
         <label className="flex flex-col">

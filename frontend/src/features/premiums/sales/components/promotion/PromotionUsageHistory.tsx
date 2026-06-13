@@ -27,7 +27,7 @@ const PromotionUsageHistory: React.FC<PromotionUsageHistoryProps> = ({
                 </button>
                 <div>
                     <PageTitle className="text-2xl font-bold text-gray-800 tracking-normal">ประวัติการใช้สิทธิ์โปรโมชัน</PageTitle>
-                    <BodyText className="text-xs font-semibold text-gray-400 uppercase tracking-widest mt-0.5">ติดตามการใช้งานและยอดขายจากแคมเปญ</BodyText>
+                    <BodyText className="text-xs font-medium text-gray-400 uppercase tracking-widest mt-0.5">ติดตามการใช้งานและยอดขายจากแคมเปญ</BodyText>
                 </div>
             </div>
 

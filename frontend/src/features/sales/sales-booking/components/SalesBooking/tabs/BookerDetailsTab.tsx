@@ -59,7 +59,7 @@ export const BookerDetailsTab = ({ formData, set, activeBranches, setModal }: an
             </div>
             <div className="md:col-span-2 flex flex-col gap-1.5">
               <div className="flex justify-between items-end mb-0.5">
-                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-0.5">
+                <label className="text-xs font-medium text-gray-500 uppercase tracking-wide px-0.5">
                   ชื่อ-นามสกุล (ผู้จอง)
                 </label>
                 <button

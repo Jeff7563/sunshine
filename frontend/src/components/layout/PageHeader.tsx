@@ -47,7 +47,7 @@ const PageHeader = ({ icon: Icon, title, subtitle, breadcrumbs }: PageHeaderProp
                 as="span"
                 className={`text-[11px] font-medium
                   ${item.active ? 'text-primary-500' : 'text-gray-400'}
-                  ${item.onClick ? 'cursor-pointer hover:text-primary-500 transition-colors font-semibold' : 'font-normal'}
+                  ${item.onClick ? 'cursor-pointer hover:text-primary-500 transition-colors font-medium' : 'font-normal'}
                 `}
                 onClick={item.onClick}
               >

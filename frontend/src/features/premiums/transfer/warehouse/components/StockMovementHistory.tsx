@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 /**
  * แสดงประวัติการเคลื่อนไหวของสินค้าในคลัง (Stock Movement History)
  * ทำหน้าที่:
@@ -85,7 +86,7 @@ const StockMovementHistory = ({ stock, movements, onBack }: StockMovementHistory
                             </div>
                             <div>
                                 <div className="text-sm font-medium text-primary-100 mb-1">{stock.sku}</div>
-                                <h2 className="text-3xl font-bold tracking-tight mb-2">{stock.name}</h2>
+                                <SectionTitle className="text-3xl font-bold tracking-tight mb-2">{stock.name}</SectionTitle>
                                 <div className="flex items-center gap-4 text-sm">
                                     <div className="flex items-center gap-2">
                                         <TbWarehouse size={16} />
@@ -143,8 +144,8 @@ const StockMovementHistory = ({ stock, movements, onBack }: StockMovementHistory
                 {/* Movement History Table */}
                 <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
                     <div className="px-8 py-6 border-b border-gray-100 bg-gray-50/50">
-                        <h3 className="text-lg font-semibold text-gray-800 uppercase tracking-tight">รายการเคลื่อนไหว</h3>
-                        <BodyText className="text-[10px] text-gray-400 font-bold uppercase tracking-widest mt-0.5">STOCK MOVEMENT HISTORY</BodyText>
+                        <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 uppercase tracking-tight">รายการเคลื่อนไหว</SectionTitle>
+                        <BodyText className="text-[10px] text-gray-400 font-medium uppercase tracking-widest mt-0.5">STOCK MOVEMENT HISTORY</BodyText>
                     </div>
 
                     <div className="divide-y divide-gray-100">

@@ -75,7 +75,7 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                                 <div className="w-1.5 h-8 bg-primary-500 rounded-full shadow-[0_0_15px_rgba(249,115,22,0.4)]" />
                                 <div className="flex flex-col">
                                     <SectionTitle>ตั้งค่าราคารถ</SectionTitle>
-                                    <BodyText className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-0.5">Vehicle Pricing Setup</BodyText>
+                                    <BodyText className="text-[10px] font-medium text-gray-400 uppercase tracking-widest mt-0.5">Vehicle Pricing Setup</BodyText>
                                 </div>
                             </div>
                             <span className="px-6 py-2 bg-primary-50 text-primary-600 rounded-full text-xs font-black uppercase tracking-widest border border-primary-100 shadow-sm">{form.vehiclePricings?.length || 0} คัน</span>
@@ -84,37 +84,37 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                         {/* Form to add vehicle pricing */}
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8 p-6 rounded-2xl">
                             <div className="flex flex-col gap-2">
-                                <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest">ยี่ห้อรถ</label>
+                                <label className="text-[11px] font-medium text-gray-400 uppercase tracking-widest">ยี่ห้อรถ</label>
                                 <input
                                     id="vehicleBrand"
                                     placeholder="เช่น Honda, Yamaha"
-                                    className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm font-semibold text-gray-700 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all shadow-sm hover:border-gray-300"
+                                    className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm font-normal text-gray-700 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all shadow-sm hover:border-gray-300"
                                 />
                             </div>
                             <div className="flex flex-col gap-2">
-                                <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest">รุ่นรถ</label>
+                                <label className="text-[11px] font-medium text-gray-400 uppercase tracking-widest">รุ่นรถ</label>
                                 <input
                                     id="vehicleModel"
                                     placeholder="เช่น CB150, Mio"
-                                    className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm font-semibold text-gray-700 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all shadow-sm hover:border-gray-300"
+                                    className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm font-normal text-gray-700 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all shadow-sm hover:border-gray-300"
                                 />
                             </div>
                             <div className="flex flex-col gap-2">
-                                <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest">ราคาเงินต้น (฿)</label>
+                                <label className="text-[11px] font-medium text-gray-400 uppercase tracking-widest">ราคาเงินต้น (฿)</label>
                                 <input
                                     id="originalPrice"
                                     type="number"
                                     placeholder="เช่น 99999"
-                                    className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm font-semibold text-gray-700 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden"
+                                    className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm font-normal text-gray-700 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden"
                                 />
                             </div>
                             <div className="flex flex-col gap-2">
-                                <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest">ราคาโปร (฿)</label>
+                                <label className="text-[11px] font-medium text-gray-400 uppercase tracking-widest">ราคาโปร (฿)</label>
                                 <input
                                     id="promoPrice"
                                     type="number"
                                     placeholder="เช่น 79999"
-                                    className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm font-semibold text-gray-700 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden"
+                                    className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm font-normal text-gray-700 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden"
                                 />
                             </div>
                         </div>
@@ -215,9 +215,9 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                         <div className="grid grid-cols-1 gap-6">
                             <div className="flex flex-col gap-3">
                                 <div className="flex justify-between items-center px-1 pb-3 border-b border-gray-100">
-                                    <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest">สาขาที่ร่วม</label>
+                                    <label className="text-[11px] font-medium text-gray-400 uppercase tracking-widest">สาขาที่ร่วม</label>
                                     <select
-                                        className="text-[10px] font-black text-gray-500 bg-transparent outline-none cursor-pointer"
+                                        className="text-[10px] font-normal text-gray-500 bg-transparent outline-none cursor-pointer"
                                         value={form.branchCondition || 'all'}
                                         onChange={(e) => setForm({ ...form, branchCondition: e.target.value, branches: [] })}
                                     >
@@ -248,9 +248,9 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                             </div>
                             <div className="flex flex-col gap-3">
                                 <div className="flex justify-between items-center px-1 pb-3 border-b border-gray-100">
-                                    <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest">กลุ่มลูกค้า</label>
+                                    <label className="text-[11px] font-medium text-gray-400 uppercase tracking-widest">กลุ่มลูกค้า</label>
                                     <select
-                                        className="text-[10px] font-black text-gray-500 bg-transparent outline-none cursor-pointer"
+                                        className="text-[10px] font-normal text-gray-500 bg-transparent outline-none cursor-pointer"
                                         value={form.groupCondition || 'all'}
                                         onChange={(e) => setForm({ ...form, groupCondition: e.target.value, customerGroups: [] })}
                                     >
@@ -281,10 +281,10 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                             </div>
                             {/* Vehicle Categories */}
                             <div className="flex flex-col gap-3 col-span-1 md:col-span-2 mt-2">
-                                <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest px-1">เงื่อนไขรถที่ร่วมรายการ</label>
+                                <label className="text-[11px] font-medium text-gray-400 uppercase tracking-widest px-1">เงื่อนไขรถที่ร่วมรายการ</label>
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 bg-gray-50 rounded-2xl border border-gray-100">
                                     <div className="flex flex-col gap-2">
-                                        <label className="text-[10px] font-bold text-gray-500 mb-1">ยี่ห้อรถ (Brands)</label>
+                                        <label className="text-[10px] font-medium text-gray-500 mb-1">ยี่ห้อรถ (Brands)</label>
                                         {['Honda', 'Yamaha', 'Vespa', 'GPX'].map(brand => (
                                             <label key={brand} className="flex items-center gap-2 cursor-pointer">
                                                 <input type="checkbox" checked={form.vehicleBrands?.includes(brand) || false} onChange={(e) => {
@@ -296,7 +296,7 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                                         ))}
                                     </div>
                                     <div className="flex flex-col gap-2">
-                                        <label className="text-[10px] font-bold text-gray-500 mb-1">ประเภทรถ (Motorcycle Types)</label>
+                                        <label className="text-[10px] font-medium text-gray-500 mb-1">ประเภทรถ (Motorcycle Types)</label>
                                         {['รถออโต้', 'รถเกียร์', 'รถไฟฟ้า'].map(type => (
                                             <label key={type} className="flex items-center gap-2 cursor-pointer">
                                                 <input type="checkbox" checked={form.motorcycleTypes?.includes(type) || false} onChange={(e) => {
@@ -308,7 +308,7 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                                         ))}
                                     </div>
                                     <div className="flex flex-col gap-2">
-                                        <label className="text-[10px] font-bold text-gray-500 mb-1">เงื่อนไขการชำระเงิน (Payment)</label>
+                                        <label className="text-[10px] font-medium text-gray-500 mb-1">เงื่อนไขการชำระเงิน (Payment)</label>
                                         {['เงินสด', 'เงินผ่อน'].map(type => (
                                             <label key={type} className="flex items-center gap-2 cursor-pointer">
                                                 <input type="checkbox" checked={form.paymentTypes?.includes(type) || false} onChange={(e) => {
@@ -366,7 +366,7 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                                 <div className="w-1.5 h-8 bg-primary-500 rounded-full shadow-[0_0_15px_rgba(249,115,22,0.4)]" />
                                 <div className="flex flex-col">
                                     <SectionTitle>เลือกสินค้าที่ร่วมรายการแคมเปญนี้</SectionTitle>
-                                    <BodyText className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-0.5">Participating Products</BodyText>
+                                    <BodyText className="text-[10px] font-medium text-gray-400 uppercase tracking-widest mt-0.5">Participating Products</BodyText>
                                 </div>
                             </div>
                             <span className="px-6 py-2 bg-primary-50 text-primary-600 rounded-full text-xs font-black uppercase tracking-widest border border-primary-100 shadow-sm">{form.products.length} รายการที่เลือก</span>

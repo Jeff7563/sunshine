@@ -51,7 +51,7 @@ const LookupInput = <T extends object>({
 
   return (
     <div>
-      <label className="block text-sm font-semibold text-gray-600 mb-1.5">
+      <label className="block text-sm font-medium text-gray-600 mb-1.5">
         {label}
         {required && <span className="text-red-500 ml-1">*</span>}
       </label>

@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 //// Empty State Component
 //// ใช้แสดงหน้าว่างเมื่อไม่มีข้อมูลในระบบ
 //// รองรับ:
@@ -34,7 +35,7 @@ const EmptyState = ({
       <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center mb-6 border-4 border-gray-50 shadow-sm text-gray-300">
         {icon}
       </div>
-      <h4 className="text-lg font-bold text-gray-900 mb-2">{title}</h4>
+      <SectionTitle as="h4" className="text-lg font-bold text-gray-900 mb-2">{title}</SectionTitle>
       <p className="text-sm font-medium text-gray-400 max-w-sm mb-8 leading-relaxed">
         {description}
       </p>

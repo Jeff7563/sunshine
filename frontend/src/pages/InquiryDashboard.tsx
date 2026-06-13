@@ -1,3 +1,4 @@
+import { PageTitle, SectionTitle } from '@/components';
 import {
   TbBuildingWarehouse,
   TbCashRegister,
@@ -190,7 +191,7 @@ function InquiryDashboard() {
                 <TbSearch size={28} />
               </div>
               <div>
-                <h1 className="text-3xl font-semibold text-gray-800 tracking-tight">รวมเมนูแบบสอบถาม</h1>
+                <PageTitle className="text-3xl font-semibold text-gray-800 tracking-tight">รวมเมนูแบบสอบถาม</PageTitle>
                 <p className="text-gray-500 font-medium mt-1">
                   เลือกหมวดแบบสอบถามที่ต้องการเพื่อเข้าไปดูรายการย่อยของแต่ละงานในรูปแบบเดียวกับหน้ารายงานระบบสต็อกสินค้า
                 </p>
@@ -227,7 +228,7 @@ function InquiryDashboard() {
                   </div>
                   <div>
                     <div className={sectionTagClassName}>{category.categoryLabel}</div>
-                    <h2 className="text-[18px] font-bold text-gray-800 tracking-tight">{category.title}</h2>
+                    <SectionTitle className="text-[18px] font-bold text-gray-800 tracking-tight">{category.title}</SectionTitle>
                     <p className="text-sm font-medium text-gray-500 mt-1">{category.subtitle}</p>
                   </div>
                 </div>
@@ -260,9 +261,9 @@ function InquiryDashboard() {
                       </div>
 
                       <div className="relative z-10 w-full">
-                        <h3 className="text-lg font-semibold text-gray-800 mb-1.5 transition-colors group-hover:text-accent-700">
+                        <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-1.5 transition-colors group-hover:text-accent-700">
                           {item.title}
-                        </h3>
+                        </SectionTitle>
                         <p className="text-sm font-medium text-gray-500 leading-relaxed">
                           {item.description}
                         </p>

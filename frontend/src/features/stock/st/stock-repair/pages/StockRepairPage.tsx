@@ -224,7 +224,7 @@ const StockRepairPage = () => {
           </button>
           <div className="flex-1" />
           <div className="flex items-center pr-10">
-            <BodyText as="span" className="px-3 py-1 bg-primary-50 border border-primary-100 rounded-lg text-[10px] font-bold text-primary-600 uppercase tracking-widest italic">{editingId ? `แก้ไข / ${formData.job_no}` : 'รายการใหม่'}</BodyText>
+            <BodyText as="span" className="px-3 py-1 bg-primary-50 border border-primary-100 rounded-lg text-[10px] font-medium text-primary-600 uppercase tracking-widest italic">{editingId ? `แก้ไข / ${formData.job_no}` : 'รายการใหม่'}</BodyText>
           </div>
         </div>
         <div className="flex-1 min-h-0 bg-transparent p-8">

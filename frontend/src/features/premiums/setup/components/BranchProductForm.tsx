@@ -16,7 +16,7 @@ interface BranchProductFormProps {
 
 const FormField = ({ label, children, icon: Icon }: any) => (
     <div className="flex flex-col gap-2 group">
-        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest flex items-center gap-2 group-focus-within:text-primary-500 transition-colors">
+        <label className="text-[10px] font-medium text-slate-400 uppercase tracking-widest flex items-center gap-2 group-focus-within:text-primary-500 transition-colors">
             {Icon && <Icon size={12} />}
             {label}
         </label>
@@ -27,7 +27,7 @@ const FormField = ({ label, children, icon: Icon }: any) => (
 const InputV4 = (props: React.InputHTMLAttributes<HTMLInputElement>) => (
     <input 
         {...props}
-        className={`w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all shadow-sm ${props.className || ''}`}
+        className={`w-full px-4 py-2.5 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all shadow-sm ${props.className || ''}`}
     />
 );
 

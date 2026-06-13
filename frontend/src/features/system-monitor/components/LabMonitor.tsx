@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 import { FaBug, FaSearch, FaTrash, FaSyncAlt, FaShieldAlt, FaFileDownload, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import Swal from 'sweetalert2';
@@ -60,7 +61,7 @@ const LabMonitor: React.FC<LabMonitorProps> = ({
             <div className="p-3 bg-red-500 rounded-2xl shadow-lg shadow-red-500/20">
               <FaBug className="text-xl" />
             </div>
-            <h2 className="text-xl font-bold">Diagnostic Monitor</h2>
+            <SectionTitle className="text-xl font-bold">Diagnostic Monitor</SectionTitle>
           </div>
 
           <div className="flex bg-gray-800 p-1 rounded-xl">

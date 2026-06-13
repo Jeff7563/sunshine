@@ -104,10 +104,10 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
           <div className="flex items-center gap-2">
             <TbUserCircle size={18} className="text-gray-400 shrink-0" />
             <div className="flex flex-col">
-              <BodyText as="span" className="text-sm font-bold text-gray-500 leading-tight">
+              <BodyText as="span" className="text-xs font-medium text-gray-400 leading-tight">
                 ผู้บันทึก
               </BodyText>
-              <BodyText as="span" className="text-sm font-bold text-gray-800 uppercase tracking-wide leading-none mt-1">
+              <BodyText as="span" className="text-sm font-medium text-gray-700 uppercase tracking-wide leading-none mt-1">
                 {recorderName}
               </BodyText>
             </div>
@@ -117,10 +117,10 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
           <div className="flex items-center gap-2">
             <TbCalendar size={18} className="text-gray-400 shrink-0" />
             <div className="flex flex-col">
-              <BodyText as="span" className="text-sm font-bold text-gray-500 leading-tight">
+              <BodyText as="span" className="text-xs font-medium text-gray-400 leading-tight">
                 วันที่บันทึก
               </BodyText>
-              <BodyText as="span" className="text-sm font-bold text-gray-800 uppercase tracking-wide leading-none mt-1">
+              <BodyText as="span" className="text-sm font-medium text-gray-700 uppercase tracking-wide leading-none mt-1">
                 {recordDate}
               </BodyText>
             </div>
@@ -129,10 +129,10 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
           {/* Doc No */}
           {(docNo || docLabel) && (
             <div className="hidden lg:flex flex-col">
-              <BodyText as="span" className="text-sm font-bold text-gray-500 leading-tight">
+              <BodyText as="span" className="text-xs font-medium text-gray-400 leading-tight">
                 {docLabel}
               </BodyText>
-              <BodyText as="span" className="text-sm font-extrabold text-primary-600 uppercase tracking-wide leading-none mt-1">
+              <BodyText as="span" className="text-sm font-medium text-primary-600 uppercase tracking-wide leading-none mt-1">
                 {docNo || '--'}
               </BodyText>
             </div>

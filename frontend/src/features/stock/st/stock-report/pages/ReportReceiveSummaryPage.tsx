@@ -142,7 +142,7 @@ const ReportReceiveSummaryPage = () => {
           value={value}
           placeholder="-- ทั้งหมด --"
           onClick={onClick}
-          className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent"
+          className="w-full px-4 py-3 text-[14px] font-normal text-gray-950 outline-none cursor-pointer bg-transparent"
         />
         <button
           onClick={onClick}
@@ -248,27 +248,27 @@ const ReportReceiveSummaryPage = () => {
                     header: '#',
                     width: '60px',
                     align: 'center',
-                    render: (_, idx) => <BodyText as="span" className="text-gray-400 font-bold">{(currentPage - 1) * pageSize + idx + 1}</BodyText>
+                    render: (_, idx) => <BodyText as="span" className="text-gray-400 font-medium">{(currentPage - 1) * pageSize + idx + 1}</BodyText>
                   },
                   {
                     header: 'รหัสเจ้าหนี้',
                     key: 'creditor_code',
-                    render: (row) => <BodyText as="span" className="text-primary-600 font-bold tracking-tight">{row.creditor_code}</BodyText>
+                    render: (row) => <BodyText as="span" className="text-primary-600 font-medium tracking-tight">{row.creditor_code}</BodyText>
                   },
                   {
                     header: 'ชื่อเจ้าหนี้',
                     key: 'creditor_name',
-                    render: (row) => <BodyText as="span" className="text-gray-950 font-bold">{row.creditor_name}</BodyText>
+                    render: (row) => <BodyText as="span" className="text-gray-950 font-medium">{row.creditor_name}</BodyText>
                   },
                   {
                     header: 'จำนวนคัน',
                     align: 'center',
-                    render: (row) => <BodyText as="span" className="text-gray-950 font-bold tabular-nums">{row.count.toLocaleString()}</BodyText>
+                    render: (row) => <BodyText as="span" className="text-gray-950 font-medium tabular-nums">{row.count.toLocaleString()}</BodyText>
                   },
                   {
                     header: 'ยอดรวมราคาทุน',
                     align: 'right',
-                    render: (row) => <BodyText as="span" className="text-gray-950 font-bold tabular-nums">{(row.total || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
+                    render: (row) => <BodyText as="span" className="text-gray-950 font-medium tabular-nums">{(row.total || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
                   }
                 ]}
                 pagination={{
@@ -282,16 +282,16 @@ const ReportReceiveSummaryPage = () => {
                   <div className="bg-gray-50/80 px-10 py-8 border-t-2 border-gray-100">
                     <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
                       <div className="flex items-center gap-4">
-                        <BodyText as="span" className="text-sm font-bold text-gray-400 uppercase tracking-widest">สรุปยอดรวมทั้งสิ้น:</BodyText>
+                        <BodyText as="span" className="text-sm font-medium text-gray-400 uppercase tracking-widest">สรุปยอดรวมทั้งสิ้น:</BodyText>
                         <div className="px-4 py-2 bg-white rounded-xl border border-gray-100 shadow-inner">
-                          <BodyText as="span" className="text-2xl font-black text-gray-950 tracking-tighter">{processedData.reduce((s, r) => s + r.count, 0)} คัน</BodyText>
+                          <BodyText as="span" className="text-2xl font-medium text-gray-950 tracking-tighter">{processedData.reduce((s, r) => s + r.count, 0)} คัน</BodyText>
                         </div>
                       </div>
                       <div className="flex flex-col items-end">
-                        <BodyText as="span" className="text-base font-semibold text-primary-500 mb-2">มูลค่าราคาทุนรวมสุทธิ</BodyText>
+                        <BodyText as="span" className="text-base font-medium text-primary-500 mb-2">มูลค่าราคาทุนรวมสุทธิ</BodyText>
                         <div className="flex items-baseline gap-2">
-                          <BodyText as="span" className="text-4xl font-black text-gray-950 tracking-tighter tabular-nums leading-none">{processedData.reduce((s, r) => s + r.total, 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
-                          <BodyText as="span" className="text-sm font-bold text-gray-400 uppercase">บาท</BodyText>
+                          <BodyText as="span" className="text-4xl font-medium text-gray-950 tracking-tighter tabular-nums leading-none">{processedData.reduce((s, r) => s + r.total, 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
+                          <BodyText as="span" className="text-sm font-medium text-gray-400 uppercase">บาท</BodyText>
                         </div>
                       </div>
                     </div>
@@ -308,7 +308,7 @@ const ReportReceiveSummaryPage = () => {
 
           {/* การวางแนว */}
           <div className="space-y-3">
-            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">การวางแนวพิมพ์</BodyText>
+            <BodyText as="label" className="text-base font-medium text-gray-700 ml-1">การวางแนวพิมพ์</BodyText>
             <div className="grid grid-cols-1 gap-2">
               {[
                 { val: 'horizontal', label: 'แนวนอน' },
@@ -331,7 +331,7 @@ const ReportReceiveSummaryPage = () => {
 
           {/* สถานะสินค้า */}
           <div className="space-y-3">
-            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">สถานะสินค้า</BodyText>
+            <BodyText as="label" className="text-base font-medium text-gray-700 ml-1">สถานะสินค้า</BodyText>
             <div className="grid grid-cols-1 gap-2">
               {stockStatusOptions.map(({ val, label }) => (
                 <button
@@ -350,27 +350,27 @@ const ReportReceiveSummaryPage = () => {
           </div>
 
           <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
-            <BodyText as="p" className="text-[13px] font-bold text-gray-800">{userName}</BodyText>
+            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-medium uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
+            <BodyText as="p" className="text-[13px] font-medium text-gray-800">{userName}</BodyText>
           </div>
 
           {summaryRows.length > 0 && (
             <div className="space-y-2">
-              <BodyText as="label" className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">สรุปผล</BodyText>
+              <BodyText as="label" className="text-[11px] font-medium text-gray-400 uppercase tracking-widest">สรุปผล</BodyText>
               <div className="bg-gray-50 rounded-2xl border border-gray-100 p-4 space-y-3 shadow-inner">
                 <div className="flex justify-between items-center">
-                  <BodyText as="span" className="text-[12px] font-bold text-gray-400">เจ้าหนี้</BodyText>
-                  <BodyText as="span" className="text-[14px] font-bold text-gray-900">{summaryRows.length} ราย</BodyText>
+                  <BodyText as="span" className="text-[12px] font-medium text-gray-400">เจ้าหนี้</BodyText>
+                  <BodyText as="span" className="text-[14px] font-medium text-gray-900">{summaryRows.length} ราย</BodyText>
                 </div>
                 <div className="w-full h-px bg-gray-100" />
                 <div className="flex justify-between items-center">
-                  <BodyText as="span" className="text-[12px] font-bold text-gray-400">จำนวนรถรวม</BodyText>
-                  <BodyText as="span" className="text-[14px] font-bold text-indigo-600">{grandCount} คัน</BodyText>
+                  <BodyText as="span" className="text-[12px] font-medium text-gray-400">จำนวนรถรวม</BodyText>
+                  <BodyText as="span" className="text-[14px] font-medium text-indigo-600">{grandCount} คัน</BodyText>
                 </div>
                 <div className="w-full h-px bg-gray-100" />
                 <div className="flex justify-between items-center">
-                  <BodyText as="span" className="text-[12px] font-bold text-gray-400">รวมราคาทุน</BodyText>
-                  <BodyText as="span" className="text-[13px] font-bold text-indigo-700 tabular-nums">
+                  <BodyText as="span" className="text-[12px] font-medium text-gray-400">รวมราคาทุน</BodyText>
+                  <BodyText as="span" className="text-[13px] font-medium text-indigo-700 tabular-nums">
                     {grandTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                   </BodyText>
                 </div>

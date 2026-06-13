@@ -1,3 +1,4 @@
+import { SectionTitle, BodyText } from '@/components';
 import React from 'react';
 import { FaPencil } from 'react-icons/fa6';
 
@@ -18,8 +19,8 @@ const SetupPageHeader = ({
       <Icon className="w-5 h-5" />
     </div>
     <div>
-      <h2 className="text-xl font-semibold text-gray-900 tracking-tight">{title}</h2>
-      {subtitle && <p className="text-sm text-gray-400 mt-0.5">{subtitle}</p>}
+      <SectionTitle className="text-gray-900 tracking-tight">{title}</SectionTitle>
+      {subtitle && <BodyText as="p" className="text-sm text-gray-400 mt-0.5">{subtitle}</BodyText>}
     </div>
   </div>
 );

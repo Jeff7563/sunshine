@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 import { FaChevronRight } from 'react-icons/fa';
 
@@ -24,7 +25,7 @@ const HealthSidebar: React.FC<HealthSidebarProps> = ({
       {/* Sub-module List */}
       <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         <div className="p-5 border-b border-gray-100 bg-gray-50/50">
-          <h3 className="text-sm font-bold text-gray-400 uppercase tracking-widest">โมดูลย่อย (Sub-Modules)</h3>
+          <SectionTitle as="h3" className="text-sm font-bold text-gray-400 uppercase tracking-widest">โมดูลย่อย (Sub-Modules)</SectionTitle>
         </div>
         <div className="divide-y divide-gray-100">
           {subModules.map(sm => (

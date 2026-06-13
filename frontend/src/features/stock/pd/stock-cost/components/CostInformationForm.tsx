@@ -40,7 +40,7 @@ const DateInput = ({ value, onChange, disabled, placeholder = "วว/ดด/ป
         onClick={handleClick}
         disabled={disabled}
         placeholder={placeholder}
-        className="w-full px-4 py-2.5 pr-10 rounded-xl border border-gray-200 hover:border-primary-500 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-semibold bg-white cursor-pointer"
+        className="w-full px-4 py-2.5 pr-10 rounded-xl border border-gray-200 hover:border-primary-500 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-normal bg-white cursor-pointer"
       />
       <div className="absolute right-3 top-1/2 -translate-y-1/2 text-gray-400 pointer-events-none">
         <TbCalendar size={18} />
@@ -98,7 +98,7 @@ const CostInformationForm = ({
             <FormField label="เลขที่ต้นทุน">
               <input
                 type="text"
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-500 text-xs font-semibold cursor-default select-none"
+                className="w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-500 text-xs font-normal cursor-default select-none"
                 value={formData.cost_code || 'ระบบรันอัตโนมัติ'}
                 readOnly
               />
@@ -121,7 +121,7 @@ const CostInformationForm = ({
                   value={formData.receive_ref_no || ''}
                   placeholder="คลิกเพื่ออ้างอิงใบรับสินค้า..."
                   onClick={openReceiveModal}
-                  className="w-full px-4 py-2.5 text-xs font-semibold outline-none cursor-pointer bg-white"
+                  className="w-full px-4 py-2.5 text-xs font-normal outline-none cursor-pointer bg-white"
                 />
                 <button
                   type="button"
@@ -141,7 +141,7 @@ const CostInformationForm = ({
                   value={branches.find(b => b.id === formData.branch_id)?.branch_name || ''}
                   placeholder="เลือกสาขา..."
                   onClick={setBranchModalOpen}
-                  className="w-full px-4 py-2.5 text-xs font-semibold outline-none cursor-pointer bg-white"
+                  className="w-full px-4 py-2.5 text-xs font-normal outline-none cursor-pointer bg-white"
                 />
                 <button
                   type="button"
@@ -160,7 +160,7 @@ const CostInformationForm = ({
                 onChange={(e) => setFormData(p => ({ ...p, delivery_no: e.target.value }))}
                 placeholder="ระบุเลขที่ใบส่งของ..."
                 disabled={isReadOnly}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-semibold bg-white"
+                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-normal bg-white"
               />
             </FormField>
 
@@ -181,7 +181,7 @@ const CostInformationForm = ({
                   value={getEmployeeDisplay(formData.receiver_id)}
                   placeholder="เลือกผู้รับสินค้า..."
                   onClick={setEmployeeModalOpen}
-                  className="w-full px-4 py-2.5 text-xs font-semibold outline-none cursor-pointer bg-white"
+                  className="w-full px-4 py-2.5 text-xs font-normal outline-none cursor-pointer bg-white"
                 />
                 <button
                   type="button"
@@ -201,7 +201,7 @@ const CostInformationForm = ({
                   value={formData.supplier_id ? `${formData.supplier_id} | ${formData.creditor_name || ''}` : ''}
                   placeholder="เลือกเจ้าหนี้..."
                   onClick={setCreditorModalOpen}
-                  className="w-full px-4 py-2.5 text-xs font-semibold outline-none cursor-pointer bg-white"
+                  className="w-full px-4 py-2.5 text-xs font-normal outline-none cursor-pointer bg-white"
                 />
                 <button
                   type="button"
@@ -242,7 +242,7 @@ const CostInformationForm = ({
                 value={formData.credit_days || 0}
                 onChange={(e) => setFormData(p => ({ ...p, credit_days: Number(e.target.value.replace(/\D/g, '')) }))}
                 disabled={isReadOnly || formData.payment_type === 1}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-semibold bg-white"
+                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-normal bg-white"
               />
             </FormField>
 
@@ -259,7 +259,7 @@ const CostInformationForm = ({
                 rows={2} 
                 placeholder="ระบุข้อความ..."
                 disabled={isReadOnly}
-                className={`w-full px-4 py-3 rounded-2xl border border-gray-200 text-xs focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none font-semibold text-gray-900 transition-all shadow-sm resize-none min-h-[80px] bg-white ${isReadOnly ? 'cursor-not-allowed' : ''}`} 
+                className={`w-full px-4 py-3 rounded-2xl border border-gray-200 text-xs focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none font-normal text-gray-900 transition-all shadow-sm resize-none min-h-[80px] bg-white ${isReadOnly ? 'cursor-not-allowed' : ''}`} 
               />
             </FormField>
           </FormSection>
@@ -273,7 +273,7 @@ const CostInformationForm = ({
                 onChange={(e) => setFormData(p => ({ ...p, tax_invoice_no: e.target.value }))}
                 disabled={isReadOnly}
                 placeholder="ระบุเลขใบกำกับ..."
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-semibold bg-white uppercase"
+                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-normal bg-white uppercase"
               />
             </FormField>
 
@@ -303,7 +303,7 @@ const CostInformationForm = ({
                 onChange={e => setFormData(p => ({ ...p, invoice_issuer_name: e.target.value }))}
                 placeholder="ชื่อบริษัทผู้ออกใบกำกับ..."
                 disabled={isReadOnly}
-                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-semibold bg-white"
+                className="w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-xs font-normal bg-white"
               />
             </FormField>
 

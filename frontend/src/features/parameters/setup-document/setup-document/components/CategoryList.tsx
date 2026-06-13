@@ -26,7 +26,7 @@ const CategoryList: React.FC<CategoryListProps> = ({ categories }) => {
             <TbFolder size={20} />
           </div>
           <div className="flex-1 min-w-0">
-            <BodyText className="text-sm font-semibold text-gray-900 truncate">
+            <BodyText className="text-sm font-medium text-gray-900 truncate">
               {category.name}
             </BodyText>
             {category.description && (

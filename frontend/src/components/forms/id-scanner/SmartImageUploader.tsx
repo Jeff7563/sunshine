@@ -161,7 +161,7 @@ export const SmartImageUploader = ({
 
     return (
         <div className="space-y-1.5 border border-gray-200 rounded-lg p-4 bg-gray-50/50">
-            <label className="block text-sm font-semibold text-gray-700 leading-tight">
+            <label className="block text-sm font-medium text-gray-700 leading-tight">
                 {label} {required && <span className="text-red-500">*จำเป็น</span>}
             </label>
 

@@ -51,7 +51,7 @@ const DocumentCodesTable: React.FC<DocumentCodesTableProps> = ({
                         onCodeChange(item.id, normalizeDocumentCode(event.target.value))
                       }
                       maxLength={2}
-                      className="w-12 rounded border border-gray-300 p-1 text-center text-sm font-bold text-primary-500 outline-none transition-all focus:border-transparent focus:ring-2 focus:ring-primary-500"
+                      className="w-12 rounded border border-gray-300 p-1 text-center text-sm font-normal text-primary-500 outline-none transition-all focus:border-transparent focus:ring-2 focus:ring-primary-500"
                     />
                   </td>
                   <td className="py-3 text-center">

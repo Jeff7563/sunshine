@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React, { useState } from 'react';
 import ProductCard from './ProductCard';
 
@@ -164,7 +165,7 @@ const InventorySection: React.FC = () => {
         <div className="flex flex-col md:flex-row md:items-end justify-between mb-12">
           <div className="space-y-2">
             <span className="text-primary-500 text-xs font-bold uppercase tracking-wider">Apex Storage Center</span>
-            <h2 className="text-3xl sm:text-4xl font-extrabold text-zinc-900">ระบบสำรวจสินค้าในคลังแบบตอบโต้ได้</h2>
+            <SectionTitle className="text-3xl sm:text-4xl font-extrabold text-zinc-900">ระบบสำรวจสินค้าในคลังแบบตอบโต้ได้</SectionTitle>
             <p className="text-zinc-600 max-w-xl text-sm sm:text-base">
               เลือกหมวดหมู่เพื่อดูจำนวนสินค้าในสต็อก รายละเอียดด้านเทคนิค และตรวจสอบโปรโมชั่นของแถมของแต่ละคันได้ทันที
             </p>

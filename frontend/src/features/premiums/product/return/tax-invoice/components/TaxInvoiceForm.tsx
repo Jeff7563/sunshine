@@ -57,7 +57,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
               value={form.invoiceDate}
               onChange={(e) => handleFieldChange('invoiceDate', e.target.value)}
               readOnly={readOnly}
-              className="font-bold"
+              className="font-normal"
             />
             <p className="text-[10px] text-primary-600 font-bold italic leading-none">** ใช้อ้างอิงในระบบลูกหนี้ **</p>
           </div>
@@ -106,7 +106,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
               value={form.taxRate}
               onChange={(e) => handleFieldChange('taxRate', parseFloat(e.target.value))}
               readOnly={readOnly}
-              className="font-bold pr-10"
+              className="font-normal pr-10"
             />
             <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">%</span>
           </div>
@@ -130,7 +130,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
             onChange={(e) => handleFieldChange('itemDescription', e.target.value)}
             placeholder="รายละเอียดรายการ..."
             readOnly={readOnly}
-            className="font-bold"
+            className="font-normal"
           />
         </FormField>
       </FormSection>
@@ -154,7 +154,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
                 readOnly
                 value={form.customerName ? `${form.customerName} (L:${form.salesLevel})` : ''}
                 placeholder="ชื่อ-นามสกุลลูกค้า"
-                className="font-bold bg-slate-50 border-slate-200"
+                className="font-normal bg-slate-50 border-slate-200"
               />
             </div>
           </div>
@@ -178,7 +178,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
             value={form.dueDate}
             onChange={(e) => handleFieldChange('dueDate', e.target.value)}
             readOnly={readOnly}
-            className="font-bold"
+            className="font-normal"
           />
         </FormField>
 
@@ -201,7 +201,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
             onChange={(e) => handleFieldChange('depositAmount', parseFloat(e.target.value))}
             placeholder="0.00"
             readOnly={readOnly}
-            className="font-bold text-blue-600"
+            className="font-normal text-blue-600"
           />
         </FormField>
 
@@ -213,7 +213,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
               onChange={(e) => handleFieldChange('discountPercent', parseFloat(e.target.value))}
               icon={TbPercentage}
               readOnly={readOnly}
-              className="font-bold"
+              className="font-normal"
             />
           </FormField>
           <FormField label="เครดิตวัน">
@@ -222,7 +222,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
               value={form.creditDays}
               onChange={(e) => handleFieldChange('creditDays', parseInt(e.target.value))}
               readOnly={readOnly}
-              className="font-bold"
+              className="font-normal"
             />
           </FormField>
         </div>
@@ -248,7 +248,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
             onChange={(e) => handleFieldChange('invoiceNoRefAR', e.target.value)}
             placeholder="อ้างอิง AR..."
             readOnly={readOnly}
-            className="font-bold"
+            className="font-normal"
           />
         </FormField>
 
@@ -301,7 +301,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
               onChange={(e) => handleFieldChange('remark', e.target.value)}
               placeholder="ระบุหมายเหตุ..."
               readOnly={readOnly}
-              className="font-bold"
+              className="font-normal"
             />
             <div className="flex items-center gap-2">
               <input
@@ -326,7 +326,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
           <textarea
             value={form.remarkHeader}
             onChange={(e) => handleFieldChange('remarkHeader', e.target.value)}
-            className="w-full h-32 px-4 py-3 bg-white border border-gray-200 rounded-2xl text-sm font-bold text-gray-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-400 transition-all resize-none shadow-inner"
+            className="w-full h-32 px-4 py-3 bg-white border border-gray-200 rounded-2xl text-sm font-normal text-gray-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-400 transition-all resize-none shadow-inner"
             placeholder="ระบุข้อความเพื่อแสดงในหัวเอกสาร..."
             readOnly={readOnly}
           />

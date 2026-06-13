@@ -1,3 +1,4 @@
+import { PageTitle } from '@/components';
 // หน้านี้เป็นหน้ารวมรายงานการขาย แสดงเมนูเลือกหมวดรายงานต่างๆ
 // นำเข้า ScrollToTop จาก ../../../stock/components
 // นำเข้าไอคอนจาก react-icons/tb และ Link จาก react-router-dom
@@ -273,7 +274,7 @@ const SalesReportHubPage = () => {
               <TbChartBar size={28} />
             </div>
             <div>
-              <h1 className="text-3xl font-semibold text-gray-800 tracking-tight">รายงานระบบการขาย</h1>
+              <PageTitle className="text-3xl font-semibold text-gray-800 tracking-tight">รายงานระบบการขาย</PageTitle>
               <p className="mt-1 text-sm font-medium text-gray-500">
                 เลือกดูรายงานที่ต้องการ เพื่อวิเคราะห์ข้อมูลและติดตามผลการดำเนินงานของระบบการขาย
               </p>

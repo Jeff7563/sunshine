@@ -6,7 +6,6 @@ import React from 'react';
 import { TbSearch, TbFileText, TbX, TbTruckDelivery } from 'react-icons/tb';
 import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
-
 interface ModalProps {
     show: boolean;
     onClose: () => void;
@@ -33,7 +32,7 @@ export const OrderInquiryModal: React.FC<OrderInquiryModalProps> = ({
                             <TbFileText size={22} className="text-primary-500" />
                         </div>
                         <div>
-                            <h3 className="text-lg font-bold text-white tracking-tight">ค้นหาใบสั่งซื้อ (Purchase Orders)</h3>
+                            <SectionTitle as="h3" className="text-lg font-bold text-white tracking-tight">ค้นหาใบสั่งซื้อ (Purchase Orders)</SectionTitle>
                             <BodyText className="text-[11px] text-slate-400 mt-0.5">เลือกรายการใบสั่งซื้อที่ต้องการตรวจสอบสถานะ</BodyText>
                         </div>
                     </div>
@@ -46,7 +45,7 @@ export const OrderInquiryModal: React.FC<OrderInquiryModalProps> = ({
                         <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500" size={20} />
                         <input 
                             autoFocus
-                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-sm transition-all" 
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-sm transition-all" 
                             placeholder="ค้นหาด้วยรหัสใบสั่งซื้อ หรือชื่อลูกค้า..." 
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -114,7 +113,7 @@ export const TrackingInquiryModal: React.FC<TrackingInquiryModalProps> = ({
                             <TbTruckDelivery size={22} className="text-primary-500" />
                         </div>
                         <div>
-                            <h3 className="text-lg font-bold text-white tracking-tight">ค้นหารหัสติดตามพัสดุ (Tracking Number)</h3>
+                            <SectionTitle as="h3" className="text-lg font-bold text-white tracking-tight">ค้นหารหัสติดตามพัสดุ (Tracking Number)</SectionTitle>
                             <BodyText className="text-[11px] text-slate-400 mt-0.5">เลือกรายการรหัสติดตามเพื่อตรวจสอบสถานะการจัดส่ง</BodyText>
                         </div>
                     </div>
@@ -127,7 +126,7 @@ export const TrackingInquiryModal: React.FC<TrackingInquiryModalProps> = ({
                         <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500" size={20} />
                         <input 
                             autoFocus
-                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-sm transition-all" 
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-sm transition-all" 
                             placeholder="ค้นหาด้วยรหัสติดตามพัสดุ หรือหมายเลขใบสั่งซื้อ..." 
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -157,4 +156,4 @@ export const TrackingInquiryModal: React.FC<TrackingInquiryModalProps> = ({
             </div>
         </div>
     );
-};
+};

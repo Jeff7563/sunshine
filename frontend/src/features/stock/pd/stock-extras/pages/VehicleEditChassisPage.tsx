@@ -168,17 +168,17 @@ const VehicleEditChassisPage = () => {
                      <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
                         <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex items-center gap-3">
                            <TbReplace className="text-primary-500" size={20} />
-                           <BodyText as="span" className="text-xl font-semibold text-slate-800 tracking-tight">ดำเนินการแก้ไขเลขตัวถัง</BodyText>
+                           <BodyText as="span" className="text-xl font-medium text-slate-800 tracking-tight">ดำเนินการแก้ไขเลขตัวถัง</BodyText>
                         </div>
                         <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
                            <div className="space-y-2">
-                              <BodyText as="label" htmlFor="chassis-old" className="text-base font-semibold text-slate-500 ml-1">เลขตัวถังปัจจุบัน</BodyText>
+                              <BodyText as="label" htmlFor="chassis-old" className="text-base font-medium text-slate-500 ml-1">เลขตัวถังปัจจุบัน</BodyText>
                               <div className="flex group shadow-sm rounded-xl overflow-hidden border border-slate-200 focus-within:border-primary-500 transition-all">
                                  <input
                                     id="chassis-old"
                                     readOnly
                                     value={formData.chassis_no_old}
-                                    className="w-full px-5 py-3 text-base font-semibold text-slate-800 outline-none bg-white cursor-pointer"
+                                    className="w-full px-5 py-3 text-base font-normal text-slate-800 outline-none bg-white cursor-pointer"
                                     onClick={() => setModal('chassis', true)}
                                     placeholder="คลิกเพื่อเลือกข้อมูลจากระบบ..."
                                  />
@@ -200,7 +200,7 @@ const VehicleEditChassisPage = () => {
                                  placeholder="ระบุหมายเลขใหม่ที่ต้องการ..."
                               />
                               {vehicles.some(v => v.chassis_no === formData.chassis_no_new && v.chassis_no !== formData.chassis_no_old) && (
-                                 <BodyText as="p" className="text-xs font-bold text-red-500 ml-1 animate-pulse">⚠️ หมายเลขนี้ถูกใช้งานแล้วในระบบ ไม่สามารถใช้ซ้ำได้</BodyText>
+                                 <BodyText as="p" className="text-xs font-medium text-red-500 ml-1 animate-pulse">⚠️ หมายเลขนี้ถูกใช้งานแล้วในระบบ ไม่สามารถใช้ซ้ำได้</BodyText>
                               )}
                            </div>
                         </div>
@@ -210,7 +210,7 @@ const VehicleEditChassisPage = () => {
                      <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden opacity-80">
                         <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex items-center gap-3">
                            <TbFileText className="text-blue-500" size={20} />
-                           <BodyText as="span" className="text-xl font-semibold text-slate-800 tracking-tight">ข้อมูลทางบัญชี (เพื่อการอ้างอิง)</BodyText>
+                           <BodyText as="span" className="text-xl font-medium text-slate-800 tracking-tight">ข้อมูลทางบัญชี (เพื่อการอ้างอิง)</BodyText>
                         </div>
                         <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
                            <div className="grid grid-cols-2 gap-5">
@@ -228,14 +228,14 @@ const VehicleEditChassisPage = () => {
                      <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
                         <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex items-center gap-3">
                            <TbNotes className="text-primary-500 font-bold" size={20} />
-                           <BodyText as="span" className="text-xl font-semibold text-slate-800 tracking-tight">ระบุเหตุผลการแก้ไข</BodyText>
+                           <BodyText as="span" className="text-xl font-medium text-slate-800 tracking-tight">ระบุเหตุผลการแก้ไข</BodyText>
                         </div>
                         <div className="p-8">
                            <textarea
                               rows={4}
                               value={formData.audit_remark}
                               onChange={e => setFormData(p => ({ ...p, audit_remark: e.target.value }))}
-                              className="w-full px-5 py-4 rounded-2xl border border-primary-200 text-base font-semibold text-slate-800 outline-none bg-primary-50/30 focus:bg-white focus:border-primary-500 transition-all resize-none shadow-inner placeholder:text-primary-300"
+                              className="w-full px-5 py-4 rounded-2xl border border-primary-200 text-base font-normal text-slate-800 outline-none bg-primary-50/30 focus:bg-white focus:border-primary-500 transition-all resize-none shadow-inner placeholder:text-primary-300"
                               placeholder="กรุณาระบุเหตุผลในการเปลี่ยนเลขตัวถังครั้งนี้..."
                            />
                         </div>
@@ -252,28 +252,28 @@ const VehicleEditChassisPage = () => {
                               <div className="relative z-10 space-y-7">
                                  <div className="flex items-center gap-3 opacity-60">
                                     <TbCar size={18} />
-                                    <BodyText as="span" className="text-sm font-semibold uppercase tracking-widest">รายละเอียดรถ</BodyText>
+                                    <BodyText as="span" className="text-sm font-medium uppercase tracking-widest">รายละเอียดรถ</BodyText>
                                  </div>
 
                                  <div className="space-y-5">
                                     <div>
-                                       <BodyText as="p" className="text-sm font-semibold text-white/30 uppercase font-black tracking-wider mb-1">ยี่ห้อ / รุ่นรถ</BodyText>
-                                       <BodyText as="p" className="font-semibold text-base leading-tight">{selectedVehicle.brand_name} {selectedVehicle.model_name}</BodyText>
+                                       <BodyText as="p" className="text-sm font-medium text-white/30 uppercase font-medium tracking-wider mb-1">ยี่ห้อ / รุ่นรถ</BodyText>
+                                       <BodyText as="p" className="font-medium text-base leading-tight">{selectedVehicle.brand_name} {selectedVehicle.model_name}</BodyText>
                                     </div>
                                     <div>
-                                       <BodyText as="p" className="text-sm font-semibold text-white/30 uppercase font-black tracking-wider mb-1">สีรถ</BodyText>
-                                       <BodyText as="p" className="font-semibold text-base">{selectedVehicle.color_name}</BodyText>
+                                       <BodyText as="p" className="text-sm font-medium text-white/30 uppercase font-medium tracking-wider mb-1">สีรถ</BodyText>
+                                       <BodyText as="p" className="font-medium text-base">{selectedVehicle.color_name}</BodyText>
                                     </div>
                                  </div>
 
                                  <div className="pt-1 flex flex-wrap gap-2">
-                                    <BodyText as="p" className="text-sm font-semibold text-white/30 uppercase tracking-wider w-full mb-1">โหมดการแก้ไข</BodyText>
+                                    <BodyText as="p" className="text-sm font-medium text-white/30 uppercase tracking-wider w-full mb-1">โหมดการแก้ไข</BodyText>
                                     {formData.contract_no ? (
-                                       <BodyText as="span" className="inline-flex px-4 py-1.5 rounded-full text-sm font-semibold bg-blue-500 text-white shadow-lg shadow-blue-500/10 animate-in fade-in zoom-in-95 duration-300">
+                                       <BodyText as="span" className="inline-flex px-4 py-1.5 rounded-full text-sm font-medium bg-blue-500 text-white shadow-lg shadow-blue-500/10 animate-in fade-in zoom-in-95 duration-300">
                                           โหมดอ้างอิงสัญญา
                                        </BodyText>
                                     ) : (
-                                       <BodyText as="span" className="inline-flex px-4 py-1.5 rounded-full text-sm font-semibold bg-primary-400 text-slate-950 shadow-lg shadow-primary-500/10 animate-in fade-in zoom-in-95 duration-300">
+                                       <BodyText as="span" className="inline-flex px-4 py-1.5 rounded-full text-sm font-medium bg-primary-400 text-slate-950 shadow-lg shadow-primary-500/10 animate-in fade-in zoom-in-95 duration-300">
                                           รถในสต็อก
                                        </BodyText>
                                     )}
@@ -298,8 +298,8 @@ const VehicleEditChassisPage = () => {
                                  {/* Integrated Chassis Change Preview */}
                                  <div className="pt-4 border-t border-slate-800 space-y-4">
                                     <div className="space-y-1">
-                                       <BodyText as="p" className="text-sm font-semibold text-slate-500 uppercase">เลขตัวถังปัจจุบัน</BodyText>
-                                       <BodyText as="p" className="text-sm font-semibold text-slate-400 break-all leading-relaxed">{formData.chassis_no_old || '-'}</BodyText>
+                                       <BodyText as="p" className="text-sm font-medium text-slate-500 uppercase">เลขตัวถังปัจจุบัน</BodyText>
+                                       <BodyText as="p" className="text-sm font-medium text-slate-400 break-all leading-relaxed">{formData.chassis_no_old || '-'}</BodyText>
                                     </div>
 
                                     <div className="flex items-center gap-4 py-0.5">
@@ -312,9 +312,9 @@ const VehicleEditChassisPage = () => {
 
                                     <div className="space-y-1">
                                        <div className="flex items-center gap-2">
-                                          <BodyText as="p" className="text-sm font-semibold text-primary-400 uppercase">เลขตัวถังใหม่</BodyText>
+                                          <BodyText as="p" className="text-sm font-medium text-primary-400 uppercase">เลขตัวถังใหม่</BodyText>
                                        </div>
-                                       <BodyText as="p" className="text-sm font-semibold text-white break-all leading-tight">
+                                       <BodyText as="p" className="text-sm font-medium text-white break-all leading-tight">
                                           {formData.chassis_no_new || <BodyText as="span" className="text-slate-700">...</BodyText>}
                                        </BodyText>
                                     </div>
@@ -326,7 +326,7 @@ const VehicleEditChassisPage = () => {
                               <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-300">
                                  <TbCar size={32} />
                               </div>
-                              <BodyText as="p" className="text-sm font-semibold text-slate-400">กรุณาเลือกเลขตัวถัง<br />เพื่อดูข้อมูลรถ</BodyText>
+                              <BodyText as="p" className="text-sm font-medium text-slate-400">กรุณาเลือกเลขตัวถัง<br />เพื่อดูข้อมูลรถ</BodyText>
                            </div>
                         )}
                      </SidebarSection>

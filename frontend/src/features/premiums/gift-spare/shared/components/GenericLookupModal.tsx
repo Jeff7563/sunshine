@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 /**
  * คอมโพเนนต์ส่วนกลาง: หน้าต่างค้นหาแบบครอบจักรวาล (Generic Lookup Modal)
  * ใช้สำหรับแสดงรายการข้อมูลให้ผู้ใช้เลือก (เช่น สาขา, พนักงาน, สินค้า) รองรับการค้นหาและเลือกรายการ
@@ -34,12 +35,12 @@ export const GenericLookupModal: React.FC<GenericLookupModalProps> = ({
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-3xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-                    <h3 className="text-lg font-bold text-slate-800 flex items-center gap-3">
+                    <SectionTitle as="h3" className="text-lg font-bold text-slate-800 flex items-center gap-3">
                         <div className="p-2 bg-white rounded-xl shadow-sm border border-slate-100 text-primary-500">
                             <Icon size={20} />
                         </div>
                         {title}
-                    </h3>
+                    </SectionTitle>
                     <button type="button" onClick={onClose} aria-label="ปิด" className="p-2 hover:bg-white rounded-xl text-slate-400 hover:text-rose-500 transition-all shadow-sm border border-transparent hover:border-rose-100">
                         <TbX size={20} />
                     </button>
@@ -49,7 +50,7 @@ export const GenericLookupModal: React.FC<GenericLookupModalProps> = ({
                         <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
                         <input 
                             autoFocus
-                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all" 
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all" 
                             placeholder={searchPlaceholder} 
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}

@@ -21,12 +21,12 @@ export const ReceiveReviewModal: React.FC<ReviewModalProps> = ({ show, onClose, 
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300 flex flex-col max-h-[90vh]">
                 <div className="px-10 py-8 border-b border-slate-100 flex items-center justify-between bg-slate-50">
-                    <h3 className="text-xl font-bold text-slate-800 flex items-center gap-4">
+                    <SectionTitle as="h3" className="text-xl font-bold text-slate-800 flex items-center gap-4">
                         <div className="w-12 h-12 bg-white rounded-2xl border border-slate-200 flex items-center justify-center text-primary-500 shadow-sm">
                             <TbTruckDelivery size={24} />
                         </div>
                         ตรวจสอบข้อมูลก่อนบันทึก
-                    </h3>
+                    </SectionTitle>
                     <button type="button" onClick={onClose} className="p-3 text-slate-400 hover:text-slate-600 transition-colors bg-white rounded-xl shadow-sm border border-slate-100">
                         <TbX size={20} />
                     </button>
@@ -38,16 +38,16 @@ export const ReceiveReviewModal: React.FC<ReviewModalProps> = ({ show, onClose, 
                             <SectionTitle className="text-sm text-slate-500 mb-4 uppercase tracking-wider">ข้อมูลเอกสาร</SectionTitle>
                             <div className="space-y-3">
                                 <div className="flex justify-between border-b border-slate-50 py-2">
-                                    <BodyText className="text-slate-400 font-bold">เลขที่เอกสาร:</BodyText>
-                                    <BodyText className="font-black text-slate-800">{form.receiveNo}</BodyText>
+                                    <BodyText className="text-slate-400 font-medium">เลขที่เอกสาร:</BodyText>
+                                    <BodyText className="font-medium text-slate-800">{form.receiveNo}</BodyText>
                                 </div>
                                 <div className="flex justify-between border-b border-slate-50 py-2">
-                                    <BodyText className="text-slate-400 font-bold">วันที่รับ:</BodyText>
-                                    <BodyText className="font-bold text-slate-800">{form.receiveDate}</BodyText>
+                                    <BodyText className="text-slate-400 font-medium">วันที่รับ:</BodyText>
+                                    <BodyText className="font-medium text-slate-800">{form.receiveDate}</BodyText>
                                 </div>
                                 <div className="flex justify-between border-b border-slate-50 py-2">
-                                    <BodyText className="text-slate-400 font-bold">ผู้จำหน่าย:</BodyText>
-                                    <BodyText className="font-bold text-slate-800">{form.supplierName}</BodyText>
+                                    <BodyText className="text-slate-400 font-medium">ผู้จำหน่าย:</BodyText>
+                                    <BodyText className="font-medium text-slate-800">{form.supplierName}</BodyText>
                                 </div>
                             </div>
                         </div>
@@ -55,16 +55,16 @@ export const ReceiveReviewModal: React.FC<ReviewModalProps> = ({ show, onClose, 
                             <SectionTitle className="text-sm text-slate-500 mb-4 uppercase tracking-wider">สรุปรายการสินค้า</SectionTitle>
                             <div className="bg-slate-50 p-6 rounded-2xl border border-slate-100 space-y-4">
                                 <div className="flex justify-between">
-                                    <BodyText className="text-slate-500 font-bold">จำนวนรายการ:</BodyText>
-                                    <BodyText className="font-black text-slate-900">{items.length} รายการ</BodyText>
+                                    <BodyText className="text-slate-500 font-medium">จำนวนรายการ:</BodyText>
+                                    <BodyText className="font-medium text-slate-900">{items.length} รายการ</BodyText>
                                 </div>
                                 <div className="flex justify-between">
-                                    <BodyText className="text-slate-500 font-bold">รวมจำนวน:</BodyText>
-                                    <BodyText className="font-black text-slate-900">{totalQty.toLocaleString()} ชิ้น</BodyText>
+                                    <BodyText className="text-slate-500 font-medium">รวมจำนวน:</BodyText>
+                                    <BodyText className="font-medium text-slate-900">{totalQty.toLocaleString()} ชิ้น</BodyText>
                                 </div>
                                 <div className="flex justify-between pt-4 border-t border-slate-200">
-                                    <BodyText className="text-slate-500 font-bold">มูลค่ารวม:</BodyText>
-                                    <BodyText className="font-black text-primary-600 text-lg">฿{totalPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}</BodyText>
+                                    <BodyText className="text-slate-500 font-medium">มูลค่ารวม:</BodyText>
+                                    <BodyText className="font-medium text-primary-600 text-lg">฿{totalPrice.toLocaleString(undefined, { minimumFractionDigits: 2 })}</BodyText>
                                 </div>
                             </div>
                         </div>
@@ -106,4 +106,4 @@ export const ReceiveReviewModal: React.FC<ReviewModalProps> = ({ show, onClose, 
             </div>
         </div>
     );
-};
+};

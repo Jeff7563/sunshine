@@ -13,12 +13,12 @@ interface ProductModalProps {
 
 const FormInput = ({ label, placeholder, type = "text", defaultValue }: any) => (
     <div className="space-y-2">
-        <label className="text-sm font-bold text-gray-500 ml-1">{label}</label>
+        <label className="text-sm font-medium text-gray-500 ml-1">{label}</label>
         <input 
             type={type} 
             placeholder={placeholder}
             defaultValue={defaultValue}
-            className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-sm font-semibold text-gray-700 focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all placeholder:text-gray-300"
+            className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-sm font-normal text-gray-700 focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all placeholder:text-gray-300"
         />
     </div>
 );
@@ -36,8 +36,8 @@ const ProductModal: React.FC<ProductModalProps> = ({
             <div className="bg-white rounded-[40px] shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col animate-in zoom-in-95 duration-300">
                 <div className="px-10 py-8 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
                     <div>
-                        <h3 className="text-2xl font-bold text-gray-800">{editingProduct ? 'แก้ไขข้อมูลสินค้า' : 'เพิ่มสินค้าใหม่'}</h3>
-                        <BodyText className="text-sm font-semibold text-gray-400">ระบุรายละเอียดข้อมูลสินค้าและโปรโมชัน</BodyText>
+                        <SectionTitle as="h3" className="text-2xl font-bold text-gray-800">{editingProduct ? 'แก้ไขข้อมูลสินค้า' : 'เพิ่มสินค้าใหม่'}</SectionTitle>
+                        <BodyText className="text-sm font-medium text-gray-400">ระบุรายละเอียดข้อมูลสินค้าและโปรโมชัน</BodyText>
                     </div>
                     <button onClick={onClose} className="p-3 hover:bg-white rounded-2xl text-gray-400 hover:text-rose-500 transition-all shadow-sm border border-transparent hover:border-rose-100">
                         <TbX size={24} />
@@ -49,22 +49,22 @@ const ProductModal: React.FC<ProductModalProps> = ({
                     <div className="space-y-6">
                         <div className="flex items-center gap-3 text-primary-600 border-b border-primary-100 pb-2">
                             <TbInfoCircle size={20} />
-                            <h4 className="text-base font-bold">ข้อมูลทั่วไป</h4>
+                            <SectionTitle as="h4" className="text-base font-bold">ข้อมูลทั่วไป</SectionTitle>
                         </div>
                         <FormInput label="ชื่อสินค้า" placeholder="เช่น หมวกกันน็อก..." defaultValue={editingProduct?.name} />
                         <div className="grid grid-cols-2 gap-4">
                             <FormInput label="SKU" placeholder="HEL-XXXX" defaultValue={editingProduct?.sku} />
                             <div className="space-y-2">
-                                <label className="text-sm font-bold text-gray-500 ml-1">หมวดหมู่</label>
-                                <select className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-sm font-semibold focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none">
+                                <label className="text-sm font-medium text-gray-500 ml-1">หมวดหมู่</label>
+                                <select className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-sm font-normal focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none">
                                     <option>ของแถม</option>
                                     <option>อะไหล่</option>
                                 </select>
                             </div>
                         </div>
                         <div className="space-y-2">
-                            <label className="text-sm font-bold text-gray-500 ml-1">รายละเอียดสินค้า</label>
-                            <textarea className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-sm font-semibold h-32 focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none" defaultValue={editingProduct?.description} />
+                            <label className="text-sm font-medium text-gray-500 ml-1">รายละเอียดสินค้า</label>
+                            <textarea className="w-full px-4 py-3 bg-gray-50 border border-gray-200 rounded-2xl text-sm font-normal h-32 focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none" defaultValue={editingProduct?.description} />
                         </div>
                         <div className="grid grid-cols-3 gap-4">
                             <FormInput label="สี" placeholder="Black" defaultValue={editingProduct?.color} />
@@ -77,7 +77,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
                     <div className="space-y-6">
                         <div className="flex items-center gap-3 text-blue-600 border-b border-blue-100 pb-2">
                             <TbTags size={20} />
-                            <h4 className="text-base font-bold">ราคาและภาษี</h4>
+                            <SectionTitle as="h4" className="text-base font-bold">ราคาและภาษี</SectionTitle>
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                             <FormInput label="ราคาปลีก (Retail Price)" type="number" defaultValue={editingProduct?.retailPrice} />
@@ -85,14 +85,14 @@ const ProductModal: React.FC<ProductModalProps> = ({
                         </div>
                         <div className="grid grid-cols-2 gap-4">
                             <div className="space-y-2">
-                                <label className="text-sm font-bold text-gray-500 ml-1">อัตราภาษี (VAT)</label>
+                                <label className="text-sm font-medium text-gray-500 ml-1">อัตราภาษี (VAT)</label>
                                 <div className="flex items-center gap-3 bg-gray-50 border border-gray-200 rounded-2xl px-4 py-3">
                                     <span className="text-sm font-bold text-gray-700">7%</span>
                                     <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest bg-white border border-gray-100 px-2 py-0.5 rounded shadow-sm">Fixed Rate</span>
                                 </div>
                             </div>
                             <div className="space-y-2 flex flex-col justify-end">
-                                <BodyText className="text-[10px] font-bold text-gray-400 uppercase tracking-widest ml-1 mb-1 italic">
+                                <BodyText className="text-[10px] font-medium text-gray-400 uppercase tracking-widest ml-1 mb-1 italic">
                                     * ภาษีถูกคำนวณรวมในราคาขายแล้ว
                                 </BodyText>
                             </div>
@@ -100,7 +100,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
                         
                         <div className="mt-12 p-8 bg-slate-50 rounded-[2.5rem] border border-slate-100 relative overflow-hidden group">
                             <div className="absolute top-0 right-0 w-32 h-32 bg-primary-500/5 rounded-full blur-2xl group-hover:bg-primary-500/10 transition-colors" />
-                            <BodyText className="text-[10px] font-bold text-slate-400 uppercase mb-4 tracking-[0.2em] text-center">Summary Price Preview</BodyText>
+                            <BodyText className="text-[10px] font-medium text-slate-400 uppercase mb-4 tracking-[0.2em] text-center">Summary Price Preview</BodyText>
                             <div className="space-y-3 relative z-10">
                                 <div className="flex justify-between items-center text-sm font-bold text-slate-500">
                                     <span>ราคาหน้าป้าย (Retail)</span>
@@ -130,4 +130,4 @@ const ProductModal: React.FC<ProductModalProps> = ({
     );
 };
 
-export default ProductModal;
+export default ProductModal;

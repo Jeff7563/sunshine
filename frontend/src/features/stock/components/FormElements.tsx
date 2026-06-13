@@ -37,7 +37,7 @@ export const DateInput: React.FC<React.InputHTMLAttributes<HTMLInputElement>> = 
         disabled={disabled}
         placeholder="วว/ดด/ปปปป"
         onClick={() => !readOnly && !disabled && hiddenRef.current?.showPicker?.()}
-        className={`w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-medium text-gray-800 outline-none bg-white shadow-sm transition-all cursor-pointer pr-10 ${disabled ? 'opacity-50 cursor-not-allowed' : 'hover:border-primary-500 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10'} ${className || ''}`}
+        className={`w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-normal text-gray-800 outline-none bg-white shadow-sm transition-all cursor-pointer pr-10 ${disabled ? 'opacity-50 cursor-not-allowed' : 'hover:border-primary-500 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10'} ${className || ''}`}
       />
       {/* Calendar icon */}
       {!readOnly && (
@@ -98,7 +98,7 @@ export const FormInput: React.FC<FormInputProps> = ({
           <DateInput className={className} value={props.value} onChange={props.onChange} disabled={props.disabled} readOnly={props.readOnly} {...props} />
         ) : (
           <input 
-            className={`w-full px-4 py-2.5 rounded-xl border ${error ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/10' : 'border-gray-200 hover:border-primary-500 focus:border-primary-500 focus:ring-primary-500/10'} text-sm font-medium text-gray-800 outline-none bg-white transition-all ${className || ''}`}
+            className={`w-full px-4 py-2.5 rounded-xl border ${error ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/10' : 'border-gray-200 hover:border-primary-500 focus:border-primary-500 focus:ring-primary-500/10'} text-sm font-normal text-gray-800 outline-none bg-white transition-all ${className || ''}`}
             onWheel={handleWheel}
             {...safeProps}
           />
@@ -147,7 +147,7 @@ export const LookupInput: React.FC<LookupInputProps> = ({
             value={value} 
             onChange={onChange}
             placeholder={placeholder}
-            className={`w-full px-4 py-2.5 text-sm font-medium ${textClass} outline-none ${inputCursorClass}`} 
+            className={`w-full px-4 py-2.5 text-sm font-normal ${textClass} outline-none ${inputCursorClass}`} 
             onClick={(!isEditable && !disabled) ? onClick : undefined}
             disabled={disabled}
           />
@@ -179,7 +179,7 @@ export const FormSelect: React.FC<FormSelectProps> = ({
       </BodyText>
       <div className={`flex-1 flex flex-col ${isHorizontal ? '' : 'w-full'}`}>
         <select 
-          className={`w-full px-4 py-2.5 rounded-xl border ${error ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/10' : 'border-gray-200 focus:border-primary-500'} text-sm font-medium text-gray-800 outline-none bg-white shadow-sm focus:ring-4 focus:ring-primary-500/10 transition-all appearance-none cursor-pointer ${className || ''}`}
+          className={`w-full px-4 py-2.5 rounded-xl border ${error ? 'border-rose-300 focus:border-rose-500 focus:ring-rose-500/10' : 'border-gray-200 focus:border-primary-500'} text-sm font-normal text-gray-800 outline-none bg-white shadow-sm focus:ring-4 focus:ring-primary-500/10 transition-all appearance-none cursor-pointer ${className || ''}`}
           style={{ backgroundImage: 'url("data:image/svg+xml,%3Csvg xmlns=\'http://www.w3.org/2000/svg\' fill=\'none\' viewBox=\'0 0 24 24\' stroke=\'%2394a3b8\' stroke-width=\'2.5\'%3E%3Cpath stroke-linecap=\'round\' stroke-linejoin=\'round\' d=\'M19.5 8.25l-7.5 7.5-7.5-7.5\' /%3E%3C/svg%3E")', backgroundRepeat: 'no-repeat', backgroundPosition: 'right 1rem center', backgroundSize: '1rem' }}
           {...props}
         >

@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import type { IconType } from 'react-icons';
 import type { ReactNode } from 'react';
 
@@ -15,7 +16,7 @@ const SectionHeader = ({ title, sub, icon: Icon, actions }: SectionHeaderProps) 
             <Icon size={22} />
         </div>
         <div>
-            <h2 className="text-xl font-semibold tracking-tight text-gray-900">{title}</h2>
+            <SectionTitle className="text-xl font-semibold tracking-tight text-gray-900">{title}</SectionTitle>
             {sub && <p className="mt-0.5 text-sm text-gray-400">{sub}</p>}
         </div>
         </div>

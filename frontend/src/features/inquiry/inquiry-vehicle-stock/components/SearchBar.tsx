@@ -38,7 +38,7 @@ const SearchBar = ({
 
                 <div className="flex flex-col sm:flex-row gap-3">
                     <div className="flex-grow">
-                        <label className="block text-sm font-semibold text-gray-600 mb-1.5">Value</label>
+                        <label className="block text-sm font-medium text-gray-600 mb-1.5">Value</label>
                         <div className="flex w-full group">
                             <input
                                 type="text"

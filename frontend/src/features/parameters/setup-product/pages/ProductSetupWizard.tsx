@@ -1,3 +1,4 @@
+import { SectionTitle, BodyText } from '@/components';
 import React, { useState } from "react";
 import {
   FaPencil,
@@ -229,12 +230,12 @@ const ProductSetupWizard: React.FC = () => {
             P
           </div>
           <div>
-            <span className="font-bold text-neutralTrue-800 tracking-wide text-lg block leading-tight">
+            <SectionTitle as="span" className="font-bold text-neutralTrue-800 tracking-wide text-lg block leading-tight">
               Setup-สินค้า
-            </span>
-            <p className="text-[10px] text-primary-500 uppercase font-black tracking-widest mt-0.5">
+            </SectionTitle>
+            <BodyText as="p" className="text-[10px] text-primary-500 uppercase font-medium tracking-widest mt-0.5">
               Product Master
-            </p>
+            </BodyText>
           </div>
         </div>
       </header>
@@ -250,9 +251,9 @@ const ProductSetupWizard: React.FC = () => {
                 { id: "Pricing", label: "ข้อมูลราคา" },
               ].map((group) => (
                 <div key={group.id} className="mb-5">
-                  <p className="text-[11px] font-bold text-neutralTrue-400 uppercase mb-2.5 ml-1 tracking-wider">
+                  <BodyText as="p" className="text-[11px] font-medium text-neutralTrue-400 uppercase mb-2.5 ml-1 tracking-wider">
                     {group.label}
-                  </p>
+                  </BodyText>
                   <div className="space-y-1">
                     {STEP_SEQUENCE.filter((s) => s.group === group.id).map(
                       (step) => {
@@ -287,9 +288,9 @@ const ProductSetupWizard: React.FC = () => {
                                   STEP_SEQUENCE.indexOf(step) + 1
                                 )}
                               </div>
-                              <span className="text-[13.5px] tracking-wide truncate">
+                              <BodyText as="span" className="text-[13.5px] tracking-wide truncate">
                                 {step.title}
-                              </span>
+                              </BodyText>
                             </div>
                             {isActive && (
                               <div className="w-1.5 h-1.5 rounded-full bg-primary-500 shadow-sm shadow-primary-500/60 shrink-0 ml-2"></div>
@@ -381,9 +382,9 @@ const ProductSetupWizard: React.FC = () => {
           <div className="bg-white rounded-[24px] w-full max-w-4xl overflow-hidden shadow-2xl border border-neutralTrue-100 flex flex-col max-h-[90vh]">
             <div className="bg-neutralTrue-50/60 px-6 py-4 border-b border-neutralTrue-100 flex items-center justify-between shrink-0">
               <div>
-                <h3 className="font-bold text-neutralTrue-800 text-lg tracking-tight">
+                <SectionTitle as="h3" className="font-bold text-neutralTrue-800 text-lg tracking-tight">
                   รายการข้อมูล {activeStep?.title}
-                </h3>
+                </SectionTitle>
                 <p className="text-xs text-neutralTrue-400 font-medium mt-0.5">
                   แสดงข้อมูลรายการปัจจุบันที่จัดเก็บแล้วในระบบ
                 </p>

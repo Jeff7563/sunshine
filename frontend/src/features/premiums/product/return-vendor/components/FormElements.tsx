@@ -7,7 +7,7 @@ import { TbFolder } from 'react-icons/tb';
 
 export const FormRow: React.FC<{ label: string; children: React.ReactNode }> = ({ label, children }) => (
     <div className="flex flex-col gap-2">
-        <label className="text-[10px] font-black text-slate-400 uppercase tracking-widest ml-1">{label}</label>
+        <label className="text-[10px] font-medium text-slate-400 uppercase tracking-widest ml-1">{label}</label>
         {children}
     </div>
 );
@@ -18,7 +18,7 @@ export const InputNew: React.FC<any> = ({ actionIcon: _Icon, onAction, ...props 
         <div className="flex border border-slate-100 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-primary-500/10 focus-within:border-primary-500 transition-all bg-slate-50/50 shadow-sm group">
             <input
                 {...props}
-                className="flex-1 h-14 pl-6 pr-4 text-sm font-bold border-none outline-none bg-transparent text-slate-700 placeholder:text-slate-300 cursor-pointer"
+                className="flex-1 h-14 pl-6 pr-4 text-sm font-normal border-none outline-none bg-transparent text-slate-700 placeholder:text-slate-300 cursor-pointer"
             />
             <button
                 type="button"
@@ -33,7 +33,7 @@ export const InputNew: React.FC<any> = ({ actionIcon: _Icon, onAction, ...props 
         <div className="relative group">
             <input
                 {...props}
-                className={`w-full h-14 pl-6 pr-6 bg-slate-50/50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-700 placeholder:text-slate-300 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/5 transition-all shadow-sm ${props.readOnly ? 'cursor-default' : 'cursor-text'}`}
+                className={`w-full h-14 pl-6 pr-6 bg-slate-50/50 border border-slate-100 rounded-2xl text-sm font-normal text-slate-700 placeholder:text-slate-300 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/5 transition-all shadow-sm ${props.readOnly ? 'cursor-default' : 'cursor-text'}`}
             />
         </div>
     )

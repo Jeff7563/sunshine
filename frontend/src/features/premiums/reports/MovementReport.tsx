@@ -13,7 +13,6 @@ import MovementReportFilters from './components/MovementReportFilters';
 import MovementReportTable from './components/MovementReportTable';
 import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
-
 const MovementReport = () => {
     // --- State สำหรับเก็บค่าตัวกรองข้อมูล (Filter States) ---
     const [filters, setFilters] = useState(INITIAL_MOVEMENT_FILTERS);
@@ -42,8 +41,8 @@ const MovementReport = () => {
                         <div className="w-24 h-24 bg-primary-50 rounded-[32px] flex items-center justify-center mx-auto text-primary-200 mb-4 animate-pulse">
                             <TbTable size={48} />
                         </div>
-                        <h3 className="text-2xl font-bold text-gray-800">พร้อมประมวลผลข้อมูล</h3>
-                        <BodyText className="text-sm text-gray-400 font-semibold leading-relaxed">กรุณาตรวจสอบเงื่อนไขข้างต้นให้ถูกต้อง จากนั้นกดปุ่ม "ประมวลผล" เพื่อดูประวัติการเคลื่อนไหวของสินค้า</BodyText>
+                        <SectionTitle as="h3" className="text-2xl font-bold text-gray-800">พร้อมประมวลผลข้อมูล</SectionTitle>
+                        <BodyText className="text-sm text-gray-400 font-medium leading-relaxed">กรุณาตรวจสอบเงื่อนไขข้างต้นให้ถูกต้อง จากนั้นกดปุ่ม "ประมวลผล" เพื่อดูประวัติการเคลื่อนไหวของสินค้า</BodyText>
                     </div>
                 </div>
             )}
@@ -51,4 +50,4 @@ const MovementReport = () => {
     );
 };
 
-export default MovementReport;
+export default MovementReport;

@@ -32,7 +32,7 @@ const ReceivingHeaderForm = ({
                   value={formData.transfer_no}
                   onChange={e => handleInputChange('transfer_no', e.target.value)}
                   placeholder="ระบุเลขที่เอกสารอ้างอิง..."
-                  className="w-full px-3 py-2 rounded-lg border border-primary-200 font-bold text-primary-600 bg-primary-50/50 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 transition-all shadow-sm text-sm"
+                  className="w-full px-3 py-2 rounded-lg border border-primary-200 font-normal text-primary-600 bg-primary-50/50 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 transition-all shadow-sm text-sm"
                 />
               </FormField>
               <FormField label="วันที่รับโอนย้าย" required>
@@ -61,7 +61,7 @@ const ReceivingHeaderForm = ({
                     value={activeBranches.find(b => b.id === formData.dispatch_branch_id)?.branch_name ?? ''}
                     placeholder="สาขาต้นทาง..."
                     onClick={() => setModal('dispatchBranch', true)}
-                    className="w-full px-3 py-2 text-sm font-semibold outline-none cursor-pointer bg-white"
+                    className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white"
                   />
                   <button
                     type="button"
@@ -81,7 +81,7 @@ const ReceivingHeaderForm = ({
                     value={activeBranches.find(b => b.id === formData.receiving_branch_id)?.branch_name ?? ''}
                     placeholder="สาขาปลายทาง..."
                     onClick={() => setModal('receiveBranch', true)}
-                    className="w-full px-3 py-2 text-sm font-semibold outline-none cursor-pointer bg-white"
+                    className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white"
                   />
                   <button
                     type="button"
@@ -101,7 +101,7 @@ const ReceivingHeaderForm = ({
                     value={activeWarehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name ?? ''}
                     placeholder="เลือกคลังรับเข้า..."
                     onClick={() => setModal('warehouse', true)}
-                    className="w-full px-3 py-2 text-sm font-semibold outline-none cursor-pointer bg-white text-primary-600"
+                    className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white text-primary-600"
                   />
                   <button
                     type="button"
@@ -124,7 +124,7 @@ const ReceivingHeaderForm = ({
                     value={formData.sender_staff_id}
                     placeholder="เจ้าหน้าที่ต้นทาง..."
                     onClick={() => setModal('sender', true)}
-                    className="w-full px-3 py-2 text-sm font-semibold outline-none cursor-pointer bg-white"
+                    className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white"
                   />
                   <button
                     type="button"
@@ -144,7 +144,7 @@ const ReceivingHeaderForm = ({
                     value={formData.receiver_staff_id}
                     placeholder="เจ้าหน้าที่ปลายทาง..."
                     onClick={() => setModal('receiver', true)}
-                    className="w-full px-3 py-2 text-sm font-semibold outline-none cursor-pointer bg-white text-primary-600"
+                    className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white text-primary-600"
                   />
                   <button
                     type="button"
@@ -168,7 +168,7 @@ const ReceivingHeaderForm = ({
           <textarea
             value={formData.remark}
             onChange={e => handleInputChange('remark', e.target.value)}
-            className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm font-semibold text-slate-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 transition-all min-h-[160px] shadow-sm"
+            className="w-full px-3 py-2 bg-white border border-slate-200 rounded-lg text-sm font-normal text-slate-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 transition-all min-h-[160px] shadow-sm"
             placeholder="ระบุรายละเอียดการตรวจรับ..."
           />
         </FormField>

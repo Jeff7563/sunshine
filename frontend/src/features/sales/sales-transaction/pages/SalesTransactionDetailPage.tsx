@@ -1,3 +1,4 @@
+import { PageTitle } from '@/components';
 import { useNavigate } from 'react-router-dom';
 import { TbArrowLeft } from 'react-icons/tb';
 import { FaMotorcycle } from 'react-icons/fa6';
@@ -46,7 +47,7 @@ const SalesTransactionDetailPage = () => {
             <FaMotorcycle size={22} />
           </div>
           <div>
-            <h1 className="text-2xl font-bold text-gray-900">รายละเอียดธุรกรรมการขาย</h1>
+            <PageTitle className="text-2xl font-bold text-gray-900">รายละเอียดธุรกรรมการขาย</PageTitle>
             <p className="text-sm text-gray-500 mt-1">Sales Transaction Detail</p>
           </div>
         </div>

@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 import { TbPrinter } from 'react-icons/tb';
 
@@ -43,7 +44,7 @@ export const MonthlyIncomePrintCard: React.FC<{
                 <div className="flex flex-col gap-3 border-b border-gray-200 pb-3 mb-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
                         <p className="text-xs font-semibold uppercase tracking-[0.32em] text-primary-600">พิมพ์การ์ด</p>
-                        <h3 className="text-base font-bold text-gray-900">การ์ดสรุปสัญญา</h3>
+                        <SectionTitle as="h3" className="text-base font-bold text-gray-900">การ์ดสรุปสัญญา</SectionTitle>
                     </div>
                     <div className="flex flex-wrap gap-2">
                         <button

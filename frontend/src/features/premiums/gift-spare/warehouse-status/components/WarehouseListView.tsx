@@ -63,9 +63,9 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
                         <TbBuildingWarehouse size={22} />
                     </div>
                     <div>
-                        <h3 className="text-base font-semibold leading-tight text-white">
+                        <SectionTitle as="h3" className="text-base font-semibold leading-tight text-white">
                             สถานะคลังสินค้าทั้งหมด
-                        </h3>
+                        </SectionTitle>
                     </div>
                 </div>
 
@@ -118,9 +118,9 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
                                 </div>
 
                                 <div className="p-8 flex-1 flex flex-col">
-                                    <h3 className="text-xl font-black text-gray-900 mb-1.5 tracking-tight group-hover:text-primary-600 transition-colors">
+                                    <SectionTitle as="h3" className="text-xl font-black text-gray-900 mb-1.5 tracking-tight group-hover:text-primary-600 transition-colors">
                                         {w.name}
-                                    </h3>
+                                    </SectionTitle>
                                     <div className="flex items-center gap-2 text-gray-400 mb-8">
                                         <TbMapPin size={16} className="text-gray-300" />
                                         <span className="text-xs font-bold uppercase tracking-wide">{w.location}</span>
@@ -128,12 +128,12 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
 
                                     <div className="grid grid-cols-2 gap-4 mt-auto mb-6">
                                         <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100 group-hover:border-primary-100 group-hover:bg-primary-50/30 transition-colors">
-                                            <BodyText className="text-[10px] font-black text-gray-400 mb-1 uppercase tracking-widest">ของแถม</BodyText>
-                                            <BodyText className="text-2xl font-black text-gray-800 tracking-tighter">{w.premiumsCount.toLocaleString()}</BodyText>
+                                            <BodyText className="text-[10px] font-medium text-gray-400 mb-1 uppercase tracking-widest">ของแถม</BodyText>
+                                            <BodyText className="text-2xl font-medium text-gray-800 tracking-tighter">{w.premiumsCount.toLocaleString()}</BodyText>
                                         </div>
                                         <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100 group-hover:border-blue-100 group-hover:bg-blue-50/30 transition-colors">
-                                            <BodyText className="text-[10px] font-black text-gray-400 mb-1 uppercase tracking-widest">อะไหล่</BodyText>
-                                            <BodyText className="text-2xl font-black text-gray-800 tracking-tighter">{w.sparesCount.toLocaleString()}</BodyText>
+                                            <BodyText className="text-[10px] font-medium text-gray-400 mb-1 uppercase tracking-widest">อะไหล่</BodyText>
+                                            <BodyText className="text-2xl font-medium text-gray-800 tracking-tighter">{w.sparesCount.toLocaleString()}</BodyText>
                                         </div>
                                     </div>
 
@@ -255,4 +255,4 @@ export const WarehouseListView: React.FC<WarehouseListViewProps> = ({ warehouses
             <ScrollToTop />
         </div>
     );
-};
+};

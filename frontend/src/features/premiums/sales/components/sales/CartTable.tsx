@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 /**
  * คอมโพเนนต์ตารางตะกร้าสินค้า (Cart Table)
  * ทำหน้าที่แสดงรายการสินค้าที่เลือกไว้เพื่อเตรียมบันทึกการขาย
@@ -23,8 +24,8 @@ const CartTable: React.FC<CartTableProps> = ({ cart, onRemove }) => {
                         <TbLayoutGrid size={24} />
                     </div>
                     <div>
-                        <h3 className="text-xl font-bold text-white uppercase tracking-tight">รายการสินค้าในตะกร้า</h3>
-                        <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">Itemized Sales List</BodyText>
+                        <SectionTitle as="h3" className="text-xl font-bold text-white uppercase tracking-tight">รายการสินค้าในตะกร้า</SectionTitle>
+                        <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">Itemized Sales List</BodyText>
                     </div>
                 </div>
                 <span className="bg-primary-600 text-white px-5 py-1.5 rounded-full text-[10px] font-bold uppercase tracking-wider">{cart.length} รายการ</span>
@@ -67,7 +68,7 @@ const CartTable: React.FC<CartTableProps> = ({ cart, onRemove }) => {
                                         <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center border border-slate-100">
                                             <TbLayoutGrid size={40} className="opacity-20" />
                                         </div>
-                                        <BodyText className="text-sm font-bold uppercase tracking-[0.2em] italic text-slate-300">ยังไม่มีรายการสินค้าในตะกร้า</BodyText>
+                                        <BodyText className="text-sm font-medium uppercase tracking-[0.2em] italic text-slate-300">ยังไม่มีรายการสินค้าในตะกร้า</BodyText>
                                     </div>
                                 </td>
                             </tr>

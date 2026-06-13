@@ -1,3 +1,4 @@
+import { SectionTitle, BodyText } from '@/components';
 // cspell:disable
 import { useEffect, useMemo, useState } from "react";
 import { TbX, TbBuildingBank, TbFolder } from "react-icons/tb";
@@ -326,15 +327,15 @@ const FinanceSetup = () => {
         className="transition-all"
       >
         <div className="mb-6 pb-4 border-b border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <SectionTitle as="h3" className="mb-4 flex items-center gap-2">
               <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
               ข้อมูลพื้นฐานบริษัท
-            </h3>
+            </SectionTitle>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-gray-700 leading-tight">
+                <BodyText as="label" className="block text-sm font-medium text-gray-600 leading-tight">
                   รหัสบริษัท <span className="text-red-500 ml-0.5">*</span>
-                </label>
+                </BodyText>
                 <div className="flex w-full group">
                   <input
                     type="text"
@@ -407,10 +408,10 @@ const FinanceSetup = () => {
           </div>
 
           <div className="mb-6 pb-4 border-b border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <SectionTitle as="h3" className="mb-4 flex items-center gap-2">
               <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
               ข้อมูลที่อยู่และการติดต่อ
-            </h3>
+            </SectionTitle>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <FormInput
                 label="ที่อยู่บรรทัดที่ 1"
@@ -455,15 +456,15 @@ const FinanceSetup = () => {
           </div>
 
           <div className="mb-6 pb-4 border-b border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <SectionTitle as="h3" className="mb-4 flex items-center gap-2">
               <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
               ข้อมูลบัญชีและอายุสัญญา
-            </h3>
+            </SectionTitle>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-gray-700 leading-tight">
+                <BodyText as="label" className="block text-sm font-medium text-gray-600 leading-tight">
                   รหัสบัญชีลูกหนี้
-                </label>
+                </BodyText>
                 <div className="flex w-full group">
                   <input
                     type="text"

@@ -102,7 +102,7 @@ const PromotionHistory: React.FC<PromotionHistoryProps> = ({
                             header: 'สาขา/กลุ่มเป้าหมาย',
                             render: (p: any) => (
                                 <div className="text-center">
-                                    <BodyText className="text-xs font-bold text-slate-700 tracking-wide">{p.branch}</BodyText>
+                                    <BodyText className="text-xs font-medium text-slate-700 tracking-wide">{p.branch}</BodyText>
                                     <BodyText className="text-[10px] text-slate-400 font-medium tracking-wide mt-0.5">{p.customerGroup}</BodyText>
                                 </div>
                             ),

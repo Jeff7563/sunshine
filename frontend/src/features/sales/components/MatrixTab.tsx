@@ -1,3 +1,4 @@
+import { PageTitle } from '@/components';
 import React from 'react';
 
 interface MatrixTabProps {
@@ -11,7 +12,7 @@ interface MatrixTabProps {
 export default function MatrixTab({ roles, matrixSelectedRole }: MatrixTabProps) {
     return (
         <div>
-            <h1 className="text-xl font-bold">Matrix</h1>
+            <PageTitle className="text-xl font-bold">Matrix</PageTitle>
             <p className="text-sm text-gray-500">Placeholder for Matrix role permissions.</p>
             <div className="mt-4">Selected role: {matrixSelectedRole ?? 'None'}</div>
             <div className="mt-2">จำนวนบทบาท: {roles.length}</div>

@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 /**
  * Component "การแจ้งเตือน & วิเคราะห์สต๊อก" (Stock Alerts)
  * ทำหน้าที่แสดงรายการแจ้งเตือนเกี่ยวกับคลังสินค้า ได้แก่:
@@ -31,13 +32,13 @@ const StockAlerts: React.FC<StockAlertsProps> = ({
         <div className="bg-white rounded-xl border border-gray-200 shadow-sm overflow-hidden flex flex-col">
             <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50 flex justify-between items-center">
                 <div className="flex items-center gap-4">
-                    <h3 className="text-lg font-bold text-gray-800 flex items-center gap-2">
+                    <SectionTitle as="h3" className="text-lg font-bold text-gray-800 flex items-center gap-2">
                         <TbBox size={22} className="text-primary-600" /> การแจ้งเตือน & วิเคราะห์สต๊อก
-                    </h3>
+                    </SectionTitle>
                     <div className="flex items-center gap-2 bg-white border border-gray-200 rounded-lg px-3 py-1.5 shadow-sm ml-4">
                         <span className="text-xs font-semibold text-gray-500">แสดง</span>
                         <select
-                            className="bg-transparent text-xs font-semibold text-primary-600 outline-none cursor-pointer"
+                            className="bg-transparent text-xs font-normal text-primary-600 outline-none cursor-pointer"
                             value={pageSize}
                             onChange={(e) => setPageSize(Number(e.target.value))}
                         >

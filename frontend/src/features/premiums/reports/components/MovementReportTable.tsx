@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 /**
  * คอมโพเนนต์ตารางแสดงผลสำหรับรายงานความเคลื่อนไหวสินค้า (Movement Report Table)
  * ทำหน้าที่แสดงรายละเอียดการทำรายการเข้า-ออก และยอดคงเหลือแต่ละรายการ (Stock Card)
@@ -14,12 +15,12 @@ const MovementReportTable: React.FC<MovementReportTableProps> = ({ data }) => {
     return (
         <section className="mt-8 rounded-[40px] border border-gray-100 bg-white shadow-xl shadow-gray-200/50 overflow-hidden animate-in slide-in-from-bottom duration-700">
             <div className="p-8 border-b border-gray-50 bg-gray-50/30 flex justify-between items-center">
-                <h3 className="text-xl font-semibold text-gray-800 flex items-center gap-4">
+                <SectionTitle as="h3" className="text-xl font-semibold text-gray-800 flex items-center gap-4">
                     <div className="p-2.5 bg-white rounded-xl shadow-sm">
                         <TbTable size={24} className="text-primary-600" />
                     </div>
                     รายละเอียดการเคลื่อนไหวสต็อก (Stock Movement Analysis)
-                </h3>
+                </SectionTitle>
                 <div className="flex items-center gap-4">
                     <span className="px-5 py-2 bg-primary-50 text-primary-700 rounded-2xl text-sm font-semibold border border-primary-100">
                         {data.length} รายการพบในรอบบัญชี

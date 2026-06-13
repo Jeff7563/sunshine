@@ -43,7 +43,7 @@ const RepairInquiryModal = ({ isOpen, onClose, data, onSelect }: RepairInquiryMo
         <div className="px-10 py-6 bg-gray-50/50 border-b border-gray-100 flex flex-col md:flex-row md:items-center justify-between gap-6 shrink-0">
           <div className="flex items-center gap-8">
             <div>
-              <BodyText as="label" htmlFor="search-chassis" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-1.5 block px-1">ค้นหาจากหมายเลขตัวถัง / Search Chassis</BodyText>
+              <BodyText as="label" htmlFor="search-chassis" className="text-[10px] font-medium text-gray-400 uppercase tracking-[0.2em] mb-1.5 block px-1">ค้นหาจากหมายเลขตัวถัง / Search Chassis</BodyText>
               <div className="relative group/input">
                 <TbBuildingWarehouse className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-300 group-focus-within/input:text-primary-500 transition-colors" size={18} />
                 <input
@@ -52,7 +52,7 @@ const RepairInquiryModal = ({ isOpen, onClose, data, onSelect }: RepairInquiryMo
                   value={searchTerm}
                   onChange={(e) => setSearchTerm(e.target.value)}
                   placeholder="ระบุหมายเลขตัวถัง..."
-                  className="bg-white pl-11 pr-12 py-3 rounded-xl text-sm w-full md:w-[400px] outline-none border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition-all  font-bold text-gray-700 shadow-sm"
+                  className="bg-white pl-11 pr-12 py-3 rounded-xl text-sm w-full md:w-[400px] outline-none border border-gray-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition-all  font-normal text-gray-700 shadow-sm"
                 />
                 {searchTerm && (
                   <button
@@ -66,8 +66,8 @@ const RepairInquiryModal = ({ isOpen, onClose, data, onSelect }: RepairInquiryMo
             </div>
           </div>
           <div className="text-right">
-            <BodyText as="p" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] mb-1">Results Summary</BodyText>
-            <BodyText as="span" className="px-4 py-1.5 bg-primary-50 text-primary-600 rounded-full text-xs font-bold border border-primary-100">{filteredData.length} RECORDS FOUND</BodyText>
+            <BodyText as="p" className="text-[10px] font-medium text-gray-400 uppercase tracking-[0.2em] mb-1">Results Summary</BodyText>
+            <BodyText as="span" className="px-4 py-1.5 bg-primary-50 text-primary-600 rounded-full text-xs font-medium border border-primary-100">{filteredData.length} RECORDS FOUND</BodyText>
           </div>
         </div>
 
@@ -116,9 +116,9 @@ const RepairInquiryModal = ({ isOpen, onClose, data, onSelect }: RepairInquiryMo
                       <td className="px-6 py-5 text-right font-bold text-indigo-600 tabular-nums text-sm bg-indigo-50/20 group-hover:bg-indigo-50/50 transition-colors">{(subtotal * 1.07).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
                       <td className="px-10 py-5 text-center">
                         {isCancelled ? (
-                          <BodyText as="span" className="px-3 py-1 bg-red-50 text-red-500 rounded-full text-[10px] font-bold border border-red-100 uppercase tracking-widest shadow-sm">Cancelled</BodyText>
+                          <BodyText as="span" className="px-3 py-1 bg-red-50 text-red-500 rounded-full text-[10px] font-medium border border-red-100 uppercase tracking-widest shadow-sm">Cancelled</BodyText>
                         ) : (
-                          <BodyText as="span" className="px-3 py-1 bg-primary-50 text-primary-600 rounded-full text-[10px] font-bold border border-primary-100 uppercase tracking-widest shadow-sm">Active</BodyText>
+                          <BodyText as="span" className="px-3 py-1 bg-primary-50 text-primary-600 rounded-full text-[10px] font-medium border border-primary-100 uppercase tracking-widest shadow-sm">Active</BodyText>
                         )}
                       </td>
                     </tr>
@@ -137,18 +137,18 @@ const RepairInquiryModal = ({ isOpen, onClose, data, onSelect }: RepairInquiryMo
 
           <div className="flex flex-wrap items-center justify-center sm:justify-end gap-x-12 gap-y-6 w-full">
             <div className="flex flex-col items-end gap-1">
-              <BodyText as="span" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] leading-none">Net Subtotal</BodyText>
-              <BodyText as="span" className="text-2xl font-bold text-gray-700 tabular-nums tracking-tight">{totals.cost.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
+              <BodyText as="span" className="text-[10px] font-medium text-gray-400 uppercase tracking-[0.2em] leading-none">Net Subtotal</BodyText>
+              <BodyText as="span" className="text-2xl font-medium text-gray-700 tabular-nums tracking-tight">{totals.cost.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
             </div>
             <div className="flex flex-col items-end gap-1 border-l border-gray-100 pl-12">
-              <BodyText as="span" className="text-[10px] font-bold text-indigo-400 uppercase tracking-[0.2em] leading-none">VAT Total (7%)</BodyText>
-              <BodyText as="span" className="text-2xl font-bold text-indigo-600 tabular-nums tracking-tight">{totals.vat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
+              <BodyText as="span" className="text-[10px] font-medium text-indigo-400 uppercase tracking-[0.2em] leading-none">VAT Total (7%)</BodyText>
+              <BodyText as="span" className="text-2xl font-medium text-indigo-600 tabular-nums tracking-tight">{totals.vat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
             </div>
             <div className="flex flex-col items-end border-l border-gray-100 pl-12">
-              <BodyText as="span" className="text-[10px] font-bold text-primary-500 uppercase tracking-[0.2em] leading-none mb-1">Final Grand Total</BodyText>
+              <BodyText as="span" className="text-[10px] font-medium text-primary-500 uppercase tracking-[0.2em] leading-none mb-1">Final Grand Total</BodyText>
               <div className="flex items-baseline gap-2">
-                <BodyText as="span" className="text-sm font-bold text-gray-400">THB</BodyText>
-                <BodyText as="span" className="text-4xl font-black text-gray-950 tabular-nums tracking-tighter">{totals.total.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
+                <BodyText as="span" className="text-sm font-medium text-gray-400">THB</BodyText>
+                <BodyText as="span" className="text-4xl font-medium text-gray-950 tabular-nums tracking-tighter">{totals.total.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
               </div>
             </div>
           </div>

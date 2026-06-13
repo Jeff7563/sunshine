@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 'use client';
 
 import React, { useMemo, useState } from 'react';
@@ -153,7 +154,7 @@ export default function ResourcesTab({
     <div className="flex-1 flex flex-col gap-4">
       <div className="flex items-end justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-4">
         <div>
-          <h2 className="text-sm font-semibold tracking-[0.18em] uppercase text-zinc-950">โครงสร้างและโมดูลระบบงาน (Resources)</h2>
+          <SectionTitle className="text-sm font-semibold tracking-[0.18em] uppercase text-zinc-950">โครงสร้างและโมดูลระบบงาน (Resources)</SectionTitle>
           <p className="mt-1 text-xs text-zinc-500">โครงสร้างของระบบกำหนดเป็นลำดับชั้นแบบต้นไม้ (Tree Hierarchy) เพื่อควบคุมการแสดงผลของ Navbar</p>
         </div>
         <span className={`${pillClass} border-slate-200 bg-white text-slate-700`}>
@@ -164,7 +165,7 @@ export default function ResourcesTab({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Create/Edit Resource Form */}
         <div className="rounded-xl border border-slate-200 p-4 bg-white shadow-sm flex flex-col gap-3.5">
-          <h3 className="font-semibold text-xs tracking-[0.18em] uppercase text-zinc-950">เพิ่ม / แก้ไขโครงสร้าง</h3>
+          <SectionTitle as="h3" className="font-semibold text-xs tracking-[0.18em] uppercase text-zinc-950">เพิ่ม / แก้ไขโครงสร้าง</SectionTitle>
           <form onSubmit={handleCreateResource} className="flex flex-col gap-3">
             <div>
               <label className="text-[9px] text-zinc-500 font-medium uppercase tracking-[0.16em]">สังกัดโมดูลระบบงานหลัก (Module) *</label>
@@ -280,7 +281,7 @@ export default function ResourcesTab({
 
         {/* Resource Tree Structure Render */}
         <div className="lg:col-span-2 rounded-xl border border-slate-200 p-4 bg-white flex flex-col gap-3.5 shadow-sm">
-          <h3 className="font-semibold text-xs tracking-[0.18em] uppercase text-zinc-950">โครงสร้างต้นไม้แบ่งตามโมดูล (Hierarchical Tree)</h3>
+          <SectionTitle as="h3" className="font-semibold text-xs tracking-[0.18em] uppercase text-zinc-950">โครงสร้างต้นไม้แบ่งตามโมดูล (Hierarchical Tree)</SectionTitle>
           
           <div className="flex flex-col gap-5 overflow-y-auto max-h-[440px] pr-2">
             {modules.map((module: any) => {

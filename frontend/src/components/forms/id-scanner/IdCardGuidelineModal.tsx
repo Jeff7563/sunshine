@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React, { useEffect, useState } from 'react';
 import { createPortal } from 'react-dom';
 import { TbX, TbCheck, TbAlertTriangle } from 'react-icons/tb';
@@ -119,10 +120,10 @@ export const IdCardGuidelineModal: React.FC<IdCardGuidelineModalProps> = ({ isOp
                 {/* Header */}
                 <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gray-50/50">
                     <div>
-                        <h3 className="text-xl font-bold text-gray-800 flex items-center gap-2">
+                        <SectionTitle as="h3" className="text-xl font-bold text-gray-800 flex items-center gap-2">
                             <TbAlertTriangle className="text-primary-500 w-6 h-6" />
                             ข้อแนะนำในการถ่ายรูปบัตรประชาชน
-                        </h3>
+                        </SectionTitle>
                         <p className="text-sm text-gray-500 mt-1">เพื่อให้ระบบอ่านข้อมูลได้อย่างถูกต้องแม่นยำ กรุณาหลีกเลี่ยงข้อผิดพลาดเหล่านี้</p>
                     </div>
                     <button
@@ -155,9 +156,9 @@ export const IdCardGuidelineModal: React.FC<IdCardGuidelineModalProps> = ({ isOp
                                 </div>
 
                                 {/* Text */}
-                                <h4 className={`text-sm font-bold text-center mb-2 ${guide.valid ? 'text-green-700' : 'text-red-700'}`}>
+                                <SectionTitle as="h4" className={`text-sm font-bold text-center mb-2 ${guide.valid ? 'text-green-700' : 'text-red-700'}`}>
                                     {guide.title}
-                                </h4>
+                                </SectionTitle>
                                 <p className="text-[11px] text-center text-gray-600 leading-relaxed">
                                     {guide.desc}
                                 </p>

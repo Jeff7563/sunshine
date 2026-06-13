@@ -1,27 +1,6 @@
-import {
-  TbArrowsTransferDown,
-  TbChartBar,
-  TbCurrencyBaht,
-  TbUsers,
-  TbBookmarkPlus,
-  TbBookmarkMinus,
-  TbBookmarkOff,
-  TbBookmark,
-  TbKeyOff,
-  TbMoneybag,
-  TbHeartHandshake,
-  TbUsersGroup,
-  TbPasswordUser,
-  TbBuildingBank,
-  TbFilePencil,
-  TbActivity,
-  TbGift,
-  TbFileCheck,
-  TbOutbound,
-  TbClockHour4,
-} from 'react-icons/tb';
+import { TbArrowsTransferDown, TbChartBar, TbCurrencyBaht, TbUsers, TbBookmarkPlus, TbBookmarkMinus, TbBookmarkOff, TbBookmark, TbKeyOff, TbMoneybag, TbHeartHandshake, TbUsersGroup, TbPasswordUser, TbBuildingBank, TbFilePencil, TbActivity, TbGift, TbFileCheck, TbOutbound, TbClockHour4, } from 'react-icons/tb';
 import { Link } from 'react-router-dom';
-import { ScrollToTop } from '@/components';
+import { ScrollToTop, PageTitle, SectionTitle } from '@/components';
 
 type ReportItem = {
   title: string;
@@ -265,7 +244,7 @@ const SalesReportHubPage = () => {
                 <TbChartBar size={28} />
               </div>
               <div>
-                <h1 className="text-3xl font-semibold text-gray-800 tracking-tight">รายงานระบบการขาย</h1>
+                <PageTitle className="text-3xl font-semibold text-gray-800 tracking-tight">รายงานระบบการขาย</PageTitle>
                 <p className="text-gray-500 font-medium mt-1">
                   เลือกดูรายงานที่ต้องการ เพื่อวิเคราะห์ข้อมูลและติดตามผลการดำเนินงานของระบบการขาย
                 </p>
@@ -308,7 +287,7 @@ const SalesReportHubPage = () => {
                   </div>
                   <div>
                     <div className={sectionTagClassName}>{category.categoryLabel}</div>
-                    <h2 className="text-[18px] font-bold text-gray-800 tracking-tight">{category.title}</h2>
+                    <SectionTitle className="text-[18px] font-bold text-gray-800 tracking-tight">{category.title}</SectionTitle>
                     <p className="text-sm font-medium text-gray-500 mt-1">{category.subtitle}</p>
                   </div>
                 </div>
@@ -341,9 +320,9 @@ const SalesReportHubPage = () => {
                       </div>
 
                       <div className="relative z-10 w-full">
-                        <h3 className="text-lg font-semibold text-gray-800 mb-1.5 transition-colors group-hover:text-primary-600">
+                        <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-1.5 transition-colors group-hover:text-primary-600">
                           {item.title}
-                        </h3>
+                        </SectionTitle>
                         <p className="text-sm font-medium text-gray-500 leading-relaxed">
                           {item.description}
                         </p>

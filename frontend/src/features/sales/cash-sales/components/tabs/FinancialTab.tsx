@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 
 import { FormField as Field, InputField, LookupField } from '@/components/forms';
@@ -10,7 +11,7 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
       
       {/* ส่วน ราคาขายสด */}
       <fieldset disabled={readOnly} className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <h3 className="text-sm font-bold text-gray-800 border-b pb-2 mb-4">ราคาขายสด</h3>
+        <SectionTitle as="h3" className="text-sm font-bold text-gray-800 border-b pb-2 mb-4">ราคาขายสด</SectionTitle>
         
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
           <Field label="ราคาก่อนภาษี" required>
@@ -38,7 +39,7 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
               placeholder="0.00" 
               value={formData.cashPriceTotal} 
               onChange={(e) => setField('cashPriceTotal', e.target.value)} 
-              className="bg-gray-50 font-semibold"
+              className="bg-gray-50 font-normal"
             />
           </Field>
         </div>
@@ -47,7 +48,7 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
       {/* ส่วน ส่วนลด */}
       <fieldset disabled={readOnly} className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
         <div className="flex items-center justify-between border-b pb-2 mb-4">
-          <h3 className="text-sm font-bold text-gray-800">ส่วนลดและการอนุมัติ</h3>
+          <SectionTitle as="h3" className="text-sm font-bold text-gray-800">ส่วนลดและการอนุมัติ</SectionTitle>
           <span className="text-xs text-rose-500 font-medium bg-rose-50 px-2 py-1 rounded-md">
             ส่วนกรอกใบคำขอ: ถ้ามีส่วนลด ต้องอนุมัติก่อน
           </span>
@@ -86,7 +87,7 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
 
       {/* ส่วน การจอง / เทิร์นรถ */}
       <fieldset disabled={readOnly} className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <h3 className="text-sm font-bold text-gray-800 border-b pb-2 mb-4">การจอง / เทิร์นรถ</h3>
+        <SectionTitle as="h3" className="text-sm font-bold text-gray-800 border-b pb-2 mb-4">การจอง / เทิร์นรถ</SectionTitle>
         
         <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
           <Field label="ใบจอง (ดึงที่ยังไม่ได้ใช้)">
@@ -111,7 +112,7 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
       {/* ส่วน สรุปรายการรับเงิน */}
       <fieldset disabled={readOnly} className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
         <div className="flex items-center justify-between border-b pb-2 mb-4">
-          <h3 className="text-sm font-bold text-gray-800">สรุปรายการรับเงิน (ส่ง Cashier)</h3>
+          <SectionTitle as="h3" className="text-sm font-bold text-gray-800">สรุปรายการรับเงิน (ส่ง Cashier)</SectionTitle>
         </div>
         
         <div className="overflow-x-auto rounded-lg border border-gray-200">

@@ -1,3 +1,4 @@
+import { PageTitle, SectionTitle } from '@/components';
 import React from 'react';
 import { TbRefresh } from 'react-icons/tb';
 
@@ -32,7 +33,7 @@ export const SalesSubDashboardTemplate: React.FC<SalesSubDashboardTemplateProps>
       <header className="flex flex-col gap-4 rounded-3xl border border-gray-200 bg-white p-6 shadow-sm sm:flex-row sm:items-center sm:justify-between">
         <div>
           <p className="text-sm font-semibold text-primary-600">{categoryLabel}</p>
-          <h1 className="mt-2 text-3xl font-bold text-gray-950">{title}</h1>
+          <PageTitle className="mt-2 text-3xl font-bold text-gray-950">{title}</PageTitle>
           <p className="mt-2 text-sm text-gray-500">{subtitle}</p>
         </div>
         <div className="flex flex-wrap items-center gap-3">
@@ -62,7 +63,7 @@ export const SalesSubDashboardTemplate: React.FC<SalesSubDashboardTemplateProps>
 
       {summaryCards && (
         <section aria-labelledby="sub-dashboard-summary-heading" className="space-y-6">
-          <h2 id="sub-dashboard-summary-heading" className="sr-only">{title} summary</h2>
+          <SectionTitle id="sub-dashboard-summary-heading" className="sr-only">{title} summary</SectionTitle>
           <div aria-live="polite" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-4">
             {summaryCards}
           </div>

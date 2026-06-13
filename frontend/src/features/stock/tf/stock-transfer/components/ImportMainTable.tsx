@@ -29,7 +29,7 @@ const ImportMainTable = ({
           <SectionTitle as="h3" className="text-white font-bold text-[15px] tracking-[0.05em] uppercase">รายการรับสินค้าจากโอนย้าย <BodyText as="span" className="text-gray-500 font-medium ml-2 opacity-60">Import Logs</BodyText></SectionTitle>
         </div>
         <div className="px-5 py-2 bg-primary-500/10 rounded-full border border-primary-500/20 backdrop-blur-md">
-          <BodyText as="span" className="text-[10px] text-primary-500 font-bold uppercase tracking-[0.2em]">Archived Data</BodyText>
+          <BodyText as="span" className="text-[10px] text-primary-500 font-medium uppercase tracking-[0.2em]">Archived Data</BodyText>
         </div>
       </div>
       <div className="overflow-x-auto">
@@ -56,21 +56,21 @@ const ImportMainTable = ({
                   <td className="px-6 py-5 text-primary-600 font-bold">{r.transfer_code}</td>
                   <td className="px-6 py-5">
                     <div className="flex flex-col">
-                      <BodyText as="span" className="text-[14px] font-bold text-gray-800">{r.from_warehouse_name}</BodyText>
-                      <BodyText as="span" className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{r.from_branch_name}</BodyText>
+                      <BodyText as="span" className="text-[14px] font-medium text-gray-800">{r.from_warehouse_name}</BodyText>
+                      <BodyText as="span" className="text-[10px] font-medium text-gray-400 uppercase tracking-widest">{r.from_branch_name}</BodyText>
                     </div>
                   </td>
                   <td className="px-6 py-5">
                     <div className="flex flex-col">
-                      <BodyText as="span" className="text-[14px] font-bold text-gray-800">{r.to_warehouse_name}</BodyText>
-                      <BodyText as="span" className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">{r.to_branch_name}</BodyText>
+                      <BodyText as="span" className="text-[14px] font-medium text-gray-800">{r.to_warehouse_name}</BodyText>
+                      <BodyText as="span" className="text-[10px] font-medium text-gray-400 uppercase tracking-widest">{r.to_branch_name}</BodyText>
                     </div>
                   </td>
                   <td className="px-6 py-5 text-center">
-                    <BodyText as="span" className="bg-gray-50 text-gray-700 px-3 py-1 rounded-lg text-[12px] font-bold border border-gray-200 shadow-sm">{r.vehicles.length} คัน</BodyText>
+                    <BodyText as="span" className="bg-gray-50 text-gray-700 px-3 py-1 rounded-lg text-[12px] font-medium border border-gray-200 shadow-sm">{r.vehicles.length} คัน</BodyText>
                   </td>
                   <td className="px-10 py-5 text-center">
-                    <BodyText as="span" className="px-3 py-1 bg-primary-50 text-primary-600 rounded-lg text-[10px] font-bold border border-primary-200 uppercase tracking-widest">รับแล้ว</BodyText>
+                    <BodyText as="span" className="px-3 py-1 bg-primary-50 text-primary-600 rounded-lg text-[10px] font-medium border border-primary-200 uppercase tracking-widest">รับแล้ว</BodyText>
                   </td>
                 </tr>
               ))

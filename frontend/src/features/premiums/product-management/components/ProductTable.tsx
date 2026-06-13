@@ -82,7 +82,7 @@ const ProductTable: React.FC<ProductTableProps> = ({
                                 <TbBox size={20} />
                             </div>
                             <div>
-                                <BodyText className="text-sm font-bold text-gray-800 tracking-tight">{p.name}</BodyText>
+                                <BodyText className="text-sm font-medium text-gray-800 tracking-tight">{p.name}</BodyText>
                                 <div className="flex items-center gap-2 mt-0.5">
                                     <span className="text-[10px] font-bold text-gray-400 uppercase tracking-wider">{p.sku}</span>
                                     <span className="w-1 h-1 rounded-full bg-gray-300" />
@@ -99,7 +99,7 @@ const ProductTable: React.FC<ProductTableProps> = ({
                         <div className="space-y-1">
                             <div className="flex items-center gap-2">
                                 <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest bg-gray-100 px-1.5 py-0.5 rounded leading-none">Sales</span>
-                                <BodyText className="text-sm font-black text-gray-900">฿{p.salesPrice.toLocaleString()}</BodyText>
+                                <BodyText className="text-sm font-medium text-gray-900">฿{p.salesPrice.toLocaleString()}</BodyText>
                             </div>
                             <div className="flex items-center gap-2 text-[10px] font-bold text-gray-400">
                                 <span className="uppercase tracking-widest">Retail</span>
@@ -123,7 +123,7 @@ const ProductTable: React.FC<ProductTableProps> = ({
                     header: 'คงเหลือในสต็อก',
                     render: (p: Product) => (
                         <div className="flex flex-col items-center">
-                            <BodyText className={`text-sm font-bold ${p.stock < 50 ? 'text-rose-500' : 'text-slate-600'}`}>
+                            <BodyText className={`text-sm font-medium ${p.stock < 50 ? 'text-rose-500' : 'text-slate-600'}`}>
                                 {p.stock.toLocaleString()}
                             </BodyText>
                             <span className="text-[9px] font-bold text-gray-400 uppercase tracking-widest leading-none">Units</span>

@@ -112,7 +112,7 @@ const ReportReceiveTransferPage = () => {
           value={value}
           placeholder="-- ทั้งหมด --"
           onClick={onClick}
-          className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent"
+          className="w-full px-4 py-3 text-[14px] font-normal text-gray-950 outline-none cursor-pointer bg-transparent"
         />
         <button
           onClick={onClick}
@@ -191,39 +191,39 @@ const ReportReceiveTransferPage = () => {
                       header: '#',
                       width: '60px',
                       align: 'center',
-                      render: (_, idx) => <BodyText as="span" className="text-gray-400 font-bold">{(currentPage - 1) * pageSize + idx + 1}</BodyText>
+                      render: (_, idx) => <BodyText as="span" className="text-gray-400 font-medium">{(currentPage - 1) * pageSize + idx + 1}</BodyText>
                     },
                     {
                       header: 'เลขที่ใบโอน',
-                      render: (row) => <BodyText as="span" className="text-primary-600 font-bold tracking-tight">{row.transfer_no}</BodyText>
+                      render: (row) => <BodyText as="span" className="text-primary-600 font-medium tracking-tight">{row.transfer_no}</BodyText>
                     },
                     {
                       header: 'วันที่โอน',
-                      render: (row) => <BodyText as="span" className="text-gray-600 font-bold">{row.transfer_date}</BodyText>
+                      render: (row) => <BodyText as="span" className="text-gray-600 font-medium">{row.transfer_date}</BodyText>
                     },
                     {
                       header: 'สาขาต้นทาง',
-                      render: (row) => <BodyText as="span" className="text-gray-700 font-bold">{row.from_branch_name}</BodyText>
+                      render: (row) => <BodyText as="span" className="text-gray-700 font-medium">{row.from_branch_name}</BodyText>
                     },
                     {
                       header: 'รถ (ยี่ห้อ/รุ่น)',
-                      render: (row) => <BodyText as="span" className="text-gray-950 font-bold uppercase tracking-tight">{row.brand} {row.model}</BodyText>
+                      render: (row) => <BodyText as="span" className="text-gray-950 font-medium uppercase tracking-tight">{row.brand} {row.model}</BodyText>
                     },
                     {
                       header: 'สีรถ',
-                      render: (row) => <BodyText as="span" className="text-gray-400 font-bold uppercase tracking-widest">{row.color}</BodyText>
+                      render: (row) => <BodyText as="span" className="text-gray-400 font-medium uppercase tracking-widest">{row.color}</BodyText>
                     },
                     {
                       header: 'เลขตัวถัง (VIN)',
-                      render: (row) => <BodyText as="span" className="text-gray-950 font-bold tracking-tight">{row.chassis_no}</BodyText>
+                      render: (row) => <BodyText as="span" className="text-gray-950 font-medium tracking-tight">{row.chassis_no}</BodyText>
                     },
                     {
                       header: 'สถานะ',
                       align: 'center',
                       render: (row) => row.status === 'completed' ? (
-                        <BodyText as="span" className="px-3 py-1 rounded-lg text-xs font-bold bg-primary-50 text-primary-600 border border-primary-100 uppercase tracking-widest shadow-sm">โอนแล้ว</BodyText>
+                        <BodyText as="span" className="px-3 py-1 rounded-lg text-xs font-medium bg-primary-50 text-primary-600 border border-primary-100 uppercase tracking-widest shadow-sm">โอนแล้ว</BodyText>
                       ) : (
-                        <BodyText as="span" className="px-3 py-1 rounded-lg text-xs font-bold bg-primary-50 text-primary-600 border border-primary-100 uppercase tracking-widest shadow-sm">รอโอน</BodyText>
+                        <BodyText as="span" className="px-3 py-1 rounded-lg text-xs font-medium bg-primary-50 text-primary-600 border border-primary-100 uppercase tracking-widest shadow-sm">รอโอน</BodyText>
                       )
                     }
                   ]}
@@ -236,8 +236,8 @@ const ReportReceiveTransferPage = () => {
                   }}
                   footer={
                     <div className="bg-gray-50/80 px-10 py-6 border-t-2 border-gray-100 flex justify-end items-center gap-4">
-                      <BodyText as="span" className="text-sm font-bold text-gray-400 uppercase tracking-widest">สรุปยอดรวมทั้งสิ้น:</BodyText>
-                      <BodyText as="span" className="text-[20px] font-bold text-primary-600 tracking-tighter uppercase">{processedData.length} คัน</BodyText>
+                      <BodyText as="span" className="text-sm font-medium text-gray-400 uppercase tracking-widest">สรุปยอดรวมทั้งสิ้น:</BodyText>
+                      <BodyText as="span" className="text-[20px] font-medium text-primary-600 tracking-tighter uppercase">{processedData.length} คัน</BodyText>
                     </div>
                   }
                 />
@@ -260,7 +260,7 @@ const ReportReceiveTransferPage = () => {
 
           {/* ประเภทของข้อมูล */}
           <div className="space-y-3">
-            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">ประเภทข้อมูล</BodyText>
+            <BodyText as="label" className="text-base font-medium text-gray-700 ml-1">ประเภทข้อมูล</BodyText>
             <div className="grid grid-cols-1 gap-2">
               {[
                 { val: 'vehicle', label: 'โอนย้ายรถ' },
@@ -283,7 +283,7 @@ const ReportReceiveTransferPage = () => {
 
           {/* การวางแนว */}
           <div className="space-y-3">
-            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">การวางแนวพิมพ์</BodyText>
+            <BodyText as="label" className="text-base font-medium text-gray-700 ml-1">การวางแนวพิมพ์</BodyText>
             <div className="grid grid-cols-1 gap-2">
               {[
                 { val: 'horizontal', label: 'แนวนอน' },
@@ -305,21 +305,21 @@ const ReportReceiveTransferPage = () => {
           </div>
 
           <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
-            <BodyText as="p" className="text-[13px] font-bold text-gray-800">{userName}</BodyText>
+            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-medium uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
+            <BodyText as="p" className="text-[13px] font-medium text-gray-800">{userName}</BodyText>
           </div>
 
           {processedData.length > 0 && (
             <div className="space-y-2">
-              <BodyText as="label" className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">สรุปผล</BodyText>
+              <BodyText as="label" className="text-[11px] font-medium text-gray-400 uppercase tracking-widest">สรุปผล</BodyText>
               <div className="bg-gray-50 rounded-2xl border border-gray-100 p-4 space-y-3 shadow-inner">
                 <div className="flex justify-between items-center">
-                  <BodyText as="span" className="text-[12px] font-bold text-gray-400">โอนย้ายแล้ว</BodyText>
-                  <BodyText as="span" className="text-[14px] font-bold text-primary-600">{processedData.filter(v => v.status === 'completed').length} รายการ</BodyText>
+                  <BodyText as="span" className="text-[12px] font-medium text-gray-400">โอนย้ายแล้ว</BodyText>
+                  <BodyText as="span" className="text-[14px] font-medium text-primary-600">{processedData.filter(v => v.status === 'completed').length} รายการ</BodyText>
                 </div>
                 <div className="flex justify-between items-center">
-                  <BodyText as="span" className="text-[12px] font-bold text-gray-400">รอโอนย้าย</BodyText>
-                  <BodyText as="span" className="text-[14px] font-bold text-amber-600">{processedData.filter(v => v.status !== 'completed').length} รายการ</BodyText>
+                  <BodyText as="span" className="text-[12px] font-medium text-gray-400">รอโอนย้าย</BodyText>
+                  <BodyText as="span" className="text-[14px] font-medium text-amber-600">{processedData.filter(v => v.status !== 'completed').length} รายการ</BodyText>
                 </div>
               </div>
             </div>

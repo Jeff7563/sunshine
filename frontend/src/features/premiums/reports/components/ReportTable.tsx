@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 /**
  * คอมโพเนนต์ตารางแสดงผลแบบทั่วไป (General Report Table)
  * สำหรับใช้งานแสดงข้อมูลในแม่แบบรายงานต่างๆ ตามประเภทที่กำหนด (Audit/Sales/Non-moving)
@@ -44,14 +45,14 @@ const ReportTable: React.FC<ReportTableProps> = ({ type, data }) => {
     return (
         <section className="rounded-[40px] border border-gray-100 bg-white shadow-xl shadow-gray-200/50 overflow-hidden">
             <div className="p-8 border-b border-gray-50 bg-gray-50/30 flex justify-between items-center">
-                <h3 className="text-xl font-semibold text-gray-800 flex items-center gap-4">
+                <SectionTitle as="h3" className="text-xl font-semibold text-gray-800 flex items-center gap-4">
                     <div className="p-2 bg-white rounded-xl shadow-sm">
                         <TbFileDescription size={24} className="text-primary-600" />
                     </div>
                     {type === 'non-moving' ? 'รายการสินค้าที่ไม่มีการเคลื่อนไหว (Aging Report)' : 
                      type === 'stock-balance' ? 'รายการสินค้าคงเหลือแยกตามคลัง (Stock Balance)' :
                      'รายละเอียดประวัติการทำรายการ (Audit Trail)'}
-                </h3>
+                </SectionTitle>
                 <span className="px-5 py-2 bg-primary-50 text-primary-700 rounded-2xl text-sm font-semibold border border-primary-100">
                     {data.length} รายการพบ
                 </span>

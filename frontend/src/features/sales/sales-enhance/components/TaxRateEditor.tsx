@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import { useState } from 'react';
 import { TbPercentage, TbCheck } from 'react-icons/tb';
 
@@ -10,7 +11,7 @@ export const TaxRateEditor = () => {
         <div className="p-2 bg-primary-100 text-primary-600 rounded-xl">
           <TbPercentage size={24} />
         </div>
-        <h3 className="text-lg font-bold text-gray-800">อัตราภาษี (Tax Rate)</h3>
+        <SectionTitle as="h3" className="text-lg font-bold text-gray-800">อัตราภาษี (Tax Rate)</SectionTitle>
       </div>
       <p className="text-sm text-gray-500">กำหนดอัตราภาษีมูลค่าเพิ่ม (VAT) ที่ใช้ในระบบบัญชี</p>
       
@@ -20,7 +21,7 @@ export const TaxRateEditor = () => {
             type="number" 
             value={taxRate}
             onChange={(e) => setTaxRate(e.target.value)}
-            className="w-full pl-4 pr-10 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all font-semibold text-gray-700"
+            className="w-full pl-4 pr-10 py-3 rounded-xl border border-gray-200 focus:outline-none focus:ring-2 focus:ring-primary-500 transition-all font-normal text-gray-700"
           />
           <span className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 font-bold">%</span>
         </div>

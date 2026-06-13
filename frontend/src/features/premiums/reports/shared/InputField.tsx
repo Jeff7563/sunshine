@@ -21,7 +21,7 @@ const InputField = ({
     icon: Icon = TbFolder,
 }: InputFieldProps) => (
     <div className="space-y-1.5 flex-1">
-        <label className="text-[11px] font-black text-gray-400 uppercase tracking-wider ml-1">
+        <label className="text-[11px] font-medium text-gray-400 uppercase tracking-wider ml-1">
             {label}
         </label>
         <div className="relative group">
@@ -30,7 +30,7 @@ const InputField = ({
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
                 placeholder={placeholder}
-                className="w-full pl-4 pr-10 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-bold text-gray-700 shadow-sm focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all"
+                className="w-full pl-4 pr-10 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-normal text-gray-700 shadow-sm focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all"
             />
             <button
                 type="button"

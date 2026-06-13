@@ -46,7 +46,7 @@ const TransferHistoryTable = ({
         </SectionTitle>
         <div className="flex flex-wrap items-center gap-3">
           <select 
-            className="bg-white border border-slate-200 rounded-lg px-4 py-2 text-sm font-semibold text-slate-700 outline-none focus:border-primary-500 shadow-sm shrink-0 transition-all hover:border-slate-300"
+            className="bg-white border border-slate-200 rounded-lg px-4 py-2 text-sm font-normal text-slate-700 outline-none focus:border-primary-500 shadow-sm shrink-0 transition-all hover:border-slate-300"
             value={searchTerm.startsWith('type:') ? searchTerm.split(':')[1] : ''}
             onChange={(e) => setSearchTerm(e.target.value ? `type:${e.target.value}` : '')}
           >
@@ -95,14 +95,14 @@ const TransferHistoryTable = ({
               };
               const config = types[item.transfer_type || 'branch'] || types.branch;
               return (
-                <BodyText as="span" className={`px-2.5 py-1 rounded-md text-[10px] font-bold uppercase tracking-widest border shadow-sm ${config.color}`}>
+                <BodyText as="span" className={`px-2.5 py-1 rounded-md text-[10px] font-medium uppercase tracking-widest border shadow-sm ${config.color}`}>
                   {config.label}
                 </BodyText>
               );
             }
           },
-          { header: 'เลขที่ใบโอนย้าย', key: 'transfer_no', render: (item) => <BodyText as="span" className="text-sm font-bold text-slate-800 tracking-tight">{item.transfer_no}</BodyText> },
-          { header: 'วันที่บันทึก', key: 'transfer_date', align: 'center', render: (item) => <BodyText as="span" className="text-sm font-semibold text-slate-600 tabular-nums">{item.transfer_date}</BodyText> },
+          { header: 'เลขที่ใบโอนย้าย', key: 'transfer_no', render: (item) => <BodyText as="span" className="text-sm font-medium text-slate-800 tracking-tight">{item.transfer_no}</BodyText> },
+          { header: 'วันที่บันทึก', key: 'transfer_date', align: 'center', render: (item) => <BodyText as="span" className="text-sm font-medium text-slate-600 tabular-nums">{item.transfer_date}</BodyText> },
           { 
             header: 'สาขาต้นทาง', 
             key: 'from_branch_id',
@@ -111,8 +111,8 @@ const TransferHistoryTable = ({
               const wh = warehouses?.find((w: WarehouseItem) => w.id === item.from_warehouse_id);
               return (
                 <div className="flex flex-col">
-                  <BodyText as="span" className="text-sm font-bold text-slate-800 mb-0.5">{branch?.branch_name || '-'}</BodyText>
-                  <BodyText as="span" className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest">{wh?.warehouse_name || '-'}</BodyText>
+                  <BodyText as="span" className="text-sm font-medium text-slate-800 mb-0.5">{branch?.branch_name || '-'}</BodyText>
+                  <BodyText as="span" className="text-[11px] font-medium text-slate-400 uppercase tracking-widest">{wh?.warehouse_name || '-'}</BodyText>
                 </div>
               );
             }
@@ -125,8 +125,8 @@ const TransferHistoryTable = ({
               const wh = warehouses?.find((w: WarehouseItem) => w.id === item.to_warehouse_id);
               return (
                 <div className="flex flex-col">
-                  <BodyText as="span" className="text-sm font-bold text-slate-800 mb-0.5">{branch?.branch_name || '-'}</BodyText>
-                  <BodyText as="span" className="text-[11px] font-semibold text-slate-400 uppercase tracking-widest">{wh?.warehouse_name || '-'}</BodyText>
+                  <BodyText as="span" className="text-sm font-medium text-slate-800 mb-0.5">{branch?.branch_name || '-'}</BodyText>
+                  <BodyText as="span" className="text-[11px] font-medium text-slate-400 uppercase tracking-widest">{wh?.warehouse_name || '-'}</BodyText>
                 </div>
               );
             }
@@ -134,7 +134,7 @@ const TransferHistoryTable = ({
           {
             header: 'จำนวนรถ',
             align: 'center',
-            render: (item) => <BodyText as="span" className="bg-slate-50 text-slate-600 px-3 py-1 rounded-md text-[11px] font-bold border border-slate-200 shadow-sm">{item.vehicles?.length || 0} คัน</BodyText>
+            render: (item) => <BodyText as="span" className="bg-slate-50 text-slate-600 px-3 py-1 rounded-md text-[11px] font-medium border border-slate-200 shadow-sm">{item.vehicles?.length || 0} คัน</BodyText>
           },
           {
             header: 'สถานะ',
@@ -154,7 +154,7 @@ const TransferHistoryTable = ({
               };
               const status = item.status || 'pending';
               return (
-                <BodyText as="span" className={`px-3 py-1 rounded-md text-[10px] font-bold uppercase tracking-widest border shadow-sm ${configs[status] || 'bg-slate-50 text-slate-400 border-slate-200'}`}>
+                <BodyText as="span" className={`px-3 py-1 rounded-md text-[10px] font-medium uppercase tracking-widest border shadow-sm ${configs[status] || 'bg-slate-50 text-slate-400 border-slate-200'}`}>
                   {labels[status] || status}
                 </BodyText>
               );
@@ -196,7 +196,7 @@ const TransferHistoryTable = ({
       
       {/* Pagination */}
       <div className="px-6 py-4 border-t border-slate-100 bg-slate-50/50 flex items-center justify-between">
-        <BodyText className="text-xs font-semibold text-slate-500">
+        <BodyText className="text-xs font-medium text-slate-500">
           แสดงรายการที่ {(currentPage - 1) * pageSize + 1} ถึง {Math.min(currentPage * pageSize, items.length)} จากทั้งหมด {items.length} รายการ
         </BodyText>
         <Pagination 

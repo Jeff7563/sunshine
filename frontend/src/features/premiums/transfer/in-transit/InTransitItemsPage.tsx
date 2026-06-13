@@ -40,7 +40,7 @@ const InTransitItemsPage = () => {
                     </div>
                     <div>
                         <SectionTitle className="text-3xl font-semibold text-gray-800 tracking-tight leading-none">รายการสินค้าระหว่างทาง</SectionTitle>
-                        <BodyText className="text-sm text-gray-400 font-bold uppercase tracking-widest mt-2">In-Transit Inventory Management</BodyText>
+                        <BodyText className="text-sm text-gray-400 font-medium uppercase tracking-widest mt-2">In-Transit Inventory Management</BodyText>
                     </div>
                 </div>
                 
@@ -50,7 +50,7 @@ const InTransitItemsPage = () => {
                         value={search}
                         onChange={(e) => setSearch(e.target.value)}
                         placeholder="ค้นหาเลขที่โอน..."
-                        className="w-full pl-12 pr-4 py-3.5 rounded-2xl border border-gray-100 bg-gray-50 focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-50 outline-none transition-all font-bold text-sm"
+                        className="w-full pl-12 pr-4 py-3.5 rounded-2xl border border-gray-100 bg-gray-50 focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-50 outline-none transition-all font-normal text-sm"
                     />
                 </div>
             </div>

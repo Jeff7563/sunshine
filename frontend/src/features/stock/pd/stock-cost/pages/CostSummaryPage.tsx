@@ -85,25 +85,25 @@ const CostSummaryPage = () => {
             </div>
             {/* บริษัทเจ้าหนี้ */}
             <div className="space-y-2">
-              <BodyText as="label" className="text-sm font-semibold text-gray-600">บริษัทเจ้าหนี้</BodyText>
+              <BodyText as="label" className="text-sm font-medium text-gray-600">บริษัทเจ้าหนี้</BodyText>
               <input type="text" value={filter.creditor_code} onChange={(e) => setFilter((p) => ({ ...p, creditor_code: e.target.value }))}
                 className={inputClass} placeholder="ค้นหารหัสเจ้าหนี้" />
             </div>
             {/* จากวันที่ */}
             <div className="space-y-2">
-              <BodyText as="label" className="text-sm font-semibold text-gray-600">จากวันที่</BodyText>
+              <BodyText as="label" className="text-sm font-medium text-gray-600">จากวันที่</BodyText>
               <input type="date" value={filter.date_from} onChange={(e) => setFilter((p) => ({ ...p, date_from: e.target.value }))}
                 className={inputClass} />
             </div>
             {/* ถึงวันที่ */}
             <div className="space-y-2">
-              <BodyText as="label" className="text-sm font-semibold text-gray-600">ถึงวันที่</BodyText>
+              <BodyText as="label" className="text-sm font-medium text-gray-600">ถึงวันที่</BodyText>
               <input type="date" value={filter.date_to} onChange={(e) => setFilter((p) => ({ ...p, date_to: e.target.value }))}
                 className={inputClass} />
             </div>
             {/* เรียงลำดับ */}
             <div className="space-y-2">
-              <BodyText as="label" className="text-sm font-semibold text-gray-600">เรียงลำดับข้อมูล</BodyText>
+              <BodyText as="label" className="text-sm font-medium text-gray-600">เรียงลำดับข้อมูล</BodyText>
               <select value={filter.sort_by} onChange={(e) => setFilter((p) => ({ ...p, sort_by: e.target.value as PurchaseTaxReportFilter['sort_by'] }))}
                 className={`${inputClass} bg-white cursor-pointer`}>
                 <option value="tax_invoice_date">วันที่ใบกำกับ</option>
@@ -114,7 +114,7 @@ const CostSummaryPage = () => {
             </div>
             {/* ประเภทใบกำกับภาษี */}
             <div className="space-y-2">
-              <BodyText as="label" className="text-sm font-semibold text-gray-600">ประเภทใบกำกับภาษี</BodyText>
+              <BodyText as="label" className="text-sm font-medium text-gray-600">ประเภทใบกำกับภาษี</BodyText>
               <select value={filter.tax_type} onChange={(e) => setFilter((p) => ({ ...p, tax_type: e.target.value as PurchaseTaxReportFilter['tax_type'] }))}
                 className={`${inputClass} bg-white cursor-pointer`}>
                 <option value="all">ทั้งหมด</option>
@@ -124,7 +124,7 @@ const CostSummaryPage = () => {
             </div>
             {/* ประเภทรายงาน */}
             <div className="space-y-2 lg:col-span-2">
-              <BodyText as="label" className="text-sm font-semibold text-gray-600">ประเภทรายงาน</BodyText>
+              <BodyText as="label" className="text-sm font-medium text-gray-600">ประเภทรายงาน</BodyText>
               <select value={filter.report_type} onChange={(e) => setFilter((p) => ({ ...p, report_type: e.target.value as PurchaseTaxReportFilter['report_type'] }))}
                 className={`${inputClass} bg-white cursor-pointer`}>
                 <option value="all">ภาษีซื้อทั้งหมด</option>
@@ -173,19 +173,19 @@ const CostSummaryPage = () => {
           <div className="grid grid-cols-1 md:grid-cols-4 gap-4 p-6">
             <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
               <BodyText as="p" className="text-xs text-gray-500">จำนวนเอกสาร</BodyText>
-              <BodyText as="p" className="text-xl font-bold text-gray-800 mt-1">{filteredItems.length} รายการ</BodyText>
+              <BodyText as="p" className="text-xl font-medium text-gray-800 mt-1">{filteredItems.length} รายการ</BodyText>
             </div>
             <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
               <BodyText as="p" className="text-xs text-gray-500">มูลค่าสินค้า</BodyText>
-              <BodyText as="p" className="text-xl font-bold text-gray-800 mt-1">{totals.goods.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
+              <BodyText as="p" className="text-xl font-medium text-gray-800 mt-1">{totals.goods.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
             </div>
             <div className="bg-gray-50 rounded-xl p-4 border border-gray-100">
               <BodyText as="p" className="text-xs text-gray-500">ภาษีมูลค่าเพิ่ม</BodyText>
-              <BodyText as="p" className="text-xl font-bold text-blue-600 mt-1">{totals.vat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
+              <BodyText as="p" className="text-xl font-medium text-blue-600 mt-1">{totals.vat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
             </div>
             <div className="bg-accent-50 rounded-xl p-4 border border-accent-100">
               <BodyText as="p" className="text-xs text-accent-600">รวมมูลค่าสุทธิ</BodyText>
-              <BodyText as="p" className="text-xl font-bold text-accent-700 mt-1">{totals.net.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
+              <BodyText as="p" className="text-xl font-medium text-accent-700 mt-1">{totals.net.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
             </div>
           </div>
 

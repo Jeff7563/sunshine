@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 /**
  * คอมโพเนนต์หน้าต่างสอบถามโปรโมชัน (Promotion Inquiry Modal)
  * ทำหน้าที่แสดงหน้าต่างสำหรับค้นหาโปรโมชันและสินค้าที่เข้าร่วมแคมเปญ
@@ -46,7 +47,7 @@ const PromotionInquiryModal: React.FC<PromotionInquiryModalProps> = ({
                             <div className="w-10 h-10 flex items-center justify-center bg-[#2a2a2a] rounded-xl border border-primary-500/40">
                                 <TbSearch size={22} className="text-primary-500" />
                             </div>
-                            <h3 className="text-lg font-bold text-white tracking-tight">สอบถามข้อมูล</h3>
+                            <SectionTitle as="h3" className="text-lg font-bold text-white tracking-tight">สอบถามข้อมูล</SectionTitle>
                         </div>
 
                         <div className="flex bg-[#2a2a2a] p-1 rounded-xl border border-white/5">
@@ -78,7 +79,7 @@ const PromotionInquiryModal: React.FC<PromotionInquiryModalProps> = ({
                             <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
                             <input
                                 autoFocus
-                                className="w-full h-11 pl-12 pr-4 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm transition-all"
+                                className="w-full h-11 pl-12 pr-4 bg-white border border-slate-200 rounded-xl text-sm font-normal outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm transition-all"
                                 placeholder={inquiryType === 'promotion' ? "ค้นหาชื่อแคมเปญ หรือ ประเภท..." : "ค้นหารหัส หรือ ชื่อสินค้า..."}
                                 value={inquirySearch}
                                 onChange={(e) => setInquirySearch(e.target.value)}

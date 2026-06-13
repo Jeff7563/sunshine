@@ -58,7 +58,7 @@ export const CustomerGroupSearch: React.FC = () => {
           
           {/* รหัสกลุ่มลูกค้า */}
           <div className="col-span-1">
-            <label className="mb-1.5 block text-xs font-bold text-gray-500 uppercase px-0.5 tracking-wide">
+            <label className="mb-1.5 block text-xs font-medium text-gray-500 uppercase px-0.5 tracking-wide">
               รหัสกลุ่มลูกค้า
             </label>
             <div className="flex gap-2">
@@ -74,7 +74,7 @@ export const CustomerGroupSearch: React.FC = () => {
               <div className="w-2/3">
                 <input 
                   type="text" 
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-600 outline-none h-[42px]" 
+                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-normal text-gray-600 outline-none h-[42px]" 
                   readOnly 
                   value={formData.groupName} 
                   placeholder="ชื่อกลุ่มลูกค้า..."
@@ -85,7 +85,7 @@ export const CustomerGroupSearch: React.FC = () => {
 
           {/* เกรด */}
           <div className="col-span-1">
-            <label className="mb-1.5 block text-xs font-bold text-gray-500 uppercase px-0.5 tracking-wide">
+            <label className="mb-1.5 block text-xs font-medium text-gray-500 uppercase px-0.5 tracking-wide">
               เกรด
             </label>
             <div className="flex gap-2">
@@ -101,7 +101,7 @@ export const CustomerGroupSearch: React.FC = () => {
               <div className="w-2/3">
                 <input 
                   type="text" 
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-600 outline-none h-[42px]" 
+                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-normal text-gray-600 outline-none h-[42px]" 
                   readOnly 
                   value={formData.gradeName} 
                   placeholder="รายละเอียดเกรด..."
@@ -112,12 +112,12 @@ export const CustomerGroupSearch: React.FC = () => {
 
           {/* ตำบล */}
           <div className="col-span-1">
-            <label className="mb-1.5 block text-xs font-bold text-gray-500 uppercase px-0.5 tracking-wide">
+            <label className="mb-1.5 block text-xs font-medium text-gray-500 uppercase px-0.5 tracking-wide">
               ตำบล
             </label>
             <input 
               type="text" 
-              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all h-[42px]" 
+              className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-normal text-gray-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all h-[42px]" 
               value={formData.subDistrict} 
               onChange={(e) => handleChange('subDistrict', e.target.value)}
               placeholder="ระบุตำบล..."
@@ -126,7 +126,7 @@ export const CustomerGroupSearch: React.FC = () => {
 
           {/* รหัสอำเภอ */}
           <div className="col-span-1">
-            <label className="mb-1.5 block text-xs font-bold text-gray-500 uppercase px-0.5 tracking-wide">
+            <label className="mb-1.5 block text-xs font-medium text-gray-500 uppercase px-0.5 tracking-wide">
               รหัสอำเภอ
             </label>
             <div className="flex gap-2">
@@ -142,7 +142,7 @@ export const CustomerGroupSearch: React.FC = () => {
               <div className="w-2/3">
                 <input 
                   type="text" 
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-600 outline-none h-[42px]" 
+                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-normal text-gray-600 outline-none h-[42px]" 
                   readOnly 
                   value={formData.districtName} 
                   placeholder="ชื่ออำเภอ..."
@@ -153,7 +153,7 @@ export const CustomerGroupSearch: React.FC = () => {
 
           {/* รหัสจังหวัด */}
           <div className="col-span-1">
-            <label className="mb-1.5 block text-xs font-bold text-gray-500 uppercase px-0.5 tracking-wide">
+            <label className="mb-1.5 block text-xs font-medium text-gray-500 uppercase px-0.5 tracking-wide">
               รหัสจังหวัด
             </label>
             <div className="flex gap-2">
@@ -169,7 +169,7 @@ export const CustomerGroupSearch: React.FC = () => {
               <div className="w-2/3">
                 <input 
                   type="text" 
-                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-600 outline-none h-[42px]" 
+                  className="w-full rounded-xl border border-gray-200 bg-gray-50 px-4 py-2.5 text-sm font-normal text-gray-600 outline-none h-[42px]" 
                   readOnly 
                   value={formData.provinceName} 
                   placeholder="ชื่อจังหวัด..."

@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { LookupField, LookupModal } from '@/components'
+import { LookupField, LookupModal, SectionTitle } from '@/components'
 import { InputField } from '@/components/forms'
 import { NumField } from '../../../../components';
 import { DatePicker } from '@/components/forms';
@@ -13,7 +13,7 @@ const Card = ({ children, className = '' }: any) => (
 
 const CardHeader = ({ title }: any) => (
   <div className="border-b border-gray-100 bg-gray-50/50 px-6 py-4 rounded-t-2xl">
-    <h3 className="font-bold text-gray-800">{title}</h3>
+    <SectionTitle as="h3" className="font-bold text-gray-800">{title}</SectionTitle>
   </div>
 );
 
@@ -77,23 +77,23 @@ export const CustomerHistorySearch: React.FC<CustomerHistorySearchProps> = ({ ac
             {activeTab === 'profile' && (
               <>
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold text-gray-500">เลขที่บัตรประจำตัว</label>
+                  <label className="mb-1.5 block text-xs font-medium text-gray-500">เลขที่บัตรประจำตัว</label>
                   <input type="text" className={inputCls} placeholder="เลขที่บัตร..." />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold text-gray-500">ชื่อเล่น</label>
+                  <label className="mb-1.5 block text-xs font-medium text-gray-500">ชื่อเล่น</label>
                   <input type="text" className={inputCls} placeholder="ชื่อเล่น..." />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold text-gray-500">วงเงินเครดิต</label>
+                  <label className="mb-1.5 block text-xs font-medium text-gray-500">วงเงินเครดิต</label>
                   <input type="text" className={inputCls} placeholder="0.00" />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold text-gray-500">ใช้ไปแล้ว</label>
+                  <label className="mb-1.5 block text-xs font-medium text-gray-500">ใช้ไปแล้ว</label>
                   <input type="text" className={inputCls} placeholder="0.00" />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold text-gray-500">วงเงินคงเหลือ</label>
+                  <label className="mb-1.5 block text-xs font-medium text-gray-500">วงเงินคงเหลือ</label>
                   <input type="text" className={readonlyCls} placeholder="0.00" readOnly />
                 </div>
               </>
@@ -103,11 +103,11 @@ export const CustomerHistorySearch: React.FC<CustomerHistorySearchProps> = ({ ac
             {(activeTab === 'purchased' || activeTab === 'canceled') && (
               <>
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold text-gray-500">เลขที่สัญญา</label>
+                  <label className="mb-1.5 block text-xs font-medium text-gray-500">เลขที่สัญญา</label>
                   <input type="text" className={inputCls} placeholder="เลขที่สัญญา..." />
                 </div>
                 <div>
-                  <label className="mb-1.5 block text-xs font-bold text-gray-500">เลขตัวถัง</label>
+                  <label className="mb-1.5 block text-xs font-medium text-gray-500">เลขตัวถัง</label>
                   <input type="text" className={inputCls} placeholder="เลขตัวถัง..." />
                 </div>
                 <div>

@@ -100,7 +100,7 @@ const ImageUpload = ({
 
   return (
     <div className={`space-y-2 ${className}`}>
-      <label className="text-sm font-semibold text-gray-600">{label}</label>
+      <label className="text-sm font-medium text-gray-600">{label}</label>
 
       {!value && !previewUrl ? (
         // Upload area

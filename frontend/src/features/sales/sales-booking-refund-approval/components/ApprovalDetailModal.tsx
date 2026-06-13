@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React, { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { ModalFrame } from '@/components/ui/Modal';
@@ -50,7 +51,7 @@ export const ApprovalDetailModal: React.FC<ApprovalDetailModalProps> = ({
         {/* Details Grid */}
         <div className="grid grid-cols-2 gap-6">
           <div className="space-y-4">
-            <h4 className="font-bold text-gray-900 border-b pb-2">ข้อมูลทั่วไป</h4>
+            <SectionTitle as="h4" className="font-bold text-gray-900 border-b pb-2">ข้อมูลทั่วไป</SectionTitle>
             <div className="grid grid-cols-3 gap-2 text-sm">
               <span className="text-gray-500 col-span-1">อ้างถึงใบจอง:</span>
               <span className="font-medium text-gray-900 col-span-2">{item.booking_code}</span>
@@ -65,7 +66,7 @@ export const ApprovalDetailModal: React.FC<ApprovalDetailModalProps> = ({
             </div>
           </div>
           <div className="space-y-4">
-            <h4 className="font-bold text-gray-900 border-b pb-2">ข้อมูลการเงิน</h4>
+            <SectionTitle as="h4" className="font-bold text-gray-900 border-b pb-2">ข้อมูลการเงิน</SectionTitle>
             <div className="grid grid-cols-3 gap-2 text-sm">
               <span className="text-gray-500 col-span-1">คืนเงินโดย:</span>
               <span className="font-medium text-gray-900 col-span-2">
@@ -84,10 +85,10 @@ export const ApprovalDetailModal: React.FC<ApprovalDetailModalProps> = ({
         {/* Evidence Images */}
         <div className="space-y-3 bg-blue-50/50 p-4 rounded-xl border border-blue-100">
           <div className="flex items-center justify-between">
-            <h4 className="font-bold text-gray-900 flex items-center gap-2">
+            <SectionTitle as="h4" className="font-bold text-gray-900 flex items-center gap-2">
               <TbPhoto className="text-blue-500" size={18} />
               ไฟล์หลักฐานแนบ ({imageKeys.length} รูป)
-            </h4>
+            </SectionTitle>
             {imageKeys.length > 0 && (
               <button
                 onClick={() => setIsImageViewerOpen(true)}
@@ -114,7 +115,7 @@ export const ApprovalDetailModal: React.FC<ApprovalDetailModalProps> = ({
 
         {/* Reasons and Remarks */}
         <div className="space-y-4 bg-primary-50/50 p-4 rounded-xl border border-primary-100">
-          <h4 className="font-bold text-gray-900">เหตุผลและรายละเอียด</h4>
+          <SectionTitle as="h4" className="font-bold text-gray-900">เหตุผลและรายละเอียด</SectionTitle>
           <div className="text-sm space-y-3">
             <div>
               <p className="text-gray-500 mb-1">สาเหตุที่ลดหนี้:</p>
@@ -133,11 +134,11 @@ export const ApprovalDetailModal: React.FC<ApprovalDetailModalProps> = ({
         {item.status === 'pending' && (
           <div className="space-y-4 pt-4 border-t border-gray-100">
             <div>
-              <label className="block text-xs font-semibold text-gray-500 mb-1">สถานะ</label>
+              <label className="block text-xs font-medium text-gray-500 mb-1">สถานะ</label>
               <select
                 value={localStatus}
                 onChange={(e) => setLocalStatus(e.target.value as RefundStatus)}
-                className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2.5 bg-white focus:ring-2 focus:ring-primary-400 focus:border-primary-400 font-semibold text-gray-700 shadow-sm"
+                className="w-full text-sm border border-gray-200 rounded-xl px-3 py-2.5 bg-white focus:ring-2 focus:ring-primary-400 focus:border-primary-400 font-normal text-gray-700 shadow-sm"
               >
                 <option value="" disabled>เลือกสถานะ...</option>
                 {statusOptions.map((status) => (

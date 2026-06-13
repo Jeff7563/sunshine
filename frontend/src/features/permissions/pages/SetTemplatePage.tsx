@@ -1,3 +1,4 @@
+import { PageTitle } from '@/components';
 import { useMemo, useState } from 'react';
 import { TbAlertCircle, TbBuilding, TbCheck, TbLayoutKanban } from 'react-icons/tb';
 import { usePermissionManagement } from '../hooks/usePermissionManagement';
@@ -66,7 +67,7 @@ export const SetTemplatePage = () => {
               <TbLayoutKanban size={28} />
             </div>
             <div>
-              <h1 className="text-xl font-semibold tracking-tight sm:text-2xl">Set Template แผนก</h1>
+              <PageTitle className="tracking-tight">Set Template แผนก</PageTitle>
               <p className="mt-1 text-sm text-slate-700">
                 ตั้งค่า Template กลางรายแผนกแบบแยกหน้า โดยไม่ปนกับการตั้งค่าสิทธิ์ตาม Role
               </p>

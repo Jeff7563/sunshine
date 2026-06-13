@@ -49,7 +49,7 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
       <div className="bg-slate-50 px-4 py-3 border-b border-slate-200 flex justify-between items-center">
         <SectionTitle as="h5" className="text-sm font-semibold text-slate-800 uppercase tracking-wider">สรุปรายการรถ ({vehicleList.length} รายการ)</SectionTitle>
         {totalPages > 1 && (
-          <BodyText as="span" className="text-sm font-semibold text-gray-500 bg-white px-2 py-0.5 rounded-full border border-gray-200">
+          <BodyText as="span" className="text-sm font-medium text-gray-500 bg-white px-2 py-0.5 rounded-full border border-gray-200">
             หน้า {currentPage} จาก {totalPages}
           </BodyText>
         )}
@@ -88,18 +88,18 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
                 <tr key={v.id} className={`hover:bg-slate-50/50 transition-colors divide-x divide-slate-200 ${editingVehicleId === v.id ? 'bg-amber-50/50' : ''}`}>
                   <td className="px-3 py-2 text-center text-xs text-slate-400 font-semibold">{startIndex + idx + 1}</td>
                   <td className="px-3 py-2">
-                    <BodyText as="span" className="font-semibold text-slate-900 text-xs">{v.brand}</BodyText>
+                    <BodyText as="span" className="font-medium text-slate-900 text-xs">{v.brand}</BodyText>
                   </td>
                   <td className="px-3 py-2">
-                    <BodyText as="span" className="text-[11px] font-semibold text-slate-600 leading-tight">{v.model_desc} {v.sub_model}</BodyText>
+                    <BodyText as="span" className="text-[11px] font-medium text-slate-600 leading-tight">{v.model_desc} {v.sub_model}</BodyText>
                   </td>
                   <td className="px-3 py-2">
-                    <BodyText as="span" className="px-2 py-1 bg-slate-50 text-slate-600 rounded-md text-[11px] font-semibold border border-slate-200">
+                    <BodyText as="span" className="px-2 py-1 bg-slate-50 text-slate-600 rounded-md text-[11px] font-medium border border-slate-200">
                       {v.tax_invoice_no || v.invoice_no || 'ระบุเลขที่...'}
                     </BodyText>
                   </td>
                   <td className="px-3 py-2">
-                    <BodyText as="span" className="text-[11px] font-semibold text-slate-500 italic">
+                    <BodyText as="span" className="text-[11px] font-medium text-slate-500 italic">
                       {(() => {
                         const dateStr = v.tax_invoice_date || v.invoice_date;
                         if (!dateStr) return 'วว/ดด/ปปปป';
@@ -116,38 +116,38 @@ const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, o
                     </BodyText>
                   </td>
                   <td className="px-3 py-2 text-center">
-                    <BodyText as="span" className="font-semibold text-slate-600 text-[11px]">{v.engine_size ? `${v.engine_size}` : '-'}</BodyText>
+                    <BodyText as="span" className="font-medium text-slate-600 text-[11px]">{v.engine_size ? `${v.engine_size}` : '-'}</BodyText>
                   </td>
                   <td className="px-3 py-2 text-center">
-                    <BodyText as="span" className="text-[11px] font-semibold text-indigo-600">{v.manufacture_year || '-'}</BodyText>
+                    <BodyText as="span" className="text-[11px] font-medium text-indigo-600">{v.manufacture_year || '-'}</BodyText>
                   </td>
                   <td className="px-3 py-2">
-                    <BodyText as="span" className="font-semibold text-blue-600 text-[11px] tracking-tight">{v.chassis_no}</BodyText>
+                    <BodyText as="span" className="font-medium text-blue-600 text-[11px] tracking-tight">{v.chassis_no}</BodyText>
                   </td>
                   <td className="px-3 py-2">
-                    <BodyText as="span" className="text-[11px] font-semibold text-slate-500">{v.engine_no}</BodyText>
+                    <BodyText as="span" className="text-[11px] font-medium text-slate-500">{v.engine_no}</BodyText>
                   </td>
                   <td className="px-3 py-2 text-center">
-                    <BodyText as="span" className="text-slate-600 text-[11px] font-semibold">{v.color}</BodyText>
+                    <BodyText as="span" className="text-slate-600 text-[11px] font-medium">{v.color}</BodyText>
                   </td>
                   <td className="px-3 py-2 text-center">
-                    <BodyText as="span" className="px-2 py-0.5 bg-slate-100 text-[11px] font-semibold text-slate-600 rounded-md border border-slate-200">{v.location || '-'}</BodyText>
+                    <BodyText as="span" className="px-2 py-0.5 bg-slate-100 text-[11px] font-medium text-slate-600 rounded-md border border-slate-200">{v.location || '-'}</BodyText>
                   </td>
                   <td className="px-3 py-2 text-center">
-                    <BodyText as="span" className="text-[11px] font-semibold text-slate-500 tabular-nums">{v.mileage?.toLocaleString() || 0} กม.</BodyText>
+                    <BodyText as="span" className="text-[11px] font-medium text-slate-500 tabular-nums">{v.mileage?.toLocaleString() || 0} กม.</BodyText>
                   </td>
                   <td className="px-3 py-2 text-center">
-                    <BodyText as="span" className={`px-2 py-1 rounded-md text-[10px] font-semibold uppercase tracking-widest ${getConditionClass(v.condition, defaultCondition)}`}>
+                    <BodyText as="span" className={`px-2 py-1 rounded-md text-[10px] font-medium uppercase tracking-widest ${getConditionClass(v.condition, defaultCondition)}`}>
                       {v.condition || defaultCondition}
                     </BodyText>
                   </td>
                   <td className="px-3 py-2 text-center">
-                    <BodyText as="span" className={`px-2 py-1 rounded-full text-[10px] font-semibold border uppercase tracking-widest ${getStatusClass(v.stock_status)}`}>
+                    <BodyText as="span" className={`px-2 py-1 rounded-full text-[10px] font-medium border uppercase tracking-widest ${getStatusClass(v.stock_status)}`}>
                       {v.stock_status || 'พร้อมขาย'}
                     </BodyText>
                   </td>
                   <td className="px-3 py-2 text-center">
-                    <BodyText as="span" className="text-[11px] font-semibold text-rose-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-md">{v.aging_days || 0} วัน</BodyText>
+                    <BodyText as="span" className="text-[11px] font-medium text-rose-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-md">{v.aging_days || 0} วัน</BodyText>
                   </td>
                   <td className="px-3 py-2 text-center">
                     <div className="flex items-center gap-1 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-200 text-[11px] font-semibold justify-center min-w-[50px]">

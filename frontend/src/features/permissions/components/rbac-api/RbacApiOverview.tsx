@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import { TbApi, TbKey, TbRoute, TbUsers } from 'react-icons/tb';
 import type { RbacApiTab } from '../../types/rbacApi.types';
 
@@ -25,7 +26,7 @@ export const RbacApiOverview = ({ stats, backendUrl, isConnected, onNavigate }: 
   <div className="space-y-4">
     <div className="rounded-2xl border border-slate-200 bg-gradient-to-br from-slate-900 via-slate-800 to-slate-900 p-5 text-white shadow-sm">
       <p className="text-xs font-semibold uppercase tracking-widest text-primary-300">RBAC API Workspace</p>
-      <h2 className="mt-1 text-xl font-semibold">จัดการ API + สิทธิ์จาก UI</h2>
+      <SectionTitle className="mt-1 text-xl font-semibold">จัดการ API + สิทธิ์จาก UI</SectionTitle>
       <p className="mt-2 max-w-2xl text-sm text-slate-300">
         เพิ่ม Route Policy ผูก endpoint กับ permission, สร้าง permission ใหม่, ผูก role ให้ user และทดสอบสิทธิ์ — ไม่ต้องยิง Postman เอง
       </p>
@@ -70,7 +71,7 @@ export const RbacApiOverview = ({ stats, backendUrl, isConnected, onNavigate }: 
     </div>
 
     <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-      <h3 className="text-sm font-semibold text-slate-900">ขั้นตอนเพิ่ม RBAC API ใหม่</h3>
+      <SectionTitle as="h3" className="text-sm font-semibold text-slate-900">ขั้นตอนเพิ่ม RBAC API ใหม่</SectionTitle>
       <ol className="mt-3 space-y-2 text-sm text-slate-700">
         <li className="flex gap-2">
           <span className="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-primary-100 text-xs font-bold text-primary-700">1</span>

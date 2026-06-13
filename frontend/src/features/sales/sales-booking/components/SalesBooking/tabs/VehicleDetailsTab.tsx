@@ -6,7 +6,7 @@ import DatePickerField from '@/components/forms/DatePicker';
 import SelectField from '@/components/forms/SelectField';
 import Button from '@/components/forms/Button';
 import SegmentedControl from '@/components/forms/SegmentedControl';
-import { VehicleDetailModal } from '@/components';
+import { VehicleDetailModal, SectionTitle } from '@/components';
 import { TbCheck, TbX, TbFileSearch, TbCar } from 'react-icons/tb';
 
 export const VehicleDetailsTab = ({ formData, set, setModal }: any) => {
@@ -87,7 +87,7 @@ export const VehicleDetailsTab = ({ formData, set, setModal }: any) => {
             <div className="mt-4 p-4 border border-blue-100 rounded-lg bg-blue-50/30 space-y-4">
               <div className="flex flex-col gap-1.5">
                 <div className="flex justify-between items-end">
-                  <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-0.5">เลขตัวถัง</label>
+                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wide px-0.5">เลขตัวถัง</label>
                   <button
                     type="button"
                     onClick={() => setIsVehicleDetailOpen(true)}
@@ -160,7 +160,7 @@ export const VehicleDetailsTab = ({ formData, set, setModal }: any) => {
                 label="เงินจองรวมภาษี"
                 value={formData.booking_amount || ''}
                 onChange={(e) => set('booking_amount', e.target.value)}
-                className="text-right font-bold text-primary-600 border-primary-200 bg-primary-50"
+                className="text-right font-normal text-primary-600 border-primary-200 bg-primary-50"
               />
               <InputField
                 label="ราคารถมาตรฐาน"
@@ -203,7 +203,7 @@ export const VehicleDetailsTab = ({ formData, set, setModal }: any) => {
           <TbFileSearch className="w-5 h-5" />
         </div>
         <div>
-          <h4 className="text-sm font-bold text-amber-800">คำแนะนำการกรอกข้อมูลรถ</h4>
+          <SectionTitle as="h4" className="text-sm font-bold text-amber-800">คำแนะนำการกรอกข้อมูลรถ</SectionTitle>
           <p className="text-sm text-amber-700 mt-1">
             กรณีจองใหม่และระบุเลขตัวถัง ไม่จำเป็นต้อง Key ยี่ห้อ รุ่น แบบ สี ขนาด ระบบจะ Popup มาแสดงให้เองโดยอัตโนมัติ
           </p>

@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 //// Lookup Modal Component
 //// ใช้สำหรับแสดง popup/modal เพื่อค้นหา เลือก และคืนค่าข้อมูลกลับไปยังฟอร์ม
 //// รองรับการค้นหา ตารางข้อมูล pagination และเลือกข้อมูลจากรายการ
@@ -175,7 +176,7 @@ const LookupModal = ({
               <TbFolder size={24} />
             </div>
             <div>
-              <h3 className="text-lg font-bold text-slate-800 tracking-tight">{title}</h3>
+              <SectionTitle as="h3" className="text-lg font-bold text-slate-800 tracking-tight">{title}</SectionTitle>
               <p className="text-[13px] font-semibold text-slate-500 mt-0.5">ค้นหาและเลือกข้อมูลที่ต้องการ</p>
             </div>
           </div>
@@ -201,7 +202,7 @@ const LookupModal = ({
             <select
               value={searchColumn}
               onChange={(e) => { setSearchColumn(e.target.value); setSearchText(''); setSelectedIdx(null); }}
-              className="bg-transparent border-none text-[13px] font-bold text-slate-700 outline-none cursor-pointer pr-2 focus:ring-0"
+              className="bg-transparent border-none text-[13px] font-normal text-slate-700 outline-none cursor-pointer pr-2 focus:ring-0"
             >
               {columns.map((col) => (
                 <option key={col.key} value={col.key}>{col.label}</option>
@@ -216,7 +217,7 @@ const LookupModal = ({
               value={searchText}
               onChange={(e) => { setSearchText(e.target.value); setSelectedIdx(null); }}
               placeholder="พิมพ์คำค้นหา..."
-              className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] font-semibold text-slate-700 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all h-[42px]"
+              className="w-full pl-10 pr-4 py-2.5 bg-white border border-slate-200 rounded-xl text-[13px] font-normal text-slate-700 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all h-[42px]"
               onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
             />
           </div>

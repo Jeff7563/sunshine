@@ -1,3 +1,4 @@
+import { PageTitle } from '@/components';
 import { useEffect, useMemo, useRef, useState } from 'react';
 
 type ScriptStatus = 'idle' | 'loading' | 'ready' | 'error';
@@ -120,7 +121,7 @@ const VendorReportDesignerPage = () => {
 
   return (
     <div style={shellStyle}>
-      <h1 style={{ margin: '0 0 10px' }}>Report Designer (Ready-made)</h1>
+      <PageTitle style={{ margin: '0 0 10px' }}>Report Designer (Ready-made)</PageTitle>
       <p style={{ margin: '0 0 12px', color: '#495668' }}>
         This page uses Stimulsoft Designer via CDN. Set VITE_STIMULSOFT_LICENSE_KEY in frontend env for production use.
       </p>

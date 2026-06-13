@@ -105,12 +105,12 @@ const ReceiveMainTable = ({
                   >
                     <td className={`px-6 py-4 ${isCancelled ? 'border-l-4 border-red-400' : 'border-l-4 border-transparent'}`}>
                       <div className="flex flex-col">
-                        <BodyText as="span" className="font-semibold text-gray-800">{item.receive_id}</BodyText>
+                        <BodyText as="span" className="font-medium text-gray-800">{item.receive_id}</BodyText>
                         <div className="flex gap-1.5 mt-1">
-                          <BodyText as="span" className="px-2 py-0.5 bg-gray-50 text-gray-500 rounded-lg text-[10px] font-bold border border-gray-100 uppercase tracking-tighter">
+                          <BodyText as="span" className="px-2 py-0.5 bg-gray-50 text-gray-500 rounded-lg text-[10px] font-medium border border-gray-100 uppercase tracking-tighter">
                             {item.condition}
                           </BodyText>
-                          <BodyText as="span" className="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded-lg text-[10px] font-bold border border-indigo-100 uppercase tracking-tight">
+                          <BodyText as="span" className="px-2 py-0.5 bg-indigo-50 text-indigo-600 rounded-lg text-[10px] font-medium border border-indigo-100 uppercase tracking-tight">
                             {item.source_from || 'เธเธฃเนเธญเธกเธเธฒเธข'}
                           </BodyText>
                         </div>
@@ -138,7 +138,7 @@ const ReceiveMainTable = ({
                     <td className="px-6 py-4 text-gray-500 text-xs">{item.delivery_no || '-'}</td>
                     <td className="px-6 py-4 text-gray-600">{warehouseName}</td>
                     <td className="px-6 py-4 text-center">
-                      <BodyText as="span" className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full text-xs font-semibold">
+                      <BodyText as="span" className="bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full text-xs font-medium">
                         {item.vehicles.length} เธเธฑเธ
                       </BodyText>
                     </td>

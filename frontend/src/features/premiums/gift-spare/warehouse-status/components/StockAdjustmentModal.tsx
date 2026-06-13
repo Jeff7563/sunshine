@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 /**
  * Modal สำหรับปรับปรุงจำนวนสินค้าคงคลัง (Stock Adjustment Modal)
  * ใช้สำหรับแก้ไขตัวเลขสต็อกกรณีลงผิด หรือต้องการปรับยอดตามการตรวจนับจริง
@@ -52,8 +53,8 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
                             <TbAlertCircle size={24} />
                         </div>
                         <div>
-                            <h3 className="text-lg font-bold text-gray-900 tracking-tight">ปรับปรุงยอดสินค้าคงคลัง</h3>
-                            <BodyText className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-0.5">Inventory Stock Adjustment</BodyText>
+                            <SectionTitle as="h3" className="text-lg font-bold text-gray-900 tracking-tight">ปรับปรุงยอดสินค้าคงคลัง</SectionTitle>
+                            <BodyText className="text-[10px] font-medium text-gray-400 uppercase tracking-widest mt-0.5">Inventory Stock Adjustment</BodyText>
                         </div>
                     </div>
                     <button onClick={onClose} className="p-2 hover:bg-white rounded-xl text-gray-400 hover:text-rose-500 transition-all border border-transparent hover:border-rose-100 shadow-sm">
@@ -66,19 +67,19 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
                     <div className="bg-gray-50 rounded-2xl p-5 border border-gray-100 flex items-center justify-between">
                         <div>
                             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-1">รายการสินค้า</span>
-                            <BodyText className="text-sm font-bold text-gray-800">{item.name}</BodyText>
+                            <BodyText className="text-sm font-medium text-gray-800">{item.name}</BodyText>
                             <span className="text-[11px] font-bold text-primary-600 uppercase tracking-tighter">{item.code}</span>
                         </div>
                         <div className="text-right">
                             <span className="text-[10px] font-bold text-gray-400 uppercase tracking-widest block mb-1">ยอดปัจจุบัน</span>
-                            <BodyText className="text-xl font-black text-gray-900 tracking-tighter">{currentQty.toLocaleString()} <span className="text-xs font-bold text-gray-400 ml-1">ชิ้น</span></BodyText>
+                            <BodyText className="text-xl font-medium text-gray-900 tracking-tighter">{currentQty.toLocaleString()} <span className="text-xs font-bold text-gray-400 ml-1">ชิ้น</span></BodyText>
                         </div>
                     </div>
 
                     {/* Adjustment Controls */}
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                         <div className="space-y-2">
-                            <BodyText as="label" className="text-sm font-bold text-gray-700 block ml-1">ประเภทการปรับปรุง</BodyText>
+                            <BodyText as="label" className="text-sm font-medium text-gray-700 block ml-1">ประเภทการปรับปรุง</BodyText>
                             <div className="flex p-1 bg-gray-50 rounded-xl border border-gray-100 h-[52px]">
                                 <button 
                                     onClick={() => setAdjustType('plus')}
@@ -96,13 +97,13 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
                         </div>
 
                         <div className="space-y-2">
-                            <BodyText as="label" className="text-sm font-bold text-gray-700 block ml-1">จำนวนที่ต้องการปรับปรุง</BodyText>
+                            <BodyText as="label" className="text-sm font-medium text-gray-700 block ml-1">จำนวนที่ต้องการปรับปรุง</BodyText>
                             <div className="relative group">
                                 <input 
                                     type="number"
                                     value={diffQty || ''}
                                     onChange={(e) => setDiffQty(Math.max(0, parseInt(e.target.value) || 0))}
-                                    className="w-full px-5 py-3.5 bg-gray-50 border border-gray-100 rounded-xl text-lg font-black text-gray-900 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/5 transition-all shadow-inner [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
+                                    className="w-full px-5 py-3.5 bg-gray-50 border border-gray-100 rounded-xl text-lg font-normal text-gray-900 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/5 transition-all shadow-inner [appearance:textfield] [&::-webkit-outer-spin-button]:appearance-none [&::-webkit-inner-spin-button]:appearance-none"
                                     placeholder="0"
                                 />
                                 <span className="absolute right-5 top-1/2 -translate-y-1/2 text-[10px] font-bold text-gray-300 uppercase tracking-widest pointer-events-none">QTY</span>
@@ -114,7 +115,7 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
                     <div className="space-y-6">
                         <div className="group">
                             <div className="flex items-center justify-between mb-2 px-1">
-                                <BodyText as="label" className="text-sm font-bold text-gray-700">
+                                <BodyText as="label" className="text-sm font-medium text-gray-700">
                                     ผู้อนุมัติรายการ <span className="text-rose-500">*</span>
                                 </BodyText>
                                 <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">APPROVER</span>
@@ -124,7 +125,7 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
                                     <TbUserCheck size={20} />
                                 </div>
                                 <input
-                                    className="w-full pl-12 pr-4 py-3.5 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-700 outline-none focus:bg-white focus:border-gray-900 transition-all shadow-inner"
+                                    className="w-full pl-12 pr-4 py-3.5 bg-gray-50 border border-gray-100 rounded-xl text-sm font-normal text-gray-700 outline-none focus:bg-white focus:border-gray-900 transition-all shadow-inner"
                                     placeholder="ระบุชื่อผู้ที่อนุมัติให้ปรับปรุงยอด..."
                                     value={approver}
                                     onChange={(e) => setApprover(e.target.value)}
@@ -134,7 +135,7 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
 
                         <div className="group">
                             <div className="flex items-center justify-between mb-2 px-1">
-                                <BodyText as="label" className="text-sm font-bold text-gray-700">เหตุผลการปรับปรุง</BodyText>
+                                <BodyText as="label" className="text-sm font-medium text-gray-700">เหตุผลการปรับปรุง</BodyText>
                                 <span className="text-[10px] font-bold text-gray-300 uppercase tracking-widest">REMARKS</span>
                             </div>
                             <div className="relative">
@@ -142,7 +143,7 @@ export const StockAdjustmentModal: React.FC<StockAdjustmentModalProps> = ({
                                     <TbMessage2 size={20} />
                                 </div>
                                 <textarea
-                                    className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-100 rounded-xl text-sm font-semibold text-gray-700 outline-none focus:bg-white focus:border-gray-900 transition-all shadow-inner h-24 resize-none"
+                                    className="w-full pl-12 pr-4 py-4 bg-gray-50 border border-gray-100 rounded-xl text-sm font-normal text-gray-700 outline-none focus:bg-white focus:border-gray-900 transition-all shadow-inner h-24 resize-none"
                                     placeholder="เช่น ลงจำนวนผิดจากใบรับสินค้า, พบความเสียหายหน้างาน..."
                                     value={reason}
                                     onChange={(e) => setReason(e.target.value)}

@@ -308,7 +308,7 @@ const ContractStatuses = () => {
               required
             />
             <div className="space-y-3">
-              <label className="block text-sm font-semibold text-gray-700">
+              <label className="block text-sm font-medium text-gray-700">
                 การแจ้งเตือนการชำระเงิน
               </label>
               <div className="flex items-center gap-6">

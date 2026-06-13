@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   TbEraser,
@@ -487,9 +488,9 @@ const CustomerAddressTab = ({
           <TbMap2 size={20} />
         </div>
         <div>
-          <h2 className="text-lg font-semibold tracking-tight text-gray-900">
+          <SectionTitle className="text-lg font-semibold tracking-tight text-gray-900">
             ที่อยู่ลูกค้า
-          </h2>
+          </SectionTitle>
           <p className="text-xs text-gray-400">
             {isModal
               ? "บันทึกแล้วระบบจะผูกเข้ากับหมวดที่คุณเลือกจากหน้าเดิมทันที"
@@ -616,7 +617,7 @@ const CustomerAddressTab = ({
                   </div>
 
                   <div className="space-y-2 sm:col-span-2 xl:col-span-3">
-                    <label className="block text-sm font-semibold text-gray-700">
+                    <label className="block text-sm font-medium text-gray-700">
                       ใช้ที่อยู่นี้เป็น
                     </label>
                     <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3">

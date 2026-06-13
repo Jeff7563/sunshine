@@ -24,7 +24,6 @@ import type { PendingGiftRecord, SaleRecord } from '@/features/premiums/transfer
 import type { PremiumReportsOverview } from '@/features/premiums/services/premiumsApi';
 import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
-
 type ReportCategoryKey = 'pending-gifts' | 'non-moving-stock' | 'movement-history' | 'contract-port';
 
 interface ReportsSectionProps {
@@ -437,14 +436,14 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
             <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div className="rounded-2xl border border-zinc-200 bg-zinc-50 p-5">
                     <BodyText className="text-xs uppercase tracking-wide text-primary-700">รายการเคลื่อนไหวล่าสุด</BodyText>
-                    <BodyText className="text-3xl font-bold text-zinc-900 mt-2">{movementCount}</BodyText>
+                    <BodyText className="text-3xl font-medium text-zinc-900 mt-2">{movementCount}</BodyText>
                     <BodyText className="text-xs text-zinc-600 mt-2 flex items-center gap-1">
                         <TbTrendingUp size={14} /> รวมข้อมูลการจ่าย/ขายของแถมที่บันทึกในระบบ
                     </BodyText>
                 </div>
                 <div className="rounded-2xl border border-primary-200 bg-primary-50 p-5 text-zinc-900">
                     <BodyText className="text-xs uppercase tracking-wide text-primary-700">รายการค้างที่เสี่ยงสต็อกไม่พอ</BodyText>
-                    <BodyText className="text-3xl font-bold mt-2">{pendingCount}</BodyText>
+                    <BodyText className="text-3xl font-medium mt-2">{pendingCount}</BodyText>
                     <BodyText className="text-xs text-zinc-600 mt-2 flex items-center gap-1">
                         <TbPackages size={14} /> ใช้ติดตามกรณีค้างของแถมและของไม่พอจ่าย
                     </BodyText>
@@ -452,7 +451,7 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
             </div>
 
             <div className="rounded-2xl border border-zinc-200 bg-white p-5">
-                <h4 className="text-base font-semibold text-zinc-900">หมวดรายงาน</h4>
+                <SectionTitle as="h4" className="text-base font-semibold text-zinc-900">หมวดรายงาน</SectionTitle>
                 <div className="mt-3 grid grid-cols-1 md:grid-cols-3 gap-3">
                     {(Object.keys(categoryLabels) as ReportCategoryKey[]).map((category) => {
                         const isActive = activeCategory === category;
@@ -708,7 +707,7 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
                             const item = row as (typeof contractPortRows)[number];
                             return (
                                 <div key={`${item.key}-${index}`} className="rounded-xl border border-zinc-200 p-3">
-                                    <BodyText className="text-sm font-semibold text-zinc-900">{item.key}</BodyText>
+                                    <BodyText className="text-sm font-medium text-zinc-900">{item.key}</BodyText>
                                     <BodyText className="text-xs text-zinc-700 mt-1">{item.value}</BodyText>
                                     <BodyText className="text-[11px] text-zinc-500 mt-1">{item.note}</BodyText>
                                 </div>
@@ -762,4 +761,4 @@ const ReportsSection = ({ pendingRecords, recentSales, reportsOverview }: Report
     );
 };
 
-export default ReportsSection;
+export default ReportsSection;

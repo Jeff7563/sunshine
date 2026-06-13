@@ -36,7 +36,7 @@ const LookupField = ({
 }: LookupFieldProps) => (
   <div className={hideLabel ? '' : 'flex flex-col gap-1.5'}>
     {!hideLabel && !!label && (
-      <BodyText as="label" htmlFor={id} className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-0.5">
+      <BodyText as="label" htmlFor={id} className="text-xs font-medium text-gray-500 uppercase tracking-wide px-0.5">
         {label}
         {required && <span className="text-rose-500 ml-1">*</span>}
       </BodyText>

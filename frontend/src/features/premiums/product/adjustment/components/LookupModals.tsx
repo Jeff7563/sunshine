@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 import { TbBuildingStore, TbUsers, TbX } from 'react-icons/tb';
 import { MOCK_BRANCHES, MOCK_EMPLOYEES } from '@/features/premiums/mockData';
@@ -12,7 +13,7 @@ export const BranchLookupModal: React.FC<{
             <div className="px-10 py-8 bg-slate-900 text-white flex justify-between items-center">
                 <div className="flex items-center gap-4">
                     <TbBuildingStore size={28} className="text-primary-500" />
-                    <h3 className="text-xl font-bold tracking-tight">เลือกสาขา (Branch)</h3>
+                    <SectionTitle as="h3" className="text-xl font-bold tracking-tight">เลือกสาขา (Branch)</SectionTitle>
                 </div>
                 <button onClick={onClose}><TbX size={24} /></button>
             </div>
@@ -42,7 +43,7 @@ export const EmployeeLookupModal: React.FC<{
             <div className="px-10 py-8 bg-slate-900 text-white flex justify-between items-center">
                 <div className="flex items-center gap-4">
                     <TbUsers size={28} className="text-primary-500" />
-                    <h3 className="text-xl font-bold tracking-tight">เลือกพนักงาน (Employee)</h3>
+                    <SectionTitle as="h3" className="text-xl font-bold tracking-tight">เลือกพนักงาน (Employee)</SectionTitle>
                 </div>
                 <button onClick={onClose}><TbX size={24} /></button>
             </div>

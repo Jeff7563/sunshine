@@ -17,7 +17,7 @@ export const CheckboxOptionGroup = <T extends string>({
                 return (
                     <label
                         key={option.value}
-                        className={`flex items-center gap-3 rounded-3xl border px-4 py-4 text-sm font-semibold transition ${selected ? 'border-primary-500 bg-primary-50 text-slate-900' : 'border-gray-200 bg-white text-slate-700 hover:border-primary-300'}`}
+                        className={`flex items-center gap-3 rounded-3xl border px-4 py-4 text-sm font-medium transition ${selected ? 'border-primary-500 bg-primary-50 text-slate-900' : 'border-gray-200 bg-white text-slate-700 hover:border-primary-300'}`}
                     >
                         <input
                             type="checkbox"

@@ -47,7 +47,7 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                         </div>
                         <div>
                             <SectionTitle className="text-xl font-semibold text-slate-800 tracking-tight">ตัวสอบถามรายการโอนย้าย</SectionTitle>
-                            <BodyText className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Inquiry Warehouse Transfers</BodyText>
+                            <BodyText className="text-[10px] text-slate-400 font-medium uppercase tracking-widest">Inquiry Warehouse Transfers</BodyText>
                         </div>
                     </div>
                     <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-xl transition-colors text-slate-400">
@@ -64,7 +64,7 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                             placeholder="ค้นหาเลขที่ใบโอน, คลังสินค้า..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-14 pr-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all shadow-inner"
+                            className="w-full pl-14 pr-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all shadow-inner"
                             autoFocus
                         />
                     </div>
@@ -113,7 +113,7 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                             <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto text-slate-300">
                                 <TbSearch size={40} />
                             </div>
-                            <BodyText className="text-sm font-bold text-slate-400">ไม่พบข้อมูลที่ค้นหา</BodyText>
+                            <BodyText className="text-sm font-medium text-slate-400">ไม่พบข้อมูลที่ค้นหา</BodyText>
                         </div>
                     )}
                 </div>

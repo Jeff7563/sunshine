@@ -1,3 +1,4 @@
+import { PageTitle, SectionTitle } from '@/components';
 const Dashboard = () => {
   const stats = [
     { label: 'Total Users', value: '1,248', delta: '+12.5%' },
@@ -19,7 +20,7 @@ const Dashboard = () => {
         <div className="mx-auto flex w-full max-w-7xl items-center justify-between px-5 py-4 sm:px-8">
           <div>
             <p className="text-xs font-semibold uppercase tracking-[0.16em] text-slate-500">Control Panel</p>
-            <h1 className="text-2xl font-semibold tracking-tight">Dashboard</h1>
+            <PageTitle className="tracking-tight">Dashboard</PageTitle>
           </div>
 
           <div className="hidden items-center gap-3 md:flex">
@@ -42,7 +43,7 @@ const Dashboard = () => {
             >
               <p className="text-sm font-medium text-slate-500">{item.label}</p>
               <div className="mt-2 flex items-end justify-between gap-3">
-                <h2 className="text-2xl font-semibold tracking-tight">{item.value}</h2>
+                <SectionTitle className="text-2xl font-semibold tracking-tight">{item.value}</SectionTitle>
                 <span
                   className={`rounded-full px-2 py-1 text-xs font-semibold ${
                     item.delta.startsWith('+') ? 'bg-primary-100 text-primary-700' : 'bg-rose-100 text-rose-700'
@@ -58,7 +59,7 @@ const Dashboard = () => {
         <section className="mt-6 grid grid-cols-1 gap-4 lg:grid-cols-3">
           <article className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm lg:col-span-2">
             <div className="flex items-center justify-between">
-              <h3 className="text-base font-semibold">Recent Activity</h3>
+              <SectionTitle as="h3" className="text-base font-semibold">Recent Activity</SectionTitle>
               <button className="text-sm font-medium text-slate-600 transition hover:text-slate-900">View all</button>
             </div>
 
@@ -76,7 +77,7 @@ const Dashboard = () => {
           </article>
 
           <article className="rounded-xl border border-slate-200 bg-white p-6 shadow-sm">
-            <h3 className="text-base font-semibold">Quick Actions</h3>
+            <SectionTitle as="h3" className="text-base font-semibold">Quick Actions</SectionTitle>
             <div className="mt-4 grid grid-cols-1 gap-3">
               <button className="rounded-lg border border-slate-300 bg-white px-4 py-2 text-left text-sm font-medium text-slate-700 transition hover:bg-slate-100">
                 Manage Users

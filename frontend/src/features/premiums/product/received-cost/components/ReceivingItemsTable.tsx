@@ -2,7 +2,6 @@ import React from 'react';
 import { TbBox, TbPlus, TbSearch, TbTrash } from 'react-icons/tb';
 import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
-
 const ReceivingItemsTable: React.FC = () => {
     return (
         <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden animate-in fade-in slide-in-from-bottom-4 duration-500">
@@ -12,14 +11,14 @@ const ReceivingItemsTable: React.FC = () => {
                         <TbBox size={24} />
                     </div>
                     <div>
-                        <h4 className="text-lg font-black text-gray-800 tracking-tight">รายการสินค้าในเอกสาร</h4>
-                        <BodyText className="text-[10px] font-black text-gray-400 uppercase tracking-widest italic">Items being received into inventory</BodyText>
+                        <SectionTitle as="h4" className="text-lg font-black text-gray-800 tracking-tight">รายการสินค้าในเอกสาร</SectionTitle>
+                        <BodyText className="text-[10px] font-medium text-gray-400 uppercase tracking-widest italic">Items being received into inventory</BodyText>
                     </div>
                 </div>
                 <div className="flex items-center gap-3">
                     <div className="relative group">
                         <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-colors" size={18} />
-                        <input className="pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm font-bold text-gray-700 outline-none focus:bg-white focus:border-primary-500 transition-all w-64" placeholder="ค้นหารายการ..." />
+                        <input className="pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-100 rounded-xl text-sm font-normal text-gray-700 outline-none focus:bg-white focus:border-primary-500 transition-all w-64" placeholder="ค้นหารายการ..." />
                     </div>
                     <button className="flex items-center gap-2 px-6 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-black hover:bg-primary-700 transition-all active:scale-95 shadow-lg shadow-primary-100">
                         <TbPlus size={18} />
@@ -90,4 +89,4 @@ const ReceivingItemsTable: React.FC = () => {
     );
 };
 
-export default ReceivingItemsTable;
+export default ReceivingItemsTable;

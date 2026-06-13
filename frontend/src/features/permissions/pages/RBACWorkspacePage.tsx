@@ -1,3 +1,4 @@
+import { PageTitle } from '@/components';
 import { useEffect, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useMenu } from '../../../hooks';
@@ -71,7 +72,7 @@ export const RBACWorkspace = () => {
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <h1 className="text-lg font-semibold text-slate-900">RBAC Frontend ใหม่</h1>
+        <PageTitle className="text-slate-900">RBAC Frontend ใหม่</PageTitle>
         <p className="mt-1 text-sm text-slate-600">
           โครงหน้าเดิมที่ซ้ำถูกตัดออก เหลือเฉพาะหน้าที่จำเป็นและอ่านง่าย
           {canAccessDevOpsTools && (

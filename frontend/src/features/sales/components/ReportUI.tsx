@@ -4,14 +4,14 @@ export const LookupInput = ({
   label, value, onClick,
 }: { label: string; value: string; onClick: () => void }) => (
   <div className="flex flex-col group/field">
-    <label className="text-base font-semibold text-gray-700 ml-1 mb-1">{label}</label>
+    <label className="text-base font-medium text-gray-700 ml-1 mb-1">{label}</label>
     <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-primary-300 focus-within:ring-4 focus-within:ring-primary-500/10 focus-within:border-primary-500">
       <input
         readOnly
         value={value}
         placeholder="-- ทั้งหมด --"
         onClick={onClick}
-        className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent"
+        className="w-full px-4 py-3 text-[14px] font-normal text-gray-950 outline-none cursor-pointer bg-transparent"
       />
       <button
         onClick={onClick}

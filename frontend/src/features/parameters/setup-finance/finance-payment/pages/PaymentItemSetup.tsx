@@ -2,7 +2,7 @@ import { useState, useMemo, useRef, useEffect } from "react";
 import { TbX, TbReceipt2 } from "react-icons/tb";
 import { FaMoneyBillTransfer } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
-import { LookupInput } from "@/components";
+import { LookupInput, SectionTitle } from '@/components';
 import type { LookupColumn } from "@/components/forms/LookupModal";
 
 import FormInput from "../../../shared/components/FormInput";
@@ -352,10 +352,10 @@ const PaymentItemSetup = () => {
         }
       >
         <div className="mb-6 pb-4 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+          <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
             <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
             ข้อมูลพื้นฐานรายการชำระเงิน
-          </h3>
+          </SectionTitle>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <LookupInput
               label="รหัสค่าชำระ"
@@ -415,10 +415,10 @@ const PaymentItemSetup = () => {
         </div>
 
         <div className="mb-6 pb-4 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+          <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
             <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
             ข้อมูลบัญชีที่เกี่ยวข้อง
-          </h3>
+          </SectionTitle>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <LookupInput
               label="รหัสบัญชีรับ"
@@ -483,10 +483,10 @@ const PaymentItemSetup = () => {
         </div>
 
         <div className="mb-6 pb-4 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+          <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
             <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
             เงื่อนไขการใช้งาน
-          </h3>
+          </SectionTitle>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <label className="flex items-center gap-2 cursor-pointer group">
               <input

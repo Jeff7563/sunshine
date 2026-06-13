@@ -95,7 +95,7 @@ export const BookingRefundForm: React.FC<BookingRefundFormProps> = ({ item, onCl
               label="เลขที่ใบคืนมัดจำ" 
               value={formData.refund_no} 
               disabled 
-              className="bg-gray-100 text-red-600 font-bold"
+              className="bg-gray-100 text-red-600 font-normal"
             />
             <LookupField 
               label="สาขาที่จอง" 
@@ -192,7 +192,7 @@ export const BookingRefundForm: React.FC<BookingRefundFormProps> = ({ item, onCl
               label="ยอดเงินมัดจำเดิม (บาท)" 
               value={formData.original_deposit_amount} 
               disabled 
-              className="bg-gray-50 font-semibold text-right"
+              className="bg-gray-50 font-normal text-right"
             />
             <Input 
               label="ยอดเงินคืนลูกค้า (บาท) *" 
@@ -204,7 +204,7 @@ export const BookingRefundForm: React.FC<BookingRefundFormProps> = ({ item, onCl
               label="มูลค่าส่วนต่าง (บาท)" 
               value={formData.difference_amount} 
               disabled
-              className="bg-gray-50 font-bold text-right"
+              className="bg-gray-50 font-normal text-right"
             />
 
             {/* Row 2: Credit Note */}
@@ -251,7 +251,7 @@ export const BookingRefundForm: React.FC<BookingRefundFormProps> = ({ item, onCl
 
             {/* Row 3: Remarks */}
             <div className="md:col-span-4">
-              <label className="block text-sm font-bold text-gray-700 mb-1">หมายเหตุ</label>
+              <label className="block text-sm font-medium text-gray-700 mb-1">หมายเหตุ</label>
               <textarea 
                 rows={2}
                 value={formData.remarks}

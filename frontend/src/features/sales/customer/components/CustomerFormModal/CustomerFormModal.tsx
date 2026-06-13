@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import { TbUser, TbHome, TbAddressBook, TbTools, TbFileText } from 'react-icons/tb';
 import CustomerModal from '../../pages/CustomerModal'; 
 import { ProfileTab } from './ProfileTab';
@@ -20,7 +21,7 @@ export const CustomerFormModal = ({
               <TbUser className="w-5 h-5 text-accent-600" />
             </div>
             <div>
-              <h2 className="text-xl font-black text-gray-800">ข้อมูลลูกค้า</h2>
+              <SectionTitle className="text-xl font-black text-gray-800">ข้อมูลลูกค้า</SectionTitle>
               <p className="text-xs font-medium text-gray-500">จัดการรายละเอียดประวัติและข้อมูลลูกค้า</p>
             </div>
           </div>

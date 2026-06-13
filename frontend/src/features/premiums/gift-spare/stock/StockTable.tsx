@@ -136,7 +136,7 @@ const StockTable: React.FC<StockTableProps> = ({
                                     value={item.recommendation}
                                     onChange={(e) => onStatusChange(item.id, e.target.value)}
                                     onClick={(e) => e.stopPropagation()}
-                                    className={`pl-7 pr-6 py-1.5 rounded-full text-[11px] font-bold border appearance-none cursor-pointer outline-none transition-all ${cfg.bg} ${cfg.text} ${cfg.border} hover:opacity-80 shadow-sm`}
+                                    className={`pl-7 pr-6 py-1.5 rounded-full text-[11px] font-normal border appearance-none cursor-pointer outline-none transition-all ${cfg.bg} ${cfg.text} ${cfg.border} hover:opacity-80 shadow-sm`}
                                 >
                                     <option value="should_order">เติมสต๊อก</option>
                                     <option value="normal">ปกติ</option>
@@ -161,7 +161,7 @@ const StockTable: React.FC<StockTableProps> = ({
                             value={search}
                             onChange={(e) => onSearchChange(e.target.value)}
                             placeholder="ค้นหารหัส, ชื่อสินค้า..."
-                            className="text-sm font-semibold w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-800 bg-gray-900 text-white focus:bg-gray-800 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none shadow-sm transition-all"
+                            className="text-sm font-normal w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-800 bg-gray-900 text-white focus:bg-gray-800 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none shadow-sm transition-all"
                         />
                     </div>
 

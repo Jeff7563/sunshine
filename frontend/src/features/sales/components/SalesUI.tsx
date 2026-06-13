@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 // ไฟล์: SalesUI.tsx
 // คำอธิบาย: ชุด UI primitives และ tokens สำหรับส่วน Sales
 // - รวม design tokens เช่น `inputCls`, ปุ่ม และคอมโพเนนต์เล็กๆ ที่ใช้ซ้ำ
@@ -36,7 +37,7 @@ export const Card = ({ children, className = '' }: { children: React.ReactNode; 
 export const CardHeader = ({ title, count, children }: { title: string; count?: number; children?: React.ReactNode }) => (
   <div className="flex items-center justify-between border-b border-gray-100 bg-white px-6 py-4">
     <div className="flex items-center gap-3">
-      <h3 className="text-[15px] font-bold text-gray-800 tracking-wide">{title}</h3>
+      <SectionTitle as="h3" className="text-[15px] font-bold text-gray-800 tracking-wide">{title}</SectionTitle>
     </div>
     <div className="flex items-center gap-3">
       {children}

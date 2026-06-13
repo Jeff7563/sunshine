@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React, { useState } from 'react';
 import { TbArrowLeft, TbFileDescription, TbReceipt } from 'react-icons/tb';
 import { Button } from '@/components/forms';
@@ -35,7 +36,7 @@ export const BookingApprovalForm: React.FC<BookingApprovalFormProps> = ({ item, 
             <TbArrowLeft className="w-5 h-5" />
           </Button>
           <div>
-            <h2 className="text-xl font-bold text-gray-900">พิจารณาอนุมัติใบจอง {formData.booking_code}</h2>
+            <SectionTitle className="text-xl font-bold text-gray-900">พิจารณาอนุมัติใบจอง {formData.booking_code}</SectionTitle>
             <p className="text-sm text-gray-500">
               วันที่จอง: {formData.booking_date} | สาขา: {formData.branch_id}
             </p>

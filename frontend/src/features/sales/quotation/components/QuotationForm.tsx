@@ -226,7 +226,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
             label="รวมราคา" 
             value={formData.total_price} 
             disabled
-            className="bg-gray-50 font-bold"
+            className="bg-gray-50 font-normal"
           />
           <Input 
             label="มูลค่าสินค้า (ก่อน VAT)" 
@@ -244,7 +244,7 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
             label="ราคาสินค้า (สุทธิ)" 
             value={formData.grand_total} 
             disabled
-            className="bg-blue-50/50 text-blue-700 font-bold text-lg border-blue-200"
+            className="bg-blue-50/50 text-blue-700 font-normal text-lg border-blue-200"
           />
         </FormSection>
 

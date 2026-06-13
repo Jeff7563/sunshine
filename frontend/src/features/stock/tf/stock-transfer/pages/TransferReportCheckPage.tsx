@@ -59,7 +59,7 @@ const TransferReportCheckPage = () => {
           </div>
           <div>
             <SectionTitle as="h3" className="text-xl font-bold text-gray-900 tracking-tight leading-none">เงื่อนไขการออกรายงาน (Filter)</SectionTitle>
-            <BodyText as="p" className="text-[11px] font-bold text-gray-400 mt-1.5 uppercase tracking-[0.2em] opacity-80">Report Generation Criteria & Parameters</BodyText>
+            <BodyText as="p" className="text-[11px] font-medium text-gray-400 mt-1.5 uppercase tracking-[0.2em] opacity-80">Report Generation Criteria & Parameters</BodyText>
           </div>
         </div>
 
@@ -71,19 +71,19 @@ const TransferReportCheckPage = () => {
             <LookupField label="สาขาปลายทาง (Destination Branch)" value={activeBranches.find((b: BranchItem) => b.id === filters.to_branch_id)?.branch_name ?? ''} placeholder="-- ทุกสาขา --" onClick={() => setToBranchModalOpen(true)} />
           </div>
           <div className="space-y-2">
-            <BodyText as="label" className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">ประเภทข้อมูล (Data Type)</BodyText>
+            <BodyText as="label" className="text-[13px] font-medium text-gray-600 ml-1 uppercase tracking-wide">ประเภทข้อมูล (Data Type)</BodyText>
             <select value={filters.data_type} onChange={(e) => setFilters((p) => ({ ...p, data_type: e.target.value as 'vehicle' | 'equipment' }))}
-              className={`${inputClass} bg-white cursor-pointer font-bold text-gray-700`}>
+              className={`${inputClass} bg-white cursor-pointer font-normal text-gray-700`}>
               <option value="vehicle">รถจักรยานยนต์ / Motorcycles</option>
               <option value="equipment">อุปกรณ์/ของแถม / Accessories</option>
             </select>
           </div>
           <div className="space-y-2">
-            <BodyText as="label" className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">เริ่มต้นวันที่ (From Date)</BodyText>
+            <BodyText as="label" className="text-[13px] font-medium text-gray-600 ml-1 uppercase tracking-wide">เริ่มต้นวันที่ (From Date)</BodyText>
             <DatePicker value={filters.date_from} onChange={(val: string) => setFilters((p) => ({ ...p, date_from: val }))} />
           </div>
           <div className="space-y-2">
-            <BodyText as="label" className="text-[13px] font-bold text-gray-600 ml-1 uppercase tracking-wide">สิ้นสุดวันที่ (To Date)</BodyText>
+            <BodyText as="label" className="text-[13px] font-medium text-gray-600 ml-1 uppercase tracking-wide">สิ้นสุดวันที่ (To Date)</BodyText>
             <DatePicker value={filters.date_to} onChange={(val: string) => setFilters((p) => ({ ...p, date_to: val }))} />
           </div>
           <div className="flex items-end justify-end">
@@ -104,10 +104,10 @@ const TransferReportCheckPage = () => {
              </div>
              <div>
                 <SectionTitle as="h3" className="font-bold text-xl tracking-tight leading-none">รายละเอียดการโอนย้ายสินค้าระหว่างสาขา</SectionTitle>
-                <BodyText as="p" className="text-[10px] font-bold text-gray-400 mt-1.5 uppercase tracking-[0.2em] opacity-80">Inter-Branch Transfer Detailed Audit Report</BodyText>
+                <BodyText as="p" className="text-[10px] font-medium text-gray-400 mt-1.5 uppercase tracking-[0.2em] opacity-80">Inter-Branch Transfer Detailed Audit Report</BodyText>
              </div>
           </div>
-          <BodyText as="span" className="px-5 py-2.5 bg-primary-500/10 rounded-full border border-primary-500/20 text-[10px] text-primary-500 font-bold uppercase tracking-[0.2em] shadow-inner">รวมทั้งสิ้น {totalVehicles} คัน จาก {filteredItems.length} รายการ</BodyText>
+          <BodyText as="span" className="px-5 py-2.5 bg-primary-500/10 rounded-full border border-primary-500/20 text-[10px] text-primary-500 font-medium uppercase tracking-[0.2em] shadow-inner">รวมทั้งสิ้น {totalVehicles} คัน จาก {filteredItems.length} รายการ</BodyText>
         </div>
 
         <div className="overflow-x-auto">
@@ -131,8 +131,8 @@ const TransferReportCheckPage = () => {
                   <td colSpan={10} className="px-10 py-32 text-center">
                      <div className="flex flex-col items-center gap-4 text-gray-200">
                         <TbFileDescription size={64} />
-                        <BodyText as="p" className="text-lg font-bold italic text-gray-300 uppercase tracking-widest leading-none">ไม่พบข้อมูลการโอนย้ายที่ระบุ</BodyText>
-                        <BodyText as="p" className="text-xs font-bold text-gray-300 uppercase tracking-widest opacity-50">Please adjust your search criteria</BodyText>
+                        <BodyText as="p" className="text-lg font-medium italic text-gray-300 uppercase tracking-widest leading-none">ไม่พบข้อมูลการโอนย้ายที่ระบุ</BodyText>
+                        <BodyText as="p" className="text-xs font-medium text-gray-300 uppercase tracking-widest opacity-50">Please adjust your search criteria</BodyText>
                      </div>
                   </td>
                 </tr>
@@ -145,23 +145,23 @@ const TransferReportCheckPage = () => {
                       <td className="px-4 py-5 text-center">
                          {idx === 0 && (
                             <div className="flex flex-col items-center">
-                               <BodyText as="span" className="text-[13px] font-bold text-gray-700">{item.from_branch_name}</BodyText>
-                               <BodyText as="span" className="text-[9px] font-bold text-gray-400 uppercase tracking-widest leading-none mt-0.5">Origin</BodyText>
+                               <BodyText as="span" className="text-[13px] font-medium text-gray-700">{item.from_branch_name}</BodyText>
+                               <BodyText as="span" className="text-[9px] font-medium text-gray-400 uppercase tracking-widest leading-none mt-0.5">Origin</BodyText>
                             </div>
                          )}
                       </td>
                       <td className="px-4 py-5 text-center">
                          {idx === 0 && (
                             <div className="flex flex-col items-center">
-                               <BodyText as="span" className="text-[13px] font-bold text-gray-700">{item.to_branch_name}</BodyText>
-                               <BodyText as="span" className="text-[9px] font-bold text-gray-400 uppercase tracking-widest leading-none mt-0.5">Destination</BodyText>
+                               <BodyText as="span" className="text-[13px] font-medium text-gray-700">{item.to_branch_name}</BodyText>
+                               <BodyText as="span" className="text-[9px] font-medium text-gray-400 uppercase tracking-widest leading-none mt-0.5">Destination</BodyText>
                             </div>
                          )}
                       </td>
                       <td className="px-4 py-5">
                          <div className="flex flex-col leading-tight">
-                            <BodyText as="span" className="font-bold text-gray-900 uppercase tracking-tight">{v.brand}</BodyText>
-                            <BodyText as="span" className="text-[11px] font-bold text-gray-500">{v.model || v.model_name}</BodyText>
+                            <BodyText as="span" className="font-medium text-gray-900 uppercase tracking-tight">{v.brand}</BodyText>
+                            <BodyText as="span" className="text-[11px] font-medium text-gray-500">{v.model || v.model_name}</BodyText>
                          </div>
                       </td>
                       <td className="px-4 py-5 font-bold text-gray-600 text-xs">{v.color}</td>
@@ -170,8 +170,8 @@ const TransferReportCheckPage = () => {
                       <td className="px-10 py-5 text-center">
                         {idx === 0 && (
                           item.status === 'completed'
-                            ? <BodyText as="span" className="px-3 py-1 bg-primary-50 text-primary-600 rounded-full text-[10px] font-bold border border-primary-100 uppercase tracking-widest shadow-sm">✓ สำเร็จ</BodyText>
-                            : <BodyText as="span" className="px-3 py-1 bg-primary-50 text-primary-600 rounded-full text-[10px] font-bold border border-primary-100 uppercase tracking-widest shadow-sm">◷ ค้างส่ง</BodyText>
+                            ? <BodyText as="span" className="px-3 py-1 bg-primary-50 text-primary-600 rounded-full text-[10px] font-medium border border-primary-100 uppercase tracking-widest shadow-sm">✓ สำเร็จ</BodyText>
+                            : <BodyText as="span" className="px-3 py-1 bg-primary-50 text-primary-600 rounded-full text-[10px] font-medium border border-primary-100 uppercase tracking-widest shadow-sm">◷ ค้างส่ง</BodyText>
                         )}
                       </td>
                     </tr>
@@ -186,13 +186,13 @@ const TransferReportCheckPage = () => {
                   <td colSpan={6} className="px-10 py-6">
                      <div className="flex items-center gap-10">
                         <div className="flex items-baseline gap-2">
-                           <BodyText as="span" className="text-xl font-black text-gray-900">{filteredItems.length}</BodyText>
-                           <BodyText as="span" className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">รายการโอนย้าย (Docs)</BodyText>
+                           <BodyText as="span" className="text-xl font-medium text-gray-900">{filteredItems.length}</BodyText>
+                           <BodyText as="span" className="text-[10px] font-medium text-gray-400 uppercase tracking-widest">รายการโอนย้าย (Docs)</BodyText>
                         </div>
                         <div className="w-px h-6 bg-gray-200" />
                         <div className="flex items-baseline gap-2">
-                           <BodyText as="span" className="text-xl font-black text-primary-600">{totalVehicles}</BodyText>
-                           <BodyText as="span" className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">คัน (Units)</BodyText>
+                           <BodyText as="span" className="text-xl font-medium text-primary-600">{totalVehicles}</BodyText>
+                           <BodyText as="span" className="text-[10px] font-medium text-gray-400 uppercase tracking-widest">คัน (Units)</BodyText>
                         </div>
                      </div>
                   </td>

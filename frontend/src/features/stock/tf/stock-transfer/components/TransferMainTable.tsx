@@ -83,7 +83,7 @@ const TransferMainTable = ({
                     </div>
                   </td>
                   <td className="px-6 py-4 text-center">
-                    <BodyText as="span" className="bg-accent-50 text-accent-700 px-2 py-0.5 rounded-full text-xs font-bold">
+                    <BodyText as="span" className="bg-accent-50 text-accent-700 px-2 py-0.5 rounded-full text-xs font-medium">
                       {item.vehicles.length} คัน
                     </BodyText>
                   </td>

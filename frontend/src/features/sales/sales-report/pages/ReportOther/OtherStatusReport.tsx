@@ -57,14 +57,14 @@ const OtherStatusReport = () => {
 
   const renderField = (label: string, value: string, onChange: (val: string) => void, placeholder: string) => (
     <div>
-      <label className="mb-1 block text-sm font-semibold text-gray-700">{label}</label>
+      <label className="mb-1 block text-sm font-medium text-gray-700">{label}</label>
       <div className="relative flex items-center rounded-lg border border-gray-300 bg-white focus-within:border-primary-500">
         <input
           type="text"
           value={value}
           onChange={(e) => onChange(e.target.value)}
           placeholder={placeholder}
-          className="h-11 w-full rounded-l-lg border-none px-4 text-sm font-semibold text-gray-900 outline-none"
+          className="h-11 w-full rounded-l-lg border-none px-4 text-sm font-normal text-gray-900 outline-none"
         />
         <button type="button" className="h-11 w-12 flex items-center justify-center rounded-r-lg bg-primary-500 text-white">
           <TbFolder size={18} />

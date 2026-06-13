@@ -454,7 +454,7 @@ const OtherWorkPage = () => {
               />
             </div>
             <div className="lg:col-span-2">
-              <label className="block text-sm font-semibold text-gray-600 mb-2">
+              <label className="block text-sm font-medium text-gray-600 mb-2">
                 ตัวเลือก
               </label>
               <div className="flex gap-6">

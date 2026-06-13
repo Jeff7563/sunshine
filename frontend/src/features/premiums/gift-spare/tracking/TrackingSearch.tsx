@@ -32,8 +32,8 @@ const TrackingSearch: React.FC<TrackingSearchProps> = ({
                 </div>
                 <div>
                     <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">ระบุข้อมูลค้นหา</SectionTitle>
-                    <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1 italic">Order & Shipment Tracking Search</BodyText>
-                    <BodyText className="text-xs font-semibold text-slate-400 mt-2">
+                    <BodyText className="text-xs font-medium text-slate-400 uppercase tracking-wider mt-1 italic">Order & Shipment Tracking Search</BodyText>
+                    <BodyText className="text-xs font-medium text-slate-400 mt-2">
                         ช่องที่มี <span className="text-rose-500">*</span> จำเป็นต้องกรอกก่อนตรวจสอบ
                     </BodyText>
                 </div>

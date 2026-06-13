@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 'use client';
 
 import React from 'react';
@@ -24,7 +25,7 @@ export default function ActionsTab({
     <div className="flex-1 flex flex-col gap-4">
       <div className="flex items-end justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-4">
         <div>
-          <h2 className="text-sm font-semibold tracking-[0.18em] uppercase text-zinc-950">คำสั่งการกระทำของระบบ (Actions)</h2>
+          <SectionTitle className="text-sm font-semibold tracking-[0.18em] uppercase text-zinc-950">คำสั่งการกระทำของระบบ (Actions)</SectionTitle>
           <p className="mt-1 text-xs text-zinc-500">คีย์คำสั่งย่อยระดับการกระทำ เช่น READ, CREATE, UPDATE, DELETE หรือคำสั่งพิเศษเฉพาะทาง</p>
         </div>
         <span className={`${pillClass} border-slate-200 bg-white text-slate-700`}>
@@ -35,7 +36,7 @@ export default function ActionsTab({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Create Action Form */}
         <div className="rounded-xl border border-slate-200 p-4 bg-white shadow-sm flex flex-col gap-3.5">
-          <h3 className="font-semibold text-xs tracking-[0.18em] uppercase text-zinc-950">เพิ่มคำสั่ง Action ใหม่</h3>
+          <SectionTitle as="h3" className="font-semibold text-xs tracking-[0.18em] uppercase text-zinc-950">เพิ่มคำสั่ง Action ใหม่</SectionTitle>
           <form onSubmit={handleCreateAction} className="flex flex-col gap-3">
             <div>
               <label className="text-[9px] text-zinc-500 font-medium uppercase tracking-[0.16em]">รหัสคำสั่ง (ตัวพิมพ์ใหญ่)</label>

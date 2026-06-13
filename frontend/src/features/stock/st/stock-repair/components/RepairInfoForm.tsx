@@ -83,7 +83,7 @@ const RepairInfoForm = ({
           label="เลขที่ JOB (Auto-run)"
           value={formData.job_no || 'ระบบสร้างอัตโนมัติ'}
           readOnly
-          className="bg-slate-50 font-bold"
+          className="bg-slate-50 font-normal"
         />
 
         <InputField
@@ -92,7 +92,7 @@ const RepairInfoForm = ({
           onChange={e => setFormData({ ...formData, record_no: e.target.value })}
           readOnly={isReadOnly}
           placeholder="ระบุเลขที่เอกสารอ้างอิง..."
-          className="bg-primary-50/20 text-primary-700 font-bold"
+          className="bg-primary-50/20 text-primary-700 font-normal"
         />
 
         <InputField
@@ -128,7 +128,7 @@ const RepairInfoForm = ({
           value={formData.contract_no || ''}
           readOnly
           placeholder="ดึงข้อมูลอัตโนมัติจากระบบขาย..."
-          className="text-primary-600 font-bold bg-slate-50"
+          className="text-primary-600 font-normal bg-slate-50"
         />
 
         <InputField
@@ -137,7 +137,7 @@ const RepairInfoForm = ({
           onChange={e => setFormData({ ...formData, brand: e.target.value })}
           readOnly={isReadOnly}
           placeholder="ระบุยี่ห้อรถ..."
-          className="uppercase font-bold"
+          className="uppercase font-normal"
         />
 
         <InputField
@@ -146,7 +146,7 @@ const RepairInfoForm = ({
           onChange={e => setFormData({ ...formData, model_desc: e.target.value })}
           readOnly={isReadOnly}
           placeholder="รุ่นรถ..."
-          className="uppercase font-bold"
+          className="uppercase font-normal"
         />
 
         <InputField
@@ -155,7 +155,7 @@ const RepairInfoForm = ({
           onChange={e => setFormData({ ...formData, sub_model: e.target.value })}
           readOnly={isReadOnly}
           placeholder="แบบรถ..."
-          className="uppercase font-bold"
+          className="uppercase font-normal"
         />
 
         <InputField
@@ -164,7 +164,7 @@ const RepairInfoForm = ({
           onChange={e => setFormData({ ...formData, color: e.target.value })}
           readOnly={isReadOnly}
           placeholder="ระบุสีรถ..."
-          className="font-bold uppercase"
+          className="font-normal uppercase"
         />
 
         <InputField
@@ -173,11 +173,11 @@ const RepairInfoForm = ({
           onChange={e => setFormData({ ...formData, license_plate: e.target.value })}
           readOnly={isReadOnly}
           placeholder="ระบุเลขทะเบียน..."
-          className="uppercase font-bold"
+          className="uppercase font-normal"
         />
 
         <div className="md:col-span-1 space-y-2">
-          <BodyText as="span" className="font-bold text-gray-700 block cursor-pointer">เกรดรถ (ขาออก)</BodyText>
+          <BodyText as="span" className="font-medium text-gray-700 block cursor-pointer">เกรดรถ (ขาออก)</BodyText>
           <div className="bg-gray-50 p-1.5 rounded-xl flex items-center gap-1.5 border border-gray-100 shadow-inner h-10">
             {grades.map(g => (
               <button
@@ -215,7 +215,7 @@ const RepairInfoForm = ({
         />
 
         <div className="space-y-2">
-          <BodyText as="span" className="font-bold text-gray-700 block cursor-pointer">อัตรา VAT (%)</BodyText>
+          <BodyText as="span" className="font-medium text-gray-700 block cursor-pointer">อัตรา VAT (%)</BodyText>
           <div className="flex p-1 bg-white border border-gray-200 rounded-xl shadow-inner h-10">
             {[0, 7].map((rate) => (
               <button

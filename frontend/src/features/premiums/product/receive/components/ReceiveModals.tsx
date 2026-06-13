@@ -41,7 +41,7 @@ export const ReceiveInquiryModal: React.FC<InquiryModalProps> = ({
                             <TbFolder size={22} className="text-primary-500" />
                         </div>
                         <div>
-                            <h3 className="text-lg font-bold text-white tracking-tight">สอบถามใบรับสินค้าเข้าสต็อก</h3>
+                            <SectionTitle as="h3" className="text-lg font-bold text-white tracking-tight">สอบถามใบรับสินค้าเข้าสต็อก</SectionTitle>
                             <BodyText className="text-[11px] text-slate-400 mt-0.5">กรอกเงื่อนไข ค้นหา แล้วเลือกข้อมูลที่ต้องการ</BodyText>
                         </div>
                     </div>
@@ -56,7 +56,7 @@ export const ReceiveInquiryModal: React.FC<InquiryModalProps> = ({
                         <select
                             id="receive-inquiry-search-type"
                             aria-labelledby="receive-inquiry-search-type-label"
-                            className="h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm min-w-[200px]"
+                            className="h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm min-w-[200px]"
                             value={searchType}
                             onChange={(e) => setSearchType(e.target.value)}
                         >
@@ -69,7 +69,7 @@ export const ReceiveInquiryModal: React.FC<InquiryModalProps> = ({
                             <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
                             <input
                                 autoFocus
-                                className="w-full h-11 pl-12 pr-4 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm transition-all"
+                                className="w-full h-11 pl-12 pr-4 bg-white border border-slate-200 rounded-xl text-sm font-normal outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm transition-all"
                                 placeholder="พิมพ์คำค้นหา..."
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
@@ -136,12 +136,12 @@ export const SupplierModal: React.FC<SupplierModalProps> = ({
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
-                    <h3 className="text-lg font-bold text-white flex items-center gap-3">
+                    <SectionTitle as="h3" className="text-lg font-bold text-white flex items-center gap-3">
                         <div className="p-2 bg-[#2a2a2a] rounded-xl border border-primary-500/40 text-primary-500">
                             <TbFolder size={20} />
                         </div>
                         เลือกข้อมูลเจ้าหนี้ / ผู้จำหน่าย
-                    </h3>
+                    </SectionTitle>
                     <button type="button" onClick={onClose} aria-label="ปิด" className="p-2 text-slate-400 hover:text-white transition-colors">
                         <TbX size={20} />
                     </button>
@@ -151,7 +151,7 @@ export const SupplierModal: React.FC<SupplierModalProps> = ({
                         <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
                         <input
                             autoFocus
-                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
                             placeholder="ค้นหาเจ้าหนี้ด้วย รหัส, ชื่อบริษัท, หรือเลขผู้เสียภาษี..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -214,12 +214,12 @@ export const WarehouseModal: React.FC<WarehouseModalProps> = ({
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
-                    <h3 className="text-lg font-bold text-white flex items-center gap-3">
+                    <SectionTitle as="h3" className="text-lg font-bold text-white flex items-center gap-3">
                         <div className="p-2 bg-[#2a2a2a] rounded-xl border border-primary-500/40 text-primary-500">
                             <TbBuildingWarehouse size={20} />
                         </div>
                         เลือกคลังสินค้า (Warehouse)
-                    </h3>
+                    </SectionTitle>
                     <button type="button" onClick={onClose} aria-label="ปิด" className="p-2 text-slate-400 hover:text-white transition-colors">
                         <TbX size={20} />
                     </button>
@@ -229,7 +229,7 @@ export const WarehouseModal: React.FC<WarehouseModalProps> = ({
                         <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
                         <input
                             autoFocus
-                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
                             placeholder="ค้นหาด้วยรหัส หรือชื่อคลัง..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -288,12 +288,12 @@ export const ProductLookupModal: React.FC<ProductLookupModalProps> = ({
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
-                    <h3 className="text-lg font-bold text-white flex items-center gap-3">
+                    <SectionTitle as="h3" className="text-lg font-bold text-white flex items-center gap-3">
                         <div className="p-2 bg-[#2a2a2a] rounded-xl border border-primary-500/40 text-primary-500">
                             <TbSearch size={20} />
                         </div>
                         ค้นหารายการสินค้าพรีเมียม / อะไหล่
-                    </h3>
+                    </SectionTitle>
                     <button type="button" onClick={onClose} aria-label="ปิด" className="p-2 text-slate-400 hover:text-white transition-colors">
                         <TbX size={20} />
                     </button>
@@ -303,7 +303,7 @@ export const ProductLookupModal: React.FC<ProductLookupModalProps> = ({
                         <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
                         <input
                             autoFocus
-                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
                             placeholder="ระบุรหัส หรือชื่อสินค้าเพื่อค้นหา..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -356,12 +356,12 @@ export const ProductTypeModal: React.FC<ProductTypeModalProps> = ({
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
-                    <h3 className="text-lg font-bold text-white flex items-center gap-3">
+                    <SectionTitle as="h3" className="text-lg font-bold text-white flex items-center gap-3">
                         <div className="p-2 bg-[#2a2a2a] rounded-xl border border-primary-500/40 text-primary-500">
                             <TbFolder size={20} />
                         </div>
                         เลือกประเภทสินค้า (Product Type)
-                    </h3>
+                    </SectionTitle>
                     <button type="button" onClick={onClose} aria-label="ปิด" className="p-2 text-slate-400 hover:text-white transition-colors">
                         <TbX size={20} />
                     </button>
@@ -371,7 +371,7 @@ export const ProductTypeModal: React.FC<ProductTypeModalProps> = ({
                         <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
                         <input
                             autoFocus
-                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
                             placeholder="ค้นหาประเภทสินค้า..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -487,12 +487,12 @@ export const ItemModal: React.FC<ItemModalProps> = ({
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-10 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
-                    <h3 className="text-xl font-bold text-white flex items-center gap-4">
+                    <SectionTitle as="h3" className="text-xl font-bold text-white flex items-center gap-4">
                         <div className="w-12 h-12 bg-[#2a2a2a] rounded-2xl border border-primary-500/40 flex items-center justify-center text-primary-500">
                             <TbFileText size={24} aria-hidden />
                         </div>
                         {editingItem ? 'แก้ไขรายการสินค้า' : 'เพิ่มรายการสินค้าใหม่'}
-                    </h3>
+                    </SectionTitle>
                     <button type="button" onClick={onClose} aria-label="ปิด" className="p-2.5 text-slate-400 hover:text-white transition-colors">
                         <TbX size={24} aria-hidden />
                     </button>
@@ -502,15 +502,15 @@ export const ItemModal: React.FC<ItemModalProps> = ({
                     <div className="space-y-6">
                         <div className="flex items-center gap-3 pb-2 border-b border-slate-100">
                             <TbFileText size={18} className="text-primary-500" />
-                            <h4 className="text-sm font-black text-slate-800 uppercase tracking-widest">Setup สินค้า</h4>
+                            <SectionTitle as="h4" className="text-sm font-black text-slate-800 uppercase tracking-widest">Setup สินค้า</SectionTitle>
                         </div>
                         
                         <div className="space-y-3">
-                            <label htmlFor="receive-item-product-code" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">รหัสสินค้า / ชื่อสินค้า</label>
+                            <label htmlFor="receive-item-product-code" className="text-[10px] font-medium text-slate-400 uppercase tracking-widest ml-1">รหัสสินค้า / ชื่อสินค้า</label>
                             <div className="flex gap-2">
                                 <input
                                     id="receive-item-product-code"
-                                    className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
+                                    className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
                                     placeholder="เลือกจากระบบ..."
                                     value={localItem.productCode}
                                     readOnly
@@ -519,15 +519,15 @@ export const ItemModal: React.FC<ItemModalProps> = ({
                                     <TbSearch size={20} aria-hidden />
                                 </button>
                             </div>
-                            <BodyText className="text-sm font-bold text-slate-400 ml-1 italic">{localItem.productName || 'กรุณาเลือกรายการสินค้า'}</BodyText>
+                            <BodyText className="text-sm font-medium text-slate-400 ml-1 italic">{localItem.productName || 'กรุณาเลือกรายการสินค้า'}</BodyText>
                         </div>
 
                         <div className="space-y-3">
-                            <label htmlFor="receive-item-product-type" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">ประเภทสินค้า (Product Type)</label>
+                            <label htmlFor="receive-item-product-type" className="text-[10px] font-medium text-slate-400 uppercase tracking-widest ml-1">ประเภทสินค้า (Product Type)</label>
                             <div className="flex gap-2">
                                 <input
                                     id="receive-item-product-type"
-                                    className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
+                                    className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
                                     placeholder="เลือกประเภทสินค้า..."
                                     value={localItem.productType}
                                     readOnly
@@ -543,37 +543,37 @@ export const ItemModal: React.FC<ItemModalProps> = ({
                     <div className="space-y-6 pt-2">
                         <div className="flex items-center gap-3 pb-2 border-b border-slate-100">
                             <TbPlus size={18} className="text-primary-500" />
-                            <h4 className="text-sm font-black text-slate-800 uppercase tracking-widest">รายละเอียดการรับ</h4>
+                            <SectionTitle as="h4" className="text-sm font-black text-slate-800 uppercase tracking-widest">รายละเอียดการรับ</SectionTitle>
                         </div>
 
                         <div className="grid grid-cols-2 gap-8">
                             <div className="space-y-3">
-                                <label htmlFor="receive-item-qty" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">จำนวนรับ</label>
+                                <label htmlFor="receive-item-qty" className="text-[10px] font-medium text-slate-400 uppercase tracking-widest ml-1">จำนวนรับ</label>
                                 <input
                                     id="receive-item-qty"
                                     type="number"
-                                    className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-base font-bold text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
+                                    className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-base font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
                                     value={localItem.qty}
                                     onChange={(e) => setLocalItem({ ...localItem, qty: Number(e.target.value) })}
                                 />
                             </div>
                             <div className="space-y-3">
-                                <label htmlFor="receive-item-unit-price" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">ราคาต่อหน่วย (฿)</label>
+                                <label htmlFor="receive-item-unit-price" className="text-[10px] font-medium text-slate-400 uppercase tracking-widest ml-1">ราคาต่อหน่วย (฿)</label>
                                 <input
                                     id="receive-item-unit-price"
                                     type="number"
-                                    className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-base font-bold text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
+                                    className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-base font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
                                     value={localItem.unitPrice}
                                     onChange={(e) => setLocalItem({ ...localItem, unitPrice: Number(e.target.value) })}
                                 />
                             </div>
                         </div>
                         <div className="space-y-3">
-                            <label htmlFor="receive-item-warehouse" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">คลังที่จัดเก็บ</label>
+                            <label htmlFor="receive-item-warehouse" className="text-[10px] font-medium text-slate-400 uppercase tracking-widest ml-1">คลังที่จัดเก็บ</label>
                             <div className="flex gap-2">
                                 <input
                                     id="receive-item-warehouse"
-                                    className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
+                                    className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
                                     value={localItem.warehouse}
                                     readOnly
                                 />
@@ -611,12 +611,12 @@ export const BranchModal: React.FC<BranchModalProps> = ({
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
-                    <h3 className="text-lg font-bold text-white flex items-center gap-3">
+                    <SectionTitle as="h3" className="text-lg font-bold text-white flex items-center gap-3">
                         <div className="p-2 bg-[#2a2a2a] rounded-xl border border-primary-500/40 text-primary-500">
                             <TbFolder size={20} className="text-primary-500" />
                         </div>
                         เลือกสาขาที่รับสินค้า
-                    </h3>
+                    </SectionTitle>
                     <button type="button" onClick={onClose} aria-label="ปิด" className="p-2 text-slate-400 hover:text-white transition-colors">
                         <TbX size={20} />
                     </button>
@@ -626,7 +626,7 @@ export const BranchModal: React.FC<BranchModalProps> = ({
                         <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
                         <input
                             autoFocus
-                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
                             placeholder="ค้นหาสาขาด้วยรหัส, ชื่อ, หรือจังหวัด..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -689,12 +689,12 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
-                    <h3 className="text-lg font-bold text-white flex items-center gap-3">
+                    <SectionTitle as="h3" className="text-lg font-bold text-white flex items-center gap-3">
                         <div className="p-2 bg-[#2a2a2a] rounded-xl border border-primary-500/40 text-primary-500">
                             <TbFolder size={20} className="text-primary-500" />
                         </div>
                         เลือกพนักงานรับสินค้า
-                    </h3>
+                    </SectionTitle>
                     <button type="button" onClick={onClose} aria-label="ปิด" className="p-2 text-slate-400 hover:text-white transition-colors">
                         <TbX size={20} />
                     </button>
@@ -704,7 +704,7 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
                         <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
                         <input
                             autoFocus
-                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
                             placeholder="ค้นหาพนักงานด้วยรหัส, ชื่อ-นามสกุล, หรือชื่อเล่น..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -767,12 +767,12 @@ export const POModal: React.FC<POModalProps> = ({
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
-                    <h3 className="text-lg font-bold text-white flex items-center gap-3">
+                    <SectionTitle as="h3" className="text-lg font-bold text-white flex items-center gap-3">
                         <div className="p-2 bg-[#2a2a2a] rounded-xl border border-primary-500/40 text-primary-500">
                             <TbFileText size={20} />
                         </div>
                         เลือกเลขที่ใบสั่งซื้อ / รหัสเอกสาร
-                    </h3>
+                    </SectionTitle>
                     <button type="button" onClick={onClose} aria-label="ปิด" className="p-2 text-slate-400 hover:text-white transition-colors">
                         <TbX size={20} />
                     </button>
@@ -782,7 +782,7 @@ export const POModal: React.FC<POModalProps> = ({
                         <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
                         <input
                             autoFocus
-                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
                             placeholder="ค้นหาเลขที่ P/O หรือชื่อผู้จำหน่าย..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -824,4 +824,4 @@ export const POModal: React.FC<POModalProps> = ({
             </div>
         </div>
     );
-};
+};

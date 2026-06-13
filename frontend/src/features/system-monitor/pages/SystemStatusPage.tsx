@@ -1,3 +1,4 @@
+import { PageTitle, SectionTitle } from '@/components';
 import React, { useState, useEffect, useMemo } from 'react';
 import { FaSyncAlt, FaShieldAlt, FaBug, FaTrash, FaExclamationCircle, FaChevronRight, FaChevronLeft } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
@@ -191,7 +192,7 @@ const SystemStatusPage: React.FC = () => {
         <div>
           <div className="flex items-center gap-2 mb-1">
             <FaShieldAlt className="text-primary-500 text-2xl" />
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">แดชบอร์ดตรวจสอบระบบ</h1>
+            <PageTitle className="text-2xl font-bold text-gray-900 tracking-tight">แดชบอร์ดตรวจสอบระบบ</PageTitle>
           </div>
           <p className="text-sm font-semibold text-gray-500">ตรวจสอบสถานะแบบเรียลไทม์ของ Backend Services และโครงสร้างพื้นฐาน</p>
         </div>
@@ -264,7 +265,7 @@ const SystemStatusPage: React.FC = () => {
             <div className="relative z-10 flex items-center justify-between">
               <div>
                 <p className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] mb-1">Stability Rate</p>
-                <h3 className="text-4xl font-black text-gray-800">{displayMetrics.stability}%</h3>
+                <SectionTitle as="h3" className="text-4xl font-black text-gray-800">{displayMetrics.stability}%</SectionTitle>
                 <div className="mt-4 flex items-center gap-2">
                   <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                     displayMetrics.status === 'Optimal' ? 'bg-green-100 text-green-600' : 
@@ -299,7 +300,7 @@ const SystemStatusPage: React.FC = () => {
             <div className="relative z-10">
               <p className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] mb-1">Response Speed</p>
               <div className="flex items-end gap-2">
-                <h3 className="text-4xl font-black text-gray-800">{displayMetrics.avgLatency}</h3>
+                <SectionTitle as="h3" className="text-4xl font-black text-gray-800">{displayMetrics.avgLatency}</SectionTitle>
                 <span className="text-sm font-bold text-gray-400 mb-1.5">ms</span>
               </div>
               <div className="mt-6 space-y-3">
@@ -320,7 +321,7 @@ const SystemStatusPage: React.FC = () => {
             <div className="relative z-10">
               <p className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] mb-1">System Load</p>
               <div className="flex items-end gap-2">
-                <h3 className="text-4xl font-black text-gray-800">{displayMetrics.load}</h3>
+                <SectionTitle as="h3" className="text-4xl font-black text-gray-800">{displayMetrics.load}</SectionTitle>
                 <span className="text-sm font-bold text-gray-400 mb-1.5">%</span>
               </div>
               <div className="mt-6 flex gap-1 items-end h-8">
@@ -351,7 +352,7 @@ const SystemStatusPage: React.FC = () => {
 
           {/* Module Deep Dive Section */}
           <div className="mt-12">
-            <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-widest mb-6">เจาะลึกสถานะรายโมดูล</h2>
+            <SectionTitle className="text-sm font-semibold text-gray-400 uppercase tracking-widest mb-6">เจาะลึกสถานะรายโมดูล</SectionTitle>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {MODULE_CONFIGS.map((module) => (
                 <button
@@ -390,7 +391,7 @@ const SystemStatusPage: React.FC = () => {
                   <FaBug className="text-xl" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-semibold">ศูนย์เฝ้าระวังระบบกลาง</h2>
+                  <SectionTitle className="text-xl font-semibold">ศูนย์เฝ้าระวังระบบกลาง</SectionTitle>
                 </div>
               </div>
 
@@ -540,7 +541,7 @@ const SystemStatusPage: React.FC = () => {
           </div>
 
           <div className="mt-12 p-6 bg-blue-50 rounded-2xl border border-blue-100">
-            <h2 className="text-lg font-bold text-blue-900 mb-2">ข้อมูลสำหรับนักพัฒนา (Developer Information)</h2>
+            <SectionTitle className="text-lg font-bold text-blue-900 mb-2">ข้อมูลสำหรับนักพัฒนา (Developer Information)</SectionTitle>
             <p className="text-blue-700 text-sm mb-4">
               หน้านี้จะแสดงให้เฉพาะผู้ใช้งานที่มีสิทธิ์ Admin หรือ Developer เท่านั้น
               ใช้เพื่อตรวจสอบเบื้องต้นว่าปัญหาที่เกิดขึ้นมาจากระบบหลังบ้านล่ม หรือเป็นข้อผิดพลาดที่ตัวหน้าบ้าน

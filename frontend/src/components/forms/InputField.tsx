@@ -38,7 +38,7 @@ const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(
         {!hideLabel && label && (
           <BodyText
             as="label"
-            className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-0.5"
+            className="text-xs font-medium text-gray-500 uppercase tracking-wide px-0.5"
           >
             {label}
             {required && <span className="text-rose-500 ml-1">*</span>}

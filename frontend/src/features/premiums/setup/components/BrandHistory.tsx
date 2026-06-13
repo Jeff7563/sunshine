@@ -32,7 +32,7 @@ const BrandHistory: React.FC<BrandHistoryProps> = ({
                     </div>
                     <div>
                         <PageTitle className="text-2xl font-bold text-gray-950 tracking-tight">Setup ยี่ห้อสินค้า</PageTitle>
-                        <BodyText className="text-sm font-semibold text-gray-400 mt-1 uppercase tracking-widest opacity-80">PRODUCT BRAND CONFIGURATION</BodyText>
+                        <BodyText className="text-sm font-medium text-gray-400 mt-1 uppercase tracking-widest opacity-80">PRODUCT BRAND CONFIGURATION</BodyText>
                     </div>
                 </div>
                 <button

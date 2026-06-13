@@ -1,3 +1,4 @@
+import { PageTitle } from '@/components';
 import React, { useState, useEffect, useMemo } from 'react';
 import { FaArrowLeft, FaLayerGroup } from 'react-icons/fa';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -258,7 +259,7 @@ const ModuleHealthPage: React.FC = () => {
               <FaLayerGroup />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-gray-800">System Health Laboratory</h1>
+              <PageTitle className="text-lg font-bold text-gray-800">System Health Laboratory</PageTitle>
               <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Diagnostic & Analysis Intelligence</p>
             </div>
           </div>
@@ -274,7 +275,7 @@ const ModuleHealthPage: React.FC = () => {
                   setFilterSeverity('all');
                   setTestResults({});
                 }}
-                className="bg-transparent border-none text-sm font-bold text-gray-600 px-4 py-1.5 focus:ring-0 outline-none cursor-pointer"
+                className="bg-transparent border-none text-sm font-normal text-gray-600 px-4 py-1.5 focus:ring-0 outline-none cursor-pointer"
               >
                 {MODULE_CONFIGS.map(module => (
                   <option key={module.id} value={module.id}>

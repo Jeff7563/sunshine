@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 import { FormField as Field, InputField, LookupField } from '@/components/forms';
 import { TbPlus, TbTrash } from 'react-icons/tb';
@@ -11,7 +12,7 @@ export const OccupationTab = ({ formState, setModalOpen, mocks, readOnly }: any)
       
       {/* Primary Occupation */}
       <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <h3 className="text-base font-bold text-gray-800 border-b pb-2 mb-4">อาชีพหลัก</h3>
+        <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">อาชีพหลัก</SectionTitle>
         <div className="grid grid-cols-12 gap-4">
           <Field label="ชื่ออาชีพ" className="col-span-12 md:col-span-4" required>
             <LookupField label="" value={formData.primaryOccName} placeholder="เลือกอาชีพ" onClick={() => setModalOpen?.('primaryOccName', true)} />
@@ -44,7 +45,7 @@ export const OccupationTab = ({ formState, setModalOpen, mocks, readOnly }: any)
 
       {/* Secondary Occupation */}
       <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <h3 className="text-base font-bold text-gray-800 border-b pb-2 mb-4">อาชีพเสริม</h3>
+        <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">อาชีพเสริม</SectionTitle>
         <div className="grid grid-cols-12 gap-4">
           <Field label="ชื่ออาชีพ" className="col-span-12 md:col-span-4">
             <LookupField label="" value={formData.secondaryOccName} placeholder="เลือกอาชีพ" onClick={() => setModalOpen?.('secondaryOccName', true)} />
@@ -78,7 +79,7 @@ export const OccupationTab = ({ formState, setModalOpen, mocks, readOnly }: any)
       {/* Income Summary & Assets */}
       <div className="grid grid-cols-1 lg:grid-cols-2 gap-8">
         <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-          <h3 className="text-base font-bold text-gray-800 border-b pb-2 mb-4">รายได้และค่าใช้จ่ายอื่นๆ</h3>
+          <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">รายได้และค่าใช้จ่ายอื่นๆ</SectionTitle>
           <div className="space-y-4">
             <Field label="รายได้อื่นๆ (ระบุรายละเอียด)" className="w-full">
               <InputField hideLabel value={formData.otherIncomeDetails || ''} onChange={(e) => setField('otherIncomeDetails', e.target.value)} />
@@ -96,7 +97,7 @@ export const OccupationTab = ({ formState, setModalOpen, mocks, readOnly }: any)
 
         <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
           <div className="flex justify-between items-center border-b pb-2 mb-4">
-            <h3 className="text-base font-bold text-gray-800">หลักทรัพย์ / ที่ดิน</h3>
+            <SectionTitle as="h3" className="text-base font-bold text-gray-800">หลักทรัพย์ / ที่ดิน</SectionTitle>
             <button
               type="button"
               onClick={() => {
@@ -124,7 +125,7 @@ export const OccupationTab = ({ formState, setModalOpen, mocks, readOnly }: any)
                   <TbTrash size={18} />
                 </button>
               )}
-              <h4 className="text-sm font-semibold text-gray-700">สินทรัพย์ที่ {index + 1}</h4>
+              <SectionTitle as="h4" className="text-sm font-semibold text-gray-700">สินทรัพย์ที่ {index + 1}</SectionTitle>
               <div className="grid grid-cols-12 gap-4">
                 <Field label="ประเภทที่ดิน" className="col-span-12 md:col-span-6">
                   <select 

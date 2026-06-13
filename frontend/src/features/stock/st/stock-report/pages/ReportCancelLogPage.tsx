@@ -158,29 +158,29 @@ const ReportCancelLogPage = () => {
                       header: 'วันที่ยกเลิก / ผู้ทำรายการ',
                       render: (row) => (
                         <div className="flex flex-col">
-                          <BodyText as="span" className="text-gray-950 font-bold">{row.cancel_date}</BodyText>
-                          <BodyText as="span" className="text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-none mt-1">BY: {row.created_by}</BodyText>
+                          <BodyText as="span" className="text-gray-950 font-medium">{row.cancel_date}</BodyText>
+                          <BodyText as="span" className="text-[10px] font-medium text-gray-400 uppercase tracking-widest leading-none mt-1">BY: {row.created_by}</BodyText>
                         </div>
                       )
                     },
                     {
                       header: 'เลขที่เอกสารยกเลิก',
                       key: 'cancel_no',
-                      render: (row) => <BodyText as="span" className="text-primary-600 font-bold tracking-tight">{row.cancel_no}</BodyText>
+                      render: (row) => <BodyText as="span" className="text-primary-600 font-medium tracking-tight">{row.cancel_no}</BodyText>
                     },
                     {
                       header: 'เอกสารอ้างอิง / วันที่เอกสาร',
                       render: (row) => (
                         <div className="flex flex-col">
-                          <BodyText as="span" className="text-indigo-600 font-bold">{row.ref_doc_no}</BodyText>
-                          <BodyText as="span" className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-0.5">{row.ref_doc_date}</BodyText>
+                          <BodyText as="span" className="text-indigo-600 font-medium">{row.ref_doc_no}</BodyText>
+                          <BodyText as="span" className="text-[10px] font-medium text-gray-400 uppercase tracking-widest mt-0.5">{row.ref_doc_date}</BodyText>
                         </div>
                       )
                     },
                     {
                       header: 'ประเภทเอกสาร',
                       render: (row) => (
-                        <BodyText as="span" className={`px-3 py-1 rounded-lg text-[10px] font-bold border ${row.cancel_type === 'STOCK_RECEIVE' ? 'bg-blue-50 text-blue-700 border-blue-100' : 'bg-purple-50 text-purple-700 border-purple-200'} uppercase tracking-widest`}>
+                        <BodyText as="span" className={`px-3 py-1 rounded-lg text-[10px] font-medium border ${row.cancel_type === 'STOCK_RECEIVE' ? 'bg-blue-50 text-blue-700 border-blue-100' : 'bg-purple-50 text-purple-700 border-purple-200'} uppercase tracking-widest`}>
                           {getDocTypeLabel(row.cancel_type)}
                         </BodyText>
                       )
@@ -189,19 +189,19 @@ const ReportCancelLogPage = () => {
                       header: 'เลขตัวถัง (VIN) / เลขที่สัญญา',
                       render: (row) => (
                         <div className="flex flex-col">
-                          <BodyText as="span" className="text-gray-950 font-bold tracking-tight">{row.chassis_no}</BodyText>
-                          {row.contract_no !== '-' && <BodyText as="span" className="text-[10px] font-bold text-primary-600 uppercase tracking-widest mt-0.5">CONTRACT: {row.contract_no}</BodyText>}
+                          <BodyText as="span" className="text-gray-950 font-medium tracking-tight">{row.chassis_no}</BodyText>
+                          {row.contract_no !== '-' && <BodyText as="span" className="text-[10px] font-medium text-primary-600 uppercase tracking-widest mt-0.5">CONTRACT: {row.contract_no}</BodyText>}
                         </div>
                       )
                     },
                     {
                       header: 'ยอดเงิน',
                       align: 'right',
-                      render: (row) => <BodyText as="span" className="text-gray-950 font-bold tabular-nums">{row.amount.toLocaleString()} ฿</BodyText>
+                      render: (row) => <BodyText as="span" className="text-gray-950 font-medium tabular-nums">{row.amount.toLocaleString()} ฿</BodyText>
                     },
                     {
                       header: 'สาเหตุการยกเลิก',
-                      render: (row) => <BodyText as="span" className="text-gray-500 font-bold text-[13px] leading-tight block max-w-[200px]">{row.remark}</BodyText>
+                      render: (row) => <BodyText as="span" className="text-gray-500 font-medium text-[13px] leading-tight block max-w-[200px]">{row.remark}</BodyText>
                     }
                   ]}
                   pagination={{
@@ -229,8 +229,8 @@ const ReportCancelLogPage = () => {
         <div className="w-[280px] shrink-0 overflow-y-auto p-6 space-y-6 bg-white border-l border-gray-100">
           <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><SectionTitle as="h3" className="!text-[14px] font-bold text-gray-700">ข้อมูลผู้ใช้งาน</SectionTitle></div>
           <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
-            <BodyText as="p" className="text-[13px] font-bold text-gray-800">{userName}</BodyText>
+            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-medium uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
+            <BodyText as="p" className="text-[13px] font-medium text-gray-800">{userName}</BodyText>
           </div>
 
           <div className="p-6 bg-amber-50 rounded-2xl border border-amber-100 flex items-start gap-4">

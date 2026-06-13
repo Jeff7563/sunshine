@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LookupField, LookupModal, DatePicker } from '@/components';
+import { LookupField, LookupModal, DatePicker, SectionTitle } from '@/components';
 import { Card, CardHeader, Field } from '../../../components/SalesUI';
 import { STATUS_OPTIONS, STYLES } from './constants';
 import type { CreditStatus } from './types';
@@ -34,7 +34,7 @@ export function CreditApprovalFilter({
   return (
     <div className="relative z-10 space-y-4">
       <div>
-        <h3 className="text-sm font-bold text-gray-900">ค้นหาใบคำขอสินเชื่อ</h3>
+        <SectionTitle as="h3" className="text-sm font-bold text-gray-900">ค้นหาใบคำขอสินเชื่อ</SectionTitle>
       </div>
       <div className="flex flex-col xl:flex-row gap-6">
         <div className="flex-1 space-y-4">

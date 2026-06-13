@@ -80,15 +80,15 @@ const RetroactiveVehicleTable = ({
     {
       header: 'เลขตัวถัง',
       headerClassName: 'bg-white',
-      render: (v) => <BodyText as="span" className="font-semibold text-gray-800 tracking-tight">{v.chassis_no}</BodyText>
+      render: (v) => <BodyText as="span" className="font-medium text-gray-800 tracking-tight">{v.chassis_no}</BodyText>
     },
     {
       header: 'รุ่นรถ',
       headerClassName: 'bg-white',
       render: (v) => (
         <div className="flex items-center gap-2">
-          <BodyText as="span" className="font-semibold text-gray-600">{v.model_name}</BodyText>
-          {v.isSold && <BodyText as="span" className="px-2 py-0.5 rounded text-sm font-bold bg-gray-100 text-gray-500">ขายแล้ว</BodyText>}
+          <BodyText as="span" className="font-medium text-gray-600">{v.model_name}</BodyText>
+          {v.isSold && <BodyText as="span" className="px-2 py-0.5 rounded text-sm font-medium bg-gray-100 text-gray-500">ขายแล้ว</BodyText>}
         </div>
       )
     },
@@ -102,11 +102,11 @@ const RetroactiveVehicleTable = ({
             value={v.invoice_no}
             onChange={(e) => onUpdateField(v.id, 'invoice_no', e.target.value)}
             onBlur={() => onCheckDuplicate?.(v.id, v.invoice_no)}
-            className={`w-full px-4 py-2.5 rounded-xl border ${v.error ? 'border-rose-300 bg-red-50 focus:border-rose-500 focus:ring-rose-500/10' : 'border-gray-200 bg-white hover:border-primary-500 focus:border-primary-500 focus:ring-primary-500/10'} text-sm font-semibold text-gray-800 outline-none transition-all shadow-sm disabled:bg-gray-50/50 disabled:text-gray-400 disabled:cursor-not-allowed`}
+            className={`w-full px-4 py-2.5 rounded-xl border ${v.error ? 'border-rose-300 bg-red-50 focus:border-rose-500 focus:ring-rose-500/10' : 'border-gray-200 bg-white hover:border-primary-500 focus:border-primary-500 focus:ring-primary-500/10'} text-sm font-normal text-gray-800 outline-none transition-all shadow-sm disabled:bg-gray-50/50 disabled:text-gray-400 disabled:cursor-not-allowed`}
             placeholder="ระบุเลขที่..."
             disabled={v.isSold}
           />
-          {v.error && <BodyText as="p" className="text-sm text-red-500 font-bold mt-1.5 tracking-widest uppercase">{v.error}</BodyText>}
+          {v.error && <BodyText as="p" className="text-sm text-red-500 font-medium mt-1.5 tracking-widest uppercase">{v.error}</BodyText>}
         </div>
       )
     },
@@ -133,7 +133,7 @@ const RetroactiveVehicleTable = ({
           <input
             value={v.invoice_issuer_name}
             onChange={(e) => onUpdateField(v.id, 'invoice_issuer_name', e.target.value)}
-            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-semibold text-gray-800 outline-none bg-white transition-all hover:border-primary-500 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-sm disabled:bg-gray-50/50 disabled:text-gray-400 disabled:cursor-not-allowed"
+            className="w-full px-4 py-2.5 rounded-xl border border-gray-200 text-sm font-normal text-gray-800 outline-none bg-white transition-all hover:border-primary-500 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-sm disabled:bg-gray-50/50 disabled:text-gray-400 disabled:cursor-not-allowed"
             placeholder="ระบุชื่อผู้ออก..."
             disabled={v.isSold}
           />
@@ -153,23 +153,23 @@ const RetroactiveVehicleTable = ({
         headerRight={
           <div className="flex items-center gap-4 text-sm font-semibold bg-white px-5 py-2.5 rounded-xl border border-gray-200 shadow-sm">
             <div className="flex items-baseline gap-2">
-               <BodyText as="span" className="text-gray-500 text-xs font-semibold">ทั้งหมด</BodyText>
-               <BodyText as="span" className="text-gray-900 font-bold text-base">{vehicles.length} <BodyText as="span" className="text-xs font-normal text-gray-500">คัน</BodyText></BodyText>
+               <BodyText as="span" className="text-gray-500 text-xs font-medium">ทั้งหมด</BodyText>
+               <BodyText as="span" className="text-gray-900 font-medium text-base">{vehicles.length} <BodyText as="span" className="text-xs font-normal text-gray-500">คัน</BodyText></BodyText>
             </div>
             <div className="w-[1px] h-5 bg-gray-200"></div>
             <div className="flex items-baseline gap-2">
-               <BodyText as="span" className="text-gray-500 text-xs font-semibold">มีใบกำกับแล้ว</BodyText>
-               <BodyText as="span" className="text-primary-600 font-bold text-base">{vehicles.filter((v) => v.invoice_no && !v.isSold).length} <BodyText as="span" className="text-xs font-normal text-gray-500">คัน</BodyText></BodyText>
+               <BodyText as="span" className="text-gray-500 text-xs font-medium">มีใบกำกับแล้ว</BodyText>
+               <BodyText as="span" className="text-primary-600 font-medium text-base">{vehicles.filter((v) => v.invoice_no && !v.isSold).length} <BodyText as="span" className="text-xs font-normal text-gray-500">คัน</BodyText></BodyText>
             </div>
             <div className="w-[1px] h-5 bg-gray-200"></div>
             <div className="flex items-baseline gap-2">
-               <BodyText as="span" className="text-gray-500 text-xs font-semibold">ยังไม่มีข้อมูล</BodyText>
-               <BodyText as="span" className="text-red-500 font-bold text-base">{vehicles.filter((v) => !v.invoice_no && !v.isSold).length} <BodyText as="span" className="text-xs font-normal text-gray-500">คัน</BodyText></BodyText>
+               <BodyText as="span" className="text-gray-500 text-xs font-medium">ยังไม่มีข้อมูล</BodyText>
+               <BodyText as="span" className="text-red-500 font-medium text-base">{vehicles.filter((v) => !v.invoice_no && !v.isSold).length} <BodyText as="span" className="text-xs font-normal text-gray-500">คัน</BodyText></BodyText>
             </div>
             <div className="w-[1px] h-5 bg-gray-200"></div>
             <div className="flex items-baseline gap-2">
-               <BodyText as="span" className="text-gray-500 text-xs font-semibold">ขายแล้ว</BodyText>
-               <BodyText as="span" className="text-gray-500 font-bold text-base">{vehicles.filter((v) => v.isSold).length} <BodyText as="span" className="text-xs font-normal text-gray-500">คัน</BodyText></BodyText>
+               <BodyText as="span" className="text-gray-500 text-xs font-medium">ขายแล้ว</BodyText>
+               <BodyText as="span" className="text-gray-500 font-medium text-base">{vehicles.filter((v) => v.isSold).length} <BodyText as="span" className="text-xs font-normal text-gray-500">คัน</BodyText></BodyText>
             </div>
           </div>
         }

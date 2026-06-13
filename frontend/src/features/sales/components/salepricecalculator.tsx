@@ -149,7 +149,7 @@ function NumInput({
 function Field({ label, children, unit }: Readonly<{ label: string; children: React.ReactNode; unit?: string }>) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-xs font-bold text-gray-500 uppercase px-0.5 tracking-wide">
+      <label className="text-xs font-medium text-gray-500 uppercase px-0.5 tracking-wide">
         {label}
       </label>
       <div className="flex items-center gap-2">
@@ -257,19 +257,19 @@ const SalePriceCalculator = () => {
               />
             </div>
             <Field label="รหัสรุ่น">
-              <input className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all text-left"
+              <input className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-normal text-gray-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all text-left"
                 value={form.model_code} onChange={e => setF('model_code')(e.target.value)} />
             </Field>
             <Field label="แบบ">
-              <input className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all text-left"
+              <input className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-normal text-gray-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all text-left"
                 value={form.model_name} onChange={e => setF('model_name')(e.target.value)} />
             </Field>
             <Field label="สี">
-              <input className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all text-left"
+              <input className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-normal text-gray-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all text-left"
                 value={form.color} onChange={e => setF('color')(e.target.value)} />
             </Field>
             <Field label="ขนาด">
-              <input className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all text-left"
+              <input className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-normal text-gray-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all text-left"
                 value={form.size} onChange={e => setF('size')(e.target.value)} />
             </Field>
           </div>

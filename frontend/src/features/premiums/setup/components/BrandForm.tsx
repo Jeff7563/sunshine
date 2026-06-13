@@ -43,20 +43,20 @@ const BrandForm: React.FC<BrandFormProps> = ({
                     </div>
                     <div>
                         <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">ระบุข้อมูลยี่ห้อสินค้า</SectionTitle>
-                        <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-widest mt-1 italic">Brand Identification & Properties</BodyText>
+                        <BodyText className="text-xs font-medium text-slate-400 uppercase tracking-widest mt-1 italic">Brand Identification & Properties</BodyText>
                     </div>
                 </div>
 
                 <div className="space-y-10 relative z-10">
                     {/* Brand Code Row */}
                     <div className="flex flex-col md:flex-row md:items-center gap-4">
-                        <label className="text-sm font-bold text-slate-600 md:w-48 shrink-0">รหัสยี่ห้อ</label>
+                        <label className="text-sm font-medium text-slate-600 md:w-48 shrink-0">รหัสยี่ห้อ</label>
                         <div className="flex-1 flex gap-3">
                             <input 
                                 type="text" 
                                 value={form.id}
                                 onChange={(e) => setForm({...form, id: e.target.value.toUpperCase()})}
-                                className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-black text-primary-600 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all uppercase"
+                                className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-primary-600 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all uppercase"
                                 placeholder="ระบุรหัสยี่ห้อ (เช่น H, Y, S)..."
                             />
                             <button className="px-6 py-3.5 bg-slate-900 text-white rounded-2xl text-xs font-bold hover:bg-slate-700 transition-all shadow-lg active:scale-95 flex items-center gap-2 whitespace-nowrap">
@@ -67,13 +67,13 @@ const BrandForm: React.FC<BrandFormProps> = ({
 
                     {/* Brand Name Row */}
                     <div className="flex flex-col md:flex-row md:items-center gap-4">
-                        <label className="text-sm font-bold text-slate-600 md:w-48 shrink-0">ชื่อยี่ห้อสินค้า</label>
+                        <label className="text-sm font-medium text-slate-600 md:w-48 shrink-0">ชื่อยี่ห้อสินค้า</label>
                         <div className="flex-1">
                             <input 
                                 type="text" 
                                 value={form.name}
                                 onChange={(e) => setForm({...form, name: e.target.value})}
-                                className="w-full px-5 py-3.5 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all shadow-sm"
+                                className="w-full px-5 py-3.5 bg-white border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all shadow-sm"
                                 placeholder="ระบุชื่อยี่ห้อสินค้า..."
                             />
                         </div>
@@ -82,7 +82,7 @@ const BrandForm: React.FC<BrandFormProps> = ({
 
                 {/* Bottom Actions Helper */}
                 <div className="mt-20 pt-8 border-t border-slate-50 text-center">
-                    <BodyText className="text-[10px] font-bold text-slate-300 uppercase tracking-[0.2em] italic flex items-center justify-center gap-3">
+                    <BodyText className="text-[10px] font-medium text-slate-300 uppercase tracking-[0.2em] italic flex items-center justify-center gap-3">
                         <span className="w-8 h-[1px] bg-slate-100" />
                         Please press "Save" to apply changes
                         <span className="w-8 h-[1px] bg-slate-100" />

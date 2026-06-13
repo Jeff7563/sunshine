@@ -227,7 +227,7 @@ const TransferWarehousePage = () => {
           className="w-full flex items-center gap-3 p-3 text-left bg-zinc-50 hover:bg-indigo-50 border border-zinc-100 hover:border-indigo-200 text-zinc-700 hover:text-indigo-700 rounded-xl transition-all"
         >
           <TbArrowsLeftRight className="w-5 h-5 text-indigo-500" />
-          <BodyText as="span" className="text-[13px] font-semibold">พิมพ์ใบโอนย้าย</BodyText>
+          <BodyText as="span" className="text-[13px] font-medium">พิมพ์ใบโอนย้าย</BodyText>
         </button>
       }
     >
@@ -240,7 +240,7 @@ const TransferWarehousePage = () => {
               <><TbFileDescription className="text-primary-500 w-6 h-6" /> <PageTitle>รายการรถที่โอนย้าย</PageTitle></>
             )}
           </div>
-          <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-semibold text-primary-600 uppercase tracking-widest italic">
+          <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
             {formData.transfer_no ? `View Mode / ${formData.transfer_no}` : 'รายการใหม่'}
           </BodyText>
         </div>

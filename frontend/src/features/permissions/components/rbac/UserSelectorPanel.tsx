@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import { TbSearch, TbShield, TbUsers } from 'react-icons/tb';
 import type { MgmtUser } from '../../types/permission.types';
 
@@ -48,7 +49,7 @@ export const UserSelectorPanel = ({
               <TbUsers size={16} />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">ผู้ใช้ในระบบ</h2>
+              <SectionTitle className="text-sm font-semibold text-slate-900">ผู้ใช้ในระบบ</SectionTitle>
               <p className="text-[11px] text-slate-500">เลือกเพื่อจัดการสิทธิ์</p>
             </div>
           </div>

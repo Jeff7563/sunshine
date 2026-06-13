@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React, { useState } from 'react';
 import { DepositReceipt } from '../mocks/deposit-receipt.mock';
 import { useCtmCustomers } from '@/regionAPI/ctm';
@@ -62,7 +63,7 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
       <section className="bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden">
         <div className="bg-blue-50/50 p-4 border-b border-gray-100 flex items-center gap-2">
           <TbUser className="text-blue-600" size={20} />
-          <h2 className="font-bold text-gray-800 text-base">ข้อมูลอ้างอิงและลูกค้า</h2>
+          <SectionTitle className="font-bold text-gray-800 text-base">ข้อมูลอ้างอิงและลูกค้า</SectionTitle>
         </div>
         <div className="p-6 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
           {/* Row 1 */}
@@ -76,26 +77,26 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-500 mb-1.5">วันที่มัดจำ</label>
+            <label className="block text-xs font-medium text-gray-500 mb-1.5">วันที่มัดจำ</label>
             <DatePicker 
               value={data.deposit_date}
               onChange={(val) => onChange('deposit_date', val)}
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-500 mb-1.5">เลขที่ใบมัดจำ (ดึงมา)</label>
+            <label className="block text-xs font-medium text-gray-500 mb-1.5">เลขที่ใบมัดจำ (ดึงมา)</label>
             <input 
               type="text" 
               value={data.deposit_doc_no}
               onChange={e => onChange('deposit_doc_no', e.target.value)}
-              className="w-full px-3 py-2.5 bg-gray-100 border border-gray-200 rounded-xl text-sm font-semibold text-gray-700"
+              className="w-full px-3 py-2.5 bg-gray-100 border border-gray-200 rounded-xl text-sm font-normal text-gray-700"
               readOnly
             />
           </div>
 
           {/* Row 2 */}
           <div>
-            <label className="block text-xs font-semibold text-gray-500 mb-1.5">ประเภทการขาย</label>
+            <label className="block text-xs font-medium text-gray-500 mb-1.5">ประเภทการขาย</label>
             <select
               value={data.sales_type}
               onChange={e => onChange('sales_type', e.target.value)}
@@ -106,7 +107,7 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
             </select>
           </div>
           <div>
-            <label className="block text-xs font-semibold text-gray-500 mb-1.5">เลขที่สัญญา</label>
+            <label className="block text-xs font-medium text-gray-500 mb-1.5">เลขที่สัญญา</label>
             <input 
               type="text" 
               value={data.contract_no}
@@ -128,7 +129,7 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
             />
           </div>
           <div className="lg:col-span-2">
-            <label className="block text-xs font-semibold text-gray-500 mb-1.5">ชื่อ-นามสกุลลูกค้า</label>
+            <label className="block text-xs font-medium text-gray-500 mb-1.5">ชื่อ-นามสกุลลูกค้า</label>
             <input 
               type="text" 
               value={data.customer_name}
@@ -141,7 +142,7 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
 
       {/* ── Card 2: ประเภทการรับมัดจำ ── */}
       <section className="bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden p-6">
-        <label className="block text-sm font-bold text-gray-800 mb-3 flex items-center gap-2">
+        <label className="block text-sm font-medium text-gray-800 mb-3 flex items-center gap-2">
           <TbCashBanknote className="text-primary-500" size={20} /> รับชำระค่ามัดจำประเภท:
         </label>
         <div className="flex flex-wrap gap-3">
@@ -180,14 +181,14 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
       <section className="bg-white rounded-3xl border border-gray-200 shadow-sm overflow-hidden">
         <div className="bg-primary-50/50 p-4 border-b border-gray-100 flex items-center gap-2">
           <TbReceiptTax className="text-primary-600" size={20} />
-          <h2 className="font-bold text-gray-800 text-base">รายละเอียดภาษีและยอดเงิน</h2>
+          <SectionTitle className="font-bold text-gray-800 text-base">รายละเอียดภาษีและยอดเงิน</SectionTitle>
         </div>
         <div className="p-6 grid grid-cols-1 lg:grid-cols-2 gap-8">
           
           {/* Left: VAT Settings & Amount */}
           <div className="space-y-5">
             <div>
-              <label className="block text-xs font-semibold text-gray-500 mb-2">ระบบภาษี</label>
+              <label className="block text-xs font-medium text-gray-500 mb-2">ระบบภาษี</label>
               <div className="flex gap-4">
                 <label className="flex items-center gap-2 cursor-pointer">
                   <input 
@@ -214,7 +215,7 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
 
             <div className="space-y-4 pt-2 border-t border-gray-100">
               <div className="flex items-center justify-between">
-                <label className="text-sm font-semibold text-gray-600">มูลค่าก่อนภาษี (บาท)</label>
+                <label className="text-sm font-medium text-gray-600">มูลค่าก่อนภาษี (บาท)</label>
                 <input 
                   type="text" 
                   inputMode="numeric"
@@ -227,13 +228,13 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
                 />
               </div>
               <div className="flex items-center justify-between opacity-80">
-                <label className="text-sm font-semibold text-gray-500">ภาษีมูลค่าเพิ่ม ({data.tax_rate}%)</label>
+                <label className="text-sm font-medium text-gray-500">ภาษีมูลค่าเพิ่ม ({data.tax_rate}%)</label>
                 <div className="w-40 px-3 py-2 text-right font-mono text-sm bg-gray-100 rounded-xl text-gray-600 border border-transparent">
                   {data.vat_amount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                 </div>
               </div>
               <div className="flex items-center justify-between pt-2 border-t border-gray-200">
-                <label className="text-base font-bold text-gray-800">มูลค่ารวมภาษีสุทธิ</label>
+                <label className="text-base font-medium text-gray-800">มูลค่ารวมภาษีสุทธิ</label>
                 <div className="w-40 px-3 py-2 text-right font-mono text-lg font-bold bg-primary-50 text-primary-700 rounded-xl border border-primary-100">
                   {data.total_amount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                 </div>
@@ -245,7 +246,7 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
           <div className="space-y-5 lg:border-l lg:border-gray-100 lg:pl-8">
             <div className="grid grid-cols-2 gap-4">
               <div>
-                <label className="block text-xs font-semibold text-gray-500 mb-1.5">เลขที่ใบกำกับภาษี</label>
+                <label className="block text-xs font-medium text-gray-500 mb-1.5">เลขที่ใบกำกับภาษี</label>
                 <div className="relative">
                   <div className="absolute inset-y-0 left-0 pl-3 flex items-center pointer-events-none">
                     <TbFileInvoice className="text-gray-400" />
@@ -259,7 +260,7 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
                 </div>
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-500 mb-1.5">วันที่ใบกำกับภาษี</label>
+                <label className="block text-xs font-medium text-gray-500 mb-1.5">วันที่ใบกำกับภาษี</label>
                 <DatePicker 
                   value={data.tax_invoice_date}
                   onChange={(val) => onChange('tax_invoice_date', val)}
@@ -269,7 +270,7 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
 
             <div className="grid grid-cols-2 gap-4 pt-4 border-t border-gray-100">
               <div>
-                <label className="block text-xs font-semibold text-gray-500 mb-1.5">อ้างอิงเลขที่ใบเสร็จ</label>
+                <label className="block text-xs font-medium text-gray-500 mb-1.5">อ้างอิงเลขที่ใบเสร็จ</label>
                 <input 
                   type="text" 
                   value={data.ref_receipt_no}
@@ -278,7 +279,7 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
                 />
               </div>
               <div>
-                <label className="block text-xs font-semibold text-gray-500 mb-1.5">วันที่รับเงิน</label>
+                <label className="block text-xs font-medium text-gray-500 mb-1.5">วันที่รับเงิน</label>
                 <DatePicker 
                   value={data.receipt_date}
                   onChange={(val) => onChange('receipt_date', val)}
@@ -287,7 +288,7 @@ export const DepositReceiptForm: React.FC<DepositReceiptFormProps> = ({ data, on
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-gray-500 mb-1.5">หมายเหตุ</label>
+              <label className="block text-xs font-medium text-gray-500 mb-1.5">หมายเหตุ</label>
               <textarea 
                 value={data.remarks}
                 onChange={e => onChange('remarks', e.target.value)}

@@ -139,7 +139,7 @@ const ReportInventoryPage = () => {
           value={value} 
           placeholder="-- ทั้งหมด --" 
           onClick={onClick} 
-          className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent" 
+          className="w-full px-4 py-3 text-[14px] font-normal text-gray-950 outline-none cursor-pointer bg-transparent" 
         />
         <button 
           onClick={onClick}
@@ -159,9 +159,9 @@ const ReportInventoryPage = () => {
 
   const agingBadge = (days: number) => {
     if (Number.isNaN(days)) return '-';
-    if (days > 180) return <BodyText as="span" className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-600 border border-rose-100">{days} วัน</BodyText>;
-    if (days > 90) return <BodyText as="span" className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-600 border border-amber-100">{days} วัน</BodyText>;
-    return <BodyText as="span" className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-primary-50 text-primary-600 border border-primary-100">{days} วัน</BodyText>;
+    if (days > 180) return <BodyText as="span" className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-rose-50 text-rose-600 border border-rose-100">{days} วัน</BodyText>;
+    if (days > 90) return <BodyText as="span" className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-amber-50 text-amber-600 border border-amber-100">{days} วัน</BodyText>;
+    return <BodyText as="span" className="px-2 py-0.5 rounded-full text-[11px] font-medium bg-primary-50 text-primary-600 border border-primary-100">{days} วัน</BodyText>;
   };
 
   return (
@@ -241,29 +241,29 @@ const ReportInventoryPage = () => {
                     header: '#',
                     width: '60px',
                     align: 'center',
-                    render: (_, i) => <BodyText as="span" className="text-gray-400 font-bold">{(currentPage - 1) * pageSize + i + 1}</BodyText>
+                    render: (_, i) => <BodyText as="span" className="text-gray-400 font-medium">{(currentPage - 1) * pageSize + i + 1}</BodyText>
                   },
                   {
                     header: 'เลขตัวถัง (VIN)',
-                    render: (v) => <BodyText as="span" className="text-gray-950 font-bold tracking-tight">{v.chassis_no}</BodyText>
+                    render: (v) => <BodyText as="span" className="text-gray-950 font-medium tracking-tight">{v.chassis_no}</BodyText>
                   },
                   {
                     header: 'รถ (ยี่ห้อ/รุ่น)',
-                    render: (v) => <BodyText as="span" className="text-primary-600 font-bold">{v.brand} {v.model_desc}</BodyText>
+                    render: (v) => <BodyText as="span" className="text-primary-600 font-medium">{v.brand} {v.model_desc}</BodyText>
                   },
                   {
                     header: 'สีรถ',
-                    render: (v) => <BodyText as="span" className="text-gray-500 font-bold">{v.color}</BodyText>
+                    render: (v) => <BodyText as="span" className="text-gray-500 font-medium">{v.color}</BodyText>
                   },
                   {
                     header: 'คลังสินค้า',
-                    render: (v) => <BodyText as="span" className="text-gray-700 font-bold">{v.warehouse_name || '-'}</BodyText>
+                    render: (v) => <BodyText as="span" className="text-gray-700 font-medium">{v.warehouse_name || '-'}</BodyText>
                   },
                   {
                     header: 'สถานะ',
                     align: 'center',
                     render: (v) => v.stock_status ? (
-                      <BodyText as="span" className="px-3 py-1 rounded-lg text-xs font-bold bg-gray-950 text-primary-500 border border-gray-800 uppercase tracking-widest shadow-md">
+                      <BodyText as="span" className="px-3 py-1 rounded-lg text-xs font-medium bg-gray-950 text-primary-500 border border-gray-800 uppercase tracking-widest shadow-md">
                         {v.stock_status}
                       </BodyText>
                     ) : '-'
@@ -283,8 +283,8 @@ const ReportInventoryPage = () => {
                 }}
                 footer={
                   <div className="bg-gray-50/80 px-10 py-6 border-t-2 border-gray-100 flex justify-end items-center gap-4">
-                    <BodyText as="span" className="text-sm font-bold text-gray-400 uppercase tracking-widest">สรุปสินค้าคงเหลือทั้งสิ้น:</BodyText>
-                    <BodyText as="span" className="text-2xl font-black text-primary-600 tracking-tighter uppercase">{processedData.length} คัน</BodyText>
+                    <BodyText as="span" className="text-sm font-medium text-gray-400 uppercase tracking-widest">สรุปสินค้าคงเหลือทั้งสิ้น:</BodyText>
+                    <BodyText as="span" className="text-2xl font-medium text-primary-600 tracking-tighter uppercase">{processedData.length} คัน</BodyText>
                   </div>
                 }
               />
@@ -298,7 +298,7 @@ const ReportInventoryPage = () => {
 
           {/* การเรียงรายงาน */}
           <div className="space-y-3">
-            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">การเรียงลำดับ</BodyText>
+            <BodyText as="label" className="text-base font-medium text-gray-700 ml-1">การเรียงลำดับ</BodyText>
             <div className="grid grid-cols-1 gap-2">
               {[
                 { val: 'by_receive_date', label: 'วันที่รับสินค้า' },
@@ -322,7 +322,7 @@ const ReportInventoryPage = () => {
 
           {/* การวางแนว */}
           <div className="space-y-3">
-            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">การวางแนวพิมพ์</BodyText>
+            <BodyText as="label" className="text-base font-medium text-gray-700 ml-1">การวางแนวพิมพ์</BodyText>
             <div className="grid grid-cols-1 gap-2">
               {[
                 { val: 'horizontal', label: 'แนวนอน' },
@@ -346,7 +346,7 @@ const ReportInventoryPage = () => {
 
           {/* สถานะสินค้า */}
           <div className="space-y-3">
-            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">สถานะสินค้า</BodyText>
+            <BodyText as="label" className="text-base font-medium text-gray-700 ml-1">สถานะสินค้า</BodyText>
             <div className="grid grid-cols-1 gap-2">
               {stockStatusOptions.map(({ val, label }) => (
                 <button 
@@ -366,17 +366,17 @@ const ReportInventoryPage = () => {
           </div>
 
           <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
-            <BodyText as="p" className="text-[13px] font-bold text-gray-800">{userName}</BodyText>
+            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-medium uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
+            <BodyText as="p" className="text-[13px] font-medium text-gray-800">{userName}</BodyText>
           </div>
 
           {allVehicles.length > 0 && (
             <div className="space-y-2">
-              <BodyText as="label" className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">สรุปผล</BodyText>
+              <BodyText as="label" className="text-[11px] font-medium text-gray-400 uppercase tracking-widest">สรุปผล</BodyText>
               <div className="bg-gray-50 rounded-2xl border border-gray-100 p-4 space-y-3 shadow-inner">
                 <div className="flex justify-between items-center">
-                  <BodyText as="span" className="text-[12px] font-bold text-gray-400">จำนวนรายการ</BodyText>
-                  <BodyText as="span" className="text-[14px] font-bold text-gray-900">{allVehicles.length} คัน</BodyText>
+                  <BodyText as="span" className="text-[12px] font-medium text-gray-400">จำนวนรายการ</BodyText>
+                  <BodyText as="span" className="text-[14px] font-medium text-gray-900">{allVehicles.length} คัน</BodyText>
                 </div>
               </div>
             </div>

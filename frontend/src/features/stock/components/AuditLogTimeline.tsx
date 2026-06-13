@@ -59,7 +59,7 @@ const AuditLogTimeline: React.FC<AuditLogTimelineProps> = ({
         </div>
         <div>
           <SectionTitle as="h3" className="text-xl font-semibold text-slate-900 tracking-tight">{title}</SectionTitle>
-          <BodyText as="p" className="text-sm font-semibold text-slate-400 uppercase tracking-widest mt-1">Audit Trail & History</BodyText>
+          <BodyText as="p" className="text-sm font-medium text-slate-400 uppercase tracking-widest mt-1">Audit Trail & History</BodyText>
         </div>
       </div>
 
@@ -84,7 +84,7 @@ const AuditLogTimeline: React.FC<AuditLogTimelineProps> = ({
               <div className="space-y-4">
                 <div className="flex flex-col md:flex-row md:items-center justify-between gap-4">
                   <div>
-                    <BodyText as="span" className={`px-3 py-1 rounded-lg text-xs font-bold uppercase tracking-widest border mb-2 inline-block ${getActionClass(log.action_type)}`}>
+                    <BodyText as="span" className={`px-3 py-1 rounded-lg text-xs font-medium uppercase tracking-widest border mb-2 inline-block ${getActionClass(log.action_type)}`}>
                       {getActionLabel(log.action_type)}
                     </BodyText>
                     <SectionTitle as="h4" className="text-base font-bold text-slate-900 tracking-tight">
@@ -114,15 +114,15 @@ const AuditLogTimeline: React.FC<AuditLogTimelineProps> = ({
                   <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
                     {log.changes.map((change, cIdx) => (
                       <div key={`${change.field_label}-${cIdx}`} className="bg-white rounded-xl p-4 border border-slate-100 shadow-sm">
-                        <BodyText as="p" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest mb-2">
+                        <BodyText as="p" className="text-[10px] font-medium text-slate-400 uppercase tracking-widest mb-2">
                           {change.field_label}
                         </BodyText>
                         <div className="flex items-center gap-3">
-                          <BodyText as="span" className="text-sm font-semibold text-slate-400 line-through truncate max-w-[200px]">
+                          <BodyText as="span" className="text-sm font-medium text-slate-400 line-through truncate max-w-[200px]">
                             {change.old_value || '-'}
                           </BodyText>
                           <BodyText as="span" className="text-blue-500 shrink-0">→</BodyText>
-                          <BodyText as="span" className="text-sm font-bold text-slate-800 break-words">
+                          <BodyText as="span" className="text-sm font-medium text-slate-800 break-words">
                             {change.new_value}
                           </BodyText>
                         </div>

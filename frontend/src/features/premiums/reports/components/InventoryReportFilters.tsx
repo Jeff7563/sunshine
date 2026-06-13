@@ -20,7 +20,7 @@ interface InventoryReportFiltersProps {
 
 const InputField = ({ label, value, onChange, placeholder, icon: Icon = TbFolder }: any) => (
     <div className="space-y-1.5 flex-1">
-        <label className="text-sm font-semibold text-gray-500 ml-1">
+        <label className="text-sm font-medium text-gray-500 ml-1">
             {label}
         </label>
         <div className="relative group">
@@ -29,7 +29,7 @@ const InputField = ({ label, value, onChange, placeholder, icon: Icon = TbFolder
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
                 placeholder={placeholder}
-                className="w-full pl-4 pr-10 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-semibold text-gray-700 shadow-sm focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all"
+                className="w-full pl-4 pr-10 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-normal text-gray-700 shadow-sm focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all"
             />
             <button className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-gray-300 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-all">
                 <Icon size={18} />
@@ -51,7 +51,7 @@ const InventoryReportFilters: React.FC<InventoryReportFiltersProps> = ({
                         </div>
                         <div>
                             <SectionTitle className="text-xl font-semibold text-gray-800">เงื่อนไขการตรวจสอบข้อมูล</SectionTitle>
-                            <BodyText className="text-sm font-semibold text-gray-400 mt-0.5">FILTER PARAMETERS</BodyText>
+                            <BodyText className="text-sm font-medium text-gray-400 mt-0.5">FILTER PARAMETERS</BodyText>
                         </div>
                     </div>
 
@@ -72,13 +72,13 @@ const InventoryReportFilters: React.FC<InventoryReportFiltersProps> = ({
                         </div>
 
                         <div className="space-y-2">
-                            <label className="text-sm font-semibold text-gray-500 ml-1">ข้อมูล ณ เดือน / ปี</label>
+                            <label className="text-sm font-medium text-gray-500 ml-1">ข้อมูล ณ เดือน / ปี</label>
                             <div className="flex gap-3">
                                 <div className="relative flex-[1.5]">
                                     <input 
                                         type="text" 
                                         value={filters.month}
-                                        className="w-full px-5 py-3.5 bg-gray-50 border border-gray-100 rounded-[20px] text-base font-semibold text-center text-gray-700 outline-none"
+                                        className="w-full px-5 py-3.5 bg-gray-50 border border-gray-100 rounded-[20px] text-base font-normal text-center text-gray-700 outline-none"
                                         readOnly
                                     />
                                     <TbCalendar className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-300" size={18} />
@@ -87,7 +87,7 @@ const InventoryReportFilters: React.FC<InventoryReportFiltersProps> = ({
                                     type="number"
                                     value={filters.year}
                                     onChange={(e) => setFilters({...filters, year: e.target.value})}
-                                    className="flex-1 px-5 py-3.5 bg-white border border-gray-100 rounded-[20px] text-base font-semibold text-center text-gray-700 shadow-sm focus:border-primary-500 outline-none transition-all"
+                                    className="flex-1 px-5 py-3.5 bg-white border border-gray-100 rounded-[20px] text-base font-normal text-center text-gray-700 shadow-sm focus:border-primary-500 outline-none transition-all"
                                 />
                                 <button className="p-3.5 bg-white text-gray-300 rounded-[20px] hover:text-primary-600 transition-all border border-gray-100 shadow-sm active:scale-95">
                                     <TbLock size={20} />
@@ -118,12 +118,12 @@ const InventoryReportFilters: React.FC<InventoryReportFiltersProps> = ({
                                 placeholder="ระบุยี่ห้อ..."
                             />
                             <div className="space-y-2 w-1/3">
-                                <label className="text-sm font-semibold text-gray-500 ml-1">ระดับราคา</label>
+                                <label className="text-sm font-medium text-gray-500 ml-1">ระดับราคา</label>
                                 <div className="relative">
                                     <select 
                                         value={filters.priceLevel}
                                         onChange={(e) => setFilters({...filters, priceLevel: e.target.value})}
-                                        className="w-full px-5 py-3.5 bg-white border border-gray-100 rounded-[20px] text-base font-semibold text-gray-700 shadow-sm outline-none appearance-none cursor-pointer focus:border-primary-500 transition-all"
+                                        className="w-full px-5 py-3.5 bg-white border border-gray-100 rounded-[20px] text-base font-normal text-gray-700 shadow-sm outline-none appearance-none cursor-pointer focus:border-primary-500 transition-all"
                                     >
                                         {[1,2,3,4].map(n => <option key={n} value={n.toString()}>ระดับ {n}</option>)}
                                     </select>
@@ -167,7 +167,7 @@ const InventoryReportFilters: React.FC<InventoryReportFiltersProps> = ({
 
                     <div className="space-y-4">
                         <div className="p-4 rounded-2xl bg-gray-50/50 border border-gray-50 space-y-3">
-                            <BodyText className="text-sm font-semibold text-gray-400">ยอดคงเหลือที่ต้องการดู</BodyText>
+                            <BodyText className="text-sm font-medium text-gray-400">ยอดคงเหลือที่ต้องการดู</BodyText>
                             <div className="grid grid-cols-2 gap-2">
                                 {[
                                     { id: 'all', label: 'ทั้งหมด' },
@@ -187,7 +187,7 @@ const InventoryReportFilters: React.FC<InventoryReportFiltersProps> = ({
                         </div>
 
                         <div className="p-4 rounded-2xl bg-gray-50/50 border border-gray-50 space-y-3">
-                            <BodyText className="text-sm font-semibold text-gray-400">เรียงลำดับข้อมูลตาม</BodyText>
+                            <BodyText className="text-sm font-medium text-gray-400">เรียงลำดับข้อมูลตาม</BodyText>
                             <div className="flex flex-wrap gap-2">
                                 {[
                                     { id: 'partno', label: 'รหัสสินค้า' },

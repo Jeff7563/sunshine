@@ -1,6 +1,6 @@
 import { FaPencil, FaCircleCheck, FaTrash } from 'react-icons/fa6';
 import { TbReceipt2 } from 'react-icons/tb';
-import { DashboardMainTable } from '@/components';
+import { DashboardMainTable, SectionTitle } from '@/components';
 import { SearchBar } from '../../../stock/components';
 import { formatDate } from '../../../stock/utils/formatDate';
 import { StatusBadge } from './SalesFinancePage.helpers';
@@ -47,16 +47,16 @@ export const SalesFinanceDashboard = ({
                             <TbReceipt2 size={28} />
                         </div>
                         <div>
-                            <h2 className="text-2xl font-semibold text-gray-800 tracking-tight">การจัดการบันทึกการขายไฟแนนซ์</h2>
+                            <SectionTitle className="text-2xl font-semibold text-gray-800 tracking-tight">การจัดการบันทึกการขายไฟแนนซ์</SectionTitle>
                             <p className="mt-1 text-sm font-medium text-gray-500">
                                 ศูนย์กลางการบันทึกใบขายไฟแนนซ์, เพิ่มรายการอุปกรณ์ และตรวจสอบสถานะการขายปัจจุบัน
                             </p>
                         </div>
                     </div>
 
-                    <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-1">
+                    <SectionTitle as="h3" className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-1">
                         รายการบันทึกด่วน (Quick Actions)
-                    </h3>
+                    </SectionTitle>
                     <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
                         <button
                             onClick={onCreate}

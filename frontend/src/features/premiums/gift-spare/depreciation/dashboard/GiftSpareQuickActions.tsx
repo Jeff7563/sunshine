@@ -1,4 +1,4 @@
-import { FeatureCard } from '@/components';
+import { FeatureCard, SectionTitle } from '@/components';
 import { GIFT_SPARE_DASHBOARD_ACTIONS, GiftSpareDashboardAction } from './quickActions';
 
 interface GiftSpareQuickActionsProps {
@@ -11,7 +11,7 @@ const GiftSpareQuickActions: React.FC<GiftSpareQuickActionsProps> = ({ onNavigat
             <div className="space-y-8">
                 <div className="flex items-center gap-3 px-2">
                     <div className="w-1.5 h-5 bg-primary-600 rounded-full" />
-                    <h2 className="text-xl font-semibold text-gray-800 tracking-tight">บันทึกด่วน</h2>
+                    <SectionTitle className="text-xl font-semibold text-gray-800 tracking-tight">บันทึกด่วน</SectionTitle>
                 </div>
 
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">

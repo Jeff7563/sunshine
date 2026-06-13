@@ -3,7 +3,7 @@ import { createPortal } from 'react-dom';
 import { LookupModal } from '../../../../stock/components';
 
 import { TbUser, TbCar, TbX, TbPhoto, TbReportMoney } from 'react-icons/tb';
-import { CustomerDetailModal, VehicleDetailModal } from '@/components';
+import { CustomerDetailModal, VehicleDetailModal, SectionTitle } from '@/components';
 
 
 
@@ -23,10 +23,10 @@ const PricingDetailModal = ({ isOpen, onClose, formData }: any) => {
     <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-gray-900/40 backdrop-blur-sm transition-all duration-300">
       <div className="bg-white rounded-2xl shadow-2xl w-[680px] max-w-[95vw] overflow-hidden transform transition-all duration-300 scale-100 flex flex-col">
         <div className="bg-gradient-to-r from-blue-500 to-cyan-600 px-6 py-4 flex items-center justify-between shrink-0">
-          <h2 className="text-xl font-bold text-white flex items-center gap-2">
+          <SectionTitle className="text-xl font-bold text-white flex items-center gap-2">
             <TbReportMoney className="w-6 h-6" />
             รายละเอียดราคาขายสด
-          </h2>
+          </SectionTitle>
           <button onClick={onClose} className="text-white/80 hover:text-white hover:bg-white/20 p-2 rounded-full transition-colors">
             <TbX className="w-5 h-5" />
           </button>
@@ -49,10 +49,10 @@ const PricingDetailModal = ({ isOpen, onClose, formData }: any) => {
                     {r.label}
                   </td>
                   <td className="px-6 py-3 border-r border-gray-200">
-                    <input type="text" readOnly value={r.total.toLocaleString('th-TH', { minimumFractionDigits: 2 })} className="w-full text-right outline-none bg-transparent font-medium text-gray-900" />
+                    <input type="text" readOnly value={r.total.toLocaleString('th-TH', { minimumFractionDigits: 2 })} className="w-full text-right outline-none bg-transparent font-normal text-gray-900" />
                   </td>
                   <td className="px-6 py-3 border-r border-gray-200">
-                    <input type="text" readOnly value={r.val.toLocaleString('th-TH', { minimumFractionDigits: 2 })} className="w-full text-right outline-none bg-transparent font-medium text-gray-900" />
+                    <input type="text" readOnly value={r.val.toLocaleString('th-TH', { minimumFractionDigits: 2 })} className="w-full text-right outline-none bg-transparent font-normal text-gray-900" />
                   </td>
                   <td className="px-6 py-3">
                     <input type="text" readOnly value={r.vat.toLocaleString('th-TH', { minimumFractionDigits: 2 })} className="w-full text-right outline-none bg-transparent text-gray-500" />

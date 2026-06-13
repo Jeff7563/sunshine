@@ -2,7 +2,6 @@ import React from 'react';
 import { TbSearch, TbX } from 'react-icons/tb';
 import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
-
 interface DepreciationProduct {
     code: string;
     name: string;
@@ -45,7 +44,7 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                             <TbSearch size={22} className="text-primary-500" />
                         </div>
                         <div>
-                            <h3 className="text-lg font-bold text-white tracking-tight">สอบถามข้อมูลของแถมและอะไหล่</h3>
+                            <SectionTitle as="h3" className="text-lg font-bold text-white tracking-tight">สอบถามข้อมูลของแถมและอะไหล่</SectionTitle>
                             <BodyText className="text-[11px] text-slate-400 mt-0.5">กรอกเงื่อนไข ค้นหา แล้วเลือกข้อมูลที่ต้องการ</BodyText>
                         </div>
                     </div>
@@ -61,7 +60,7 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                     <div className="flex items-center gap-4 px-8 py-6 border-b border-slate-100">
                         <span className="text-sm font-bold text-slate-500 shrink-0">ค้นหาตาม</span>
                         <select 
-                            className="h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm min-w-[200px]"
+                            className="h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm min-w-[200px]"
                             value={searchType}
                             onChange={(e) => setSearchType(e.target.value)}
                         >
@@ -73,7 +72,7 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                             <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
                             <input 
                                 autoFocus
-                                className="w-full h-11 pl-12 pr-4 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm transition-all" 
+                                className="w-full h-11 pl-12 pr-4 bg-white border border-slate-200 rounded-xl text-sm font-normal outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm transition-all" 
                                 placeholder="พิมพ์คำค้นหา..." 
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -143,4 +142,4 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
     );
 };
 
-export default InquiryModal;
+export default InquiryModal;

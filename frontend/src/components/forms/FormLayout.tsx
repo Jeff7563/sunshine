@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 import { PageTitle, BodyText } from '../data-display/Typography';
 
@@ -95,7 +96,7 @@ export const FormSection: React.FC<FormSectionProps> = ({
     <div className={`space-y-4 ${className}`}>
       {showDivider && <hr className="border-gray-100" />}
       <div>
-        <BodyText className="text-xs font-bold text-gray-500 uppercase tracking-wider mb-3">
+        <BodyText className="text-xs font-medium text-gray-500 uppercase tracking-wider mb-3">
           {title}
         </BodyText>
         <div className={`grid ${gridColsMap[cols]} gap-x-4 gap-y-3.5`}>
@@ -160,7 +161,7 @@ export const FormField: React.FC<FormFieldProps> = ({
         {labelRight && <div>{labelRight}</div>}
       </div>
       {children}
-      {error && <BodyText className="text-xs font-semibold text-rose-500 mt-0.5">{error}</BodyText>}
+      {error && <BodyText className="text-xs font-medium text-rose-500 mt-0.5">{error}</BodyText>}
     </div>
   );
 };
@@ -203,9 +204,9 @@ export const DashboardGridColumn: React.FC<DashboardGridColumnProps> = ({
   className = '' 
 }) => (
   <div className={`flex flex-col ${className}`}>
-    <h3 className={`font-semibold text-base ${titleColor} mb-5 pb-2 border-b border-slate-200 flex items-center gap-2`}>
+    <SectionTitle as="h3" className={`font-semibold text-base ${titleColor} mb-5 pb-2 border-b border-slate-200 flex items-center gap-2`}>
       {title}
-    </h3>
+    </SectionTitle>
     <div className="space-y-4">
       {children}
     </div>

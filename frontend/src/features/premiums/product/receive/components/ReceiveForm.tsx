@@ -93,8 +93,8 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                     </div>
                                     <div>
                                         <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">บันทึกข้อมูลเอกสารรับสินค้า</SectionTitle>
-                                        <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1 italic">Header Information & Vendor Data</BodyText>
-                                        <BodyText className="text-xs font-semibold text-slate-400 mt-2">ช่องที่มี <span className="text-rose-500">*</span> จำเป็นต้องกรอกก่อนบันทึก</BodyText>
+                                        <BodyText className="text-xs font-medium text-slate-400 uppercase tracking-wider mt-1 italic">Header Information & Vendor Data</BodyText>
+                                        <BodyText className="text-xs font-medium text-slate-400 mt-2">ช่องที่มี <span className="text-rose-500">*</span> จำเป็นต้องกรอกก่อนบันทึก</BodyText>
                                     </div>
                                 </div>
 
@@ -220,12 +220,12 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
 
                         <div className="lg:col-span-4 flex flex-col space-y-8 relative overflow-hidden text-left">
                             <div className="space-y-2 pb-6 border-b border-slate-200/80 relative z-10">
-                                <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">เลขที่เอกสารรับ</BodyText>
-                                <BodyText className="text-3xl font-bold text-primary-600 tracking-tight leading-none">{form.receiveNo}</BodyText>
+                                <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">เลขที่เอกสารรับ</BodyText>
+                                <BodyText className="text-3xl font-medium text-primary-600 tracking-tight leading-none">{form.receiveNo}</BodyText>
                             </div>
 
                             <div className="space-y-3 relative z-10">
-                                <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">ประเภทการชำระ</BodyText>
+                                <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">ประเภทการชำระ</BodyText>
                                 <div className="grid grid-cols-2 gap-2 p-1.5 bg-slate-50 rounded-2xl border border-slate-200">
                                     <button
                                         type="button"
@@ -245,7 +245,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                             </div>
 
                             <div className="space-y-3 relative z-10">
-                                <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">ป้อนจำนวนเงินแบบ</BodyText>
+                                <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">ป้อนจำนวนเงินแบบ</BodyText>
                                 <div className="grid grid-cols-2 gap-2 p-1.5 bg-slate-50 rounded-2xl border border-slate-200">
                                     <button
                                         type="button"
@@ -265,19 +265,19 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                             </div>
 
                             <div className="space-y-3 relative z-10">
-                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                                <label className="text-[10px] font-medium text-slate-400 uppercase tracking-wider block">
                                     หมายเหตุเพิ่มเติม
                                 </label>
                                 <textarea
                                     value={form.remark}
                                     onChange={(e) => setForm({ ...form, remark: e.target.value })}
-                                    className="w-full h-32 px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-400 transition-all resize-none"
+                                    className="w-full h-32 px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-normal text-slate-600 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-400 transition-all resize-none"
                                     placeholder="ระบุข้อความ..."
                                 />
                             </div>
 
                             <div className="flex flex-col gap-3 pt-2 relative z-10">
-                                <label className="w-full py-4 bg-primary-500 text-white rounded-2xl text-sm font-bold hover:bg-black transition-all shadow-sm flex items-center justify-center gap-3 cursor-pointer active:scale-95">
+                                <label className="w-full py-4 bg-primary-500 text-white rounded-2xl text-sm font-medium hover:bg-black transition-all shadow-sm flex items-center justify-center gap-3 cursor-pointer active:scale-95">
                                     <TbDownload size={20} /> นำเข้าข้อมูลจาก Excel
                                     <input type="file" className="hidden" accept=".xlsx, .xls" onChange={onImportExcel} />
                                 </label>
@@ -374,7 +374,7 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                             ]}
                             headerActions={
                                 <div className="flex items-center gap-3">
-                                    <label className="flex items-center gap-2 px-6 py-2.5 bg-primary-500 text-white rounded-xl text-sm font-bold hover:bg-gray-950 transition-all cursor-pointer active:scale-95 group">
+                                    <label className="flex items-center gap-2 px-6 py-2.5 bg-primary-500 text-white rounded-xl text-sm font-medium hover:bg-gray-950 transition-all cursor-pointer active:scale-95 group">
                                         <TbDownload size={18} className="group-hover:bounce" />
                                         <span>Import Excel</span>
                                         <input type="file" className="hidden" accept=".xlsx, .xls" onChange={onImportExcel} />

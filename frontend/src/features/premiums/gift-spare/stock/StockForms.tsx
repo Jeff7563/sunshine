@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 /**
  * Component "ฟอร์มจัดการสต๊อก" (Stock Forms)
  * ทำหน้าที่แสดงแบบฟอร์มสำหรับการทำรายการเกี่ยวกับสต๊อกสินค้า ได้แก่:
@@ -20,14 +21,14 @@ interface FormInputProps {
 
 const FormInput = ({ label, value, onChange, placeholder, type = "text", icon: Icon }: FormInputProps) => (
     <div className="space-y-1.5 flex-1 min-w-[240px]">
-        <label className="text-sm font-bold text-gray-500 ml-1 uppercase tracking-wide">{label}</label>
+        <label className="text-sm font-medium text-gray-500 ml-1 uppercase tracking-wide">{label}</label>
         <div className="relative group">
             <input
                 type={type}
                 value={value}
                 onChange={onChange}
                 placeholder={placeholder}
-                className="text-sm font-semibold w-full pl-4 pr-10 py-3 bg-white text-gray-800 border border-gray-200 rounded-xl shadow-sm focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all"
+                className="text-sm font-normal w-full pl-4 pr-10 py-3 bg-white text-gray-800 border border-gray-200 rounded-xl shadow-sm focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all"
             />
             {Icon && (
                 <div className="absolute right-4 top-1/2 -translate-y-1/2 text-gray-400 group-hover:text-primary-500 transition-colors">
@@ -58,10 +59,10 @@ const StockForms: React.FC<StockFormsProps> = ({
                 <div className="flex items-center gap-4">
                     <button onClick={onBack} className="p-2 hover:bg-gray-100 rounded text-gray-500 transition-all"><TbArrowLeft size={24} /></button>
                     <div>
-                        <h2 className="text-xl font-semibold text-gray-800 tracking-tight">
+                        <SectionTitle className="text-xl font-semibold text-gray-800 tracking-tight">
                             {view === 'cut-pending' && 'ตัดจ่ายของแถมค้าง'}
                             {view === 'depreciation' && 'บันทึกค่าเสื่อมสภาพสินค้า'}
-                        </h2>
+                        </SectionTitle>
                         <p className="text-sm font-semibold text-gray-400 mt-0.5">Premium Inventory Transaction</p>
                     </div>
                 </div>
@@ -95,8 +96,8 @@ const StockForms: React.FC<StockFormsProps> = ({
                         <FormInput label="จำนวนสินค้า" value={depreciationForm.qty} type="number" onChange={(e) => setDepreciationForm({ ...depreciationForm, qty: Number(e.target.value) || 0 })} icon={TbPlus} />
                         <FormInput label="อัตราค่าเสื่อม (%)" value={depreciationForm.rate} type="number" onChange={(e) => setDepreciationForm({ ...depreciationForm, rate: Number(e.target.value) || 0 })} icon={TbTrendingDown} />
                         <div className="md:col-span-2 space-y-2">
-                            <label className="text-base font-semibold text-gray-500">เหตุผลการปรับปรุง</label>
-                            <textarea className="text-base font-semibold w-full p-4 border border-gray-300 rounded h-32 focus:border-primary-500 outline-none shadow-sm" placeholder="ระบุเหตุผล เช่น สินค้าชำรุดจากการขนส่ง, เก่าเก็บ ฯลฯ" />
+                            <label className="text-base font-medium text-gray-500">เหตุผลการปรับปรุง</label>
+                            <textarea className="text-base font-normal w-full p-4 border border-gray-300 rounded h-32 focus:border-primary-500 outline-none shadow-sm" placeholder="ระบุเหตุผล เช่น สินค้าชำรุดจากการขนส่ง, เก่าเก็บ ฯลฯ" />
                         </div>
                     </div>
                 )}

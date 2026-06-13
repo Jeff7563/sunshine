@@ -1,4 +1,5 @@
 import React from 'react';
+import { PageTitle } from '@/components';
 import Swal from 'sweetalert2';
 import { LuSave, LuSettings } from 'react-icons/lu';
 import DocumentCodesTable from '../components/DocumentCodesTable';
@@ -109,7 +110,7 @@ const NumberSetup: React.FC = () => {
     <div className="m-4 min-h-screen w-full overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl">
       <div className="flex items-center gap-3 bg-primary-500 p-4 text-white">
         <LuSettings size={24} />
-        <h1 className="text-xl font-bold uppercase tracking-wide">Setup รหัสเอกสาร</h1>
+        <PageTitle className="text-white uppercase tracking-wide">Setup รหัสเอกสาร</PageTitle>
       </div>
 
       <TabsBar tabs={tabs} activeTab={activeTab} onTabChange={handleTabChange} />

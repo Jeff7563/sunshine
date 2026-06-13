@@ -14,8 +14,8 @@ const InfoCard = ({ icon: Icon, label, value, highlight = false, valueClassName 
       <Icon size={16} />
     </div>
     <div className="flex-1 min-w-0">
-      <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-0.5">{label}</BodyText>
-      <BodyText className={`text-xs font-bold truncate ${valueClassName || 'text-slate-800'}`}>{value}</BodyText>
+      <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-wider mb-0.5">{label}</BodyText>
+      <BodyText className={`text-xs font-medium truncate ${valueClassName || 'text-slate-800'}`}>{value}</BodyText>
     </div>
   </div>
 );
@@ -40,11 +40,11 @@ const ApprovalReviewHeader = ({ formData, branches, warehouses }: ApprovalReview
           <div className="flex flex-col">
             <div className="flex items-center gap-2 mb-1">
               <span className="px-2 py-0.5 bg-slate-800 text-white rounded text-[10px] font-bold tracking-widest uppercase shadow-sm">ต้นทาง</span>
-              <BodyText className="text-xs font-bold text-slate-500">{fromBranch?.branch_name || '-'}</BodyText>
+              <BodyText className="text-xs font-medium text-slate-500">{fromBranch?.branch_name || '-'}</BodyText>
             </div>
             <div className="flex items-center gap-1.5">
               <TbMapPin className="text-primary-500" size={16} />
-              <BodyText className="text-base font-bold text-slate-800">{fromWH?.warehouse_name || '-'}</BodyText>
+              <BodyText className="text-base font-medium text-slate-800">{fromWH?.warehouse_name || '-'}</BodyText>
             </div>
           </div>
         </div>
@@ -63,11 +63,11 @@ const ApprovalReviewHeader = ({ formData, branches, warehouses }: ApprovalReview
         <div className="flex items-center gap-4 text-right">
           <div className="flex flex-col items-end">
             <div className="flex items-center gap-2 mb-1">
-              <BodyText className="text-xs font-bold text-slate-500">{toBranch?.branch_name || '-'}</BodyText>
+              <BodyText className="text-xs font-medium text-slate-500">{toBranch?.branch_name || '-'}</BodyText>
               <span className="px-2 py-0.5 bg-primary-500 text-white rounded text-[10px] font-bold tracking-widest uppercase shadow-sm">ปลายทาง</span>
             </div>
             <div className="flex items-center gap-1.5">
-              <BodyText className="text-base font-bold text-slate-800">{toWH?.warehouse_name || '-'}</BodyText>
+              <BodyText className="text-base font-medium text-slate-800">{toWH?.warehouse_name || '-'}</BodyText>
               <TbMapPin className="text-primary-500" size={16} />
             </div>
           </div>

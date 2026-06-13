@@ -14,7 +14,7 @@ import { employeeApi } from "../services/employeeApi";
 import type { EmployeeFormData, EmployeeResult } from "../types";
 import IsActive from "../../../shared/components/IsActive";
 import { formatDateDMY } from "../../../../../utils/format";
-import { DashboardMainTable } from "@/components";
+import { DashboardMainTable, SectionTitle } from '@/components';
 import type { ColumnDefinition } from "@/components";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
@@ -295,9 +295,9 @@ const EmployeePage = () => {
             <div className="space-y-6">
               <div className="rounded-2xl border border-gray-100 bg-gray-50/60 p-4">
                 <div className="mb-4">
-                  <h4 className="text-sm font-semibold text-gray-800">
+                  <SectionTitle as="h4" className="text-sm font-semibold text-gray-800">
                     ข้อมูลพนักงาน
-                  </h4>
+                  </SectionTitle>
                   <p className="text-xs text-gray-500">
                     ข้อมูลประจำตัวและหน่วยงานที่สังกัด
                   </p>
@@ -395,9 +395,9 @@ const EmployeePage = () => {
             <div className="space-y-6">
               <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
                 <div className="mb-4">
-                  <h4 className="text-sm font-semibold text-gray-800">
+                  <SectionTitle as="h4" className="text-sm font-semibold text-gray-800">
                     สิทธิ์เข้าใช้งาน
-                  </h4>
+                  </SectionTitle>
                   <p className="text-xs text-gray-500">
                     ใช้สำหรับ login และกำหนดบทบาทของผู้ใช้งาน
                   </p>

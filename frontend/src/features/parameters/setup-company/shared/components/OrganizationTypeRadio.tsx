@@ -19,7 +19,7 @@ const OrganizationTypeRadio: React.FC<OrganizationTypeRadioProps> = ({
 }) => {
   return (
     <div className={`space-y-3 ${className}`}>
-      <label className="block text-sm font-semibold text-gray-700">{label}</label>
+      <label className="block text-sm font-medium text-gray-700">{label}</label>
       <div className="flex items-center gap-6">
         <label className="flex items-center space-x-2 cursor-pointer">
           <input

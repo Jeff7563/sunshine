@@ -5,7 +5,7 @@ import { StickyFormHeader } from '@/components/layout';
 import { Button, DatePicker } from '@/components/forms';
 import { DashboardMainTable } from '../../../../stock/components';
 import { StatusBadge } from '@/components/data-display';
-import { FormSection, FormField as Field, InputField, LookupField, LookupModal } from '@/components';
+import { FormSection, FormField as Field, InputField, LookupField, LookupModal, SectionTitle } from '@/components';
 import ActionSpeedDial from '@/components/navigation/ActionSpeedDial';
 import { MonthYearPicker, THAI_MONTHS, BranchPickerModal } from './IncomeLookupModals';
 import { MOCK_CONTRACTS } from './IncomeContractConstants';
@@ -141,7 +141,7 @@ export const IncomeContractForm = ({
                                     <TbPrinter size={22} />
                                 </div>
                                 <div>
-                                    <h2 className="text-lg font-bold text-slate-800">พิมพ์การ์ดการขายรายตัว</h2>
+                                    <SectionTitle className="text-lg font-bold text-slate-800">พิมพ์การ์ดการขายรายตัว</SectionTitle>
                                     <p className="text-sm text-slate-500">ตรวจสอบข้อมูลให้ถูกต้องก่อนพิมพ์</p>
                                 </div>
                             </div>
@@ -154,23 +154,23 @@ export const IncomeContractForm = ({
                         <div className="p-6 bg-white">
                             <div className="grid gap-4">
                                 <div className="grid grid-cols-[120px_1fr] items-center gap-3">
-                                    <label className="text-sm font-bold text-slate-600 text-left">สาขา</label>
-                                    <input type="text" readOnly value={form.branch} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm font-medium text-slate-800 outline-none focus:border-primary-500 transition-colors" />
+                                    <label className="text-sm font-medium text-slate-600 text-left">สาขา</label>
+                                    <input type="text" readOnly value={form.branch} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm font-normal text-slate-800 outline-none focus:border-primary-500 transition-colors" />
                                 </div>
                                 <div className="grid grid-cols-[120px_1fr] items-center gap-3">
-                                    <label className="text-sm font-bold text-slate-600 text-left">เลขสัญญา</label>
-                                    <input type="text" readOnly value={form.contractNo} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm font-medium text-slate-800 outline-none focus:border-primary-500 transition-colors" />
+                                    <label className="text-sm font-medium text-slate-600 text-left">เลขสัญญา</label>
+                                    <input type="text" readOnly value={form.contractNo} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm font-normal text-slate-800 outline-none focus:border-primary-500 transition-colors" />
                                 </div>
                                 <div className="grid grid-cols-[120px_1fr] items-center gap-3">
-                                    <label className="text-sm font-bold text-slate-600 text-left">ชื่อ-นามสกุล</label>
-                                    <input type="text" readOnly value={form.customerName} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm font-medium text-slate-800 outline-none focus:border-primary-500 transition-colors" />
+                                    <label className="text-sm font-medium text-slate-600 text-left">ชื่อ-นามสกุล</label>
+                                    <input type="text" readOnly value={form.customerName} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm font-normal text-slate-800 outline-none focus:border-primary-500 transition-colors" />
                                 </div>
                                 <div className="grid grid-cols-[120px_1fr] items-center gap-3">
-                                    <label className="text-sm font-bold text-slate-600 text-left">เลขตัวถัง</label>
-                                    <input type="text" readOnly value={form.chassisNo} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm font-medium text-slate-800 outline-none focus:border-primary-500 transition-colors" />
+                                    <label className="text-sm font-medium text-slate-600 text-left">เลขตัวถัง</label>
+                                    <input type="text" readOnly value={form.chassisNo} className="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-2 text-sm font-normal text-slate-800 outline-none focus:border-primary-500 transition-colors" />
                                 </div>
                                 <div className="grid grid-cols-[120px_1fr] items-center gap-3">
-                                    <label className="text-sm font-bold text-slate-600 text-left">เดือน/ปี</label>
+                                    <label className="text-sm font-medium text-slate-600 text-left">เดือน/ปี</label>
                                     <DatePicker 
                                         value={form.year && form.month ? `${form.year}-${String(form.month).padStart(2, '0')}` : ''} 
                                         onChange={(v) => {

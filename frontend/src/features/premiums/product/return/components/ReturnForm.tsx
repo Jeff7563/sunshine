@@ -80,7 +80,7 @@ const ReturnForm: React.FC<ReturnFormProps> = ({
                                 readOnly
                                 value={form.customerName}
                                 placeholder="ชื่อ-นามสกุลลูกค้า"
-                                className="font-bold bg-slate-50 border-slate-200"
+                                className="font-normal bg-slate-50 border-slate-200"
                             />
                         </div>
                     </div>
@@ -92,7 +92,7 @@ const ReturnForm: React.FC<ReturnFormProps> = ({
                         value={form.taxInvoiceDate}
                         onChange={(e) => handleFieldChange('taxInvoiceDate', e.target.value)}
                         readOnly={readOnly}
-                        className="font-bold"
+                        className="font-normal"
                     />
                 </FormField>
 
@@ -102,7 +102,7 @@ const ReturnForm: React.FC<ReturnFormProps> = ({
                         value={form.creditDays}
                         onChange={(e) => handleFieldChange('creditDays', parseInt(e.target.value))}
                         readOnly={readOnly}
-                        className="font-bold"
+                        className="font-normal"
                     />
                 </FormField>
 
@@ -112,7 +112,7 @@ const ReturnForm: React.FC<ReturnFormProps> = ({
                         value={form.dueDate}
                         onChange={(e) => handleFieldChange('dueDate', e.target.value)}
                         readOnly={readOnly}
-                        className="font-bold"
+                        className="font-normal"
                     />
                 </FormField>
 
@@ -122,7 +122,7 @@ const ReturnForm: React.FC<ReturnFormProps> = ({
                         onChange={(e) => handleFieldChange('salesLevel', e.target.value)}
                         placeholder="L:X"
                         readOnly={readOnly}
-                        className="font-bold"
+                        className="font-normal"
                     />
                 </FormField>
             </FormSection>
@@ -148,7 +148,7 @@ const ReturnForm: React.FC<ReturnFormProps> = ({
                             value={form.taxRate}
                             onChange={(e) => handleFieldChange('taxRate', parseFloat(e.target.value))}
                             readOnly={readOnly}
-                            className="font-bold pr-10"
+                            className="font-normal pr-10"
                         />
                         <span className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 font-bold">%</span>
                     </div>
@@ -203,7 +203,7 @@ const ReturnForm: React.FC<ReturnFormProps> = ({
                             value={form.discount}
                             onChange={(e) => handleFieldChange('discount', parseFloat(e.target.value))}
                             readOnly={readOnly}
-                            className="font-bold"
+                            className="font-normal"
                         />
                         <div className="flex items-center gap-2">
                             <input
@@ -227,7 +227,7 @@ const ReturnForm: React.FC<ReturnFormProps> = ({
                         onChange={(e) => handleFieldChange('remark', e.target.value)}
                         placeholder="ระบุหมายเหตุเพิ่มเติม..."
                         readOnly={readOnly}
-                        className="font-bold"
+                        className="font-normal"
                     />
                 </FormField>
             </FormSection>

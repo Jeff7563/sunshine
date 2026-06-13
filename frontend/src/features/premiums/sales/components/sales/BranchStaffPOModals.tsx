@@ -6,7 +6,6 @@ import React from 'react';
 import { TbX, TbSearch, TbFolder, TbUser, TbFileText } from 'react-icons/tb';
 import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
-
 interface ModalProps {
     isOpen: boolean;
     onClose: () => void;
@@ -34,7 +33,7 @@ export const BranchModal: React.FC<BranchModalProps> = ({
                             <TbFolder size={24} />
                         </div>
                         <div>
-                            <h3 className="text-xl font-bold tracking-tight text-white">เลือกสาขาที่รับสินค้า</h3>
+                            <SectionTitle as="h3" className="text-xl font-bold tracking-tight text-white">เลือกสาขาที่รับสินค้า</SectionTitle>
                         </div>
                     </div>
                     <button onClick={onClose} className="p-2 text-slate-400 hover:text-white transition-colors">
@@ -45,7 +44,7 @@ export const BranchModal: React.FC<BranchModalProps> = ({
                     <div className="relative">
                         <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={20} />
                         <input 
-                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-inner" 
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-inner" 
                             placeholder="ค้นหาสาขา..." 
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
@@ -63,8 +62,8 @@ export const BranchModal: React.FC<BranchModalProps> = ({
                                         <TbFolder size={20} />
                                     </div>
                                     <div>
-                                        <BodyText className="text-sm font-bold text-slate-800 group-hover:text-primary-600 transition-colors">{b.code}</BodyText>
-                                        <BodyText className="text-[11px] font-bold text-slate-400 mt-0.5">{b.name}</BodyText>
+                                        <BodyText className="text-sm font-medium text-slate-800 group-hover:text-primary-600 transition-colors">{b.code}</BodyText>
+                                        <BodyText className="text-[11px] font-medium text-slate-400 mt-0.5">{b.name}</BodyText>
                                     </div>
                                 </div>
                             </button>
@@ -98,7 +97,7 @@ export const StaffModal: React.FC<StaffModalProps> = ({
                             <TbUser size={24} />
                         </div>
                         <div>
-                            <h3 className="text-xl font-bold tracking-tight text-white">เลือกพนักงานขาย / ผู้ทำรายการ</h3>
+                            <SectionTitle as="h3" className="text-xl font-bold tracking-tight text-white">เลือกพนักงานขาย / ผู้ทำรายการ</SectionTitle>
                         </div>
                     </div>
                     <button onClick={onClose} className="p-2 text-slate-400 hover:text-white transition-colors">
@@ -109,7 +108,7 @@ export const StaffModal: React.FC<StaffModalProps> = ({
                     <div className="relative">
                         <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={20} />
                         <input 
-                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-inner" 
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-inner" 
                             placeholder="ค้นหาพนักงาน..." 
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
@@ -127,8 +126,8 @@ export const StaffModal: React.FC<StaffModalProps> = ({
                                         <TbUser size={20} />
                                     </div>
                                     <div>
-                                        <BodyText className="text-sm font-bold text-slate-800 group-hover:text-primary-600 transition-colors">{s.code}</BodyText>
-                                        <BodyText className="text-[11px] font-bold text-slate-400 mt-0.5">{s.name}</BodyText>
+                                        <BodyText className="text-sm font-medium text-slate-800 group-hover:text-primary-600 transition-colors">{s.code}</BodyText>
+                                        <BodyText className="text-[11px] font-medium text-slate-400 mt-0.5">{s.name}</BodyText>
                                     </div>
                                 </div>
                             </button>
@@ -162,7 +161,7 @@ export const POModal: React.FC<POModalProps> = ({
                             <TbFileText size={24} />
                         </div>
                         <div>
-                            <h3 className="text-xl font-bold tracking-tight text-white">เลือกเลขที่ใบสั่งซื้อ (P/O)</h3>
+                            <SectionTitle as="h3" className="text-xl font-bold tracking-tight text-white">เลือกเลขที่ใบสั่งซื้อ (P/O)</SectionTitle>
                         </div>
                     </div>
                     <button onClick={onClose} className="p-2 text-slate-400 hover:text-white transition-colors">
@@ -173,7 +172,7 @@ export const POModal: React.FC<POModalProps> = ({
                     <div className="relative">
                         <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-300" size={20} />
                         <input 
-                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-inner" 
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-inner" 
                             placeholder="ค้นหาเลขที่ P/O..." 
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
@@ -191,12 +190,12 @@ export const POModal: React.FC<POModalProps> = ({
                                         <TbFileText size={20} />
                                     </div>
                                     <div>
-                                        <BodyText className="text-sm font-bold text-slate-800 group-hover:text-primary-600 transition-colors">{po.no}</BodyText>
-                                        <BodyText className="text-[11px] font-bold text-slate-400 mt-0.5">{po.supplier} • {po.date}</BodyText>
+                                        <BodyText className="text-sm font-medium text-slate-800 group-hover:text-primary-600 transition-colors">{po.no}</BodyText>
+                                        <BodyText className="text-[11px] font-medium text-slate-400 mt-0.5">{po.supplier} • {po.date}</BodyText>
                                     </div>
                                 </div>
                                 <div className="text-right">
-                                    <BodyText className="text-sm font-black text-slate-700 group-hover:text-primary-600">฿{po.amount.toLocaleString()}</BodyText>
+                                    <BodyText className="text-sm font-medium text-slate-700 group-hover:text-primary-600">฿{po.amount.toLocaleString()}</BodyText>
                                     <span className={`text-[10px] font-bold px-2 py-0.5 rounded-md ${po.status === 'รอรับสินค้า' ? 'bg-primary-100 text-primary-600' : 'bg-amber-100 text-amber-600'}`}>{po.status}</span>
                                 </div>
                             </button>
@@ -206,4 +205,4 @@ export const POModal: React.FC<POModalProps> = ({
             </div>
         </div>
     );
-};
+};

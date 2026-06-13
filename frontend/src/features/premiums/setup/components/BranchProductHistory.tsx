@@ -32,7 +32,7 @@ const BranchProductHistory: React.FC<BranchProductHistoryProps> = ({
                     </div>
                     <div>
                         <PageTitle className="text-2xl font-black text-slate-800 tracking-tight">แฟ้มสินค้าเฉพาะสาขา</PageTitle>
-                        <BodyText className="text-sm font-bold text-slate-400 mt-1 uppercase tracking-widest italic">Branch-Specific Inventory Configuration</BodyText>
+                        <BodyText className="text-sm font-medium text-slate-400 mt-1 uppercase tracking-widest italic">Branch-Specific Inventory Configuration</BodyText>
                     </div>
                 </div>
                 <button

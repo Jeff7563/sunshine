@@ -2,7 +2,7 @@ import { useState, useEffect } from 'react';
 import { FaMagnifyingGlass, FaRotateLeft, FaEye } from 'react-icons/fa6';
 import { useInquiryInTransit, type InquiryInTransitResult } from '../hooks/useInquiryInTransit';
 import { inquiryInTransitApi } from '../services/inquiryInTransitApi';
-import type { LookupColumn  } from '@/components';
+import type { LookupColumn, SectionTitle } from '@/components';
 import { LookupInput } from '@/components';
 import { Pagination } from '@/components';
 import { ModalFrame } from '../../../../components/ui/Modal';
@@ -68,7 +68,7 @@ const InquiryInTransitPage = () => {
     <div className="space-y-6">
       <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6">
         <div className="flex items-center justify-between mb-6">
-          <h3 className="font-bold text-gray-700 text-lg">สอบถามสินค้าระหว่างทาง</h3>
+          <SectionTitle as="h3" className="font-bold text-gray-700 text-lg">สอบถามสินค้าระหว่างทาง</SectionTitle>
           <button
             onClick={handleReset}
             className="flex items-center gap-2 px-4 py-2 rounded-lg text-sm font-semibold text-gray-500 hover:bg-gray-100 transition-all"
@@ -110,7 +110,7 @@ const InquiryInTransitPage = () => {
           />
 
           <div>
-            <label className="block text-sm font-semibold text-gray-600 mb-1.5">
+            <label className="block text-sm font-medium text-gray-600 mb-1.5">
               ระหว่างวันที่
             </label>
             <input
@@ -122,7 +122,7 @@ const InquiryInTransitPage = () => {
           </div>
 
           <div>
-            <label className="block text-sm font-semibold text-gray-600 mb-1.5">
+            <label className="block text-sm font-medium text-gray-600 mb-1.5">
               ถึงวันที่
             </label>
             <input
@@ -152,7 +152,7 @@ const InquiryInTransitPage = () => {
             <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
               <FaMagnifyingGlass className="w-8 h-8 text-gray-400" />
             </div>
-            <h3 className="text-lg font-bold text-gray-700">ไม่พบข้อมูลที่ค้นหา</h3>
+            <SectionTitle as="h3" className="text-lg font-bold text-gray-700">ไม่พบข้อมูลที่ค้นหา</SectionTitle>
             <p className="text-sm text-gray-500">ลองเปลี่ยนเงื่อนไขการค้นหาแล้วลองใหม่อีกครั้ง</p>
           </div>
         </div>
@@ -161,7 +161,7 @@ const InquiryInTransitPage = () => {
       {results.length > 0 && (
         <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
           <div className="p-6 border-b border-gray-50">
-            <h3 className="font-bold text-gray-700 text-lg">ผลการค้นหา ({results.length} รายการ)</h3>
+            <SectionTitle as="h3" className="font-bold text-gray-700 text-lg">ผลการค้นหา ({results.length} รายการ)</SectionTitle>
           </div>
 
           <div className="divide-y divide-gray-100">
@@ -220,10 +220,10 @@ const InquiryInTransitPage = () => {
             
 
             <section className="rounded-2xl border border-primary-100 bg-primary-50/40 p-5">
-              <h4 className="text-sm font-bold text-primary-700 mb-4 flex items-center gap-2">
+              <SectionTitle as="h4" className="text-sm font-bold text-primary-700 mb-4 flex items-center gap-2">
                 <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-primary-600 text-white text-xs">1</span>
                 ข้อมูลเอกสารโอน
-              </h4>
+              </SectionTitle>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขที่เอกสาร</p>
@@ -249,10 +249,10 @@ const InquiryInTransitPage = () => {
             </section>
 
             <section className="rounded-2xl border border-gray-100 bg-white p-5">
-              <h4 className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <SectionTitle as="h4" className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
                 <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-slate-700 text-white text-xs">2</span>
                 ข้อมูลรถ
-              </h4>
+              </SectionTitle>
               <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">ยี่ห้อ</p>
@@ -278,10 +278,10 @@ const InquiryInTransitPage = () => {
             </section>
 
             <section className="rounded-2xl border border-gray-100 bg-white p-5">
-              <h4 className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
+              <SectionTitle as="h4" className="text-sm font-bold text-gray-800 mb-4 flex items-center gap-2">
                 <span className="inline-flex w-6 h-6 items-center justify-center rounded-full bg-slate-700 text-white text-xs">3</span>
                 เลขอ้างอิงรถ
-              </h4>
+              </SectionTitle>
               <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
                 <div>
                   <p className="text-xs text-gray-500 font-semibold uppercase mb-2">เลขตัวถัง</p>

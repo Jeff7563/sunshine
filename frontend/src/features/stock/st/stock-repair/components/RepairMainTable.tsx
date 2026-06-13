@@ -50,13 +50,13 @@ const RepairMainTable = ({
   const getStatusBadge = (status: string) => {
     switch (status) {
       case 'pending':
-        return <BodyText as="span" className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-amber-50 text-amber-600 border border-amber-100 shadow-sm uppercase tracking-wider"><TbAlertCircle className="w-3.5 h-3.5" /> รอดำเนินการ</BodyText>;
+        return <BodyText as="span" className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-medium bg-amber-50 text-amber-600 border border-amber-100 shadow-sm uppercase tracking-wider"><TbAlertCircle className="w-3.5 h-3.5" /> รอดำเนินการ</BodyText>;
       case 'cancelled':
-        return <BodyText as="span" className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-rose-50 text-rose-600 border border-rose-100 shadow-sm uppercase tracking-wider"><FaBan className="w-3 h-3" /> ยกเลิกแล้ว</BodyText>;
+        return <BodyText as="span" className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-medium bg-rose-50 text-rose-600 border border-rose-100 shadow-sm uppercase tracking-wider"><FaBan className="w-3 h-3" /> ยกเลิกแล้ว</BodyText>;
       case 'completed':
-        return <BodyText as="span" className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-primary-50 text-primary-600 border border-primary-100 shadow-sm uppercase tracking-wider"><FaCheck className="w-3 h-3" /> เสร็จสิ้น</BodyText>;
+        return <BodyText as="span" className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-medium bg-primary-50 text-primary-600 border border-primary-100 shadow-sm uppercase tracking-wider"><FaCheck className="w-3 h-3" /> เสร็จสิ้น</BodyText>;
       default:
-        return <BodyText as="span" className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-bold bg-green-50 text-green-600 border border-green-100 shadow-sm uppercase tracking-wider"><FaCheck className="w-3 h-3" /> ปกติ</BodyText>;
+        return <BodyText as="span" className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-[10px] font-medium bg-green-50 text-green-600 border border-green-100 shadow-sm uppercase tracking-wider"><FaCheck className="w-3 h-3" /> ปกติ</BodyText>;
     }
   };
 
@@ -66,8 +66,8 @@ const RepairMainTable = ({
       width: '12rem',
       render: (item) => (
         <>
-          <BodyText as="div" className="font-semibold text-primary-600 text-base tracking-tight">{item.job_no}</BodyText>
-          <BodyText as="div" className="text-xs font-bold text-gray-400 mt-1 uppercase">โดย: {item.created_by || 'system'}</BodyText>
+          <BodyText as="div" className="font-medium text-primary-600 text-base tracking-tight">{item.job_no}</BodyText>
+          <BodyText as="div" className="text-xs font-medium text-gray-400 mt-1 uppercase">โดย: {item.created_by || 'system'}</BodyText>
         </>
       )
     },
@@ -80,35 +80,35 @@ const RepairMainTable = ({
     {
       header: 'เลขตัวถัง',
       width: '12rem',
-      render: (item) => <BodyText as="div" className="font-semibold text-gray-950 text-base font-mono tracking-wider">{item.chassis_no}</BodyText>
+      render: (item) => <BodyText as="div" className="font-medium text-gray-950 text-base font-mono tracking-wider">{item.chassis_no}</BodyText>
     },
     {
       header: 'ทะเบียน',
       width: '8rem',
-      render: (item) => <BodyText as="div" className="text-base text-gray-950 font-semibold uppercase">{item.license_plate || '-'}</BodyText>
+      render: (item) => <BodyText as="div" className="text-base text-gray-950 font-medium uppercase">{item.license_plate || '-'}</BodyText>
     },
     {
       header: 'ยี่ห้อ / รุ่น',
       width: '12rem',
-      render: (item) => <BodyText as="div" className="font-semibold text-gray-950 text-base truncate max-w-[200px]">{item.model_desc || item.model_name}</BodyText>
+      render: (item) => <BodyText as="div" className="font-medium text-gray-950 text-base truncate max-w-[200px]">{item.model_desc || item.model_name}</BodyText>
     },
     {
       header: 'แบบ',
       align: 'center',
       width: '8rem',
-      render: (item) => <BodyText as="div" className="text-base font-semibold text-gray-950 uppercase">{item.sub_model || '-'}</BodyText>
+      render: (item) => <BodyText as="div" className="text-base font-medium text-gray-950 uppercase">{item.sub_model || '-'}</BodyText>
     },
     {
       header: 'สีรถ',
       align: 'center',
       width: '8rem',
-      render: (item) => <BodyText as="div" className="text-base font-semibold text-gray-950 uppercase">{item.color || '-'}</BodyText>
+      render: (item) => <BodyText as="div" className="text-base font-medium text-gray-950 uppercase">{item.color || '-'}</BodyText>
     },
     {
       header: 'วันที่บันทึก',
       align: 'center',
       width: '8rem',
-      render: (item) => <BodyText as="div" className="text-gray-950 font-semibold text-base tabular-nums">{item.record_date}</BodyText>
+      render: (item) => <BodyText as="div" className="text-gray-950 font-medium text-base tabular-nums">{item.record_date}</BodyText>
     },
     {
       header: 'ยอดสุทธิ',
@@ -117,7 +117,7 @@ const RepairMainTable = ({
       render: (item) => {
         const total = (item.repair_items || []).reduce((s: number, l: any) => s + (l.quantity * (l.unit_cost || 0)), 0) * (1 + (item.vat_rate / 100));
         return (
-          <BodyText as="div" className="font-semibold text-gray-950 tabular-nums text-lg">
+          <BodyText as="div" className="font-medium text-gray-950 tabular-nums text-lg">
             {total.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
           </BodyText>
         );

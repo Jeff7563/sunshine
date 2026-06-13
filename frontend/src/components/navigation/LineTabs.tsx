@@ -1,5 +1,6 @@
 import React from 'react';
 import { IconType } from 'react-icons';
+import { BodyText } from '@/components';
 
 export interface TabItem {
   id: string;
@@ -36,7 +37,7 @@ export const LineTabs: React.FC<LineTabsProps> = ({ tabs, activeTab, onChange, r
           >
             <div className="flex items-center gap-2">
               {Icon && <Icon size={18} />}
-              {tab.label}
+              <BodyText as="span" className={isActive ? 'font-semibold text-primary-600' : 'text-gray-400 font-semibold hover:text-gray-600'}>{tab.label}</BodyText>
               {tab.badge !== undefined && tab.badge !== 0 && (
                 <span className="bg-gray-100 text-gray-500 rounded text-sm font-semibold px-1.5 py-0.5 ml-1">
                   {tab.badge}

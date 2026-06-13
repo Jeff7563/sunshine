@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import { useState, useMemo, useEffect } from "react";
 import { FaEye, FaMotorcycle } from "react-icons/fa6";
 import FormInput from "@/features/parameters/shared/components/FormInput";
@@ -139,10 +140,10 @@ const VehicleInvoiceTab = ({ vatRate = 7, vehicles: vehiclesProp, invoiceData }:
       />
 
       <div className="pt-2">
-        <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+        <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
           <span className="w-1 h-5 bg-primary-500 rounded-full" />
           ข้อมูลใบกำกับภาษีและสรุปยอดเงิน
-        </h3>
+        </SectionTitle>
 
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-6">
           <FormInput
@@ -181,7 +182,7 @@ const VehicleInvoiceTab = ({ vatRate = 7, vehicles: vehiclesProp, invoiceData }:
         {/* Financial Summary */}
         <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-5 bg-gray-50 rounded-2xl border border-gray-100">
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide">
+            <label className="block text-xs font-medium text-gray-500 uppercase tracking-wide">
               รวมราคาขาย
             </label>
             <div className="px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-700 text-right tabular-nums">
@@ -191,7 +192,7 @@ const VehicleInvoiceTab = ({ vatRate = 7, vehicles: vehiclesProp, invoiceData }:
             </div>
           </div>
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide">
+            <label className="block text-xs font-medium text-gray-500 uppercase tracking-wide">
               มูลค่าสินค้า (ก่อน VAT)
             </label>
             <div className="px-4 py-2.5 rounded-xl border border-gray-200 bg-white text-sm font-semibold text-gray-700 text-right tabular-nums">
@@ -201,7 +202,7 @@ const VehicleInvoiceTab = ({ vatRate = 7, vehicles: vehiclesProp, invoiceData }:
             </div>
           </div>
           <div className="space-y-1.5">
-            <label className="block text-xs font-semibold text-gray-500 uppercase tracking-wide">
+            <label className="block text-xs font-medium text-gray-500 uppercase tracking-wide">
               ภาษีมูลค่าเพิ่ม ({vatRate}%)
             </label>
             <div className="px-4 py-2.5 rounded-xl border border-primary-200 bg-primary-50 text-sm font-bold text-primary-700 text-right tabular-nums">

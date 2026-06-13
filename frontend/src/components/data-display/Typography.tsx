@@ -31,14 +31,38 @@ interface TextProps extends React.HTMLAttributes<HTMLElement> {
   className?: string;
 }
 
+// ─── Helpers ──────────────────────────────────────────────────────────────────
+const mergeClasses = (defaultClasses: string, customClasses: string): string => {
+  if (!customClasses) return defaultClasses;
+  
+  const defaults = defaultClasses.split(' ').map(x => x.trim()).filter(Boolean);
+  const customs = customClasses.split(' ').map(x => x.trim()).filter(Boolean);
+  
+  const hasOverride = (checkFn: (c: string) => boolean) => customs.some(checkFn);
+  
+  const isTextSize = (c: string) => /^text-(xs|sm|base|lg|xl|2xl|3xl|4xl|5xl|6xl|7xl|8xl|9xl)$/.test(c);
+  const isFontWeight = (c: string) => /^font-(thin|extralight|light|normal|medium|semibold|bold|extrabold|black)$/.test(c);
+  const isTextColor = (c: string) => /^text-/.test(c) && !isTextSize(c);
+  
+  const filteredDefaults = defaults.filter(d => {
+    if (isTextSize(d) && hasOverride(isTextSize)) return false;
+    if (isFontWeight(d) && hasOverride(isFontWeight)) return false;
+    if (isTextColor(d) && hasOverride(isTextColor)) return false;
+    return true;
+  });
+  
+  return [...filteredDefaults, ...customs].join(' ');
+};
+
 // ─── PageTitle ────────────────────────────────────────────────────────────────
 // ใช้สำหรับ: ชื่อหน้าหลัก, หัว Dashboard, ชื่อ Feature
 // ตัวอย่าง: "จัดการสต็อก", "รายงานการขาย"
 export const PageTitle: React.FC<TextProps> = ({ children, as, className = '', ...props }) => {
   const Tag = as ?? 'h1';
+  const merged = mergeClasses('text-2xl font-bold text-gray-900 leading-tight tracking-tight', className);
   return React.createElement(
     Tag,
-    { className: `text-2xl font-semibold text-gray-900 leading-tight tracking-tight ${className}`.trim(), ...props },
+    { className: merged, ...props },
     children
   );
 };
@@ -48,9 +72,10 @@ export const PageTitle: React.FC<TextProps> = ({ children, as, className = '', .
 // ตัวอย่าง: "รายการบันทึก", "ข้อมูลรถ", "สรุปยอด"
 export const SectionTitle: React.FC<TextProps> = ({ children, as, className = '', ...props }) => {
   const Tag = as ?? 'h2';
+  const merged = mergeClasses('text-xl font-semibold text-gray-800 leading-snug', className);
   return React.createElement(
     Tag,
-    { className: `text-xl font-medium text-gray-800 leading-snug ${className}`.trim(), ...props },
+    { className: merged, ...props },
     children
   );
 };
@@ -60,9 +85,10 @@ export const SectionTitle: React.FC<TextProps> = ({ children, as, className = ''
 // ตัวอย่าง: "เลขตัวถัง", "สาขา", ค่าต่างๆ ใน form
 export const BodyText: React.FC<TextProps> = ({ children, as, className = '', ...props }) => {
   const Tag = as ?? 'p';
+  const merged = mergeClasses('text-sm font-normal text-gray-700 leading-relaxed', className);
   return React.createElement(
     Tag,
-    { className: `text-sm font-normal text-gray-700 leading-relaxed ${className}`.trim(), ...props },
+    { className: merged, ...props },
     children
   );
 };

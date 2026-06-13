@@ -14,7 +14,7 @@ interface ReceivingReportFiltersProps {
 
 const InputField = ({ label, value, onChange, placeholder, icon: Icon = TbFolder }: any) => (
     <div className="space-y-1.5 flex-1">
-        <label className="text-sm font-semibold text-gray-500 ml-1">
+        <label className="text-sm font-medium text-gray-500 ml-1">
             {label}
         </label>
         <div className="relative group">
@@ -23,7 +23,7 @@ const InputField = ({ label, value, onChange, placeholder, icon: Icon = TbFolder
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
                 placeholder={placeholder}
-                className="w-full pl-4 pr-10 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-semibold text-gray-700 shadow-sm focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all"
+                className="w-full pl-4 pr-10 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-normal text-gray-700 shadow-sm focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all"
             />
             <button className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-gray-300 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-all">
                 <Icon size={18} />
@@ -45,31 +45,31 @@ const ReceivingReportFilters: React.FC<ReceivingReportFiltersProps> = ({
                         </div>
                         <div>
                             <SectionTitle className="text-xl font-semibold text-gray-800">เงื่อนไขการตรวจสอบข้อมูล</SectionTitle>
-                            <BodyText className="text-sm font-semibold text-gray-400 mt-0.5">RECEIVING PARAMETERS</BodyText>
+                            <BodyText className="text-sm font-medium text-gray-400 mt-0.5">RECEIVING PARAMETERS</BodyText>
                         </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-10 mb-10 p-8 rounded-[32px] bg-gray-50/50 border border-gray-100">
                         <div className="space-y-3">
-                            <label className="text-sm font-semibold text-gray-500 ml-1">ตั้งแต่วันที่รับ</label>
+                            <label className="text-sm font-medium text-gray-500 ml-1">ตั้งแต่วันที่รับ</label>
                             <div className="relative group">
                                 <input 
                                     type="date" 
                                     value={filters.fromDate}
                                     onChange={(e) => setFilters({...filters, fromDate: e.target.value})}
-                                    className="w-full px-6 py-4 bg-white border border-gray-100 rounded-2xl text-base font-semibold text-gray-700 shadow-sm focus:border-primary-500 outline-none transition-all"
+                                    className="w-full px-6 py-4 bg-white border border-gray-100 rounded-2xl text-base font-normal text-gray-700 shadow-sm focus:border-primary-500 outline-none transition-all"
                                 />
                                 <TbCalendar className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-300 pointer-events-none group-hover:text-primary-500 transition-colors" size={20} />
                             </div>
                         </div>
                         <div className="space-y-3">
-                            <label className="text-sm font-semibold text-gray-500 ml-1">ถึงวันที่รับ</label>
+                            <label className="text-sm font-medium text-gray-500 ml-1">ถึงวันที่รับ</label>
                             <div className="relative group">
                                 <input 
                                     type="date" 
                                     value={filters.toDate}
                                     onChange={(e) => setFilters({...filters, toDate: e.target.value})}
-                                    className="w-full px-6 py-4 bg-white border border-gray-100 rounded-2xl text-base font-semibold text-gray-700 shadow-sm focus:border-primary-500 outline-none transition-all"
+                                    className="w-full px-6 py-4 bg-white border border-gray-100 rounded-2xl text-base font-normal text-gray-700 shadow-sm focus:border-primary-500 outline-none transition-all"
                                 />
                                 <TbCalendar className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-300 pointer-events-none group-hover:text-primary-500 transition-colors" size={20} />
                             </div>
@@ -117,7 +117,7 @@ const ReceivingReportFilters: React.FC<ReceivingReportFiltersProps> = ({
                     
                     <div className="space-y-6">
                         <div className="space-y-3">
-                            <BodyText className="text-sm font-semibold text-gray-400 ml-1">ประเภทการรับเข้า (Type)</BodyText>
+                            <BodyText className="text-sm font-medium text-gray-400 ml-1">ประเภทการรับเข้า (Type)</BodyText>
                             <div className="flex flex-col gap-2">
                                 {[
                                     { id: 'all', label: 'ทั้งหมด' },
@@ -142,7 +142,7 @@ const ReceivingReportFilters: React.FC<ReceivingReportFiltersProps> = ({
                             <TbUser className="text-primary-500" />
                             <span className="text-sm font-semibold text-primary-700">เจ้าหน้าที่ผู้เรียกรายงาน</span>
                         </div>
-                        <BodyText className="text-base font-semibold text-primary-800">
+                        <BodyText className="text-base font-medium text-primary-800">
                             แอดมินระบบ (Administrator)
                         </BodyText>
                     </div>

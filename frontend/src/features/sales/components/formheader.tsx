@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 // ไฟล์: formheader.tsx
 // คำอธิบาย: ส่วนหัวของฟอร์ม/หน้ารายละเอียด
 // - แสดงชื่อสรุปของรายงาน เช่น สาขา เดือน และปุ่มกลับ/บันทึก
@@ -22,7 +23,7 @@ export function FormHeader({ filter, onBack, onSave }: Readonly<FormHeaderProps>
                         <TbReportMoney size={28} />
                     </div>
                     <div>
-                        <h2 className="text-2xl font-black text-gray-800">รายงานรายได้ประจำเดือน (MRR)</h2>
+                        <SectionTitle className="text-2xl font-black text-gray-800">รายงานรายได้ประจำเดือน (MRR)</SectionTitle>
                         <p className="mt-0.5 text-sm font-medium text-gray-500">
                             ????: <strong>{filter.branch_code || '–'}</strong>
                             &nbsp;|&nbsp; ?????: <strong>{MONTH_NAMES[filter.month]}/{filter.year}</strong>

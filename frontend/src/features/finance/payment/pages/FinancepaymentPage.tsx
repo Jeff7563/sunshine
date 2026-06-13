@@ -1,28 +1,13 @@
 import { useState, useMemo } from 'react';
 import {
-  FaPlus,
-  FaTrash,
-  FaPencil,
-  FaCircleCheck,
-  FaArrowLeft,
-  FaFloppyDisk,
-  FaPrint,
-} from 'react-icons/fa6';
+  FaPlus, FaTrash, FaPencil, FaCircleCheck, FaArrowLeft, FaFloppyDisk, FaPrint, } from 'react-icons/fa6';
 import { FaTimes } from 'react-icons/fa';
 import {
-  TbCash,
-  TbCalendarSearch,
-  TbUserCircle,
-  TbReceiptRefund,
-  TbFileInvoice,
-  TbBuildingBank,
-  TbCreditCard,
-  TbQrcode,
-} from 'react-icons/tb';
+  TbCash, TbCalendarSearch, TbUserCircle, TbReceiptRefund, TbFileInvoice, TbBuildingBank, TbCreditCard, TbQrcode, } from 'react-icons/tb';
 import { MdOutlinePayment } from 'react-icons/md';
 import Swal from 'sweetalert2';
 import type { PaymentFormData, PaymentItem, PaymentLine, PaymentMethod, PaymentDocumentType } from '../type';
-import { LookupField  } from '@/components';
+import { LookupField, SectionTitle } from '@/components';
 
 // ─── ui hook ─────────────────────────────────────────────────────────────────
 const useFinancePayment = () => {
@@ -956,7 +941,7 @@ const FinancePaymentPage = () => {
         <div className="fixed inset-0 z-[120] bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
           <div className="w-full max-w-lg bg-white rounded-2xl border border-gray-100 shadow-2xl overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-              <h3 className="text-lg font-bold text-gray-800">เลือกสาขา</h3>
+              <SectionTitle as="h3" className="text-lg font-bold text-gray-800">เลือกสาขา</SectionTitle>
               <button
                 type="button"
                 onClick={() => setModalOpen('branch', false)}
@@ -990,7 +975,7 @@ const FinancePaymentPage = () => {
         <div className="fixed inset-0 z-[120] bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
           <div className="w-full max-w-lg bg-white rounded-2xl border border-gray-100 shadow-2xl overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-              <h3 className="text-lg font-bold text-gray-800">เลือกลูกค้า</h3>
+              <SectionTitle as="h3" className="text-lg font-bold text-gray-800">เลือกลูกค้า</SectionTitle>
               <button
                 type="button"
                 onClick={() => setModalOpen('customer', false)}
@@ -1034,16 +1019,16 @@ const FinancePaymentPage = () => {
               <TbCash size={28} />
             </div>
             <div>
-              <h2 className="text-2xl font-semibold text-gray-800 tracking-tight">การจัดการรับชำระเงิน</h2>
+              <SectionTitle className="text-2xl font-semibold text-gray-800 tracking-tight">การจัดการรับชำระเงิน</SectionTitle>
               <p className="mt-1 text-sm font-medium text-gray-500">
                 ศูนย์กลางการบันทึกการรับชำระ ออกใบเสร็จ และตรวจสอบสถานะการชำระ
               </p>
             </div>
           </div>
 
-          <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-1">
+          <SectionTitle as="h3" className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-1">
             รายการบันทึกด่วน (Quick Actions)
-          </h3>
+          </SectionTitle>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
             <button
               onClick={() => handleNew(true)}
@@ -1085,7 +1070,7 @@ const FinancePaymentPage = () => {
         <div className="px-6 py-4 border-b border-gray-50 flex items-center justify-between">
           <div className="flex items-center gap-3">
             <div className="p-2 bg-primary-50 rounded-lg text-primary-600"><TbCash size={18} /></div>
-            <h3 className="font-bold text-gray-800">รายการรับชำระ (Payment Records)</h3>
+            <SectionTitle as="h3" className="font-bold text-gray-800">รายการรับชำระ (Payment Records)</SectionTitle>
           </div>
           <input
             type="text"

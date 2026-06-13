@@ -1,5 +1,5 @@
 import React, { useState } from 'react';
-import { LookupField, LookupModal } from '@/components';
+import { LookupField, LookupModal, SectionTitle } from '@/components';
 import { DatePicker } from '@/components/forms';
 
 const Card = ({ children, className = '' }: any) => (
@@ -10,7 +10,7 @@ const Card = ({ children, className = '' }: any) => (
 
 const CardHeader = ({ title }: any) => (
   <div className="border-b border-gray-100 bg-gray-50/50 px-6 py-4 rounded-t-2xl">
-    <h3 className="font-bold text-gray-800">{title}</h3>
+    <SectionTitle as="h3" className="font-bold text-gray-800">{title}</SectionTitle>
   </div>
 );
 
@@ -72,19 +72,19 @@ export const GuarantorHistorySearch: React.FC<GuarantorHistorySearchProps> = ({ 
               {activeTab === 'profile' && (
                 <>
                   <div>
-                    <label htmlFor="firstName" className="mb-1.5 block text-xs font-bold text-gray-500">ชื่อจริง</label>
+                    <label htmlFor="firstName" className="mb-1.5 block text-xs font-medium text-gray-500">ชื่อจริง</label>
                     <input id="firstName" type="text" className={inputCls} placeholder="ชื่อจริง..." />
                   </div>
                   <div>
-                    <label htmlFor="lastName" className="mb-1.5 block text-xs font-bold text-gray-500">ชื่อสกุล</label>
+                    <label htmlFor="lastName" className="mb-1.5 block text-xs font-medium text-gray-500">ชื่อสกุล</label>
                     <input id="lastName" type="text" className={inputCls} placeholder="ชื่อสกุล..." />
                   </div>
                   <div>
-                    <label htmlFor="nickname" className="mb-1.5 block text-xs font-bold text-gray-500">ชื่อเล่น</label>
+                    <label htmlFor="nickname" className="mb-1.5 block text-xs font-medium text-gray-500">ชื่อเล่น</label>
                     <input id="nickname" type="text" className={inputCls} placeholder="ชื่อเล่น..." />
                   </div>
                   <div>
-                    <label htmlFor="idCard" className="mb-1.5 block text-xs font-bold text-gray-500">เลขที่บัตรประจำตัว</label>
+                    <label htmlFor="idCard" className="mb-1.5 block text-xs font-medium text-gray-500">เลขที่บัตรประจำตัว</label>
                     <input id="idCard" type="text" className={inputCls} placeholder="เลขที่บัตรประจำตัว..." />
                   </div>
                 </>
@@ -94,11 +94,11 @@ export const GuarantorHistorySearch: React.FC<GuarantorHistorySearchProps> = ({ 
               {activeTab === 'guaranteed' && (
                 <>
                   <div>
-                    <label htmlFor="contractNo" className="mb-1.5 block text-xs font-bold text-gray-500">เลขที่สัญญา</label>
+                    <label htmlFor="contractNo" className="mb-1.5 block text-xs font-medium text-gray-500">เลขที่สัญญา</label>
                     <input id="contractNo" type="text" className={inputCls} placeholder="เลขที่สัญญา..." />
                   </div>
                   <div>
-                    <label htmlFor="chassisNo" className="mb-1.5 block text-xs font-bold text-gray-500">เลขตัวถัง</label>
+                    <label htmlFor="chassisNo" className="mb-1.5 block text-xs font-medium text-gray-500">เลขตัวถัง</label>
                     <input id="chassisNo" type="text" className={inputCls} placeholder="เลขตัวถัง..." />
                   </div>
                   <div>

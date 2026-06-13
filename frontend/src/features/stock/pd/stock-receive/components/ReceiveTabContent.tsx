@@ -112,7 +112,7 @@ const ReceiveTabContent = ({
                   <FormField label="เลขที่ใบรับ">
                     <input
                       type="text"
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-semibold cursor-default select-none"
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
                       value={formData.receive_id || 'ระบบจะรันเลขให้อัตโนมัติ'}
                       readOnly
                     />
@@ -148,7 +148,7 @@ const ReceiveTabContent = ({
                         value={branchValue}
                         placeholder="เลือกสาขาที่รับรถ..."
                         onClick={onOpenBranchModal}
-                        className="w-full px-3 py-2 text-sm font-semibold outline-none cursor-pointer bg-white"
+                        className="w-full px-3 py-2 text-sm font-normal outline-none cursor-pointer bg-white"
                       />
                       <button
                         type="button"
@@ -169,7 +169,7 @@ const ReceiveTabContent = ({
                         value={warehouseValue}
                         placeholder="เลือกคลังสินค้า..."
                         onClick={formData.branch_id === 0 ? undefined : onOpenWarehouseModal}
-                        className={`w-full px-3 py-2 text-sm font-semibold outline-none bg-white ${formData.branch_id === 0 ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
+                        className={`w-full px-3 py-2 text-sm font-normal outline-none bg-white ${formData.branch_id === 0 ? 'opacity-50 cursor-not-allowed' : 'cursor-pointer'}`}
                       />
                       <button
                         type="button"
@@ -189,7 +189,7 @@ const ReceiveTabContent = ({
                         setFormData({ ...formData, source_from: e.target.value });
                         onClearError('source_from');
                       }}
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all text-sm font-semibold bg-white cursor-pointer"
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all text-sm font-normal bg-white cursor-pointer"
                     >
                       {sourceOptions.map(opt => (
                         <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -224,7 +224,7 @@ const ReceiveTabContent = ({
                           const matched = creditorOptions.find(c => (c.supplier_id || '').toLowerCase() === (code || '').trim().toLowerCase());
                           setFormData(p => ({ ...p, supplier_id: code, creditor_name: matched?.creditor_name ?? p.creditor_name }));
                         }}
-                        className="w-full px-3 py-2 text-sm font-semibold outline-none bg-white"
+                        className="w-full px-3 py-2 text-sm font-normal outline-none bg-white"
                       />
                       <button
                         type="button"
@@ -242,7 +242,7 @@ const ReceiveTabContent = ({
                       value={formData.creditor_name}
                       onChange={(e) => setFormData((p) => ({ ...p, creditor_name: e.target.value }))}
                       placeholder="ระบุชื่อผู้ผลิตรถ..."
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all text-sm font-semibold bg-white"
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all text-sm font-normal bg-white"
                     />
                   </FormField>
 
@@ -256,7 +256,7 @@ const ReceiveTabContent = ({
                       value={formData.delivery_no}
                       onChange={(e) => setFormData((p) => ({ ...p, delivery_no: e.target.value }))}
                       placeholder="ระบุเลขที่ใบส่งรถ..."
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all text-sm font-semibold bg-white"
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all text-sm font-normal bg-white"
                     />
                   </FormField>
 
@@ -273,7 +273,7 @@ const ReceiveTabContent = ({
                       value={formData.remark || ''}
                       onChange={(e) => setFormData((p) => ({ ...p, remark: e.target.value }))}
                       placeholder="ระบุหมายเหตุ..."
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all text-sm font-semibold bg-white resize-none h-20"
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all text-sm font-normal bg-white resize-none h-20"
                     />
                   </FormField>
               </DashboardGridColumn>
@@ -288,7 +288,7 @@ const ReceiveTabContent = ({
                       onBlur={handleInvoiceBlur}
                       placeholder="ระบุเลขที่ใบกำกับภาษี..."
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 rounded-lg border border-primary-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all text-sm font-semibold bg-white uppercase shadow-inner shadow-primary-50/50"
+                      className="w-full px-3 py-2 rounded-lg border border-primary-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all text-sm font-normal bg-white uppercase shadow-inner shadow-primary-50/50"
                     />
                   </FormField>
 
@@ -307,20 +307,20 @@ const ReceiveTabContent = ({
                       onChange={(e) => setFormData((p) => ({ ...p, invoice_issuer_name: e.target.value }))}
                       placeholder="ชื่อบริษัทผู้ออกใบกำกับ..."
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 rounded-lg border border-primary-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all text-sm font-semibold bg-white shadow-inner shadow-primary-50/50"
+                      className="w-full px-3 py-2 rounded-lg border border-primary-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all text-sm font-normal bg-white shadow-inner shadow-primary-50/50"
                     />
                   </FormField>
 
                   <div className="mt-6 pt-4 border-t border-slate-200">
                     <div className="flex flex-col gap-2">
-                      <BodyText as="span" className="text-[11px] font-bold text-slate-400 uppercase tracking-widest">สถานะเอกสารภาษี</BodyText>
+                      <BodyText as="span" className="text-[11px] font-medium text-slate-400 uppercase tracking-widest">สถานะเอกสารภาษี</BodyText>
                       {invoiceDuplicate ? (
                         <div className="flex items-center gap-1.5 text-rose-600 bg-rose-50 px-2 py-1 rounded-md w-fit border border-rose-200 mb-2 shadow-sm">
                           <BodyText as="span" className="relative flex h-2 w-2">
                             <BodyText as="span" className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></BodyText>
                             <BodyText as="span" className="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></BodyText>
                           </BodyText>
-                          <BodyText as="span" className="text-[10px] font-bold uppercase tracking-wider">⚠️ พบเลขซ้ำในระบบ</BodyText>
+                          <BodyText as="span" className="text-[10px] font-medium uppercase tracking-wider">⚠️ พบเลขซ้ำในระบบ</BodyText>
                         </div>
                       ) : formData.invoice_no ? (
                         <div className="flex items-center gap-1.5 text-primary-700 bg-primary-50 px-2 py-1 rounded-md w-fit border border-primary-200 mb-2 shadow-sm">
@@ -328,14 +328,14 @@ const ReceiveTabContent = ({
                             <BodyText as="span" className="animate-ping absolute inline-flex h-full w-full rounded-full bg-primary-400 opacity-75"></BodyText>
                             <BodyText as="span" className="relative inline-flex rounded-full h-2 w-2 bg-primary-500"></BodyText>
                           </BodyText>
-                          <BodyText as="span" className="text-[10px] font-bold uppercase tracking-wider">พร้อมใช้งาน</BodyText>
+                          <BodyText as="span" className="text-[10px] font-medium uppercase tracking-wider">พร้อมใช้งาน</BodyText>
                         </div>
                       ) : (
                         <div className="flex items-center gap-1.5 text-primary-600 bg-white px-2 py-1 rounded-md w-fit border border-primary-200 mb-2 shadow-sm">
                           <BodyText as="span" className="relative flex h-2 w-2">
                             <BodyText as="span" className="relative inline-flex rounded-full h-2 w-2 bg-primary-400"></BodyText>
                           </BodyText>
-                          <BodyText as="span" className="text-[10px] font-bold uppercase tracking-wider">รอข้อมูลเลขที่ใบกำกับ...</BodyText>
+                          <BodyText as="span" className="text-[10px] font-medium uppercase tracking-wider">รอข้อมูลเลขที่ใบกำกับ...</BodyText>
                         </div>
                       )}
                       <BodyText as="p" className="text-xs text-primary-700 font-medium leading-relaxed mt-1.5">

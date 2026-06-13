@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 
 import { FormField as Field, InputField, LookupField, ThailandAddressSelector } from '@/components/forms';
 
@@ -9,7 +10,7 @@ export const AddressTab = ({ formState, setModalOpen, mocks, readOnly }: any) =>
 
       {/* Current Address */}
       <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <h3 className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ที่อยู่ปัจจุบัน</h3>
+        <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ที่อยู่ปัจจุบัน</SectionTitle>
         <div className="grid grid-cols-12 gap-4">
           <Field label="ที่อยู่ปัจจุบัน (บ้านเลขที่, ซอย, ถนน)" className="col-span-12" required>
             <textarea className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 min-h-[80px] bg-white" value={formData.currentAddress || ''} onChange={(e) => setField('currentAddress', e.target.value)} />
@@ -47,7 +48,7 @@ export const AddressTab = ({ formState, setModalOpen, mocks, readOnly }: any) =>
       {/* Shipping Address */}
       <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
         <div className="flex items-center justify-between border-b pb-2 mb-4">
-          <h3 className="text-base font-bold text-gray-800">ที่อยู่จัดส่งเอกสาร</h3>
+          <SectionTitle as="h3" className="text-base font-bold text-gray-800">ที่อยู่จัดส่งเอกสาร</SectionTitle>
           <label className="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" className="rounded border-gray-300 text-primary-500 focus:ring-primary-500"
               checked={formData.shippingSameAsCurrent}
@@ -86,7 +87,7 @@ export const AddressTab = ({ formState, setModalOpen, mocks, readOnly }: any) =>
       {/* Registered Address */}
       <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
         <div className="flex items-center justify-between border-b pb-2 mb-4">
-          <h3 className="text-base font-bold text-gray-800">ที่อยู่ตามทะเบียนบ้าน</h3>
+          <SectionTitle as="h3" className="text-base font-bold text-gray-800">ที่อยู่ตามทะเบียนบ้าน</SectionTitle>
           <label className="flex items-center gap-2 cursor-pointer">
             <input type="checkbox" className="rounded border-gray-300 text-primary-500 focus:ring-primary-500"
               checked={formData.registeredSameAsCurrent}

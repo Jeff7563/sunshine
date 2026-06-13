@@ -46,7 +46,7 @@ const SalesForm: React.FC<SalesFormProps> = ({
             </div>
 
             <div className="mb-8">
-                <BodyText className="text-xs font-semibold text-slate-400 mb-3">ช่องที่มี <span className="text-rose-500">*</span> จำเป็นต้องกรอกก่อนบันทึก</BodyText>
+                <BodyText className="text-xs font-medium text-slate-400 mb-3">ช่องที่มี <span className="text-rose-500">*</span> จำเป็นต้องกรอกก่อนบันทึก</BodyText>
             </div>
 
             <div className="grid grid-cols-1 xl:grid-cols-2 gap-8 relative z-10">

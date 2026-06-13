@@ -2,7 +2,7 @@ import React from 'react';
 import { FormSection } from '@/components/forms/FormLayout';
 import { FormField as Field, SelectField, InputField } from '@/components/forms';
 import { LookupField } from '../../../../../stock/components';
-import { Button } from '@/components';
+import { Button, SectionTitle } from '@/components';
 import { inputCls, readOnlyCls, Divider, UnitInput } from '../../../../components/SalesUI';
 
 export const PriceTab = ({
@@ -16,7 +16,7 @@ export const PriceTab = ({
                 {/* LEFT — ข้อมูลสินค้า (col-span-3) */}
                 <div className="lg:col-span-3 xl:col-span-3">
                   <div className="h-full">
-                    <h3 className="mb-4 text-sm font-bold text-gray-900">ข้อมูลสินค้า</h3>
+                    <SectionTitle as="h3" className="mb-4 text-sm font-bold text-gray-900">ข้อมูลสินค้า</SectionTitle>
                     <div className="space-y-4">
                       <Field label="ประเภทสินค้า">
                         <LookupField label="" value={formData.productType} placeholder="เลือกประเภท" onClick={() => setModalOpen('productType', true)} />
@@ -44,7 +44,7 @@ export const PriceTab = ({
                         <Field label="สถานะภาพรถ">
                           <div className="mt-2 flex gap-6">
                             {(['new', 'old'] as const).map((v) => (
-                              <label key={v} className="flex cursor-pointer items-center gap-2 text-sm font-bold text-gray-600">
+                              <label key={v} className="flex cursor-pointer items-center gap-2 text-sm font-medium text-gray-600">
                                 <input
                                   type="radio"
                                   name="carStatus"
@@ -65,7 +65,7 @@ export const PriceTab = ({
                 {/* MIDDLE — ราคาและงวด (col-span-6) */}
                 <div className="lg:col-span-6 xl:col-span-6">
                   <div className="h-full">
-                    <h3 className="mb-4 text-sm font-bold text-gray-900">ราคาและงวด</h3>
+                    <SectionTitle as="h3" className="mb-4 text-sm font-bold text-gray-900">ราคาและงวด</SectionTitle>
                     <div className="space-y-4">
                       <div className="grid grid-cols-2 gap-4">
                         <Field label="ราคาขายสดรวม VAT" required>
@@ -137,13 +137,13 @@ export const PriceTab = ({
                 {/* RIGHT — ตั้งค่าและสรุปยอด (col-span-3) */}
                 <div className="lg:col-span-3 xl:col-span-3">
                   <div className="h-full">
-                    <h3 className="mb-4 text-sm font-bold text-gray-900">ตั้งค่าและสรุปยอด</h3>
+                    <SectionTitle as="h3" className="mb-4 text-sm font-bold text-gray-900">ตั้งค่าและสรุปยอด</SectionTitle>
                     <div className="space-y-6">
                       <div className="rounded-xl border border-dashed border-primary-200 bg-primary-50/30 p-4 space-y-4">
                         <Field label="อัตราดอกเบี้ย">
                           <div className="mt-1 flex gap-4">
                             {(['month', 'year'] as const).map((v) => (
-                              <label key={v} className="flex cursor-pointer items-center gap-2 text-sm font-bold text-gray-600">
+                              <label key={v} className="flex cursor-pointer items-center gap-2 text-sm font-medium text-gray-600">
                                 <input
                                   type="radio"
                                   name="ratePeriod"
@@ -161,7 +161,7 @@ export const PriceTab = ({
                             {roundOptions.map((opt) => (
                               <label
                                 key={opt.value}
-                                className="flex cursor-pointer items-center gap-2 text-sm font-bold text-gray-600"
+                                className="flex cursor-pointer items-center gap-2 text-sm font-medium text-gray-600"
                               >
                                 <input
                                   type="radio"

@@ -31,12 +31,12 @@ const ReturnVendorSidebar: React.FC<ReturnVendorSidebarProps> = ({
     return (
         <div className="flex flex-col space-y-8 relative overflow-hidden text-left">
             <div className="space-y-2 pb-6 border-b border-slate-200/80">
-                <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">เลขที่ใบส่งคืน</BodyText>
-                <BodyText className="text-3xl font-bold text-primary-600 tracking-tight leading-none">{form.docNo}</BodyText>
+                <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">เลขที่ใบส่งคืน</BodyText>
+                <BodyText className="text-3xl font-medium text-primary-600 tracking-tight leading-none">{form.docNo}</BodyText>
             </div>
 
             <div className="space-y-4">
-                <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">ป้อนจำนวนเงินแบบ</BodyText>
+                <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">ป้อนจำนวนเงินแบบ</BodyText>
                 <div className="grid grid-cols-2 gap-2 p-1.5 bg-slate-50 rounded-2xl border border-slate-200">
                     <button
                         type="button"
@@ -70,11 +70,11 @@ const ReturnVendorSidebar: React.FC<ReturnVendorSidebarProps> = ({
                 </div>
 
                 <div className="space-y-2 pt-4">
-                    <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">สาเหตุ / หมายเหตุ</label>
+                    <label className="text-[10px] font-medium text-slate-400 uppercase tracking-wider block">สาเหตุ / หมายเหตุ</label>
                     <textarea
                         value={form.remark}
                         onChange={e => setForm({ ...form, remark: e.target.value })}
-                        className="w-full h-28 px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-400 resize-none"
+                        className="w-full h-28 px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-normal text-slate-600 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-400 resize-none"
                         placeholder="ระบุสาเหตุการส่งคืน..."
                     />
                 </div>
@@ -87,7 +87,7 @@ const ReturnVendorSidebar: React.FC<ReturnVendorSidebarProps> = ({
                     ค้นหาเจ้าหนี้ / ผู้จำหน่าย
                 </button>
                 {(form.supplierCode || form.supplierName) && (
-                    <BodyText className="text-xs font-bold text-slate-600 text-center">
+                    <BodyText className="text-xs font-medium text-slate-600 text-center">
                         {form.supplierCode} {form.supplierName ? `— ${form.supplierName}` : ''}
                     </BodyText>
                 )}

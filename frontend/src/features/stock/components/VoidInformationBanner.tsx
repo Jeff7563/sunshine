@@ -29,9 +29,9 @@ export const VoidInformationBanner: React.FC<VoidInformationBannerProps> = ({
       <div className="flex-1 min-w-0">
         <div className="flex items-center gap-3 mb-1">
           <SectionTitle as="h3" className="text-xl font-bold tracking-tight text-white uppercase">เอกสารฉบับนี้ถูกยกเลิกแล้ว</SectionTitle>
-          <BodyText as="span" className="px-3 py-0.5 bg-red-600 text-white text-[10px] font-black uppercase tracking-widest rounded-full">Read-Only Mode</BodyText>
+          <BodyText as="span" className="px-3 py-0.5 bg-red-600 text-white text-[10px] font-medium uppercase tracking-widest rounded-full">Read-Only Mode</BodyText>
         </div>
-        <BodyText as="p" className="text-slate-400 text-sm font-semibold flex items-center gap-2">
+        <BodyText as="p" className="text-slate-400 text-sm font-medium flex items-center gap-2">
           <TbInfoCircle className="text-red-500 shrink-0" />
           เหตุผล: <BodyText as="span" className="text-white italic">{reason || 'ไม่ได้ระบุเหตุผลการยกเลิก'}</BodyText>
         </BodyText>
@@ -39,8 +39,8 @@ export const VoidInformationBanner: React.FC<VoidInformationBannerProps> = ({
 
       {/* Cancelled By */}
       <div className="text-right pl-6 hidden md:block min-w-[120px] shrink-0">
-        <BodyText as="p" className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">ยกเลิกโดย</BodyText>
-        <BodyText as="p" className="text-base font-bold text-white leading-tight">{cancelledBy || 'ไม่ระบุชื่อ'}</BodyText>
+        <BodyText as="p" className="text-[10px] font-medium text-slate-500 uppercase tracking-widest mb-1">ยกเลิกโดย</BodyText>
+        <BodyText as="p" className="text-base font-medium text-white leading-tight">{cancelledBy || 'ไม่ระบุชื่อ'}</BodyText>
       </div>
     </div>
   );

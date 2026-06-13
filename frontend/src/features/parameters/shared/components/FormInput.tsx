@@ -1,5 +1,6 @@
 import React from 'react';
 import DatePicker from '../../../../components/forms/DatePicker';
+import { BodyText } from '@/components';
 
 interface FormInputProps {
   label: string;
@@ -63,9 +64,9 @@ const FormInput = ({
 
   return (
     <div className="space-y-1.5">
-      <label className="block text-sm font-semibold text-gray-700 leading-tight">
+      <BodyText as="label" className="block text-sm font-medium text-gray-600 leading-tight">
         {label} {required && <span className="text-red-500 ml-0.5">*</span>}
-      </label>
+      </BodyText>
       {type === 'textarea' ? (
         <textarea
           rows={rows}
@@ -145,7 +146,7 @@ const FormInput = ({
           placeholder={placeholder}
         />
       )}
-      {error ? <p className="text-xs text-red-600">{error}</p> : null}
+      {error ? <BodyText as="p" className="text-xs text-red-600">{error}</BodyText> : null}
     </div>
   );
 };

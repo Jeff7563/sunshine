@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { PageTitle } from '@/components';
 import { TbAlertCircle, TbCheck, TbShieldHalf, TbUser } from 'react-icons/tb';
 import { usePermissionManagement } from '../hooks/usePermissionManagement';
 import { usePermissionDrafts } from '../hooks/usePermissionDrafts';
@@ -101,7 +102,7 @@ export const PermissionManagement = () => {
             <TbShieldHalf size={20} />
           </div>
           <div>
-            <h1 className="text-lg font-semibold text-slate-900">RBAC Workspace ใหม่</h1>
+            <PageTitle className="text-slate-900">RBAC Workspace ใหม่</PageTitle>
             <p className="text-sm text-slate-600">หน้าเดียวสำหรับเลือกผู้ใช้, จัดการ role, กำหนดเมนู และกำหนด action API</p>
           </div>
         </div>

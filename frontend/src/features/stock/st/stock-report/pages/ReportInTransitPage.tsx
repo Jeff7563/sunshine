@@ -39,7 +39,7 @@ const LookupInput = ({ label, value, onClick, id }: { label: string; value: stri
         value={value} 
         placeholder="-- ทั้งหมด --" 
         onClick={onClick} 
-        className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent" 
+        className="w-full px-4 py-3 text-[14px] font-normal text-gray-950 outline-none cursor-pointer bg-transparent" 
       />
       <button 
         onClick={onClick}
@@ -199,7 +199,7 @@ const ReportInTransitPage = () => {
             <div className="space-y-2"><BodyText as="label" htmlFor="date_to" className={labelCls}>ถึงวันที่</BodyText><input id="date_to" type="date" value={filters.date_to} onChange={(e) => setFilters(p => ({ ...p, date_to: e.target.value }))} className={inputCls} /></div>
           </div>
 
-          <BodyText className="text-[11px] font-bold text-gray-400 italic">**การเลือก ค่าเริ่มต้นไม่ต้องมีวันที่</BodyText>
+          <BodyText className="text-[11px] font-medium text-gray-400 italic">**การเลือก ค่าเริ่มต้นไม่ต้องมีวันที่</BodyText>
 
           {/* Result Table Section */}
           {showResults && (
@@ -215,36 +215,36 @@ const ReportInTransitPage = () => {
                       header: '#',
                       width: '60px',
                       align: 'center',
-                      render: (_, i) => <BodyText as="span" className="text-gray-400 font-bold">{(currentPage - 1) * pageSize + i + 1}</BodyText>
+                      render: (_, i) => <BodyText as="span" className="text-gray-400 font-medium">{(currentPage - 1) * pageSize + i + 1}</BodyText>
                     },
                     {
                       header: 'เลขที่ใบโอน',
-                      render: (v: any) => <BodyText as="span" className="text-primary-600 font-bold tracking-tight">{(v as InTransitVehicle).transfer_no}</BodyText>
+                      render: (v: any) => <BodyText as="span" className="text-primary-600 font-medium tracking-tight">{(v as InTransitVehicle).transfer_no}</BodyText>
                     },
                     {
                       header: 'วันที่โอน',
-                      render: (v: any) => <BodyText as="span" className="text-gray-600 font-bold tabular-nums">{(v as InTransitVehicle).transfer_date}</BodyText>
+                      render: (v: any) => <BodyText as="span" className="text-gray-600 font-medium tabular-nums">{(v as InTransitVehicle).transfer_date}</BodyText>
                     },
                     {
                       header: 'ต้นทาง (From)',
-                      render: (v: any) => <BodyText as="span" className="text-gray-700 font-bold">{(v as InTransitVehicle).from_branch_name}</BodyText>
+                      render: (v: any) => <BodyText as="span" className="text-gray-700 font-medium">{(v as InTransitVehicle).from_branch_name}</BodyText>
                     },
                     {
                       header: 'ปลายทาง (To)',
-                      render: (v: any) => <BodyText as="span" className="text-gray-700 font-bold">{(v as InTransitVehicle).to_branch_name}</BodyText>
+                      render: (v: any) => <BodyText as="span" className="text-gray-700 font-medium">{(v as InTransitVehicle).to_branch_name}</BodyText>
                     },
                     {
                       header: 'รถ (ยี่ห้อ/รุ่น)',
-                      render: (v: any) => <BodyText as="span" className="text-gray-950 font-bold uppercase tracking-tight">{(v as InTransitVehicle).brand} {(v as InTransitVehicle).model}</BodyText>
+                      render: (v: any) => <BodyText as="span" className="text-gray-950 font-medium uppercase tracking-tight">{(v as InTransitVehicle).brand} {(v as InTransitVehicle).model}</BodyText>
                     },
                     {
                       header: 'เลขตัวถัง (VIN)',
-                      render: (v: any) => <BodyText as="span" className="text-gray-950 font-bold tracking-tight">{(v as InTransitVehicle).chassis_no}</BodyText>
+                      render: (v: any) => <BodyText as="span" className="text-gray-950 font-medium tracking-tight">{(v as InTransitVehicle).chassis_no}</BodyText>
                     },
                     {
                       header: 'สถานะ',
                       align: 'center',
-                      render: () => <BodyText as="span" className="px-3 py-1 rounded-lg text-[10px] font-bold bg-gray-950 text-primary-500 border border-gray-800 uppercase tracking-widest shadow-md">In-Transit</BodyText>
+                      render: () => <BodyText as="span" className="px-3 py-1 rounded-lg text-[10px] font-medium bg-gray-950 text-primary-500 border border-gray-800 uppercase tracking-widest shadow-md">In-Transit</BodyText>
                     }
                   ]}
                   pagination={{
@@ -256,8 +256,8 @@ const ReportInTransitPage = () => {
                   }}
                   footer={
                     <div className="bg-gray-50/80 px-10 py-6 border-t-2 border-gray-100 flex justify-end items-center gap-4">
-                      <BodyText as="span" className="text-sm font-bold text-gray-400 uppercase tracking-widest">สรุปยอดระหว่างทางทั้งสิ้น:</BodyText>
-                      <BodyText as="span" className="text-2xl font-black text-primary-600 tracking-tighter uppercase">{processedData.length} คัน</BodyText>
+                      <BodyText as="span" className="text-sm font-medium text-gray-400 uppercase tracking-widest">สรุปยอดระหว่างทางทั้งสิ้น:</BodyText>
+                      <BodyText as="span" className="text-2xl font-medium text-primary-600 tracking-tighter uppercase">{processedData.length} คัน</BodyText>
                     </div>
                   }
                 />
@@ -280,7 +280,7 @@ const ReportInTransitPage = () => {
 
           {/* การวางแนว */}
           <div className="space-y-3">
-            <BodyText as="label" id="print-orientation-label" className="text-base font-semibold text-gray-700 ml-1">การวางแนวพิมพ์</BodyText>
+            <BodyText as="label" id="print-orientation-label" className="text-base font-medium text-gray-700 ml-1">การวางแนวพิมพ์</BodyText>
             <div className="grid grid-cols-1 gap-2" role="group" aria-labelledby="print-orientation-label">
               {[
                 { val: 'horizontal', label: 'แนวนอน' },
@@ -303,19 +303,19 @@ const ReportInTransitPage = () => {
           </div>
 
           <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
-            <BodyText as="p" className="text-[13px] font-bold text-gray-800">{userName}</BodyText>
+            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-medium uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
+            <BodyText as="p" className="text-[13px] font-medium text-gray-800">{userName}</BodyText>
           </div>
 
           {processedData.length > 0 && (
             <div className="space-y-3">
-              <BodyText as="label" id="summary-label" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">สรุปข้อมูล</BodyText>
+              <BodyText as="label" id="summary-label" className="text-[10px] font-medium text-gray-400 uppercase tracking-[0.2em] ml-1">สรุปข้อมูล</BodyText>
               <div className="bg-gray-950 rounded-2xl border border-gray-800 p-5 space-y-4 shadow-xl" role="region" aria-labelledby="summary-label">
                 <div className="flex justify-between items-center">
-                  <BodyText as="span" className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">In-Transit</BodyText>
+                  <BodyText as="span" className="text-[11px] font-medium text-gray-500 uppercase tracking-widest">In-Transit</BodyText>
                   <div className="flex items-baseline gap-1">
-                    <BodyText as="span" className="text-[24px] font-bold text-white tracking-tighter">{processedData.length}</BodyText>
-                    <BodyText as="span" className="text-[10px] font-bold text-primary-500 uppercase">คัน</BodyText>
+                    <BodyText as="span" className="text-[24px] font-medium text-white tracking-tighter">{processedData.length}</BodyText>
+                    <BodyText as="span" className="text-[10px] font-medium text-primary-500 uppercase">คัน</BodyText>
                   </div>
                 </div>
                 <div className="w-full h-px bg-gray-800" />

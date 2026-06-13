@@ -49,7 +49,7 @@ const DocumentActionDropup = ({
         as="button"
         type="button"
         onClick={() => setIsOpen(!isOpen)}
-        className={`flex items-center gap-2 rounded-xl text-sm font-bold transition-all ${buttonClass} ${isOpen ? 'ring-2 ring-gray-200 bg-gray-50' : ''}`}
+        className={`flex items-center gap-2 rounded-xl text-sm font-medium transition-all ${buttonClass} ${isOpen ? 'ring-2 ring-gray-200 bg-gray-50' : ''}`}
       >
         {icon}
         {label}
@@ -71,7 +71,7 @@ const DocumentActionDropup = ({
               action.onClick();
               setIsOpen(false);
             }}
-            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-bold transition-all text-left ${
+            className={`w-full flex items-center gap-3 px-3 py-2.5 rounded-xl font-medium transition-all text-left ${
               action.colorClass || 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
             }`}
           >

@@ -149,11 +149,11 @@ const ReceiveDashboard = ({
             : ''
         }
         columns={[
-          { header: 'เลขที่ใบรับ', key: 'receive_id', width: '15%', render: (item) => <BodyText as="span" className={`text-sm font-semibold tracking-tight whitespace-nowrap ${item.status === 'cancelled' ? 'text-slate-500' : 'text-primary-600'}`}>{item.receive_id}</BodyText> },
-          { header: 'วันที่รับ', key: 'receive_date', width: '15%', render: (item) => <BodyText as="span" className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{formatDate(item.receive_date)}</BodyText> },
-          { header: 'เลขที่ใบส่ง', key: 'delivery_no', width: '15%', render: (item) => <BodyText as="span" className="text-sm font-semibold text-gray-950 whitespace-nowrap">{item.delivery_no || '-'}</BodyText> },
-          { header: 'ผู้จำหน่าย', width: '25%', render: (item) => <BodyText as="span" className="text-sm font-semibold text-gray-950 uppercase truncate max-w-[300px]" title={item.creditor_name}>{item.creditor_name}</BodyText> },
-          { header: 'จำนวนรถ', align: 'center', width: '10%', render: (item) => <BodyText as="span" className="bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-semibold border border-gray-200 shadow-sm whitespace-nowrap">{(item.vehicles || []).length} คัน</BodyText> },
+          { header: 'เลขที่ใบรับ', key: 'receive_id', width: '15%', render: (item) => <BodyText as="span" className={`text-sm font-medium tracking-tight whitespace-nowrap ${item.status === 'cancelled' ? 'text-slate-500' : 'text-primary-600'}`}>{item.receive_id}</BodyText> },
+          { header: 'วันที่รับ', key: 'receive_date', width: '15%', render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-950 tabular-nums whitespace-nowrap">{formatDate(item.receive_date)}</BodyText> },
+          { header: 'เลขที่ใบส่ง', key: 'delivery_no', width: '15%', render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-950 whitespace-nowrap">{item.delivery_no || '-'}</BodyText> },
+          { header: 'ผู้จำหน่าย', width: '25%', render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-950 uppercase truncate max-w-[300px]" title={item.creditor_name}>{item.creditor_name}</BodyText> },
+          { header: 'จำนวนรถ', align: 'center', width: '10%', render: (item) => <BodyText as="span" className="bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-200 shadow-sm whitespace-nowrap">{(item.vehicles || []).length} คัน</BodyText> },
           { header: 'สถานะ', align: 'center', width: '10%', render: (item) => statusBadge(item.status) },
           {
             header: 'เครื่องมือ', align: 'center', width: '10%',
