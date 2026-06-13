@@ -1,54 +1,54 @@
 // RegionAPI: API layer
-// File: pd\pd_product_color\api.ts
+// File: pd\pd_product_consumable_types\api.ts
 // Purpose: Call backend endpoints, map request/response payloads, and return typed data.
 
 import { requestJson } from '../../shared';
 import { type PdApiResponse, type PdLookupItem, unwrapPdRow, unwrapPdRows } from '../pd_shared';
-import type { PdProductColorRecord, PdProductColorUpsertPayload } from './types';
+import type { PdProductConsumableTypesRecord, PdProductConsumableTypesUpsertPayload } from './types';
 
-export const pdProductColorAPI = {
-  listColors: async (): Promise<PdProductColorRecord[]> => {
+export const pdProductConsumableTypesAPI = {
+  listConsumables: async (): Promise<PdProductConsumableTypesRecord[]> => {
     const res = await requestJson<PdApiResponse<PdLookupItem[]> | PdLookupItem[]>(
-      '/api/pd/pd_product_setup_color/colors',
+      '/pd_product_consumable_types',
       { method: 'GET' },
-      'Failed to fetch colors'
+      'Failed to fetch consumable types'
     );
     return unwrapPdRows(res);
   },
 
-  createColor: async (payload: PdProductColorUpsertPayload): Promise<PdProductColorRecord> => {
+  createConsumable: async (payload: PdProductConsumableTypesUpsertPayload): Promise<PdProductConsumableTypesRecord> => {
     const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      '/api/pd/pd_product_setup_color/colors',
+      '/pd_product_consumable_types',
       {
         method: 'POST',
         body: JSON.stringify(payload),
       },
-      'Failed to create color'
+      'Failed to create consumable type'
     );
     const row = unwrapPdRow(res);
-    if (!row) throw new Error('Failed to create color');
+    if (!row) throw new Error('Failed to create consumable type');
     return row;
   },
 
-  updateColor: async (id: number, payload: PdProductColorUpsertPayload): Promise<PdProductColorRecord> => {
+  updateConsumable: async (id: number, payload: PdProductConsumableTypesUpsertPayload): Promise<PdProductConsumableTypesRecord> => {
     const res = await requestJson<PdApiResponse<PdLookupItem> | PdLookupItem>(
-      `/api/pd/pd_product_setup_color/colors/${id}`,
+      `/pd_product_consumable_types/${id}`,
       {
         method: 'PUT',
         body: JSON.stringify(payload),
       },
-      'Failed to update color'
+      'Failed to update consumable type'
     );
     const row = unwrapPdRow(res);
-    if (!row) throw new Error('Failed to update color');
+    if (!row) throw new Error('Failed to update consumable type');
     return row;
   },
 
-  deleteColor: async (id: number): Promise<void> => {
+  deleteConsumable: async (id: number): Promise<void> => {
     await requestJson<unknown>(
-      `/api/pd/pd_product_setup_color/colors/${id}`,
+      `/pd_product_consumable_types/${id}`,
       { method: 'DELETE' },
-      'Failed to delete color'
+      'Failed to delete consumable type'
     );
   },
 };
