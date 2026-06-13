@@ -6,6 +6,7 @@ import {
   TbMapPin,
   TbGift,
   TbFileText,
+  TbPalette,
 } from "react-icons/tb";
 
 import SubNavbar, { SubNavbarItem } from "@/components/navigation/SubNavbar";
@@ -284,6 +285,14 @@ const parametersMenuItems: SubNavbarItem[] = [
         path: "/parameters/setup-all-status/master-promotion-status",
         label: "สถานะโปรโมชั่นหลัก",
       },
+    ],
+  },
+  {
+    id: "web-setup",
+    label: "จัดการเว็บ",
+    icon: TbPalette,
+    children: [
+      { path: "/parameters/setup-web/theme", label: "จัดการเว็บ" },
     ],
   },
 ];

@@ -156,8 +156,8 @@ const SubNavbar: React.FC<SubNavbarProps> = ({ items, activeId, title, onAction 
     const observer = new ResizeObserver((entries) => {
       for (const entry of entries) {
         const width = entry.contentRect.width;
-        // บังคับให้ขนาดอ้างอิงความกว้างเผื่อไว้ที่ 125px ต่อเมนู เพื่อความปลอดภัยไม่ให้เมนูล้น
-        const estimatedItemWidth = 125; 
+        // บังคับให้ขนาดอ้างอิงความกว้างเผื่อไว้ที่ 145px ต่อเมนู เพื่อความปลอดภัยไม่ให้เมนูล้น
+        const estimatedItemWidth = 145; 
         const max = Math.floor(width / estimatedItemWidth);
         setVisibleCount(max >= items.length ? items.length : Math.max(1, max - 1));
       }

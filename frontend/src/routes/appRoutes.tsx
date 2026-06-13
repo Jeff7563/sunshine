@@ -99,6 +99,8 @@ import { BankPage } from '@/features/parameters/setup-finance/finance-bank';
 import PassBookPage from '@/features/parameters/setup-finance/finance-passbook/pages/PassBookPage';
 import { ReturnedCheckReasonPage } from '@/features/parameters/setup-finance/finance-returned-check-reason';
 import { CashierRegisterPage } from '@/features/parameters/setup-finance/finance-cashier';
+import { WebSetupPage, WebSetupListPage } from '@/features/parameters/setup-web';
+
 import { MovedSystemDataPage } from '@/features/sales/sales-inquiry/moved-system-data/pages/MovedSystemDataPage';
 import MoveDataRecordPage from '@/features/sales/sales-transfer/pages/MoveDataRecordPage';
 import MoveDataDashboard from '@/features/sales/sales-transfer/pages/MoveDataDashboard';
@@ -298,6 +300,9 @@ const AppRoutes = () => {
           <Route path="setup-company/customer-groups" element={<CustomerGroupSetup />} />
           <Route path="setup-company/customer-grades" element={<CustomerGradeSetup />} />
           <Route path="setup-company/setup-company-profile" element={<CompanySetupPage />} />
+          <Route path="setup-web" element={<WebSetupListPage />} />
+          <Route path="setup-web/theme" element={<WebSetupPage />} />
+
           <Route path="setup-organization/branch" element={<BranchSetup />} />
           <Route path="setup-organization/warehouse" element={<WarehouseSetup />} />
           <Route path="setup-organization/departments" element={<DepartmentSetup />} />
