@@ -4,10 +4,9 @@
  */
 import React from 'react';
 import { TbFolder, TbReceipt } from 'react-icons/tb';
-
-
 import { BodyText, InputNew } from '@/features/premiums/components';
 import { FormCard, FormSection, FormField } from '@/components/forms/FormLayout';
+import DatePicker from '@/components/forms/DatePicker';
 export { FormRow, InputNew } from '@/features/premiums/components';
 
 interface SalesFormProps {
@@ -149,16 +148,16 @@ const SalesForm: React.FC<SalesFormProps> = ({
                         <InputNew placeholder="ระบุเอกสารอ้างอิง..." />
                     </FormField>
                     <FormField label="วันที่ส่งของ">
-                        <InputNew type="date" />
+                        <DatePicker value={headerForm.deliveryDate} onChange={val => setHeaderForm({ ...headerForm, deliveryDate: val })} />
                     </FormField>
                     <FormField label="วันที่ใบกำกับ">
-                        <InputNew type="date" />
+                        <DatePicker value={headerForm.invoiceDate} onChange={val => setHeaderForm({ ...headerForm, invoiceDate: val })} />
                     </FormField>
                     <FormField label="วันที่รับใบกำกับ">
-                        <InputNew type="date" />
+                        <DatePicker value={headerForm.invoiceReceivedDate} onChange={val => setHeaderForm({ ...headerForm, invoiceReceivedDate: val })} />
                     </FormField>
                     <FormField label="วัน DUE">
-                        <InputNew type="date" />
+                        <DatePicker value={headerForm.dueDate} onChange={val => setHeaderForm({ ...headerForm, dueDate: val })} />
                     </FormField>
                     <FormField label="อัตราภาษี (%)">
                         <InputNew
