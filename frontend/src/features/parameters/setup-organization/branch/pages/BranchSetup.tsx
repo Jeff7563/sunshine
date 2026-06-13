@@ -38,7 +38,7 @@ const BranchSetup = () => {
     deleteBranch,
   } = useOgBranch();
   const { provinces = [], loadProvinces } = useThailandGeography();
-  console.log(provinces)
+
 
   useEffect(() => {
     loadProvinces();
