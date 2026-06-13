@@ -44,6 +44,7 @@ const premiumMenuItems: SubNavbarItem[] = [
       { path: '/premiums/return-vendor', label: 'ส่งคืนผู้จำหน่าย (Return Note)', icon: TbTruckReturn },
       { path: '/premiums/return', label: 'บันทึก/ออกใบกำกับภาษี ค่าอื่นๆ (ไม่ตัดสต็อก)', icon: TbArrowsRightLeft },
       { path: '/premiums/return-exchange', label: '>ใบรับคืนสินค้าจากหน้าร้าน', icon: TbArrowsRightLeft },
+      { path: '/premiums/credit-note', label: 'บันทึกรับของคืนจากลูกค้า/ออกใบลดหนี้', icon: TbArrowsRightLeft },
       { path: '/premiums/tax-invoice-stock-cut', label: 'ออกใบกำกับภาษี (ตัดสต็อก)', icon: TbFileInvoice },
     ],
   },

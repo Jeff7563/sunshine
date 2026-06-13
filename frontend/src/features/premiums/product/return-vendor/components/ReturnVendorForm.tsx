@@ -2,11 +2,11 @@
  * แบบฟอร์มบันทึกส่งคืนผู้จำหน่าย — โครงอิง ReceiveForm
  */
 import React from 'react';
-import {
-    TbTruckReturn, TbFileText, TbFolder, TbPlus,
+import { TbTruckReturn, TbFileText, TbFolder, TbPlus,
 } from 'react-icons/tb';
 import { StickyFormHeader, SectionTitle, BodyText, DashboardMainTable, ScrollToTop } from '@/features/premiums/components';
 import { FormRow, InputNew } from '@/features/premiums/sales/components/sales/SalesForm';
+import DatePicker from '@/components/forms/DatePicker';
 import ReturnVendorSidebar from './ReturnVendorSidebar';
 
 export interface ReturnVendorItem {
@@ -167,7 +167,7 @@ const ReturnVendorForm: React.FC<ReturnVendorFormProps> = ({
                                         <InputNew hasBtn readOnly value={f.branch} />
                                     </FormRow>
                                     <FormRow label="วันที่คืนสินค้า" required>
-                                        <InputNew type="date" value={f.returnDate} onChange={e => patch({ returnDate: e.target.value })} />
+                                        <DatePicker value={f.returnDate} onChange={val => patch({ returnDate: val })} />
                                     </FormRow>
                                     <FormRow label="เลขที่ Invoice" btnIcon={TbFolder} onBtnClick={onLookupInvoice}>
                                         <InputNew hasBtn value={f.invoiceNo} placeholder="ระบุเลขที่ Invoice..." onChange={e => patch({ invoiceNo: e.target.value })} />
@@ -176,7 +176,7 @@ const ReturnVendorForm: React.FC<ReturnVendorFormProps> = ({
                                         <InputNew hasBtn value={f.invoiceRef} placeholder="อ้างอิงใบกำกับ..." onChange={e => patch({ invoiceRef: e.target.value })} />
                                     </FormRow>
                                     <FormRow label="วันที่ Invoice">
-                                        <InputNew type="date" value={f.invoiceDate} onChange={e => patch({ invoiceDate: e.target.value })} />
+                                        <DatePicker value={f.invoiceDate} onChange={val => patch({ invoiceDate: val })} />
                                     </FormRow>
                                     <FormRow label="รหัสจัดซื้อ (P/O)" btnIcon={TbFolder} onBtnClick={onLookupPO}>
                                         <InputNew hasBtn value={f.poCode} placeholder="ระบุ P/O..." onChange={e => patch({ poCode: e.target.value })} />
@@ -185,13 +185,13 @@ const ReturnVendorForm: React.FC<ReturnVendorFormProps> = ({
                                         <InputNew hasBtn readOnly value={f.employee} />
                                     </FormRow>
                                     <FormRow label="วันครบกำหนด">
-                                        <InputNew type="date" value={f.dueDate} onChange={e => patch({ dueDate: e.target.value })} />
+                                        <DatePicker value={f.dueDate} onChange={val => patch({ dueDate: val })} />
                                     </FormRow>
                                     <FormRow label="เลขที่ใบลดหนี้" btnIcon={TbFolder} onBtnClick={onLookupDebitNote}>
                                         <InputNew hasBtn value={f.debitNoteNo} onChange={e => patch({ debitNoteNo: e.target.value })} />
                                     </FormRow>
                                     <FormRow label="วันที่ใบลดหนี้">
-                                        <InputNew type="date" value={f.debitNoteDate} onChange={e => patch({ debitNoteDate: e.target.value })} />
+                                        <DatePicker value={f.debitNoteDate} onChange={val => patch({ debitNoteDate: val })} />
                                     </FormRow>
                                     <FormRow label="รหัสผู้จำหน่าย" btnIcon={TbFolder} onBtnClick={onLookupSupplier} required>
                                         <InputNew hasBtn readOnly value={f.supplierCode} placeholder="ระบุรหัสผู้จำหน่าย..." />

@@ -122,8 +122,8 @@ const PremiumsReceivePage = () => {
     }));
 
     const filteredBranches = (apiBranches || []).filter((b: any) =>
-        b.branch_code.toLowerCase().includes(branchSearch.toLowerCase()) ||
-        b.branch_name.toLowerCase().includes(branchSearch.toLowerCase()) ||
+        (b.branch_code || '').toLowerCase().includes(branchSearch.toLowerCase()) ||
+        (b.branch_name || '').toLowerCase().includes(branchSearch.toLowerCase()) ||
         (b.province_name || '').toLowerCase().includes(branchSearch.toLowerCase())
     );
 

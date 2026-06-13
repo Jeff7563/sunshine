@@ -5,6 +5,7 @@ import React from 'react';
 import { TbClipboardList, TbInfoCircle, TbFolder } from 'react-icons/tb';
 import { SectionTitle, BodyText } from '@/features/premiums/components';
 import { FormRow, InputNew } from '@/features/premiums/sales/components/sales/SalesForm';
+import DatePicker from '@/components/forms/DatePicker';
 
 interface WithdrawalFormProps {
     form: any;
@@ -95,7 +96,7 @@ const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
                 </FormRow>
 
                 <FormRow label="วันที่เบิก" required>
-                    <InputNew type="date" value={form.date} onChange={e => setForm({ ...form, date: e.target.value })} />
+                    <DatePicker value={form.date} onChange={val => setForm({ ...form, date: val })} />
                 </FormRow>
 
                 <FormRow label="รหัสแคมเปญ" btnIcon={TbFolder} onBtnClick={onLookupCampaign}>

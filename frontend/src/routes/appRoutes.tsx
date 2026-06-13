@@ -171,6 +171,7 @@ import PremiumsWithdrawalPage from '@/features/premiums/gift-spare/withdrawal/Pr
 import PremiumsPriceUpdatePage from '@/features/premiums/product/price-update/PremiumsPriceUpdatePage';
 import InventoryDepreciationPage from '@/features/premiums/product/depreciation/pages/InventoryDepreciationPage';
 import PremiumsReturnVendorPage from '@/features/premiums/product/return-vendor/PremiumsReturnVendorPage';
+import CreditNotePage from '@/features/premiums/credit-note/pages/CreditNotePage';
 import WarehouseStatusPage from '@/features/premiums/gift-spare/warehouse-status/pages/WarehouseStatusPage';
 import PremiumsAdjustmentPage from '@/features/premiums/product/adjustment/pages/PremiumsAdjustmentPage';
 import PremiumsTaxInvoiceStockCutPage from '@/features/premiums/product/return/tax-invoice/pages/PremiumsTaxInvoiceStockCutPage';
@@ -549,6 +550,7 @@ const AppRoutes = () => {
           <Route path="in-transit" element={<InTransitItemsPage />} />
           <Route path="return" element={<PremiumsReturnPage />} />
           <Route path="return-exchange" element={<ReturnExchangePage />} />
+          <Route path="credit-note" element={<CreditNotePage />} />
           <Route path="return-approve" element={<PremiumsReturnApprovePage />} />
           <Route path="return-vendor" element={<PremiumsReturnVendorPage />} />
           <Route path="tax-invoice-stock-cut" element={<PremiumsTaxInvoiceStockCutPage />} />
