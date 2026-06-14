@@ -11,24 +11,23 @@ import FormSection from "../../../shared/components/FormSection";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import { DashboardMainTable } from '@/components';
 import { filterItems } from "../../../shared/utils/filterUtils";
-import { useNationality } from "../hooks/useNationality";
-import { nationalityApi } from "../services/nationalityApi";
-import type { NationalityItem, NationalityFormData } from "../types";
+import { useCtmNationality } from "@/regionAPI/ctm/ctm_nationality";
+import type { CtmNationalityRecord, CtmNationalityUpsertPayload } from "@/regionAPI/ctm/ctm_nationality/types";
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
-const defaultFormData: NationalityFormData = {
-  nationality_name: "",
+const defaultFormData: CtmNationalityUpsertPayload = {
+  code: "",
+  name: "",
   is_active: true,
 };
 
 const NationalityPage = () => {
-  const { data, loading, error } = useNationality();
-  const [items, setItems] = useState<NationalityItem[]>([]);
+  const { data, loading, error, createItem, updateItem, deleteItem } = useCtmNationality();
+  const [items, setItems] = useState<CtmNationalityRecord[]>([]);
   const [showForm, setShowForm] = useState(false);
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] =
-    useState<NationalityFormData>(defaultFormData);
+  const [formData, setFormData] = useState<CtmNationalityUpsertPayload>(defaultFormData);
   const [searchTerm, setSearchTerm] = useState("");
 
   const filteredItems = useMemo(
@@ -36,7 +35,7 @@ const NationalityPage = () => {
       filterItems({
         items,
         searchTerm,
-        searchFields: ["nationality_name"],
+        searchFields: ["name", "code"],
       }),
     [items, searchTerm],
   );
@@ -45,7 +44,7 @@ const NationalityPage = () => {
     setItems(data);
   }, [data]);
 
-  const columns: ColumnDefinition<NationalityItem>[] = [
+  const columns: ColumnDefinition<CtmNationalityRecord>[] = [
     {
       header: "ลำดับ",
       key: "id",
@@ -53,11 +52,16 @@ const NationalityPage = () => {
       render: (_item, index) => index + 1,
     },
     {
-      header: "ชื่อสัญชาติ",
-      key: "nationality_name",
-      width: "50%",
+      header: "รหัสสัญชาติ",
+      key: "code",
+      width: "20%",
     },
-        {
+    {
+      header: "ชื่อสัญชาติ",
+      key: "name",
+      width: "30%",
+    },
+    {
       header: "สถานะ",
       align: "center",
       width: "10%",
@@ -71,7 +75,7 @@ const NationalityPage = () => {
         </span>
       ),
     },
-        {
+    {
       header: "จัดการ",
       align: "center",
       width: "20%",
@@ -85,11 +89,14 @@ const NationalityPage = () => {
   ];
 
   const validateForm = () => {
-    if (!formData.nationality_name.trim()) {
+    if (!formData.code.trim()) {
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสสัญชาติ");
+      return false;
+    }
+    if (!formData.name.trim()) {
       Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อสัญชาติ");
       return false;
     }
-
     return true;
   };
 
@@ -104,13 +111,9 @@ const NationalityPage = () => {
 
     try {
       if (editingId !== null) {
-        const updated = await nationalityApi.update(editingId, formData);
-        setItems((prev) =>
-          prev.map((item) => (item.id === editingId ? updated : item)),
-        );
+        await updateItem(editingId, formData);
       } else {
-        const created = await nationalityApi.create(formData);
-        setItems((prev) => [...prev, created]);
+        await createItem(formData);
       }
 
       await Alert.success(
@@ -130,10 +133,13 @@ const NationalityPage = () => {
     }
   };
 
-  const handleEdit = (item: NationalityItem) => {
+  const handleEdit = (item: CtmNationalityRecord) => {
     setEditingId(item.id);
     setFormData({
-      nationality_name: item.nationality_name,
+      code: item.code,
+      name: item.name,
+      score: item.score,
+      remark: item.remark,
       is_active: item.is_active ?? true,
     });
     setShowForm(true);
@@ -151,8 +157,7 @@ const NationalityPage = () => {
     if (!result.isConfirmed) return;
 
     try {
-      await nationalityApi.delete(id);
-      setItems((prev) => prev.filter((item) => item.id !== id));
+      await deleteItem(id);
       await Alert.success("ลบสำเร็จ", "ข้อมูลสัญชาติถูกลบเรียบร้อยแล้ว");
     } catch (err) {
       console.error("Error deleting nationality:", err);
@@ -181,11 +186,20 @@ const NationalityPage = () => {
         >
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
             <FormInput
+              label="รหัสสัญชาติ"
+              placeholder="ระบุรหัสสัญชาติ"
+              value={formData.code}
+              onChange={(value) =>
+                setFormData({ ...formData, code: String(value) })
+              }
+              required
+            />
+            <FormInput
               label="ชื่อสัญชาติ"
               placeholder="ระบุชื่อสัญชาติ"
-              value={formData.nationality_name}
+              value={formData.name}
               onChange={(value) =>
-                setFormData({ nationality_name: String(value) })
+                setFormData({ ...formData, name: String(value) })
               }
               required
             />
@@ -228,7 +242,7 @@ const NationalityPage = () => {
             <SearchFilter
               value={searchTerm}
               onChange={setSearchTerm}
-              placeholder="ค้นหาชื่อสัญชาติ..."
+              placeholder="ค้นหาชื่อ หรือ รหัสสัญชาติ..."
             />
             {!showForm && editingId === null && (
               <SetupAddButton onClick={() => setShowForm(true)} />

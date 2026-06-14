@@ -9,8 +9,8 @@ import SetupAddButton from "@/features/parameters/shared/components/SetupAddButt
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import ActionButtons from "../../../shared/components/ActionButtons";
-import type { ColumnDefinition } from "@/components";
 import { pdProductBrandAPI } from "@/regionAPI/pd/pd_product_brand/api";
+import { usePdProductType } from "@/regionAPI/pd/pd_product_type/hook";
 import type { PdProductBrandUpsertPayload } from "@/regionAPI/pd/pd_product_brand/types";
 import { Alert } from "../../../../../utils/sweetalert";
 import { usePagination } from "../../../../../shared";
@@ -19,6 +19,7 @@ import ModalFrame from "@/components/ui/Modal/ModalFrame";
 // Local UI types (mapped from regionAPI)
 interface BrandFormData {
   brand_name: string;
+  product_type_id: number | null;
   remark: string;
   is_active: boolean;
 }
@@ -27,6 +28,8 @@ interface BrandItem {
   id: number;
   brand_id: number;
   brand_name: string;
+  product_type_id?: number | null;
+  product_type_name?: string;
   remark?: string;
   isActive?: boolean;
   is_active?: boolean;
@@ -34,6 +37,7 @@ interface BrandItem {
 
 const BRAND_INITIAL_FORM: BrandFormData = {
   brand_name: "",
+  product_type_id: null,
   remark: "",
   is_active: true,
 };
@@ -43,12 +47,16 @@ const toBrandItem = (item: {
   id: number;
   name: string;
   brand_name?: string;
+  product_type_id?: number | null;
+  product_type_name?: string;
   remark?: string;
   is_active?: boolean;
 }): BrandItem => ({
   id: item.id,
   brand_id: item.id,
   brand_name: item.brand_name || item.name,
+  product_type_id: item.product_type_id,
+  product_type_name: item.product_type_name,
   remark: item.remark,
   is_active: item.is_active,
 });
@@ -56,6 +64,7 @@ const toBrandItem = (item: {
 // map UI form -> backend payload
 const toApiPayload = (form: BrandFormData): PdProductBrandUpsertPayload => ({
   name: form.brand_name,
+  product_type_id: form.product_type_id,
   remark: form.remark || undefined,
   is_active: form.is_active,
 });
@@ -75,10 +84,18 @@ const BrandSetup = ({ hideTable = false, hideForm = false }: BrandSetupProps) =>
   const [loading, setLoading] = useState(false);
   const [detailItem, setDetailItem] = useState<BrandItem | null>(null);
 
+  const { data: typeRows, loading: typeLoading } = usePdProductType();
+
   const searchFields: (keyof BrandItem)[] = [
     "brand_id",
     "brand_name",
+    "product_type_name",
     "remark",
+  ];
+
+  const productTypeOptions = [
+    { value: "", label: "-- เลือกประเภทสินค้า --" },
+    ...typeRows.map(row => ({ value: row.category_id, label: row.category_name }))
   ];
 
   const filteredItems = useMemo(() => {
@@ -130,6 +147,7 @@ const BrandSetup = ({ hideTable = false, hideForm = false }: BrandSetupProps) =>
     setEditingId(item.id);
     setFormData({
       brand_name: item.brand_name,
+      product_type_id: item.product_type_id ?? null,
       remark: item.remark ?? "",
       is_active: item.is_active ?? item.isActive !== false,
     });
@@ -203,6 +221,11 @@ const BrandSetup = ({ hideTable = false, hideForm = false }: BrandSetupProps) =>
       key: "brand_name",
     },
     {
+      header: "ประเภทสินค้า",
+      key: "product_type_name",
+      render: (item) => item.product_type_name || "-",
+    },
+    {
       header: "หมายเหตุ",
       key: "remark",
       render: (item) => item.remark || "-",
@@ -257,7 +280,14 @@ const BrandSetup = ({ hideTable = false, hideForm = false }: BrandSetupProps) =>
           title={editingId !== null ? "แก้ไขยี่ห้อ" : "เพิ่มยี่ห้อใหม่"}
           icon={FaPencil}
         >
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-6 items-end">
+          <div className="grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
+            <FormInput
+              type="select"
+              label="ประเภทสินค้า"
+              options={productTypeOptions}
+              value={formData.product_type_id || ""}
+              onChange={(v) => updateField("product_type_id", v ? Number(v) : null)}
+            />
             <FormInput
               label="ชื่อยี่ห้อ"
               placeholder="เช่น Honda"
@@ -301,7 +331,7 @@ const BrandSetup = ({ hideTable = false, hideForm = false }: BrandSetupProps) =>
               <SearchFilter
                 value={searchTerm}
                 onChange={setSearchTerm}
-                placeholder="ค้นหา รหัสยี่ห้อ, ชื่อยี่ห้อ, หมายเหตุ..."
+                placeholder="ค้นหา ยี่ห้อ, ประเภท..."
               />
               {editingId !== null && (
                 <SetupAddButton

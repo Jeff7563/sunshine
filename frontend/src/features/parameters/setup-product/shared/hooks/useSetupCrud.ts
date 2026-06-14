@@ -30,6 +30,10 @@ interface UseSetupCrudOptions<T extends object, F extends object> {
   entityLabel?: string;
   /** ชื่อฟิลด์ primary key ของ T (ค่าเริ่มต้นคือ 'id') */
   idField?: keyof T;
+  /** Callback เมื่อบันทึกข้อมูล (ถ้าส่งมาจะรอให้ API เสร็จ) */
+  onSave?: (form: F, id: number | null) => Promise<void> | void;
+  /** Callback เมื่อลบข้อมูล (ถ้าส่งมาจะรอให้ API เสร็จ) */
+  onDelete?: (id: number) => Promise<void> | void;
 }
 
 // ─── Hook ────────────────────────────────────────────────────────────────────
@@ -45,6 +49,8 @@ export function useSetupCrud<T extends object, F extends object>({
   deleteConfirmText = 'คุณแน่ใจหรือไม่ที่จะลบรายการนี้?',
   entityLabel = 'ข้อมูล',
   idField = 'id' as keyof T,
+  onSave,
+  onDelete,
 }: UseSetupCrudOptions<T, F>) {
   const getId = (item: T): number => (item as Record<string, unknown>)[idField as string] as number;
   const [items, setItems] = useState<T[]>(initialData);
@@ -65,7 +71,7 @@ export function useSetupCrud<T extends object, F extends object>({
 
   // ── ฟังก์ชันจัดการ ────────────────────────────────────────────────────────────
 
-  const handleSubmit = () => {
+  const handleSubmit = async () => {
     if (validate) {
       const error = validate(formData);
       if (error) {
@@ -74,23 +80,31 @@ export function useSetupCrud<T extends object, F extends object>({
       }
     }
 
-    if (editingId !== null) {
-      setItems((prev) =>
-        prev.map((item) => (getId(item) === editingId ? toItem(formData, editingId) : item))
+    try {
+      if (onSave) {
+        await onSave(formData, editingId);
+      } else {
+        if (editingId !== null) {
+          setItems((prev) =>
+            prev.map((item) => (getId(item) === editingId ? toItem(formData, editingId) : item))
+          );
+        } else {
+          const newId = items.reduce((max, i) => Math.max(max, getId(i)), 0) + 1;
+          setItems((prev) => [...prev, toItem(formData, newId)]);
+        }
+      }
+
+      Alert.success(
+        editingId !== null ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
+        editingId !== null
+          ? `${entityLabel}ถูกอัพเดตเรียบร้อยแล้ว`
+          : `${entityLabel}ถูกบันทึกเรียบร้อยแล้ว`,
       );
-    } else {
-      const newId = items.reduce((max, i) => Math.max(max, getId(i)), 0) + 1;
-      setItems((prev) => [...prev, toItem(formData, newId)]);
+
+      resetForm();
+    } catch (e) {
+      Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถบันทึกข้อมูลได้');
     }
-
-    Alert.success(
-      editingId !== null ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
-      editingId !== null
-        ? `${entityLabel}ถูกอัพเดตเรียบร้อยแล้ว`
-        : `${entityLabel}ถูกบันทึกเรียบร้อยแล้ว`,
-    );
-
-    resetForm();
   };
 
   const handleEdit = (item: T) => {
@@ -100,10 +114,18 @@ export function useSetupCrud<T extends object, F extends object>({
   };
 
   const handleDelete = (id: number) => {
-    Alert.confirmDelete(deleteConfirmText, 'ยืนยันการลบ').then((result) => {
+    Alert.confirmDelete(deleteConfirmText, 'ยืนยันการลบ').then(async (result) => {
       if (result.isConfirmed) {
-        setItems((prev) => prev.filter((item) => getId(item) !== id));
-        Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
+        try {
+          if (onDelete) {
+            await onDelete(id);
+          } else {
+            setItems((prev) => prev.filter((item) => getId(item) !== id));
+          }
+          Alert.success('ลบสำเร็จ', 'ข้อมูลถูกลบเรียบร้อยแล้ว');
+        } catch (e) {
+          Alert.error('เกิดข้อผิดพลาด', 'ไม่สามารถลบข้อมูลได้');
+        }
       }
     });
   };
