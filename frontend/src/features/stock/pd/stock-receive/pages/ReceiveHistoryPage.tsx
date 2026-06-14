@@ -100,7 +100,7 @@ const ReceiveHistoryPage = () => {
   };
 
   return (
-    <div className="space-y-6 p-8 relative min-h-0 bg-gray-50/50">
+    <div className="space-y-6 p-8 relative min-h-0 bg-white">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-2">
         <div>
           <div className="flex items-center gap-2">

@@ -1,17 +1,19 @@
-import { PageHeader, ScrollToTop, LookupModal } from '@/components';
-import { useState, useMemo, useRef } from 'react';
-import { FaRegFileExcel } from 'react-icons/fa6';
-import { TbTools, TbFileCheck, TbCurrencyBaht, TbBuildingWarehouse, TbHistory, TbSearch } from 'react-icons/tb';
+import React, { useState, useMemo, useRef, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { FaPencil, FaRegFileExcel } from 'react-icons/fa6';
+import { TbTools, TbFileCheck, TbCurrencyBaht, TbBuildingWarehouse, TbRefresh, TbCalendarSearch, TbBan, TbSearch, TbHistory } from 'react-icons/tb';
 import * as XLSX from 'xlsx';
+import { DashboardMainTable, StatusBadge } from '@/components';
+import { FilterPanel } from '@/components/dashboard/FilterPanel';
+import { MetricCard } from '@/components/dashboard/DashboardMetrics';
+import { VoidModal } from '../../../components';
 import { Alert } from '@/utils/sweetalert';
 import { useStockRepair } from '../hooks/useStockRepair';
-import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
-
-import { DashboardMainTable } from '@/components/data-display';
-
+import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 import { formatDate } from '../../../utils/formatDate';
-import { usePagination } from '../../../hooks/usePagination';
 import type { StockRepairItem, RepairLineItem } from '../types';
+import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 interface RepairTotals {
@@ -28,12 +30,43 @@ interface ExcelRepairRow {
   cost?: string | number;
 }
 
+const getBadgeStatus = (status: string) => {
+  if (status === 'completed' || status === 'recorded') return 'completed';
+  if (status === 'pending') return 'pending';
+  return 'cancelled';
+};
+
+const statusBadge = (status: string) => (
+  <StatusBadge status={getBadgeStatus(status)} />
+);
+
 const RepairHistoryPage = () => {
-  const { items, addItem } = useStockRepair();
+  const navigate = useNavigate();
+  const auth = useAuth();
+  const { allItems, addItem, requestCancel, deleteItem, fetchItems } = useStockRepair();
+  const { items: branches } = useSetupBranch();
+  
+  const account = auth?.account;
+  const userName = account 
+    ? `${account.acc_fname || ''} ${account.acc_lname || ''}`.trim() || account.acc_user || 'system'
+    : 'system';
+
   const [searchTerm, setSearchTerm] = useState('');
-  const [chassisModalOpen, setChassisModalOpen] = useState(false);
+  const [branchFilter, setBranchFilter] = useState('all');
+  const [statusFilter, setStatusFilter] = useState<'all' | 'recorded' | 'pending' | 'cancelled'>('all');
+  const [dateFilterVal, setDateFilterVal] = useState<any>({
+    mode: 'all',
+    from: '',
+    to: ''
+  });
+
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
+
+  const [voidModalOpen, setVoidModalOpen] = useState(false);
+  const [itemToVoid, setItemToVoid] = useState<StockRepairItem | null>(null);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const { vehicles, isLoading: isVehiclesLoading } = useVehicleMaster();
 
   const handleFileImport = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -70,149 +103,233 @@ const RepairHistoryPage = () => {
     e.target.value = '';
   };
 
-  const filteredItems = useMemo(() => {
-    return items.filter(i => (i.job_no || '').toLowerCase().includes(searchTerm.toLowerCase()) || (i.chassis_no || '').toLowerCase().includes(searchTerm.toLowerCase()));
-  }, [items, searchTerm]);
+  const handleEdit = (row: StockRepairItem) => {
+    navigate('/stock/repair', { state: { editItem: row } });
+  };
 
-  const { currentPage, pageSize, paginatedItems, totalItems, setCurrentPage, setPageSize } = usePagination(filteredItems);
+  const handleCancelClick = (e: React.MouseEvent, item: StockRepairItem) => {
+    e.stopPropagation();
+
+    if (item.current_status === 'cancelled') {
+      Alert.confirm('ลบรายการถาวร?', 'คุณต้องการลบรายการที่ยกเลิกแล้วออกจากระบบ?').then(r => { 
+        if (r.isConfirmed) deleteItem(item.id); 
+      });
+      return;
+    }
+
+    setItemToVoid(item);
+    setVoidModalOpen(true);
+  };
+
+  // Map local state to FilterPanel's expected SalesDashboardFilters shape
+  const filters: SalesDashboardFilters = {
+    searchTerm: searchTerm,
+    dateFrom: dateFilterVal.from || '',
+    dateTo: dateFilterVal.to || '',
+    branch: branchFilter,
+    documentType: 'all',
+    vehicleType: 'all',
+    vehicleCondition: 'all',
+    source: 'all',
+    status: statusFilter as any,
+    openForSale: 'all'
+  };
+
+  const handleFilterChange = (changes: Partial<SalesDashboardFilters>) => {
+    if (changes.searchTerm !== undefined) setSearchTerm(changes.searchTerm);
+    if (changes.status !== undefined) setStatusFilter(changes.status as any);
+    if (changes.branch !== undefined) setBranchFilter(changes.branch);
+    if (changes.dateFrom !== undefined || changes.dateTo !== undefined) {
+      setDateFilterVal({
+        ...dateFilterVal,
+        from: changes.dateFrom !== undefined ? changes.dateFrom : dateFilterVal.from,
+        to: changes.dateTo !== undefined ? changes.dateTo : dateFilterVal.to,
+        mode: 'custom'
+      });
+    }
+  };
+
+  const handleResetFilters = () => {
+    setSearchTerm('');
+    setStatusFilter('all');
+    setBranchFilter('all');
+    setDateFilterVal({ from: null, to: null, mode: 'all' });
+  };
+
+  // Perform local filtering
+  const finalFilteredItems = useMemo(() => {
+    return allItems.filter(item => {
+      // 1. Search term
+      const sTerm = searchTerm.toLowerCase();
+      const matchesSearch = (item.job_no || '').toLowerCase().includes(sTerm) ||
+        (item.chassis_no || '').toLowerCase().includes(sTerm) ||
+        (item.brand || '').toLowerCase().includes(sTerm) ||
+        (item.model_desc || '').toLowerCase().includes(sTerm);
+
+      // 2. Status filter
+      let matchesStatus = true;
+      if (statusFilter !== 'all') {
+        const mappedStatus = statusFilter === 'recorded' ? 'completed' : statusFilter;
+        matchesStatus = item.current_status === mappedStatus;
+      }
+
+      // 3. Date filter
+      let matchesDate = true;
+      if (item.record_date) {
+        const rDate = item.record_date.split('T')[0] ?? '';
+        if (dateFilterVal.from) {
+          matchesDate = matchesDate && rDate >= dateFilterVal.from;
+        }
+        if (dateFilterVal.to) {
+          matchesDate = matchesDate && rDate <= dateFilterVal.to;
+        }
+      }
+
+      // 4. Branch filter
+      let matchesBranch = true;
+      if (branchFilter !== 'all') {
+        const selectedBranchObj = branches.find(b => b.branch_name === branchFilter);
+        if (selectedBranchObj) {
+          matchesBranch = item.branch_id === selectedBranchObj.id;
+        }
+      }
+
+      return matchesSearch && matchesStatus && matchesDate && matchesBranch;
+    });
+  }, [allItems, searchTerm, statusFilter, dateFilterVal, branchFilter, branches]);
 
   const totals = useMemo(() => {
-    return filteredItems.reduce((acc: RepairTotals, item: StockRepairItem) => {
-      const subtotal = item.repair_items.reduce((s: number, l: RepairLineItem) => s + (l.quantity * l.unit_cost), 0);
+    return finalFilteredItems.reduce((acc: RepairTotals, item: StockRepairItem) => {
+      const subtotal = (item.repair_items || []).reduce((s: number, l: RepairLineItem) => s + (l.quantity * l.unit_cost), 0);
       return { cost: acc.cost + subtotal, vat: acc.vat + (subtotal * 0.07), total: acc.total + (subtotal * 1.07) };
     }, { cost: 0, vat: 0, total: 0 });
-  }, [filteredItems]);
+  }, [finalFilteredItems]);
 
+  const paginatedItems = finalFilteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
   const fmt = (n: number) => n.toLocaleString('th-TH', { minimumFractionDigits: 2 });
 
   return (
-    <div className="space-y-8    max-w-[1600px] mx-auto">
+    <div className="space-y-6 p-8 relative min-h-0 bg-white">
       <input type="file" ref={fileInputRef} onChange={handleFileImport} accept=".xlsx, .xls" className="hidden" />
-      <PageHeader icon={TbTools} title="สอบถามรายการซ่อมแต่ละคัน" breadcrumbs={[{ label: 'สินค้าคงคลัง' }, { label: 'งานซ่อม' }, { label: 'ประวัติการซ่อมบำรุง', active: true }]} />
+      
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-2">
+        <div>
+          <div className="flex items-center gap-2">
+            <SectionTitle as="h1" className="text-2xl font-bold text-gray-900">สอบถามประวัติรถรายคัน (ประวัติซ่อม)</SectionTitle>
+            <BodyText as="span" className="px-2.5 py-0.5 rounded-full bg-primary-100 text-primary-700 text-xs font-medium">Stock Repair History</BodyText>
+          </div>
+          <BodyText as="p" className="mt-1 text-sm text-gray-500">สอบถามและตรวจสอบประวัติงานซ่อมและเบิกอะไหล่รายคัน</BodyText>
+        </div>
+      </header>
 
-      <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-        <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8 flex items-center gap-6 relative overflow-hidden group">
-          <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100 text-gray-400 group-hover:bg-gray-900 group-hover:text-primary-500 transition-all shadow-inner"><TbHistory size={32} /></div>
-          <div>
-            <BodyText className="font-medium text-gray-400 uppercase tracking-widest mb-2 leading-none">จำนวนรายการรวม</BodyText>
-            <SectionTitle as="p" className="text-3xl font-semibold text-gray-950 tracking-tight leading-none">{totalItems.toLocaleString()} <BodyText as="span" className="font-medium text-gray-300 uppercase tracking-widest ml-1">รายการ</BodyText></SectionTitle>
+      {/* Metric Cards */}
+      <section aria-labelledby="stock-repair-summary-heading" className="space-y-4">
+        <SectionTitle as="h2" id="stock-repair-summary-heading" className="sr-only">Stock repair summary</SectionTitle>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+          <div onClick={() => setStatusFilter('all')} className={`cursor-pointer transition-all ${statusFilter === 'all' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
+            <MetricCard icon={<TbHistory size={20} />} title="งานซ่อมทั้งหมด" value={`${allItems.length} รายการ`} trend="งานซ่อมสะสมในระบบ" trendUp={true} />
+          </div>
+          <div onClick={() => setStatusFilter('all')} className={`cursor-pointer transition-all ${statusFilter === 'all' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
+            <MetricCard icon={<TbCurrencyBaht size={20} />} title="ต้นทุนสะสม (ก่อนภาษี)" value={`${fmt(totals.cost)} บาท`} trend="ต้นทุนอะไหล่/งานซ่อมสะสม" trendUp={false} />
+          </div>
+          <div onClick={() => setStatusFilter('recorded')} className={`cursor-pointer transition-all ${statusFilter === 'recorded' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
+            <MetricCard icon={<TbFileCheck size={20} />} title="ยอดรวมสุทธิ (รวมภาษี)" value={`${fmt(totals.total)} บาท`} trend="ยอดรวมสุทธิสะสม" trendUp={true} />
+          </div>
+          <div onClick={() => setStatusFilter('cancelled')} className={`cursor-pointer transition-all ${statusFilter === 'cancelled' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
+            <MetricCard icon={<TbBan size={20} />} title="ยกเลิกรายการ" value={`${allItems.filter(i => i.current_status === 'cancelled').length} รายการ`} trend="รายการที่ไม่ใช้งาน" trendUp={false} />
           </div>
         </div>
-        <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-8 flex items-center gap-6 relative overflow-hidden group">
-          <div className="p-4 bg-gray-50 rounded-2xl border border-gray-100 text-gray-400 group-hover:bg-gray-900 group-hover:text-primary-500 transition-all shadow-inner"><TbCurrencyBaht size={32} /></div>
-          <div>
-            <BodyText className="font-medium text-gray-400 uppercase tracking-widest mb-2 leading-none">ต้นทุนสะสม (ก่อนภาษี)</BodyText>
-            <SectionTitle as="p" className="text-3xl font-semibold text-gray-950 tracking-tight leading-none tabular-nums">{fmt(totals.cost)}</SectionTitle>
-          </div>
-        </div>
-        <div className="bg-white rounded-[2rem] shadow-sm border-2 border-primary-500 p-8 flex items-center gap-6 relative overflow-hidden group shadow-lg shadow-primary-200/20">
-          <div className="p-4 bg-primary-500 rounded-2xl text-white group-hover:bg-gray-950 group-hover:text-primary-500 transition-all shadow-lg shadow-primary-200/50"><TbFileCheck size={32} /></div>
-          <div>
-            <BodyText className="font-medium text-primary-400 uppercase tracking-widest mb-2 leading-none">ยอดรวมสุทธิ (รวมภาษี)</BodyText>
-            <SectionTitle as="p" className="text-3xl font-semibold text-primary-600 tracking-tight leading-none tabular-nums">{fmt(totals.total)}</SectionTitle>
-          </div>
+      </section>
+
+      {/* Filters and Table */}
+      <div className="flex flex-col gap-4">
+        <FilterPanel
+          filters={filters}
+          onChange={handleFilterChange}
+          onReset={handleResetFilters}
+          hideSource={true}
+          hideOpenForSale={true}
+          customDocumentOptions={['ใบสั่งซ่อม', 'อื่นๆ']}
+        />
+
+        <div className="w-full">
+          <section aria-labelledby="stock-repair-table-heading">
+            <SectionTitle as="h2" id="stock-repair-table-heading" className="sr-only">Stock repair table</SectionTitle>
+            <DashboardMainTable
+              title="ประวัติงานซ่อมและเบิกอะไหล่"
+              subtitle={`Total: ${finalFilteredItems.length} Jobs`}
+              icon={TbTools}
+              isWhiteHeader={true}
+              data={paginatedItems}
+              onRowClick={(item: StockRepairItem) => handleEdit(item)}
+              rowClassName={(item: StockRepairItem) => 
+                item.current_status === 'cancelled' 
+                  ? 'bg-red-50/10 opacity-70 grayscale-[0.2]' 
+                  : ''
+              }
+              columns={[
+                { header: 'เลขที่ JOB', key: 'job_no', width: '15%', render: (item) => <BodyText as="span" className={`text-sm font-medium tracking-tight whitespace-nowrap ${item.current_status === 'cancelled' ? 'text-slate-500' : 'text-primary-600'}`}>{item.job_no}</BodyText> },
+                { header: 'วันที่บันทึก', key: 'record_date', width: '12%', render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-950 tabular-nums whitespace-nowrap">{formatDate(item.record_date)}</BodyText> },
+                { header: 'หมายเลขตัวถัง', key: 'chassis_no', width: '18%', render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-600 tracking-tight whitespace-nowrap">{item.chassis_no}</BodyText> },
+                { header: 'ยี่ห้อ/รุ่น', width: '15%', render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-950 truncate max-w-[150px]">{item.brand} {item.model_desc}</BodyText> },
+                { header: 'ราคา (ก่อนภาษี)', align: 'right', width: '12%', render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-950 whitespace-nowrap">{fmt(item.repair_items.reduce((s: number, l: RepairLineItem) => s + ((l.quantity || 1) * l.unit_cost), 0))}</BodyText> },
+                { header: 'ยอดรวมสุทธิ', align: 'right', width: '12%', render: (item) => <BodyText as="span" className="text-sm font-semibold text-primary-600 whitespace-nowrap bg-primary-50 px-2.5 py-1 rounded-lg">{fmt(item.repair_items.reduce((s: number, l: RepairLineItem) => s + ((l.quantity || 1) * l.unit_cost), 0) * 1.07)}</BodyText> },
+                { header: 'สถานะ', align: 'center', width: '10%', render: (item) => statusBadge(item.current_status) },
+                {
+                  header: 'เครื่องมือ', align: 'center', width: '10%',
+                  render: (item) => (
+                    <div className="flex justify-center gap-2 transition-all">
+                      <button 
+                        onClick={e => { e.stopPropagation(); handleEdit(item); }} 
+                        className={`w-10 h-10 rounded-xl flex items-center justify-center border-2 transition-all group/btn ${
+                          item.current_status === 'pending' 
+                            ? 'bg-white border-gray-100 text-blue-600 hover:border-blue-500 hover:bg-blue-50 hover:shadow-lg'
+                            : 'bg-slate-900 border-slate-900 text-white hover:bg-slate-700 hover:border-slate-700 shadow-md' 
+                        }`}
+                        title={item.current_status === 'pending' ? 'แก้ไขรายการ' : 'ดูรายละเอียด'}
+                      >
+                        {item.current_status === 'pending' ? (
+                          <FaPencil className="w-4 h-4 group-hover/btn:scale-110 transition-transform" />
+                        ) : (
+                          <TbSearch className="w-5 h-5 group-hover/btn:scale-110 transition-transform" />
+                        )}
+                      </button>
+
+                      {item.current_status !== 'cancelled' && (
+                        <button 
+                          onClick={e => handleCancelClick(e, item)} 
+                          className="w-10 h-10 rounded-xl flex items-center justify-center border-2 border-gray-100 bg-white text-gray-400 hover:border-primary-400 hover:text-primary-500 hover:bg-primary-50 hover:shadow-lg transition-all group/btn"
+                          title="ยกเลิกรายการ"
+                        >
+                          <TbBan className="w-[1.125rem] h-[1.125rem] group-hover/btn:scale-110 transition-transform" />
+                        </button>
+                      )}
+                    </div>
+                  )
+                }
+              ]}
+              pagination={{ currentPage, totalItems: finalFilteredItems.length, pageSize, onPageChange: setCurrentPage, onPageSizeChange: s => { setPageSize(s); setCurrentPage(1); } }}
+            />
+          </section>
         </div>
       </div>
 
-      <DashboardMainTable
-        title="ประวัติงานซ่อมและเบิกอะไหล่"
-        subtitle="ประวัติกิจกรรมการซ่อมและการเบิกจ่ายอะไหล่สะสม"
-        icon={TbTools}
-        headerActions={
-          <>
-            <div className="flex items-center gap-3 bg-white px-5 py-2.5 rounded-2xl border-2 border-gray-800 shadow-sm transition-all focus-within:border-primary-500 group/search">
-               <TbSearch size={18} className="text-gray-400 group-focus-within/search:text-primary-500" />
-               <input type="text" value={searchTerm} onChange={(e) => setSearchTerm(e.target.value)} placeholder="ค้นหา JOB / ตัวถัง..." className="text-sm font-normal outline-none w-48 bg-transparent text-gray-800 placeholder:text-gray-300" />
-               <button onClick={() => setChassisModalOpen(true)} className="p-1.5 bg-gray-50 text-gray-400 rounded-lg hover:bg-primary-50 hover:text-primary-600 transition-all " title="เลือกจากรายการรถ"><TbBuildingWarehouse size={18} /></button>
-            </div>
-            <button onClick={() => fileInputRef.current?.click()} className="px-6 py-3 bg-primary-500 text-white rounded-2xl hover:bg-primary-600 text-sm font-semibold flex items-center gap-2 transition-all  shadow-lg shadow-primary-200/50 border border-primary-400">
-              <FaRegFileExcel className="w-4 h-4" /> นำเข้า Excel
-            </button>
-          </>
-        }
-        data={paginatedItems}
-        columns={[
-          { 
-            header: 'เลขที่ JOB', 
-            key: 'job_no',
-            render: (item) => <BodyText as="span" className="text-base font-medium text-gray-900 group-hover:text-primary-600 transition-colors">{item.job_no}</BodyText>
-          },
-          { header: 'วันที่บันทึก', key: 'record_date', render: (item) => <BodyText as="span" className="text-gray-600 text-sm font-medium tabular-nums">{formatDate(item.record_date)}</BodyText> },
-          { header: 'หมายเลขตัวถัง', key: 'chassis_no', render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-600 tracking-tight">{item.chassis_no}</BodyText> },
-          { 
-            header: 'ราคา (ก่อนภาษี)', 
-            align: 'right',
-            render: (item) => <BodyText as="span" className="text-right tabular-nums text-base font-medium text-gray-700">{fmt(item.repair_items.reduce((s: number, l: RepairLineItem) => s + ((l.quantity || 1) * l.unit_cost), 0))}</BodyText>
-          },
-          { 
-            header: 'ภาษีมูลค่าเพิ่ม', 
-            align: 'right',
-            render: (item) => <BodyText as="span" className="text-right tabular-nums text-sm font-medium text-gray-400 tracking-tight">{fmt(item.repair_items.reduce((s: number, l: RepairLineItem) => s + ((l.quantity || 1) * l.unit_cost), 0) * 0.07)}</BodyText>
-          },
-          { 
-            header: 'ยอดรวมทั้งสิ้น', 
-            align: 'right',
-            render: (item) => <BodyText as="span" className="text-right tabular-nums text-lg font-medium text-primary-600 bg-primary-50/20 group-hover:bg-primary-50 transition-colors px-2 py-1 rounded-lg">{fmt(item.repair_items.reduce((s: number, l: RepairLineItem) => s + ((l.quantity || 1) * l.unit_cost), 0) * 1.07)}</BodyText>
-          },
-          {
-            header: 'พนักงาน / ช่าง',
-            align: 'center',
-            render: (item) => (
-              <div className="flex flex-col">
-                <BodyText as="span" className="text-sm font-medium text-gray-600 uppercase tracking-widest">{item.staff_id}</BodyText>
-                <BodyText as="span" className="text-xs font-medium text-gray-400 italic">ช่าง: {item.mechanic_id}</BodyText>
-              </div>
-            )
+      <VoidModal
+        open={voidModalOpen}
+        onClose={() => setVoidModalOpen(false)}
+        onConfirm={(reason) => {
+          if (itemToVoid) {
+            requestCancel(itemToVoid.id, reason);
+            setVoidModalOpen(false);
+            Alert.success('ยกเลิกรายการสำเร็จ');
           }
-        ]}
-        footer={
-          <div className="bg-gray-950 text-white border-t-2 border-primary-500 overflow-hidden">
-            <div className="flex flex-col md:flex-row md:items-center justify-between">
-               <BodyText as="div" className="px-10 py-6 text-sm font-medium uppercase tracking-widest text-gray-400 border-b md:border-b-0 md:border-r border-gray-800/50">สรุปยอดรวมทั้งสิ้น</BodyText>
-              <div className="flex-1 flex flex-wrap items-center justify-end gap-0">
-                <div className="px-10 py-6 text-right tabular-nums text-lg font-semibold border-r border-gray-800/50 min-w-[180px]">
-                  <BodyText as="span" className="block text-sm text-gray-500 mb-1 uppercase tracking-widest">ต้นทุน</BodyText>
-                  {fmt(totals.cost)}
-                </div>
-                <div className="px-10 py-6 text-right tabular-nums text-base font-semibold text-gray-500 italic border-r border-gray-800/50 min-w-[150px]">
-                  <BodyText as="span" className="block text-sm text-gray-600 mb-1 uppercase tracking-widest">ภาษี (7%)</BodyText>
-                  {fmt(totals.vat)}
-                </div>
-                <div className="px-12 py-6 text-right tabular-nums text-2xl font-black text-primary-500 tracking-tighter bg-gray-900/50 min-w-[220px]">
-                  <BodyText as="span" className="block text-sm text-primary-400 mb-1 uppercase tracking-widest opacity-60">จำนวนเงินรวม</BodyText>
-                  {fmt(totals.total)}
-                </div>
-              </div>
-            </div>
-          </div>
-        }
-        pagination={{
-          currentPage,
-          totalItems,
-          pageSize,
-          onPageChange: setCurrentPage,
-          onPageSizeChange: setPageSize
         }}
+        docNo={itemToVoid?.job_no || '-'}
+        docType="ใบสั่งซ่อม"
+        title="ยกเลิกใบสั่งซ่อม"
+        requestedBy={userName}
+        voidDate={formatDate(new Date().toISOString())}
       />
-      <LookupModal 
-        open={chassisModalOpen} 
-        title="ค้นหาเลขตัวถัง" 
-        lazy 
-        isLoading={isVehiclesLoading}
-        data={vehicles.map((v: any) => ({ 
-          ...v, 
-          brand: `${v.brand_name} ${v.model_name}`, 
-          license_plate: v.license_plate || '-' 
-        }))} 
-        columns={[
-          { key: 'chassis_no', label: 'เลขตัวถัง' }, 
-          { key: 'license_plate', label: 'เลขทะเบียน' }, 
-          { key: 'brand', label: 'ยี่ห้อ / รุ่น' }
-        ]} 
-        onSelect={v => { setSearchTerm(v.chassis_no); setChassisModalOpen(false); }} 
-        onClose={() => setChassisModalOpen(false)} 
-      />
-      <ScrollToTop />
     </div>
   );
 };

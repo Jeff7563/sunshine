@@ -1,9 +1,17 @@
-import { LookupModal, PageHeader, ScrollToTop } from '@/components';
-import { useState, useRef, useEffect } from 'react';
+import { 
+  LookupModal, PageHeader, ScrollToTop,
+  Button, DatePicker, InputField, LookupField, SegmentedControl,
+  BodyText, SectionTitle, PageTitle 
+} from '@/components';
+import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
-import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbDownload, TbFolder } from 'react-icons/tb';
+import { 
+  TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, 
+  TbDownload, TbFolder, TbX, TbRefresh, 
+  TbCoins, TbChevronDown, TbChevronUp, TbChecklist, TbBuildingWarehouse, TbCalendarStats
+} from 'react-icons/tb';
 import { useStockReceive } from '../../../pd/stock-receive/hooks/useStockReceive';
 import { useSetupBranch as useStockBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse as useStockWarehouse } from '../../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
@@ -15,17 +23,11 @@ import { usePagination } from '../../../hooks/usePagination';
 import { formatDate } from '../../../utils/formatDate';
 import type { Account } from '@/features/auth/types';
 import { StockReceiveItem } from '../../../pd/stock-receive/types';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 type SortOrder = 'by_receive_chassis' | 'by_date' | 'by_chassis' | 'by_brand_model';
 type StockStatusFilter = 'all' | 'new' | 'used';
 type SourceFrc = 'all' | 'พร้อมขาย' | 'รับเทิร์น' | 'ประมูล' | 'รับซื้อ' | 'รถคืน';
 type PrintType = 'horizontal' | 'vertical';
-
-interface CreditorItem {
-  supplier_id: string;
-  creditor_name: string;
-}
 
 interface ReceiveCostVehicle {
   id: number;
@@ -43,13 +45,10 @@ interface ReceiveCostVehicle {
 const ReportReceiveCostPage = () => {
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const tableRef = useRef<HTMLDivElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
   const [processedData, setProcessedData] = useState<ReceiveCostVehicle[]>([]);
+  const [isFilterExpanded, setIsFilterExpanded] = useState(true);
 
-  const {
-    currentPage, pageSize, paginatedItems: paginatedResults, totalItems: totalResults,
-    setCurrentPage, setPageSize,
-  } = usePagination(processedData);
   const { items } = useStockReceive();
   const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
@@ -70,6 +69,7 @@ const ReportReceiveCostPage = () => {
     storage_status: '', storage_status_name: '',
     warehouse_id: '', warehouse_name: '',
   });
+
   const [sortOrder, setSortOrder] = useState<SortOrder>('by_receive_chassis');
   const [stockStatus, setStockStatus] = useState<StockStatusFilter>('all');
   const [sourceFrc, setSourceFrc] = useState<SourceFrc>('all');
@@ -79,177 +79,317 @@ const ReportReceiveCostPage = () => {
   useEffect(() => {
     if (shouldScroll) {
       const timer = setTimeout(() => {
-        tableRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         setShouldScroll(false);
       }, 100);
       return () => clearTimeout(timer);
     }
   }, [shouldScroll]);
-  const [modals, setModals] = useState({ creditor: false, model: false, product_type: false, color: false, type_code: false, receive_status: false, storage_status: false, warehouse: false });
+
+  const [modals, setModals] = useState({ 
+    creditor: false, model: false, product_type: false, color: false, 
+    type_code: false, receive_status: false, storage_status: false, warehouse: false 
+  });
   const setModal = (key: keyof typeof modals, val: boolean) => setModals((p) => ({ ...p, [key]: val }));
 
-  const filteredItems = items.filter((item) => {
-    if (filters.date_from && item.receive_date < filters.date_from) return false;
-    if (filters.date_to && item.receive_date > filters.date_to) return false;
-    if (filters.creditor_code && !item.supplier_id?.includes(filters.creditor_code)) return false;
-    return true;
-  });
-
-  const allVehicles: ReceiveCostVehicle[] = filteredItems
-    .flatMap((item: StockReceiveItem) => item.vehicles.map((v) => ({
-      ...v,
-      id: v.id,
-      receive_id: item.receive_id,
-      receive_date: item.receive_date,
-      creditor_name: item.creditor_name,
-      cost_price: v.sale_price_vat ?? 0,
-    })))
-    .filter((v: ReceiveCostVehicle) => {
-      if (filters.model && !v.model_desc?.toLowerCase().includes(filters.model.toLowerCase())) return false;
-      if (filters.color && !v.color?.toLowerCase().includes(filters.color.toLowerCase())) return false;
-      if (sourceFrc !== 'all' && v.stock_status !== sourceFrc) return false;
+  const filteredItems = useMemo(() => {
+    return items.filter((item) => {
+      if (filters.date_from && item.receive_date < filters.date_from) return false;
+      if (filters.date_to && item.receive_date > filters.date_to) return false;
+      if (filters.creditor_code && !item.supplier_id?.includes(filters.creditor_code)) return false;
       return true;
     });
+  }, [items, filters.date_from, filters.date_to, filters.creditor_code]);
+
+  const allVehicles: ReceiveCostVehicle[] = useMemo(() => {
+    return filteredItems
+      .flatMap((item: StockReceiveItem) => item.vehicles.map((v) => ({
+        ...v,
+        id: v.id,
+        receive_id: item.receive_id,
+        receive_date: item.receive_date,
+        creditor_name: item.creditor_name,
+        cost_price: v.sale_price_vat ?? 0,
+      })))
+      .filter((v: ReceiveCostVehicle) => {
+        if (filters.model && !v.model_desc?.toLowerCase().includes(filters.model.toLowerCase())) return false;
+        if (filters.color && !v.color?.toLowerCase().includes(filters.color.toLowerCase())) return false;
+        if (sourceFrc !== 'all' && v.stock_status !== sourceFrc) return false;
+        return true;
+      });
+  }, [filteredItems, filters.model, filters.color, sourceFrc]);
+
+  const {
+    currentPage, pageSize, paginatedItems: paginatedResults, totalItems: totalResults,
+    setCurrentPage, setPageSize,
+  } = usePagination(processedData);
 
   const totalCost = processedData.reduce((s, v) => s + (v.cost_price ?? 0), 0);
-  const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-primary-300';
-  const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
 
-  const LookupInput = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
-    <div className="flex flex-col group/field">
-      <BodyText as="label" className={labelCls}>{label}</BodyText>
-      <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-primary-300 focus-within:ring-4 focus-within:ring-primary-500/10 focus-within:border-primary-500">
-        <input
-          readOnly
-          value={value}
-          placeholder="-- ทั้งหมด --"
-          onClick={onClick}
-          className="w-full px-4 py-3 text-[14px] font-normal text-gray-950 outline-none cursor-pointer bg-transparent"
-        />
-        <button
-          onClick={onClick}
-          className="px-4 bg-primary-500 text-white flex items-center justify-center hover:bg-primary-600 transition-colors"
-        >
-          <TbFolder size={20} />
-        </button>
-      </div>
-    </div>
-  );
-
-  const sourceFrcOptions: { val: SourceFrc; label: string }[] = [
-    { val: 'all', label: 'ทั้งหมด' }, { val: 'พร้อมขาย', label: 'พร้อมขาย' }, { val: 'รับเทิร์น', label: 'รับเทิร์น' },
-    { val: 'ประมูล', label: 'ประมูล' }, { val: 'รับซื้อ', label: 'รับซื้อ' }, { val: 'รถคืน', label: 'รถคืน' },
-  ];
+  const handleResetFilters = () => {
+    setFilters({
+      date_from: '', date_to: '',
+      receive_status: '', receive_status_name: '',
+      creditor_code: '', creditor_name: '',
+      model: '', model_name: '',
+      product_type: '', product_type_name: '',
+      color: '', color_name: '',
+      type_code: '', type_code_name: '',
+      engine_size_min: '0',
+      storage_status: '', storage_status_name: '',
+      warehouse_id: '', warehouse_name: '',
+    });
+    setSortOrder('by_receive_chassis');
+    setStockStatus('all');
+    setSourceFrc('all');
+    setProcessedData([]);
+  };
 
   return (
     <div className="flex flex-col h-full bg-white overflow-hidden">
       {/* Top Bar */}
-      <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 relative shadow-sm">
+      <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-slate-200 flex items-center justify-between gap-4 shrink-0 shadow-sm">
         <div className="flex-1 flex items-center gap-3">
-          <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all  border border-gray-100 shadow-inner"><FaArrowLeft size={16} /></button>
+          <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-slate-50 hover:bg-slate-100 text-slate-500 rounded-xl transition-all border border-slate-200 active:scale-95"><FaArrowLeft size={16} /></button>
           <div className="flex items-baseline gap-4">
-            <PageHeader icon={TbChartBar} title="รายงานการรับสินค้าเพื่อดูราคาทุน" />
-            <div className="flex items-center gap-2 text-gray-400 border-l border-gray-200 pl-4 h-6 self-center">
-            </div>
+            <PageHeader
+              icon={TbChartBar}
+              title="รายงานการรับสินค้าดูราคาทุน"
+              breadcrumbs={[
+                { label: 'สต็อกสินค้า', onClick: () => navigate('/stock') },
+                { label: 'รายงาน', onClick: () => navigate('/stock/report') },
+                { label: 'รายงานการรับสินค้าดูราคาทุน', active: true }
+              ]}
+            />
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <button onClick={() => exportRawToExcel(allVehicles, 'ReceiveCostReport.xlsx')} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
-            <TbDownload size={18} className="text-gray-400" /> Export Excel
-          </button>
-          <button onClick={() => globalThis.print()} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
-            <TbPrinter size={18} className="text-gray-400" /> Print
-          </button>
-          <button
+          {processedData.length > 0 && (
+            <>
+              <Button 
+                variant="outline" 
+                size="md" 
+                icon={TbDownload} 
+                onClick={() => exportRawToExcel(processedData, 'ReceiveCostReport.xlsx')}
+              >
+                Export Excel
+              </Button>
+              <Button 
+                variant="outline" 
+                size="md" 
+                icon={TbPrinter} 
+                onClick={() => globalThis.print()}
+              >
+                Print
+              </Button>
+            </>
+          )}
+          <Button
+            variant="primary"
+            size="md"
+            icon={TbPlayerPlay}
             onClick={() => {
               setProcessedData(allVehicles);
               setShouldScroll(true);
             }}
-            className="flex items-center gap-3 px-8 py-2.5 bg-primary-500 hover:bg-primary-600 text-white rounded-xl text-[13px] font-bold border border-primary-400 transition-all  shadow-xl shadow-primary-200/50"
           >
-            <TbPlayerPlay size={18} /> ประมวลผลหน้าจอ
-          </button>
+            ประมวลผลหน้าจอ
+          </Button>
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 flex gap-0 overflow-hidden">
-        {/* Left: Form */}
-        <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 space-y-5 border-r border-gray-100">
-          {/* Row 1: วันที่ */}
-          <div className="grid grid-cols-2 gap-5">
-            <div className="space-y-2"><BodyText as="label" className={labelCls}>จากวันที่</BodyText><input type="date" value={filters.date_from} onChange={(e) => setFilters((p) => ({ ...p, date_from: e.target.value }))} className={inputCls} /></div>
-            <div className="space-y-2"><BodyText as="label" className={labelCls}>ถึงวันที่</BodyText><input type="date" value={filters.date_to} onChange={(e) => setFilters((p) => ({ ...p, date_to: e.target.value }))} className={inputCls} /></div>
-          </div>
-          {/* Row 2: สถานที่รับรถ + เจ้าหนี้ */}
-          <div className="grid grid-cols-2 gap-5">
-            <LookupInput label="สถานที่รับรถ" value={filters.receive_status_name} onClick={() => setModal('receive_status', true)} />
-            <LookupInput label="เจ้าหนี้" value={filters.creditor_name} onClick={() => setModal('creditor', true)} />
-          </div>
-          {/* Row 3: รุ่น + ประเภทสินค้า */}
-          <div className="grid grid-cols-2 gap-5">
-            <LookupInput label="รุ่น" value={filters.model_name} onClick={() => setModal('model', true)} />
-            <LookupInput label="ประเภทสินค้า" value={filters.product_type_name} onClick={() => setModal('product_type', true)} />
-          </div>
-          {/* Row 4: สี + แบบ */}
-          <div className="grid grid-cols-2 gap-5">
-            <LookupInput label="สี" value={filters.color_name} onClick={() => setModal('color', true)} />
-            <LookupInput label="แบบ" value={filters.type_code_name} onClick={() => setModal('type_code', true)} />
-          </div>
-          {/* Row 5: ขนาด >= + สถานะที่เก็บ */}
-          <div className="grid grid-cols-2 gap-5">
-            <div className="space-y-2">
-              <BodyText as="label" className={labelCls}>ขนาด {'>='}</BodyText>
-              <input type="text" inputMode="numeric" value={filters.engine_size_min} onWheel={(e) => e.currentTarget.blur()} onChange={(e) => setFilters((p) => ({ ...p, engine_size_min: e.target.value.replace(/[^0-9.]/g, '') }))} className={inputCls} />
+      <div ref={scrollRef} className="flex-1 overflow-y-auto custom-scrollbar p-8 space-y-6">
+        
+        {/* Unified Filter Card */}
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300">
+          <div 
+            onClick={() => setIsFilterExpanded(!isFilterExpanded)}
+            className="px-6 py-4 border-b border-slate-100 flex items-center justify-between cursor-pointer hover:bg-slate-50/50 transition-colors"
+          >
+            <div className="flex items-center gap-2 text-slate-700">
+              <TbFilter className="text-primary-500" size={20} />
+              <SectionTitle as="h3" className="text-sm font-bold m-0 uppercase tracking-wider">เงื่อนไขการออกรายงาน</SectionTitle>
             </div>
-            <LookupInput label="สถานะที่เก็บ" value={filters.storage_status_name} onClick={() => setModal('storage_status', true)} />
-          </div>
-          {/* Row 6: คลังที่เก็บ */}
-          <div className="grid grid-cols-2 gap-5">
-            <div />
-            <LookupInput label="คลังที่เก็บ" value={filters.warehouse_name} onClick={() => setModal('warehouse', true)} />
+            <button className="text-slate-400 hover:text-slate-600 transition-colors">
+              {isFilterExpanded ? <TbChevronUp size={20} /> : <TbChevronDown size={20} />}
+            </button>
           </div>
 
-          {/* Result Table Section */}
-          {processedData.length > 0 && (
-            <div ref={tableRef} className="mt-8 print-section">
+          {isFilterExpanded && (
+            <div className="p-6 space-y-6">
+              {/* Lookup Parameters Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                <DatePicker label="จากวันที่" value={filters.date_from} onChange={(val) => setFilters(p => ({ ...p, date_from: val }))} />
+                <DatePicker label="ถึงวันที่" value={filters.date_to} onChange={(val) => setFilters(p => ({ ...p, date_to: val }))} />
+                <LookupField label="สถานที่รับรถ" value={filters.receive_status_name} onClick={() => setModal('receive_status', true)} />
+                <LookupField label="เจ้าหนี้ / ผู้จำหน่าย" value={filters.creditor_name} onClick={() => setModal('creditor', true)} />
+
+                <LookupField label="รุ่นรถ" value={filters.model_name} onClick={() => setModal('model', true)} />
+                <LookupField label="ประเภทสินค้า" value={filters.product_type_name} onClick={() => setModal('product_type', true)} />
+                <LookupField label="สีรถ" value={filters.color_name} onClick={() => setModal('color', true)} />
+                <LookupField label="แบบรถ" value={filters.type_code_name} onClick={() => setModal('type_code', true)} />
+
+                <InputField 
+                  label="ขนาดเครื่องยนต์ (>= CC)" 
+                  value={filters.engine_size_min === '0' ? '' : filters.engine_size_min} 
+                  onChange={(e) => setFilters(p => ({ ...p, engine_size_min: e.target.value.replace(/[^0-9.]/g, '') }))} 
+                  placeholder="เช่น 110"
+                />
+                <LookupField label="สถานที่เก็บรถ" value={filters.storage_status_name} onClick={() => setModal('storage_status', true)} />
+                <LookupField label="คลังสินค้า" value={filters.warehouse_name} onClick={() => setModal('warehouse', true)} />
+              </div>
+
+              {/* Segmented Options */}
+              <div className="pt-4 border-t border-slate-100 flex flex-col gap-6">
+                <div className="flex flex-wrap items-center gap-6">
+                  {/* Sorting Order */}
+                  <SegmentedControl
+                    label="การเรียงลำดับ"
+                    value={sortOrder}
+                    onChange={(val) => setSortOrder(val as SortOrder)}
+                    options={[
+                      { label: 'ใบรับ, เลขตัวถัง', value: 'by_receive_chassis' },
+                      { label: 'วันที่ใบรับ', value: 'by_date' },
+                    ]}
+                  />
+
+                  {/* Stock Status Selector */}
+                  <SegmentedControl
+                    label="สภาพรถยนต์"
+                    value={stockStatus}
+                    onChange={(val) => setStockStatus(val as StockStatusFilter)}
+                    options={[
+                      { label: 'ทั้งหมด', value: 'all' },
+                      { label: 'เฉพาะรถใหม่', value: 'new' },
+                      { label: 'เฉพาะรถเก่า', value: 'used' },
+                    ]}
+                  />
+
+                  {/* Print Layout Orientation */}
+                  <SegmentedControl
+                    label="การวางแนวเอกสาร"
+                    value={printType}
+                    onChange={(val) => setPrintType(val as PrintType)}
+                    options={[
+                      { label: 'แนวนอน', value: 'horizontal' },
+                      { label: 'แนวตั้ง', value: 'vertical' },
+                    ]}
+                  />
+                </div>
+
+                <div className="flex flex-wrap items-center justify-between gap-6 border-t border-slate-100 pt-4">
+                  {/* Source Frc Options */}
+                  <SegmentedControl
+                    label="แหล่งที่มา (สถานะรถ)"
+                    value={sourceFrc}
+                    onChange={(val) => setSourceFrc(val as SourceFrc)}
+                    options={[
+                      { label: 'ทั้งหมด', value: 'all' },
+                      { label: 'พร้อมขาย', value: 'พร้อมขาย' },
+                      { label: 'รับเทิร์น', value: 'รับเทิร์น' },
+                      { label: 'ประมูล', value: 'ประมูล' },
+                      { label: 'รับซื้อ', value: 'รับซื้อ' },
+                      { label: 'รถคืน', value: 'รถคืน' },
+                    ]}
+                  />
+
+                  <div className="flex items-center gap-3 self-end lg:self-center">
+                    <Button
+                      variant="outline"
+                      size="sm"
+                      icon={TbRefresh}
+                      onClick={handleResetFilters}
+                    >
+                      ล้างเงื่อนไขทั้งหมด
+                    </Button>
+                    <Button
+                      variant="primary"
+                      size="sm"
+                      icon={TbPlayerPlay}
+                      onClick={() => {
+                        setProcessedData(allVehicles);
+                        setShouldScroll(true);
+                      }}
+                    >
+                      เริ่มประมวลผล
+                    </Button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Results Section */}
+        {processedData.length > 0 ? (
+          <div ref={resultRef} className="space-y-6 transition-all duration-500">
+            {/* Dashboard Metrics Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
+                <div className="w-12 h-12 rounded-xl bg-orange-50 text-primary-500 flex items-center justify-center shrink-0 border border-orange-100">
+                  <TbChecklist size={24} />
+                </div>
+                <div>
+                  <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">จำนวนรถยนต์รวมทั้งสิ้น</div>
+                  <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">{processedData.length} <span className="text-sm font-medium text-slate-400">คัน</span></div>
+                </div>
+              </div>
+
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
+                <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-500 flex items-center justify-center shrink-0 border border-emerald-100">
+                  <TbCoins size={24} />
+                </div>
+                <div>
+                  <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">ราคาทุนรวมสะสม</div>
+                  <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">{totalCost.toLocaleString('th-TH', { minimumFractionDigits: 2 })} <span className="text-sm font-medium text-slate-400">บาท</span></div>
+                </div>
+              </div>
+            </div>
+
+            {/* Dashboard Table wrapper */}
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
               <DashboardMainTable
-                title="ผลลัพธ์ราคาทุนสินค้า"
-                subtitle={`รวมทั้งสิ้น: ${processedData.length} คัน | มูลค่ารวม: ${totalCost.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท`}
+                title="สรุปราคาทุนรับเข้าสะสม"
+                subtitle={`ข้อมูล ณ วันที่ออกรายงาน | รายการรถยนต์รับเข้า ${processedData.length} คัน`}
                 icon={TbChartBar}
+                isWhiteHeader={true}
                 data={paginatedResults}
                 columns={[
                   {
                     header: '#',
                     width: '60px',
                     align: 'center',
-                    render: (_, i) => <BodyText as="span" className="text-gray-400 font-medium">{(currentPage - 1) * pageSize + i + 1}</BodyText>
+                    render: (_, idx) => <BodyText as="span" className="text-slate-400 font-medium font-mono text-xs">{(currentPage - 1) * pageSize + idx + 1}</BodyText>
                   },
                   {
                     header: 'เลขที่รับสินค้า',
-                    render: (v) => <BodyText as="span" className="text-primary-600 font-medium tracking-tight">{v.receive_id}</BodyText>
+                    key: 'receive_id',
+                    render: (row) => <BodyText as="span" className="text-primary-600 font-bold tracking-wider font-mono text-sm">{row.receive_id || '-'}</BodyText>
                   },
                   {
                     header: 'วันที่รับ',
-                    render: (v) => <BodyText as="span" className="text-gray-600 font-medium tabular-nums">{formatDate(v.receive_date)}</BodyText>
+                    render: (row) => <BodyText as="span" className="text-slate-600 font-semibold font-mono text-sm">{formatDate(row.receive_date)}</BodyText>
                   },
                   {
-                    header: 'เจ้าหนี้ (Supplier)',
-                    render: (v) => <BodyText as="span" className="text-gray-700 font-medium">{v.creditor_name}</BodyText>
+                    header: 'เจ้าหนี้ / ผู้จำหน่าย',
+                    key: 'creditor_name',
+                    render: (row) => <BodyText as="span" className="text-slate-800 font-bold text-sm">{row.creditor_name}</BodyText>
                   },
                   {
                     header: 'เลขตัวถัง (VIN)',
-                    render: (v) => <BodyText as="span" className="text-gray-950 font-medium tracking-tight">{v.chassis_no}</BodyText>
+                    key: 'chassis_no',
+                    render: (row) => <BodyText as="span" className="text-slate-900 font-bold font-mono tracking-widest text-xs">{row.chassis_no}</BodyText>
                   },
                   {
-                    header: 'รถ (ยี่ห้อ/รุ่น)',
-                    render: (v) => <BodyText as="span" className="text-gray-950 font-medium uppercase tracking-tight">{v.brand} {v.model_desc}</BodyText>
+                    header: 'ยี่ห้อ / รุ่นรถ',
+                    render: (row) => <BodyText as="span" className="text-slate-800 font-bold text-sm">{row.brand} {row.model_desc}</BodyText>
                   },
                   {
-                    header: 'ราคาทุน (Cost)',
+                    header: 'ราคาทุน (บาท)',
                     align: 'right',
-                    render: (v) => <BodyText as="span" className="text-gray-950 font-medium tabular-nums group-hover:text-primary-600 transition-colors">{(v.cost_price ?? 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
+                    render: (row) => <BodyText as="span" className="text-slate-900 font-black font-mono text-[14px]">{(row.cost_price || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
                   }
                 ]}
                 pagination={{
@@ -260,130 +400,35 @@ const ReportReceiveCostPage = () => {
                   onPageSizeChange: (size) => { setPageSize(size); setCurrentPage(1); }
                 }}
                 footer={
-                  <div className="bg-gray-50/80 px-10 py-8 border-t-2 border-gray-100">
-                    <div className="flex flex-col md:flex-row md:items-center justify-between gap-6">
-                      <div className="flex items-center gap-4">
-                        <BodyText as="span" className="text-sm font-medium text-gray-400 uppercase tracking-widest">สรุปยอดรวมทั้งสิ้น:</BodyText>
-                        <div className="px-4 py-2 bg-white rounded-xl border border-gray-100 shadow-inner">
-                          <BodyText as="span" className="text-2xl font-medium text-gray-950 tracking-tighter">{processedData.length} คัน</BodyText>
-                        </div>
-                      </div>
-                      <div className="flex flex-col items-end">
-                        <BodyText as="span" className="text-base font-medium text-primary-500 mb-2">มูลค่าราคาทุนรวมสุทธิ</BodyText>
-                        <div className="flex items-baseline gap-2">
-                          <BodyText as="span" className="text-4xl font-medium text-gray-950 tracking-tighter tabular-nums leading-none">{totalCost.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
-                          <BodyText as="span" className="text-sm font-medium text-gray-400 uppercase">บาท</BodyText>
-                        </div>
-                      </div>
+                  <div className="bg-slate-50/70 px-8 py-5 border-t border-slate-200 flex flex-col sm:flex-row sm:items-center justify-between gap-4 font-sans font-bold">
+                    <div className="flex items-center gap-3">
+                      <span className="text-slate-400 text-xs tracking-wider uppercase font-semibold">ยอดรวมทั้งสิ้น:</span>
+                      <span className="text-[17px] font-black text-slate-800 font-mono bg-white px-4 py-1.5 rounded-xl border border-slate-200 shadow-inner">{processedData.length.toLocaleString()} คัน</span>
+                    </div>
+                    <div className="flex items-center gap-4">
+                      <span className="text-slate-500 text-sm font-semibold">มูลค่าต้นทุนสะสมรวม:</span>
+                      <span className="text-2xl font-black text-primary-600 font-mono tracking-tight">{totalCost.toLocaleString('th-TH', { minimumFractionDigits: 2 })} <span className="text-xs text-slate-400 uppercase font-bold ml-1">บาท</span></span>
                     </div>
                   </div>
                 }
               />
             </div>
-          )}
-        </div>
-
-        {/* Right: Filter Panel */}
-        <div className="w-[280px] shrink-0 overflow-y-auto p-6 space-y-6 bg-white border-l border-gray-100">
-          <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><SectionTitle as="h3" className="!text-[14px] font-bold text-gray-700">ตัวกรองข้อมูล</SectionTitle></div>
-
-          {/* การเรียงรายงาน */}
-          <div className="space-y-3">
-            <BodyText as="label" className="text-base font-medium text-gray-700 ml-1">การเรียงลำดับ</BodyText>
-            <div className="grid grid-cols-1 gap-2">
-              {[
-                { val: 'by_receive_chassis', label: 'ใบรับ, เลขตัวถัง' },
-                { val: 'by_date', label: 'วันที่ใบรับ' }
-              ].map(({ val, label }) => (
-                <button
-                  key={val}
-                  onClick={() => setSortOrder(val as SortOrder)}
-                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${sortOrder === val
-                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
-                      : 'bg-white text-gray-500 border-gray-100 hover:border-primary-200 hover:text-primary-600'
-                    }`}
-                >
-                  {sortOrder === val && <div className="w-1 h-5 bg-primary-500 rounded-full" />}
-                  {label}
-                </button>
-              ))}
+          </div>
+        ) : (
+          /* Empty / Placeholder State */
+          <div className="bg-white rounded-2xl border border-slate-200 py-28 text-center shadow-sm">
+            <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-200/50 shadow-inner">
+              <TbChartBar className="w-10 h-10 text-slate-300" />
             </div>
+            <SectionTitle as="h4" className="text-lg font-bold text-slate-700">กรุณาเลือกเงื่อนไขและเริ่มประมวลผล</SectionTitle>
+            <BodyText as="p" className="text-xs text-slate-400 mt-2 max-w-sm mx-auto leading-relaxed">
+              ระบุวันและเจ้าหนี้/ผู้จำหน่ายเพื่อวิเคราะห์ต้นทุนรับเข้า จากนั้นกดปุ่ม <span className="font-bold text-primary-500">"เริ่มประมวลผล"</span> หรือ <span className="font-bold text-primary-500">"ประมวลผลหน้าจอ"</span>
+            </BodyText>
           </div>
-
-          {/* สถานะรถ */}
-          <div className="space-y-3">
-            <BodyText as="label" className="text-base font-medium text-gray-700 ml-1">สถานะรถ</BodyText>
-            <div className="grid grid-cols-1 gap-2">
-              {[
-                { val: 'all', label: 'ทั้งหมด' },
-                { val: 'new', label: 'รถใหม่' },
-                { val: 'used', label: 'รถเก่า' }
-              ].map(({ val, label }) => (
-                <button
-                  key={val}
-                  onClick={() => setStockStatus(val as StockStatusFilter)}
-                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${stockStatus === val
-                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
-                      : 'bg-white text-gray-500 border-gray-100 hover:border-primary-200 hover:text-primary-600'
-                    }`}
-                >
-                  {stockStatus === val && <div className="w-1 h-5 bg-primary-500 rounded-full" />}
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* การวางแนวพิมพ์ */}
-          <div className="space-y-3">
-            <BodyText as="label" className="text-base font-medium text-gray-700 ml-1">การวางแนวพิมพ์</BodyText>
-            <div className="grid grid-cols-1 gap-2">
-              {[
-                { val: 'horizontal', label: 'แนวนอน' },
-                { val: 'vertical', label: 'แนวตั้ง' }
-              ].map(({ val, label }) => (
-                <button
-                  key={val}
-                  onClick={() => setPrintType(val as PrintType)}
-                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${printType === val
-                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
-                      : 'bg-white text-gray-500 border-gray-100 hover:border-primary-200 hover:text-primary-600'
-                    }`}
-                >
-                  {printType === val && <div className="w-1 h-5 bg-primary-500 rounded-full" />}
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          {/* การวางแนว */}
-          <div className="space-y-3">
-            <BodyText as="label" className="text-base font-medium text-gray-700 ml-1">ตัวกรองแหล่งที่มา</BodyText>
-            <div className="grid grid-cols-1 gap-2">
-              {sourceFrcOptions.map(({ val, label }) => (
-                <button
-                  key={val}
-                  onClick={() => setSourceFrc(val)}
-                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${sourceFrc === val
-                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
-                      : 'bg-white text-gray-500 border-gray-100 hover:border-primary-200 hover:text-primary-600'
-                    }`}
-                >
-                  {sourceFrc === val && <div className="w-1 h-5 bg-primary-500 rounded-full" />}
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-medium uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
-            <BodyText as="p" className="text-[13px] font-medium text-gray-800">{userName}</BodyText>
-          </div>
-        </div>
+        )}
       </div>
 
-      {/* Modals */}
+      {/* Lookup Modals */}
       <LookupModal open={modals.creditor} title="เลือกเจ้าหนี้" columns={[{ key: 'supplier_id', label: 'รหัส' }, { key: 'creditor_name', label: 'ชื่อเจ้าหนี้' }]} data={Array.from(new Map(items.map(i => [i.supplier_id, { supplier_id: i.supplier_id, creditor_name: i.creditor_name }])).values())} onClose={() => setModal('creditor', false)} onSelect={(c: any) => { setFilters((p) => ({ ...p, creditor_code: String(c.supplier_id || ''), creditor_name: String(c.creditor_name) })); setModal('creditor', false); }} />
       <LookupModal open={modals.model} title="เลือกรุ่น" columns={[{ key: 'model_code', label: 'รหัส' }, { key: 'model_name', label: 'ชื่อรุ่น' }]} data={models} onClose={() => setModal('model', false)} onSelect={(m: any) => { setFilters((p) => ({ ...p, model: String(m.model_id), model_name: String(m.model_name) })); setModal('model', false); }} />
       <LookupModal open={modals.product_type} title="เลือกประเภทสินค้า" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ประเภท' }]} data={[]} onClose={() => setModal('product_type', false)} onSelect={(t: any) => { setFilters((p) => ({ ...p, product_type: String(t.code), product_type_name: String(t.name) })); setModal('product_type', false); }} />
@@ -392,6 +437,7 @@ const ReportReceiveCostPage = () => {
       <LookupModal open={modals.receive_status} title="เลือกสถานที่รับรถ" columns={[{ key: 'branch_code', label: 'รหัส' }, { key: 'branch_name', label: 'ชื่อสาขา' }]} data={branches} onClose={() => setModal('receive_status', false)} onSelect={(s: any) => { setFilters((p) => ({ ...p, receive_status: String(s.branch_id), receive_status_name: String(s.branch_name) })); setModal('receive_status', false); }} />
       <LookupModal open={modals.storage_status} title="เลือกสถานะที่เก็บ" columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'สถานะ' }]} data={[]} onClose={() => setModal('storage_status', false)} onSelect={(s: any) => { setFilters((p) => ({ ...p, storage_status: String(s.code), storage_status_name: String(s.name) })); setModal('storage_status', false); }} />
       <LookupModal open={modals.warehouse} title="เลือกคลังที่เก็บ" columns={[{ key: 'warehouse_code', label: 'รหัส' }, { key: 'warehouse_name', label: 'ชื่อคลัง' }]} data={warehouses} onClose={() => setModal('warehouse', false)} onSelect={(w: any) => { setFilters((p) => ({ ...p, warehouse_id: String(w.warehouse_id), warehouse_name: String(w.warehouse_name) })); setModal('warehouse', false); }} />
+
       <ScrollToTop containerRef={scrollRef} />
     </div>
   );

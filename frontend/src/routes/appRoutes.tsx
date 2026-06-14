@@ -35,6 +35,7 @@ import {
   StockLayout,
   StockReceivePage,
   StockCostPage,
+  CostHistoryPage,
   StockRepairPage,
   RepairHistoryPage,
   StockTransferPage,
@@ -377,6 +378,7 @@ const AppRoutes = () => {
           <Route path="receive/history" element={<ReceiveHistoryPage />} />
           <Route path="receive/tax-invoice" element={<RetroactiveTaxInvoicePage />} />
           <Route path="cost" element={<StockCostPage />} />
+          <Route path="cost/history" element={<CostHistoryPage />} />
           <Route path="repair" element={<StockRepairPage />} />
           <Route path="repair/history" element={<RepairHistoryPage />} />
           <Route path="transfer" element={<StockTransferPage />} />
@@ -389,6 +391,7 @@ const AppRoutes = () => {
           <Route path="vehicle-edit/detail" element={<VehicleEditDetailPage />} />
           <Route path="vehicle-edit/chassis" element={<VehicleEditChassisPage />} />
           <Route path="recall" element={<RecallHQPage />} />
+          <Route path="recall/history" element={<RecallHQPage />} />
           <Route path="report" element={<StockReportHubPage />} />
           <Route path="report/transfer-check" element={<TransferReportCheckPage />} />
           <Route path="report/transfer-account" element={<TransferReportAccountPage />} />

@@ -2,6 +2,7 @@ import { TbFolder, TbCalendar } from 'react-icons/tb';
 import { FormSection, FormField } from '@/components';
 import React from 'react';
 import type { StockCostFormData } from '../types';
+import { BodyText } from '@/components/data-display/Typography';
 
 interface CostInformationFormProps {
   formData: StockCostFormData;
@@ -277,22 +278,20 @@ const CostInformationForm = ({
               />
             </FormField>
 
-            <FormField label="อัตราภาษี (VAT %)">
-              <div className="flex p-1 bg-gray-50 rounded-2xl border border-gray-200 h-[42px]">
-                {[7, 0].map((rate) => (
-                  <button
-                    key={rate}
-                    type="button"
+            <FormField label="อัตราภาษี">
+              <div className="flex items-center h-[42px] px-2">
+                <label className="flex items-center gap-2.5 cursor-pointer">
+                  <input
+                    type="checkbox"
+                    checked={formData.vat_rate === 7}
                     disabled={isReadOnly}
-                    onClick={() => setFormData(p => ({ ...p, vat_rate: rate }))}
-                    className={`flex-1 flex items-center justify-center text-xs font-bold transition-all rounded-xl ${formData.vat_rate === rate
-                      ? 'bg-primary-500 text-white shadow-md'
-                      : 'text-gray-400 hover:text-primary-500 hover:bg-primary-50/30'
-                      } ${isReadOnly ? 'cursor-not-allowed' : ''}`}
-                  >
-                    {rate === 7 ? 'VAT 7%' : 'Non-VAT (0%)'}
-                  </button>
-                ))}
+                    onChange={(e) => setFormData(p => ({ ...p, vat_rate: e.target.checked ? 7 : 0 }))}
+                    className="w-4 h-4 rounded text-primary-500 border-zinc-300 focus:ring-primary-500/20 cursor-pointer"
+                  />
+                  <BodyText className="text-xs font-medium text-gray-700">
+                    {formData.vat_rate === 7 ? 'คิดภาษีมูลค่าเพิ่ม 7%' : 'ไม่มีภาษี (0%)'}
+                  </BodyText>
+                </label>
               </div>
             </FormField>
 

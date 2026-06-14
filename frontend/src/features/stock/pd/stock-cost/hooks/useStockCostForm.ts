@@ -1,6 +1,7 @@
 import { useState, useEffect } from 'react';
 import { Alert } from '@/utils/sweetalert';
 import { useStockCost } from '../hooks/useStockCost';
+import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert';
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { useStockReceive } from '@/features/stock/pd/stock-receive';
@@ -189,18 +190,62 @@ export const useStockCostForm = () => {
     if (result.isConfirmed) deleteItem(id);
   };
 
-  const handleSave = () => {
+  const handleSave = async () => {
     if (!formData.receive_ref_no || !formData.branch_id) {
-      Alert.warning('????????????', '?????????????????????????????????????????');
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุเลขที่อ้างอิงใบรับและสาขา');
       return;
     }
-    if (vehicleList.length === 0) {
-      Alert.warning('????????????', '?????????????????????????????? 1 ??????');
+
+    const activeVehicles = vehicleList.filter(v => (v as any)._isSelected !== false);
+    if (activeVehicles.length === 0) {
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาเลือกอย่างน้อย 1 คันเพื่อบันทึกต้นทุน');
       setActiveTab('vehicles');
       return;
     }
 
-    const vehicleFormList: CostVehicleFormData[] = vehicleList.map(v => ({
+    const branchName = branches.find((b: any) => b.id === formData.branch_id)?.branch_name || '-';
+
+    const headerFields = [
+      { label: 'เลขที่ต้นทุน (CST)', value: formData.cost_code || '-' },
+      { label: 'อ้างอิงใบรับสินค้า (REC)', value: formData.receive_ref_no || '-' },
+      { label: 'วันที่บันทึก', value: formData.record_date || '-' },
+      { label: 'สาขาที่บันทึก', value: branchName },
+      { label: 'ผู้จำหน่าย/เจ้าหนี้', value: formData.creditor_name || '-' },
+      { label: 'ใบส่งสินค้า / วันที่', value: `${formData.delivery_no || '-'} (${formData.delivery_date || '-'})` },
+      { label: 'ใบกำกับภาษี / วันที่', value: `${formData.tax_invoice_no || '-'} (${formData.tax_invoice_date || '-'})` },
+      { label: 'ต้นทุนก่อนภาษีรวม', value: `${amountBeforeTaxValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท` },
+      { label: 'ภาษีมูลค่าเพิ่มรวม', value: `${vatAmountValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท` },
+      { label: 'ยอดสุทธิรวมทั้งสิ้น', value: `${totalAmountIncTaxValue.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท` },
+    ];
+
+    const confirmVehicleList = activeVehicles.map(v => {
+      const vatVal = Math.round(((v.cost_price * formData.vat_rate) / 100) * 100) / 100;
+      const totalVal = v.cost_price + vatVal;
+      return {
+        brand: v.brand,
+        model_desc: v.model_desc || v.model || '-',
+        chassis_no: v.chassis_no,
+        engine_no: v.engine_no,
+        color: v.color,
+        engine_size: v.cc,
+        cost_total: v.cost_price,
+        total_cost: totalVal,
+        sale_price_vat: v.sell_price_vat,
+        receive_condition: v.product_type || 'รถจักรยานยนต์',
+        remark: `CC: ${v.cc || '-'}`
+      };
+    });
+
+    const confirmResult = await showVehicleConfirmAlert({
+      headerFields,
+      vehicleList: confirmVehicleList,
+      title: 'ตรวจสอบและยืนยันการบันทึกต้นทุน',
+      headerTitle: 'บันทึกข้อมูลเอกสารต้นทุนมอเตอร์ไซค์',
+    });
+
+    if (!confirmResult.isConfirmed) return;
+
+    const vehicleFormList: CostVehicleFormData[] = activeVehicles.map(v => ({
       chassis_no: v.chassis_no, engine_no: v.engine_no, brand: v.brand, model: v.model,
       variant: v.variant, product_type: v.product_type, color: v.color, cc: v.cc,
       quantity: v.quantity, cost_price: v.cost_price, sell_price_vat: v.sell_price_vat,
@@ -214,12 +259,12 @@ export const useStockCostForm = () => {
       total_amount_inc_tax: totalAmountIncTaxValue,
     };
 
-    if (editingId) updateItem(editingId, finalData, vehicleFormList);
-    else addItem(finalData, vehicleFormList);
+    if (editingId) await updateItem(editingId, finalData, vehicleFormList);
+    else await addItem(finalData, vehicleFormList);
 
     resetForm();
     setIsFormOpen(false);
-    Alert.success('????????????');
+    Alert.success('บันทึกข้อมูลสำเร็จ');
   };
 
   const filteredItems = items.filter(i => {
@@ -243,7 +288,10 @@ export const useStockCostForm = () => {
     ).values()
   );
   const uiEmployees = employees || [];
-  const amountBeforeTaxValue = vehicleList.reduce((sum, v) => sum + (Number(v.cost_price || 0) * Number(v.quantity || 1)), 0);
+  const amountBeforeTaxValue = vehicleList.reduce((sum, v) => {
+    if ((v as any)._isSelected === false) return sum;
+    return sum + (Number(v.cost_price || 0) * Number(v.quantity || 1));
+  }, 0);
   const vatAmountValue = (amountBeforeTaxValue * (formData.vat_rate || 0)) / 100;
   const totalAmountIncTaxValue = amountBeforeTaxValue + vatAmountValue;
 

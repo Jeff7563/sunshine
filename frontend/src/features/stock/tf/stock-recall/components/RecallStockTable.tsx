@@ -68,33 +68,33 @@ const RecallStockTable = ({
   isReadOnly = false,
 }: RecallStockTableProps) => {
   return (
-    <div className="bg-white rounded-[2.5rem] border border-gray-100 shadow-sm overflow-hidden group/table relative">
+    <div className="space-y-4 group/table relative">
       {/* Table Header / Controls */}
-      <div className="bg-gray-950 px-8 py-5 flex items-center justify-between border-b-2 border-primary-500 gap-6">
-        <SectionTitle as="h3" className="text-white font-semibold text-base uppercase shrink-0 tracking-widest">รายการรถในสต็อก</SectionTitle>
-        <div className="flex items-center gap-3 flex-1 justify-end">
+      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4 pb-4 border-b border-zinc-100 mb-2">
+        <SectionTitle as="h3" className="text-zinc-800 font-semibold text-base uppercase shrink-0 tracking-wider">รายการรถในสต็อก</SectionTitle>
+        <div className="flex items-center gap-3 flex-wrap">
           <button 
             disabled={isReadOnly}
             onClick={onSelectDeadStock} 
-            className="px-4 py-2 bg-rose-500/10 border border-rose-500/30 text-rose-500 rounded-lg text-sm font-semibold hover:bg-rose-500 hover:text-white transition-all flex items-center gap-2 group/dead disabled:opacity-30 disabled:cursor-not-allowed"
+            className="px-3 py-1.5 bg-rose-50 border border-rose-200 text-rose-600 rounded-lg text-sm font-semibold hover:bg-rose-500 hover:text-white transition-all flex items-center gap-1.5 group/dead disabled:opacity-30 disabled:cursor-not-allowed"
           >
-            <TbClockBolt size={18} className="group-hover/dead:animate-pulse" /> เลือก Dead Stock
+            <TbClockBolt size={16} /> เลือก Dead Stock
           </button>
-          <div className="h-8 w-[1px] bg-gray-800 mx-1" />
-          <select value={whFilter} onChange={e => setWhFilter(e.target.value)} className="bg-gray-900 text-white border border-gray-800 rounded-lg px-4 py-2 text-sm font-normal outline-none focus:bg-gray-800 transition-all cursor-pointer shadow-inner min-w-[160px]">
-            <option value="all" className="text-gray-300">ทั้งหมดทุกคลัง</option>
+          <div className="h-6 w-[1px] bg-zinc-200" />
+          <select value={whFilter} onChange={e => setWhFilter(e.target.value)} className="bg-zinc-50 border border-zinc-200 text-zinc-700 rounded-lg px-3 py-1.5 text-sm font-normal outline-none focus:bg-white focus:border-primary-500 transition-all cursor-pointer min-w-[150px]">
+            <option value="all">ทั้งหมดทุกคลัง</option>
             {Array.from(new Set(vehicles.map(v => v.warehouse_id))).map(id => (
-              <option key={id} value={id} className="text-gray-300">{id} - {vehicles.find(v => v.warehouse_id === id)?.warehouse_name}</option>
+              <option key={id} value={id}>{id} - {vehicles.find(v => v.warehouse_id === id)?.warehouse_name}</option>
             ))}
           </select>
-          <div className="relative w-full max-w-sm">
-            <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500" size={18} />
-            <input type="text" placeholder="ค้นหาเลขตัวถัง, เลขเครื่อง, ทะเบียน..." value={vehicleSearch} onChange={e => setVehicleSearch(e.target.value)} className="w-full bg-gray-900 text-white border border-gray-800 rounded-lg pl-10 pr-4 py-2 text-sm font-normal outline-none focus:bg-gray-800 focus:border-primary-500/50 transition-all shadow-inner placeholder:text-gray-600" />
+          <div className="relative w-full sm:w-64">
+            <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-zinc-400" size={16} />
+            <input type="text" placeholder="ค้นหาเลขตัวถัง, ทะเบียน..." value={vehicleSearch} onChange={e => setVehicleSearch(e.target.value)} className="w-full bg-zinc-50 border border-zinc-200 text-zinc-800 placeholder-zinc-400 rounded-lg pl-9 pr-3 py-1.5 text-sm outline-none focus:bg-white focus:border-primary-500 transition-all" />
           </div>
         </div>
       </div>
 
-      <div className="overflow-x-auto relative">
+      <div className="overflow-x-auto relative border border-zinc-200 rounded-xl bg-white">
         {/* Selection Summary Bar */}
         {selectionSummary && !isReadOnly && (
           <div className="sticky bottom-0 left-0 right-0 bg-primary-600 text-white px-8 py-4 flex items-center justify-between shadow-[0_-10px_40px_rgba(234,88,12,0.3)] animate-in slide-in-from-bottom duration-300 z-20">
@@ -131,69 +131,69 @@ const RecallStockTable = ({
         )}
 
         {/* Table */}
-        <table className="w-full text-left">
+        <table className="w-full text-left border-collapse">
           <thead>
-            <tr className="bg-slate-50/50 text-sm font-semibold text-slate-500 uppercase border-b border-slate-100 tracking-wider">
-              <th className="px-6 py-5 w-14 text-center">เลือก</th>
-              <th className="px-6 py-5">เลขตัวถัง</th>
-              <th className="px-6 py-5">เลขเครื่อง</th>
-              <th className="px-6 py-5">ทะเบียน</th>
-              <th className="px-6 py-5">ยี่ห้อ</th>
-              <th className="px-6 py-5">รุ่น</th>
-              <th className="px-6 py-5">สี</th>
-              <th className="px-6 py-5 text-center">คลัง</th>
-              <th className="px-6 py-5 text-center cursor-pointer hover:bg-primary-50 transition-colors group/sort" onClick={() => { setDateSort('none'); setAgingSort(agingSort === 'desc' ? 'asc' : agingSort === 'asc' ? 'none' : 'desc'); }}>
-                <div className="flex items-center justify-center gap-2">
+            <tr className="bg-zinc-50 border-b border-zinc-200 text-xs font-semibold text-zinc-500 uppercase tracking-wide">
+              <th className="px-4 py-3 w-14 text-center border-r border-zinc-200">เลือก</th>
+              <th className="px-4 py-3 border-r border-zinc-200">เลขตัวถัง</th>
+              <th className="px-4 py-3 border-r border-zinc-200">เลขเครื่อง</th>
+              <th className="px-4 py-3 border-r border-zinc-200">ทะเบียน</th>
+              <th className="px-4 py-3 border-r border-zinc-200">ยี่ห้อ</th>
+              <th className="px-4 py-3 border-r border-zinc-200">รุ่น</th>
+              <th className="px-4 py-3 border-r border-zinc-200">สี</th>
+              <th className="px-4 py-3 text-center border-r border-zinc-200">คลัง</th>
+              <th className="px-4 py-3 text-center border-r border-zinc-200 cursor-pointer hover:bg-zinc-100 transition-colors group/sort" onClick={() => { setDateSort('none'); setAgingSort(agingSort === 'desc' ? 'asc' : agingSort === 'asc' ? 'none' : 'desc'); }}>
+                <div className="flex items-center justify-center gap-1.5">
                   อายุสต็อก
-                  {agingSort === 'desc' && <TbSortDescending className="text-primary-500" size={18} />}
-                  {agingSort === 'asc' && <TbSortAscending className="text-primary-500" size={18} />}
-                  {agingSort === 'none' && <TbArrowsSort className="text-gray-300 group-hover/sort:text-primary-300" size={18} />}
+                  {agingSort === 'desc' && <TbSortDescending className="text-primary-500" size={14} />}
+                  {agingSort === 'asc' && <TbSortAscending className="text-primary-500" size={14} />}
+                  {agingSort === 'none' && <TbArrowsSort className="text-gray-300 group-hover/sort:text-primary-300" size={14} />}
                 </div>
               </th>
-              <th className="px-6 py-5 text-center">สถานะ</th>
-              <th className="px-6 py-5 text-center cursor-pointer hover:bg-primary-50 transition-colors group/sort" onClick={() => { setAgingSort('none'); setDateSort(dateSort === 'desc' ? 'asc' : dateSort === 'asc' ? 'none' : 'desc'); }}>
-                <div className="flex items-center justify-center gap-2">
+              <th className="px-4 py-3 text-center border-r border-zinc-200">สถานะ</th>
+              <th className="px-4 py-3 text-center cursor-pointer hover:bg-zinc-100 transition-colors group/sort" onClick={() => { setAgingSort('none'); setDateSort(dateSort === 'desc' ? 'asc' : dateSort === 'asc' ? 'none' : 'desc'); }}>
+                <div className="flex items-center justify-center gap-1.5">
                   วันที่
-                  {dateSort === 'desc' && <TbSortDescending className="text-primary-500" size={18} />}
-                  {dateSort === 'asc' && <TbSortAscending className="text-primary-500" size={18} />}
-                  {dateSort === 'none' && <TbArrowsSort className="text-gray-300 group-hover/sort:text-primary-300" size={18} />}
+                  {dateSort === 'desc' && <TbSortDescending className="text-primary-500" size={14} />}
+                  {dateSort === 'asc' && <TbSortAscending className="text-primary-500" size={14} />}
+                  {dateSort === 'none' && <TbArrowsSort className="text-gray-300 group-hover/sort:text-primary-300" size={14} />}
                 </div>
               </th>
             </tr>
           </thead>
-          <tbody className="divide-y divide-slate-50 uppercase tracking-tight">
+          <tbody className="divide-y divide-zinc-100 uppercase tracking-tight">
             {filteredVehicles.length === 0 ? (
-              <tr><td colSpan={11} className="px-8 py-24 text-center text-slate-400 font-semibold italic opacity-60">ไม่พบข้อมูลรถในคลัง</td></tr>
+              <tr><td colSpan={11} className="px-4 py-16 text-center text-zinc-400 font-semibold italic opacity-60">ไม่พบข้อมูลรถในคลัง</td></tr>
             ) : paginatedVehicles.map(v => {
               const isSelected = selectedIds.has(v.id);
               return (
-                <tr key={v.id} className={`transition-all border-b border-slate-50 last:border-0 ${isSelected ? 'bg-primary-50/40' : 'bg-white'} ${isReadOnly ? 'cursor-default' : 'cursor-pointer hover:bg-primary-50/20'}`}
+                <tr key={v.id} className={`transition-all border-b border-zinc-100 last:border-0 ${isSelected ? 'bg-primary-50/40' : 'bg-white'} ${isReadOnly ? 'cursor-default' : 'cursor-pointer hover:bg-primary-50/20'}`}
                   onClick={() => { 
                     if (isReadOnly) return;
                     const n = new Set(selectedIds); 
                     n.has(v.id) ? n.delete(v.id) : n.add(v.id); 
                     setSelectedIds(n); 
                   }}>
-                  <td className="px-6 py-6 text-center">
-                    <div className={`w-6 h-6 mx-auto rounded-lg border-2 flex items-center justify-center transition-all ${isSelected ? 'bg-primary-500 border-primary-500 text-white shadow-lg shadow-primary-500/30' : 'border-slate-200 bg-white'} ${isReadOnly && isSelected ? 'opacity-50' : ''}`}>
-                      {isSelected && <FaCheck size={10} />}
+                  <td className="px-4 py-3 text-center border-r border-zinc-100">
+                    <div className={`w-5 h-5 mx-auto rounded border flex items-center justify-center transition-all ${isSelected ? 'bg-primary-500 border-primary-500 text-white shadow-sm' : 'border-zinc-300 bg-white'} ${isReadOnly && isSelected ? 'opacity-50' : ''}`}>
+                      {isSelected && <FaCheck size={8} />}
                     </div>
                   </td>
-                  <td className="px-6 py-6 font-semibold text-primary-600 tracking-tight text-sm tabular-nums">{v.chassis_no}</td>
-                  <td className="px-6 py-6 font-semibold text-slate-600 text-sm tabular-nums">{v.engine_no}</td>
-                  <td className="px-6 py-6 font-semibold text-slate-700 text-sm">{v.license_plate || '-'}</td>
-                  <td className="px-6 py-6">
-                    <div className="flex items-center gap-3">
+                  <td className="px-4 py-3 font-semibold text-primary-600 tracking-tight text-xs tabular-nums border-r border-zinc-100">{v.chassis_no}</td>
+                  <td className="px-4 py-3 font-semibold text-zinc-600 text-xs tabular-nums border-r border-zinc-100">{v.engine_no}</td>
+                  <td className="px-4 py-3 font-semibold text-zinc-700 text-xs border-r border-zinc-100">{v.license_plate || '-'}</td>
+                  <td className="px-4 py-3 border-r border-zinc-100">
+                    <div className="flex items-center gap-2">
                       {conditionBadge(v.condition)}
-                      <BodyText as="span" className="text-sm font-medium text-slate-800">{v.brand_name}</BodyText>
+                      <BodyText as="span" className="text-xs font-medium text-zinc-800">{v.brand_name}</BodyText>
                     </div>
                   </td>
-                  <td className="px-6 py-6 text-sm font-semibold text-slate-800">{v.model_name}</td>
-                  <td className="px-6 py-6 text-sm font-semibold text-slate-600 uppercase">{v.color_name}</td>
-                  <td className="px-6 py-6 text-center text-sm font-semibold text-slate-600 tabular-nums">{v.warehouse_id}</td>
-                  <td className="px-6 py-6 text-center">{agingBadge(v.aging_days)}</td>
-                  <td className="px-6 py-6 text-center">{statusBadge(v.stock_status)}</td>
-                  <td className="px-6 py-6 text-center text-sm font-semibold text-slate-600 tabular-nums">{v.status_date || '-'}</td>
+                  <td className="px-4 py-3 text-xs font-semibold text-zinc-800 border-r border-zinc-100">{v.model_name}</td>
+                  <td className="px-4 py-3 text-xs font-semibold text-zinc-600 uppercase border-r border-zinc-100">{v.color_name}</td>
+                  <td className="px-4 py-3 text-center text-xs font-semibold text-zinc-600 tabular-nums border-r border-zinc-100">{v.warehouse_id}</td>
+                  <td className="px-4 py-3 text-center border-r border-zinc-100">{agingBadge(v.aging_days)}</td>
+                  <td className="px-4 py-3 text-center border-r border-zinc-100">{statusBadge(v.stock_status)}</td>
+                  <td className="px-4 py-3 text-center text-xs font-semibold text-zinc-600 tabular-nums">{v.status_date || '-'}</td>
                 </tr>
               );
             })}

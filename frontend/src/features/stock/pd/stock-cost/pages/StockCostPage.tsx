@@ -1,4 +1,5 @@
 import { useState, useMemo, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
@@ -11,7 +12,9 @@ import {
   ActionSpeedDial,
   VoidModal,
   VoidInformationBanner,
-  DateFilterValue
+  DateFilterValue,
+  StepFormLayout,
+  PageTitle
 } from '../../../components';
 import { useStockCostForm } from '../hooks/useStockCostForm';
 import CostInformationForm from '../components/CostInformationForm';
@@ -36,6 +39,8 @@ const StockCostPage = () => {
   const auth = useAuth();
   const account = auth?.account;
   const userName = account ? `${account.acc_fname} ${account.acc_lname}` : 'แอดมินระบบ';
+  const location = useLocation();
+  const navigate = useNavigate();
 
   const {
     items, formData, setFormData, vehicleList, setVehicleList,
@@ -48,10 +53,36 @@ const StockCostPage = () => {
 
   const { generateDocumentNumber } = useDocumentGenerator();
 
+  useEffect(() => {
+    setIsFormOpen(true);
+    if (location.state?.editItem) {
+      handleEdit(location.state.editItem);
+      // clear the state so it doesn't re-trigger on refresh
+      window.history.replaceState({}, document.title);
+    } else {
+      resetForm();
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []);
+
   const handleNew = (isQuickAction = false) => {
     const reset = () => { resetForm(); setActiveTab('cost'); setIsFormOpen(true); setReportView(false); setReportFilters(null); };
     if (isQuickAction) { reset(); return; }
     Alert.confirm('เริ่มรายการใหม่?', 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด').then(r => { if (r.isConfirmed) reset(); });
+  };
+
+  const handleSaveRedirect = () => {
+    if (!formData.receive_ref_no || !formData.branch_id) {
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุเอกสารอ้างอิงและสาขา');
+      return;
+    }
+    if (vehicleList.length === 0) {
+      Alert.warning('ข้อมูลไม่ครบถ้วน', 'ต้องมีรายการรถอย่างน้อย 1 รายการ');
+      setActiveTab('vehicles');
+      return;
+    }
+    handleSave();
+    navigate('/stock/cost/history');
   };
 
   const [searchTerm, setSearchTerm] = useState('');
@@ -122,71 +153,90 @@ const StockCostPage = () => {
 
   const savedItem = editingId ? items.find(i => i.id === editingId) : null;
   const isCancelled = savedItem ? savedItem.status === 'cancelled' : false;
+  const isReadOnly = isCancelled || formData.status !== 'pending';
 
-  let viewMode = 'dashboard';
+  let viewMode = 'cost';
   if (reportFilters && reportView) viewMode = 'report_view';
   else if (reportFilters && !reportView) viewMode = 'report_setup';
-  else if (isFormOpen) viewMode = 'cost';
 
   const handleVehicleCostChange = (id: any, val: any) => {
     setVehicleList(prev => prev.map(v => v.id === id ? { ...v, cost_price: val } : v));
   };
 
   const renderCostForm = () => (
-    <div className="flex flex-col h-full bg-white">
-      <StickyFormHeader
-        title="บันทึกต้นทุนมอเตอร์ไซค์" icon={TbCurrencyBaht}
-        onBack={() => { resetForm(); setIsFormOpen(false); }} 
-        onSave={isCancelled ? () => {} : handleSave}
-        onNew={() => handleNew(false)}
-        onVoid={(!editingId || isCancelled) ? undefined : () => handleOpenVoidModal(editingId)}
-        recorderName={formData.created_by || userName || '-'}
-        recordDate={formatMetaDate(formData.created_date) || '-'}
-        docNo={formData.cost_code || '--'} docLabel="Cost ID" saveLabel="บันทึกข้อมูล"
-        leftActions={
-          <InquiryButton title="สอบถามเอกสารต้นทุน"
-            columns={[{ key: 'cost_code', label: 'เลขที่ต้นทุน' }, { key: 'receive_ref_no', label: 'เลขใบรับ' }, { key: 'creditor_name', label: 'ผู้จำหน่าย' }]}
-            data={items} onSelect={handleEdit} />
+    <StepFormLayout
+      header={
+        <StickyFormHeader
+          title="บันทึกต้นทุนมอเตอร์ไซค์" icon={TbCurrencyBaht}
+          onBack={() => { resetForm(); navigate('/stock/cost/history'); }} 
+          onSave={isCancelled ? undefined : handleSaveRedirect}
+          onNew={() => handleNew(false)}
+          onVoid={(!editingId || isCancelled) ? undefined : () => handleOpenVoidModal(editingId)}
+          recorderName={formData.created_by || userName || '-'}
+          recordDate={formatMetaDate(formData.created_date) || '-'}
+          docNo={formData.cost_code || '--'} docLabel="Cost ID" saveLabel="บันทึกข้อมูล"
+          leftActions={
+            <InquiryButton title="สอบถามเอกสารต้นทุน"
+              columns={[{ key: 'cost_code', label: 'เลขที่ต้นทุน' }, { key: 'receive_ref_no', label: 'เลขใบรับ' }, { key: 'creditor_name', label: 'ผู้จำหน่าย' }]}
+              data={items} onSelect={handleEdit} />
+          }
+        />
+      }
+      steps={[
+        {
+          id: 'cost',
+          title: 'ข้อมูลต้นทุนหลัก',
+          subtitle: 'บันทึกรายละเอียดต้นทุนบิล',
+          isActive: activeTab === 'cost',
+          onClick: () => setActiveTab('cost')
+        },
+        {
+          id: 'vehicles',
+          title: 'รายการเลขถังรถ',
+          subtitle: `${vehicleList.filter((v: any) => v._isSelected !== false).length}/${vehicleList.length} รายการรถ`,
+          isActive: activeTab === 'vehicles',
+          onClick: () => setActiveTab('vehicles')
         }
-      />
-      <div className="sticky top-[145px] z-20 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
-        <button type="button" onClick={() => setActiveTab('cost')} className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'cost' ? 'text-primary-600 border-primary-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
-          <div className="flex items-center gap-2"><TbCurrencyBaht size={18} /> ข้อมูลต้นทุนหลัก</div>
-        </button>
-        <button type="button" onClick={() => setActiveTab('vehicles')} className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'vehicles' ? 'text-primary-600 border-primary-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
-          <div className="flex items-center gap-2">
-            <TbFileDescription size={18} /> รายการเลขถังรถ
-            {vehicleList.length > 0 && <BodyText as="span" className="bg-gray-100 text-gray-500 rounded text-[10px] px-1.5 py-0.5 ml-1">{vehicleList.length}</BodyText>}
+      ]}
+    >
+      <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+        <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
+          <div className="flex items-center gap-2 text-zinc-800">
+            {activeTab === 'cost' ? (
+              <><TbCurrencyBaht className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลต้นทุนหลัก</PageTitle></>
+            ) : (
+              <><TbFileDescription className="text-primary-500 w-6 h-6" /> <PageTitle>รายการเลขถังรถ</PageTitle></>
+            )}
           </div>
-        </button>
-        <div className="flex-1" />
-        <div className="flex items-center pr-10">
-          <BodyText as="span" className="px-3 py-1 bg-primary-50 border border-primary-100 rounded-lg text-[10px] font-medium text-primary-600 uppercase tracking-widest italic">
-            {editingId ? `Edit / ${formData.cost_code}` : 'New Transaction'}
+          <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
+            {editingId ? `View Mode / ${formData.cost_code}` : 'รายการใหม่'}
           </BodyText>
         </div>
-      </div>
-      <div className="flex-1 min-h-0 bg-transparent p-8">
-        {isCancelled && savedItem && (
-          <VoidInformationBanner 
-            reason={savedItem.cancel_reason || formData.cancel_reason} 
-            cancelledBy={savedItem.cancelled_by || formData.cancelled_by || 'System'} 
-            recordDate={savedItem.cancelled_date || formData.cancelled_date} 
-          />
-        )}
 
-        {activeTab === 'cost' ? (
-          <CostInformationForm formData={formData} setFormData={setFormData} branches={branches} uiEmployees={uiEmployees}
-            openReceiveModal={() => setModalOpen('receive', true)} setBranchModalOpen={() => setModalOpen('branch', true)}
-            setEmployeeModalOpen={() => setModalOpen('employee', true)} setCreditorModalOpen={() => setModalOpen('creditor', true)}
-            dueDate={dueDate as string} isReadOnly={formData.status !== 'pending'} />
-        ) : (
-          <CostVehicleForm vehicleList={vehicleList} vatRate={formData.vat_rate} isReadOnly={isCancelled}
-            handleVehicleCostChange={handleVehicleCostChange}
-            amountBeforeTaxValue={amountBeforeTaxValue} vatAmountValue={vatAmountValue} totalAmountIncTaxValue={totalAmountIncTaxValue} />
-        )}
+        <div className="p-6">
+          {isCancelled && savedItem && (
+            <div className="mb-6">
+              <VoidInformationBanner 
+                reason={savedItem.cancel_reason || formData.cancel_reason} 
+                cancelledBy={savedItem.cancelled_by || formData.cancelled_by || 'System'} 
+                recordDate={savedItem.cancelled_date || formData.cancelled_date} 
+              />
+            </div>
+          )}
+
+          {activeTab === 'cost' ? (
+            <CostInformationForm formData={formData} setFormData={setFormData} branches={branches} uiEmployees={uiEmployees}
+              openReceiveModal={() => setModalOpen('receive', true)} setBranchModalOpen={() => setModalOpen('branch', true)}
+              setEmployeeModalOpen={() => setModalOpen('employee', true)} setCreditorModalOpen={() => setModalOpen('creditor', true)}
+              dueDate={dueDate as string} isReadOnly={isReadOnly} />
+          ) : (
+            <CostVehicleForm vehicleList={vehicleList} setVehicleList={setVehicleList} vatRate={formData.vat_rate} isReadOnly={isReadOnly}
+              handleVehicleCostChange={handleVehicleCostChange}
+              amountBeforeTaxValue={amountBeforeTaxValue} vatAmountValue={vatAmountValue} totalAmountIncTaxValue={totalAmountIncTaxValue} />
+          )}
+        </div>
       </div>
-    </div>
+    </StepFormLayout>
   );
 
   const renderReportViewMode = () => (

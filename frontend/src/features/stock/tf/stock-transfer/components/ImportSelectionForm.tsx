@@ -56,8 +56,8 @@ const ImportSelectionForm = ({
 
         {/* Selected transfer detail */}
         {selectedTransfer && (
-          <div className="space-y-6    ">
-            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 p-8 bg-gray-50/50 rounded-[2rem] border border-gray-100 shadow-inner">
+          <div className="space-y-6">
+            <div className="grid grid-cols-2 md:grid-cols-4 gap-6 p-8 bg-white rounded-xl border border-zinc-200 shadow-sm">
               <div className="group/meta"><BodyText as="p" className="text-[10px] font-medium text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none group-hover/meta:text-primary-500 transition-colors">เลขที่โอน</BodyText><BodyText as="p" className="font-medium text-gray-950  tracking-tight text-[16px]">{selectedTransfer.transfer_code}</BodyText></div>
               <div className="group/meta"><BodyText as="p" className="text-[10px] font-medium text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none group-hover/meta:text-primary-500 transition-colors">วันที่โอน</BodyText><BodyText as="p" className="font-medium text-gray-800 tabular-nums">{selectedTransfer.transfer_date}</BodyText></div>
               <div className="group/meta"><BodyText as="p" className="text-[10px] font-medium text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none group-hover/meta:text-primary-500 transition-colors">จากสาขา/คลัง</BodyText><BodyText as="p" className="font-medium text-gray-800">{selectedTransfer.from_branch_name}</BodyText><BodyText as="p" className="text-[10px] font-medium text-gray-400 uppercase tracking-widest mt-1">{selectedTransfer.from_warehouse_name}</BodyText></div>
