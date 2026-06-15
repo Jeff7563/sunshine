@@ -4,99 +4,105 @@ import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 import IsActive from "../../../shared/components/IsActive";
 import SearchFilter from "../../../shared/components/SearchFilter";
-import { DashboardMainTable } from "@/components";
+import { DashboardMainTable, InlineCreateSelect } from "@/components";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import SetupFormActions from "../../shared/components/SetupFormActions";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import { pdProductBrandAPI } from "@/regionAPI/pd/pd_product_brand/api";
 import { usePdProductType } from "@/regionAPI/pd/pd_product_type/hook";
-import type { PdProductBrandUpsertPayload } from "@/regionAPI/pd/pd_product_brand/types";
+import type { PdProductTypeUpsertPayload } from "@/regionAPI/pd/pd_product_type/types";
+import type {
+  PdProductBrandUpsertPayload,
+  PdProductBrandRecord,
+  PdProductBrandViewModel,
+} from "@/regionAPI/pd/pd_product_brand/types";
 import { Alert } from "../../../../../utils/sweetalert";
 import { usePagination } from "../../../../../shared";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
+import type { ColumnDefinition } from "@/components/data-display/DashboardMainTable";
 
-// Local UI types (mapped from regionAPI)
-interface BrandFormData {
-  brand_name: string;
-  product_type_id: number | null;
-  remark: string;
-  is_active: boolean;
-}
-
-interface BrandItem {
-  id: number;
-  brand_id: number;
-  brand_name: string;
-  product_type_id?: number | null;
-  product_type_name?: string;
-  remark?: string;
-  isActive?: boolean;
-  is_active?: boolean;
-}
-
-const BRAND_INITIAL_FORM: BrandFormData = {
-  brand_name: "",
+const BRAND_INITIAL_FORM: PdProductBrandUpsertPayload = {
+  name: "",
   product_type_id: null,
   remark: "",
   is_active: true,
 };
 
-// map backend response -> UI format
-const toBrandItem = (item: {
-  id: number;
-  name: string;
-  brand_name?: string;
-  product_type_id?: number | null;
-  product_type_name?: string;
-  remark?: string;
-  is_active?: boolean;
-}): BrandItem => ({
+const toPdProductBrandViewModel = (
+  item: PdProductBrandRecord,
+): PdProductBrandViewModel => ({
   id: item.id,
   brand_id: item.id,
-  brand_name: item.brand_name || item.name,
+  brand_name: item.name,
   product_type_id: item.product_type_id,
   product_type_name: item.product_type_name,
   remark: item.remark,
-  is_active: item.is_active,
+  is_active: item.is_active ?? true,
 });
-
-// map UI form -> backend payload
-const toApiPayload = (form: BrandFormData): PdProductBrandUpsertPayload => ({
-  name: form.brand_name,
-  product_type_id: form.product_type_id,
-  remark: form.remark || undefined,
-  is_active: form.is_active,
-});
-
-// --- Component ----------------------------------------------------------------
 
 interface BrandSetupProps {
   hideTable?: boolean;
   hideForm?: boolean;
 }
 
-const BrandSetup = ({ hideTable = false, hideForm = false }: BrandSetupProps) => {
-  const [items, setItems] = useState<BrandItem[]>([]);
+const BrandSetup = ({
+  hideTable = false,
+  hideForm = false,
+}: BrandSetupProps) => {
+  const [items, setItems] = useState<PdProductBrandViewModel[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
-  const [formData, setFormData] = useState<BrandFormData>(BRAND_INITIAL_FORM);
+  const [formData, setFormData] =
+    useState<PdProductBrandUpsertPayload>(BRAND_INITIAL_FORM);
   const [loading, setLoading] = useState(false);
-  const [detailItem, setDetailItem] = useState<BrandItem | null>(null);
+  const [detailItem, setDetailItem] = useState<PdProductBrandViewModel | null>(
+    null,
+  );
 
-  const { data: typeRows, loading: typeLoading } = usePdProductType();
+  const { data: typeRows, createProductType } = usePdProductType();
 
-  const searchFields: (keyof BrandItem)[] = [
+  const [isProductTypeModalOpen, setIsProductTypeModalOpen] = useState(false);
+  const [productTypeForm, setProductTypeForm] =
+    useState<PdProductTypeUpsertPayload>({
+      name: "",
+      remark: "",
+      is_active: true,
+    });
+
+  const handleProductTypeSubmit = async () => {
+    if (!productTypeForm.name) {
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อประเภทสินค้า");
+      return;
+    }
+    setLoading(true);
+    try {
+      const res = await createProductType(productTypeForm);
+
+      Alert.success(
+        "สำเร็จ",
+        `เพิ่มประเภทสินค้า "${productTypeForm.name}" เรียบร้อยแล้ว`,
+      );
+      updateField("product_type_id", res.category_id);
+      setIsProductTypeModalOpen(false);
+    } catch (error) {
+      Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลประเภทสินค้าได้");
+    } finally {
+      setLoading(false);
+    }
+  };
+
+  const searchFields: (keyof PdProductBrandViewModel)[] = [
     "brand_id",
     "brand_name",
     "product_type_name",
     "remark",
   ];
 
-  const productTypeOptions = [
-    { value: "", label: "-- เลือกประเภทสินค้า --" },
-    ...typeRows.map(row => ({ value: row.category_id, label: row.category_name }))
-  ];
+  const productTypeOptions = typeRows.map((row) => ({
+    value: row.category_id,
+    label: row.category_name,
+  }));
 
   const filteredItems = useMemo(() => {
     if (!searchTerm) return items;
@@ -119,7 +125,7 @@ const BrandSetup = ({ hideTable = false, hideForm = false }: BrandSetupProps) =>
     setLoading(true);
     try {
       const data = await pdProductBrandAPI.listBrands();
-      setItems(data.map(toBrandItem));
+      setItems(data.map(toPdProductBrandViewModel));
     } catch (error) {
       Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถโหลดข้อมูลยี่ห้อได้");
     } finally {
@@ -131,9 +137,9 @@ const BrandSetup = ({ hideTable = false, hideForm = false }: BrandSetupProps) =>
     loadBrands();
   }, []);
 
-  const updateField = <K extends keyof BrandFormData>(
+  const updateField = <K extends keyof PdProductBrandUpsertPayload>(
     key: K,
-    value: BrandFormData[K],
+    value: PdProductBrandUpsertPayload[K],
   ) => {
     setFormData((prev) => ({ ...prev, [key]: value }));
   };
@@ -143,18 +149,18 @@ const BrandSetup = ({ hideTable = false, hideForm = false }: BrandSetupProps) =>
     setEditingId(null);
   };
 
-  const handleEdit = (item: BrandItem) => {
+  const handleEdit = (item: PdProductBrandViewModel) => {
     setEditingId(item.id);
     setFormData({
-      brand_name: item.brand_name,
+      name: item.brand_name,
       product_type_id: item.product_type_id ?? null,
       remark: item.remark ?? "",
-      is_active: item.is_active ?? item.isActive !== false,
+      is_active: item.is_active,
     });
   };
 
   const handleSubmit = async () => {
-    if (!formData.brand_name) {
+    if (!formData.name) {
       Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อยี่ห้อ");
       return;
     }
@@ -162,15 +168,13 @@ const BrandSetup = ({ hideTable = false, hideForm = false }: BrandSetupProps) =>
     setLoading(true);
     try {
       if (editingId !== null) {
-        await pdProductBrandAPI.updateBrand(editingId, toApiPayload(formData));
+        await pdProductBrandAPI.updateBrand(editingId, formData);
         Alert.success("อัพเดตสำเร็จ", "ยี่ห้อถูกอัพเดตเรียบร้อยแล้ว");
       } else {
-        const created = await pdProductBrandAPI.createBrand(
-          toApiPayload(formData),
-        );
+        const created = await pdProductBrandAPI.createBrand(formData);
         setItems((prev) => [
           ...prev,
-          toBrandItem({
+          toPdProductBrandViewModel({
             ...created,
             remark: formData.remark,
             is_active: formData.is_active,
@@ -211,7 +215,7 @@ const BrandSetup = ({ hideTable = false, hideForm = false }: BrandSetupProps) =>
     );
   };
 
-  const columns: ColumnDefinition<BrandItem>[] = [
+  const columns: ColumnDefinition<PdProductBrandViewModel>[] = [
     {
       header: "รหัสยี่ห้อ",
       key: "brand_id",
@@ -250,17 +254,17 @@ const BrandSetup = ({ hideTable = false, hideForm = false }: BrandSetupProps) =>
       width: "160px",
       render: (item) => (
         <div className="flex gap-2 justify-center">
-            <button 
-                onClick={() => setDetailItem(item)}
-                className="p-2 text-slate-500 hover:text-blue-600 transition-colors"
-                title="ดูรายละเอียด"
-            >
-                <FaEye />
-            </button>
-            <ActionButtons
-                onEdit={() => handleEdit(item)}
-                onDelete={() => handleDelete(item.id)}
-            />
+          <button
+            onClick={() => setDetailItem(item)}
+            className="p-2 text-slate-500 hover:text-blue-600 transition-colors"
+            title="ดูรายละเอียด"
+          >
+            <FaEye />
+          </button>
+          <ActionButtons
+            onEdit={() => handleEdit(item)}
+            onDelete={() => handleDelete(item.id)}
+          />
         </div>
       ),
     },
@@ -281,25 +285,35 @@ const BrandSetup = ({ hideTable = false, hideForm = false }: BrandSetupProps) =>
           icon={FaPencil}
         >
           <div className="grid grid-cols-1 md:grid-cols-4 gap-6 items-end">
-            <FormInput
-              type="select"
+            <InlineCreateSelect
               label="ประเภทสินค้า"
+              placeholder="เลือกหรือเพิ่มประเภทสินค้า..."
               options={productTypeOptions}
-              value={formData.product_type_id || ""}
-              onChange={(v) => updateField("product_type_id", v ? Number(v) : null)}
+              value={formData.product_type_id}
+              onChange={(v) =>
+                updateField("product_type_id", v ? Number(v) : null)
+              }
+              onTriggerCreate={(searchTerm) => {
+                setProductTypeForm({
+                  name: searchTerm,
+                  remark: "",
+                  is_active: true,
+                });
+                setIsProductTypeModalOpen(true);
+              }}
             />
             <FormInput
               label="ชื่อยี่ห้อ"
               placeholder="เช่น Honda"
-              value={formData.brand_name}
-              onChange={(v) => updateField("brand_name", v as string)}
+              value={formData.name || ""}
+              onChange={(v) => updateField("name", v as string)}
               required
             />
             <div>
               <FormInput
                 label="หมายเหตุ / รายละเอียดเพิ่มเติม"
                 placeholder="ระบุรายละเอียดเพิ่มเติมของยี่ห้อ..."
-                value={formData.remark}
+                value={formData.remark || ""}
                 onChange={(v) => updateField("remark", v as string)}
               />
             </div>
@@ -320,12 +334,12 @@ const BrandSetup = ({ hideTable = false, hideForm = false }: BrandSetupProps) =>
       )}
 
       {!hideTable && (
-        <DashboardMainTable<BrandItem>
+        <DashboardMainTable<PdProductBrandViewModel>
           title="รายการยี่ห้อ"
           subtitle="ยี่ห้อทั้งหมด"
           icon={FaPencil}
           columns={columns}
-          data={pagination.pagedItems as BrandItem[]}
+          data={pagination.pagedItems as PdProductBrandViewModel[]}
           headerActions={
             <>
               <SearchFilter
@@ -334,10 +348,7 @@ const BrandSetup = ({ hideTable = false, hideForm = false }: BrandSetupProps) =>
                 placeholder="ค้นหา ยี่ห้อ, ประเภท..."
               />
               {editingId !== null && (
-                <SetupAddButton
-                  onClick={resetForm}
-                  label="เพิ่มยี่ห้อใหม่"
-                />
+                <SetupAddButton onClick={resetForm} label="เพิ่มยี่ห้อใหม่" />
               )}
             </>
           }
@@ -351,29 +362,100 @@ const BrandSetup = ({ hideTable = false, hideForm = false }: BrandSetupProps) =>
           }}
         />
       )}
-      
+
       {detailItem && (
-        <ModalFrame 
-            title="รายละเอียดข้อมูลยี่ห้อ" 
-            onClose={() => setDetailItem(null)}
-            subtitle={`รหัส: ${detailItem.brand_id}`}
+        <ModalFrame
+          title="รายละเอียดข้อมูลยี่ห้อ"
+          onClose={() => setDetailItem(null)}
+          subtitle={`รหัส: ${detailItem.brand_id}`}
         >
-            <div className="space-y-4">
-                <div>
-                    <label className="text-sm text-slate-500">ชื่อยี่ห้อ</label>
-                    <p className="font-medium text-slate-900">{detailItem.brand_name}</p>
-                </div>
-                <div>
-                    <label className="text-sm text-slate-500">หมายเหตุ</label>
-                    <p className="text-slate-900">{detailItem.remark || '-'}</p>
-                </div>
-                <div>
-                    <label className="text-sm text-slate-500">สถานะ</label>
-                    <p className={detailItem.is_active !== false ? "text-green-600" : "text-red-600"}>
-                        {detailItem.is_active !== false ? "เปิด" : "ปิด"}
-                    </p>
-                </div>
+          <div className="space-y-4">
+            <div>
+              <label className="text-sm text-slate-500">ชื่อยี่ห้อ</label>
+              <p className="font-medium text-slate-900">
+                {detailItem.brand_name}
+              </p>
             </div>
+            <div>
+              <label className="text-sm text-slate-500">หมายเหตุ</label>
+              <p className="text-slate-900">{detailItem.remark || "-"}</p>
+            </div>
+            <div>
+              <label className="text-sm text-slate-500">สถานะ</label>
+              <p
+                className={
+                  detailItem.is_active !== false
+                    ? "text-green-600"
+                    : "text-red-600"
+                }
+              >
+                {detailItem.is_active !== false ? "เปิด" : "ปิด"}
+              </p>
+            </div>
+          </div>
+        </ModalFrame>
+      )}
+
+      {isProductTypeModalOpen && (
+        <ModalFrame
+          title="เพิ่มประเภทสินค้าใหม่"
+          maxWidth="md"
+          onClose={() => setIsProductTypeModalOpen(false)}
+        >
+          <div className="w-full max-w-md mx-auto space-y-5">
+            <FormInput
+              label="ชื่อประเภทสินค้า"
+              placeholder="กรอกชื่อประเภทสินค้า"
+              value={productTypeForm.name}
+              onChange={(v) =>
+                setProductTypeForm((prev) => ({
+                  ...prev,
+                  name: v as string,
+                }))
+              }
+              required
+            />
+
+            <FormInput
+              label="หมายเหตุ"
+              placeholder="ระบุรายละเอียดเพิ่มเติม..."
+              value={productTypeForm.remark || ""}
+              onChange={(v) =>
+                setProductTypeForm((prev) => ({
+                  ...prev,
+                  remark: v as string,
+                }))
+              }
+            />
+
+            <div className="space-y-4 w-full max-w-[420px] mx-auto">
+              <IsActive
+                value={productTypeForm.is_active ?? true}
+                onChange={(v) =>
+                  setProductTypeForm((prev) => ({
+                    ...prev,
+                    is_active: v,
+                  }))
+                }
+              />
+            </div>
+
+            <div className="flex justify-end gap-3 pt-4 ">
+              <button
+                onClick={() => setIsProductTypeModalOpen(false)}
+                className="min-w-[100px] px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+              >
+                ยกเลิก
+              </button>
+
+              <button
+                onClick={handleProductTypeSubmit}
+                className="min-w-[100px] px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700"
+              >
+                บันทึก
+              </button>
+            </div>
+          </div>
         </ModalFrame>
       )}
     </div>

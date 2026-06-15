@@ -22,7 +22,8 @@ import type {
 
 import type { ColumnDefinition } from "@/components";
 import { DatePicker } from "@/components/forms";
-import { useMemo } from "react";
+import { useMemo, useState } from "react";
+import ModalFrame from "@/components/ui/Modal/ModalFrame";
 
 const STANDARD_PRICE_CHANGE_INITIAL_FORM: StandardPriceChangeFormData = {
   brand_id: "",
@@ -60,6 +61,68 @@ const StandardPriceChange = ({
   const modelOptions = useMemo(() => modelData.map(m => ({ value: m.id, label: m.name })), [modelData]);
   const colorOptions = useMemo(() => colorData.map(c => ({ value: c.id, label: c.name })), [colorData]);
   const designOptions = useMemo(() => designData.map(d => ({ value: d.id, label: d.name })), [designData]);
+
+  const [isSubmittingModal, setIsSubmittingModal] = useState(false);
+
+  const [isBrandModalOpen, setIsBrandModalOpen] = useState(false);
+  const [brandForm, setBrandForm] = useState({ name: "", remark: "", is_active: true });
+
+  const [isModelModalOpen, setIsModelModalOpen] = useState(false);
+  const [modelForm, setModelForm] = useState({ name: "", brand_id: 0, remark: "", is_active: true });
+
+  const [isDesignModalOpen, setIsDesignModalOpen] = useState(false);
+  const [designForm, setDesignForm] = useState({ name: "", remark: "", is_active: true });
+
+  const [isColorModalOpen, setIsColorModalOpen] = useState(false);
+  const [colorForm, setColorForm] = useState({ name: "", remark: "", is_active: true });
+
+  const handleBrandSubmit = async () => {
+    if (!brandForm.name) { Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อ"); return; }
+    setIsSubmittingModal(true);
+    try {
+      const res = await createBrand(brandForm as any);
+      Alert.success("สำเร็จ", `เพิ่มยี่ห้อ "${brandForm.name}" เรียบร้อยแล้ว`);
+      updateField("brand_id", res.id);
+      setIsBrandModalOpen(false);
+    } catch { Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลได้"); }
+    finally { setIsSubmittingModal(false); }
+  };
+
+  const handleModelSubmit = async () => {
+    if (!modelForm.name || !modelForm.brand_id) { Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อและเลือกยี่ห้อ"); return; }
+    setIsSubmittingModal(true);
+    try {
+      const res = await createModel({ model_name: modelForm.name, brand_id: modelForm.brand_id, remark: modelForm.remark, is_active: modelForm.is_active } as any);
+      Alert.success("สำเร็จ", `เพิ่มรุ่น "${modelForm.name}" เรียบร้อยแล้ว`);
+      updateField("model_id", res.id);
+      setIsModelModalOpen(false);
+    } catch { Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลได้"); }
+    finally { setIsSubmittingModal(false); }
+  };
+
+  const handleDesignSubmit = async () => {
+    if (!designForm.name) { Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อ"); return; }
+    setIsSubmittingModal(true);
+    try {
+      const res = await createDesignStyle(designForm as any);
+      Alert.success("สำเร็จ", `เพิ่มแบบ "${designForm.name}" เรียบร้อยแล้ว`);
+      updateField("design_id", res.id);
+      setIsDesignModalOpen(false);
+    } catch { Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลได้"); }
+    finally { setIsSubmittingModal(false); }
+  };
+
+  const handleColorSubmit = async () => {
+    if (!colorForm.name) { Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อ"); return; }
+    setIsSubmittingModal(true);
+    try {
+      const res = await createColor(colorForm as any);
+      Alert.success("สำเร็จ", `เพิ่มสี "${colorForm.name}" เรียบร้อยแล้ว`);
+      updateField("color_id", res.id);
+      setIsColorModalOpen(false);
+    } catch { Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลได้"); }
+    finally { setIsSubmittingModal(false); }
+  };
 
   const {
     editingId,
@@ -229,10 +292,9 @@ const StandardPriceChange = ({
                 options={brandOptions}
                 value={formData.brand_id}
                 onChange={(val) => updateField("brand_id", val as number)}
-                onCreate={async (name) => {
-                  const res = await createBrand({ name, remark: "", is_active: true });
-                  Alert.success("สำเร็จ", `เพิ่มยี่ห้อ "${name}" เรียบร้อยแล้ว`);
-                  return { id: res.id, name: res.name };
+                onTriggerCreate={(name) => {
+                  setBrandForm({ name, remark: "", is_active: true });
+                  setIsBrandModalOpen(true);
                 }}
                 required
               />
@@ -243,14 +305,13 @@ const StandardPriceChange = ({
                 options={modelOptions}
                 value={formData.model_id}
                 onChange={(val) => updateField("model_id", val as number)}
-                onCreate={async (name) => {
+                onTriggerCreate={(name) => {
                   if (!formData.brand_id) {
                     Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณาเลือกยี่ห้อสินค้าก่อนเพิ่มรุ่น");
-                    throw new Error("Brand required");
+                    return;
                   }
-                  const res = await createModel({ brand_id: Number(formData.brand_id), model_name: name, remark: "", is_active: true });
-                  Alert.success("สำเร็จ", `เพิ่มรุ่น "${name}" เรียบร้อยแล้ว`);
-                  return { id: res.id, name: res.name };
+                  setModelForm({ name, brand_id: Number(formData.brand_id), remark: "", is_active: true });
+                  setIsModelModalOpen(true);
                 }}
                 required
               />
@@ -261,10 +322,9 @@ const StandardPriceChange = ({
                 options={designOptions}
                 value={formData.design_id}
                 onChange={(val) => updateField("design_id", val as number)}
-                onCreate={async (name) => {
-                  const res = await createDesignStyle({ name, remark: "", is_active: true });
-                  Alert.success("สำเร็จ", `เพิ่มแบบ "${name}" เรียบร้อยแล้ว`);
-                  return { id: res.id, name: res.name };
+                onTriggerCreate={(name) => {
+                  setDesignForm({ name, remark: "", is_active: true });
+                  setIsDesignModalOpen(true);
                 }}
                 required
               />
@@ -275,10 +335,9 @@ const StandardPriceChange = ({
                 options={colorOptions}
                 value={formData.color_id}
                 onChange={(val) => updateField("color_id", val as number)}
-                onCreate={async (name) => {
-                  const res = await createColor({ name, remark: "", is_active: true });
-                  Alert.success("สำเร็จ", `เพิ่มสี "${name}" เรียบร้อยแล้ว`);
-                  return { id: res.id, name: res.name };
+                onTriggerCreate={(name) => {
+                  setColorForm({ name, remark: "", is_active: true });
+                  setIsColorModalOpen(true);
                 }}
                 required
               />
@@ -397,6 +456,63 @@ const StandardPriceChange = ({
           }}
         />
       )}
+
+      {isBrandModalOpen && (
+        <ModalFrame title="เพิ่มยี่ห้อใหม่" maxWidth="md" onClose={() => setIsBrandModalOpen(false)}>
+          <div className="w-full max-w-md mx-auto space-y-5">
+            <FormInput label="ชื่อยี่ห้อ" placeholder="กรอกชื่อ" value={brandForm.name} onChange={(v) => setBrandForm((p) => ({ ...p, name: v as string }))} required />
+            <FormInput label="หมายเหตุ" placeholder="ระบุรายละเอียดเพิ่มเติม..." value={brandForm.remark} onChange={(v) => setBrandForm((p) => ({ ...p, remark: v as string }))} />
+            <IsActive value={brandForm.is_active} onChange={(v) => setBrandForm((p) => ({ ...p, is_active: v }))} />
+            <div className="flex justify-end gap-3 pt-4">
+              <button onClick={() => setIsBrandModalOpen(false)} disabled={isSubmittingModal} className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg">ยกเลิก</button>
+              <button onClick={handleBrandSubmit} disabled={isSubmittingModal} className="px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg">บันทึก</button>
+            </div>
+          </div>
+        </ModalFrame>
+      )}
+
+      {isModelModalOpen && (
+        <ModalFrame title="เพิ่มรุ่นใหม่" maxWidth="md" onClose={() => setIsModelModalOpen(false)}>
+          <div className="w-full max-w-md mx-auto space-y-5">
+            <FormInput label="ชื่อรุ่น" placeholder="กรอกชื่อ" value={modelForm.name} onChange={(v) => setModelForm((p) => ({ ...p, name: v as string }))} required />
+            <FormInput label="หมายเหตุ" placeholder="ระบุรายละเอียดเพิ่มเติม..." value={modelForm.remark} onChange={(v) => setModelForm((p) => ({ ...p, remark: v as string }))} />
+            <IsActive value={modelForm.is_active} onChange={(v) => setModelForm((p) => ({ ...p, is_active: v }))} />
+            <div className="flex justify-end gap-3 pt-4">
+              <button onClick={() => setIsModelModalOpen(false)} disabled={isSubmittingModal} className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg">ยกเลิก</button>
+              <button onClick={handleModelSubmit} disabled={isSubmittingModal} className="px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg">บันทึก</button>
+            </div>
+          </div>
+        </ModalFrame>
+      )}
+
+      {isDesignModalOpen && (
+        <ModalFrame title="เพิ่มแบบใหม่" maxWidth="md" onClose={() => setIsDesignModalOpen(false)}>
+          <div className="w-full max-w-md mx-auto space-y-5">
+            <FormInput label="ชื่อแบบ" placeholder="กรอกชื่อ" value={designForm.name} onChange={(v) => setDesignForm((p) => ({ ...p, name: v as string }))} required />
+            <FormInput label="หมายเหตุ" placeholder="ระบุรายละเอียดเพิ่มเติม..." value={designForm.remark} onChange={(v) => setDesignForm((p) => ({ ...p, remark: v as string }))} />
+            <IsActive value={designForm.is_active} onChange={(v) => setDesignForm((p) => ({ ...p, is_active: v }))} />
+            <div className="flex justify-end gap-3 pt-4">
+              <button onClick={() => setIsDesignModalOpen(false)} disabled={isSubmittingModal} className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg">ยกเลิก</button>
+              <button onClick={handleDesignSubmit} disabled={isSubmittingModal} className="px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg">บันทึก</button>
+            </div>
+          </div>
+        </ModalFrame>
+      )}
+
+      {isColorModalOpen && (
+        <ModalFrame title="เพิ่มสีใหม่" maxWidth="md" onClose={() => setIsColorModalOpen(false)}>
+          <div className="w-full max-w-md mx-auto space-y-5">
+            <FormInput label="ชื่อสี" placeholder="กรอกชื่อ" value={colorForm.name} onChange={(v) => setColorForm((p) => ({ ...p, name: v as string }))} required />
+            <FormInput label="หมายเหตุ" placeholder="ระบุรายละเอียดเพิ่มเติม..." value={colorForm.remark} onChange={(v) => setColorForm((p) => ({ ...p, remark: v as string }))} />
+            <IsActive value={colorForm.is_active} onChange={(v) => setColorForm((p) => ({ ...p, is_active: v }))} />
+            <div className="flex justify-end gap-3 pt-4">
+              <button onClick={() => setIsColorModalOpen(false)} disabled={isSubmittingModal} className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg">ยกเลิก</button>
+              <button onClick={handleColorSubmit} disabled={isSubmittingModal} className="px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg">บันทึก</button>
+            </div>
+          </div>
+        </ModalFrame>
+      )}
+
     </div>
   );
 };

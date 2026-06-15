@@ -17,10 +17,13 @@ import { filterItems } from "../../../shared/utils/filterUtils";
 import { usePdProductModel } from "@/regionAPI/pd/pd_product_model/hook";
 import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand/hook";
 import { usePdProductType } from "@/regionAPI/pd/pd_product_type/hook";
+import type { PdProductTypeUpsertPayload } from "@/regionAPI/pd/pd_product_type/types";
+import type { PdProductBrandUpsertPayload } from "@/regionAPI/pd/pd_product_brand/types";
 import type {
   PdProductModelRecord,
   PdProductModelUpsertPayload,
 } from "@/regionAPI/pd/pd_product_model/types";
+import ModalFrame from "@/components/ui/Modal/ModalFrame";
 import type { ModelFormData } from "../types";
 
 const MODEL_INITIAL_FORM: ModelFormData = {
@@ -39,12 +42,65 @@ interface ModelSetupProps {
 }
 
 const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) => {
-  const { data: typeRows = [] } = usePdProductType();
+  const { data: typeRows = [], createProductType } = usePdProductType();
   const { data: brandRows = [], createBrand } = usePdProductBrand();
   const [formData, setFormData] = useState<ModelFormData>(MODEL_INITIAL_FORM);
-  
+  const [isSubmittingModal, setIsSubmittingModal] = useState(false);
+
+  const [isProductTypeModalOpen, setIsProductTypeModalOpen] = useState(false);
+  const [productTypeForm, setProductTypeForm] = useState<PdProductTypeUpsertPayload>({
+    name: "",
+    remark: "",
+    is_active: true,
+  });
+
+  const [isBrandModalOpen, setIsBrandModalOpen] = useState(false);
+  const [brandForm, setBrandForm] = useState<PdProductBrandUpsertPayload>({
+    name: "",
+    product_type_id: null,
+    remark: "",
+    is_active: true,
+  });
+
+  const handleProductTypeSubmit = async () => {
+    if (!productTypeForm.name) {
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อประเภทสินค้า");
+      return;
+    }
+    setIsSubmittingModal(true);
+    try {
+      const res = await createProductType(productTypeForm);
+      Alert.success("สำเร็จ", `เพิ่มประเภทสินค้า "${productTypeForm.name}" เรียบร้อยแล้ว`);
+      updateField("product_type_id", res.category_id);
+      updateField("brand_id", 0);
+      setIsProductTypeModalOpen(false);
+    } catch {
+      Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลประเภทสินค้าได้");
+    } finally {
+      setIsSubmittingModal(false);
+    }
+  };
+
+  const handleBrandSubmit = async () => {
+    if (!brandForm.name || !brandForm.product_type_id) {
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อยี่ห้อและเลือกประเภทสินค้า");
+      return;
+    }
+    setIsSubmittingModal(true);
+    try {
+      const res = await createBrand(brandForm);
+      Alert.success("สำเร็จ", `เพิ่มยี่ห้อ "${brandForm.name}" เรียบร้อยแล้ว`);
+      updateField("brand_id", res.id);
+      setIsBrandModalOpen(false);
+    } catch {
+      Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลยี่ห้อได้");
+    } finally {
+      setIsSubmittingModal(false);
+    }
+  };
+
   const productTypeOptions = useMemo(() => 
-    [{ value: "", label: "-- เลือกประเภทสินค้า --" }, ...typeRows.map((t) => ({ value: t.category_id, label: t.category_name }))],
+    typeRows.map((t) => ({ value: t.category_id, label: t.category_name })),
   [typeRows]);
 
   const brandOptions = useMemo(() => {
@@ -52,10 +108,7 @@ const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) =>
     if (formData.product_type_id) {
       filteredBrands = filteredBrands.filter(b => b.product_type_id === formData.product_type_id);
     }
-    return [
-      { value: "", label: "-- เลือกยี่ห้อ --" },
-      ...filteredBrands.map((b) => ({ value: b.id, label: b.name }))
-    ];
+    return filteredBrands.map((b) => ({ value: b.id, label: b.name }));
   }, [brandRows, formData.product_type_id]);
 
   const getBrandDisplay = (brandId: number) => {
@@ -270,14 +323,22 @@ const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) =>
           title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
         >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <FormInput
-              type="select"
+            <InlineCreateSelect
               label="ประเภทสินค้า"
+              placeholder="เลือกหรือเพิ่มประเภทสินค้า..."
               options={productTypeOptions}
-              value={formData.product_type_id || ""}
+              value={formData.product_type_id}
               onChange={(v) => {
                 updateField("product_type_id", v ? Number(v) : null);
                 updateField("brand_id", 0); // reset brand when product type changes
+              }}
+              onTriggerCreate={(searchTerm) => {
+                setProductTypeForm({
+                  name: searchTerm,
+                  remark: "",
+                  is_active: true,
+                });
+                setIsProductTypeModalOpen(true);
               }}
             />
 
@@ -287,14 +348,18 @@ const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) =>
               options={brandOptions}
               value={formData.brand_id}
               onChange={(val) => updateField("brand_id", Number(val))}
-              onCreate={async (name) => {
+              onTriggerCreate={(searchTerm) => {
                 if (!formData.product_type_id) {
-                    Alert.warning("กรุณาเลือกประเภทสินค้าก่อน", "คุณต้องเลือกประเภทสินค้าก่อนที่จะเพิ่มยี่ห้อใหม่");
-                    throw new Error("Missing product_type_id");
+                  Alert.warning("กรุณาเลือกประเภทสินค้าก่อน", "คุณต้องเลือกประเภทสินค้าก่อนที่จะเพิ่มยี่ห้อใหม่");
+                  return;
                 }
-                const res = await createBrand({ name, remark: "", is_active: true, product_type_id: formData.product_type_id });
-                Alert.success("สำเร็จ", `เพิ่มยี่ห้อ "${name}" เรียบร้อยแล้ว`);
-                return { id: res.id, name: res.name };
+                setBrandForm({
+                  name: searchTerm,
+                  product_type_id: formData.product_type_id,
+                  remark: "",
+                  is_active: true,
+                });
+                setIsBrandModalOpen(true);
               }}
               required
             />
@@ -384,6 +449,94 @@ const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) =>
             pageSizeOptions: [10, 20, 50],
           }}
         />
+      )}
+
+      {isProductTypeModalOpen && (
+        <ModalFrame
+          title="เพิ่มประเภทสินค้าใหม่"
+          maxWidth="md"
+          onClose={() => setIsProductTypeModalOpen(false)}
+        >
+          <div className="w-full max-w-md mx-auto space-y-5">
+            <FormInput
+              label="ชื่อประเภทสินค้า"
+              placeholder="กรอกชื่อประเภทสินค้า"
+              value={productTypeForm.name}
+              onChange={(v) => setProductTypeForm((prev) => ({ ...prev, name: v as string }))}
+              required
+            />
+            <FormInput
+              label="หมายเหตุ"
+              placeholder="ระบุรายละเอียดเพิ่มเติม..."
+              value={productTypeForm.remark || ""}
+              onChange={(v) => setProductTypeForm((prev) => ({ ...prev, remark: v as string }))}
+            />
+            <IsActive
+              value={productTypeForm.is_active ?? true}
+              onChange={(v) => setProductTypeForm((prev) => ({ ...prev, is_active: v }))}
+            />
+            <div className="flex justify-end gap-3 pt-4">
+              <button
+                onClick={() => setIsProductTypeModalOpen(false)}
+                disabled={isSubmittingModal}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+              >
+                ยกเลิก
+              </button>
+              <button
+                onClick={handleProductTypeSubmit}
+                disabled={isSubmittingModal}
+                className="px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 disabled:opacity-50"
+              >
+                บันทึก
+              </button>
+            </div>
+          </div>
+        </ModalFrame>
+      )}
+
+      {isBrandModalOpen && (
+        <ModalFrame
+          title="เพิ่มยี่ห้อใหม่"
+          maxWidth="md"
+          onClose={() => setIsBrandModalOpen(false)}
+        >
+          <div className="w-full max-w-md mx-auto space-y-5">
+            <FormInput
+              label="ชื่อยี่ห้อ"
+              placeholder="กรอกชื่อยี่ห้อ"
+              value={brandForm.name}
+              onChange={(v) => setBrandForm((prev) => ({ ...prev, name: v as string }))}
+              required
+            />
+            <FormInput
+              label="หมายเหตุ"
+              placeholder="ระบุรายละเอียดเพิ่มเติม..."
+              value={brandForm.remark || ""}
+              onChange={(v) => setBrandForm((prev) => ({ ...prev, remark: v as string }))}
+            />
+            <IsActive
+              value={brandForm.is_active ?? true}
+              onChange={(v) => setBrandForm((prev) => ({ ...prev, is_active: v }))}
+            />
+            <div className="flex justify-end gap-3 pt-4">
+              <button
+                onClick={() => setIsBrandModalOpen(false)}
+                disabled={isSubmittingModal}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+              >
+                ยกเลิก
+              </button>
+              <button
+                onClick={handleBrandSubmit}
+                disabled={isSubmittingModal}
+                className="px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 disabled:opacity-50"
+              >
+                บันทึก
+              </button>
+            </div>
+          </div>
+        </ModalFrame>
       )}
     </div>
   );

@@ -2,7 +2,6 @@
 // File: pd\pd_product_submodel\types.ts
 // Purpose: Define request/response contracts and frontend data models for this module.
 
-import type { PdLookupItem } from '../pd_shared';
 
 export interface PdProductSubmodelRecord {
   id: number;
@@ -23,5 +22,5 @@ export interface PdProductSubmodelUpsertPayload {
   // หมายเหตุ
   remark?: string;
   // สถานะการใช้งาน
-  is_active?: boolean;
+  is_active: boolean;
 }

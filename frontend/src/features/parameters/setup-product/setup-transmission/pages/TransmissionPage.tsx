@@ -1,9 +1,8 @@
 import { FaCar } from "react-icons/fa6";
 import FormSection from "@/features/parameters/shared/components/FormSection";
-import { LookupInput } from "@/components";
+import { DashboardMainTable, InlineCreateSelect } from "@/components";
 import SegmentedControl from "@/components/forms/SegmentedControl";
 import IsActive from "@/features/parameters/shared/components/IsActive";
-import { DashboardMainTable } from "@/components";
 import { useSetupCrud } from "../../shared/hooks/useSetupCrud";
 import SetupPageHeader from "../../shared/components/SetupPageHeader";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
@@ -11,6 +10,14 @@ import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import SearchFilter from "../../../shared/components/SearchFilter";
 import type { ColumnDefinition } from "@/components";
+import { Alert } from "../../../../../utils/sweetalert";
+import { useMemo, useState } from "react";
+import ModalFrame from "@/components/ui/Modal/ModalFrame";
+import FormInput from "@/features/parameters/shared/components/FormInput";
+import { usePdProductBrand } from "@/regionAPI/pd/pd_product_brand/hook";
+import { usePdProductModel } from "@/regionAPI/pd/pd_product_model/hook";
+import type { PdProductBrandUpsertPayload } from "@/regionAPI/pd/pd_product_brand/types";
+import type { PdProductModelUpsertPayload } from "@/regionAPI/pd/pd_product_model/types";
 
 // ─── Types ─────────────────────────────────────────────────────────────
 
@@ -120,6 +127,76 @@ interface TransmissionPageProps {
 }
 
 const TransmissionPage = ({ hideTable = false, hideForm = false }: TransmissionPageProps) => {
+  const { data: brandRows = [], createBrand } = usePdProductBrand();
+  const { data: modelRows = [], createModel } = usePdProductModel();
+
+  const [isSubmittingModal, setIsSubmittingModal] = useState(false);
+
+  const [isBrandModalOpen, setIsBrandModalOpen] = useState(false);
+  const [brandForm, setBrandForm] = useState<PdProductBrandUpsertPayload>({
+    name: "",
+    product_type_id: null,
+    remark: "",
+    is_active: true,
+  });
+
+  const [isModelModalOpen, setIsModelModalOpen] = useState(false);
+  const [modelForm, setModelForm] = useState<PdProductModelUpsertPayload>({
+    model_name: "",
+    brand_id: 0,
+    remark: "",
+    is_active: true,
+  });
+
+  const handleBrandSubmit = async () => {
+    if (!brandForm.name) {
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อยี่ห้อ");
+      return;
+    }
+    setIsSubmittingModal(true);
+    try {
+      const res = await createBrand(brandForm);
+      Alert.success("สำเร็จ", `เพิ่มยี่ห้อ "${brandForm.name}" เรียบร้อยแล้ว`);
+      updateField("brand_id", res.id);
+      updateField("model_id", 0);
+      setIsBrandModalOpen(false);
+    } catch {
+      Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลยี่ห้อได้");
+    } finally {
+      setIsSubmittingModal(false);
+    }
+  };
+
+  const handleModelSubmit = async () => {
+    if (!modelForm.model_name || !modelForm.brand_id) {
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อรุ่นหลักและเลือกยี่ห้อสินค้า");
+      return;
+    }
+    setIsSubmittingModal(true);
+    try {
+      const res = await createModel(modelForm);
+      Alert.success("สำเร็จ", `เพิ่มรุ่นหลัก "${modelForm.model_name}" เรียบร้อยแล้ว`);
+      updateField("model_id", res.id);
+      setIsModelModalOpen(false);
+    } catch {
+      Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลรุ่นหลักได้");
+    } finally {
+      setIsSubmittingModal(false);
+    }
+  };
+
+  const brandOptions = useMemo(() => 
+    brandRows.map(b => ({ value: b.id, label: b.name })),
+  [brandRows]);
+
+  const modelOptions = useMemo(() => {
+    let filteredModels = modelRows;
+    if (formData.brand_id) {
+      filteredModels = filteredModels.filter(m => m.brand_id === formData.brand_id);
+    }
+    return filteredModels.map(m => ({ value: m.id || m.model_id, label: m.name || m.model_name }));
+  }, [modelRows, formData.brand_id]);
+
   const {
     editingId,
     searchTerm,
@@ -236,55 +313,46 @@ const TransmissionPage = ({ hideTable = false, hideForm = false }: TransmissionP
           title={editingId !== null ? "แก้ไขข้อมูล" : "กรอกข้อมูลรายละเอียด"}
         >
           <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
-            <LookupInput
+            <InlineCreateSelect
               label="ยี่ห้อรถ"
               placeholder="เลือกยี่ห้อรถ..."
-              value={formData.brand_id ? String(formData.brand_id) : ""}
-              displayValue={getBrandDisplay(formData.brand_id)}
-              onChange={(value) => {
-                const parsed = Number(value);
-                updateField("brand_id", Number.isNaN(parsed) ? 0 : parsed);
+              options={brandOptions}
+              value={formData.brand_id}
+              onChange={(v) => {
+                updateField("brand_id", Number(v));
+                updateField("model_id", 0);
               }}
-              onSelect={(item) =>
-                updateField(
-                  "brand_id",
-                  Number((item as BrandLookupItem).brand_id ?? 0),
-                )
-              }
-              lookupColumns={[
-                { key: "brand_id", label: "รหัสยี่ห้อ", width: "30%" },
-                { key: "brand_name", label: "ชื่อยี่ห้อ", width: "70%" },
-              ]}
-              lookupData={
-                brandLookupData as unknown as Record<string, unknown>[]
-              }
-              lookupTitle="เลือกยี่ห้อรถ"
+              onTriggerCreate={(searchTerm) => {
+                setBrandForm({
+                  name: searchTerm,
+                  product_type_id: null,
+                  remark: "",
+                  is_active: true,
+                });
+                setIsBrandModalOpen(true);
+              }}
               required
             />
 
-            <LookupInput
+            <InlineCreateSelect
               label="รุ่นรถ"
               placeholder="เลือกรุ่นรถ..."
-              value={formData.model_id ? String(formData.model_id) : ""}
-              displayValue={getModelDisplay(formData.model_id)}
-              onChange={(value) => {
-                const parsed = Number(value);
-                updateField("model_id", Number.isNaN(parsed) ? 0 : parsed);
+              options={modelOptions}
+              value={formData.model_id}
+              onChange={(v) => updateField("model_id", Number(v))}
+              onTriggerCreate={(searchTerm) => {
+                if (!formData.brand_id) {
+                  Alert.warning("กรุณาเลือกยี่ห้อรถก่อน", "คุณต้องเลือกยี่ห้อรถก่อนที่จะเพิ่มรุ่นรถใหม่");
+                  return;
+                }
+                setModelForm({
+                  model_name: searchTerm,
+                  brand_id: formData.brand_id,
+                  remark: "",
+                  is_active: true,
+                });
+                setIsModelModalOpen(true);
               }}
-              onSelect={(item) =>
-                updateField(
-                  "model_id",
-                  Number((item as ModelLookupItem).model_id ?? 0),
-                )
-              }
-              lookupColumns={[
-                { key: "model_id", label: "รหัสรุ่น", width: "30%" },
-                { key: "model_name", label: "ชื่อรุ่น", width: "70%" },
-              ]}
-              lookupData={
-                modelLookupData as unknown as Record<string, unknown>[]
-              }
-              lookupTitle="เลือกรุ่นรถ"
               required
             />
 
@@ -349,6 +417,94 @@ const TransmissionPage = ({ hideTable = false, hideForm = false }: TransmissionP
             pageSizeOptions: [10, 20, 50],
           }}
         />
+      )}
+
+      {isBrandModalOpen && (
+        <ModalFrame
+          title="เพิ่มยี่ห้อรถใหม่"
+          maxWidth="md"
+          onClose={() => setIsBrandModalOpen(false)}
+        >
+          <div className="w-full max-w-md mx-auto space-y-5">
+            <FormInput
+              label="ชื่อยี่ห้อ"
+              placeholder="กรอกชื่อยี่ห้อ"
+              value={brandForm.name}
+              onChange={(v) => setBrandForm((prev) => ({ ...prev, name: v as string }))}
+              required
+            />
+            <FormInput
+              label="หมายเหตุ"
+              placeholder="ระบุรายละเอียดเพิ่มเติม..."
+              value={brandForm.remark || ""}
+              onChange={(v) => setBrandForm((prev) => ({ ...prev, remark: v as string }))}
+            />
+            <IsActive
+              value={brandForm.is_active ?? true}
+              onChange={(v) => setBrandForm((prev) => ({ ...prev, is_active: v }))}
+            />
+            <div className="flex justify-end gap-3 pt-4">
+              <button
+                onClick={() => setIsBrandModalOpen(false)}
+                disabled={isSubmittingModal}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+              >
+                ยกเลิก
+              </button>
+              <button
+                onClick={handleBrandSubmit}
+                disabled={isSubmittingModal}
+                className="px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 disabled:opacity-50"
+              >
+                บันทึก
+              </button>
+            </div>
+          </div>
+        </ModalFrame>
+      )}
+
+      {isModelModalOpen && (
+        <ModalFrame
+          title="เพิ่มรุ่นรถใหม่"
+          maxWidth="md"
+          onClose={() => setIsModelModalOpen(false)}
+        >
+          <div className="w-full max-w-md mx-auto space-y-5">
+            <FormInput
+              label="ชื่อรุ่นรถ"
+              placeholder="กรอกชื่อรุ่นรถ"
+              value={modelForm.model_name}
+              onChange={(v) => setModelForm((prev) => ({ ...prev, model_name: v as string }))}
+              required
+            />
+            <FormInput
+              label="หมายเหตุ"
+              placeholder="ระบุรายละเอียดเพิ่มเติม..."
+              value={modelForm.remark || ""}
+              onChange={(v) => setModelForm((prev) => ({ ...prev, remark: v as string }))}
+            />
+            <IsActive
+              value={modelForm.is_active ?? true}
+              onChange={(v) => setModelForm((prev) => ({ ...prev, is_active: v }))}
+            />
+            <div className="flex justify-end gap-3 pt-4">
+              <button
+                onClick={() => setIsModelModalOpen(false)}
+                disabled={isSubmittingModal}
+                className="px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50 disabled:opacity-50"
+              >
+                ยกเลิก
+              </button>
+              <button
+                onClick={handleModelSubmit}
+                disabled={isSubmittingModal}
+                className="px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700 disabled:opacity-50"
+              >
+                บันทึก
+              </button>
+            </div>
+          </div>
+        </ModalFrame>
       )}
     </div>
   );

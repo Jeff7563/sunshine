@@ -25,10 +25,11 @@ export const usePdProductSize = () => {
     }
   };
 
-  const createSize = async (payload: PdProductSizeUpsertPayload) => {
+  const createSize = async (payload: PdProductSizeUpsertPayload): Promise<PdProductSizeRecord> => {
     setError(null);
-    await pdProductSizeAPI.createSize(payload);
+    const result = await pdProductSizeAPI.createSize(payload);
     await fetchSizes();
+    return result;
   };
 
   const updateSize = async (id: number, payload: PdProductSizeUpsertPayload) => {
