@@ -1,6 +1,6 @@
 
 import React from 'react';
-import { TbClipboardList, TbPlus, TbDownload, TbEdit, TbTrash } from 'react-icons/tb';
+import { TbClipboardList, TbPlus, TbDownload, TbEdit, TbTrash, TbSearch } from 'react-icons/tb';
 import { PageHeader, DashboardMainTable, ScrollToTop, FeatureCard } from '@/features/premiums/components';
 
 interface PickingSlipListProps {

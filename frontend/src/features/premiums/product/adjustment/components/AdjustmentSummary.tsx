@@ -3,7 +3,7 @@
  * ประกอบด้วย Header, ข้อมูลสถิติ และ ตารางรายการประวัติ
  */
 import React from 'react';
-import { TbAdjustments, TbPlus, TbHistory, TbTrendingUp, TbClock } from 'react-icons/tb';
+import { TbAdjustments, TbPlus, TbHistory, TbTrendingUp, TbClock, TbSearch } from 'react-icons/tb';
 import { 
     DashboardMainTable, 
     ScrollToTop, 

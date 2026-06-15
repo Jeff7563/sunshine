@@ -1,5 +1,5 @@
 import React from 'react';
-import { TbPlus, TbHistory, TbCurrencyDollar, TbPackage, TbTrendingUp } from 'react-icons/tb';
+import { TbPlus, TbHistory, TbCurrencyDollar, TbPackage, TbTrendingUp, TbSearch } from 'react-icons/tb';
 import { PageHeader, DashboardMainTable, SearchBar, SummaryCard } from '@/features/stock/components';
 
 interface PriceUpdateRecord {
