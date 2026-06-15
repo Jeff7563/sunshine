@@ -182,8 +182,8 @@ const ReturnPageTemplate: React.FC<ReturnPageTemplateProps> = ({ mode = 'entry' 
                 onChange={(id) => { setEntryTab(id as any); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
             />
 
-            <main className="flex-1 p-6 md:p-10 overflow-auto">
-                <div className="w-full mx-auto space-y-6">
+            <main className="flex-1 p-10 overflow-auto">
+                <div className="max-w-[1600px] mx-auto space-y-6">
                     {/* Warning Banner */}
                     <div className="bg-amber-50 border border-amber-200 rounded-2xl p-4 flex items-center gap-4 shadow-sm">
                         <div className="w-10 h-10 bg-amber-100 rounded-full flex items-center justify-center text-amber-600 shrink-0">

@@ -7,7 +7,8 @@ import {
     TbTruckDelivery, TbFileText, TbFolder, TbDownload, TbPlus, TbX, TbEdit
 } from 'react-icons/tb';
 import { StickyFormHeader, SectionTitle, BodyText, DashboardMainTable, FormRow, InputNew } from '@/features/premiums/components';
-import InputField from '@/components/forms/InputField';
+import { StepFormLayout } from '@/components/layout';
+import DatePicker from '@/components/forms/DatePicker';
 
 interface ReceiveFormProps {
     form: any;
@@ -40,27 +41,23 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
     onLookupSupplier, onLookupWarehouse, onLookupBranch, onLookupEmployee, onLookupPO, onImportExcel, onEditItem, onDeleteItem,
     onAddNewItem, onLoadDemo, onDownloadSample, editingId, records
 }) => {
+    const stickyHeader = (
+        <StickyFormHeader
+            title="บันทึกรับสินค้าเข้าสต็อก"
+            icon={TbTruckDelivery}
+            onBack={onBack}
+            onSave={onSave}
+            onNew={onNew}
+            onInquiry={onInquiry}
+            recorderName={editingId ? (records.find(r => r.id === editingId)?.recordedBy || 'SP137 (แอดมิน)') : 'SP137 (แอดมิน)'}
+            recordDate={editingId ? (records.find(r => r.id === editingId)?.recordedAt || '30 เม.ย. 2569 07:00') : new Date().toLocaleString('th-TH')}
+            docNo={form.receiveNo}
+            docLabel="เลขที่เอกสารรับ"
+            topOffset="top-[64px]"
+        />
+    );
+
     return (
-        <div className="flex flex-col min-h-screen bg-[#f8fafc] font-sans animate-in fade-in duration-700">
-            <StickyFormHeader
-                title="บันทึกรับสินค้าเข้าสต็อก"
-                icon={TbTruckDelivery}
-                breadcrumbs={[
-                    { label: 'พรีเมียม / ของแถม' },
-                    { label: 'รับสินค้าเข้าสต็อก', onClick: onBack },
-                    { label: 'แบบฟอร์มบันทึก', active: true }
-                ]}
-                onBack={onBack}
-                onSave={onSave}
-                onExit={onBack}
-                onNew={onNew}
-                onInquiry={onInquiry}
-                recorderName={editingId ? (records.find(r => r.id === editingId)?.recordedBy || 'SP137 (แอดมิน)') : 'SP137 (แอดมิน)'}
-                recordDate={editingId ? (records.find(r => r.id === editingId)?.recordedAt || '30 เม.ย. 2569 07:00') : new Date().toLocaleString('th-TH')}
-                docNo={form.receiveNo}
-                docLabel="เลขที่เอกสารรับ"
-                newButtonClassName="px-4 py-2 bg-primary-500 hover:bg-black text-white text-xs font-semibold rounded-lg flex items-center gap-1.5 transition-colors"
-                saveButtonClassName="px-5 py-2 bg-primary-500 hover:bg-black text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
                 topOffset="top-[64px]"
             />
 
@@ -166,10 +163,9 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                         />
                                     </FormRow>
                                     <FormRow label="วันที่รับสินค้า" required>
-                                        <InputNew
-                                            type="date"
+                                        <DatePicker
                                             value={form.receiveDate}
-                                            onChange={e => setForm({ ...form, receiveDate: e.target.value })}
+                                            onChange={val => setForm({ ...form, receiveDate: val })}
                                         />
                                     </FormRow>
                                     <FormRow label="รหัสเจ้าหนี้" required>
@@ -192,31 +188,27 @@ const ReceiveForm: React.FC<ReceiveFormProps> = ({
                                         />
                                     </FormRow>
                                     <FormRow label="วันที่ส่งของ">
-                                        <InputNew
-                                            type="date"
+                                        <DatePicker
                                             value={form.deliveryDate}
-                                            onChange={e => setForm({ ...form, deliveryDate: e.target.value })}
+                                            onChange={val => setForm({ ...form, deliveryDate: val })}
                                         />
                                     </FormRow>
                                     <FormRow label="วันที่ใบกำกับ">
-                                        <InputNew
-                                            type="date"
+                                        <DatePicker
                                             value={form.invoiceDate}
-                                            onChange={e => setForm({ ...form, invoiceDate: e.target.value })}
+                                            onChange={val => setForm({ ...form, invoiceDate: val })}
                                         />
                                     </FormRow>
                                     <FormRow label="วันที่รับใบกำกับ">
-                                        <InputNew
-                                            type="date"
+                                        <DatePicker
                                             value={form.invoiceReceivedDate}
-                                            onChange={e => setForm({ ...form, invoiceReceivedDate: e.target.value })}
+                                            onChange={val => setForm({ ...form, invoiceReceivedDate: val })}
                                         />
                                     </FormRow>
                                     <FormRow label="วัน DUE">
-                                        <InputNew
-                                            type="date"
+                                        <DatePicker
                                             value={form.dueDate}
-                                            onChange={e => setForm({ ...form, dueDate: e.target.value })}
+                                            onChange={val => setForm({ ...form, dueDate: val })}
                                         />
                                     </FormRow>
                                     <FormRow label="อัตราภาษี (%)">

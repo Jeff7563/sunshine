@@ -92,7 +92,7 @@ const ProductMasterPage = () => {
                 topOffset="top-[64px]"
             />
 
-            <main className="max-w-[1600px] mx-auto p-12 space-y-10">
+            <main className="max-w-[1600px] mx-auto p-10 space-y-10">
                 <ProductMasterForm form={form} setForm={setForm} />
 
                 <div className="grid grid-cols-1 lg:grid-cols-2 gap-10">

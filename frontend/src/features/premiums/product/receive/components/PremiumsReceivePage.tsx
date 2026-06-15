@@ -87,8 +87,8 @@ const PremiumsReceivePage = () => {
 
     // Data States
     const [records, setRecords] = useState<any[]>([
-        { id: 1, docNo: '99IP-260400042', receiveDate: '11/04/2026', supplier: 'บริษัท ไทยฮอนด้า จำกัด', productCode: '61100-K2J-TH0ZB', qty: 20, warehouse: 'RT', status: 'เรียบร้อย', recordedBy: 'SP137 (แอดมิน)', recordedAt: '11/04/2026 09:30' },
-        { id: 2, docNo: '99IP-260400041', receiveDate: '10/04/2026', supplier: 'บริษัท เอ.พี. ฮอนด้า จำกัด', productCode: '64330-K58-TC0ZD', qty: 30, warehouse: 'WH1', status: 'เรียบร้อย', recordedBy: 'SP044 (เจ้าหน้าที่)', recordedAt: '10/04/2026 14:15' },
+        { id: 1, docNo: '99IP-260400042', receiveDate: '2026-04-11', supplier: 'บริษัท ไทยฮอนด้า จำกัด', productCode: '61100-K2J-TH0ZB', qty: 20, warehouse: 'RT', status: 'เรียบร้อย', recordedBy: 'SP137 (แอดมิน)', recordedAt: '11/04/2026 09:30' },
+        { id: 2, docNo: '99IP-260400041', receiveDate: '2026-04-10', supplier: 'บริษัท เอ.พี. ฮอนด้า จำกัด', productCode: '64330-K58-TC0ZD', qty: 30, warehouse: 'WH1', status: 'เรียบร้อย', recordedBy: 'SP044 (เจ้าหน้าที่)', recordedAt: '10/04/2026 14:15' },
     ]);
     const [editingId, setEditingId] = useState<number | null>(null);
     const [form, setForm] = useState(INITIAL_FORM);

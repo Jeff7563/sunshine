@@ -124,7 +124,7 @@ const ProductBranchSetupPage = () => {
                 </button>
             </div>
 
-            <main className="max-w-[1600px] mx-auto p-12">
+            <main className="max-w-[1600px] mx-auto p-10">
                 {activeTab === 'info' ? (
                     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
                         <BranchProductForm form={form} setForm={setForm} />

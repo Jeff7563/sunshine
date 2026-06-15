@@ -8,7 +8,8 @@ import {
     TbBuildingStore, TbFileText, TbLayoutGrid, TbReceipt
 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
-import { StickyFormHeader, SectionTitle } from '@/components';
+import { StickyFormHeader, SectionTitle, ScrollToTop } from '@/features/premiums/components';
+import { LineTabs } from '@/components/navigation/LineTabs';
 
 // Import ui Data & Types
 import type { SaleItem, Product, InquiryRecord } from './types';
@@ -253,23 +254,15 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                         topOffset="top-[64px]"
                     />
 
-                    {/* Navigation Tabs for Form */}
-                    <div className="flex gap-8 px-14 border-b border-slate-200 bg-white shadow-sm">
-                        {[
+                    {/* Standardized Navigation Tabs */}
+                    <LineTabs
+                        tabs={[
                             { id: 'form', label: 'ฟอร์มการขาย', icon: TbFileText },
-                            { id: 'items', label: 'รายการในตะกร้า', icon: TbLayoutGrid, count: cart.length }
-                        ].map(tab => (
-                            <button
-                                key={tab.id}
-                                onClick={() => setEntryTab(tab.id as any)}
-                                className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${entryTab === tab.id ? 'text-primary-600 border-primary-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
-                            >
-                                <tab.icon size={20} />
-                                {tab.label}
-                                {tab.count !== undefined && <span className="ml-1 bg-slate-100 text-slate-500 px-2 py-0.5 rounded-full text-[10px]">{tab.count}</span>}
-                            </button>
-                        ))}
-                    </div>
+                            { id: 'items', label: 'รายการในตะกร้า', icon: TbLayoutGrid, badge: cart.length }
+                        ]}
+                        activeTab={entryTab}
+                        onChange={(tabId) => setEntryTab(tabId as 'form' | 'items')}
+                    />
 
                     {/* Main Content Area */}
                     <main className="flex-1 p-10 overflow-auto">
@@ -293,21 +286,16 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                                         onPOSearch={handlePOSearch}
                                         onStaffSearch={handleStaffSearch}
                                     />
-                                ) : entryTab === 'items' ? (
+                                ) : (
                                     <CartTable
                                         cart={cart}
                                         onRemove={(id) => setCart(cart.filter(c => c.id !== id))}
                                     />
-                                ) : (
-                                    <div className="bg-white rounded-[40px] border border-slate-200 shadow-sm p-24 text-center">
-                                        <TbBuildingStore size={100} className="mx-auto text-slate-100 mb-6" />
-                                        <SectionTitle as="h3" className="text-2xl font-bold text-slate-800 mb-2 tracking-tight">ข้อมูลผู้จัดจำหน่าย</SectionTitle>
-                                        <p className="text-sm text-slate-400 font-bold max-w-xs mx-auto italic underline decoration-slate-200 underline-offset-4 tracking-wide">กรุณาเลือกรหัสสินค้าเพื่อตรวจสอบข้อมูลผู้จำหน่ายหลัก</p>
-                                    </div>
                                 )}
                             </div>
                         </div>
                     </main>
+                    <ScrollToTop />
                 </div>
             )}
 
