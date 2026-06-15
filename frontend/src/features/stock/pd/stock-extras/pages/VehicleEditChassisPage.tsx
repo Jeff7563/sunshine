@@ -1,4 +1,5 @@
 import { useState, useRef } from 'react';
+import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
 import { TbReplace, TbCar, TbFileText, TbNotes, TbArrowDown, TbInfoCircle, TbLock } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { 
@@ -48,18 +49,47 @@ const VehicleEditChassisPage = () => {
       }
    }
 
-   const handleNew = () => {
-      Alert.confirm('ล้างข้อมูล?', 'คุณต้องการเริ่มรายการใหม่และล้างข้อมูลที่กรอกไว้ทั้งหมดใช่หรือไม่?').then(r => {
-         if (r.isConfirmed) {
-            setFormData({
-               chassis_no_old: '', chassis_no_new: '', audit_remark: '',
-               sale_type: '', customer_code: '', contract_no: '', tax_invoice_no: ''
-            });
-            setSelectedVehicle(null);
-            Alert.success('ล้างข้อมูลเรียบร้อย');
-         }
-      });
+   const [isTransactionActive, setIsTransactionActive] = useState(false);
+
+   const handleNew = (isQuickAction = false) => {
+      const startNew = () => {
+         setFormData({
+            chassis_no_old: '', chassis_no_new: '', audit_remark: '',
+            sale_type: '', customer_code: '', contract_no: '', tax_invoice_no: ''
+         });
+         setSelectedVehicle(null);
+         setIsTransactionActive(true);
+      };
+
+      if (isTransactionActive) {
+         Alert.confirm('ยกเลิกการแก้ไข?', 'คุณต้องการยกเลิกการแก้ไขนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then(r => {
+            if (r.isConfirmed) {
+               setFormData({
+                  chassis_no_old: '', chassis_no_new: '', audit_remark: '',
+                  sale_type: '', customer_code: '', contract_no: '', tax_invoice_no: ''
+               });
+               setSelectedVehicle(null);
+               setIsTransactionActive(false);
+            }
+         });
+         return;
+      }
+
+      if (isQuickAction === true) { startNew(); return; }
+      startNew();
    };
+
+   const { handleGoBack } = useLeaveConfirmation({
+      shouldConfirm: Boolean(formData.chassis_no_old || formData.chassis_no_new),
+      onConfirmLeave: () => {
+         setFormData({
+            chassis_no_old: '', chassis_no_new: '', audit_remark: '',
+            sale_type: '', customer_code: '', contract_no: '', tax_invoice_no: ''
+         });
+         setSelectedVehicle(null);
+      },
+      backUrl: -1
+   });
 
    const handleSubmit = () => {
       if (!formData.chassis_no_old) {
@@ -150,9 +180,10 @@ const VehicleEditChassisPage = () => {
             <StickyFormHeader
                title="แก้ไขหมายเลขตัวถัง"
                icon={TbReplace}
-               onBack={() => globalThis.history.back()}
+               onBack={handleGoBack}
                onSave={handleSubmit}
                onNew={handleNew}
+               newLabel={isTransactionActive ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
                recorderName={userName}
                recordDate="11 พ.ค. 2569 07:00"
                docNo={formData.chassis_no_old || '--'}
@@ -160,8 +191,13 @@ const VehicleEditChassisPage = () => {
                saveLabel="ยืนยันการแก้ไข"
             />
 
-            {/* Content Area */}
-            <div className="p-6 lg:p-8 max-w-[1600px] mx-auto w-full">
+            <div className="p-6 lg:p-8 max-w-[1600px] mx-auto w-full relative">
+               {(!isTransactionActive) && (
+                  <div 
+                     className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
+                     onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเปิดใช้งานฟอร์มและเลือกข้อมูลรถ')}
+                  />
+               )}
                <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
 
                   {/* Left Column (9 Cols) */}

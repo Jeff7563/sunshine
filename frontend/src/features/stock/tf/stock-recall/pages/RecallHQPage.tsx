@@ -6,14 +6,14 @@ import { TbArrowBackUp, TbCalendarSearch, TbUserCircle, TbSearch, TbBan, TbRefre
 import { Alert } from '@/utils/sweetalert';
 import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert';
 import { createAuditEntry } from '../../../utils/auditLogger';
-import { LookupModal, VoidModal, ScrollToTop, SearchBar, StickyFormHeader, DashboardMainTable, SummaryCard, ActionSpeedDial, VoidInformationBanner } from '../../../components';
+import { PageHeader, DashboardMainTable, StatusBadge, LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, StepFormLayout, PageTitle, SearchBar, SummaryCard } from '@/components';
+import { VoidModal, ActionSpeedDial, VoidInformationBanner } from '../../../components';
 import { useStockRecall } from '../hooks/useStockRecall';
 import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
 import type { Account } from '@/features/auth/types';
 import type { RecallVehicle, RecallFormData, RecallHistoryItem } from '../types';
-import { PageTitle, StepFormLayout, StatusBadge } from '@/components';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
 import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
@@ -51,7 +51,7 @@ const RecallHQPage = () => {
   const userName = account ? (account.acc_fname ? `${account.acc_fname} ${account.acc_lname}` : (account.display_name || account.acc_user || 'User')) : 'แอดมินระบบ';
 
   const { items: branches } = useStockBranch();
-  const { items: historyItems, addItem, updateItem, requestCancel, clearHistory, fetchItems } = useStockRecall();
+  const { items: recallHistory, addItem, updateItem, requestCancel, fetchItems } = useStockRecall();
   const { generateDocumentNumber } = useDocumentGenerator();
   const { data: employees } = useEmployee();
 
@@ -113,7 +113,7 @@ const RecallHQPage = () => {
       setIsNew(false);
       setEditingId(item.id);
       
-      const savedIds = new Set((item.vehicles || []).map((v: any) => v.id));
+      const savedIds = new Set<number>((item.vehicles || []).map((v: any) => v.id));
       setSelectedIds(savedIds);
       
       window.history.replaceState({}, document.title);
@@ -150,9 +150,11 @@ const RecallHQPage = () => {
       }));
       setVehicles(simulatedVehicles);
       
-      const branchCode = branches.find(b => String(b.branch_id) === form.from_branch_id)?.branch_code || 'B01';
+      const defaultBranchId = form.from_branch_id || String(account?.branch_id) || String(branches[0]?.branch_id);
+      const branchInfo = branches.find(b => String(b.branch_id) === defaultBranchId);
+      const branchCode = branchInfo?.branch_code || account?.branch_code || 'B01';
       const newNo = generateDocumentNumber('RCL', branchCode);
-      setForm(prev => ({ ...prev, recall_no: newNo }));
+      setForm(prev => ({ ...prev, recall_no: newNo, from_branch_id: defaultBranchId }));
       
       Alert.toast(`พบรถในสต็อก ${branchName} จำนวน ${simulatedVehicles.length} คัน`, 'success');
     }
@@ -161,7 +163,7 @@ const RecallHQPage = () => {
   const isCancelled = form.status === 'cancelled';
 
   // ── Derived Data ───────────────────────────────────────────────────────────
-  const filteredHistoryItems = historyItems.filter(item => {
+  const filteredHistoryItems = recallHistory.filter(item => {
     const matchesSearch = item.recall_no.toLowerCase().includes(searchTerm.toLowerCase()) ||
       item.from_branch_name.toLowerCase().includes(searchTerm.toLowerCase());
     const matchesStatus = statusFilter === 'all' || item.status === statusFilter;
@@ -256,7 +258,7 @@ const RecallHQPage = () => {
       chassis_no: v.chassis_no,
       engine_no: v.engine_no,
       color: v.color_name,
-      engine_size: v.engine_size || '-',
+      engine_size: (v as any).engine_size || '-',
       license_plate: v.license_plate || '-',
       location: v.warehouse_name || '-',
       remark: `อายุ: ${v.aging_days} วัน`,
@@ -337,7 +339,7 @@ const RecallHQPage = () => {
 
   // ── DASHBOARD VIEW ─────────────────────────────────────────────────────────
   if (viewMode === 'dashboard') {
-    const totalVehicles = historyItems.reduce((sum, item) => sum + (item.total_vehicles || 0), 0);
+    const totalVehicles = recallHistory.reduce((sum: number, item: RecallHistoryItem) => sum + (item.total_vehicles || 0), 0);
     const filters: SalesDashboardFilters = {
       searchTerm: searchTerm,
       dateFrom: dateFilterVal.from || '',
@@ -381,13 +383,13 @@ const RecallHQPage = () => {
               <MetricCard icon={<TbBuildingWarehouse size={20} />} title="รถเรียกเก็บทั้งหมด" value={`${totalVehicles} คัน`} trend="ตรวจสอบความถูกต้องและสภาพรถ" trendUp={true} />
             </div>
             <div onClick={() => setStatusFilter('all')} className={`cursor-pointer transition-all ${statusFilter === 'all' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
-              <MetricCard icon={<TbFileDescription size={20} />} title="ใบเรียกเก็บทั้งหมด" value={`${historyItems.length} รายการ`} trend="รอตรวจสอบหรือประมวลผล" trendUp={false} />
+              <MetricCard icon={<TbFileDescription size={20} />} title="ใบเรียกเก็บทั้งหมด" value={`${recallHistory.length} รายการ`} trend="รอตรวจสอบหรือประมวลผล" trendUp={false} />
             </div>
             <div onClick={() => setStatusFilter('completed')} className={`cursor-pointer transition-all ${statusFilter === 'completed' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
-              <MetricCard icon={<TbCalendarSearch size={20} />} title="เสร็จสิ้นแล้ว" value={`${historyItems.filter(i => i.status === 'completed').length} รายการ`} trend="เรียกคืนเข้าสต็อกเรียบร้อย" trendUp={true} />
+              <MetricCard icon={<TbCalendarSearch size={20} />} title="เสร็จสิ้นแล้ว" value={`${recallHistory.filter(i => i.status === 'completed').length} รายการ`} trend="เรียกคืนเข้าสต็อกเรียบร้อย" trendUp={true} />
             </div>
             <div onClick={() => setStatusFilter('cancelled')} className={`cursor-pointer transition-all ${statusFilter === 'cancelled' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
-              <MetricCard icon={<TbBan size={20} />} title="ยกเลิกรายการ" value={`${historyItems.filter(i => i.status === 'cancelled').length} รายการ`} trend="รายการที่ไม่ใช้งาน" trendUp={false} />
+              <MetricCard icon={<TbBan size={20} />} title="ยกเลิกรายการ" value={`${recallHistory.filter(i => i.status === 'cancelled').length} รายการ`} trend="รายการที่ไม่ใช้งาน" trendUp={false} />
             </div>
           </div>
         </section>
@@ -414,7 +416,7 @@ const RecallHQPage = () => {
               <SectionTitle as="h2" id="stock-dashboard-table-heading" className="sr-only">Stock dashboard table</SectionTitle>
               <DashboardMainTable
                 title="รายการประวัติการเรียกเก็บรถ"
-                subtitle={`Total: ${historyItems.length} Transactions | ${totalVehicles} Vehicles`}
+                subtitle={`Total: ${recallHistory.length} Transactions | ${totalVehicles} Vehicles`}
                 icon={TbArrowBackUp}
                 isWhiteHeader={true}
                 data={paginatedHistory}

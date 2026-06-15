@@ -189,7 +189,7 @@ const ReceiveTabContent = ({
                         setFormData({ ...formData, source_from: e.target.value });
                         onClearError('source_from');
                       }}
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all text-sm font-normal bg-white cursor-pointer"
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-0 outline-none transition-all text-sm font-normal bg-white cursor-pointer"
                     >
                       {sourceOptions.map(opt => (
                         <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -242,7 +242,7 @@ const ReceiveTabContent = ({
                       value={formData.creditor_name}
                       onChange={(e) => setFormData((p) => ({ ...p, creditor_name: e.target.value }))}
                       placeholder="ระบุชื่อผู้ผลิตรถ..."
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all text-sm font-normal bg-white"
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-0 outline-none transition-all text-sm font-normal bg-white"
                     />
                   </FormField>
 
@@ -256,7 +256,7 @@ const ReceiveTabContent = ({
                       value={formData.delivery_no}
                       onChange={(e) => setFormData((p) => ({ ...p, delivery_no: e.target.value }))}
                       placeholder="ระบุเลขที่ใบส่งรถ..."
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all text-sm font-normal bg-white"
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-0 outline-none transition-all text-sm font-normal bg-white"
                     />
                   </FormField>
 
@@ -273,7 +273,7 @@ const ReceiveTabContent = ({
                       value={formData.remark || ''}
                       onChange={(e) => setFormData((p) => ({ ...p, remark: e.target.value }))}
                       placeholder="ระบุหมายเหตุ..."
-                      className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all text-sm font-normal bg-white resize-none h-20"
+                      className="w-full px-3 py-2 rounded-lg border border-slate-200 focus:border-primary-500 focus:ring-0 outline-none transition-all text-sm font-normal bg-white resize-none h-20"
                     />
                   </FormField>
               </DashboardGridColumn>
@@ -288,7 +288,7 @@ const ReceiveTabContent = ({
                       onBlur={handleInvoiceBlur}
                       placeholder="ระบุเลขที่ใบกำกับภาษี..."
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 rounded-lg border border-primary-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all text-sm font-normal bg-white uppercase shadow-inner shadow-primary-50/50"
+                      className="w-full px-3 py-2 rounded-lg border border-primary-200 focus:border-primary-500 focus:ring-0 outline-none transition-all text-sm font-normal bg-white uppercase shadow-inner shadow-primary-50/50"
                     />
                   </FormField>
 
@@ -307,7 +307,7 @@ const ReceiveTabContent = ({
                       onChange={(e) => setFormData((p) => ({ ...p, invoice_issuer_name: e.target.value }))}
                       placeholder="ชื่อบริษัทผู้ออกใบกำกับ..."
                       disabled={isReadOnly}
-                      className="w-full px-3 py-2 rounded-lg border border-primary-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 outline-none transition-all text-sm font-normal bg-white shadow-inner shadow-primary-50/50"
+                      className="w-full px-3 py-2 rounded-lg border border-primary-200 focus:border-primary-500 focus:ring-0 outline-none transition-all text-sm font-normal bg-white shadow-inner shadow-primary-50/50"
                     />
                   </FormField>
 

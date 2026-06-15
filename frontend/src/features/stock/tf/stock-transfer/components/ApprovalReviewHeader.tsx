@@ -23,7 +23,7 @@ const InfoCard = ({ icon: Icon, label, value, highlight = false, valueClassName 
 const ApprovalReviewHeader = ({ formData, branches, warehouses }: ApprovalReviewHeaderProps) => {
   const fromBranch = branches.find(b => b.id === Number(formData.dispatch_branch_id) || b.branch_id === Number(formData.dispatch_branch_id));
   const toBranch = branches.find(b => b.id === Number(formData.receiving_branch_id) || b.branch_id === Number(formData.receiving_branch_id));
-  const fromWH = warehouses.find(w => w.id === Number(formData.from_warehouse_id));
+  const fromWH = warehouses.find(w => w.id === Number((formData as any).from_warehouse_id));
   const toWH = warehouses.find(w => w.id === Number(formData.to_warehouse_id));
 
   return (

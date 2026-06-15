@@ -95,8 +95,8 @@ const TransferHistoryTable = ({
               };
               const config = types[item.transfer_type || 'branch'] || types.branch;
               return (
-                <BodyText as="span" className={`px-2.5 py-1 rounded-md text-[10px] font-medium uppercase tracking-widest border shadow-sm ${config.color}`}>
-                  {config.label}
+                <BodyText as="span" className={`px-2.5 py-1 rounded-md text-[10px] font-medium uppercase tracking-widest border shadow-sm ${config?.color}`}>
+                  {config?.label}
                 </BodyText>
               );
             }

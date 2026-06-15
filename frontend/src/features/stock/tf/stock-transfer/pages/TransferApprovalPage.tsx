@@ -42,7 +42,7 @@ const formatMetaDate = (dateStr?: string) => {
   } catch { return dateStr; }
 };
 
-const getColumns = (branches: any[], warehouses: any[], activeTab: string): ColumnDefinition<any>[] => [
+const getColumns = (branches: any[], warehouses: any[]): ColumnDefinition<any>[] => [
   {
     header: 'เลขที่ใบโอนย้าย',
     render: (item) => <BodyText as="span" className="font-medium text-primary-600 tracking-tight text-sm">{item.transfer_no}</BodyText>
@@ -324,7 +324,7 @@ const TransferApprovalPage = () => {
 
     if (!confirmResult.isConfirmed) return;
 
-    approveItem(formData.id, vehicles);
+    approveItem(formData.id, userName, vehicles);
     Alert.success('อนุมัติสำเร็จ');
     setViewMode('list');
   };
@@ -432,7 +432,7 @@ const TransferApprovalPage = () => {
 
           <div className="flex flex-col gap-4">
             <FilterPanel
-              filters={{ searchTerm, dateFrom, dateTo, branch: 'all', documentType: 'all', vehicleType: 'all', vehicleCondition: 'all', source: 'all', status: statusFilter, openForSale: 'all' }}
+              filters={{ searchTerm, dateFrom, dateTo, branch: 'all', documentType: 'all', vehicleType: 'all', vehicleCondition: 'all', source: 'all', status: statusFilter as any, openForSale: 'all' }}
               onChange={(c) => { if (c.searchTerm !== undefined) setSearchTerm(c.searchTerm); if (c.status !== undefined) setStatusFilter(c.status); if (c.dateFrom !== undefined) setDateFrom(c.dateFrom); if (c.dateTo !== undefined) setDateTo(c.dateTo); }}
               onReset={() => { setSearchTerm(''); setStatusFilter('all'); setDateFrom(''); setDateTo(''); }}
               hideSource={true}
@@ -455,7 +455,7 @@ const TransferApprovalPage = () => {
                 subtitle={`Total: ${statusFilter === 'all' ? savedItems.length + 1 : statusFilter === 'pending' ? pendingApprovals.length : historyApprovals.length} Documents`}
                 icon={TbClipboardList}
                 isWhiteHeader={true}
-                columns={getColumns(branches, warehouses, 'all')}
+                columns={getColumns(branches, warehouses)}
                 data={(statusFilter === 'all' ? [...pendingApprovals, ...historyApprovals] : statusFilter === 'pending' ? pendingApprovals : historyApprovals.filter(i => statusFilter === 'approved' ? i.status === 'approved' : i.status === 'cancelled')).filter(i => {
                   const matchSearch = i.transfer_no.toLowerCase().includes(searchTerm.toLowerCase());
                   const matchDateFrom = dateFrom ? i.transfer_date >= dateFrom : true;

@@ -65,6 +65,7 @@ const toAccount = (payload: BackendProfileResponse | null | undefined): Account 
     ukh_id: payload.ukh_id ?? null,
     dep_id: payload.dep_id ?? null,
     branch_id: payload.branch_id ?? undefined,
+    branch_code: payload.branch_code ?? undefined,
     branch_name: payload.branch_name ?? undefined,
     acc_user: payload.acc_user ?? null,
     acc_fname: payload.acc_fname ?? null,

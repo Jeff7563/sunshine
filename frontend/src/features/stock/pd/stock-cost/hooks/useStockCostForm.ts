@@ -81,33 +81,7 @@ export const useStockCostForm = () => {
     setActiveTab('cost');
   };
 
-  // Logic: Auto Generate Cost ID if empty
-  useEffect(() => {
-    if (isFormOpen && !editingId && !formData.cost_code) {
-      const now = new Date();
-      const prefix = 'CST';
-      const year = now.getFullYear();
-      
-      // Find latest number for this year
-      const yearPrefix = `${prefix}-${year}-`;
-      const sameYearItems = items.filter(i => i.cost_code.startsWith(yearPrefix));
-      
-      let nextNum = 1;
-      if (sameYearItems.length > 0) {
-        const nums = sameYearItems.map(i => {
-          const parts = i.cost_code.split('-');
-          return parseInt(parts[parts.length - 1], 10);
-        }).filter(n => !isNaN(n));
-        
-        if (nums.length > 0) {
-          nextNum = Math.max(...nums) + 1;
-        }
-      }
-      
-      const newId = `${yearPrefix}${String(nextNum).padStart(4, '0')}`;
-      setFormData(prev => ({ ...prev, cost_code: newId }));
-    }
-  }, [isFormOpen, editingId, formData.cost_code, items]);
+  // Note: cost_code generation is handled in StockCostPage.tsx using useDocumentGenerator
 
   const handleLookupReceive = (code?: string | any) => {
     const searchCode = typeof code === 'string' ? code : formData.receive_ref_no.trim();

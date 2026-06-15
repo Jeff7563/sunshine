@@ -1,5 +1,6 @@
-import { useState, useRef, useCallback } from 'react';
-import { TbEdit, TbLayoutColumns, TbCar, TbFileText, TbSettings, TbFileCheck, TbInfoCircle } from 'react-icons/tb';
+import { useState, useRef, useCallback, useEffect } from 'react';
+import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
+import { TbEdit, TbLayoutColumns, TbCar, TbFileText, TbSettings, TbFileCheck, TbInfoCircle, TbLock } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
 import { 
   StickyFormHeader, 
@@ -91,21 +92,56 @@ const VehicleEditDetailPage = () => {
   const [modals, setModals] = useState({ chassis: false, brand: false, model: false, type: false, color: false, receiver: false, contract: false });
   const setModal = useCallback((k: keyof typeof modals, v: boolean) => setModals(p => ({ ...p, [k]: v })), []);
 
-  const handleNew = useCallback(() => {
-    Alert.confirm('ล้างข้อมูล?', 'คุณต้องการเริ่มรายการใหม่และล้างข้อมูลที่กรอกไว้ทั้งหมดใช่หรือไม่?').then(r => {
-      if (r.isConfirmed) {
-        setFormData({
-          ...emptyForm,
-          status: 'N',
-          grade_in: 'A',
-          grade_out: 'B',
-          sale_type: 'C'
-        });
-        setOriginalData(null);
-        Alert.success('ล้างข้อมูลเรียบร้อย');
-      }
-    });
-  }, []);
+  const [isTransactionActive, setIsTransactionActive] = useState(false);
+
+  const handleNew = useCallback((isQuickAction = false) => {
+    const startNew = () => {
+      setFormData({
+        ...emptyForm,
+        status: 'N',
+        grade_in: 'A',
+        grade_out: 'B',
+        sale_type: 'C'
+      });
+      setOriginalData(null);
+      setIsTransactionActive(true);
+    };
+
+    if (isTransactionActive) {
+      Alert.confirm('ยกเลิกการแก้ไข?', 'คุณต้องการยกเลิกการแก้ไขนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then(r => {
+        if (r.isConfirmed) {
+          setFormData({
+            ...emptyForm,
+            status: 'N',
+            grade_in: 'A',
+            grade_out: 'B',
+            sale_type: 'C'
+          });
+          setOriginalData(null);
+          setIsTransactionActive(false);
+        }
+      });
+      return;
+    }
+
+    if (isQuickAction === true) { startNew(); return; }
+    startNew();
+  }, [isTransactionActive]);
+
+  const { handleGoBack } = useLeaveConfirmation({
+    shouldConfirm: Boolean(originalData || formData.chassis_no),
+    onConfirmLeave: () => {
+      setFormData({
+        ...emptyForm,
+        status: 'N',
+        grade_in: 'A',
+        grade_out: 'B',
+        sale_type: 'C'
+      });
+      setOriginalData(null);
+    },
+    backUrl: -1
+  });
 
   const handleSubmit = useCallback(() => {
     if (!formData.chassis_no) {
@@ -241,9 +277,10 @@ const VehicleEditDetailPage = () => {
         <StickyFormHeader
           title="แก้ไขรายละเอียดรถ"
           icon={TbEdit}
-          onBack={() => globalThis.history.back()}
+          onBack={handleGoBack}
           onSave={handleSubmit}
           onNew={handleNew}
+          newLabel={isTransactionActive ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
           recorderName={userName} 
           recordDate={recordDateDisplay}
           docNo={formData.chassis_no || '--'}
@@ -251,7 +288,13 @@ const VehicleEditDetailPage = () => {
           saveLabel="ยืนยันการแก้ไข"
         />
 
-        <div className="p-6 lg:p-8 max-w-[1600px] mx-auto w-full">
+        <div className="p-6 lg:p-8 max-w-[1600px] mx-auto w-full relative">
+          {(!isTransactionActive) && (
+             <div 
+                className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
+                onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเปิดใช้งานฟอร์มและเลือกข้อมูลรถที่ต้องการแก้ไข')}
+             />
+          )}
           <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
 
             {/* Left Panel - Forms */}

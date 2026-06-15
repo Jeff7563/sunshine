@@ -1,6 +1,7 @@
 import React from 'react';
 import { LuAlignJustify, LuHash } from 'react-icons/lu';
 import type { FormatConfig, Segment } from '../types';
+import { useAuth } from '@/features/auth/hooks/useAuth';
 
 interface FormatConfigPanelProps {
   formatConfig: FormatConfig;
@@ -16,6 +17,16 @@ const FormatConfigPanel: React.FC<FormatConfigPanelProps> = ({
   segments,
   onFormatConfigChange,
 }) => {
+  const { account } = useAuth();
+  
+  // Resolve branch code
+  // 1. MUST ONLY use branch_code from account
+  // 2. If missing, fallback to literal string 'BRANCH'
+  let resolvedBranch = account?.branch_code;
+  if (!resolvedBranch) resolvedBranch = 'BRANCH';
+
+  const displayBranchCode = resolvedBranch;
+
   return (
     <div className="border-b border-gray-200 bg-gray-50 p-5">
       <div className="mx-auto max-w-5xl space-y-5">
@@ -26,16 +37,13 @@ const FormatConfigPanel: React.FC<FormatConfigPanelProps> = ({
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
           <div className="flex flex-col gap-1">
-            <label className="text-xs font-medium text-gray-500">รหัสสาขา</label>
+            <label className="text-xs font-medium text-gray-500">รหัสสาขา (อิงจากผู้ใช้)</label>
             <input
               type="text"
-              value={formatConfig.branchCode}
-              onChange={(event: React.ChangeEvent<HTMLInputElement>) =>
-                onFormatConfigChange('branchCode', event.target.value.toUpperCase())
-              }
-              maxLength={6}
-              placeholder="เช่น BKK"
-              className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-normal uppercase text-blue-700 outline-none focus:border-transparent focus:ring-2 focus:ring-primary-400"
+              value={displayBranchCode}
+              disabled
+              title="รหัสสาขาจะถูกดึงอัตโนมัติตามสิทธิ์ผู้ใช้งาน"
+              className="rounded-lg border border-gray-200 bg-gray-100 px-3 py-2 text-sm font-normal uppercase text-gray-500 outline-none cursor-not-allowed"
             />
           </div>
 

@@ -1,14 +1,11 @@
 import React, { useState, useMemo, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
 import { FaListUl } from 'react-icons/fa6';
 import { 
   TbArrowsTransferDown, 
   TbFileCheck, 
   TbBuildingWarehouse, 
-  TbClockHour4, 
   TbFileDescription, 
   TbBan, 
-  TbSearch, 
   TbRefresh 
 } from 'react-icons/tb';
 import { DashboardMainTable, StatusBadge } from '@/components';
@@ -26,13 +23,8 @@ const getBadgeStatus = (status: string) => {
   return 'cancelled';
 };
 
-const statusBadge = (status: string) => (
-  <StatusBadge status={getBadgeStatus(status)} />
-);
-
 const TransferHistoryPage = () => {
-  const navigate = useNavigate();
-  const { items, loading, fetchItems } = useStockTransfer();
+  const { items, fetchItems } = useStockTransfer();
 
   const [searchTerm, setSearchTerm] = useState('');
   const [statusFilter, setStatusFilter] = useState('all');
@@ -242,7 +234,14 @@ const TransferHistoryPage = () => {
                   align: 'center', 
                   width: '10%', 
                   headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', 
-                  render: (item) => statusBadge(item.status) 
+                  render: (item) => {
+                    const getBadgeStatus = (status: string) => {
+                      if (status === 'completed' || status === 'recorded' || status === 'approved') return 'recorded';
+                      if (status === 'pending') return 'pending';
+                      return 'cancelled';
+                    };
+                    return <StatusBadge status={getBadgeStatus(item.status)} />;
+                  }
                 }
               ]}
               pagination={{ 

@@ -5,12 +5,12 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbPackageImport, TbFileDescription, TbArrowsLeftRight } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
+import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
 import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert';
 
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
 
-import { DashboardMainTable } from '@/components/data-display';
 import type { ColumnDefinition  } from '@/components';
 import type { BranchItem, WarehouseItem } from '@/features/stock/types';
 
@@ -57,18 +57,46 @@ const TransferReceivingPage = () => {
   const [vehicles, setVehicles] = useState<TransferReceivingVehicle[]>([]);
 
   const {
-    formData, setFormData, modals, setModal, handleInputChange, resetForm, confirmReset
+    formData, setFormData, modals, setModal, handleInputChange, resetForm
   } = useTransferForm<TransferReceivingFormData, Record<string, boolean>>(emptyForm, {
     dispatchBranch: false, receiveBranch: false, warehouse: false, sender: false, receiver: false
   });
 
-  const handleNew = () => {
-    confirmReset(() => {
+  const [isTransactionActive, setIsTransactionActive] = useState(false);
+
+  const handleNew = (isQuickAction = false) => {
+    const startNew = () => {
       resetForm();
       setVehicles([]);
       setActiveTab('header');
-    });
+      setIsTransactionActive(true);
+    };
+
+    if (isTransactionActive) {
+      Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then((result) => {
+        if (result.isConfirmed) {
+          resetForm();
+          setVehicles([]);
+          setActiveTab('header');
+          setIsTransactionActive(false);
+        }
+      });
+      return;
+    }
+
+    if (isQuickAction) { startNew(); return; }
+    startNew();
   };
+
+  const { handleGoBack } = useLeaveConfirmation({
+    shouldConfirm: Boolean(formData.transfer_no),
+    onConfirmLeave: () => {
+      resetForm();
+      setVehicles([]);
+      setActiveTab('header');
+    },
+    backUrl: '/stock/transfer'
+  });
 
   const handleSubmit = async () => {
     if (!formData.transfer_no || !formData.receive_date) {
@@ -219,8 +247,9 @@ const TransferReceivingPage = () => {
       header={
         <StickyFormHeader
           title="บันทึกรับเข้าสินค้าจากการโอนย้าย" icon={TbPackageImport}
-          onBack={() => navigate('/stock/transfer')} onSave={handleSubmit}
-          onNew={handleNew}
+          onBack={handleGoBack} onSave={handleSubmit}
+          onNew={() => handleNew(false)}
+          newLabel={isTransactionActive ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
           recorderName={formData.created_by || userName || '-'}
           recordDate={formatMetaDate(formData.created_date) || '-'}
           saveLabel="บันทึกรับรถโอน"
@@ -275,7 +304,13 @@ const TransferReceivingPage = () => {
         </button>
       }
     >
-      <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+      <div className="relative flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 overflow-hidden">
+        {(!isTransactionActive) && (
+           <div 
+              className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
+              onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มสร้างเอกสาร')}
+           />
+        )}
         <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
           <div className="flex items-center gap-2 text-zinc-800">
             {activeTab === 'header' ? (

@@ -34,6 +34,8 @@ interface StickyFormHeaderProps {
   docNo?: string;
   docLabel?: string;
   saveLabel?: string;
+  newLabel?: string;
+  newIcon?: IconType;
   extraActions?: React.ReactNode;
   leftActions?: React.ReactNode;
   topOffset?: string;
@@ -58,6 +60,8 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
   docNo = '--',
   docLabel = 'DOC NO.',
   saveLabel = 'บันทึกข้อมูล',
+  newLabel = 'เริ่มรายการใหม่',
+  newIcon = TbPlus,
   extraActions,
   leftActions,
   topOffset = 'top-[97px]',
@@ -197,11 +201,11 @@ const StickyFormHeader: React.FC<StickyFormHeaderProps> = ({
         {/* New button — same style as Save button */}
         {onNew && (
           <Button
-            variant="dark"
+            variant={newLabel === 'ยกเลิกรายการ' ? 'danger-solid' : 'dark'}
             onClick={onNew}
-            icon={TbPlus}
+            icon={newIcon}
           >
-            เริ่มรายการใหม่
+            {newLabel}
           </Button>
         )}
 
