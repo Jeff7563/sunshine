@@ -64,3 +64,80 @@ export const applyTheme = (hexColor: string | null) => {
     document.documentElement.style.setProperty(`--color-primary-${shade}`, value);
   });
 };
+
+/**
+ * Dynamically loads a Google Font by adding a link stylesheet to the head.
+ */
+export const loadGoogleFont = (fontFamily: string) => {
+  if (!fontFamily) return;
+  const fontId = `google-font-${fontFamily.toLowerCase()}`;
+  if (document.getElementById(fontId)) return; // Already loaded
+
+  const link = document.createElement('link');
+  link.id = fontId;
+  link.rel = 'stylesheet';
+  link.href = `https://fonts.googleapis.com/css2?family=${fontFamily.replace(/\s+/g, '+')}:wght@300;400;500;600;700&display=swap`;
+  document.head.appendChild(link);
+};
+
+/**
+ * Applies typography settings globally by setting CSS custom properties and loading fonts.
+ */
+export const applyFonts = (config: { family?: string; size?: string; weight?: string } | null) => {
+  if (!config) {
+    document.documentElement.style.removeProperty('--font-family-base');
+    document.documentElement.style.removeProperty('--font-size-base');
+    document.documentElement.style.removeProperty('--font-weight-base');
+    document.body.style.fontFamily = '';
+    document.body.style.fontSize = '';
+    document.body.style.fontWeight = '';
+    return;
+  }
+
+  if (config.family) {
+    loadGoogleFont(config.family);
+    document.documentElement.style.setProperty('--font-family-base', `${config.family}, sans-serif`);
+    document.body.style.fontFamily = `${config.family}, sans-serif`;
+  }
+
+  if (config.size) {
+    document.documentElement.style.setProperty('--font-size-base', config.size);
+    document.body.style.fontSize = config.size;
+  }
+
+  if (config.weight) {
+    const weightMap: Record<string, string> = {
+      'font-light': '300',
+      'font-normal': '400',
+      'font-medium': '500',
+      'font-semibold': '600',
+    };
+    const weightValue = weightMap[config.weight] || '400';
+    document.documentElement.style.setProperty('--font-weight-base', weightValue);
+    document.body.style.fontWeight = weightValue;
+  }
+};
+
+/**
+ * Updates the website's favicon dynamically.
+ */
+export const applyFavicon = (faviconUrl: string | null) => {
+  let link = document.querySelector("link[rel*='icon']") as HTMLLinkElement;
+  if (!link) {
+    link = document.createElement('link');
+    link.rel = 'shortcut icon';
+    document.head.appendChild(link);
+  }
+  link.type = 'image/x-icon';
+  link.href = faviconUrl || '/favicon.ico';
+};
+
+/**
+ * Updates the browser tab title.
+ */
+export const applyBrowserTitle = (title: string | null) => {
+  if (title) {
+    document.title = title;
+  }
+};
+

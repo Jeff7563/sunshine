@@ -1,5 +1,5 @@
-import { TbTools, TbUpload } from 'react-icons/tb';
-import { InputField, FormSection, Button, PageTitle, LookupField } from '@/components';
+import { TbTools } from 'react-icons/tb';
+import { InputField, FormSection, LookupField } from '@/components';
 
 import type { StockRepairFormData, BranchItem, VehicleGrade } from '../types';
 import { BodyText } from '@/components/data-display/Typography';
@@ -12,7 +12,6 @@ interface RepairInfoFormProps {
   setStaffModalOpen: (open: boolean) => void;
   setMechanicModalOpen: (open: boolean) => void;
   setChassisModalOpen: (open: boolean) => void;
-  onImportExcel: (e: React.ChangeEvent<HTMLInputElement>) => void;
   isReadOnly?: boolean;
 }
 
@@ -24,7 +23,6 @@ const RepairInfoForm = ({
   setStaffModalOpen,
   setMechanicModalOpen,
   setChassisModalOpen,
-  onImportExcel,
   isReadOnly = false
 }: RepairInfoFormProps) => {
   const grades: { id: VehicleGrade; label: string; color: string }[] = [
@@ -46,36 +44,6 @@ const RepairInfoForm = ({
 
   return (
     <div className="bg-transparent flex flex-col gap-6">
-      <section className="flex flex-col lg:flex-row lg:items-center justify-between gap-6 pb-2">
-        <div className="flex items-center gap-3 shrink-0">
-          <div className="p-2.5 bg-primary-100 text-primary-600 rounded-xl">
-            <TbTools size={24} />
-          </div>
-          <div>
-            <PageTitle>บันทึกข้อมูลเอกสารรับซ่อมรถ</PageTitle>
-          </div>
-        </div>
-
-        <div className="flex items-center gap-4">
-          <input
-            id="repair-excel-import"
-            type="file"
-            accept=".xlsx, .xls, .csv"
-            className="hidden"
-            onChange={onImportExcel}
-            disabled={isReadOnly}
-          />
-          {!isReadOnly && (
-            <Button
-              variant="success"
-              icon={TbUpload}
-              onClick={() => document.getElementById('repair-excel-import')?.click()}
-            >
-              นำเข้าข้อมูล EXCEL
-            </Button>
-          )}
-        </div>
-      </section>
 
       <div className={`space-y-10 pt-4 ${isReadOnly ? 'pointer-events-none' : ''}`}>
       <FormSection title="ข้อมูลงานซ่อมรถ" cols={3}>
@@ -215,22 +183,20 @@ const RepairInfoForm = ({
         />
 
         <div className="space-y-2">
-          <BodyText as="span" className="font-medium text-gray-700 block cursor-pointer">อัตรา VAT (%)</BodyText>
-          <div className="flex p-1 bg-white border border-gray-200 rounded-xl shadow-inner h-10">
-            {[0, 7].map((rate) => (
-              <button
-                key={rate}
-                type="button"
+          <BodyText as="span" className="font-medium text-gray-700 block cursor-pointer">อัตรา VAT</BodyText>
+          <div className="flex items-center h-10 px-2">
+            <label className="flex items-center gap-2.5 cursor-pointer">
+              <input
+                type="checkbox"
+                checked={formData.vat_rate === 7}
                 disabled={isReadOnly}
-                onClick={() => setFormData({ ...formData, vat_rate: rate })}
-                className={`flex-1 h-full text-xs font-bold transition-all rounded-lg ${formData.vat_rate === rate
-                  ? 'bg-primary-600 text-white shadow-md'
-                  : 'text-gray-400 hover:text-gray-600 hover:bg-gray-50'
-                  } ${isReadOnly ? 'opacity-80 cursor-not-allowed' : ''}`}
-              >
-                {rate === 7 ? 'VAT 7%' : 'Non-VAT (0%)'}
-              </button>
-            ))}
+                onChange={(e) => setFormData({ ...formData, vat_rate: e.target.checked ? 7 : 0 })}
+                className="w-4 h-4 rounded text-primary-500 border-zinc-300 focus:ring-primary-500/20 cursor-pointer"
+              />
+              <BodyText className="text-xs font-medium text-gray-700">
+                {formData.vat_rate === 7 ? 'คิดภาษีมูลค่าเพิ่ม 7%' : 'ไม่มีภาษี (0%)'}
+              </BodyText>
+            </label>
           </div>
         </div>
       </FormSection>

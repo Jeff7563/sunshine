@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbTruckDelivery, TbShieldCheck, TbX, TbFolder, TbClipboardList, TbPrinter, TbRefresh, TbBuildingWarehouse, TbCalendarSearch, TbBan } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
+import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert';
 
 import { DashboardMainTable } from '@/components/data-display';
 import { MetricCard } from '@/components/dashboard/DashboardMetrics';
@@ -276,7 +277,7 @@ const TransferApprovalPage = () => {
 
   const isPending = formData.status === 'pending';
 
-  const handleApprove = () => {
+  const handleApprove = async () => {
     const unreviewed = vehicles.some(v => v.approved_status === 'Pending' || !v.approved_status);
     if (unreviewed) {
       Alert.error('ไม่สามารถอนุมัติได้', 'กรุณาตรวจสอบและเลือกอนุมัติหรือปฏิเสธรถทุกคันในรายการ');
@@ -287,13 +288,45 @@ const TransferApprovalPage = () => {
       Alert.error('ไม่อนุมัติรถทุกคัน', 'หากปฏิเสธรถทั้งหมด กรุณาใช้ปุ่ม "ปฏิเสธรายการนี้" ด้านบนแทน');
       return;
     }
-    Alert.confirm('ยืนยันการอนุมัติ', 'คุณตรวจสอบข้อมูลถูกต้องแล้วใช่หรือไม่?').then(r => {
-      if (r.isConfirmed) {
-        approveItem(formData.id, vehicles);
-        Alert.success('อนุมัติสำเร็จ');
-        setViewMode('list');
-      }
+
+    const fromBranchName = branches.find(b => b.id === formData.from_branch_id || (b as any).branch_id === formData.from_branch_id)?.branch_name || '-';
+    const toBranchName = branches.find(b => b.id === formData.to_branch_id || (b as any).branch_id === formData.to_branch_id)?.branch_name || '-';
+    const fromWarehouseName = warehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name || '-';
+    const toWarehouseName = warehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name || '-';
+
+    const headerFields = [
+      { label: 'เลขที่ใบโอนย้าย', value: formData.transfer_no || '-' },
+      { label: 'วันที่โอนย้าย', value: formData.transfer_date || '-' },
+      { label: 'ต้นทาง (สาขา / คลัง)', value: `${fromBranchName} / ${fromWarehouseName}` },
+      { label: 'ปลายทาง (สาขา / คลัง)', value: `${toBranchName} / ${toWarehouseName}` },
+      { label: 'ผู้ทำรายการ', value: formData.sender_staff_id || formData.created_by || '-' },
+    ];
+
+    const confirmVehicleList = vehicles.map(v => ({
+      brand: v.brand,
+      model_desc: v.model_desc || '-',
+      chassis_no: v.chassis_no,
+      engine_no: v.engine_no || '-',
+      color: v.color,
+      engine_size: v.engine_size,
+      license_plate: v.license_plate || '-',
+      location: toWarehouseName,
+      remark: v.approved_status === 'Approved' ? '✅ อนุมัติโอนย้าย' : '❌ ปฏิเสธการโอนย้าย',
+    }));
+
+    // 🔍 Recheck confirmation modal matching /stock/receive design patterns
+    const confirmResult = await showVehicleConfirmAlert({
+      headerFields,
+      vehicleList: confirmVehicleList,
+      title: 'ตรวจสอบและยืนยันการอนุมัติโอนย้าย',
+      headerTitle: 'อนุมัติการโอนย้ายสินค้า',
     });
+
+    if (!confirmResult.isConfirmed) return;
+
+    approveItem(formData.id, vehicles);
+    Alert.success('อนุมัติสำเร็จ');
+    setViewMode('list');
   };
 
   const handleReject = () => setVoidModalOpen(true);
@@ -358,7 +391,7 @@ const TransferApprovalPage = () => {
       }
     >
       {viewMode === 'list' ? (
-        <div className="flex flex-col gap-6 pb-10 min-h-0 w-full relative z-10 p-4 bg-gray-50/50 rounded-2xl border border-gray-100">
+        <div className="flex flex-col gap-6 pb-10 min-h-0 w-full relative z-10">
           
           <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-2 px-2">
             <div>
@@ -451,10 +484,10 @@ const TransferApprovalPage = () => {
           <ApprovalReviewHeader formData={formData} branches={branches} warehouses={warehouses} />
 
           <div className="mt-8">
-            <div className="bg-white rounded-[2rem] shadow-sm border border-slate-200 overflow-hidden">
-              <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between">
+            <div className="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-white">
+              <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
                 <SectionTitle as="h3" className="text-slate-800 font-bold tracking-wide">รายการรถที่โอนย้ายในเอกสารฉบับนี้</SectionTitle>
-                <div className="px-3 py-1 bg-slate-50 rounded-lg border border-slate-200 shadow-sm">
+                <div className="px-3 py-1 bg-white rounded-lg border border-slate-200 shadow-sm">
                   <BodyText className="text-[11px] font-medium text-slate-500 uppercase tracking-widest">{vehicles.length} Units</BodyText>
                 </div>
               </div>

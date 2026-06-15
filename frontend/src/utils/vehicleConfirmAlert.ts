@@ -228,3 +228,199 @@ export const showVehicleConfirmAlert = async ({
     },
   });
 };
+
+export type RepairConfirmOptions = {
+  title?: string;
+  formData: {
+    job_no?: string;
+    record_date?: string;
+    staff_name?: string;
+    mechanic_name?: string;
+    brand?: string;
+    model_desc?: string;
+    model_name?: string;
+    sub_model?: string;
+    chassis_no?: string;
+    engine_no?: string;
+    color?: string;
+    engine_size?: string | number;
+    condition?: string;
+    license_plate?: string;
+    vat_rate?: number;
+  };
+  repairLines: {
+    item_name: string;
+    quantity: number;
+    unit_cost: number;
+  }[];
+  branchName: string;
+  confirmButtonText?: string;
+  cancelButtonText?: string;
+};
+
+export const showRepairConfirmAlert = async ({
+  title = 'ตรวจสอบและยืนยันการบันทึกรายการซ่อม',
+  formData,
+  repairLines,
+  branchName,
+  confirmButtonText = 'ข้อมูลถูกต้อง ยืนยัน',
+  cancelButtonText = 'กลับไปแก้ไข'
+}: RepairConfirmOptions) => {
+  const vatRate = formData.vat_rate ?? 7;
+  const beforeVatSum = repairLines.reduce((sum, item) => sum + (Number(item.quantity || 0) * Number(item.unit_cost || 0)), 0);
+  const vatSum = (beforeVatSum * vatRate) / 100;
+  const totalSum = beforeVatSum + vatSum;
+
+  const summaryHtml = `
+    <div class="text-left space-y-4 mt-4">
+      <!-- 2-Column Info Grid -->
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <!-- Document Info Card -->
+        <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <h4 class="font-bold text-slate-800 text-[14px] mb-3 border-b border-slate-200 pb-1.5 flex items-center gap-2">
+              <span class="w-1.5 h-4 bg-primary-500 rounded-sm"></span>
+              ข้อมูลเอกสาร
+            </h4>
+            <div class="grid grid-cols-2 gap-x-2 gap-y-2 text-[12px] text-slate-700">
+              <div class="flex flex-col">
+                <span class="text-slate-400 text-[10px]">เลขที่ JOB</span>
+                <span class="font-bold text-slate-800">${formData.job_no || '-'}</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="text-slate-400 text-[10px]">วันที่บันทึก</span>
+                <span class="font-bold text-slate-800">${formData.record_date || '-'}</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="text-slate-400 text-[10px]">สาขาที่ทำรายการ</span>
+                <span class="font-bold text-slate-800">${branchName}</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="text-slate-400 text-[10px]">ผู้บันทึก</span>
+                <span class="font-bold text-slate-800">${formData.staff_name || '-'}</span>
+              </div>
+              <div class="flex flex-col col-span-2">
+                <span class="text-slate-400 text-[10px]">ช่างผู้รับผิดชอบ</span>
+                <span class="font-bold text-slate-800">${formData.mechanic_name || '-'}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Vehicle Info Card -->
+        <div class="bg-white p-4 rounded-lg border border-slate-200 shadow-sm flex flex-col justify-between">
+          <div>
+            <h4 class="font-bold text-slate-800 text-[14px] mb-3 border-b border-slate-200 pb-1.5 flex items-center gap-2">
+              <span class="w-1.5 h-4 bg-slate-700 rounded-sm"></span>
+              ข้อมูลรถที่ซ่อม/เปลี่ยนอะไหล่
+            </h4>
+            <div class="grid grid-cols-2 gap-x-2 gap-y-2 text-[12px] text-slate-700">
+              <div class="flex flex-col col-span-2">
+                <span class="text-slate-400 text-[10px]">ยี่ห้อ / รุ่น / รุ่นย่อย</span>
+                <span class="font-bold text-slate-800">${formData.brand || '-'} / ${formData.model_desc || formData.model_name || '-'} ${formData.sub_model ? `(${formData.sub_model})` : ''}</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="text-slate-400 text-[10px]">เลขตัวถัง</span>
+                <span class="font-mono font-bold text-slate-800">${formData.chassis_no || '-'}</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="text-slate-400 text-[10px]">ทะเบียนรถ</span>
+                <span class="font-bold text-blue-700">${formData.license_plate || '-'}</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="text-slate-400 text-[10px]">สี / สภาพ</span>
+                <span class="font-bold text-slate-800">${formData.color || '-'} (${formData.condition || '-'})</span>
+              </div>
+              <div class="flex flex-col">
+                <span class="text-slate-400 text-[10px]">ขนาดเครื่องยนต์</span>
+                <span class="font-bold text-slate-800">${formData.engine_size ? `${formData.engine_size} CC` : '-'}</span>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Parts & Labor Table Card -->
+      <div class="bg-white p-0 rounded-lg border border-slate-200 shadow-sm flex flex-col max-h-[280px]">
+        <div class="px-4 py-3 border-b border-slate-200 flex justify-between items-center">
+          <h4 class="font-bold text-slate-800 text-[14px] flex items-center gap-2 m-0">
+            <span class="w-1.5 h-4 bg-slate-700 rounded-sm"></span>
+            รายการอะไหล่และค่าแรงที่บันทึก
+          </h4>
+          <span class="text-slate-600 bg-slate-100 px-2 py-0.5 rounded text-[11px] font-semibold">${repairLines.length} รายการ</span>
+        </div>
+        <div class="overflow-y-auto overflow-x-auto custom-scrollbar flex-1">
+          <table class="w-full text-left text-[12px] text-slate-700 whitespace-nowrap min-w-[500px] border-collapse">
+            <thead class="sticky top-0 bg-slate-50 z-10 shadow-[0_1px_2px_rgba(0,0,0,0.05)]">
+              <tr class="text-slate-600 text-[11px]">
+                <th class="py-2 px-3 font-semibold text-center w-12">ลำดับ</th>
+                <th class="py-2 px-3 font-semibold">รายการอะไหล่ / ค่าบริการ</th>
+                <th class="py-2 px-3 font-semibold text-right w-24">จำนวน</th>
+                <th class="py-2 px-3 font-semibold text-right w-28">ราคา/หน่วย (บาท)</th>
+                <th class="py-2 px-3 font-semibold text-right w-32 rounded-tr-md">จำนวนเงิน (บาท)</th>
+              </tr>
+            </thead>
+            <tbody class="divide-y divide-slate-100 bg-white">
+              ${repairLines.length === 0 ? `
+                <tr>
+                  <td colspan="5" class="py-6 text-center text-slate-400 italic">ไม่มีรายการอะไหล่หรือค่าแรงที่เลือกไว้</td>
+                </tr>
+              ` : repairLines.map((l, i) => {
+                const totalLine = Number(l.quantity || 0) * Number(l.unit_cost || 0);
+                return `
+                  <tr class="hover:bg-slate-50 transition-colors">
+                    <td class="py-2 px-3 text-center text-slate-500">${i + 1}</td>
+                    <td class="py-2 px-3 font-medium text-slate-800">${l.item_name || '-'}</td>
+                    <td class="py-2 px-3 text-right font-mono">${Number(l.quantity || 0).toLocaleString('th-TH')}</td>
+                    <td class="py-2 px-3 text-right font-mono">${Number(l.unit_cost || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
+                    <td class="py-2 px-3 text-right font-mono font-semibold text-slate-800">${totalLine.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</td>
+                  </tr>
+                `;
+              }).join('')}
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Cost Summary Card -->
+      <div class="bg-slate-50 p-4 rounded-lg border border-slate-200 flex flex-col md:flex-row justify-between items-end md:items-center gap-4">
+        <div class="text-[12px] text-slate-500 max-w-md">
+          <span class="font-medium text-slate-600">หมายเหตุ:</span> ยอดรวมสุทธิคำนวณตามอัตราภาษีมูลค่าเพิ่ม ${vatRate}% ที่ระบุในเอกสาร กรุณาตรวจสอบความถูกต้องของรายการอะไหล่และเลขตัวถังรถยนต์ก่อนยืนยันบันทึกข้อมูล
+        </div>
+        <div class="w-full md:w-80 space-y-1 text-[13px] text-slate-700 font-medium">
+          <div class="flex justify-between">
+            <span>ต้นทุนก่อนภาษี:</span>
+            <span class="font-mono text-slate-800">${beforeVatSum.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</span>
+          </div>
+          <div class="flex justify-between border-b border-slate-200 pb-1">
+            <span>ภาษีมูลค่าเพิ่ม (${vatRate}%):</span>
+            <span class="font-mono text-slate-800">${vatSum.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</span>
+          </div>
+          <div class="flex justify-between text-[15px] font-bold text-primary-600 pt-1">
+            <span>ต้นทุนรวมสุทธิ:</span>
+            <span class="font-mono text-[17px]">${totalSum.toLocaleString('th-TH', { minimumFractionDigits: 2 })} บาท</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  `;
+
+  return Swal.fire({
+    title,
+    html: summaryHtml,
+    icon: 'info',
+    showCancelButton: true,
+    confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
+    cancelButtonColor: '#64748b',
+    confirmButtonText,
+    cancelButtonText,
+    customClass: {
+      popup: 'rounded-[24px] border-none shadow-2xl font-sans !w-[850px] !max-w-[95vw]',
+      title: 'text-[20px] font-black text-slate-800 tracking-tight',
+      htmlContainer: 'm-0',
+      confirmButton: 'rounded-xl px-6 py-3 font-bold text-[14px]',
+      cancelButton: 'rounded-xl px-6 py-3 font-bold text-[14px]',
+      actions: 'mt-6',
+    },
+  });
+};

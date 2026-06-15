@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { Alert } from '@/utils/sweetalert';
+import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert';
 import { TbArrowsTransferDown, TbFileDescription, TbBuildingWarehouse, TbArrowsLeftRight } from 'react-icons/tb';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
@@ -190,6 +191,44 @@ const StockTransferPage = () => {
     if (targetVehicles.length === 0) { Alert.warning('ไม่มีรายการรถ', 'กรุณาเลือกรถที่ต้องการโอนย้ายอย่างน้อย 1 คัน'); return; }
     const hasRecall = targetVehicles.some(v => (v as any).is_recall);
     if (hasRecall && !formData.recall_no) { Alert.fire({ icon: 'error', title: 'ไม่สามารถโอนย้ายได้', text: 'ตรวจพบรถที่รอโอนบางคันติดสถานะเรียกเก็บ (Recall)', confirmButtonColor: '#e11d48' }); setActiveTab('header'); return; }
+
+    const fromBranchName = branches.find(b => b.id === formData.from_branch_id)?.branch_name || '-';
+    const toBranchName = branches.find(b => b.id === formData.to_branch_id)?.branch_name || '-';
+    const fromWarehouseName = warehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name || '-';
+    const toWarehouseName = warehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name || '-';
+
+    const headerFields = [
+      { label: 'เลขที่ใบโอนย้าย', value: formData.transfer_no || '-' },
+      { label: 'วันที่โอนย้าย', value: formData.transfer_date || '-' },
+      { label: 'ต้นทาง (สาขา / คลัง)', value: `${fromBranchName} / ${fromWarehouseName}` },
+      { label: 'ปลายทาง (สาขา / คลัง)', value: `${toBranchName} / ${toWarehouseName}` },
+      { label: 'ผู้ส่งโอน', value: formData.transfer_staff_id || '-' },
+      { label: 'ผู้รับโอน', value: formData.receiver_staff_id || '-' },
+      { label: 'ผู้อนุมัติ', value: formData.approver_id || '-' },
+      { label: 'หมายเหตุ', value: formData.remark || '-', fullWidth: true },
+    ];
+
+    const confirmVehicleList = targetVehicles.map(v => ({
+      brand: v.brand,
+      model_desc: v.model_desc || (v as any).model_name || '-',
+      chassis_no: v.chassis_no,
+      engine_no: (v as any).engine_no || '-',
+      color: v.color,
+      engine_size: v.engine_size,
+      license_plate: (v as any).license_plate || '-',
+      location: toWarehouseName,
+      remark: (v as any).transfer_status || 'พร้อมโอน',
+    }));
+
+    // 🔍 Recheck confirmation modal matching /stock/receive design patterns
+    const confirmResult = await showVehicleConfirmAlert({
+      headerFields,
+      vehicleList: confirmVehicleList,
+      title: 'ตรวจสอบและยืนยันการบันทึกการโอนย้าย',
+      headerTitle: 'บันทึกข้อมูลเอกสารการโอนย้ายสินค้า',
+    });
+
+    if (!confirmResult.isConfirmed) return;
 
     const auditData = {
       ...formData,
