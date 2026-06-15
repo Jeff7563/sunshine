@@ -29,7 +29,6 @@ export interface TransmissionItem {
   model_id: number;
   model_name?: string;
   transmission_type: "manual" | "automatic";
-  isActive?: boolean;
   is_active: boolean;
 }
 
@@ -49,34 +48,7 @@ const TRANSMISSION_INITIAL_FORM: TransmissionFormData = {
   is_active: true,
 };
 
-// ─── Lookup Data Types ──────────────────────────────────────────────────
-
-type BrandLookupItem = {
-  brand_id: number;
-  brand_name: string;
-};
-
-type ModelLookupItem = {
-  model_id: number;
-  model_name: string;
-};
-
 // ─── Mock Data (Replace with API) ───────────────────────────────────────
-
-const brandLookupData: BrandLookupItem[] = [
-  { brand_id: 1, brand_name: "HONDA" },
-  { brand_id: 2, brand_name: "YAMAHA" },
-  { brand_id: 3, brand_name: "KAWASAKI" },
-  { brand_id: 4, brand_name: "SUZUKI" },
-];
-
-const modelLookupData: ModelLookupItem[] = [
-  { model_id: 1, model_name: "Click125i" },
-  { model_id: 2, model_name: "PCX160" },
-  { model_id: 3, model_name: "NMAX155" },
-  { model_id: 4, model_name: "Fino" },
-  { model_id: 5, model_name: "Ninja 250" },
-];
 
 const initialData: TransmissionItem[] = [
   {
@@ -100,20 +72,6 @@ const initialData: TransmissionItem[] = [
 ];
 
 // ─── Helper Functions ───────────────────────────────────────────────────
-
-const getBrandDisplay = (brandId: number) => {
-  if (!brandId) return "";
-  const selected = brandLookupData.find((item) => item.brand_id === brandId);
-  if (!selected) return String(brandId);
-  return ` ${selected.brand_name}`;
-};
-
-const getModelDisplay = (modelId: number) => {
-  if (!modelId) return "";
-  const selected = modelLookupData.find((item) => item.model_id === modelId);
-  if (!selected) return String(modelId);
-  return ` ${selected.model_name}`;
-};
 
 const getTransmissionTypeDisplay = (type: "manual" | "automatic") => {
   return type === "manual" ? "เกียร์" : "ออโต้";
@@ -148,6 +106,58 @@ const TransmissionPage = ({ hideTable = false, hideForm = false }: TransmissionP
     is_active: true,
   });
 
+  // 1. First, initialize the CRUD hook
+  const {
+    editingId,
+    searchTerm,
+    setSearchTerm,
+    formData,
+    updateField,
+    pagination,
+    handleSubmit,
+    handleEdit,
+    handleDelete,
+    resetForm,
+  } = useSetupCrud<TransmissionItem, TransmissionFormData>({
+    initialData,
+    initialForm: TRANSMISSION_INITIAL_FORM,
+    idField: "transmission_id",
+    searchFields: [
+      "brand_id",
+      "brand_name",
+      "model_id",
+      "model_name",
+      "transmission_type",
+    ],
+    toFormData: (item) => ({
+      brand_id: item.brand_id,
+      model_id: item.model_id,
+      transmission_type: item.transmission_type,
+      is_active: item.is_active,
+    }),
+    toItem: (form, id) => {
+      const brand = brandRows.find(b => b.id === form.brand_id);
+      const model = modelRows.find(m => m.id === form.model_id);
+      return {
+        transmission_id: id,
+        brand_id: form.brand_id,
+        brand_name: brand?.name,
+        model_id: form.model_id,
+        model_name: model?.name,
+        transmission_type: form.transmission_type,
+        is_active: form.is_active,
+      };
+    },
+    validate: (form) => {
+      if (!form.brand_id || !form.model_id)
+        return "กรุณาเลือกยี่ห้อรถและรุ่นรถ";
+      return null;
+    },
+    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบข้อมูลระบบเกียร์/ออโต้นี้?",
+    entityLabel: "ข้อมูลระบบเกียร์/ออโต้",
+  });
+
+  // 2. Then, define handlers that use updateField
   const handleBrandSubmit = async () => {
     if (!brandForm.name) {
       Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อยี่ห้อ");
@@ -185,6 +195,7 @@ const TransmissionPage = ({ hideTable = false, hideForm = false }: TransmissionP
     }
   };
 
+  // 3. Define memoized options that use formData
   const brandOptions = useMemo(() => 
     brandRows.map(b => ({ value: b.id, label: b.name })),
   [brandRows]);
@@ -192,59 +203,10 @@ const TransmissionPage = ({ hideTable = false, hideForm = false }: TransmissionP
   const modelOptions = useMemo(() => {
     let filteredModels = modelRows;
     if (formData.brand_id) {
-      filteredModels = filteredModels.filter(m => m.brand_id === formData.brand_id);
+      filteredModels = filteredModels.filter(m => m.id === formData.brand_id);
     }
-    return filteredModels.map(m => ({ value: m.id || m.model_id, label: m.name || m.model_name }));
+    return filteredModels.map(m => ({ value: m.id , label: m.name  }));
   }, [modelRows, formData.brand_id]);
-
-  const {
-    editingId,
-    searchTerm,
-    setSearchTerm,
-    formData,
-    updateField,
-    pagination,
-    handleSubmit,
-    handleEdit,
-    handleDelete,
-    resetForm,
-  } = useSetupCrud<TransmissionItem, TransmissionFormData>({
-    initialData,
-    initialForm: TRANSMISSION_INITIAL_FORM,
-    idField: "transmission_id",
-    searchFields: [
-      "brand_id",
-      "brand_name",
-      "model_id",
-      "model_name",
-      "transmission_type",
-    ],
-    toFormData: (item) => ({
-      brand_id: item.brand_id,
-      model_id: item.model_id,
-      transmission_type: item.transmission_type,
-      is_active: item.is_active ?? item.isActive !== false,
-    }),
-    toItem: (form, id) => ({
-      transmission_id: id,
-      brand_id: form.brand_id,
-      brand_name: brandLookupData.find((b) => b.brand_id === form.brand_id)
-        ?.brand_name,
-      model_id: form.model_id,
-      model_name: modelLookupData.find((m) => m.model_id === form.model_id)
-        ?.model_name,
-      transmission_type: form.transmission_type,
-      isActive: form.is_active,
-      is_active: form.is_active,
-    }),
-    validate: (form) => {
-      if (!form.brand_id || !form.model_id)
-        return "กรุณาเลือกยี่ห้อรถและรุ่นรถ";
-      return null;
-    },
-    deleteConfirmText: "คุณแน่ใจหรือไม่ที่จะลบข้อมูลระบบเกียร์/ออโต้นี้?",
-    entityLabel: "ข้อมูลระบบเกียร์/ออโต้",
-  });
 
   const columns: ColumnDefinition<TransmissionItem>[] = [
     {
