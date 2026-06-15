@@ -12,6 +12,9 @@ import { useSetupBranch } from '@/features/parameters/setup-organization/branch/
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
 
 import type { ColumnDefinition  } from '@/components';
+import { DashboardMainTable } from '@/components';
+import { FilterPanel } from '@/components/dashboard/FilterPanel';
+import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
 import type { BranchItem, WarehouseItem } from '@/features/stock/types';
 
 import { useTransferForm } from '../hooks/useTransferForm';
@@ -55,6 +58,7 @@ const TransferReceivingPage = () => {
 
   const [activeTab, setActiveTab] = useState<'header' | 'vehicles'>('header');
   const [vehicles, setVehicles] = useState<TransferReceivingVehicle[]>([]);
+  const [vehicleFilters, setVehicleFilters] = useState<Partial<SalesDashboardFilters>>({});
 
   const {
     formData, setFormData, modals, setModal, handleInputChange, resetForm
@@ -242,6 +246,34 @@ const TransferReceivingPage = () => {
     }
   ];
 
+  const filteredVehicles = useMemo(() => {
+    let result = vehicles;
+    if (vehicleFilters.searchTerm) {
+      const term = vehicleFilters.searchTerm.toLowerCase();
+      result = result.filter(v => 
+        v.brand?.toLowerCase().includes(term) || 
+        v.model_desc?.toLowerCase().includes(term) ||
+        v.chassis_no?.toLowerCase().includes(term) ||
+        v.engine_no?.toLowerCase().includes(term)
+      );
+    }
+    if (vehicleFilters.numericFilters) {
+      Object.entries(vehicleFilters.numericFilters).forEach(([key, filter]) => {
+        result = result.filter(v => {
+          let val = 0;
+          if (key === 'cc') val = v.engine_size ? Number(v.engine_size) : 0;
+          else if (key === 'year') val = (v as any).manufacture_year ? Number((v as any).manufacture_year) : 0;
+
+          if (filter.operator === 'gt') return val > filter.value;
+          if (filter.operator === 'lt') return val < filter.value;
+          if (filter.operator === 'eq') return val === filter.value;
+          return true;
+        });
+      });
+    }
+    return result;
+  }, [vehicles, vehicleFilters]);
+
   return (
     <StepFormLayout
       header={
@@ -328,14 +360,28 @@ const TransferReceivingPage = () => {
               activeBranches={activeBranches} activeWarehouses={filteredWarehouses}
               />
           ) : (
-            <div className="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-white">
-              <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
-                <SectionTitle as="h3" className="text-slate-800 font-bold text-base tracking-wide">รายการสินค้าที่ตรวจสอบและรับเข้า</SectionTitle>
-              </div>
-              <DataGrid
-                columns={vehiclesColumns}
-                data={vehicles}
+            <div className="flex flex-col gap-4">
+              <FilterPanel 
+                filters={vehicleFilters as SalesDashboardFilters}
+                onChange={(newFilters) => setVehicleFilters(prev => ({ ...prev, ...newFilters }))}
+                onReset={() => setVehicleFilters({})}
+                searchPlaceholder="ค้นหายี่ห้อ, รุ่น, เลขตัวถัง, เลขเครื่อง..."
+                hideSource hideOpenForSale hideVehicleCondition hideVehicleType hideBranch hideDocumentType hideStatus hideDate
+                numericFilterConfig={[
+                  { key: 'cc', label: 'CC' },
+                  { key: 'year', label: 'ปีผลิต' },
+                ]}
               />
+              <DashboardMainTable
+              title="รายการสินค้าที่ตรวจสอบและรับเข้า"
+              icon={TbFileDescription}
+              isWhiteHeader={true}
+              columns={vehiclesColumns}
+              data={filteredVehicles}
+              keyExtractor={(item, idx) => item.id?.toString() || idx.toString()}
+              emptyMessage="ไม่มีรายการรถ"
+              containerClassName="bg-white rounded-xl border border-slate-200 shadow-sm"
+            />
             </div>
           )}
         </div>

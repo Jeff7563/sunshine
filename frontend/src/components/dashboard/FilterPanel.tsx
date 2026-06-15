@@ -28,6 +28,7 @@ interface FilterPanelProps {
   customVehicleConditionOptions?: { value: string; label: string }[];
   searchPlaceholder?: string;
   documentTypeLabel?: string;
+  numericFilterConfig?: { key: string; label: string }[];
 }
 
 const defaultBranchOptions = ['all', 'สาขากรุงเทพ', 'สาขาราชบุรี', 'สาขาชลบุรี', 'สาขานครปฐม', 'สาขาสุราษฎร์ธานี'];
@@ -81,7 +82,8 @@ export const FilterPanel = ({
   customBranchOptions, customSourceOptions, customDocumentTypeBySource,
   customDocumentOptions, customStatusOptions, searchPlaceholder,
   customVehicleTypeOptions, customVehicleConditionOptions,
-  documentTypeLabel = "ประเภทเอกสาร"
+  documentTypeLabel = "ประเภทเอกสาร",
+  numericFilterConfig = []
 }: FilterPanelProps) => {
   const [isAdvancedOpen, setIsAdvancedOpen] = useState(false);
   
@@ -123,6 +125,9 @@ export const FilterPanel = ({
   if (!hideSource && filters.source && filters.source !== 'all') activeCount++;
   if (filters.status && filters.status !== 'all') activeCount++;
   if (!hideOpenForSale && filters.openForSale && filters.openForSale !== 'all') activeCount++;
+  if (filters.numericFilters && Object.keys(filters.numericFilters).length > 0) {
+    activeCount += Object.keys(filters.numericFilters).length;
+  }
 
   return (
     <div className="w-full flex flex-col gap-3 relative z-40">
@@ -184,6 +189,24 @@ export const FilterPanel = ({
               สถานะ: {statusOptions.find(s => s.value === filters.status)?.label || filters.status} <TbX className="cursor-pointer hover:text-red-500" onClick={() => onChange({ status: 'all' })} />
             </BodyText>
           )}
+          {filters.numericFilters && Object.entries(filters.numericFilters).map(([key, filter]) => {
+            const config = numericFilterConfig.find(c => c.key === key);
+            if (!config) return null;
+            const opLabel = filter.operator === 'gt' ? '>' : filter.operator === 'lt' ? '<' : '=';
+            return (
+              <BodyText key={key} as="span" className="inline-flex items-center gap-1.5 px-3 py-1 bg-primary-50 border border-primary-100 text-primary-700 rounded-lg text-xs font-medium">
+                {config.label}: {opLabel} {filter.value} 
+                <TbX 
+                  className="cursor-pointer hover:text-red-500" 
+                  onClick={() => {
+                    const newFilters = { ...filters.numericFilters };
+                    delete newFilters[key];
+                    onChange({ numericFilters: newFilters });
+                  }} 
+                />
+              </BodyText>
+            );
+          })}
           <button onClick={onReset} className="text-xs font-bold text-slate-400 hover:text-red-500 underline ml-2">
             <BodyText as="span">ล้างทั้งหมด</BodyText>
           </button>
@@ -276,6 +299,56 @@ export const FilterPanel = ({
                   </select>
                 </div>
               )}
+
+              {/* Numeric Filters */}
+              {numericFilterConfig.map(config => {
+                const currentVal = filters.numericFilters?.[config.key];
+                return (
+                  <div key={config.key}>
+                    <label className="text-[12px] font-medium uppercase tracking-wider text-slate-500 mb-2 block">{config.label}</label>
+                    <div className="flex gap-2">
+                      <select 
+                        value={currentVal?.operator || 'eq'} 
+                        onChange={(e) => {
+                          const newFilters = { ...filters.numericFilters };
+                          if (currentVal?.value !== undefined) {
+                            newFilters[config.key] = { operator: e.target.value as any, value: currentVal.value };
+                            onChange({ numericFilters: newFilters });
+                          } else {
+                            // If no value is set yet, we might want to just set the operator with a default value of 0,
+                            // but usually we wait until value is inputted. We can set it to 0.
+                            newFilters[config.key] = { operator: e.target.value as any, value: 0 };
+                            onChange({ numericFilters: newFilters });
+                          }
+                        }}
+                        className="w-24 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-normal text-slate-700 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10"
+                      >
+                        <option value="eq">เท่ากับ</option>
+                        <option value="gt">มากกว่า</option>
+                        <option value="lt">น้อยกว่า</option>
+                      </select>
+                      <input 
+                        type="number" 
+                        value={currentVal?.value ?? ''} 
+                        placeholder="ระบุจำนวน"
+                        onChange={(e) => {
+                          const newFilters = { ...filters.numericFilters };
+                          if (e.target.value === '') {
+                            delete newFilters[config.key];
+                          } else {
+                            newFilters[config.key] = { 
+                              operator: currentVal?.operator || 'eq', 
+                              value: Number(e.target.value) 
+                            };
+                          }
+                          onChange({ numericFilters: newFilters });
+                        }}
+                        className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-[13px] font-normal text-slate-700 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10"
+                      />
+                    </div>
+                  </div>
+                );
+              })}
             </div>
 
             <div className="p-6 border-t border-slate-100 bg-white grid grid-cols-2 gap-3 shrink-0">

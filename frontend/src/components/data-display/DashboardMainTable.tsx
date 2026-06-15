@@ -43,7 +43,9 @@ import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 export interface ColumnDefinition<T> {
   header: React.ReactNode;
   key?: keyof T | string;
+  id?: keyof T | string; // Support id as an alias for key
   render?: (item: T, index: number) => React.ReactNode;
+  accessor?: (item: T, index: number) => React.ReactNode; // Support accessor as an alias for render
   className?: string;
   headerClassName?: string;
   align?: 'left' | 'center' | 'right';
@@ -404,7 +406,7 @@ function DashboardMainTable<T extends { id?: number | string }>({
           {/* Table */}
           <div className="overflow-x-auto flex-1 flex flex-col">
             {loading ? (
-              <table className="w-full text-left border-collapse">
+              <table className="w-full text-left border-collapse whitespace-nowrap">
                 <thead>
                   <tr className="bg-gray-50 border-b border-gray-200">
                     {columns.map((col, idx) => (
@@ -434,7 +436,7 @@ function DashboardMainTable<T extends { id?: number | string }>({
               <DataGrid
                 containerClassName="flex-1"
                 columns={columns.map((col, colIdx) => ({
-                  key: col.key,
+                  key: col.key || col.id,
                   header: col.header,
                   align: col.align,
                   sortable: col.sortable,
@@ -449,7 +451,7 @@ function DashboardMainTable<T extends { id?: number | string }>({
                     }
                     return baseClass;
                   },
-                  render: col.render
+                  render: col.render || col.accessor
                 }))}
                 data={data}
                 emptyMessage={emptyMessage}
