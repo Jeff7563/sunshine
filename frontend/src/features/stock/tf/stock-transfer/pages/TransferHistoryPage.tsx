@@ -1,193 +1,264 @@
-import { PageHeader, Pagination, ScrollToTop, InquiryButton, SearchBar } from '@/components';
-import { useState, useMemo } from 'react';
-import { Alert } from '@/utils/sweetalert';
+import React, { useState, useMemo, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
 import { FaListUl } from 'react-icons/fa6';
-import { TbArrowsTransferDown, TbFileCheck, TbBuildingWarehouse, TbClockHour4 } from 'react-icons/tb';
+import { 
+  TbArrowsTransferDown, 
+  TbFileCheck, 
+  TbBuildingWarehouse, 
+  TbClockHour4, 
+  TbFileDescription, 
+  TbBan, 
+  TbSearch, 
+  TbRefresh 
+} from 'react-icons/tb';
+import { DashboardMainTable, StatusBadge } from '@/components';
+import { FilterPanel } from '@/components/dashboard/FilterPanel';
+import { MetricCard } from '@/components/dashboard/DashboardMetrics';
 import { useStockTransfer } from '../hooks/useStockTransfer';
-
 import { formatDate } from '@/features/stock/utils/formatDate';
-import { usePagination } from '@/features/stock/hooks/usePagination';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
+import type { StockTransferItem } from '../types';
+
+const getBadgeStatus = (status: string) => {
+  if (status === 'completed') return 'completed';
+  if (status === 'pending') return 'pending';
+  return 'cancelled';
+};
+
+const statusBadge = (status: string) => (
+  <StatusBadge status={getBadgeStatus(status)} />
+);
 
 const TransferHistoryPage = () => {
-  const { items } = useStockTransfer();
+  const navigate = useNavigate();
+  const { items, loading, fetchItems } = useStockTransfer();
+
   const [searchTerm, setSearchTerm] = useState('');
-  const [statusFilter, setStatusFilter] = useState<string>('all');
+  const [statusFilter, setStatusFilter] = useState('all');
+  const [dateFilterVal, setDateFilterVal] = useState<{
+    from: string | null;
+    to: string | null;
+  }>({ from: null, to: null });
 
-  const filteredItems = items
-    .filter((item) => statusFilter === 'all' || item.status === statusFilter)
-    .filter((item) => {
-      const searchLower = searchTerm.toLowerCase();
-      return (
-        item.transfer_no.toLowerCase().includes(searchLower) ||
-        item.transfer_date.toLowerCase().includes(searchLower) ||
-        (item.from_warehouse_name || '').toLowerCase().includes(searchLower) ||
-        (item.to_warehouse_name || '').toLowerCase().includes(searchLower) ||
-        item.vehicles.some((v) => v.chassis_no.toLowerCase().includes(searchLower))
-      );
-    });
+  const [currentPage, setCurrentPage] = useState(1);
+  const [pageSize, setPageSize] = useState(10);
 
-  const {
-    currentPage, pageSize, paginatedItems, totalItems,
-    setCurrentPage, setPageSize,
-  } = usePagination(filteredItems);
+  useEffect(() => {
+    fetchItems(statusFilter === 'all' ? undefined : statusFilter as any);
+  }, [fetchItems, statusFilter]);
 
-  // Summary cards
   const summary = useMemo(() => {
     const totalTransfers = items.length;
-    const totalVehicles = items.reduce((sum, i) => sum + i.vehicles.length, 0);
+    const totalVehicles = items.reduce((sum, i) => sum + (i.vehicles?.length || 0), 0);
     const completed = items.filter((i) => i.status === 'completed').length;
     const cancelled = items.filter((i) => i.status === 'cancelled').length;
     return { totalTransfers, totalVehicles, completed, cancelled };
   }, [items]);
 
-  const statusBadge = (status: string) => {
-    switch (status) {
-      case 'completed': return <BodyText as="span" className="px-3 py-1 bg-orange-50 text-orange-600 rounded-lg text-xs font-bold border border-orange-200 uppercase tracking-widest">โอนแล้ว</BodyText>;
-      case 'cancelled': return <BodyText as="span" className="px-3 py-1 bg-gray-50 text-gray-400 rounded-lg text-xs font-bold border border-gray-200 uppercase tracking-widest">ยกเลิก</BodyText>;
-      default: return null;
+  const filteredItems = items
+    .filter((item) => statusFilter === 'all' || item.status === statusFilter)
+    .filter((item) => {
+      if (!searchTerm) return true;
+      const q = searchTerm.toLowerCase().trim();
+      return (
+        item.transfer_no.toLowerCase().includes(q) ||
+        item.transfer_date.toLowerCase().includes(q) ||
+        (item.from_warehouse_name || '').toLowerCase().includes(q) ||
+        (item.to_warehouse_name || '').toLowerCase().includes(q) ||
+        item.vehicles.some((v) => v.chassis_no.toLowerCase().includes(q))
+      );
+    })
+    .filter((item) => {
+      if (dateFilterVal.from && item.transfer_date < dateFilterVal.from) {
+        return false;
+      }
+      if (dateFilterVal.to && item.transfer_date > dateFilterVal.to) {
+        return false;
+      }
+      return true;
+    });
+
+  const paginatedItems = filteredItems.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+
+  // Map local state to FilterPanel's expected SalesDashboardFilters shape
+  const filters: SalesDashboardFilters = {
+    searchTerm: searchTerm,
+    dateFrom: dateFilterVal.from || '',
+    dateTo: dateFilterVal.to || '',
+    branch: 'all',
+    documentType: 'all',
+    vehicleType: 'all',
+    vehicleCondition: 'all',
+    source: 'all',
+    status: statusFilter as any,
+    openForSale: 'all'
+  };
+
+  const handleFilterChange = (changes: Partial<SalesDashboardFilters>) => {
+    if (changes.searchTerm !== undefined) setSearchTerm(changes.searchTerm);
+    if (changes.status !== undefined) setStatusFilter(changes.status);
+    if (changes.dateFrom !== undefined || changes.dateTo !== undefined) {
+      setDateFilterVal({
+        from: changes.dateFrom !== undefined ? changes.dateFrom : dateFilterVal.from,
+        to: changes.dateTo !== undefined ? changes.dateTo : dateFilterVal.to,
+      });
     }
   };
 
+  const handleResetFilters = () => {
+    setSearchTerm('');
+    setStatusFilter('all');
+    setDateFilterVal({ from: null, to: null });
+  };
+
   return (
-    <div className="space-y-6">
-      {/* Header */}
-      <PageHeader
-        icon={TbArrowsTransferDown}
-        title="บันทึกการโอนย้ายรถออกจากสาขา"
-        breadcrumbs={[
-          { label: 'รับสินค้าเข้าสต็อก' },
-          { label: 'การโอนย้ายสต็อก' },
-          { label: 'บันทึกการโอนย้ายรถออกจากสาขา', active: true },
-        ]}
-      />
-
-      {/* Summary Cards (clickable for status filter) */}
-      <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
-        <button onClick={() => setStatusFilter('all')}
-          className={`bg-white rounded-[2rem] shadow-sm border-2 p-6 text-left transition-all relative overflow-hidden group ${statusFilter === 'all' ? 'border-orange-500 shadow-lg shadow-orange-200/20' : 'border-gray-100 hover:border-orange-200'}`}>
-          <div className="flex items-center gap-4">
-            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-inner ${statusFilter === 'all' ? 'bg-orange-500 text-white' : 'bg-gray-50 text-gray-400 group-hover:bg-gray-900 group-hover:text-orange-500'}`}><TbFileCheck size={24} /></div>
-            <div>
-              <BodyText as="p" className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] leading-none mb-2">ทั้งหมด</BodyText>
-              <BodyText as="p" className={`text-2xl font-bold tracking-tight leading-none ${statusFilter === 'all' ? 'text-orange-600' : 'text-gray-950'}`}>{summary.totalTransfers}</BodyText>
-            </div>
+    <div className="space-y-6 p-8 relative min-h-0 bg-white">
+      <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-2">
+        <div>
+          <div className="flex items-center gap-2">
+            <SectionTitle as="h1" className="text-2xl font-bold text-gray-900">ประวัติการโอนย้ายสินค้า</SectionTitle>
+            <BodyText as="span" className="px-2.5 py-0.5 rounded-full bg-primary-100 text-primary-700 text-xs font-medium">Stock Transfer</BodyText>
           </div>
-        </button>
-        <div className="bg-white rounded-[2rem] shadow-sm border border-gray-100 p-6 flex items-center gap-4 group">
-          <div className="w-12 h-12 rounded-2xl bg-gray-50 flex items-center justify-center text-gray-400 group-hover:bg-gray-950 group-hover:text-orange-500 transition-all shadow-inner"><TbBuildingWarehouse size={24} /></div>
-          <div>
-            <BodyText as="p" className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">จำนวนรถ</BodyText>
-            <BodyText as="p" className="text-2xl font-bold text-gray-950 tracking-tight leading-none">{summary.totalVehicles} <BodyText as="span" className="text-sm font-bold text-gray-300 uppercase tracking-widest ml-1">Units</BodyText></BodyText>
-          </div>
+          <BodyText as="p" className="mt-1 text-sm text-gray-500">ตรวจสอบและกรองบิลการโอนย้ายคลังสินค้าและสาขาทั้งหมด</BodyText>
         </div>
-        <button onClick={() => setStatusFilter('completed')}
-          className={`bg-white rounded-[2rem] shadow-sm border-2 p-6 text-left transition-all relative overflow-hidden group ${statusFilter === 'completed' ? 'border-orange-500 shadow-lg shadow-orange-200/20' : 'border-gray-100 hover:border-orange-200'}`}>
-          <div className="flex items-center gap-4">
-            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-inner ${statusFilter === 'completed' ? 'bg-orange-500 text-white' : 'bg-gray-50 text-gray-400 group-hover:bg-gray-900 group-hover:text-orange-500'}`}><TbFileCheck size={24} /></div>
-            <div>
-              <BodyText as="p" className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">โอนแล้ว</BodyText>
-              <BodyText as="p" className={`text-2xl font-bold tracking-tight leading-none ${statusFilter === 'completed' ? 'text-orange-600' : 'text-gray-950'}`}>{summary.completed}</BodyText>
-            </div>
-          </div>
-        </button>
-        <button onClick={() => setStatusFilter('cancelled')}
-          className={`bg-white rounded-[2rem] shadow-sm border-2 p-6 text-left transition-all relative overflow-hidden group ${statusFilter === 'cancelled' ? 'border-orange-500 shadow-lg shadow-orange-200/20' : 'border-gray-100 hover:border-orange-200'}`}>
-          <div className="flex items-center gap-4">
-            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all shadow-inner ${statusFilter === 'cancelled' ? 'bg-orange-500 text-white' : 'bg-gray-50 text-gray-400 group-hover:bg-gray-900 group-hover:text-orange-500'}`}><TbClockHour4 size={24} /></div>
-            <div>
-              <BodyText as="p" className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] mb-2 leading-none">ยกเลิก</BodyText>
-              <BodyText as="p" className={`text-2xl font-bold tracking-tight leading-none ${statusFilter === 'cancelled' ? 'text-orange-600' : 'text-gray-950'}`}>{summary.cancelled}</BodyText>
-            </div>
-          </div>
-        </button>
-      </div>
-
-      {/* Search */}
-      <div className="flex items-center gap-4">
-        <SearchBar value={searchTerm} onChange={setSearchTerm} placeholder="ค้นหาเลขที่โอน, คลัง, เลขตัวถัง..." />
-        <InquiryButton
-          title="สอบถามรายการโอนย้ายออกจากสาขา"
-          columns={[
-            { key: 'transfer_code', label: 'เลขที่โอน' },
-            { key: 'transfer_date', label: 'วันที่โอน' },
-            { key: 'from_branch_name', label: 'โอนจากสาขา' },
-            { key: 'to_branch_name', label: 'ไปยังสาขา' },
-          ]}
-          data={items}
-          onSelect={() => {}}
-          customTrigger={(onClick) => (
-            <button type="button" onClick={onClick} className="px-5 py-2 border-2 border-gray-200 rounded-xl bg-white hover:bg-gray-50 text-sm font-bold text-gray-700 flex items-center gap-2 transition-all  shadow-sm">
-              <div className="w-5 h-5 rounded-md bg-gray-100 flex items-center justify-center font-bold text-xs text-gray-500 shadow-sm">?</div> สอบถาม
-            </button>
-          )}
-        />
-      </div>
-
-      {/* Data Table */}
-      <section className="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden group/maintable">
-        <div className="bg-gray-950 px-10 py-6 border-b-2 border-orange-500 flex items-center justify-between">
-          <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-gray-900 border border-gray-800 rounded-xl text-orange-500 shadow-inner"><FaListUl size={18} /></div>
-            <SectionTitle as="h3" className="text-white font-bold text-base tracking-[0.05em] uppercase">รายการประวัติโอนย้าย</SectionTitle>
-          </div>
-          <div className="px-5 py-2 bg-orange-500/10 rounded-full border border-orange-500/20 backdrop-blur-md">
-            <BodyText as="span" className="text-xs text-orange-500 font-bold uppercase tracking-[0.2em]">Archived Data</BodyText>
-          </div>
+        <div className="flex items-center">
+          <button
+            type="button"
+            onClick={() => fetchItems()}
+            className="inline-flex items-center gap-2 rounded-xl bg-white px-3 py-2 text-sm font-semibold text-gray-700 shadow-sm border border-gray-200 hover:bg-gray-50 transition"
+          >
+            <TbRefresh className="h-4 w-4" />
+            รีเฟรชข้อมูล
+          </button>
         </div>
-        <div className="overflow-x-auto">
-          <table className="w-full text-left">
-            <thead className="bg-gray-50/80 text-gray-400 text-xs uppercase tracking-[0.2em] font-bold border-b border-gray-100">
-              <tr>
-                <th className="px-8 py-5"><BodyText as="span" className="font-bold text-xs uppercase">เลขที่โอน</BodyText></th>
-                <th className="px-6 py-5"><BodyText as="span" className="font-bold text-xs uppercase">วันที่ประมวลผล</BodyText></th>
-                <th className="px-6 py-5"><BodyText as="span" className="font-bold text-xs uppercase">คลังสินค้าต้นทาง</BodyText></th>
-                <th className="px-6 py-5"><BodyText as="span" className="font-bold text-xs uppercase">คลังสินค้าปลายทาง</BodyText></th>
-                <th className="px-6 py-5 text-center"><BodyText as="span" className="font-bold text-xs uppercase">จำนวนรถ</BodyText></th>
-                <th className="px-8 py-5 text-center"><BodyText as="span" className="font-bold text-xs uppercase">สถานะเอกสาร</BodyText></th>
-              </tr>
-            </thead>
-            <tbody className="divide-y divide-gray-50 text-sm">
-              {filteredItems.length === 0 ? (
-                <tr><td colSpan={6} className="px-10 py-24 text-center text-gray-300 font-bold italic opacity-60">ไม่พบข้อมูลประวัติการโอนย้าย</td></tr>
-              ) : (
-                paginatedItems.map((item) => (
-                  <tr key={item.id} className="hover:bg-orange-50/30 transition-all border-b border-gray-50 last:border-0 group/row">
-                    <td className="px-8 py-5 font-bold text-orange-600 tracking-tight"><BodyText as="span" className="font-bold text-orange-600 text-sm tracking-tight">{item.transfer_no}</BodyText></td>
-                    <td className="px-6 py-5 font-bold text-gray-500 tabular-nums"><BodyText as="span" className="font-bold text-gray-500 text-sm tabular-nums">{formatDate(item.transfer_date)}</BodyText></td>
-                    <td className="px-6 py-5">
-                      <div className="flex flex-col">
-                        <BodyText as="span" className="text-sm font-bold text-gray-800">{item.from_warehouse_name}</BodyText>
-                        <BodyText as="span" className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em]">{item.from_branch_name}</BodyText>
-                      </div>
-                    </td>
-                    <td className="px-6 py-5">
-                      <div className="flex flex-col">
-                        <BodyText as="span" className="text-sm font-bold text-gray-800">{item.to_warehouse_name}</BodyText>
-                        <BodyText as="span" className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em]">{item.to_branch_name}</BodyText>
-                      </div>
-                    </td>
-                    <td className="px-6 py-5 text-center">
-                      <BodyText as="span" className="bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-bold border border-gray-200 shadow-sm">{item.vehicles.length} คัน</BodyText>
-                    </td>
-                    <td className="px-8 py-5 text-center">{statusBadge(item.status)}</td>
-                  </tr>
-                ))
-              )}
-            </tbody>
-          </table>
-        </div>
-        <div className="px-10 py-6 border-t border-gray-100 bg-gray-50/20">
-          <Pagination
-            currentPage={currentPage}
-            totalItems={totalItems}
-            pageSize={pageSize}
-            onPageChange={setCurrentPage}
-            onPageSizeChange={setPageSize}
-          />
+      </header>
+
+      {/* Dashboard Filter Cards */}
+      <section aria-labelledby="transfer-dashboard-summary-heading" className="space-y-4">
+        <SectionTitle as="h2" id="transfer-dashboard-summary-heading" className="sr-only">Transfer dashboard summary</SectionTitle>
+        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
+          <div onClick={() => setStatusFilter('all')} className={`cursor-pointer transition-all ${statusFilter === 'all' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
+            <MetricCard icon={<TbFileDescription size={20} />} title="บิลโอนย้ายทั้งหมด" value={`${summary.totalTransfers} รายการ`} trend="บิลรายการรออนุมัติหรือเคลื่อนย้าย" trendUp={false} />
+          </div>
+          <div onClick={() => setStatusFilter('all')} className={`cursor-pointer transition-all ${statusFilter === 'all' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
+            <MetricCard icon={<TbBuildingWarehouse size={20} />} title="จำนวนรถที่โอนย้าย" value={`${summary.totalVehicles} คัน`} trend="จำนวนรถที่เคลื่อนย้ายสะสม" trendUp={true} />
+          </div>
+          <div onClick={() => setStatusFilter('completed')} className={`cursor-pointer transition-all ${statusFilter === 'completed' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
+            <MetricCard icon={<TbFileCheck size={20} />} title="โอนย้ายสำเร็จ" value={`${summary.completed} รายการ`} trend="ยืนยันการรับโอนย้ายเข้าคลังแล้ว" trendUp={true} />
+          </div>
+          <div onClick={() => setStatusFilter('cancelled')} className={`cursor-pointer transition-all ${statusFilter === 'cancelled' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
+            <MetricCard icon={<TbBan size={20} />} title="ยกเลิกรายการ" value={`${summary.cancelled} รายการ`} trend="รายการที่ไม่สำเร็จหรือยกเลิก" trendUp={false} />
+          </div>
         </div>
       </section>
-      <ScrollToTop />
+
+      <div className="flex flex-col gap-4">
+        {/* FilterPanel */}
+        <FilterPanel
+          filters={filters}
+          onChange={handleFilterChange}
+          onReset={handleResetFilters}
+          hideSource={true}
+          hideOpenForSale={true}
+          customDocumentOptions={['ใบโอนย้ายคลังสินค้า', 'ใบโอนย้ายต่างสาขา', 'อื่นๆ']}
+          searchPlaceholder="ค้นหาเลขที่โอน, คลัง, เลขตัวถัง..."
+        />
+
+        <div className="w-full">
+          <section aria-labelledby="transfer-dashboard-table-heading">
+            <SectionTitle as="h2" id="transfer-dashboard-table-heading" className="sr-only">Transfer dashboard table</SectionTitle>
+            <DashboardMainTable
+              title="รายการประวัติโอนย้าย"
+              subtitle={`Total: ${items.length} Transfers | ${summary.totalVehicles} Vehicles`}
+              icon={FaListUl}
+              isWhiteHeader={true}
+              data={paginatedItems}
+              rowClassName={(item: StockTransferItem) => 
+                item.status === 'cancelled' 
+                  ? 'bg-red-50/10 opacity-70 grayscale-[0.2]' 
+                  : ''
+              }
+              columns={[
+                { 
+                  header: 'เลขที่โอน', 
+                  key: 'transfer_no', 
+                  width: '15%', 
+                  headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', 
+                  render: (item) => (
+                    <BodyText as="span" className={`text-sm font-medium tracking-tight whitespace-nowrap ${item.status === 'cancelled' ? 'text-slate-500' : 'text-primary-600'}`}>
+                      {item.transfer_no}
+                    </BodyText>
+                  ) 
+                },
+                { 
+                  header: 'วันที่โอน', 
+                  key: 'transfer_date', 
+                  width: '15%', 
+                  headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', 
+                  render: (item) => (
+                    <BodyText as="span" className="text-sm font-medium text-gray-950 tabular-nums whitespace-nowrap">
+                      {formatDate(item.transfer_date)}
+                    </BodyText>
+                  ) 
+                },
+                { 
+                  header: 'คลังสินค้าต้นทาง', 
+                  key: 'from_warehouse_name', 
+                  width: '25%', 
+                  headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', 
+                  render: (item) => (
+                    <div className="flex flex-col">
+                      <BodyText as="span" className="text-sm font-medium text-gray-850">{item.from_warehouse_name}</BodyText>
+                      <BodyText as="span" className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">{item.from_branch_name}</BodyText>
+                    </div>
+                  ) 
+                },
+                { 
+                  header: 'คลังสินค้าปลายทาง', 
+                  key: 'to_warehouse_name', 
+                  width: '25%', 
+                  headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', 
+                  render: (item) => (
+                    <div className="flex flex-col">
+                      <BodyText as="span" className="text-sm font-medium text-gray-850">{item.to_warehouse_name}</BodyText>
+                      <BodyText as="span" className="text-[10px] font-semibold text-gray-400 uppercase tracking-wider">{item.to_branch_name}</BodyText>
+                    </div>
+                  ) 
+                },
+                { 
+                  header: 'จำนวนรถ', 
+                  align: 'center', 
+                  width: '10%', 
+                  headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', 
+                  render: (item) => (
+                    <BodyText as="span" className="bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-200 shadow-sm whitespace-nowrap">
+                      {(item.vehicles || []).length} คัน
+                    </BodyText>
+                  ) 
+                },
+                { 
+                  header: 'สถานะ', 
+                  align: 'center', 
+                  width: '10%', 
+                  headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', 
+                  render: (item) => statusBadge(item.status) 
+                }
+              ]}
+              pagination={{ 
+                currentPage, 
+                totalItems: filteredItems.length, 
+                pageSize, 
+                onPageChange: setCurrentPage, 
+                onPageSizeChange: (s) => { 
+                  setPageSize(s); 
+                  setCurrentPage(1); 
+                } 
+              }}
+            />
+          </section>
+        </div>
+      </div>
     </div>
   );
 };

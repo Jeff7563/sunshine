@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React, { useMemo, useState, useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { TbCheck, TbTruckDelivery } from 'react-icons/tb';
@@ -86,13 +87,13 @@ export const StockSelectionModal: React.FC<StockSelectionModalProps> = ({
       <div className={`relative z-10 w-full max-w-[1200px] bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh] transition-transform duration-200 ${isOpen ? 'scale-100' : 'scale-95'}`}>
         
         {/* Header */}
-        <div className="bg-gray-950 px-8 py-5 flex items-center justify-between border-b-2 border-orange-500 shrink-0">
+        <div className="bg-gray-950 px-8 py-5 flex items-center justify-between border-b-2 border-primary-500 shrink-0">
           <div className="flex items-center gap-4">
             <div className="p-2 bg-gray-900 rounded-lg border border-gray-800">
-              <TbTruckDelivery className="text-orange-500" size={24} />
+              <TbTruckDelivery className="text-primary-500" size={24} />
             </div>
             <div>
-              <h3 className="text-xl font-semibold text-white tracking-tight">ค้นหาสต็อกที่ตรงกับใบจอง</h3>
+              <SectionTitle as="h3" className="text-xl font-semibold text-white tracking-tight">ค้นหาสต็อกที่ตรงกับใบจอง</SectionTitle>
               <p className="text-sm font-semibold text-gray-400 mt-0.5">รุ่น: {brand} {model} | สี: {color} | ขนาด: {size}</p>
             </div>
           </div>
@@ -113,8 +114,8 @@ export const StockSelectionModal: React.FC<StockSelectionModalProps> = ({
               onClick={() => { setTagFilter(opt.v); setSelectedIdx(null); }}
               className={`px-4 py-1.5 rounded-full text-sm font-semibold border transition-colors ${
                 tagFilter === opt.v
-                  ? 'bg-orange-500 text-white border-orange-500'
-                  : 'bg-white text-gray-600 border-gray-200 hover:border-orange-300 hover:text-orange-600'
+                  ? 'bg-primary-500 text-white border-primary-500'
+                  : 'bg-white text-gray-600 border-gray-200 hover:border-primary-300 hover:text-primary-600'
               }`}
             >
               {opt.l}
@@ -123,8 +124,8 @@ export const StockSelectionModal: React.FC<StockSelectionModalProps> = ({
         </div>
 
         {/* Info Bar */}
-        <div className="p-4 bg-orange-50/50 border-b border-orange-100 flex items-center shrink-0">
-          <span className="text-sm font-semibold text-gray-700">รายการรถในสต็อกที่ตรงกับสเปคและอยู่ในสถานะ <span className="text-orange-600 bg-orange-100 px-2 py-0.5 rounded-full">พร้อมขาย</span></span>
+        <div className="p-4 bg-primary-50/50 border-b border-primary-100 flex items-center shrink-0">
+          <span className="text-sm font-semibold text-gray-700">รายการรถในสต็อกที่ตรงกับสเปคและอยู่ในสถานะ <span className="text-primary-600 bg-primary-100 px-2 py-0.5 rounded-full">พร้อมขาย</span></span>
         </div>
 
         {/* Table */}
@@ -156,31 +157,31 @@ export const StockSelectionModal: React.FC<StockSelectionModalProps> = ({
                   onDoubleClick={() => handleRowDoubleClick(idx)}
                   className={`group cursor-pointer ${
                     selectedIdx === idx
-                      ? 'bg-orange-100/30'
-                      : 'hover:bg-orange-50/50'
+                      ? 'bg-primary-100/30'
+                      : 'hover:bg-primary-50/50'
                   }`}
                 >
                   <td className="px-6 py-4 text-sm text-gray-400 font-semibold text-center tabular-nums whitespace-nowrap">
                     {idx + 1}
                   </td>
-                  <td className="px-6 py-4 text-sm font-semibold whitespace-nowrap text-gray-700 group-hover:text-orange-600">
+                  <td className="px-6 py-4 text-sm font-semibold whitespace-nowrap text-gray-700 group-hover:text-primary-600">
                     <div>{stock.brand} {stock.model}</div>
                     <div className="text-xs text-gray-400 font-medium">{stock.style}</div>
                   </td>
-                  <td className="px-6 py-4 text-sm font-semibold whitespace-nowrap text-gray-700 group-hover:text-orange-600">
+                  <td className="px-6 py-4 text-sm font-semibold whitespace-nowrap text-gray-700 group-hover:text-primary-600">
                     <div>{stock.color}</div>
                     <div className="text-xs text-gray-400 font-medium">{stock.size}</div>
                   </td>
-                  <td className="px-6 py-4 text-sm font-semibold whitespace-nowrap text-gray-700 group-hover:text-orange-600">
+                  <td className="px-6 py-4 text-sm font-semibold whitespace-nowrap text-gray-700 group-hover:text-primary-600">
                     <div>{stock.chassis_no}</div>
                     <div className="text-xs text-gray-400 font-medium">{stock.engine_no}</div>
                   </td>
-                  <td className="px-6 py-4 text-sm font-semibold whitespace-nowrap text-gray-700 group-hover:text-orange-600">
-                    <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-600 group-hover:bg-orange-100 group-hover:text-orange-700">
+                  <td className="px-6 py-4 text-sm font-semibold whitespace-nowrap text-gray-700 group-hover:text-primary-600">
+                    <span className="px-2.5 py-1 text-xs font-semibold rounded-full bg-gray-100 text-gray-600 group-hover:bg-primary-100 group-hover:text-primary-700">
                       {stock.condition}
                     </span>
                   </td>
-                  <td className="px-6 py-4 text-sm font-semibold whitespace-nowrap text-gray-700 group-hover:text-orange-600">
+                  <td className="px-6 py-4 text-sm font-semibold whitespace-nowrap text-gray-700 group-hover:text-primary-600">
                     <div>{stock.branch_id}</div>
                     <div className="text-xs text-gray-400 font-medium">{stock.warehouse}</div>
                   </td>
@@ -218,8 +219,8 @@ export const StockSelectionModal: React.FC<StockSelectionModalProps> = ({
               disabled={selectedIdx === null}
               className={`px-10 py-2.5 rounded-xl text-base font-semibold transition-colors flex items-center gap-2 ${
                 selectedIdx === null
-                  ? 'bg-orange-200 text-white cursor-not-allowed'
-                  : 'bg-orange-500 text-white hover:bg-orange-600 hover:shadow-lg hover:shadow-orange-500/20 active:scale-[0.98]'
+                  ? 'bg-primary-200 text-white cursor-not-allowed'
+                  : 'bg-primary-500 text-white hover:bg-primary-600 hover:shadow-lg hover:shadow-primary-500/20 active:scale-[0.98]'
               }`}
             >
               <TbCheck size={20} /> เลือก (จองเพื่อขาย)

@@ -38,18 +38,18 @@ const InTransitItemsModal = ({
         <div className="space-y-6">
             <div className="flex flex-col md:flex-row md:items-center gap-4">
                 <div className="relative flex-1 group">
-                    <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-orange-500 transition-colors" size={18} />
+                    <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-gray-400 group-focus-within:text-primary-500 transition-colors" size={18} />
                     <input
                         value={search}
                         onChange={(e) => onSearchChange(e.target.value)}
                         placeholder="ค้นหาเลขที่โอน, ประเภท, ต้นทาง, ปลายทาง..."
-                        className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-orange-500 transition-all font-bold text-sm outline-none"
+                        className="w-full pl-11 pr-4 py-3 rounded-xl border border-gray-200 bg-gray-50 focus:bg-white focus:border-primary-500 transition-all font-normal text-sm outline-none"
                     />
                 </div>
                 <div className="flex gap-2">
                     <button 
                         onClick={onExport} 
-                        className="px-6 py-3 rounded-xl bg-emerald-600 text-white flex items-center justify-center gap-2 font-semibold text-xs hover:bg-emerald-700 transition-all shadow-lg active:scale-95"
+                        className="px-6 py-3 rounded-xl bg-primary-600 text-white flex items-center justify-center gap-2 font-semibold text-xs hover:bg-primary-700 transition-all shadow-lg active:scale-95"
                     >
                         <TbDownload size={18} /> Export Excel
                     </button>
@@ -81,14 +81,14 @@ const InTransitItemsModal = ({
                                 <td colSpan={7} className="px-6 py-20 text-center text-gray-400">
                                     <div className="flex flex-col items-center gap-3">
                                         <TbTruckDelivery size={48} className="opacity-10" />
-                                        <BodyText className="font-bold">ไม่พบรายการสินค้าระหว่างทาง</BodyText>
+                                        <BodyText className="font-medium">ไม่พบรายการสินค้าระหว่างทาง</BodyText>
                                     </div>
                                 </td>
                             </tr>
                         ) : (
                             rows.map((row) => (
-                                <tr key={`${row.transfer_type}-${row.transfer_code}`} className="hover:bg-orange-50/30 transition-all group">
-                                    <td className="px-6 py-5 font-semibold text-orange-600 group-hover:underline">{row.transfer_code}</td>
+                                <tr key={`${row.transfer_type}-${row.transfer_code}`} className="hover:bg-primary-50/30 transition-all group">
+                                    <td className="px-6 py-5 font-semibold text-primary-600 group-hover:underline">{row.transfer_code}</td>
                                     <td className="px-6 py-5 text-sm font-bold text-gray-500">{row.transfer_date}</td>
                                     <td className="px-6 py-5">
                                         <span className="px-3 py-1 bg-gray-100 text-gray-600 rounded-lg text-[10px] font-semibold uppercase tracking-wider">

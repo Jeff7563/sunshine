@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React, { useEffect } from 'react';
 import { FormField as Field, InputField, LookupField } from '@/components/forms';
 import DatePicker from "@/components/forms/DatePicker";
@@ -56,7 +57,7 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
       
       {/* Finance Price section */}
       <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <h3 className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ราคาขายส่งไฟแนนซ์</h3>
+        <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ราคาขายส่งไฟแนนซ์</SectionTitle>
         <div className="grid grid-cols-12 gap-4">
           <Field label="ราคาก่อนภาษี" className="col-span-12 md:col-span-4" required>
             <InputField hideLabel type="text" value={formData.financePriceBeforeTax || ''} onChange={(e) => setField('financePriceBeforeTax', e.target.value)} />
@@ -65,7 +66,7 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
             <InputField hideLabel type="text" value={formData.financePriceTax || ''} onChange={(e) => setField('financePriceTax', e.target.value)} />
           </Field>
           <Field label="ราคารวมภาษี" className="col-span-12 md:col-span-4">
-            <InputField hideLabel type="text" className="!bg-gray-50 !font-bold" value={formData.financePriceTotal || ''} readOnly />
+            <InputField hideLabel type="text" className="!bg-gray-50 !font-normal" value={formData.financePriceTotal || ''} readOnly />
           </Field>
         </div>
         
@@ -73,7 +74,7 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
           <Field label="มีหน้าออกใบกำกับ" className="col-span-12 md:col-span-4">
             <div className="flex items-center gap-4 h-[42px] px-3">
               <label className="flex items-center gap-2 cursor-pointer">
-                <input type="checkbox" className="rounded border-gray-300 text-orange-500 focus:ring-orange-500" 
+                <input type="checkbox" className="rounded border-gray-300 text-primary-500 focus:ring-primary-500" 
                   checked={formData.hasInvoice || false} 
                   onChange={(e) => setField('hasInvoice', e.target.checked)} 
                 />
@@ -91,7 +92,7 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
 
       {/* Down Payment & Discounts */}
       <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <h3 className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ช่วยดาวน์ / เงินดาวน์ (ขายส่งไฟแนนซ์)</h3>
+        <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ช่วยดาวน์ / เงินดาวน์ (ขายส่งไฟแนนซ์)</SectionTitle>
         
         <div className="grid grid-cols-12 gap-4 mb-4">
           <Field label="ส่วนลดช่วยดาวน์" className="col-span-12 md:col-span-4">
@@ -107,14 +108,14 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
             <InputField hideLabel type="text" value={formData.downTax || ''} onChange={(e) => setField('downTax', e.target.value)} />
           </Field>
           <Field label="เงินดาวน์รวมภาษี" className="col-span-12 md:col-span-4">
-            <InputField hideLabel type="text" className="!bg-gray-50 !font-bold" value={formData.downTotal || ''} readOnly />
+            <InputField hideLabel type="text" className="!bg-gray-50 !font-normal" value={formData.downTotal || ''} readOnly />
           </Field>
         </div>
       </div>
 
       {/* References & Payment */}
       <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <h3 className="text-base font-bold text-gray-800 border-b pb-2 mb-4">การจอง / เทิร์นรถ / ยอดจัด</h3>
+        <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">การจอง / เทิร์นรถ / ยอดจัด</SectionTitle>
         
         <div className="grid grid-cols-12 gap-4">
           <Field label="ใบจอง (ดึงที่ยังไม่ได้ใช้)" className="col-span-12 md:col-span-6">
@@ -130,7 +131,7 @@ export const FinancialTab = ({ formState, setModalOpen, readOnly }: any) => {
             <InputField hideLabel type="text" value={formData.advancePayment || ''} onChange={(e) => setField('advancePayment', e.target.value)} />
           </Field>
           <Field label="ยอดจัดคงเหลือ" className="col-span-12 md:col-span-6">
-            <InputField hideLabel type="text" className="!bg-blue-50 !text-blue-700 !font-bold" value={formData.remainingBalance || ''} readOnly />
+            <InputField hideLabel type="text" className="!bg-blue-50 !text-blue-700 !font-normal" value={formData.remainingBalance || ''} readOnly />
           </Field>
         </div>
       </div>

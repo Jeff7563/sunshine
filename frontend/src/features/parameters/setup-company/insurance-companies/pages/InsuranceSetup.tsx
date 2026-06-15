@@ -9,10 +9,8 @@ import SearchFilter from "../../../shared/components/SearchFilter";
 import SetupPageHeader from "../../../shared/components/SetupPageHeader";
 import { filterItems } from "../../../shared/utils/filterUtils";
 import type {
-  OgSetInsurverseCompanyRecord,
-  OgSetInsurverseCompanyUpsertPayload,
-} from "@/regionAPI/og/og_set_insurverse_company/types";
-import { DashboardMainTable } from "@/components";
+  OgSetInsurverseCompanyRecord, OgSetInsurverseCompanyUpsertPayload, } from "@/regionAPI/og/og_set_insurverse_company/types";
+import { DashboardMainTable, SectionTitle } from '@/components';
 import type { ColumnDefinition } from "@/components";
 import type { LookupColumn } from "@/components/forms/LookupModal";
 import { LookupInput } from "@/components";
@@ -124,7 +122,7 @@ const InsuranceSetup = () => {
         <span
           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
             item.insurverse_organization_type === "head-office"
-              ? "bg-orange-50 text-orange-700"
+              ? "bg-primary-50 text-primary-700"
               : "bg-blue-50 text-blue-700"
           }`}
         >
@@ -270,10 +268,10 @@ const InsuranceSetup = () => {
       >
         {/* ข้อมูลพื้นฐานบริษัท */}
         <div className="mb-6 pb-4 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-            <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+          <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
             ข้อมูลพื้นฐานบริษัท
-          </h3>
+          </SectionTitle>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <LookupInput
               label="รหัสบริษัท"
@@ -335,7 +333,7 @@ const InsuranceSetup = () => {
                       .value as InsuranceCompanyFormData["insurverse_organization_type"],
                   })
                 }
-                className="flex-1 px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 outline-none transition-all text-sm bg-white"
+                className="flex-1 px-3 py-2.5 rounded-lg border border-gray-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-none transition-all text-sm bg-white"
               >
                 <option value="head-office">สำนักงานใหญ่</option>
                 <option value="branch">สาขา</option>
@@ -359,10 +357,10 @@ const InsuranceSetup = () => {
 
         {/* ข้อมูลที่อยู่และการติดต่อ */}
         <div className="mb-6 pb-4 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-            <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+          <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
             ข้อมูลที่อยู่และการติดต่อ
-          </h3>
+          </SectionTitle>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <FormInput
               label="ที่อยู่ 1"
@@ -417,10 +415,10 @@ const InsuranceSetup = () => {
 
         {/* ข้อมูลคอมมิชชัน */}
         <div className="mb-6 pb-4 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-            <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+          <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
             ข้อมูลคอมมิชชัน
-          </h3>
+          </SectionTitle>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <FormInput
               label="คอมมิชชันประกันภัยสมัครใจ %"

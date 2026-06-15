@@ -151,36 +151,36 @@ const SumBankReport = () => {
         <div className="pb-6">
           <div className="w-full grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-              <label className="mb-1 block text-sm font-semibold text-gray-700">รหัสสาขา</label>
-              <div className="relative flex items-center rounded-lg border border-gray-300 bg-white focus-within:border-orange-500">
+              <label className="mb-1 block text-sm font-medium text-gray-700">รหัสสาขา</label>
+              <div className="relative flex items-center rounded-lg border border-gray-300 bg-white focus-within:border-primary-500">
                 <input
                   type="text"
                   value={branchCode}
                   onChange={(e) => setBranchCode(e.target.value)}
                   placeholder="ระบุรหัสสาขา"
-                  className="h-11 w-full rounded-lg border-none px-4 pl-4 text-sm font-semibold text-gray-900 outline-none"
+                  className="h-11 w-full rounded-lg border-none px-4 pl-4 text-sm font-normal text-gray-900 outline-none"
                 />
                 <button
                   type="button"
-                  className="h-11 w-12 flex items-center justify-center rounded-r-lg bg-orange-500 text-white"
+                  className="h-11 w-12 flex items-center justify-center rounded-r-lg bg-primary-500 text-white"
                 >
                   <TbFolder size={20} />
                 </button>
               </div>
             </div>
             <div>
-              <label className="mb-1 block text-sm font-semibold text-gray-700">ลูกค้า ณ วันที่</label>
+              <label className="mb-1 block text-sm font-medium text-gray-700">ลูกค้า ณ วันที่</label>
               <input
                 type="date"
                 value={asOfDate}
                 onChange={(e) => setAsOfDate(e.target.value)}
-                className="h-11 w-full rounded-lg border border-gray-300 px-4 text-sm font-semibold text-gray-900 outline-none focus:border-orange-500"
+                className="h-11 w-full rounded-lg border border-gray-300 px-4 text-sm font-normal text-gray-900 outline-none focus:border-primary-500"
               />
             </div>
             <div className="flex items-end">
               <button
                 onClick={() => setProcessedData(rows)}
-                className="w-full h-11 rounded-lg bg-orange-500 text-white font-bold hover:bg-orange-600 transition-colors"
+                className="w-full h-11 rounded-lg bg-primary-500 text-white font-bold hover:bg-primary-600 transition-colors"
               >
                 แสดงผล
               </button>

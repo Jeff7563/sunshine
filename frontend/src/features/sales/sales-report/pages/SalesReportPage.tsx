@@ -1,3 +1,4 @@
+import { PageTitle } from '@/components';
 // หน้านี้เป็นหน้ารวมรายงานการขาย แสดงเมนูเลือกหมวดรายงานต่างๆ
 // นำเข้า ScrollToTop จาก ../../../stock/components
 // นำเข้าไอคอนจาก react-icons/tb และ Link จาก react-router-dom
@@ -54,11 +55,11 @@ type ReportCategory = {
 };
 
 const orangeTone = {
-  softBg: 'bg-orange-50',
-  softBorder: 'border-orange-200',
-  softText: 'text-orange-700',
-  iconBg: 'bg-orange-100',
-  iconText: 'text-orange-600',
+  softBg: 'bg-primary-50',
+  softBorder: 'border-primary-200',
+  softText: 'text-primary-700',
+  iconBg: 'bg-primary-100',
+  iconText: 'text-primary-600',
   cardGlow: '',
 };
 
@@ -269,11 +270,11 @@ const SalesReportHubPage = () => {
       <div className="flex flex-col gap-6 border-b border-gray-200 pb-6">
         <div>
           <div className="flex items-center gap-4">
-            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-orange-500 text-white">
+            <div className="flex h-14 w-14 items-center justify-center rounded-2xl bg-primary-500 text-white">
               <TbChartBar size={28} />
             </div>
             <div>
-              <h1 className="text-3xl font-semibold text-gray-800 tracking-tight">รายงานระบบการขาย</h1>
+              <PageTitle className="text-3xl font-semibold text-gray-800 tracking-tight">รายงานระบบการขาย</PageTitle>
               <p className="mt-1 text-sm font-medium text-gray-500">
                 เลือกดูรายงานที่ต้องการ เพื่อวิเคราะห์ข้อมูลและติดตามผลการดำเนินงานของระบบการขาย
               </p>
@@ -297,8 +298,8 @@ const SalesReportHubPage = () => {
 
                 <div className="absolute left-0 top-full mt-2 w-[320px] opacity-0 invisible translate-y-2 group-hover/dropdown:opacity-100 group-hover/dropdown:visible group-hover/dropdown:translate-y-0 transition-all duration-300 z-50">
                   <div className="overflow-hidden rounded-2xl border border-black bg-white shadow-xl shadow-black/10">
-                  <div className="border-b border-gray-200 bg-orange-50 px-4 py-3">
-                    <p className="text-sm font-bold text-orange-700">{category.title}</p>
+                  <div className="border-b border-gray-200 bg-primary-50 px-4 py-3">
+                    <p className="text-sm font-bold text-primary-700">{category.title}</p>
                     <p className="mt-1 text-xs font-medium text-gray-500">{category.subtitle}</p>
                   </div>
 
@@ -312,7 +313,7 @@ const SalesReportHubPage = () => {
                           to={item.path}
                           className="flex items-start gap-3 px-4 py-3 text-sm text-gray-800 transition-colors hover:bg-black hover:text-white"
                         >
-                          <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-orange-50 text-orange-600">
+                          <div className="mt-0.5 flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-primary-50 text-primary-600">
                             <ItemIcon size={18} />
                           </div>
                           <div className="min-w-0">

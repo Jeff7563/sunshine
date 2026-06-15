@@ -37,7 +37,7 @@ const RepairDashboard = ({
   return (
     <div className="space-y-6 p-8">
       <div className="flex items-center gap-4 mb-8">
-        <div className="p-3 bg-orange-50 rounded-xl border border-orange-100 text-orange-500 shadow-sm"><TbTools size={32} /></div>
+        <div className="p-3 bg-primary-50 rounded-xl border border-primary-100 text-primary-500 shadow-sm"><TbTools size={32} /></div>
         <PageTitle>การจัดการต้นทุนและประวัติงานซ่อม</PageTitle>
       </div>
 

@@ -56,7 +56,7 @@ const StockForms: React.FC<StockFormsProps> = ({
                         </div>
 
                         <div className="flex items-start gap-5 mb-12 pb-8 border-b border-slate-50 relative z-10">
-                            <div className="w-14 h-14 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 shrink-0 shadow-inner">
+                            <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shrink-0 shadow-inner">
                                 {isCut ? <TbBox size={32} /> : <TbTrendingDown size={32} />}
                             </div>
                             <div>
@@ -126,7 +126,7 @@ const StockForms: React.FC<StockFormsProps> = ({
                                     <div className="md:col-span-2 mt-4">
                                         <FormRow label="เหตุผลการปรับปรุง">
                                             <textarea 
-                                                className="w-full h-32 px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all resize-none shadow-inner" 
+                                                className="w-full h-32 px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all resize-none shadow-inner" 
                                                 placeholder="ระบุเหตุผล เช่น สินค้าชำรุดจากการขนส่ง, เก่าเก็บ ฯลฯ" 
                                             />
                                         </FormRow>
@@ -136,7 +136,7 @@ const StockForms: React.FC<StockFormsProps> = ({
                         </div>
 
                         <div className="mt-12 pt-8 border-t border-slate-50 flex items-start gap-4">
-                            <TbInfoCircle className="text-orange-500 shrink-0 mt-1" size={20} />
+                            <TbInfoCircle className="text-primary-500 shrink-0 mt-1" size={20} />
                             <BodyText className="text-xs font-bold text-slate-400 leading-relaxed italic">
                                 * รายการที่บันทึกจะถูกประมวลผลและตัดสต็อกทันที กรุณาตรวจสอบความถูกต้องของรหัสสินค้าและจำนวนก่อนกดบันทึกข้อมูล
                             </BodyText>

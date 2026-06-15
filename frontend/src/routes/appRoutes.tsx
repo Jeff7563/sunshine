@@ -1,7 +1,6 @@
 import { Routes, Route, Navigate } from 'react-router-dom';
 import { MainLayout } from '@/layouts';
 import { ProtectedRoute, ProtectedModuleRoute } from '@/features/auth';
-import AdminRoute from '@/features/auth/components/AdminRoute';
 import Login from '@/features/auth/components/Login';
 import { Dashboard } from '@/features/dashboard';
 import { MotorcycleList } from '@/features/motorcycles';
@@ -36,6 +35,7 @@ import {
   StockLayout,
   StockReceivePage,
   StockCostPage,
+  CostHistoryPage,
   StockRepairPage,
   RepairHistoryPage,
   StockTransferPage,
@@ -99,6 +99,8 @@ import { BankPage } from '@/features/parameters/setup-finance/finance-bank';
 import PassBookPage from '@/features/parameters/setup-finance/finance-passbook/pages/PassBookPage';
 import { ReturnedCheckReasonPage } from '@/features/parameters/setup-finance/finance-returned-check-reason';
 import { CashierRegisterPage } from '@/features/parameters/setup-finance/finance-cashier';
+import { WebSetupPage, WebSetupListPage } from '@/features/parameters/setup-web';
+
 import { MovedSystemDataPage } from '@/features/sales/sales-inquiry/moved-system-data/pages/MovedSystemDataPage';
 import MoveDataRecordPage from '@/features/sales/sales-transfer/pages/MoveDataRecordPage';
 import MoveDataDashboard from '@/features/sales/sales-transfer/pages/MoveDataDashboard';
@@ -109,9 +111,7 @@ import { CanceledContractPage } from '@/features/sales/sales-inquiry/canceled-co
 import { SalesLayout, SalesBookingPage, SalesOrderPage, SalesHistoryPage, SalesTransactionPage, SalesTransactionDetailPage } from '@/features/sales';
 import OrderDashboardPage from '@/features/sales/sales-order/pages/OrderDashboardPage';
 import BookingApprovalPage from '@/features/sales/sales-booking-approval/pages/BookingApprovalPage';
-import SalesBookingPageImport from '@/features/sales/sales-booking/pages/SalesBookingPage';
 import SalesBookingRefundPage from '@/features/sales/sales-booking-refund/pages/SalesBookingRefundPage';
-import RefundLandingPage from '@/features/sales/sales-booking-refund/pages/RefundLandingPage';
 import BookingRefundApprovalPage from '@/features/sales/sales-booking-refund-approval/pages/BookingRefundApprovalPage';
 import BookingDashboardPage from '@/features/sales/sales-booking/pages/BookingDashboardPage';
 import { DepositReceiptPage } from '@/features/sales/sales-deposit-receipt/pages/DepositReceiptPage';
@@ -300,6 +300,9 @@ const AppRoutes = () => {
           <Route path="setup-company/customer-groups" element={<CustomerGroupSetup />} />
           <Route path="setup-company/customer-grades" element={<CustomerGradeSetup />} />
           <Route path="setup-company/setup-company-profile" element={<CompanySetupPage />} />
+          <Route path="setup-web" element={<WebSetupListPage />} />
+          <Route path="setup-web/theme" element={<WebSetupPage />} />
+
           <Route path="setup-organization/branch" element={<BranchSetup />} />
           <Route path="setup-organization/warehouse" element={<WarehouseSetup />} />
           <Route path="setup-organization/departments" element={<DepartmentSetup />} />
@@ -377,6 +380,7 @@ const AppRoutes = () => {
           <Route path="receive/history" element={<ReceiveHistoryPage />} />
           <Route path="receive/tax-invoice" element={<RetroactiveTaxInvoicePage />} />
           <Route path="cost" element={<StockCostPage />} />
+          <Route path="cost/history" element={<CostHistoryPage />} />
           <Route path="repair" element={<StockRepairPage />} />
           <Route path="repair/history" element={<RepairHistoryPage />} />
           <Route path="transfer" element={<StockTransferPage />} />
@@ -389,6 +393,7 @@ const AppRoutes = () => {
           <Route path="vehicle-edit/detail" element={<VehicleEditDetailPage />} />
           <Route path="vehicle-edit/chassis" element={<VehicleEditChassisPage />} />
           <Route path="recall" element={<RecallHQPage />} />
+          <Route path="recall/history" element={<RecallHQPage />} />
           <Route path="report" element={<StockReportHubPage />} />
           <Route path="report/transfer-check" element={<TransferReportCheckPage />} />
           <Route path="report/transfer-account" element={<TransferReportAccountPage />} />

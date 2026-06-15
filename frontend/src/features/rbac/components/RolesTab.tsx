@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 'use client';
 
 import React from 'react';
@@ -28,12 +29,12 @@ export default function RolesTab({
     <div className="flex-1 flex flex-col gap-4">
       <div className="flex flex-col gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-4 md:flex-row md:items-end md:justify-between">
         <div>
-          <h2 className="text-sm font-semibold tracking-[0.12em] uppercase text-zinc-950">กลุ่มบทบาทการเข้าถึงระบบ</h2>
+          <SectionTitle className="text-sm font-semibold tracking-[0.12em] uppercase text-zinc-950">กลุ่มบทบาทการเข้าถึงระบบ</SectionTitle>
           <p className="mt-1 text-xs text-zinc-500">จัดบทบาทเป็นชุดสิทธิ์หลัก แล้วส่งต่อไปยัง Matrix เพื่อปรับรายละเอียดราย resource/action</p>
         </div>
         <div className="flex flex-wrap gap-2">
           <span className={`${pillClass} border-slate-200 bg-white text-slate-700`}>{roles.length} roles</span>
-          <span className={`${pillClass} border-orange-500 bg-orange-500 text-white`}>Role Center</span>
+          <span className={`${pillClass} border-primary-500 bg-primary-500 text-white`}>Role Center</span>
         </div>
       </div>
 
@@ -41,10 +42,10 @@ export default function RolesTab({
         <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm">
           <div className="flex items-start justify-between gap-3">
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-950">เพิ่มบทบาทใหม่</h3>
+              <SectionTitle as="h3" className="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-950">เพิ่มบทบาทใหม่</SectionTitle>
               <p className="mt-1 text-[11px] text-zinc-500">สร้าง role code ให้ชัด แล้วค่อยส่งไปจัดสิทธิ์ใน Matrix</p>
             </div>
-            <span className={`${pillClass} border-orange-500 bg-orange-500 text-white`}>New</span>
+            <span className={`${pillClass} border-primary-500 bg-primary-500 text-white`}>New</span>
           </div>
 
           <form onSubmit={handleCreateRole} className="mt-4 flex flex-col gap-3">
@@ -81,7 +82,7 @@ export default function RolesTab({
             </div>
             <button
               type="submit"
-              className="w-full bg-orange-500 text-white rounded-xl py-2.5 text-xs font-medium uppercase tracking-[0.14em] transition-all flex items-center justify-center gap-1.5 shadow-sm"
+              className="w-full bg-primary-500 text-white rounded-xl py-2.5 text-xs font-medium uppercase tracking-[0.14em] transition-all flex items-center justify-center gap-1.5 shadow-sm"
             >
               <Plus className="w-4 h-4" />
               เพิ่มบทบาท
@@ -92,7 +93,7 @@ export default function RolesTab({
         <div className="rounded-xl border border-slate-200 bg-white shadow-sm overflow-hidden">
           <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-4 py-3">
             <div>
-              <h3 className="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-950">รายการบทบาท</h3>
+              <SectionTitle as="h3" className="text-xs font-semibold uppercase tracking-[0.12em] text-zinc-950">รายการบทบาท</SectionTitle>
               <p className="mt-1 text-[11px] text-zinc-500">คลิกแก้ไข Matrix เพื่อเปิดสิทธิ์ระดับลึกของ role นั้น</p>
             </div>
             <span className={`${pillClass} border-slate-200 bg-white text-slate-700`}>{roles.length} items</span>
@@ -113,10 +114,10 @@ export default function RolesTab({
                     <div className="flex items-start justify-between gap-3">
                       <div className="min-w-0">
                         <div className="flex flex-wrap items-center gap-2">
-                          <span className={`${pillClass} border-orange-500 bg-orange-500 text-white`}>{r.role_code}</span>
+                          <span className={`${pillClass} border-primary-500 bg-primary-500 text-white`}>{r.role_code}</span>
                           <span className={`${pillClass} border-slate-200 bg-slate-100 text-slate-700`}>ID {r.role_id}</span>
                         </div>
-                        <h4 className="mt-2 text-sm font-semibold text-zinc-950">{r.role_name}</h4>
+                        <SectionTitle as="h4" className="mt-2 text-sm font-semibold text-zinc-950">{r.role_name}</SectionTitle>
                         <p className="mt-1 text-[11px] leading-5 text-zinc-500 line-clamp-2">{r.description || 'ไม่มีรายละเอียด'}</p>
                       </div>
 

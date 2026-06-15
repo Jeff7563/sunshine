@@ -11,7 +11,7 @@ export const EffectivePermissionsCard = ({ loading, permissions }: EffectivePerm
     <PermissionCard title="Effective Permissions" description="ผลลัพธ์สิทธิ์ที่เกิดขึ้นจริงหลังรวมทั้งหมด">
       {loading ? (
         <div className="flex h-24 items-center justify-center">
-          <div className="h-5 w-5 animate-spin rounded-full border-2 border-orange-500 border-t-transparent" />
+          <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary-500 border-t-transparent" />
         </div>
       ) : (
         <div className="max-h-[20rem] overflow-auto">

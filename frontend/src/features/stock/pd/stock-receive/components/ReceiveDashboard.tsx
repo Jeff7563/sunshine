@@ -1,7 +1,7 @@
 import { useState } from 'react';
 import { FaPencil } from 'react-icons/fa6';
 import { TbBuildingWarehouse, TbFileDescription, TbCalendarSearch, TbBan, TbReceiptTax, TbSearch } from 'react-icons/tb';
-import { SummaryCard, SearchBar, DashboardMainTable, InquiryButton, FeatureCard, StatusBadge, PageTitle DateFilterValue } from '@/components';
+import { SummaryCard, SearchBar, DashboardMainTable, InquiryButton, FeatureCard, StatusBadge, PageTitle, DateFilterValue } from '@/components';
 import { VoidModal } from '@/features/stock/components';
 import { formatDate } from '@/features/stock/utils/formatDate';
 import { Alert } from '@/utils/sweetalert';
@@ -78,7 +78,7 @@ const ReceiveDashboard = ({
       {/* ── Feature Menu Section ─────────────────────────────────────────── */}
       <section className="space-y-4">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm">
+          <div className="p-2.5 bg-primary-50 rounded-lg border border-primary-100 text-primary-500 shadow-sm">
             <TbBuildingWarehouse size={22} />
           </div>
           <div>
@@ -149,11 +149,11 @@ const ReceiveDashboard = ({
             : ''
         }
         columns={[
-          { header: 'เลขที่ใบรับ', key: 'receive_id', width: '15%', render: (item) => <BodyText as="span" className={`text-sm font-semibold tracking-tight whitespace-nowrap ${item.status === 'cancelled' ? 'text-slate-500' : 'text-orange-600'}`}>{item.receive_id}</BodyText> },
-          { header: 'วันที่รับ', key: 'receive_date', width: '15%', render: (item) => <BodyText as="span" className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{formatDate(item.receive_date)}</BodyText> },
-          { header: 'เลขที่ใบส่ง', key: 'delivery_no', width: '15%', render: (item) => <BodyText as="span" className="text-sm font-semibold text-gray-950 whitespace-nowrap">{item.delivery_no || '-'}</BodyText> },
-          { header: 'ผู้จำหน่าย', width: '25%', render: (item) => <BodyText as="span" className="text-sm font-semibold text-gray-950 uppercase truncate max-w-[300px]" title={item.creditor_name}>{item.creditor_name}</BodyText> },
-          { header: 'จำนวนรถ', align: 'center', width: '10%', render: (item) => <BodyText as="span" className="bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-semibold border border-gray-200 shadow-sm whitespace-nowrap">{(item.vehicles || []).length} คัน</BodyText> },
+          { header: 'เลขที่ใบรับ', key: 'receive_id', width: '15%', render: (item) => <BodyText as="span" className={`text-sm font-medium tracking-tight whitespace-nowrap ${item.status === 'cancelled' ? 'text-slate-500' : 'text-primary-600'}`}>{item.receive_id}</BodyText> },
+          { header: 'วันที่รับ', key: 'receive_date', width: '15%', render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-950 tabular-nums whitespace-nowrap">{formatDate(item.receive_date)}</BodyText> },
+          { header: 'เลขที่ใบส่ง', key: 'delivery_no', width: '15%', render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-950 whitespace-nowrap">{item.delivery_no || '-'}</BodyText> },
+          { header: 'ผู้จำหน่าย', width: '25%', render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-950 uppercase truncate max-w-[300px]" title={item.creditor_name}>{item.creditor_name}</BodyText> },
+          { header: 'จำนวนรถ', align: 'center', width: '10%', render: (item) => <BodyText as="span" className="bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-200 shadow-sm whitespace-nowrap">{(item.vehicles || []).length} คัน</BodyText> },
           { header: 'สถานะ', align: 'center', width: '10%', render: (item) => statusBadge(item.status) },
           {
             header: 'เครื่องมือ', align: 'center', width: '10%',
@@ -178,7 +178,7 @@ const ReceiveDashboard = ({
                 {item.status !== 'cancelled' && (
                   <button 
                     onClick={e => handleCancelClick(e, item)} 
-                    className="w-10 h-10 rounded-xl flex items-center justify-center border-2 border-gray-100 bg-white text-gray-400 hover:border-orange-400 hover:text-orange-500 hover:bg-orange-50 hover:shadow-lg transition-all group/btn"
+                    className="w-10 h-10 rounded-xl flex items-center justify-center border-2 border-gray-100 bg-white text-gray-400 hover:border-primary-400 hover:text-primary-500 hover:bg-primary-50 hover:shadow-lg transition-all group/btn"
                     title="ยกเลิกรายการ"
                   >
                     <TbBan className="w-[1.125rem] h-[1.125rem] group-hover/btn:scale-110 transition-transform" />

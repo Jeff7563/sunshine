@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 import { FaBug, FaSearch, FaTrash, FaSyncAlt, FaShieldAlt, FaFileDownload, FaChevronLeft, FaChevronRight } from 'react-icons/fa';
 import Swal from 'sweetalert2';
@@ -60,7 +61,7 @@ const LabMonitor: React.FC<LabMonitorProps> = ({
             <div className="p-3 bg-red-500 rounded-2xl shadow-lg shadow-red-500/20">
               <FaBug className="text-xl" />
             </div>
-            <h2 className="text-xl font-bold">Diagnostic Monitor</h2>
+            <SectionTitle className="text-xl font-bold">Diagnostic Monitor</SectionTitle>
           </div>
 
           <div className="flex bg-gray-800 p-1 rounded-xl">
@@ -152,7 +153,7 @@ const LabMonitor: React.FC<LabMonitorProps> = ({
                   if (loading && currentData.length === 0) {
                     return (
                       <div className="p-20 flex flex-col items-center justify-center gap-4 text-gray-400 animate-fade-in">
-                        <FaSyncAlt className="text-3xl animate-spin text-orange-400" />
+                        <FaSyncAlt className="text-3xl animate-spin text-primary-400" />
                         <p className="text-xs font-semibold uppercase tracking-widest">Synchronizing Logs...</p>
                       </div>
                     );
@@ -172,10 +173,10 @@ const LabMonitor: React.FC<LabMonitorProps> = ({
                       {paginatedData.map((log: any) => {
                         let sevClass = 'bg-blue-500 text-white';
                         if (log.severity === 'critical') sevClass = 'bg-red-600 text-white';
-                        else if (log.severity === 'error') sevClass = 'bg-orange-500 text-white';
+                        else if (log.severity === 'error') sevClass = 'bg-primary-500 text-white';
                         else if (log.severity === 'warning') sevClass = 'bg-yellow-400 text-yellow-900';
 
-                        let statusClass = 'bg-orange-100 text-orange-600';
+                        let statusClass = 'bg-primary-100 text-primary-600';
                         if (typeof log.status === 'number') {
                           if (log.status >= 500) statusClass = 'bg-red-100 text-red-600';
                           else if (log.status >= 200 && log.status < 300) statusClass = 'bg-green-100 text-green-600';

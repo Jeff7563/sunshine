@@ -1,0 +1,143 @@
+/**
+ * Sunshine Theme Color Generator and Manager
+ * Generates Tailwind shades (50-900) dynamically using color mixing to preserve hue and brightness.
+ */
+
+interface ThemeShades {
+  50: string;
+  100: string;
+  200: string;
+  300: string;
+  400: string;
+  500: string;
+  600: string;
+  700: string;
+  800: string;
+  900: string;
+}
+
+/**
+ * Generates 10 Tailwind shades (50-900) from a base Hex color by mixing it with white/black.
+ */
+export const generateThemeShades = (hexColor: string): ThemeShades => {
+  // Ensure we have a clean 6-character hex string
+  const clean = hexColor.replace(/^#/, '');
+  const r = parseInt(clean.substring(0, 2), 16) || 249;
+  const g = parseInt(clean.substring(2, 4), 16) || 115;
+  const b = parseInt(clean.substring(4, 6), 16) || 22;
+  const base = { r, g, b };
+
+  // Helper to mix two RGB colors
+  const mix = (color1: typeof base, color2: typeof base, weight: number) => {
+    const mixedR = Math.round(color1.r * weight + color2.r * (1 - weight));
+    const mixedG = Math.round(color1.g * weight + color2.g * (1 - weight));
+    const mixedB = Math.round(color1.b * weight + color2.b * (1 - weight));
+    const toHex = (n: number) => Math.min(255, Math.max(0, n)).toString(16).padStart(2, '0');
+    return `#${toHex(mixedR)}${toHex(mixedG)}${toHex(mixedB)}`;
+  };
+
+  const white = { r: 255, g: 255, b: 255 };
+  const black = { r: 15, g: 23, b: 42 }; // Rich dark slate/black to avoid muddy colors
+
+  return {
+    50: mix(base, white, 0.08),
+    100: mix(base, white, 0.2),
+    200: mix(base, white, 0.4),
+    300: mix(base, white, 0.6),
+    400: mix(base, white, 0.8),
+    500: `#${clean}`,
+    600: mix(base, black, 0.85),
+    700: mix(base, black, 0.7),
+    800: mix(base, black, 0.55),
+    900: mix(base, black, 0.4),
+  };
+};
+
+/**
+ * Generates and applies all theme shades to documentElement style variables
+ */
+export const applyTheme = (hexColor: string | null) => {
+  const color = hexColor || '#f97316';
+  const shades = generateThemeShades(color);
+  
+  Object.entries(shades).forEach(([shade, value]) => {
+    document.documentElement.style.setProperty(`--color-primary-${shade}`, value);
+  });
+};
+
+/**
+ * Dynamically loads a Google Font by adding a link stylesheet to the head.
+ */
+export const loadGoogleFont = (fontFamily: string) => {
+  if (!fontFamily) return;
+  const fontId = `google-font-${fontFamily.toLowerCase()}`;
+  if (document.getElementById(fontId)) return; // Already loaded
+
+  const link = document.createElement('link');
+  link.id = fontId;
+  link.rel = 'stylesheet';
+  link.href = `https://fonts.googleapis.com/css2?family=${fontFamily.replace(/\s+/g, '+')}:wght@300;400;500;600;700&display=swap`;
+  document.head.appendChild(link);
+};
+
+/**
+ * Applies typography settings globally by setting CSS custom properties and loading fonts.
+ */
+export const applyFonts = (config: { family?: string; size?: string; weight?: string } | null) => {
+  if (!config) {
+    document.documentElement.style.removeProperty('--font-family-base');
+    document.documentElement.style.removeProperty('--font-size-base');
+    document.documentElement.style.removeProperty('--font-weight-base');
+    document.body.style.fontFamily = '';
+    document.body.style.fontSize = '';
+    document.body.style.fontWeight = '';
+    return;
+  }
+
+  if (config.family) {
+    loadGoogleFont(config.family);
+    document.documentElement.style.setProperty('--font-family-base', `${config.family}, sans-serif`);
+    document.body.style.fontFamily = `${config.family}, sans-serif`;
+  }
+
+  if (config.size) {
+    document.documentElement.style.setProperty('--font-size-base', config.size);
+    document.body.style.fontSize = config.size;
+  }
+
+  if (config.weight) {
+    const weightMap: Record<string, string> = {
+      'font-light': '300',
+      'font-normal': '400',
+      'font-medium': '500',
+      'font-semibold': '600',
+    };
+    const weightValue = weightMap[config.weight] || '400';
+    document.documentElement.style.setProperty('--font-weight-base', weightValue);
+    document.body.style.fontWeight = weightValue;
+  }
+};
+
+/**
+ * Updates the website's favicon dynamically.
+ */
+export const applyFavicon = (faviconUrl: string | null) => {
+  let link = document.querySelector("link[rel*='icon']") as HTMLLinkElement;
+  if (!link) {
+    link = document.createElement('link');
+    link.rel = 'shortcut icon';
+    document.head.appendChild(link);
+  }
+  link.type = 'image/x-icon';
+  link.href = faviconUrl || '/favicon.ico';
+};
+
+/**
+ * Updates the browser tab title.
+ */
+export const applyBrowserTitle = (title: string | null) => {
+  if (title) {
+    document.title = title;
+  }
+};
+

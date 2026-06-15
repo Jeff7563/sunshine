@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import { FaCar, FaFileLines, FaDollarSign, FaFilter, FaWrench, FaClipboardList } from 'react-icons/fa6';
 import type { VehicleStockData } from '../types';
 
@@ -45,7 +46,7 @@ const DataField = ({ label, value, highlight, badge }: DataFieldProps) => {
                     {value || '-'}
                 </span>
             ) : (
-                <p className={`text-sm md:text-base font-medium ${highlight ? 'text-orangeUKH font-bold' : 'text-gray-700'}`}>
+                <p className={`text-sm md:text-base font-medium ${highlight ? 'text-primary-500 font-bold' : 'text-gray-700'}`}>
                     {value || '-'}
                 </p>
             )}
@@ -73,7 +74,7 @@ const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps)
                     onClick={() => setActiveTab('details')}
                     className={`flex-1 flex items-center justify-center gap-2 py-4 font-bold transition-all ${
                         activeTab === 'details'
-                            ? 'bg-white text-orange-600 border-t-2 border-orange-600 shadow-[0_-1px_0_0_rgba(249,115,22,1)]'
+                            ? 'bg-white text-primary-600 border-t-2 border-primary-600 shadow-[0_-1px_0_0_rgba(249,115,22,1)]'
                             : 'text-slate-500 hover:bg-slate-100'
                     }`}
                 >
@@ -84,7 +85,7 @@ const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps)
                     onClick={() => setActiveTab('repair')}
                     className={`flex-1 flex items-center justify-center gap-2 py-4 font-bold transition-all ${
                         activeTab === 'repair'
-                            ? 'bg-white text-orange-600 border-t-2 border-orange-600 shadow-[0_-1px_0_0_rgba(249,115,22,1)]'
+                            ? 'bg-white text-primary-600 border-t-2 border-primary-600 shadow-[0_-1px_0_0_rgba(249,115,22,1)]'
                             : 'text-slate-500 hover:bg-slate-100'
                     }`}
                 >
@@ -123,9 +124,9 @@ const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps)
                                     {uiRepairData.map((row, idx) => (
                                         <tr
                                             key={idx}
-                                            className={`hover:bg-orange-50/50 transition-colors ${row.status === 'ยกเลิก' ? 'bg-red-50/30' : ''}`}
+                                            className={`hover:bg-primary-50/50 transition-colors ${row.status === 'ยกเลิก' ? 'bg-red-50/30' : ''}`}
                                         >
-                                            <td className="px-4 py-4 font-bold text-orange-600">{row.id}</td>
+                                            <td className="px-4 py-4 font-bold text-primary-600">{row.id}</td>
                                             <td className="px-4 py-4 text-slate-600">{row.date}</td>
                                             <td className="px-4 py-4 text-slate-500 text-sm">{row.branch}</td>
                                             <td className="px-4 py-4 text-right font-medium">
@@ -182,16 +183,16 @@ const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps)
                                             </span>
                                         </td>
                                         <td className="px-4 py-4 text-right align-middle">
-                                            <span className="block text-[11px] uppercase tracking-[0.2em] text-orange-300">
+                                            <span className="block text-[11px] uppercase tracking-[0.2em] text-primary-300">
                                                 ยอดรวมภาษี
                                             </span>
-                                            <span className="mt-1 block text-xl font-black text-orange-400">
+                                            <span className="mt-1 block text-xl font-black text-primary-400">
                                                 {totalAmount.toLocaleString(undefined, { minimumFractionDigits: 2 })}
                                             </span>
                                         </td>
                                         <td colSpan={3} className="px-4 py-4 align-middle">
                                             <div className="flex justify-end">
-                                                <span className="inline-flex items-center rounded-full border border-orange-400/30 bg-orange-500/10 px-3 py-1 text-xs font-bold text-orange-200">
+                                                <span className="inline-flex items-center rounded-full border border-primary-400/30 bg-primary-500/10 px-3 py-1 text-xs font-bold text-primary-200">
                                                     ไม่รวมรายการยกเลิก
                                                 </span>
                                             </div>
@@ -209,9 +210,9 @@ const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps)
                             <div className="lg:col-span-2 space-y-6">
                                 {/* Primary Details Card */}
                                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
-                                    <div className="bg-orange-50 px-6 py-4 border-b border-orange-100 flex items-center gap-2">
-                                        <FaCar className="text-orangeUKH w-5 h-5" />
-                                        <h2 className="font-bold text-orangeUKH">รายละเอียดตัวรถ</h2>
+                                    <div className="bg-primary-50 px-6 py-4 border-b border-primary-100 flex items-center gap-2">
+                                        <FaCar className="text-primary-500 w-5 h-5" />
+                                        <SectionTitle className="font-bold text-primary-500">รายละเอียดตัวรถ</SectionTitle>
                                     </div>
                                     <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
                                         <DataField label="เลขตัวถัง" value={vehicleData.chassis} highlight />
@@ -229,7 +230,7 @@ const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps)
                                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                                     <div className="bg-gray-50 px-6 py-4 border-b border-gray-100 flex items-center gap-2">
                                         <FaFilter className="text-gray-600 w-5 h-5" />
-                                        <h2 className="font-bold text-gray-800">คุณลักษณะและสถานะ</h2>
+                                        <SectionTitle className="font-bold text-gray-800">คุณลักษณะและสถานะ</SectionTitle>
                                     </div>
                                     <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
                                         <DataField label="ยี่ห้อ" value={vehicleData.brand} />
@@ -248,7 +249,7 @@ const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps)
                                 <div className="bg-white rounded-2xl shadow-sm border border-gray-100 overflow-hidden">
                                     <div className="bg-gray-50 px-6 py-4 border-b border-gray-100 flex items-center gap-2">
                                         <FaFileLines className="text-gray-600 w-5 h-5" />
-                                        <h2 className="font-bold text-gray-800">ข้อมูลเอกสาร</h2>
+                                        <SectionTitle className="font-bold text-gray-800">ข้อมูลเอกสาร</SectionTitle>
                                     </div>
                                     <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 text-sm">
                                         <DocRow label="เลขที่ใบกำกับ" value={vehicleData.invoiceNo ?? ''} />
@@ -263,39 +264,39 @@ const ContentTabs = ({ vehicleData, activeTab, setActiveTab }: ContentTabsProps)
 
                             {/* Pricing Column */}
                             <div className="space-y-6">
-                                <div className="bg-gradient-to-br from-orangeUKH to-red-600 text-white rounded-2xl shadow-xl p-6">
+                                <div className="bg-gradient-to-br from-primary-500 to-red-600 text-white rounded-2xl shadow-xl p-6">
                                     <div className="flex items-center gap-2 mb-6">
                                         <FaDollarSign className="w-6 h-6" />
-                                        <h2 className="text-xl font-bold">สรุปยอดเงิน</h2>
+                                        <SectionTitle className="text-xl font-bold">สรุปยอดเงิน</SectionTitle>
                                     </div>
                                     <div className="space-y-6">
                                         <div className="flex justify-between items-end border-b border-white/20 pb-4">
-                                            <span className="text-orange-100 font-medium">มูลค่าตัวรถ</span>
+                                            <span className="text-primary-100 font-medium">มูลค่าตัวรถ</span>
                                             <div className="text-right">
                                                 <span className="text-2xl font-bold">
                                                     {Number(vehicleData.price).toLocaleString()}
                                                 </span>
-                                                <span className="ml-2 text-xs text-orange-100">บาท</span>
+                                                <span className="ml-2 text-xs text-primary-100">บาท</span>
                                             </div>
                                         </div>
                                         <div className="flex justify-between items-end border-b border-white/20 pb-4">
-                                            <span className="text-orange-100 font-medium">ภาษี (VAT 7%)</span>
+                                            <span className="text-primary-100 font-medium">ภาษี (VAT 7%)</span>
                                             <div className="text-right">
                                                 <span className="text-xl font-semibold">
                                                     {Number(vehicleData.tax).toLocaleString()}
                                                 </span>
-                                                <span className="ml-2 text-xs text-orange-100">บาท</span>
+                                                <span className="ml-2 text-xs text-primary-100">บาท</span>
                                             </div>
                                         </div>
                                         <div className="flex justify-between items-end pt-2">
-                                            <span className="text-orange-50 font-bold uppercase tracking-wider text-sm">
+                                            <span className="text-primary-50 font-bold uppercase tracking-wider text-sm">
                                                 รวมราคาต้นทุน
                                             </span>
                                             <div className="text-right">
                                                 <span className="text-3xl font-black text-yellow-300">
                                                     {Number(vehicleData.totalCost).toLocaleString()}
                                                 </span>
-                                                <span className="block text-xs text-orange-100">สุทธิ (รวมภาษี)</span>
+                                                <span className="block text-xs text-primary-100">สุทธิ (รวมภาษี)</span>
                                             </div>
                                         </div>
                                     </div>

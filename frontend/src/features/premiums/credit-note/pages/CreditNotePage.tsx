@@ -116,14 +116,14 @@ export default function CreditNotePage() {
                             <div className="w-full grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
                                 <div className="lg:col-span-8 bg-white p-8 rounded-[2rem] border border-slate-100 shadow-sm">
                                     <div className="flex items-start gap-5 mb-12 pb-8 border-b border-slate-50">
-                                        <div className="w-14 h-14 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 shrink-0 shadow-inner">
+                                        <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shrink-0 shadow-inner">
                                             <TbTruckReturn size={32} />
                                         </div>
                                         <div>
                                             <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">
                                                 ข้อมูลเอกสารใบลดหนี้
                                             </SectionTitle>
-                                            <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1 italic">
+                                            <BodyText className="text-xs font-medium text-slate-400 uppercase tracking-wider mt-1 italic">
                                                 Credit Note Header Information
                                             </BodyText>
                                         </div>

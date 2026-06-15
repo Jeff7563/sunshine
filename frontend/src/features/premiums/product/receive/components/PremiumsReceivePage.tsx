@@ -225,7 +225,7 @@ const PremiumsReceivePage = () => {
                 title: 'กรอกข้อมูลไม่ครบ',
                 html: `กรุณากรอกข้อมูลที่จำเป็นให้ครบก่อนบันทึก<br/><span class="text-slate-500 text-sm">${missingFields.join(', ')}</span>`,
                 icon: 'warning',
-                confirmButtonColor: '#f97316',
+                confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
                 confirmButtonText: 'รับทราบ'
             });
             return;

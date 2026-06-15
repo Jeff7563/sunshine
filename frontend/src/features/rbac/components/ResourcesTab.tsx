@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 'use client';
 
 import React, { useMemo, useState } from 'react';
@@ -99,7 +100,7 @@ export default function ResourcesTab({
             <div className="min-w-0">
               <div className="flex items-center gap-2 flex-wrap">
                 <span className="font-semibold text-xs text-zinc-900 truncate">{node.resource_name}</span>
-                <span className={`${pillClass} border-orange-500 bg-orange-500 text-white font-mono`}>
+                <span className={`${pillClass} border-primary-500 bg-primary-500 text-white font-mono`}>
                   {node.resource_code}
                 </span>
                 <span className={`${pillClass} border-slate-200 bg-slate-100 text-slate-700`}>
@@ -153,7 +154,7 @@ export default function ResourcesTab({
     <div className="flex-1 flex flex-col gap-4">
       <div className="flex items-end justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-4">
         <div>
-          <h2 className="text-sm font-semibold tracking-[0.18em] uppercase text-zinc-950">โครงสร้างและโมดูลระบบงาน (Resources)</h2>
+          <SectionTitle className="text-sm font-semibold tracking-[0.18em] uppercase text-zinc-950">โครงสร้างและโมดูลระบบงาน (Resources)</SectionTitle>
           <p className="mt-1 text-xs text-zinc-500">โครงสร้างของระบบกำหนดเป็นลำดับชั้นแบบต้นไม้ (Tree Hierarchy) เพื่อควบคุมการแสดงผลของ Navbar</p>
         </div>
         <span className={`${pillClass} border-slate-200 bg-white text-slate-700`}>
@@ -164,7 +165,7 @@ export default function ResourcesTab({
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         {/* Create/Edit Resource Form */}
         <div className="rounded-xl border border-slate-200 p-4 bg-white shadow-sm flex flex-col gap-3.5">
-          <h3 className="font-semibold text-xs tracking-[0.18em] uppercase text-zinc-950">เพิ่ม / แก้ไขโครงสร้าง</h3>
+          <SectionTitle as="h3" className="font-semibold text-xs tracking-[0.18em] uppercase text-zinc-950">เพิ่ม / แก้ไขโครงสร้าง</SectionTitle>
           <form onSubmit={handleCreateResource} className="flex flex-col gap-3">
             <div>
               <label className="text-[9px] text-zinc-500 font-medium uppercase tracking-[0.16em]">สังกัดโมดูลระบบงานหลัก (Module) *</label>
@@ -270,7 +271,7 @@ export default function ResourcesTab({
 
             <button
               type="submit"
-              className="w-full bg-orange-500 text-white rounded-full py-2 text-xs font-medium uppercase tracking-[0.16em] transition-all flex items-center justify-center gap-1.5 mt-1 shadow-sm"
+              className="w-full bg-primary-500 text-white rounded-full py-2 text-xs font-medium uppercase tracking-[0.16em] transition-all flex items-center justify-center gap-1.5 mt-1 shadow-sm"
             >
               <Plus className="w-4 h-4" />
               บันทึกโครงสร้าง
@@ -280,7 +281,7 @@ export default function ResourcesTab({
 
         {/* Resource Tree Structure Render */}
         <div className="lg:col-span-2 rounded-xl border border-slate-200 p-4 bg-white flex flex-col gap-3.5 shadow-sm">
-          <h3 className="font-semibold text-xs tracking-[0.18em] uppercase text-zinc-950">โครงสร้างต้นไม้แบ่งตามโมดูล (Hierarchical Tree)</h3>
+          <SectionTitle as="h3" className="font-semibold text-xs tracking-[0.18em] uppercase text-zinc-950">โครงสร้างต้นไม้แบ่งตามโมดูล (Hierarchical Tree)</SectionTitle>
           
           <div className="flex flex-col gap-5 overflow-y-auto max-h-[440px] pr-2">
             {modules.map((module: any) => {
@@ -293,7 +294,7 @@ export default function ResourcesTab({
 
               return (
                 <div key={module.module_id} className="flex flex-col gap-2">
-                  <div className="flex items-center gap-2 px-3 py-1.5 bg-orange-500 text-white text-[10px] font-semibold uppercase tracking-widest rounded-xl">
+                  <div className="flex items-center gap-2 px-3 py-1.5 bg-primary-500 text-white text-[10px] font-semibold uppercase tracking-widest rounded-xl">
                     <Package className="w-3.5 h-3.5" />
                     <span>{module.module_name} ({module.module_code})</span>
                   </div>

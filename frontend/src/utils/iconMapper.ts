@@ -23,10 +23,10 @@ const colorMap: Record<string, string> = {
   'dashboard': 'text-blue-400',
   'motorcycles': 'text-green-400',
   'stock': 'text-yellow-400',
-  'sales': 'text-emerald-400',
+  'sales': 'text-primary-400',
   'setup-product': 'text-pink-400',
   'products': 'text-purple-400',
-  'permissions': 'text-orange-400',
+  'permissions': 'text-primary-400',
   'users': 'text-indigo-400',
   'settings': 'text-gray-400',
 };

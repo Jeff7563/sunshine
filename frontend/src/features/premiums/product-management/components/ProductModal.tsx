@@ -69,7 +69,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
             <div className="bg-white rounded-[2.5rem] shadow-2xl w-full max-w-4xl max-h-[90vh] overflow-hidden flex flex-col animate-in zoom-in-95 duration-300">
                 <div className="px-10 py-8 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
                     <div className="flex items-center gap-4">
-                        <div className="w-12 h-12 bg-orange-600 text-white rounded-2xl flex items-center justify-center shadow-lg shadow-orange-100">
+                        <div className="w-12 h-12 bg-primary-600 text-white rounded-2xl flex items-center justify-center shadow-lg shadow-primary-100">
                             <TbBox size={24} />
                         </div>
                         <div>
@@ -86,7 +86,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-12">
                         {/* General Info */}
                         <div className="space-y-8">
-                            <div className="flex items-center gap-3 text-orange-600 border-b border-orange-100 pb-2">
+                            <div className="flex items-center gap-3 text-primary-600 border-b border-primary-100 pb-2">
                                 <TbInfoCircle size={20} />
                                 <h4 className="text-sm font-black uppercase tracking-widest">ข้อมูลทั่วไป</h4>
                             </div>
@@ -112,7 +112,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
                                     <select 
                                         value={category} 
                                         onChange={(e) => setCategory(e.target.value)} 
-                                        className="w-full h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all appearance-none cursor-pointer"
+                                        className="w-full h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all appearance-none cursor-pointer"
                                     >
                                         <option>ของแถม</option>
                                         <option>อะไหล่</option>
@@ -140,7 +140,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
                                     <select 
                                         value={warehouseId} 
                                         onChange={(e) => setWarehouseId(Number(e.target.value))} 
-                                        className="w-full h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all appearance-none cursor-pointer"
+                                        className="w-full h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all appearance-none cursor-pointer"
                                     >
                                         {MOCK_WAREHOUSES.map(w => (
                                             <option key={w.id} value={w.id}>{w.warehouse_name}</option>
@@ -153,7 +153,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
                                         <textarea 
                                             value={description} 
                                             onChange={(e) => setDescription(e.target.value)} 
-                                            className="w-full h-24 px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all resize-none shadow-inner" 
+                                            className="w-full h-24 px-5 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all resize-none shadow-inner" 
                                             placeholder="ระบุรายละเอียดเพิ่มเติม..."
                                         />
                                     </FormRow>
@@ -163,7 +163,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
 
                         {/* Pricing & Stock */}
                         <div className="space-y-8">
-                            <div className="flex items-center gap-3 text-orange-600 border-b border-orange-100 pb-2">
+                            <div className="flex items-center gap-3 text-primary-600 border-b border-primary-100 pb-2">
                                 <TbTags size={20} />
                                 <h4 className="text-sm font-black uppercase tracking-widest">สต็อกและราคา</h4>
                             </div>
@@ -174,7 +174,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
                                         type="number"
                                         value={stock} 
                                         onChange={(e) => setStock(Number(e.target.value || 0))} 
-                                        className="text-right text-orange-600 font-black text-lg bg-orange-50/30"
+                                        className="text-right text-primary-600 font-black text-lg bg-primary-50/30"
                                     />
                                 </FormRow>
 
@@ -205,7 +205,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
 
                                 {/* Preview Card */}
                                 <div className="mt-8 p-8 bg-slate-900 rounded-[2.5rem] border border-slate-800 relative overflow-hidden group shadow-2xl">
-                                    <div className="absolute top-0 right-0 w-48 h-48 bg-orange-500/10 rounded-full blur-[60px] group-hover:bg-orange-500/20 transition-all duration-700" />
+                                    <div className="absolute top-0 right-0 w-48 h-48 bg-primary-500/10 rounded-full blur-[60px] group-hover:bg-primary-500/20 transition-all duration-700" />
                                     <BodyText className="text-[10px] font-black text-slate-500 uppercase mb-6 tracking-[0.2em] text-center">Summary Price Preview</BodyText>
                                     <div className="space-y-4 relative z-10">
                                         <div className="flex justify-between items-center text-sm font-bold text-slate-400">
@@ -221,7 +221,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
                                                 <span className="text-[10px] font-black text-emerald-400 uppercase tracking-[0.2em] mb-1">ราคาสุทธิ</span>
                                                 <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">(Net Price)</span>
                                             </div>
-                                            <span className="text-5xl font-black text-orange-500 tracking-tighter">฿{Number(salesPrice).toLocaleString()}</span>
+                                            <span className="text-5xl font-black text-primary-500 tracking-tighter">฿{Number(salesPrice).toLocaleString()}</span>
                                         </div>
                                     </div>
                                 </div>
@@ -232,7 +232,7 @@ const ProductModal: React.FC<ProductModalProps> = ({
 
                 <div className="px-10 py-8 bg-slate-50/80 border-t border-slate-100 flex justify-end gap-4">
                     <button onClick={onClose} className="px-8 py-3.5 bg-white border border-slate-200 text-slate-400 rounded-2xl text-xs font-black uppercase tracking-widest hover:text-slate-600 transition-all shadow-sm active:scale-95">ยกเลิก</button>
-                    <button onClick={handleSave} className="px-12 py-4 bg-orange-600 text-white rounded-3xl text-sm font-black uppercase tracking-widest hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95 flex items-center gap-3">
+                    <button onClick={handleSave} className="px-12 py-4 bg-primary-600 text-white rounded-3xl text-sm font-black uppercase tracking-widest hover:bg-primary-700 transition-all shadow-xl shadow-primary-100 active:scale-95 flex items-center gap-3">
                         <TbCheck size={20} /> บันทึกข้อมูลสินค้า
                     </button>
                 </div>

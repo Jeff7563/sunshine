@@ -1,14 +1,21 @@
 import { useState, useRef } from 'react';
-import { TbReplace, TbCar, TbFolder, TbFileText, TbNotes, TbArrowDown } from 'react-icons/tb';
+import { TbReplace, TbCar, TbFileText, TbNotes, TbArrowDown, TbInfoCircle, TbLock } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import { StickyFormHeader, LookupModal, ScrollToTop } from '@/components';
-import { ContractPreviewModal, FormInput, SidebarSection } from '../../../components';
+import { 
+  StickyFormHeader, 
+  LookupModal, 
+  ScrollToTop, 
+  InputField, 
+  LookupField, 
+  BodyText, 
+  SectionTitle 
+} from '@/components';
+import { ContractPreviewModal } from '../../../components';
 
 import { createAuditEntry } from '../../../utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import type { VehicleEditChassisFormData } from '../types';
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 const emptyForm: VehicleEditChassisFormData = {
    chassis_no_old: '', chassis_no_new: '',
@@ -70,7 +77,6 @@ const VehicleEditChassisPage = () => {
          return;
       }
 
-      // 🚫 ป้องกันการใช้เลขซ้ำ (Duplicate Check)
       const isDuplicate = vehicles.some(v => 
          v.chassis_no === formData.chassis_no_new && 
          v.chassis_no !== formData.chassis_no_old
@@ -90,7 +96,6 @@ const VehicleEditChassisPage = () => {
          if (result.isConfirmed) {
             Alert.loading('กำลังประมวลผลข้อมูล...');
 
-            // Requirement #49: สร้างรายการเปลี่ยนแปลงสำหรับเลขตัวถัง
             const changes = [
                {
                   field_name: 'chassis_no',
@@ -100,12 +105,11 @@ const VehicleEditChassisPage = () => {
                }
             ];
 
-            // Requirement #44 & #50: บันทึก Audit Log สำหรับการเปลี่ยนข้อมูลสำคัญ
             const auditLog = createAuditEntry({
                action_type: 'UPDATE',
                module_name: 'vehicle-edit-chassis',
                ref_no: formData.chassis_no_old,
-               vehicle_id: String(selectedVehicle?.vehicle_id || ''), // Requirement #52
+               vehicle_id: String(selectedVehicle?.vehicle_id || ''), 
                performed_by: userName,
                reason: formData.audit_remark,
                changes: changes
@@ -113,7 +117,6 @@ const VehicleEditChassisPage = () => {
 
             console.log('[CHASSIS AUDIT LOG]:', auditLog);
 
-            // 🔗 Sync with Master Vehicle (Update chassis no means delete old and insert new with same metadata)
             if (selectedVehicle) {
                (async () => {
                   try {
@@ -123,8 +126,6 @@ const VehicleEditChassisPage = () => {
                         updated_at: new Date().toISOString()
                      };
 
-                     // 🔑 เปลี่ยนแผน: ไม่ลบแล้วครับนาย! เราจะใช้การ Update ทับที่ ID เดิมเลย 
-                     // เพื่อให้ข้อมูลอื่นๆ (ประวัติซ่อม, ฯลฯ) ที่ผูกกับ ID นี้ยังอยู่ครบครับ
                      await upsertVehicle(updatedData);
 
                      UpdateAllRelatedTables(formData.chassis_no_old, formData.chassis_no_new);
@@ -140,8 +141,10 @@ const VehicleEditChassisPage = () => {
       });
    };
 
+   const isDuplicateVin = vehicles.some(v => v.chassis_no === formData.chassis_no_new && v.chassis_no !== formData.chassis_no_old);
+
    return (
-      <div className="relative min-h-screen bg-[#fcfdfe] text-slate-900 antialiased overflow-hidden flex flex-col h-full">
+      <div className="relative min-h-screen bg-white text-slate-900 antialiased overflow-hidden flex flex-col h-full">
          <div ref={scrollRef} className="flex flex-col h-full overflow-y-auto pb-20">
             {/* Standardized V4 Sticky Header */}
             <StickyFormHeader
@@ -150,7 +153,7 @@ const VehicleEditChassisPage = () => {
                onBack={() => globalThis.history.back()}
                onSave={handleSubmit}
                onNew={handleNew}
-               recorderName="แอดมินระบบ"
+               recorderName={userName}
                recordDate="11 พ.ค. 2569 07:00"
                docNo={formData.chassis_no_old || '--'}
                docLabel="OLD CHASSIS"
@@ -158,128 +161,117 @@ const VehicleEditChassisPage = () => {
             />
 
             {/* Content Area */}
-            <div className="p-6 lg:p-8 max-w-[1580px] mx-auto w-full">
-               <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
+            <div className="p-6 lg:p-8 max-w-[1600px] mx-auto w-full">
+               <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
 
                   {/* Left Column (9 Cols) */}
-                  <div className="xl:col-span-9 space-y-6">
+                  <div className="lg:col-span-9 space-y-6">
 
                      {/* Section 1: Main Operation */}
-                     <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
-                        <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                           <TbReplace className="text-orange-500" size={20} />
-                           <BodyText as="span" className="text-xl font-semibold text-slate-800 tracking-tight">ดำเนินการแก้ไขเลขตัวถัง</BodyText>
+                     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-slate-50/30">
+                           <TbReplace className="text-primary-500" size={20} />
+                           <SectionTitle as="h3" className="text-sm font-bold text-slate-800 m-0">ดำเนินการแก้ไขเลขตัวถัง</SectionTitle>
                         </div>
-                        <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
-                           <div className="space-y-2">
-                              <BodyText as="label" htmlFor="chassis-old" className="text-base font-semibold text-slate-500 ml-1">เลขตัวถังปัจจุบัน</BodyText>
-                              <div className="flex group shadow-sm rounded-xl overflow-hidden border border-slate-200 focus-within:border-orange-500 transition-all">
-                                 <input
-                                    id="chassis-old"
-                                    readOnly
-                                    value={formData.chassis_no_old}
-                                    className="w-full px-5 py-3 text-base font-semibold text-slate-800 outline-none bg-white cursor-pointer"
-                                    onClick={() => setModal('chassis', true)}
-                                    placeholder="คลิกเพื่อเลือกข้อมูลจากระบบ..."
-                                 />
-                                 <button onClick={() => setModal('chassis', true)} className="w-14 bg-orange-500 text-white flex items-center justify-center shrink-0 transition-colors hover:bg-orange-600">
-                                    <TbFolder size={22} />
-                                 </button>
-                              </div>
-                           </div>
-                           <div className="space-y-2">
-                              <FormInput
-                                 label="เลขตัวถังใหม่"
-                                 value={formData.chassis_no_new}
-                                 onChange={(e: any) => setFormData(p => ({ ...p, chassis_no_new: e.target.value.toUpperCase() }))}
-                                 className={`font-bold ${
-                                    vehicles.some(v => v.chassis_no === formData.chassis_no_new && v.chassis_no !== formData.chassis_no_old)
-                                       ? 'border-2 border-red-500 bg-red-50 text-red-700 focus:border-red-600'
-                                       : 'border-2 border-emerald-100 focus:border-emerald-500 bg-emerald-50/10 text-emerald-700'
-                                 }`}
-                                 placeholder="ระบุหมายเลขใหม่ที่ต้องการ..."
-                              />
-                              {vehicles.some(v => v.chassis_no === formData.chassis_no_new && v.chassis_no !== formData.chassis_no_old) && (
-                                 <BodyText as="p" className="text-xs font-bold text-red-500 ml-1 animate-pulse">⚠️ หมายเลขนี้ถูกใช้งานแล้วในระบบ ไม่สามารถใช้ซ้ำได้</BodyText>
-                              )}
-                           </div>
+                        <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                           <LookupField
+                              label="เลขตัวถังปัจจุบัน"
+                              value={formData.chassis_no_old}
+                              onClick={() => setModal('chassis', true)}
+                              placeholder="คลิกเพื่อเลือกข้อมูลจากระบบ..."
+                              required
+                           />
+                           <InputField
+                              label="เลขตัวถังใหม่"
+                              value={formData.chassis_no_new}
+                              onChange={(e: any) => setFormData(p => ({ ...p, chassis_no_new: e.target.value.toUpperCase() }))}
+                              placeholder="ระบุหมายเลขใหม่ที่ต้องการ..."
+                              required
+                              error={isDuplicateVin ? '⚠️ หมายเลขนี้ถูกใช้งานแล้วในระบบ ไม่สามารถใช้ซ้ำได้' : undefined}
+                           />
                         </div>
                      </div>
 
                      {/* Section 2: Accounting Info (Reference) */}
-                     <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden opacity-80">
-                        <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex items-center gap-3">
+                     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden opacity-80">
+                        <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-slate-50/30">
                            <TbFileText className="text-blue-500" size={20} />
-                           <BodyText as="span" className="text-xl font-semibold text-slate-800 tracking-tight">ข้อมูลทางบัญชี (เพื่อการอ้างอิง)</BodyText>
+                           <SectionTitle as="h3" className="text-sm font-bold text-slate-800 m-0">ข้อมูลทางบัญชี (เพื่อการอ้างอิง เท่านั้น)</SectionTitle>
                         </div>
-                        <div className="p-8 grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-6">
-                           <div className="grid grid-cols-2 gap-5">
-                              <FormInput label="ประเภทการขาย" value={formData.sale_type} readOnly className="bg-slate-50" />
-                              <FormInput label="รหัสลูกค้า" value={formData.customer_code} readOnly className="bg-slate-50" />
+                        <div className="p-6 grid grid-cols-1 md:grid-cols-2 gap-6">
+                           <div className="grid grid-cols-2 gap-4">
+                              <InputField label="ประเภทการขาย" value={formData.sale_type} disabled />
+                              <InputField label="รหัสลูกค้า" value={formData.customer_code} disabled />
                            </div>
-                           <div className="grid grid-cols-2 gap-5">
-                              <FormInput label="เลขที่สัญญา" value={formData.contract_no} readOnly className="bg-slate-50" />
-                              <FormInput label="เลขใบกำกับภาษี" value={formData.tax_invoice_no} readOnly className="bg-slate-50" />
+                           <div className="grid grid-cols-2 gap-4">
+                              <InputField label="เลขที่สัญญา" value={formData.contract_no} disabled />
+                              <InputField label="เลขใบกำกับภาษี" value={formData.tax_invoice_no} disabled />
                            </div>
                         </div>
                      </div>
 
                      {/* Section 3: Audit Remark */}
-                     <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
-                        <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                           <TbNotes className="text-orange-500 font-bold" size={20} />
-                           <BodyText as="span" className="text-xl font-semibold text-slate-800 tracking-tight">ระบุเหตุผลการแก้ไข</BodyText>
+                     <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                        <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-slate-50/30">
+                           <TbNotes className="text-primary-500" size={20} />
+                           <SectionTitle as="h3" className="text-sm font-bold text-slate-800 m-0">ระบุเหตุผลการแก้ไข <span className="text-rose-500">*</span></SectionTitle>
                         </div>
-                        <div className="p-8">
+                        <div className="p-6">
                            <textarea
                               rows={4}
                               value={formData.audit_remark}
                               onChange={e => setFormData(p => ({ ...p, audit_remark: e.target.value }))}
-                              className="w-full px-5 py-4 rounded-2xl border border-orange-200 text-base font-semibold text-slate-800 outline-none bg-orange-50/30 focus:bg-white focus:border-orange-500 transition-all resize-none shadow-inner placeholder:text-orange-300"
-                              placeholder="กรุณาระบุเหตุผลในการเปลี่ยนเลขตัวถังครั้งนี้..."
+                              className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-normal text-slate-800 outline-none bg-white focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 transition-all resize-none shadow-sm placeholder:text-slate-300"
+                              placeholder="กรุณาระบุเหตุผลในการเปลี่ยนเลขตัวถังครั้งนี้อย่างละเอียด..."
                            />
                         </div>
                      </div>
                   </div>
 
                   {/* Right Column: Sidebar (3 Cols) */}
-                  <div className="xl:col-span-3 space-y-8 border-l border-slate-100 pl-8">
+                  <div className="lg:col-span-3 space-y-6">
 
-                     <SidebarSection title="ข้อมูลรถปัจจุบัน">
+                     {/* Vehicle Detail Summary */}
+                     <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm">
+                        <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                           <div className="w-1 h-4 bg-primary-500 rounded-full" />
+                           <SectionTitle as="h4" className="text-sm font-bold text-slate-800 m-0">ข้อมูลรถปัจจุบัน</SectionTitle>
+                        </div>
+
                         {selectedVehicle ? (
-                           <div className="bg-slate-900 rounded-[2.5rem] p-8 text-white relative overflow-hidden shadow-2xl border border-slate-800 group">
-                              <div className="absolute top-0 right-0 w-32 h-32 bg-orange-500/5 rounded-full -mr-16 -mt-16 blur-2xl" />
-                              <div className="relative z-10 space-y-7">
+                           <div className="bg-slate-900 rounded-2xl p-6 text-white relative overflow-hidden shadow-lg border border-slate-800 group">
+                              <div className="absolute top-0 right-0 w-32 h-32 bg-primary-500/5 rounded-full -mr-16 -mt-16 blur-2xl" />
+                              <div className="relative z-10 space-y-6">
                                  <div className="flex items-center gap-3 opacity-60">
                                     <TbCar size={18} />
-                                    <BodyText as="span" className="text-sm font-semibold uppercase tracking-widest">รายละเอียดรถ</BodyText>
+                                    <span className="text-[10px] font-bold uppercase tracking-widest text-slate-400">รายละเอียดรถ</span>
                                  </div>
 
-                                 <div className="space-y-5">
+                                 <div className="space-y-4">
                                     <div>
-                                       <BodyText as="p" className="text-sm font-semibold text-white/30 uppercase font-black tracking-wider mb-1">ยี่ห้อ / รุ่นรถ</BodyText>
-                                       <BodyText as="p" className="font-semibold text-base leading-tight">{selectedVehicle.brand_name} {selectedVehicle.model_name}</BodyText>
+                                       <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">ยี่ห้อ / รุ่นรถ</p>
+                                       <p className="font-bold text-sm leading-tight text-white">{selectedVehicle.brand_name} {selectedVehicle.model_name}</p>
                                     </div>
                                     <div>
-                                       <BodyText as="p" className="text-sm font-semibold text-white/30 uppercase font-black tracking-wider mb-1">สีรถ</BodyText>
-                                       <BodyText as="p" className="font-semibold text-base">{selectedVehicle.color_name}</BodyText>
+                                       <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mb-1">สีรถ</p>
+                                       <p className="font-bold text-sm text-white">{selectedVehicle.color_name}</p>
                                     </div>
                                  </div>
 
                                  <div className="pt-1 flex flex-wrap gap-2">
-                                    <BodyText as="p" className="text-sm font-semibold text-white/30 uppercase tracking-wider w-full mb-1">โหมดการแก้ไข</BodyText>
+                                    <p className="text-[10px] font-bold text-slate-400 uppercase tracking-wider w-full mb-1">โหมดการแก้ไข</p>
                                     {formData.contract_no ? (
-                                       <BodyText as="span" className="inline-flex px-4 py-1.5 rounded-full text-sm font-semibold bg-blue-500 text-white shadow-lg shadow-blue-500/10 animate-in fade-in zoom-in-95 duration-300">
+                                       <span className="inline-flex px-3 py-1 rounded-full text-xs font-semibold bg-blue-500/20 text-blue-400 border border-blue-500/30 shadow-md">
                                           โหมดอ้างอิงสัญญา
-                                       </BodyText>
+                                       </span>
                                     ) : (
-                                       <BodyText as="span" className="inline-flex px-4 py-1.5 rounded-full text-sm font-semibold bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/10 animate-in fade-in zoom-in-95 duration-300">
+                                       <span className="inline-flex px-3 py-1 rounded-full text-xs font-semibold bg-primary-500/20 text-primary-400 border border-primary-500/30 shadow-md">
                                           รถในสต็อก
-                                       </BodyText>
+                                       </span>
                                     )}
                                  </div>
 
-                                 <div className="bg-white/5 rounded-2xl p-4 border border-white/10 space-y-3">
+                                 <div className="bg-white/5 rounded-xl p-4 border border-white/10 space-y-3">
                                     <BodyText as="p" className="text-[11px] text-white/50 leading-relaxed italic">
                                        {formData.contract_no
                                           ? 'ตรวจพบเลขสัญญา: การแก้ไขจะอ้างอิงตามสัญญาและไม่กระทบสต็อกหลัก'
@@ -287,8 +279,8 @@ const VehicleEditChassisPage = () => {
                                     </BodyText>
                                     {formData.contract_no && (
                                        <button
-                                          onClick={() => setModals(p => ({ ...p, contract: true }))}
-                                          className="w-full py-2 bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/30 rounded-xl text-[11px] font-bold text-blue-400 transition-all flex items-center justify-center gap-2"
+                                          onClick={() => setModal('contract', true)}
+                                          className="w-full py-2 bg-blue-500/20 hover:bg-blue-500/30 border border-blue-500/30 rounded-xl text-[11px] font-bold text-blue-400 transition-all flex items-center justify-center gap-2 whitespace-nowrap"
                                        >
                                           <TbFileText size={14} /> ดูข้อมูลสัญญา
                                        </button>
@@ -298,49 +290,50 @@ const VehicleEditChassisPage = () => {
                                  {/* Integrated Chassis Change Preview */}
                                  <div className="pt-4 border-t border-slate-800 space-y-4">
                                     <div className="space-y-1">
-                                       <BodyText as="p" className="text-sm font-semibold text-slate-500 uppercase">เลขตัวถังปัจจุบัน</BodyText>
-                                       <BodyText as="p" className="text-sm font-semibold text-slate-400 break-all leading-relaxed">{formData.chassis_no_old || '-'}</BodyText>
+                                       <p className="text-[10px] font-bold text-slate-400 uppercase">เลขตัวถังปัจจุบัน</p>
+                                       <p className="text-xs font-medium text-slate-300 break-all leading-relaxed font-mono">{formData.chassis_no_old || '-'}</p>
                                     </div>
 
                                     <div className="flex items-center gap-4 py-0.5">
                                        <div className="h-[1px] flex-1 bg-slate-800" />
-                                       <div className="w-8 h-8 bg-slate-800 rounded-xl border border-slate-700 flex items-center justify-center text-emerald-400 group-hover:scale-110 transition-transform duration-500">
-                                          <TbArrowDown size={18} strokeWidth={2.5} />
+                                       <div className="w-8 h-8 bg-slate-800 rounded-lg border border-slate-700 flex items-center justify-center text-primary-400">
+                                          <TbArrowDown size={16} strokeWidth={2.5} />
                                        </div>
                                        <div className="h-[1px] flex-1 bg-slate-800" />
                                     </div>
 
                                     <div className="space-y-1">
-                                       <div className="flex items-center gap-2">
-                                          <BodyText as="p" className="text-sm font-semibold text-emerald-400 uppercase">เลขตัวถังใหม่</BodyText>
-                                       </div>
-                                       <BodyText as="p" className="text-sm font-semibold text-white break-all leading-tight">
-                                          {formData.chassis_no_new || <BodyText as="span" className="text-slate-700">...</BodyText>}
-                                       </BodyText>
+                                       <p className="text-[10px] font-bold text-primary-400 uppercase">เลขตัวถังใหม่</p>
+                                       <p className="text-xs font-bold text-white break-all leading-tight font-mono">
+                                          {formData.chassis_no_new || <span className="text-slate-700">...</span>}
+                                       </p>
                                     </div>
                                  </div>
                               </div>
                            </div>
                         ) : (
-                           <div className="bg-white rounded-[2.5rem] p-10 border-2 border-dashed border-slate-100 flex flex-col items-center justify-center text-center space-y-4">
-                              <div className="w-16 h-16 bg-slate-50 rounded-2xl flex items-center justify-center text-slate-300">
-                                 <TbCar size={32} />
+                           <div className="bg-white rounded-2xl p-8 border border-dashed border-slate-200 flex flex-col items-center justify-center text-center space-y-3">
+                              <div className="w-12 h-12 bg-slate-50 rounded-xl flex items-center justify-center text-slate-300">
+                                 <TbCar size={24} />
                               </div>
-                              <BodyText as="p" className="text-sm font-semibold text-slate-400">กรุณาเลือกเลขตัวถัง<br />เพื่อดูข้อมูลรถ</BodyText>
+                              <BodyText as="p" className="text-xs font-medium text-slate-400">กรุณาเลือกเลขตัวถัง<br />เพื่อดูข้อมูลรถ</BodyText>
                            </div>
                         )}
-                     </SidebarSection>
+                     </div>
 
-                     <SidebarSection title="ความปลอดภัย">
-                        <div className="bg-orange-50/50 rounded-3xl p-6 border border-orange-100 space-y-4">
-                           <div className="flex items-start gap-3">
-                              <div className="w-8 h-8 bg-orange-100 rounded-lg flex items-center justify-center shrink-0 text-orange-600 font-bold text-sm">!</div>
-                              <BodyText as="p" className="text-sm font-medium text-orange-800 leading-relaxed">
-                                 การเปลี่ยนเลขตัวถังจะมีผลต่อ<b>ทุกตาราง</b>ในระบบที่เกี่ยวข้อง กรุณาตรวจสอบความถูกต้องก่อนยืนยัน
-                              </BodyText>
-                           </div>
+                     {/* Security Section */}
+                     <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm">
+                        <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                           <TbLock className="text-slate-700" size={18} />
+                           <SectionTitle as="h4" className="text-sm font-bold text-slate-800 m-0">ความปลอดภัยของระบบ</SectionTitle>
                         </div>
-                     </SidebarSection>
+                        <div className="bg-primary-50/50 rounded-xl p-4 border border-primary-100 flex items-start gap-3">
+                           <TbInfoCircle className="text-primary-600 shrink-0 mt-0.5" size={18} />
+                           <BodyText as="p" className="text-xs text-primary-800 leading-relaxed font-medium">
+                              การเปลี่ยนเลขตัวถังจะมีผลต่อ<b>ทุกตาราง</b>ในระบบที่เกี่ยวข้องและมีการจัดทำบันทึกประวัติการแก้ไข Audit Trail ทุกครั้ง
+                           </BodyText>
+                        </div>
+                     </div>
                   </div>
                </div>
             </div>

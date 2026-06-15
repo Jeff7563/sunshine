@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 import { FaCheckCircle, FaExclamationCircle } from 'react-icons/fa';
 
@@ -25,22 +26,22 @@ const StatusCard: React.FC<StatusCardProps> = ({
     <div 
       className={`p-5 rounded-3xl border transition-all ${
         status === 'online' ? 'bg-green-50/30 border-green-100 hover:bg-green-50' : 
-        status === 'degraded' ? 'bg-orange-50/30 border-orange-100 hover:bg-orange-50' : 
+        status === 'degraded' ? 'bg-primary-50/30 border-primary-100 hover:bg-primary-50' : 
         'bg-red-50/30 border-red-100 hover:bg-red-50'
       } ${onClick ? 'cursor-pointer' : ''}`}
       onClick={onClick}
     >
       <div className="flex justify-between items-start mb-4">
         <div>
-          <h3 className="text-base font-semibold text-gray-800 leading-tight">{name}</h3>
+          <SectionTitle as="h3" className="text-base font-semibold text-gray-800 leading-tight">{name}</SectionTitle>
           <div className={`mt-2 inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full text-sm font-semibold ${
             status === 'online' ? 'bg-green-100 text-green-700' : 
-            status === 'degraded' ? 'bg-orange-100 text-orange-700' : 
+            status === 'degraded' ? 'bg-primary-100 text-primary-700' : 
             'bg-red-100 text-red-700'
           }`}>
             <span className={`w-1.5 h-1.5 rounded-full ${
               status === 'online' ? 'bg-green-500 animate-pulse' : 
-              status === 'degraded' ? 'bg-orange-500' : 
+              status === 'degraded' ? 'bg-primary-500' : 
               'bg-red-500'
             }`}></span>
             {status === 'online' ? 'ปกติ' : status === 'degraded' ? 'พบความล่าช้า' : 'พบข้อผิดพลาด'}

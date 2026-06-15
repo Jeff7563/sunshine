@@ -1,9 +1,13 @@
-import { LookupModal, PageHeader, ScrollToTop } from '@/components';
+import { 
+  LookupModal, PageHeader, ScrollToTop,
+  Button, DatePicker, InputField, LookupField, SegmentedControl,
+  BodyText, SectionTitle, PageTitle 
+} from '@/components';
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
-import { TbFilter, TbUser, TbTableExport, TbFolder } from 'react-icons/tb';
+import { TbFilter, TbUser, TbTableExport, TbFolder, TbRefresh, TbDownload } from 'react-icons/tb';
 import { useStockReceive } from '../../../pd/stock-receive/hooks/useStockReceive';
 import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useMotorcycleCategories } from '@/features/motorcycles/hooks/useMotorcycles';
@@ -11,7 +15,6 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 
 import type { Account } from '@/features/auth/types';
 import { StockReceiveItem, ReceiveVehicleItem } from '../../../pd/stock-receive/types';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 type ProductStatus = 'new' | 'used' | 'all';
 
@@ -66,149 +69,153 @@ const ReportInventoryExcelPage = () => {
     return true;
   });
 
-  const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
-  const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
-
-  const LookupInput = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
-    <div className="flex flex-col group/field">
-      <BodyText as="label" className={labelCls}>{label}</BodyText>
-      <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
-        <input
-          readOnly
-          value={value}
-          placeholder="-- ทั้งหมด --"
-          onClick={onClick}
-          className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent"
-        />
-        <button
-          onClick={onClick}
-          className="px-4 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-colors"
-        >
-          <TbFolder size={20} />
-        </button>
-      </div>
-    </div>
-  );
+  const handleResetFilters = () => {
+    setFilters({
+      storage_status: '', storage_status_name: '',
+      date_as_of: new Date().toISOString().split('T')[0],
+      product_type: '', product_type_name: '',
+      brand: '', brand_name: '',
+      model: '', model_name: '',
+      type_code: '', type_code_name: '',
+      color: '', color_name: '',
+      engine_size_min: '0',
+    });
+    setProductStatus('all');
+    setIncludeReserved(false);
+  };
 
   return (
     <div className="flex flex-col h-full bg-white overflow-hidden">
       {/* Top Bar */}
-      <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 relative shadow-sm">
+      <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-slate-200 flex items-center justify-between gap-4 shrink-0 shadow-sm">
         <div className="flex-1 flex items-center gap-3">
-          <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all  border border-gray-100 shadow-inner"><FaArrowLeft size={16} /></button>
+          <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-slate-50 hover:bg-slate-100 text-slate-500 rounded-xl transition-all border border-slate-200 active:scale-95"><FaArrowLeft size={16} /></button>
           <div className="flex items-baseline gap-4">
             <PageHeader
               icon={TbTableExport}
-              title="รายงานสินค้าคงเหลือ"
+              title="รายงานสินค้าคงเหลือ (Excel)"
+              breadcrumbs={[
+                { label: 'สต็อกสินค้า', onClick: () => navigate('/stock') },
+                { label: 'รายงาน', onClick: () => navigate('/stock/report') },
+                { label: 'ส่งออกข้อมูลสินค้าคงเหลือ', active: true }
+              ]}
             />
-            <div className="flex items-center gap-2 text-gray-400 border-l border-gray-200 pl-4 h-6 self-center">
-            </div>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <button onClick={() => exportRawToExcel(allVehicles, 'InventoryExcelReport.xlsx')} className="flex items-center gap-3 px-8 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[13px] font-bold border border-emerald-500 transition-all shadow-emerald-200/50">
-            <TbTableExport size={18} /> ส่งออกข้อมูล Excel
-          </button>
+          <Button 
+            variant="primary" 
+            size="md" 
+            icon={TbDownload} 
+            onClick={() => exportRawToExcel(allVehicles, 'InventoryExcelReport.xlsx')}
+          >
+            ส่งออกข้อมูล Excel
+          </Button>
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 flex gap-0 overflow-hidden">
-        {/* Left: Form */}
-        <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 border-r border-gray-100 flex flex-col">
-
-          <div className="bg-white rounded-[2.5rem] border border-gray-100 p-10 shadow-sm transition-all hover:shadow-xl hover:shadow-gray-200/30">
-            <div className="grid grid-cols-2 gap-x-8 gap-y-6">
-              <LookupInput label="สถานที่เก็บ" value={filters.storage_status_name} onClick={() => setModal('storage_status', true)} />
-              <div className="flex flex-col"><BodyText as="label" className={labelCls}>ณ วันที่</BodyText><input type="date" value={filters.date_as_of} onChange={(e) => setFilters(p => ({ ...p, date_as_of: e.target.value }))} className={inputCls} /></div>
-
-              <LookupInput label="ประเภทสินค้า" value={filters.product_type_name} onClick={() => setModal('product_type', true)} />
-              <LookupInput label="ยี่ห้อ" value={filters.brand_name} onClick={() => setModal('brand', true)} />
-
-              <LookupInput label="รุ่น" value={filters.model_name} onClick={() => setModal('model', true)} />
-              <LookupInput label="แบบ" value={filters.type_code_name} onClick={() => setModal('type_code', true)} />
-
-              <LookupInput label="สี" value={filters.color_name} onClick={() => setModal('color', true)} />
-              <div className="flex flex-col"><BodyText as="label" className={labelCls}>ขนาดเครื่องยนต์ {'>='}</BodyText><input type="text" inputMode="numeric" value={filters.engine_size_min} onWheel={(e) => e.currentTarget.blur()} onChange={(e) => setFilters(p => ({ ...p, engine_size_min: e.target.value.replace(/[^0-9.]/g, '') }))} className={inputCls} /></div>
+      <div ref={scrollRef} className="flex-1 overflow-y-auto custom-scrollbar p-8 space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          {/* Left/Middle Column: Form Filters */}
+          <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 space-y-6 shadow-sm">
+            <div className="flex items-center gap-2 pb-4 border-b border-slate-100">
+              <TbFilter className="text-primary-500" size={20} />
+              <SectionTitle as="h3" className="text-base font-bold m-0 uppercase tracking-wider">เงื่อนไขการส่งออกข้อมูล</SectionTitle>
             </div>
-          </div>
 
-          {/* Alert Panel */}
-          <div className="mt-8 p-6 bg-amber-50 rounded-2xl border border-amber-100 flex items-start gap-4">
-            <div className="p-2 bg-amber-500 text-white rounded-lg"><TbFilter size={20} /></div>
-            <div>
-              <SectionTitle as="h4" className="!text-[14px] font-bold text-amber-900">คำแนะนำการออกรายงาน</SectionTitle>
-              <BodyText as="p" className="text-[13px] font-medium text-amber-700/80 mt-0.5 leading-relaxed">ระบุเงื่อนไขที่ต้องการเพื่อคัดกรองข้อมูลก่อนส่งออกไฟล์ Excel ระบบจะทำการประมวลผลข้อมูลตามค่าที่เลือกไว้ในขณะนั้น</BodyText>
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <LookupField label="สถานที่เก็บ" value={filters.storage_status_name} onClick={() => setModal('storage_status', true)} />
+              <DatePicker label="ณ วันที่" value={filters.date_as_of} onChange={(val) => setFilters(p => ({ ...p, date_as_of: val }))} />
+
+              <LookupField label="ประเภทสินค้า" value={filters.product_type_name} onClick={() => setModal('product_type', true)} />
+              <LookupField label="ยี่ห้อ" value={filters.brand_name} onClick={() => setModal('brand', true)} />
+
+              <LookupField label="รุ่น" value={filters.model_name} onClick={() => setModal('model', true)} />
+              <LookupField label="แบบ" value={filters.type_code_name} onClick={() => setModal('type_code', true)} />
+
+              <LookupField label="สี" value={filters.color_name} onClick={() => setModal('color', true)} />
+              <InputField 
+                label="ขนาดเครื่องยนต์ (>= CC)" 
+                value={filters.engine_size_min === '0' ? '' : filters.engine_size_min} 
+                onChange={(e) => setFilters(p => ({ ...p, engine_size_min: e.target.value.replace(/[^0-9.]/g, '') }))} 
+                placeholder="เช่น 110"
+              />
             </div>
-          </div>
-        </div>
 
-        {/* Right: Filter Panel */}
-        <div className="w-[280px] shrink-0 overflow-y-auto p-6 space-y-6 bg-white border-l border-gray-100">
-          <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><SectionTitle as="h3" className="!text-[14px] font-bold text-gray-700">ตัวกรองข้อมูล</SectionTitle></div>
+            <div className="pt-4 border-t border-slate-100 flex flex-wrap gap-6 items-center justify-between">
+              <div className="flex flex-wrap gap-6 items-center">
+                <SegmentedControl
+                  label="สถานะสินค้า"
+                  value={productStatus}
+                  onChange={(val) => setProductStatus(val as ProductStatus)}
+                  options={[
+                    { label: 'ทั้งหมด', value: 'all' },
+                    { label: 'เฉพาะของใหม่', value: 'new' },
+                    { label: 'เฉพาะมือสอง', value: 'used' },
+                  ]}
+                />
 
-          <div className="space-y-3">
-            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">สถานะสินค้า</BodyText>
-            <div className="grid grid-cols-1 gap-2">
-              {[
-                { val: 'all', label: 'ทั้งหมด' },
-                { val: 'new', label: 'ใหม่' },
-                { val: 'used', label: 'เก่า' }
-              ].map(({ val, label }) => (
-                <button
-                  key={val}
-                  onClick={() => setProductStatus(val as ProductStatus)}
-                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${productStatus === val
-                    ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
-                    : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
-                    }`}
-                >
-                  {productStatus === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="space-y-3">
-            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">ข้อมูลจอง</BodyText>
-            <div className="grid grid-cols-1 gap-2">
-              {[
-                { val: false, label: 'ไม่รวมรถจอง' },
-                { val: true, label: 'รวมรถจอง' }
-              ].map(({ val, label }) => (
-                <button
-                  key={String(val)}
-                  onClick={() => setIncludeReserved(val)}
-                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${includeReserved === val
-                    ? 'bg-gray-950 text-white border-gray-800 shadow-xl'
-                    : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
-                    }`}
-                >
-                  {includeReserved === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-          <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
-            <BodyText as="p" className="text-[13px] font-bold text-gray-800">{userName}</BodyText>
-          </div>
-
-          <div className="space-y-3">
-            <BodyText as="label" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">คาดการณ์ผลลัพธ์</BodyText>
-            <div className="bg-gray-950 rounded-2xl border border-gray-800 p-5 space-y-4 shadow-xl">
-              <div className="flex justify-between items-center">
-                <BodyText as="span" className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">Inventory</BodyText>
-                <div className="flex items-baseline gap-1">
-                  <BodyText as="span" className="text-[24px] font-bold text-white tracking-tighter">{allVehicles.length}</BodyText>
-                  <BodyText as="span" className="text-[10px] font-bold text-orange-500 uppercase">Units</BodyText>
-                </div>
+                <SegmentedControl
+                  label="ข้อมูลการจอง"
+                  value={includeReserved ? 'yes' : 'no'}
+                  onChange={(val) => setIncludeReserved(val === 'yes')}
+                  options={[
+                    { label: 'ไม่รวมรถจอง', value: 'no' },
+                    { label: 'รวมรถจอง', value: 'yes' },
+                  ]}
+                />
               </div>
-              <div className="w-full h-px bg-gray-800" />
-              <BodyText as="p" className="text-[10px] font-medium text-gray-400 italic text-center">ตัวเลขจริงอาจเปลี่ยนแปลงตามระบบ</BodyText>
+
+              <Button
+                variant="outline"
+                size="sm"
+                icon={TbRefresh}
+                onClick={handleResetFilters}
+              >
+                ล้างเงื่อนไข
+              </Button>
+            </div>
+          </div>
+
+          {/* Right Column: Information & Forecast */}
+          <div className="space-y-6">
+            {/* Forecast Card */}
+            <div className="bg-slate-900 rounded-2xl border border-slate-800 p-6 text-white shadow-xl relative overflow-hidden">
+              <div className="absolute right-0 bottom-0 translate-x-4 translate-y-4 opacity-5 pointer-events-none">
+                <TbTableExport size={160} />
+              </div>
+              <div className="flex justify-between items-center">
+                <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">จำนวนรายการที่จะส่งออก</div>
+                <TbTableExport className="text-primary-500" size={24} />
+              </div>
+              <div className="text-3xl font-black tracking-tight mt-3 mb-1 flex items-baseline gap-1">
+                {allVehicles.length.toLocaleString()} <span className="text-sm font-semibold text-slate-400 uppercase">คัน</span>
+              </div>
+              <div className="text-xs text-slate-400">ระบบจะดึงข้อมูลรถคงเหลือตามเวลาจริงและฟิลเตอร์ที่ท่านเลือกด้านซ้าย</div>
+            </div>
+
+            {/* Instruction Box */}
+            <div className="bg-amber-50 p-5 rounded-2xl border border-amber-100 flex items-start gap-3">
+              <div className="p-2 bg-amber-500 text-white rounded-lg shrink-0"><TbFilter size={20} /></div>
+              <div>
+                <SectionTitle as="h4" className="!text-sm font-bold text-amber-900">คำแนะนำการออกรายงาน</SectionTitle>
+                <BodyText as="p" className="text-xs text-amber-700/90 mt-1 leading-relaxed">
+                  ระบุเงื่อนไขต่างๆ เช่น ยี่ห้อ รุ่น สี หรือ ขนาดเครื่องยนต์ จากนั้นตรวจสอบจำนวนรายการคาดการณ์ในกล่องด้านบน แล้วคลิกปุ่ม <span className="font-bold text-amber-900">"ส่งออกข้อมูล Excel"</span> เพื่อดาวน์โหลดไฟล์
+                </BodyText>
+              </div>
+            </div>
+
+            {/* User Info */}
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-slate-500 flex items-center justify-center shrink-0">
+                <TbUser size={20} />
+              </div>
+              <div>
+                <div className="text-[10px] font-bold text-slate-400 tracking-wider uppercase">เจ้าหน้าที่ผู้ออกรายงาน</div>
+                <div className="text-sm font-bold text-slate-800 mt-0.5">{userName}</div>
+              </div>
             </div>
           </div>
         </div>

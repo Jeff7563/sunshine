@@ -12,7 +12,7 @@ const PriceUpdateForm: React.FC = () => {
                     </div>
 
                     <div className="flex items-start gap-5 mb-10 pb-6 border-b border-slate-50 relative z-10">
-                        <div className="w-14 h-14 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 shrink-0 shadow-inner">
+                        <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shrink-0 shadow-inner">
                             <TbTrendingUp size={32} />
                         </div>
                         <div>
@@ -28,7 +28,7 @@ const PriceUpdateForm: React.FC = () => {
                             <InputNew 
                                 type="date" 
                                 defaultValue="2026-04-25" 
-                                className="text-orange-600"
+                                className="text-primary-600"
                             />
                         </FormRow>
                         <FormRow label="พนักงานผู้บันทึก" required>
@@ -63,7 +63,7 @@ const PriceUpdateForm: React.FC = () => {
                     
                     <div className="relative z-10 space-y-8">
                         <div className="flex items-center gap-4">
-                            <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-orange-500 border border-white/5 shadow-inner">
+                            <div className="w-12 h-12 bg-white/10 rounded-2xl flex items-center justify-center text-primary-500 border border-white/5 shadow-inner">
                                 <TbTrendingUp size={24} />
                             </div>
                             <h4 className="text-lg font-black tracking-tight uppercase">สรุปรายการ</h4>
@@ -73,7 +73,7 @@ const PriceUpdateForm: React.FC = () => {
                             <div className="flex justify-between items-end border-b border-white/5 pb-4">
                                 <div className="flex flex-col">
                                     <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">รายการที่ปรับราคา</span>
-                                    <span className="text-3xl font-black text-orange-500 tracking-tighter">1 รายการ</span>
+                                    <span className="text-3xl font-black text-primary-500 tracking-tighter">1 รายการ</span>
                                 </div>
                                 <div className="flex flex-col items-end">
                                     <span className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">สถานะ</span>
@@ -82,7 +82,7 @@ const PriceUpdateForm: React.FC = () => {
                             </div>
                             
                             <div className="flex items-center gap-4 bg-white/5 p-5 rounded-[1.5rem] border border-white/5 shadow-inner">
-                                <div className="w-10 h-10 bg-orange-500/20 rounded-xl flex items-center justify-center text-orange-500">
+                                <div className="w-10 h-10 bg-primary-500/20 rounded-xl flex items-center justify-center text-primary-500">
                                     <TbClock size={20} />
                                 </div>
                                 <div className="flex flex-col">
@@ -94,7 +94,7 @@ const PriceUpdateForm: React.FC = () => {
                     </div>
 
                     <div className="relative z-10 pt-8 mt-auto">
-                        <div className="bg-orange-500 text-white rounded-2xl p-6 text-center shadow-lg shadow-orange-900/20 group-hover:bg-orange-600 transition-colors">
+                        <div className="bg-primary-500 text-white rounded-2xl p-6 text-center shadow-lg shadow-primary-900/20 group-hover:bg-primary-600 transition-colors">
                             <span className="text-[10px] font-black uppercase tracking-widest opacity-80">Pricing Protocol</span>
                             <div className="text-sm font-bold mt-1 uppercase">Standard V4 Active</div>
                         </div>

@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import { TbSearch, TbShield, TbUsers } from 'react-icons/tb';
 import type { MgmtUser } from '../../types/permission.types';
 
@@ -24,12 +25,12 @@ const roleTone = (code: string, active: boolean) => {
     if (key.includes('ADMIN') || key.includes('SUPER')) return 'bg-white/20 text-white ring-white/25';
     if (key.includes('DEVOPS')) return 'bg-sky-300/25 text-sky-100 ring-sky-200/30';
     if (key.includes('VIEW')) return 'bg-slate-200/20 text-slate-100 ring-slate-200/25';
-    return 'bg-orange-300/25 text-orange-50 ring-orange-200/30';
+    return 'bg-primary-300/25 text-primary-50 ring-primary-200/30';
   }
   if (key.includes('ADMIN') || key.includes('SUPER')) return 'bg-violet-50 text-violet-700 ring-violet-200/80';
   if (key.includes('DEVOPS')) return 'bg-sky-50 text-sky-700 ring-sky-200/80';
   if (key.includes('VIEW')) return 'bg-slate-100 text-slate-600 ring-slate-200/80';
-  return 'bg-orange-50 text-orange-700 ring-orange-200/80';
+  return 'bg-primary-50 text-primary-700 ring-primary-200/80';
 };
 
 export const UserSelectorPanel = ({
@@ -44,11 +45,11 @@ export const UserSelectorPanel = ({
       <header className="shrink-0 border-b border-slate-100 bg-gradient-to-br from-slate-50 to-white px-4 py-3">
         <div className="flex items-center justify-between gap-2">
           <div className="flex items-center gap-2">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-orange-500 text-white shadow-sm">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-primary-500 text-white shadow-sm">
               <TbUsers size={16} />
             </div>
             <div>
-              <h2 className="text-sm font-semibold text-slate-900">ผู้ใช้ในระบบ</h2>
+              <SectionTitle className="text-sm font-semibold text-slate-900">ผู้ใช้ในระบบ</SectionTitle>
               <p className="text-[11px] text-slate-500">เลือกเพื่อจัดการสิทธิ์</p>
             </div>
           </div>
@@ -57,7 +58,7 @@ export const UserSelectorPanel = ({
           </span>
         </div>
 
-        <label className="mt-3 flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm transition focus-within:border-orange-400 focus-within:ring-2 focus-within:ring-orange-500/20">
+        <label className="mt-3 flex items-center gap-2 rounded-xl border border-slate-200 bg-white px-3 py-2 shadow-sm transition focus-within:border-primary-400 focus-within:ring-2 focus-within:ring-primary-500/20">
           <TbSearch size={15} className="shrink-0 text-slate-400" />
           <input
             value={search}
@@ -90,7 +91,7 @@ export const UserSelectorPanel = ({
                     className={[
                       'group relative w-full rounded-xl border px-3 py-2.5 text-left transition',
                       active
-                        ? 'border-orange-300 bg-gradient-to-r from-orange-500 to-orange-600 text-white shadow-md shadow-orange-500/20'
+                        ? 'border-primary-300 bg-gradient-to-r from-primary-500 to-primary-600 text-white shadow-md shadow-primary-500/20'
                         : 'border-transparent bg-slate-50/80 hover:border-slate-200 hover:bg-white hover:shadow-sm',
                     ].join(' ')}
                   >
@@ -104,7 +105,7 @@ export const UserSelectorPanel = ({
                           'flex h-9 w-9 shrink-0 items-center justify-center rounded-lg text-xs font-bold tracking-tight',
                           active
                             ? 'bg-white/20 text-white'
-                            : 'bg-white text-orange-600 shadow-sm ring-1 ring-slate-200/80',
+                            : 'bg-white text-primary-600 shadow-sm ring-1 ring-slate-200/80',
                         ].join(' ')}
                       >
                         {getInitials(user)}
@@ -114,12 +115,12 @@ export const UserSelectorPanel = ({
                         <p className={`truncate text-sm font-semibold leading-tight ${active ? 'text-white' : 'text-slate-900'}`}>
                           {user.acc_fname} {user.acc_lname}
                         </p>
-                        <p className={`mt-0.5 truncate font-mono text-[11px] ${active ? 'text-orange-100' : 'text-slate-500'}`}>
+                        <p className={`mt-0.5 truncate font-mono text-[11px] ${active ? 'text-primary-100' : 'text-slate-500'}`}>
                           {user.acc_user}
                         </p>
 
                         <div className="mt-2 flex items-center gap-1">
-                          <TbShield size={12} className={active ? 'text-orange-100' : 'text-slate-400'} />
+                          <TbShield size={12} className={active ? 'text-primary-100' : 'text-slate-400'} />
                           {user.roles.length > 0 ? (
                             <div className="flex min-w-0 flex-1 flex-wrap gap-1">
                               {visibleRoles.map((roleCode) => (
@@ -138,7 +139,7 @@ export const UserSelectorPanel = ({
                                 <span
                                   className={[
                                     'rounded-md px-1.5 py-0.5 text-[10px] font-medium',
-                                    active ? 'bg-white/15 text-orange-50' : 'bg-slate-200/80 text-slate-600',
+                                    active ? 'bg-white/15 text-primary-50' : 'bg-slate-200/80 text-slate-600',
                                   ].join(' ')}
                                 >
                                   +{hiddenRoleCount}
@@ -146,7 +147,7 @@ export const UserSelectorPanel = ({
                               )}
                             </div>
                           ) : (
-                            <span className={`text-[10px] ${active ? 'text-orange-100/90' : 'text-slate-400'}`}>
+                            <span className={`text-[10px] ${active ? 'text-primary-100/90' : 'text-slate-400'}`}>
                               ยังไม่มี role
                             </span>
                           )}

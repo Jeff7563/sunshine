@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 import { TbReceipt, TbCurrencyBaht } from 'react-icons/tb';
 
@@ -17,7 +18,7 @@ export const BookingPaymentTab: React.FC<BookingPaymentTabProps> = ({ bookingId,
           <div className="w-8 h-8 rounded-lg bg-green-100 text-green-600 flex items-center justify-center">
             <TbReceipt className="w-5 h-5" />
           </div>
-          <h3 className="font-semibold text-gray-900">บันทึกรับเงินจอง</h3>
+          <SectionTitle as="h3" className="font-semibold text-gray-900">บันทึกรับเงินจอง</SectionTitle>
         </div>
         
         <div className="p-6">

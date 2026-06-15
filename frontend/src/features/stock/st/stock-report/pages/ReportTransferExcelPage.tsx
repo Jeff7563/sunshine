@@ -1,9 +1,13 @@
-import { LookupModal, PageHeader, ScrollToTop } from '@/components';
+import { 
+  LookupModal, PageHeader, ScrollToTop,
+  Button, DatePicker, InputField, LookupField, SegmentedControl,
+  BodyText, SectionTitle, PageTitle 
+} from '@/components';
 import { useState, useRef } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
-import { TbFilter, TbUser, TbTableExport, TbFolder } from 'react-icons/tb';
+import { TbFilter, TbUser, TbTableExport, TbFolder, TbRefresh, TbDownload } from 'react-icons/tb';
 import { useStockTransfer } from '../../../tf/stock-transfer/hooks/useStockTransfer';
 import { useSetupBranch as useStockBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse as useStockWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
@@ -11,7 +15,6 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 
 import type { Account } from '@/features/auth/types';
 import { StockTransferItem } from '../../../tf/stock-transfer/types';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
 
 const ReportTransferExcelPage = () => {
   const navigate = useNavigate();
@@ -54,108 +57,130 @@ const ReportTransferExcelPage = () => {
     return true;
   });
 
-  const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
-  const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
-
-  const LookupInput = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
-    <div className="flex flex-col group/field">
-      <BodyText as="label" className={labelCls}>{label}</BodyText>
-      <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
-        <input
-          readOnly
-          value={value}
-          placeholder="-- ทั้งหมด --"
-          onClick={onClick}
-          className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent"
-        />
-        <button
-          onClick={onClick}
-          className="px-4 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-colors"
-        >
-          <TbFolder size={20} />
-        </button>
-      </div>
-    </div>
-  );
+  const handleResetFilters = () => {
+    setFilters({
+      transfer_no: '', transfer_no_name: '',
+      from_branch: '', from_branch_name: '',
+      to_branch: '', to_branch_name: '',
+      from_warehouse: '', from_warehouse_name: '',
+      to_warehouse: '', to_warehouse_name: '',
+      date_from: '',
+      date_to: '',
+      receiver: '', receiver_name: '',
+      approver: '', approver_name: '',
+    });
+  };
 
   return (
     <div className="flex flex-col h-full bg-white overflow-hidden">
       {/* Top Bar */}
-      <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 relative shadow-sm">
+      <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-slate-200 flex items-center justify-between gap-4 shrink-0 shadow-sm">
         <div className="flex-1 flex items-center gap-3">
-          <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all  border border-gray-100 shadow-inner"><FaArrowLeft size={16} /></button>
+          <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-slate-50 hover:bg-slate-100 text-slate-500 rounded-xl transition-all border border-slate-200 active:scale-95"><FaArrowLeft size={16} /></button>
           <div className="flex items-baseline gap-4">
             <PageHeader
               icon={TbTableExport}
-              title="รายงานการโอนย้ายรถ"
+              title="รายงานการโอนย้ายรถ (Excel)"
+              breadcrumbs={[
+                { label: 'สต็อกสินค้า', onClick: () => navigate('/stock') },
+                { label: 'รายงาน', onClick: () => navigate('/stock/report') },
+                { label: 'ส่งออกข้อมูลการโอนย้ายรถ', active: true }
+              ]}
             />
-            <div className="flex items-center gap-2 text-gray-400 border-l border-gray-200 pl-4 h-6 self-center">
-            </div>
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <button onClick={() => exportRawToExcel(filteredTransfers, 'TransferExcelReport.xlsx')} className="flex items-center gap-3 px-8 py-2.5 bg-emerald-600 hover:bg-emerald-700 text-white rounded-xl text-[13px] font-bold border border-emerald-500 transition-all shadow-emerald-200/50">
-            <TbTableExport size={18} /> ส่งออกข้อมูล Excel
-          </button>
+          <Button 
+            variant="primary" 
+            size="md" 
+            icon={TbDownload} 
+            onClick={() => exportRawToExcel(filteredTransfers, 'TransferExcelReport.xlsx')}
+          >
+            ส่งออกข้อมูล Excel
+          </Button>
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 flex gap-0 overflow-hidden">
-        {/* Left: Form */}
-        <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 border-r border-gray-100 flex flex-col">
+      <div ref={scrollRef} className="flex-1 overflow-y-auto custom-scrollbar p-8 space-y-6">
+        <div className="grid grid-cols-1 lg:grid-cols-3 gap-6 items-start">
+          {/* Left/Middle Column: Form Filters */}
+          <div className="lg:col-span-2 bg-white rounded-2xl border border-slate-200 p-6 space-y-6 shadow-sm">
+            <div className="flex items-center gap-2 pb-4 border-b border-slate-100">
+              <TbFilter className="text-primary-500" size={20} />
+              <SectionTitle as="h3" className="text-sm font-bold m-0 uppercase tracking-wider">เงื่อนไขการส่งออกข้อมูลการโอนรถ</SectionTitle>
+            </div>
 
-          <div className="bg-white rounded-[2.5rem] border border-gray-100 p-10 shadow-sm transition-all hover:shadow-xl hover:shadow-gray-200/30">
-            <div className="grid grid-cols-2 gap-x-8 gap-y-6">
-              <LookupInput label="จากเลขที่ใบโอนย้าย" value={filters.transfer_no_name} onClick={() => setModal('transfer_no', true)} />
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-5">
+              <LookupField label="เลขที่ใบโอนย้าย" value={filters.transfer_no_name} onClick={() => setModal('transfer_no', true)} />
               <div />
 
-              <LookupInput label="สาขาที่โอนย้าย" value={filters.from_branch_name} onClick={() => setModal('from_branch', true)} />
-              <LookupInput label="สาขาที่รับโอนย้าย" value={filters.to_branch_name} onClick={() => setModal('to_branch', true)} />
+              <LookupField label="สาขาที่โอนย้าย" value={filters.from_branch_name} onClick={() => setModal('from_branch', true)} />
+              <LookupField label="สาขาที่รับโอนย้าย" value={filters.to_branch_name} onClick={() => setModal('to_branch', true)} />
 
-              <LookupInput label="คลังที่โอนออก" value={filters.from_warehouse_name} onClick={() => setModal('from_warehouse', true)} />
-              <LookupInput label="คลังที่รับโอน" value={filters.to_warehouse_name} onClick={() => setModal('to_warehouse', true)} />
+              <LookupField label="คลังที่โอนออก" value={filters.from_warehouse_name} onClick={() => setModal('from_warehouse', true)} />
+              <LookupField label="คลังที่รับโอน" value={filters.to_warehouse_name} onClick={() => setModal('to_warehouse', true)} />
 
-              <div className="flex flex-col"><BodyText as="label" className={labelCls}>จากวันที่โอน</BodyText><input type="date" value={filters.date_from} onChange={(e) => setFilters(p => ({ ...p, date_from: e.target.value }))} className={inputCls} /></div>
-              <div className="flex flex-col"><BodyText as="label" className={labelCls}>ถึงวันที่โอน</BodyText><input type="date" value={filters.date_to} onChange={(e) => setFilters(p => ({ ...p, date_to: e.target.value }))} className={inputCls} /></div>
-
-              <LookupInput label="ผู้รับสินค้า" value={filters.receiver_name} onClick={() => setModal('receiver', true)} />
-              <LookupInput label="ผู้อนุมัติ" value={filters.approver_name} onClick={() => setModal('approver', true)} />
-            </div>
-          </div>
-
-          {/* Alert Panel */}
-          <div className="mt-8 p-6 bg-amber-50 rounded-2xl border border-amber-100 flex items-start gap-4">
-            <div className="p-2 bg-amber-500 text-white rounded-lg"><TbFilter size={20} /></div>
-            <div>
-              <SectionTitle as="h4" className="!text-[14px] font-bold text-amber-900">คำแนะนำการออกรายงาน</SectionTitle>
-              <BodyText as="p" className="text-[13px] font-medium text-amber-700/80 mt-0.5 leading-relaxed">ระบุเงื่อนไขที่ต้องการเพื่อคัดกรองข้อมูลก่อนส่งออกไฟล์ Excel ระบบจะทำการประมวลผลข้อมูลตามค่าที่เลือกไว้ในขณะนั้น</BodyText>
-            </div>
-          </div>
-        </div>
-
-        {/* Right: Filter Panel */}
-        <div className="w-[280px] shrink-0 overflow-y-auto p-6 space-y-6 bg-white border-l border-gray-100">
-          <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><SectionTitle as="h3" className="!text-[14px] font-bold text-gray-700">ตัวกรองข้อมูล</SectionTitle></div>
-
-          <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
-            <BodyText as="p" className="text-[13px] font-bold text-gray-800">{userName}</BodyText>
-          </div>
-
-          <div className="space-y-3">
-            <BodyText as="label" className="text-[10px] font-bold text-gray-400 uppercase tracking-[0.2em] ml-1">คาดการณ์ผลลัพธ์</BodyText>
-            <div className="bg-gray-950 rounded-2xl border border-gray-800 p-5 space-y-4 shadow-xl">
-              <div className="flex justify-between items-center">
-                <BodyText as="span" className="text-[11px] font-bold text-gray-500 uppercase tracking-widest">Transfer Orders</BodyText>
-                <div className="flex items-baseline gap-1">
-                  <BodyText as="span" className="text-[24px] font-bold text-white tracking-tighter">{filteredTransfers.length}</BodyText>
-                  <BodyText as="span" className="text-[10px] font-bold text-orange-500 uppercase">Docs</BodyText>
-                </div>
+              <div className="grid grid-cols-2 gap-3">
+                <DatePicker label="จากวันที่โอน" value={filters.date_from} onChange={(val) => setFilters(p => ({ ...p, date_from: val }))} />
+                <DatePicker label="ถึงวันที่โอน" value={filters.date_to} onChange={(val) => setFilters(p => ({ ...p, date_to: val }))} />
               </div>
-              <div className="w-full h-px bg-gray-800" />
-              <BodyText as="p" className="text-[10px] font-medium text-gray-400 italic text-center">ตัวเลขจริงอาจเปลี่ยนแปลงตามระบบ</BodyText>
+              <div />
+
+              <LookupField label="ผู้รับสินค้า" value={filters.receiver_name} onClick={() => setModal('receiver', true)} />
+              <LookupField label="ผู้อนุมัติ" value={filters.approver_name} onClick={() => setModal('approver', true)} />
+            </div>
+
+            <div className="pt-4 border-t border-slate-100 flex justify-end">
+              <Button
+                variant="outline"
+                size="sm"
+                icon={TbRefresh}
+                onClick={handleResetFilters}
+              >
+                ล้างเงื่อนไข
+              </Button>
+            </div>
+          </div>
+
+          {/* Right Column: Information & Forecast */}
+          <div className="space-y-6">
+            {/* Forecast Card */}
+            <div className="bg-slate-900 rounded-2xl border border-slate-800 p-6 text-white shadow-xl relative overflow-hidden">
+              <div className="absolute right-0 bottom-0 translate-x-4 translate-y-4 opacity-5 pointer-events-none">
+                <TbTableExport size={160} />
+              </div>
+              <div className="flex justify-between items-center">
+                <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">จำนวนรายการที่จะส่งออก</div>
+                <TbTableExport className="text-primary-500" size={24} />
+              </div>
+              <div className="text-3xl font-black tracking-tight mt-3 mb-1 flex items-baseline gap-1">
+                {filteredTransfers.length.toLocaleString()} <span className="text-sm font-semibold text-slate-400 uppercase">ใบ</span>
+              </div>
+              <div className="text-xs text-slate-400">ระบบจะดึงข้อมูลการโอนย้ายตามเวลาจริงและฟิลเตอร์ที่ท่านเลือกด้านซ้าย</div>
+            </div>
+
+            {/* Instruction Box */}
+            <div className="bg-amber-50 p-5 rounded-2xl border border-amber-100 flex items-start gap-3">
+              <div className="p-2 bg-amber-500 text-white rounded-lg shrink-0"><TbFilter size={20} /></div>
+              <div>
+                <SectionTitle as="h4" className="!text-sm font-bold text-amber-900">คำแนะนำการออกรายงาน</SectionTitle>
+                <BodyText as="p" className="text-xs text-amber-700/90 mt-1 leading-relaxed">
+                  ระบุเงื่อนไขเลขที่ใบโอน สาขา คลัง หรือผู้ทำรายการ จากนั้นตรวจสอบยอดคาดการณ์ในกล่องด้านบน แล้วคลิกปุ่ม <span className="font-bold text-amber-900">"ส่งออกข้อมูล Excel"</span> เพื่อบันทึกไฟล์รายงาน
+                </BodyText>
+              </div>
+            </div>
+
+            {/* User Info */}
+            <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-3">
+              <div className="w-10 h-10 rounded-full bg-slate-50 border border-slate-100 text-slate-500 flex items-center justify-center shrink-0">
+                <TbUser size={20} />
+              </div>
+              <div>
+                <div className="text-[10px] font-bold text-slate-400 tracking-wider uppercase">เจ้าหน้าที่ผู้ออกรายงาน</div>
+                <div className="text-sm font-bold text-slate-800 mt-0.5">{userName}</div>
+              </div>
             </div>
           </div>
         </div>

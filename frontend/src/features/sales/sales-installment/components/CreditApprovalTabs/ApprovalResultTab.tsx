@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 import { FormField as Field, InputField } from '@/components/forms';
 import DatePicker from "@/components/forms/DatePicker";
@@ -9,12 +10,12 @@ export const ApprovalResultTab = ({ formState }: any) => {
   return (
     <div className="space-y-8 animate-in slide-in-from-bottom-4 duration-500">
       <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-6">
-        <h3 className="text-lg font-bold text-gray-800 border-b pb-2">บันทึกผลการพิจารณาสินเชื่อ</h3>
+        <SectionTitle as="h3" className="text-lg font-bold text-gray-800 border-b pb-2">บันทึกผลการพิจารณาสินเชื่อ</SectionTitle>
         
         <div className="grid grid-cols-12 gap-4">
           <Field label="ผลพิจารณา" className="col-span-12 md:col-span-4" required>
             <select 
-              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white h-[42px]"
+              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]"
               value={formData.approvalStatus || ''}
               onChange={(e) => setField('approvalStatus', e.target.value)}
             >
@@ -42,7 +43,7 @@ export const ApprovalResultTab = ({ formState }: any) => {
       </div>
 
       <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-6">
-        <h3 className="text-lg font-bold text-gray-800 border-b pb-2">แยกคะแนนแต่ละประเภท</h3>
+        <SectionTitle as="h3" className="text-lg font-bold text-gray-800 border-b pb-2">แยกคะแนนแต่ละประเภท</SectionTitle>
         
         <div className="grid grid-cols-12 gap-4">
           <Field label="คะแนนเฉลี่ยของลูกค้า" className="col-span-12 md:col-span-4">
@@ -51,7 +52,7 @@ export const ApprovalResultTab = ({ formState }: any) => {
           
           <Field label="ส่งประกัน (ฉ้อฉลหรือไม่ฉ้อฉล)" className="col-span-12 md:col-span-4">
             <select 
-              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white h-[42px]"
+              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]"
               value={formData.insuranceFraud || ''}
               onChange={(e) => setField('insuranceFraud', e.target.value)}
             >
@@ -65,7 +66,7 @@ export const ApprovalResultTab = ({ formState }: any) => {
         <div className="grid grid-cols-12 gap-4">
           <Field label="หมายเหตุ" className="col-span-12">
             <textarea 
-              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white min-h-[80px]"
+              className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white min-h-[80px]"
               value={formData.approvalRemarks || ''}
               onChange={(e) => setField('approvalRemarks', e.target.value)}
             />

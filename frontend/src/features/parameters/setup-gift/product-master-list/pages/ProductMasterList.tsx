@@ -1,7 +1,7 @@
 import { FaBox } from "react-icons/fa6";
 import FormInput from "@/features/parameters/shared/components/FormInput";
 import FormSection from "@/features/parameters/shared/components/FormSection";
-import { LookupInput } from "@/components";
+import { LookupInput, SectionTitle } from '@/components';
 import IsActive from "../../../shared/components/IsActive";
 import { DashboardMainTable } from "@/components";
 import { useSetupCrud } from "../../../setup-product/shared/hooks/useSetupCrud";
@@ -305,10 +305,10 @@ const ProductMasterList = () => {
       >
         {/* ข้อมูลพื้นฐานสินค้า */}
         <div className="mb-6 pb-4 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-            <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+          <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
             ข้อมูลพื้นฐานสินค้า
-          </h3>
+          </SectionTitle>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <LookupInput
               label="ประเภทสินค้า"
@@ -465,10 +465,10 @@ const ProductMasterList = () => {
 
         {/* ข้อมูลราคา */}
         <div className="mb-6 pb-4 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-            <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+          <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
             ข้อมูลราคา
-          </h3>
+          </SectionTitle>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6">
             <FormInput
               label="ราคาทุนมาตรฐาน"
@@ -506,10 +506,10 @@ const ProductMasterList = () => {
 
         {/* ข้อมูลสต็อกและตั้งค่า */}
         <div>
-          <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-            <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+          <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
             ข้อมูลสต็อกและตั้งค่า
-          </h3>
+          </SectionTitle>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <FormInput
               label="สต็อกต่ำสุด"

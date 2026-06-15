@@ -41,12 +41,12 @@ const StatSummary: React.FC<StatSummaryProps> = ({ stats, trend }) => {
         </div>
       </div>
 
-      <div className="bg-white p-5 rounded-2xl border border-orange-100 flex items-center justify-between group hover:bg-orange-50 transition-all">
+      <div className="bg-white p-5 rounded-2xl border border-primary-100 flex items-center justify-between group hover:bg-primary-50 transition-all">
         <div>
-          <p className="text-[10px] font-semibold text-orange-400 uppercase tracking-widest">Errors</p>
-          <p className="text-2xl font-semibold text-orange-600">{stats.error}</p>
+          <p className="text-[10px] font-semibold text-primary-400 uppercase tracking-widest">Errors</p>
+          <p className="text-2xl font-semibold text-primary-600">{stats.error}</p>
         </div>
-        <div className="w-12 h-12 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 group-hover:bg-orange-600 group-hover:text-white transition-all">
+        <div className="w-12 h-12 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 group-hover:bg-primary-600 group-hover:text-white transition-all">
           <FaBug className="text-xl" />
         </div>
       </div>

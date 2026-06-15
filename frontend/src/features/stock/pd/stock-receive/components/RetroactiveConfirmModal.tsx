@@ -29,7 +29,7 @@ const RetroactiveConfirmModal: React.FC<RetroactiveConfirmModalProps> = ({
         {/* Header */}
         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between shrink-0">
           <div className="flex items-center gap-3">
-            <div className="w-10 h-10 rounded-xl bg-orange-50 text-orange-600 flex items-center justify-center">
+            <div className="w-10 h-10 rounded-xl bg-primary-50 text-primary-600 flex items-center justify-center">
               <TbFileInvoice size={24} />
             </div>
             <div>
@@ -60,15 +60,15 @@ const RetroactiveConfirmModal: React.FC<RetroactiveConfirmModalProps> = ({
               </thead>
               <tbody className="divide-y divide-gray-100">
                 {vehicles.map((v, idx) => (
-                  <tr key={v.id} className={`transition-colors ${v.isSold ? 'bg-gray-50/50' : 'hover:bg-orange-50/30'}`}>
+                  <tr key={v.id} className={`transition-colors ${v.isSold ? 'bg-gray-50/50' : 'hover:bg-primary-50/30'}`}>
                     <td className="px-4 py-3 text-sm text-gray-500 font-semibold text-center w-16">{idx + 1}</td>
                     <td className="px-4 py-3 text-sm font-bold text-gray-800">
                       <div className="flex items-center gap-2">
                         {v.chassis_no}
-                        {v.isSold && <BodyText as="span" className="px-2 py-0.5 rounded text-[10px] font-bold bg-gray-200 text-gray-600">ขายแล้ว</BodyText>}
+                        {v.isSold && <BodyText as="span" className="px-2 py-0.5 rounded text-[10px] font-medium bg-gray-200 text-gray-600">ขายแล้ว</BodyText>}
                       </div>
                     </td>
-                    <td className={`px-4 py-3 text-sm font-bold ${v.isSold ? 'text-gray-500' : 'text-orange-600'}`}>{v.invoice_no}</td>
+                    <td className={`px-4 py-3 text-sm font-bold ${v.isSold ? 'text-gray-500' : 'text-primary-600'}`}>{v.invoice_no}</td>
                     <td className="px-4 py-3 text-sm font-medium text-gray-700">{formatDate(v.invoice_date)}</td>
                     <td className="px-4 py-3 text-sm font-medium text-gray-700 truncate max-w-[200px]" title={v.invoice_issuer_name}>
                       {v.invoice_issuer_name}
@@ -90,7 +90,7 @@ const RetroactiveConfirmModal: React.FC<RetroactiveConfirmModalProps> = ({
           </button>
           <button 
             onClick={onConfirm}
-            className="px-8 py-2.5 rounded-xl font-bold text-sm bg-orange-500 hover:bg-orange-600 text-white shadow-md shadow-orange-500/20 transition-all active:scale-95"
+            className="px-8 py-2.5 rounded-xl font-bold text-sm bg-primary-500 hover:bg-primary-600 text-white shadow-md shadow-primary-500/20 transition-all active:scale-95"
           >
             ยืนยันการบันทึก
           </button>

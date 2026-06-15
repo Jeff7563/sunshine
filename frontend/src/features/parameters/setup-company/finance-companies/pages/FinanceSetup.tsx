@@ -1,3 +1,4 @@
+import { SectionTitle, BodyText } from '@/components';
 // cspell:disable
 import { useEffect, useMemo, useState } from "react";
 import { TbX, TbBuildingBank, TbFolder } from "react-icons/tb";
@@ -125,7 +126,7 @@ const FinanceSetup = () => {
       width: "12%",
       render: (item) => (
         <span
-          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.type_company === "HQ" ? "bg-orange-50 text-orange-700" : "bg-blue-50 text-blue-700"}`}
+          className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${item.type_company === "HQ" ? "bg-primary-50 text-primary-700" : "bg-blue-50 text-blue-700"}`}
         >
           {item.type_company === "HQ" ? "สำนักงานใหญ่" : "สาขา"}
         </span>
@@ -326,15 +327,15 @@ const FinanceSetup = () => {
         className="transition-all"
       >
         <div className="mb-6 pb-4 border-b border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+            <SectionTitle as="h3" className="mb-4 flex items-center gap-2">
+              <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
               ข้อมูลพื้นฐานบริษัท
-            </h3>
+            </SectionTitle>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-gray-700 leading-tight">
+                <BodyText as="label" className="block text-sm font-medium text-gray-600 leading-tight">
                   รหัสบริษัท <span className="text-red-500 ml-0.5">*</span>
-                </label>
+                </BodyText>
                 <div className="flex w-full group">
                   <input
                     type="text"
@@ -346,7 +347,7 @@ const FinanceSetup = () => {
                   <button
                     type="button"
                     onClick={() => setShowCompanyCodeLookup(true)}
-                    className="bg-orangeUKH hover:bg-orange-600 px-5 flex items-center justify-center text-white rounded-r-xl transition-all active:scale-95 border border-orangeUKH"
+                    className="bg-primary-500 hover:bg-primary-600 px-5 flex items-center justify-center text-white rounded-r-xl transition-all active:scale-95 border border-primary-500"
                   >
                     <TbFolder className="w-4 h-4" />
                   </button>
@@ -376,7 +377,7 @@ const FinanceSetup = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, type_company: e.target.value })
                   }
-                  className="flex-1 px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orange-500  outline-none transition-all text-sm bg-white"
+                  className="flex-1 px-3 py-2.5 rounded-lg border border-gray-200 focus:border-primary-500  outline-none transition-all text-sm bg-white"
                 >
                   <option value="HQ">สำนักงานใหญ่</option>
                   <option value="BRANCH">สาขา</option>
@@ -407,10 +408,10 @@ const FinanceSetup = () => {
           </div>
 
           <div className="mb-6 pb-4 border-b border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+            <SectionTitle as="h3" className="mb-4 flex items-center gap-2">
+              <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
               ข้อมูลที่อยู่และการติดต่อ
-            </h3>
+            </SectionTitle>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <FormInput
                 label="ที่อยู่บรรทัดที่ 1"
@@ -455,15 +456,15 @@ const FinanceSetup = () => {
           </div>
 
           <div className="mb-6 pb-4 border-b border-gray-200">
-            <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+            <SectionTitle as="h3" className="mb-4 flex items-center gap-2">
+              <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
               ข้อมูลบัญชีและอายุสัญญา
-            </h3>
+            </SectionTitle>
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
               <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-gray-700 leading-tight">
+                <BodyText as="label" className="block text-sm font-medium text-gray-600 leading-tight">
                   รหัสบัญชีลูกหนี้
-                </label>
+                </BodyText>
                 <div className="flex w-full group">
                   <input
                     type="text"
@@ -475,7 +476,7 @@ const FinanceSetup = () => {
                   <button
                     type="button"
                     onClick={() => setShowDebtorLookup(true)}
-                    className="bg-orangeUKH hover:bg-orange-600 px-5 flex items-center justify-center text-white rounded-r-xl transition-all active:scale-95 border border-orangeUKH"
+                    className="bg-primary-500 hover:bg-primary-600 px-5 flex items-center justify-center text-white rounded-r-xl transition-all active:scale-95 border border-primary-500"
                   >
                     <TbFolder className="w-4 h-4" />
                   </button>
@@ -513,7 +514,7 @@ const FinanceSetup = () => {
             <button
               onClick={handleSubmit}
               disabled={isSaving}
-              className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+              className="flex items-center gap-2 bg-primary-500 text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
             >
               {isSaving
                 ? "กำลังบันทึก..."

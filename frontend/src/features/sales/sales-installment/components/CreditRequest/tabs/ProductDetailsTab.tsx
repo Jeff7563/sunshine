@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 import { FormField as Field, InputField, LookupField } from '@/components/forms';
 import DatePicker from "@/components/forms/DatePicker";
@@ -11,15 +12,15 @@ export const ProductDetailsTab = ({ formState, setModalOpen, mocks, readOnly }: 
       
       {/* Product Details (Full Width) */}
       <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <h3 className="text-base font-bold text-gray-800 border-b pb-2 mb-4">รายละเอียดสินค้า</h3>
+        <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">รายละเอียดสินค้า</SectionTitle>
         
         <div className="flex gap-6 mb-4 p-3 bg-gray-50 rounded-lg border border-gray-100 w-fit">
           <label className="flex items-center gap-2 cursor-pointer">
-            <input type="radio" name="productType" className="text-orange-500 focus:ring-orange-500 w-4 h-4" value="new" checked={formData.productType === 'new' || !formData.productType} onChange={() => setField('productType', 'new')} />
+            <input type="radio" name="productType" className="text-primary-500 focus:ring-primary-500 w-4 h-4" value="new" checked={formData.productType === 'new' || !formData.productType} onChange={() => setField('productType', 'new')} />
             <span className="text-sm font-semibold text-gray-700">รถมือ 1 (ใหม่)</span>
           </label>
           <label className="flex items-center gap-2 cursor-pointer">
-            <input type="radio" name="productType" className="text-orange-500 focus:ring-orange-500 w-4 h-4" value="used" checked={formData.productType === 'used'} onChange={() => setField('productType', 'used')} />
+            <input type="radio" name="productType" className="text-primary-500 focus:ring-primary-500 w-4 h-4" value="used" checked={formData.productType === 'used'} onChange={() => setField('productType', 'used')} />
             <span className="text-sm font-semibold text-gray-700">รถมือ 2 (เก่า)</span>
           </label>
         </div>
@@ -51,14 +52,14 @@ export const ProductDetailsTab = ({ formState, setModalOpen, mocks, readOnly }: 
           {formData.productType === 'used' && (
             <>
               <Field label="สภาพ" className="col-span-12 md:col-span-2">
-                <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white h-[42px]" value={formData.condition || ''} onChange={(e) => setField('condition', e.target.value)}>
+                <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]" value={formData.condition || ''} onChange={(e) => setField('condition', e.target.value)}>
                   <option value="">เลือก...</option>
                   <option value="new">ใหม่</option>
                   <option value="used">เก่า</option>
                 </select>
               </Field>
               <Field label="เกรด" className="col-span-12 md:col-span-2">
-                <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white h-[42px]" value={formData.grade || ''} onChange={(e) => setField('grade', e.target.value)}>
+                <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]" value={formData.grade || ''} onChange={(e) => setField('grade', e.target.value)}>
                   <option value="">เลือกเกรด...</option>
                   {/* TODO: Fetch from parameters in the next phase */}
                   <option value="A">เกรด A</option>
@@ -77,7 +78,7 @@ export const ProductDetailsTab = ({ formState, setModalOpen, mocks, readOnly }: 
         {/* ================= ROW 1 ================= */}
         {/* Left: Pricing & Down */}
         <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4 flex flex-col h-full">
-          <h3 className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ราคาขาย และ เงินดาวน์</h3>
+          <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ราคาขาย และ เงินดาวน์</SectionTitle>
           
           <div className="grid grid-cols-12 gap-4">
             <Field label="ราคาก่อนภาษี" className="col-span-12 xl:col-span-4">
@@ -118,7 +119,7 @@ export const ProductDetailsTab = ({ formState, setModalOpen, mocks, readOnly }: 
 
         {/* Right: Installments */}
         <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4 flex flex-col h-full">
-          <h3 className="text-base font-bold text-gray-800 border-b pb-2 mb-4">รายละเอียดการผ่อนชำระ</h3>
+          <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">รายละเอียดการผ่อนชำระ</SectionTitle>
           <div className="grid grid-cols-12 gap-4">
             <Field label="ยอดจัด" className="col-span-12 md:col-span-6" required>
               <UnitInput type="text" className="!bg-blue-50 !text-blue-700 !font-bold" value={formData.financeAmount || ''} onChange={(e) => setField('financeAmount', e.target.value)} unit="บาท" />
@@ -132,7 +133,7 @@ export const ProductDetailsTab = ({ formState, setModalOpen, mocks, readOnly }: 
               <UnitInput type="text" value={formData.installmentAmount || ''} onChange={(e) => setField('installmentAmount', e.target.value)} unit="บาท/งวด" />
             </Field>
             <Field label="ประเภทการผ่อน" className="col-span-12 md:col-span-6" required>
-              <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white h-[42px]" value={formData.installmentType || ''} onChange={(e) => setField('installmentType', e.target.value)}>
+              <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]" value={formData.installmentType || ''} onChange={(e) => setField('installmentType', e.target.value)}>
                 <option value="">เลือก...</option>
                 <option value="monthly">รายเดือน</option>
                 <option value="yearly">รายปี</option>
@@ -144,7 +145,7 @@ export const ProductDetailsTab = ({ formState, setModalOpen, mocks, readOnly }: 
               <DatePicker value={formData.firstDueDate} onChange={(val) => setField('firstDueDate', val)} />
             </Field>
             <Field label="ชำระทุกวันที่" className="col-span-12 md:col-span-6" required>
-              <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white h-[42px]" value={formData.payEveryDate || ''} onChange={(e) => setField('payEveryDate', e.target.value)}>
+              <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]" value={formData.payEveryDate || ''} onChange={(e) => setField('payEveryDate', e.target.value)}>
                 <option value="">เลือก...</option>
                 {Array.from({ length: 31 }, (_, i) => i + 1).map(d => (
                   <option key={d} value={d}>วันที่ {d}</option>
@@ -157,7 +158,7 @@ export const ProductDetailsTab = ({ formState, setModalOpen, mocks, readOnly }: 
         {/* ================= ROW 2 ================= */}
         {/* Left: Booking & Trade-in */}
         <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4 flex flex-col h-full">
-          <h3 className="text-base font-bold text-gray-800 border-b pb-2 mb-4">จอง / รถเทิร์น</h3>
+          <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">จอง / รถเทิร์น</SectionTitle>
           <div className="grid grid-cols-1 gap-4">
              <Field label="เลขที่ใบจอง">
                <LookupField label="" value={formData.bookingNo} placeholder="ดึงตามใบจองที่ยังไม่ได้ใช้" onClick={() => setModalOpen?.('booking', true)} />
@@ -170,10 +171,10 @@ export const ProductDetailsTab = ({ formState, setModalOpen, mocks, readOnly }: 
 
         {/* Right: Vehicle Usage */}
         <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4 flex flex-col h-full">
-          <h3 className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ข้อมูลผู้ใช้รถ</h3>
+          <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ข้อมูลผู้ใช้รถ</SectionTitle>
           <div className="grid grid-cols-12 gap-4">
             <Field label="ผู้ใช้รถ" className="col-span-12 md:col-span-6">
-              <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white h-[42px]" value={formData.userType || ''} onChange={(e) => setField('userType', e.target.value)}>
+              <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]" value={formData.userType || ''} onChange={(e) => setField('userType', e.target.value)}>
                 <option value="">เลือก...</option>
                 <option value="self">ใช้เอง</option>
                 <option value="other">บุคคลอื่น</option>
@@ -194,7 +195,7 @@ export const ProductDetailsTab = ({ formState, setModalOpen, mocks, readOnly }: 
           <div className="grid grid-cols-1 gap-4 mt-auto pt-4 border-t border-gray-50 border-dashed">
             <Field label="สถานที่ใช้งานรถ (ในพื้นที่ / นอกพื้นที่)">
               <div className="flex gap-2">
-                <select className="w-1/3 rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white h-[42px]" value={formData.useAreaType || ''} onChange={(e) => setField('useAreaType', e.target.value)}>
+                <select className="w-1/3 rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]" value={formData.useAreaType || ''} onChange={(e) => setField('useAreaType', e.target.value)}>
                   <option value="">เลือก...</option>
                   <option value="in_area">ในพื้นที่</option>
                   <option value="out_area">นอกพื้นที่</option>
@@ -209,11 +210,11 @@ export const ProductDetailsTab = ({ formState, setModalOpen, mocks, readOnly }: 
 
       {/* Insurance & Fees (Full Width Bottom) */}
       <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <h3 className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ค่าใช้จ่ายอื่นๆ / ประกันภัย</h3>
+        <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ค่าใช้จ่ายอื่นๆ / ประกันภัย</SectionTitle>
         <div className="grid grid-cols-12 gap-4 items-end">
           <Field label="ทะเบียน+พรบ." className="col-span-12 lg:col-span-4">
             <div className="flex gap-2">
-              <select className="w-1/2 rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white h-[42px]" value={formData.regActPayer || ''} onChange={(e) => setField('regActPayer', e.target.value)}>
+              <select className="w-1/2 rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]" value={formData.regActPayer || ''} onChange={(e) => setField('regActPayer', e.target.value)}>
                 <option value="">เลือกผู้จ่าย...</option>
                 <option value="shop">ร้านออกให้</option>
                 <option value="self">จ่ายเอง</option>
@@ -223,7 +224,7 @@ export const ProductDetailsTab = ({ formState, setModalOpen, mocks, readOnly }: 
           </Field>
           <Field label="ประกันรถหาย" className="col-span-12 lg:col-span-5">
             <div className="flex gap-2">
-              <select className="w-2/5 rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white h-[42px]" value={formData.lostInsPayer || ''} onChange={(e) => setField('lostInsPayer', e.target.value)}>
+              <select className="w-2/5 rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]" value={formData.lostInsPayer || ''} onChange={(e) => setField('lostInsPayer', e.target.value)}>
                 <option value="">เลือกผู้จ่าย...</option>
                 <option value="shop">ร้านออกให้</option>
                 <option value="self">จ่ายเอง</option>
@@ -248,7 +249,7 @@ export const ProductDetailsTab = ({ formState, setModalOpen, mocks, readOnly }: 
             <UnitInput type="text" value={formData.feeMisc || ''} onChange={(e) => setField('feeMisc', e.target.value)} unit="บาท" />
           </Field>
           <Field label="ยอดสุทธิที่ต้องชำระ" className="col-span-12 lg:col-span-3">
-             <UnitInput type="text" className="!bg-emerald-50 !text-emerald-700 !font-bold" value={formData.netPayable || ''} onChange={(e) => setField('netPayable', e.target.value)} unit="บาท" />
+             <UnitInput type="text" className="!bg-primary-50 !text-primary-700 !font-bold" value={formData.netPayable || ''} onChange={(e) => setField('netPayable', e.target.value)} unit="บาท" />
           </Field>
         </div>
       </div>

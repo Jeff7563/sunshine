@@ -110,7 +110,7 @@ const InventoryDepreciationPage = () => {
                             setEntryTab('info');
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
-                        className={`flex-1 py-6 flex items-center justify-center gap-3 text-base font-semibold transition-all border-b-4 ${entryTab === 'info' ? 'border-orange-600 text-orange-600 bg-white' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-100'}`}
+                        className={`flex-1 py-6 flex items-center justify-center gap-3 text-base font-semibold transition-all border-b-4 ${entryTab === 'info' ? 'border-primary-600 text-primary-600 bg-white' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-100'}`}
                     >
                         <TbFileText size={22} /> ข้อมูลการตัดค่าเสื่อม
                     </button>
@@ -119,7 +119,7 @@ const InventoryDepreciationPage = () => {
                             setEntryTab('items');
                             window.scrollTo({ top: 0, behavior: 'smooth' });
                         }}
-                        className={`flex-1 py-6 flex items-center justify-center gap-3 text-base font-semibold transition-all border-b-4 ${entryTab === 'items' ? 'border-orange-600 text-orange-600 bg-white' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-100'}`}
+                        className={`flex-1 py-6 flex items-center justify-center gap-3 text-base font-semibold transition-all border-b-4 ${entryTab === 'items' ? 'border-primary-600 text-primary-600 bg-white' : 'border-transparent text-gray-400 hover:text-gray-600 hover:bg-gray-100'}`}
                     >
                         <TbTrendingDown size={22} /> รายการสินค้า
                     </button>

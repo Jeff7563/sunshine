@@ -100,12 +100,12 @@ const ReceiveHistoryPage = () => {
   };
 
   return (
-    <div className="space-y-6 p-8 relative min-h-0 bg-gray-50/50">
+    <div className="space-y-6 p-8 relative min-h-0 bg-white">
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between mb-2">
         <div>
           <div className="flex items-center gap-2">
             <SectionTitle as="h1" className="text-2xl font-bold text-gray-900">ประวัติการรับสินค้าเข้าสต็อก</SectionTitle>
-            <BodyText as="span" className="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">Stock Receive</BodyText>
+            <BodyText as="span" className="px-2.5 py-0.5 rounded-full bg-primary-100 text-primary-700 text-xs font-medium">Stock Receive</BodyText>
           </div>
           <BodyText as="p" className="mt-1 text-sm text-gray-500">ตรวจสอบและกรองบิลรับรถเข้าสต็อกทั้งหมด</BodyText>
         </div>
@@ -167,11 +167,11 @@ const ReceiveHistoryPage = () => {
                   : ''
               }
               columns={[
-                { header: 'เลขที่ใบรับ', key: 'receive_id', width: '15%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => <BodyText as="span" className={`text-sm font-semibold tracking-tight whitespace-nowrap ${item.status === 'cancelled' ? 'text-slate-500' : 'text-orange-600'}`}>{item.receive_id}</BodyText> },
-                { header: 'วันที่รับ', key: 'receive_date', width: '15%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => <BodyText as="span" className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{formatDate(item.receive_date)}</BodyText> },
-                { header: 'เลขที่ใบส่ง', key: 'delivery_no', width: '15%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => <BodyText as="span" className="text-sm font-semibold text-gray-950 whitespace-nowrap">{item.delivery_no || '-'}</BodyText> },
-                { header: 'ผู้จำหน่าย', width: '25%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => <BodyText as="span" className="text-sm font-semibold text-gray-950 uppercase truncate max-w-[300px]" title={item.creditor_name}>{item.creditor_name}</BodyText> },
-                { header: 'จำนวนรถ', align: 'center', width: '10%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => <BodyText as="span" className="bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-semibold border border-gray-200 shadow-sm whitespace-nowrap">{(item.vehicles || []).length} คัน</BodyText> },
+                { header: 'เลขที่ใบรับ', key: 'receive_id', width: '15%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => <BodyText as="span" className={`text-sm font-medium tracking-tight whitespace-nowrap ${item.status === 'cancelled' ? 'text-slate-500' : 'text-primary-600'}`}>{item.receive_id}</BodyText> },
+                { header: 'วันที่รับ', key: 'receive_date', width: '15%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-950 tabular-nums whitespace-nowrap">{formatDate(item.receive_date)}</BodyText> },
+                { header: 'เลขที่ใบส่ง', key: 'delivery_no', width: '15%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-950 whitespace-nowrap">{item.delivery_no || '-'}</BodyText> },
+                { header: 'ผู้จำหน่าย', width: '25%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => <BodyText as="span" className="text-sm font-medium text-gray-950 uppercase truncate max-w-[300px]" title={item.creditor_name}>{item.creditor_name}</BodyText> },
+                { header: 'จำนวนรถ', align: 'center', width: '10%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => <BodyText as="span" className="bg-gray-50 text-gray-700 px-3 py-1.5 rounded-lg text-sm font-medium border border-gray-200 shadow-sm whitespace-nowrap">{(item.vehicles || []).length} คัน</BodyText> },
                 { header: 'สถานะ', align: 'center', width: '10%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b border-r px-4 py-3', render: (item) => statusBadge(item.status) },
                 {
                   header: 'เครื่องมือ', align: 'center', width: '10%', headerClassName: 'bg-white text-gray-500 border-gray-200 font-semibold text-xs uppercase border-b px-4 py-3',
@@ -196,7 +196,7 @@ const ReceiveHistoryPage = () => {
                       {item.status !== 'cancelled' && (
                         <button 
                           onClick={e => handleCancelClick(e, item)} 
-                          className="w-10 h-10 rounded-xl flex items-center justify-center border-2 border-gray-100 bg-white text-gray-400 hover:border-orange-400 hover:text-orange-500 hover:bg-orange-50 hover:shadow-lg transition-all group/btn"
+                          className="w-10 h-10 rounded-xl flex items-center justify-center border-2 border-gray-100 bg-white text-gray-400 hover:border-primary-400 hover:text-primary-500 hover:bg-primary-50 hover:shadow-lg transition-all group/btn"
                           title="ยกเลิกรายการ"
                         >
                           <TbBan className="w-[1.125rem] h-[1.125rem] group-hover/btn:scale-110 transition-transform" />

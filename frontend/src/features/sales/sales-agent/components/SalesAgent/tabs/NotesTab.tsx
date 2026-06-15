@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 
 import { FormField as Field } from '@/components/forms';
 import { inputCls } from '../../../../components/SalesUI';
@@ -8,7 +9,7 @@ export const NotesTab = ({ formData, setField, setModalOpen }: any) => {
   return (
     <div className="rounded-3xl border border-gray-200 bg-white p-6 shadow-sm space-y-6">
       <div>
-        <h3 className="text-sm font-bold text-gray-900">บันทึกเพิ่มเติม</h3>
+        <SectionTitle as="h3" className="text-sm font-bold text-gray-900">บันทึกเพิ่มเติม</SectionTitle>
         <p className="text-xs text-gray-500 mt-1">ข้อมูลเพิ่มเติมเกี่ยวกับการขาย หรือหมายเหตุอื่นๆ</p>
       </div>
       

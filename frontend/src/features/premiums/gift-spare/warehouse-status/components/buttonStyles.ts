@@ -2,10 +2,10 @@ export const warehousePrimaryButtonClass =
     'bg-white text-gray-900 hover:text-white hover:bg-gray-900 transition-all duration-300 shadow-sm border border-gray-200 hover:border-gray-900 active:scale-95 px-6 py-3.5 rounded-2xl font-bold text-sm tracking-tight';
 
 export const warehouseIconButtonClass =
-    'bg-gray-50 text-gray-400 hover:bg-orange-50 hover:text-orange-600 transition-all duration-300 border border-gray-100 hover:border-orange-200 active:scale-95 rounded-xl';
+    'bg-gray-50 text-gray-400 hover:bg-primary-50 hover:text-primary-600 transition-all duration-300 border border-gray-100 hover:border-primary-200 active:scale-95 rounded-xl';
 
 export const warehouseSecondaryButtonClass =
-    'bg-white text-gray-600 border border-gray-200 hover:border-orange-500 hover:text-orange-600 transition-all shadow-sm active:scale-95 rounded-xl font-bold text-sm';
+    'bg-white text-gray-600 border border-gray-200 hover:border-primary-500 hover:text-primary-600 transition-all shadow-sm active:scale-95 rounded-xl font-bold text-sm';
 
 export const warehousePageTitleClass = 'text-3xl font-bold text-gray-900 tracking-tight';
 

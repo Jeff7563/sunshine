@@ -2,7 +2,6 @@ import React from 'react';
 import { TbSearch, TbX } from 'react-icons/tb';
 import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
-
 interface DepreciationProduct {
     code: string;
     name: string;
@@ -41,11 +40,11 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                 {/* Dark Header */}
                 <div className="flex items-center justify-between px-8 py-6 bg-[#1a1a1a]">
                     <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 flex items-center justify-center bg-[#2a2a2a] rounded-xl border border-orange-500/40">
-                            <TbSearch size={22} className="text-orange-500" />
+                        <div className="w-10 h-10 flex items-center justify-center bg-[#2a2a2a] rounded-xl border border-primary-500/40">
+                            <TbSearch size={22} className="text-primary-500" />
                         </div>
                         <div>
-                            <h3 className="text-lg font-bold text-white tracking-tight">สอบถามข้อมูลของแถมและอะไหล่</h3>
+                            <SectionTitle as="h3" className="text-lg font-bold text-white tracking-tight">สอบถามข้อมูลของแถมและอะไหล่</SectionTitle>
                             <BodyText className="text-[11px] text-slate-400 mt-0.5">กรอกเงื่อนไข ค้นหา แล้วเลือกข้อมูลที่ต้องการ</BodyText>
                         </div>
                     </div>
@@ -54,14 +53,14 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                     </button>
                 </div>
                 {/* Orange top-border line */}
-                <div className="h-[3px] bg-orange-500" />
+                <div className="h-[3px] bg-primary-500" />
 
                 <div className="p-0 bg-white text-left">
                     {/* Search Row */}
                     <div className="flex items-center gap-4 px-8 py-6 border-b border-slate-100">
                         <span className="text-sm font-bold text-slate-500 shrink-0">ค้นหาตาม</span>
                         <select 
-                            className="h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm min-w-[200px]"
+                            className="h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm min-w-[200px]"
                             value={searchType}
                             onChange={(e) => setSearchType(e.target.value)}
                         >
@@ -73,7 +72,7 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                             <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
                             <input 
                                 autoFocus
-                                className="w-full h-11 pl-12 pr-4 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm transition-all" 
+                                className="w-full h-11 pl-12 pr-4 bg-white border border-slate-200 rounded-xl text-sm font-normal outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm transition-all" 
                                 placeholder="พิมพ์คำค้นหา..." 
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
@@ -89,9 +88,9 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                             <thead className="bg-white text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
                                 <tr className="divide-x divide-slate-50">
                                     <th className="px-6 py-6 w-20 text-center">ลำดับ</th>
-                                    <th className={`px-6 py-6 ${searchType === 'code' ? 'bg-orange-50/60 text-orange-600' : ''}`}>รหัสพรีเมียม</th>
-                                    <th className={`px-6 py-6 ${searchType === 'name' ? 'bg-orange-50/60 text-orange-600' : ''}`}>ชื่อรายการของแถม/อะไหล่</th>
-                                    <th className={`px-6 py-6 ${searchType === 'category' ? 'bg-orange-50/60 text-orange-600' : ''}`}>ประเภท</th>
+                                    <th className={`px-6 py-6 ${searchType === 'code' ? 'bg-primary-50/60 text-primary-600' : ''}`}>รหัสพรีเมียม</th>
+                                    <th className={`px-6 py-6 ${searchType === 'name' ? 'bg-primary-50/60 text-primary-600' : ''}`}>ชื่อรายการของแถม/อะไหล่</th>
+                                    <th className={`px-6 py-6 ${searchType === 'category' ? 'bg-primary-50/60 text-primary-600' : ''}`}>ประเภท</th>
                                     <th className="px-6 py-6 text-right">คงเหลือ</th>
                                     <th className="px-6 py-6 text-right">ต้นทุน</th>
                                 </tr>
@@ -108,10 +107,10 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                                         onDoubleClick={() => onSelect(p)}
                                     >
                                         <td className="px-6 py-5 text-center text-slate-400">{index + 1}</td>
-                                        <td className={`px-6 py-5 font-bold ${searchType === 'code' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-800'}`}>{p.code}</td>
-                                        <td className={`px-6 py-5 font-bold ${searchType === 'name' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-800'}`}>{p.name}</td>
-                                        <td className={`px-6 py-5 font-bold ${searchType === 'category' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-800'}`}>
-                                            <span className={`px-3 py-1 rounded-full text-[10px] uppercase border ${p.category === 'ของแถม' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'bg-emerald-50 text-emerald-600 border-emerald-100'}`}>
+                                        <td className={`px-6 py-5 font-bold ${searchType === 'code' ? 'bg-primary-50/40 text-primary-600' : 'text-slate-800'}`}>{p.code}</td>
+                                        <td className={`px-6 py-5 font-bold ${searchType === 'name' ? 'bg-primary-50/40 text-primary-600' : 'text-slate-800'}`}>{p.name}</td>
+                                        <td className={`px-6 py-5 font-bold ${searchType === 'category' ? 'bg-primary-50/40 text-primary-600' : 'text-slate-800'}`}>
+                                            <span className={`px-3 py-1 rounded-full text-[10px] uppercase border ${p.category === 'ของแถม' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'bg-primary-50 text-primary-600 border-primary-100'}`}>
                                                 {p.category}
                                             </span>
                                         </td>
@@ -131,7 +130,7 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                             <button onClick={onClose} className="px-8 py-3 text-xs font-bold text-slate-400 hover:text-slate-600 transition-all uppercase tracking-widest">ยกเลิก</button>
                             <button 
                                 onClick={onClose}
-                                className="px-12 py-4 bg-orange-100 text-orange-600 rounded-[20px] text-xs font-bold uppercase tracking-[0.2em] hover:bg-orange-200 transition-all active:scale-95 shadow-sm"
+                                className="px-12 py-4 bg-primary-100 text-primary-600 rounded-[20px] text-xs font-bold uppercase tracking-[0.2em] hover:bg-primary-200 transition-all active:scale-95 shadow-sm"
                             >
                                 ตกลง
                             </button>
@@ -143,4 +142,4 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
     );
 };
 
-export default InquiryModal;
+export default InquiryModal;

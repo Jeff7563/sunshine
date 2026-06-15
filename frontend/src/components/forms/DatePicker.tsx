@@ -177,7 +177,7 @@ const formatDisplayDate = (dateStr: string) => {
   return (
     <div className="flex flex-col gap-1.5 w-full relative" ref={containerRef}>
       {/* Label */}
-      {label && (<BodyText as="label" className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-0.5">
+      {label && (<BodyText as="label" className="text-xs font-medium text-gray-500 uppercase tracking-wide px-0.5">
         {label}
         {required && <span className="text-rose-500 ml-1">*</span>}
       </BodyText>)}
@@ -187,11 +187,11 @@ const formatDisplayDate = (dateStr: string) => {
         onClick={() => {
           if (!disabled) setIsOpen(!isOpen);
         }}
-        className={`flex items-center gap-3 w-full bg-white border ${isOpen ? 'border-orange-500 ring-4 ring-orange-500/10' : 'border-slate-200'
-          } ${disabled ? 'bg-slate-50 opacity-70 cursor-not-allowed' : 'cursor-pointer'} rounded-xl px-4 py-2.5 shadow-sm transition-all select-none text-sm font-black text-slate-700 outline-none focus:border-orange-500`}
+        className={`flex items-center gap-3 w-full bg-white border ${isOpen ? 'border-primary-500 ring-4 ring-primary-500/10' : 'border-slate-200'
+          } ${disabled ? 'bg-slate-50 opacity-70 cursor-not-allowed' : 'cursor-pointer'} rounded-xl px-4 py-2.5 shadow-sm transition-all select-none text-sm font-normal text-slate-700 outline-none focus:border-primary-500`}
       >
-        <FiCalendar className={`text-base ${isOpen ? 'text-orange-500' : 'text-gray-400'}`} />
-        <span className={`text-sm font-black ${value ? 'text-slate-700' : 'text-slate-400'}`}>
+        <FiCalendar className={`text-base ${isOpen ? 'text-primary-500' : 'text-gray-400'}`} />
+        <span className={`text-sm font-normal ${value ? 'text-slate-700' : 'text-slate-400'}`}>
           {formatDisplayDate(value)}
         </span>
       </div>
@@ -219,10 +219,10 @@ const formatDisplayDate = (dateStr: string) => {
             <button
               type="button"
               onClick={() => setIsYearMode(!isYearMode)}
-              className="flex items-center gap-1 px-2.5 py-1 text-xs font-bold text-gray-800 hover:bg-gray-50 rounded-lg transition-colors"
+              className="flex items-center gap-1 px-2.5 py-1 text-xs font-semibold text-gray-800 hover:bg-gray-50 rounded-lg transition-colors"
             >
               <span>{monthsTh[currentMonth]} {displayYear(currentYear)}</span>
-              {isYearMode ? <FiChevronUp size={14} className="text-orange-500" /> : <FiChevronDown size={14} className="text-gray-400" />}
+              {isYearMode ? <FiChevronUp size={14} className="text-primary-500" /> : <FiChevronDown size={14} className="text-gray-400" />}
             </button>
 
             <button
@@ -250,9 +250,9 @@ const formatDisplayDate = (dateStr: string) => {
                     type="button"
                     data-selected={isSelectedYear}
                     onClick={() => handleSelectYear(y)}
-                    className={`py-2 text-xs font-semibold rounded-xl transition-all ${isSelectedYear
-                      ? 'bg-orange-500 text-white shadow-sm font-bold'
-                      : 'text-gray-600 hover:bg-orange-50 hover:text-orange-600'
+                    className={`py-2 text-xs font-normal rounded-xl transition-all ${isSelectedYear
+                      ? 'bg-primary-500 text-white shadow-sm font-semibold'
+                      : 'text-gray-600 hover:bg-primary-50 hover:text-primary-600'
                       }`}
                   >
                     {yearMode === 'ce' ? y : y + 543}
@@ -273,9 +273,9 @@ const formatDisplayDate = (dateStr: string) => {
                     key={`month-${index}`}
                     type="button"
                     onClick={() => handleSelectMonth(index)}
-                    className={`py-3 px-2 text-xs font-semibold rounded-xl transition-all ${isSelected
-                      ? 'bg-orange-500 text-white shadow-md shadow-orange-500/20'
-                      : 'text-gray-600 hover:bg-orange-50 hover:text-orange-600'
+                    className={`py-3 px-2 text-xs font-normal rounded-xl transition-all ${isSelected
+                      ? 'bg-primary-500 text-white shadow-md shadow-primary-500/20 font-semibold'
+                      : 'text-gray-600 hover:bg-primary-50 hover:text-primary-600'
                       }`}
                   >
                     {month}
@@ -287,7 +287,7 @@ const formatDisplayDate = (dateStr: string) => {
             /* --- หน้าจอโหมดปฏิทินวันปกติ (Default Calendar View) --- */
             <>
               {/* ส่วนชื่อวันในสัปดาห์ */}
-              <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-bold text-gray-400 uppercase tracking-wider">
+              <div className="grid grid-cols-7 gap-1 text-center text-[10px] font-semibold text-gray-400 uppercase tracking-wider">
                 {daysShort.map((d, index) => (
                   <div key={d} className={index === 0 ? 'text-red-400' : ''}>
                     {d}
@@ -313,9 +313,9 @@ const formatDisplayDate = (dateStr: string) => {
                       key={`day-${day}`}
                       type="button"
                       onClick={() => handleSelectDay(day)}
-                      className={`h-8 w-8 text-xs font-semibold rounded-lg flex items-center justify-center transition-all ${isSelected
-                        ? 'bg-orange-500 text-white shadow-md shadow-orange-500/20'
-                        : 'text-gray-600 hover:bg-orange-50 hover:text-orange-600'
+                      className={`h-8 w-8 text-xs font-normal rounded-lg flex items-center justify-center transition-all ${isSelected
+                        ? 'bg-primary-500 text-white shadow-md shadow-primary-500/20 font-semibold'
+                        : 'text-gray-600 hover:bg-primary-50 hover:text-primary-600'
                         }`}
                     >
                       {day}

@@ -56,3 +56,7 @@ export { default as CollectionZones } from './setup-sell/setup-collection-zones/
 export { default as CampaignsPage } from './setup-sell/setup-campaigns/pages/CampaignsPage';
 export { default as IdentificationCardsPage } from './setup-sell/setup-identification-cards/pages/IdentificationCardsPage';
 export { default as DepositTypesPage } from './setup-sell/setup-deposit-types/pages/DepositTypesPage';
+
+// Re-exports setup-web
+export * from './setup-web';
+

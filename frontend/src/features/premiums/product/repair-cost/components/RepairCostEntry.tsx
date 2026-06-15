@@ -54,25 +54,25 @@ export const RepairCostEntry: React.FC<RepairCostEntryProps> = ({
                         </div>
 
                         <div className="flex items-center gap-4 mb-8 pb-6 border-b border-slate-100 relative z-10">
-                            <div className="w-12 h-12 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 shadow-inner">
+                            <div className="w-12 h-12 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shadow-inner">
                                 <TbFileText size={28} />
                             </div>
                             <div>
                                 <SectionTitle className="text-xl font-bold text-slate-800 tracking-tight">รายละเอียดการซ่อมแซม</SectionTitle>
-                                <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-0.5 italic">Repair Details & Costing Information</BodyText>
+                                <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-wider mt-0.5 italic">Repair Details & Costing Information</BodyText>
                             </div>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-8 relative z-10">
                             <div className="flex flex-col gap-1.5">
-                                <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest px-1">วันที่บันทึก</label>
+                                <label className="text-[11px] font-medium text-gray-400 uppercase tracking-widest px-1">วันที่บันทึก</label>
                                 <div className="relative">
                                     <TbCalendar className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={18} />
                                     <input
                                         type="date"
                                         value={form.date}
                                         onChange={(e) => setForm({ ...form, date: e.target.value })}
-                                        className="w-full pl-12 pr-5 py-3.5 rounded-2xl border border-slate-200 text-sm font-bold text-slate-700 bg-white outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all shadow-sm"
+                                        className="w-full pl-12 pr-5 py-3.5 rounded-2xl border border-slate-200 text-sm font-normal text-slate-700 bg-white outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition-all shadow-sm"
                                     />
                                 </div>
                             </div>
@@ -93,11 +93,11 @@ export const RepairCostEntry: React.FC<RepairCostEntryProps> = ({
                             </div>
 
                             <div className="flex flex-col gap-1.5">
-                                <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest px-1">ประเภทงานซ่อม</label>
+                                <label className="text-[11px] font-medium text-gray-400 uppercase tracking-widest px-1">ประเภทงานซ่อม</label>
                                 <select
                                     value={form.repairType}
                                     onChange={(e) => setForm({ ...form, repairType: e.target.value })}
-                                    className="w-full px-5 py-3.5 rounded-2xl border border-slate-200 text-sm font-bold text-slate-700 bg-white outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all shadow-sm appearance-none"
+                                    className="w-full px-5 py-3.5 rounded-2xl border border-slate-200 text-sm font-normal text-slate-700 bg-white outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition-all shadow-sm appearance-none"
                                 >
                                     <option value="เปลี่ยนอะไหล่">เปลี่ยนอะไหล่</option>
                                     <option value="ซ่อมแซมสี">ซ่อมแซมสี</option>
@@ -107,14 +107,14 @@ export const RepairCostEntry: React.FC<RepairCostEntryProps> = ({
                             </div>
 
                             <div className="flex flex-col gap-1.5">
-                                <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest px-1">ต้นทุนค่าใช้จ่าย (บาท)</label>
+                                <label className="text-[11px] font-medium text-gray-400 uppercase tracking-widest px-1">ต้นทุนค่าใช้จ่าย (บาท)</label>
                                 <div className="relative">
-                                    <TbCurrencyDollar className="absolute left-4 top-1/2 -translate-y-1/2 text-orange-500" size={20} />
+                                    <TbCurrencyDollar className="absolute left-4 top-1/2 -translate-y-1/2 text-primary-500" size={20} />
                                     <input
                                         type="number"
                                         value={form.cost}
                                         onChange={(e) => setForm({ ...form, cost: parseFloat(e.target.value) })}
-                                        className="w-full pl-12 pr-5 py-3.5 rounded-2xl border border-slate-200 text-lg font-black text-slate-800 bg-slate-50/30 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all shadow-inner"
+                                        className="w-full pl-12 pr-5 py-3.5 rounded-2xl border border-slate-200 text-lg font-normal text-slate-800 bg-slate-50/30 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition-all shadow-inner"
                                         placeholder="0.00"
                                     />
                                 </div>
@@ -129,12 +129,12 @@ export const RepairCostEntry: React.FC<RepairCostEntryProps> = ({
                             </div>
 
                             <div className="md:col-span-2 flex flex-col gap-1.5">
-                                <label className="text-[11px] font-bold text-gray-400 uppercase tracking-widest px-1">หมายเหตุเพิ่มเติม</label>
+                                <label className="text-[11px] font-medium text-gray-400 uppercase tracking-widest px-1">หมายเหตุเพิ่มเติม</label>
                                 <textarea
                                     value={form.remark}
                                     onChange={(e) => setForm({ ...form, remark: e.target.value })}
                                     rows={4}
-                                    className="w-full px-5 py-4 bg-slate-50/50 border border-slate-100 rounded-[2rem] text-sm font-medium text-slate-600 placeholder:text-slate-300 outline-none focus:bg-white focus:border-orange-500 transition-all resize-none shadow-inner"
+                                    className="w-full px-5 py-4 bg-slate-50/50 border border-slate-100 rounded-[2rem] text-sm font-normal text-slate-600 placeholder:text-slate-300 outline-none focus:bg-white focus:border-primary-500 transition-all resize-none shadow-inner"
                                     placeholder="ระบุรายละเอียดการซ่อมแซมหรือสาเหตุการปรับปรุงสภาพ..."
                                 />
                             </div>

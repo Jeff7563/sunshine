@@ -1,3 +1,4 @@
+import { PageTitle, SectionTitle } from '@/components';
 import { TbDashboard, TbRefresh } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { DashboardMainTable, StatusBadge } from '@/components/data-display';
@@ -46,8 +47,8 @@ const SalesDashboardPage = () => {
       <header className="flex flex-col gap-3 sm:flex-row sm:items-end sm:justify-between">
         <div>
           <div className="flex items-center gap-2">
-            <h1 className="text-2xl font-bold text-gray-900">รวมเคสการขายทั้งหมด</h1>
-            <span className="px-2.5 py-0.5 rounded-full bg-orange-100 text-orange-700 text-xs font-bold">Sales Dashboard</span>
+            <PageTitle className="text-2xl font-bold text-gray-900">รวมเคสการขายทั้งหมด</PageTitle>
+            <span className="px-2.5 py-0.5 rounded-full bg-primary-100 text-primary-700 text-xs font-bold">Sales Dashboard</span>
           </div>
           <p className="mt-1 text-sm text-gray-500">ตรวจสอบและกรองเคสขายสด, จอง, สินเชื่อ และสถานะการเปิดขาย</p>
         </div>
@@ -64,7 +65,7 @@ const SalesDashboardPage = () => {
       </header>
 
       <section aria-labelledby="sales-dashboard-summary-heading" className="space-y-4">
-        <h2 id="sales-dashboard-summary-heading" className="sr-only">Sales dashboard summary</h2>
+        <SectionTitle id="sales-dashboard-summary-heading" className="sr-only">Sales dashboard summary</SectionTitle>
         <div aria-live="polite" className="grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
           {/* Using the new DashboardMetrics component */}
           <DashboardMetrics role="branch" data={{
@@ -86,7 +87,7 @@ const SalesDashboardPage = () => {
 
         <div className="w-full">
           <section aria-labelledby="sales-dashboard-table-heading">
-            <h2 id="sales-dashboard-table-heading" className="sr-only">Sales dashboard table</h2>
+            <SectionTitle id="sales-dashboard-table-heading" className="sr-only">Sales dashboard table</SectionTitle>
             <DashboardMainTable
             title="รายการเคสขาย"
             subtitle="กรองและดูรายละเอียดเคสทั้งหมดในแถวเดียว"

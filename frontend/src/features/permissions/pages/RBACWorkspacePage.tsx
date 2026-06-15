@@ -1,3 +1,4 @@
+import { PageTitle } from '@/components';
 import { useEffect, useMemo } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { useMenu } from '../../../hooks';
@@ -71,11 +72,11 @@ export const RBACWorkspace = () => {
   return (
     <div className="space-y-4">
       <div className="rounded-2xl border border-slate-200 bg-white p-4 shadow-sm">
-        <h1 className="text-lg font-semibold text-slate-900">RBAC Frontend ใหม่</h1>
+        <PageTitle className="text-slate-900">RBAC Frontend ใหม่</PageTitle>
         <p className="mt-1 text-sm text-slate-600">
           โครงหน้าเดิมที่ซ้ำถูกตัดออก เหลือเฉพาะหน้าที่จำเป็นและอ่านง่าย
           {canAccessDevOpsTools && (
-            <span className="ml-1 text-orange-800">· แท็บ RBAC API สำหรับ DevOps เท่านั้น</span>
+            <span className="ml-1 text-primary-800">· แท็บ RBAC API สำหรับ DevOps เท่านั้น</span>
           )}
         </p>
 
@@ -95,7 +96,7 @@ export const RBACWorkspace = () => {
               >
                 {tab.label}
                 {tab.devOpsOnly && (
-                  <span className="ml-1.5 rounded bg-orange-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
+                  <span className="ml-1.5 rounded bg-primary-500 px-1.5 py-0.5 text-[10px] font-bold text-white">
                     DevOps
                   </span>
                 )}

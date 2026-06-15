@@ -5,11 +5,11 @@ const CHECK_SVG =
 
 export const PERM_CHECKBOX_CLASS = [
   'h-4 w-4 shrink-0 appearance-none rounded border border-slate-300 bg-white transition-colors',
-  'checked:border-orange-500 checked:bg-orange-500',
+  'checked:border-primary-500 checked:bg-primary-500',
   `checked:bg-[url('${CHECK_SVG}')] checked:bg-[length:100%_100%]`,
-  'indeterminate:border-orange-500 indeterminate:bg-orange-500',
+  'indeterminate:border-primary-500 indeterminate:bg-primary-500',
   `indeterminate:bg-[url('${CHECK_SVG}')] indeterminate:bg-[length:100%_100%]`,
-  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-orange-400',
+  'focus-visible:outline focus-visible:outline-2 focus-visible:outline-offset-1 focus-visible:outline-primary-400',
   'disabled:cursor-not-allowed disabled:opacity-50',
 ].join(' ');
 

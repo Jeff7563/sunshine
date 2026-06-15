@@ -38,11 +38,11 @@ const STATUS_MAP: Record<string, StatusConfig> = {
   'รอ':            { bg: 'bg-amber-50',   text: 'text-amber-800',   border: 'border-amber-200',  label: 'รอดำเนินการ', dot: 'bg-amber-400' },
 
   // ── Completed ──────────────────────────────────────────────────────────────
-  completed:       { bg: 'bg-emerald-50', text: 'text-emerald-800', border: 'border-emerald-200', label: 'เสร็จสิ้น',    dot: 'bg-emerald-500' },
-  recorded:        { bg: 'bg-emerald-50', text: 'text-emerald-800', border: 'border-emerald-200', label: 'บันทึกแล้ว',   dot: 'bg-emerald-500' },
-  'เสร็จสิ้น':     { bg: 'bg-emerald-50', text: 'text-emerald-800', border: 'border-emerald-200', label: 'เสร็จสิ้น',    dot: 'bg-emerald-500' },
-  'สำเร็จ':        { bg: 'bg-emerald-50', text: 'text-emerald-800', border: 'border-emerald-200', label: 'สำเร็จ',       dot: 'bg-emerald-500' },
-  'ปิด':           { bg: 'bg-emerald-50', text: 'text-emerald-800', border: 'border-emerald-200', label: 'ปิดแล้ว',      dot: 'bg-emerald-500' },
+  completed:       { bg: 'bg-primary-50', text: 'text-primary-800', border: 'border-primary-200', label: 'เสร็จสิ้น',    dot: 'bg-primary-500' },
+  recorded:        { bg: 'bg-primary-50', text: 'text-primary-800', border: 'border-primary-200', label: 'บันทึกแล้ว',   dot: 'bg-primary-500' },
+  'เสร็จสิ้น':     { bg: 'bg-primary-50', text: 'text-primary-800', border: 'border-primary-200', label: 'เสร็จสิ้น',    dot: 'bg-primary-500' },
+  'สำเร็จ':        { bg: 'bg-primary-50', text: 'text-primary-800', border: 'border-primary-200', label: 'สำเร็จ',       dot: 'bg-primary-500' },
+  'ปิด':           { bg: 'bg-primary-50', text: 'text-primary-800', border: 'border-primary-200', label: 'ปิดแล้ว',      dot: 'bg-primary-500' },
 
   // ── Approved ───────────────────────────────────────────────────────────────
   approved:        { bg: 'bg-blue-50',    text: 'text-blue-800',    border: 'border-blue-200',   label: 'อนุมัติแล้ว',  dot: 'bg-blue-500' },

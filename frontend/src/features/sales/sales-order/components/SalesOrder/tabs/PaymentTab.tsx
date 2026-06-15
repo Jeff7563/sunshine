@@ -1,7 +1,7 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 import { LookupField } from '../../../../../stock/components';
 import { inputCls } from '../../../../components/SalesUI';
-import { SectionTitle } from '@/components/data-display/Typography';
 import { FaPlus, FaTrash } from 'react-icons/fa6';
 
 export const PaymentTab = ({
@@ -13,9 +13,9 @@ export const PaymentTab = ({
             <div className="space-y-4">
               <SectionTitle className="px-1">สรุปรายการเก็บเงิน</SectionTitle>
 
-              <h2 className="text-xl font-medium text-blue-800 text-center mb-6">
+              <SectionTitle className="text-xl font-medium text-blue-800 text-center mb-6">
                 บันทึกรายการที่ต้องเก็บเงินจากลูกค้า ให้ Cashier ทราบ
-              </h2>
+              </SectionTitle>
 
               <div className="overflow-x-auto rounded-xl border border-gray-100 shadow-sm bg-white">
                 <table className="w-full text-sm">
@@ -45,7 +45,7 @@ export const PaymentTab = ({
                             />
                           </td>
                           <td className="px-3 py-2 min-w-[200px]">
-                            <input type="text" className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 font-medium" placeholder="รายการ..." value={row.label}
+                            <input type="text" className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 font-normal" placeholder="รายการ..." value={row.label}
                               onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item: any, i: number) => i === idx ? { ...item, label: e.target.value } : item))} />
                           </td>
                           <td className="px-3 py-2 text-center w-24">
@@ -53,11 +53,11 @@ export const PaymentTab = ({
                               onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item: any, i: number) => i === idx ? { ...item, hasTax: e.target.checked } : item))} />
                           </td>
                           <td className="px-3 py-2 w-36">
-                            <input type="text" min={0} className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 text-right font-medium" value={row.amount}
+                            <input type="text" min={0} className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 text-right font-normal" value={row.amount}
                               onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item: any, i: number) => i === idx ? { ...item, amount: Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0 } : item))} />
                           </td>
                           <td className="px-3 py-2 w-36">
-                            <input type="text" min={0} className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 text-right font-medium" value={row.discount}
+                            <input type="text" min={0} className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 text-right font-normal" value={row.discount}
                               onChange={(e) => setField('paymentItems', (formData.paymentItems ?? []).map((item: any, i: number) => i === idx ? { ...item, discount: Number(String(e.target.value).replace(/[^0-9.]/g, '')) || 0 } : item))} />
                           </td>
                           <td className="px-3 py-2 text-center w-12">
@@ -101,4 +101,4 @@ export const PaymentTab = ({
             </div>
     </>
   );
-};
+};

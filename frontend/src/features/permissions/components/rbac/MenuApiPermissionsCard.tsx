@@ -85,7 +85,7 @@ export const MenuApiPermissionsCard = ({
             type="button"
             onClick={onSave}
             disabled={combinedDraftCount === 0 || saving}
-            className="rounded-md bg-orange-500 px-2 py-1 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
+            className="rounded-md bg-primary-500 px-2 py-1 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60"
           >
             {saving ? 'กำลังบันทึก...' : 'บันทึก'}
           </button>
@@ -100,7 +100,7 @@ export const MenuApiPermissionsCard = ({
 
       {loading ? (
         <div className="flex h-24 items-center justify-center">
-        <div className="h-5 w-5 animate-spin rounded-full border-2 border-orange-500 border-t-transparent" />
+        <div className="h-5 w-5 animate-spin rounded-full border-2 border-primary-500 border-t-transparent" />
         </div>
       ) : (
         <div className="max-h-[24rem] overflow-auto">

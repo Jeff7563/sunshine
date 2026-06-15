@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import { useEffect } from 'react';
 import { createPortal } from 'react-dom';
 import { TbUsers } from 'react-icons/tb';
@@ -43,9 +44,9 @@ const CustomerModal = ({ title, open, onClose, children, maxWidth = 'max-w-2xl' 
                 className={`relative w-full ${maxWidth} rounded-2xl bg-white border border-gray-100 shadow-2xl overflow-hidden max-h-[90vh] flex flex-col`}
             >
                 <header className="px-5 py-4 border-b border-gray-100 flex items-center justify-between shrink-0 bg-gray-50">
-                    <h3 className="text-lg font-black text-gray-800 flex items-center gap-2">
+                    <SectionTitle as="h3" className="text-lg font-black text-gray-800 flex items-center gap-2">
                         <TbUsers className="text-accent-500 w-5 h-5" /> {title}
-                    </h3>
+                    </SectionTitle>
                     <button
                         onClick={onClose}
                         className="w-8 h-8 rounded-lg hover:bg-white border border-transparent hover:border-gray-200 shadow-sm transition-all flex items-center justify-center text-gray-500 bg-gray-100"

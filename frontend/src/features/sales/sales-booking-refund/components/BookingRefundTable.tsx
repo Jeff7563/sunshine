@@ -30,7 +30,7 @@ export const BookingRefundTable: React.FC<BookingRefundTableProps> = ({
       {/* ── Header & Quick Actions ── */}
       <section className="flex items-center justify-between gap-3 mb-6">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm">
+          <div className="p-2.5 bg-primary-50 rounded-lg border border-primary-100 text-primary-500 shadow-sm">
             <TbReceiptRefund size={22} />
           </div>
           <div>
@@ -39,7 +39,7 @@ export const BookingRefundTable: React.FC<BookingRefundTableProps> = ({
         </div>
         <button
           onClick={handleNew}
-          className="flex items-center gap-2 px-4 py-2 bg-orange-500 text-white rounded-xl text-sm font-semibold hover:bg-orange-600 transition-colors shadow-sm"
+          className="flex items-center gap-2 px-4 py-2 bg-primary-500 text-white rounded-xl text-sm font-semibold hover:bg-primary-600 transition-colors shadow-sm"
         >
           <MdOutlineBookmarkAdd size={18} />
           บันทึกคืนเงินมัดจำใหม่
@@ -63,7 +63,7 @@ export const BookingRefundTable: React.FC<BookingRefundTableProps> = ({
             key: 'refund_no',
             width: '15%',
             render: (item: BookingRefund) => (
-              <span className="text-sm font-bold text-orange-600 tracking-tight whitespace-nowrap">
+              <span className="text-sm font-bold text-primary-600 tracking-tight whitespace-nowrap">
                 {item.refund_no}
               </span>
             ),

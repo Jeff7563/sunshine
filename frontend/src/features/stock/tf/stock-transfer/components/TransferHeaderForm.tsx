@@ -39,7 +39,7 @@ const TransferHeaderForm = ({
               <FormField label="เลขที่โอนย้าย">
                 <input
                   type="text"
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-medium cursor-default select-none"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 bg-slate-50 text-slate-500 text-sm font-normal cursor-default select-none"
                   value={formData.transfer_no || 'ระบบจะรันเลขให้อัตโนมัติ'}
                   readOnly
                 />
@@ -115,7 +115,7 @@ const TransferHeaderForm = ({
               <FormField label="วันที่อนุมัติ">
                 <input
                   type="text"
-                  className="w-full px-3 py-2 rounded-lg border border-orange-200 bg-orange-50/50 text-orange-600 text-sm font-medium cursor-default select-none shadow-sm"
+                  className="w-full px-3 py-2 rounded-lg border border-primary-200 bg-primary-50/50 text-primary-600 text-sm font-normal cursor-default select-none shadow-sm"
                   value={formData.approved_date || '- ยังไม่ได้อนุมัติ -'}
                   readOnly
                 />
@@ -138,7 +138,7 @@ const TransferHeaderForm = ({
                   value={formData.carrier_id1 || ''}
                   onChange={e => handleInputChange('carrier_id1', e.target.value)}
                   placeholder="ระบุชื่อผู้ขนส่ง..."
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-medium text-slate-800 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10 transition-all bg-white shadow-sm"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-normal text-slate-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 transition-all bg-white shadow-sm"
                   disabled={isReadOnly}
                 />
               </FormField>
@@ -149,7 +149,7 @@ const TransferHeaderForm = ({
                   value={formData.carrier_id2 || ''}
                   onChange={e => handleInputChange('carrier_id2', e.target.value)}
                   placeholder="ระบุชื่อผู้ขนส่งร่วม..."
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-medium text-slate-800 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10 transition-all bg-white shadow-sm"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-normal text-slate-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 transition-all bg-white shadow-sm"
                   disabled={isReadOnly}
                 />
               </FormField>
@@ -158,7 +158,7 @@ const TransferHeaderForm = ({
                 <textarea
                   value={formData.remark}
                   onChange={e => handleInputChange('remark', e.target.value)}
-                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-medium text-slate-800 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10 transition-all bg-white min-h-[120px] shadow-sm disabled:bg-slate-50 disabled:text-slate-400"
+                  className="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm font-normal text-slate-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 transition-all bg-white min-h-[120px] shadow-sm disabled:bg-slate-50 disabled:text-slate-400"
                   placeholder="ระบุรายละเอียดเพิ่มเติม หรือเหตุผลในการโอนย้ายรถ..."
                   disabled={isReadOnly}
                 />

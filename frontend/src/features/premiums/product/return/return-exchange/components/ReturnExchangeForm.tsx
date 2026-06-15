@@ -63,14 +63,14 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
                 <button
                     type="button"
                     onClick={() => { setActiveTab('header'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                    className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all uppercase tracking-widest ${activeTab === 'header' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
+                    className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all uppercase tracking-widest ${activeTab === 'header' ? 'text-primary-600 border-primary-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                 >
                     <TbFileText size={20} /> เลขที่ใบรับคืนสินค้า
                 </button>
                 <button
                     type="button"
                     onClick={() => { setActiveTab('items'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                    className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all uppercase tracking-widest ${activeTab === 'items' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
+                    className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all uppercase tracking-widest ${activeTab === 'items' ? 'text-primary-600 border-primary-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                 >
                     <TbPlus size={20} /> รายการคืนสินค้า
                 </button>
@@ -82,12 +82,12 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
                         <div className="lg:col-span-8">
                             <div className="p-0 relative">
                                 <div className="flex items-start gap-5 mb-12 pb-8 border-b border-slate-50 relative z-10">
-                                    <div className="w-14 h-14 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 shrink-0 shadow-inner">
+                                    <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shrink-0 shadow-inner">
                                         <TbArrowBackUp size={32} />
                                     </div>
                                     <div>
                                         <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">ข้อมูลเอกสารรับคืนสินค้า</SectionTitle>
-                                        <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1 italic">Return Header Information</BodyText>
+                                        <BodyText className="text-xs font-medium text-slate-400 uppercase tracking-wider mt-1 italic">Return Header Information</BodyText>
                                     </div>
                                 </div>
 
@@ -141,7 +141,7 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
 
                                     <FormRow label="ระดับการขาย">
                                         <select
-                                            className="w-full h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all"
+                                            className="w-full h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all"
                                             value={form.salesLevel}
                                             onChange={e => setForm({ ...form, salesLevel: e.target.value })}
                                         >
@@ -162,7 +162,7 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
 
                                     <FormRow label="สาเหตุที่คืน" className="md:col-span-2">
                                         <select
-                                            className="w-full h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all"
+                                            className="w-full h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all"
                                             value={form.returnReason}
                                             onChange={e => setForm({ ...form, returnReason: e.target.value })}
                                         >
@@ -178,19 +178,19 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
 
                         <div className="lg:col-span-4 flex flex-col space-y-8 relative overflow-hidden text-left">
                             <div className="space-y-3 relative z-10">
-                                <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider">ป้อนจำนวนเงินแบบ</BodyText>
+                                <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-wider">ป้อนจำนวนเงินแบบ</BodyText>
                                 <div className="grid grid-cols-2 gap-2 p-1.5 bg-slate-50 rounded-2xl border border-slate-200">
                                     <button
                                         type="button"
                                         onClick={() => setForm({ ...form, vatType: 'include' })}
-                                        className={`py-3 rounded-xl text-[11px] font-bold transition-all ${form.vatType === 'include' ? 'bg-orange-500 text-white shadow-md shadow-orange-200/60' : 'text-slate-500 hover:text-orange-600'}`}
+                                        className={`py-3 rounded-xl text-[11px] font-bold transition-all ${form.vatType === 'include' ? 'bg-primary-500 text-white shadow-md shadow-primary-200/60' : 'text-slate-500 hover:text-primary-600'}`}
                                     >
                                         รวม VAT
                                     </button>
                                     <button
                                         type="button"
                                         onClick={() => setForm({ ...form, vatType: 'exclude' })}
-                                        className={`py-3 rounded-xl text-[11px] font-bold transition-all ${form.vatType === 'exclude' ? 'bg-orange-500 text-white shadow-md shadow-orange-200/60' : 'text-slate-500 hover:text-orange-600'}`}
+                                        className={`py-3 rounded-xl text-[11px] font-bold transition-all ${form.vatType === 'exclude' ? 'bg-primary-500 text-white shadow-md shadow-primary-200/60' : 'text-slate-500 hover:text-primary-600'}`}
                                     >
                                         แยก VAT
                                     </button>
@@ -198,19 +198,19 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
                             </div>
 
                             <div className="space-y-3 relative z-10">
-                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-wider block">
+                                <label className="text-[10px] font-medium text-slate-400 uppercase tracking-wider block">
                                     หมายเหตุเพิ่มเติม
                                 </label>
                                 <textarea
                                     value={form.remark}
                                     onChange={(e) => setForm({ ...form, remark: e.target.value })}
-                                    className="w-full h-32 px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-600 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-400 transition-all resize-none"
+                                    className="w-full h-32 px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-normal text-slate-600 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-400 transition-all resize-none"
                                     placeholder="ระบุข้อความ..."
                                 />
                             </div>
 
                             <div className="flex flex-col gap-3 pt-2 relative z-10">
-                                <label className="w-full py-4 bg-orange-500 text-white rounded-2xl text-sm font-bold hover:bg-black transition-all shadow-sm flex items-center justify-center gap-3 cursor-pointer active:scale-95">
+                                <label className="w-full py-4 bg-primary-500 text-white rounded-2xl text-sm font-medium hover:bg-black transition-all shadow-sm flex items-center justify-center gap-3 cursor-pointer active:scale-95">
                                     <TbDownload size={20} /> นำเข้าข้อมูลจาก Excel
                                     <input type="file" className="hidden" accept=".xlsx, .xls" onChange={onImportExcel} />
                                 </label>
@@ -237,7 +237,7 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
                                 {
                                     header: 'รหัสสินค้า',
                                     key: 'productCode',
-                                    className: 'text-orange-600 font-bold',
+                                    className: 'text-primary-600 font-bold',
                                     width: '180px'
                                 },
                                 {
@@ -258,7 +258,7 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
                                 },
                                 {
                                     header: 'รวมเงิน',
-                                    render: (item: any) => <span className="font-black text-orange-600">฿{Number(item.totalPrice || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>,
+                                    render: (item: any) => <span className="font-black text-primary-600">฿{Number(item.totalPrice || 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>,
                                     align: 'right',
                                     width: '180px'
                                 },
@@ -269,7 +269,7 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
                                             <button
                                                 type="button"
                                                 onClick={(e) => { e.stopPropagation(); onEditItem(item); }}
-                                                className="p-2.5 bg-white border border-slate-200 text-slate-400 hover:text-orange-600 rounded-xl transition-all shadow-sm"
+                                                className="p-2.5 bg-white border border-slate-200 text-slate-400 hover:text-primary-600 rounded-xl transition-all shadow-sm"
                                             >
                                                 <TbEdit size={18} />
                                             </button>
@@ -290,7 +290,7 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
                                 <button
                                     type="button"
                                     onClick={onAddNewItem}
-                                    className="flex items-center gap-2 px-6 py-2.5 bg-orange-500 text-white rounded-xl text-sm font-bold hover:bg-black transition-all shadow-sm active:scale-95"
+                                    className="flex items-center gap-2 px-6 py-2.5 bg-primary-500 text-white rounded-xl text-sm font-bold hover:bg-black transition-all shadow-sm active:scale-95"
                                 >
                                     <TbPlus size={16} /> เพิ่มรายการสินค้า
                                 </button>
@@ -304,7 +304,7 @@ const ReturnExchangeForm: React.FC<ReturnExchangeFormProps> = ({
                                         </div>
                                         <div className="flex items-center gap-3">
                                             <span className="text-xs font-bold uppercase tracking-widest text-slate-400">มูลค่ารวมคืน</span>
-                                            <span className="text-xl font-black text-orange-600">฿{items.reduce((sum, it) => sum + Number(it.totalPrice || 0), 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
+                                            <span className="text-xl font-black text-primary-600">฿{items.reduce((sum, it) => sum + Number(it.totalPrice || 0), 0).toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>
                                         </div>
                                     </div>
                                 ) : null

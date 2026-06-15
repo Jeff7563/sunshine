@@ -49,7 +49,7 @@ export const InquiryModal: React.FC<InquiryModalProps> = ({
                     id: 'docNo',
                     header: 'เลขที่เอกสาร',
                     highlightWhen: 'docNo',
-                    render: (r) => <span className="text-orange-600 font-bold">{r.docNo}</span>
+                    render: (r) => <span className="text-primary-600 font-bold">{r.docNo}</span>
                 },
                 {
                     id: 'date',

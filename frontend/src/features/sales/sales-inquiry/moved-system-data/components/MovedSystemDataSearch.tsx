@@ -17,7 +17,7 @@ export const MovedSystemDataSearch: React.FC = () => {
   };
 
   return (
-    <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm shadow-orange-100/50 mb-6">
+    <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm shadow-primary-100/50 mb-6">
       <SectionTitle className="mb-4 text-gray-800 border-b border-gray-100 pb-2">
         เงื่อนไขการค้นหา
       </SectionTitle>
@@ -57,24 +57,24 @@ export const MovedSystemDataSearch: React.FC = () => {
 
         {/* Row 2: เลขที่สัญญา (Left) / เลขตัวถัง (Right) */}
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-bold text-gray-500 uppercase px-0.5 tracking-wide">
+          <label className="text-xs font-medium text-gray-500 uppercase px-0.5 tracking-wide">
             เลขที่สัญญา
           </label>
           <input 
             type="text" 
-            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 transition-all h-[42px]" 
+            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-normal text-gray-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all h-[42px]" 
             value={formData.contractNo} 
             onChange={(e) => handleChange('contractNo', e.target.value)}
             placeholder="ระบุเลขที่สัญญา..."
           />
         </div>
         <div className="flex flex-col gap-1.5">
-          <label className="text-xs font-bold text-gray-500 uppercase px-0.5 tracking-wide">
+          <label className="text-xs font-medium text-gray-500 uppercase px-0.5 tracking-wide">
             เลขตัวถัง
           </label>
           <input 
             type="text" 
-            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 transition-all h-[42px]" 
+            className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-normal text-gray-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all h-[42px]" 
             value={formData.chassisNo} 
             onChange={(e) => handleChange('chassisNo', e.target.value)}
             placeholder="ระบุเลขตัวถัง..."

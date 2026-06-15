@@ -44,7 +44,7 @@ export default function TaxInvoiceItemsView({
           {
             header: 'รหัสสินค้า',
             key: 'itemCode',
-            className: 'text-orange-600 font-bold',
+            className: 'text-primary-600 font-bold',
             width: '180px'
           },
           {
@@ -71,7 +71,7 @@ export default function TaxInvoiceItemsView({
           },
           {
             header: 'จำนวนเงิน',
-            render: (item: TaxInvoiceLineItem) => <span className="font-black text-orange-600">฿{item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>,
+            render: (item: TaxInvoiceLineItem) => <span className="font-black text-primary-600">฿{item.amount.toLocaleString(undefined, { minimumFractionDigits: 2 })}</span>,
             align: 'right',
             width: '180px'
           },
@@ -83,7 +83,7 @@ export default function TaxInvoiceItemsView({
                   <button
                     type="button"
                     onClick={(e) => { e.stopPropagation(); onEditItem(item); }}
-                    className="p-2.5 bg-white border border-slate-200 text-slate-400 hover:text-orange-600 rounded-xl transition-all shadow-sm"
+                    className="p-2.5 bg-white border border-slate-200 text-slate-400 hover:text-primary-600 rounded-xl transition-all shadow-sm"
                   >
                     <TbEdit size={18} />
                   </button>
@@ -106,7 +106,7 @@ export default function TaxInvoiceItemsView({
             <button
               type="button"
               onClick={onAddItem}
-              className="flex items-center gap-2 px-6 py-2.5 bg-orange-500 text-white rounded-xl text-sm font-bold hover:bg-black transition-all shadow-sm active:scale-95"
+              className="flex items-center gap-2 px-6 py-2.5 bg-primary-500 text-white rounded-xl text-sm font-bold hover:bg-black transition-all shadow-sm active:scale-95"
             >
               <TbPlus size={16} /> เพิ่มรายการสินค้า
             </button>

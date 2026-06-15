@@ -44,7 +44,7 @@ const SalesForm: React.FC<SalesFormProps> = ({
                 </div>
 
                 <div className="flex items-start gap-5 mb-12 pb-8 border-b border-slate-50 relative z-10">
-                    <div className="w-14 h-14 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 shrink-0 shadow-inner">
+                    <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shrink-0 shadow-inner">
                         <TbReceipt size={32} />
                     </div>
                     <div>
@@ -175,7 +175,7 @@ const SalesForm: React.FC<SalesFormProps> = ({
                             placeholder="ระบุรหัสสินค้าหรือค้นหา..." 
                             onChange={e => handleCodeChange(e.target.value)} 
                             onBtnClick={onProductSearch}
-                            className="text-orange-600"
+                            className="text-primary-600"
                         />
                     </FormRow>
                     <FormRow label="ชื่อสินค้า">
@@ -214,7 +214,7 @@ const SalesForm: React.FC<SalesFormProps> = ({
                 </div>
 
                 <div className="mt-12 pt-8 border-t border-slate-50 flex items-start gap-4">
-                    <TbInfoCircle className="text-orange-500 shrink-0 mt-1" size={20} />
+                    <TbInfoCircle className="text-primary-500 shrink-0 mt-1" size={20} />
                     <BodyText className="text-xs font-bold text-slate-400 leading-relaxed italic">
                         * ระบบจะทำการตัดสต็อกทันทีเมื่อมีการบันทึกการขาย กรุณาตรวจสอบรหัสคลังและจำนวนสินค้าให้ถูกต้อง
                     </BodyText>

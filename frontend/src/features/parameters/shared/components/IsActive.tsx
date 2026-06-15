@@ -1,3 +1,5 @@
+import { BodyText } from '@/components';
+
 interface IsActiveProps {
   value: boolean;
   onChange: (value: boolean) => void;
@@ -7,11 +9,11 @@ interface IsActiveProps {
 const IsActive = ({ value, onChange, label = 'สถานะการใช้งาน' }: IsActiveProps) => {
   return (
     <div className="flex items-center gap-3">
-      <label className="block text-sm font-medium text-gray-700">{label}</label>
+      <BodyText as="label" className="block text-sm font-medium text-gray-700">{label}</BodyText>
       <div
         onClick={() => onChange(!value)}
         className={`relative inline-flex h-6 w-11 cursor-pointer items-center rounded-full transition-colors duration-200 ${
-          value ? 'bg-orange-500' : 'bg-gray-300'
+          value ? 'bg-primary-500' : 'bg-gray-300'
         }`}
       >
         <span
@@ -20,9 +22,9 @@ const IsActive = ({ value, onChange, label = 'สถานะการใช้�
           }`}
         />
       </div>
-      <span className={`text-sm font-semibold ${value ? 'text-orange-500' : 'text-gray-400'}`}>
+      <BodyText as="span" className={`text-sm font-medium ${value ? 'text-primary-500' : 'text-gray-400'}`}>
         {value ? 'เปิดใช้งาน' : 'ปิดใช้งาน'}
-      </span>
+      </BodyText>
     </div>
   );
 };

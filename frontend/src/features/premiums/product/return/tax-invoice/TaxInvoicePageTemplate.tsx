@@ -78,7 +78,7 @@ export default function TaxInvoicePageTemplate() {
                 icon: 'warning',
                 title: 'ข้อมูลไม่ครบ',
                 html: `กรุณากรอกข้อมูลที่จำเป็นให้ครบก่อนบันทึก<br/><span class="text-slate-500 text-sm">${emptyFields.join(', ')}</span>`,
-                confirmButtonColor: '#f97316'
+                confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316'
             });
             return false;
         }
@@ -138,7 +138,7 @@ export default function TaxInvoicePageTemplate() {
             text: 'คุณต้องการบันทึกใบกำกับภาษีนี้ใช่หรือไม่?',
             icon: 'question',
             showCancelButton: true,
-            confirmButtonColor: '#f97316',
+            confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
             confirmButtonText: 'บันทึกรายการ',
             cancelButtonText: 'ยกเลิก'
         }).then((res) => {
@@ -191,7 +191,7 @@ export default function TaxInvoicePageTemplate() {
             text: 'ข้อมูลที่ยังไม่บันทึกจะหายไป',
             icon: 'warning',
             showCancelButton: true,
-            confirmButtonColor: '#f97316',
+            confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
             confirmButtonText: 'ยกเลิก',
             cancelButtonText: 'กลับ',
         }).then((result) => {
@@ -297,7 +297,7 @@ export default function TaxInvoicePageTemplate() {
                                 />
 
                                 <div className="flex flex-col gap-3 pt-8 border-t border-slate-100 mt-8 relative z-10">
-                                    <label className="w-full max-w-xs py-4 bg-orange-500 text-white rounded-2xl text-sm font-bold hover:bg-black transition-all shadow-sm flex items-center justify-center gap-3 cursor-pointer active:scale-95">
+                                    <label className="w-full max-w-xs py-4 bg-primary-500 text-white rounded-2xl text-sm font-medium hover:bg-black transition-all shadow-sm flex items-center justify-center gap-3 cursor-pointer active:scale-95">
                                         <TbDownload size={20} /> นำเข้าข้อมูลจาก Excel
                                         <input type="file" className="hidden" accept=".xlsx, .xls" onChange={handleImportExcel} />
                                     </label>

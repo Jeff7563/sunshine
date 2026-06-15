@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 /**
  * คอมโพเนนต์หน้าต่างค้นหาสินค้า (Product Search Modal)
  * ทำหน้าที่แสดงหน้าต่างสำหรับค้นหารายการสินค้าและของแถมในระบบ
@@ -36,12 +37,12 @@ const ProductSearchModal: React.FC<ProductSearchModalProps> = ({
             <div className="relative w-full max-w-6xl bg-white rounded-[40px] shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="p-10 bg-[#1a1a1a] flex justify-between items-center text-white">
                     <div className="flex items-center gap-5">
-                        <div className="w-14 h-14 bg-[#2a2a2a] rounded-2xl flex items-center justify-center text-orange-500 border border-orange-500/20">
+                        <div className="w-14 h-14 bg-[#2a2a2a] rounded-2xl flex items-center justify-center text-primary-500 border border-primary-500/20">
                             <TbFolder size={32} />
                         </div>
                         <div>
-                            <h3 className="text-2xl font-bold tracking-tight text-white">ค้นหารายการสินค้า / ของแถม</h3>
-                            <BodyText className="text-[10px] font-bold text-slate-400 uppercase tracking-wider mt-1 italic">Inventory & Premium Selection</BodyText>
+                            <SectionTitle as="h3" className="text-2xl font-bold tracking-tight text-white">ค้นหารายการสินค้า / ของแถม</SectionTitle>
+                            <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-wider mt-1 italic">Inventory & Premium Selection</BodyText>
                         </div>
                     </div>
                     <button onClick={onClose} className="p-2 text-slate-400 hover:text-white transition-colors">
@@ -59,7 +60,7 @@ const ProductSearchModal: React.FC<ProductSearchModalProps> = ({
                                 value={searchQuery}
                                 onChange={(e) => setSearchQuery(e.target.value)}
                                 onKeyDown={(e) => e.key === 'Enter' && handleSearch()}
-                                className="w-full h-12 pl-12 pr-4 bg-white border border-slate-200 rounded-2xl text-sm font-bold outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm transition-all"
+                                className="w-full h-12 pl-12 pr-4 bg-white border border-slate-200 rounded-2xl text-sm font-normal outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm transition-all"
                             />
                         </div>
                         <button onClick={handleSearch} className="h-12 px-10 bg-slate-900 text-white rounded-2xl text-sm font-bold hover:bg-slate-800 transition-all shadow-xl shadow-slate-200 flex items-center gap-3">
@@ -85,9 +86,9 @@ const ProductSearchModal: React.FC<ProductSearchModalProps> = ({
                                             handleCodeChange(product.code);
                                             onClose();
                                         }}
-                                        className="border-b border-slate-50 hover:bg-orange-50/50 cursor-pointer transition-all group"
+                                        className="border-b border-slate-50 hover:bg-primary-50/50 cursor-pointer transition-all group"
                                     >
-                                        <td className="px-6 py-5 text-orange-600 font-bold">{product.code}</td>
+                                        <td className="px-6 py-5 text-primary-600 font-bold">{product.code}</td>
                                         <td className="px-6 py-5 text-slate-800 font-bold">{product.name}</td>
                                         <td className="px-6 py-5 text-right font-bold text-slate-900">{product.stock}</td>
                                         <td className="px-6 py-5 text-right text-slate-500">{product.price.toLocaleString()}</td>

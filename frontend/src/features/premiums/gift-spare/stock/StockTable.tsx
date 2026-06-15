@@ -56,7 +56,7 @@ const StockTable: React.FC<StockTableProps> = ({
                 { 
                     header: 'รหัส', 
                     key: 'code', 
-                    className: 'text-orange-600 group-hover:underline',
+                    className: 'text-primary-600 group-hover:underline',
                     width: '120px'
                 },
                 { 
@@ -72,7 +72,7 @@ const StockTable: React.FC<StockTableProps> = ({
                 { 
                     header: 'ประเภท', 
                     render: (item: GiftStockItem) => (
-                        <span className={`px-3 py-1 rounded-full text-[11px] font-bold border shadow-sm ${item.category === 'ของแถม' ? 'bg-orange-50 text-orange-600 border-orange-100' : 'bg-blue-50 text-blue-600 border-blue-100'}`}>
+                        <span className={`px-3 py-1 rounded-full text-[11px] font-bold border shadow-sm ${item.category === 'ของแถม' ? 'bg-primary-50 text-primary-600 border-primary-100' : 'bg-blue-50 text-blue-600 border-blue-100'}`}>
                             {item.category}
                         </span>
                     ),
@@ -95,8 +95,8 @@ const StockTable: React.FC<StockTableProps> = ({
                     header: 'ราคาขาย', 
                     render: (item: GiftStockItem) => (
                         <div className="flex flex-col items-end gap-0.5">
-                            <span className="text-[10px] font-bold text-emerald-400 uppercase">Sell Price</span>
-                            <span className="text-emerald-600">{item.sellPrice.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
+                            <span className="text-[10px] font-bold text-primary-400 uppercase">Sell Price</span>
+                            <span className="text-primary-600">{item.sellPrice.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</span>
                         </div>
                     ),
                     align: 'right'
@@ -104,7 +104,7 @@ const StockTable: React.FC<StockTableProps> = ({
                 { 
                     header: 'มูลค่ารวม', 
                     render: (item: GiftStockItem) => (
-                        <span className={`font-bold ${ item.stock === 0 ? 'text-gray-300' : 'text-orange-600' }`}>
+                        <span className={`font-bold ${ item.stock === 0 ? 'text-gray-300' : 'text-primary-600' }`}>
                             {(item.stock * item.sellPrice).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                         </span>
                     ),
@@ -136,7 +136,7 @@ const StockTable: React.FC<StockTableProps> = ({
                                     value={item.recommendation}
                                     onChange={(e) => onStatusChange(item.id, e.target.value)}
                                     onClick={(e) => e.stopPropagation()}
-                                    className={`pl-7 pr-6 py-1.5 rounded-full text-[11px] font-bold border appearance-none cursor-pointer outline-none transition-all ${cfg.bg} ${cfg.text} ${cfg.border} hover:opacity-80 shadow-sm`}
+                                    className={`pl-7 pr-6 py-1.5 rounded-full text-[11px] font-normal border appearance-none cursor-pointer outline-none transition-all ${cfg.bg} ${cfg.text} ${cfg.border} hover:opacity-80 shadow-sm`}
                                 >
                                     <option value="should_order">เติมสต๊อก</option>
                                     <option value="normal">ปกติ</option>
@@ -151,22 +151,22 @@ const StockTable: React.FC<StockTableProps> = ({
             headerActions={
                 <div className="flex flex-col md:flex-row items-center gap-4">
                     <label className="flex items-center gap-2 cursor-pointer group bg-gray-900/50 px-3 py-2 rounded-xl border border-gray-800 hover:bg-gray-900 transition-all shadow-inner">
-                        <input type="checkbox" checked={showDiscontinued} onChange={(e) => onToggleDiscontinued(e.target.checked)} className="w-4 h-4 text-orange-600 rounded border-gray-700 bg-gray-800 focus:ring-orange-500/20" />
+                        <input type="checkbox" checked={showDiscontinued} onChange={(e) => onToggleDiscontinued(e.target.checked)} className="w-4 h-4 text-primary-600 rounded border-gray-700 bg-gray-800 focus:ring-primary-500/20" />
                         <span className="text-sm font-bold text-gray-400">แสดงสินค้าเลิกผลิต</span>
                     </label>
 
                     <div className="relative group w-full md:w-64">
-                        <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-orange-500 transition-colors" size={18} />
+                        <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-primary-500 transition-colors" size={18} />
                         <input
                             value={search}
                             onChange={(e) => onSearchChange(e.target.value)}
                             placeholder="ค้นหารหัส, ชื่อสินค้า..."
-                            className="text-sm font-semibold w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-800 bg-gray-900 text-white focus:bg-gray-800 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none shadow-sm transition-all"
+                            className="text-sm font-normal w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-800 bg-gray-900 text-white focus:bg-gray-800 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none shadow-sm transition-all"
                         />
                     </div>
 
                     <div className="flex items-center bg-gray-900 rounded-xl p-1.5 border border-gray-800 shadow-inner shrink-0">
-                        <button onClick={onExport} className="p-2 hover:bg-gray-800 hover:shadow-sm rounded-lg text-gray-400 hover:text-emerald-500 transition-all active:scale-90" title="Export Excel"><TbDownload size={20} /></button>
+                        <button onClick={onExport} className="p-2 hover:bg-gray-800 hover:shadow-sm rounded-lg text-gray-400 hover:text-primary-500 transition-all active:scale-90" title="Export Excel"><TbDownload size={20} /></button>
                         <div className="w-px h-4 bg-gray-800 mx-1.5" />
                         <button onClick={handlePrint} className="p-2 hover:bg-gray-800 hover:shadow-sm rounded-lg text-gray-400 hover:text-blue-500 transition-all active:scale-90" title="Print Report"><TbPrinter size={20} /></button>
                     </div>
@@ -194,7 +194,7 @@ const StockTable: React.FC<StockTableProps> = ({
                         <div className="flex flex-col gap-1.5">
                             <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">จำนวนสต๊อกรวม</span>
                             <div className="flex items-baseline gap-2">
-                                <span className="text-3xl font-black text-orange-500">{data.reduce((s: number, i: GiftStockItem) => s + i.stock, 0)}</span>
+                                <span className="text-3xl font-black text-primary-500">{data.reduce((s: number, i: GiftStockItem) => s + i.stock, 0)}</span>
                                 <span className="text-xs font-bold text-slate-500 uppercase tracking-widest">ชิ้น</span>
                             </div>
                         </div>
@@ -202,10 +202,10 @@ const StockTable: React.FC<StockTableProps> = ({
                     <div className="flex flex-col items-end gap-1.5">
                         <span className="text-[10px] font-bold text-slate-500 uppercase tracking-widest">มูลค่ารวม (ราคาขาย)</span>
                         <div className="flex items-baseline gap-2">
-                            <span className="text-3xl font-black text-orange-500">
+                            <span className="text-3xl font-black text-primary-500">
                                 {data.reduce((s: number, i: GiftStockItem) => s + (i.stock * i.sellPrice), 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                             </span>
-                            <span className="text-xl font-bold text-orange-600">฿</span>
+                            <span className="text-xl font-bold text-primary-600">฿</span>
                         </div>
                     </div>
                 </div>

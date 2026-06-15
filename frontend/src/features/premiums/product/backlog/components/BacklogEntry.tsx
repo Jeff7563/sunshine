@@ -62,14 +62,14 @@ export const BacklogEntry: React.FC<BacklogEntryProps> = ({
                 <button
                     type="button"
                     onClick={() => { setActiveTab('info'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                    className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all uppercase tracking-widest ${activeTab === 'info' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
+                    className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all uppercase tracking-widest ${activeTab === 'info' ? 'text-primary-600 border-primary-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                 >
                     <TbInfoCircle size={20} /> ข้อมูลการจ่ายของ
                 </button>
                 <button
                     type="button"
                     onClick={() => { setActiveTab('items'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                    className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all uppercase tracking-widest ${activeTab === 'items' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
+                    className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all uppercase tracking-widest ${activeTab === 'items' ? 'text-primary-600 border-primary-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                 >
                     <TbFileText size={20} /> รายการอุปกรณ์ ({items.length})
                 </button>
@@ -84,7 +84,7 @@ export const BacklogEntry: React.FC<BacklogEntryProps> = ({
                             </div>
 
                             <div className="flex items-start gap-5 mb-12 pb-8 border-b border-slate-50 relative z-10">
-                                <div className="w-14 h-14 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 shrink-0 shadow-inner">
+                                <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shrink-0 shadow-inner">
                                     <TbInfoCircle size={32} />
                                 </div>
                                 <div>
@@ -130,7 +130,7 @@ export const BacklogEntry: React.FC<BacklogEntryProps> = ({
                                     <select
                                         value={form.reason || ''}
                                         onChange={(e) => patch({ reason: e.target.value })}
-                                        className="w-full h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all appearance-none cursor-pointer"
+                                        className="w-full h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all appearance-none cursor-pointer"
                                     >
                                         <option value="">-- เลือกสาเหตุ --</option>
                                         <option value="ไม่พร้อม">สินค้าไม่พร้อม</option>
@@ -144,7 +144,7 @@ export const BacklogEntry: React.FC<BacklogEntryProps> = ({
                                     <select
                                         value={form.status || 'ยังไม่จ่าย'}
                                         onChange={(e) => patch({ status: e.target.value })}
-                                        className="w-full h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all appearance-none cursor-pointer"
+                                        className="w-full h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all appearance-none cursor-pointer"
                                     >
                                         <option value="ยังไม่จ่าย">ยังไม่จ่าย</option>
                                         <option value="จ่ายแล้ว">จ่ายแล้ว</option>
@@ -179,7 +179,7 @@ export const BacklogEntry: React.FC<BacklogEntryProps> = ({
                                         <textarea
                                             value={form.giftDetails || ''}
                                             onChange={(e) => patch({ giftDetails: e.target.value })}
-                                            className="w-full h-24 px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all resize-none shadow-inner"
+                                            className="w-full h-24 px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all resize-none shadow-inner"
                                             placeholder="ระบุสินค้า, รุ่น, จำนวน"
                                         />
                                     </FormRow>
@@ -188,7 +188,7 @@ export const BacklogEntry: React.FC<BacklogEntryProps> = ({
                                         <textarea
                                             value={form.remarks}
                                             onChange={(e) => patch({ remarks: e.target.value })}
-                                            className="w-full h-24 px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all resize-none shadow-inner"
+                                            className="w-full h-24 px-5 py-4 bg-slate-50 border border-slate-100 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all resize-none shadow-inner"
                                             placeholder="ระบุรายละเอียดเพิ่มเติม..."
                                         />
                                     </FormRow>
@@ -213,7 +213,7 @@ export const BacklogEntry: React.FC<BacklogEntryProps> = ({
                                         header: 'รหัสอุปกรณ์ / ชื่ออุปกรณ์',
                                         render: (item: any) => (
                                             <div className="flex flex-col">
-                                                <span className="text-orange-600 font-bold">{item.code}</span>
+                                                <span className="text-primary-600 font-bold">{item.code}</span>
                                                 <span className="text-slate-400 text-xs font-bold">{item.name}</span>
                                             </div>
                                         ),
@@ -229,7 +229,7 @@ export const BacklogEntry: React.FC<BacklogEntryProps> = ({
                                     {
                                         header: 'จำนวนเบิก',
                                         render: (item: any) => (
-                                            <div className="inline-block px-4 py-2 bg-orange-50 rounded-xl text-orange-600 font-black">{item.qty.toFixed(2)}</div>
+                                            <div className="inline-block px-4 py-2 bg-primary-50 rounded-xl text-primary-600 font-black">{item.qty.toFixed(2)}</div>
                                         ),
                                         align: 'center',
                                         width: '120px',
@@ -244,7 +244,7 @@ export const BacklogEntry: React.FC<BacklogEntryProps> = ({
                                         header: 'จัดการ',
                                         render: (_item: any, index: number) => (
                                             <div className="flex items-center justify-center gap-2">
-                                                <button onClick={() => { setActiveTab('info'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="p-2.5 bg-white border border-slate-200 text-slate-400 hover:text-orange-600 hover:border-orange-200 rounded-xl transition-all shadow-sm">
+                                                <button onClick={() => { setActiveTab('info'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} className="p-2.5 bg-white border border-slate-200 text-slate-400 hover:text-primary-600 hover:border-primary-200 rounded-xl transition-all shadow-sm">
                                                     <TbEdit size={18} />
                                                 </button>
                                                 <button className="p-2.5 bg-white border border-slate-200 text-slate-400 hover:text-rose-500 hover:border-rose-200 rounded-xl transition-all shadow-sm">
@@ -259,7 +259,7 @@ export const BacklogEntry: React.FC<BacklogEntryProps> = ({
                                 headerActions={
                                     <button 
                                         onClick={() => { setActiveTab('info'); window.scrollTo({ top: 0, behavior: 'smooth' }); }} 
-                                        className="px-6 py-2.5 bg-orange-600 text-white rounded-xl text-sm font-bold hover:bg-orange-700 transition-all active:scale-95 shadow-lg shadow-orange-100 flex items-center gap-2"
+                                        className="px-6 py-2.5 bg-primary-600 text-white rounded-xl text-sm font-bold hover:bg-primary-700 transition-all active:scale-95 shadow-lg shadow-primary-100 flex items-center gap-2"
                                     >
                                         <TbPlus size={18} /> เพิ่มรายการ
                                     </button>

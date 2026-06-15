@@ -1,3 +1,4 @@
+import { PageTitle } from '@/components';
 import React, { useState, useEffect, useMemo } from 'react';
 import { FaArrowLeft, FaLayerGroup } from 'react-icons/fa';
 import { useNavigate, useLocation } from 'react-router-dom';
@@ -164,7 +165,7 @@ const ModuleHealthPage: React.FC = () => {
     let status = 'Stable';
     let color = 'text-blue-500';
     if (avg < 200) { status = 'Fast'; color = 'text-green-500'; }
-    else if (avg > 500) { status = 'Slow'; color = 'text-orange-500'; }
+    else if (avg > 500) { status = 'Slow'; color = 'text-primary-500'; }
     else if (avg > 1000) { status = 'Critical'; color = 'text-red-500'; }
 
     return { avg, p95, status, color };
@@ -254,11 +255,11 @@ const ModuleHealthPage: React.FC = () => {
             >
               <FaArrowLeft className="text-sm group-hover:-translate-x-1 transition-transform" />
             </button>
-            <div className="p-2 bg-orange-500 rounded-xl text-white shadow-lg shadow-orange-200">
+            <div className="p-2 bg-primary-500 rounded-xl text-white shadow-lg shadow-primary-200">
               <FaLayerGroup />
             </div>
             <div>
-              <h1 className="text-lg font-bold text-gray-800">System Health Laboratory</h1>
+              <PageTitle className="text-lg font-bold text-gray-800">System Health Laboratory</PageTitle>
               <p className="text-[10px] font-bold text-gray-400 uppercase tracking-widest">Diagnostic & Analysis Intelligence</p>
             </div>
           </div>
@@ -274,7 +275,7 @@ const ModuleHealthPage: React.FC = () => {
                   setFilterSeverity('all');
                   setTestResults({});
                 }}
-                className="bg-transparent border-none text-sm font-bold text-gray-600 px-4 py-1.5 focus:ring-0 outline-none cursor-pointer"
+                className="bg-transparent border-none text-sm font-normal text-gray-600 px-4 py-1.5 focus:ring-0 outline-none cursor-pointer"
               >
                 {MODULE_CONFIGS.map(module => (
                   <option key={module.id} value={module.id}>

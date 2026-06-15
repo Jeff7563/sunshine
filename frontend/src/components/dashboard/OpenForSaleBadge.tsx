@@ -6,7 +6,7 @@ const labels = {
 };
 
 const classes = {
-  opened: 'bg-emerald-100 text-emerald-700 border-emerald-200',
+  opened: 'bg-primary-100 text-primary-700 border-primary-200',
   notOpened: 'bg-gray-100 text-gray-700 border-gray-200',
 };
 

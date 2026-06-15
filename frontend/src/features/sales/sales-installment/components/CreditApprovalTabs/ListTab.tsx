@@ -14,7 +14,7 @@ interface ListTabProps {
 export function ListTab({ rows, searched, selectedId, setSelectedId }: Readonly<ListTabProps>) {
   const listColumns: DataGridColumn<CreditRequestRow>[] = [
     { header: 'รหัสสาขา', key: 'branchCode', align: 'left', className: 'text-gray-800' },
-    { header: 'เลขที่ใบคำขอสินเชื่อ', key: 'creditRequestNo', align: 'left', className: 'font-semibold text-orange-600' },
+    { header: 'เลขที่ใบคำขอสินเชื่อ', key: 'creditRequestNo', align: 'left', className: 'font-semibold text-primary-600' },
     { header: 'วันที่ใบคำขอสินเชื่อ', key: 'requestDate', align: 'left', className: 'text-gray-800' },
     { header: 'ชื่อลูกค้า', key: 'customerName', align: 'left', className: 'font-medium' },
     { header: 'จำนวนเงินขอสินเชื่อ', key: 'amount', align: 'right', render: (item) => <span className="tabular-nums font-medium">{item.amount.toLocaleString('th-TH')}</span> },
@@ -30,7 +30,7 @@ export function ListTab({ rows, searched, selectedId, setSelectedId }: Readonly<
         data={searched ? rows : []}
         emptyMessage={!searched ? "ไม่พบข้อมูล กรุณาค้นหา" : "ไม่พบข้อมูล"}
         onRowClick={(item) => setSelectedId(item.id as number)}
-        rowClassName={(item) => selectedId === item.id ? 'bg-orange-50/60' : 'hover:bg-orange-50/40'}
+        rowClassName={(item) => selectedId === item.id ? 'bg-primary-50/60' : 'hover:bg-primary-50/40'}
       />
     </div>
   );

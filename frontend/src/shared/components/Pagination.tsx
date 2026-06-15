@@ -44,7 +44,7 @@ const Pagination = ({
             onClick={() => onPageChange(page)}
             className={`w-8 h-8 rounded flex items-center justify-center font-bold ${
               page === currentPage
-                ? 'bg-orangeUKH text-white'
+                ? 'bg-primary-500 text-white'
                 : 'border border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
             }`}
           >

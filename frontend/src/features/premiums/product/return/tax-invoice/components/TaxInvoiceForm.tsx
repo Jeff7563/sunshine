@@ -33,7 +33,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
         </div>
 
         <div className="flex items-start gap-5 mb-12 pb-8 border-b border-slate-50 relative z-10">
-          <div className="w-14 h-14 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 shrink-0 shadow-inner">
+          <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shrink-0 shadow-inner">
             <TbFileInvoice size={32} />
           </div>
           <div>
@@ -58,7 +58,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
           <FormRow label="วันที่ใบกำกับ" required>
             <div className="flex flex-col gap-1 w-full">
               <DatePicker value={form.invoiceDate} onChange={val => patch({ invoiceDate: val })} />
-              <p className="text-[10px] text-orange-600 font-bold italic">** ใช้อ้างอิงในระบบลูกหนี้ **</p>
+              <p className="text-[10px] text-primary-600 font-bold italic">** ใช้อ้างอิงในระบบลูกหนี้ **</p>
             </div>
           </FormRow>
 
@@ -77,7 +77,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
               value={form.invoiceNo} 
               onBtnClick={() => {}}
               placeholder="ระบุเลขที่ใบกำกับ..."
-              className="text-orange-600 font-black"
+              className="text-primary-600 font-black"
             />
           </FormRow>
 
@@ -118,7 +118,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
 
           <div className="md:col-span-2 border-t border-slate-50 pt-8 mt-4">
             <div className="flex items-center gap-3 mb-8">
-              <TbUser size={20} className="text-orange-500" />
+              <TbUser size={20} className="text-primary-500" />
               <SectionTitle className="text-lg font-bold text-slate-700">ข้อมูลลูกค้า</SectionTitle>
             </div>
             
@@ -199,14 +199,14 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
                   <button
                     type="button"
                     onClick={() => patch({ paymentType: 'cash' })}
-                    className={`py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${form.paymentType === 'cash' ? 'bg-orange-500 text-white shadow-sm' : 'text-slate-500 hover:text-orange-600'}`}
+                    className={`py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${form.paymentType === 'cash' ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 hover:text-primary-600'}`}
                   >
                     เงินสด
                   </button>
                   <button
                     type="button"
                     onClick={() => patch({ paymentType: 'credit' })}
-                    className={`py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${form.paymentType === 'credit' ? 'bg-orange-500 text-white shadow-sm' : 'text-slate-500 hover:text-orange-600'}`}
+                    className={`py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${form.paymentType === 'credit' ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 hover:text-primary-600'}`}
                   >
                     เครดิต
                   </button>
@@ -218,14 +218,14 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
                   <button
                     type="button"
                     onClick={() => patch({ vatOption: 'include' })}
-                    className={`py-2 rounded-lg text-xs font-bold transition-all ${form.vatOption === 'include' ? 'bg-orange-500 text-white shadow-sm' : 'text-slate-500 hover:text-orange-600'}`}
+                    className={`py-2 rounded-lg text-xs font-bold transition-all ${form.vatOption === 'include' ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 hover:text-primary-600'}`}
                   >
                     รวม
                   </button>
                   <button
                     type="button"
                     onClick={() => patch({ vatOption: 'exclude' })}
-                    className={`py-2 rounded-lg text-xs font-bold transition-all ${form.vatOption === 'exclude' ? 'bg-orange-500 text-white shadow-sm' : 'text-slate-500 hover:text-orange-600'}`}
+                    className={`py-2 rounded-lg text-xs font-bold transition-all ${form.vatOption === 'exclude' ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 hover:text-primary-600'}`}
                   >
                     แยก
                   </button>
@@ -245,7 +245,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
                       id="discountItemsInBaht_Tax"
                       checked={form.discountItemsInBaht}
                       onChange={(e) => patch({ discountItemsInBaht: e.target.checked })}
-                      className="w-4 h-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500 transition-all cursor-pointer"
+                      className="w-4 h-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 transition-all cursor-pointer"
                     />
                     <label htmlFor="discountItemsInBaht_Tax" className="text-[10px] font-black text-gray-400 uppercase tracking-widest cursor-pointer select-none">
                       ส่วนลดเป็นบาท
@@ -259,7 +259,7 @@ const TaxInvoiceFormComponent: React.FC<TaxInvoiceFormProps> = ({
                   <textarea
                     value={form.remarkHeader}
                     onChange={(e) => patch({ remarkHeader: e.target.value })}
-                    className="w-full h-24 px-5 py-4 bg-slate-50 border border-slate-100 rounded-[2rem] text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all resize-none shadow-inner"
+                    className="w-full h-24 px-5 py-4 bg-slate-50 border border-slate-100 rounded-[2rem] text-sm font-bold text-slate-700 outline-none focus:bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all resize-none shadow-inner"
                     placeholder="ระบุข้อความเพื่อแสดงในหัวเอกสาร..."
                   />
                 </FormRow>

@@ -162,7 +162,7 @@ const DawnpayPage = () => {
             <div className="w-full h-3 bg-gray-100 rounded-full overflow-hidden">
               <div
                 className={`h-full transition-all duration-300 ease-out rounded-full ${
-                  progress === 100 ? "bg-green-500" : "bg-orange-500"
+                  progress === 100 ? "bg-green-500" : "bg-primary-500"
                 }`}
                 style={{ width: `${progress}%` }}
               />
@@ -191,7 +191,7 @@ const DawnpayPage = () => {
               className={`px-8 py-2.5 rounded-xl text-sm font-semibold shadow-lg transition-all disabled:opacity-50 disabled:cursor-not-allowed disabled:shadow-none flex items-center gap-2 ${
                 !formData.contract_number || isProcessing || progress === 100
                   ? "bg-gray-200 text-gray-500 border border-gray-200"
-                  : "bg-orange-500 text-white shadow-orange-200 border border-orange-400 hover:bg-orange-600 hover:border-orange-500"
+                  : "bg-primary-500 text-white shadow-primary-200 border border-primary-400 hover:bg-primary-600 hover:border-primary-500"
               }`}
             >
               <FaCheck size={16} />

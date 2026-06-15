@@ -1,28 +1,13 @@
 import { useState, useMemo } from 'react';
 import {
-  FaPlus,
-  FaTrash,
-  FaPencil,
-  FaCircleCheck,
-  FaArrowLeft,
-  FaFloppyDisk,
-  FaPrint,
-} from 'react-icons/fa6';
+  FaPlus, FaTrash, FaPencil, FaCircleCheck, FaArrowLeft, FaFloppyDisk, FaPrint, } from 'react-icons/fa6';
 import { FaTimes } from 'react-icons/fa';
 import {
-  TbCash,
-  TbCalendarSearch,
-  TbUserCircle,
-  TbReceiptRefund,
-  TbFileInvoice,
-  TbBuildingBank,
-  TbCreditCard,
-  TbQrcode,
-} from 'react-icons/tb';
+  TbCash, TbCalendarSearch, TbUserCircle, TbReceiptRefund, TbFileInvoice, TbBuildingBank, TbCreditCard, TbQrcode, } from 'react-icons/tb';
 import { MdOutlinePayment } from 'react-icons/md';
 import Swal from 'sweetalert2';
 import type { PaymentFormData, PaymentItem, PaymentLine, PaymentMethod, PaymentDocumentType } from '../type';
-import { LookupField  } from '@/components';
+import { LookupField, SectionTitle } from '@/components';
 
 // ─── ui hook ─────────────────────────────────────────────────────────────────
 const useFinancePayment = () => {
@@ -152,7 +137,7 @@ const emptyLine: Omit<PaymentLineEx, 'id'> = {
 // ─── Shared Styles ─────────────────────────────────────────────────────────────
 
 const inputCls =
-  'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-400 focus:ring-4 focus:ring-orange-500/10 outline-none transition-all text-[15px] font-medium';
+  'w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10 outline-none transition-all text-[15px] font-medium';
 const readOnlyCls =
   'w-full px-4 py-2.5 rounded-xl border border-gray-100 bg-gray-50 text-gray-500 text-[15px] font-medium cursor-default select-none';
 const labelCls = 'text-sm font-bold text-gray-700 block mb-1';
@@ -169,7 +154,7 @@ const Field = ({ label, children }: { label: string; children: React.ReactNode }
 const StatusBadge = ({ status }: { status: string }) => {
   const map: Record<string, { cls: string; label: string }> = {
     pending:   { cls: 'bg-amber-100 text-amber-600 border-amber-200',   label: 'รอดำเนินการ' },
-    completed: { cls: 'bg-orange-100 text-orange-600 border-orange-200', label: 'เสร็จสิ้น' },
+    completed: { cls: 'bg-primary-100 text-primary-600 border-primary-200', label: 'เสร็จสิ้น' },
     cancelled: { cls: 'bg-red-100 text-red-500 border-red-200',          label: 'ยกเลิก' },
     partial:   { cls: 'bg-blue-100 text-blue-500 border-blue-200',       label: 'ชำระบางส่วน' },
   };
@@ -363,7 +348,7 @@ const FinancePaymentPage = () => {
                 <FaArrowLeft size={16} />
               </button>
               <div className="flex items-center gap-2">
-                <div className="p-2 bg-orange-50 rounded-lg border border-orange-100 text-orange-600">
+                <div className="p-2 bg-primary-50 rounded-lg border border-primary-100 text-primary-600">
                   <TbReceiptRefund size={20} />
                 </div>
                 <div>
@@ -410,7 +395,7 @@ const FinancePaymentPage = () => {
           <div className="flex items-center gap-2">
             <div className="hidden lg:flex flex-col items-end mr-4">
               <span className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest leading-none">ใบรับชั่วคราว</span>
-              <span className="text-[14px] font-medium text-orange-600 tracking-tight leading-none mt-1 font-mono">
+              <span className="text-[14px] font-medium text-primary-600 tracking-tight leading-none mt-1 font-mono">
                 {formData.payment_ref_no || '--'}
               </span>
             </div>
@@ -418,7 +403,7 @@ const FinancePaymentPage = () => {
             <button
               type="button"
               onClick={handleSubmit}
-              className="whitespace-nowrap px-8 py-2.5 bg-orange-600 text-white rounded-xl hover:bg-orange-700 text-[13px] font-medium flex items-center gap-2 transition-all active:scale-95 border border-orange-500"
+              className="whitespace-nowrap px-8 py-2.5 bg-primary-600 text-white rounded-xl hover:bg-primary-700 text-[13px] font-medium flex items-center gap-2 transition-all active:scale-95 border border-primary-500"
             >
               <FaFloppyDisk className="w-4 h-4" /> บันทึก
             </button>
@@ -444,7 +429,7 @@ const FinancePaymentPage = () => {
           {/* ── Section 1: Header Info ── */}
           <div className="bg-white border border-gray-200 rounded-xl overflow-hidden">
             <div className="px-5 py-3 border-b border-gray-100 flex items-center gap-3 bg-gray-50/50">
-              <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-orange-50 text-orange-500 text-sm border border-orange-100">
+              <div className="flex items-center justify-center w-7 h-7 rounded-lg bg-primary-50 text-primary-500 text-sm border border-primary-100">
                 <TbReceiptRefund className="w-4 h-4" />
               </div>
               <p className="text-sm font-bold text-gray-800">ข้อมูลการรับชำระเงิน</p>
@@ -700,7 +685,7 @@ const FinancePaymentPage = () => {
                 </div>
                 <p className="text-sm font-bold text-gray-800">รายการชำระ</p>
                 {formData.payment_lines.length > 0 && (
-                  <span className="px-2 py-0.5 rounded-full bg-orange-100 text-orange-600 text-xs font-bold border border-orange-200">
+                  <span className="px-2 py-0.5 rounded-full bg-primary-100 text-primary-600 text-xs font-bold border border-primary-200">
                     {formData.payment_lines.length} รายการ
                   </span>
                 )}
@@ -805,7 +790,7 @@ const FinancePaymentPage = () => {
                   </div>
                   <button
                     onClick={addLine}
-                    className="mb-0.5 inline-flex items-center gap-1.5 px-4 py-2.5 bg-orange-600 text-white text-xs font-bold rounded-xl hover:bg-orange-700 transition-colors"
+                    className="mb-0.5 inline-flex items-center gap-1.5 px-4 py-2.5 bg-primary-600 text-white text-xs font-bold rounded-xl hover:bg-primary-700 transition-colors"
                   >
                     <FaPlus className="w-3 h-3" /> เพิ่ม
                   </button>
@@ -873,7 +858,7 @@ const FinancePaymentPage = () => {
                         <td colSpan={8} className="px-3 py-2.5 text-xs font-bold text-gray-500 text-right uppercase">
                           ยอดรับสุทธิรวม
                         </td>
-                        <td className="px-3 py-2.5 text-sm font-black text-orange-700 text-right tabular-nums">
+                        <td className="px-3 py-2.5 text-sm font-black text-primary-700 text-right tabular-nums">
                           ฿{grandNet.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                         </td>
                         <td />
@@ -895,7 +880,7 @@ const FinancePaymentPage = () => {
                 {[
                   { label: 'ยอดชำระรวม',       value: totalNet,             color: 'text-gray-800' },
                   { label: 'ภาษีหัก ณ ที่จ่าย', value: totalWithholdingTax, color: 'text-red-500' },
-                  { label: 'ยอดรับสุทธิ',        value: grandNet,             color: 'text-orange-700' },
+                  { label: 'ยอดรับสุทธิ',        value: grandNet,             color: 'text-primary-700' },
                   { label: 'จำนวนเงิน (ที่จ่ายจริง)', value: formData.amount_paid, color: 'text-blue-600' },
                 ].map(({ label, value, color }) => (
                   <div key={label} className="bg-gray-50 rounded-xl border border-gray-100 px-4 py-4">
@@ -956,7 +941,7 @@ const FinancePaymentPage = () => {
         <div className="fixed inset-0 z-[120] bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
           <div className="w-full max-w-lg bg-white rounded-2xl border border-gray-100 shadow-2xl overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-              <h3 className="text-lg font-bold text-gray-800">เลือกสาขา</h3>
+              <SectionTitle as="h3" className="text-lg font-bold text-gray-800">เลือกสาขา</SectionTitle>
               <button
                 type="button"
                 onClick={() => setModalOpen('branch', false)}
@@ -974,10 +959,10 @@ const FinancePaymentPage = () => {
                     set({ branch_id: String(b.id) });
                     setModalOpen('branch', false);
                   }}
-                  className="w-full flex items-center gap-4 px-6 py-3.5 text-left hover:bg-orange-50 transition-colors group"
+                  className="w-full flex items-center gap-4 px-6 py-3.5 text-left hover:bg-primary-50 transition-colors group"
                 >
                   <span className="text-xs font-mono font-bold text-gray-400 w-10 shrink-0">{b.branch_code}</span>
-                  <span className="text-sm font-semibold text-gray-700 group-hover:text-orange-700">{b.branch_name}</span>
+                  <span className="text-sm font-semibold text-gray-700 group-hover:text-primary-700">{b.branch_name}</span>
                 </button>
               ))}
             </div>
@@ -990,7 +975,7 @@ const FinancePaymentPage = () => {
         <div className="fixed inset-0 z-[120] bg-black/40 backdrop-blur-[1px] flex items-center justify-center p-4">
           <div className="w-full max-w-lg bg-white rounded-2xl border border-gray-100 shadow-2xl overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-              <h3 className="text-lg font-bold text-gray-800">เลือกลูกค้า</h3>
+              <SectionTitle as="h3" className="text-lg font-bold text-gray-800">เลือกลูกค้า</SectionTitle>
               <button
                 type="button"
                 onClick={() => setModalOpen('customer', false)}
@@ -1004,7 +989,7 @@ const FinancePaymentPage = () => {
               <input
                 type="text"
                 placeholder="กรอกรหัสลูกค้า"
-                className="mt-4 w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-orange-400 outline-none text-sm text-gray-700"
+                className="mt-4 w-full px-4 py-2.5 rounded-xl border border-gray-200 focus:border-primary-400 outline-none text-sm text-gray-700"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {
                     set({ customer_id: (e.target as HTMLInputElement).value });
@@ -1027,33 +1012,33 @@ const FinancePaymentPage = () => {
 
       {/* Header */}
       <section className="bg-white rounded-2xl border border-gray-100 shadow-sm p-6 overflow-hidden relative">
-        <div className="absolute top-0 right-0 w-64 h-64 bg-orange-50 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/2" />
+        <div className="absolute top-0 right-0 w-64 h-64 bg-primary-50 rounded-full blur-3xl opacity-50 -translate-y-1/2 translate-x-1/2" />
         <div className="relative z-10">
           <div className="flex items-center gap-3 mb-6">
-            <div className="p-3 bg-orange-50 rounded-xl border border-orange-100 text-orange-600 shadow-sm">
+            <div className="p-3 bg-primary-50 rounded-xl border border-primary-100 text-primary-600 shadow-sm">
               <TbCash size={28} />
             </div>
             <div>
-              <h2 className="text-2xl font-semibold text-gray-800 tracking-tight">การจัดการรับชำระเงิน</h2>
+              <SectionTitle className="text-2xl font-semibold text-gray-800 tracking-tight">การจัดการรับชำระเงิน</SectionTitle>
               <p className="mt-1 text-sm font-medium text-gray-500">
                 ศูนย์กลางการบันทึกการรับชำระ ออกใบเสร็จ และตรวจสอบสถานะการชำระ
               </p>
             </div>
           </div>
 
-          <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-1">
+          <SectionTitle as="h3" className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-4 px-1">
             รายการบันทึกด่วน (Quick Actions)
-          </h3>
+          </SectionTitle>
           <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-4">
             <button
               onClick={() => handleNew(true)}
-              className="text-left rounded-xl border border-orange-100 bg-gradient-to-br from-orange-50 to-white px-5 py-5 hover:border-orange-300 hover:shadow-md transition-all active:scale-[0.98] group"
+              className="text-left rounded-xl border border-primary-100 bg-gradient-to-br from-primary-50 to-white px-5 py-5 hover:border-primary-300 hover:shadow-md transition-all active:scale-[0.98] group"
             >
               <div className="flex items-center gap-3 mb-3">
-                <div className="p-2.5 bg-orange-100 text-orange-700 rounded-lg group-hover:bg-orange-500 group-hover:text-white transition-colors shadow-inner border border-orange-200 group-hover:border-orange-600">
+                <div className="p-2.5 bg-primary-100 text-primary-700 rounded-lg group-hover:bg-primary-500 group-hover:text-white transition-colors shadow-inner border border-primary-200 group-hover:border-primary-600">
                   <MdOutlinePayment size={18} />
                 </div>
-                <p className="font-semibold text-gray-800 text-[15px] group-hover:text-orange-700 transition-colors">
+                <p className="font-semibold text-gray-800 text-[15px] group-hover:text-primary-700 transition-colors">
                   บันทึกการรับชำระ
                 </p>
               </div>
@@ -1070,7 +1055,7 @@ const FinancePaymentPage = () => {
         {[
           { label: 'Total Payments',       value: `${filteredItems.length} รายการ`,                                                                   color: 'text-blue-600',   border: 'border-blue-100' },
           { label: 'มูลค่ารวม',             value: `฿${filteredItems.reduce((s, i) => s + (i.grand_total ?? 0), 0).toLocaleString()}`,                color: 'text-gray-800',   border: 'border-gray-100' },
-          { label: 'COMPLETED / เสร็จสิ้น', value: `${filteredItems.filter((i) => i.status === 'completed').length} รายการ`,                          color: 'text-orange-600', border: 'border-orange-100' },
+          { label: 'COMPLETED / เสร็จสิ้น', value: `${filteredItems.filter((i) => i.status === 'completed').length} รายการ`,                          color: 'text-primary-600', border: 'border-primary-100' },
           { label: 'PENDING / รอดำเนินการ', value: `${filteredItems.filter((i) => i.status === 'pending').length} รายการ`,                            color: 'text-amber-600',  border: 'border-amber-100' },
         ].map(({ label, value, color, border }) => (
           <div key={label} className={`bg-white rounded-2xl shadow-sm border ${border} p-5 flex flex-col justify-center items-center text-center`}>
@@ -1084,15 +1069,15 @@ const FinancePaymentPage = () => {
       <section className="bg-white rounded-2xl border border-gray-100 shadow-sm">
         <div className="px-6 py-4 border-b border-gray-50 flex items-center justify-between">
           <div className="flex items-center gap-3">
-            <div className="p-2 bg-orange-50 rounded-lg text-orange-600"><TbCash size={18} /></div>
-            <h3 className="font-bold text-gray-800">รายการรับชำระ (Payment Records)</h3>
+            <div className="p-2 bg-primary-50 rounded-lg text-primary-600"><TbCash size={18} /></div>
+            <SectionTitle as="h3" className="font-bold text-gray-800">รายการรับชำระ (Payment Records)</SectionTitle>
           </div>
           <input
             type="text"
             value={searchTerm}
             onChange={(e) => setSearchTerm(e.target.value)}
             placeholder="ค้นหาเลขที่, ชื่อลูกค้า, เอกสาร..."
-            className="px-4 py-2 rounded-xl border border-gray-200 text-sm w-64 focus:outline-none focus:border-orange-400 focus:ring-4 focus:ring-orange-500/10"
+            className="px-4 py-2 rounded-xl border border-gray-200 text-sm w-64 focus:outline-none focus:border-primary-400 focus:ring-4 focus:ring-primary-500/10"
           />
         </div>
 
@@ -1119,7 +1104,7 @@ const FinancePaymentPage = () => {
                     onClick={() => openEdit(item.id)}
                     className="hover:bg-gray-50/60 cursor-pointer transition-colors group"
                   >
-                    <td className="px-4 py-3 font-bold text-orange-600 font-mono text-xs">{item.payment_ref_no}</td>
+                    <td className="px-4 py-3 font-bold text-primary-600 font-mono text-xs">{item.payment_ref_no}</td>
                     <td className="px-4 py-3 text-gray-600 text-xs tabular-nums">{item.payment_date}</td>
                     <td className="px-4 py-3 text-gray-600 text-xs font-mono">{item.document_no || '-'}</td>
                     <td className="px-4 py-3 font-semibold text-gray-800">{item.customer_id}</td>
@@ -1143,7 +1128,7 @@ const FinancePaymentPage = () => {
                           </button>
                           <button
                             onClick={(e) => { e.stopPropagation(); handleComplete(item.id); }}
-                            className="w-9 h-9 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-orange-600 hover:border-orange-500 hover:bg-orange-50 transition-all"
+                            className="w-9 h-9 rounded-xl flex items-center justify-center bg-white border-2 border-gray-100 text-primary-600 hover:border-primary-500 hover:bg-primary-50 transition-all"
                           >
                             <FaCircleCheck className="w-3.5 h-3.5" />
                           </button>

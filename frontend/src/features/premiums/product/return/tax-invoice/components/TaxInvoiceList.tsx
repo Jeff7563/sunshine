@@ -77,7 +77,7 @@ const TaxInvoiceList: React.FC<TaxInvoiceListProps> = ({
                         placeholder: "ค้นหาเลขที่เอกสาร, ชื่อลูกค้า...",
                     }}
                     columns={[
-                        { header: "เลขที่เอกสาร", key: "docNo", className: "text-orange-600 font-bold", width: "180px" },
+                        { header: "เลขที่เอกสาร", key: "docNo", className: "text-primary-600 font-bold", width: "180px" },
                         { header: "วันที่", key: "date", width: "140px" },
                         { header: "ชื่อลูกค้า", key: "customerName" },
                         { header: "ที่เก็บ", key: "warehouse" },
@@ -90,7 +90,7 @@ const TaxInvoiceList: React.FC<TaxInvoiceListProps> = ({
                         {
                             header: "สถานะ",
                             render: (item: any) => (
-                                <span className={`px-3 py-1 rounded-full text-xs font-semibold ${item.status === 'draft' ? 'bg-amber-100 text-amber-700' : 'bg-emerald-100 text-emerald-700'}`}>
+                                <span className={`px-3 py-1 rounded-full text-xs font-semibold ${item.status === 'draft' ? 'bg-amber-100 text-amber-700' : 'bg-primary-100 text-primary-700'}`}>
                                     {item.status === 'draft' ? 'ร่าง' : 'ออกแล้ว'}
                                 </span>
                             ),
@@ -101,7 +101,7 @@ const TaxInvoiceList: React.FC<TaxInvoiceListProps> = ({
                             header: "จัดการ",
                             render: (item: any) => (
                                 <div className="flex items-center gap-1">
-                                    <button onClick={() => onEdit(item)} className="p-2 text-slate-300 hover:text-orange-500 rounded-lg transition-all" title="แก้ไขรายการ">
+                                    <button onClick={() => onEdit(item)} className="p-2 text-slate-300 hover:text-primary-500 rounded-lg transition-all" title="แก้ไขรายการ">
                                         <TbEdit size={18} />
                                     </button>
                                     <button onClick={() => onDelete(item.id)} className="p-2 text-slate-300 hover:text-rose-500 rounded-lg transition-all" title="ลบรายการ">

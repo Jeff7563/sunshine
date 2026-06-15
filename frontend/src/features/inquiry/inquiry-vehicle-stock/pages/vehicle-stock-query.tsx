@@ -3,7 +3,7 @@ import { FaMagnifyingGlass } from 'react-icons/fa6';
 import { useInquiry } from '../../hooks/useInquiry';
 import type { InquiryResultItem } from '../../types';
 
-import { LookupModal } from '@/components';
+import { LookupModal, SectionTitle } from '@/components';
 import ContentTabs from '../components/ContentTabs';
 import type { VehicleStockData, LookupColumn } from '../components/ContentTabs';
 import { mapToVehicleStockData } from '../utils/vehicleDataMapper';
@@ -99,7 +99,7 @@ const VehicleStockQueryPage = () => {
                             <label
                                 key={type.id}
                                 className={`flex items-center gap-3 p-3 rounded-xl border-2 cursor-pointer transition-all ${searchType === type.id
-                                    ? 'border-orangeUKH bg-orange-50 text-orangeUKH'
+                                    ? 'border-primary-500 bg-primary-50 text-primary-500'
                                     : 'border-gray-100 bg-gray-50 text-gray-500 hover:border-gray-200'
                                     }`}
                             >
@@ -111,10 +111,10 @@ const VehicleStockQueryPage = () => {
                                     onChange={() => setSearchType(type.id)}
                                 />
                                 <div
-                                    className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${searchType === type.id ? 'border-orangeUKH' : 'border-gray-300'
+                                    className={`w-4 h-4 rounded-full border-2 flex items-center justify-center ${searchType === type.id ? 'border-primary-500' : 'border-gray-300'
                                         }`}
                                 >
-                                    {searchType === type.id && <div className="w-2 h-2 bg-orangeUKH rounded-full" />}
+                                    {searchType === type.id && <div className="w-2 h-2 bg-primary-500 rounded-full" />}
                                 </div>
                                 <span className="font-medium text-sm">{type.label}</span>
                             </label>
@@ -123,7 +123,7 @@ const VehicleStockQueryPage = () => {
 
                     <div className="flex flex-col sm:flex-row gap-3">
                         <div className="flex-grow">
-                            <label className="block text-sm font-semibold text-gray-600 mb-1.5">
+                            <label className="block text-sm font-medium text-gray-600 mb-1.5">
                                 Value
                             </label>
                             <div className="flex w-full group">
@@ -138,7 +138,7 @@ const VehicleStockQueryPage = () => {
                                 <button
                                     type="button"
                                     onClick={() => setShowLookupModal(true)}
-                                    className="bg-orangeUKH hover:bg-orange-600 px-5 flex items-center justify-center text-white rounded-r-xl transition-all active:scale-95 border border-orangeUKH"
+                                    className="bg-primary-500 hover:bg-primary-600 px-5 flex items-center justify-center text-white rounded-r-xl transition-all active:scale-95 border border-primary-500"
                                 >
                                     <FaMagnifyingGlass className="w-4 h-4" />
                                 </button>
@@ -147,7 +147,7 @@ const VehicleStockQueryPage = () => {
                         <button
                             onClick={handleSearchClick}
                             disabled={loading}
-                            className="px-8 py-3 bg-orangeUKH text-white rounded-xl font-semibold hover:opacity-90 shadow-lg shadow-orangeUKH/20 transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
+                            className="px-8 py-3 bg-primary-500 text-white rounded-xl font-semibold hover:opacity-90 shadow-lg shadow-primary-500/20 transition-all flex items-center justify-center gap-2 disabled:opacity-40 disabled:cursor-not-allowed"
                         >
                             {loading ? 'กำลังค้นหา...' : 'ค้นหาข้อมูล'}
                         </button>
@@ -171,7 +171,7 @@ const VehicleStockQueryPage = () => {
                             <div className="w-16 h-16 bg-gray-100 rounded-full flex items-center justify-center">
                                 <FaMagnifyingGlass className="w-8 h-8 text-gray-400" />
                             </div>
-                            <h3 className="text-lg font-bold text-gray-700">ไม่พบข้อมูลที่ค้นหา</h3>
+                            <SectionTitle as="h3" className="text-lg font-bold text-gray-700">ไม่พบข้อมูลที่ค้นหา</SectionTitle>
                             <p className="text-sm text-gray-500">ลองเปลี่ยนเงื่อนไขการค้นหาแล้วลองใหม่อีกครั้ง</p>
                         </div>
                     </div>

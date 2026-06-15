@@ -88,7 +88,7 @@ export const UserRoleApiPanel = ({ users, roles, onMutate }: UserRoleApiPanelPro
           <button
             type="submit"
             disabled={!userId || !roleId || assigning}
-            className="w-full rounded-lg bg-orange-500 px-3 py-2 text-sm font-semibold text-white hover:bg-orange-600 disabled:opacity-60"
+            className="w-full rounded-lg bg-primary-500 px-3 py-2 text-sm font-semibold text-white hover:bg-primary-600 disabled:opacity-60"
           >
             {assigning ? 'กำลังบันทึก...' : 'Assign Role'}
           </button>
@@ -107,7 +107,7 @@ export const UserRoleApiPanel = ({ users, roles, onMutate }: UserRoleApiPanelPro
           </div>
         ) : loading ? (
           <div className="flex h-32 items-center justify-center">
-            <div className="h-6 w-6 animate-spin rounded-full border-2 border-orange-500 border-t-transparent" />
+            <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary-500 border-t-transparent" />
           </div>
         ) : (
           <div className="space-y-4">

@@ -92,7 +92,7 @@ export const GuarantorTab = ({ formState, setModalOpen, readOnly }: any) => {
         {/* Section 3: ที่อยู่อาศัย */}
         <FormSection title="3. ที่อยู่อาศัยปัจจุบันและการจัดส่งเอกสาร" cols={3}>
           <Field label="ที่อยู่ปัจจุบัน" colSpan={3}>
-            <textarea className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 min-h-[60px] bg-white" value={formData.guarantorCurrentAddress || ''} onChange={(e) => setField('guarantorCurrentAddress', e.target.value)} />
+            <textarea className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 min-h-[60px] bg-white" value={formData.guarantorCurrentAddress || ''} onChange={(e) => setField('guarantorCurrentAddress', e.target.value)} />
           </Field>
           <Field label="ลักษณะที่อยู่อาศัย">
             <LookupField label="" value={formData.guarantorHousingType} placeholder="เลือกลักษณะที่อยู่" onClick={() => setModalOpen?.('guarantorHousingType', true)} />
@@ -104,7 +104,7 @@ export const GuarantorTab = ({ formState, setModalOpen, readOnly }: any) => {
             <InputField hideLabel value={formData.guarantorLandmark || ''} onChange={(e) => setField('guarantorLandmark', e.target.value)} placeholder="จุดสังเกตใกล้เคียง" />
           </Field>
           <Field label="ที่อยู่จัดส่งเอกสาร" colSpan={3}>
-            <textarea className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 min-h-[60px] bg-white" value={formData.guarantorMailingAddress || ''} onChange={(e) => setField('guarantorMailingAddress', e.target.value)} placeholder="ระบุที่อยู่จัดส่งเอกสาร (หากเหมือนที่อยู่ปัจจุบันเว้นว่างไว้ได้)" />
+            <textarea className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 min-h-[60px] bg-white" value={formData.guarantorMailingAddress || ''} onChange={(e) => setField('guarantorMailingAddress', e.target.value)} placeholder="ระบุที่อยู่จัดส่งเอกสาร (หากเหมือนที่อยู่ปัจจุบันเว้นว่างไว้ได้)" />
           </Field>
         </FormSection>
 
@@ -114,7 +114,7 @@ export const GuarantorTab = ({ formState, setModalOpen, readOnly }: any) => {
             <LookupField label="" value={formData.guarantorOccName} placeholder="เลือกอาชีพ" onClick={() => setModalOpen?.('guarantorOccName', true)} />
           </Field>
           <Field label="ประเภทรายได้">
-              <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white h-[42px]" value={formData.guarantorIncomeType || ''} onChange={(e) => setField('guarantorIncomeType', e.target.value)}>
+              <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]" value={formData.guarantorIncomeType || ''} onChange={(e) => setField('guarantorIncomeType', e.target.value)}>
                 <option value="">เลือกประเภทรายได้...</option>
                 <option value="salary">เงินเดือนประจำ</option>
                 <option value="daily">รายวัน</option>
@@ -142,7 +142,7 @@ export const GuarantorTab = ({ formState, setModalOpen, readOnly }: any) => {
             <InputField hideLabel value={formData.guarantorSecondOccName || ''} onChange={(e) => setField('guarantorSecondOccName', e.target.value)} placeholder="ระบุอาชีพเสริม" />
           </Field>
           <Field label="ประเภทรายได้">
-              <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white h-[42px]" value={formData.guarantorSecondIncomeType || ''} onChange={(e) => setField('guarantorSecondIncomeType', e.target.value)}>
+              <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]" value={formData.guarantorSecondIncomeType || ''} onChange={(e) => setField('guarantorSecondIncomeType', e.target.value)}>
                 <option value="">เลือกประเภทรายได้...</option>
                 <option value="salary">เงินเดือนประจำ</option>
                 <option value="daily">รายวัน</option>
@@ -167,7 +167,7 @@ export const GuarantorTab = ({ formState, setModalOpen, readOnly }: any) => {
         {/* Section 6: หลักทรัพย์ */}
         <FormSection title="6. หลักทรัพย์และรายได้อื่นๆ" cols={3}>
           <Field label="หลักทรัพย์ (ที่ดิน)">
-            <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white h-[42px]" value={formData.guarantorLandType || ''} onChange={(e) => setField('guarantorLandType', e.target.value)}>
+            <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]" value={formData.guarantorLandType || ''} onChange={(e) => setField('guarantorLandType', e.target.value)}>
               <option value="">เลือก...</option>
               <option value="own">ของตัวเอง</option>
               <option value="rent">เช่าที่ดิน</option>
@@ -177,7 +177,7 @@ export const GuarantorTab = ({ formState, setModalOpen, readOnly }: any) => {
             <UnitInput type="text" value={formData.guarantorLandArea || ''} onChange={(e) => setField('guarantorLandArea', e.target.value)} unit="ไร่" />
           </Field>
           <Field label="สมุดเกษตรกร">
-            <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white h-[42px]" value={formData.guarantorFarmerBook || ''} onChange={(e) => setField('guarantorFarmerBook', e.target.value)}>
+            <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]" value={formData.guarantorFarmerBook || ''} onChange={(e) => setField('guarantorFarmerBook', e.target.value)}>
               <option value="">เลือก...</option>
               <option value="yes">มี</option>
               <option value="no">ไม่มี</option>
@@ -191,7 +191,7 @@ export const GuarantorTab = ({ formState, setModalOpen, readOnly }: any) => {
         {/* Section 7: สรุปยอด */}
         <FormSection title="7. สรุปรายได้และรายจ่าย" cols={2}>
           <Field label="รวมรายได้ (บาท/เดือน)">
-             <UnitInput type="text" className="!bg-emerald-50 !text-emerald-700 !font-bold" value={formData.guarantorTotalIncome || ''} onChange={(e) => setField('guarantorTotalIncome', e.target.value)} unit="บาท" />
+             <UnitInput type="text" className="!bg-primary-50 !text-primary-700 !font-bold" value={formData.guarantorTotalIncome || ''} onChange={(e) => setField('guarantorTotalIncome', e.target.value)} unit="บาท" />
           </Field>
           <Field label="รวมรายจ่าย (บาท/เดือน)">
              <UnitInput type="text" className="!bg-rose-50 !text-rose-700 !font-bold" value={formData.guarantorTotalExpense || ''} onChange={(e) => setField('guarantorTotalExpense', e.target.value)} unit="บาท" />

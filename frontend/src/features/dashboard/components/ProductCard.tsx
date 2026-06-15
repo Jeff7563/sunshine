@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React, { ReactNode } from 'react';
 
 export interface ProductSpec {
@@ -36,7 +37,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
   onInfo
 }) => {
   return (
-    <div className="bg-white border border-zinc-200 rounded-2xl overflow-hidden group hover:border-orange-500/50 hover:shadow-xl transition-all duration-300 flex flex-col justify-between h-full">
+    <div className="bg-white border border-zinc-200 rounded-2xl overflow-hidden group hover:border-primary-500/50 hover:shadow-xl transition-all duration-300 flex flex-col justify-between h-full">
       <div>
         <div className="relative bg-zinc-50 p-6 flex items-center justify-center min-h-[220px]">
           {/* Status Tags */}
@@ -52,9 +53,9 @@ const ProductCard: React.FC<ProductCardProps> = ({
         
         <div className="p-6">
           <div className="flex justify-between items-start mb-2 gap-2">
-            <h3 className="text-lg font-black text-zinc-900 group-hover:text-orange-500 transition-colors">
+            <SectionTitle as="h3" className="text-lg font-black text-zinc-900 group-hover:text-primary-500 transition-colors">
               {title}
-            </h3>
+            </SectionTitle>
             <span className={`text-xs px-2 py-1 rounded font-semibold whitespace-nowrap ${stockStyle}`}>
               {stockText}
             </span>
@@ -65,7 +66,7 @@ const ProductCard: React.FC<ProductCardProps> = ({
           <div className="grid grid-cols-2 gap-2 py-3 border-y border-zinc-100 text-xs text-zinc-600 min-h-[70px]">
             {specs.map((spec, index) => (
               <span key={index} className="flex items-center gap-1.5">
-                {spec.icon && <span className="text-orange-500 shrink-0">{spec.icon}</span>}
+                {spec.icon && <span className="text-primary-500 shrink-0">{spec.icon}</span>}
                 <span className="truncate">
                   {spec.label && <span className="mr-1">{spec.label}:</span>}
                   <strong className={spec.label ? "text-zinc-900" : ""}>{spec.value}</strong>
@@ -80,12 +81,12 @@ const ProductCard: React.FC<ProductCardProps> = ({
       <div className="p-6 pt-0 mt-auto">
         <div className="bg-zinc-50 p-3 rounded-xl mb-4 flex items-center justify-between text-xs">
           <span className="text-zinc-500 font-semibold">{bonusLabel}:</span>
-          <span className="text-orange-500 font-bold ml-2 text-right">{bonusValue}</span>
+          <span className="text-primary-500 font-bold ml-2 text-right">{bonusValue}</span>
         </div>
         <div className="flex gap-2">
           <button 
             onClick={onAdd}
-            className="flex-1 py-2.5 bg-orange-500 hover:bg-orange-600 text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-md"
+            className="flex-1 py-2.5 bg-primary-500 hover:bg-primary-600 text-white text-xs font-bold rounded-xl transition-all flex items-center justify-center gap-1.5 shadow-md"
           >
             <i className="fa-solid fa-plus"></i> เพิ่มลงใบเช็คราคา
           </button>

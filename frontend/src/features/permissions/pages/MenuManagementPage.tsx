@@ -212,7 +212,7 @@ export const MenuManagementPage = () => {
             <div className="rounded-xl border border-red-200 bg-red-50 px-3 py-2 text-sm text-red-800">{error}</div>
           )}
           {notice && (
-            <div className="rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">{notice}</div>
+            <div className="rounded-xl border border-primary-200 bg-primary-50 px-3 py-2 text-sm text-primary-800">{notice}</div>
           )}
         </div>
       )}
@@ -238,14 +238,14 @@ export const MenuManagementPage = () => {
             <button
               type="button"
               onClick={() => setShowModuleForm((v) => !v)}
-              className="mb-3 flex w-full items-center justify-between rounded-lg border border-dashed border-orange-500 bg-orange-500 px-3 py-2 text-xs font-semibold text-white hover:bg-orange-600"
+              className="mb-3 flex w-full items-center justify-between rounded-lg border border-dashed border-primary-500 bg-primary-500 px-3 py-2 text-xs font-semibold text-white hover:bg-primary-600"
             >
               <span>+ สร้าง Module ใหม่</span>
               {showModuleForm ? <TbChevronUp size={16} /> : <TbChevronDown size={16} />}
             </button>
 
             {showModuleForm && (
-              <form className="space-y-3 rounded-lg border border-orange-200 bg-orange-50 p-3" onSubmit={onCreateModule}>
+              <form className="space-y-3 rounded-lg border border-primary-200 bg-primary-50 p-3" onSubmit={onCreateModule}>
                 <RbacField label="module_code" hint="เช่น RBAC, STOCK, SALES">
                   <RbacInput
                     value={moduleForm.module_code}
@@ -409,7 +409,7 @@ export const MenuManagementPage = () => {
                     type="checkbox"
                     checked={form.is_visible}
                     onChange={(e) => setForm((prev) => ({ ...prev, is_visible: e.target.checked }))}
-                    className="h-4 w-4 rounded border-slate-300 accent-orange-500"
+                    className="h-4 w-4 rounded border-slate-300 accent-primary-500"
                   />
                   is_visible
                 </label>
@@ -419,7 +419,7 @@ export const MenuManagementPage = () => {
             <button
               type="submit"
               disabled={saving || !modules.length}
-              className="flex w-full items-center justify-center gap-2 rounded-lg bg-orange-500 px-3 py-2 text-sm font-semibold text-white hover:bg-orange-600 disabled:opacity-60"
+              className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary-500 px-3 py-2 text-sm font-semibold text-white hover:bg-primary-600 disabled:opacity-60"
             >
               <TbPlus size={16} />
               {saving ? 'กำลังบันทึก...' : menuKind === 'parent' ? 'สร้างเมนูหลัก (กลุ่ม)' : 'เพิ่มเมนูย่อย'}
@@ -448,7 +448,7 @@ export const MenuManagementPage = () => {
 
           {loading ? (
             <div className="flex h-40 items-center justify-center">
-              <div className="h-6 w-6 animate-spin rounded-full border-2 border-orange-500 border-t-transparent" />
+              <div className="h-6 w-6 animate-spin rounded-full border-2 border-primary-500 border-t-transparent" />
             </div>
           ) : (
             <div className="max-h-[32rem] overflow-auto rounded-xl border border-slate-200">
@@ -486,7 +486,7 @@ export const MenuManagementPage = () => {
                           <button
                             type="button"
                             onClick={() => startChildUnder(menu)}
-                            className="rounded-md border border-orange-500 bg-orange-500 px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-orange-600"
+                            className="rounded-md border border-primary-500 bg-primary-500 px-2 py-0.5 text-[10px] font-semibold text-white hover:bg-primary-600"
                           >
                             + เมนูย่อย
                           </button>

@@ -30,6 +30,15 @@ interface ManualCropModalProps {
 }
 
 export const ManualCropModal = ({ imageSrc, perspectiveWarp, detectCard, onConfirm, onCancel }: ManualCropModalProps) => {
+  const primaryColor = localStorage.getItem('primaryColor') || '#f97316';
+  const primaryRgba = (alpha: number) => {
+    const clean = primaryColor.replace(/^#/, '');
+    const r = parseInt(clean.substring(0, 2), 16) || 249;
+    const g = parseInt(clean.substring(2, 4), 16) || 115;
+    const b = parseInt(clean.substring(4, 6), 16) || 22;
+    return `rgba(${r}, ${g}, ${b}, ${alpha})`;
+  };
+
   const containerRef = useRef<HTMLDivElement>(null);
   const imgRef = useRef<HTMLImageElement>(null);
   const highResCanvasRef = useRef<HTMLCanvasElement | null>(null);
@@ -312,8 +321,8 @@ export const ManualCropModal = ({ imageSrc, perspectiveWarp, detectCard, onConfi
                         <svg className="absolute inset-0 w-full h-full pointer-events-none z-10 overflow-visible">
                             <polygon 
                                 points={`${corners[0]?.x ?? 0},${corners[0]?.y ?? 0} ${corners[1]?.x ?? 0},${corners[1]?.y ?? 0} ${corners[2]?.x ?? 0},${corners[2]?.y ?? 0} ${corners[3]?.x ?? 0},${corners[3]?.y ?? 0}`}
-                                fill="rgba(249, 115, 22, 0.2)"
-                                stroke="#f97316"
+                                fill={primaryRgba(0.2)}
+                                stroke={primaryColor}
                                 strokeWidth="2"
                                 strokeDasharray="4 4"
                             />
@@ -329,8 +338,8 @@ export const ManualCropModal = ({ imageSrc, perspectiveWarp, detectCard, onConfi
                                     onTouchStart={(e) => handlePointerDown(i, e)}
                                 >
                                     <circle r="30" fill="transparent" />
-                                    <circle r="10" fill="#fff" stroke="#f97316" strokeWidth="3" />
-                                    <circle r="4" fill="#f97316" />
+                                    <circle r="10" fill="#fff" stroke={primaryColor} strokeWidth="3" />
+                                    <circle r="4" fill={primaryColor} />
                                 </g>
                                 );
                             })}
@@ -340,7 +349,7 @@ export const ManualCropModal = ({ imageSrc, perspectiveWarp, detectCard, onConfi
                     {/* Magnifier / Loupe */}
                     {draggingIdx !== null && pointerPos && imgRef.current && (
                         <div 
-                            className="absolute z-30 pointer-events-none rounded-full border-4 border-orange-500 overflow-hidden shadow-[0_0_0_2px_rgba(255,255,255,1),0_8px_16px_rgba(0,0,0,0.5)] bg-white"
+                            className="absolute z-30 pointer-events-none rounded-full border-4 border-primary-500 overflow-hidden shadow-[0_0_0_2px_rgba(255,255,255,1),0_8px_16px_rgba(0,0,0,0.5)] bg-white"
                             style={{
                                 width: '100px',
                                 height: '100px',
@@ -364,7 +373,7 @@ export const ManualCropModal = ({ imageSrc, perspectiveWarp, detectCard, onConfi
                                 }}
                             />
                             <div className="absolute inset-0 flex items-center justify-center">
-                                <div className="w-1.5 h-1.5 rounded-full bg-orange-500"></div>
+                                <div className="w-1.5 h-1.5 rounded-full bg-primary-500"></div>
                             </div>
                         </div>
                     )}
@@ -375,7 +384,7 @@ export const ManualCropModal = ({ imageSrc, perspectiveWarp, detectCard, onConfi
             <div className="w-full lg:w-[450px] bg-white border-l border-gray-200 flex flex-col p-6 shrink-0 overflow-y-auto">
                 
                 <div className="text-gray-700 text-sm font-semibold mb-4 flex items-center gap-2">
-                    <div className={`w-2 h-2 rounded-full ${previewSrc ? 'bg-green-500' : 'bg-orange-500 animate-pulse'}`}></div>
+                    <div className={`w-2 h-2 rounded-full ${previewSrc ? 'bg-green-500' : 'bg-primary-500 animate-pulse'}`}></div>
                     ตัวอย่างผลลัพธ์
                 </div>
                 
@@ -434,15 +443,15 @@ export const ManualCropModal = ({ imageSrc, perspectiveWarp, detectCard, onConfi
                     <div className="w-full bg-white rounded-xl p-4 border border-gray-200 shadow-sm">
                         <label className="flex items-center justify-between cursor-pointer group">
                             <div className="flex items-center gap-3">
-                                <div className={`p-2 rounded-lg transition-colors ${enhance ? 'bg-orange-50 text-orange-600' : 'bg-gray-100 text-gray-500'}`}>
+                                <div className={`p-2 rounded-lg transition-colors ${enhance ? 'bg-primary-50 text-primary-600' : 'bg-gray-100 text-gray-500'}`}>
                                     <TbWand className="w-5 h-5" />
                                 </div>
                                 <div className="flex flex-col">
-                                    <span className={`text-sm font-semibold transition-colors ${enhance ? 'text-orange-600' : 'text-gray-700'}`}>ปรับความคมชัด</span>
+                                    <span className={`text-sm font-semibold transition-colors ${enhance ? 'text-primary-600' : 'text-gray-700'}`}>ปรับความคมชัด</span>
                                     <span className="text-xs text-gray-500">ลดเงาและดึงตัวหนังสือให้ชัดขึ้น</span>
                                 </div>
                             </div>
-                            <div className={`relative w-11 h-6 rounded-full transition-colors ${enhance ? 'bg-orange-500' : 'bg-gray-300'}`}>
+                            <div className={`relative w-11 h-6 rounded-full transition-colors ${enhance ? 'bg-primary-500' : 'bg-gray-300'}`}>
                                 <div className={`absolute top-1 bg-white w-4 h-4 rounded-full transition-transform ${enhance ? 'left-6' : 'left-1'} shadow-sm`}></div>
                             </div>
                             <input aria-label="Toggle Enhance" type="checkbox" className="hidden" checked={enhance} onChange={(e) => setEnhance(e.target.checked)} />
@@ -519,7 +528,7 @@ export const ManualCropModal = ({ imageSrc, perspectiveWarp, detectCard, onConfi
                 </button>
                 <button
                     onClick={handleConfirm}
-                    className="flex items-center gap-2 px-6 py-2 rounded-lg bg-orange-500 text-white font-semibold hover:bg-orange-600 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-orange-500/30"
+                    className="flex items-center gap-2 px-6 py-2 rounded-lg bg-primary-500 text-white font-semibold hover:bg-primary-600 disabled:opacity-50 disabled:cursor-not-allowed shadow-lg shadow-primary-500/30"
                     disabled={!imgLoaded || corners.length !== 4 || !previewSrc}
                 >
                     <TbCheck className="w-5 h-5" />

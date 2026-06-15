@@ -70,25 +70,25 @@ const BranchTransferModal = ({
                 <div className="flex-1 space-y-8">
                     <section className="bg-white rounded-[2.5rem] border border-slate-100 p-10 shadow-sm relative overflow-hidden">
                         <div className="flex items-center gap-5 mb-10">
-                            <div className="w-16 h-16 bg-orange-50 rounded-[1.5rem] flex items-center justify-center text-orange-600 shadow-sm border border-orange-100">
+                            <div className="w-16 h-16 bg-primary-50 rounded-[1.5rem] flex items-center justify-center text-primary-600 shadow-sm border border-primary-100">
                                 <TbTruck size={32} />
                             </div>
                             <div>
                                 <SectionTitle className="text-2xl font-semibold text-slate-800 tracking-tight">ข้อมูลการโอนย้าย</SectionTitle>
-                                <BodyText className="text-sm font-bold text-slate-400 uppercase tracking-widest mt-0.5">Transfer Details & Logistics</BodyText>
+                                <BodyText className="text-sm font-medium text-slate-400 uppercase tracking-widest mt-0.5">Transfer Details & Logistics</BodyText>
                             </div>
                         </div>
 
                         <div className="grid grid-cols-1 md:grid-cols-2 gap-x-12 gap-y-8">
                             {/* Transfer Date */}
                             <div className="flex flex-col gap-2.5">
-                                <label className="text-sm font-bold text-slate-700 ml-1">วันที่โอนย้าย</label>
-                                <div className="flex border border-slate-200 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500 transition-all bg-white shadow-sm">
+                                <label className="text-sm font-medium text-slate-700 ml-1">วันที่โอนย้าย</label>
+                                <div className="flex border border-slate-200 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-primary-500/10 focus-within:border-primary-500 transition-all bg-white shadow-sm">
                                     <input
                                         type="date"
                                         value={form.transfer_date}
                                         onChange={(e) => onFormChange((prev) => ({ ...prev, transfer_date: e.target.value }))}
-                                        className="flex-1 px-6 py-3.5 text-sm font-bold border-none outline-none bg-transparent text-slate-800"
+                                        className="flex-1 px-6 py-3.5 text-sm font-normal border-none outline-none bg-transparent text-slate-800"
                                     />
                                     <div className="w-14 flex items-center justify-center bg-slate-50 text-slate-400 border-l border-slate-100">
                                         <TbCalendar size={22} />
@@ -98,14 +98,14 @@ const BranchTransferModal = ({
 
                             {/* Approver */}
                             <div className="flex flex-col gap-2.5">
-                                <label className="text-sm font-bold text-slate-700 ml-1">ผู้อนุมัติรายการ</label>
-                                <div className="flex border border-slate-200 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500 transition-all bg-white shadow-sm">
+                                <label className="text-sm font-medium text-slate-700 ml-1">ผู้อนุมัติรายการ</label>
+                                <div className="flex border border-slate-200 rounded-2xl overflow-hidden focus-within:ring-4 focus-within:ring-primary-500/10 focus-within:border-primary-500 transition-all bg-white shadow-sm">
                                     <input
                                         type="text"
                                         value={form.approver}
                                         onChange={(e) => onFormChange((prev) => ({ ...prev, approver: e.target.value }))}
                                         placeholder="ระบุชื่อผู้มีอำนาจอนุมัติ..."
-                                        className="flex-1 px-6 py-3.5 text-sm font-bold border-none outline-none bg-transparent text-slate-800 placeholder:text-slate-300"
+                                        className="flex-1 px-6 py-3.5 text-sm font-normal border-none outline-none bg-transparent text-slate-800 placeholder:text-slate-300"
                                     />
                                     <div className="w-14 flex items-center justify-center bg-slate-50 text-slate-400 border-l border-slate-100">
                                         <TbUser size={22} />
@@ -115,13 +115,13 @@ const BranchTransferModal = ({
 
                             {/* From Branch */}
                             <div className="flex flex-col gap-2.5">
-                                <label className="text-sm font-bold text-slate-700 ml-1 text-orange-600 flex items-center gap-2">
+                                <label className="text-sm font-medium text-slate-700 ml-1 text-primary-600 flex items-center gap-2">
                                     <TbBuildingWarehouse size={16} /> สาขาต้นทาง
                                 </label>
                                 <select
                                     value={form.from_branch_id}
                                     onChange={(e) => onFormChange((prev) => ({ ...prev, from_branch_id: Number(e.target.value) }))}
-                                    className="w-full px-6 py-3.5 text-sm font-bold border border-slate-200 rounded-2xl outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 bg-white text-slate-800 shadow-sm transition-all"
+                                    className="w-full px-6 py-3.5 text-sm font-normal border border-slate-200 rounded-2xl outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 bg-white text-slate-800 shadow-sm transition-all"
                                 >
                                     <option value={0}>เลือกสาขาต้นทาง...</option>
                                     {activeBranches.map((b) => (
@@ -132,13 +132,13 @@ const BranchTransferModal = ({
 
                             {/* To Branch */}
                             <div className="flex flex-col gap-2.5">
-                                <label className="text-sm font-bold text-slate-700 ml-1 text-emerald-600 flex items-center gap-2">
+                                <label className="text-sm font-medium text-slate-700 ml-1 text-primary-600 flex items-center gap-2">
                                     <TbBuildingWarehouse size={16} /> สาขาปลายทาง
                                 </label>
                                 <select
                                     value={form.to_branch_id}
                                     onChange={(e) => onFormChange((prev) => ({ ...prev, to_branch_id: Number(e.target.value) }))}
-                                    className="w-full px-6 py-3.5 text-sm font-bold border border-slate-200 rounded-2xl outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 bg-white text-slate-800 shadow-sm transition-all"
+                                    className="w-full px-6 py-3.5 text-sm font-normal border border-slate-200 rounded-2xl outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 bg-white text-slate-800 shadow-sm transition-all"
                                 >
                                     <option value={0}>เลือกสาขาปลายทาง...</option>
                                     {activeBranches.map((b) => (
@@ -152,7 +152,7 @@ const BranchTransferModal = ({
                         <div className="mt-12 grid grid-cols-1 md:grid-cols-2 gap-8">
                             <div className="bg-slate-50 rounded-3xl border border-slate-200/60 overflow-hidden flex flex-col h-[320px]">
                                 <div className="px-6 py-4 bg-white border-b border-slate-200/60 flex items-center justify-between">
-                                    <h4 className="text-sm font-semibold text-slate-700 uppercase tracking-wider">สินค้าที่พร้อมโอน</h4>
+                                    <SectionTitle as="h4" className="text-sm font-semibold text-slate-700 uppercase tracking-wider">สินค้าที่พร้อมโอน</SectionTitle>
                                     <span className="px-2.5 py-1 bg-slate-100 text-slate-500 rounded-lg text-[10px] font-bold">{availableVehicles.length} รายการ</span>
                                 </div>
                                 <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
@@ -160,47 +160,47 @@ const BranchTransferModal = ({
                                         <button
                                             key={v.id}
                                             onClick={() => onSelectVehicle(v)}
-                                            className="w-full p-4 bg-white border border-slate-100 rounded-2xl text-left hover:border-orange-200 hover:shadow-md transition-all group flex items-center justify-between"
+                                            className="w-full p-4 bg-white border border-slate-100 rounded-2xl text-left hover:border-primary-200 hover:shadow-md transition-all group flex items-center justify-between"
                                         >
                                             <div>
-                                                <BodyText className="font-semibold text-sm text-slate-800 group-hover:text-orange-600 transition-colors">{v.chassis_no}</BodyText>
-                                                <BodyText className="text-[11px] font-bold text-slate-400 mt-0.5">{v.brand} {v.model} • {v.color}</BodyText>
+                                                <BodyText className="font-medium text-sm text-slate-800 group-hover:text-primary-600 transition-colors">{v.chassis_no}</BodyText>
+                                                <BodyText className="text-[11px] font-medium text-slate-400 mt-0.5">{v.brand} {v.model} • {v.color}</BodyText>
                                             </div>
-                                            <TbArrowRight className="text-slate-300 group-hover:text-orange-500 group-hover:translate-x-1 transition-all" size={18} />
+                                            <TbArrowRight className="text-slate-300 group-hover:text-primary-500 group-hover:translate-x-1 transition-all" size={18} />
                                         </button>
                                     ))}
                                     {availableVehicles.length === 0 && (
                                         <div className="h-full flex flex-col items-center justify-center text-slate-300 gap-2 opacity-60">
                                             <TbSearch size={32} />
-                                            <BodyText className="text-xs font-bold">ไม่มีข้อมูลสินค้า</BodyText>
+                                            <BodyText className="text-xs font-medium">ไม่มีข้อมูลสินค้า</BodyText>
                                         </div>
                                     )}
                                 </div>
                             </div>
 
-                            <div className="bg-orange-50/30 rounded-3xl border border-orange-100/60 overflow-hidden flex flex-col h-[320px]">
-                                <div className="px-6 py-4 bg-white border-b border-orange-100/60 flex items-center justify-between">
-                                    <h4 className="text-sm font-semibold text-orange-700 uppercase tracking-wider">รายการที่เลือก</h4>
-                                    <span className="px-2.5 py-1 bg-orange-100 text-orange-600 rounded-lg text-[10px] font-bold">{selectedVehicles.length} รายการ</span>
+                            <div className="bg-primary-50/30 rounded-3xl border border-primary-100/60 overflow-hidden flex flex-col h-[320px]">
+                                <div className="px-6 py-4 bg-white border-b border-primary-100/60 flex items-center justify-between">
+                                    <SectionTitle as="h4" className="text-sm font-semibold text-primary-700 uppercase tracking-wider">รายการที่เลือก</SectionTitle>
+                                    <span className="px-2.5 py-1 bg-primary-100 text-primary-600 rounded-lg text-[10px] font-bold">{selectedVehicles.length} รายการ</span>
                                 </div>
                                 <div className="flex-1 overflow-y-auto p-4 space-y-2.5">
                                     {selectedVehicles.map((v) => (
                                         <button
                                             key={v.id}
                                             onClick={() => onRemoveVehicle(v.id)}
-                                            className="w-full p-4 bg-white border border-orange-50 rounded-2xl text-left hover:border-rose-200 hover:shadow-md transition-all group flex items-center justify-between"
+                                            className="w-full p-4 bg-white border border-primary-50 rounded-2xl text-left hover:border-rose-200 hover:shadow-md transition-all group flex items-center justify-between"
                                         >
                                             <div>
-                                                <BodyText className="font-semibold text-sm text-slate-800 group-hover:text-rose-600 transition-colors">{v.chassis_no}</BodyText>
-                                                <BodyText className="text-[11px] font-bold text-slate-400 mt-0.5">{v.brand} {v.model} • {v.color}</BodyText>
+                                                <BodyText className="font-medium text-sm text-slate-800 group-hover:text-rose-600 transition-colors">{v.chassis_no}</BodyText>
+                                                <BodyText className="text-[11px] font-medium text-slate-400 mt-0.5">{v.brand} {v.model} • {v.color}</BodyText>
                                             </div>
                                             <TbX className="text-slate-300 group-hover:text-rose-500 group-hover:rotate-90 transition-all" size={18} />
                                         </button>
                                     ))}
                                     {selectedVehicles.length === 0 && (
-                                        <div className="h-full flex flex-col items-center justify-center text-orange-200 gap-2 opacity-60">
+                                        <div className="h-full flex flex-col items-center justify-center text-primary-200 gap-2 opacity-60">
                                             <TbInfoCircle size={32} />
-                                            <BodyText className="text-xs font-bold">ยังไม่ได้เลือกรายการ</BodyText>
+                                            <BodyText className="text-xs font-medium">ยังไม่ได้เลือกรายการ</BodyText>
                                         </div>
                                     )}
                                 </div>
@@ -212,17 +212,17 @@ const BranchTransferModal = ({
                 {/* --- RIGHT COLUMN: SUMMARY --- */}
                 <div className="w-full xl:w-96 space-y-6">
                     <div className="bg-white rounded-[2.5rem] border border-slate-100 p-8 shadow-sm flex flex-col items-center text-center relative overflow-hidden group">
-                        <div className="absolute -top-12 -right-12 w-32 h-32 bg-orange-500/5 rounded-full blur-3xl transition-all group-hover:bg-orange-500/10" />
-                        <div className="w-20 h-20 bg-orange-600 rounded-[2rem] flex items-center justify-center text-white shadow-xl shadow-orange-100 mb-6 group-hover:scale-110 transition-transform">
+                        <div className="absolute -top-12 -right-12 w-32 h-32 bg-primary-500/5 rounded-full blur-3xl transition-all group-hover:bg-primary-500/10" />
+                        <div className="w-20 h-20 bg-primary-600 rounded-[2rem] flex items-center justify-center text-white shadow-xl shadow-primary-100 mb-6 group-hover:scale-110 transition-transform">
                             <TbFileText size={40} />
                         </div>
                         <span className="text-[10px] font-medium text-slate-400 uppercase tracking-[0.2em] mb-2">เลขที่เอกสารโอนย้าย</span>
-                        <h3 className="text-2xl font-semibold text-slate-800 break-all px-4">{form.transfer_code || '--- NEW ---'}</h3>
+                        <SectionTitle as="h3" className="text-2xl font-semibold text-slate-800 break-all px-4">{form.transfer_code || '--- NEW ---'}</SectionTitle>
 
                         <div className="mt-8 w-full p-6 bg-slate-50 rounded-[2rem] border border-slate-100 space-y-4">
                             <div className="flex justify-between items-center">
                                 <span className="text-xs font-bold text-slate-400">สถานะ</span>
-                                <span className={`px-3 py-1 rounded-lg text-[10px] font-semibold uppercase tracking-wider ${form.status === 'completed' ? 'bg-emerald-100 text-emerald-600' :
+                                <span className={`px-3 py-1 rounded-lg text-[10px] font-semibold uppercase tracking-wider ${form.status === 'completed' ? 'bg-primary-100 text-primary-600' :
                                     form.status === 'cancelled' ? 'bg-rose-100 text-rose-600' : 'bg-amber-100 text-amber-600'
                                     }`}>
                                     {form.status}
@@ -237,14 +237,14 @@ const BranchTransferModal = ({
 
                     {/* Note Field */}
                     <div className="bg-white rounded-[2.5rem] border border-slate-100 p-8 shadow-sm flex flex-col gap-4">
-                        <label className="text-sm font-bold text-slate-700 ml-1 flex items-center gap-2">
-                            <TbFileText size={18} className="text-orange-500" /> หมายเหตุเพิ่มเติม
+                        <label className="text-sm font-medium text-slate-700 ml-1 flex items-center gap-2">
+                            <TbFileText size={18} className="text-primary-500" /> หมายเหตุเพิ่มเติม
                         </label>
                         <textarea
                             value={form.note}
                             onChange={(e) => onFormChange((prev) => ({ ...prev, note: e.target.value }))}
                             placeholder="ระบุเหตุผลการโอนย้าย หรือรายละเอียดอื่นๆ..."
-                            className="w-full h-32 px-6 py-4 text-sm font-bold border border-slate-200 rounded-[1.5rem] outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 bg-slate-50/50 text-slate-800 shadow-inner placeholder:text-slate-300 resize-none transition-all"
+                            className="w-full h-32 px-6 py-4 text-sm font-normal border border-slate-200 rounded-[1.5rem] outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 bg-slate-50/50 text-slate-800 shadow-inner placeholder:text-slate-300 resize-none transition-all"
                         />
                     </div>
 
@@ -252,7 +252,7 @@ const BranchTransferModal = ({
                     <div className="flex flex-col gap-3">
                         <button
                             onClick={onSubmit}
-                            className="w-full py-5 bg-orange-600 text-white rounded-[2rem] font-semibold text-lg hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95 flex items-center justify-center gap-3"
+                            className="w-full py-5 bg-primary-600 text-white rounded-[2rem] font-semibold text-lg hover:bg-primary-700 transition-all shadow-xl shadow-primary-100 active:scale-95 flex items-center justify-center gap-3"
                         >
                             <TbCheck size={24} /> บันทึกการโอนย้าย
                         </button>
@@ -269,4 +269,4 @@ const BranchTransferModal = ({
     );
 };
 
-export default BranchTransferModal;
+export default BranchTransferModal;

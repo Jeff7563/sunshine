@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 //// Empty State Component
 //// ใช้แสดงหน้าว่างเมื่อไม่มีข้อมูลในระบบ
 //// รองรับ:
@@ -34,7 +35,7 @@ const EmptyState = ({
       <div className="w-24 h-24 bg-white rounded-full flex items-center justify-center mb-6 border-4 border-gray-50 shadow-sm text-gray-300">
         {icon}
       </div>
-      <h4 className="text-lg font-bold text-gray-900 mb-2">{title}</h4>
+      <SectionTitle as="h4" className="text-lg font-bold text-gray-900 mb-2">{title}</SectionTitle>
       <p className="text-sm font-medium text-gray-400 max-w-sm mb-8 leading-relaxed">
         {description}
       </p>
@@ -42,7 +43,7 @@ const EmptyState = ({
       {onAction && (
         <button 
           onClick={onAction}
-          className="px-8 py-3 bg-white border-2 border-orange-200 text-orange-600 rounded-xl text-sm font-bold hover:bg-orange-500 hover:text-white hover:border-orange-500 transition-all shadow-sm flex items-center gap-2.5 active:scale-95"
+          className="px-8 py-3 bg-white border-2 border-primary-200 text-primary-600 rounded-xl text-sm font-bold hover:bg-primary-500 hover:text-white hover:border-primary-500 transition-all shadow-sm flex items-center gap-2.5 active:scale-95"
         >
           <FaPlus size={14} /> {actionLabel}
         </button>

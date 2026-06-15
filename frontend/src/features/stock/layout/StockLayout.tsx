@@ -42,7 +42,13 @@ const stockMenuItems: SubNavbarItem[] = [
           { label: 'ประวัติการโอนย้าย', path: '/stock/transfer/history' }
         ]
       },
-      { label: 'เรียกคืนรถ', path: '/stock/recall' },
+      { 
+        label: 'เรียกรถคืน', 
+        children: [
+          { label: 'เรียกรถคืน', path: '/stock/recall' },
+          { label: 'ประวัติการเรียกรถ', path: '/stock/recall/history' }
+        ]
+      },
     ]
   },
   { 
@@ -50,8 +56,20 @@ const stockMenuItems: SubNavbarItem[] = [
     label: 'บันทึกต้นทุน/ซ่อม', 
     icon: TbCurrencyBaht, 
     children: [
-      { label: 'บันทึกต้นทุนสินค้ารับ', path: '/stock/cost' },
-      { label: 'บันทึกต้นทุนค่าซ่อมรถ', path: '/stock/repair' },
+      { 
+        label: 'บันทึกต้นทุนสินค้ารับ', 
+        children: [
+          { label: 'บันทึกต้นทุนสินค้ารับ', path: '/stock/cost' },
+          { label: 'ประวัติต้นทุนสินค้ารับ', path: '/stock/cost/history' }
+        ]
+      },
+      { 
+        label: 'บันทึกต้นทุนค่าซ่อมรถ', 
+        children: [
+          { label: 'บันทึกต้นทุนซ่อม', path: '/stock/repair' },
+          { label: 'สอบถามประวัติรถรายคัน', path: '/stock/repair/history' }
+        ]
+      },
     ]
   },
   { id: 'inquiry', label: 'สอบถามสต็อก', icon: FaMagnifyingGlass, path: '/stock/inquiry' },
@@ -60,6 +78,7 @@ const stockMenuItems: SubNavbarItem[] = [
     label: 'รายงาน', 
     icon: TbFileReport, 
     children: [
+      { label: 'ศูนย์รายงานสต็อก', path: '/stock/report' },
       {
         label: 'รายงานรับเข้า',
         children: [
@@ -98,7 +117,13 @@ const StockLayout = () => {
 
   const activeItem = stockMenuItems.find(item => {
     if (item.children) {
-      return item.children.some(child => location.pathname.startsWith(child.path));
+      return item.children.some(child => {
+        if (child.path && location.pathname.startsWith(child.path)) return true;
+        if (child.children) {
+          return child.children.some(grandChild => grandChild.path && location.pathname.startsWith(grandChild.path));
+        }
+        return false;
+      });
     }
     if (item.id === 'report') return location.pathname.startsWith('/stock/report') && !location.pathname.includes('cancel-log');
     if (item.id === 'extras') return location.pathname.startsWith('/stock/extras') || location.pathname.startsWith('/stock/vehicle-edit') || location.pathname.includes('cancel-log');

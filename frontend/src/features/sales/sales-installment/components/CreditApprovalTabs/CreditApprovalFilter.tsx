@@ -1,5 +1,5 @@
 import { useState } from 'react';
-import { LookupField, LookupModal, DatePicker } from '@/components';
+import { LookupField, LookupModal, DatePicker, SectionTitle } from '@/components';
 import { Card, CardHeader, Field } from '../../../components/SalesUI';
 import { STATUS_OPTIONS, STYLES } from './constants';
 import type { CreditStatus } from './types';
@@ -34,7 +34,7 @@ export function CreditApprovalFilter({
   return (
     <div className="relative z-10 space-y-4">
       <div>
-        <h3 className="text-sm font-bold text-gray-900">ค้นหาใบคำขอสินเชื่อ</h3>
+        <SectionTitle as="h3" className="text-sm font-bold text-gray-900">ค้นหาใบคำขอสินเชื่อ</SectionTitle>
       </div>
       <div className="flex flex-col xl:flex-row gap-6">
         <div className="flex-1 space-y-4">
@@ -82,7 +82,7 @@ export function CreditApprovalFilter({
 
         {/* Status radios */}
         <div className="xl:w-[450px] shrink-0">
-          <div className="h-full rounded-xl border border-dashed border-orange-200 bg-orange-50/30 p-4">
+          <div className="h-full rounded-xl border border-dashed border-primary-200 bg-primary-50/30 p-4">
             <p className="mb-2 text-sm font-semibold text-gray-700">สถานะพิจารณา</p>
             <div className="grid grid-cols-2 gap-x-4 gap-y-1">
               {STATUS_OPTIONS.map(({ value, label }) => (
@@ -97,10 +97,10 @@ export function CreditApprovalFilter({
                     name="filterStatus"
                     checked={filterStatus === value}
                     onChange={() => setFilterStatus(value)}
-                    className="mt-1 h-4 w-4 shrink-0 accent-orange-500"
+                    className="mt-1 h-4 w-4 shrink-0 accent-primary-500"
                   />
                   <div className="flex flex-col">
-                    <span className="font-bold text-orange-500">{value}</span>
+                    <span className="font-bold text-primary-500">{value}</span>
                     <span className="text-[12px] text-gray-500 leading-tight">
                       {label.replace(/^[A-Z,]+ : /, '')}
                     </span>

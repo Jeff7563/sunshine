@@ -17,8 +17,8 @@ interface ProductMasterFormProps {
 
 const FormField = ({ label, children, icon: Icon, required }: any) => (
     <div className="flex flex-col gap-2 group">
-        <label className="text-xs font-black text-slate-500 uppercase tracking-wider flex items-center gap-2">
-            {Icon && <Icon size={14} className="text-slate-300 group-focus-within:text-orange-500 transition-colors" />}
+        <label className="text-xs font-medium text-slate-500 uppercase tracking-wider flex items-center gap-2">
+            {Icon && <Icon size={14} className="text-slate-300 group-focus-within:text-primary-500 transition-colors" />}
             {label} {required && <span className="text-rose-500">*</span>}
         </label>
         {children}
@@ -28,7 +28,7 @@ const FormField = ({ label, children, icon: Icon, required }: any) => (
 const InputV4 = (props: React.InputHTMLAttributes<HTMLInputElement>) => (
     <input 
         {...props}
-        className={`w-full px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all shadow-sm ${props.className || ''}`}
+        className={`w-full px-4 py-3 bg-white border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all shadow-sm ${props.className || ''}`}
     />
 );
 
@@ -45,13 +45,13 @@ const ProductMasterForm: React.FC<ProductMasterFormProps> = ({
             <div className="flex flex-col md:flex-row gap-12 items-start relative z-10">
                 {/* ID & Group/Brand */}
                 <div className="w-full md:w-1/3 space-y-8">
-                     <div className="p-8 bg-orange-600 rounded-[32px] text-white shadow-xl shadow-orange-200 relative overflow-hidden group">
+                     <div className="p-8 bg-primary-600 rounded-[32px] text-white shadow-xl shadow-primary-200 relative overflow-hidden group">
                         <div className="absolute top-0 right-0 p-4 opacity-10 group-hover:rotate-12 transition-transform duration-500">
                             <TbTag size={80} />
                         </div>
-                        <label className="text-[10px] font-black uppercase tracking-widest text-orange-100 opacity-80">รหัสสินค้า</label>
+                        <label className="text-[10px] font-medium uppercase tracking-widest text-primary-100 opacity-80">รหัสสินค้า</label>
                         <input 
-                            className="bg-transparent border-none text-3xl font-black focus:outline-none w-full placeholder:text-orange-300"
+                            className="bg-transparent border-none text-3xl font-normal focus:outline-none w-full placeholder:text-primary-300"
                             value={form.id}
                             onChange={(e) => setForm({...form, id: e.target.value})}
                             placeholder="ITEM-00000"

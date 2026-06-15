@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
 import { TbSearch, TbFileSearch, TbFilter } from 'react-icons/tb';
-import { Button } from '@/components';
+import { Button, PageTitle, SectionTitle } from '@/components';
 import { InputField, DatePicker } from '@/components/forms';
 import { LookupInput } from '@/features/stock/components';
 import DataGrid, { DataGridColumn } from '@/components/data-display/DataGrid';
@@ -8,11 +8,11 @@ import DataGrid, { DataGridColumn } from '@/components/data-display/DataGrid';
 // Local SelectInput component
 const SelectInput = ({ label, value, onChange, options, className = '' }: any) => (
   <div className={`flex flex-col gap-1.5 ${className}`}>
-    {label && <label className="text-xs font-bold text-gray-700">{label}</label>}
+    {label && <label className="text-xs font-medium text-gray-700">{label}</label>}
     <select
       value={value}
       onChange={onChange}
-      className="w-full bg-white px-3 py-2 text-[15px] font-medium text-gray-800 outline-none transition-all rounded-xl border border-gray-200 focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10"
+      className="w-full bg-white px-3 py-2 text-[15px] font-normal text-gray-800 outline-none transition-all rounded-xl border border-gray-200 focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10"
     >
       {options.map((opt: any) => (
         <option key={opt.value} value={opt.value}>{opt.label}</option>
@@ -69,7 +69,7 @@ export default function SalesInstallmentCreditInquiryPage() {
     { key: 'branch', header: 'สาขา', align: 'center' },
     { key: 'contractType', header: 'ประเภทสัญญา', align: 'center' },
     { key: 'carCondition', header: 'สภาพรถ', align: 'center' },
-    { key: 'reqNo', header: 'เลขที่ใบคำขอ', align: 'center', className: 'font-semibold text-orange-600' },
+    { key: 'reqNo', header: 'เลขที่ใบคำขอ', align: 'center', className: 'font-semibold text-primary-600' },
     { key: 'reqDate', header: 'วันที่สร้างใบคำขอ', align: 'center' },
     { key: 'buyerName', header: 'ชื่อผู้ซื้อ' },
     { key: 'createdBy', header: 'ผู้บันทึกใบคำขอ' },
@@ -96,11 +96,11 @@ export default function SalesInstallmentCreditInquiryPage() {
       
       {/* Page Header */}
       <div className="flex items-center gap-4 mb-8">
-        <div className="p-3 bg-orange-100 text-orange-600 rounded-xl">
+        <div className="p-3 bg-primary-100 text-primary-600 rounded-xl">
           <TbFileSearch size={28} />
         </div>
         <div>
-          <h1 className="text-2xl font-bold text-gray-800">สอบถามใบคำขอ</h1>
+          <PageTitle className="text-2xl font-bold text-gray-800">สอบถามใบคำขอ</PageTitle>
           <p className="text-gray-500 text-sm mt-1">ค้นหาและตรวจสอบสถานะใบคำขอสินเชื่อทั้งหมด</p>
         </div>
       </div>
@@ -109,7 +109,7 @@ export default function SalesInstallmentCreditInquiryPage() {
       <section className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-gray-100 bg-gray-50 flex items-center gap-2">
           <TbFilter className="text-gray-400" size={20} />
-          <h3 className="font-bold text-gray-700">ตัวเลือกค้นหา</h3>
+          <SectionTitle as="h3" className="font-bold text-gray-700">ตัวเลือกค้นหา</SectionTitle>
         </div>
         
         <div className="p-6">
@@ -179,7 +179,7 @@ export default function SalesInstallmentCreditInquiryPage() {
       {/* Table Section */}
       <section className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
         <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between">
-          <h3 className="font-bold text-gray-700">รายการในตาราง</h3>
+          <SectionTitle as="h3" className="font-bold text-gray-700">รายการในตาราง</SectionTitle>
           <div className="text-sm text-gray-500">พบข้อมูลทั้งหมด {MOCK_DATA.length} รายการ</div>
         </div>
         <div className="overflow-x-auto">

@@ -29,7 +29,7 @@ export const UserRolesCard = ({
       <select
         value={roleId ?? ''}
         onChange={(e) => onRoleIdChange(e.target.value ? Number(e.target.value) : null)}
-        className={`rounded-xl border border-slate-300 bg-white px-3 text-sm outline-none focus:border-orange-400 ${embedded ? 'min-w-0 flex-1 py-1.5' : 'w-full py-2'}`}
+        className={`rounded-xl border border-slate-300 bg-white px-3 text-sm outline-none focus:border-primary-400 ${embedded ? 'min-w-0 flex-1 py-1.5' : 'w-full py-2'}`}
       >
         <option value="">เลือก role เพื่อเพิ่ม</option>
         {roles
@@ -44,7 +44,7 @@ export const UserRolesCard = ({
         type="button"
         onClick={onAddRole}
         disabled={!roleId || busyKey === `role-add-${roleId}`}
-        className={`shrink-0 rounded-xl bg-orange-500 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60 ${embedded ? 'px-4 py-1.5 text-xs sm:text-sm' : 'px-3 py-2 text-sm'}`}
+        className={`shrink-0 rounded-xl bg-primary-500 font-semibold text-white disabled:cursor-not-allowed disabled:opacity-60 ${embedded ? 'px-4 py-1.5 text-xs sm:text-sm' : 'px-3 py-2 text-sm'}`}
       >
         เพิ่ม
       </button>
@@ -65,7 +65,7 @@ export const UserRolesCard = ({
               className="inline-flex items-center gap-1 rounded-lg border border-slate-200 bg-slate-50 py-1 pl-2 pr-1 text-xs"
               title={role?.role_name ?? roleCode}
             >
-              <TbShield size={12} className="shrink-0 text-orange-500" />
+              <TbShield size={12} className="shrink-0 text-primary-500" />
               <span className="font-semibold text-slate-800">{roleCode}</span>
               {role?.role_name && !embedded && (
                 <span className="max-w-[8rem] truncate text-slate-500">· {role.role_name}</span>
@@ -92,7 +92,7 @@ export const UserRolesCard = ({
     return (
       <div className="mt-4 border-t border-slate-100 pt-4">
         <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold uppercase tracking-wide text-slate-500">
-          <TbShield size={14} className="text-orange-500" />
+          <TbShield size={14} className="text-primary-500" />
           Role ของผู้ใช้
         </p>
         <div className="space-y-3">

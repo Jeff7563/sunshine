@@ -1,4 +1,5 @@
 import React from 'react';
+import { PageTitle } from '@/components';
 import Swal from 'sweetalert2';
 import { LuSave, LuSettings } from 'react-icons/lu';
 import DocumentCodesTable from '../components/DocumentCodesTable';
@@ -30,7 +31,7 @@ const NumberSetup: React.FC = () => {
         title: 'ข้อมูลไม่ถูกต้อง',
         text: validationMessage,
         confirmButtonText: 'ตกลง',
-        confirmButtonColor: '#f97316',
+        confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
       });
       return false;
     }
@@ -42,7 +43,7 @@ const NumberSetup: React.FC = () => {
         title: 'บันทึกไม่สำเร็จ',
         text: saveResult.errorMessage ?? 'ไม่สามารถบันทึกข้อมูลได้',
         confirmButtonText: 'ตกลง',
-        confirmButtonColor: '#f97316',
+        confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
       });
       return false;
     }
@@ -53,7 +54,7 @@ const NumberSetup: React.FC = () => {
         title: 'บันทึกสำเร็จ',
         text: `บันทึกการตั้งค่าหมวด ${activeTabLabel} เรียบร้อยแล้ว`,
         confirmButtonText: 'รับทราบ',
-        confirmButtonColor: '#f97316',
+        confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
       });
     }
 
@@ -83,7 +84,7 @@ const NumberSetup: React.FC = () => {
       confirmButtonText: 'บันทึกแล้วไปต่อ',
       denyButtonText: 'ไม่บันทึก',
       cancelButtonText: 'ยกเลิก',
-      confirmButtonColor: '#f97316',
+      confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
       denyButtonColor: '#6b7280',
       cancelButtonColor: '#9ca3af',
     });
@@ -107,9 +108,9 @@ const NumberSetup: React.FC = () => {
 
   return (
     <div className="m-4 min-h-screen w-full overflow-hidden rounded-2xl border border-gray-200 bg-white shadow-2xl">
-      <div className="flex items-center gap-3 bg-orangeUKH p-4 text-white">
+      <div className="flex items-center gap-3 bg-primary-500 p-4 text-white">
         <LuSettings size={24} />
-        <h1 className="text-xl font-bold uppercase tracking-wide">Setup รหัสเอกสาร</h1>
+        <PageTitle className="text-white uppercase tracking-wide">Setup รหัสเอกสาร</PageTitle>
       </div>
 
       <TabsBar tabs={tabs} activeTab={activeTab} onTabChange={handleTabChange} />
@@ -126,7 +127,7 @@ const NumberSetup: React.FC = () => {
         <button
           type="button"
           onClick={handleSave}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-orangeUKH px-6 py-2.5 font-bold text-white shadow-md shadow-orange-200 transition-all hover:bg-orange-600 active:scale-95 sm:w-32"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary-500 px-6 py-2.5 font-bold text-white shadow-md shadow-primary-200 transition-all hover:bg-primary-600 active:scale-95 sm:w-32"
         >
           <LuSave size={18} />
           บันทึก

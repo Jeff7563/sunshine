@@ -68,7 +68,7 @@ const VoidModal = ({ open, onClose, onConfirm, docNo, docType, title, requestedB
               { label: 'วันที่ยกเลิก', value: voidDate || '-' },
             ].map((item, idx) => (
               <div key={idx} className="flex items-center justify-between gap-6 border-b border-slate-50 pb-4 last:border-0 last:pb-0">
-                <BodyText as="span" className="text-base font-semibold text-slate-500 shrink-0 uppercase tracking-tight">{item.label}</BodyText>
+                <BodyText as="span" className="text-base font-medium text-slate-500 shrink-0 uppercase tracking-tight">{item.label}</BodyText>
                 <div className={`px-5 py-2.5 rounded-2xl text-base font-semibold flex-1 text-right max-w-[280px] ${item.highlight ? 'bg-rose-50 text-rose-600 border border-rose-100' : 'bg-slate-50/80 text-slate-800'}`}>
                   {item.value}
                 </div>
@@ -77,21 +77,21 @@ const VoidModal = ({ open, onClose, onConfirm, docNo, docType, title, requestedB
           </div>
 
           <div className="pt-2 flex flex-col gap-3">
-            <BodyText as="label" className="text-base font-semibold text-slate-500 flex items-center gap-2">
+            <BodyText as="label" className="text-base font-medium text-slate-500 flex items-center gap-2">
               เหตุผลการยกเลิก <BodyText as="span" className="text-rose-500">*</BodyText>
             </BodyText>
 
             {loadingReasons ? (
               <div className="flex items-center gap-3 px-5 py-4 rounded-3xl border border-rose-100 bg-rose-50/20 text-slate-400">
                 <TbLoader2 size={18} className="animate-spin text-rose-400" />
-                <BodyText as="span" className="text-base font-semibold">กำลังโหลดรายการเหตุผล...</BodyText>
+                <BodyText as="span" className="text-base font-medium">กำลังโหลดรายการเหตุผล...</BodyText>
               </div>
             ) : (
               <div className="relative">
                 <select
                   value={selectedReasonId}
                   onChange={(e) => setSelectedReasonId(e.target.value)}
-                  className="w-full appearance-none pl-5 pr-12 py-4 rounded-3xl border border-rose-100 text-base font-semibold text-slate-800 bg-rose-50/20 focus:bg-white focus:border-rose-400 focus:ring-4 focus:ring-rose-500/5 outline-none transition-all shadow-inner cursor-pointer"
+                  className="w-full appearance-none pl-5 pr-12 py-4 rounded-3xl border border-rose-100 text-base font-normal text-slate-800 bg-rose-50/20 focus:bg-white focus:border-rose-400 focus:ring-4 focus:ring-rose-500/5 outline-none transition-all shadow-inner cursor-pointer"
                 >
                   <option value="" disabled>— เลือกเหตุผลการยกเลิก —</option>
                   {reasons.filter(r => r.is_active !== false).map(r => (
@@ -108,7 +108,7 @@ const VoidModal = ({ open, onClose, onConfirm, docNo, docType, title, requestedB
             )}
 
             {selectedReason?.description && (
-              <BodyText as="p" className="text-sm font-semibold text-slate-400 italic px-2">
+              <BodyText as="p" className="text-sm font-medium text-slate-400 italic px-2">
                 💬 {selectedReason.description}
               </BodyText>
             )}

@@ -35,17 +35,17 @@ const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
     return (
         <div className="p-0 relative">
             <div className="flex items-start gap-5 mb-12 pb-8 border-b border-slate-50 relative z-10">
-                <div className="w-14 h-14 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 shrink-0 shadow-inner">
+                <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shrink-0 shadow-inner">
                     <TbClipboardList size={32} />
                 </div>
                 <div>
                     <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">
                         บันทึกข้อมูลเอกสารใบเบิก
                     </SectionTitle>
-                    <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1 italic">
+                    <BodyText className="text-xs font-medium text-slate-400 uppercase tracking-wider mt-1 italic">
                         Picking Slip & Withdrawal Header
                     </BodyText>
-                    <BodyText className="text-xs font-semibold text-slate-400 mt-2">
+                    <BodyText className="text-xs font-medium text-slate-400 mt-2">
                         ช่องที่มี <span className="text-rose-500">*</span> จำเป็นต้องกรอกก่อนบันทึก
                     </BodyText>
                 </div>
@@ -57,14 +57,14 @@ const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
                         <button
                             type="button"
                             onClick={() => setForm({ ...form, saleType: 'retail' })}
-                            className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${form.saleType === 'retail' ? 'bg-orange-600 text-white shadow-md shadow-orange-100' : 'text-slate-400 hover:bg-slate-100'}`}
+                            className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${form.saleType === 'retail' ? 'bg-primary-600 text-white shadow-md shadow-primary-100' : 'text-slate-400 hover:bg-slate-100'}`}
                         >
                             ขายปลีก
                         </button>
                         <button
                             type="button"
                             onClick={() => setForm({ ...form, saleType: 'wholesale' })}
-                            className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${form.saleType === 'wholesale' ? 'bg-orange-600 text-white shadow-md shadow-orange-100' : 'text-slate-400 hover:bg-slate-100'}`}
+                            className={`flex-1 py-2 rounded-xl text-xs font-bold transition-all ${form.saleType === 'wholesale' ? 'bg-primary-600 text-white shadow-md shadow-primary-100' : 'text-slate-400 hover:bg-slate-100'}`}
                         >
                             ขายส่ง
                         </button>
@@ -135,8 +135,8 @@ const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
 
             <div className="mt-10 pt-8 border-t border-slate-100 space-y-4 relative z-10">
                 <div className="flex items-center gap-2">
-                    <TbInfoCircle className="text-orange-500" size={18} />
-                    <BodyText className="text-sm font-bold text-slate-700">เกณฑ์การให้ส่วนลด</BodyText>
+                    <TbInfoCircle className="text-primary-500" size={18} />
+                    <BodyText className="text-sm font-medium text-slate-700">เกณฑ์การให้ส่วนลด</BodyText>
                 </div>
                 <div className="grid grid-cols-2 md:grid-cols-4 gap-2">
                     {[
@@ -149,7 +149,7 @@ const WithdrawalForm: React.FC<WithdrawalFormProps> = ({
                             key={rule.id}
                             type="button"
                             onClick={() => setForm({ ...form, discountRule: rule.id })}
-                            className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition-all ${form.discountRule === rule.id ? 'bg-orange-600 text-white border-orange-600 shadow-md shadow-orange-100' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-orange-300'}`}
+                            className={`px-3 py-2.5 rounded-xl text-xs font-bold border transition-all ${form.discountRule === rule.id ? 'bg-primary-600 text-white border-primary-600 shadow-md shadow-primary-100' : 'bg-slate-50 text-slate-600 border-slate-200 hover:border-primary-300'}`}
                         >
                             {rule.id}). {rule.label}
                         </button>

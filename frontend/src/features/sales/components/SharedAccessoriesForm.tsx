@@ -1,5 +1,5 @@
 import React from 'react';
-import { Button } from '@/components';
+import { Button, SectionTitle } from '@/components';
 import { FaPlus, FaTrash } from 'react-icons/fa6';
 import { TbTool } from 'react-icons/tb';
 
@@ -34,7 +34,7 @@ export const SharedAccessoriesForm: React.FC<SharedAccessoriesFormProps> = ({
 }) => {
   return (
     <div className="space-y-4">
-      <h3 className="text-base font-bold text-gray-800 px-1">อุปกรณ์ตกแต่งที่แถมให้ลูกค้า</h3>
+      <SectionTitle as="h3" className="text-base font-bold text-gray-800 px-1">อุปกรณ์ตกแต่งที่แถมให้ลูกค้า</SectionTitle>
       <div className="flex items-center justify-between mb-4">
         <div className="flex items-center border border-gray-200 rounded-lg overflow-hidden bg-white shadow-sm">
           <div className="px-4 py-2.5 text-sm font-bold text-gray-700">รวมมูลค่าอุปกรณ์และของแถม</div>
@@ -90,16 +90,16 @@ export const SharedAccessoriesForm: React.FC<SharedAccessoriesFormProps> = ({
                 };
                 return (
                   <tr key={acc.id} className={`group hover:bg-gray-50/50 transition-colors ${acc.source === 'external' ? 'border-l-2 border-l-fuchsia-500' : 'border-l-2 border-l-indigo-500'}`}>
-                    <td className="px-3 py-2 w-32"><input type="text" value={acc.code} onChange={e => updateAcc('code', e.target.value)} placeholder="รหัส" className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 font-medium" /></td>
-                    <td className="px-3 py-2 min-w-[150px]"><input type="text" value={acc.name} onChange={e => updateAcc('name', e.target.value)} placeholder="ชื่ออุปกรณ์" className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 font-medium" /></td>
-                    <td className="px-3 py-2 w-24"><input type="text" value={acc.option ?? ''} onChange={e => updateAcc('option', e.target.value)} placeholder="OPTION" className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 font-medium" /></td>
-                    <td className="px-3 py-2 w-20"><input type="text" value={acc.quantity} onChange={e => updateAcc('quantity', Number(e.target.value.replace(/[^0-9.]/g, '')))} className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 text-center font-medium" /></td>
-                    <td className="px-3 py-2 w-28"><input type="text" value={acc.unit_price} onChange={e => updateAcc('unit_price', Number(e.target.value.replace(/[^0-9.]/g, '')))} className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 text-right font-medium" /></td>
-                    <td className="px-3 py-2 w-24"><input type="text" value={acc.discount} onChange={e => updateAcc('discount', Number(e.target.value.replace(/[^0-9.]/g, '')))} className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 text-right font-medium" /></td>
-                    <td className="px-3 py-2 w-28"><input type="text" value={total} readOnly className="w-full bg-gray-50 border border-gray-200 rounded-md px-2 py-1.5 text-sm font-bold text-gray-800 text-right" /></td>
-                    <td className="px-3 py-2 w-20"><input type="text" value={acc.multiply_percent ?? ''} onChange={e => updateAcc('multiply_percent', e.target.value)} placeholder="%" className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 text-center font-medium" /></td>
+                    <td className="px-3 py-2 w-32"><input type="text" value={acc.code} onChange={e => updateAcc('code', e.target.value)} placeholder="รหัส" className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 font-normal" /></td>
+                    <td className="px-3 py-2 min-w-[150px]"><input type="text" value={acc.name} onChange={e => updateAcc('name', e.target.value)} placeholder="ชื่ออุปกรณ์" className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 font-normal" /></td>
+                    <td className="px-3 py-2 w-24"><input type="text" value={acc.option ?? ''} onChange={e => updateAcc('option', e.target.value)} placeholder="OPTION" className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 font-normal" /></td>
+                    <td className="px-3 py-2 w-20"><input type="text" value={acc.quantity} onChange={e => updateAcc('quantity', Number(e.target.value.replace(/[^0-9.]/g, '')))} className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 text-center font-normal" /></td>
+                    <td className="px-3 py-2 w-28"><input type="text" value={acc.unit_price} onChange={e => updateAcc('unit_price', Number(e.target.value.replace(/[^0-9.]/g, '')))} className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 text-right font-normal" /></td>
+                    <td className="px-3 py-2 w-24"><input type="text" value={acc.discount} onChange={e => updateAcc('discount', Number(e.target.value.replace(/[^0-9.]/g, '')))} className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 text-right font-normal" /></td>
+                    <td className="px-3 py-2 w-28"><input type="text" value={total} readOnly className="w-full bg-gray-50 border border-gray-200 rounded-md px-2 py-1.5 text-sm font-normal text-gray-800 text-right" /></td>
+                    <td className="px-3 py-2 w-20"><input type="text" value={acc.multiply_percent ?? ''} onChange={e => updateAcc('multiply_percent', e.target.value)} placeholder="%" className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 text-center font-normal" /></td>
                     <td className="px-3 py-2 w-24">
-                      <select value={acc.is_gift} onChange={e => updateAcc('is_gift', e.target.value)} className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 font-medium">
+                      <select value={acc.is_gift} onChange={e => updateAcc('is_gift', e.target.value)} className="w-full bg-transparent border border-gray-200 rounded-md px-2 py-1.5 text-sm outline-none focus:border-cyan-500 font-normal">
                         <option value="N">N</option>
                         <option value="Y">Y</option>
                         <option value="A">A</option>
@@ -157,13 +157,13 @@ export const SharedAccessoriesForm: React.FC<SharedAccessoriesFormProps> = ({
 
             {/* Column 2 */}
             <div className="space-y-3">
-              <div className="flex items-center justify-between p-2 bg-white rounded-xl border border-orange-100 shadow-sm">
-                <span className="text-[13px] font-bold text-orange-600 pl-3">ยอดจ่ายแทนลูกค้า</span>
+              <div className="flex items-center justify-between p-2 bg-white rounded-xl border border-primary-100 shadow-sm">
+                <span className="text-[13px] font-bold text-primary-600 pl-3">ยอดจ่ายแทนลูกค้า</span>
                 <input
                   type="text"
                   value={paidOnBehalf || ''}
                   onChange={(e) => setField('paidOnBehalf', Number(e.target.value.replace(/[^0-9.]/g, '')))}
-                  className="bg-orange-50 rounded-lg px-4 py-2 w-48 text-right text-[15px] font-black text-orange-700 border border-orange-200 outline-none focus:ring-2 focus:ring-orange-500/20"
+                  className="bg-primary-50 rounded-lg px-4 py-2 w-48 text-right text-[15px] font-normal text-primary-700 border border-primary-200 outline-none focus:ring-2 focus:ring-primary-500/20"
                   placeholder="0.00"
                 />
               </div>
@@ -179,7 +179,7 @@ export const SharedAccessoriesForm: React.FC<SharedAccessoriesFormProps> = ({
                   type="text"
                   value={vehiclePriceWithAccessories !== undefined ? vehiclePriceWithAccessories : ((vehiclePrice || 0) + accessoryTotal)}
                   onChange={(e) => setField('vehiclePriceWithAccessories', Number(e.target.value.replace(/[^0-9.]/g, '')))}
-                  className="bg-amber-50 rounded-lg px-4 py-2 w-48 text-right text-[15px] font-black text-amber-700 border border-amber-200 outline-none focus:ring-2 focus:ring-amber-500/20"
+                  className="bg-amber-50 rounded-lg px-4 py-2 w-48 text-right text-[15px] font-normal text-amber-700 border border-amber-200 outline-none focus:ring-2 focus:ring-amber-500/20"
                   placeholder="0.00"
                 />
               </div>

@@ -106,7 +106,7 @@ const ReceiveList: React.FC<ReceiveListProps> = ({
                         {
                             header: "เลขที่ใบรับ",
                             key: "docNo",
-                            className: "text-orange-600 font-bold group-hover:underline",
+                            className: "text-primary-600 font-bold group-hover:underline",
                             width: "180px",
                         },
                         { header: "วันที่รับ", key: "receiveDate", width: "140px" },
@@ -142,7 +142,7 @@ const ReceiveList: React.FC<ReceiveListProps> = ({
                             header: "สถานะ",
                             render: (item: any) => (
                                 <span
-                                    className={`px-4 py-1 rounded-full text-[10px] font-bold uppercase border ${item.status === "เรียบร้อย" ? "bg-emerald-50 text-emerald-600 border-emerald-100" : "bg-orange-50 text-orange-600 border-orange-100"}`}
+                                    className={`px-4 py-1 rounded-full text-[10px] font-bold uppercase border ${item.status === "เรียบร้อย" ? "bg-primary-50 text-primary-600 border-primary-100" : "bg-primary-50 text-primary-600 border-primary-100"}`}
                                 >
                                     {item.status}
                                 </span>
@@ -158,7 +158,7 @@ const ReceiveList: React.FC<ReceiveListProps> = ({
                                             e.stopPropagation();
                                             onEdit(item);
                                         }}
-                                        className="p-2 text-slate-300 hover:text-orange-500 hover:bg-orange-50 rounded-lg transition-all"
+                                        className="p-2 text-slate-300 hover:text-primary-500 hover:bg-primary-50 rounded-lg transition-all"
                                         title="แก้ไขรายการ"
                                     >
                                         <TbEdit size={18} />

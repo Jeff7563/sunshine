@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 
 import { FormField as Field, InputField } from '@/components/forms';
 import Button from '@/components/forms/Button';
@@ -11,10 +12,10 @@ export const TopSection = ({ formState, readOnly }: any) => {
     <fieldset disabled={readOnly} className={`bg-white px-8 pt-6 pb-4 border-b border-gray-100 flex flex-col gap-6 shrink-0 ${readOnly ? 'opacity-90 pointer-events-none grayscale-[0.2]' : ''}`}>
       <div className="space-y-4">
         <div className="flex items-center justify-between">
-          <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-            <TbIdBadge className="text-orange-500" size={18} />
+          <SectionTitle as="h3" className="text-sm font-bold text-gray-900 flex items-center gap-2">
+            <TbIdBadge className="text-primary-500" size={18} />
             ข้อมูลผู้ซื้อ (ตามบัตรประชาชน)
-          </h3>
+          </SectionTitle>
           {!readOnly && (
             <div className="flex items-center gap-2">
               <Button

@@ -118,7 +118,7 @@ export const CustomerTab = ({
                       <button
                         type="button"
                         onClick={() => setChassisDetailOpen(true)}
-                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-orange-200 bg-orange-50 text-orange-600 text-[10px] font-semibold hover:bg-orange-100 transition-colors"
+                        className="inline-flex items-center gap-1 px-2.5 py-1 rounded-md border border-primary-200 bg-primary-50 text-primary-600 text-[10px] font-semibold hover:bg-primary-100 transition-colors"
                       >
                         <TbCar className="w-3 h-3" />
                         รายละเอียดตัวถัง

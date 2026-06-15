@@ -20,7 +20,7 @@ const AuditTimeline: React.FC<AuditTimelineProps> = ({ entries, loading }) => {
   if (loading) {
     return (
       <div className="flex flex-col gap-4 p-8 items-center justify-center opacity-40">
-        <FaHistory className="text-3xl animate-spin text-orange-400" />
+        <FaHistory className="text-3xl animate-spin text-primary-400" />
         <p className="text-xs font-bold uppercase tracking-widest">Loading Actions...</p>
       </div>
     );

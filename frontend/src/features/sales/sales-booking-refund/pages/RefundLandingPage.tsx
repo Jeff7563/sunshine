@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 import { useNavigate } from 'react-router-dom';
 import { TbReceipt, TbCheck, TbArrowLeft } from 'react-icons/tb';
@@ -21,26 +22,26 @@ const RefundLandingPage = () => {
       <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
         <button
           onClick={() => navigate('/sales/booking-refund')}
-          className="flex items-start gap-4 p-6 bg-white border border-gray-200 rounded-2xl shadow-sm hover:border-orange-400 hover:shadow-md transition-all text-left"
+          className="flex items-start gap-4 p-6 bg-white border border-gray-200 rounded-2xl shadow-sm hover:border-primary-400 hover:shadow-md transition-all text-left"
         >
-          <div className="p-3 bg-orange-50 rounded-lg text-orange-500">
+          <div className="p-3 bg-primary-50 rounded-lg text-primary-500">
             <TbReceipt size={24} />
           </div>
           <div>
-            <h3 className="font-bold text-gray-900">บันทึกคืนเงินมัดจำ</h3>
+            <SectionTitle as="h3" className="font-bold text-gray-900">บันทึกคืนเงินมัดจำ</SectionTitle>
             <p className="text-sm text-gray-500 mt-1">สร้างรายการขอคืนเงินมัดจำ</p>
           </div>
         </button>
 
         <button
           onClick={() => navigate('/sales/booking-refund-approval')}
-          className="flex items-start gap-4 p-6 bg-white border border-gray-200 rounded-2xl shadow-sm hover:border-orange-400 hover:shadow-md transition-all text-left"
+          className="flex items-start gap-4 p-6 bg-white border border-gray-200 rounded-2xl shadow-sm hover:border-primary-400 hover:shadow-md transition-all text-left"
         >
-          <div className="p-3 bg-emerald-50 rounded-lg text-emerald-500">
+          <div className="p-3 bg-primary-50 rounded-lg text-primary-500">
             <TbCheck size={24} />
           </div>
           <div>
-            <h3 className="font-bold text-gray-900">อนุมัติคืนเงินมัดจำ</h3>
+            <SectionTitle as="h3" className="font-bold text-gray-900">อนุมัติคืนเงินมัดจำ</SectionTitle>
             <p className="text-sm text-gray-500 mt-1">ตรวจสอบและอนุมัติรายการคืนเงิน</p>
           </div>
         </button>

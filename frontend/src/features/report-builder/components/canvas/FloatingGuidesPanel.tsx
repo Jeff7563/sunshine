@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import type { CSSProperties } from 'react';
 import type { ReportGuides } from '../../types/schema';
 
@@ -106,7 +107,7 @@ const FloatingGuidesPanel = ({
 }: FloatingGuidesPanelProps) => {
   return (
     <section style={floatingPanelStyle}>
-      <h2 style={sectionTitleStyle}>Grid / Snap / Guides</h2>
+      <SectionTitle style={sectionTitleStyle}>Grid / Snap / Guides</SectionTitle>
       <details open>
         <summary style={{ cursor: 'pointer', fontWeight: 600, marginBottom: 6 }}>Quick</summary>
         <div style={{ display: 'grid', gap: 6 }}>

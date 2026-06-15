@@ -130,7 +130,7 @@ export const RoutePolicyPanel = ({
           <button
             type="submit"
             disabled={busy}
-            className="flex w-full items-center justify-center gap-2 rounded-lg bg-orange-500 px-3 py-2 text-sm font-semibold text-white hover:bg-orange-600 disabled:opacity-60"
+            className="flex w-full items-center justify-center gap-2 rounded-lg bg-primary-500 px-3 py-2 text-sm font-semibold text-white hover:bg-primary-600 disabled:opacity-60"
           >
             <TbPlus size={16} />
             {busy ? 'กำลังบันทึก...' : 'เพิ่ม Route Policy'}
@@ -176,7 +176,7 @@ export const RoutePolicyPanel = ({
                     </td>
                     <td className="px-3 py-2 text-center">
                       {policy.is_active ? (
-                        <span className="text-emerald-600">●</span>
+                        <span className="text-primary-600">●</span>
                       ) : (
                         <span className="text-slate-300">○</span>
                       )}

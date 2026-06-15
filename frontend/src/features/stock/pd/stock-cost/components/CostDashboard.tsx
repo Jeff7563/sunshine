@@ -30,7 +30,7 @@ interface CostDashboardProps {
 const statusBadge = (status: string) => {
   const base = "px-3 py-1 rounded-full text-sm font-semibold uppercase tracking-widest shadow-sm border whitespace-nowrap inline-flex items-center justify-center gap-1.5";
   switch (status) {
-    case 'recorded': return <BodyText as="span" className={`${base} bg-emerald-50 text-emerald-600 border-emerald-200`}>✓ บันทึกต้นทุนแล้ว</BodyText>;
+    case 'recorded': return <BodyText as="span" className={`${base} bg-primary-50 text-primary-600 border-primary-200`}>✓ บันทึกต้นทุนแล้ว</BodyText>;
     case 'pending': return <BodyText as="span" className={`${base} bg-amber-50 text-amber-600 border-amber-200`}>◷ รอดำเนินการ</BodyText>;
     case 'cancelled': return <BodyText as="span" className={`${base} bg-red-50 text-red-500 border-red-200`}>✕ ยกเลิกรายการ</BodyText>;
     default: return null;
@@ -48,7 +48,7 @@ const CostDashboard = ({
     <div className="space-y-6 p-8">
       <section className="space-y-4">
         <div className="flex items-center gap-3">
-          <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm">
+          <div className="p-2.5 bg-primary-50 rounded-lg border border-primary-100 text-primary-500 shadow-sm">
             <TbCurrencyBaht size={22} />
           </div>
           <div>
@@ -98,13 +98,13 @@ const CostDashboard = ({
             : ''
         }
         columns={[
-          { header: 'เลขที่รับ', key: 'receive_ref_no', width: '12%', render: (item: StockCostItem) => <BodyText as="span" className={`text-sm font-bold whitespace-nowrap ${item.status === 'cancelled' ? 'text-gray-600' : 'text-gray-950'} tracking-tight`}>{item.receive_ref_no}</BodyText> },
-          { header: 'ใบกำกับ', key: 'tax_invoice_no', width: '12%', render: (item: StockCostItem) => <BodyText as="span" className={`text-sm font-semibold whitespace-nowrap ${item.status === 'cancelled' ? 'text-gray-600' : 'text-gray-950'}`}>{item.tax_invoice_no || '-'}</BodyText> },
-          { header: 'วันที่รับ', key: 'record_date', width: '12%', render: (item: StockCostItem) => <BodyText as="span" className={`text-sm font-semibold tabular-nums whitespace-nowrap ${item.status === 'cancelled' ? 'text-gray-600' : 'text-gray-950'}`}>{formatDate(item.record_date)}</BodyText> },
-          { header: 'สาขา', key: 'branch_id', width: '12%', render: (item: StockCostItem) => <BodyText as="span" className={`text-sm font-semibold ${item.status === 'cancelled' ? 'text-gray-600' : 'text-gray-950'}`}>{branches.find((b: BranchItem) => b.branch_id === item.branch_id)?.branch_name || '-'}</BodyText> },
-          { header: 'เจ้าหนี้', width: '20%', render: (item: StockCostItem) => <BodyText as="span" className={`text-sm font-bold uppercase truncate max-w-[300px] ${item.status === 'cancelled' ? 'text-gray-600' : 'text-gray-950'}`} title={item.creditor_name}>{item.creditor_name}</BodyText> },
-          { header: 'เลขที่ใบส่ง', key: 'delivery_no', width: '12%', render: (item: StockCostItem) => <BodyText as="span" className={`text-sm font-semibold whitespace-nowrap ${item.status === 'cancelled' ? 'text-gray-600' : 'text-gray-950'}`}>{item.delivery_no || '-'}</BodyText> },
-          { header: 'จำนวนคัน', align: 'center', width: '8%', render: (item: StockCostItem) => <BodyText as="span" className={`px-3 py-1.5 rounded-lg text-sm font-bold border shadow-sm whitespace-nowrap ${item.status === 'cancelled' ? 'bg-gray-100/50 text-gray-400 border-gray-100' : 'bg-gray-50 text-gray-700 border-gray-200'}`}>{(item.vehicles || []).length} คัน</BodyText> },
+          { header: 'เลขที่รับ', key: 'receive_ref_no', width: '12%', render: (item: StockCostItem) => <BodyText as="span" className={`text-sm font-medium whitespace-nowrap ${item.status === 'cancelled' ? 'text-gray-600' : 'text-gray-950'} tracking-tight`}>{item.receive_ref_no}</BodyText> },
+          { header: 'ใบกำกับ', key: 'tax_invoice_no', width: '12%', render: (item: StockCostItem) => <BodyText as="span" className={`text-sm font-medium whitespace-nowrap ${item.status === 'cancelled' ? 'text-gray-600' : 'text-gray-950'}`}>{item.tax_invoice_no || '-'}</BodyText> },
+          { header: 'วันที่รับ', key: 'record_date', width: '12%', render: (item: StockCostItem) => <BodyText as="span" className={`text-sm font-medium tabular-nums whitespace-nowrap ${item.status === 'cancelled' ? 'text-gray-600' : 'text-gray-950'}`}>{formatDate(item.record_date)}</BodyText> },
+          { header: 'สาขา', key: 'branch_id', width: '12%', render: (item: StockCostItem) => <BodyText as="span" className={`text-sm font-medium ${item.status === 'cancelled' ? 'text-gray-600' : 'text-gray-950'}`}>{branches.find((b: BranchItem) => b.branch_id === item.branch_id)?.branch_name || '-'}</BodyText> },
+          { header: 'เจ้าหนี้', width: '20%', render: (item: StockCostItem) => <BodyText as="span" className={`text-sm font-medium uppercase truncate max-w-[300px] ${item.status === 'cancelled' ? 'text-gray-600' : 'text-gray-950'}`} title={item.creditor_name}>{item.creditor_name}</BodyText> },
+          { header: 'เลขที่ใบส่ง', key: 'delivery_no', width: '12%', render: (item: StockCostItem) => <BodyText as="span" className={`text-sm font-medium whitespace-nowrap ${item.status === 'cancelled' ? 'text-gray-600' : 'text-gray-950'}`}>{item.delivery_no || '-'}</BodyText> },
+          { header: 'จำนวนคัน', align: 'center', width: '8%', render: (item: StockCostItem) => <BodyText as="span" className={`px-3 py-1.5 rounded-lg text-sm font-medium border shadow-sm whitespace-nowrap ${item.status === 'cancelled' ? 'bg-gray-100/50 text-gray-400 border-gray-100' : 'bg-gray-50 text-gray-700 border-gray-200'}`}>{(item.vehicles || []).length} คัน</BodyText> },
           { header: 'สถานะ', align: 'center', width: '10%', render: (item: StockCostItem) => statusBadge(item.status) },
           {
             header: 'เครื่องมือ', align: 'center', width: '10%',

@@ -2,7 +2,7 @@ import { useState, useMemo, useRef, useEffect } from "react";
 import { TbX, TbReceipt2 } from "react-icons/tb";
 import { FaMoneyBillTransfer } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
-import { LookupInput } from "@/components";
+import { LookupInput, SectionTitle } from '@/components';
 import type { LookupColumn } from "@/components/forms/LookupModal";
 
 import FormInput from "../../../shared/components/FormInput";
@@ -352,10 +352,10 @@ const PaymentItemSetup = () => {
         }
       >
         <div className="mb-6 pb-4 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-            <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+          <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
             ข้อมูลพื้นฐานรายการชำระเงิน
-          </h3>
+          </SectionTitle>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <LookupInput
               label="รหัสค่าชำระ"
@@ -415,10 +415,10 @@ const PaymentItemSetup = () => {
         </div>
 
         <div className="mb-6 pb-4 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-            <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+          <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
             ข้อมูลบัญชีที่เกี่ยวข้อง
-          </h3>
+          </SectionTitle>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <LookupInput
               label="รหัสบัญชีรับ"
@@ -483,10 +483,10 @@ const PaymentItemSetup = () => {
         </div>
 
         <div className="mb-6 pb-4 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-            <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+          <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
             เงื่อนไขการใช้งาน
-          </h3>
+          </SectionTitle>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-4">
             <label className="flex items-center gap-2 cursor-pointer group">
               <input
@@ -495,7 +495,7 @@ const PaymentItemSetup = () => {
                 onChange={(e) =>
                   setFormData({ ...formData, includes_vat: e.target.checked })
                 }
-                className="w-4 h-4 text-orange-500 border-gray-300 rounded focus:ring-orange-500"
+                className="w-4 h-4 text-primary-500 border-gray-300 rounded focus:ring-primary-500"
               />
               <span className="text-sm text-gray-700">มี VAT (รวมภาษี)</span>
             </label>
@@ -506,7 +506,7 @@ const PaymentItemSetup = () => {
                 onChange={(e) =>
                   setFormData({ ...formData, is_expense_side: e.target.checked })
                 }
-                className="w-4 h-4 text-orange-500 border-gray-300 rounded focus:ring-orange-500"
+                className="w-4 h-4 text-primary-500 border-gray-300 rounded focus:ring-primary-500"
               />
               <span className="text-sm text-gray-700">เป็นฝั่งค่าใช้จ่าย</span>
             </label>
@@ -520,7 +520,7 @@ const PaymentItemSetup = () => {
                     show_paid_on_behalf_of_finance: e.target.checked,
                   })
                 }
-                className="w-4 h-4 text-orange-500 border-gray-300 rounded focus:ring-orange-500"
+                className="w-4 h-4 text-primary-500 border-gray-300 rounded focus:ring-primary-500"
               />
               <span className="text-sm text-gray-700">แสดงจ่ายแทนไฟแนนซ์</span>
             </label>
@@ -531,7 +531,7 @@ const PaymentItemSetup = () => {
                 onChange={(e) =>
                   setFormData({ ...formData, is_registration_fee: e.target.checked })
                 }
-                className="w-4 h-4 text-orange-500 border-gray-300 rounded focus:ring-orange-500"
+                className="w-4 h-4 text-primary-500 border-gray-300 rounded focus:ring-primary-500"
               />
               <span className="text-sm text-gray-700">เป็นค่าจดทะเบียน</span>
             </label>
@@ -549,7 +549,7 @@ const PaymentItemSetup = () => {
           <button
             onClick={handleSubmit}
             disabled={isSaving}
-            className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {isSaving
               ? "กำลังบันทึก..."

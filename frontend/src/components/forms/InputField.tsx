@@ -38,7 +38,7 @@ const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(
         {!hideLabel && label && (
           <BodyText
             as="label"
-            className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-0.5"
+            className="text-xs font-medium text-gray-500 uppercase tracking-wide px-0.5"
           >
             {label}
             {required && <span className="text-rose-500 ml-1">*</span>}
@@ -54,7 +54,7 @@ const InputField = React.forwardRef<HTMLInputElement, InputFieldProps>(
             [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden
             ${error
               ? 'border-red-300 focus:border-red-500 focus:ring-2 focus:ring-red-500/10'
-              : 'border-gray-200 focus:border-orange-500 focus:ring-2 focus:ring-orange-500/10'
+              : 'border-gray-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10'
             }
             ${disabled
               ? 'bg-gray-50 text-gray-400 cursor-not-allowed border-gray-100'

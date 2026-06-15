@@ -22,16 +22,16 @@ const DepreciationItems: React.FC = () => {
                         </tr>
                     </thead>
                     <tbody className="divide-y divide-slate-50">
-                        <tr className="group hover:bg-orange-50/30 transition-colors">
+                        <tr className="group hover:bg-primary-50/30 transition-colors">
                             <td className="px-8 py-6 text-center text-slate-400 font-bold">1</td>
                             <td className="px-8 py-6">
                                 <div className="flex items-center gap-4">
-                                    <div className="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 group-hover:bg-white group-hover:text-orange-500 transition-all border border-transparent group-hover:border-orange-100">
+                                    <div className="w-10 h-10 bg-slate-50 rounded-xl flex items-center justify-center text-slate-400 group-hover:bg-white group-hover:text-primary-500 transition-all border border-transparent group-hover:border-primary-100">
                                         <TbBox size={20} />
                                     </div>
                                     <div>
-                                        <BodyText className="font-black text-slate-800 text-sm">HG-001</BodyText>
-                                        <BodyText className="text-[11px] font-bold text-slate-400 uppercase tracking-tight">หมวกกันน็อกเต็มใบ (RED)</BodyText>
+                                        <BodyText className="font-medium text-slate-800 text-sm">HG-001</BodyText>
+                                        <BodyText className="text-[11px] font-medium text-slate-400 uppercase tracking-tight">หมวกกันน็อกเต็มใบ (RED)</BodyText>
                                     </div>
                                 </div>
                             </td>
@@ -76,19 +76,19 @@ const DepreciationItems: React.FC = () => {
                     <div className="flex flex-col">
                         <span className="text-[10px] font-black text-slate-500 uppercase tracking-[0.2em] mb-2">มูลค่ารวมที่ลดลง</span>
                         <div className="flex items-baseline gap-2">
-                            <span className="text-3xl font-black text-orange-500">฿95.00</span>
+                            <span className="text-3xl font-black text-primary-500">฿95.00</span>
                         </div>
                     </div>
                 </div>
 
                 <div className="flex items-center gap-6 relative z-10">
                     <div className="text-right">
-                        <BodyText className="text-[10px] font-black text-slate-500 uppercase tracking-widest mb-1">สถานะตรวจสอบ</BodyText>
-                        <BodyText className="text-xs font-black text-emerald-400 uppercase tracking-widest flex items-center justify-end gap-2">
-                            <div className="w-2 h-2 bg-emerald-400 rounded-full animate-pulse" /> ข้อมูลถูกต้อง
+                        <BodyText className="text-[10px] font-medium text-slate-500 uppercase tracking-widest mb-1">สถานะตรวจสอบ</BodyText>
+                        <BodyText className="text-xs font-medium text-primary-400 uppercase tracking-widest flex items-center justify-end gap-2">
+                            <div className="w-2 h-2 bg-primary-400 rounded-full animate-pulse" /> ข้อมูลถูกต้อง
                         </BodyText>
                     </div>
-                    <button className="flex items-center gap-3 px-10 py-4 bg-orange-600 text-white rounded-2xl font-black text-sm hover:bg-orange-700 transition-all shadow-lg shadow-orange-900/20 active:scale-95 group">
+                    <button className="flex items-center gap-3 px-10 py-4 bg-primary-600 text-white rounded-2xl font-black text-sm hover:bg-primary-700 transition-all shadow-lg shadow-primary-900/20 active:scale-95 group">
                         ยืนยันความถูกต้อง <TbArrowRight className="group-hover:translate-x-1 transition-transform" size={18} />
                     </button>
                 </div>

@@ -1,7 +1,7 @@
 import DatePicker from "@/components/forms/DatePicker";
 import { useMemo, useState } from 'react';
 import { FaFloppyDisk, FaPlus, FaInfo, FaX } from 'react-icons/fa6';
-import { PageHeader, LookupField, LookupModal, InputField, Button, FormField as Field } from '@/components';
+import { PageHeader, LookupField, LookupModal, InputField, Button, FormField as Field, SectionTitle } from '@/components';
 import { SharedAccessoriesForm } from '../../components/SharedAccessoriesForm';
 import { emptyAccessory } from './SalesFinancePage.mock';
 import type { SalesFinanceFormData, SalesFinanceItem, SalesFinanceAccessoryItem } from '../types';
@@ -185,7 +185,7 @@ export const SalesFinanceForm = ({
                             <Button
                                 type="button"
                                 variant="secondary"
-                                className="bg-orangeUKH text-white flex items-center gap-2 h-10 px-4"
+                                className="bg-primary-500 text-white flex items-center gap-2 h-10 px-4"
                                 onClick={() => setDetailModalOpen(true)}
                             >
                                 <FaInfo className="w-4 h-4" />
@@ -425,7 +425,7 @@ export const SalesFinanceForm = ({
 
             <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
                 <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm space-y-4">
-                    <h3 className="text-lg font-semibold text-gray-900">สรุปรายการ</h3>
+                    <SectionTitle as="h3" className="text-lg font-semibold text-gray-900">สรุปรายการ</SectionTitle>
                     <div className="space-y-3 text-sm text-gray-600">
                         <div className="flex justify-between gap-3">
                             <span>อุปกรณ์เสริม</span>
@@ -443,7 +443,7 @@ export const SalesFinanceForm = ({
                 </div>
 
                 <div className="rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
-                    <h3 className="text-lg font-semibold text-gray-900">บันทึกการทำงาน</h3>
+                    <SectionTitle as="h3" className="text-lg font-semibold text-gray-900">บันทึกการทำงาน</SectionTitle>
                     <Field label="หมายเหตุเพิ่มเติม">
                         <InputField
                             placeholder="รายละเอียดเพิ่มเติม"
@@ -611,7 +611,7 @@ export const SalesFinanceForm = ({
                 <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-[60]">
                     <div className="bg-white rounded-2xl shadow-xl max-w-lg w-full overflow-hidden">
                         <div className="flex justify-between items-center p-6 border-b border-gray-100">
-                            <h2 className="text-xl font-bold text-gray-800">รายละเอียดทรัพย์สิน</h2>
+                            <SectionTitle className="text-xl font-bold text-gray-800">รายละเอียดทรัพย์สิน</SectionTitle>
                             <button type="button" onClick={() => setDetailModalOpen(false)} className="text-gray-400 hover:text-gray-600 transition-colors">
                                 <FaX className="w-5 h-5" />
                             </button>
@@ -644,7 +644,7 @@ export const SalesFinanceForm = ({
                 <div className="fixed inset-0 flex items-center justify-center bg-black bg-opacity-50 z-[60]">
                     <div className="bg-white rounded-2xl shadow-xl max-w-[90vw] w-full max-h-[90vh] overflow-y-auto overflow-x-hidden relative">
                         <div className="sticky top-0 z-10 flex justify-between items-center p-6 border-b border-gray-100 bg-white">
-                            <h2 className="text-xl font-bold text-gray-800">งานนอก + ของแถมอื่น ๆ</h2>
+                            <SectionTitle className="text-xl font-bold text-gray-800">งานนอก + ของแถมอื่น ๆ</SectionTitle>
                             <button type="button" onClick={() => setOtherWorkModalOpen(false)} className="text-gray-400 hover:text-gray-600 transition-colors">
                                 <FaX className="w-5 h-5" />
                             </button>

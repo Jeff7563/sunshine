@@ -41,7 +41,7 @@ const DepreciationHistory: React.FC<DepreciationHistoryProps> = ({
             >
                 <button
                     onClick={onNewEntry}
-                    className="flex items-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95"
+                    className="flex items-center gap-3 px-8 py-3.5 bg-primary-600 text-white rounded-2xl font-bold text-sm hover:bg-primary-700 transition-all shadow-xl shadow-primary-100 active:scale-95"
                 >
                     <TbPlus size={22} /> บันทึกตัดค่าเสื่อมใหม่
                 </button>
@@ -83,7 +83,7 @@ const DepreciationHistory: React.FC<DepreciationHistoryProps> = ({
                         header: 'เลขที่เอกสาร',
                         render: (item: any) => (
                             <div className="flex flex-col">
-                                <span className="text-orange-600 font-black tracking-tight group-hover:underline">{item.docNo}</span>
+                                <span className="text-primary-600 font-black tracking-tight group-hover:underline">{item.docNo}</span>
                                 <div className="flex items-center gap-2 text-slate-400 text-[10px] mt-0.5">
                                     <TbCalendar size={12} />
                                     <span>{item.date}</span>
@@ -109,7 +109,7 @@ const DepreciationHistory: React.FC<DepreciationHistoryProps> = ({
                     {
                         header: 'สถานะ',
                         render: (item: any) => (
-                            <span className="px-4 py-1.5 bg-emerald-50 text-emerald-600 rounded-full text-[10px] font-black uppercase tracking-widest border border-emerald-100 shadow-sm">
+                            <span className="px-4 py-1.5 bg-primary-50 text-primary-600 rounded-full text-[10px] font-black uppercase tracking-widest border border-primary-100 shadow-sm">
                                 {item.status}
                             </span>
                         ),

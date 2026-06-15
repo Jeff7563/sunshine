@@ -36,14 +36,14 @@ const LookupField = ({
 }: LookupFieldProps) => (
   <div className={hideLabel ? '' : 'flex flex-col gap-1.5'}>
     {!hideLabel && !!label && (
-      <BodyText as="label" htmlFor={id} className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-0.5">
+      <BodyText as="label" htmlFor={id} className="text-xs font-medium text-gray-500 uppercase tracking-wide px-0.5">
         {label}
         {required && <span className="text-rose-500 ml-1">*</span>}
       </BodyText>
     )}
     <div className={`flex h-[42px] rounded-xl overflow-hidden border transition-all shadow-sm ${disabled
       ? 'border-gray-100 bg-gray-50'
-      : 'border-gray-200 focus-within:border-orange-500 bg-white'
+      : 'border-gray-200 focus-within:border-primary-500 bg-white'
       }`}>
       {/* Text input */}
       <input
@@ -71,7 +71,7 @@ const LookupField = ({
           w-12 flex items-center justify-center shrink-0 transition-colors
           ${disabled
             ? 'bg-gray-200 text-gray-400 cursor-not-allowed'
-            : 'bg-orange-500 text-white hover:bg-orange-600 active:bg-orange-700 cursor-pointer'
+            : 'bg-primary-500 text-white hover:bg-primary-600 active:bg-primary-700 cursor-pointer'
           }
         `}
       >

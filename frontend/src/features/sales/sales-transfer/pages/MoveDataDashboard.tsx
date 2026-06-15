@@ -46,7 +46,7 @@ export default function MoveDataDashboard() {
             render: (item: any) => (
               <button 
                 onClick={() => navigate('/sales/sales-transfer/moved-system-data')}
-                className="text-orange-500 hover:text-orange-600 font-semibold text-sm bg-orange-50 px-3 py-1 rounded-md"
+                className="text-primary-500 hover:text-primary-600 font-semibold text-sm bg-primary-50 px-3 py-1 rounded-md"
               >
                 ตรวจสอบ
               </button>

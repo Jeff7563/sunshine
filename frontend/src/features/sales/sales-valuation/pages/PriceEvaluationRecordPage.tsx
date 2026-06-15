@@ -71,7 +71,7 @@ export default function PriceEvaluationRecordPage() {
       render: (row: PriceEvaluationRecord) => {
         const val = row.evaluatedPrice;
         return (
-          <span className="font-bold text-orange-600">
+          <span className="font-bold text-primary-600">
             {Number(val).toLocaleString()} <span className="text-xs font-normal text-gray-400 ml-1 text-[10px]">บาท</span>
           </span>
         );
@@ -143,7 +143,7 @@ export default function PriceEvaluationRecordPage() {
               <input
                 type="text"
                 placeholder="ค้นหาเลขที่ประเมิน, ลูกค้า, รุ่นรถ..."
-                className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-orange-500 focus:border-orange-500 outline-none transition-all"
+                className="w-full pl-10 pr-4 py-2.5 bg-gray-50 border border-gray-200 rounded-xl text-sm focus:ring-2 focus:ring-primary-500 focus:border-primary-500 outline-none transition-all"
                 value={searchTerm}
                 onChange={(e) => setSearchTerm(e.target.value)}
               />

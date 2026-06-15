@@ -24,7 +24,7 @@ const DocumentCodesTable: React.FC<DocumentCodesTableProps> = ({
       <div className="mx-auto max-w-5xl rounded-xl border border-gray-200 bg-white shadow-sm">
         <div className="flex items-center justify-between border-b border-gray-100 px-5 py-3">
           <p className="text-sm font-semibold text-gray-600">
-            หมวด: <span className="text-orangeUKH">{activeTabLabel}</span>
+            หมวด: <span className="text-primary-500">{activeTabLabel}</span>
           </p>
           
         </div>
@@ -41,7 +41,7 @@ const DocumentCodesTable: React.FC<DocumentCodesTableProps> = ({
             </thead>
             <tbody className="divide-y divide-gray-50">
               {activeDocumentCodes.map((item) => (
-                <tr key={item.id} className="transition-colors hover:bg-orange-50/30">
+                <tr key={item.id} className="transition-colors hover:bg-primary-50/30">
                   <td className="px-5 py-3 text-sm font-medium text-gray-700">{item.label}</td>
                   <td className="py-3 text-center">
                     <input
@@ -51,14 +51,14 @@ const DocumentCodesTable: React.FC<DocumentCodesTableProps> = ({
                         onCodeChange(item.id, normalizeDocumentCode(event.target.value))
                       }
                       maxLength={2}
-                      className="w-12 rounded border border-gray-300 p-1 text-center text-sm font-bold text-orangeUKH outline-none transition-all focus:border-transparent focus:ring-2 focus:ring-orange-500"
+                      className="w-12 rounded border border-gray-300 p-1 text-center text-sm font-normal text-primary-500 outline-none transition-all focus:border-transparent focus:ring-2 focus:ring-primary-500"
                     />
                   </td>
                   <td className="py-3 text-center">
                     <span
                       className={`inline-block rounded-md px-3 py-1 font-mono text-xs font-semibold tracking-wider ${
                         item.run
-                          ? 'bg-orange-50 text-orange-700'
+                          ? 'bg-primary-50 text-primary-700'
                           : 'bg-gray-100 text-gray-400 line-through'
                       }`}
                     >

@@ -72,49 +72,49 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                     <div className="p-8 animate-in slide-in-from-bottom-4 duration-500 rounded-[2rem]">
                         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-10 pb-6 border-b border-gray-100">
                             <div className="flex items-center gap-4">
-                                <div className="w-1.5 h-8 bg-orange-500 rounded-full shadow-[0_0_15px_rgba(249,115,22,0.4)]" />
+                                <div className="w-1.5 h-8 bg-primary-500 rounded-full shadow-[0_0_15px_rgba(249,115,22,0.4)]" />
                                 <div className="flex flex-col">
                                     <SectionTitle>ตั้งค่าราคารถ</SectionTitle>
-                                    <BodyText className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-0.5">Vehicle Pricing Setup</BodyText>
+                                    <BodyText className="text-[10px] font-medium text-gray-400 uppercase tracking-widest mt-0.5">Vehicle Pricing Setup</BodyText>
                                 </div>
                             </div>
-                            <span className="px-6 py-2 bg-orange-50 text-orange-600 rounded-full text-xs font-black uppercase tracking-widest border border-orange-100 shadow-sm">{form.vehiclePricings?.length || 0} คัน</span>
+                            <span className="px-6 py-2 bg-primary-50 text-primary-600 rounded-full text-xs font-black uppercase tracking-widest border border-primary-100 shadow-sm">{form.vehiclePricings?.length || 0} คัน</span>
                         </div>
 
                         {/* Form to add vehicle pricing */}
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-4 mb-8 p-6 rounded-2xl">
                             <div className="flex flex-col gap-2">
-                                <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest">ยี่ห้อรถ</label>
+                                <label className="text-[11px] font-medium text-gray-400 uppercase tracking-widest">ยี่ห้อรถ</label>
                                 <input
                                     id="vehicleBrand"
                                     placeholder="เช่น Honda, Yamaha"
-                                    className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm font-semibold text-gray-700 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 transition-all shadow-sm hover:border-gray-300"
+                                    className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm font-normal text-gray-700 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all shadow-sm hover:border-gray-300"
                                 />
                             </div>
                             <div className="flex flex-col gap-2">
-                                <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest">รุ่นรถ</label>
+                                <label className="text-[11px] font-medium text-gray-400 uppercase tracking-widest">รุ่นรถ</label>
                                 <input
                                     id="vehicleModel"
                                     placeholder="เช่น CB150, Mio"
-                                    className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm font-semibold text-gray-700 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 transition-all shadow-sm hover:border-gray-300"
+                                    className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm font-normal text-gray-700 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all shadow-sm hover:border-gray-300"
                                 />
                             </div>
                             <div className="flex flex-col gap-2">
-                                <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest">ราคาเงินต้น (฿)</label>
+                                <label className="text-[11px] font-medium text-gray-400 uppercase tracking-widest">ราคาเงินต้น (฿)</label>
                                 <input
                                     id="originalPrice"
                                     type="number"
                                     placeholder="เช่น 99999"
-                                    className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm font-semibold text-gray-700 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden"
+                                    className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm font-normal text-gray-700 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden"
                                 />
                             </div>
                             <div className="flex flex-col gap-2">
-                                <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest">ราคาโปร (฿)</label>
+                                <label className="text-[11px] font-medium text-gray-400 uppercase tracking-widest">ราคาโปร (฿)</label>
                                 <input
                                     id="promoPrice"
                                     type="number"
                                     placeholder="เช่น 79999"
-                                    className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm font-semibold text-gray-700 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden"
+                                    className="w-full px-4 py-2.5 bg-white border border-gray-200 rounded-lg text-sm font-normal text-gray-700 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden"
                                 />
                             </div>
                         </div>
@@ -147,7 +147,7 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                                     alert('กรุณากรอกข้อมูลให้ครบ');
                                 }
                             }}
-                            className="flex items-center justify-center gap-3 w-full md:w-auto px-8 py-3 bg-orange-500 hover:bg-orange-600 text-white font-bold rounded-xl transition-all shadow-md hover:shadow-lg"
+                            className="flex items-center justify-center gap-3 w-full md:w-auto px-8 py-3 bg-primary-500 hover:bg-primary-600 text-white font-bold rounded-xl transition-all shadow-md hover:shadow-lg"
                         >
                             <TbPlus size={20} />
                             เพิ่มรถ
@@ -173,8 +173,8 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                                                 <td className="px-4 py-4 text-sm font-semibold text-gray-800">{item.brand}</td>
                                                 <td className="px-4 py-4 text-sm font-semibold text-gray-800">{item.model}</td>
                                                 <td className="px-4 py-4 text-right text-sm font-bold text-gray-700">{item.originalPrice.toLocaleString('th-TH')} ฿</td>
-                                                <td className="px-4 py-4 text-right text-sm font-bold text-orange-600">{item.promoPrice.toLocaleString('th-TH')} ฿</td>
-                                                <td className="px-4 py-4 text-center text-sm font-bold text-emerald-600 bg-emerald-50 rounded">{item.discount}%</td>
+                                                <td className="px-4 py-4 text-right text-sm font-bold text-primary-600">{item.promoPrice.toLocaleString('th-TH')} ฿</td>
+                                                <td className="px-4 py-4 text-center text-sm font-bold text-primary-600 bg-primary-50 rounded">{item.discount}%</td>
                                                 <td className="px-4 py-4 text-center">
                                                     <button
                                                         onClick={() => setForm({
@@ -215,9 +215,9 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                         <div className="grid grid-cols-1 gap-6">
                             <div className="flex flex-col gap-3">
                                 <div className="flex justify-between items-center px-1 pb-3 border-b border-gray-100">
-                                    <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest">สาขาที่ร่วม</label>
+                                    <label className="text-[11px] font-medium text-gray-400 uppercase tracking-widest">สาขาที่ร่วม</label>
                                     <select
-                                        className="text-[10px] font-black text-gray-500 bg-transparent outline-none cursor-pointer"
+                                        className="text-[10px] font-normal text-gray-500 bg-transparent outline-none cursor-pointer"
                                         value={form.branchCondition || 'all'}
                                         onChange={(e) => setForm({ ...form, branchCondition: e.target.value, branches: [] })}
                                     >
@@ -235,9 +235,9 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                                     {form.branches?.length > 0 && (
                                         <div className="flex flex-wrap gap-2 mt-1">
                                             {form.branches.map((b: string) => (
-                                                <span key={b} className="flex items-center gap-1.5 px-3 py-1.5 bg-orange-50 border border-orange-100 text-orange-700 text-xs font-bold rounded-full shadow-sm">
+                                                <span key={b} className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-50 border border-primary-100 text-primary-700 text-xs font-bold rounded-full shadow-sm">
                                                     {b}
-                                                    <button onClick={() => setForm({ ...form, branches: form.branches.filter((x: string) => x !== b) })} className="hover:text-red-500 transition-colors p-0.5 rounded-full hover:bg-orange-100">
+                                                    <button onClick={() => setForm({ ...form, branches: form.branches.filter((x: string) => x !== b) })} className="hover:text-red-500 transition-colors p-0.5 rounded-full hover:bg-primary-100">
                                                         <TbX size={12} />
                                                     </button>
                                                 </span>
@@ -248,9 +248,9 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                             </div>
                             <div className="flex flex-col gap-3">
                                 <div className="flex justify-between items-center px-1 pb-3 border-b border-gray-100">
-                                    <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest">กลุ่มลูกค้า</label>
+                                    <label className="text-[11px] font-medium text-gray-400 uppercase tracking-widest">กลุ่มลูกค้า</label>
                                     <select
-                                        className="text-[10px] font-black text-gray-500 bg-transparent outline-none cursor-pointer"
+                                        className="text-[10px] font-normal text-gray-500 bg-transparent outline-none cursor-pointer"
                                         value={form.groupCondition || 'all'}
                                         onChange={(e) => setForm({ ...form, groupCondition: e.target.value, customerGroups: [] })}
                                     >
@@ -268,9 +268,9 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                                     {form.customerGroups?.length > 0 && (
                                         <div className="flex flex-wrap gap-2 mt-1">
                                             {form.customerGroups.map((b: string) => (
-                                                <span key={b} className="flex items-center gap-1.5 px-3 py-1.5 bg-orange-50 border border-orange-100 text-orange-700 text-xs font-bold rounded-full shadow-sm">
+                                                <span key={b} className="flex items-center gap-1.5 px-3 py-1.5 bg-primary-50 border border-primary-100 text-primary-700 text-xs font-bold rounded-full shadow-sm">
                                                     {b}
-                                                    <button onClick={() => setForm({ ...form, customerGroups: form.customerGroups.filter((x: string) => x !== b) })} className="hover:text-red-500 transition-colors p-0.5 rounded-full hover:bg-orange-100">
+                                                    <button onClick={() => setForm({ ...form, customerGroups: form.customerGroups.filter((x: string) => x !== b) })} className="hover:text-red-500 transition-colors p-0.5 rounded-full hover:bg-primary-100">
                                                         <TbX size={12} />
                                                     </button>
                                                 </span>
@@ -281,40 +281,40 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                             </div>
                             {/* Vehicle Categories */}
                             <div className="flex flex-col gap-3 col-span-1 md:col-span-2 mt-2">
-                                <label className="text-[11px] font-black text-gray-400 uppercase tracking-widest px-1">เงื่อนไขรถที่ร่วมรายการ</label>
+                                <label className="text-[11px] font-medium text-gray-400 uppercase tracking-widest px-1">เงื่อนไขรถที่ร่วมรายการ</label>
                                 <div className="grid grid-cols-1 md:grid-cols-3 gap-6 p-4 bg-gray-50 rounded-2xl border border-gray-100">
                                     <div className="flex flex-col gap-2">
-                                        <label className="text-[10px] font-bold text-gray-500 mb-1">ยี่ห้อรถ (Brands)</label>
+                                        <label className="text-[10px] font-medium text-gray-500 mb-1">ยี่ห้อรถ (Brands)</label>
                                         {['Honda', 'Yamaha', 'Vespa', 'GPX'].map(brand => (
                                             <label key={brand} className="flex items-center gap-2 cursor-pointer">
                                                 <input type="checkbox" checked={form.vehicleBrands?.includes(brand) || false} onChange={(e) => {
                                                     const newBrands = e.target.checked ? [...(form.vehicleBrands || []), brand] : (form.vehicleBrands || []).filter((b: string) => b !== brand);
                                                     setForm({ ...form, vehicleBrands: newBrands });
-                                                }} className="w-4 h-4 text-orange-500 rounded" />
+                                                }} className="w-4 h-4 text-primary-500 rounded" />
                                                 <span className="text-sm font-semibold text-gray-700">{brand}</span>
                                             </label>
                                         ))}
                                     </div>
                                     <div className="flex flex-col gap-2">
-                                        <label className="text-[10px] font-bold text-gray-500 mb-1">ประเภทรถ (Motorcycle Types)</label>
+                                        <label className="text-[10px] font-medium text-gray-500 mb-1">ประเภทรถ (Motorcycle Types)</label>
                                         {['รถออโต้', 'รถเกียร์', 'รถไฟฟ้า'].map(type => (
                                             <label key={type} className="flex items-center gap-2 cursor-pointer">
                                                 <input type="checkbox" checked={form.motorcycleTypes?.includes(type) || false} onChange={(e) => {
                                                     const newTypes = e.target.checked ? [...(form.motorcycleTypes || []), type] : (form.motorcycleTypes || []).filter((t: string) => t !== type);
                                                     setForm({ ...form, motorcycleTypes: newTypes });
-                                                }} className="w-4 h-4 text-orange-500 rounded" />
+                                                }} className="w-4 h-4 text-primary-500 rounded" />
                                                 <span className="text-sm font-semibold text-gray-700">{type}</span>
                                             </label>
                                         ))}
                                     </div>
                                     <div className="flex flex-col gap-2">
-                                        <label className="text-[10px] font-bold text-gray-500 mb-1">เงื่อนไขการชำระเงิน (Payment)</label>
+                                        <label className="text-[10px] font-medium text-gray-500 mb-1">เงื่อนไขการชำระเงิน (Payment)</label>
                                         {['เงินสด', 'เงินผ่อน'].map(type => (
                                             <label key={type} className="flex items-center gap-2 cursor-pointer">
                                                 <input type="checkbox" checked={form.paymentTypes?.includes(type) || false} onChange={(e) => {
                                                     const newTypes = e.target.checked ? [...(form.paymentTypes || []), type] : (form.paymentTypes || []).filter((t: string) => t !== type);
                                                     setForm({ ...form, paymentTypes: newTypes });
-                                                }} className="w-4 h-4 text-orange-500 rounded" />
+                                                }} className="w-4 h-4 text-primary-500 rounded" />
                                                 <span className="text-sm font-semibold text-gray-700">{type}</span>
                                             </label>
                                         ))}
@@ -363,13 +363,13 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                     <div className="p-8 animate-in slide-in-from-bottom-4 duration-500 rounded-[2rem]">
                         <div className="flex flex-col lg:flex-row justify-between items-start lg:items-center gap-4 mb-10 pb-6 border-b border-gray-100">
                             <div className="flex items-center gap-4">
-                                <div className="w-1.5 h-8 bg-orange-500 rounded-full shadow-[0_0_15px_rgba(249,115,22,0.4)]" />
+                                <div className="w-1.5 h-8 bg-primary-500 rounded-full shadow-[0_0_15px_rgba(249,115,22,0.4)]" />
                                 <div className="flex flex-col">
                                     <SectionTitle>เลือกสินค้าที่ร่วมรายการแคมเปญนี้</SectionTitle>
-                                    <BodyText className="text-[10px] font-black text-gray-400 uppercase tracking-widest mt-0.5">Participating Products</BodyText>
+                                    <BodyText className="text-[10px] font-medium text-gray-400 uppercase tracking-widest mt-0.5">Participating Products</BodyText>
                                 </div>
                             </div>
-                            <span className="px-6 py-2 bg-orange-50 text-orange-600 rounded-full text-xs font-black uppercase tracking-widest border border-orange-100 shadow-sm">{form.products.length} รายการที่เลือก</span>
+                            <span className="px-6 py-2 bg-primary-50 text-primary-600 rounded-full text-xs font-black uppercase tracking-widest border border-primary-100 shadow-sm">{form.products.length} รายการที่เลือก</span>
                         </div>
                         <div className="grid grid-cols-2 md:grid-cols-4 gap-6">
                             {PRODUCT_OPTIONS.map(p => {
@@ -378,12 +378,12 @@ const PromotionForm: React.FC<PromotionFormProps> = ({
                                     <button
                                         key={p}
                                         onClick={() => setForm({ ...form, products: isSelected ? form.products.filter((x: any) => x !== p) : [...form.products, p] })}
-                                        className={`p-8 border-2 rounded-[2rem] transition-all flex flex-col items-center gap-5 group ${isSelected ? 'bg-orange-50 border-orange-500 shadow-lg shadow-orange-100' : 'bg-gray-50 border-transparent hover:border-gray-200 hover:bg-white'}`}
+                                        className={`p-8 border-2 rounded-[2rem] transition-all flex flex-col items-center gap-5 group ${isSelected ? 'bg-primary-50 border-primary-500 shadow-lg shadow-primary-100' : 'bg-gray-50 border-transparent hover:border-gray-200 hover:bg-white'}`}
                                     >
-                                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${isSelected ? 'bg-orange-500 text-white shadow-md shadow-orange-200' : 'bg-white text-gray-300 shadow-sm group-hover:text-gray-400'}`}>
+                                        <div className={`w-12 h-12 rounded-2xl flex items-center justify-center transition-all ${isSelected ? 'bg-primary-500 text-white shadow-md shadow-primary-200' : 'bg-white text-gray-300 shadow-sm group-hover:text-gray-400'}`}>
                                             {isSelected ? <TbCheck size={24} /> : <TbPlus size={24} />}
                                         </div>
-                                        <span className={`font-black text-sm text-center ${isSelected ? 'text-orange-600' : 'text-gray-500'}`}>{p}</span>
+                                        <span className={`font-black text-sm text-center ${isSelected ? 'text-primary-600' : 'text-gray-500'}`}>{p}</span>
                                     </button>
                                 );
                             })}

@@ -29,12 +29,12 @@ const variantMap: Record<CardVariant, {
 }> = {
   // 20% Orange — ใช้กับ Feature หลัก, CTA (พื้นส้ม, Icon ขาว, Hover ดำ)
   accent: {
-    card: 'bg-orange-500 border-orange-500',
+    card: 'bg-primary-500 border-primary-500',
     cardHover: 'hover:bg-black hover:border-black hover:shadow-md group',
     iconBg: 'bg-white/20',
     iconText: 'text-white',
     titleText: 'text-white text-sm md:text-[15px]',
-    descText: 'text-orange-100 text-xs md:text-[13px] group-hover:text-gray-200',
+    descText: 'text-primary-100 text-xs md:text-[13px] group-hover:text-gray-200',
   },
   // 70% White — ใช้กับ Feature รอง, ทั่วไป
   default: {
@@ -56,12 +56,12 @@ const variantMap: Record<CardVariant, {
   },
     // Orange CTA button — ใช้กับ Primary Action Button (บันทึกจ่ายค้างของแถม)
     cta: {
-      card: 'bg-orange-600 border-orange-600',
-      cardHover: 'hover:bg-orange-700 hover:border-orange-700 hover:shadow-lg shadow-orange-100 group',
-      iconBg: 'bg-orange-500/30',
+      card: 'bg-primary-600 border-primary-600',
+      cardHover: 'hover:bg-primary-700 hover:border-primary-700 hover:shadow-lg shadow-primary-100 group',
+      iconBg: 'bg-primary-500/30',
       iconText: 'text-white',
       titleText: 'text-white text-sm md:text-[15px]',
-      descText: 'text-orange-100 text-xs md:text-[13px] group-hover:text-orange-50',
+      descText: 'text-primary-100 text-xs md:text-[13px] group-hover:text-primary-50',
     },
 };
 
@@ -117,7 +117,7 @@ const FeatureCard: React.FC<FeatureCardProps> = ({
             {title}
           </span>
           {badge && (
-            <span className="px-1.5 py-0.5 text-[9px] font-bold bg-orange-600 text-white rounded leading-none">
+            <span className="px-1.5 py-0.5 text-[9px] font-bold bg-primary-600 text-white rounded leading-none">
               {badge}
             </span>
           )}

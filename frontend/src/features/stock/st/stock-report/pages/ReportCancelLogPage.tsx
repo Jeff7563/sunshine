@@ -1,13 +1,20 @@
-import { useState, useRef, useEffect } from 'react';
-import { useNavigate } from 'react-router-dom';
-import { FaArrowLeft } from 'react-icons/fa6';
-import { TbReportAnalytics, TbDownload, TbPlayerPlay, TbHistory, TbUser, TbFilter } from 'react-icons/tb';
-import { PageHeader, ScrollToTop  } from '@/components';
-import { DashboardMainTable } from '@/components/data-display';
-
+import { 
+  PageHeader, ScrollToTop,
+  Button, DatePicker, SelectField,
+  BodyText, SectionTitle 
+} from '@/components';
+import { useState, useRef, useEffect, useMemo } from 'react';
+import { useNavigate, useLocation } from 'react-router-dom';
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
+import { 
+  TbFilter, TbPlayerPlay, TbUser, 
+  TbDownload, TbRefresh, 
+  TbCoins, TbChevronDown, TbChevronUp, TbHistory,
+  TbArrowLeft
+} from 'react-icons/tb';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { DashboardMainTable } from '@/components/data-display';
+import { usePagination } from '../../../hooks/usePagination';
 
 interface CancelLogItem {
   id: number;
@@ -52,42 +59,68 @@ const uiLogs: CancelLogItem[] = [
   },
 ];
 
+const cancelTypeOptions = [
+  { value: '', label: 'ทั้งหมด' },
+  { value: 'STOCK_RECEIVE', label: 'การรับสินค้าเข้า (Stock Receive)' },
+  { value: 'STOCK_TRANSFER', label: 'การโอนย้ายสินค้า (Stock Transfer)' },
+  { value: 'STOCK_COST', label: 'การปรับต้นทุนรถ (Stock Cost)' },
+];
+
 const ReportCancelLogPage = () => {
   const navigate = useNavigate();
+  const location = useLocation();
   const auth = useAuth();
   const userName = (auth?.account as any)?.display_name || 'แอดมินระบบ';
 
+  // Dynamic routing: detect if we came from /stock/extras or /stock/report
+  const isFromExtras = location.pathname.includes('/extras/');
+  const backPath = isFromExtras ? '/stock/extras' : '/stock/report';
+  const backLabel = isFromExtras ? 'เพิ่มเติม' : 'รายงาน';
+  const parentPath = isFromExtras ? '/stock/extras' : '/stock/report';
+
   const [filters, setFilters] = useState({ date_from: '', date_to: '', cancel_type: '' });
   const [processedData, setProcessedData] = useState<CancelLogItem[]>([]);
+  const [isFilterExpanded, setIsFilterExpanded] = useState(true);
   const [shouldScroll, setShouldScroll] = useState(false);
   const [showResults, setShowResults] = useState(false);
-  const tableRef = useRef<HTMLDivElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
   const scrollRef = useRef<HTMLDivElement>(null);
 
-  const [currentPage, setCurrentPage] = useState(1);
-  const [pageSize, setPageSize] = useState(10);
+  const {
+    currentPage, pageSize, paginatedItems: paginatedLogs,
+    setCurrentPage, setPageSize,
+  } = usePagination(processedData);
 
   useEffect(() => {
     if (shouldScroll) {
       const timer = setTimeout(() => {
-        tableRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         setShouldScroll(false);
       }, 100);
       return () => clearTimeout(timer);
     }
   }, [shouldScroll]);
 
-  const filteredLogs = uiLogs.filter((log: CancelLogItem) => {
-    if (filters.date_from && log.cancel_date.substring(0, 10) < filters.date_from) return false;
-    if (filters.date_to && log.cancel_date.substring(0, 10) > filters.date_to) return false;
-    if (filters.cancel_type && log.cancel_type !== filters.cancel_type) return false;
-    return true;
-  });
+  const filteredLogs = useMemo(() => {
+    return uiLogs.filter((log: CancelLogItem) => {
+      if (filters.date_from && log.cancel_date.substring(0, 10) < filters.date_from) return false;
+      if (filters.date_to && log.cancel_date.substring(0, 10) > filters.date_to) return false;
+      if (filters.cancel_type && log.cancel_type !== filters.cancel_type) return false;
+      return true;
+    });
+  }, [filters]);
 
-  const paginatedLogs = processedData.slice((currentPage - 1) * pageSize, currentPage * pageSize);
+  const handleResetFilters = () => {
+    setFilters({ date_from: '', date_to: '', cancel_type: '' });
+    setProcessedData([]);
+    setShowResults(false);
+  };
 
-  const inputClass = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm';
-  const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
+  const handleProcess = () => {
+    setProcessedData(filteredLogs);
+    setShowResults(true);
+    setShouldScroll(true);
+  };
 
   const getDocTypeLabel = (type: string) => {
     switch (type) {
@@ -98,110 +131,241 @@ const ReportCancelLogPage = () => {
     }
   };
 
+  const getDocTypeBadgeClass = (type: string) => {
+    switch (type) {
+      case 'STOCK_RECEIVE': return 'bg-blue-50 text-blue-700 border-blue-100';
+      case 'STOCK_TRANSFER': return 'bg-purple-50 text-purple-700 border-purple-100';
+      case 'STOCK_COST': return 'bg-amber-50 text-amber-700 border-amber-100';
+      default: return 'bg-slate-50 text-slate-700 border-slate-100';
+    }
+  };
+
   return (
     <div className="flex flex-col h-full bg-white overflow-hidden">
-      {/* Top Bar */}
-      <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 relative shadow-sm">
-        <div className="flex-1 flex items-center gap-3">
-          <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all border border-gray-100 shadow-inner"><FaArrowLeft size={16} /></button>
-          <div className="flex items-baseline gap-4">
-            <PageHeader icon={TbHistory} title="รายงานการยกเลิกเอกสารสต๊อก" breadcrumbs={[{ label: 'สต็อกสินค้า', onClick: () => navigate('/stock') }, { label: 'รายงาน', onClick: () => navigate('/stock/report') }, { label: 'รายงานการยกเลิก', active: true }]} />
-          </div>
-        </div>
-        <div className="flex items-center gap-3">
-          <button onClick={() => exportRawToExcel(processedData, 'CancelLogReport.xlsx')} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all shadow-sm">
-            <TbDownload size={18} className="text-gray-400" /> Export Excel
-          </button>
-          <button 
-            onClick={() => {
-              setProcessedData(filteredLogs);
-              setShowResults(true);
-              setShouldScroll(true);
-            }} 
-            className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all shadow-xl shadow-orange-200/50"
+      {/* Top Bar — Dynamic breadcrumb based on origin route */}
+      <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-6 py-3 border-b border-slate-200 flex items-center justify-between gap-4 shrink-0 shadow-sm">
+        <div className="flex items-center gap-3 flex-1 min-w-0">
+          <button
+            onClick={() => navigate(backPath)}
+            className="p-2 bg-slate-50 hover:bg-slate-100 text-slate-500 rounded-xl transition-all border border-slate-200 active:scale-95 shrink-0"
           >
-            <TbPlayerPlay size={18} /> ประมวลผลหน้าจอ
+            <TbArrowLeft size={18} />
           </button>
+          <PageHeader
+            icon={TbHistory}
+            title="รายงานการยกเลิกเอกสารสต็อก"
+            breadcrumbs={[
+              { label: 'สต็อกสินค้า', onClick: () => navigate('/stock') },
+              { label: backLabel, onClick: () => navigate(parentPath) },
+              { label: 'รายงานการยกเลิก', active: true }
+            ]}
+            className="border-b-0 pb-0"
+          />
+        </div>
+        <div className="flex items-center gap-2 shrink-0">
+          {processedData.length > 0 && (
+            <Button
+              variant="outline"
+              size="sm"
+              icon={TbDownload}
+              onClick={() => exportRawToExcel(processedData, 'CancelLogReport.xlsx')}
+            >
+              Excel
+            </Button>
+          )}
+          <Button
+            variant="primary"
+            size="sm"
+            icon={TbPlayerPlay}
+            onClick={handleProcess}
+          >
+            ประมวลผล
+          </Button>
         </div>
       </div>
 
-      <div className="flex-1 flex gap-0 overflow-hidden">
-        {/* Left: Form */}
-        <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 border-r border-gray-100 flex flex-col space-y-8">
-          <div className="bg-white rounded-[2.5rem] border border-gray-100 p-10 shadow-sm transition-all hover:shadow-xl hover:shadow-gray-200/30">
-            <div className="grid grid-cols-2 gap-x-8 gap-y-6">
-              <div className="flex flex-col"><BodyText as="label" htmlFor="filter-date-from" className={labelCls}>ตั้งแต่วันที่ยกเลิก</BodyText><input id="filter-date-from" type="date" value={filters.date_from} onChange={(e) => setFilters((p: any) => ({ ...p, date_from: e.target.value }))} className={inputClass} /></div>
-              <div className="flex flex-col"><BodyText as="label" htmlFor="filter-date-to" className={labelCls}>ถึงวันที่ยกเลิก</BodyText><input id="filter-date-to" type="date" value={filters.date_to} onChange={(e) => setFilters((p: any) => ({ ...p, date_to: e.target.value }))} className={inputClass} /></div>
-              <div className="flex flex-col">
-                <BodyText as="label" htmlFor="filter-cancel-type" className={labelCls}>ประเภทเอกสารที่มีการยกเลิก</BodyText>
-                <select id="filter-cancel-type" value={filters.cancel_type} onChange={(e) => setFilters((p: any) => ({ ...p, cancel_type: e.target.value }))} className={`${inputClass} cursor-pointer`}>
-                  <option value="">ทั้งหมด</option>
-                  <option value="STOCK_RECEIVE">การรับสินค้าเข้า (Stock Receive)</option>
-                  <option value="STOCK_TRANSFER">การโอนย้ายสินค้า (Stock Transfer)</option>
-                  <option value="STOCK_COST">การปรับต้นทุนรถ (Stock Cost)</option>
-                </select>
-              </div>
+      {/* Main Content */}
+      <div ref={scrollRef} className="flex-1 overflow-y-auto p-6 space-y-5">
+
+        {/* Unified Filter Card */}
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+          <div
+            onClick={() => setIsFilterExpanded(!isFilterExpanded)}
+            className="px-5 py-4 border-b border-slate-100 flex items-center justify-between cursor-pointer hover:bg-slate-50/50 transition-colors"
+          >
+            <div className="flex items-center gap-2">
+              <TbFilter className="text-primary-500" size={18} />
+              <SectionTitle as="h3" className="text-sm font-bold text-slate-700 m-0">เงื่อนไขการออกรายงาน</SectionTitle>
             </div>
+            <button className="text-slate-400 hover:text-slate-600 transition-colors" onClick={(e) => { e.stopPropagation(); setIsFilterExpanded(!isFilterExpanded); }}>
+              {isFilterExpanded ? <TbChevronUp size={18} /> : <TbChevronDown size={18} />}
+            </button>
           </div>
 
-          {/* Result Table Section */}
-          {showResults && (
-            <div ref={tableRef} className="mt-8 print-section">
-              {processedData.length > 0 ? (
+          {isFilterExpanded && (
+            <div className="p-5 space-y-5">
+              {/* Filter Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <DatePicker
+                  label="ตั้งแต่วันที่ยกเลิก"
+                  value={filters.date_from}
+                  onChange={(val) => setFilters(p => ({ ...p, date_from: val }))}
+                />
+                <DatePicker
+                  label="ถึงวันที่ยกเลิก"
+                  value={filters.date_to}
+                  onChange={(val) => setFilters(p => ({ ...p, date_to: val }))}
+                />
+                <SelectField
+                  label="ประเภทเอกสารที่มีการยกเลิก"
+                  value={filters.cancel_type}
+                  onChange={(e) => setFilters(p => ({ ...p, cancel_type: e.target.value }))}
+                  options={cancelTypeOptions}
+                />
+              </div>
+
+              {/* Actions Row */}
+              <div className="pt-4 border-t border-slate-100 flex items-center justify-between gap-4">
+                <div className="bg-amber-50 px-4 py-2.5 rounded-xl border border-amber-100 text-xs font-medium text-amber-800 flex items-center gap-2 flex-1">
+                  <TbHistory size={15} />
+                  รายงานแสดงประวัติการยกเลิกเอกสารสต็อกย้อนหลัง เพื่อการติดตามตรวจสอบ
+                </div>
+                <div className="flex items-center gap-2 shrink-0">
+                  <Button variant="outline" size="sm" icon={TbRefresh} onClick={handleResetFilters}>
+                    ล้างตัวกรอง
+                  </Button>
+                  <Button variant="primary" size="sm" icon={TbPlayerPlay} onClick={handleProcess}>
+                    ประมวลผล
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Results Section */}
+        {showResults && (
+          processedData.length > 0 ? (
+            <div ref={resultRef} className="space-y-5 animate-in fade-in duration-300">
+              {/* Summary Cards */}
+              <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+                <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
+                  <div className="w-10 h-10 rounded-xl bg-rose-50 text-rose-500 flex items-center justify-center shrink-0 border border-rose-100">
+                    <TbHistory size={20} />
+                  </div>
+                  <div>
+                    <div className="text-[10px] font-bold text-slate-400 tracking-wider uppercase">รายการยกเลิกทั้งหมด</div>
+                    <div className="text-xl font-black text-slate-800 tracking-tight mt-0.5">
+                      {processedData.length} <span className="text-xs font-medium text-slate-400">รายการ</span>
+                    </div>
+                  </div>
+                </div>
+
+                <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
+                  <div className="w-10 h-10 rounded-xl bg-orange-50 text-primary-500 flex items-center justify-center shrink-0 border border-orange-100">
+                    <TbUser size={20} />
+                  </div>
+                  <div>
+                    <div className="text-[10px] font-bold text-slate-400 tracking-wider uppercase">ผู้ออกรายงาน</div>
+                    <div className="text-sm font-bold text-slate-800 tracking-tight mt-0.5 truncate max-w-[140px]">{userName}</div>
+                  </div>
+                </div>
+
+                <div className="bg-white p-4 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
+                  <div className="w-10 h-10 rounded-xl bg-emerald-50 text-emerald-500 flex items-center justify-center shrink-0 border border-emerald-100">
+                    <TbCoins size={20} />
+                  </div>
+                  <div>
+                    <div className="text-[10px] font-bold text-slate-400 tracking-wider uppercase">มูลค่ายกเลิกรวม</div>
+                    <div className="text-xl font-black text-slate-800 tracking-tight mt-0.5">
+                      {processedData.reduce((s, r) => s + r.amount, 0).toLocaleString('th-TH')} <span className="text-xs font-medium text-slate-400">บาท</span>
+                    </div>
+                  </div>
+                </div>
+              </div>
+
+              {/* Data Table */}
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <DashboardMainTable
-                  title="ประวัติการยกเลิกเอกสาร"
-                  subtitle={`พบข้อมูลทั้งหมด: ${processedData.length} รายการ`}
+                  title="ประวัติการยกเลิกเอกสารในระบบสต็อก"
+                  subtitle={`ข้อมูล ณ วันที่ออกรายงาน | รวม ${processedData.length} รายการ`}
                   icon={TbHistory}
+                  isWhiteHeader={true}
                   data={paginatedLogs}
                   columns={[
                     {
+                      header: '#',
+                      width: '52px',
+                      align: 'center',
+                      render: (_, idx) => (
+                        <BodyText as="span" className="text-slate-400 font-medium font-mono text-xs">
+                          {(currentPage - 1) * pageSize + idx + 1}
+                        </BodyText>
+                      )
+                    },
+                    {
                       header: 'วันที่ยกเลิก / ผู้ทำรายการ',
                       render: (row) => (
-                        <div className="flex flex-col">
-                          <BodyText as="span" className="text-gray-950 font-bold">{row.cancel_date}</BodyText>
-                          <BodyText as="span" className="text-[10px] font-bold text-gray-400 uppercase tracking-widest leading-none mt-1">BY: {row.created_by}</BodyText>
+                        <div className="flex flex-col gap-0.5">
+                          <BodyText as="span" className="text-slate-800 font-semibold text-sm">{row.cancel_date}</BodyText>
+                          <BodyText as="span" className="text-[10px] font-bold text-slate-400 tracking-widest">BY: {row.created_by}</BodyText>
                         </div>
                       )
                     },
                     {
                       header: 'เลขที่เอกสารยกเลิก',
-                      key: 'cancel_no',
-                      render: (row) => <BodyText as="span" className="text-orange-600 font-bold tracking-tight">{row.cancel_no}</BodyText>
+                      render: (row) => (
+                        <BodyText as="span" className="text-primary-600 font-bold tracking-wider font-mono text-sm">
+                          {row.cancel_no}
+                        </BodyText>
+                      )
                     },
                     {
-                      header: 'เอกสารอ้างอิง / วันที่เอกสาร',
+                      header: 'เอกสารอ้างอิง / วันที่',
                       render: (row) => (
-                        <div className="flex flex-col">
-                          <BodyText as="span" className="text-indigo-600 font-bold">{row.ref_doc_no}</BodyText>
-                          <BodyText as="span" className="text-[10px] font-bold text-gray-400 uppercase tracking-widest mt-0.5">{row.ref_doc_date}</BodyText>
+                        <div className="flex flex-col gap-0.5">
+                          <BodyText as="span" className="text-indigo-600 font-semibold text-sm">{row.ref_doc_no}</BodyText>
+                          <BodyText as="span" className="text-[10px] font-bold text-slate-400 tracking-widest">{row.ref_doc_date}</BodyText>
                         </div>
                       )
                     },
                     {
                       header: 'ประเภทเอกสาร',
                       render: (row) => (
-                        <BodyText as="span" className={`px-3 py-1 rounded-lg text-[10px] font-bold border ${row.cancel_type === 'STOCK_RECEIVE' ? 'bg-blue-50 text-blue-700 border-blue-100' : 'bg-purple-50 text-purple-700 border-purple-200'} uppercase tracking-widest`}>
+                        <span className={`inline-flex items-center px-2.5 py-1 rounded-full text-xs font-semibold border ${getDocTypeBadgeClass(row.cancel_type)} whitespace-nowrap`}>
                           {getDocTypeLabel(row.cancel_type)}
-                        </BodyText>
+                        </span>
                       )
                     },
                     {
-                      header: 'เลขตัวถัง (VIN) / เลขที่สัญญา',
+                      header: 'เลขตัวถัง (VIN)',
                       render: (row) => (
-                        <div className="flex flex-col">
-                          <BodyText as="span" className="text-gray-950 font-bold tracking-tight">{row.chassis_no}</BodyText>
-                          {row.contract_no !== '-' && <BodyText as="span" className="text-[10px] font-bold text-emerald-600 uppercase tracking-widest mt-0.5">CONTRACT: {row.contract_no}</BodyText>}
+                        <div className="flex flex-col gap-0.5">
+                          <BodyText as="span" className="text-slate-900 font-bold font-mono tracking-wider text-xs">{row.chassis_no}</BodyText>
+                          {row.contract_no !== '-' && (
+                            <BodyText as="span" className="text-[10px] font-semibold text-primary-500 uppercase tracking-widest">
+                              CONTRACT: {row.contract_no}
+                            </BodyText>
+                          )}
                         </div>
                       )
                     },
                     {
-                      header: 'ยอดเงิน',
+                      header: 'ยอดเงิน (บาท)',
                       align: 'right',
-                      render: (row) => <BodyText as="span" className="text-gray-950 font-bold tabular-nums">{row.amount.toLocaleString()} ฿</BodyText>
+                      render: (row) => (
+                        <BodyText as="span" className="text-slate-900 font-black font-mono text-sm">
+                          {(row.amount || 0).toLocaleString('th-TH')}
+                        </BodyText>
+                      )
                     },
                     {
                       header: 'สาเหตุการยกเลิก',
-                      render: (row) => <BodyText as="span" className="text-gray-500 font-bold text-[13px] leading-tight block max-w-[200px]">{row.remark}</BodyText>
+                      render: (row) => (
+                        <BodyText as="span" className="text-slate-500 font-medium text-xs leading-relaxed block max-w-[200px]">
+                          {row.remark}
+                        </BodyText>
+                      )
                     }
                   ]}
                   pagination={{
@@ -212,35 +376,20 @@ const ReportCancelLogPage = () => {
                     onPageSizeChange: (size) => { setPageSize(size); setCurrentPage(1); }
                   }}
                 />
-              ) : (
-                <div className="bg-gray-50 rounded-3xl border-2 border-dashed border-gray-200 p-20 text-center">
-                  <div className="w-20 h-20 bg-gray-100 rounded-full flex items-center justify-center mx-auto mb-6 text-gray-400">
-                    <TbFilter size={40} />
-                  </div>
-                  <SectionTitle as="h3" className="!text-xl font-bold text-gray-900 mb-2">ไม่พบประวัติการยกเลิก</SectionTitle>
-                  <BodyText className="text-gray-500 font-medium">กรุณาตรวจสอบการเลือกวันที่อีกครั้ง</BodyText>
-                </div>
-              )}
+              </div>
             </div>
-          )}
-        </div>
-
-        {/* Right: Info Panel */}
-        <div className="w-[280px] shrink-0 overflow-y-auto p-6 space-y-6 bg-white border-l border-gray-100">
-          <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><SectionTitle as="h3" className="!text-[14px] font-bold text-gray-700">ข้อมูลผู้ใช้งาน</SectionTitle></div>
-          <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
-            <BodyText as="p" className="text-[13px] font-bold text-gray-800">{userName}</BodyText>
-          </div>
-
-          <div className="p-6 bg-amber-50 rounded-2xl border border-amber-100 flex items-start gap-4">
-            <div className="p-2 bg-amber-500 text-white rounded-lg shrink-0"><TbReportAnalytics size={20} /></div>
-            <div>
-              <SectionTitle as="h4" className="!text-[14px] font-bold text-amber-900">คำแนะนำ</SectionTitle>
-              <BodyText as="p" className="text-[12px] font-medium text-amber-700/80 mt-1 leading-relaxed">รายงานนี้จะแสดงเฉพาะเอกสารที่มีการกดยกเลิกในระบบแล้วเท่านั้น เพื่อใช้ในการตรวจสอบสาเหตุและผู้ทำรายการย้อนหลัง</BodyText>
+          ) : (
+            <div className="bg-white rounded-2xl border border-slate-200 py-24 text-center shadow-sm">
+              <div className="w-16 h-16 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-200/50">
+                <TbHistory className="w-8 h-8 text-slate-300" />
+              </div>
+              <SectionTitle as="h4" className="text-base font-bold text-slate-600">ไม่พบข้อมูลการยกเลิกเอกสาร</SectionTitle>
+              <BodyText as="p" className="text-xs text-slate-400 mt-2 max-w-xs mx-auto leading-relaxed">
+                กรุณาระบุช่วงวันที่อื่นๆ หรือเลือกประเภทเอกสารยกเลิกแล้วประมวลผลใหม่อีกครั้ง
+              </BodyText>
             </div>
-          </div>
-        </div>
+          )
+        )}
       </div>
       <ScrollToTop containerRef={scrollRef} />
     </div>

@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 /**
  * คอมโพเนนต์ตารางแสดงผลสำหรับรายงานสินค้าคงเหลือ (Inventory Report Table)
  * ทำหน้าที่แสดงรายการสินค้าคงเหลือ ยอดจอง และยอดพร้อมขายในรูปแบบตาราง
@@ -14,25 +15,19 @@ const InventoryReportTable: React.FC<InventoryReportTableProps> = ({ data }) => 
     return (
         <section className="mt-8 rounded-[40px] border border-gray-100 bg-white shadow-xl shadow-gray-200/50 overflow-hidden animate-in slide-in-from-bottom duration-700">
             <div className="p-8 border-b border-gray-50 bg-gray-50/30 flex justify-between items-center">
-                <h3 className="text-xl font-semibold text-gray-800 flex items-center gap-4">
+                <SectionTitle as="h3" className="text-xl font-semibold text-gray-800 flex items-center gap-4">
                     <div className="p-2.5 bg-white rounded-xl shadow-sm">
-                        <TbTable size={24} className="text-orange-600" />
+                        <TbTable size={24} className="text-primary-600" />
                     </div>
                     รายละเอียดสินค้าคงเหลือแยกตามคลัง (Stock Balance Report)
-                </h3>
-                <div className="flex flex-col md:flex-row items-center gap-4">
-                    <div className="relative group w-full md:w-64">
-                        <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-orange-500 transition-colors" size={18} />
-                        <input
-                            placeholder="ค้นหารายการ..."
-                            className="text-sm font-semibold w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-800 bg-gray-900 text-white focus:bg-gray-800 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none shadow-sm transition-all"
-                        />
+                </SectionTitle>
+                <div className="flex items-center gap-4">
+                    <div className="px-5 py-2 bg-primary-50 text-primary-700 rounded-2xl text-sm font-semibold border border-primary-100">
+                        มูลค่าคงคลังรวม: 1,240,500.00 บาท
                     </div>
-                    <div className="flex items-center bg-gray-900 rounded-xl p-1.5 border border-gray-800 shadow-inner shrink-0">
-                        <button className="p-2 hover:bg-gray-800 hover:shadow-sm rounded-lg text-gray-400 hover:text-emerald-500 transition-all active:scale-90" title="Export Excel">
-                            <TbDownload size={20} />
-                        </button>
-                    </div>
+                    <span className="px-5 py-2 bg-primary-50 text-primary-700 rounded-2xl text-sm font-semibold border border-primary-100">
+                        {data.length} รายการพบ
+                    </span>
                 </div>
             </div>
             
@@ -51,8 +46,8 @@ const InventoryReportTable: React.FC<InventoryReportTableProps> = ({ data }) => 
                     </thead>
                     <tbody className="divide-y divide-gray-50">
                         {data.map((item, idx) => (
-                            <tr key={idx} className="hover:bg-orange-50/20 transition-all group cursor-pointer">
-                                <td className="px-8 py-7 text-sm font-semibold text-orange-600 tracking-tight">{item.sku}</td>
+                            <tr key={idx} className="hover:bg-primary-50/20 transition-all group cursor-pointer">
+                                <td className="px-8 py-7 text-sm font-semibold text-primary-600 tracking-tight">{item.sku}</td>
                                 <td className="px-8 py-7">
                                     <span className="text-base font-semibold text-gray-700 leading-tight">{item.name}</span>
                                 </td>
@@ -63,7 +58,7 @@ const InventoryReportTable: React.FC<InventoryReportTableProps> = ({ data }) => 
                                 </td>
                                 <td className="px-8 py-7 text-right text-xl font-bold text-gray-800">{item.onh}</td>
                                 <td className="px-8 py-7 text-right text-base font-semibold text-rose-400">{item.allo}</td>
-                                <td className="px-8 py-7 text-right text-xl font-bold text-emerald-600">{item.avail}</td>
+                                <td className="px-8 py-7 text-right text-xl font-bold text-primary-600">{item.avail}</td>
                                 <td className="px-8 py-7 text-center text-sm font-semibold text-gray-400">{item.unit}</td>
                             </tr>
                         ))}
@@ -72,7 +67,7 @@ const InventoryReportTable: React.FC<InventoryReportTableProps> = ({ data }) => 
             </div>
 
             <div className="p-10 border-t border-gray-50 bg-gray-50/20 text-center">
-                <button className="group flex items-center gap-3 mx-auto px-8 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-semibold text-gray-400 hover:text-orange-600 hover:border-orange-100 transition-all shadow-sm">
+                <button className="group flex items-center gap-3 mx-auto px-8 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-semibold text-gray-400 hover:text-primary-600 hover:border-primary-100 transition-all shadow-sm">
                     ดูรายการสต็อกเพิ่มเติมทั้งหมด (LOAD MORE)
                     <TbChevronDown className="group-hover:translate-y-0.5 transition-transform" />
                 </button>

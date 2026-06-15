@@ -1,8 +1,9 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 import DataGrid, { DataGridColumn } from '@/components/data-display/DataGrid';
 
 export const ApprovalHistoryTab = () => {
-  const thCls = "bg-orange-50 text-orange-800 text-[13px] font-bold border-b-2 border-orange-200";
+  const thCls = "bg-primary-50 text-primary-800 text-[13px] font-bold border-b-2 border-primary-200";
 
   const columns: DataGridColumn<any>[] = [
     { key: 'branch', header: 'สาขา', headerClassName: thCls },
@@ -39,7 +40,7 @@ export const ApprovalHistoryTab = () => {
   return (
     <div className="space-y-4 animate-in slide-in-from-bottom-4 duration-500">
       <div className="flex items-center justify-between border-b border-gray-100 pb-2 mb-4">
-        <h3 className="text-lg font-bold text-gray-800">ประวัติการทำสัญญา</h3>
+        <SectionTitle as="h3" className="text-lg font-bold text-gray-800">ประวัติการทำสัญญา</SectionTitle>
       </div>
       <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
         <DataGrid

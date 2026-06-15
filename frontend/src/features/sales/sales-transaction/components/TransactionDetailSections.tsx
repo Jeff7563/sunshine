@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import { TbFileText, TbCalendar, TbUsers, TbCash } from 'react-icons/tb';
 import { FaMotorcycle } from 'react-icons/fa6';
 import type { SalesTransaction } from '../types';
@@ -12,8 +13,8 @@ interface DetailSectionProps {
 export const DetailSection = ({ title, icon: Icon, children }: DetailSectionProps) => (
   <div className="border border-gray-200 rounded-xl overflow-hidden">
     <div className="flex items-center gap-2 px-4 py-3 bg-gray-50 border-b border-gray-200">
-      <Icon className="text-orange-500" size={18} />
-      <h4 className="text-sm font-semibold text-gray-900">{title}</h4>
+      <Icon className="text-primary-500" size={18} />
+      <SectionTitle as="h4" className="text-sm font-semibold text-gray-900">{title}</SectionTitle>
     </div>
     <div className="p-4 space-y-3">{children}</div>
   </div>
@@ -31,7 +32,7 @@ export const DetailRow = ({ label, value, highlight }: DetailRowProps) => (
     <span className="text-sm font-medium text-gray-500 shrink-0">{label}:</span>
     <span
       className={`text-sm font-semibold text-right ${
-        highlight ? 'text-orange-600 font-bold' : 'text-gray-900'
+        highlight ? 'text-primary-600 font-bold' : 'text-gray-900'
       }`}
     >
       {value ?? '-'}

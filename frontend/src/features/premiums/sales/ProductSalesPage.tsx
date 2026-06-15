@@ -8,7 +8,7 @@ import {
     TbBuildingStore, TbFileText, TbLayoutGrid, TbReceipt
 } from 'react-icons/tb';
 import Swal from 'sweetalert2';
-import { StickyFormHeader } from '@/components';
+import { StickyFormHeader, SectionTitle } from '@/components';
 
 // Import ui Data & Types
 import type { SaleItem, Product, InquiryRecord } from './types';
@@ -262,7 +262,7 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                             <button
                                 key={tab.id}
                                 onClick={() => setEntryTab(tab.id as any)}
-                                className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${entryTab === tab.id ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
+                                className={`flex items-center gap-3 px-4 py-5 text-sm font-bold border-b-[3px] transition-all ${entryTab === tab.id ? 'text-primary-600 border-primary-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
                             >
                                 <tab.icon size={20} />
                                 {tab.label}
@@ -301,7 +301,7 @@ const ProductSalesPage: React.FC<ProductSalesPageProps> = ({ onBack }) => {
                                 ) : (
                                     <div className="bg-white rounded-[40px] border border-slate-200 shadow-sm p-24 text-center">
                                         <TbBuildingStore size={100} className="mx-auto text-slate-100 mb-6" />
-                                        <h3 className="text-2xl font-bold text-slate-800 mb-2 tracking-tight">ข้อมูลผู้จัดจำหน่าย</h3>
+                                        <SectionTitle as="h3" className="text-2xl font-bold text-slate-800 mb-2 tracking-tight">ข้อมูลผู้จัดจำหน่าย</SectionTitle>
                                         <p className="text-sm text-slate-400 font-bold max-w-xs mx-auto italic underline decoration-slate-200 underline-offset-4 tracking-wide">กรุณาเลือกรหัสสินค้าเพื่อตรวจสอบข้อมูลผู้จำหน่ายหลัก</p>
                                     </div>
                                 )}

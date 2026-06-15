@@ -44,7 +44,7 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
             </div>
             <div>
               <SectionTitle as="h3" className="text-2xl font-semibold text-gray-800 tracking-tight">ตั้งค่ารายงานภาษีซื้อ</SectionTitle>
-              <BodyText as="p" className="text-sm font-semibold text-gray-400 mt-1 uppercase tracking-wider">เลือกเงื่อนไขเพื่อออกรายงานภาษีซื้อตามรอบบัญชี</BodyText>
+              <BodyText as="p" className="text-sm font-medium text-gray-400 mt-1 uppercase tracking-wider">เลือกเงื่อนไขเพื่อออกรายงานภาษีซื้อตามรอบบัญชี</BodyText>
             </div>
           </div>
           <button
@@ -63,7 +63,7 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
             <div className="p-2 bg-indigo-50 rounded-lg">
               <TbCalendarSearch size={22} />
             </div>
-            <BodyText as="span" className="text-sm font-semibold uppercase tracking-[0.2em]">ช่วงวันที่</BodyText>
+            <BodyText as="span" className="text-sm font-medium uppercase tracking-[0.2em]">ช่วงวันที่</BodyText>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
@@ -95,7 +95,7 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
             <div className="p-2 bg-blue-50 rounded-lg">
               <TbFilter size={22} />
             </div>
-            <BodyText as="span" className="text-sm font-semibold uppercase tracking-[0.2em]">ตัวกรองข้อมูล</BodyText>
+            <BodyText as="span" className="text-sm font-medium uppercase tracking-[0.2em]">ตัวกรองข้อมูล</BodyText>
           </div>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             <div>
@@ -132,11 +132,11 @@ const PurchaseTaxReportSetup = ({ branches, creditors, onViewReport, onBack }: P
 
       {/* ?? Sorting & Options */}
       <div className="bg-white rounded-3xl p-8 border border-gray-100 shadow-sm">
-        <div className="flex items-center gap-3 text-emerald-600 border-b border-gray-50 pb-4 mb-6">
-          <div className="p-2 bg-emerald-50 rounded-lg">
+        <div className="flex items-center gap-3 text-primary-600 border-b border-gray-50 pb-4 mb-6">
+          <div className="p-2 bg-primary-50 rounded-lg">
             <TbSortAscending size={22} />
           </div>
-          <BodyText as="span" className="text-sm font-semibold uppercase tracking-[0.2em]">ตัวเลือกรายงาน</BodyText>
+          <BodyText as="span" className="text-sm font-medium uppercase tracking-[0.2em]">ตัวเลือกรายงาน</BodyText>
         </div>
         <div className="grid grid-cols-1 md:grid-cols-3 gap-8">
           <div>

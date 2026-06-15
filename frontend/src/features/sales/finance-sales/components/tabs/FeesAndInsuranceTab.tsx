@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React, { useEffect } from 'react';
 import { FormField as Field, InputField } from '@/components/forms';
 
@@ -48,12 +49,12 @@ export const FeesAndInsuranceTab = ({ formState, readOnly }: any) => {
       
       {/* Insurance & Registration */}
       <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <h3 className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ทะเบียน พ.ร.บ. / ประกันภัย</h3>
+        <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ทะเบียน พ.ร.บ. / ประกันภัย</SectionTitle>
         
         {/* Act & Registration */}
         <div className="grid grid-cols-12 gap-4">
           <Field label="ทะเบียน + พ.ร.บ." className="col-span-12 md:col-span-4" required>
-            <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white h-[42px]" 
+            <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]" 
               value={formData.actPaymentType || ''} 
               onChange={(e) => setField('actPaymentType', e.target.value)}
             >
@@ -72,7 +73,7 @@ export const FeesAndInsuranceTab = ({ formState, readOnly }: any) => {
         {/* Insurance */}
         <div className="grid grid-cols-12 gap-4 mt-4">
           <Field label="ประกันรถหาย" className="col-span-12 md:col-span-4" required>
-            <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white h-[42px]" 
+            <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]" 
               value={formData.insurancePaymentType || ''} 
               onChange={(e) => setField('insurancePaymentType', e.target.value)}
             >
@@ -96,11 +97,11 @@ export const FeesAndInsuranceTab = ({ formState, readOnly }: any) => {
 
       {/* Net Payable and Other Fees */}
       <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <h3 className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ยอดสุทธิและค่าใช้จ่ายอื่นๆ</h3>
+        <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ยอดสุทธิและค่าใช้จ่ายอื่นๆ</SectionTitle>
         
         <div className="grid grid-cols-12 gap-4">
           <Field label="ยอดสุทธิที่ต้องชำระ" className="col-span-12 md:col-span-4">
-            <InputField hideLabel type="text" className="!bg-emerald-50 !text-emerald-700 !font-bold" value={formData.netPayable || ''} readOnly />
+            <InputField hideLabel type="text" className="!bg-primary-50 !text-primary-700 !font-normal" value={formData.netPayable || ''} readOnly />
           </Field>
         </div>
 

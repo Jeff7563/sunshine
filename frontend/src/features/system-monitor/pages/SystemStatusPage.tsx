@@ -1,3 +1,4 @@
+import { PageTitle, SectionTitle } from '@/components';
 import React, { useState, useEffect, useMemo } from 'react';
 import { FaSyncAlt, FaShieldAlt, FaBug, FaTrash, FaExclamationCircle, FaChevronRight, FaChevronLeft } from 'react-icons/fa';
 import { useNavigate } from 'react-router-dom';
@@ -190,8 +191,8 @@ const SystemStatusPage: React.FC = () => {
       <div className="flex flex-col md:flex-row md:items-center justify-between mb-8 gap-4">
         <div>
           <div className="flex items-center gap-2 mb-1">
-            <FaShieldAlt className="text-orange-500 text-2xl" />
-            <h1 className="text-2xl font-bold text-gray-900 tracking-tight">แดชบอร์ดตรวจสอบระบบ</h1>
+            <FaShieldAlt className="text-primary-500 text-2xl" />
+            <PageTitle className="text-2xl font-bold text-gray-900 tracking-tight">แดชบอร์ดตรวจสอบระบบ</PageTitle>
           </div>
           <p className="text-sm font-semibold text-gray-500">ตรวจสอบสถานะแบบเรียลไทม์ของ Backend Services และโครงสร้างพื้นฐาน</p>
         </div>
@@ -225,7 +226,7 @@ const SystemStatusPage: React.FC = () => {
           <button
             onClick={fetchStatus}
             disabled={loading}
-            className={`p-3 rounded-2xl border border-gray-100 transition-all active:scale-95 flex items-center justify-center ${loading ? 'bg-gray-50 text-gray-300' : 'bg-white text-orange-500 hover:bg-orange-50 hover:border-orange-200 shadow-sm'
+            className={`p-3 rounded-2xl border border-gray-100 transition-all active:scale-95 flex items-center justify-center ${loading ? 'bg-gray-50 text-gray-300' : 'bg-white text-primary-500 hover:bg-primary-50 hover:border-primary-200 shadow-sm'
               }`}
             title="รีเฟรชข้อมูล"
           >
@@ -239,7 +240,7 @@ const SystemStatusPage: React.FC = () => {
           {loading && statuses.length === 0 ? (
             Array(4).fill(0).map((_, i) => (
               <div key={i} className="h-32 bg-white rounded-3xl border border-gray-100 animate-pulse flex items-center justify-center">
-                <FaSyncAlt className="animate-spin text-orange-200 text-2xl" />
+                <FaSyncAlt className="animate-spin text-primary-200 text-2xl" />
               </div>
             ))
           ) : (
@@ -264,7 +265,7 @@ const SystemStatusPage: React.FC = () => {
             <div className="relative z-10 flex items-center justify-between">
               <div>
                 <p className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] mb-1">Stability Rate</p>
-                <h3 className="text-4xl font-black text-gray-800">{displayMetrics.stability}%</h3>
+                <SectionTitle as="h3" className="text-4xl font-black text-gray-800">{displayMetrics.stability}%</SectionTitle>
                 <div className="mt-4 flex items-center gap-2">
                   <span className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase ${
                     displayMetrics.status === 'Optimal' ? 'bg-green-100 text-green-600' : 
@@ -299,7 +300,7 @@ const SystemStatusPage: React.FC = () => {
             <div className="relative z-10">
               <p className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] mb-1">Response Speed</p>
               <div className="flex items-end gap-2">
-                <h3 className="text-4xl font-black text-gray-800">{displayMetrics.avgLatency}</h3>
+                <SectionTitle as="h3" className="text-4xl font-black text-gray-800">{displayMetrics.avgLatency}</SectionTitle>
                 <span className="text-sm font-bold text-gray-400 mb-1.5">ms</span>
               </div>
               <div className="mt-6 space-y-3">
@@ -316,11 +317,11 @@ const SystemStatusPage: React.FC = () => {
 
           {/* System Load */}
           <div className="bg-white rounded-[2.5rem] p-8 border border-gray-100 shadow-sm relative overflow-hidden group hover:shadow-xl transition-all duration-500">
-            <div className="absolute top-0 right-0 w-32 h-32 bg-orange-50 rounded-full -mr-16 -mt-16 transition-transform group-hover:scale-150 duration-700" />
+            <div className="absolute top-0 right-0 w-32 h-32 bg-primary-50 rounded-full -mr-16 -mt-16 transition-transform group-hover:scale-150 duration-700" />
             <div className="relative z-10">
               <p className="text-xs font-bold text-gray-400 uppercase tracking-[0.2em] mb-1">System Load</p>
               <div className="flex items-end gap-2">
-                <h3 className="text-4xl font-black text-gray-800">{displayMetrics.load}</h3>
+                <SectionTitle as="h3" className="text-4xl font-black text-gray-800">{displayMetrics.load}</SectionTitle>
                 <span className="text-sm font-bold text-gray-400 mb-1.5">%</span>
               </div>
               <div className="mt-6 flex gap-1 items-end h-8">
@@ -336,7 +337,7 @@ const SystemStatusPage: React.FC = () => {
                     <div 
                       key={i} 
                       className={`flex-1 rounded-sm transition-all duration-700 ${
-                        isActive ? 'bg-orange-500 shadow-[0_0_8px_rgba(249,115,22,0.3)]' : 'bg-gray-100'
+                        isActive ? 'bg-primary-500 shadow-[0_0_8px_rgba(249,115,22,0.3)]' : 'bg-gray-100'
                       }`}
                       style={{ height: `${height}%` }}
                     />
@@ -351,16 +352,16 @@ const SystemStatusPage: React.FC = () => {
 
           {/* Module Deep Dive Section */}
           <div className="mt-12">
-            <h2 className="text-sm font-semibold text-gray-400 uppercase tracking-widest mb-6">เจาะลึกสถานะรายโมดูล</h2>
+            <SectionTitle className="text-sm font-semibold text-gray-400 uppercase tracking-widest mb-6">เจาะลึกสถานะรายโมดูล</SectionTitle>
             <div className="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-4 gap-4">
               {MODULE_CONFIGS.map((module) => (
                 <button
                   key={module.id}
                   onClick={() => navigate('/system-status/modules', { state: { moduleId: module.id } })}
-                  className="group relative flex items-center justify-between p-6 bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-xl hover:border-orange-200 transition-all duration-300 overflow-hidden"
+                  className="group relative flex items-center justify-between p-6 bg-white border border-gray-100 rounded-2xl shadow-sm hover:shadow-xl hover:border-primary-200 transition-all duration-300 overflow-hidden"
                 >
                   <div className="flex items-center gap-4">
-                    <div className="p-3 bg-orange-100 text-orange-600 rounded-xl group-hover:bg-orange-500 group-hover:text-white transition-colors duration-300">
+                    <div className="p-3 bg-primary-100 text-primary-600 rounded-xl group-hover:bg-primary-500 group-hover:text-white transition-colors duration-300">
                       <module.icon className="text-xl" />
                     </div>
                     <div className="text-left">
@@ -368,11 +369,11 @@ const SystemStatusPage: React.FC = () => {
                       <p className="text-[10px] font-semibold text-gray-400 uppercase tracking-tight">แดชบอร์ด {module.id}</p>
                     </div>
                   </div>
-                  <div className="text-orange-500 opacity-0 group-hover:opacity-100 transform translate-x-4 group-hover:translate-x-0 transition-all duration-300">
+                  <div className="text-primary-500 opacity-0 group-hover:opacity-100 transform translate-x-4 group-hover:translate-x-0 transition-all duration-300">
                     <FaChevronRight className="text-sm" />
                   </div>
                   {/* Subtle Gradient Hover */}
-                  <div className="absolute inset-0 bg-gradient-to-r from-orange-50/0 to-orange-50/50 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
+                  <div className="absolute inset-0 bg-gradient-to-r from-primary-50/0 to-primary-50/50 opacity-0 group-hover:opacity-100 transition-opacity pointer-events-none" />
                 </button>
               ))}
 
@@ -390,7 +391,7 @@ const SystemStatusPage: React.FC = () => {
                   <FaBug className="text-xl" />
                 </div>
                 <div>
-                  <h2 className="text-xl font-semibold">ศูนย์เฝ้าระวังระบบกลาง</h2>
+                  <SectionTitle className="text-xl font-semibold">ศูนย์เฝ้าระวังระบบกลาง</SectionTitle>
                 </div>
               </div>
 
@@ -449,7 +450,7 @@ const SystemStatusPage: React.FC = () => {
                 <div className="flex-1">
                   {loading && aggregatedLogs.length === 0 ? (
                     <div className="p-20 flex flex-col items-center justify-center gap-4 text-gray-400">
-                      <FaSyncAlt className="text-3xl animate-spin text-orange-400" />
+                      <FaSyncAlt className="text-3xl animate-spin text-primary-400" />
                       <p className="text-xs font-semibold uppercase tracking-widest">Synchronizing Fleet Intelligence...</p>
                     </div>
                   ) : aggregatedLogs.length === 0 ? (
@@ -466,7 +467,7 @@ const SystemStatusPage: React.FC = () => {
                             }`}
                         >
                           <div className="relative">
-                            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 font-black text-sm ${typeof log.status === 'number' && log.status >= 500 ? 'bg-red-100 text-red-600' : typeof log.status === 'number' && log.status >= 200 && log.status < 300 ? 'bg-green-100 text-green-600' : 'bg-orange-100 text-orange-600'
+                            <div className={`w-12 h-12 rounded-2xl flex items-center justify-center shrink-0 font-black text-sm ${typeof log.status === 'number' && log.status >= 500 ? 'bg-red-100 text-red-600' : typeof log.status === 'number' && log.status >= 200 && log.status < 300 ? 'bg-green-100 text-green-600' : 'bg-primary-100 text-primary-600'
                               }`}>
                               {log.status}
                             </div>
@@ -480,7 +481,7 @@ const SystemStatusPage: React.FC = () => {
                             <div className="flex justify-between items-start mb-1">
                               <div className="flex items-center gap-2 flex-1 min-w-0">
                                 <span className={`text-[11px] font-semibold px-2 py-0.5 rounded uppercase tracking-widest shrink-0 ${log.severity === 'critical' ? 'bg-red-600 text-white' :
-                                  log.severity === 'error' ? 'bg-orange-500 text-white' :
+                                  log.severity === 'error' ? 'bg-primary-500 text-white' :
                                     log.severity === 'warning' ? 'bg-yellow-400 text-yellow-900' :
                                       'bg-blue-500 text-white'
                                   }`}>
@@ -540,7 +541,7 @@ const SystemStatusPage: React.FC = () => {
           </div>
 
           <div className="mt-12 p-6 bg-blue-50 rounded-2xl border border-blue-100">
-            <h2 className="text-lg font-bold text-blue-900 mb-2">ข้อมูลสำหรับนักพัฒนา (Developer Information)</h2>
+            <SectionTitle className="text-lg font-bold text-blue-900 mb-2">ข้อมูลสำหรับนักพัฒนา (Developer Information)</SectionTitle>
             <p className="text-blue-700 text-sm mb-4">
               หน้านี้จะแสดงให้เฉพาะผู้ใช้งานที่มีสิทธิ์ Admin หรือ Developer เท่านั้น
               ใช้เพื่อตรวจสอบเบื้องต้นว่าปัญหาที่เกิดขึ้นมาจากระบบหลังบ้านล่ม หรือเป็นข้อผิดพลาดที่ตัวหน้าบ้าน

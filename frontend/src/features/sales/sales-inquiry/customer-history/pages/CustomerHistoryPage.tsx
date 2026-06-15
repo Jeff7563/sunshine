@@ -43,7 +43,7 @@ export const CustomerHistoryPage: React.FC = () => {
             <button
               onClick={handleSearch}
               disabled={isSearching}
-              className="px-5 py-2 bg-gray-950 hover:bg-orange-500 disabled:bg-gray-400 disabled:cursor-not-allowed text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
+              className="px-5 py-2 bg-gray-950 hover:bg-primary-500 disabled:bg-gray-400 disabled:cursor-not-allowed text-white text-xs font-bold rounded-lg flex items-center gap-1.5 transition-colors shadow-sm"
             >
               {isSearching ? <TbLoader size={15} className="animate-spin" /> : <TbSearch size={15} />}
               {isSearching ? 'กำลังค้นหา...' : 'สอบถาม'}

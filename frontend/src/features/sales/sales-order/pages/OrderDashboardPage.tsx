@@ -98,7 +98,7 @@ const OrderDashboardPage = () => {
             key: 'documentType',
             width: '15%',
             align: 'center',
-            render: (item: SalesDashboardCase) => <span className="text-sm font-medium text-emerald-600 bg-emerald-50 px-2 py-1 rounded-full">{item.documentType || 'ขายสด'}</span>,
+            render: (item: SalesDashboardCase) => <span className="text-sm font-medium text-primary-600 bg-primary-50 px-2 py-1 rounded-full">{item.documentType || 'ขายสด'}</span>,
           },
           {
             header: 'วันที่',
@@ -126,7 +126,7 @@ const OrderDashboardPage = () => {
             align: 'center',
             render: (item: SalesDashboardCase) => {
               const statusMap: any = {
-                'active': { label: 'ใช้งาน', color: 'bg-emerald-100 text-emerald-700' },
+                'active': { label: 'ใช้งาน', color: 'bg-primary-100 text-primary-700' },
                 'pending': { label: 'รอดำเนินการ', color: 'bg-amber-100 text-amber-700' },
                 'cancelled': { label: 'ยกเลิก', color: 'bg-red-100 text-red-700' },
               };

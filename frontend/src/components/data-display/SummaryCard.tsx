@@ -18,12 +18,12 @@ interface SummaryCardProps {
 // ─── Color Tokens ────────────────────────────────────────────────────────────
 const colorMap = {
   orange: {
-    iconText:     'text-orange-500',
-    valueText:    'text-orange-600',
+    iconText:     'text-primary-500',
+    valueText:    'text-primary-600',
   },
   emerald: {
-    iconText:     'text-emerald-500',
-    valueText:    'text-emerald-700',
+    iconText:     'text-primary-500',
+    valueText:    'text-primary-700',
   },
   amber: {
     iconText:     'text-amber-500',

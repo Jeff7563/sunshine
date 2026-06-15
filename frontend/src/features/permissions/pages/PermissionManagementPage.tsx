@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { PageTitle } from '@/components';
 import { TbAlertCircle, TbCheck, TbShieldHalf, TbUser } from 'react-icons/tb';
 import { usePermissionManagement } from '../hooks/usePermissionManagement';
 import { usePermissionDrafts } from '../hooks/usePermissionDrafts';
@@ -101,7 +102,7 @@ export const PermissionManagement = () => {
             <TbShieldHalf size={20} />
           </div>
           <div>
-            <h1 className="text-lg font-semibold text-slate-900">RBAC Workspace ใหม่</h1>
+            <PageTitle className="text-slate-900">RBAC Workspace ใหม่</PageTitle>
             <p className="text-sm text-slate-600">หน้าเดียวสำหรับเลือกผู้ใช้, จัดการ role, กำหนดเมนู และกำหนด action API</p>
           </div>
         </div>
@@ -121,12 +122,12 @@ export const PermissionManagement = () => {
       {(error || notice) && (
         <div className="space-y-2">
           {error && (
-            <div className="flex items-center gap-2 rounded-xl border border-orange-200 bg-orange-50 px-3 py-2 text-sm text-orange-800">
+            <div className="flex items-center gap-2 rounded-xl border border-primary-200 bg-primary-50 px-3 py-2 text-sm text-primary-800">
               <TbAlertCircle size={16} /> {error}
             </div>
           )}
           {notice && (
-            <div className="flex items-center gap-2 rounded-xl border border-emerald-200 bg-emerald-50 px-3 py-2 text-sm text-emerald-800">
+            <div className="flex items-center gap-2 rounded-xl border border-primary-200 bg-primary-50 px-3 py-2 text-sm text-primary-800">
               <TbCheck size={16} /> {notice}
             </div>
           )}
@@ -135,7 +136,7 @@ export const PermissionManagement = () => {
 
       {loading ? (
         <div className="flex min-h-[16rem] items-center justify-center rounded-2xl border border-slate-200 bg-white">
-          <div className="h-8 w-8 animate-spin rounded-full border-2 border-orange-500 border-t-transparent" />
+          <div className="h-8 w-8 animate-spin rounded-full border-2 border-primary-500 border-t-transparent" />
         </div>
       ) : (
         <div className="grid gap-4 xl:grid-cols-[18rem,minmax(0,1fr)]">

@@ -1,7 +1,9 @@
-import { LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, ActionSpeedDial } from '@/components';
+import { LookupModal, InquiryButton, ScrollToTop, StickyFormHeader, ActionSpeedDial, StepFormLayout, PageTitle } from '@/components';
 import { useState, useMemo, useEffect } from 'react';
+import { useLocation, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/features/auth/hooks/useAuth';
-import { TbTools } from 'react-icons/tb';
+import { TbTools, TbDeviceFloppy } from 'react-icons/tb';
+import { FaRegFileExcel } from 'react-icons/fa6';
 import { useStockRepair } from '../hooks/useStockRepair';
 import { useSetupBranch } from '../../../../parameters/setup-organization/branch/hooks/useSetupBranch';
 import type { DateFilterValue } from '@/components';
@@ -17,6 +19,7 @@ import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
 import { BodyText } from '@/components/data-display/Typography';
+import { showRepairConfirmAlert } from '@/utils/vehicleConfirmAlert';
 
 const emptyForm: StockRepairFormData = {
   record_no: '', job_no: '', chassis_no: '', contract_no: '', brand: '', model_name: '', model_desc: '', sub_model: '', color: '',
@@ -74,10 +77,14 @@ const StockRepairPage = () => {
     fetchItems(statusMap[statusFilter], page, pageSize);
   }, [fetchItems, statusFilter, page, pageSize]);
 
+  const location = useLocation();
+  const navigate = useNavigate();
+  const [hasInitialized, setHasInitialized] = useState(false);
+
   const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState<'info' | 'parts'>('info');
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [viewMode, setViewMode] = useState<'dashboard' | 'repair_form' | 'inquiry'>('dashboard');
+  const [viewMode, setViewMode] = useState<'dashboard' | 'repair_form' | 'inquiry'>('repair_form');
   const [modals, setModals] = useState({ branch: false, chassis: false, staff: false, mechanic: false, jobs: false, void: false });
   const setModalOpen = (key: keyof typeof modals, open: boolean) => {
     if (key === 'chassis' && open) refreshVehicles();
@@ -155,14 +162,47 @@ const StockRepairPage = () => {
     setViewMode('repair_form'); setActiveTab('info');
   };
 
+  useEffect(() => {
+    if (hasInitialized) return;
+    if (location.state?.editItem) {
+      handleEdit(location.state.editItem);
+      window.history.replaceState({}, document.title);
+      setHasInitialized(true);
+    } else if (branches.length > 0) {
+      resetForm();
+      const branchCode = branches[0]?.branch_code || 'B01';
+      const newJobNo = generateDocumentNumber('JOB', branchCode);
+      setFormData(prev => ({ ...prev, job_no: newJobNo, branch_id: branches[0]?.id || 0 }));
+      setViewMode('repair_form');
+      setHasInitialized(true);
+    }
+  }, [location.state?.editItem, branches, generateDocumentNumber, hasInitialized]);
+
   const handleSubmit = async () => {
     if (!formData.job_no || !formData.chassis_no) { Alert.error('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุเลขที่ JOB และหมายเลขตัวถัง'); return; }
     try {
+      const activeLines = repairLines
+        .filter((l: any) => l._isSelected !== false);
+
+      const branchName = branches.find(b => b.id === formData.branch_id)?.branch_name || 'ไม่ระบุ';
+
+      // 🔍 Recheck confirmation modal matching /stock/receive design patterns
+      const confirmResult = await showRepairConfirmAlert({
+        formData,
+        repairLines: activeLines,
+        branchName,
+      });
+
+      if (!confirmResult.isConfirmed) return;
+
       Alert.loading('กำลังบันทึกข้อมูล...');
+      const cleanedLines = activeLines
+        .map(({ _isSelected, tempId, originalIndex, id, ...rest }: any) => rest);
+
       if (editingId) { 
-        await updateItem(editingId, formData, repairLines); 
+        await updateItem(editingId, formData, cleanedLines); 
       } else { 
-        await addItem(formData, repairLines); 
+        await addItem(formData, cleanedLines); 
       }
 
       // 🔗 Auto-sync with Master Vehicle
@@ -179,8 +219,9 @@ const StockRepairPage = () => {
         } as any);
       }
 
-      setViewMode('dashboard'); 
+      setViewMode('repair_form'); 
       Alert.success('บันทึกข้อมูลเรียบร้อย');
+      navigate('/stock/repair/history');
     } catch (error) {
       const err = error as { message?: string };
       Alert.error('เกิดข้อผิดพลาด', err.message || 'ไม่สามารถบันทึกข้อมูลได้');
@@ -188,64 +229,109 @@ const StockRepairPage = () => {
   };
 
   const renderContent = () => {
-    const isReadOnly = formData.current_status === 'cancelled';
-    if (viewMode === 'inquiry') return <RepairInquiryView onBack={() => setViewMode('dashboard')} />;
-    if (viewMode === 'repair_form') return (
-      <div className="flex flex-col h-full bg-white">
-        <StickyFormHeader
-          title="บันทึกต้นทุนซ่อม" icon={TbTools}
-          onBack={() => setViewMode('dashboard')} onSave={isReadOnly ? undefined : handleSubmit}
-          onNew={() => handleNew(false)}
-          recorderName={formData.created_by || userName || '-'}
-          recordDate={formatMetaDate(formData.created_date) || '-'}
-          docNo={formData.job_no || '--'} docLabel="เลขที่ JOB" saveLabel="บันทึกงานซ่อม"
-          leftActions={
-            <InquiryButton title="สอบถามรายการซ่อม"
-              columns={[{ key: 'job_no', label: 'เลขที่ JOB', width: '180px' }, { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นรถ' }, { key: 'record_date', label: 'วันที่บันทึก' }]}
-              data={items} onSelect={handleEdit} />
-          }
-        />
-        {formData.current_status === 'cancelled' && (
-          <VoidInformationBanner 
-            reason={formData.cancel_reason} 
-            cancelledBy={formData.cancelled_by || 'System'} 
-            recordDate={formData.cancelled_date} 
+    if (viewMode === 'repair_form') {
+      const isReadOnly = formData.current_status === 'cancelled';
+      const tools = (
+        <>
+          {/* Excel Import in Tools Card */}
+          <input
+            id="repair-excel-import"
+            type="file"
+            accept=".xlsx, .xls, .csv"
+            className="hidden"
+            onChange={handleImportExcel}
           />
-        )}
-        <div className="sticky top-[145px] z-20 flex border-b border-gray-100 bg-white px-8 pt-2 shrink-0">
-          <button type="button" onClick={() => setActiveTab('info')} className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'info' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
-            <div className="flex items-center gap-2"><TbTools size={18} /> ข้อมูลการซ่อม (Info)</div>
+          <button
+            type="button"
+            onClick={() => document.getElementById('repair-excel-import')?.click()}
+            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-white border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 text-xs font-semibold text-zinc-700 hover:text-primary-700 rounded-xl transition active:scale-95 cursor-pointer"
+          >
+            <FaRegFileExcel className="h-4 w-4 text-emerald-600 shrink-0" />
+            นำเข้าอะไหล่จาก Excel
           </button>
-          <button type="button" onClick={() => setActiveTab('parts')} className={`px-6 py-4 text-sm transition-all border-b-2 relative -mb-[px] ${activeTab === 'parts' ? 'text-orange-600 border-orange-500 font-bold' : 'text-gray-400 font-semibold hover:text-gray-600 border-transparent'}`}>
-            <div className="flex items-center gap-2">
-              <TbTools size={18} /> รายการอะไหล่ (Parts)
-              {repairLines.length > 0 && <BodyText as="span" className="bg-gray-100 text-gray-500 rounded text-[10px] px-1.5 py-0.5 ml-1">{repairLines.length}</BodyText>}
-            </div>
-          </button>
-          <div className="flex-1" />
-          <div className="flex items-center pr-10">
-            <BodyText as="span" className="px-3 py-1 bg-orange-50 border border-orange-100 rounded-lg text-[10px] font-bold text-orange-600 uppercase tracking-widest italic">{editingId ? `แก้ไข / ${formData.job_no}` : 'รายการใหม่'}</BodyText>
-          </div>
-        </div>
-        <div className="flex-1 min-h-0 bg-transparent p-8">
-          {activeTab === 'info' ? (
-            <RepairInfoForm 
-              formData={formData} 
-              setFormData={setFormData} 
-              branches={branches} 
-              setBranchModalOpen={() => setModalOpen('branch', true)} 
-              setStaffModalOpen={() => setModalOpen('staff', true)} 
-              setMechanicModalOpen={() => setModalOpen('mechanic', true)} 
-              setChassisModalOpen={() => setModalOpen('chassis', true)} 
-              onImportExcel={handleImportExcel}
-              isReadOnly={isReadOnly}
+        </>
+      );
+
+      return (
+        <StepFormLayout
+          header={
+            <StickyFormHeader
+              title="บันทึกต้นทุนซ่อม" icon={TbTools}
+              onBack={() => navigate('/stock/repair/history')} 
+              onSave={isReadOnly ? undefined : handleSubmit}
+              onNew={() => handleNew(false)}
+              recorderName={formData.created_by || userName || '-'}
+              recordDate={formatMetaDate(formData.created_date) || '-'}
+              docNo={formData.job_no || '--'} docLabel="เลขที่ JOB" saveLabel="บันทึกงานซ่อม"
+              leftActions={
+                <InquiryButton title="สอบถามรายการซ่อม"
+                  columns={[{ key: 'job_no', label: 'เลขที่ JOB', width: '180px' }, { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นรถ' }, { key: 'record_date', label: 'วันที่บันทึก' }]}
+                  data={items} onSelect={handleEdit} />
+              }
             />
-          ) : (
-            <RepairPartsTable repairLines={repairLines} setRepairLines={setRepairLines} vatRate={formData.vat_rate} isReadOnly={isReadOnly} />
-          )}
-        </div>
-      </div>
-    );
+          }
+          steps={[
+            {
+              id: 'info',
+              title: 'ข้อมูลการซ่อม',
+              subtitle: 'บันทึกรายละเอียดงานซ่อม',
+              isActive: activeTab === 'info',
+              onClick: () => setActiveTab('info')
+            },
+            {
+              id: 'parts',
+              title: 'รายการอะไหล่',
+              subtitle: `${repairLines.filter((l: any) => l._isSelected !== false).length}/${repairLines.length} รายการอะไหล่`,
+              isActive: activeTab === 'parts',
+              onClick: () => setActiveTab('parts')
+            }
+          ]}
+          tools={tools}
+        >
+          <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+            <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
+              <div className="flex items-center gap-2 text-zinc-800">
+                {activeTab === 'info' ? (
+                  <><TbTools className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลการซ่อม (Info)</PageTitle></>
+                ) : (
+                  <><TbTools className="text-primary-500 w-6 h-6" /> <PageTitle>รายการอะไหล่ (Parts)</PageTitle></>
+                )}
+              </div>
+              <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
+                {editingId ? `Edit / ${formData.job_no}` : 'รายการใหม่'}
+              </BodyText>
+            </div>
+
+            <div className="p-6">
+              {formData.current_status === 'cancelled' && (
+                <div className="mb-6">
+                  <VoidInformationBanner 
+                    reason={formData.cancel_reason} 
+                    cancelledBy={formData.cancelled_by || 'System'} 
+                    recordDate={formData.cancelled_date} 
+                  />
+                </div>
+              )}
+
+              {activeTab === 'info' ? (
+                <RepairInfoForm 
+                  formData={formData} 
+                  setFormData={setFormData} 
+                  branches={branches} 
+                  setBranchModalOpen={() => setModalOpen('branch', true)} 
+                  setStaffModalOpen={() => setModalOpen('staff', true)} 
+                  setMechanicModalOpen={() => setModalOpen('mechanic', true)} 
+                  setChassisModalOpen={() => setModalOpen('chassis', true)} 
+                  isReadOnly={isReadOnly}
+                />
+              ) : (
+                <RepairPartsTable repairLines={repairLines} setRepairLines={setRepairLines} vatRate={formData.vat_rate} isReadOnly={isReadOnly} />
+              )}
+            </div>
+          </div>
+        </StepFormLayout>
+      );
+    }
     return (
       <RepairDashboard
         items={allItems} 

@@ -105,11 +105,11 @@ export default function DataGrid<T extends { id?: number | string }>({
                   style={{ width: col.width }}
                 >
                   <div className={`flex items-center gap-1 ${col.align === 'center' ? 'justify-center' : col.align === 'right' ? 'justify-end' : 'justify-start'}`}>
-                    <BodyText as="span" className="text-sm font-bold">{col.header}</BodyText>
+                    <BodyText as="span" className="text-sm font-medium">{col.header}</BodyText>
                     {isSortable && (
                       <div className="flex flex-col opacity-30 group-hover:opacity-100 transition-opacity ml-1">
-                        <TbChevronUp size={10} className={isCurrentSort && sortDirection === 'asc' ? 'opacity-100 text-orange-500' : ''} />
-                        <TbChevronDown size={10} className={`-mt-1 ${isCurrentSort && sortDirection === 'desc' ? 'opacity-100 text-orange-500' : ''}`} />
+                        <TbChevronUp size={10} className={isCurrentSort && sortDirection === 'asc' ? 'opacity-100 text-primary-500' : ''} />
+                        <TbChevronDown size={10} className={`-mt-1 ${isCurrentSort && sortDirection === 'desc' ? 'opacity-100 text-primary-500' : ''}`} />
                       </div>
                     )}
                   </div>
@@ -136,7 +136,7 @@ export default function DataGrid<T extends { id?: number | string }>({
                 className={`
                   border-b border-gray-100 transition-colors even:bg-slate-50/50
                   ${onRowClick ? 'cursor-pointer' : ''}
-                  ${rowClassName ? rowClassName(row) : 'hover:bg-orange-50/40'}
+                  ${rowClassName ? rowClassName(row) : 'hover:bg-primary-50/40'}
                 `}
               >
                 {columns.map((col, cIndex) => {

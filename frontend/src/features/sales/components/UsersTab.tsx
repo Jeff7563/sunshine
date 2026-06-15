@@ -1,3 +1,4 @@
+import { PageTitle } from '@/components';
 import React from 'react';
 
 interface UsersTabProps {
@@ -14,7 +15,7 @@ interface UsersTabProps {
 export default function UsersTab({ users }: UsersTabProps) {
     return (
         <div>
-            <h1 className="text-xl font-bold">Users</h1>
+            <PageTitle className="text-xl font-bold">Users</PageTitle>
             <p className="text-sm text-gray-500">Placeholder for Users management.</p>
             <div className="mt-4">จำนวนผู้ใช้งาน: {users.length}</div>
         </div>

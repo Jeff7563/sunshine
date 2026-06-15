@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 import { FormField as Field, InputField, LookupField } from '@/components/forms';
 
@@ -9,7 +10,7 @@ export const ContactTab = ({ formState, setModalOpen, mocks, readOnly }: any) =>
       
       {/* Primary Contacts */}
       <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <h3 className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ช่องทางติดต่ออื่นๆ</h3>
+        <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">ช่องทางติดต่ออื่นๆ</SectionTitle>
         <div className="grid grid-cols-12 gap-4">
           <Field label="Line ID" className="col-span-12 md:col-span-6">
             <InputField hideLabel value={formData.lineId || ''} onChange={(e) => setField('lineId', e.target.value)} />
@@ -22,11 +23,11 @@ export const ContactTab = ({ formState, setModalOpen, mocks, readOnly }: any) =>
 
       {/* References & Village Headman in one card */}
       <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-6">
-        <h3 className="text-base font-bold text-gray-800 border-b pb-2 mb-4">บุคคลอ้างอิง และผู้ใหญ่บ้าน</h3>
+        <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">บุคคลอ้างอิง และผู้ใหญ่บ้าน</SectionTitle>
         
         {/* Reference 1 */}
         <div className="space-y-4">
-          <h4 className="text-sm font-semibold text-gray-700">บุคคลอ้างอิงคนที่ 1</h4>
+          <SectionTitle as="h4" className="text-sm font-semibold text-gray-700">บุคคลอ้างอิงคนที่ 1</SectionTitle>
           <div className="grid grid-cols-12 gap-4">
             <Field label="ความสัมพันธ์" className="col-span-12 md:col-span-4" required>
               <LookupField label="" value={formData.ref1Relation} placeholder="เลือกความสัมพันธ์" onClick={() => setModalOpen?.('ref1Relation', true)} />
@@ -44,7 +45,7 @@ export const ContactTab = ({ formState, setModalOpen, mocks, readOnly }: any) =>
 
         {/* Reference 2 */}
         <div className="space-y-4">
-          <h4 className="text-sm font-semibold text-gray-700">บุคคลอ้างอิงคนที่ 2</h4>
+          <SectionTitle as="h4" className="text-sm font-semibold text-gray-700">บุคคลอ้างอิงคนที่ 2</SectionTitle>
           <div className="grid grid-cols-12 gap-4">
             <Field label="ความสัมพันธ์" className="col-span-12 md:col-span-4">
               <LookupField label="" value={formData.ref2Relation} placeholder="เลือกความสัมพันธ์" onClick={() => setModalOpen?.('ref2Relation', true)} />
@@ -62,7 +63,7 @@ export const ContactTab = ({ formState, setModalOpen, mocks, readOnly }: any) =>
 
         {/* Village Headman */}
         <div className="space-y-4">
-          <h4 className="text-sm font-semibold text-gray-700">ผู้ใหญ่บ้าน</h4>
+          <SectionTitle as="h4" className="text-sm font-semibold text-gray-700">ผู้ใหญ่บ้าน</SectionTitle>
           <div className="grid grid-cols-12 gap-4">
             <Field label="ชื่อ-นามสกุล ผู้ใหญ่บ้าน (ถ้ามี)" className="col-span-12 md:col-span-6">
               <InputField hideLabel value={formData.headmanName || ''} onChange={(e) => setField('headmanName', e.target.value)} />

@@ -190,7 +190,7 @@ const WarehouseInventoryPage = ({ onBack }: WarehouseInventoryPageProps) => {
 
     const getStatusBadge = (status: WarehouseStockItem['status']) => {
         const styles = {
-            in_stock: 'bg-emerald-50 text-emerald-600 border-emerald-200',
+            in_stock: 'bg-primary-50 text-primary-600 border-primary-200',
             low_stock: 'bg-amber-50 text-amber-600 border-amber-200',
             out_of_stock: 'bg-red-50 text-red-600 border-red-200',
             overstock: 'bg-blue-50 text-blue-600 border-blue-200'
@@ -235,7 +235,7 @@ const WarehouseInventoryPage = ({ onBack }: WarehouseInventoryPageProps) => {
                         <div className="flex items-center gap-3 w-full md:w-auto">
                             <button
                                 onClick={() => { setEditingStock(null); setIsModalOpen(true); }}
-                                className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-2.5 bg-orange-500 text-white rounded-xl font-bold text-sm hover:bg-orange-600 transition-all shadow-lg shadow-orange-200/50 active:scale-95"
+                                className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-2.5 bg-primary-500 text-white rounded-xl font-bold text-sm hover:bg-primary-600 transition-all shadow-lg shadow-primary-200/50 active:scale-95"
                             >
                                 <TbPlus size={20} /> เพิ่มสินค้าเข้าคลัง
                             </button>
@@ -245,14 +245,14 @@ const WarehouseInventoryPage = ({ onBack }: WarehouseInventoryPageProps) => {
 
                 {/* Statistics Cards */}
                 <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-5 gap-6">
-                    <div className="bg-gradient-to-br from-emerald-500 to-emerald-600 p-6 rounded-2xl text-white shadow-lg shadow-emerald-100">
+                    <div className="bg-gradient-to-br from-primary-500 to-primary-600 p-6 rounded-2xl text-white shadow-lg shadow-primary-100">
                         <div className="flex items-center justify-between">
                             <div>
-                                <BodyText className="text-[10px] font-medium uppercase tracking-widest text-emerald-100">มีสินค้า</BodyText>
+                                <BodyText className="text-[10px] font-medium uppercase tracking-widest text-primary-100">มีสินค้า</BodyText>
                                 <div className="text-3xl font-bold mt-2">{stats.inStock}</div>
-                                <BodyText className="text-[10px] text-emerald-100 mt-1">รายการ</BodyText>
+                                <BodyText className="text-[10px] text-primary-100 mt-1">รายการ</BodyText>
                             </div>
-                            <TbPackage size={32} className="text-emerald-100" />
+                            <TbPackage size={32} className="text-primary-100" />
                         </div>
                     </div>
 
@@ -293,7 +293,7 @@ const WarehouseInventoryPage = ({ onBack }: WarehouseInventoryPageProps) => {
                         <div className="flex items-center justify-between">
                             <div>
                                 <BodyText className="text-[10px] font-medium uppercase tracking-widest text-gray-400">มูลค่ารวม</BodyText>
-                                <div className="text-2xl font-bold text-orange-600 mt-2">฿{(stats.totalValue / 1000).toFixed(0)}K</div>
+                                <div className="text-2xl font-bold text-primary-600 mt-2">฿{(stats.totalValue / 1000).toFixed(0)}K</div>
                                 <BodyText className="text-[10px] text-gray-400 mt-1">บาท</BodyText>
                             </div>
                             <TbWarehouse size={32} className="text-slate-300" />
@@ -313,7 +313,7 @@ const WarehouseInventoryPage = ({ onBack }: WarehouseInventoryPageProps) => {
                                     value={search}
                                     onChange={(e) => setSearch(e.target.value)}
                                     placeholder="ค้นหาชื่อสินค้า, SKU, หรือตำแหน่ง..."
-                                    className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-gray-200 rounded-xl text-sm outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all"
+                                    className="w-full pl-11 pr-4 py-3 bg-slate-50 border border-gray-200 rounded-xl text-sm outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition-all"
                                 />
                             </div>
                         </div>
@@ -323,7 +323,7 @@ const WarehouseInventoryPage = ({ onBack }: WarehouseInventoryPageProps) => {
                             <select
                                 value={filterCategory}
                                 onChange={(e) => setFilterCategory(e.target.value)}
-                                className="w-full px-4 py-3 bg-slate-50 border border-gray-200 rounded-xl text-sm outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all"
+                                className="w-full px-4 py-3 bg-slate-50 border border-gray-200 rounded-xl text-sm outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition-all"
                             >
                                 <option value="All">ทั้งหมด</option>
                                 <option value="ของแถม">ของแถม</option>
@@ -337,7 +337,7 @@ const WarehouseInventoryPage = ({ onBack }: WarehouseInventoryPageProps) => {
                             <select
                                 value={filterWarehouse}
                                 onChange={(e) => setFilterWarehouse(e.target.value)}
-                                className="w-full px-4 py-3 bg-slate-50 border border-gray-200 rounded-xl text-sm outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all"
+                                className="w-full px-4 py-3 bg-slate-50 border border-gray-200 rounded-xl text-sm outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition-all"
                             >
                                 <option value="All">ทั้งหมด</option>
                                 <option value="WH-MAIN">คลังสินค้าหลัก</option>
@@ -350,7 +350,7 @@ const WarehouseInventoryPage = ({ onBack }: WarehouseInventoryPageProps) => {
                             <select
                                 value={filterStatus}
                                 onChange={(e) => setFilterStatus(e.target.value)}
-                                className="w-full px-4 py-3 bg-slate-50 border border-gray-200 rounded-xl text-sm outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all"
+                                className="w-full px-4 py-3 bg-slate-50 border border-gray-200 rounded-xl text-sm outline-none focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 transition-all"
                             >
                                 <option value="All">ทั้งหมด</option>
                                 <option value="in_stock">มีสินค้า</option>
@@ -451,7 +451,7 @@ const WarehouseInventoryPage = ({ onBack }: WarehouseInventoryPageProps) => {
                                         </button>
                                         <button
                                             onClick={() => { setEditingStock(item); setIsModalOpen(true); }}
-                                            className="p-2.5 bg-orange-50 rounded-xl text-orange-500 hover:bg-orange-100 transition-all"
+                                            className="p-2.5 bg-primary-50 rounded-xl text-primary-500 hover:bg-primary-100 transition-all"
                                             title="แก้ไข"
                                         >
                                             <TbEdit size={18} />
@@ -477,12 +477,12 @@ const WarehouseInventoryPage = ({ onBack }: WarehouseInventoryPageProps) => {
                     <div className="flex items-center gap-8">
                         <div className="flex flex-col gap-1">
                             <span className="text-[10px] font-medium text-slate-500 uppercase tracking-widest">รายการสินค้าที่แสดง</span>
-                            <span className="text-2xl font-semibold text-orange-400">{filteredStocks.length}</span>
+                            <span className="text-2xl font-semibold text-primary-400">{filteredStocks.length}</span>
                         </div>
                         <div className="w-px h-8 bg-slate-800" />
                         <div className="flex flex-col gap-1">
                             <span className="text-[10px] font-medium text-slate-500 uppercase tracking-widest">มูลค่ารวมทั้งหมด</span>
-                            <span className="text-2xl font-semibold text-emerald-400">฿{stats.totalValue.toLocaleString()}</span>
+                            <span className="text-2xl font-semibold text-primary-400">฿{stats.totalValue.toLocaleString()}</span>
                         </div>
                     </div>
                     <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-widest">

@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 import { TbLoader, TbMapPin } from 'react-icons/tb';
 import { MdHistory } from 'react-icons/md';
@@ -25,7 +26,7 @@ export const GuarantorProfileTab: React.FC<GuarantorProfileTabProps> = ({ isLoad
         loading={isLoading}
         columns={[
           { header: 'NO.', render: (_, idx) => <span className="font-bold text-gray-400">{idx + 1}</span>, align: 'center', width: '60px' },
-          { header: 'รหัสผู้ค้ำประกัน', key: 'guarantorCode', className: 'font-bold text-orange-600' },
+          { header: 'รหัสผู้ค้ำประกัน', key: 'guarantorCode', className: 'font-bold text-primary-600' },
           { header: 'คำนำหน้า', key: 'title' },
           { header: 'ชื่อ', key: 'firstName' },
           { header: 'ชื่อสกุล', key: 'lastName' },
@@ -41,7 +42,7 @@ export const GuarantorProfileTab: React.FC<GuarantorProfileTabProps> = ({ isLoad
           { header: 'อาชีพ', key: 'occupation' },
           { header: 'ที่ทำงาน', key: 'workplace' },
           { header: 'หัวหน้างาน', key: 'supervisor' },
-          { header: 'เกรดลูกค้า', key: 'grade', render: (item) => <span className={`font-bold ${item.grade === 'A' ? 'text-green-600' : 'text-orange-600'}`}>{item.grade}</span> },
+          { header: 'เกรดลูกค้า', key: 'grade', render: (item) => <span className={`font-bold ${item.grade === 'A' ? 'text-green-600' : 'text-primary-600'}`}>{item.grade}</span> },
           { header: 'กลุ่มลูกค้า', key: 'group' },
         ]}
         data={mockData}
@@ -49,13 +50,13 @@ export const GuarantorProfileTab: React.FC<GuarantorProfileTabProps> = ({ isLoad
       />
 
       {/* Address Section */}
-      <div className="rounded-2xl border border-gray-100 bg-white overflow-hidden shadow-sm shadow-orange-100/50">
+      <div className="rounded-2xl border border-gray-100 bg-white overflow-hidden shadow-sm shadow-primary-100/50">
         <div className="border-b border-gray-100 bg-gray-50/50 px-6 py-4 flex items-center justify-between">
           <div className="flex items-center gap-2">
-            <TbMapPin className="text-orange-500" size={20} />
-            <h3 className="font-bold text-gray-800">ที่อยู่</h3>
+            <TbMapPin className="text-primary-500" size={20} />
+            <SectionTitle as="h3" className="font-bold text-gray-800">ที่อยู่</SectionTitle>
           </div>
-          <button className="flex items-center gap-2 px-4 py-1.5 bg-white border border-gray-200 text-gray-600 text-xs font-bold rounded-lg hover:border-orange-500 hover:text-orange-600 transition-colors shadow-sm">
+          <button className="flex items-center gap-2 px-4 py-1.5 bg-white border border-gray-200 text-gray-600 text-xs font-bold rounded-lg hover:border-primary-500 hover:text-primary-600 transition-colors shadow-sm">
             ? ที่อยู่อื่น
           </button>
         </div>

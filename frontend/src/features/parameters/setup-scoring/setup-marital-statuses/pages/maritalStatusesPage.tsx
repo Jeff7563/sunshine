@@ -106,7 +106,7 @@ const MaritalStatusPage: React.FC = () => {
             <div className="flex items-center gap-3">
               <button
                 onClick={onSaveClick}
-                className="flex items-center gap-2 bg-orange-500 hover:bg-orange-600 text-white px-8 py-2.5 rounded-xl font-bold transition-all shadow-lg"
+                className="flex items-center gap-2 bg-primary-500 hover:bg-primary-600 text-white px-8 py-2.5 rounded-xl font-bold transition-all shadow-lg"
               >
                 <FiSave />
                 {isEditing ? "อัปเดตข้อมูล" : "บันทึกข้อมูล"}
@@ -158,7 +158,7 @@ const MaritalStatusPage: React.FC = () => {
               className: "",
               headerClassName: "text-gray-700",
               render: (item) => (
-                <span className="font-bold text-orange-600 bg-orange-50 px-3 py-1 rounded-lg">
+                <span className="font-bold text-primary-600 bg-primary-50 px-3 py-1 rounded-lg">
                   {item.score} คะแนน
                 </span>
               ),

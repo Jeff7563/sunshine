@@ -89,10 +89,10 @@ const Navbar = ({ account, handleLogout }: NavbarProps) => {
                     <div className="min-w-0 flex flex-1 items-center gap-3 overflow-visible">
                         <Link to="/" className="shrink-0 px-2 py-1 transition-opacity hover:opacity-80">
                             <div className="flex items-center gap-3 leading-none">
-                                <div className="h-10 w-10 rounded-xl bg-orange-500 text-white font-black text-lg flex items-center justify-center shadow-sm shadow-orange-500/20">U</div>
+                                <div className="h-10 w-10 rounded-xl bg-primary-500 text-white font-black text-lg flex items-center justify-center shadow-sm shadow-primary-500/20">U</div>
                                 <div className="hidden sm:block">
                                     <p className="text-[16px] tracking-wide font-black uppercase text-zinc-900">
-                                        UI<span className="text-orange-500">UKH</span>
+                                        UI<span className="text-primary-500">UKH</span>
                                     </p>
                                     <p className="text-[10px] text-zinc-500 font-semibold uppercase mt-0.5 tracking-wider">{activeTitle}</p>
                                 </div>
@@ -110,7 +110,7 @@ const Navbar = ({ account, handleLogout }: NavbarProps) => {
 
                                     const tabClassName = `inline-flex items-center gap-1.5 px-3 py-2 text-[13px] font-bold whitespace-nowrap transition-all focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-400/30 ${
                                         isActive
-                                            ? 'text-zinc-900 border-b-2 border-orange-500'
+                                            ? 'text-zinc-900 border-b-2 border-primary-500'
                                             : 'text-zinc-600 hover:text-zinc-900 border-b-2 border-transparent'
                                     }`;
 
@@ -162,8 +162,8 @@ const Navbar = ({ account, handleLogout }: NavbarProps) => {
                                                                 onClick={() => setActiveDropdown(null)}
                                                                 className={`mt-1 flex items-center justify-between gap-2 px-3 py-2.5 text-[12px] font-semibold transition-colors ${
                                                                     location.pathname === child.path
-                                                                        ? 'bg-orange-50 text-orange-600'
-                                                                        : 'text-zinc-700 hover:bg-zinc-50 hover:text-orange-500'
+                                                                        ? 'bg-primary-50 text-primary-600'
+                                                                        : 'text-zinc-700 hover:bg-zinc-50 hover:text-primary-500'
                                                                 }`}
                                                             >
                                                                 <span>{child.name}</span>

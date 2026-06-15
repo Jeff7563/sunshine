@@ -97,7 +97,7 @@ export function ResultTab({ formData, setField }: Readonly<ResultTabProps>) {
                     <span className="text-sm font-semibold text-gray-600">{label}</span>
                     <input
                       readOnly
-                      className="w-24 rounded border border-gray-300 bg-gray-200 text-right text-sm font-bold px-3 py-1.5 outline-none text-gray-700 shadow-inner"
+                      className="w-24 rounded border border-gray-300 bg-gray-200 text-right text-sm font-normal px-3 py-1.5 outline-none text-gray-700 shadow-inner"
                       value={value}
                     />
                   </div>

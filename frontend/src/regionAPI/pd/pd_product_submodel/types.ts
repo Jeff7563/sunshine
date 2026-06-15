@@ -4,7 +4,14 @@
 
 import type { PdLookupItem } from '../pd_shared';
 
-export type PdProductSubmodelRecord = PdLookupItem;
+export interface PdProductSubmodelRecord {
+  id: number;
+  name: string;
+  model_id: number;
+  model_name?: string;
+  remark?: string;
+  is_active: boolean;
+}
 
 export interface PdProductSubmodelUpsertPayload {
   // FK ไป pd_product_model

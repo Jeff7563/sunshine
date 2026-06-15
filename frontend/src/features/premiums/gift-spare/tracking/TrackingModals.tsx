@@ -6,7 +6,6 @@ import React from 'react';
 import { TbSearch, TbFileText, TbX, TbTruckDelivery } from 'react-icons/tb';
 import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
-
 interface ModalProps {
     show: boolean;
     onClose: () => void;
@@ -29,11 +28,11 @@ export const OrderInquiryModal: React.FC<OrderInquiryModalProps> = ({
             <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="flex items-center justify-between px-8 py-6 bg-[#0f172a]">
                     <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 flex items-center justify-center bg-slate-800 rounded-xl border border-orange-500/40">
-                            <TbFileText size={22} className="text-orange-500" />
+                        <div className="w-10 h-10 flex items-center justify-center bg-slate-800 rounded-xl border border-primary-500/40">
+                            <TbFileText size={22} className="text-primary-500" />
                         </div>
                         <div>
-                            <h3 className="text-lg font-bold text-white tracking-tight">ค้นหาใบสั่งซื้อ (Purchase Orders)</h3>
+                            <SectionTitle as="h3" className="text-lg font-bold text-white tracking-tight">ค้นหาใบสั่งซื้อ (Purchase Orders)</SectionTitle>
                             <BodyText className="text-[11px] text-slate-400 mt-0.5">เลือกรายการใบสั่งซื้อที่ต้องการตรวจสอบสถานะ</BodyText>
                         </div>
                     </div>
@@ -43,10 +42,10 @@ export const OrderInquiryModal: React.FC<OrderInquiryModalProps> = ({
                 </div>
                 <div className="p-8 space-y-6">
                     <div className="relative group">
-                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-orange-500" size={20} />
+                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500" size={20} />
                         <input 
                             autoFocus
-                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-sm transition-all" 
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-sm transition-all" 
                             placeholder="ค้นหาด้วยรหัสใบสั่งซื้อ หรือชื่อลูกค้า..." 
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -69,15 +68,15 @@ export const OrderInquiryModal: React.FC<OrderInquiryModalProps> = ({
                                 ).map((order, i) => (
                                     <tr 
                                         key={i} 
-                                        className="hover:bg-orange-50/50 cursor-pointer transition-all group"
+                                        className="hover:bg-primary-50/50 cursor-pointer transition-all group"
                                         onClick={() => onSelect(order)}
                                     >
-                                        <td className="px-6 py-5 font-bold text-orange-600">{order.orderId}</td>
+                                        <td className="px-6 py-5 font-bold text-primary-600">{order.orderId}</td>
                                         <td className="px-6 py-5 text-sm font-semibold text-slate-500">{order.orderDate}</td>
                                         <td className="px-6 py-5 text-sm font-bold text-slate-800">{order.customerName}</td>
                                         <td className="px-6 py-5 text-center">
                                             <span className={`px-3 py-1 rounded-full text-[10px] font-black uppercase tracking-wider ${
-                                                order.status === 'shipped' ? 'bg-emerald-50 text-emerald-600 border border-emerald-100' : 'bg-blue-50 text-blue-600 border border-blue-100'
+                                                order.status === 'shipped' ? 'bg-primary-50 text-primary-600 border border-primary-100' : 'bg-blue-50 text-blue-600 border border-blue-100'
                                             }`}>
                                                 {order.statusLabel}
                                             </span>
@@ -110,11 +109,11 @@ export const TrackingInquiryModal: React.FC<TrackingInquiryModalProps> = ({
             <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="flex items-center justify-between px-8 py-6 bg-[#0f172a]">
                     <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 flex items-center justify-center bg-slate-800 rounded-xl border border-orange-500/40">
-                            <TbTruckDelivery size={22} className="text-orange-500" />
+                        <div className="w-10 h-10 flex items-center justify-center bg-slate-800 rounded-xl border border-primary-500/40">
+                            <TbTruckDelivery size={22} className="text-primary-500" />
                         </div>
                         <div>
-                            <h3 className="text-lg font-bold text-white tracking-tight">ค้นหารหัสติดตามพัสดุ (Tracking Number)</h3>
+                            <SectionTitle as="h3" className="text-lg font-bold text-white tracking-tight">ค้นหารหัสติดตามพัสดุ (Tracking Number)</SectionTitle>
                             <BodyText className="text-[11px] text-slate-400 mt-0.5">เลือกรายการรหัสติดตามเพื่อตรวจสอบสถานะการจัดส่ง</BodyText>
                         </div>
                     </div>
@@ -124,10 +123,10 @@ export const TrackingInquiryModal: React.FC<TrackingInquiryModalProps> = ({
                 </div>
                 <div className="p-8 space-y-6">
                     <div className="relative group">
-                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-orange-500" size={20} />
+                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500" size={20} />
                         <input 
                             autoFocus
-                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-sm transition-all" 
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-sm transition-all" 
                             placeholder="ค้นหาด้วยรหัสติดตามพัสดุ หรือหมายเลขใบสั่งซื้อ..." 
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -142,12 +141,12 @@ export const TrackingInquiryModal: React.FC<TrackingInquiryModalProps> = ({
                                 ).map((order, i) => (
                                     <tr 
                                         key={i} 
-                                        className="hover:bg-orange-50 cursor-pointer group transition-all"
+                                        className="hover:bg-primary-50 cursor-pointer group transition-all"
                                         onClick={() => onSelect(order)}
                                     >
-                                        <td className="px-6 py-5 rounded-l-2xl bg-slate-50 group-hover:bg-white border-y border-l border-transparent group-hover:border-orange-200 text-sm font-black text-orange-600">{order.trackingNumber}</td>
-                                        <td className="px-6 py-5 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-orange-200 text-sm font-bold text-slate-800">อ้างอิง: {order.orderId}</td>
-                                        <td className="px-6 py-5 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-orange-200 text-xs font-bold text-slate-400">{order.customerName}</td>
+                                        <td className="px-6 py-5 rounded-l-2xl bg-slate-50 group-hover:bg-white border-y border-l border-transparent group-hover:border-primary-200 text-sm font-black text-primary-600">{order.trackingNumber}</td>
+                                        <td className="px-6 py-5 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-primary-200 text-sm font-bold text-slate-800">อ้างอิง: {order.orderId}</td>
+                                        <td className="px-6 py-5 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-primary-200 text-xs font-bold text-slate-400">{order.customerName}</td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -157,4 +156,4 @@ export const TrackingInquiryModal: React.FC<TrackingInquiryModalProps> = ({
             </div>
         </div>
     );
-};
+};

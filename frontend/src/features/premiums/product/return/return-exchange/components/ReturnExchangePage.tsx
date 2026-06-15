@@ -58,7 +58,7 @@ const ReturnExchangePage = () => {
                 title: 'กรอกข้อมูลไม่ครบ',
                 html: `กรุณากรอกข้อมูลที่จำเป็นให้ครบก่อนบันทึก<br/><span class="text-slate-500 text-sm">${missingFields.join(', ')}</span>`,
                 icon: 'warning',
-                confirmButtonColor: '#f97316'
+                confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316'
             });
             return;
         }
@@ -73,7 +73,7 @@ const ReturnExchangePage = () => {
             text: 'คุณต้องการบันทึกข้อมูลการรับคืนนี้ใช่หรือไม่?',
             icon: 'question',
             showCancelButton: true,
-            confirmButtonColor: '#f97316',
+            confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
             confirmButtonText: 'บันทึกรายการ',
             cancelButtonText: 'ยกเลิก'
         }).then((res) => {

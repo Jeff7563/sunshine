@@ -1,3 +1,4 @@
+import { PageTitle, SectionTitle } from '@/components';
 ﻿import { useState, useEffect } from 'react';
 import { TbPlus, TbPencil, TbTrash, TbList, TbChevronDown, TbChevronRight, TbReload, TbX } from 'react-icons/tb';
 import { menuManagementApi } from '../services/menuManagementApi';
@@ -298,13 +299,13 @@ const MenuManagement = () => {
             <TbList className="text-slate-700" size={24} />
           </div>
           <div>
-            <h1 className="text-xl font-semibold tracking-tight sm:text-2xl text-slate-900">จัดการเมนู</h1>
+            <PageTitle className="text-xl font-semibold tracking-tight sm:text-2xl text-slate-900">จัดการเมนู</PageTitle>
             <p className="text-sm text-slate-600">เพิ่ม แก้ไข และลบเมนูในระบบ</p>
           </div>
         </div>
         <button
           onClick={openCreateModal}
-          className="flex items-center gap-2 rounded-xl bg-orange-500 px-4 py-2 text-white transition-colors hover:bg-orange-600"
+          className="flex items-center gap-2 rounded-xl bg-primary-500 px-4 py-2 text-white transition-colors hover:bg-primary-600"
         >
           <TbPlus size={20} />
           เพิ่มเมนู
@@ -315,7 +316,7 @@ const MenuManagement = () => {
       {/* Grouped Menu List */}
       {loading ? (
         <div className="flex items-center justify-center py-12">
-          <div className="h-12 w-12 animate-spin rounded-full border-4 border-orange-500 border-t-transparent" />
+          <div className="h-12 w-12 animate-spin rounded-full border-4 border-primary-500 border-t-transparent" />
         </div>
       ) : menus.length === 0 ? (
         <div className="rounded-2xl border border-slate-200 bg-white py-14 text-center shadow-sm">
@@ -362,7 +363,7 @@ const MenuManagement = () => {
                           <ParentIcon size={24} className="text-slate-700" />
                         </div>
                         <div>
-                          <h3 className="text-lg font-bold text-slate-800">{parentMenu.name}</h3>
+                          <SectionTitle as="h3" className="text-lg font-bold text-slate-800">{parentMenu.name}</SectionTitle>
                           <p className="text-xs text-slate-500">
                             {parentMenu.code} | ลำดับ {parentMenu.order_num} | {subMenus.length} เมนูย่อย
                           </p>
@@ -380,7 +381,7 @@ const MenuManagement = () => {
                           </span>
                         )}
                         {parentMenu.is_active && (
-                          <span className="inline-flex rounded-full bg-orange-100 px-2 py-1 text-xs font-medium text-orange-700">
+                          <span className="inline-flex rounded-full bg-primary-100 px-2 py-1 text-xs font-medium text-primary-700">
                             Active
                           </span>
                         )}
@@ -391,7 +392,7 @@ const MenuManagement = () => {
                     <div className="flex items-center gap-2 ml-4">
                       <button
                         onClick={() => openCreateSubMenuModal(parentMenu)}
-                        className="flex items-center gap-1 rounded-lg bg-orange-500 px-3 py-1.5 text-xs text-white transition-colors hover:bg-orange-600"
+                        className="flex items-center gap-1 rounded-lg bg-primary-500 px-3 py-1.5 text-xs text-white transition-colors hover:bg-primary-600"
                         title="เพิ่มเมนูย่อย"
                       >
                         <TbPlus size={16} />
@@ -406,7 +407,7 @@ const MenuManagement = () => {
                       </button>
                       <button
                         onClick={() => handleDelete(parentMenu)}
-                        className="p-2 text-orange-700 transition-colors hover:bg-orange-50"
+                        className="p-2 text-primary-700 transition-colors hover:bg-primary-50"
                         title="ลบ"
                       >
                         <TbTrash size={18} />
@@ -431,11 +432,11 @@ const MenuManagement = () => {
                               <div className="w-8 text-center text-xs text-slate-400">
                                 {idx + 1}
                               </div>
-                              <SubIcon size={20} className="text-orange-500" />
+                              <SubIcon size={20} className="text-primary-500" />
                               <div>
-                                <h4 className="text-sm font-semibold text-slate-800">
+                                <SectionTitle as="h4" className="text-sm font-semibold text-slate-800">
                                   {subMenu.name}
-                                </h4>
+                                </SectionTitle>
                                 <p className="text-xs text-slate-500">
                                   {subMenu.code} | {subMenu.path}
                                 </p>
@@ -453,7 +454,7 @@ const MenuManagement = () => {
                                 </span>
                               )}
                               {subMenu.is_active ? (
-                                <span className="inline-flex rounded-full bg-orange-100 px-2 py-1 text-xs font-medium text-orange-700">
+                                <span className="inline-flex rounded-full bg-primary-100 px-2 py-1 text-xs font-medium text-primary-700">
                                   Active
                                 </span>
                               ) : (
@@ -475,7 +476,7 @@ const MenuManagement = () => {
                             </button>
                             <button
                               onClick={() => handleDelete(subMenu)}
-                              className="p-2 text-orange-700 transition-colors hover:bg-orange-50"
+                              className="p-2 text-primary-700 transition-colors hover:bg-primary-50"
                               title="ลบ"
                             >
                               <TbTrash size={16} />
@@ -504,14 +505,14 @@ const MenuManagement = () => {
           <div className="w-full max-w-lg overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-xl">
             <form onSubmit={handleSubmit}>
               <div className="border-b border-slate-200 px-5 py-4">
-                <h2 className="text-lg font-semibold text-slate-800">
+                <SectionTitle className="text-lg font-semibold text-slate-800">
                   {editingMenu ? 'แก้ไขเมนู' : 'เพิ่มเมนู'}
-                </h2>
+                </SectionTitle>
               </div>
 
               <div className="space-y-4 p-5">
                 {formError && (
-                  <div className="rounded-md border border-orange-200 bg-orange-50 px-3 py-2 text-sm text-orange-700">
+                  <div className="rounded-md border border-primary-200 bg-primary-50 px-3 py-2 text-sm text-primary-700">
                     {formError}
                   </div>
                 )}
@@ -523,7 +524,7 @@ const MenuManagement = () => {
                       required
                       value={formData.module_id}
                       onChange={(e) => setFormData((prev) => ({ ...prev, module_id: e.target.value }))}
-                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      className="flex-1 px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
                       disabled={formData.parent_id !== ''}
                     >
                       <option value="">เลือก Module</option>
@@ -536,7 +537,7 @@ const MenuManagement = () => {
                     <button
                       type="button"
                       onClick={openCreateModuleModal}
-                      className="px-3 py-2 bg-orange-100 text-orange-700 hover:bg-orange-200 rounded-md text-sm font-medium transition-colors"
+                      className="px-3 py-2 bg-primary-100 text-primary-700 hover:bg-primary-200 rounded-md text-sm font-medium transition-colors"
                       title="สร้าง Module ใหม่"
                     >
                       <TbPlus size={18} />
@@ -555,7 +556,7 @@ const MenuManagement = () => {
                       required
                       value={formData.code}
                       onChange={(e) => setFormData((prev) => ({ ...prev, code: e.target.value }))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
                       placeholder="ACC_SAMPLE_MENU"
                     />
                   </div>
@@ -567,7 +568,7 @@ const MenuManagement = () => {
                       required
                       value={formData.name}
                       onChange={(e) => setFormData((prev) => ({ ...prev, name: e.target.value }))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
                       placeholder="Sample Menu"
                     />
                   </div>
@@ -593,7 +594,7 @@ const MenuManagement = () => {
                               : prev.module_id,
                         }));
                       }}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
                     >
                       <option value="">ไม่มี (เมนูหลัก)</option>
                       {parentMenus
@@ -613,7 +614,7 @@ const MenuManagement = () => {
                       required
                       value={formData.order_num}
                       onChange={(e) => setFormData((prev) => ({ ...prev, order_num: e.target.value }))}
-                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                      className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
                     />
                   </div>
                 </div>
@@ -631,7 +632,7 @@ const MenuManagement = () => {
                 <button
                   type="submit"
                   disabled={submitting}
-                  className="rounded-md bg-orange-500 px-4 py-2 text-white hover:bg-orange-600 disabled:opacity-50"
+                  className="rounded-md bg-primary-500 px-4 py-2 text-white hover:bg-primary-600 disabled:opacity-50"
                 >
                   {submitting ? 'กำลังบันทึก...' : editingMenu ? 'บันทึก' : 'สร้างเมนู'}
                 </button>
@@ -646,7 +647,7 @@ const MenuManagement = () => {
         <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/30 p-4">
           <div className="w-full max-w-md overflow-hidden rounded-lg bg-white shadow-xl">
             <div className="flex items-center justify-between border-b border-slate-200 bg-slate-50 px-5 py-4">
-              <h2 className="text-lg font-semibold text-slate-900">สร้าง Module ใหม่</h2>
+              <SectionTitle className="text-lg font-semibold text-slate-900">สร้าง Module ใหม่</SectionTitle>
               <button
                 type="button"
                 onClick={closeModuleModal}
@@ -658,7 +659,7 @@ const MenuManagement = () => {
 
             <form onSubmit={handleCreateModule} className="space-y-4 p-5">
               {moduleFormError && (
-                <div className="rounded-md border border-orange-200 bg-orange-50 px-3 py-2 text-sm text-orange-700">
+                <div className="rounded-md border border-primary-200 bg-primary-50 px-3 py-2 text-sm text-primary-700">
                   {moduleFormError}
                 </div>
               )}
@@ -670,7 +671,7 @@ const MenuManagement = () => {
                   required
                   value={moduleFormData.code}
                   onChange={(e) => setModuleFormData((prev) => ({ ...prev, code: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
                   placeholder="ADMIN"
                   disabled={moduleSubmitting}
                 />
@@ -683,7 +684,7 @@ const MenuManagement = () => {
                   required
                   value={moduleFormData.name}
                   onChange={(e) => setModuleFormData((prev) => ({ ...prev, name: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
                   placeholder="Administration"
                   disabled={moduleSubmitting}
                 />
@@ -695,7 +696,7 @@ const MenuManagement = () => {
                   type="number"
                   value={moduleFormData.sort_order}
                   onChange={(e) => setModuleFormData((prev) => ({ ...prev, sort_order: e.target.value }))}
-                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-orange-500"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary-500"
                   disabled={moduleSubmitting}
                 />
               </div>
@@ -712,7 +713,7 @@ const MenuManagement = () => {
                 <button
                   type="submit"
                   disabled={moduleSubmitting}
-                  className="rounded-md bg-orange-500 px-4 py-2 text-white hover:bg-orange-600 disabled:opacity-50"
+                  className="rounded-md bg-primary-500 px-4 py-2 text-white hover:bg-primary-600 disabled:opacity-50"
                 >
                   {moduleSubmitting ? 'กำลังสร้าง...' : 'สร้าง Module'}
                 </button>

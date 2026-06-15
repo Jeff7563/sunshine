@@ -50,7 +50,7 @@ const WarehouseSetup = () => {
         icon: 'warning',
         title: 'ข้อมูลไม่ครบถ้วน',
         text: 'กรุณากรอกข้อมูลที่จำเป็นทั้งหมด',
-        confirmButtonColor: '#f97316',
+        confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
       });
       return;
     }
@@ -64,7 +64,7 @@ const WarehouseSetup = () => {
           icon: 'success',
           title: editingId ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
           text: editingId ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
-          confirmButtonColor: '#f97316',
+          confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
         });
         resetForm();
       }
@@ -91,7 +91,7 @@ const WarehouseSetup = () => {
         icon: 'success',
         title: 'ลบสำเร็จ',
         text: 'ข้อมูลถูกลบเรียบร้อยแล้ว',
-        confirmButtonColor: '#f97316',
+        confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
       });
     }
   };
@@ -124,7 +124,7 @@ const WarehouseSetup = () => {
         <div className="flex justify-end">
           <button
             onClick={() => setShowForm(true)}
-            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+            className="flex items-center gap-2 bg-primary-500 text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
           >
             <TbPlus className="w-4 h-4" />
             เพิ่มข้อมูล
@@ -161,7 +161,7 @@ const WarehouseSetup = () => {
             <select
               value={formData.branch_id}
               onChange={(e) => setFormData({ ...formData, branch_id: Number(e.target.value) })}
-              className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-orangeUKH focus:ring-2 focus:ring-orangeUKH/20 outline-none transition-all text-sm bg-white cursor-pointer"
+              className="w-full px-3 py-2.5 rounded-lg border border-gray-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 outline-none transition-all text-sm bg-white cursor-pointer"
             >
               <option value={0}>-- เลือกสาขา --</option>
               {branchesLoading ? (
@@ -191,7 +191,7 @@ const WarehouseSetup = () => {
           <button
             onClick={handleSubmit}
             disabled={submitting}
-            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
+            className="flex items-center gap-2 bg-primary-500 text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all disabled:opacity-50 disabled:cursor-not-allowed"
           >
             {submitting ? (
               'กำลังบันทึก...'

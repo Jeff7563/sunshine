@@ -49,7 +49,7 @@ const BookingNoChassisReport = () => {
     },
     {
       header: 'เลขที่ใบจอง', key: 'booking_no',
-      render: (row: any) => <span className="text-orange-600 font-bold tracking-tight">{row.booking_no}</span>,
+      render: (row: any) => <span className="text-primary-600 font-bold tracking-tight">{row.booking_no}</span>,
     },
     {
       header: 'วันที่จอง', key: 'booking_date',
@@ -133,7 +133,7 @@ const BookingNoChassisReport = () => {
               </div>
             </div>
             <div className="flex flex-col items-end">
-              <span className="text-base font-semibold text-orange-500 mb-2">ยอดเงินจองรวมสุทธิ</span>
+              <span className="text-base font-semibold text-primary-500 mb-2">ยอดเงินจองรวมสุทธิ</span>
               <div className="flex items-baseline gap-2">
                 <span className="text-4xl font-black text-gray-950 tracking-tighter tabular-nums leading-none">
                   {grandDeposit.toLocaleString('th-TH', { minimumFractionDigits: 2 })}

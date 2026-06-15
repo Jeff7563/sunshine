@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import { useState, useMemo, useRef, useEffect } from 'react';
 import { FaMagnifyingGlass, FaXmark } from 'react-icons/fa6';
 
@@ -95,7 +96,7 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
       <div className="relative bg-white rounded-2xl shadow-2xl border border-gray-200 w-full max-w-2xl mx-4 overflow-hidden animate-in fade-in zoom-in">
         {/* Header */}
         <div className="flex items-center justify-between px-6 py-4 border-b border-gray-100 bg-gradient-to-r from-accent-50 to-white">
-          <h3 className="text-lg font-bold text-gray-800">{title}</h3>
+          <SectionTitle as="h3" className="text-lg font-bold text-gray-800">{title}</SectionTitle>
           <button onClick={onClose} className="w-8 h-8 rounded-lg flex items-center justify-center hover:bg-gray-100 text-gray-400 hover:text-gray-600 transition-all">
             <FaXmark className="w-4 h-4" />
           </button>
@@ -104,7 +105,7 @@ const LookupModal = ({ open, title, columns, data, onSelect, onClose, lazy = fal
         {/* Search Bar */}
         <div className="px-6 py-4 bg-gray-50/50 border-b border-gray-100">
           <div className="flex items-center gap-3">
-            <label className="text-sm font-semibold text-gray-500 whitespace-nowrap">ค้นหาตาม</label>
+            <label className="text-sm font-medium text-gray-500 whitespace-nowrap">ค้นหาตาม</label>
             <select
               value={searchColumn}
               onChange={(e) => setSearchColumn(e.target.value)}

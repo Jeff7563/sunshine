@@ -1,3 +1,4 @@
+import { PageTitle, SectionTitle } from '@/components';
 import {
   TbBuildingWarehouse,
   TbCashRegister,
@@ -54,12 +55,12 @@ const inquiryCategories: InquiryCategory[] = [
     description: 'รวมเมนูสอบถามสต็อกสินค้าเพื่อตรวจสอบข้อมูลรถในคลัง สถานะพร้อมขาย การรับเข้า และรายการระหว่างทาง',
     icon: TbBuildingWarehouse,
     tone: {
-      softBg: 'bg-orange-50',
-      softBorder: 'border-orange-200',
-      softText: 'text-orange-700',
-      iconBg: 'bg-orange-100',
-      iconText: 'text-orange-600',
-      cardGlow: 'hover:shadow-orange-200/70',
+      softBg: 'bg-primary-50',
+      softBorder: 'border-primary-200',
+      softText: 'text-primary-700',
+      iconBg: 'bg-primary-100',
+      iconText: 'text-primary-600',
+      cardGlow: 'hover:shadow-primary-200/70',
     },
     items: [
       {
@@ -108,12 +109,12 @@ const inquiryCategories: InquiryCategory[] = [
     description: 'เตรียมพื้นที่สำหรับเมนูสอบถามงานขาย เช่น สถานะใบขาย การจองรถ ประวัติส่งมอบ และการติดตามเอกสารลูกค้า',
     icon: TbCashRegister,
     tone: {
-      softBg: 'bg-orange-50',
-      softBorder: 'border-orange-200',
-      softText: 'text-orange-700',
-      iconBg: 'bg-orange-100',
-      iconText: 'text-orange-600',
-      cardGlow: 'hover:shadow-orange-200/70',
+      softBg: 'bg-primary-50',
+      softBorder: 'border-primary-200',
+      softText: 'text-primary-700',
+      iconBg: 'bg-primary-100',
+      iconText: 'text-primary-600',
+      cardGlow: 'hover:shadow-primary-200/70',
     },
     items: [
       {
@@ -146,12 +147,12 @@ const inquiryCategories: InquiryCategory[] = [
     description: 'เตรียมพื้นที่สำหรับแบบสอบถามของแถม เพื่อดูสถานะสต็อกของแถม การเบิกจ่าย การคืนสินค้า และรายการค้างส่ง',
     icon: TbGift,
     tone: {
-      softBg: 'bg-orange-50',
-      softBorder: 'border-orange-200',
-      softText: 'text-orange-700',
-      iconBg: 'bg-orange-100',
-      iconText: 'text-orange-600',
-      cardGlow: 'hover:shadow-orange-200/70',
+      softBg: 'bg-primary-50',
+      softBorder: 'border-primary-200',
+      softText: 'text-primary-700',
+      iconBg: 'bg-primary-100',
+      iconText: 'text-primary-600',
+      cardGlow: 'hover:shadow-primary-200/70',
     },
     items: [
       {
@@ -186,11 +187,11 @@ function InquiryDashboard() {
         <div className="relative z-10 flex flex-col gap-6 xl:flex-row xl:items-end xl:justify-between">
           <div>
             <div className="flex items-center gap-4 mb-4">
-              <div className="p-3 bg-orangeUKH text-white rounded-2xl shadow-lg shadow-orange-100">
+              <div className="p-3 bg-primary-500 text-white rounded-2xl shadow-lg shadow-primary-100">
                 <TbSearch size={28} />
               </div>
               <div>
-                <h1 className="text-3xl font-semibold text-gray-800 tracking-tight">รวมเมนูแบบสอบถาม</h1>
+                <PageTitle className="text-3xl font-semibold text-gray-800 tracking-tight">รวมเมนูแบบสอบถาม</PageTitle>
                 <p className="text-gray-500 font-medium mt-1">
                   เลือกหมวดแบบสอบถามที่ต้องการเพื่อเข้าไปดูรายการย่อยของแต่ละงานในรูปแบบเดียวกับหน้ารายงานระบบสต็อกสินค้า
                 </p>
@@ -202,7 +203,7 @@ function InquiryDashboard() {
               <button
                 key={cat.id}
                 onClick={() => document.getElementById(cat.id)?.scrollIntoView({ behavior: 'smooth', block: 'start' })}
-                className="flex items-center gap-2 px-5 py-2.5 bg-gray-50 hover:bg-orangeUKH hover:text-white text-gray-600 rounded-2xl text-[13px] font-bold border border-gray-100 transition-all shadow-sm hover:shadow-lg hover:shadow-orange-200"
+                className="flex items-center gap-2 px-5 py-2.5 bg-gray-50 hover:bg-primary-500 hover:text-white text-gray-600 rounded-2xl text-[13px] font-bold border border-gray-100 transition-all shadow-sm hover:shadow-lg hover:shadow-primary-200"
               >
                 <cat.icon size={18} />
                 {cat.categoryLabel.replace('หมวด', '')}
@@ -227,7 +228,7 @@ function InquiryDashboard() {
                   </div>
                   <div>
                     <div className={sectionTagClassName}>{category.categoryLabel}</div>
-                    <h2 className="text-[18px] font-bold text-gray-800 tracking-tight">{category.title}</h2>
+                    <SectionTitle className="text-[18px] font-bold text-gray-800 tracking-tight">{category.title}</SectionTitle>
                     <p className="text-sm font-medium text-gray-500 mt-1">{category.subtitle}</p>
                   </div>
                 </div>
@@ -260,9 +261,9 @@ function InquiryDashboard() {
                       </div>
 
                       <div className="relative z-10 w-full">
-                        <h3 className="text-lg font-semibold text-gray-800 mb-1.5 transition-colors group-hover:text-accent-700">
+                        <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-1.5 transition-colors group-hover:text-accent-700">
                           {item.title}
-                        </h3>
+                        </SectionTitle>
                         <p className="text-sm font-medium text-gray-500 leading-relaxed">
                           {item.description}
                         </p>

@@ -16,14 +16,30 @@ export const requestJson = async <T>(
   options: RequestInit,
   fallbackMessage: string
 ): Promise<T> => {
-  const res = await fetch(`${API_URL}${endpoint}`, {
-    ...options,
-    credentials: 'include',
-    headers: {
-      ...getHeaders(),
-      ...(options.headers || {}),
-    },
-  });
+  let res: Response;
+  
+  // ตั้งค่า timeout 1500ms (1.5 วินาที) สำหรับทุกการเรียก API
+  // หากเป็นเครื่อง local ที่ปิด backend หรือเน็ตเวิร์กช้า/เข้าไม่ถึง จะตัดทันทีและเข้า fallback mock
+  const controller = new AbortController();
+  const timeoutId = setTimeout(() => controller.abort(), 1500);
+
+  try {
+    res = await fetch(`${API_URL}${endpoint}`, {
+      ...options,
+      signal: controller.signal,
+      credentials: 'include',
+      headers: {
+        ...getHeaders(),
+        ...(options.headers || {}),
+      },
+    });
+    clearTimeout(timeoutId);
+    console.log(`[API Connection Success] Connected to: ${endpoint}`);
+  } catch (error) {
+    clearTimeout(timeoutId);
+    console.error(`[API Connection Error] Failed to connect to: ${endpoint}. Backend might be down or unreachable.`, error);
+    throw error;
+  }
 
   if (!res.ok) {
     // 401 จาก auth endpoint เท่านั้นที่จะถือเป็น session failure

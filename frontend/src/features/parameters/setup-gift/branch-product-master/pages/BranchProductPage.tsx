@@ -2,7 +2,7 @@ import { useState } from 'react';
 import { FaBuilding, FaPlus, FaTrash } from 'react-icons/fa6';
 import FormInput from '@/features/parameters/shared/components/FormInput';
 import FormSection from '@/features/parameters/shared/components/FormSection';
-import { LookupInput } from '@/components';
+import { LookupInput, SectionTitle } from '@/components';
 import IsActive from '@/features/parameters/shared/components/IsActive';
 import { DashboardMainTable } from '@/components';
 import { useSetupCrud } from '@/features/parameters/setup-product/shared/hooks/useSetupCrud';
@@ -213,10 +213,10 @@ const BranchProductPage = () => {
       <FormSection id="form-section" title={editingId !== null ? 'แก้ไขข้อมูล' : 'กรอกข้อมูลรายละเอียด'}>
         {/* ข้อมูลพื้นฐานสินค้าสาขา */}
         <div className="mb-6 pb-4 border-b border-gray-200">
-          <h3 className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
-            <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+          <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+            <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
             ข้อมูลพื้นฐาน
-          </h3>
+          </SectionTitle>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
             <LookupInput
               label="รหัสสาขา"
@@ -305,14 +305,14 @@ const BranchProductPage = () => {
         {/* ที่เก็บสินค้า */}
         <div>
           <div className="flex items-center justify-between mb-4">
-            <h3 className="text-lg font-semibold text-gray-800 flex items-center gap-2">
-              <span className="w-1 h-5 bg-orange-500 rounded-full"></span>
+            <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 flex items-center gap-2">
+              <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
               ที่เก็บ (Storage Locations)
-            </h3>
+            </SectionTitle>
             <button
               type="button"
               onClick={handleAddStorage}
-              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-orange-500 hover:bg-orange-600 rounded-lg transition-colors active:scale-95"
+              className="flex items-center gap-2 px-4 py-2 text-sm font-medium text-white bg-primary-500 hover:bg-primary-600 rounded-lg transition-colors active:scale-95"
             >
               <FaPlus className="w-4 h-4" />
               เพิ่มที่เก็บ

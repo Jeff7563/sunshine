@@ -1,7 +1,7 @@
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { LookupModal } from '../../../../stock/components';
-import { CustomerDetailModal, VehicleDetailModal } from '@/components';
+import { CustomerDetailModal, VehicleDetailModal, SectionTitle } from '@/components';
 import { useOgBranch } from '@/regionAPI/og';
 import { useCtmPrefix, useCtmCustomers } from '@/regionAPI/ctm';
 
@@ -60,7 +60,7 @@ export const FinanceLookupModals = ({
         <div className="fixed inset-0 z-[99999] flex items-center justify-center bg-black/50">
           <div className="bg-white rounded-xl shadow-xl w-[700px] max-w-[95vw] overflow-hidden">
             <div className="px-6 py-4 border-b border-gray-100 flex justify-between items-center bg-gray-50/50">
-              <h2 className="text-lg font-bold text-gray-800">ราคาขายไฟแนนซ์</h2>
+              <SectionTitle className="text-lg font-bold text-gray-800">ราคาขายไฟแนนซ์</SectionTitle>
               <button onClick={() => setModalOpen('pricingDetailModalOpen', false)} className="text-gray-400 hover:text-gray-600">
                 <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M6 18L18 6M6 6l12 12" /></svg>
               </button>
@@ -68,12 +68,12 @@ export const FinanceLookupModals = ({
             
             <div className="overflow-x-auto">
               <table className="w-full text-sm text-right border-collapse">
-                <thead className="bg-orange-50 text-orange-800">
+                <thead className="bg-primary-50 text-primary-800">
                   <tr>
-                    <th className="py-3 px-6 text-left font-semibold border border-orange-200">รายการ</th>
-                    <th className="py-3 px-6 font-semibold border border-orange-200">ยอดเงินรวมภาษี</th>
-                    <th className="py-3 px-6 font-semibold border border-orange-200">มูลค่าสินค้า</th>
-                    <th className="py-3 px-6 font-semibold border border-orange-200">ภาษีมูลค่าเพิ่ม</th>
+                    <th className="py-3 px-6 text-left font-semibold border border-primary-200">รายการ</th>
+                    <th className="py-3 px-6 font-semibold border border-primary-200">ยอดเงินรวมภาษี</th>
+                    <th className="py-3 px-6 font-semibold border border-primary-200">มูลค่าสินค้า</th>
+                    <th className="py-3 px-6 font-semibold border border-primary-200">ภาษีมูลค่าเพิ่ม</th>
                   </tr>
                 </thead>
                 <tbody>

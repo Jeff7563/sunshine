@@ -18,7 +18,7 @@ interface MovementReportFiltersProps {
 
 const InputField = ({ label, value, onChange, placeholder, icon: Icon = TbFolder }: any) => (
     <div className="space-y-1.5 flex-1">
-        <label className="text-sm font-semibold text-gray-500 ml-1">
+        <label className="text-sm font-medium text-gray-500 ml-1">
             {label}
         </label>
         <div className="relative group">
@@ -27,7 +27,7 @@ const InputField = ({ label, value, onChange, placeholder, icon: Icon = TbFolder
                 value={value}
                 onChange={(e) => onChange(e.target.value)}
                 placeholder={placeholder}
-                className="w-full pl-4 pr-10 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-semibold text-gray-700 shadow-sm focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all"
+                className="w-full pl-4 pr-10 py-3 bg-white border border-gray-100 rounded-2xl text-sm font-normal text-gray-700 shadow-sm focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 outline-none transition-all"
             />
             <button className="absolute right-3 top-1/2 -translate-y-1/2 p-1.5 text-gray-300 hover:text-primary-600 hover:bg-primary-50 rounded-xl transition-all">
                 <Icon size={18} />
@@ -44,38 +44,38 @@ const MovementReportFilters: React.FC<MovementReportFiltersProps> = ({
             <div className="lg:col-span-8 space-y-6">
                 <div className="bg-white rounded-[40px] border border-gray-100 p-10 shadow-sm">
                     <div className="flex items-center gap-4 mb-10">
-                        <div className="p-2.5 bg-orange-100 text-orange-600 rounded-xl shadow-inner">
+                        <div className="p-2.5 bg-primary-100 text-primary-600 rounded-xl shadow-inner">
                             <TbFilter size={20} />
                         </div>
                         <div>
                             <SectionTitle className="text-xl font-semibold text-gray-800">เงื่อนไขการค้นหาข้อมูล</SectionTitle>
-                            <BodyText className="text-sm font-semibold text-gray-400 mt-0.5">SEARCH PARAMETERS</BodyText>
+                            <BodyText className="text-sm font-medium text-gray-400 mt-0.5">SEARCH PARAMETERS</BodyText>
                         </div>
                     </div>
 
                     <div className="grid grid-cols-1 md:grid-cols-2 gap-10 mb-10 p-8 rounded-[32px] bg-gray-50/50 border border-gray-100">
                         <div className="space-y-3">
-                            <label className="text-sm font-semibold text-gray-500 ml-1">ตั้งแต่วันที่</label>
+                            <label className="text-sm font-medium text-gray-500 ml-1">ตั้งแต่วันที่</label>
                             <div className="relative group">
                                 <input 
                                     type="date" 
                                     value={filters.fromDate}
                                     onChange={(e) => setFilters({...filters, fromDate: e.target.value})}
-                                    className="w-full px-6 py-4 bg-white border border-gray-100 rounded-2xl text-base font-semibold text-gray-700 shadow-sm focus:border-orange-500 outline-none transition-all"
+                                    className="w-full px-6 py-4 bg-white border border-gray-100 rounded-2xl text-base font-normal text-gray-700 shadow-sm focus:border-primary-500 outline-none transition-all"
                                 />
-                                <TbCalendar className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-300 pointer-events-none group-hover:text-orange-500 transition-colors" size={20} />
+                                <TbCalendar className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-300 pointer-events-none group-hover:text-primary-500 transition-colors" size={20} />
                             </div>
                         </div>
                         <div className="space-y-3">
-                            <label className="text-sm font-semibold text-gray-500 ml-1">ถึงวันที่</label>
+                            <label className="text-sm font-medium text-gray-500 ml-1">ถึงวันที่</label>
                             <div className="relative group">
                                 <input 
                                     type="date" 
                                     value={filters.toDate}
                                     onChange={(e) => setFilters({...filters, toDate: e.target.value})}
-                                    className="w-full px-6 py-4 bg-white border border-gray-100 rounded-2xl text-base font-semibold text-gray-700 shadow-sm focus:border-orange-500 outline-none transition-all"
+                                    className="w-full px-6 py-4 bg-white border border-gray-100 rounded-2xl text-base font-normal text-gray-700 shadow-sm focus:border-primary-500 outline-none transition-all"
                                 />
-                                <TbCalendar className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-300 pointer-events-none group-hover:text-orange-500 transition-colors" size={20} />
+                                <TbCalendar className="absolute right-5 top-1/2 -translate-y-1/2 text-gray-300 pointer-events-none group-hover:text-primary-500 transition-colors" size={20} />
                             </div>
                         </div>
                     </div>
@@ -112,13 +112,13 @@ const MovementReportFilters: React.FC<MovementReportFiltersProps> = ({
             <div className="lg:col-span-4 space-y-6">
                 <div className="bg-white rounded-[32px] border border-gray-100 p-8 shadow-sm h-full">
                     <div className="flex items-center gap-3 mb-6">
-                        <TbSettings className="text-emerald-500" />
+                        <TbSettings className="text-primary-500" />
                         <SectionTitle className="text-base font-semibold text-gray-800">รูปแบบการแสดงผล</SectionTitle>
                     </div>
                     
                     <div className="space-y-6">
                         <div className="space-y-3">
-                            <BodyText className="text-sm font-semibold text-gray-400">ประเภทรายงาน (Price Type)</BodyText>
+                            <BodyText className="text-sm font-medium text-gray-400">ประเภทรายงาน (Price Type)</BodyText>
                             <div className="grid grid-cols-1 gap-2">
                                 {[
                                     { id: 'payable', label: 'แสดงราคาที่ซื้อ (Purchase Price)' },
@@ -127,7 +127,7 @@ const MovementReportFilters: React.FC<MovementReportFiltersProps> = ({
                                     <button 
                                         key={opt.id}
                                         onClick={() => setOption(opt.id)}
-                                        className={`flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold transition-all border ${option === opt.id ? 'bg-emerald-600 text-white border-emerald-600 shadow-md' : 'bg-white text-gray-500 border-gray-100 hover:border-emerald-200'}`}
+                                        className={`flex items-center justify-between px-4 py-3 rounded-2xl text-sm font-semibold transition-all border ${option === opt.id ? 'bg-primary-600 text-white border-primary-600 shadow-md' : 'bg-white text-gray-500 border-gray-100 hover:border-primary-200'}`}
                                     >
                                         {opt.label}
                                         {option === opt.id && <TbArrowRight size={18} />}
@@ -138,7 +138,7 @@ const MovementReportFilters: React.FC<MovementReportFiltersProps> = ({
 
                         <div className="pt-6 border-t border-gray-50">
                             <label className="flex items-center gap-3 cursor-pointer group">
-                                <div className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all ${onlyMovement ? 'bg-orange-500 border-orange-500' : 'border-gray-200 group-hover:border-orange-300'}`}>
+                                <div className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all ${onlyMovement ? 'bg-primary-500 border-primary-500' : 'border-gray-200 group-hover:border-primary-300'}`}>
                                     <input 
                                         type="checkbox" 
                                         checked={onlyMovement}
@@ -156,7 +156,7 @@ const MovementReportFilters: React.FC<MovementReportFiltersProps> = ({
 
                     <div className="mt-12 p-5 rounded-2xl bg-blue-50/50 border border-blue-100 flex gap-4">
                         <TbInfoCircle className="text-blue-500 shrink-0" size={24} />
-                        <BodyText className="text-sm font-semibold text-blue-700 leading-relaxed">
+                        <BodyText className="text-sm font-medium text-blue-700 leading-relaxed">
                             รายงานนี้จะแสดงประวัติการรับเข้าและจ่ายออกของสินค้าแต่ละรายการ (Stock Card) พร้อมคำนวณยอดคงเหลือสะสมตามลำดับเวลา
                         </BodyText>
                     </div>

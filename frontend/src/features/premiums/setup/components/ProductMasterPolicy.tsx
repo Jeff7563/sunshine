@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 /**
  * คอมโพเนนต์นโยบายสินค้าหลัก (Product Master Policy)
  * ทำหน้าที่จัดการตั้งค่านโยบายและเงื่อนไขของสินค้า เช่น การให้ส่วนลดและสถานะสินค้า
@@ -13,8 +14,8 @@ interface ProductMasterPolicyProps {
 
 const FormField = ({ label, children, icon: Icon, required }: any) => (
     <div className="flex flex-col gap-2 group">
-        <label className="text-xs font-black text-slate-500 uppercase tracking-wider flex items-center gap-2">
-            {Icon && <Icon size={14} className="text-slate-300 group-focus-within:text-orange-500 transition-colors" />}
+        <label className="text-xs font-medium text-slate-500 uppercase tracking-wider flex items-center gap-2">
+            {Icon && <Icon size={14} className="text-slate-300 group-focus-within:text-primary-500 transition-colors" />}
             {label} {required && <span className="text-rose-500">*</span>}
         </label>
         {children}
@@ -31,7 +32,7 @@ const ProductMasterPolicy: React.FC<ProductMasterPolicyProps> = ({
                 <div className="w-10 h-10 bg-white/10 rounded-xl flex items-center justify-center text-white">
                     <TbBuildingWarehouse size={24} />
                 </div>
-                <h3 className="text-lg font-black uppercase tracking-tight">นโยบายสต็อก & ผู้ผลิต</h3>
+                <SectionTitle as="h3" className="text-lg font-black uppercase tracking-tight">นโยบายสต็อก & ผู้ผลิต</SectionTitle>
             </div>
 
             <div className="grid grid-cols-2 gap-8">
@@ -40,7 +41,7 @@ const ProductMasterPolicy: React.FC<ProductMasterPolicyProps> = ({
                         type="number" 
                         value={form.minStock} 
                         onChange={(e) => setForm({...form, minStock: parseFloat(e.target.value)})}
-                        className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-2xl text-sm font-bold text-white text-right outline-none focus:border-orange-500 transition-all" 
+                        className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-2xl text-sm font-normal text-white text-right outline-none focus:border-primary-500 transition-all" 
                     />
                  </FormField>
                  <FormField label="สต็อกสูงสุด">
@@ -48,7 +49,7 @@ const ProductMasterPolicy: React.FC<ProductMasterPolicyProps> = ({
                         type="number" 
                         value={form.maxStock} 
                         onChange={(e) => setForm({...form, maxStock: parseFloat(e.target.value)})}
-                        className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-2xl text-sm font-bold text-white text-right outline-none focus:border-orange-500 transition-all" 
+                        className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-2xl text-sm font-normal text-white text-right outline-none focus:border-primary-500 transition-all" 
                     />
                  </FormField>
                  <FormField label="รหัส Supplier">
@@ -56,7 +57,7 @@ const ProductMasterPolicy: React.FC<ProductMasterPolicyProps> = ({
                         type="text" 
                         value={form.supplier} 
                         onChange={(e) => setForm({...form, supplier: e.target.value})}
-                        className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-2xl text-sm font-bold text-white outline-none focus:border-orange-500 transition-all" 
+                        className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-2xl text-sm font-normal text-white outline-none focus:border-primary-500 transition-all" 
                     />
                  </FormField>
                  <FormField label="ผู้ผลิต">
@@ -64,7 +65,7 @@ const ProductMasterPolicy: React.FC<ProductMasterPolicyProps> = ({
                         type="text" 
                         value={form.manufacturer} 
                         onChange={(e) => setForm({...form, manufacturer: e.target.value})}
-                        className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-2xl text-sm font-bold text-white outline-none focus:border-orange-500 transition-all" 
+                        className="w-full px-4 py-3 bg-white/5 border border-white/10 rounded-2xl text-sm font-normal text-white outline-none focus:border-primary-500 transition-all" 
                     />
                  </FormField>
             </div>
@@ -81,7 +82,7 @@ const ProductMasterPolicy: React.FC<ProductMasterPolicyProps> = ({
                         onClick={() => setForm({...form, [p.id]: !p.checked})}
                         className="flex items-center gap-4 group w-full text-left"
                     >
-                        <div className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all ${p.checked ? 'bg-orange-500 border-orange-500' : 'border-white/20 group-hover:border-white/40'}`}>
+                        <div className={`w-6 h-6 rounded-lg border-2 flex items-center justify-center transition-all ${p.checked ? 'bg-primary-500 border-primary-500' : 'border-white/20 group-hover:border-white/40'}`}>
                             {p.checked && <TbCheck size={14} className="text-white" />}
                         </div>
                         <span className={`text-sm font-bold ${p.checked ? 'text-white' : 'text-slate-500 group-hover:text-slate-300'}`}>{p.label}</span>

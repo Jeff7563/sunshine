@@ -1,19 +1,24 @@
-/**
- * หน้า "แก้ไขรายละเอียดรถ" (Edit Vehicle Details)
- * ทำหน้าที่: ใช้สำหรับแก้ไขข้อมูลทางเทคนิคของรถ เช่น เลขเครื่อง, ยี่ห้อ, รุ่น, แบบ, สี, และข้อมูลการแจ้งย้าย
- * ช่วยให้ผู้ใช้งานสามารถปรับปรุงข้อมูลรถในสต็อกให้ถูกต้องตามสภาพจริงหรือเอกสารที่อัปเดต
- */
 import { useState, useRef, useCallback } from 'react';
-import { TbEdit, TbLayoutColumns, TbCar, TbFileText, TbSettings } from 'react-icons/tb';
+import { TbEdit, TbLayoutColumns, TbCar, TbFileText, TbSettings, TbFileCheck, TbInfoCircle } from 'react-icons/tb';
 import { Alert } from '@/utils/sweetalert';
-import { StickyFormHeader, LookupModal, ScrollToTop, ContractPreviewModal, AuditLogTimeline } from '../../../components';
-import { FormInput, LookupInput, FormSelect, SidebarSection, SidebarButton  } from '@/features/stock/components/FormElements';
+import { 
+  StickyFormHeader, 
+  LookupModal, 
+  ScrollToTop, 
+  InputField, 
+  SelectField, 
+  LookupField, 
+  DatePicker,
+  SegmentedControl,
+  BodyText, 
+  SectionTitle 
+} from '@/components';
+import { ContractPreviewModal, AuditLogTimeline } from '../../../components';
 
 import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
 import { trackChanges, createAuditEntry } from '../../../utils/auditLogger';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
-import type { Account } from '@/features/auth/types';
 import type {
   VehicleEditDetailFormData,
   BrandItem,
@@ -22,8 +27,7 @@ import type {
   EmployeeItem
 } from '../types';
 import type { MasterVehicle } from '../../../types';
-import { useSetupProduct } from '../../../../parameters/setup-product/shared/hooks/useSetupProduct'
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { useSetupProduct } from '../../../../parameters/setup-product/shared/hooks/useSetupProduct';
 
 const emptyForm: VehicleEditDetailFormData = {
   chassis_no: '', engine_no: '', brand: '', model: '', type_code: '',
@@ -36,8 +40,11 @@ const emptyForm: VehicleEditDetailFormData = {
 };
 
 const gradeOptions = [
-  { value: '', label: '-- เลือกเกรด --' },
-  ...['A+', 'A', 'B', 'C', 'D'].map(g => ({ value: g, label: `เกรด ${g}` }))
+  { value: 'A+', label: 'เกรด A+' },
+  { value: 'A', label: 'เกรด A' },
+  { value: 'B', label: 'เกรด B' },
+  { value: 'C', label: 'เกรด C' },
+  { value: 'D', label: 'เกรด D' }
 ];
 
 const saleTypeOptions = [
@@ -79,7 +86,6 @@ const VehicleEditDetailPage = () => {
     sale_type: 'C'
   });
 
-  // Requirement #49: เก็บข้อมูลดั้งเดิมเพื่อใช้ทำ Audit Log Comparison
   const [originalData, setOriginalData] = useState<any>(null);
 
   const [modals, setModals] = useState({ chassis: false, brand: false, model: false, type: false, color: false, receiver: false, contract: false });
@@ -116,7 +122,6 @@ const VehicleEditDetailPage = () => {
       if (r.isConfirmed) {
         Alert.loading('กำลังบันทึกข้อมูล...');
 
-        // Requirement #49: ตรวจสอบการเปลี่ยนแปลง (Field-level tracking)
         const trackedFields = [
           'engine_no', 'brand', 'model', 'color', 'engine_size', 
           'grade_in', 'grade_out', 'sale_type', 'mileage', 'remark'
@@ -126,12 +131,11 @@ const VehicleEditDetailPage = () => {
           ? trackChanges(originalData, formData, trackedFields)
           : [];
 
-        // Requirement #44 & #48: สร้าง Audit Log Entry
         const auditLog = createAuditEntry({
           action_type: 'UPDATE',
           module_name: 'vehicle-edit-detail',
           ref_no: formData.chassis_no,
-          vehicle_id: originalData?.vehicle_id, // Requirement #52
+          vehicle_id: originalData?.vehicle_id,
           performed_by: userName, 
           reason: formData.edit_reason,
           changes: changes
@@ -140,10 +144,9 @@ const VehicleEditDetailPage = () => {
         console.log('[AUDIT LOG GENERATED]:', auditLog);
 
         try {
-          // 🔗 Sync with Master Vehicle
           await upsertVehicle({
             ...originalData,
-            vehicle_id: originalData?.vehicle_id, // 🔑 ล็อค ID เดิมไว้กันงอกคันใหม่
+            vehicle_id: originalData?.vehicle_id,
             chassis_no: formData.chassis_no,
             engine_no: formData.engine_no,
             brand_name: formData.brand,
@@ -231,7 +234,7 @@ const VehicleEditDetailPage = () => {
   }
 
   return (
-    <div className="relative min-h-screen bg-[#fcfdfe] text-slate-900 antialiased overflow-hidden flex flex-col h-full">
+    <div className="relative min-h-screen bg-white text-slate-900 antialiased overflow-hidden flex flex-col h-full">
       <div ref={scrollRef} className="flex flex-col h-full overflow-y-auto pb-20">
 
         {/* Standardized V4 Sticky Header */}
@@ -248,113 +251,210 @@ const VehicleEditDetailPage = () => {
           saveLabel="ยืนยันการแก้ไข"
         />
 
-        <div className="p-6 lg:p-8 max-w-[1580px] mx-auto w-full">
-          <div className="grid grid-cols-1 xl:grid-cols-12 gap-8">
+        <div className="p-6 lg:p-8 max-w-[1600px] mx-auto w-full">
+          <div className="grid grid-cols-1 lg:grid-cols-12 gap-8">
 
-            <div className="xl:col-span-9 space-y-6">
+            {/* Left Panel - Forms */}
+            <div className="lg:col-span-9 space-y-6">
 
-              <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
-                <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                  <TbLayoutColumns className="text-orange-500" size={20} />
-                  <BodyText as="span" className="text-xl font-semibold text-slate-800 tracking-tight">ข้อมูลการแจ้งย้าย</BodyText>
+              {/* Section: Transfer Information */}
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-slate-50/30">
+                  <TbLayoutColumns className="text-primary-500" size={20} />
+                  <SectionTitle as="h3" className="text-sm font-bold text-slate-800 m-0">ข้อมูลการแจ้งย้าย</SectionTitle>
                 </div>
-                <div className="p-8 grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-6">
-                  <FormInput label="เลขที่แจ้งย้าย" value={formData.transfer_no} onChange={handleChange('transfer_no')} onBlur={(e) => handleSearchByField('transfer_no' as any, e.target.value)} />
-                  <FormInput label="เลขอ้างอิง" value={formData.ref_no} onChange={handleChange('ref_no')} onBlur={(e) => handleSearchByField('ref_no' as any, e.target.value)} />
-                  <FormInput label="วันที่แจ้งย้าย" type="date" value={formData.transfer_date} onChange={handleChange('transfer_date')} />
+                <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <InputField 
+                    label="เลขที่แจ้งย้าย" 
+                    value={formData.transfer_no} 
+                    onChange={handleChange('transfer_no')} 
+                    onBlur={(e) => handleSearchByField('transfer_no' as any, e.target.value)} 
+                  />
+                  <InputField 
+                    label="เลขอ้างอิง" 
+                    value={formData.ref_no} 
+                    onChange={handleChange('ref_no')} 
+                    onBlur={(e) => handleSearchByField('ref_no' as any, e.target.value)} 
+                  />
+                  <DatePicker 
+                    label="วันที่แจ้งย้าย" 
+                    value={formData.transfer_date} 
+                    onChange={(val) => setFormData(p => ({ ...p, transfer_date: val }))} 
+                  />
                 </div>
               </div>
 
-              <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
-                <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                  <TbCar className="text-orange-500" size={20} />
-                  <BodyText as="span" className="text-xl font-semibold text-slate-800 tracking-tight">ข้อมูลหลักของรถ</BodyText>
+              {/* Section: Main Vehicle Details */}
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-slate-50/30">
+                  <TbCar className="text-primary-500" size={20} />
+                  <SectionTitle as="h3" className="text-sm font-bold text-slate-800 m-0">ข้อมูลหลักของรถ</SectionTitle>
                 </div>
-                <div className="p-8 grid grid-cols-1 md:grid-cols-3 gap-x-10 gap-y-6">
-                  <LookupInput
+                <div className="p-6 grid grid-cols-1 md:grid-cols-3 gap-6">
+                  <LookupField
                     label="ค้นหารถ (เลขตัวถัง/เลขสัญญา)"
                     value={formData.chassis_no || formData.contract_no}
                     onClick={() => setModal('chassis', true)}
                     required
                   />
-                  <FormInput label="เลขเครื่องยนต์" value={formData.engine_no} onChange={handleChange('engine_no')} />
-                  <LookupInput label="ยี่ห้อรถ" value={formData.brand} onClick={() => setModal('brand', true)} readOnlyStyle />
-                  <LookupInput label="รุ่น (Model)" value={formData.model} onClick={() => setModal('model', true)} readOnlyStyle />
-                  <LookupInput label="แบบ (Type)" value={formData.type_code} onClick={() => setModal('type', true)} readOnlyStyle />
-                  <LookupInput label="สีรถ (Color)" value={formData.color} onClick={() => setModal('color', true)} readOnlyStyle />
+                  <InputField 
+                    label="เลขเครื่องยนต์" 
+                    value={formData.engine_no} 
+                    onChange={handleChange('engine_no')} 
+                  />
+                  <LookupField 
+                    label="ยี่ห้อรถ" 
+                    value={formData.brand} 
+                    onClick={() => setModal('brand', true)} 
+                  />
+                  <LookupField 
+                    label="รุ่น (Model)" 
+                    value={formData.model} 
+                    onClick={() => setModal('model', true)} 
+                  />
+                  <LookupField 
+                    label="แบบ (Type)" 
+                    value={formData.type_code} 
+                    onClick={() => setModal('type', true)} 
+                  />
+                  <LookupField 
+                    label="สีรถ (Color)" 
+                    value={formData.color} 
+                    onClick={() => setModal('color', true)} 
+                  />
                 </div>
               </div>
 
+              {/* Section: Sales & Contract & Technical Info */}
               <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
-                  <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex items-center gap-3">
+                
+                {/* Contract & Sales Card */}
+                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                  <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-slate-50/30">
                     <TbFileText className="text-blue-500" size={20} />
-                    <BodyText as="span" className="text-xl font-semibold text-slate-800 tracking-tight">สัญญาและการขาย</BodyText>
+                    <SectionTitle as="h3" className="text-sm font-bold text-slate-800 m-0">สัญญาและการขาย</SectionTitle>
                   </div>
-                  <div className="p-8 space-y-5">
-                    <div className="grid grid-cols-2 gap-5">
-                      <FormSelect label="ประเภทการขาย" value={formData.sale_type} onChange={handleChange('sale_type')} options={saleTypeOptions} />
-                      <FormInput label="วันที่ขาย" type="date" value={formData.sale_date} onChange={handleChange('sale_date')} />
+                  <div className="p-6 space-y-4 flex-1">
+                    <div className="grid grid-cols-2 gap-4">
+                      <SelectField 
+                        label="ประเภทการขาย" 
+                        value={formData.sale_type} 
+                        onChange={handleChange('sale_type')} 
+                        options={saleTypeOptions} 
+                      />
+                      <DatePicker 
+                        label="วันที่ขาย" 
+                        value={formData.sale_date} 
+                        onChange={(val) => setFormData(p => ({ ...p, sale_date: val }))} 
+                      />
                     </div>
-                    <div className="grid grid-cols-2 gap-5">
-                      <FormInput label="เลขที่สัญญา" value={formData.contract_no} onChange={handleChange('contract_no')} onBlur={(e: any) => handleSearchByField('contract_no', e.target.value)} />
-                      <LookupInput 
+                    <div className="grid grid-cols-2 gap-4">
+                      <InputField 
+                        label="เลขที่สัญญา" 
+                        value={formData.contract_no} 
+                        onChange={handleChange('contract_no')} 
+                        onBlur={(e: any) => handleSearchByField('contract_no', e.target.value)} 
+                      />
+                      <LookupField 
                         label="รหัสผู้รับรถ" 
                         value={receiverDisplay} 
                         onClick={() => setModal('receiver', true)} 
                       />
                     </div>
-                    <FormInput label="กลุ่มสินค้า" value={formData.product_group} onChange={handleChange('product_group')} />
+                    <InputField 
+                      label="กลุ่มสินค้า" 
+                      value={formData.product_group} 
+                      onChange={handleChange('product_group')} 
+                    />
                   </div>
                 </div>
 
-                <div className="bg-white rounded-3xl border border-slate-100 shadow-sm overflow-hidden">
-                  <div className="bg-slate-50/50 px-6 py-4 border-b border-slate-100 flex items-center gap-3">
-                    <TbSettings className="text-emerald-500" size={20} />
-                    <BodyText as="span" className="text-xl font-semibold text-slate-800 tracking-tight">เทคนิคและทะเบียน</BodyText>
+                {/* Technical & Registration Card */}
+                <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden flex flex-col">
+                  <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-slate-50/30">
+                    <TbSettings className="text-primary-500" size={20} />
+                    <SectionTitle as="h3" className="text-sm font-bold text-slate-800 m-0">เทคนิคและทะเบียน</SectionTitle>
                   </div>
-                  <div className="p-8 space-y-5">
-                    <div className="grid grid-cols-2 gap-5">
-                      <FormInput label="VIN NO." value={formData.vin_no} onChange={handleChange('vin_no')} />
-                      <FormInput label="เลขทะเบียนรถ" value={formData.vehicle_registration} onChange={handleChange('vehicle_registration')} />
+                  <div className="p-6 space-y-4 flex-1">
+                    <div className="grid grid-cols-2 gap-4">
+                      <InputField 
+                        label="VIN NO." 
+                        value={formData.vin_no} 
+                        onChange={handleChange('vin_no')} 
+                      />
+                      <InputField 
+                        label="เลขทะเบียนรถ" 
+                        value={formData.vehicle_registration} 
+                        onChange={handleChange('vehicle_registration')} 
+                      />
                     </div>
-                    <div className="grid grid-cols-1 gap-5">
-                      <FormInput label="เลขไมล์" type="text" inputMode="numeric" value={formData.mileage} onChange={handleChange('mileage')} />
-                    </div>
-                    <div className="grid grid-cols-2 gap-5">
-                      <FormInput label="ขนาดเครื่องยนต์" value={formData.engine_size} onChange={handleChange('engine_size')} />
-                      <FormInput label="เลขเครื่องยนต์ใหม่" value={formData.new_engine_no} onChange={handleChange('new_engine_no')} />
+                    <InputField 
+                      label="เลขไมล์" 
+                      type="text" 
+                      inputMode="numeric" 
+                      value={formData.mileage} 
+                      onChange={handleChange('mileage')} 
+                    />
+                    <div className="grid grid-cols-2 gap-4">
+                      <InputField 
+                        label="ขนาดเครื่องยนต์" 
+                        value={formData.engine_size} 
+                        onChange={handleChange('engine_size')} 
+                      />
+                      <InputField 
+                        label="เลขเครื่องยนต์ใหม่" 
+                        value={formData.new_engine_no} 
+                        onChange={handleChange('new_engine_no')} 
+                      />
                     </div>
                   </div>
+                </div>
+
+              </div>
+
+              {/* Section: Edit Reason */}
+              <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
+                <div className="px-6 py-4 border-b border-slate-100 flex items-center gap-3 bg-slate-50/30">
+                  <TbFileCheck className="text-slate-700" size={20} />
+                  <SectionTitle as="h3" className="text-sm font-bold text-slate-800 m-0">ระบุเหตุผลการแก้ไข <span className="text-rose-500">*</span></SectionTitle>
+                </div>
+                <div className="p-6">
+                  <textarea
+                    rows={4}
+                    value={formData.edit_reason}
+                    onChange={handleChange('edit_reason')}
+                    className="w-full px-4 py-3 rounded-xl border border-slate-200 text-sm font-normal text-slate-800 outline-none bg-white focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 transition-all resize-none shadow-sm placeholder:text-slate-300"
+                    placeholder="กรุณาระบุเหตุผลอย่างละเอียดอย่างน้อย 5 ตัวอักษร..."
+                  />
                 </div>
               </div>
-              <SidebarSection title="ระบุเหตุผลการแก้ไข">
-                <textarea
-                  rows={4}
-                  value={formData.edit_reason}
-                  onChange={handleChange('edit_reason')}
-                  className="w-full px-5 py-4 rounded-2xl border border-orange-200 text-sm font-semibold text-slate-800 outline-none bg-orange-50/30 focus:bg-white focus:border-orange-500 transition-all resize-none shadow-inner placeholder:text-orange-300"
-                  placeholder="กรุณาระบุเหตุผลในการแก้ไขข้อมูลครั้งนี้..."
-                />
-              </SidebarSection>
+
             </div>
 
-            <div className="xl:col-span-3 space-y-8 border-l border-slate-100 pl-8">
-              <SidebarSection title="โหมดการแก้ไข">
+            {/* Right Panel - Sidebar Options */}
+            <div className="lg:col-span-3 space-y-6">
+
+              {/* Edit Mode Information */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm">
+                <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                  <div className="w-1 h-4 bg-primary-500 rounded-full" />
+                  <SectionTitle as="h4" className="text-sm font-bold text-slate-800 m-0">โหมดการแก้ไข</SectionTitle>
+                </div>
+
                 <div className="space-y-3">
                   <div className="flex flex-wrap gap-2">
                     {formData.contract_no ? (
-                      <BodyText as="span" className="text-sm font-semibold inline-flex px-4 py-1.5 rounded-full bg-blue-500 text-white shadow-lg shadow-blue-500/10 animate-in fade-in zoom-in-95 duration-300">
+                      <span className="text-xs font-semibold px-3 py-1 rounded-full bg-blue-50 text-blue-700 border border-blue-100 shadow-sm animate-in fade-in zoom-in-95 duration-300">
                         โหมดอ้างอิงสัญญา
-                      </BodyText>
+                      </span>
                     ) : (
-                      <BodyText as="span" className="text-sm font-semibold inline-flex px-4 py-1.5 rounded-full bg-emerald-400 text-slate-950 shadow-lg shadow-emerald-500/10 animate-in fade-in zoom-in-95 duration-300">
+                      <span className="text-xs font-semibold px-3 py-1 rounded-full bg-primary-50 text-primary-700 border border-primary-100 shadow-sm animate-in fade-in zoom-in-95 duration-300">
                         รถในสต็อก
-                      </BodyText>
+                      </span>
                     )}
                   </div>
-                  <div className="bg-slate-50 rounded-2xl p-4 border border-slate-100 space-y-3">
-                    <BodyText as="p" className="text-sm  text-slate-500 leading-relaxed italic">
+                  <div className="bg-slate-50/50 rounded-xl p-4 border border-slate-100 space-y-3">
+                    <BodyText as="p" className="text-xs text-slate-500 leading-relaxed italic">
                       {formData.contract_no
                         ? 'ตรวจพบเลขสัญญา: การแก้ไขจะอ้างอิงตามสัญญาและไม่กระทบสต็อกหลัก'
                         : 'รถในสต็อก: การแก้ไขจะอ้างอิงตามเลขตัวถังและไม่กระทบรถที่ขายแล้ว'}
@@ -362,39 +462,79 @@ const VehicleEditDetailPage = () => {
                     {formData.contract_no && (
                       <button
                         onClick={() => setModal('contract', true)}
-                        className="w-full py-2 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl text-sm font-bold text-blue-600 transition-all flex items-center justify-center gap-2 shadow-sm"
+                        className="w-full py-2 bg-blue-50 hover:bg-blue-100 border border-blue-200 rounded-xl text-xs font-bold text-blue-600 transition-all flex items-center justify-center gap-2 shadow-sm whitespace-nowrap"
                       >
-                        <TbFileText size={18} /> ดูข้อมูลสัญญา
+                        <TbFileText size={16} /> ดูข้อมูลสัญญา
                       </button>
                     )}
                   </div>
                 </div>
-              </SidebarSection>
+              </div>
 
-              <SidebarSection title="สถานะรถ">
-                <SidebarButton label="รถใหม่ (N)" active={formData.status === 'N'} onClick={() => handleChange('status')({ target: { value: 'N' } } as any)} />
-                <SidebarButton label="รถเก่า (O)" active={formData.status === 'O'} onClick={() => handleChange('status')({ target: { value: 'O' } } as any)} />
-              </SidebarSection>
+              {/* Vehicle Status (SegmentedControl) */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm">
+                <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                  <div className="w-1 h-4 bg-primary-500 rounded-full" />
+                  <SectionTitle as="h4" className="text-sm font-bold text-slate-800 m-0">สถานะรถ</SectionTitle>
+                </div>
+                <SegmentedControl
+                  options={[
+                    { label: 'รถใหม่ (N)', value: 'N' },
+                    { label: 'รถเก่า (O)', value: 'O' }
+                  ]}
+                  value={formData.status}
+                  onChange={(val) => setFormData(p => ({ ...p, status: val }))}
+                  layout="vertical"
+                />
+              </div>
 
-              <SidebarSection title="การจัดการเกรดรถ">
-                <FormSelect label="เกรดขาเข้า" value={formData.grade_in} onChange={handleChange('grade_in')} options={gradeOptions} />
-                <FormSelect label="เกรดขาออก" value={formData.grade_out} onChange={handleChange('grade_out')} options={gradeOptions} />
-              </SidebarSection>
+              {/* Grades Management */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm">
+                <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                  <div className="w-1 h-4 bg-primary-500 rounded-full" />
+                  <SectionTitle as="h4" className="text-sm font-bold text-slate-800 m-0">การจัดการเกรดรถ</SectionTitle>
+                </div>
+                <div className="space-y-4">
+                  <SelectField 
+                    label="เกรดขาเข้า" 
+                    value={formData.grade_in} 
+                    onChange={handleChange('grade_in')} 
+                    options={gradeOptions} 
+                  />
+                  <SelectField 
+                    label="เกรดขาออก" 
+                    value={formData.grade_out} 
+                    onChange={handleChange('grade_out')} 
+                    options={gradeOptions} 
+                  />
+                </div>
+              </div>
 
-              <SidebarSection title="ประเภทการขาย">
-                <div className="bg-slate-50/50 rounded-[2rem] p-6 border border-slate-100 space-y-4">
+              {/* Sales Type Quick Reference */}
+              <div className="bg-white rounded-2xl border border-slate-200 p-6 space-y-4 shadow-sm">
+                <div className="flex items-center gap-2 border-b border-slate-100 pb-3">
+                  <div className="w-1 h-4 bg-primary-500 rounded-full" />
+                  <SectionTitle as="h4" className="text-sm font-bold text-slate-800 m-0">ประเภทการขาย</SectionTitle>
+                </div>
+                <div className="bg-slate-50/50 rounded-xl p-4 border border-slate-100 space-y-3">
                   {saleTypeOptions.map(s => (
-                    <div key={s.value} className="flex items-center gap-4 group">
-                      <div className="w-10 h-10 flex items-center justify-center bg-white rounded-xl border border-slate-200 text-base font-black text-orange-500 shadow-sm group-hover:scale-110 transition-transform">{s.value}</div>
-                      <BodyText as="span" className="text-base font-semibold text-slate-600 tracking-tight">{s.label.split(' - ')[1]}</BodyText>
+                    <div key={s.value} className="flex items-center gap-3 group">
+                      <div className="w-7 h-7 flex items-center justify-center bg-white rounded-lg border border-slate-200 text-xs font-bold text-primary-500 shadow-sm shrink-0">
+                        {s.value}
+                      </div>
+                      <BodyText as="span" className="text-xs font-semibold text-slate-600">
+                        {s.label.split(' - ')[1]}
+                      </BodyText>
                     </div>
                   ))}
                 </div>
-              </SidebarSection>
+              </div>
+
             </div>
           </div>
         </div>
 
+        {/* Lookup Modals */}
         <LookupModal
           open={modals.chassis} title="ค้นหาและเลือกข้อมูลรถ"
           isLoading={isVehiclesLoading}
@@ -463,46 +603,52 @@ const VehicleEditDetailPage = () => {
           contractNo={formData.contract_no} 
         />
 
-        {/* Requirement #48-50: ประวัติการแก้ไขข้อมูล (Audit Trail) */}
+        {/* Audit Trail - History */}
         {formData.chassis_no && (
-          <div className="mt-12 animate-in fade-in slide-in-from-bottom-4 duration-700">
-            <AuditLogTimeline 
-              logs={[
-                {
-                  log_id: '3',
-                  action_type: 'UPDATE',
-                  module_name: 'vehicle-edit-detail',
-                  ref_no: formData.chassis_no,
-                  performed_by: 'กิตติศักดิ์ รักดี (S003)',
-                  performed_at: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(), // 1 day ago
-                  reason: 'แก้ไขเลขเครื่องยนต์เนื่องจากบันทึกผิดพลาดในขั้นตอนรับรถ',
-                  changes: [
-                    { field_name: 'engine_no', field_label: 'เลขเครื่องยนต์', old_value: 'ENG-OLD-123', new_value: formData.engine_no }
-                  ]
-                },
-                {
-                  log_id: '2',
-                  action_type: 'UPDATE',
-                  module_name: 'stock-transfer',
-                  ref_no: formData.chassis_no,
-                  performed_by: 'สมชาย สายซ่อม (S001)',
-                  performed_at: new Date(Date.now() - 1000 * 60 * 60 * 48).toISOString(), // 2 days ago
-                  reason: 'โอนย้ายรถจากคลังสำนักงานใหญ่ เข้าคลังสาขาเชียงใหม่',
-                  changes: [
-                    { field_name: 'warehouse_id', field_label: 'คลังสินค้า', old_value: 'คลังกลาง (W01)', new_value: 'คลังสาขาเชียงใหม่ (W03)' }
-                  ]
-                },
-                {
-                  log_id: '1',
-                  action_type: 'CREATE',
-                  module_name: 'stock-receive',
-                  ref_no: formData.chassis_no,
-                  performed_by: 'SYSTEM AUTO',
-                  performed_at: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5).toISOString(), // 5 days ago
-                  reason: 'รับรถใหม่เข้าสต็อก (RCV-2026-0002)'
-                }
-              ]} 
-            />
+          <div className="mt-8 px-6 lg:px-8 max-w-[1600px] mx-auto w-full animate-in fade-in slide-in-from-bottom-4 duration-700">
+            <div className="bg-white rounded-2xl border border-slate-200 p-6 shadow-sm">
+              <div className="flex items-center gap-3 border-b border-slate-100 pb-4 mb-6">
+                <TbInfoCircle className="text-primary-500" size={20} />
+                <SectionTitle as="h3" className="text-sm font-bold text-slate-800 m-0">ประวัติการแก้ไขข้อมูลรายละเอียดรถ (Audit Trail)</SectionTitle>
+              </div>
+              <AuditLogTimeline 
+                logs={[
+                  {
+                    log_id: '3',
+                    action_type: 'UPDATE',
+                    module_name: 'vehicle-edit-detail',
+                    ref_no: formData.chassis_no,
+                    performed_by: 'กิตติศักดิ์ รักดี (S003)',
+                    performed_at: new Date(Date.now() - 1000 * 60 * 60 * 24).toISOString(), 
+                    reason: 'แก้ไขเลขเครื่องยนต์เนื่องจากบันทึกผิดพลาดในขั้นตอนรับรถ',
+                    changes: [
+                      { field_name: 'engine_no', field_label: 'เลขเครื่องยนต์', old_value: 'ENG-OLD-123', new_value: formData.engine_no }
+                    ]
+                  },
+                  {
+                    log_id: '2',
+                    action_type: 'UPDATE',
+                    module_name: 'stock-transfer',
+                    ref_no: formData.chassis_no,
+                    performed_by: 'สมชาย สายซ่อม (S001)',
+                    performed_at: new Date(Date.now() - 1000 * 60 * 60 * 48).toISOString(), 
+                    reason: 'โอนย้ายรถจากคลังสำนักงานใหญ่ เข้าคลังสาขาเชียงใหม่',
+                    changes: [
+                      { field_name: 'warehouse_id', field_label: 'คลังสินค้า', old_value: 'คลังกลาง (W01)', new_value: 'คลังสาขาเชียงใหม่ (W03)' }
+                    ]
+                  },
+                  {
+                    log_id: '1',
+                    action_type: 'CREATE',
+                    module_name: 'stock-receive',
+                    ref_no: formData.chassis_no,
+                    performed_by: 'SYSTEM AUTO',
+                    performed_at: new Date(Date.now() - 1000 * 60 * 60 * 24 * 5).toISOString(), 
+                    reason: 'รับรถใหม่เข้าสต็อก (RCV-2026-0002)'
+                  }
+                ]} 
+              />
+            </div>
           </div>
         )}
       </div>

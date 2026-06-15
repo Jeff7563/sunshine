@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 import { FormField as Field, InputField, LookupField } from '@/components/forms';
 
@@ -8,7 +9,7 @@ export const ProductDetailsTab = ({ formState, setModalOpen, readOnly }: any) =>
     <fieldset disabled={readOnly} className={`space-y-8 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-90 pointer-events-none grayscale-[0.2]' : ''}`}>
       
       <div className="bg-white p-6 rounded-xl border border-gray-100 shadow-sm space-y-4">
-        <h3 className="text-base font-bold text-gray-800 border-b pb-2 mb-4">รายละเอียดสินค้า</h3>
+        <SectionTitle as="h3" className="text-base font-bold text-gray-800 border-b pb-2 mb-4">รายละเอียดสินค้า</SectionTitle>
         
         <div className="grid grid-cols-12 gap-4">
           <Field label="เลขตัวถัง" className="col-span-12 md:col-span-6" required>
@@ -39,7 +40,7 @@ export const ProductDetailsTab = ({ formState, setModalOpen, readOnly }: any) =>
             <InputField hideLabel value={formData.cc || ''} onChange={(e) => setField('cc', e.target.value)} />
           </Field>
           <Field label="สภาพรถ" className="col-span-12 md:col-span-4">
-            <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white h-[42px]" 
+            <select className="w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white h-[42px]" 
               value={formData.condition || ''} 
               onChange={(e) => setField('condition', e.target.value)}
             >

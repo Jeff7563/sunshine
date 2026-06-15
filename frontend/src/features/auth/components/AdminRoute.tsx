@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import type { ReactNode } from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '../hooks/useAuth';
@@ -31,7 +32,7 @@ const AdminRoute = ({ children }: AdminRouteProps) => {
     return (
       <div className="min-h-screen flex items-center justify-center bg-slate-50">
         <div className="text-center space-y-2">
-          <h2 className="text-2xl font-bold text-slate-800">ไม่มีสิทธิ์เข้าถึง</h2>
+          <SectionTitle className="text-2xl font-bold text-slate-800">ไม่มีสิทธิ์เข้าถึง</SectionTitle>
           <p className="text-slate-500">คุณไม่มีสิทธิ์เข้าถึงหน้านี้ กรุณาติดต่อผู้ดูแลระบบ</p>
         </div>
       </div>

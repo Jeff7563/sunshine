@@ -34,7 +34,7 @@ const LookupInput = ({
 
   return (
     <div>
-      <label className="block text-sm font-semibold text-gray-600 mb-1.5">
+      <label className="block text-sm font-medium text-gray-600 mb-1.5">
         {label}
       </label>
       <div className="flex w-full group">
@@ -49,7 +49,7 @@ const LookupInput = ({
         <button
           type="button"
           onClick={() => setShowModal(true)}
-          className="bg-orangeUKH hover:bg-orange-600 px-5 flex items-center justify-center text-white rounded-r-xl transition-all active:scale-95 border border-orangeUKH"
+          className="bg-primary-500 hover:bg-primary-600 px-5 flex items-center justify-center text-white rounded-r-xl transition-all active:scale-95 border border-primary-500"
         >
           <FaMagnifyingGlass className="w-4 h-4" />
         </button>

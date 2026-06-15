@@ -1,10 +1,6 @@
-import {
-  FormField as Field,
-  InputField,
-  LookupField,
-} from "@/components/forms";
+import { FormField as Field, InputField, LookupField, } from "@/components/forms";
 import DatePicker from "@/components/forms/DatePicker";
-import { Button } from "@/components";
+import { Button, SectionTitle } from '@/components';
 import { TbIdBadge } from "react-icons/tb";
 
 export const TopSection = ({ formState, setModalOpen, readOnly, isHirePurchase, isFinance }: any) => {
@@ -29,7 +25,7 @@ export const TopSection = ({ formState, setModalOpen, readOnly, isHirePurchase, 
   ];
 
   const inputCls =
-    "w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-orange-500 bg-white";
+    "w-full rounded-lg border border-gray-200 px-3 py-2 text-sm focus:outline-none focus:ring-1 focus:ring-primary-500 bg-white";
 
   return (
     <fieldset disabled={readOnly} className={`bg-white px-8 pt-6 pb-4 border-b border-gray-100 flex flex-col gap-6 shrink-0 ${readOnly ? 'opacity-90 pointer-events-none grayscale-[0.2]' : ''}`}>
@@ -37,10 +33,10 @@ export const TopSection = ({ formState, setModalOpen, readOnly, isHirePurchase, 
         {/* Left Column: ID Card and Address */}
         <div className="lg:col-span-8 space-y-4">
           <div className="flex items-center justify-between">
-            <h3 className="text-sm font-bold text-gray-900 flex items-center gap-2">
-              <TbIdBadge className="text-orange-500" size={18} />
+            <SectionTitle as="h3" className="text-sm font-bold text-gray-900 flex items-center gap-2">
+              <TbIdBadge className="text-primary-500" size={18} />
               ข้อมูลผู้ซื้อ (ตามบัตรประชาชน)
-            </h3>
+            </SectionTitle>
             <Button
               variant="primary"
               size="sm"
@@ -275,7 +271,7 @@ export const TopSection = ({ formState, setModalOpen, readOnly, isHirePurchase, 
 
           <Field label="ผลพิจารณา" required>
             <select
-              className={`${inputCls} ${formData.approvalStatus === "R" ? "text-red-600 font-bold" : ""}`}
+              className={`${inputCls} ${formData.approvalStatus === "R" ? "text-red-600 font-normal" : ""}`}
               value={formData.approvalStatus || "O"}
               onChange={(e) => setField("approvalStatus", e.target.value)}
             >

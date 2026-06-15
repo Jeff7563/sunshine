@@ -1,3 +1,4 @@
+import { PageTitle } from '@/components';
 import React from 'react';
 
 interface ModulesTabProps {
@@ -11,7 +12,7 @@ interface ModulesTabProps {
 export default function ModulesTab({ modules }: ModulesTabProps) {
     return (
         <div>
-            <h1 className="text-xl font-bold">Modules</h1>
+            <PageTitle className="text-xl font-bold">Modules</PageTitle>
             <p className="text-sm text-gray-500">Placeholder for Modules management.</p>
             <div className="mt-4">จำนวนโมดูล: {modules.length}</div>
         </div>

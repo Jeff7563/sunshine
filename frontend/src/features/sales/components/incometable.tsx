@@ -19,9 +19,9 @@ export function IncomeTable({ data, onUpdate, rows }: Readonly<IncomeTableProps>
 
     return (
         <div>
-            <div className="px-5 py-3 bg-emerald-50 border-b border-emerald-100">
-                <p className="text-[11px] font-semibold text-emerald-600 uppercase tracking-widest">รายได้</p>
-                <p className="text-xs text-emerald-500 mt-0.5">รายละเอียดรายได้และแหล่งที่มาของรายรับ</p>
+            <div className="px-5 py-3 bg-primary-50 border-b border-primary-100">
+                <p className="text-[11px] font-semibold text-primary-600 uppercase tracking-widest">รายได้</p>
+                <p className="text-xs text-primary-500 mt-0.5">รายละเอียดรายได้และแหล่งที่มาของรายรับ</p>
             </div>
             <div className="divide-y divide-gray-50">
                 {rows.map((row) =>
@@ -39,7 +39,7 @@ export function IncomeTable({ data, onUpdate, rows }: Readonly<IncomeTableProps>
                     )
                 )}
                 {/* Total */}
-                <div className="grid grid-cols-2 items-center px-5 py-3 gap-3 bg-emerald-50/60 border-t border-emerald-100">
+                <div className="grid grid-cols-2 items-center px-5 py-3 gap-3 bg-primary-50/60 border-t border-primary-100">
                     <span className="text-sm font-bold text-gray-700">รวม (บาท)</span>
                     <NumField value={totalIncome} readOnly />
                 </div>

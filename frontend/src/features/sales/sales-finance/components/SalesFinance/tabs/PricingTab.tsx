@@ -50,7 +50,7 @@ export const PricingTab = ({
         <div className="flex items-end pb-1">
           <Button 
             variant="outline" 
-            className="w-full gap-2 text-orange-600 border-orange-200 hover:bg-orange-50 bg-white"
+            className="w-full gap-2 text-primary-600 border-primary-200 hover:bg-primary-50 bg-white"
             onClick={() => setModalOpen('pricingDetailModalOpen', true)}
           >
             <FaList /> Detail

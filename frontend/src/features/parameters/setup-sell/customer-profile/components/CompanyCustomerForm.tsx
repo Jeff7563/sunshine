@@ -161,7 +161,7 @@ const CompanyCustomerForm = ({
 
             {/* ประเภทองค์กร */}
             <div className="space-y-1.5">
-                <label className="block text-sm font-semibold text-gray-700 leading-tight">ประเภทองค์กร</label>
+                <label className="block text-sm font-medium text-gray-700 leading-tight">ประเภทองค์กร</label>
                 <div className="flex gap-6 items-center px-4 py-2.5 border border-gray-200 rounded-xl bg-white">
                     <label className="flex items-center gap-2 text-sm text-gray-700 cursor-pointer">
                         <input
@@ -172,7 +172,7 @@ const CompanyCustomerForm = ({
                                 onFieldChange('organizationType', 'head-office');
                                 onFieldChange('branchCode', '');
                             }}
-                            className="h-4 w-4 text-orange-500 focus:ring-orange-500"
+                            className="h-4 w-4 text-primary-500 focus:ring-primary-500"
                         />
                         สำนักงานใหญ่
                     </label>
@@ -182,7 +182,7 @@ const CompanyCustomerForm = ({
                             value="branch"
                             checked={form.organizationType === 'branch'}
                             onChange={() => onFieldChange('organizationType', 'branch')}
-                            className="h-4 w-4 text-orange-500 focus:ring-orange-500"
+                            className="h-4 w-4 text-primary-500 focus:ring-primary-500"
                         />
                         สาขา
                     </label>

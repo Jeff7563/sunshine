@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 import { createPortal } from 'react-dom';
 import { FaXmark } from 'react-icons/fa6';
@@ -27,13 +28,13 @@ const CustomerAddressModal = ({ open, onClose, formData, setField }: CustomerAdd
       <div className="relative z-10 w-full max-w-[800px] bg-white rounded-2xl shadow-2xl overflow-hidden flex flex-col max-h-[90vh]">
         
         {/* Header */}
-        <div className="bg-gray-950 px-8 py-5 flex items-center justify-between border-b-2 border-orange-500 shrink-0">
+        <div className="bg-gray-950 px-8 py-5 flex items-center justify-between border-b-2 border-primary-500 shrink-0">
           <div className="flex items-center gap-4">
             <div className="p-2 bg-gray-900 rounded-lg border border-gray-800">
-              <TbMapPin className="text-orange-500" size={24} />
+              <TbMapPin className="text-primary-500" size={24} />
             </div>
             <div>
-              <h3 className="text-xl font-semibold text-white tracking-tight">ที่อยู่ลูกค้า</h3>
+              <SectionTitle as="h3" className="text-xl font-semibold text-white tracking-tight">ที่อยู่ลูกค้า</SectionTitle>
               <p className="text-sm font-semibold text-gray-400 mt-0.5">แก้ไขรายละเอียดที่อยู่และข้อมูลติดต่อ</p>
             </div>
           </div>

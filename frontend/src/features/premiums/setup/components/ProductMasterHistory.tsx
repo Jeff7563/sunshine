@@ -4,7 +4,7 @@
  */
 import React from 'react';
 import { TbBox, TbDownload, TbPlus, TbEdit, TbTrash } from 'react-icons/tb';
-import { DashboardMainTable, SearchBar, PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
+import { DashboardMainTable, SearchBar, PageTitle, BodyText } from '@/features/premiums/components';
 import { ProductMaster } from '../types';
 
 interface ProductMasterHistoryProps {
@@ -27,7 +27,7 @@ const ProductMasterHistory: React.FC<ProductMasterHistoryProps> = ({
             {/* Header */}
             <div className="flex flex-col md:flex-row justify-between items-center gap-6 bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm">
                 <div className="flex items-center gap-5">
-                    <div className="w-16 h-16 bg-orange-600 text-white rounded-2xl flex items-center justify-center shadow-xl shadow-orange-200">
+                    <div className="w-16 h-16 bg-primary-600 text-white rounded-2xl flex items-center justify-center shadow-xl shadow-primary-200">
                         <TbBox size={32} />
                     </div>
                     <div>
@@ -41,7 +41,7 @@ const ProductMasterHistory: React.FC<ProductMasterHistoryProps> = ({
                     </button>
                     <button
                         onClick={onNew}
-                        className="flex items-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-2xl font-semibold text-sm hover:bg-orange-600 transition-all shadow-xl active:scale-95"
+                        className="flex items-center gap-3 px-8 py-4 bg-slate-900 text-white rounded-2xl font-semibold text-sm hover:bg-primary-600 transition-all shadow-xl active:scale-95"
                     >
                         <TbPlus size={20} /> เพิ่มสินค้าใหม่
                     </button>
@@ -54,23 +54,37 @@ const ProductMasterHistory: React.FC<ProductMasterHistoryProps> = ({
                     title="รายการแฟ้มสินค้าหลัก"
                     icon={TbBox}
                     data={products.filter(p => p.nameTh.toLowerCase().includes(search.toLowerCase()) || p.id.toLowerCase().includes(search.toLowerCase()))}
+                    columns={[
+                        { header: 'รหัสสินค้า', key: 'id', width: '180px', className: 'font-black text-primary-600' },
+                        { header: 'ชื่อสินค้า (ไทย)', key: 'nameTh', className: 'font-bold text-slate-800' },
+                        { header: 'กลุ่ม', key: 'group', width: '120px', align: 'center', className: 'font-bold text-indigo-600', render: (v: any) => v },
+                        { header: 'ยี่ห้อ', key: 'brand', width: '120px', align: 'center', className: 'font-bold text-primary-600', render: (v: any) => v },
+                        { header: 'ราคาซื้อ', key: 'buyPrice', width: '120px', align: 'right', render: (v: any) => `฿${v.toLocaleString()}` },
+                        { header: 'สต็อกคงเหลือ', key: 'stock', width: '120px', align: 'right', render: () => '1,240' },
+                        {
+                            header: 'จัดการ',
+                            key: 'actions',
+                            width: '120px',
+                            align: 'center',
+                            render: (item: any) => (
+                                <div className="flex justify-center gap-2">
+                                    <button onClick={() => onEdit(item)} className="p-2 text-slate-400 hover:text-primary-600 hover:bg-primary-50 rounded-lg transition-all">
+                                        <TbEdit size={18} />
+                                    </button>
+                                    <button className="p-2 text-slate-400 hover:text-rose-600 hover:bg-rose-50 rounded-lg transition-all">
+                                        <TbTrash size={18} />
+                                    </button>
+                                </div>
+                            )
+                        }
+                    ]}
                     headerActions={
-                        <div className="flex flex-col md:flex-row items-center gap-4">
-                            <div className="relative group w-full md:w-[350px]">
-                                <TbSearch className="absolute left-3 top-1/2 -translate-y-1/2 text-gray-500 group-focus-within:text-orange-500 transition-colors" size={18} />
-                                <input
-                                    value={search}
-                                    onChange={(e) => setSearch(e.target.value)}
-                                    placeholder="ค้นหารหัสสินค้า หรือ ชื่อสินค้า..."
-                                    className="text-sm font-semibold w-full pl-10 pr-4 py-2.5 rounded-xl border border-gray-800 bg-gray-900 text-white focus:bg-gray-800 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none shadow-sm transition-all"
-                                />
-                            </div>
-
-                            <div className="flex items-center bg-gray-900 rounded-xl p-1.5 border border-gray-800 shadow-inner shrink-0">
-                                <button className="p-2 hover:bg-gray-800 hover:shadow-sm rounded-lg text-gray-400 hover:text-emerald-500 transition-all active:scale-90" title="Export Excel">
-                                    <TbDownload size={20} />
-                                </button>
-                            </div>
+                        <div className="relative w-full md:w-[450px]">
+                            <SearchBar
+                                value={search}
+                                onChange={(val) => setSearch(val)}
+                                placeholder="ค้นหารหัสสินค้า หรือ ชื่อสินค้า..."
+                            />
                         </div>
                     }
                 />

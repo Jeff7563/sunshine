@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import type { ReportElement, ReportLayer, ReportWorkspacePage } from '../../types/schema';
 import {
   LuChevronDown as ChevronDown,
@@ -57,7 +58,7 @@ const LeftNavigationSidebar = ({
 }: LeftNavigationSidebarProps) => (
   <aside style={{ display: 'grid', gap: 10, minWidth: 0 }}>
     <section style={panelStyle}>
-      <h2 style={sectionTitleStyle}>Pages</h2>
+      <SectionTitle style={sectionTitleStyle}>Pages</SectionTitle>
       <div style={{ display: 'grid', gap: 6, maxHeight: 300, overflow: 'auto' }}>
         {pages.map((page, index) => {
           const isActive = page.id === activePageId;
@@ -83,7 +84,7 @@ const LeftNavigationSidebar = ({
     </section>
 
     <section style={panelStyle}>
-      <h2 style={sectionTitleStyle}>Layers</h2>
+      <SectionTitle style={sectionTitleStyle}>Layers</SectionTitle>
       <div style={{ display: 'grid', gap: 6, maxHeight: 340, overflow: 'auto' }}>
         {orderedLayers.map((layer) => (
           <div key={layer.id} style={{ border: '1px solid #c4ccd8', padding: 6 }}>

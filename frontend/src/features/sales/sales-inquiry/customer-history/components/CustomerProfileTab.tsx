@@ -62,7 +62,7 @@ export const CustomerProfileTab: React.FC<{ isLoading?: boolean }> = ({ isLoadin
         loading={isLoading}
         columns={[
           { header: 'No.', render: (_, idx) => <span className="font-bold text-gray-400">{idx + 1}</span>, align: 'center', width: '60px' },
-          { header: 'รหัสลูกค้า', key: 'customerCode', className: 'font-bold text-orange-600' },
+          { header: 'รหัสลูกค้า', key: 'customerCode', className: 'font-bold text-primary-600' },
           { header: 'คำนำหน้า', key: 'prefix' },
           { header: 'ชื่อ', key: 'firstName' },
           { header: 'นามสกุล', key: 'lastName' },
@@ -83,7 +83,7 @@ export const CustomerProfileTab: React.FC<{ isLoading?: boolean }> = ({ isLoadin
             key: 'grade', 
             align: 'center',
             render: (item) => (
-              <span className={`px-2 py-0.5 rounded-md font-bold ${item.grade === 'A' ? 'bg-green-100 text-green-700' : 'bg-orange-100 text-orange-700'}`}>
+              <span className={`px-2 py-0.5 rounded-md font-bold ${item.grade === 'A' ? 'bg-green-100 text-green-700' : 'bg-primary-100 text-primary-700'}`}>
                 {item.grade}
               </span>
             )
@@ -101,44 +101,44 @@ export const CustomerProfileTab: React.FC<{ isLoading?: boolean }> = ({ isLoadin
         </SectionTitle>
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-4">
           <div>
-            <label className="mb-1.5 block text-xs font-bold text-gray-500">เลขที่</label>
-            <input type="text" className="w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-600 outline-none" readOnly value="123/45" />
+            <label className="mb-1.5 block text-xs font-medium text-gray-500">เลขที่</label>
+            <input type="text" className="w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 text-sm font-normal text-gray-600 outline-none" readOnly value="123/45" />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-bold text-gray-500">หมู่ที่</label>
-            <input type="text" className="w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-600 outline-none" readOnly value="1" />
+            <label className="mb-1.5 block text-xs font-medium text-gray-500">หมู่ที่</label>
+            <input type="text" className="w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 text-sm font-normal text-gray-600 outline-none" readOnly value="1" />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-bold text-gray-500">หมู่บ้าน/อาคาร</label>
-            <input type="text" className="w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-600 outline-none" readOnly value="หมู่บ้านแสนสุข" />
+            <label className="mb-1.5 block text-xs font-medium text-gray-500">หมู่บ้าน/อาคาร</label>
+            <input type="text" className="w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 text-sm font-normal text-gray-600 outline-none" readOnly value="หมู่บ้านแสนสุข" />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-bold text-gray-500">ตรอก/ซอย</label>
-            <input type="text" className="w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-600 outline-none" readOnly value="ซอยสุขใจ 1" />
+            <label className="mb-1.5 block text-xs font-medium text-gray-500">ตรอก/ซอย</label>
+            <input type="text" className="w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 text-sm font-normal text-gray-600 outline-none" readOnly value="ซอยสุขใจ 1" />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-bold text-gray-500">ถนน</label>
-            <input type="text" className="w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-600 outline-none" readOnly value="สุขุมวิท" />
+            <label className="mb-1.5 block text-xs font-medium text-gray-500">ถนน</label>
+            <input type="text" className="w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 text-sm font-normal text-gray-600 outline-none" readOnly value="สุขุมวิท" />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-bold text-gray-500">ตำบล/แขวง</label>
-            <input type="text" className="w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-600 outline-none" readOnly value="บางนาเหนือ" />
+            <label className="mb-1.5 block text-xs font-medium text-gray-500">ตำบล/แขวง</label>
+            <input type="text" className="w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 text-sm font-normal text-gray-600 outline-none" readOnly value="บางนาเหนือ" />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-bold text-gray-500">อำเภอ/เขต</label>
-            <input type="text" className="w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-600 outline-none" readOnly value="เขตบางนา" />
+            <label className="mb-1.5 block text-xs font-medium text-gray-500">อำเภอ/เขต</label>
+            <input type="text" className="w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 text-sm font-normal text-gray-600 outline-none" readOnly value="เขตบางนา" />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-bold text-gray-500">จังหวัด</label>
-            <input type="text" className="w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-600 outline-none" readOnly value="กรุงเทพมหานคร" />
+            <label className="mb-1.5 block text-xs font-medium text-gray-500">จังหวัด</label>
+            <input type="text" className="w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 text-sm font-normal text-gray-600 outline-none" readOnly value="กรุงเทพมหานคร" />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-bold text-gray-500">รหัสไปรษณีย์</label>
-            <input type="text" className="w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-600 outline-none" readOnly value="10260" />
+            <label className="mb-1.5 block text-xs font-medium text-gray-500">รหัสไปรษณีย์</label>
+            <input type="text" className="w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 text-sm font-normal text-gray-600 outline-none" readOnly value="10260" />
           </div>
           <div>
-            <label className="mb-1.5 block text-xs font-bold text-gray-500">โทรศัพท์</label>
-            <input type="text" className="w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 text-sm font-semibold text-gray-600 outline-none" readOnly value="081-234-5678" />
+            <label className="mb-1.5 block text-xs font-medium text-gray-500">โทรศัพท์</label>
+            <input type="text" className="w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2.5 text-sm font-normal text-gray-600 outline-none" readOnly value="081-234-5678" />
           </div>
         </div>
       </div>

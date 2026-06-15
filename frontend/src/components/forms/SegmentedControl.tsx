@@ -36,7 +36,7 @@ const SegmentedControl = <T extends string | number>({
       {label && (
         <BodyText
           as="label"
-          className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-0.5"
+          className="text-xs font-medium text-gray-500 uppercase tracking-wide px-0.5"
         >
           {label}
           {required && <span className="text-rose-500 ml-1">*</span>}
@@ -81,34 +81,34 @@ const SegmentedControl = <T extends string | number>({
                   className={`
                     w-5 h-5 rounded-full border-2 transition-all duration-200 flex items-center justify-center
                     ${isActive 
-                      ? 'border-orange-500 bg-orange-50' 
-                      : 'border-gray-300 bg-white group-hover:border-orange-400'
+                      ? 'border-primary-500 bg-primary-50' 
+                      : 'border-gray-300 bg-white group-hover:border-primary-400'
                     }
                   `}
                 >
                   <div 
                     className={`
-                      w-2.5 h-2.5 rounded-full bg-orange-500 transition-all duration-200
+                      w-2.5 h-2.5 rounded-full bg-primary-500 transition-all duration-200
                       ${isActive ? 'scale-100 opacity-100' : 'scale-50 opacity-0'}
                     `}
                   />
                 </div>
               </div>
 
-              {/* Label & Description */}
               <div className="flex flex-col">
-                <span 
+                <BodyText 
+                  as="span"
                   className={`
-                    text-sm font-semibold transition-colors
+                    font-medium transition-colors
                     ${isActive ? 'text-gray-900' : 'text-gray-600 group-hover:text-gray-800'}
                   `}
                 >
                   {option.label}
-                </span>
+                </BodyText>
                 {option.description && (
-                  <span className="text-xs text-gray-400 mt-0.5">
+                  <BodyText as="span" className="text-xs text-gray-400 mt-0.5">
                     {option.description}
-                  </span>
+                  </BodyText>
                 )}
               </div>
             </label>

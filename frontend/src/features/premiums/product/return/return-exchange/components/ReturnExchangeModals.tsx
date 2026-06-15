@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 /**
  * ส่วนแสดงผล: หน้าต่าง Pop-up (Modals) สำหรับการคืนสินค้า
  */
@@ -48,12 +49,12 @@ export const ItemModal: React.FC<ItemModalProps> = ({
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-10 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
-                    <h3 className="text-xl font-bold text-white flex items-center gap-4">
-                        <div className="w-12 h-12 bg-[#2a2a2a] rounded-2xl border border-orange-500/40 flex items-center justify-center text-orange-500">
+                    <SectionTitle as="h3" className="text-xl font-bold text-white flex items-center gap-4">
+                        <div className="w-12 h-12 bg-[#2a2a2a] rounded-2xl border border-primary-500/40 flex items-center justify-center text-primary-500">
                             <TbFileText size={24} aria-hidden />
                         </div>
                         {editingItem ? 'แก้ไขรายการคืนสินค้า' : 'เพิ่มรายการคืนสินค้าใหม่'}
-                    </h3>
+                    </SectionTitle>
                     <button type="button" onClick={onClose} aria-label="ปิด" className="p-2.5 text-slate-400 hover:text-white transition-colors">
                         <TbX size={24} aria-hidden />
                     </button>
@@ -61,15 +62,15 @@ export const ItemModal: React.FC<ItemModalProps> = ({
                 <div className="p-10 space-y-8 max-h-[75vh] overflow-y-auto custom-scrollbar">
                     <div className="space-y-6">
                         <div className="space-y-3">
-                            <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">รหัสสินค้า / ชื่อสินค้า</label>
+                            <label className="text-[10px] font-medium text-slate-400 uppercase tracking-widest ml-1">รหัสสินค้า / ชื่อสินค้า</label>
                             <input
-                                className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 transition-all"
+                                className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 transition-all"
                                 placeholder="ระบุรหัสสินค้า..."
                                 value={localItem.productCode}
                                 onChange={(e) => setLocalItem({ ...localItem, productCode: e.target.value })}
                             />
                             <input
-                                className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 transition-all"
+                                className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 transition-all"
                                 placeholder="ระบุชื่อสินค้า..."
                                 value={localItem.productName}
                                 onChange={(e) => setLocalItem({ ...localItem, productName: e.target.value })}
@@ -78,19 +79,19 @@ export const ItemModal: React.FC<ItemModalProps> = ({
 
                         <div className="grid grid-cols-2 gap-8">
                             <div className="space-y-3">
-                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">จำนวนที่คืน</label>
+                                <label className="text-[10px] font-medium text-slate-400 uppercase tracking-widest ml-1">จำนวนที่คืน</label>
                                 <input
                                     type="number"
-                                    className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-base font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 transition-all"
+                                    className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-base font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 transition-all"
                                     value={localItem.qty}
                                     onChange={(e) => setLocalItem({ ...localItem, qty: Number(e.target.value) })}
                                 />
                             </div>
                             <div className="space-y-3">
-                                <label className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">ราคาต่อหน่วย (฿)</label>
+                                <label className="text-[10px] font-medium text-slate-400 uppercase tracking-widest ml-1">ราคาต่อหน่วย (฿)</label>
                                 <input
                                     type="number"
-                                    className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-base font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 transition-all"
+                                    className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-base font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 transition-all"
                                     value={localItem.unitPrice}
                                     onChange={(e) => setLocalItem({ ...localItem, unitPrice: Number(e.target.value) })}
                                 />
@@ -100,7 +101,7 @@ export const ItemModal: React.FC<ItemModalProps> = ({
 
                     <div className="pt-6 border-t border-slate-100 flex justify-end gap-4">
                         <button type="button" onClick={onClose} className="px-10 py-4 text-sm font-bold text-slate-400 hover:text-slate-600 transition-all uppercase tracking-widest">ยกเลิก</button>
-                        <button type="button" onClick={handleSave} className="px-12 py-4 bg-orange-600 text-white rounded-3xl text-sm font-bold hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95">บันทึกรายการ</button>
+                        <button type="button" onClick={handleSave} className="px-12 py-4 bg-primary-600 text-white rounded-3xl text-sm font-bold hover:bg-primary-700 transition-all shadow-xl shadow-primary-100 active:scale-95">บันทึกรายการ</button>
                     </div>
                 </div>
             </div>

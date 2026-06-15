@@ -120,7 +120,7 @@ function NumInput({
 
   const cls = readOnly 
     ? 'w-full rounded-xl border border-gray-100 bg-gray-50 px-4 py-2 text-sm font-semibold text-gray-500 text-right tabular-nums outline-none'
-    : 'w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 text-right tabular-nums outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 transition-all';
+    : 'w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 text-right tabular-nums outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all';
 
   if (readOnly) return <input readOnly className={cls} value={value === 0 ? '' : fmt(value)} />;
 
@@ -149,7 +149,7 @@ function NumInput({
 function Field({ label, children, unit }: Readonly<{ label: string; children: React.ReactNode; unit?: string }>) {
   return (
     <div className="flex flex-col gap-1.5">
-      <label className="text-xs font-bold text-gray-500 uppercase px-0.5 tracking-wide">
+      <label className="text-xs font-medium text-gray-500 uppercase px-0.5 tracking-wide">
         {label}
       </label>
       <div className="flex items-center gap-2">
@@ -164,10 +164,10 @@ function Field({ label, children, unit }: Readonly<{ label: string; children: Re
 
 function ResultCard({ label, value }: Readonly<{ label: string; value: number }>) {
   return (
-    <div className="group p-4 flex flex-col justify-between rounded-xl border border-gray-100 bg-white transition-all duration-300 hover:bg-orange-500 hover:border-orange-500 hover:shadow-md cursor-default">
-      <span className="text-xs font-bold uppercase tracking-wide mb-2 transition-colors text-gray-500 group-hover:text-orange-100">{label}</span>
+    <div className="group p-4 flex flex-col justify-between rounded-xl border border-gray-100 bg-white transition-all duration-300 hover:bg-primary-500 hover:border-primary-500 hover:shadow-md cursor-default">
+      <span className="text-xs font-bold uppercase tracking-wide mb-2 transition-colors text-gray-500 group-hover:text-primary-100">{label}</span>
       <div className="text-2xl font-black tabular-nums tracking-tight transition-colors text-gray-800 group-hover:text-white">
-        {fmt(value)} <span className="text-sm font-medium transition-colors text-gray-400 group-hover:text-orange-200">บาท</span>
+        {fmt(value)} <span className="text-sm font-medium transition-colors text-gray-400 group-hover:text-primary-200">บาท</span>
       </div>
     </div>
   );
@@ -225,7 +225,7 @@ const SalePriceCalculator = () => {
       <div className="flex-1 p-6 space-y-6">
 
         {/* ── 1. ข้อมูลรถ ── */}
-        <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm shadow-orange-100/50">
+        <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm shadow-primary-100/50">
           <SectionTitle className="mb-4 text-gray-800 border-b border-gray-100 pb-2">
             ข้อมูลรถ
           </SectionTitle>
@@ -257,19 +257,19 @@ const SalePriceCalculator = () => {
               />
             </div>
             <Field label="รหัสรุ่น">
-              <input className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 transition-all text-left"
+              <input className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-normal text-gray-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all text-left"
                 value={form.model_code} onChange={e => setF('model_code')(e.target.value)} />
             </Field>
             <Field label="แบบ">
-              <input className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 transition-all text-left"
+              <input className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-normal text-gray-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all text-left"
                 value={form.model_name} onChange={e => setF('model_name')(e.target.value)} />
             </Field>
             <Field label="สี">
-              <input className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 transition-all text-left"
+              <input className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-normal text-gray-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all text-left"
                 value={form.color} onChange={e => setF('color')(e.target.value)} />
             </Field>
             <Field label="ขนาด">
-              <input className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-semibold text-gray-800 outline-none focus:border-orange-500 focus:ring-2 focus:ring-orange-500/20 transition-all text-left"
+              <input className="w-full rounded-xl border border-gray-200 bg-white px-4 py-2 text-sm font-normal text-gray-800 outline-none focus:border-primary-500 focus:ring-2 focus:ring-primary-500/20 transition-all text-left"
                 value={form.size} onChange={e => setF('size')(e.target.value)} />
             </Field>
           </div>
@@ -279,7 +279,7 @@ const SalePriceCalculator = () => {
         <div className="grid grid-cols-1 lg:grid-cols-3 gap-6">
           
           {/* ข้อมูลราคา */}
-          <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm shadow-orange-100/50">
+          <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm shadow-primary-100/50">
             <SectionTitle className="mb-4 text-gray-800 border-b border-gray-100 pb-2">
               กำหนดราคา
             </SectionTitle>
@@ -302,7 +302,7 @@ const SalePriceCalculator = () => {
           </div>
 
           {/* ข้อมูลการผ่อน */}
-          <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm shadow-orange-100/50">
+          <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm shadow-primary-100/50">
             <SectionTitle className="mb-4 text-gray-800 border-b border-gray-100 pb-2">
               การผ่อนชำระ
             </SectionTitle>
@@ -339,7 +339,7 @@ const SalePriceCalculator = () => {
           </div>
 
           {/* ตัวเลือก */}
-          <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm shadow-orange-100/50">
+          <div className="rounded-2xl border border-gray-100 bg-white p-6 shadow-sm shadow-primary-100/50">
             <SectionTitle className="mb-4 text-gray-800 border-b border-gray-100 pb-2">
               รูปแบบการคำนวณ
             </SectionTitle>
@@ -373,13 +373,13 @@ const SalePriceCalculator = () => {
         </div>
 
         {/* ── 3. ผลลัพธ์ ── */}
-        <div className="rounded-2xl border border-gray-100 bg-white shadow-sm shadow-orange-100/50 overflow-hidden">
-          <div className="p-6 bg-gradient-to-r from-orange-500 to-orange-600 text-white flex justify-between items-center">
+        <div className="rounded-2xl border border-gray-100 bg-white shadow-sm shadow-primary-100/50 overflow-hidden">
+          <div className="p-6 bg-gradient-to-r from-primary-500 to-primary-600 text-white flex justify-between items-center">
             <SectionTitle className="text-white">
               ผลการคำนวณ
             </SectionTitle>
             <div className="text-3xl font-black tabular-nums tracking-tight">
-              <span className="text-orange-200 text-sm font-medium mr-2 uppercase">รวมทั้งสัญญา</span>
+              <span className="text-primary-200 text-sm font-medium mr-2 uppercase">รวมทั้งสัญญา</span>
               {fmt(r?.contract_total ?? 0)} <span className="text-lg font-medium">บาท</span>
             </div>
           </div>

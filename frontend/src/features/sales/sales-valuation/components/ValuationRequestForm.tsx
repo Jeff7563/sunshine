@@ -135,7 +135,7 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(({ open,
         <label className="flex flex-col">
           <span className="text-sm font-bold text-gray-700 mb-1.5">หมายเหตุเพิ่มเติม</span>
           <textarea 
-            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent transition-all outline-none text-sm min-h-[100px]"
+            className="w-full p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-primary-500 focus:border-transparent transition-all outline-none text-sm min-h-[100px]"
             value={remark}
             onChange={(e) => setRemark(e.target.value)}
             placeholder="รายละเอียดที่ต้องการเน้นเป็นพิเศษ..."
@@ -158,7 +158,7 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(({ open,
         variant="primary" 
         onClick={handleSave}
         icon={TbDeviceFloppy}
-        className="bg-orange-600 hover:bg-orange-700 shadow-md"
+        className="bg-primary-600 hover:bg-primary-700 shadow-md"
       >
         บันทึกคำขอ
       </Button>
@@ -185,7 +185,7 @@ const ValuationRequestForm = forwardRef<ValuationRequestFormRef, Props>(({ open,
     <div className="fixed inset-0 z-[1000] flex items-center justify-center p-4">
       <div className="absolute inset-0 bg-gray-900/60 backdrop-blur-sm animate-in fade-in duration-300" onClick={onClose} />
       <div className="z-10 w-full max-w-2xl animate-in zoom-in-95 duration-200">
-        <FormCard title="สร้างคำขอประเมินราคารถ" className="shadow-xl border-t-4 border-t-orange-500">
+        <FormCard title="สร้างคำขอประเมินราคารถ" className="shadow-xl border-t-4 border-t-primary-500">
           {FormFields}
           {ActionButtons}
         </FormCard>

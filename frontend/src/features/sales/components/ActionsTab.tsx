@@ -1,3 +1,4 @@
+import { PageTitle } from '@/components';
 import React from 'react';
 
 interface ActionsTabProps {
@@ -11,7 +12,7 @@ interface ActionsTabProps {
 export default function ActionsTab({ actions }: ActionsTabProps) {
     return (
         <div>
-            <h1 className="text-xl font-bold">Actions</h1>
+            <PageTitle className="text-xl font-bold">Actions</PageTitle>
             <p className="text-sm text-gray-500">Placeholder for Actions management.</p>
             <div className="mt-4">จำนวน action: {actions.length}</div>
         </div>

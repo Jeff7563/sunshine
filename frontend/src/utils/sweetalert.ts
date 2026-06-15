@@ -6,16 +6,19 @@ import Swal, { SweetAlertOptions } from 'sweetalert2';
  */
 
 // Colors based on Sunshine V3 Design System
+// Colors based on Sunshine V3 Design System
 const COLORS = {
-  primary: '#f97316', // orange-500 (V4 theme)
-  success: '#10b981', // emerald-500
+  get primary() {
+    return localStorage.getItem('primaryColor') || '#f97316';
+  },
+  success: '#10b981', // primary-500
   error: '#ef4444',   // red-500
   warning: '#f59e0b', // amber-500
   info: '#3b82f6',    // blue-500
   cancel: '#64748b',  // slate-500
 };
 
-const DEFAULT_OPTIONS: SweetAlertOptions = {
+const getOptions = (): SweetAlertOptions => ({
   confirmButtonColor: COLORS.primary,
   cancelButtonColor: COLORS.cancel,
   confirmButtonText: 'ตกลง',
@@ -29,7 +32,7 @@ const DEFAULT_OPTIONS: SweetAlertOptions = {
     confirmButton: 'rounded-xl px-6 py-2.5 font-bold text-[14px]',
     cancelButton: 'rounded-xl px-6 py-2.5 font-bold text-[14px]',
   },
-};
+});
 
 export const Alert = {
   /**
@@ -37,7 +40,7 @@ export const Alert = {
    */
   success: (title: string, text?: string) => {
     return Swal.fire({
-      ...DEFAULT_OPTIONS,
+      ...getOptions(),
       icon: 'success',
       title,
       text,
@@ -50,7 +53,7 @@ export const Alert = {
    */
   error: (title: string, text?: string) => {
     return Swal.fire({
-      ...DEFAULT_OPTIONS,
+      ...getOptions(),
       icon: 'error',
       title,
       text,
@@ -63,7 +66,7 @@ export const Alert = {
    */
   warning: (title: string, text?: string) => {
     return Swal.fire({
-      ...DEFAULT_OPTIONS,
+      ...getOptions(),
       icon: 'warning',
       title,
       text,
@@ -76,7 +79,7 @@ export const Alert = {
    */
   info: (title: string, text?: string) => {
     return Swal.fire({
-      ...DEFAULT_OPTIONS,
+      ...getOptions(),
       icon: 'info',
       title,
       text,
@@ -88,7 +91,7 @@ export const Alert = {
    */
   confirm: (title: string, text?: string, icon: 'question' | 'warning' = 'question') => {
     return Swal.fire({
-      ...DEFAULT_OPTIONS,
+      ...getOptions(),
       icon,
       title,
       text,
@@ -101,7 +104,7 @@ export const Alert = {
    */
   confirmDelete: (text = 'ต้องการลบข้อมูลนี้จริงใช่ไหม', title = 'ยืนยันการลบข้อมูล') => {
     return Swal.fire({
-      ...DEFAULT_OPTIONS,
+      ...getOptions(),
       icon: 'warning',
       title,
       text,
@@ -135,7 +138,7 @@ export const Alert = {
    */
   loading: (title: string, text?: string) => {
     return Swal.fire({
-      ...DEFAULT_OPTIONS,
+      ...getOptions(),
       title,
       text,
       allowOutsideClick: false,
@@ -159,7 +162,7 @@ export const Alert = {
    */
   fire: (options: SweetAlertOptions) => {
     return Swal.fire({
-      ...DEFAULT_OPTIONS,
+      ...getOptions(),
       ...options,
     } as any);
   },

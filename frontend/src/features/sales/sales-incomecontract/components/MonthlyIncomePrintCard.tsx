@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 import { TbPrinter } from 'react-icons/tb';
 
@@ -42,13 +43,13 @@ export const MonthlyIncomePrintCard: React.FC<{
             <div className="relative z-10 w-full max-w-[820px] rounded-2xl bg-white p-5 shadow-xl print:shadow-none print:rounded-none print:w-full print:max-w-[760px] print:m-0 print:p-4">
                 <div className="flex flex-col gap-3 border-b border-gray-200 pb-3 mb-4 sm:flex-row sm:items-center sm:justify-between">
                     <div>
-                        <p className="text-xs font-semibold uppercase tracking-[0.32em] text-orange-600">พิมพ์การ์ด</p>
-                        <h3 className="text-base font-bold text-gray-900">การ์ดสรุปสัญญา</h3>
+                        <p className="text-xs font-semibold uppercase tracking-[0.32em] text-primary-600">พิมพ์การ์ด</p>
+                        <SectionTitle as="h3" className="text-base font-bold text-gray-900">การ์ดสรุปสัญญา</SectionTitle>
                     </div>
                     <div className="flex flex-wrap gap-2">
                         <button
                             onClick={() => window.print()}
-                            className="hidden print:inline-flex items-center gap-2 rounded-xl bg-orange-600 px-4 py-2 text-white"
+                            className="hidden print:inline-flex items-center gap-2 rounded-xl bg-primary-600 px-4 py-2 text-white"
                         >
                             <TbPrinter /> พิมพ์
                         </button>

@@ -26,7 +26,7 @@ export const StepFormLayout: React.FC<StepFormLayoutProps> = ({
 }) => {
   return (
     <div className="min-h-0 relative">
-      <div className="flex flex-col h-full bg-gray-50/50">
+      <div className="flex flex-col h-full bg-white">
         {header}
 
         <div className="flex-1 p-6 flex gap-6 max-w-[1600px] mx-auto w-full">
@@ -44,14 +44,14 @@ export const StepFormLayout: React.FC<StepFormLayoutProps> = ({
                       <button 
                         disabled={step.disabled}
                         onClick={step.disabled ? undefined : step.onClick}
-                        className={`w-full text-left p-3 rounded-xl border-2 transition-all duration-300 ${step.disabled ? 'opacity-50 cursor-not-allowed bg-gray-50/50 border-transparent' : step.isActive ? 'border-orange-500 bg-orange-50/50 shadow-sm' : 'border-transparent hover:bg-zinc-50'}`}
+                        className={`w-full text-left p-3 rounded-xl border-2 transition-all duration-300 ${step.disabled ? 'opacity-50 cursor-not-allowed bg-gray-50/50 border-transparent' : step.isActive ? 'border-primary-500 bg-primary-50/50 shadow-sm' : 'border-transparent hover:bg-zinc-50'}`}
                       >
                         <div className="flex items-center gap-3">
-                          <div className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center font-black text-sm transition-colors duration-300 ${step.disabled ? 'bg-gray-200 text-gray-400' : step.isActive ? 'bg-orange-500 text-white shadow-md shadow-orange-500/20' : 'bg-zinc-100 text-zinc-400'}`}>
+                          <div className={`w-8 h-8 shrink-0 rounded-full flex items-center justify-center font-black text-sm transition-colors duration-300 ${step.disabled ? 'bg-gray-200 text-gray-400' : step.isActive ? 'bg-primary-500 text-white shadow-md shadow-primary-500/20' : 'bg-zinc-100 text-zinc-400'}`}>
                             {idx + 1}
                           </div>
                           <div className="flex-1 min-w-0">
-                            <BodyText className={`text-sm font-bold truncate transition-colors duration-300 ${step.disabled ? 'text-gray-400' : step.isActive ? 'text-orange-700' : 'text-zinc-700'}`}>
+                            <BodyText className={`text-sm font-medium truncate transition-colors duration-300 ${step.disabled ? 'text-gray-400' : step.isActive ? 'text-primary-700' : 'text-zinc-700'}`}>
                               {step.title}
                             </BodyText>
                             {(step.subtitle || step.badge) && (

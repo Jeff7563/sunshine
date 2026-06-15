@@ -14,7 +14,7 @@ import { employeeApi } from "../services/employeeApi";
 import type { EmployeeFormData, EmployeeResult } from "../types";
 import IsActive from "../../../shared/components/IsActive";
 import { formatDateDMY } from "../../../../../utils/format";
-import { DashboardMainTable } from "@/components";
+import { DashboardMainTable, SectionTitle } from '@/components';
 import type { ColumnDefinition } from "@/components";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 
@@ -295,9 +295,9 @@ const EmployeePage = () => {
             <div className="space-y-6">
               <div className="rounded-2xl border border-gray-100 bg-gray-50/60 p-4">
                 <div className="mb-4">
-                  <h4 className="text-sm font-semibold text-gray-800">
+                  <SectionTitle as="h4" className="text-sm font-semibold text-gray-800">
                     ข้อมูลพนักงาน
-                  </h4>
+                  </SectionTitle>
                   <p className="text-xs text-gray-500">
                     ข้อมูลประจำตัวและหน่วยงานที่สังกัด
                   </p>
@@ -395,9 +395,9 @@ const EmployeePage = () => {
             <div className="space-y-6">
               <div className="rounded-2xl border border-gray-100 bg-white p-4 shadow-sm">
                 <div className="mb-4">
-                  <h4 className="text-sm font-semibold text-gray-800">
+                  <SectionTitle as="h4" className="text-sm font-semibold text-gray-800">
                     สิทธิ์เข้าใช้งาน
-                  </h4>
+                  </SectionTitle>
                   <p className="text-xs text-gray-500">
                     ใช้สำหรับ login และกำหนดบทบาทของผู้ใช้งาน
                   </p>
@@ -468,7 +468,7 @@ const EmployeePage = () => {
         <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
           <button
             onClick={handleSubmit}
-            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+            className="flex items-center gap-2 bg-primary-500 text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
           >
             {editingId !== null ? "บันทึกการแก้ไข" : "บันทึกข้อมูล"}
           </button>

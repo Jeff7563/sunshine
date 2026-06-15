@@ -96,7 +96,7 @@ export default function CashSalesForm({ setViewMode }: { setViewMode?: (mode: st
               </Button>
               <Button 
                 variant="primary" 
-                className="shadow-orange-500/20"
+                className="shadow-primary-500/20"
                 onClick={() => alert('บันทึกข้อมูลเรียบร้อย!')}
               >
                 บันทึกข้อมูล

@@ -13,7 +13,6 @@ import InventoryReportFilters from './components/InventoryReportFilters';
 import InventoryReportTable from './components/InventoryReportTable';
 import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
-
 const InventoryBalanceReport = () => {
     // --- State สำหรับเก็บค่าตัวกรอง (Filter States) ---
     const [filters, setFilters] = useState(INITIAL_INVENTORY_FILTERS);
@@ -46,11 +45,11 @@ const InventoryBalanceReport = () => {
             ) : (
                 <div className="mt-8 bg-white rounded-[40px] border border-gray-100 p-16 text-center shadow-sm border-dashed">
                     <div className="max-w-md mx-auto space-y-6">
-                        <div className="w-24 h-24 bg-orange-50 rounded-[32px] flex items-center justify-center mx-auto text-orange-200 mb-4 animate-pulse">
+                        <div className="w-24 h-24 bg-primary-50 rounded-[32px] flex items-center justify-center mx-auto text-primary-200 mb-4 animate-pulse">
                             <TbTable size={48} />
                         </div>
-                        <h3 className="text-2xl font-bold text-gray-800">พร้อมประมวลผลข้อมูล</h3>
-                        <BodyText className="text-sm text-gray-400 font-semibold leading-relaxed">กรุณาตรวจสอบเงื่อนไขข้างต้นให้ถูกต้อง จากนั้นกดปุ่ม "ประมวลผล" เพื่อดูข้อมูลในรูปแบบตาราง</BodyText>
+                        <SectionTitle as="h3" className="text-2xl font-bold text-gray-800">พร้อมประมวลผลข้อมูล</SectionTitle>
+                        <BodyText className="text-sm text-gray-400 font-medium leading-relaxed">กรุณาตรวจสอบเงื่อนไขข้างต้นให้ถูกต้อง จากนั้นกดปุ่ม "ประมวลผล" เพื่อดูข้อมูลในรูปแบบตาราง</BodyText>
                     </div>
                 </div>
             )}
@@ -59,4 +58,4 @@ const InventoryBalanceReport = () => {
 };
 
 export default InventoryBalanceReport;
-
+

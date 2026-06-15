@@ -41,7 +41,7 @@ const PriceUpdateHistory: React.FC<PriceUpdateHistoryProps> = ({
                 <div className="flex items-center gap-3 w-full md:w-auto">
                     <button
                         onClick={onNewEntry}
-                        className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95 group"
+                        className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-3.5 bg-primary-600 text-white rounded-2xl font-bold text-sm hover:bg-primary-700 transition-all shadow-xl shadow-primary-100 active:scale-95 group"
                     >
                         <TbPlus size={20} className="group-hover:rotate-90 transition-transform duration-300" />
                         บันทึกราคาใหม่
@@ -66,7 +66,7 @@ const PriceUpdateHistory: React.FC<PriceUpdateHistoryProps> = ({
                     {
                         header: 'เลขที่เอกสาร',
                         key: 'docNo',
-                        className: 'text-orange-600 font-black tracking-tight group-hover:underline',
+                        className: 'text-primary-600 font-black tracking-tight group-hover:underline',
                         width: '180px'
                     },
                     { header: 'วันที่ปรับปรุง', key: 'date', width: '140px' },
@@ -80,7 +80,7 @@ const PriceUpdateHistory: React.FC<PriceUpdateHistoryProps> = ({
                     {
                         header: 'สถานะ',
                         render: (item: any) => (
-                            <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border shadow-sm ${item.status === 'U' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-amber-50 text-amber-600 border-amber-100 animate-pulse'
+                            <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border shadow-sm ${item.status === 'U' ? 'bg-primary-50 text-primary-600 border-primary-100' : 'bg-amber-50 text-amber-600 border-amber-100 animate-pulse'
                                 }`}>
                                 {item.status === 'U' ? 'อัปเดตแล้ว' : 'รออัปเดต'}
                             </span>

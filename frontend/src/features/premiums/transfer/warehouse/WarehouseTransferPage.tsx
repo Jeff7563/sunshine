@@ -129,31 +129,109 @@ const WarehouseTransferPage = () => {
             <div className="p-8 bg-slate-50/50 min-h-screen font-sans animate-in fade-in duration-700">
                 <div className="max-w-[1600px] mx-auto space-y-8">
                     {/* Header Section */}
-                    <div className="bg-white p-8 rounded-[2.5rem] border border-slate-100 shadow-sm flex flex-col md:flex-row justify-between items-center gap-6">
-                        <PageHeader 
-                            icon={TbArrowsLeftRight} 
-                            title="โอนย้ายของแถมระหว่างคลัง" 
-                            onBack={() => window.history.back()}
-                            breadcrumbs={[
-                                { label: 'พรีเมียม / ของแถม' },
-                                { label: 'โอนย้ายระหว่างคลัง', active: true }
-                            ]} 
-                        />
-                        <button onClick={() => setView('entry')} className="flex items-center justify-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95 group">
-                            <TbPlus size={20} className="group-hover:rotate-90 transition-transform duration-300" /> บันทึกโอนย้ายใหม่
-                        </button>
+                <div className="px-4">
+                    <PremiumsPageHeader 
+                        icon={TbArrowsLeftRight} 
+                        title="โอนย้ายของแถมระหว่างคลัง" 
+                        onBack={() => window.history.back()}
+                        breadcrumbs={[
+                            { label: 'พรีเมียม / ของแถม' },
+                            { label: 'โอนย้ายระหว่างคลัง', active: true }
+                        ]} 
+                    >
+                        <div className="flex items-center gap-3 w-full md:w-auto">
+                            <button onClick={() => setView('entry')} className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-2.5 bg-orange-500 text-white rounded-xl font-bold text-sm hover:bg-orange-600 transition-all shadow-lg shadow-orange-200/50 active:scale-95">
+                                <TbPlus size={20} /> บันทึกโอนย้ายใหม่
+                            </button>
+                        </div>
+                    </PremiumsPageHeader>
+                </div>
+
+                <div className="max-w-[1600px] mx-auto grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm flex items-center gap-6">
+                        <div className="p-4 bg-orange-50 text-orange-600 rounded-2xl">
+                            <TbArrowsLeftRight size={28} />
+                        </div>
+                        
+                        <div className="flex items-center gap-8">
+                            <div className="flex flex-col items-end gap-1">
+                                <span className="text-[10px] font-medium text-gray-400 uppercase tracking-widest">รายการโอนวันนี้</span>
+                                <span className="text-xl font-semibold text-orange-600">{MOCK_TRANSFER_RECORDS.length} <span className="text-[10px] text-gray-300">ใบ</span></span>
+                            </div>
+                            <div className="w-px h-8 bg-gray-100" />
+                            <div className="flex flex-col items-end gap-1">
+                                <span className="text-[10px] font-medium text-gray-400 uppercase tracking-widest">สินค้าระหว่างทาง</span>
+                                <span className="text-xl font-semibold text-blue-500">24 <span className="text-[10px] text-gray-300">รายการ</span></span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div className="mt-4 pb-12">
+                    <div className="bg-white border border-gray-300 rounded-lg shadow-sm overflow-hidden">
+                        <table className="w-full text-left border-collapse">
+                            <thead>
+                                <tr className="bg-slate-50 text-slate-500 text-[10px] font-semibold uppercase tracking-[0.2em] border-b border-gray-200">
+                                    <th className="px-8 py-4">วันที่โอน / เลขที่ใบโอน</th>
+                                    <th className="px-8 py-4">คลังสินค้า ต้นทาง {'->'} ปลายทาง</th>
+                                    <th className="px-8 py-4 text-right">จำนวนรายการ</th>
+                                    <th className="px-8 py-4 text-center">สถานะ</th>
+                                    <th className="px-8 py-4 text-center">จัดการ</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100 text-sm">
+                                {TRANSFER_RECORDS_UI_ONLY.map((record) => (
+                                    <tr key={record.id} className="hover:bg-orange-50/50 transition-all group border-b border-gray-50 last:border-0">
+                                        <td className="px-8 py-6">
+                                            <div className="flex flex-col">
+                                                <span className="font-semibold text-gray-800 text-base tracking-tight leading-none mb-1.5 group-hover:text-orange-600 transition-colors">{record.docNo}</span>
+                                                <div className="flex items-center gap-2 text-gray-400">
+                                                    <TbCalendar size={12} />
+                                                    <span className="text-[10px] font-bold uppercase tracking-tight">{record.date}</span>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td className="px-8 py-6">
+                                            <div className="flex items-center gap-3">
+                                                <span className="font-semibold text-gray-800">{record.from}</span>
+                                                <TbArrowsLeftRight size={14} className="text-gray-300" />
+                                                <span className="font-semibold text-blue-600">{record.to}</span>
+                                            </div>
+                                        </td>
+                                        <td className="px-8 py-6 text-right">
+                                            <span className="text-base font-semibold text-gray-900">{record.items} รายการ</span>
+                                        </td>
+                                        <td className="px-8 py-6 text-center">
+                                            <span className={`px-4 py-1.5 rounded-full text-[10px] font-semibold uppercase tracking-widest border shadow-sm ${
+                                                record.status === 'เรียบร้อย' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-orange-50 text-orange-600 border-orange-100'
+                                            }`}>
+                                                {record.status}
+                                            </span>
+                                        </td>
+                                        <td className="px-8 py-6 text-center">
+                                            <div className="flex items-center justify-center gap-2">
+                                                <button className="p-3 bg-gray-50 rounded-xl text-gray-400 hover:bg-orange-600 hover:text-white transition-all shadow-inner">
+                                                    <TbFileText size={20} />
+                                                </button>
+                                                <button className="p-3 bg-gray-50 rounded-xl text-gray-400 hover:bg-emerald-600 hover:text-white transition-all shadow-inner">
+                                                    <TbPrinter size={20} />
+                                                </button>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
                     </div>
 
-                    {/* Summary Cards */}
-                    <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
-                        <div className="bg-white p-6 rounded-[2rem] border border-slate-100 shadow-sm flex items-center justify-between group overflow-hidden">
-                            <div className="flex items-center gap-5">
-                                <div className="p-4 bg-orange-50 text-orange-600 rounded-2xl group-hover:scale-110 transition-transform">
-                                    <TbArrowsLeftRight size={28} />
-                                </div>
-                                <div>
-                                    <BodyText className="text-[10px] font-black text-slate-400 uppercase tracking-widest">รายการโอนวันนี้</BodyText>
-                                    <div className="text-2xl font-black text-slate-800">{MOCK_TRANSFER_RECORDS.length} <span className="text-xs text-slate-400">ใบ</span></div>
+                    {/* Dark Footer Summary */}
+                    <div className="bg-[#0f172a] rounded-3xl px-10 py-6 flex items-center justify-between text-white border-t border-slate-800 shadow-xl mt-8">
+                        <div className="flex items-center gap-12">
+                            <div className="flex flex-col gap-1">
+                                <span className="text-[10px] font-medium text-slate-500 uppercase tracking-[0.2em]">จำนวนใบโอนทั้งหมด</span>
+                                <div className="flex items-baseline gap-2">
+                                    <span className="text-3xl font-semibold tracking-tighter text-orange-400">124</span>
+                                    <span className="text-[10px] font-medium text-slate-600 uppercase tracking-widest ml-0.5">ใบ</span>
                                 </div>
                             </div>
                             <div className="w-px h-12 bg-slate-50" />
@@ -167,9 +245,22 @@ const WarehouseTransferPage = () => {
                                 </div>
                             </div>
                         </div>
+                        <div>
+                            <BodyText className="text-[10px] font-medium text-slate-400 uppercase tracking-widest">สินค้าระหว่างทาง</BodyText>
+                            <BodyText className="text-2xl font-semibold text-slate-800">24 <span className="text-xs text-slate-400 font-bold uppercase tracking-widest ml-1">รายการ</span></BodyText>
+                        </div>
                     </div>
+                </div>
 
-                    {/* History Table */}
+                <div className="max-w-[1600px] mx-auto bg-white rounded-[2.5rem] border border-slate-100 shadow-sm overflow-hidden pb-12">
+                    <div className="p-8 border-b border-slate-50 flex flex-col md:flex-row justify-between items-center gap-6 bg-slate-50/30">
+                        <h3 className="font-semibold text-slate-800 text-lg uppercase tracking-tight">รายการโอนย้ายล่าสุด</h3>
+                        <SearchBar 
+                            value={search} 
+                            onChange={setSearch} 
+                            placeholder="ค้นหาเลขที่ใบโอน..." 
+                        />
+                    </div>
                     <DashboardMainTable 
                         title="ประวัติการโอนย้ายล่าสุด"
                         subtitle="RECENT WAREHOUSE TRANSFERS"
@@ -225,11 +316,9 @@ const WarehouseTransferPage = () => {
                             },
                             { 
                                 header: 'สถานะ', 
-                                render: (item: any) => (
-                                    <span className={`px-4 py-1.5 rounded-full text-[10px] font-black uppercase tracking-widest border shadow-sm ${
-                                        item.status === 'สมบูรณ์' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' : 'bg-orange-50 text-orange-600 border-orange-100'
-                                    }`}>
-                                        {item.status}
+                                render: () => (
+                                    <span className="px-4 py-1.5 rounded-full bg-emerald-50 text-emerald-600 text-[10px] font-semibold uppercase tracking-widest border border-emerald-100 shadow-sm">
+                                        สมบูรณ์
                                     </span>
                                 ),
                                 align: 'center',
@@ -315,205 +404,228 @@ const WarehouseTransferPage = () => {
 
             <div className="flex gap-8 px-14 border-b border-slate-200 bg-white shadow-sm shrink-0">
                 <button 
-                    onClick={() => { setActiveTab('info'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                    className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all uppercase tracking-widest ${activeTab === 'info' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
+                    onClick={() => setActiveTab('info')}
+                    className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold transition-all relative ${activeTab === 'info' ? 'text-orange-600' : 'text-gray-400 hover:text-gray-600'}`}
                 >
-                    <TbInfoCircle size={20} /> ข้อมูลโอนย้าย
+                    <TbArrowsLeftRight size={18} />
+                    <span>ข้อมูลการโอนย้าย</span>
+                    {activeTab === 'info' && <div className="absolute bottom-0 left-0 right-0 h-1 bg-orange-500 rounded-t-full" />}
                 </button>
                 <button 
-                    onClick={() => { setActiveTab('items'); window.scrollTo({ top: 0, behavior: 'smooth' }); }}
-                    className={`flex items-center gap-3 px-4 py-5 text-sm font-black border-b-[3px] transition-all uppercase tracking-widest ${activeTab === 'items' ? 'text-orange-600 border-orange-600' : 'text-slate-400 border-transparent hover:text-slate-600'}`}
+                    onClick={() => setActiveTab('items')}
+                    className={`flex items-center gap-2 px-4 py-3 text-sm font-semibold transition-all relative ${activeTab === 'items' ? 'text-orange-600' : 'text-gray-400 hover:text-gray-600'}`}
                 >
-                    <TbBox size={20} /> รายการสินค้า ({selectedVehicles.length})
+                    <TbBox size={18} />
+                    <span>เลือกสินค้าที่โอน ({selectedVehicles.length})</span>
+                    {activeTab === 'items' && <div className="absolute bottom-0 left-0 right-0 h-1 bg-orange-500 rounded-t-full" />}
                 </button>
             </div>
 
-            <main className="flex-1 p-10 overflow-auto max-w-[1600px] mx-auto w-full">
-                {activeTab === 'info' ? (
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-start">
-                        <div className="lg:col-span-8">
-                            <div className="bg-white rounded-[2.5rem] border border-slate-100 shadow-sm p-12 relative overflow-hidden">
-                                <div className="absolute top-0 right-0 p-10 text-slate-50 opacity-10 pointer-events-none">
-                                    <TbArrowsLeftRight size={160} />
+                <div className="flex-1 p-8 overflow-y-auto max-w-[1600px] mx-auto w-full pb-20">
+                    {activeTab === 'info' ? (
+                        <div className="grid grid-cols-12 gap-12">
+                            {/* Left & Middle Columns (Form Fields) */}
+                            <div className="col-span-8 bg-white border border-slate-100 rounded-[2.5rem] p-12 shadow-sm grid grid-cols-1 xl:grid-cols-2 gap-x-16 gap-y-10">
+                                
+                                <div className="space-y-2">
+                                    <label className="text-[11px] font-medium text-slate-400 uppercase tracking-widest px-1">เลขที่ใบโอนย้าย</label>
+                                    <div className="relative group">
+                                        <input 
+                                            readOnly 
+                                            value={form.transfer_no}
+                                            className="w-full px-5 py-3 bg-slate-50 border border-slate-200 rounded-2xl font-bold text-sm text-slate-400 outline-none" 
+                                        />
+                                        <TbFileText className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300" size={18} />
+                                    </div>
                                 </div>
 
-                                <div className="flex items-start gap-5 mb-12 pb-8 border-b border-slate-50 relative z-10">
-                                    <div className="w-14 h-14 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 shrink-0 shadow-inner">
-                                        <TbTruckDelivery size={32} />
-                                    </div>
-                                    <div>
-                                        <SectionTitle className="text-2xl font-bold text-slate-800 tracking-tight">ข้อมูลการโอนย้ายสินค้า</SectionTitle>
-                                        <BodyText className="text-xs font-bold text-slate-400 uppercase tracking-wider mt-1 italic">Transfer Header & Warehouse Logistics</BodyText>
+                                <div className="space-y-2">
+                                    <label className="text-[11px] font-medium text-slate-400 uppercase tracking-widest px-1">วันที่โอนย้าย</label>
+                                    <div className="relative group">
+                                        <input 
+                                            type="date"
+                                            value={form.transfer_date}
+                                            onChange={(e) => setForm({ ...form, transfer_date: e.target.value })}
+                                            className="w-full px-5 py-3 bg-white border border-slate-200 rounded-2xl font-bold text-sm text-slate-700 outline-none focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 transition-all shadow-sm" 
+                                        />
+                                        <TbCalendar className="absolute right-4 top-1/2 -translate-y-1/2 text-slate-300 group-focus-within:text-orange-500 transition-colors" size={18} />
                                     </div>
                                 </div>
 
-                                <div className="grid grid-cols-1 md:grid-cols-2 gap-x-16 gap-y-8 relative z-10">
-                                    <FormRow label="สาขาที่ทำรายการ" required>
-                                        <InputNew 
-                                            hasBtn 
-                                            readOnly 
-                                            value={MOCK_BRANCHES.find((b: any) => b.branch_code === form.from_branch_code)?.branch_name || ''} 
-                                            onBtnClick={() => setIsBranchModalOpen(true)}
-                                            placeholder="เลือกสาขา..."
-                                        />
-                                    </FormRow>
-                                    <FormRow label="วันที่โอนย้าย" required>
-                                        <InputNew 
-                                            type="date" 
-                                            value={form.transfer_date} 
-                                            onChange={e => setForm({ ...form, transfer_date: e.target.value })} 
-                                        />
-                                    </FormRow>
-                                    <FormRow label="พนักงานผู้โอน" required>
-                                        <InputNew 
-                                            hasBtn 
-                                            readOnly 
-                                            value={MOCK_STAFF.find((s: any) => s.employee_code === form.transfer_staff_code)?.employee_name || ''} 
-                                            onBtnClick={() => setIsStaffModalOpen(true)}
-                                            placeholder="เลือกพนักงาน..."
-                                        />
-                                    </FormRow>
-                                    <div className="hidden md:block" />
-                                    
-                                    <FormRow label="คลังต้นทาง" required>
-                                        <InputNew 
-                                            hasBtn 
-                                            readOnly 
-                                            value={MOCK_WAREHOUSES.find((w: any) => w.warehouse_code === form.from_warehouse_code)?.warehouse_name || ''} 
-                                            onBtnClick={() => setIsFromWHModalOpen(true)}
-                                            placeholder="เลือกคลังต้นทาง..."
-                                            className="text-orange-600"
-                                        />
-                                    </FormRow>
-                                    <FormRow label="คลังปลายทาง" required>
-                                        <InputNew 
-                                            hasBtn 
-                                            readOnly 
-                                            value={MOCK_WAREHOUSES.find((w: any) => w.warehouse_code === form.to_warehouse_code)?.warehouse_name || 'เลือกคลังปลายทาง...'} 
-                                            onBtnClick={() => setIsToWHModalOpen(true)}
-                                            placeholder="เลือกคลังปลายทาง..."
-                                            className="text-blue-600"
-                                        />
-                                    </FormRow>
-                                </div>
+                                <LookupField 
+                                    label="สาขาที่ดำเนินการ"
+                                    value={MOCK_BRANCHES.find((b: any) => b.branch_code === form.from_branch_code)?.branch_name || ''}
+                                    onClick={() => setIsBranchModalOpen(true)}
+                                />
 
-                                <div className="mt-12 p-8 bg-slate-50 rounded-[2rem] border border-slate-100 flex items-start gap-5 relative z-10">
-                                    <TbInfoCircle className="text-orange-500 shrink-0 mt-1" size={20} />
-                                    <div className="space-y-1">
-                                        <h4 className="text-[10px] font-black text-slate-500 uppercase tracking-widest">ระเบียบการโอนย้ายภายใน</h4>
-                                        <BodyText className="text-xs font-bold text-slate-400 leading-relaxed italic">
-                                            สินค้าที่โอนแล้วจะอยู่ในสถานะ "ระหว่างทาง" จนกว่าปลายทางจะกดรับเข้าระบบ กรุณาตรวจสอบรหัสคลังสินค้าให้ถูกต้องเพื่อป้องกันสินค้าค้างในท่อ
-                                        </BodyText>
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
+                                <LookupField 
+                                    label="พนักงานผู้โอน"
+                                    value={MOCK_STAFF.find((e: any) => e.employee_code === form.transfer_staff_code)?.employee_name || form.transfer_staff_code}
+                                    onClick={() => setIsStaffModalOpen(true)}
+                                />
 
-                        <div className="lg:col-span-4 space-y-8">
-                            <div className="bg-slate-900 rounded-[2.5rem] p-10 space-y-8 shadow-2xl relative overflow-hidden group">
-                                <div className="absolute top-0 right-0 p-8 text-white/5 pointer-events-none group-hover:scale-110 transition-transform duration-1000">
-                                    <TbFileText size={140} />
-                                </div>
-                                <div className="flex items-center gap-4 relative z-10 border-b border-white/10 pb-6">
-                                    <div className="w-12 h-12 bg-white/5 rounded-2xl flex items-center justify-center text-orange-500 shadow-inner">
-                                        <TbFileText size={24} />
-                                    </div>
-                                    <div>
-                                        <h4 className="text-base font-bold text-white tracking-tight uppercase">หมายเหตุ (Remarks)</h4>
-                                        <span className="text-[9px] font-black text-slate-500 uppercase tracking-widest">Audit Trail Documentation</span>
-                                    </div>
-                                </div>
-                                <textarea
-                                    value={form.remark}
-                                    onChange={e => setForm({ ...form, remark: e.target.value })}
-                                    className="w-full h-48 px-6 py-5 bg-white/5 border border-white/10 rounded-3xl text-sm font-bold text-white placeholder:text-slate-600 outline-none focus:border-orange-500/50 transition-all resize-none shadow-inner relative z-10"
-                                    placeholder="ระบุรายละเอียดหรือสาเหตุการโอนย้าย..."
+                                <LookupField 
+                                    label="คลังต้นทาง"
+                                    value={fromWarehouses.find((w: any) => w.warehouse_code === form.from_warehouse_code)?.warehouse_name || ''}
+                                    onClick={() => setIsFromWHModalOpen(true)}
+                                    customClass="flex-1 px-5 py-3 rounded-l-2xl border border-r-0 border-orange-100 bg-orange-50/30 text-sm font-semibold text-slate-700 outline-none transition-all truncate shadow-sm"
+                                />
+
+                                <LookupField 
+                                    label="คลังปลายทาง"
+                                    value={toWarehouses.find((w: any) => w.warehouse_code === form.to_warehouse_code)?.warehouse_name || 'เลือกคลังปลายทาง...'}
+                                    onClick={() => setIsToWHModalOpen(true)}
+                                    customClass="flex-1 px-5 py-3 rounded-l-2xl border border-r-0 border-blue-100 bg-blue-50/30 text-sm font-semibold text-slate-700 outline-none transition-all truncate shadow-sm"
                                 />
                             </div>
 
-                            <div className="bg-[#fffbf2] rounded-[2.5rem] border border-orange-100 p-10 flex flex-col items-center gap-6 shadow-sm relative overflow-hidden">
-                                <span className="text-[10px] font-black text-orange-400 uppercase tracking-[0.3em]">Status Indicator</span>
-                                <div className="px-8 py-3 bg-white text-orange-600 border border-orange-200 rounded-full text-xs font-black uppercase tracking-widest shadow-sm">
-                                    ฉบับร่าง (DRAFT)
+                            {/* Right Side Panel (Status & Remarks) */}
+                            <div className="col-span-4 space-y-6">
+                                <div className="bg-[#fffbf2] border-2 border-orange-200 rounded-[2.5rem] p-10 flex flex-col items-center gap-4 shadow-xl shadow-orange-900/5 relative overflow-hidden">
+                                    <div className="absolute top-0 right-0 p-6 text-orange-200/40 pointer-events-none">
+                                        <TbArrowsLeftRight size={100} />
+                                    </div>
+                                    <span className="text-[11px] font-medium text-orange-400 uppercase tracking-[0.3em] relative z-10">สถานะใบโอนย้าย</span>
+                                    <span className="text-3xl font-semibold text-orange-600 tracking-tighter relative z-10">ฉบับร่าง (DRAFT)</span>
+                                </div>
+
+                                <div className="bg-[#fffbf2] rounded-[2.5rem] border border-orange-200 p-10 space-y-10 shadow-sm relative overflow-hidden">
+                                    <div className="absolute top-0 right-0 p-8 text-orange-100 opacity-50 pointer-events-none">
+                                        <TbFileText size={120} />
+                                    </div>
+                                    
+                                    <div className="p-6 bg-orange-100/40 rounded-2xl border border-orange-200/60 flex items-start gap-4 relative z-10">
+                                        <TbInfoCircle className="text-orange-500 shrink-0 mt-1" size={24} />
+                                        <BodyText className="text-[11px] font-bold text-orange-700 leading-relaxed uppercase tracking-tight">
+                                            สินค้าจะอยู่ในสถานะ "ระหว่างทาง" (In-Transit) จนกว่าปลายทางจะกดรับ
+                                        </BodyText>
+                                    </div>
+
+                                    <div className="space-y-4 relative z-10">
+                                        <label className="text-[11px] font-medium text-orange-400 uppercase tracking-[0.2em] ml-1 flex items-center gap-2">
+                                            <TbFileText size={16} /> หมายเหตุ (Remarks)
+                                        </label>
+                                        <textarea 
+                                            className="w-full h-40 p-6 bg-white border border-orange-200 rounded-[2rem] text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-400 transition-all resize-none shadow-inner"
+                                            placeholder="ระบุรายละเอียดการโอนย้าย..."
+                                            value={form.remark}
+                                            onChange={(e) => setForm({ ...form, remark: e.target.value })}
+                                        />
+                                    </div>
                                 </div>
                             </div>
                         </div>
-                    </div>
-                ) : (
-                    <div className="space-y-8">
-                        <DashboardMainTable 
-                            title="เลือกสินค้าที่ต้องการโอน"
-                            subtitle="SOURCE WAREHOUSE INVENTORY"
-                            icon={TbBox}
-                            data={MOCK_PREMIUM_STOCK}
-                            headerActions={
-                                <div className="relative group w-full md:w-96">
-                                    <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-orange-500" />
-                                    <input className="w-full pl-12 pr-4 py-2.5 bg-gray-900 border border-gray-800 rounded-xl text-sm font-bold text-white outline-none focus:border-orange-500 transition-all shadow-sm" placeholder="ค้นหาเลขตัวถัง / ชื่อสินค้า..." />
-                                </div>
-                            }
-                            columns={[
-                                { header: 'เลขตัวถัง / รหัสสินค้า', key: 'chassis_no', className: 'text-orange-600 font-bold' },
-                                { header: 'ยี่ห้อ', key: 'brand' },
-                                { header: 'รุ่น', key: 'model' },
-                                { header: 'สี', key: 'color', align: 'center' },
-                                { 
-                                    header: 'จัดการ', 
-                                    render: (item: any) => (
-                                        <button 
-                                            onClick={() => handleSelect(item)}
-                                            className="p-2.5 bg-orange-500 text-white rounded-xl hover:bg-orange-600 transition-all active:scale-90 shadow-lg shadow-orange-100"
-                                        >
-                                            <TbPlus size={18} />
-                                        </button>
-                                    ),
-                                    align: 'center',
-                                    width: '80px'
-                                }
-                            ]}
-                        />
-
-                        <DashboardMainTable 
-                            title="รายการสินค้าที่เลือกโอน"
-                            subtitle="TRANSFER LIST & INTERNAL PRICING"
-                            icon={TbShoppingCart}
-                            data={selectedVehicles}
-                            isWhiteHeader
-                            columns={[
-                                { header: 'เลขตัวถัง / รหัสสินค้า', key: 'chassis_no', className: 'text-orange-600 font-bold' },
-                                { header: 'ชื่อรายการสินค้า', render: (item: any) => `${item.brand} ${item.model}` },
-                                { 
-                                    header: 'ระบุราคาโอน (บาท)', 
-                                    render: () => (
-                                        <div className="flex justify-end">
-                                            <input 
-                                                type="number" 
-                                                className="w-32 px-3 py-1.5 bg-slate-50 border border-slate-200 rounded-lg text-right font-black text-orange-600 outline-none focus:bg-white focus:ring-2 focus:ring-orange-500/10 transition-all" 
-                                                defaultValue="0.00"
-                                            />
+                    ) : (
+                        <div className="animate-in fade-in slide-in-from-right-4 duration-500 flex flex-col h-full gap-8">
+                            {/* Summary Banner */}
+                            <div className="bg-slate-900 rounded-3xl p-8 flex flex-col md:flex-row items-center justify-between gap-8 shadow-xl relative overflow-hidden group">
+                                <div className="flex flex-col md:flex-row items-center gap-8 w-full md:w-auto relative z-10">
+                                    <div className="p-4 bg-white/5 border border-white/10 text-orange-500 rounded-2xl shadow-inner backdrop-blur-sm">
+                                        <TbBox size={28} />
+                                    </div>
+                                    <div className="flex flex-col gap-3">
+                                        <h3 className="text-lg font-semibold text-white uppercase tracking-tight leading-none">เลือกสินค้าจากคลังต้นทาง</h3>
+                                        <div className="relative group/search w-full md:w-80">
+                                            <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-500" size={18} />
+                                            <input className="w-full pl-12 pr-4 py-3 bg-white/5 border border-white/10 rounded-xl text-sm font-medium text-white placeholder:text-slate-600 outline-none focus:bg-white/10 focus:border-orange-500 transition-all shadow-inner" placeholder="ค้นหาเลขตัวถัง / ชื่อสินค้า..." />
                                         </div>
-                                    ),
-                                    align: 'right',
-                                    width: '180px'
-                                },
-                                { 
-                                    header: 'ลบ', 
-                                    render: (item: any) => (
-                                        <button 
-                                            onClick={() => handleRemove(item.id)}
-                                            className="p-2.5 text-slate-300 hover:text-rose-500 transition-all active:scale-90"
-                                        >
-                                            <TbTrash size={20} />
-                                        </button>
-                                    ),
-                                    align: 'center',
-                                    width: '80px'
-                                }
-                            ]}
-                        />
-                    </div>
-                )}
-            </main>
+                                    </div>
+                                </div>
+                                <div className="flex items-center gap-6">
+                                    <div className="text-right">
+                                        <span className="text-[10px] font-medium text-slate-500 uppercase tracking-widest block mb-1">เลือกแล้วทั้งหมด</span>
+                                        <span className="text-2xl font-semibold text-white">{selectedVehicles.length} <span className="text-xs text-slate-400">รายการ</span></span>
+                                    </div>
+                                    <div className="w-px h-10 bg-white/10" />
+                                    <button className="flex items-center gap-2 px-8 py-4 bg-orange-600 text-white rounded-xl font-semibold text-sm hover:bg-orange-700 transition-all active:scale-95 shadow-lg relative z-10">
+                                        <TbCheck size={20} /> เสร็จสิ้น
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div className="grid grid-cols-1 lg:grid-cols-2 gap-8 flex-1">
+                                {/* Available Items Column */}
+                                <div className="flex flex-col border border-gray-300 rounded-xl bg-white shadow-sm overflow-hidden">
+                                    <div className="px-6 py-4 bg-slate-50 border-b border-gray-200 flex justify-between items-center">
+                                        <span className="text-xs font-medium text-slate-500 uppercase tracking-widest">สินค้าในคลังต้นทาง</span>
+                                        <span className="px-2 py-1 bg-white border border-gray-200 rounded text-[10px] font-semibold text-gray-400">{availableVehicles.length}</span>
+                                    </div>
+                                    <div className="flex-1 overflow-y-auto divide-y divide-gray-50 min-h-[450px]">
+                                        {availableVehicles.map(v => (
+                                            <button 
+                                                key={v.id}
+                                                onClick={() => handleSelect(v)}
+                                                className="w-full px-8 py-6 text-left hover:bg-orange-50/50 group transition-all flex items-center justify-between"
+                                            >
+                                                <div className="flex items-center gap-4">
+                                                    <div className="p-3 bg-gray-50 text-gray-300 rounded-xl group-hover:bg-white group-hover:text-orange-500 group-hover:border-orange-200 border border-transparent transition-all">
+                                                        <TbBox size={24} />
+                                                    </div>
+                                                    <div>
+                                                        <BodyText className="font-semibold text-gray-800 text-base leading-none mb-1 group-hover:text-orange-600 transition-colors">{v.chassis_no}</BodyText>
+                                                        <BodyText className="text-xs font-bold text-gray-400">{v.brand} {v.model} • <span className="text-[10px] uppercase tracking-wider">{v.color}</span></BodyText>
+                                                    </div>
+                                                </div>
+                                                <TbPlus className="text-gray-300 group-hover:text-orange-600 transition-all" size={24} />
+                                            </button>
+                                        ))}
+                                    </div>
+                                </div>
+
+                                {/* Selected Items Column */}
+                                <div className="flex flex-col border-2 border-orange-100 rounded-xl bg-white shadow-xl shadow-orange-950/5 overflow-hidden">
+                                    <div className="px-6 py-4 bg-orange-600 flex justify-between items-center text-white">
+                                        <span className="text-xs font-semibold uppercase tracking-widest flex items-center gap-2">
+                                            <TbShoppingCart size={18} /> รายการที่เลือกโอน
+                                        </span>
+                                        <span className="px-2 py-1 bg-white/20 rounded text-[10px] font-semibold">{selectedVehicles.length}</span>
+                                    </div>
+                                    <div className="flex-1 overflow-y-auto divide-y divide-gray-50 min-h-[450px]">
+                                        {selectedVehicles.length === 0 ? (
+                                            <div className="h-full flex flex-col items-center justify-center text-orange-200 opacity-40 gap-4">
+                                                <TbTruckDelivery size={80} strokeWidth={1} />
+                                                <BodyText className="text-xs font-semibold uppercase tracking-[0.2em]">ยังไม่ได้เลือกสินค้า</BodyText>
+                                            </div>
+                                        ) : (
+                                            selectedVehicles.map(v => (
+                                                <div key={v.id} className="px-8 py-6 flex flex-col gap-4 hover:bg-gray-50 transition-colors">
+                                                    <div className="flex items-center justify-between">
+                                                        <div className="flex items-center gap-4">
+                                                            <div className="p-3 bg-orange-50 text-orange-600 rounded-xl border border-orange-100">
+                                                                <TbBox size={24} />
+                                                            </div>
+                                                            <div>
+                                                                <BodyText className="font-semibold text-gray-800 text-base leading-none mb-1">{v.chassis_no}</BodyText>
+                                                                <BodyText className="text-xs font-bold text-gray-400">{v.brand} {v.model}</BodyText>
+                                                            </div>
+                                                        </div>
+                                                        <button onClick={() => handleRemove(v.id)} className="p-3 text-gray-300 hover:text-rose-600 transition-all rounded-xl hover:bg-rose-50">
+                                                            <TbTrash size={24} />
+                                                        </button>
+                                                    </div>
+                                                    
+                                                    {/* Price Edit Area */}
+                                                    <div className="flex items-center gap-4 pl-16">
+                                                        <span className="text-[10px] font-medium text-gray-400 uppercase tracking-widest">ราคาโอนภายใน:</span>
+                                                        <div className="relative flex-1 max-w-[200px]">
+                                                            <input 
+                                                                type="number" 
+                                                                className="w-full pl-4 pr-12 py-2 bg-orange-50/50 border border-orange-200 rounded-lg text-sm font-semibold text-orange-700 outline-none focus:bg-white focus:border-orange-500 transition-all text-right"
+                                                                placeholder="0.00"
+                                                                defaultValue={0}
+                                                            />
+                                                            <span className="absolute right-4 top-1/2 -translate-y-1/2 text-[10px] font-medium text-orange-300">THB</span>
+                                                        </div>
+                                                    </div>
+                                                </div>
+                                            )
+                                        ))}
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    )}
+            </div>
 
             <InquiryModal 
                 isOpen={isInquiryOpen}

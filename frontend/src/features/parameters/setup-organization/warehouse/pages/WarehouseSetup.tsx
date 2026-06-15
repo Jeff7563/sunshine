@@ -223,7 +223,7 @@ const WarehouseSetup = () => {
               ประเภทคลัง
             </label>
             <select
-              className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:ring-2 focus:ring-orangeUKH transition-all"
+              className="w-full px-4 py-2 rounded-lg border border-gray-200 focus:ring-2 focus:ring-primary-500 transition-all"
               value={formData.warehouse_type}
               onChange={(e) =>
                 updateField("warehouse_type", e.target.value as any)

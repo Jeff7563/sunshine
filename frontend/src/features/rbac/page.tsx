@@ -1,3 +1,4 @@
+import { PageTitle } from '@/components';
 ﻿import { useEffect, useMemo, useState } from 'react';
 import Sidebar from './components/Sidebar';
 import UsersTab from './components/UsersTab';
@@ -303,20 +304,20 @@ const Page = () => {
 
   return (
     <div className="min-h-screen bg-slate-50 text-slate-900">
-      <header className="sticky top-0 z-20 border-b border-orange-500 bg-white/95 backdrop-blur">
+      <header className="sticky top-0 z-20 border-b border-primary-500 bg-white/95 backdrop-blur">
         <div className="flex w-full items-center justify-between px-5 py-4 sm:px-8">
           <div>
-            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-orange-600">Access Control</p>
-            <h1 className="text-2xl font-semibold tracking-tight">RBAC Management</h1>
+            <p className="text-xs font-semibold uppercase tracking-[0.16em] text-primary-600">Access Control</p>
+            <PageTitle className="text-2xl font-semibold tracking-tight">RBAC Management</PageTitle>
           </div>
           <div className="hidden items-center gap-3 md:flex">
-            <span className="rounded-lg border border-orange-500 bg-orange-500 px-3 py-2 text-sm font-semibold text-white">
+            <span className="rounded-lg border border-primary-500 bg-primary-500 px-3 py-2 text-sm font-semibold text-white">
               Users {users.length}
             </span>
-            <span className="rounded-lg border border-orange-500 bg-orange-500 px-3 py-2 text-sm font-semibold text-white">
+            <span className="rounded-lg border border-primary-500 bg-primary-500 px-3 py-2 text-sm font-semibold text-white">
               Roles {roles.length}
             </span>
-            <span className="rounded-lg border border-orange-500 bg-orange-500 px-3 py-2 text-sm font-semibold text-white">
+            <span className="rounded-lg border border-primary-500 bg-primary-500 px-3 py-2 text-sm font-semibold text-white">
               Modules {modules.length}
             </span>
           </div>

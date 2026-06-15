@@ -42,12 +42,12 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                 {/* Header */}
                 <div className="p-8 border-b border-slate-100 flex justify-between items-center bg-slate-50/50">
                     <div className="flex items-center gap-4">
-                        <div className="p-3 bg-orange-500 text-white rounded-2xl shadow-lg shadow-orange-200">
+                        <div className="p-3 bg-primary-500 text-white rounded-2xl shadow-lg shadow-primary-200">
                             <TbSearch size={24} />
                         </div>
                         <div>
                             <SectionTitle className="text-xl font-semibold text-slate-800 tracking-tight">ตัวสอบถามรายการโอนย้าย</SectionTitle>
-                            <BodyText className="text-[10px] text-slate-400 font-bold uppercase tracking-widest">Inquiry Warehouse Transfers</BodyText>
+                            <BodyText className="text-[10px] text-slate-400 font-medium uppercase tracking-widest">Inquiry Warehouse Transfers</BodyText>
                         </div>
                     </div>
                     <button onClick={onClose} className="p-2 hover:bg-slate-100 rounded-xl transition-colors text-slate-400">
@@ -58,13 +58,13 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                 {/* Search Bar */}
                 <div className="p-8 bg-white border-b border-slate-50">
                     <div className="relative group">
-                        <TbSearch className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-orange-500 transition-colors" size={20} />
+                        <TbSearch className="absolute left-5 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
                         <input 
                             type="text"
                             placeholder="ค้นหาเลขที่ใบโอน, คลังสินค้า..."
                             value={searchQuery}
                             onChange={(e) => setSearchQuery(e.target.value)}
-                            className="w-full pl-14 pr-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 transition-all shadow-inner"
+                            className="w-full pl-14 pr-6 py-4 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 transition-all shadow-inner"
                             autoFocus
                         />
                     </div>
@@ -77,19 +77,19 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                             <button
                                 key={record.id}
                                 onClick={() => onSelect(record)}
-                                className="w-full p-6 bg-white border border-slate-100 rounded-[2rem] hover:border-orange-200 hover:shadow-lg hover:shadow-orange-900/5 transition-all flex items-center justify-between group"
+                                className="w-full p-6 bg-white border border-slate-100 rounded-[2rem] hover:border-primary-200 hover:shadow-lg hover:shadow-primary-900/5 transition-all flex items-center justify-between group"
                             >
                                 <div className="flex items-center gap-6">
-                                    <div className="p-4 bg-slate-50 text-slate-400 rounded-2xl group-hover:bg-orange-50 group-hover:text-orange-500 transition-colors">
+                                    <div className="p-4 bg-slate-50 text-slate-400 rounded-2xl group-hover:bg-primary-50 group-hover:text-primary-500 transition-colors">
                                         <TbArrowsLeftRight size={24} />
                                     </div>
                                     <div className="text-left">
                                         <div className="flex items-center gap-3 mb-1">
                                             <span className="text-base font-semibold text-slate-800">{record.docNo}</span>
                                             <span className={`px-3 py-0.5 rounded-full text-[9px] font-semibold uppercase tracking-widest border ${
-                                                record.status === 'สมบูรณ์' ? 'bg-emerald-50 text-emerald-600 border-emerald-100' :
+                                                record.status === 'สมบูรณ์' ? 'bg-primary-50 text-primary-600 border-primary-100' :
                                                 record.status === 'ระหว่างทาง' ? 'bg-blue-50 text-blue-600 border-blue-100' :
-                                                'bg-orange-50 text-orange-600 border-orange-100'
+                                                'bg-primary-50 text-primary-600 border-primary-100'
                                             }`}>
                                                 {record.status}
                                             </span>
@@ -103,7 +103,7 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                                         </div>
                                     </div>
                                 </div>
-                                <div className="p-2 text-slate-200 group-hover:text-orange-500 transition-colors">
+                                <div className="p-2 text-slate-200 group-hover:text-primary-500 transition-colors">
                                     <TbChevronRight size={24} />
                                 </div>
                             </button>
@@ -113,7 +113,7 @@ const InquiryModal: React.FC<InquiryModalProps> = ({
                             <div className="w-20 h-20 bg-slate-100 rounded-full flex items-center justify-center mx-auto text-slate-300">
                                 <TbSearch size={40} />
                             </div>
-                            <BodyText className="text-sm font-bold text-slate-400">ไม่พบข้อมูลที่ค้นหา</BodyText>
+                            <BodyText className="text-sm font-medium text-slate-400">ไม่พบข้อมูลที่ค้นหา</BodyText>
                         </div>
                     )}
                 </div>

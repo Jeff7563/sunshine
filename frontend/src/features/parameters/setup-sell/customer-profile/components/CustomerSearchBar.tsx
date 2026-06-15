@@ -19,10 +19,10 @@ export const PersonSearchBar = ({ search, customerGroupOptions, customerGradeOpt
 
     return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
-        <p className="text-xs font-bold uppercase tracking-widest text-orange-600">ตัวเลือกการค้นหา — บุคคล</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-primary-600">ตัวเลือกการค้นหา — บุคคล</p>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <div className="space-y-1">
-                <label className="text-xs font-semibold text-gray-600">เลขที่บัตร</label>
+                <label className="text-xs font-medium text-gray-600">เลขที่บัตร</label>
                 <input
                     value={search.cardNumber}
                     onChange={(e) => onSearchChange('cardNumber', e.target.value)}
@@ -32,7 +32,7 @@ export const PersonSearchBar = ({ search, customerGroupOptions, customerGradeOpt
                 />
             </div>
             <div className="space-y-1">
-                <label className="text-xs font-semibold text-gray-600">ชื่อ</label>
+                <label className="text-xs font-medium text-gray-600">ชื่อ</label>
                 <input
                     value={search.firstName}
                     onChange={(e) => onSearchChange('firstName', e.target.value)}
@@ -42,7 +42,7 @@ export const PersonSearchBar = ({ search, customerGroupOptions, customerGradeOpt
                 />
             </div>
             <div className="space-y-1">
-                <label className="text-xs font-semibold text-gray-600">นามสกุล</label>
+                <label className="text-xs font-medium text-gray-600">นามสกุล</label>
                 <input
                     value={search.lastName}
                     onChange={(e) => onSearchChange('lastName', e.target.value)}
@@ -52,7 +52,7 @@ export const PersonSearchBar = ({ search, customerGroupOptions, customerGradeOpt
                 />
             </div>
             <div className="space-y-1">
-                <label className="text-xs font-semibold text-gray-600">กลุ่มลูกค้า</label>
+                <label className="text-xs font-medium text-gray-600">กลุ่มลูกค้า</label>
                 <select
                     value={search.customerGroup}
                     onChange={(e) => onSearchChange('customerGroup', e.target.value)}
@@ -64,7 +64,7 @@ export const PersonSearchBar = ({ search, customerGroupOptions, customerGradeOpt
                 </select>
             </div>
             <div className="space-y-1">
-                <label className="text-xs font-semibold text-gray-600">เกรดลูกค้า</label>
+                <label className="text-xs font-medium text-gray-600">เกรดลูกค้า</label>
                 <select
                     value={search.customerGrade}
                     onChange={(e) => onSearchChange('customerGrade', e.target.value)}
@@ -85,7 +85,7 @@ export const PersonSearchBar = ({ search, customerGroupOptions, customerGradeOpt
             </button>
             <button
                 onClick={onSearch}
-                className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-orange-500 text-sm font-bold text-white hover:bg-orange-600 transition-colors shadow-sm"
+                className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-primary-500 text-sm font-bold text-white hover:bg-primary-600 transition-colors shadow-sm"
             >
                 <TbSearch size={15} /> ค้นหา
             </button>
@@ -111,10 +111,10 @@ export const CompanySearchBar = ({ search, customerGroupOptions, customerGradeOp
 
     return (
     <div className="bg-white rounded-2xl border border-gray-200 shadow-sm p-5 space-y-4">
-        <p className="text-xs font-bold uppercase tracking-widest text-orange-600">ตัวเลือกการค้นหา — นิติบุคคล</p>
+        <p className="text-xs font-bold uppercase tracking-widest text-primary-600">ตัวเลือกการค้นหา — นิติบุคคล</p>
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-5">
             <div className="space-y-1">
-                <label className="text-xs font-semibold text-gray-600">เลขประจำตัวผู้เสียภาษี</label>
+                <label className="text-xs font-medium text-gray-600">เลขประจำตัวผู้เสียภาษี</label>
                 <input
                     value={search.taxId}
                     onChange={(e) => onSearchChange('taxId', e.target.value)}
@@ -124,7 +124,7 @@ export const CompanySearchBar = ({ search, customerGroupOptions, customerGradeOp
                 />
             </div>
             <div className="space-y-1">
-                <label className="text-xs font-semibold text-gray-600">ชื่อบริษัท / นิติบุคคล</label>
+                <label className="text-xs font-medium text-gray-600">ชื่อบริษัท / นิติบุคคล</label>
                 <input
                     value={search.companyName}
                     onChange={(e) => onSearchChange('companyName', e.target.value)}
@@ -134,7 +134,7 @@ export const CompanySearchBar = ({ search, customerGroupOptions, customerGradeOp
                 />
             </div>
             <div className="space-y-1">
-                <label className="text-xs font-semibold text-gray-600">ชื่อกรรมการ</label>
+                <label className="text-xs font-medium text-gray-600">ชื่อกรรมการ</label>
                 <input
                     value={search.directorName}
                     onChange={(e) => onSearchChange('directorName', e.target.value)}
@@ -144,7 +144,7 @@ export const CompanySearchBar = ({ search, customerGroupOptions, customerGradeOp
                 />
             </div>
             <div className="space-y-1">
-                <label className="text-xs font-semibold text-gray-600">กลุ่มลูกค้า</label>
+                <label className="text-xs font-medium text-gray-600">กลุ่มลูกค้า</label>
                 <select
                     value={search.customerGroup}
                     onChange={(e) => onSearchChange('customerGroup', e.target.value)}
@@ -156,7 +156,7 @@ export const CompanySearchBar = ({ search, customerGroupOptions, customerGradeOp
                 </select>
             </div>
             <div className="space-y-1">
-                <label className="text-xs font-semibold text-gray-600">เกรดลูกค้า</label>
+                <label className="text-xs font-medium text-gray-600">เกรดลูกค้า</label>
                 <select
                     value={search.customerGrade}
                     onChange={(e) => onSearchChange('customerGrade', e.target.value)}
@@ -177,7 +177,7 @@ export const CompanySearchBar = ({ search, customerGroupOptions, customerGradeOp
             </button>
             <button
                 onClick={onSearch}
-                className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-orange-500 text-sm font-bold text-white hover:bg-orange-600 transition-colors shadow-sm"
+                className="flex items-center gap-1.5 px-5 py-2 rounded-xl bg-primary-500 text-sm font-bold text-white hover:bg-primary-600 transition-colors shadow-sm"
             >
                 <TbSearch size={15} /> ค้นหา
             </button>

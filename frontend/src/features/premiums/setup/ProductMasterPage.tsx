@@ -108,7 +108,7 @@ const ProductMasterPage = () => {
 
                 <div className="flex justify-start gap-4">
                      <button className="flex items-center gap-3 px-8 py-2.5 bg-white border border-gray-200 text-gray-800 rounded-xl font-bold text-sm hover:shadow-lg transition-all active:scale-95 shadow-sm">
-                        <TbBuildingWarehouse size={20} className="text-orange-500" /> ดูสต็อกสาขา
+                        <TbBuildingWarehouse size={20} className="text-primary-500" /> ดูสต็อกสาขา
                      </button>
                      <button className="flex items-center gap-3 px-8 py-2.5 bg-white border border-gray-200 text-gray-800 rounded-xl font-bold text-sm hover:shadow-lg transition-all active:scale-95 shadow-sm">
                         <TbSettings size={20} className="text-blue-500" /> ตั้งค่ารหัสบัญชีแยกประเภท

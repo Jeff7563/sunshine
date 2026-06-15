@@ -16,7 +16,7 @@ const SetupFormActions = ({ editingId, onCancel, onSubmit }: SetupFormActionsPro
     </button>
     <button
       onClick={onSubmit}
-      className="px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-orange-200/50"
+      className="px-8 py-2.5 bg-primary-500 hover:bg-primary-600 text-white rounded-xl text-sm font-bold flex items-center gap-2 transition-all active:scale-95 shadow-lg shadow-primary-200/50"
     >
       <FaFloppyDisk className="w-4 h-4" />
       {editingId !== null ? 'อัพเดทข้อมูล' : 'บันทึกข้อมูล'}

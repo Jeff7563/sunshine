@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 ﻿'use client';
 
 import React, { useEffect, useMemo, useState } from 'react';
@@ -410,7 +411,7 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
               <span className={res.level === 0 ? 'text-zinc-950 font-semibold tracking-wide truncate' : 'text-zinc-600 font-medium truncate'}>
                 {res.resource_name}
               </span>
-              <span className={`${pillClass} border-orange-500 bg-orange-500 text-white font-mono shrink-0`}>
+              <span className={`${pillClass} border-primary-500 bg-primary-500 text-white font-mono shrink-0`}>
                 {res.resource_code}
               </span>
             </div>
@@ -442,7 +443,7 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
                 type="checkbox"
                 checked={isActive}
                 onChange={(e) => setMatrixCell(res.resource_id, actionId, e.target.checked)}
-                className="w-4 h-4 cursor-pointer appearance-none border border-zinc-300 bg-white checked:bg-orange-500 checked:border-orange-500 focus:outline-none focus:ring-1 focus:ring-orange-500"
+                className="w-4 h-4 cursor-pointer appearance-none border border-zinc-300 bg-white checked:bg-primary-500 checked:border-primary-500 focus:outline-none focus:ring-1 focus:ring-primary-500"
                 aria-label={`${res.resource_code}-${String(action.action_code ?? actionId)}`}
               />
             </td>
@@ -467,7 +468,7 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
     <div className="flex-1 flex flex-col gap-4">
       <div className="flex flex-col md:flex-row justify-between items-start md:items-end gap-2 rounded-xl border border-slate-200 bg-slate-50 px-3 py-3">
         <div>
-          <h2 className="text-sm font-semibold tracking-[0.12em] uppercase text-zinc-950">ตารางสิทธิ์ระบบสากล (Permission Matrix)</h2>
+          <SectionTitle className="text-sm font-semibold tracking-[0.12em] uppercase text-zinc-950">ตารางสิทธิ์ระบบสากล (Permission Matrix)</SectionTitle>
           <p className="mt-0.5 text-xs text-zinc-500">วิเคราะห์ความสัมพันธ์แบบสองมิติ (Resources/Modules vs Actions) โดยติ๊ก checkbox เพื่อกำหนดสิทธิ์</p>
         </div>
         
@@ -477,7 +478,7 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
           <select
             value={matrixSelectedRole || ''}
             onChange={e => setMatrixSelectedRole(Number(e.target.value))}
-            className="bg-white border border-zinc-300 rounded-full px-3 py-1.5 text-xs text-zinc-950 focus:border-slate-400 focus:outline-none font-medium uppercase tracking-[0.12em] shadow-sm"
+            className="bg-white border border-zinc-300 rounded-full px-3 py-1.5 text-xs text-zinc-950 focus:border-slate-400 focus:outline-none font-normal uppercase tracking-[0.12em] shadow-sm"
           >
             {safeRoles.map((r) => {
               const roleId = Number(r.role_id);
@@ -600,7 +601,7 @@ const MatrixTab: React.FC<MatrixTabProps> = ({
             <button
               onClick={handleSaveMatrix}
               disabled={saving}
-              className="px-5 py-2 bg-orange-500 disabled:opacity-60 text-white rounded-md text-xs font-medium uppercase tracking-[0.16em] shadow transition-all flex items-center gap-2"
+              className="px-5 py-2 bg-primary-500 disabled:opacity-60 text-white rounded-md text-xs font-medium uppercase tracking-[0.16em] shadow transition-all flex items-center gap-2"
             >
               <Save className="w-4 h-4" />
               {saving ? 'กำลังบันทึก...' : 'บันทึก Matrix สิทธิ์'}

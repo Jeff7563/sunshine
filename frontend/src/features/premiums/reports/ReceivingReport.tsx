@@ -13,7 +13,6 @@ import ReceivingReportFilters from './components/ReceivingReportFilters';
 import ReceivingReportTable from './components/ReceivingReportTable';
 import { PageTitle, SectionTitle, BodyText } from '@/features/premiums/components';
 
-
 const ReceivingReport = () => {
     // --- State สำหรับเก็บค่าตัวกรองข้อมูล (Filter States) ---
     const [filters, setFilters] = useState(INITIAL_RECEIVING_FILTERS);
@@ -33,11 +32,11 @@ const ReceivingReport = () => {
             ) : (
                 <div className="mt-8 bg-white rounded-[40px] border border-gray-100 p-16 text-center shadow-sm border-dashed">
                     <div className="max-w-md mx-auto space-y-6">
-                        <div className="w-24 h-24 bg-orange-50 rounded-[32px] flex items-center justify-center mx-auto text-orange-200 mb-4 animate-pulse">
+                        <div className="w-24 h-24 bg-primary-50 rounded-[32px] flex items-center justify-center mx-auto text-primary-200 mb-4 animate-pulse">
                             <TbTable size={48} />
                         </div>
-                        <h3 className="text-2xl font-bold text-gray-800">พร้อมประมวลผลรายงาน</h3>
-                        <BodyText className="text-sm text-gray-400 font-semibold leading-relaxed">กรุณาระบุเงื่อนไขวันที่และพารามิเตอร์ที่ต้องการตรวจสอบ จากนั้นกดปุ่ม "ประมวลผล" เพื่อเรียกดูข้อมูลในรูปแบบตาราง</BodyText>
+                        <SectionTitle as="h3" className="text-2xl font-bold text-gray-800">พร้อมประมวลผลรายงาน</SectionTitle>
+                        <BodyText className="text-sm text-gray-400 font-medium leading-relaxed">กรุณาระบุเงื่อนไขวันที่และพารามิเตอร์ที่ต้องการตรวจสอบ จากนั้นกดปุ่ม "ประมวลผล" เพื่อเรียกดูข้อมูลในรูปแบบตาราง</BodyText>
                     </div>
                 </div>
             )}
@@ -45,4 +44,4 @@ const ReceivingReport = () => {
     );
 };
 
-export default ReceivingReport;
+export default ReceivingReport;

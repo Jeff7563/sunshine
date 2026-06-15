@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React, { useState } from 'react';
 import { 
   TbDoorExit, TbFileInvoice, TbCar
@@ -27,7 +28,7 @@ const MoveDataRecordPage: React.FC = () => {
       text: 'ข้อมูลที่คุณกรอกหรือค้นหาไว้จะถูกล้างทั้งหมด',
       icon: 'warning',
       showCancelButton: true,
-      confirmButtonColor: '#f97316', // orange-500
+      confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316', // primary-500
       cancelButtonColor: '#9ca3af',
       confirmButtonText: 'ยืนยัน',
       cancelButtonText: 'ยกเลิก'
@@ -50,7 +51,7 @@ const MoveDataRecordPage: React.FC = () => {
         title: 'แจ้งเตือน',
         text: 'กรุณาค้นหาและตรวจสอบข้อมูลสัญญาก่อนบันทึก',
         icon: 'error',
-        confirmButtonColor: '#f97316'
+        confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316'
       });
       return;
     }
@@ -128,12 +129,12 @@ const MoveDataRecordPage: React.FC = () => {
                 placeholder="ค้นหาเลขที่สัญญา"
               />
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-semibold text-gray-500 uppercase tracking-wide px-0.5">สาขา</label>
+                <label className="text-xs font-medium text-gray-500 uppercase tracking-wide px-0.5">สาขา</label>
                 <input
                   type="text"
                   value={branch}
                   onChange={(e) => setBranch(e.target.value)}
-                  className="h-[42px] w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-semibold text-gray-800 focus:border-orange-500 focus:outline-none shadow-sm transition-all"
+                  className="h-[42px] w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-normal text-gray-800 focus:border-primary-500 focus:outline-none shadow-sm transition-all"
                   placeholder="สาขาของสัญญา"
                 />
               </div>
@@ -143,7 +144,7 @@ const MoveDataRecordPage: React.FC = () => {
           {/* Table 1: สัญญา */}
           <div className="space-y-3 pt-2">
             <div>
-              <h3 className="text-lg font-bold text-gray-900">ข้อมูลสัญญา</h3>
+              <SectionTitle as="h3" className="text-lg font-bold text-gray-900">ข้อมูลสัญญา</SectionTitle>
               <p className="text-sm text-gray-500">ข้อมูลรายละเอียดสัญญาที่เกี่ยวข้อง</p>
             </div>
             <div className="border border-gray-200 rounded-xl bg-white shadow-sm overflow-x-auto">
@@ -174,7 +175,7 @@ const MoveDataRecordPage: React.FC = () => {
           {/* Table 2: รายละเอียดตัวรถ */}
           <div className="space-y-3 pt-2">
             <div>
-              <h3 className="text-lg font-bold text-gray-900">รายละเอียดตัวรถ</h3>
+              <SectionTitle as="h3" className="text-lg font-bold text-gray-900">รายละเอียดตัวรถ</SectionTitle>
               <p className="text-sm text-gray-500">บันทึกตัวเลขตัวถังและรายละเอียดรถ</p>
             </div>
             <div className="border border-gray-200 rounded-xl bg-white shadow-sm overflow-x-auto">

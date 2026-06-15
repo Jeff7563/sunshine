@@ -37,7 +37,7 @@ const ReturnForm: React.FC<ReturnFormProps> = ({
                 </div>
 
                 <div className="flex items-start gap-5 mb-12 pb-8 border-b border-slate-50 relative z-10">
-                    <div className="w-14 h-14 bg-orange-50 rounded-2xl flex items-center justify-center text-orange-500 shrink-0 shadow-inner">
+                    <div className="w-14 h-14 bg-primary-50 rounded-2xl flex items-center justify-center text-primary-500 shrink-0 shadow-inner">
                         <TbFileInvoice size={32} />
                     </div>
                     <div>
@@ -94,7 +94,7 @@ const ReturnForm: React.FC<ReturnFormProps> = ({
                             value={form.taxInvoiceNo} 
                             onBtnClick={onLookupInvoice}
                             placeholder="INV-XXXXX"
-                            className="text-orange-600 font-black"
+                            className="text-primary-600 font-black"
                         />
                     </FormRow>
 
@@ -132,7 +132,7 @@ const ReturnForm: React.FC<ReturnFormProps> = ({
                             <button
                                 type="button"
                                 onClick={() => patch({ paymentType: 'cash' })}
-                                className={`py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${form.paymentType === 'cash' ? 'bg-orange-500 text-white shadow-sm' : 'text-slate-500 hover:text-orange-600'}`}
+                                className={`py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${form.paymentType === 'cash' ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 hover:text-primary-600'}`}
                                 disabled={readOnly}
                             >
                                 <TbCash size={14} /> เงินสด
@@ -140,7 +140,7 @@ const ReturnForm: React.FC<ReturnFormProps> = ({
                             <button
                                 type="button"
                                 onClick={() => patch({ paymentType: 'credit' })}
-                                className={`py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${form.paymentType === 'credit' ? 'bg-orange-500 text-white shadow-sm' : 'text-slate-500 hover:text-orange-600'}`}
+                                className={`py-2 rounded-lg text-xs font-bold transition-all flex items-center justify-center gap-1 ${form.paymentType === 'credit' ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 hover:text-primary-600'}`}
                                 disabled={readOnly}
                             >
                                 <TbFileText size={14} /> เครดิต
@@ -153,7 +153,7 @@ const ReturnForm: React.FC<ReturnFormProps> = ({
                             <button
                                 type="button"
                                 onClick={() => patch({ vatOption: 'include' })}
-                                className={`py-2 rounded-lg text-xs font-bold transition-all ${form.vatOption === 'include' ? 'bg-orange-500 text-white shadow-sm' : 'text-slate-500 hover:text-orange-600'}`}
+                                className={`py-2 rounded-lg text-xs font-bold transition-all ${form.vatOption === 'include' ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 hover:text-primary-600'}`}
                                 disabled={readOnly}
                             >
                                 รวม VAT
@@ -161,7 +161,7 @@ const ReturnForm: React.FC<ReturnFormProps> = ({
                             <button
                                 type="button"
                                 onClick={() => patch({ vatOption: 'exclude' })}
-                                className={`py-2 rounded-lg text-xs font-bold transition-all ${form.vatOption === 'exclude' ? 'bg-orange-500 text-white shadow-sm' : 'text-slate-500 hover:text-orange-600'}`}
+                                className={`py-2 rounded-lg text-xs font-bold transition-all ${form.vatOption === 'exclude' ? 'bg-primary-500 text-white shadow-sm' : 'text-slate-500 hover:text-primary-600'}`}
                                 disabled={readOnly}
                             >
                                 แยก VAT
@@ -183,7 +183,7 @@ const ReturnForm: React.FC<ReturnFormProps> = ({
                                     id="discountItemsInBaht"
                                     checked={form.discountItemsInBaht}
                                     onChange={(e) => patch({ discountItemsInBaht: e.target.checked })}
-                                    className="w-4 h-4 rounded border-gray-300 text-orange-600 focus:ring-orange-500 transition-all cursor-pointer"
+                                    className="w-4 h-4 rounded border-gray-300 text-primary-600 focus:ring-primary-500 transition-all cursor-pointer"
                                     disabled={readOnly}
                                 />
                                 <label htmlFor="discountItemsInBaht" className="text-[10px] font-black text-gray-400 uppercase tracking-widest cursor-pointer select-none">

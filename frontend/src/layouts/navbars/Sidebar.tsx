@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 import { TbChevronRight, TbLayoutGrid, TbLogout } from 'react-icons/tb';
 import { useModule } from '../../hooks/useModule';
@@ -13,12 +13,61 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
     const location = useLocation();
     const [activeDropdown, setActiveDropdown] = useState<number | string | null>(null);
     const [dropdownPosition, setDropdownPosition] = useState<'top' | 'bottom'>('top');
+    const [dbConnected, setDbConnected] = useState<boolean>(true);
+
+    // ตรวจสอบสถานะการเชื่อมต่อกับ database / backend API
+    useEffect(() => {
+        const checkConnection = async () => {
+            try {
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 1200);
+                const res = await fetch('/api/web-setting', { signal: controller.signal });
+                clearTimeout(timeoutId);
+                
+                // หากเซิร์ฟเวอร์ตอบกลับมา โดยไม่มี error ร้ายแรง หรือไม่มี connection abort ถือว่ายังออนไลน์
+                setDbConnected(res.status !== 500 && res.status !== 502 && res.status !== 503);
+            } catch (e) {
+                setDbConnected(false);
+            }
+        };
+
+        checkConnection();
+        const interval = setInterval(checkConnection, 15000);
+        return () => clearInterval(interval);
+    }, []);
 
     const departmentKey = account?.department_key || account?.dep_key || account?.dep_id || '-';
     const displayRoleCodes = (Array.isArray(roleCodes) ? roleCodes : [])
         .map((code) => String(code).trim().toUpperCase())
         .filter(Boolean);
     const safeModules = Array.isArray(modules) ? modules : [];
+
+    const renderSplitTitle = (title: string) => {
+        if (!title) return null;
+        if (title.includes(' ')) {
+            const words = title.split(' ');
+            const lastWord = words.pop();
+            const mainPart = words.join(' ') + ' ';
+            return (
+                <>
+                    <span>{mainPart}</span>
+                    <span className="text-primary-500">{lastWord}</span>
+                </>
+            );
+        }
+        const splitIndex = title.length > 3 ? title.length - 3 : title.length - 1;
+        if (splitIndex <= 0) {
+            return <span className="text-primary-500">{title}</span>;
+        }
+        const mainPart = title.substring(0, splitIndex);
+        const lastPart = title.substring(splitIndex);
+        return (
+            <>
+                <span>{mainPart}</span>
+                <span className="text-primary-500">{lastPart}</span>
+            </>
+        );
+    };
 
     const permissionLabels = (permissions: any) => {
         if (!permissions) return [];
@@ -79,12 +128,23 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                 <div className="h-16 flex items-center shrink-0 border-b border-zinc-200/80 px-3">
                     <Link to="/" className="flex items-center min-w-0 w-full">
                         <div className="w-[48px] flex items-center justify-center shrink-0">
-                            <div className="h-10 w-10 rounded-xl bg-orange-500 text-white font-black text-lg flex items-center justify-center shadow-sm shadow-orange-500/20 shrink-0">U</div>
+                            {/* 
+                              * NOTE สำหรับขึ้น Production:
+                              * ดึง Logo URL และ Browser Title (ชื่อบริษัท) จาก localStorage ที่เก็บไว้หลัง Login สำเร็จ
+                              * เพื่ออัปเดตแบรนด์และสไตล์ของบริษัทที่ผู้ใช้ล็อกอินอยู่ สามารถเปลี่ยนเป็นดึงจาก global Auth Context ได้ในอนาคต
+                              */}
+                            {localStorage.getItem('logoUrl') ? (
+                                <img src={localStorage.getItem('logoUrl')!} alt="Logo" className="h-10 w-10 object-contain rounded-xl shadow-sm" />
+                            ) : (
+                                <div className="h-10 w-10 rounded-xl bg-primary-500 text-white font-black text-lg flex items-center justify-center shadow-sm shadow-primary-500/20 shrink-0">
+                                    {(localStorage.getItem('browserTitle') || 'UIUKH').charAt(0)}
+                                </div>
+                            )}
                         </div>
                         <div className="flex-1 overflow-hidden min-w-0">
                             <div className="w-[200px] flex flex-col justify-center">
-                                <p className="text-[16px] tracking-wide font-black uppercase text-zinc-900 leading-tight">
-                                    UI<span className="text-orange-500">UKH</span>
+                                <p className="text-[14px] tracking-wide font-extrabold uppercase text-zinc-900 leading-tight truncate">
+                                    {renderSplitTitle(localStorage.getItem('browserTitle') || 'UIUKH')}
                                 </p>
                                 <p className="text-[10px] text-zinc-500 font-semibold uppercase tracking-wider">CONTROL CENTER</p>
                             </div>
@@ -103,7 +163,7 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
 
                         const itemClassName = `flex items-center min-h-[44px] rounded-xl transition-all w-full ${
                             isActive
-                                ? 'bg-orange-50 text-orange-600'
+                                ? 'bg-primary-50 text-primary-600'
                                 : 'text-zinc-600 hover:bg-zinc-50 hover:text-zinc-900'
                         }`;
 
@@ -130,7 +190,7 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                                 {hasDropdown ? (
                                     <div className={itemClassName}>
                                         <div className="flex items-center justify-center w-[48px] h-full shrink-0">
-                                            <TbLayoutGrid className={`h-5 w-5 ${isActive ? 'text-orange-500' : 'text-zinc-400'}`} />
+                                            <TbLayoutGrid className={`h-5 w-5 ${isActive ? 'text-primary-500' : 'text-zinc-400'}`} />
                                         </div>
                                         <div className="flex-1 overflow-hidden min-w-0">
                                             <div className="w-[200px] flex items-center justify-between pr-3 py-1.5">
@@ -139,7 +199,7 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                                                 </span>
                                                 <div className="flex items-center gap-1 shrink-0">
                                                     {renderPermissionBadges(module.permissions, true)}
-                                                    <TbChevronRight className={`h-4 w-4 transition-transform ${isDropdownOpen ? 'translate-x-1 text-orange-500' : ''}`} />
+                                                    <TbChevronRight className={`h-4 w-4 transition-transform ${isDropdownOpen ? 'translate-x-1 text-primary-500' : ''}`} />
                                                 </div>
                                             </div>
                                         </div>
@@ -147,7 +207,7 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                                 ) : (
                                     <Link to={module.path || '/dashboard'} className={itemClassName}>
                                         <div className="flex items-center justify-center w-[48px] h-full shrink-0">
-                                            <TbLayoutGrid className={`h-5 w-5 ${isActive ? 'text-orange-500' : 'text-zinc-400'}`} />
+                                            <TbLayoutGrid className={`h-5 w-5 ${isActive ? 'text-primary-500' : 'text-zinc-400'}`} />
                                         </div>
                                         <div className="flex-1 overflow-hidden min-w-0">
                                             <div className="w-[200px] flex items-center justify-between pr-3 py-1.5">
@@ -187,8 +247,8 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                                                         }}
                                                         className={`flex items-center justify-between gap-6 px-3 py-2 rounded-lg text-[12px] font-semibold transition-colors whitespace-nowrap ${
                                                             (location.pathname === child.path || location.pathname.startsWith(`${child.path}/`))
-                                                                ? 'bg-orange-50 text-orange-600'
-                                                                : 'text-zinc-600 hover:text-orange-500 hover:bg-zinc-50'
+                                                                ? 'bg-primary-50 text-primary-600'
+                                                                : 'text-zinc-600 hover:text-primary-500 hover:bg-zinc-50'
                                                         }`}
                                                     >
                                                         <span>{child.name}</span>
@@ -210,7 +270,7 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                 <div className="p-3 border-t border-zinc-200/80 shrink-0">
                     <div className="flex items-center min-w-0 w-full">
                         <div className="w-[48px] flex items-center justify-center shrink-0">
-                            <div className="h-10 w-10 shrink-0 rounded-full bg-orange-500 text-white shadow-sm shadow-orange-500/20 text-[18px] font-extrabold flex items-center justify-center">
+                            <div className="h-10 w-10 shrink-0 rounded-full bg-primary-500 text-white shadow-sm shadow-primary-500/20 text-[18px] font-extrabold flex items-center justify-center">
                                 {String(account?.acc_fname || 'U').charAt(0).toUpperCase()}
                             </div>
                         </div>
@@ -218,11 +278,26 @@ const Sidebar = ({ account, handleLogout }: SidebarProps) => {
                             <div className="w-[200px] flex flex-col justify-center">
                                 <div className="text-[10px] text-zinc-500">
                                     <div className="flex items-center justify-between w-full">
-                                        <p className="font-semibold text-zinc-800 truncate">{account?.acc_fname || 'User'}</p>
+                                        <div className="flex items-center gap-1.5 min-w-0">
+                                            <p className="font-semibold text-zinc-800 truncate">{account?.acc_fname || 'User'}</p>
+                                            <div className="relative flex h-2 w-2 shrink-0 select-none" title={dbConnected ? "Database Connection: Online" : "Database Connection: Offline"}>
+                                                {dbConnected ? (
+                                                    <>
+                                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-emerald-400 opacity-75"></span>
+                                                        <span className="relative inline-flex rounded-full h-2 w-2 bg-emerald-500"></span>
+                                                    </>
+                                                ) : (
+                                                    <>
+                                                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-rose-400 opacity-75"></span>
+                                                        <span className="relative inline-flex rounded-full h-2 w-2 bg-rose-500"></span>
+                                                    </>
+                                                )}
+                                            </div>
+                                        </div>
                                         {displayRoleCodes.length > 0 && (
                                             <div className="flex items-center gap-1 shrink-0">
                                                 {displayRoleCodes.slice(0, 2).map((code) => (
-                                                    <span key={code} className="bg-orange-500 rounded px-2 py-0.5 text-[9px] font-bold uppercase text-white tracking-wide shadow-sm shadow-orange-500/20">
+                                                    <span key={code} className="bg-primary-500 rounded px-2 py-0.5 text-[9px] font-bold uppercase text-white tracking-wide shadow-sm shadow-primary-500/20">
                                                         {code}
                                                     </span>
                                                 ))}

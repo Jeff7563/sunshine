@@ -97,7 +97,7 @@ export const ReturnVendorSummary: React.FC<ReturnVendorSummaryProps> = ({
                             {
                                 header: 'เลขที่ใบส่งคืน',
                                 key: 'docNo',
-                                className: 'text-orange-600 font-bold group-hover:underline',
+                                className: 'text-primary-600 font-bold group-hover:underline',
                                 width: '180px',
                             },
                             { header: 'วันที่ส่งคืน', key: 'date', width: '140px' },
@@ -113,7 +113,7 @@ export const ReturnVendorSummary: React.FC<ReturnVendorSummaryProps> = ({
                             {
                                 header: 'สถานะ',
                                 render: (item: { status: string }) => (
-                                    <span className="px-4 py-1 rounded-full text-[10px] font-bold uppercase border bg-emerald-50 text-emerald-600 border-emerald-100">
+                                    <span className="px-4 py-1 rounded-full text-[10px] font-bold uppercase border bg-primary-50 text-primary-600 border-primary-100">
                                         {item.status}
                                     </span>
                                 ),

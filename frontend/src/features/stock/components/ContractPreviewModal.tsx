@@ -61,7 +61,7 @@ const ContractPreviewModal = ({
           <div className="space-y-4">
             {details.map((item) => (
               <div key={item.label} className="flex items-center justify-between gap-6 border-b border-slate-50 pb-4 last:border-0 last:pb-0">
-                <BodyText as="span" className="text-base font-semibold text-slate-500 shrink-0 uppercase tracking-tight">{item.label}</BodyText>
+                <BodyText as="span" className="text-base font-medium text-slate-500 shrink-0 uppercase tracking-tight">{item.label}</BodyText>
                 <div className={`px-5 py-2.5 rounded-2xl text-base font-semibold flex-1 text-right max-w-[280px] ${item.highlight ? 'bg-blue-50 text-blue-700 border border-blue-100' : 'bg-slate-50/80 text-slate-800'}`}>
                   {item.isStatus ? (
                     <BodyText as="span" className="text-blue-600 flex items-center justify-end gap-2">

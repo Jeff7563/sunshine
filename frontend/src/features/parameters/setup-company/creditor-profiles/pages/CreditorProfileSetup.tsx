@@ -11,7 +11,7 @@ import SearchFilter from '../../../shared/components/SearchFilter';
 import SetupPageHeader from '../../../shared/components/SetupPageHeader';
 import { filterItems } from '../../../shared/utils/filterUtils';
 import type { CreditorProfile, CreditorProfileFormData } from '../types';
-import { DashboardMainTable } from '@/components';
+import { DashboardMainTable, BodyText } from '@/components';
 import type { ColumnDefinition  } from '@/components';
 import ActionButtons from '../../../shared/components/ActionButtons';
 import SetupAddButton from '@/features/parameters/shared/components/SetupAddButton';
@@ -55,7 +55,7 @@ const CreditorProfileSetup = () => {
         icon: 'warning',
         title: 'ข้อมูลไม่ครบถ้วน',
         text: 'กรุณากรอกข้อมูลที่จำเป็นทั้งหมด',
-        confirmButtonColor: '#f97316',
+        confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
       });
       return;
     }
@@ -74,7 +74,7 @@ const CreditorProfileSetup = () => {
       icon: 'success',
       title: editingId ? 'อัพเดตสำเร็จ' : 'บันทึกสำเร็จ',
       text: editingId ? 'ข้อมูลถูกอัพเดตเรียบร้อยแล้ว' : 'ข้อมูลถูกบันทึกเรียบร้อยแล้ว',
-      confirmButtonColor: '#f97316',
+      confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
     });
 
     resetForm();
@@ -103,7 +103,7 @@ const CreditorProfileSetup = () => {
           icon: 'success',
           title: 'ลบสำเร็จ',
           text: 'ข้อมูลถูกลบเรียบร้อยแล้ว',
-          confirmButtonColor: '#f97316',
+          confirmButtonColor: localStorage.getItem('primaryColor') || '#f97316',
         });
       }
     });
@@ -184,9 +184,8 @@ const CreditorProfileSetup = () => {
         className="transition-all"
       >
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          {/* Basic Information Group */}
           <div className="lg:col-span-3 space-y-1.5">
-            <label className="block text-sm font-medium text-gray-700">ประเภทเจ้าหนี้</label>
+            <BodyText as="label" className="block text-sm font-medium text-gray-600 leading-tight">ประเภทเจ้าหนี้</BodyText>
             <div className="flex items-center gap-8">
               <label className="flex items-center space-x-2 cursor-pointer">
                 <input
@@ -197,9 +196,9 @@ const CreditorProfileSetup = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, creditorType: e.target.value as 'individual' | 'legal-entity' })
                   }
-                  className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
+                  className="w-4 h-4 text-primary-500 focus:ring-primary-500"
                 />
-                <span className="text-sm text-gray-700">บุคคล</span>
+                <BodyText as="span">บุคคล</BodyText>
               </label>
               <label className="flex items-center space-x-2 cursor-pointer">
                 <input
@@ -210,9 +209,9 @@ const CreditorProfileSetup = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, creditorType: e.target.value as 'individual' | 'legal-entity' })
                   }
-                  className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
+                  className="w-4 h-4 text-primary-500 focus:ring-primary-500"
                 />
-                <span className="text-sm text-gray-700">นิติบุคคล</span>
+                <BodyText as="span">นิติบุคคล</BodyText>
               </label>
             </div>
           </div>
@@ -269,7 +268,7 @@ const CreditorProfileSetup = () => {
             onChange={(value) => setFormData({ ...formData, discount: Number(value) })}
           />
           <div className="lg:col-span-3 space-y-1.5">
-            <label className="block text-sm font-medium text-gray-700">Default วิธีการชำระเงิน</label>
+            <BodyText as="label" className="block text-sm font-medium text-gray-600 leading-tight">Default วิธีการชำระเงิน</BodyText>
             <div className="flex items-center gap-8">
               <label className="flex items-center space-x-2 cursor-pointer">
                 <input
@@ -280,9 +279,9 @@ const CreditorProfileSetup = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, defaultPaymentMethod: e.target.value as 'cash' | 'credit' | 'advance' })
                   }
-                  className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
+                  className="w-4 h-4 text-primary-500 focus:ring-primary-500"
                 />
-                <span className="text-sm text-gray-700">เงินสดทันที</span>
+                <BodyText as="span">เงินสดทันที</BodyText>
               </label>
               <label className="flex items-center space-x-2 cursor-pointer">
                 <input
@@ -293,9 +292,9 @@ const CreditorProfileSetup = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, defaultPaymentMethod: e.target.value as 'cash' | 'credit' | 'advance' })
                   }
-                  className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
+                  className="w-4 h-4 text-primary-500 focus:ring-primary-500"
                 />
-                <span className="text-sm text-gray-700">เงินเชื่อเครดิต</span>
+                <BodyText as="span">เงินเชื่อเครดิต</BodyText>
               </label>
               <label className="flex items-center space-x-2 cursor-pointer">
                 <input
@@ -306,9 +305,9 @@ const CreditorProfileSetup = () => {
                   onChange={(e) =>
                     setFormData({ ...formData, defaultPaymentMethod: e.target.value as 'cash' | 'credit' | 'advance' })
                   }
-                  className="w-4 h-4 text-orangeUKH focus:ring-orangeUKH"
+                  className="w-4 h-4 text-primary-500 focus:ring-primary-500"
                 />
-                <span className="text-sm text-gray-700">เงินมัดจำล่วงหน้า</span>
+                <BodyText as="span">เงินมัดจำล่วงหน้า</BodyText>
               </label>
             </div>
           </div>
@@ -348,7 +347,7 @@ const CreditorProfileSetup = () => {
         <div className="flex items-center justify-end gap-3 mt-6 pt-5 border-t border-gray-100">
           <button
             onClick={handleSubmit}
-            className="flex items-center gap-2 bg-orangeUKH text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
+            className="flex items-center gap-2 bg-primary-500 text-white px-6 py-2.5 rounded-lg text-sm font-semibold shadow-md hover:shadow-lg hover:opacity-90 active:scale-95 transition-all"
           >
             {editingId ? 'อัพเดตข้อมูล' : 'บันทึกข้อมูล'}
           </button>

@@ -53,7 +53,7 @@ const PromotionHistory: React.FC<PromotionHistoryProps> = ({
                         </button>
                         <button
                             onClick={onNew}
-                            className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-3.5 bg-orange-600 text-white rounded-2xl font-bold text-sm hover:bg-orange-500 transition-all  active:scale-95 group"
+                            className="flex-1 md:flex-none flex items-center justify-center gap-3 px-8 py-3.5 bg-primary-600 text-white rounded-2xl font-bold text-sm hover:bg-primary-500 transition-all  active:scale-95 group"
                         >
                             <TbPlus size={20} className="group-hover:rotate-90 transition-transform duration-300" />
                             สร้างแคมเปญใหม่
@@ -79,13 +79,13 @@ const PromotionHistory: React.FC<PromotionHistoryProps> = ({
                         {
                             header: 'ชื่อแคมเปญ',
                             key: 'name',
-                            className: 'text-orange-600 font-black tracking-tight group-hover:underline',
+                            className: 'text-primary-600 font-black tracking-tight group-hover:underline',
                             width: '25%'
                         },
                         {
                             header: 'ประเภท',
                             render: (p: any) => (
-                                <span className={`px-3 py-1 rounded-full text-[10px] font-black border uppercase tracking-widest ${p.type === 'discount' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'bg-orange-50 text-orange-600 border-orange-100'}`}>
+                                <span className={`px-3 py-1 rounded-full text-[10px] font-black border uppercase tracking-widest ${p.type === 'discount' ? 'bg-indigo-50 text-indigo-600 border-indigo-100' : 'bg-primary-50 text-primary-600 border-primary-100'}`}>
                                     {p.type === 'discount' ? 'ส่วนลด' : 'ซื้อแถม'}
                                 </span>
                             ),
@@ -102,7 +102,7 @@ const PromotionHistory: React.FC<PromotionHistoryProps> = ({
                             header: 'สาขา/กลุ่มเป้าหมาย',
                             render: (p: any) => (
                                 <div className="text-center">
-                                    <BodyText className="text-xs font-bold text-slate-700 tracking-wide">{p.branch}</BodyText>
+                                    <BodyText className="text-xs font-medium text-slate-700 tracking-wide">{p.branch}</BodyText>
                                     <BodyText className="text-[10px] text-slate-400 font-medium tracking-wide mt-0.5">{p.customerGroup}</BodyText>
                                 </div>
                             ),
@@ -114,7 +114,7 @@ const PromotionHistory: React.FC<PromotionHistoryProps> = ({
                             render: (p: any) => {
                                 const status = getStatus(p.startDate, p.endDate);
                                 let badgeColor = 'bg-slate-50 text-slate-500 border-slate-200';
-                                if (status.label === 'ใช้งานอยู่') badgeColor = 'bg-emerald-50 text-emerald-600 border-emerald-100';
+                                if (status.label === 'ใช้งานอยู่') badgeColor = 'bg-primary-50 text-primary-600 border-primary-100';
                                 if (status.label === 'เร็วๆ นี้') badgeColor = 'bg-blue-50 text-blue-600 border-blue-100';
 
                                 return (

@@ -4,6 +4,7 @@ import { useNavigate } from 'react-router-dom';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { Alert } from '@/utils/sweetalert';
+import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert';
 import { TbArrowsTransferDown, TbFileDescription, TbBuildingWarehouse, TbArrowsLeftRight } from 'react-icons/tb';
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
@@ -191,6 +192,44 @@ const StockTransferPage = () => {
     const hasRecall = targetVehicles.some(v => (v as any).is_recall);
     if (hasRecall && !formData.recall_no) { Alert.fire({ icon: 'error', title: 'ไม่สามารถโอนย้ายได้', text: 'ตรวจพบรถที่รอโอนบางคันติดสถานะเรียกเก็บ (Recall)', confirmButtonColor: '#e11d48' }); setActiveTab('header'); return; }
 
+    const fromBranchName = branches.find(b => b.id === formData.from_branch_id)?.branch_name || '-';
+    const toBranchName = branches.find(b => b.id === formData.to_branch_id)?.branch_name || '-';
+    const fromWarehouseName = warehouses.find(w => w.id === formData.from_warehouse_id)?.warehouse_name || '-';
+    const toWarehouseName = warehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name || '-';
+
+    const headerFields = [
+      { label: 'เลขที่ใบโอนย้าย', value: formData.transfer_no || '-' },
+      { label: 'วันที่โอนย้าย', value: formData.transfer_date || '-' },
+      { label: 'ต้นทาง (สาขา / คลัง)', value: `${fromBranchName} / ${fromWarehouseName}` },
+      { label: 'ปลายทาง (สาขา / คลัง)', value: `${toBranchName} / ${toWarehouseName}` },
+      { label: 'ผู้ส่งโอน', value: formData.transfer_staff_id || '-' },
+      { label: 'ผู้รับโอน', value: formData.receiver_staff_id || '-' },
+      { label: 'ผู้อนุมัติ', value: formData.approver_id || '-' },
+      { label: 'หมายเหตุ', value: formData.remark || '-', fullWidth: true },
+    ];
+
+    const confirmVehicleList = targetVehicles.map(v => ({
+      brand: v.brand,
+      model_desc: v.model_desc || (v as any).model_name || '-',
+      chassis_no: v.chassis_no,
+      engine_no: (v as any).engine_no || '-',
+      color: v.color,
+      engine_size: v.engine_size,
+      license_plate: (v as any).license_plate || '-',
+      location: toWarehouseName,
+      remark: (v as any).transfer_status || 'พร้อมโอน',
+    }));
+
+    // 🔍 Recheck confirmation modal matching /stock/receive design patterns
+    const confirmResult = await showVehicleConfirmAlert({
+      headerFields,
+      vehicleList: confirmVehicleList,
+      title: 'ตรวจสอบและยืนยันการบันทึกการโอนย้าย',
+      headerTitle: 'บันทึกข้อมูลเอกสารการโอนย้ายสินค้า',
+    });
+
+    if (!confirmResult.isConfirmed) return;
+
     const auditData = {
       ...formData,
       created_by: formData.created_by || userName,
@@ -256,7 +295,7 @@ const StockTransferPage = () => {
             className="w-full flex items-center gap-3 p-3 text-left bg-zinc-50 hover:bg-indigo-50 border border-zinc-100 hover:border-indigo-200 text-zinc-700 hover:text-indigo-700 rounded-xl transition-all"
           >
             <TbArrowsLeftRight className="w-5 h-5 text-indigo-500" />
-            <BodyText as="span" className="text-[13px] font-semibold">พิมพ์ใบโอนย้าย</BodyText>
+            <BodyText as="span" className="text-[13px] font-medium">พิมพ์ใบโอนย้าย</BodyText>
           </button>
         }
       >
@@ -264,12 +303,12 @@ const StockTransferPage = () => {
           <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
             <div className="flex items-center gap-2 text-zinc-800">
               {activeTab === 'header' ? (
-                <><TbBuildingWarehouse className="text-orange-500 w-6 h-6" /> <PageTitle>ข้อมูลการโอนย้าย</PageTitle></>
+                <><TbBuildingWarehouse className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลการโอนย้าย</PageTitle></>
               ) : (
-                <><TbFileDescription className="text-orange-500 w-6 h-6" /> <PageTitle>เลือกรถที่ต้องการโอน</PageTitle></>
+                <><TbFileDescription className="text-primary-500 w-6 h-6" /> <PageTitle>เลือกรถที่ต้องการโอน</PageTitle></>
               )}
             </div>
-            {(formData as any).status === 'completed' && <BodyText as="span" className="px-3 py-1.5 rounded-lg bg-green-50 text-green-600 text-xs font-bold border border-green-200">Completed</BodyText>}
+            {(formData as any).status === 'completed' && <BodyText as="span" className="px-3 py-1.5 rounded-lg bg-green-50 text-green-600 text-xs font-medium border border-green-200">Completed</BodyText>}
           </div>
 
           <div className="p-6">

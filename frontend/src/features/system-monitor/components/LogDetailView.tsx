@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 import React from 'react';
 import { FaBug, FaCopy, FaLightbulb, FaCode, FaClock } from 'react-icons/fa';
 import { SystemLog } from '../../../utils/logger';
@@ -29,7 +30,7 @@ const LogDetailView: React.FC<LogDetailViewProps> = ({ selectedLog, relatedLogs,
             <span className="text-xs font-semibold px-3 py-1 bg-gray-100 text-gray-500 rounded-lg font-mono shadow-sm">
               {selectedLog.path}
             </span>
-            <h4 className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">Incident Detail</h4>
+            <SectionTitle as="h4" className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest">Incident Detail</SectionTitle>
           </div>
           <p className="text-2xl font-semibold text-gray-800 leading-tight">{selectedLog.message}</p>
         </div>

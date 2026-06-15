@@ -28,7 +28,7 @@ export const CreditRequestDashboard = ({
         {/* ── Header & Quick Actions ── */}
         <section className="space-y-4">
           <div className="flex items-center gap-3">
-            <div className="p-2.5 bg-orange-50 rounded-lg border border-orange-100 text-orange-500 shadow-sm">
+            <div className="p-2.5 bg-primary-50 rounded-lg border border-primary-100 text-primary-500 shadow-sm">
               <TbReceipt2 size={22} />
             </div>
             <div>
@@ -64,7 +64,7 @@ export const CreditRequestDashboard = ({
         searchConfig={{ value: searchTerm, onChange: setSearchTerm, placeholder: "ค้นหา เลขที่คำขอ, ชื่อลูกค้า..." }}
         data={mockItems}
         columns={[
-          { key: 'creditRequestNo', header: 'เลขที่คำขอ', sortable: true, render: (row) => <span className="text-sm font-bold text-orange-600 tracking-tight uppercase whitespace-nowrap font-mono">{row.creditRequestNo}</span> },
+          { key: 'creditRequestNo', header: 'เลขที่คำขอ', sortable: true, render: (row) => <span className="text-sm font-bold text-primary-600 tracking-tight uppercase whitespace-nowrap font-mono">{row.creditRequestNo}</span> },
           { key: 'requestDate', header: 'วันที่ขอสินเชื่อ', sortable: true, render: (row) => <span className="text-sm font-semibold text-gray-950 tabular-nums whitespace-nowrap">{row.requestDate}</span> },
           { key: 'customerName', header: 'ชื่อลูกค้า', render: (row) => <span className="text-sm font-semibold text-gray-950">{row.customerName}</span> },
           { key: 'branch', header: 'สาขา', render: (row) => <span className="text-sm font-semibold text-gray-950">{row.branch}</span> },

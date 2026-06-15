@@ -37,11 +37,11 @@ export const ReceiveInquiryModal: React.FC<InquiryModalProps> = ({
             <div className="relative w-full max-w-5xl bg-white rounded-2xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="flex items-center justify-between px-8 py-6 bg-[#1a1a1a]">
                     <div className="flex items-center gap-4">
-                        <div className="w-10 h-10 flex items-center justify-center bg-[#2a2a2a] rounded-xl border border-orange-500/40">
-                            <TbFolder size={22} className="text-orange-500" />
+                        <div className="w-10 h-10 flex items-center justify-center bg-[#2a2a2a] rounded-xl border border-primary-500/40">
+                            <TbFolder size={22} className="text-primary-500" />
                         </div>
                         <div>
-                            <h3 className="text-lg font-bold text-white tracking-tight">สอบถามใบรับสินค้าเข้าสต็อก</h3>
+                            <SectionTitle as="h3" className="text-lg font-bold text-white tracking-tight">สอบถามใบรับสินค้าเข้าสต็อก</SectionTitle>
                             <BodyText className="text-[11px] text-slate-400 mt-0.5">กรอกเงื่อนไข ค้นหา แล้วเลือกข้อมูลที่ต้องการ</BodyText>
                         </div>
                     </div>
@@ -49,14 +49,14 @@ export const ReceiveInquiryModal: React.FC<InquiryModalProps> = ({
                         <TbX size={22} />
                     </button>
                 </div>
-                <div className="h-[3px] bg-orange-500" />
+                <div className="h-[3px] bg-primary-500" />
                 <div className="p-0 bg-white">
                     <div className="flex items-center gap-4 px-8 py-6 border-b border-slate-100">
                         <span id="receive-inquiry-search-type-label" className="text-sm font-bold text-slate-500 shrink-0">ค้นหาตาม</span>
                         <select
                             id="receive-inquiry-search-type"
                             aria-labelledby="receive-inquiry-search-type-label"
-                            className="h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-bold text-slate-700 outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm min-w-[200px]"
+                            className="h-11 px-4 bg-white border border-slate-200 rounded-xl text-sm font-normal text-slate-700 outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm min-w-[200px]"
                             value={searchType}
                             onChange={(e) => setSearchType(e.target.value)}
                         >
@@ -69,7 +69,7 @@ export const ReceiveInquiryModal: React.FC<InquiryModalProps> = ({
                             <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400" size={20} />
                             <input
                                 autoFocus
-                                className="w-full h-11 pl-12 pr-4 bg-white border border-slate-200 rounded-xl text-sm font-bold outline-none focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm transition-all"
+                                className="w-full h-11 pl-12 pr-4 bg-white border border-slate-200 rounded-xl text-sm font-normal outline-none focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm transition-all"
                                 placeholder="พิมพ์คำค้นหา..."
                                 value={search}
                                 onChange={(e) => setSearch(e.target.value)}
@@ -81,10 +81,10 @@ export const ReceiveInquiryModal: React.FC<InquiryModalProps> = ({
                             <thead className="bg-white text-[10px] font-bold text-slate-400 uppercase tracking-wider border-b border-slate-100">
                                 <tr className="divide-x divide-slate-50">
                                     <th className="px-6 py-6 w-20 text-center">ลำดับ</th>
-                                    <th className={`px-6 py-6 ${searchType === 'docNo' ? 'bg-orange-50/60 text-orange-600' : ''}`}>เลขที่เอกสาร</th>
-                                    <th className={`px-6 py-6 ${searchType === 'date' ? 'bg-orange-50/60 text-orange-600' : ''}`}>วันที่ทำรายการ</th>
-                                    <th className={`px-6 py-6 ${searchType === 'supplier' ? 'bg-orange-50/60 text-orange-600' : ''}`}>ผู้จำหน่าย</th>
-                                    <th className={`px-6 py-6 ${searchType === 'product' ? 'bg-orange-50/60 text-orange-600' : ''}`}>รหัสสินค้า (ตัวอย่าง)</th>
+                                    <th className={`px-6 py-6 ${searchType === 'docNo' ? 'bg-primary-50/60 text-primary-600' : ''}`}>เลขที่เอกสาร</th>
+                                    <th className={`px-6 py-6 ${searchType === 'date' ? 'bg-primary-50/60 text-primary-600' : ''}`}>วันที่ทำรายการ</th>
+                                    <th className={`px-6 py-6 ${searchType === 'supplier' ? 'bg-primary-50/60 text-primary-600' : ''}`}>ผู้จำหน่าย</th>
+                                    <th className={`px-6 py-6 ${searchType === 'product' ? 'bg-primary-50/60 text-primary-600' : ''}`}>รหัสสินค้า (ตัวอย่าง)</th>
                                 </tr>
                             </thead>
                             <tbody className="text-sm font-bold text-slate-700 divide-y divide-slate-50">
@@ -95,10 +95,10 @@ export const ReceiveInquiryModal: React.FC<InquiryModalProps> = ({
                                 ).map((p, index) => (
                                     <tr key={index} className="hover:bg-slate-50 transition-colors cursor-pointer group divide-x divide-slate-50" onDoubleClick={() => onSelect(p)}>
                                         <td className="px-6 py-5 text-center text-slate-400">{index + 1}</td>
-                                        <td className={`px-6 py-5 font-bold ${searchType === 'docNo' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-800'}`}>{p.docNo}</td>
-                                        <td className={`px-6 py-5 font-medium ${searchType === 'date' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-500'}`}>{p.receiveDate}</td>
-                                        <td className={`px-6 py-5 font-bold ${searchType === 'supplier' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-800'}`}>{p.supplier}</td>
-                                        <td className={`px-6 py-5 font-bold ${searchType === 'product' ? 'bg-orange-50/40 text-orange-600' : 'text-slate-800'}`}>{p.productCode}</td>
+                                        <td className={`px-6 py-5 font-bold ${searchType === 'docNo' ? 'bg-primary-50/40 text-primary-600' : 'text-slate-800'}`}>{p.docNo}</td>
+                                        <td className={`px-6 py-5 font-medium ${searchType === 'date' ? 'bg-primary-50/40 text-primary-600' : 'text-slate-500'}`}>{p.receiveDate}</td>
+                                        <td className={`px-6 py-5 font-bold ${searchType === 'supplier' ? 'bg-primary-50/40 text-primary-600' : 'text-slate-800'}`}>{p.supplier}</td>
+                                        <td className={`px-6 py-5 font-bold ${searchType === 'product' ? 'bg-primary-50/40 text-primary-600' : 'text-slate-800'}`}>{p.productCode}</td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -110,7 +110,7 @@ export const ReceiveInquiryModal: React.FC<InquiryModalProps> = ({
                         </span>
                         <div className="flex gap-4">
                             <button type="button" onClick={onClose} className="px-8 py-3 text-xs font-bold text-slate-400 hover:text-slate-600 transition-all uppercase tracking-widest">ยกเลิก</button>
-                            <button type="button" onClick={onClose} className="px-12 py-4 bg-orange-100 text-orange-600 rounded-[20px] text-xs font-bold uppercase tracking-[0.2em] hover:bg-orange-200 transition-all active:scale-95 shadow-sm">ตกลง</button>
+                            <button type="button" onClick={onClose} className="px-12 py-4 bg-primary-100 text-primary-600 rounded-[20px] text-xs font-bold uppercase tracking-[0.2em] hover:bg-primary-200 transition-all active:scale-95 shadow-sm">ตกลง</button>
                         </div>
                     </div>
                 </div>
@@ -136,22 +136,22 @@ export const SupplierModal: React.FC<SupplierModalProps> = ({
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
-                    <h3 className="text-lg font-bold text-white flex items-center gap-3">
-                        <div className="p-2 bg-[#2a2a2a] rounded-xl border border-orange-500/40 text-orange-500">
+                    <SectionTitle as="h3" className="text-lg font-bold text-white flex items-center gap-3">
+                        <div className="p-2 bg-[#2a2a2a] rounded-xl border border-primary-500/40 text-primary-500">
                             <TbFolder size={20} />
                         </div>
                         เลือกข้อมูลเจ้าหนี้ / ผู้จำหน่าย
-                    </h3>
+                    </SectionTitle>
                     <button type="button" onClick={onClose} aria-label="ปิด" className="p-2 text-slate-400 hover:text-white transition-colors">
                         <TbX size={20} />
                     </button>
                 </div>
                 <div className="p-8 space-y-6">
                     <div className="relative group">
-                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-orange-500 transition-colors" size={20} />
+                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
                         <input
                             autoFocus
-                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all"
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
                             placeholder="ค้นหาเจ้าหนี้ด้วย รหัส, ชื่อบริษัท, หรือเลขผู้เสียภาษี..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -171,19 +171,19 @@ export const SupplierModal: React.FC<SupplierModalProps> = ({
                                 {suppliers.map((s, i) => (
                                     <tr
                                         key={i}
-                                        className="hover:bg-orange-50 cursor-pointer group transition-all"
+                                        className="hover:bg-primary-50 cursor-pointer group transition-all"
                                         onClick={() => onSelect(s)}
                                     >
-                                        <td className="px-6 py-4 rounded-l-2xl bg-slate-50 group-hover:bg-white border-y border-l border-transparent group-hover:border-orange-200 text-sm font-bold text-orange-600">
+                                        <td className="px-6 py-4 rounded-l-2xl bg-slate-50 group-hover:bg-white border-y border-l border-transparent group-hover:border-primary-200 text-sm font-bold text-primary-600">
                                             {s.vendor_id}
                                         </td>
-                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-orange-200 text-sm font-bold text-slate-800">
+                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-primary-200 text-sm font-bold text-slate-800">
                                             {s.vendor_name}
                                         </td>
-                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-orange-200 text-xs font-bold text-slate-500">
+                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-primary-200 text-xs font-bold text-slate-500">
                                             {s.phone_no || '-'}
                                         </td>
-                                        <td className="px-6 py-4 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-orange-200 text-sm font-bold text-slate-800">
+                                        <td className="px-6 py-4 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-primary-200 text-sm font-bold text-slate-800">
                                             {s.tax_id || '-'}
                                         </td>
                                     </tr>
@@ -214,22 +214,22 @@ export const WarehouseModal: React.FC<WarehouseModalProps> = ({
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
-                    <h3 className="text-lg font-bold text-white flex items-center gap-3">
-                        <div className="p-2 bg-[#2a2a2a] rounded-xl border border-orange-500/40 text-orange-500">
+                    <SectionTitle as="h3" className="text-lg font-bold text-white flex items-center gap-3">
+                        <div className="p-2 bg-[#2a2a2a] rounded-xl border border-primary-500/40 text-primary-500">
                             <TbBuildingWarehouse size={20} />
                         </div>
                         เลือกคลังสินค้า (Warehouse)
-                    </h3>
+                    </SectionTitle>
                     <button type="button" onClick={onClose} aria-label="ปิด" className="p-2 text-slate-400 hover:text-white transition-colors">
                         <TbX size={20} />
                     </button>
                 </div>
                 <div className="p-8 space-y-6">
                     <div className="relative group">
-                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-orange-500 transition-colors" size={20} />
+                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
                         <input
                             autoFocus
-                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all"
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
                             placeholder="ค้นหาด้วยรหัส หรือชื่อคลัง..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -248,16 +248,16 @@ export const WarehouseModal: React.FC<WarehouseModalProps> = ({
                                 {warehouses.map((w, i) => (
                                     <tr
                                         key={i}
-                                        className="hover:bg-orange-50 cursor-pointer group transition-all"
+                                        className="hover:bg-primary-50 cursor-pointer group transition-all"
                                         onClick={() => onSelect(w)}
                                     >
-                                        <td className="px-6 py-4 rounded-l-2xl bg-slate-50 group-hover:bg-white border-y border-l border-transparent group-hover:border-orange-200 text-sm font-bold text-orange-600">
+                                        <td className="px-6 py-4 rounded-l-2xl bg-slate-50 group-hover:bg-white border-y border-l border-transparent group-hover:border-primary-200 text-sm font-bold text-primary-600">
                                             {w.warehouse_code}
                                         </td>
-                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-orange-200 text-sm font-bold text-slate-800">
+                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-primary-200 text-sm font-bold text-slate-800">
                                             {w.warehouse_name}
                                         </td>
-                                        <td className="px-6 py-4 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-orange-200 text-xs font-bold text-slate-500">
+                                        <td className="px-6 py-4 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-primary-200 text-xs font-bold text-slate-500">
                                             {w.branch_name || '-'}
                                         </td>
                                     </tr>
@@ -288,22 +288,22 @@ export const ProductLookupModal: React.FC<ProductLookupModalProps> = ({
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
-                    <h3 className="text-lg font-bold text-white flex items-center gap-3">
-                        <div className="p-2 bg-[#2a2a2a] rounded-xl border border-orange-500/40 text-orange-500">
+                    <SectionTitle as="h3" className="text-lg font-bold text-white flex items-center gap-3">
+                        <div className="p-2 bg-[#2a2a2a] rounded-xl border border-primary-500/40 text-primary-500">
                             <TbSearch size={20} />
                         </div>
                         ค้นหารายการสินค้าพรีเมียม / อะไหล่
-                    </h3>
+                    </SectionTitle>
                     <button type="button" onClick={onClose} aria-label="ปิด" className="p-2 text-slate-400 hover:text-white transition-colors">
                         <TbX size={20} />
                     </button>
                 </div>
                 <div className="p-8 space-y-6">
                     <div className="relative group">
-                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-orange-500 transition-colors" size={20} />
+                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
                         <input
                             autoFocus
-                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all"
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
                             placeholder="ระบุรหัส หรือชื่อสินค้าเพื่อค้นหา..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -322,12 +322,12 @@ export const ProductLookupModal: React.FC<ProductLookupModalProps> = ({
                                 {products.filter(p => p.code.toLowerCase().includes(search.toLowerCase()) || p.name.toLowerCase().includes(search.toLowerCase())).map((p, i) => (
                                     <tr
                                         key={i}
-                                        className="hover:bg-orange-50 cursor-pointer group transition-all"
+                                        className="hover:bg-primary-50 cursor-pointer group transition-all"
                                         onClick={() => onSelect(p)}
                                     >
-                                        <td className="px-6 py-4 rounded-l-2xl bg-slate-50 group-hover:bg-white border-y border-l border-transparent group-hover:border-orange-200 text-sm font-bold text-orange-600">{p.code}</td>
-                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-orange-200 text-sm font-bold text-slate-800">{p.name}</td>
-                                        <td className="px-6 py-4 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-orange-200 text-xs font-bold text-slate-400 text-center">{p.unit}</td>
+                                        <td className="px-6 py-4 rounded-l-2xl bg-slate-50 group-hover:bg-white border-y border-l border-transparent group-hover:border-primary-200 text-sm font-bold text-primary-600">{p.code}</td>
+                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-primary-200 text-sm font-bold text-slate-800">{p.name}</td>
+                                        <td className="px-6 py-4 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-primary-200 text-xs font-bold text-slate-400 text-center">{p.unit}</td>
                                     </tr>
                                 ))}
                             </tbody>
@@ -356,22 +356,22 @@ export const ProductTypeModal: React.FC<ProductTypeModalProps> = ({
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
-                    <h3 className="text-lg font-bold text-white flex items-center gap-3">
-                        <div className="p-2 bg-[#2a2a2a] rounded-xl border border-orange-500/40 text-orange-500">
+                    <SectionTitle as="h3" className="text-lg font-bold text-white flex items-center gap-3">
+                        <div className="p-2 bg-[#2a2a2a] rounded-xl border border-primary-500/40 text-primary-500">
                             <TbFolder size={20} />
                         </div>
                         เลือกประเภทสินค้า (Product Type)
-                    </h3>
+                    </SectionTitle>
                     <button type="button" onClick={onClose} aria-label="ปิด" className="p-2 text-slate-400 hover:text-white transition-colors">
                         <TbX size={20} />
                     </button>
                 </div>
                 <div className="p-8 space-y-6">
                     <div className="relative group">
-                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-orange-500 transition-colors" size={20} />
+                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
                         <input
                             autoFocus
-                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all"
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
                             placeholder="ค้นหาประเภทสินค้า..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -390,16 +390,16 @@ export const ProductTypeModal: React.FC<ProductTypeModalProps> = ({
                                 {productTypes.filter(t => t.category_name.toLowerCase().includes(search.toLowerCase())).map((t, i) => (
                                     <tr
                                         key={i}
-                                        className="hover:bg-orange-50 cursor-pointer group transition-all"
+                                        className="hover:bg-primary-50 cursor-pointer group transition-all"
                                         onClick={() => onSelect(t)}
                                     >
-                                        <td className="px-6 py-4 rounded-l-2xl bg-slate-50 group-hover:bg-white border-y border-l border-transparent group-hover:border-orange-200 text-sm font-bold text-orange-600">
+                                        <td className="px-6 py-4 rounded-l-2xl bg-slate-50 group-hover:bg-white border-y border-l border-transparent group-hover:border-primary-200 text-sm font-bold text-primary-600">
                                             {t.category_name}
                                         </td>
-                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-orange-200 text-sm font-bold text-slate-800">
+                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-primary-200 text-sm font-bold text-slate-800">
                                             {t.remark || '-'}
                                         </td>
-                                        <td className="px-6 py-4 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-orange-200 text-xs font-bold text-center">
+                                        <td className="px-6 py-4 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-primary-200 text-xs font-bold text-center">
                                             <span className={t.is_active ? 'text-green-600' : 'text-red-600'}>
                                                 {t.is_active ? 'เปิด' : 'ปิด'}
                                             </span>
@@ -487,12 +487,12 @@ export const ItemModal: React.FC<ItemModalProps> = ({
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-10 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
-                    <h3 className="text-xl font-bold text-white flex items-center gap-4">
-                        <div className="w-12 h-12 bg-[#2a2a2a] rounded-2xl border border-orange-500/40 flex items-center justify-center text-orange-500">
+                    <SectionTitle as="h3" className="text-xl font-bold text-white flex items-center gap-4">
+                        <div className="w-12 h-12 bg-[#2a2a2a] rounded-2xl border border-primary-500/40 flex items-center justify-center text-primary-500">
                             <TbFileText size={24} aria-hidden />
                         </div>
                         {editingItem ? 'แก้ไขรายการสินค้า' : 'เพิ่มรายการสินค้าใหม่'}
-                    </h3>
+                    </SectionTitle>
                     <button type="button" onClick={onClose} aria-label="ปิด" className="p-2.5 text-slate-400 hover:text-white transition-colors">
                         <TbX size={24} aria-hidden />
                     </button>
@@ -501,38 +501,38 @@ export const ItemModal: React.FC<ItemModalProps> = ({
                     {/* Section: Setup สินค้า */}
                     <div className="space-y-6">
                         <div className="flex items-center gap-3 pb-2 border-b border-slate-100">
-                            <TbFileText size={18} className="text-orange-500" />
-                            <h4 className="text-sm font-black text-slate-800 uppercase tracking-widest">Setup สินค้า</h4>
+                            <TbFileText size={18} className="text-primary-500" />
+                            <SectionTitle as="h4" className="text-sm font-black text-slate-800 uppercase tracking-widest">Setup สินค้า</SectionTitle>
                         </div>
                         
                         <div className="space-y-3">
-                            <label htmlFor="receive-item-product-code" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">รหัสสินค้า / ชื่อสินค้า</label>
+                            <label htmlFor="receive-item-product-code" className="text-[10px] font-medium text-slate-400 uppercase tracking-widest ml-1">รหัสสินค้า / ชื่อสินค้า</label>
                             <div className="flex gap-2">
                                 <input
                                     id="receive-item-product-code"
-                                    className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all"
+                                    className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
                                     placeholder="เลือกจากระบบ..."
                                     value={localItem.productCode}
                                     readOnly
                                 />
-                                <button type="button" onClick={onLookupProduct} aria-label="ค้นหาสินค้า" className="px-5 bg-orange-600 text-white rounded-2xl hover:bg-orange-700 shadow-lg shadow-orange-100 transition-all active:scale-95">
+                                <button type="button" onClick={onLookupProduct} aria-label="ค้นหาสินค้า" className="px-5 bg-primary-600 text-white rounded-2xl hover:bg-primary-700 shadow-lg shadow-primary-100 transition-all active:scale-95">
                                     <TbSearch size={20} aria-hidden />
                                 </button>
                             </div>
-                            <BodyText className="text-sm font-bold text-slate-400 ml-1 italic">{localItem.productName || 'กรุณาเลือกรายการสินค้า'}</BodyText>
+                            <BodyText className="text-sm font-medium text-slate-400 ml-1 italic">{localItem.productName || 'กรุณาเลือกรายการสินค้า'}</BodyText>
                         </div>
 
                         <div className="space-y-3">
-                            <label htmlFor="receive-item-product-type" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">ประเภทสินค้า (Product Type)</label>
+                            <label htmlFor="receive-item-product-type" className="text-[10px] font-medium text-slate-400 uppercase tracking-widest ml-1">ประเภทสินค้า (Product Type)</label>
                             <div className="flex gap-2">
                                 <input
                                     id="receive-item-product-type"
-                                    className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all"
+                                    className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
                                     placeholder="เลือกประเภทสินค้า..."
                                     value={localItem.productType}
                                     readOnly
                                 />
-                                <button type="button" onClick={onLookupProductType} aria-label="ค้นหาประเภทสินค้า" className="px-5 bg-orange-600 text-white rounded-2xl hover:bg-orange-700 shadow-lg shadow-orange-100 transition-all active:scale-95">
+                                <button type="button" onClick={onLookupProductType} aria-label="ค้นหาประเภทสินค้า" className="px-5 bg-primary-600 text-white rounded-2xl hover:bg-primary-700 shadow-lg shadow-primary-100 transition-all active:scale-95">
                                     <TbSearch size={20} aria-hidden />
                                 </button>
                             </div>
@@ -542,42 +542,42 @@ export const ItemModal: React.FC<ItemModalProps> = ({
                     {/* Section: รายละเอียดการรับ */}
                     <div className="space-y-6 pt-2">
                         <div className="flex items-center gap-3 pb-2 border-b border-slate-100">
-                            <TbPlus size={18} className="text-orange-500" />
-                            <h4 className="text-sm font-black text-slate-800 uppercase tracking-widest">รายละเอียดการรับ</h4>
+                            <TbPlus size={18} className="text-primary-500" />
+                            <SectionTitle as="h4" className="text-sm font-black text-slate-800 uppercase tracking-widest">รายละเอียดการรับ</SectionTitle>
                         </div>
 
                         <div className="grid grid-cols-2 gap-8">
                             <div className="space-y-3">
-                                <label htmlFor="receive-item-qty" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">จำนวนรับ</label>
+                                <label htmlFor="receive-item-qty" className="text-[10px] font-medium text-slate-400 uppercase tracking-widest ml-1">จำนวนรับ</label>
                                 <input
                                     id="receive-item-qty"
                                     type="number"
-                                    className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-base font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all"
+                                    className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-base font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
                                     value={localItem.qty}
                                     onChange={(e) => setLocalItem({ ...localItem, qty: Number(e.target.value) })}
                                 />
                             </div>
                             <div className="space-y-3">
-                                <label htmlFor="receive-item-unit-price" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">ราคาต่อหน่วย (฿)</label>
+                                <label htmlFor="receive-item-unit-price" className="text-[10px] font-medium text-slate-400 uppercase tracking-widest ml-1">ราคาต่อหน่วย (฿)</label>
                                 <input
                                     id="receive-item-unit-price"
                                     type="number"
-                                    className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-base font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all"
+                                    className="w-full px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-base font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
                                     value={localItem.unitPrice}
                                     onChange={(e) => setLocalItem({ ...localItem, unitPrice: Number(e.target.value) })}
                                 />
                             </div>
                         </div>
                         <div className="space-y-3">
-                            <label htmlFor="receive-item-warehouse" className="text-[10px] font-bold text-slate-400 uppercase tracking-widest ml-1">คลังที่จัดเก็บ</label>
+                            <label htmlFor="receive-item-warehouse" className="text-[10px] font-medium text-slate-400 uppercase tracking-widest ml-1">คลังที่จัดเก็บ</label>
                             <div className="flex gap-2">
                                 <input
                                     id="receive-item-warehouse"
-                                    className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all"
+                                    className="flex-1 px-5 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
                                     value={localItem.warehouse}
                                     readOnly
                                 />
-                                <button type="button" onClick={onLookupWarehouse} aria-label="เลือกคลังสินค้า" className="px-5 bg-orange-600 text-white rounded-2xl hover:bg-orange-700 shadow-lg shadow-orange-100 transition-all active:scale-95">
+                                <button type="button" onClick={onLookupWarehouse} aria-label="เลือกคลังสินค้า" className="px-5 bg-primary-600 text-white rounded-2xl hover:bg-primary-700 shadow-lg shadow-primary-100 transition-all active:scale-95">
                                     <TbBuildingWarehouse size={20} aria-hidden />
                                 </button>
                             </div>
@@ -586,7 +586,7 @@ export const ItemModal: React.FC<ItemModalProps> = ({
 
                     <div className="pt-6 border-t border-slate-100 flex justify-end gap-4">
                         <button type="button" onClick={onClose} className="px-10 py-4 text-sm font-bold text-slate-400 hover:text-slate-600 transition-all uppercase tracking-widest">ยกเลิก</button>
-                        <button type="button" onClick={handleSave} className="px-12 py-4 bg-orange-600 text-white rounded-3xl text-sm font-bold hover:bg-orange-700 transition-all shadow-xl shadow-orange-100 active:scale-95">บันทึกรายการ</button>
+                        <button type="button" onClick={handleSave} className="px-12 py-4 bg-primary-600 text-white rounded-3xl text-sm font-bold hover:bg-primary-700 transition-all shadow-xl shadow-primary-100 active:scale-95">บันทึกรายการ</button>
                     </div>
                 </div>
             </div>
@@ -611,22 +611,22 @@ export const BranchModal: React.FC<BranchModalProps> = ({
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
-                    <h3 className="text-lg font-bold text-white flex items-center gap-3">
-                        <div className="p-2 bg-[#2a2a2a] rounded-xl border border-orange-500/40 text-orange-500">
-                            <TbFolder size={20} className="text-orange-500" />
+                    <SectionTitle as="h3" className="text-lg font-bold text-white flex items-center gap-3">
+                        <div className="p-2 bg-[#2a2a2a] rounded-xl border border-primary-500/40 text-primary-500">
+                            <TbFolder size={20} className="text-primary-500" />
                         </div>
                         เลือกสาขาที่รับสินค้า
-                    </h3>
+                    </SectionTitle>
                     <button type="button" onClick={onClose} aria-label="ปิด" className="p-2 text-slate-400 hover:text-white transition-colors">
                         <TbX size={20} />
                     </button>
                 </div>
                 <div className="p-8 space-y-6">
                     <div className="relative group">
-                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-orange-500 transition-colors" size={20} />
+                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
                         <input
                             autoFocus
-                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all"
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
                             placeholder="ค้นหาสาขาด้วยรหัส, ชื่อ, หรือจังหวัด..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -646,19 +646,19 @@ export const BranchModal: React.FC<BranchModalProps> = ({
                                 {branches.map((b, i) => (
                                     <tr
                                         key={i}
-                                        className="hover:bg-orange-50 cursor-pointer group transition-all"
+                                        className="hover:bg-primary-50 cursor-pointer group transition-all"
                                         onClick={() => onSelect(b)}
                                     >
-                                        <td className="px-6 py-4 rounded-l-2xl bg-slate-50 group-hover:bg-white border-y border-l border-transparent group-hover:border-orange-200 text-sm font-bold text-orange-600">
+                                        <td className="px-6 py-4 rounded-l-2xl bg-slate-50 group-hover:bg-white border-y border-l border-transparent group-hover:border-primary-200 text-sm font-bold text-primary-600">
                                             {b.branch_code}
                                         </td>
-                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-orange-200 text-sm font-bold text-slate-800">
+                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-primary-200 text-sm font-bold text-slate-800">
                                             {b.branch_name}
                                         </td>
-                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-orange-200 text-xs font-bold text-slate-500">
+                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-primary-200 text-xs font-bold text-slate-500">
                                             {b.province_name || '-'}
                                         </td>
-                                        <td className="px-6 py-4 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-orange-200 text-xs font-bold text-slate-400">
+                                        <td className="px-6 py-4 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-primary-200 text-xs font-bold text-slate-400">
                                             {b.zone_name || '-'}
                                         </td>
                                     </tr>
@@ -689,22 +689,22 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
-                    <h3 className="text-lg font-bold text-white flex items-center gap-3">
-                        <div className="p-2 bg-[#2a2a2a] rounded-xl border border-orange-500/40 text-orange-500">
-                            <TbFolder size={20} className="text-orange-500" />
+                    <SectionTitle as="h3" className="text-lg font-bold text-white flex items-center gap-3">
+                        <div className="p-2 bg-[#2a2a2a] rounded-xl border border-primary-500/40 text-primary-500">
+                            <TbFolder size={20} className="text-primary-500" />
                         </div>
                         เลือกพนักงานรับสินค้า
-                    </h3>
+                    </SectionTitle>
                     <button type="button" onClick={onClose} aria-label="ปิด" className="p-2 text-slate-400 hover:text-white transition-colors">
                         <TbX size={20} />
                     </button>
                 </div>
                 <div className="p-8 space-y-6">
                     <div className="relative group">
-                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-orange-500 transition-colors" size={20} />
+                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
                         <input
                             autoFocus
-                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all"
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
                             placeholder="ค้นหาพนักงานด้วยรหัส, ชื่อ-นามสกุล, หรือชื่อเล่น..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -724,19 +724,19 @@ export const EmployeeModal: React.FC<EmployeeModalProps> = ({
                                 {employees.map((emp, i) => (
                                     <tr
                                         key={i}
-                                        className="hover:bg-orange-50 cursor-pointer group transition-all"
+                                        className="hover:bg-primary-50 cursor-pointer group transition-all"
                                         onClick={() => onSelect(emp)}
                                     >
-                                        <td className="px-6 py-4 rounded-l-2xl bg-slate-50 group-hover:bg-white border-y border-l border-transparent group-hover:border-orange-200 text-sm font-bold text-orange-600">
+                                        <td className="px-6 py-4 rounded-l-2xl bg-slate-50 group-hover:bg-white border-y border-l border-transparent group-hover:border-primary-200 text-sm font-bold text-primary-600">
                                             {emp.employee_code}
                                         </td>
-                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-orange-200 text-sm font-bold text-slate-800">
+                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-primary-200 text-sm font-bold text-slate-800">
                                             {emp.first_name} {emp.last_name}
                                         </td>
-                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-orange-200 text-xs font-bold text-slate-500">
+                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-primary-200 text-xs font-bold text-slate-500">
                                             {emp.nick_name || '-'}
                                         </td>
-                                        <td className="px-6 py-4 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-orange-200 text-xs font-bold text-slate-400">
+                                        <td className="px-6 py-4 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-primary-200 text-xs font-bold text-slate-400">
                                             {emp.dept_id || '-'}
                                         </td>
                                     </tr>
@@ -767,22 +767,22 @@ export const POModal: React.FC<POModalProps> = ({
             <div className="absolute inset-0 bg-slate-900/60 backdrop-blur-sm" onClick={onClose} />
             <div className="relative w-full max-w-4xl bg-white rounded-3xl shadow-2xl overflow-hidden animate-in zoom-in-95 duration-300">
                 <div className="px-8 py-6 border-b border-slate-800 flex items-center justify-between bg-[#1a1a1a]">
-                    <h3 className="text-lg font-bold text-white flex items-center gap-3">
-                        <div className="p-2 bg-[#2a2a2a] rounded-xl border border-orange-500/40 text-orange-500">
+                    <SectionTitle as="h3" className="text-lg font-bold text-white flex items-center gap-3">
+                        <div className="p-2 bg-[#2a2a2a] rounded-xl border border-primary-500/40 text-primary-500">
                             <TbFileText size={20} />
                         </div>
                         เลือกเลขที่ใบสั่งซื้อ / รหัสเอกสาร
-                    </h3>
+                    </SectionTitle>
                     <button type="button" onClick={onClose} aria-label="ปิด" className="p-2 text-slate-400 hover:text-white transition-colors">
                         <TbX size={20} />
                     </button>
                 </div>
                 <div className="p-8 space-y-6">
                     <div className="relative group">
-                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-orange-500 transition-colors" size={20} />
+                        <TbSearch className="absolute left-4 top-1/2 -translate-y-1/2 text-slate-400 group-focus-within:text-primary-500 transition-colors" size={20} />
                         <input
                             autoFocus
-                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-bold text-slate-700 outline-none focus:bg-white focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 shadow-inner transition-all"
+                            className="w-full pl-12 pr-4 py-3.5 bg-slate-50 border border-slate-200 rounded-2xl text-sm font-normal text-slate-700 outline-none focus:bg-white focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 shadow-inner transition-all"
                             placeholder="ค้นหาเลขที่ P/O หรือชื่อผู้จำหน่าย..."
                             value={search}
                             onChange={(e) => setSearch(e.target.value)}
@@ -801,17 +801,17 @@ export const POModal: React.FC<POModalProps> = ({
                                 {poNumbers.filter(po => po.no.toLowerCase().includes(search.toLowerCase()) || po.supplier.toLowerCase().includes(search.toLowerCase())).map((po, i) => (
                                     <tr
                                         key={i}
-                                        className="hover:bg-orange-50 cursor-pointer group transition-all"
+                                        className="hover:bg-primary-50 cursor-pointer group transition-all"
                                         onClick={() => onSelect(po)}
                                     >
-                                        <td className="px-6 py-4 rounded-l-2xl bg-slate-50 group-hover:bg-white border-y border-l border-transparent group-hover:border-orange-200 text-sm font-bold text-orange-600">
+                                        <td className="px-6 py-4 rounded-l-2xl bg-slate-50 group-hover:bg-white border-y border-l border-transparent group-hover:border-primary-200 text-sm font-bold text-primary-600">
                                             {po.no}
                                         </td>
-                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-orange-200 text-sm font-bold text-slate-800">
+                                        <td className="px-6 py-4 bg-slate-50 group-hover:bg-white border-y border-transparent group-hover:border-primary-200 text-sm font-bold text-slate-800">
                                             {po.supplier}
                                         </td>
-                                        <td className="px-6 py-4 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-orange-200 text-xs font-bold text-center">
-                                            <span className={`px-2 py-0.5 rounded-md ${po.status === 'รอรับสินค้า' ? 'bg-emerald-100 text-emerald-600' : 'bg-slate-100 text-slate-500'}`}>
+                                        <td className="px-6 py-4 rounded-r-2xl bg-slate-50 group-hover:bg-white border-y border-r border-transparent group-hover:border-primary-200 text-xs font-bold text-center">
+                                            <span className={`px-2 py-0.5 rounded-md ${po.status === 'รอรับสินค้า' ? 'bg-primary-100 text-primary-600' : 'bg-slate-100 text-slate-500'}`}>
                                                 {po.status}
                                             </span>
                                         </td>
@@ -824,4 +824,4 @@ export const POModal: React.FC<POModalProps> = ({
             </div>
         </div>
     );
-};
+};

@@ -76,7 +76,7 @@ const PurchaseTaxReportView = ({ filters, data, onBack, branchName }: PurchaseTa
           </button>
           <button
             onClick={handleExportExcel}
-            className="px-6 py-2 bg-emerald-600 text-white rounded-xl text-sm font-semibold hover:bg-emerald-700 flex items-center gap-2 shadow-lg shadow-emerald-100 transition-all "
+            className="px-6 py-2 bg-primary-600 text-white rounded-xl text-sm font-semibold hover:bg-primary-700 flex items-center gap-2 shadow-lg shadow-primary-100 transition-all "
           >
             <TbDownload size={18} /> ส่งออก Excel
           </button>
@@ -86,20 +86,20 @@ const PurchaseTaxReportView = ({ filters, data, onBack, branchName }: PurchaseTa
       {/* ?? Summary Cards */}
       <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
         <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center text-center group hover:border-blue-200 transition-all">
-          <BodyText as="span" className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-1">ยอดมูลค่าสินค้า/บริการ</BodyText>
-          <BodyText as="span" className="text-2xl font-semibold text-gray-700 tracking-tight tabular-nums">
+          <BodyText as="span" className="text-[10px] font-medium text-gray-400 uppercase tracking-widest mb-1">ยอดมูลค่าสินค้า/บริการ</BodyText>
+          <BodyText as="span" className="text-2xl font-medium text-gray-700 tracking-tight tabular-nums">
             {totalBeforeVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
           </BodyText>
         </div>
-        <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center text-center group hover:border-emerald-200 transition-all">
-          <BodyText as="span" className="text-[10px] font-semibold text-gray-400 uppercase tracking-widest mb-1">ยอดภาษีมูลค่าเพิ่ม</BodyText>
-          <BodyText as="span" className="text-2xl font-semibold text-emerald-600 tracking-tight tabular-nums">
+        <div className="bg-white p-6 rounded-2xl border border-gray-100 shadow-sm flex flex-col items-center text-center group hover:border-primary-200 transition-all">
+          <BodyText as="span" className="text-[10px] font-medium text-gray-400 uppercase tracking-widest mb-1">ยอดภาษีมูลค่าเพิ่ม</BodyText>
+          <BodyText as="span" className="text-2xl font-medium text-primary-600 tracking-tight tabular-nums">
             {totalVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
           </BodyText>
         </div>
         <div className="bg-white p-6 rounded-2xl border border-blue-100 shadow-sm bg-gradient-to-br from-blue-50/30 to-white flex flex-col items-center text-center group hover:border-blue-300 transition-all">
-          <BodyText as="span" className="text-[10px] font-semibold text-blue-400 uppercase tracking-widest mb-1">ยอดเงินรวมทั้งสิ้น</BodyText>
-          <BodyText as="span" className="text-2xl font-semibold text-blue-700 tracking-tight tabular-nums">
+          <BodyText as="span" className="text-[10px] font-medium text-blue-400 uppercase tracking-widest mb-1">ยอดเงินรวมทั้งสิ้น</BodyText>
+          <BodyText as="span" className="text-2xl font-medium text-blue-700 tracking-tight tabular-nums">
             {totalAmount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
           </BodyText>
         </div>
@@ -140,17 +140,17 @@ const PurchaseTaxReportView = ({ filters, data, onBack, branchName }: PurchaseTa
                     </td>
                     <td className="px-6 py-4">
                       <div className="flex flex-col">
-                        <BodyText as="span" className="font-semibold text-gray-800 text-xs">{item.creditor_name}</BodyText>
+                        <BodyText as="span" className="font-medium text-gray-800 text-xs">{item.creditor_name}</BodyText>
                         <BodyText as="span" className="text-[10px] text-gray-400 mt-0.5">{item.supplier_id}</BodyText>
                       </div>
                     </td>
                     <td className="px-6 py-4">
-                      <BodyText as="span" className="text-blue-600 font-semibold hover:underline cursor-pointer">{item.cost_code}</BodyText>
+                      <BodyText as="span" className="text-blue-600 font-medium hover:underline cursor-pointer">{item.cost_code}</BodyText>
                     </td>
                     <td className="px-6 py-4 text-right tabular-nums text-gray-600">
                       {(Number(item.amount_before_tax) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                     </td>
-                    <td className="px-6 py-4 text-right tabular-nums text-emerald-600 font-medium">
+                    <td className="px-6 py-4 text-right tabular-nums text-primary-600 font-medium">
                       {(Number(item.vat_amount) || 0).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                     </td>
                     <td className="px-6 py-4 text-right tabular-nums font-semibold text-gray-800">
@@ -167,7 +167,7 @@ const PurchaseTaxReportView = ({ filters, data, onBack, branchName }: PurchaseTa
                   <td className="px-6 py-5 text-right tabular-nums text-gray-800">
                     {totalBeforeVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                   </td>
-                  <td className="px-6 py-5 text-right tabular-nums text-emerald-600 underline decoration-double">
+                  <td className="px-6 py-5 text-right tabular-nums text-primary-600 underline decoration-double">
                     {totalVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
                   </td>
                   <td className="px-6 py-5 text-right tabular-nums text-blue-700 bg-blue-50/50">

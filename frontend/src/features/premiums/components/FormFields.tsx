@@ -18,7 +18,7 @@ export const FormRow = ({
     required?: boolean;
 }) => (
     <div className="flex flex-col md:flex-row md:items-center gap-3 md:gap-4 group">
-        <label className="text-sm font-bold text-slate-600 md:w-36 lg:w-44 shrink-0">
+        <label className="text-sm font-medium text-slate-600 md:w-36 lg:w-44 shrink-0">
             {label}
             {required && <span className="text-rose-500 ml-1">*</span>}
         </label>
@@ -28,7 +28,7 @@ export const FormRow = ({
                 <button
                     type="button"
                     onClick={onBtnClick}
-                    className="flex items-center justify-center px-3.5 bg-orange-500 hover:bg-orange-600 text-white rounded-r-xl transition-all shadow-sm active:scale-95 shrink-0"
+                    className="flex items-center justify-center px-3.5 bg-primary-500 hover:bg-primary-600 text-white rounded-r-xl transition-all shadow-sm active:scale-95 shrink-0"
                 >
                     <BtnIcon size={18} />
                 </button>
@@ -43,14 +43,14 @@ export const InputNew = ({
 }: React.InputHTMLAttributes<HTMLInputElement> & { hasBtn?: boolean }) => (
     <input
         {...props}
-        className={`w-full px-4 py-2.5 text-sm font-bold text-slate-700 outline-none transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden ${
+        className={`w-full px-4 py-2.5 text-sm font-normal text-slate-700 outline-none transition-all [appearance:textfield] [&::-webkit-inner-spin-button]:hidden [&::-webkit-outer-spin-button]:hidden ${
             hasBtn
                 ? props.readOnly
                     ? 'rounded-l-xl border border-r-0 bg-slate-50 text-slate-500 border-slate-100 border-dashed'
-                    : 'rounded-l-xl border border-r-0 border-slate-200 bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm'
+                    : 'rounded-l-xl border border-r-0 border-slate-200 bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm'
                 : props.readOnly
                   ? 'rounded-xl bg-slate-50 text-slate-500 border border-slate-100 border-dashed'
-                  : 'rounded-xl border border-slate-200 bg-white focus:ring-4 focus:ring-orange-500/10 focus:border-orange-500 shadow-sm'
+                  : 'rounded-xl border border-slate-200 bg-white focus:ring-4 focus:ring-primary-500/10 focus:border-primary-500 shadow-sm'
         }`}
     />
 );

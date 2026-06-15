@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 'use client';
 
 import React from 'react';
@@ -57,7 +58,7 @@ export default function ModulesTab({
     <div className="flex-1 flex flex-col gap-4">
       <div className="flex items-end justify-between gap-3 rounded-xl border border-slate-200 bg-slate-50 px-4 py-4">
         <div>
-          <h2 className="text-sm font-semibold tracking-[0.18em] uppercase text-zinc-950">ระบบโมดูลงานหลัก (System Modules)</h2>
+          <SectionTitle className="text-sm font-semibold tracking-[0.18em] uppercase text-zinc-950">ระบบโมดูลงานหลัก (System Modules)</SectionTitle>
           <p className="mt-1 text-xs text-zinc-500">แบ่งโครงสร้างระดับบนสุดออกเป็นโมดูลต่าง ๆ เช่น ระบบงานขาย คลังสินค้า หรือความปลอดภัย</p>
         </div>
         <span className={`${pillClass} border-slate-200 bg-white text-slate-700`}>
@@ -67,7 +68,7 @@ export default function ModulesTab({
 
       <div className="grid grid-cols-1 lg:grid-cols-3 gap-4">
         <div className="rounded-xl border border-slate-200 p-4 bg-white shadow-sm flex flex-col gap-3.5">
-          <h3 className="font-semibold text-xs tracking-[0.18em] uppercase text-zinc-950">เพิ่มโมดูลระบบใหม่</h3>
+          <SectionTitle as="h3" className="font-semibold text-xs tracking-[0.18em] uppercase text-zinc-950">เพิ่มโมดูลระบบใหม่</SectionTitle>
           <form onSubmit={handleCreateModule} className="flex flex-col gap-3">
             <div>
               <label className="text-[9px] text-zinc-500 font-medium uppercase tracking-[0.16em]">Module Code (ตัวพิมพ์ใหญ่)</label>
@@ -128,7 +129,7 @@ export default function ModulesTab({
             </div>
             <button
               type="submit"
-              className="w-full bg-orange-500 text-white rounded-lg py-2 text-xs font-medium uppercase tracking-[0.16em] transition-all flex items-center justify-center gap-1.5 shadow-sm"
+              className="w-full bg-primary-500 text-white rounded-lg py-2 text-xs font-medium uppercase tracking-[0.16em] transition-all flex items-center justify-center gap-1.5 shadow-sm"
             >
               <Plus className="w-4 h-4" />
               เพิ่มโมดูล
@@ -151,7 +152,7 @@ export default function ModulesTab({
               {modules.map(m => (
                 <tr key={m.module_id} className="transition-colors">
                   <td className="py-4 px-4 font-mono font-medium text-zinc-900">
-                    <span className={`${pillClass} border-orange-500 bg-orange-500 text-white`}>{m.module_code}</span>
+                    <span className={`${pillClass} border-primary-500 bg-primary-500 text-white`}>{m.module_code}</span>
                   </td>
                   <td className="py-4 px-4 font-semibold text-zinc-700">{m.module_name}</td>
                   <td className="py-4 px-4 font-mono text-[11px] text-zinc-500">{m.icon || '-'}</td>

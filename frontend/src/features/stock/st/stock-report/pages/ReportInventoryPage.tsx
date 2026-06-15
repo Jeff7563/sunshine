@@ -1,27 +1,27 @@
-import { LookupModal, PageHeader, ScrollToTop } from '@/components';
+import { 
+  LookupModal, PageHeader, ScrollToTop,
+  Button, DatePicker, InputField, LookupField, SegmentedControl,
+  BodyText, SectionTitle, PageTitle 
+} from '@/components';
 import { useState, useRef, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
 import { exportRawToExcel } from '@/features/stock/utils/excelUtils';
 import { FaArrowLeft } from 'react-icons/fa6';
-import { TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, TbDownload, TbFolder } from 'react-icons/tb';
+import { 
+  TbChartBar, TbFilter, TbPrinter, TbPlayerPlay, TbUser, 
+  TbDownload, TbFolder, TbX, TbRefresh, 
+  TbCoins, TbChevronDown, TbChevronUp, TbChecklist, TbBuildingWarehouse, TbCalendarStats
+} from 'react-icons/tb';
 import { useStockReceive } from '../../../pd/stock-receive/hooks/useStockReceive';
-import { useSetupWarehouse } from '../../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
-import { useSetupProduct } from '@/features/parameters/setup-product';
+import { useSetupWarehouse as useStockWarehouse } from '../../../../parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
+import { useSetupProduct as useMotorcycleCategories } from '@/features/parameters/setup-product';
 import { useAuth } from '@/features/auth/hooks/useAuth';
 import { DashboardMainTable } from '@/components/data-display';
 
 import { usePagination } from '../../../hooks/usePagination';
 import { StockReceiveItem } from '../../../pd/stock-receive/types';
 import type { Account } from '@/features/auth/types';
-import type { BranchItem as StockBranch } from '@/features/stock/types';
 import type { WarehouseItem as StockWarehouse } from '@/features/stock/types';
-import type { MotorcycleBrand, MotorcycleModel, MotorcycleColor } from '@/features/motorcycles/types';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
-
-interface CreditorItem {
-  supplier_id: string;
-  creditor_name: string;
-}
 
 type SortOrder = 'by_model_type_color' | 'by_chassis' | 'by_receive_date' | 'by_product_group';
 type StockStatusFilter = 'all' | 'new' | 'used';
@@ -46,10 +46,11 @@ interface InventoryVehicle {
 const ReportInventoryPage = () => {
   const navigate = useNavigate();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const tableRef = useRef<HTMLDivElement>(null);
+  const resultRef = useRef<HTMLDivElement>(null);
   const [processedData, setProcessedData] = useState<InventoryVehicle[]>([]);
+  const [isFilterExpanded, setIsFilterExpanded] = useState(true);
+
   const { items } = useStockReceive();
-  const { items: branches } = useStockBranch();
   const { items: warehouses } = useStockWarehouse();
   const { brands, models, colors } = useMotorcycleCategories();
   const auth = useAuth();
@@ -75,14 +76,14 @@ const ReportInventoryPage = () => {
   const [shouldScroll, setShouldScroll] = useState(false);
 
   useEffect(() => {
-    if (shouldScroll && processedData.length > 0) {
+    if (shouldScroll) {
       const timer = setTimeout(() => {
-        tableRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        resultRef.current?.scrollIntoView({ behavior: 'smooth', block: 'start' });
         setShouldScroll(false);
       }, 100);
       return () => clearTimeout(timer);
     }
-  }, [processedData, shouldScroll]);
+  }, [shouldScroll]);
 
   const [modals, setModals] = useState({
     brand: false, model: false, type_code: false, warehouse: false,
@@ -127,151 +128,267 @@ const ReportInventoryPage = () => {
     setCurrentPage, setPageSize,
   } = usePagination(processedData);
 
-  const inputCls = 'w-full px-4 py-3 rounded-xl border border-gray-200 text-[14px] font-bold text-gray-950 focus:border-orange-500 focus:ring-4 focus:ring-orange-500/10 outline-none bg-white transition-all shadow-sm group-hover/field:border-orange-300';
-  const labelCls = 'text-base font-semibold text-gray-700 ml-1 mb-1';
-
-  const LookupInput = ({ label, value, onClick }: { label: string; value: string; onClick: () => void }) => (
-    <div className="flex flex-col group/field">
-      <BodyText as="label" className={labelCls}>{label}</BodyText>
-      <div className="relative flex overflow-hidden rounded-xl border border-gray-200 bg-white transition-all group-hover/field:border-orange-300 focus-within:ring-4 focus-within:ring-orange-500/10 focus-within:border-orange-500">
-        <input 
-          readOnly 
-          value={value} 
-          placeholder="-- ทั้งหมด --" 
-          onClick={onClick} 
-          className="w-full px-4 py-3 text-[14px] font-bold text-gray-950 outline-none cursor-pointer bg-transparent" 
-        />
-        <button 
-          onClick={onClick}
-          className="px-4 bg-orange-500 text-white flex items-center justify-center hover:bg-orange-600 transition-colors"
-        >
-          <TbFolder size={20} />
-        </button>
-      </div>
-    </div>
-  );
-
-  const stockStatusOptions: { val: StockStatusFilter; label: string }[] = [
-    { val: 'new', label: 'ใหม่' },
-    { val: 'used', label: 'เก่า' },
-    { val: 'all', label: 'ทั้งหมด' },
-  ];
+  const handleResetFilters = () => {
+    setFilters({
+      date_as_of: new Date().toISOString().split('T')[0],
+      brand: '', brand_name: '',
+      model: '', model_name: '',
+      type_code: '', type_code_name: '',
+      warehouse_id: '', warehouse_name: '',
+      color: '', color_name: '',
+      engine_size_min: '0',
+      storage_status: '', storage_status_name: '',
+      product_type: '', product_type_name: '',
+      creditor_code: '', creditor_name: '',
+    });
+    setSortOrder('by_model_type_color');
+    setStockStatus('all');
+    setProcessedData([]);
+  };
 
   const agingBadge = (days: number) => {
     if (Number.isNaN(days)) return '-';
     if (days > 180) return <BodyText as="span" className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-rose-50 text-rose-600 border border-rose-100">{days} วัน</BodyText>;
     if (days > 90) return <BodyText as="span" className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-amber-50 text-amber-600 border border-amber-100">{days} วัน</BodyText>;
-    return <BodyText as="span" className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-emerald-50 text-emerald-600 border border-emerald-100">{days} วัน</BodyText>;
+    return <BodyText as="span" className="px-2 py-0.5 rounded-full text-[11px] font-bold bg-primary-50 text-primary-600 border border-primary-100">{days} วัน</BodyText>;
   };
 
   return (
     <div className="flex flex-col h-full bg-white overflow-hidden">
       {/* Top Bar */}
-      <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-gray-100 flex items-center justify-between gap-4 shrink-0 relative shadow-sm">
+      <div className="sticky top-0 z-50 backdrop-blur-md bg-white/95 px-8 py-4 border-b border-slate-200 flex items-center justify-between gap-4 shrink-0 shadow-sm">
         <div className="flex-1 flex items-center gap-3">
-          <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-gray-50 hover:bg-gray-200 text-gray-500 rounded-xl transition-all  border border-gray-100 shadow-inner"><FaArrowLeft size={16} /></button>
+          <button onClick={() => navigate('/stock/report')} className="p-2.5 bg-slate-50 hover:bg-slate-100 text-slate-500 rounded-xl transition-all border border-slate-200 active:scale-95"><FaArrowLeft size={16} /></button>
           <div className="flex items-baseline gap-4">
-            <PageHeader icon={TbChartBar} title="รายงานสินค้าคงเหลือ(รถ) เพื่อเช็คสต๊อค" />
-            <div className="flex items-center gap-2 text-gray-400 border-l border-gray-200 pl-4 h-6 self-center">
-            </div>
+            <PageHeader
+              icon={TbChartBar}
+              title="รายงานสินค้าคงเหลือ(รถ)"
+              breadcrumbs={[
+                { label: 'สต็อกสินค้า', onClick: () => navigate('/stock') },
+                { label: 'รายงาน', onClick: () => navigate('/stock/report') },
+                { label: 'รายงานสินค้าคงเหลือ(รถ)', active: true }
+              ]}
+            />
           </div>
         </div>
 
         <div className="flex items-center gap-3">
-          <button onClick={() => exportRawToExcel(allVehicles, 'InventoryReport.xlsx')} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
-            <TbDownload size={18} className="text-gray-400" /> Export Excel
-          </button>
-          <button onClick={() => globalThis.print()} className="flex items-center gap-2 px-6 py-2.5 bg-white border-2 border-gray-200 rounded-xl text-[13px] font-bold text-gray-600 hover:bg-gray-50 transition-all  shadow-sm">
-            <TbPrinter size={18} className="text-gray-400" /> Print
-          </button>
-          <button 
+          {processedData.length > 0 && (
+            <>
+              <Button 
+                variant="outline" 
+                size="md" 
+                icon={TbDownload} 
+                onClick={() => exportRawToExcel(processedData, 'InventoryReport.xlsx')}
+              >
+                Export Excel
+              </Button>
+              <Button 
+                variant="outline" 
+                size="md" 
+                icon={TbPrinter} 
+                onClick={() => globalThis.print()}
+              >
+                Print
+              </Button>
+            </>
+          )}
+          <Button
+            variant="primary"
+            size="md"
+            icon={TbPlayerPlay}
             onClick={() => {
               setProcessedData(allVehicles);
               setShouldScroll(true);
-            }} 
-            className="flex items-center gap-3 px-8 py-2.5 bg-orange-500 hover:bg-orange-600 text-white rounded-xl text-[13px] font-bold border border-orange-400 transition-all  shadow-xl shadow-orange-200/50"
+            }}
           >
-            <TbPlayerPlay size={18} /> ประมวลผลหน้าจอ
-          </button>
+            ประมวลผลหน้าจอ
+          </Button>
         </div>
       </div>
 
       {/* Main Content */}
-      <div className="flex-1 flex gap-0 overflow-hidden">
-        {/* Left: Form */}
-        <div ref={scrollRef} className="flex-1 overflow-y-auto p-8 space-y-5 border-r border-gray-100">
-
-          <div className="grid grid-cols-2 gap-5">
-            {/* Row 1 */}
-            <div className="space-y-2"><BodyText as="label" className={labelCls}>ณ วันที่</BodyText><input type="date" value={filters.date_as_of} onChange={(e) => setFilters((p) => ({ ...p, date_as_of: e.target.value }))} className={inputCls} /></div>
-            <LookupInput label="สี" value={filters.color_name} onClick={() => setModal('color', true)} />
-
-            {/* Row 2 */}
-            <LookupInput label="ยี่ห้อ" value={filters.brand_name} onClick={() => setModal('brand', true)} />
-            <div className="space-y-2">
-              <BodyText as="label" className={labelCls}>ขนาด {'>='}</BodyText>
-              <input type="text" inputMode="numeric" value={filters.engine_size_min} onWheel={(e) => e.currentTarget.blur()} onChange={(e) => setFilters((p) => ({ ...p, engine_size_min: e.target.value.replace(/[^0-9.]/g, '') }))} className={inputCls} />
+      <div ref={scrollRef} className="flex-1 overflow-y-auto custom-scrollbar p-8 space-y-6">
+        
+        {/* Unified Filter Card */}
+        <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden transition-all duration-300">
+          <div 
+            onClick={() => setIsFilterExpanded(!isFilterExpanded)}
+            className="px-6 py-4 border-b border-slate-100 flex items-center justify-between cursor-pointer hover:bg-slate-50/50 transition-colors"
+          >
+            <div className="flex items-center gap-2 text-slate-700">
+              <TbFilter className="text-primary-500" size={20} />
+              <SectionTitle as="h3" className="text-sm font-bold m-0 uppercase tracking-wider">เงื่อนไขการออกรายงาน</SectionTitle>
             </div>
-
-            {/* Row 3 */}
-            <LookupInput label="รุ่น" value={filters.model_name} onClick={() => setModal('model', true)} />
-            <LookupInput label="สถานที่เก็บ" value={filters.storage_status_name} onClick={() => setModal('storage_status', true)} />
-
-            {/* Row 4 */}
-            <LookupInput label="แบบ" value={filters.type_code_name} onClick={() => setModal('type_code', true)} />
-            <LookupInput label="ประเภทสินค้า" value={filters.product_type_name} onClick={() => setModal('product_type', true)} />
-
-            {/* Row 5 */}
-            <LookupInput label="คลังที่เก็บ" value={filters.warehouse_name} onClick={() => setModal('warehouse', true)} />
-            <div className="space-y-2">
-              <LookupInput label="เจ้าหนี้" value={filters.creditor_name} onClick={() => setModal('creditor', true)} />
-            </div>
+            <button className="text-slate-400 hover:text-slate-600 transition-colors">
+              {isFilterExpanded ? <TbChevronUp size={20} /> : <TbChevronDown size={20} />}
+            </button>
           </div>
 
-          {/* Result Table Section */}
-          {processedData.length > 0 && (
-            <div ref={tableRef} className="mt-8 print-section">
+          {isFilterExpanded && (
+            <div className="p-6 space-y-6">
+              {/* Lookup Parameters Grid */}
+              <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-5">
+                <DatePicker label="ณ วันที่" value={filters.date_as_of} onChange={(val) => setFilters(p => ({ ...p, date_as_of: val }))} />
+                <LookupField label="ยี่ห้อรถ" value={filters.brand_name} onClick={() => setModal('brand', true)} />
+                <LookupField label="รุ่นรถ" value={filters.model_name} onClick={() => setModal('model', true)} />
+                <LookupField label="แบบรถ" value={filters.type_code_name} onClick={() => setModal('type_code', true)} />
+
+                <LookupField label="คลังสินค้าที่เก็บ" value={filters.warehouse_name} onClick={() => setModal('warehouse', true)} />
+                <LookupField label="สีรถ" value={filters.color_name} onClick={() => setModal('color', true)} />
+                <InputField 
+                  label="ขนาดเครื่องยนต์ (>= CC)" 
+                  value={filters.engine_size_min === '0' ? '' : filters.engine_size_min} 
+                  onChange={(e) => setFilters(p => ({ ...p, engine_size_min: e.target.value.replace(/[^0-9.]/g, '') }))} 
+                  placeholder="เช่น 110"
+                />
+                <LookupField label="สถานที่เก็บรถ" value={filters.storage_status_name} onClick={() => setModal('storage_status', true)} />
+
+                <LookupField label="ประเภทสินค้า" value={filters.product_type_name} onClick={() => setModal('product_type', true)} />
+                <LookupField label="เจ้าหนี้ / ผู้จำหน่าย" value={filters.creditor_name} onClick={() => setModal('creditor', true)} />
+              </div>
+
+              {/* Segmented Options */}
+              <div className="pt-4 border-t border-slate-100 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
+                <div className="flex flex-wrap items-center gap-6">
+                  {/* Sorting Order */}
+                  <SegmentedControl
+                    label="การเรียงลำดับ"
+                    value={sortOrder}
+                    onChange={(val) => setSortOrder(val as SortOrder)}
+                    options={[
+                      { label: 'ยี่ห้อ/รุ่น/สี', value: 'by_model_type_color' },
+                      { label: 'เลขตัวถัง', value: 'by_chassis' },
+                      { label: 'วันที่รับเข้า', value: 'by_receive_date' },
+                      { label: 'กลุ่มสินค้า', value: 'by_product_group' },
+                    ]}
+                  />
+
+                  {/* Stock Status Selector */}
+                  <SegmentedControl
+                    label="สภาพรถยนต์"
+                    value={stockStatus}
+                    onChange={(val) => setStockStatus(val as StockStatusFilter)}
+                    options={[
+                      { label: 'ทั้งหมด', value: 'all' },
+                      { label: 'เฉพาะรถใหม่', value: 'new' },
+                      { label: 'เฉพาะรถเก่า', value: 'used' },
+                    ]}
+                  />
+
+                  {/* Print Layout Orientation */}
+                  <SegmentedControl
+                    label="การวางแนวเอกสาร"
+                    value={printType}
+                    onChange={(val) => setPrintType(val as PrintType)}
+                    options={[
+                      { label: 'แนวนอน', value: 'horizontal' },
+                      { label: 'แนวตั้ง', value: 'vertical' },
+                    ]}
+                  />
+                </div>
+
+                <div className="flex items-center gap-3 self-end lg:self-center">
+                  <Button
+                    variant="outline"
+                    size="sm"
+                    icon={TbRefresh}
+                    onClick={handleResetFilters}
+                  >
+                    ล้างเงื่อนไขทั้งหมด
+                  </Button>
+                  <Button
+                    variant="primary"
+                    size="sm"
+                    icon={TbPlayerPlay}
+                    onClick={() => {
+                      setProcessedData(allVehicles);
+                      setShouldScroll(true);
+                    }}
+                  >
+                    เริ่มประมวลผล
+                  </Button>
+                </div>
+              </div>
+            </div>
+          )}
+        </div>
+
+        {/* Results Section */}
+        {processedData.length > 0 ? (
+          <div ref={resultRef} className="space-y-6 transition-all duration-500">
+            {/* Dashboard Metrics Cards */}
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
+                <div className="w-12 h-12 rounded-xl bg-orange-50 text-primary-500 flex items-center justify-center shrink-0 border border-orange-100">
+                  <TbChecklist size={24} />
+                </div>
+                <div>
+                  <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">จำนวนรถยนต์คงเหลือทั้งหมด</div>
+                  <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">{processedData.length} <span className="text-sm font-medium text-slate-400">คัน</span></div>
+                </div>
+              </div>
+
+              <div className="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center gap-4 hover:shadow-md transition-shadow">
+                <div className="w-12 h-12 rounded-xl bg-emerald-50 text-emerald-500 flex items-center justify-center shrink-0 border border-emerald-100">
+                  <TbCalendarStats size={24} />
+                </div>
+                <div>
+                  <div className="text-[11px] font-bold text-slate-400 tracking-wider uppercase">อายุเฉลี่ยของสต็อกสินค้า</div>
+                  <div className="text-2xl font-black text-slate-800 tracking-tight mt-1">
+                    {Math.round(processedData.reduce((acc, row) => acc + (row.aging_days || 0), 0) / processedData.length)} <span className="text-sm font-medium text-slate-400">วัน</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            {/* Dashboard Table wrapper */}
+            <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
               <DashboardMainTable
-                title="ผลลัพธ์รายงานสินค้าคงเหลือ"
-                subtitle={`รวมทั้งสิ้น: ${processedData.length} คัน`}
+                title="รายการสินค้าคงเหลือ(รถ)"
+                subtitle={`ข้อมูล ณ วันที่ออกรายงาน | รถทั้งหมด ${processedData.length} คัน`}
                 icon={TbChartBar}
-                data={paginatedResults.map((v, i) => ({ ...v, id: i }))}
+                isWhiteHeader={true}
+                data={paginatedResults}
                 columns={[
                   {
                     header: '#',
                     width: '60px',
                     align: 'center',
-                    render: (_, i) => <BodyText as="span" className="text-gray-400 font-bold">{(currentPage - 1) * pageSize + i + 1}</BodyText>
+                    render: (_, idx) => <BodyText as="span" className="text-slate-400 font-medium font-mono text-xs">{(currentPage - 1) * pageSize + idx + 1}</BodyText>
                   },
                   {
                     header: 'เลขตัวถัง (VIN)',
-                    render: (v) => <BodyText as="span" className="text-gray-950 font-bold tracking-tight">{v.chassis_no}</BodyText>
+                    key: 'chassis_no',
+                    render: (row) => <BodyText as="span" className="text-primary-600 font-bold tracking-wider font-mono text-sm">{row.chassis_no || '-'}</BodyText>
                   },
                   {
-                    header: 'รถ (ยี่ห้อ/รุ่น)',
-                    render: (v) => <BodyText as="span" className="text-orange-600 font-bold">{v.brand} {v.model_desc}</BodyText>
+                    header: 'ยี่ห้อ / รุ่นรถ',
+                    render: (row) => <BodyText as="span" className="text-slate-800 font-bold text-sm">{row.brand} {row.model_desc}</BodyText>
                   },
                   {
                     header: 'สีรถ',
-                    render: (v) => <BodyText as="span" className="text-gray-500 font-bold">{v.color}</BodyText>
+                    key: 'color',
+                    render: (row) => <BodyText as="span" className="text-slate-600 font-medium text-sm">{row.color}</BodyText>
                   },
                   {
                     header: 'คลังสินค้า',
-                    render: (v) => <BodyText as="span" className="text-gray-700 font-bold">{v.warehouse_name || '-'}</BodyText>
+                    key: 'warehouse_name',
+                    render: (row) => <BodyText as="span" className="text-slate-700 font-bold text-sm">{row.warehouse_name || '-'}</BodyText>
                   },
                   {
                     header: 'สถานะ',
                     align: 'center',
-                    render: (v) => v.stock_status ? (
-                      <BodyText as="span" className="px-3 py-1 rounded-lg text-xs font-bold bg-gray-950 text-orange-500 border border-gray-800 uppercase tracking-widest shadow-md">
-                        {v.stock_status}
-                      </BodyText>
+                    render: (row) => row.stock_status ? (
+                      <span className="inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-semibold bg-blue-50 text-blue-700 border border-blue-100 uppercase tracking-wider">
+                        {row.stock_status}
+                      </span>
                     ) : '-'
                   },
                   {
-                    header: 'อายุสต็อก (วัน)',
+                    header: 'อายุสต็อก',
                     align: 'center',
-                    render: (v) => agingBadge(v.aging_days)
+                    render: (row) => agingBadge(row.aging_days)
                   }
                 ]}
                 pagination={{
@@ -282,106 +399,28 @@ const ReportInventoryPage = () => {
                   onPageSizeChange: (size) => { setPageSize(size); setCurrentPage(1); }
                 }}
                 footer={
-                  <div className="bg-gray-50/80 px-10 py-6 border-t-2 border-gray-100 flex justify-end items-center gap-4">
-                    <BodyText as="span" className="text-sm font-bold text-gray-400 uppercase tracking-widest">สรุปสินค้าคงเหลือทั้งสิ้น:</BodyText>
-                    <BodyText as="span" className="text-2xl font-black text-orange-600 tracking-tighter uppercase">{processedData.length} คัน</BodyText>
+                  <div className="bg-slate-50/70 px-8 py-5 border-t border-slate-200 flex items-center justify-end font-sans font-bold">
+                    <div className="flex items-center gap-3">
+                      <span className="text-slate-400 text-xs tracking-wider uppercase font-semibold">ยอดคงเหลือรวมทั้งสิ้น:</span>
+                      <span className="text-[17px] font-black text-primary-600 font-mono bg-white px-4 py-1.5 rounded-xl border border-slate-200 shadow-inner">{processedData.length.toLocaleString()} คัน</span>
+                    </div>
                   </div>
                 }
               />
             </div>
-          )}
-        </div>
-
-        {/* Right: Filter Panel */}
-        <div className="w-[280px] shrink-0 overflow-y-auto p-6 space-y-6 bg-white border-l border-gray-100">
-          <div className="flex items-center gap-2"><TbFilter size={18} className="text-gray-400" /><SectionTitle as="h3" className="!text-[14px] font-bold text-gray-700">ตัวกรองข้อมูล</SectionTitle></div>
-
-          {/* การเรียงรายงาน */}
-          <div className="space-y-3">
-            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">การเรียงลำดับ</BodyText>
-            <div className="grid grid-cols-1 gap-2">
-              {[
-                { val: 'by_receive_date', label: 'วันที่รับสินค้า' },
-                { val: 'by_product_group', label: 'กลุ่มสินค้า' }
-              ].map(({ val, label }) => (
-                <button 
-                  key={val} 
-                  onClick={() => setSortOrder(val as SortOrder)} 
-                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
-                    sortOrder === val 
-                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl' 
-                      : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
-                  }`}
-                >
-                  {sortOrder === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
-                  {label}
-                </button>
-              ))}
-            </div>
           </div>
-
-          {/* การวางแนว */}
-          <div className="space-y-3">
-            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">การวางแนวพิมพ์</BodyText>
-            <div className="grid grid-cols-1 gap-2">
-              {[
-                { val: 'horizontal', label: 'แนวนอน' },
-                { val: 'vertical', label: 'แนวตั้ง' }
-              ].map(({ val, label }) => (
-                <button 
-                  key={val} 
-                  onClick={() => setPrintType(val as PrintType)} 
-                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
-                    printType === val 
-                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl' 
-                      : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
-                  }`}
-                >
-                  {printType === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
-                  {label}
-                </button>
-              ))}
+        ) : (
+          /* Empty / Placeholder State */
+          <div className="bg-white rounded-2xl border border-slate-200 py-28 text-center shadow-sm">
+            <div className="w-20 h-20 bg-slate-50 rounded-full flex items-center justify-center mx-auto mb-4 border border-slate-200/50 shadow-inner">
+              <TbChartBar className="w-10 h-10 text-slate-300" />
             </div>
+            <SectionTitle as="h4" className="text-lg font-bold text-slate-700">กรุณาเลือกเงื่อนไขและเริ่มประมวลผล</SectionTitle>
+            <BodyText as="p" className="text-xs text-slate-400 mt-2 max-w-sm mx-auto leading-relaxed">
+              ระบุวันและฟิลเตอร์ต่างๆ เพื่อตรวจสอบสต็อกสินค้าคงเหลือตามเงื่อนไข จากนั้นกดปุ่ม <span className="font-bold text-primary-500">"เริ่มประมวลผล"</span> หรือ <span className="font-bold text-primary-500">"ประมวลผลหน้าจอ"</span>
+            </BodyText>
           </div>
-
-          {/* สถานะสินค้า */}
-          <div className="space-y-3">
-            <BodyText as="label" className="text-base font-semibold text-gray-700 ml-1">สถานะสินค้า</BodyText>
-            <div className="grid grid-cols-1 gap-2">
-              {stockStatusOptions.map(({ val, label }) => (
-                <button 
-                  key={val} 
-                  onClick={() => setStockStatus(val)} 
-                  className={`w-full text-left px-5 py-3 rounded-xl text-[13px] font-bold transition-all border-2 flex items-center gap-3 ${
-                    stockStatus === val 
-                      ? 'bg-gray-950 text-white border-gray-800 shadow-xl' 
-                      : 'bg-white text-gray-500 border-gray-100 hover:border-orange-200 hover:text-orange-600'
-                  }`}
-                >
-                  {stockStatus === val && <div className="w-1 h-5 bg-orange-500 rounded-full" />}
-                  {label}
-                </button>
-              ))}
-            </div>
-          </div>
-
-          <div className="bg-gray-50/60 rounded-2xl border border-gray-100 p-4 space-y-1">
-            <div className="flex items-center gap-2 text-gray-600"><TbUser size={16} /><BodyText as="span" className="text-[11px] font-bold uppercase tracking-widest">เจ้าหน้าที่ผู้ออกรายงาน</BodyText></div>
-            <BodyText as="p" className="text-[13px] font-bold text-gray-800">{userName}</BodyText>
-          </div>
-
-          {allVehicles.length > 0 && (
-            <div className="space-y-2">
-              <BodyText as="label" className="text-[11px] font-bold text-gray-400 uppercase tracking-widest">สรุปผล</BodyText>
-              <div className="bg-gray-50 rounded-2xl border border-gray-100 p-4 space-y-3 shadow-inner">
-                <div className="flex justify-between items-center">
-                  <BodyText as="span" className="text-[12px] font-bold text-gray-400">จำนวนรายการ</BodyText>
-                  <BodyText as="span" className="text-[14px] font-bold text-gray-900">{allVehicles.length} คัน</BodyText>
-                </div>
-              </div>
-            </div>
-          )}
-        </div>
+        )}
       </div>
 
       {/* Lookup Modals */}

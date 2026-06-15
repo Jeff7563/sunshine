@@ -37,15 +37,15 @@ const ImageBox: React.FC<ImageBoxProps> = ({ label, url, onUpload, onRemove, dis
   return (
     <div className="flex flex-col gap-2 h-full">
       <div className="min-h-[32px] flex items-end">
-        <BodyText className="text-[11px] font-bold text-gray-500 uppercase tracking-wide leading-snug">
+        <BodyText className="text-[11px] font-medium text-gray-500 uppercase tracking-wide leading-snug">
           {label}
         </BodyText>
       </div>
       <div 
         className={`
           relative w-full aspect-square rounded-[1.5rem] border-2 flex flex-col items-center justify-center overflow-hidden transition-all group
-          ${url ? 'border-orange-200 bg-white shadow-sm' : 'border-gray-200 bg-white'}
-          ${!url && !disabled ? 'hover:bg-orange-50 hover:border-orange-400 hover:shadow-md cursor-pointer' : ''}
+          ${url ? 'border-primary-200 bg-white shadow-sm' : 'border-gray-200 bg-white'}
+          ${!url && !disabled ? 'hover:bg-primary-50 hover:border-primary-400 hover:shadow-md cursor-pointer' : ''}
           ${disabled ? 'opacity-70 cursor-not-allowed' : ''}
         `}
         onClick={handleBoxClick}
@@ -60,11 +60,11 @@ const ImageBox: React.FC<ImageBoxProps> = ({ label, url, onUpload, onRemove, dis
         />
         {url ? (
           <>
-            <div className="absolute inset-0 bg-orange-50 flex items-center justify-center">
+            <div className="absolute inset-0 bg-primary-50 flex items-center justify-center">
               {url.startsWith('data:image') || url.startsWith('http') ? (
                 <img src={url} alt="" className="absolute inset-0 w-full h-full object-cover" />
               ) : (
-                <TbPhoto className="w-12 h-12 text-orange-200" />
+                <TbPhoto className="w-12 h-12 text-primary-200" />
               )}
             </div>
             {!disabled && (
@@ -78,9 +78,9 @@ const ImageBox: React.FC<ImageBoxProps> = ({ label, url, onUpload, onRemove, dis
             )}
           </>
         ) : (
-          <div className="flex flex-col items-center justify-center text-gray-400 group-hover:text-orange-500 transition-colors">
+          <div className="flex flex-col items-center justify-center text-gray-400 group-hover:text-primary-500 transition-colors">
             <div className="w-12 h-12 bg-white rounded-full shadow-sm mb-3 group-hover:shadow-md transition-all group-hover:-translate-y-1 flex items-center justify-center">
-              <TbUpload className="w-6 h-6 text-gray-400 group-hover:text-orange-500" />
+              <TbUpload className="w-6 h-6 text-gray-400 group-hover:text-primary-500" />
             </div>
             <span className="text-[11px] font-bold tracking-wide uppercase">อัปโหลด</span>
           </div>

@@ -1,11 +1,11 @@
 import type { SalesSource } from '@/features/sales/sales-dashboard/types';
 
 const sourceClasses: Record<string, string> = {
-  'บันทึกการขาย': 'bg-orange-100 text-orange-700 border-orange-200',
+  'บันทึกการขาย': 'bg-primary-100 text-primary-700 border-primary-200',
   'สอบถามข้อมูล': 'bg-blue-100 text-blue-700 border-blue-200',
   'รายงาน': 'bg-cyan-100 text-cyan-700 border-cyan-200',
   'รายการความเคลื่อนไหว': 'bg-purple-100 text-purple-700 border-purple-200',
-  'ประวัติการขายทั้งหมด': 'bg-emerald-100 text-emerald-700 border-emerald-200',
+  'ประวัติการขายทั้งหมด': 'bg-primary-100 text-primary-700 border-primary-200',
   'เครื่องมืออื่น ๆ': 'bg-gray-100 text-gray-700 border-gray-200',
 };
 

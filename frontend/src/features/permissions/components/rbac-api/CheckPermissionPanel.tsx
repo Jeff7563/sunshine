@@ -101,12 +101,12 @@ export const CheckPermissionPanel = ({ users, permissions }: CheckPermissionPane
           <div
             className={
               result.is_allowed
-                ? 'rounded-2xl border-2 border-emerald-200 bg-emerald-50 p-6 text-center'
+                ? 'rounded-2xl border-2 border-primary-200 bg-primary-50 p-6 text-center'
                 : 'rounded-2xl border-2 border-red-200 bg-red-50 p-6 text-center'
             }
           >
             <p className="text-xs font-semibold uppercase tracking-wider text-slate-600">is_allowed</p>
-            <p className={`mt-2 text-3xl font-bold ${result.is_allowed ? 'text-emerald-700' : 'text-red-700'}`}>
+            <p className={`mt-2 text-3xl font-bold ${result.is_allowed ? 'text-primary-700' : 'text-red-700'}`}>
               {result.is_allowed ? 'TRUE' : 'FALSE'}
             </p>
             <dl className="mt-4 space-y-1 text-left text-sm text-slate-700">

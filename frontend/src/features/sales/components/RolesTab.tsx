@@ -1,3 +1,4 @@
+import { PageTitle } from '@/components';
 import React from 'react';
 
 interface RolesTabProps {
@@ -13,7 +14,7 @@ interface RolesTabProps {
 export default function RolesTab({ roles }: RolesTabProps) {
     return (
         <div>
-            <h1 className="text-xl font-bold">Roles</h1>
+            <PageTitle className="text-xl font-bold">Roles</PageTitle>
             <p className="text-sm text-gray-500">Placeholder for Roles management.</p>
             <div className="mt-4">จำนวนบทบาท: {roles.length}</div>
         </div>

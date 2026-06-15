@@ -11,14 +11,14 @@ export const getStockDashboardColumns = (onAction: (item: StockDashboardCase) =>
     header: 'เลขที่เอกสาร',
     key: 'documentNo',
     width: '12%',
-    render: (item: StockDashboardCase) => <BodyText as="span" className="font-semibold text-gray-900">{item.documentNo}</BodyText>,
+    render: (item: StockDashboardCase) => <BodyText as="span" className="font-medium text-gray-900">{item.documentNo}</BodyText>,
   },
   {
     header: 'ประเภท',
     key: 'documentType',
     width: '12%',
     align: 'center',
-    render: (item: StockDashboardCase) => <BodyText as="span" className="text-sm font-semibold text-slate-700">{item.documentType}</BodyText>,
+    render: (item: StockDashboardCase) => <BodyText as="span" className="text-sm font-medium text-slate-700">{item.documentType}</BodyText>,
   },
   {
     header: 'วันที่',
@@ -37,7 +37,7 @@ export const getStockDashboardColumns = (onAction: (item: StockDashboardCase) =>
     header: 'เลขตัวถัง',
     key: 'chassisNo',
     width: '12%',
-    render: (item: StockDashboardCase) => <BodyText as="span" className="text-sm font-semibold text-slate-800">{item.chassisNo}</BodyText>,
+    render: (item: StockDashboardCase) => <BodyText as="span" className="text-sm font-medium text-slate-800">{item.chassisNo}</BodyText>,
   },
   {
     header: 'ทะเบียนรถ',

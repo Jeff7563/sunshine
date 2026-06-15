@@ -68,7 +68,7 @@ export const ScrollToTop: React.FC<ScrollToTopProps> = ({ containerRef }) => {
   return (
     <button
       onClick={scrollToTop}
-      className="fixed bottom-10 right-10 z-[9999] p-4 bg-orange-500 hover:bg-orange-600 text-white rounded-2xl shadow-2xl shadow-orange-500/40 transition-all      group active:scale-90"
+      className="fixed bottom-10 right-10 z-[9999] p-4 bg-primary-500 hover:bg-primary-600 text-white rounded-2xl shadow-2xl shadow-primary-500/40 transition-all      group active:scale-90"
       aria-label="Scroll to top"
     >
       <TbArrowUp className="w-6 h-6 transition-transform group-hover:-translate-y-1" />

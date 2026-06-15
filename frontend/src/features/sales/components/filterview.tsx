@@ -1,3 +1,4 @@
+import { SectionTitle } from '@/components';
 // ไฟล์: filterview.tsx
 // คำอธิบาย: มุมมองสำหรับกรองและค้นหาข้อมูล (Filter/Search)
 // - ประกอบด้วยฟิลด์ค้นหา เช่น สาขา เดือน ปี และตัวเลือกอื่นๆ
@@ -39,7 +40,7 @@ export function FilterView({
                             <TbReportMoney size={28} />
                         </div>
                         <div>
-                            <h2 className="text-2xl font-black text-gray-800">รายงานรายได้ประจำเดือน (MRR)</h2>
+                            <SectionTitle className="text-2xl font-black text-gray-800">รายงานรายได้ประจำเดือน (MRR)</SectionTitle>
                             <p className="mt-1 text-sm font-medium text-gray-500">
                                 Monthly Revenue Report (MRR) – รายงานสรุปยอดรายได้ประจำเดือนและแนวโน้มการขาย
                             </p>
@@ -47,7 +48,7 @@ export function FilterView({
                     </div>
 
                     <div className="bg-white-100 border border-white-200 rounded-2xl p-6">
-                        <h3 className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-5">ตัวกรอง</h3>
+                        <SectionTitle as="h3" className="text-[11px] font-semibold text-gray-400 uppercase tracking-widest mb-5">ตัวกรอง</SectionTitle>
 
                         <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-x-6 gap-y-4">
                             <Field label="สาขาที่ขาย *">
@@ -111,7 +112,7 @@ export function FilterView({
                                 <button
                                     onClick={onSearch}
                                     disabled={loading}
-                                    className="px-5 py-2 border-2 border-orange-200 rounded-xl bg-orange-50 hover:bg-orange-100 text-sm font-bold text-orange-600 flex items-center gap-2 transition-all active:scale-95"
+                                    className="px-5 py-2 border-2 border-primary-200 rounded-xl bg-primary-50 hover:bg-primary-100 text-sm font-bold text-primary-600 flex items-center gap-2 transition-all active:scale-95"
                                 >
                                     {loading
                                         ? <span className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />

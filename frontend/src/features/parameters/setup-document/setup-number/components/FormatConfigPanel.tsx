@@ -20,7 +20,7 @@ const FormatConfigPanel: React.FC<FormatConfigPanelProps> = ({
     <div className="border-b border-gray-200 bg-gray-50 p-5">
       <div className="mx-auto max-w-5xl space-y-5">
         <div className="flex items-center gap-2 text-sm font-semibold text-gray-600">
-          <LuAlignJustify size={16} className="text-orangeUKH" />
+          <LuAlignJustify size={16} className="text-primary-500" />
           <span>ตั้งค่ารูปแบบรหัสเอกสาร</span>
         </div>
 
@@ -35,7 +35,7 @@ const FormatConfigPanel: React.FC<FormatConfigPanelProps> = ({
               }
               maxLength={6}
               placeholder="เช่น BKK"
-              className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-bold uppercase text-blue-700 outline-none focus:border-transparent focus:ring-2 focus:ring-orange-400"
+              className="rounded-lg border border-gray-300 px-3 py-2 text-sm font-normal uppercase text-blue-700 outline-none focus:border-transparent focus:ring-2 focus:ring-primary-400"
             />
           </div>
 
@@ -46,7 +46,7 @@ const FormatConfigPanel: React.FC<FormatConfigPanelProps> = ({
               onChange={(event: React.ChangeEvent<HTMLSelectElement>) =>
                 onFormatConfigChange('separator', event.target.value as FormatConfig['separator'])
               }
-              className="rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-transparent focus:ring-2 focus:ring-orange-400"
+              className="rounded-lg border border-gray-300 px-3 py-2 text-sm outline-none focus:border-transparent focus:ring-2 focus:ring-primary-400"
             >
               <option value="-">- (dash)</option>
               <option value="/">/ (slash)</option>
@@ -65,8 +65,8 @@ const FormatConfigPanel: React.FC<FormatConfigPanelProps> = ({
                   onClick={() => onFormatConfigChange('yearFormat', option)}
                   className={`flex-1 rounded-lg border px-3 py-2 text-sm font-semibold transition-all ${
                     formatConfig.yearFormat === option
-                      ? 'border-orangeUKH bg-orangeUKH text-white'
-                      : 'border-gray-300 bg-white text-gray-600 hover:border-orange-300'
+                      ? 'border-primary-500 bg-primary-500 text-white'
+                      : 'border-gray-300 bg-white text-gray-600 hover:border-primary-300'
                   }`}
                 >
                   {option} หลัก
@@ -87,8 +87,8 @@ const FormatConfigPanel: React.FC<FormatConfigPanelProps> = ({
                   }
                   className={`flex-1 rounded-lg border px-3 py-2 text-sm font-semibold transition-all ${
                     formatConfig.runningDigits === option
-                      ? 'border-orangeUKH bg-orangeUKH text-white'
-                      : 'border-gray-300 bg-white text-gray-600 hover:border-orange-300'
+                      ? 'border-primary-500 bg-primary-500 text-white'
+                      : 'border-gray-300 bg-white text-gray-600 hover:border-primary-300'
                   }`}
                 >
                   {option} หลัก
@@ -103,7 +103,7 @@ const FormatConfigPanel: React.FC<FormatConfigPanelProps> = ({
             type="button"
             onClick={() => onFormatConfigChange('includeMonth', !formatConfig.includeMonth)}
             className={`relative inline-flex h-6 w-11 items-center rounded-full transition-colors focus:outline-none ${
-              formatConfig.includeMonth ? 'bg-orange-500' : 'bg-gray-300'
+              formatConfig.includeMonth ? 'bg-primary-500' : 'bg-gray-300'
             }`}
             aria-label="toggle include month"
           >
@@ -116,7 +116,7 @@ const FormatConfigPanel: React.FC<FormatConfigPanelProps> = ({
           <span className="text-sm text-gray-600">รวมเดือนในรหัสเอกสาร</span>
         </div>
 
-        <div className="rounded-xl border border-dashed border-orange-300 bg-white p-4">
+        <div className="rounded-xl border border-dashed border-primary-300 bg-white p-4">
           <div className="mb-3 flex items-center gap-2 text-xs font-semibold uppercase tracking-wider text-gray-400">
             <LuHash size={13} />
             โครงสร้างรหัสเอกสาร
