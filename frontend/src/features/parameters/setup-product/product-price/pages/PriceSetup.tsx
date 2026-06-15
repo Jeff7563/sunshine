@@ -296,9 +296,9 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
       formData.cost_exclude_vat === "" ||
       formData.sale_include_vat === ""
     ) {
-      setSubmitError(
-        "กรุณากรอกข้อมูลให้ครบถ้วน (ยี่ห้อ, รุ่น, สี, ราคาทุน, ราคาขาย)",
-      );
+      const errorMsg = "กรุณากรอกข้อมูลให้ครบถ้วน (ยี่ห้อ, รุ่น, สี, ราคาทุน, ราคาขาย)";
+      setSubmitError(errorMsg);
+      Alert.warning("ข้อมูลไม่ครบถ้วน", errorMsg);
       return;
     }
 
@@ -306,14 +306,17 @@ const PriceSetup = ({ hideTable, hideForm = false }: PriceSetupProps) => {
       const payload = mapFormDataToApiPayload(formData);
       if (editingId !== null) {
         await updatePrice(editingId, payload);
+        Alert.success("อัพเดตสำเร็จ", "ตั้งค่าราคามาตรฐานถูกอัพเดตเรียบร้อยแล้ว");
       } else {
         await createPrice(payload);
+        Alert.success("บันทึกสำเร็จ", "ตั้งค่าราคามาตรฐานถูกบันทึกเรียบร้อยแล้ว");
       }
       resetForm();
       setCurrentPage(1);
     } catch (err) {
       console.error("Error saving price:", err);
       setSubmitError("เกิดข้อผิดพลาดในการบันทึกข้อมูล");
+      Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลได้");
     }
   };
 

@@ -41,18 +41,22 @@ interface ModelSetupProps {
   hideForm?: boolean;
 }
 
-const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) => {
+const ModelSetup = ({
+  hideTable = false,
+  hideForm = false,
+}: ModelSetupProps) => {
   const { data: typeRows = [], createProductType } = usePdProductType();
   const { data: brandRows = [], createBrand } = usePdProductBrand();
   const [formData, setFormData] = useState<ModelFormData>(MODEL_INITIAL_FORM);
   const [isSubmittingModal, setIsSubmittingModal] = useState(false);
 
   const [isProductTypeModalOpen, setIsProductTypeModalOpen] = useState(false);
-  const [productTypeForm, setProductTypeForm] = useState<PdProductTypeUpsertPayload>({
-    name: "",
-    remark: "",
-    is_active: true,
-  });
+  const [productTypeForm, setProductTypeForm] =
+    useState<PdProductTypeUpsertPayload>({
+      name: "",
+      remark: "",
+      is_active: true,
+    });
 
   const [isBrandModalOpen, setIsBrandModalOpen] = useState(false);
   const [brandForm, setBrandForm] = useState<PdProductBrandUpsertPayload>({
@@ -70,7 +74,10 @@ const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) =>
     setIsSubmittingModal(true);
     try {
       const res = await createProductType(productTypeForm);
-      Alert.success("สำเร็จ", `เพิ่มประเภทสินค้า "${productTypeForm.name}" เรียบร้อยแล้ว`);
+      Alert.success(
+        "สำเร็จ",
+        `เพิ่มประเภทสินค้า "${productTypeForm.name}" เรียบร้อยแล้ว`,
+      );
       updateField("product_type_id", res.category_id);
       updateField("brand_id", 0);
       setIsProductTypeModalOpen(false);
@@ -83,7 +90,10 @@ const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) =>
 
   const handleBrandSubmit = async () => {
     if (!brandForm.name || !brandForm.product_type_id) {
-      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกชื่อยี่ห้อและเลือกประเภทสินค้า");
+      Alert.warning(
+        "ข้อมูลไม่ครบถ้วน",
+        "กรุณากรอกชื่อยี่ห้อและเลือกประเภทสินค้า",
+      );
       return;
     }
     setIsSubmittingModal(true);
@@ -99,14 +109,18 @@ const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) =>
     }
   };
 
-  const productTypeOptions = useMemo(() => 
-    typeRows.map((t) => ({ value: t.category_id, label: t.category_name })),
-  [typeRows]);
+  const productTypeOptions = useMemo(
+    () =>
+      typeRows.map((t) => ({ value: t.category_id, label: t.category_name })),
+    [typeRows],
+  );
 
   const brandOptions = useMemo(() => {
     let filteredBrands = brandRows;
     if (formData.product_type_id) {
-      filteredBrands = filteredBrands.filter(b => b.product_type_id === formData.product_type_id);
+      filteredBrands = filteredBrands.filter(
+        (b) => b.product_type_id === formData.product_type_id,
+      );
     }
     return filteredBrands.map((b) => ({ value: b.id, label: b.name }));
   }, [brandRows, formData.product_type_id]);
@@ -127,10 +141,12 @@ const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) =>
     deleteModel,
   } = usePdProductModel();
 
+
+
   const [items, setItems] = useState<PdProductModelRecord[]>([]);
   const [editingId, setEditingId] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState("");
-  
+
   const updateField = <K extends keyof ModelFormData>(
     key: K,
     value: ModelFormData[K],
@@ -177,7 +193,7 @@ const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) =>
     const modelId = anyItem.id;
     setEditingId(modelId);
 
-    const modelBrand = brandRows.find(b => b.id === anyItem.brand_id);
+    const modelBrand = brandRows.find((b) => b.id === anyItem.brand_id);
 
     setFormData({
       product_type_id: modelBrand?.product_type_id ?? null,
@@ -235,8 +251,10 @@ const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) =>
     try {
       if (editingId !== null) {
         await updateModel(editingId, payload);
+        Alert.success("อัพเดตสำเร็จ", "ข้อมูลรุ่นสินค้าถูกอัพเดตเรียบร้อยแล้ว");
       } else {
         await createModel(payload);
+        Alert.success("บันทึกสำเร็จ", "ข้อมูลรุ่นสินค้าถูกบันทึกเรียบร้อยแล้ว");
       }
       await refetch();
       resetForm();
@@ -350,7 +368,10 @@ const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) =>
               onChange={(val) => updateField("brand_id", Number(val))}
               onTriggerCreate={(searchTerm) => {
                 if (!formData.product_type_id) {
-                  Alert.warning("กรุณาเลือกประเภทสินค้าก่อน", "คุณต้องเลือกประเภทสินค้าก่อนที่จะเพิ่มยี่ห้อใหม่");
+                  Alert.warning(
+                    "กรุณาเลือกประเภทสินค้าก่อน",
+                    "คุณต้องเลือกประเภทสินค้าก่อนที่จะเพิ่มยี่ห้อใหม่",
+                  );
                   return;
                 }
                 setBrandForm({
@@ -462,18 +483,24 @@ const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) =>
               label="ชื่อประเภทสินค้า"
               placeholder="กรอกชื่อประเภทสินค้า"
               value={productTypeForm.name}
-              onChange={(v) => setProductTypeForm((prev) => ({ ...prev, name: v as string }))}
+              onChange={(v) =>
+                setProductTypeForm((prev) => ({ ...prev, name: v as string }))
+              }
               required
             />
             <FormInput
               label="หมายเหตุ"
               placeholder="ระบุรายละเอียดเพิ่มเติม..."
               value={productTypeForm.remark || ""}
-              onChange={(v) => setProductTypeForm((prev) => ({ ...prev, remark: v as string }))}
+              onChange={(v) =>
+                setProductTypeForm((prev) => ({ ...prev, remark: v as string }))
+              }
             />
             <IsActive
               value={productTypeForm.is_active ?? true}
-              onChange={(v) => setProductTypeForm((prev) => ({ ...prev, is_active: v }))}
+              onChange={(v) =>
+                setProductTypeForm((prev) => ({ ...prev, is_active: v }))
+              }
             />
             <div className="flex justify-end gap-3 pt-4">
               <button
@@ -506,18 +533,24 @@ const ModelSetup = ({ hideTable = false, hideForm = false }: ModelSetupProps) =>
               label="ชื่อยี่ห้อ"
               placeholder="กรอกชื่อยี่ห้อ"
               value={brandForm.name}
-              onChange={(v) => setBrandForm((prev) => ({ ...prev, name: v as string }))}
+              onChange={(v) =>
+                setBrandForm((prev) => ({ ...prev, name: v as string }))
+              }
               required
             />
             <FormInput
               label="หมายเหตุ"
               placeholder="ระบุรายละเอียดเพิ่มเติม..."
               value={brandForm.remark || ""}
-              onChange={(v) => setBrandForm((prev) => ({ ...prev, remark: v as string }))}
+              onChange={(v) =>
+                setBrandForm((prev) => ({ ...prev, remark: v as string }))
+              }
             />
             <IsActive
               value={brandForm.is_active ?? true}
-              onChange={(v) => setBrandForm((prev) => ({ ...prev, is_active: v }))}
+              onChange={(v) =>
+                setBrandForm((prev) => ({ ...prev, is_active: v }))
+              }
             />
             <div className="flex justify-end gap-3 pt-4">
               <button
