@@ -84,7 +84,8 @@ export const loadGoogleFont = (fontFamily: string) => {
  * Applies typography settings globally by setting CSS custom properties and loading fonts.
  */
 export const applyFonts = (config: { family?: string; size?: string; weight?: string } | null) => {
-  if (!config) {
+  const hasFontConfig = config && (config.family || config.size || config.weight);
+  if (!hasFontConfig) {
     document.documentElement.style.removeProperty('--font-family-base');
     document.documentElement.style.removeProperty('--font-size-base');
     document.documentElement.style.removeProperty('--font-weight-base');
