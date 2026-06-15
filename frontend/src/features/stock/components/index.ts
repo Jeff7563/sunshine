@@ -21,6 +21,8 @@ export {
     InquiryButton,        // ปุ่มกดสำหรับ "สอบถามข้อมูล" (Inquiry)
     SearchBar,            // แถบค้นหาข้อมูล (Input + Search Icon)
     ActionSpeedDial,      // ปุ่มแอ็กชันลอยที่กดแล้วมีเมนูย่อยบานออกมา
+    StepFormLayout,       // ส่วนจัดวางฟอร์มแบบมีขั้นตอนการทำงาน
+    PageTitle,            // ส่วนหัวข้อหน้าจอแบบมาตรฐาน
     type DateFilterValue, // Types สำหรับ DateFilter
     type DateFilterMode
 } from '@/components';

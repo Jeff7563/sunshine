@@ -8,7 +8,7 @@ import { useOnClickOutside } from 'usehooks-ts';
 import { toast } from 'sonner';
 import loginCover from '../../../assets/logo/image.jpg';
 import defaultLogo from '../../../assets/logo/logoukhblack2.png';
-import { applyTheme } from '../../../utils';
+import { applyTheme, applyFonts, applyFavicon, applyBrowserTitle } from '../../../utils';
 
 const Login = () => {
   const [username, setUsername] = useState('');
@@ -38,19 +38,82 @@ const Login = () => {
 
   // เซ็ต Theme ตามบริษัทที่เลือก
   const selectedCompany = companies.find(c => c.id === selectedCompanyId);
-  useEffect(() => {
-    applyTheme(selectedCompany?.web_setting_color || null);
-  }, [selectedCompany]);
-
-  // ตั้งค่าบริษัทเริ่มต้นอัตโนมัติเมื่อดึงข้อมูลเสร็จ
-  useEffect(() => {
-    if (companies.length > 0 && selectedCompanyId === '') {
-      setSelectedCompanyId(companies[0].id);
+  
+  // โหลดรูปหน้า Login ตามบริษัทที่เลือก
+  const loginBg = useMemo(() => {
+    /*
+     * =========================================================================
+     * NOTE สำหรับขึ้น Production:
+     * เมื่อ Backend เพิ่มคอลัมน์ `web_setting_login_image` แล้ว:
+     * 1. ให้นำการอ่านค่าจาก localStorage ด้านล่างออก
+     * 2. เปลี่ยนมาดึงตรงจากตัวแปร `selectedCompany` เช่น:
+     *    if (selectedCompany && (selectedCompany as any).web_setting_login_image) {
+     *       return (selectedCompany as any).web_setting_login_image;
+     *    }
+     * =========================================================================
+     */
+    if (selectedCompanyId) {
+      const cached = localStorage.getItem(`login_image_${selectedCompanyId}`);
+      if (cached) return cached;
     }
-  }, [companies, selectedCompanyId]);
+    return loginCover;
+  }, [selectedCompanyId, selectedCompany]);
+
+  useEffect(() => {
+    if (selectedCompany) {
+      let browser_title = 'Sunshine ERP';
+      let font_family = 'Kanit';
+      let font_size = '14px';
+      let font_weight = 'font-normal';
+      
+      /*
+       * =========================================================================
+       * NOTE สำหรับขึ้น Production:
+       * เมื่อ Backend เพิ่มคอลัมน์ใหม่แล้ว:
+       * 1. ให้นำ logic parsing JSON ใน `web_setting_code` ด้านล่างออก
+       * 2. เปลี่ยนมาดึงตรงจาก API properties เช่น:
+       *    browser_title = selectedCompany.web_setting_code || 'Sunshine ERP'; // (หรือฟิลด์ title ใหม่ถ้ามี)
+       *    font_family = (selectedCompany as any).web_setting_font_family || 'Prompt';
+       *    font_size = (selectedCompany as any).web_setting_font_size || '14px';
+       *    font_weight = (selectedCompany as any).web_setting_font_weight || 'font-normal';
+       * =========================================================================
+       */
+      if (selectedCompany.web_setting_code?.trim().startsWith('{')) {
+        try {
+          const parsed = JSON.parse(selectedCompany.web_setting_code);
+          browser_title = parsed.browser_title || browser_title;
+          font_family = parsed.font_family || font_family;
+          font_size = parsed.font_size || font_size;
+          font_weight = parsed.font_weight || font_weight;
+        } catch (e) {
+          console.error(e);
+        }
+      } else {
+        browser_title = selectedCompany.web_setting_code || selectedCompany.web_setting_name;
+      }
+
+      applyTheme(selectedCompany.web_setting_color);
+      applyFonts({ family: font_family, size: font_size, weight: font_weight });
+      applyFavicon(selectedCompany.web_setting_favicon);
+      applyBrowserTitle(browser_title);
+    } else {
+      applyTheme(null);
+      applyFonts(null);
+      applyFavicon(null);
+      applyBrowserTitle('Sunshine ERP');
+    }
+  }, [selectedCompany]);
 
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
+
+    if (selectedCompanyId === '') {
+      toast.error('เข้าสู่ระบบไม่สำเร็จ', {
+        description: 'กรุณาเลือกบริษัท / สาขาก่อนเข้าสู่ระบบ',
+      });
+      return;
+    }
+
     setLoading(true);
 
     try {
@@ -60,11 +123,60 @@ const Login = () => {
         web_setting_id: selectedCompanyId !== '' ? selectedCompanyId : undefined
       });
       if (result.success) {
-        if (selectedCompany?.web_setting_color) {
+        if (selectedCompany) {
+          let browser_title = 'Sunshine ERP';
+          let font_family = 'Kanit';
+          let font_size = '14px';
+          let font_weight = 'font-normal';
+          let copyright_text = 'Copyright \u00a9 2026 Sunshine ERP. All rights reserved.';
+
+          /*
+           * =========================================================================
+           * NOTE สำหรับขึ้น Production:
+           * เมื่อ Backend เพิ่มคอลัมน์ใหม่แล้ว:
+           * 1. ให้นำ logic parsing JSON ใน `web_setting_code` ด้านล่างออก
+           * 2. เปลี่ยนมาดึงตรงจาก API properties เช่น:
+           *    browser_title = selectedCompany.web_setting_code || 'Sunshine ERP';
+           *    font_family = (selectedCompany as any).web_setting_font_family || 'Prompt';
+           *    font_size = (selectedCompany as any).web_setting_font_size || '14px';
+           *    font_weight = (selectedCompany as any).web_setting_font_weight || 'font-normal';
+           *    copyright_text = (selectedCompany as any).web_setting_copyright || '...';
+           * =========================================================================
+           */
+          if (selectedCompany.web_setting_code?.trim().startsWith('{')) {
+            try {
+              const parsed = JSON.parse(selectedCompany.web_setting_code);
+              browser_title = parsed.browser_title || browser_title;
+              font_family = parsed.font_family || font_family;
+              font_size = parsed.font_size || font_size;
+              font_weight = parsed.font_weight || font_weight;
+              copyright_text = parsed.copyright_text || copyright_text;
+            } catch (e) {
+              console.error(e);
+            }
+          } else {
+            browser_title = selectedCompany.web_setting_code || selectedCompany.web_setting_name;
+          }
+
           localStorage.setItem('primaryColor', selectedCompany.web_setting_color);
+          localStorage.setItem('fontFamily', font_family);
+          localStorage.setItem('fontSize', font_size);
+          localStorage.setItem('fontWeight', font_weight);
+          localStorage.setItem('logoUrl', selectedCompany.web_setting_logo || '');
+          localStorage.setItem('faviconUrl', selectedCompany.web_setting_favicon || '');
+          localStorage.setItem('browserTitle', browser_title);
+          localStorage.setItem('copyrightText', copyright_text);
         } else {
           localStorage.removeItem('primaryColor');
+          localStorage.removeItem('fontFamily');
+          localStorage.removeItem('fontSize');
+          localStorage.removeItem('fontWeight');
+          localStorage.removeItem('logoUrl');
+          localStorage.removeItem('faviconUrl');
+          localStorage.removeItem('browserTitle');
+          localStorage.removeItem('copyrightText');
         }
+
         toast.success('เข้าสู่ระบบสำเร็จ', {
           description: 'ยินดีต้อนรับเข้าใช้งานระบบ',
         });
@@ -234,7 +346,7 @@ const Login = () => {
           </section>
 
           <aside className="order-1 relative hidden min-h-[560px] overflow-hidden bg-[#111111] md:order-1 md:block">
-            <img src={loginCover} alt="Showroom" className="h-full w-full object-cover" />
+            <img src={loginBg} alt="Showroom" className="h-full w-full object-cover" />
             <div className="absolute inset-0 bg-[linear-gradient(to_top,rgba(0,0,0,0.45),rgba(0,0,0,0.08)_48%,rgba(0,0,0,0.18))]" />
             <div className="absolute bottom-8 left-8 right-8 text-white">
               <p className="text-[22px] font-semibold leading-tight">ระบบจัดการโชว์รูมและงานขาย</p>

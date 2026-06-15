@@ -26,7 +26,7 @@ export const StepFormLayout: React.FC<StepFormLayoutProps> = ({
 }) => {
   return (
     <div className="min-h-0 relative">
-      <div className="flex flex-col h-full bg-gray-50/50">
+      <div className="flex flex-col h-full bg-white">
         {header}
 
         <div className="flex-1 p-6 flex gap-6 max-w-[1600px] mx-auto w-full">

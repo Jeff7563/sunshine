@@ -27,7 +27,7 @@ export interface AuditFieldChange {
  */
 export interface AuditActionLog {
   log_id: string;
-  action_type: 'CREATE' | 'UPDATE' | 'DELETE' | 'CANCEL' | 'VOID';
+  action_type: 'CREATE' | 'UPDATE' | 'DELETE' | 'CANCEL' | 'VOID' | 'RECEIVE' | 'TRANSFER_INT' | 'TRANSFER_EXT';
   module_name: string;     // เช่น 'stock-receive', 'vehicle-edit'
   ref_no: string;          // เลขที่เอกสารหรือเลขตัวถังที่อ้างอิง
   vehicle_id?: string;     // Requirement #52: Single Source of Truth
@@ -35,6 +35,7 @@ export interface AuditActionLog {
   performed_at: string;    // ISO Timestamp
   reason?: string;         // เหตุผลการทำรายการ
   changes?: AuditFieldChange[]; // รายการฟิลด์ที่เปลี่ยน (กรณี UPDATE)
+  doc_no?: string;         // เลขที่เอกสารอ้างอิง เช่น เลขที่ใบโอนย้าย/ใบรับรถ
 }
 
 // === Audit Log: แก้ไขเลขตัวถัง ===

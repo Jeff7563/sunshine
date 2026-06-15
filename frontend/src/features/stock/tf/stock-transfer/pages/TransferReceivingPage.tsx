@@ -5,6 +5,7 @@ import { useAuth } from '@/features/auth/hooks/useAuth';
 import { TbPackageImport, TbFileDescription, TbArrowsLeftRight } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import { Alert } from '@/utils/sweetalert';
+import { showVehicleConfirmAlert } from '@/utils/vehicleConfirmAlert';
 
 import { useSetupBranch } from '@/features/parameters/setup-organization/branch/hooks/useSetupBranch';
 import { useSetupWarehouse } from '@/features/parameters/setup-organization/warehouse/hooks/useSetupWarehouse';
@@ -74,6 +75,41 @@ const TransferReceivingPage = () => {
       Alert.warning('ข้อมูลไม่ครบ', 'กรุณาระบุเลขที่โอนและวันที่รับรถให้เรียบร้อย');
       return;
     }
+
+    const fromBranchName = branches.find(b => b.id === formData.dispatch_branch_id || (b as any).branch_id === formData.dispatch_branch_id)?.branch_name || '-';
+    const toBranchName = branches.find(b => b.id === formData.receiving_branch_id || (b as any).branch_id === formData.receiving_branch_id)?.branch_name || '-';
+    const toWarehouseName = warehouses.find(w => w.id === formData.to_warehouse_id)?.warehouse_name || '-';
+
+    const headerFields = [
+      { label: 'เลขที่ใบโอนย้าย', value: formData.transfer_no || '-' },
+      { label: 'วันที่ส่งโอน', value: formData.transfer_date || '-' },
+      { label: 'วันที่รับเข้าคลัง', value: formData.receive_date || '-' },
+      { label: 'ต้นทาง (สาขา)', value: fromBranchName },
+      { label: 'ปลายทาง (สาขา / คลัง)', value: `${toBranchName} / ${toWarehouseName}` },
+      { label: 'พนักงานผู้รับโอน', value: formData.receiver_staff_id || '-' },
+    ];
+
+    const confirmVehicleList = vehicles.map(v => ({
+      brand: v.brand,
+      model_desc: v.model_desc || '-',
+      chassis_no: v.chassis_no,
+      engine_no: v.engine_no || '-',
+      color: v.color,
+      engine_size: v.engine_size,
+      license_plate: '-',
+      location: toWarehouseName,
+      remark: 'พร้อมรับเข้าสต็อก',
+    }));
+
+    // 🔍 Recheck confirmation modal matching /stock/receive design patterns
+    const confirmResult = await showVehicleConfirmAlert({
+      headerFields,
+      vehicleList: confirmVehicleList,
+      title: 'ตรวจสอบและยืนยันการรับโอนย้าย',
+      headerTitle: 'รับสินค้าโอนย้ายเข้าคลัง',
+    });
+
+    if (!confirmResult.isConfirmed) return;
 
     const transferDoc = savedItems.find(i => i.transfer_no === formData.transfer_no);
     if (transferDoc) {
@@ -257,8 +293,10 @@ const TransferReceivingPage = () => {
               activeBranches={activeBranches} activeWarehouses={filteredWarehouses}
               />
           ) : (
-            <div className="bg-white p-6 rounded-lg shadow-sm border border-slate-200">
-              <SectionTitle as="h3" className="text-slate-800 font-bold text-base mb-6 tracking-wide">รายการสินค้าที่ตรวจสอบและรับเข้า</SectionTitle>
+            <div className="border border-slate-200 rounded-xl overflow-hidden shadow-sm bg-white">
+              <div className="px-6 py-5 border-b border-slate-100 flex items-center justify-between bg-slate-50/50">
+                <SectionTitle as="h3" className="text-slate-800 font-bold text-base tracking-wide">รายการสินค้าที่ตรวจสอบและรับเข้า</SectionTitle>
+              </div>
               <DataGrid
                 columns={vehiclesColumns}
                 data={vehicles}

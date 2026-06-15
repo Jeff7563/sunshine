@@ -211,16 +211,12 @@ const ProductSetupWizard: React.FC = () => {
       {/* ERP Header */}
       <header className="bg-white border-b border-neutralTrue-200 py-3 px-6 flex justify-between items-center sticky top-0 z-40">
         <div className="flex items-center gap-3">
-          <div className="w-10 h-10 rounded-xl bg-brand-500 flex items-center justify-center text-white font-black text-xl shadow-lg shadow-brand-500/10">
-            P
+          <div className="w-8 h-8 rounded bg-brand-500 flex items-center justify-center text-white">
+            <FaBoxOpen />
           </div>
           <div>
-            <span className="font-bold text-neutralTrue-800 tracking-wide text-lg block leading-tight">
-              Setup-สินค้า
-            </span>
-            <p className="text-[10px] text-brand-500 uppercase font-black tracking-widest mt-0.5">
-              Product Master
-            </p>
+            <h1 className="font-bold text-neutralTrue-800 text-lg leading-tight">ระบบลงทะเบียนสินค้า (Product Master)</h1>
+            <p className="text-xs text-neutralTrue-500">สร้างหรือแก้ไขข้อมูลสินค้าใหม่</p>
           </div>
         </div>
         <div className="flex gap-2">
@@ -233,159 +229,193 @@ const ProductSetupWizard: React.FC = () => {
         </div>
       </header>
 
-      <main className="max-w-[1440px] w-full mx-auto p-4 md:p-8 grid grid-cols-1 lg:grid-cols-4 gap-8 items-start">
-        {/* Left Sidebar */}
-        <aside className="space-y-6 lg:sticky lg:top-24">
-          <div className="bg-white rounded-3xl p-5 shadow-sm border border-neutralTrue-100 overflow-hidden">
-            <nav className="space-y-1">
-              {[
-                { id: "Specifications", label: "ข้อมูลหลัก" },
-                { id: "Attributes", label: "คุณลักษณะ" },
-                { id: "Pricing", label: "ข้อมูลราคา" },
-              ].map((group) => (
-                <div key={group.id} className="mb-5">
-                  <p className="text-[11px] font-bold text-neutralTrue-400 uppercase mb-2.5 ml-1 tracking-wider">
-                    {group.label}
-                  </p>
-                  <div className="space-y-1">
-                    {STEP_SEQUENCE.filter((s) => s.group === group.id).map(
-                      (step) => {
-                        const isActive = activeStepId === step.id;
-                        const isCompleted =
-                          STEP_SEQUENCE.findIndex((s) => s.id === step.id) <
-                          activeIndex;
+      <main className="max-w-7xl mx-auto p-4 md:p-6 space-y-6">
+        
+        {/* Segmented Control for Product Type */}
+        <div className="bg-white p-1 rounded-lg border border-neutralTrue-200 inline-flex shadow-sm">
+          {[
+            { id: "motorcycle", label: "รถจักรยานยนต์", icon: FaMotorcycle },
+            { id: "spare_part", label: "อะไหล่", icon: FaWrench },
+            { id: "accessory", label: "ของแถม", icon: FaGift },
+          ].map((type) => (
+            <button
+              key={type.id}
+              onClick={() => handleTypeSelect(type.id as ProductType)}
+              className={`flex items-center gap-2 px-6 py-2.5 rounded-md text-sm font-bold transition-all ${
+                selectedMainType === type.id
+                  ? "bg-neutralTrue-900 text-white shadow"
+                  : "text-neutralTrue-500 hover:text-neutralTrue-800 hover:bg-neutralTrue-50"
+              }`}
+            >
+              <type.icon />
+              {type.label}
+            </button>
+          ))}
+        </div>
 
-                        return (
-                          <button
-                            key={step.id}
-                            onClick={() => setActiveStepId(step.id)}
-                            className={`w-full flex items-center justify-between p-3 rounded-xl transition-all duration-200 group relative ${
-                              isActive
-                                ? "bg-brand-50 text-brand-500 font-bold border border-brand-100/50 shadow-sm"
-                                : "text-neutralTrue-600 hover:bg-neutralTrue-50 hover:text-neutralTrue-900"
-                            }`}
-                          >
-                            <div className="flex items-center gap-3 min-w-0">
-                              <div
-                                className={`w-7 h-7 rounded-full flex items-center justify-center shrink-0 transition-all duration-300 text-[12px] font-black ${
-                                  isActive
-                                    ? "bg-white border-2 border-brand-500 text-brand-500 ring-4 ring-brand-50"
-                                    : isCompleted
-                                      ? "bg-brand-500 text-white"
-                                      : "bg-white border-2 border-neutralTrue-200 text-neutralTrue-400"
-                                }`}
-                              >
-                                {isCompleted ? (
-                                  <FaCheck className="w-3 h-3" />
-                                ) : (
-                                  STEP_SEQUENCE.indexOf(step) + 1
-                                )}
-                              </div>
-                              <span className="text-[13.5px] tracking-wide truncate">
-                                {step.title}
-                              </span>
-                            </div>
-                            {isActive && (
-                              <div className="w-1.5 h-1.5 rounded-full bg-brand-500 shadow-[0_0_8px_rgba(249,115,22,0.6)] shrink-0 ml-2"></div>
-                            )}
-                          </button>
-                        );
-                      },
-                    )}
-                  </div>
-                </div>
-              ))}
-            </nav>
+        {/* Dense Form Grid */}
+        <div className="bg-white rounded-lg border border-neutralTrue-200 shadow-sm overflow-hidden">
+          <div className="bg-neutralTrue-50 px-5 py-3 border-b border-neutralTrue-200">
+            <h2 className="text-sm font-bold text-neutralTrue-700">รายละเอียดสินค้าพื้นฐาน</h2>
           </div>
-        </aside>
+          
+          <div className="p-5 grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-6 gap-y-5">
+            
+            <FormInput
+              type="select"
+              label="แบรนด์ (Brand)"
+              value={formData.brand_id || ""}
+              onChange={(val) => {
+                const id = Number(val);
+                updateField("brand_id", id);
+                updateField("brand_name", brands.find(b => b.id === id)?.name || "");
+                // Reset children
+                updateField("model_id", 0);
+                updateField("model_name", "");
+                updateField("submodel_id", 0);
+                updateField("submodel_name", "");
+              }}
+              onAdd={() => openQuickAdd("brand")}
+              options={[
+                { label: "-- เลือกแบรนด์ --", value: "" },
+                ...filteredBrands.map(b => ({ label: b.name, value: b.id }))
+              ]}
+              required
+            />
 
-        {/* Main Content Area */}
-        <section className="lg:col-span-3 space-y-6">
-          <div className="bg-white rounded-[32px] p-6 md:p-8 shadow-sm border border-neutralTrue-100 min-h-[600px] relative overflow-hidden flex flex-col justify-between">
-            {/* Background Accent */}
-            <div className="absolute top-0 right-0 w-80 h-80 bg-brand-50/40 rounded-full blur-3xl -mr-32 -mt-32 pointer-events-none"></div>
+            {(selectedMainType === "motorcycle" || selectedMainType === "spare_part") && (
+              <FormInput
+                type="select"
+                label="รุ่นหลัก (Model)"
+                value={formData.model_id || ""}
+                onChange={(val) => {
+                  const id = Number(val);
+                  updateField("model_id", id);
+                  updateField("model_name", models.find(m => m.id === id)?.name || "");
+                  // Reset child
+                  updateField("submodel_id", 0);
+                  updateField("submodel_name", "");
+                }}
+                onAdd={() => openQuickAdd("model")}
+                options={[
+                  { label: formData.brand_id ? "-- เลือกรุ่นหลัก --" : "กรุณาเลือกแบรนด์ก่อน", value: "" },
+                  ...filteredModels.map(m => ({ label: m.name, value: m.id }))
+                ]}
+                disabled={!formData.brand_id}
+                required
+              />
+            )}
 
-            <div>
-              {/* Content Header */}
-              <div className="relative flex justify-end sm:flex-row sm:items-start gap-4 ">
-                <button
-                  onClick={() => setIsModalOpen(true)}
-                  className="flex items-center justify-center gap-2 bg-white hover:bg-brand-50 border border-neutralTrue-200 hover:border-brand-200 text-neutralTrue-700 hover:text-brand-500 px-4 py-2.5 rounded-xl text-xs font-bold transition-all duration-200 shadow-sm active:scale-95 whitespace-nowrap self-start"
-                >
-                  <FaTableList className="w-3.5 h-3.5" />
-                  <span>ดูรายการข้อมูลปัจจุบัน</span>
-                </button>
-              </div>
+            {selectedMainType === "motorcycle" && (
+              <>
+                <FormInput
+                  type="select"
+                  label="รุ่นย่อย (Submodel)"
+                  value={formData.submodel_id || ""}
+                  onChange={(val) => {
+                    const id = Number(val);
+                    updateField("submodel_id", id);
+                    updateField("submodel_name", submodels.find(s => s.id === id)?.name || "");
+                  }}
+                  onAdd={() => openQuickAdd("submodel")}
+                  options={[
+                    { label: formData.model_id ? "-- เลือกรุ่นย่อย --" : "กรุณาเลือกรุ่นหลักก่อน", value: "" },
+                    ...filteredSubmodels.map(s => ({ label: s.name || `ID ${s.id}`, value: s.id }))
+                  ]}
+                  disabled={!formData.model_id}
+                />
 
-              {/* Dynamic Form Content */}
-              <div className="mt-8 w-full relative z-10">
-                {renderActiveForm(false)}
-              </div>
-            </div>
+                <FormInput
+                  type="select"
+                  label="สี (Color)"
+                  value={formData.color_id || ""}
+                  onChange={(val) => {
+                    const id = Number(val);
+                    updateField("color_id", id);
+                    updateField("color_name", colors.find(c => c.id === id)?.name || "");
+                  }}
+                  onAdd={() => openQuickAdd("color")}
+                  options={[
+                    { label: "-- เลือกสี (ไม่บังคับ) --", value: "" },
+                    ...colors.map(c => ({ label: c.name, value: c.id }))
+                  ]}
+                />
 
-            {/* Footer Navigation */}
-            <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pt-6 mt-12 border-t border-neutralTrue-100 relative z-10">
-              <div className="flex items-center gap-4">
-                <button
-                  type="button"
-                  className="text-xs font-bold text-neutralTrue-400 hover:text-neutralTrue-600 transition-colors uppercase tracking-wider py-2 px-1"
-                >
-                  รีเซ็ตข้อมูล
-                </button>
+                <FormInput
+                  type="select"
+                  label="ขนาดซีซี (Size CC)"
+                  value={formData.size_id || ""}
+                  onChange={(val) => {
+                    const id = Number(val);
+                    updateField("size_id", id);
+                    updateField("size_name", sizes.find(s => s.id === id)?.name || "");
+                  }}
+                  onAdd={() => openQuickAdd("size")}
+                  options={[
+                    { label: "-- เลือกขนาด (ไม่บังคับ) --", value: "" },
+                    ...sizes.map(s => ({ label: s.name, value: s.id }))
+                  ]}
+                />
 
-                {activeIndex > 0 && (
-                  <button
-                    type="button"
-                    onClick={handlePrev}
-                    className="flex items-center gap-2 text-xs font-bold text-neutralTrue-600 hover:text-neutralTrue-900 transition-all duration-200 py-2.5 px-4 border border-neutralTrue-200 rounded-xl hover:bg-neutralTrue-50 active:scale-95"
-                  >
-                    <FaArrowLeft className="w-3.5 h-3.5" />
-                    <span>ย้อนกลับ</span>
-                  </button>
-                )}
-              </div>
+                <FormInput
+                  type="select"
+                  label="ดีไซน์ (Style)"
+                  value={formData.style_id || ""}
+                  onChange={(val) => {
+                    const id = Number(val);
+                    updateField("style_id", id);
+                    updateField("style_name", styles.find(s => s.id === id)?.name || "");
+                  }}
+                  onAdd={() => openQuickAdd("style")}
+                  options={[
+                    { label: "-- เลือกดีไซน์ (ไม่บังคับ) --", value: "" },
+                    ...styles.map(s => ({ label: s.name, value: s.id }))
+                  ]}
+                />
+              </>
+            )}
 
-              <div className="flex items-center gap-3 w-full sm:w-auto">
-                <button
-                  type="button"
-                  onClick={handleNext}
-                  className="flex-1 sm:flex-initial flex items-center justify-center gap-2 bg-brand-500 hover:bg-brand-600 text-white text-xs font-bold px-6 py-3 rounded-xl transition-all duration-200 shadow-md shadow-brand-500/10 active:scale-95"
-                >
-                  {activeIndex === STEP_SEQUENCE.length - 1 ? (
-                    <>
-                      <FaCheck className="w-3.5 h-3.5" />
-                      <span>เสร็จสิ้น</span>
-                    </>
-                  ) : (
-                    <>
-                      <FaCheck className="w-3.5 h-3.5" />
-                      <span>บันทึกและถัดไป</span>
-                    </>
-                  )}
-                </button>
-              </div>
-            </div>
+            {selectedMainType === "spare_part" && (
+              <FormInput
+                type="select"
+                label="เกรดอะไหล่ (แท้/เทียบ)"
+                required
+                value={formData.spare_part_grade}
+                onChange={(val) => updateField("spare_part_grade", val)}
+                options={[
+                  { label: "-- เลือกเกรด --", value: "" },
+                  { label: "อะไหล่แท้ (Genuine)", value: "แท้" },
+                  { label: "อะไหล่เทียบ (OEM)", value: "เทียบ" },
+                ]}
+              />
+            )}
+
+            {selectedMainType === "accessory" && (
+              <FormInput
+                label="หน่วยนับ (Unit)"
+                placeholder="เช่น ชิ้น, อัน, กล่อง"
+                value={formData.unit_name}
+                onChange={(val) => updateField("unit_name", val)}
+                required
+              />
+            )}
           </div>
         </div>
 
       </main>
 
-      {/* Modal for View Data */}
-      {isModalOpen && (
-        <div className="fixed inset-0 bg-neutralTrue-900/40 backdrop-blur-sm z-50 flex items-center justify-center p-4">
-          <div className="bg-white rounded-[24px] w-full max-w-4xl overflow-hidden shadow-2xl border border-neutralTrue-100 flex flex-col max-h-[90vh]">
-            <div className="bg-neutralTrue-50/60 px-6 py-4 border-b border-neutralTrue-100 flex items-center justify-between shrink-0">
-              <div>
-                <h3 className="font-bold text-neutralTrue-800 text-lg tracking-tight">
-                  รายการข้อมูล {activeStep?.title}
-                </h3>
-                <p className="text-xs text-neutralTrue-400 font-medium mt-0.5">
-                  แสดงข้อมูลรายการปัจจุบันที่จัดเก็บแล้วในระบบ
-                </p>
-              </div>
-              <button
-                onClick={() => setIsModalOpen(false)}
-                className="w-8 h-8 rounded-lg bg-white border border-neutralTrue-200 hover:bg-neutralTrue-100 flex items-center justify-center text-neutralTrue-400 hover:text-neutralTrue-800 transition-all shadow-sm"
+      {/* Lightweight Quick Add Modal */}
+      {activeModal && (
+        <div className="fixed inset-0 z-[100] flex items-center justify-center bg-neutralTrue-900/60 backdrop-blur-sm p-4 animate-in fade-in duration-200">
+          <div className="bg-white rounded-xl shadow-2xl w-full max-w-md flex flex-col relative animate-in zoom-in-95 duration-200">
+            
+            <div className="flex items-center justify-between px-6 py-4 border-b border-neutralTrue-100 bg-neutralTrue-50 rounded-t-xl">
+              <h3 className="font-bold text-lg text-neutralTrue-800">
+                {getModalTitle()}
+              </h3>
+              <button 
+                onClick={() => setActiveModal(null)}
+                className="w-8 h-8 flex items-center justify-center rounded-full hover:bg-neutralTrue-200 text-neutralTrue-500 transition-colors"
               >
                 <FaXmark className="w-5 h-5" />
               </button>

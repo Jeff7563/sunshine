@@ -7,12 +7,33 @@ import { useEffect } from 'react';
 import { AuthProvider } from './features/auth';
 import { AlertProvider } from './features/system-monitor/components/AlertProvider';
 import AppRoutes from './routes/appRoutes';
-import { applyTheme } from './utils';
+import { applyTheme, applyFonts, applyFavicon, applyBrowserTitle } from './utils';
 
 function App() {
   useEffect(() => {
+    /*
+     * =========================================================================
+     * NOTE การรันบน Production:
+     * ส่วนนี้ดึงค่า Theme/Brand Identity จาก localStorage ที่ถูกตั้งค่าไว้เมื่อ Login สำเร็จ
+     * หรือเมื่อ Admin ทำการบันทึกหน้าตั้งค่า เพื่อให้สไตล์คงอยู่แม้จะกดรีเฟรชหน้าเว็บ (Persistence)
+     * วิธีการนี้สามารถใช้งานบน Production ได้ตามปกติ
+     * =========================================================================
+     */
     const savedColor = localStorage.getItem('primaryColor');
+    const savedFontFamily = localStorage.getItem('fontFamily');
+    const savedFontSize = localStorage.getItem('fontSize');
+    const savedFontWeight = localStorage.getItem('fontWeight');
+    const savedFavicon = localStorage.getItem('faviconUrl');
+    const savedTitle = localStorage.getItem('browserTitle');
+
     applyTheme(savedColor);
+    applyFonts({
+      family: savedFontFamily || undefined,
+      size: savedFontSize || undefined,
+      weight: savedFontWeight || undefined,
+    });
+    applyFavicon(savedFavicon);
+    applyBrowserTitle(savedTitle);
   }, []);
 
   return (

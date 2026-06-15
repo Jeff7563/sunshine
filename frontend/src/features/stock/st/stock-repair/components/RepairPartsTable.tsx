@@ -1,9 +1,10 @@
-import { TbTrash, TbPlus, TbFileDescription, TbCircleCheckFilled, TbCircle, TbTools } from 'react-icons/tb';
-import { useState } from 'react';
-import { FormTable } from '@/components';
-import type { FormColumnDefinition  } from '@/components';
+import React, { useState, useMemo } from 'react';
+import { TbTrash, TbPlus, TbSearch, TbTools } from 'react-icons/tb';
+import { FaCheck } from 'react-icons/fa6';
+import { DataGrid, Button } from '@/components';
+import type { DataGridColumn } from '@/components/data-display/DataGrid';
 import type { RepairLineFormData } from '../types';
-import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { BodyText } from '@/components/data-display/Typography';
 
 interface RepairPartsTableProps {
   repairLines: RepairLineFormData[];
@@ -12,178 +13,355 @@ interface RepairPartsTableProps {
   isReadOnly?: boolean;
 }
 
+interface RepairLineUI extends RepairLineFormData {
+  originalIndex: number;
+  id: string | number;
+  _isSelected?: boolean;
+  tempId?: string;
+}
+
 const RepairPartsTable = ({
   repairLines,
   setRepairLines,
   vatRate,
   isReadOnly = false
 }: RepairPartsTableProps) => {
-  const [selectedIndices, setSelectedIndices] = useState<number[]>([]);
+  const [filterMode, setFilterMode] = useState<'all' | 'selected'>('all');
+  const [searchTerm, setSearchTerm] = useState('');
 
-  const totalBeforeVat = repairLines.reduce((s, l) => s + (l.quantity * (l.unit_cost || 0)), 0);
+  // 1. Calculate stats based on _isSelected !== false
+  const selectedCount = useMemo(() => {
+    return repairLines.filter(l => (l as any)._isSelected !== false).length;
+  }, [repairLines]);
+
+  const totalBeforeVat = useMemo(() => {
+    return repairLines.reduce((s, l) => {
+      if ((l as any)._isSelected === false) return s;
+      return s + (l.quantity * (l.unit_cost || 0));
+    }, 0);
+  }, [repairLines]);
+
   const totalVat = Math.round(totalBeforeVat * (vatRate / 100) * 100) / 100;
   const totalAmount = totalBeforeVat + totalVat;
 
+  // 2. Prepare lines with unique key & index info
+  const displayedLines = useMemo(() => {
+    let result = repairLines.map((line, idx) => ({
+      ...line,
+      originalIndex: idx,
+      id: (line as any).id || (line as any).tempId || `line_${idx}`
+    }));
+
+    if (filterMode === 'selected') {
+      result = result.filter(line => line._isSelected !== false);
+    }
+
+    if (searchTerm.trim()) {
+      const q = searchTerm.toLowerCase();
+      result = result.filter(line => (line.item_name || '').toLowerCase().includes(q));
+    }
+
+    return result;
+  }, [repairLines, filterMode, searchTerm]);
+
+  // 3. Edit line handlers
   const addLine = () => {
-    setRepairLines([...repairLines, {
-      item_name: '',
-      quantity: 1,
-      unit_cost: 0,
-      item_vat: 0,
-      total_inc_vat: 0
-    }]);
+    const newTempId = `temp_${Date.now()}_${Math.random().toString(36).substr(2, 9)}`;
+    setRepairLines([
+      ...repairLines,
+      {
+        item_name: '',
+        quantity: 1,
+        unit_cost: 0,
+        item_vat: 0,
+        total_inc_vat: 0,
+        _isSelected: true,
+        tempId: newTempId
+      } as any
+    ]);
   };
 
-  const updateLine = (idx: number, key: keyof RepairLineFormData, val: string | number) => {
+  const updateLine = (idx: number, key: keyof RepairLineFormData | '_isSelected' | 'tempId', val: any) => {
     setRepairLines(repairLines.map((l, i) => i === idx ? { ...l, [key]: val } : l));
   };
 
   const removeLine = (idx: number) => {
     setRepairLines(repairLines.filter((_, i) => i !== idx));
-    setSelectedIndices(prev => prev.filter(i => i !== idx).map(i => i > idx ? i - 1 : i));
   };
 
-  const toggleSelect = (idx: number) => {
-    setSelectedIndices(prev =>
-      prev.includes(idx) ? prev.filter(i => i !== idx) : [...prev, idx]
-    );
+  const removeSelectedLines = () => {
+    setRepairLines(repairLines.filter((l) => (l as any)._isSelected === false));
   };
 
-  const columns: FormColumnDefinition<RepairLineFormData>[] = [
+  // 4. DataGrid Columns
+  const columns: DataGridColumn<RepairLineUI>[] = [
     {
       header: 'เลือก',
+      width: '60px',
       align: 'center',
-      width: '4rem',
-      render: (_, idx) => {
-        const isSelected = selectedIndices.includes(idx);
+      render: (row) => {
+        const isSelected = row._isSelected !== false;
         return (
-          <button type="button" onClick={() => !isReadOnly && toggleSelect(idx)} disabled={isReadOnly} className={`${isSelected ? 'text-primary-500' : 'text-gray-300 hover:text-gray-400'} ${isReadOnly ? 'opacity-50 cursor-not-allowed' : ''}`}>
-            {isSelected ? <TbCircleCheckFilled size={24} /> : <TbCircle size={24} />}
+          <button
+            type="button"
+            disabled={isReadOnly}
+            onClick={(e) => {
+              e.stopPropagation();
+              updateLine(row.originalIndex, '_isSelected', !isSelected);
+            }}
+            className={`w-7 h-7 rounded-full flex items-center justify-center transition-all border-2 mx-auto ${
+              isSelected 
+                ? 'bg-primary-500 border-primary-500 text-white shadow-md shadow-primary-500/40 hover:bg-primary-600 hover:border-primary-600' 
+                : 'bg-white border-gray-300 text-transparent hover:border-primary-400'
+            } disabled:opacity-50 disabled:cursor-not-allowed`}
+          >
+            <FaCheck size={12} className={isSelected ? 'opacity-100' : 'opacity-0'} />
           </button>
         );
       }
     },
     {
-      header: 'รายการสินค้า',
-      render: (line, idx) => (
-        <input type="text" value={line.item_name} onChange={e => updateLine(idx, 'item_name', e.target.value)} readOnly={isReadOnly}
-          className={`w-full bg-transparent border-none focus:ring-0 px-2 py-2 text-base font-normal text-gray-900 placeholder:text-gray-300 ${isReadOnly ? 'cursor-not-allowed text-gray-500' : ''}`}
-          placeholder="ชื่ออะไหล่ หรือ รายการซ่อม..." />
+      header: 'ลำดับ',
+      width: '60px',
+      align: 'center',
+      render: (row) => (
+        <BodyText as="span" className="w-6 h-6 rounded-full bg-gray-100 text-gray-700 flex items-center justify-center text-xs font-semibold mx-auto">
+          {row.originalIndex + 1}
+        </BodyText>
+      )
+    },
+    {
+      header: 'ชื่ออะไหล่ / รายการซ่อม *',
+      render: (row) => (
+        <input
+          type="text"
+          value={row.item_name}
+          onChange={(e) => updateLine(row.originalIndex, 'item_name', e.target.value)}
+          readOnly={isReadOnly}
+          className={`w-full px-3 py-2.5 rounded-xl border border-zinc-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none text-sm font-semibold text-zinc-800 bg-white shadow-inner ${isReadOnly ? 'cursor-not-allowed text-zinc-500 bg-zinc-50' : ''}`}
+          placeholder="ระบุชื่ออะไหล่..."
+        />
       )
     },
     {
       header: 'จำนวน',
+      width: '120px',
       align: 'center',
-      width: '8rem',
-      render: (line, idx) => (
-        <input type="text" inputMode="decimal" value={line.quantity} onChange={e => updateLine(idx, 'quantity', Number(e.target.value.replace(/[^0-9.]/g, '')))} readOnly={isReadOnly}
-          className={`w-full bg-transparent border-none focus:ring-0 px-2 py-2 text-center text-base font-normal text-gray-900 ${isReadOnly ? 'cursor-not-allowed text-gray-500' : ''}`} />
+      render: (row) => (
+        <input
+          type="text"
+          inputMode="decimal"
+          value={row.quantity}
+          onChange={(e) => {
+            const cleanedVal = e.target.value.replace(/[^0-9.]/g, '');
+            updateLine(row.originalIndex, 'quantity', Number(cleanedVal) || 0);
+          }}
+          readOnly={isReadOnly}
+          className={`w-full px-3 py-2.5 rounded-xl border border-zinc-200 focus:border-primary-500 focus:ring-4 focus:ring-primary-500/10 outline-none text-sm font-bold text-zinc-800 bg-white text-center shadow-inner ${isReadOnly ? 'cursor-not-allowed text-zinc-500 bg-zinc-50' : ''}`}
+        />
       )
     },
     {
-      header: 'ราคาต่อหน่วย',
+      header: 'ราคาต่อหน่วย (บาท)',
+      width: '180px',
       align: 'right',
-      width: '10rem',
-      render: (line, idx) => (
-        <input type="text" inputMode="decimal" value={line.unit_cost} onChange={e => updateLine(idx, 'unit_cost', Number(e.target.value.replace(/[^0-9.]/g, '')))} readOnly={isReadOnly}
-          className={`w-full bg-transparent border-none focus:ring-0 px-2 py-2 text-right text-base font-normal text-gray-900 tabular-nums ${isReadOnly ? 'cursor-not-allowed text-gray-500' : ''}`} />
+      render: (row) => (
+        <div className="relative flex items-center bg-white border border-zinc-200 rounded-xl focus-within:border-primary-500 focus-within:ring-4 focus-within:ring-primary-500/10 transition-all shadow-inner overflow-hidden">
+          <span className="pl-3 pr-2 text-zinc-400 text-xs font-bold select-none border-r border-zinc-100 bg-zinc-50/50 py-2.5">
+            ฿
+          </span>
+          <input
+            type="text"
+            inputMode="decimal"
+            value={row.unit_cost}
+            onChange={(e) => {
+              const cleanedVal = e.target.value.replace(/[^0-9.]/g, '');
+              updateLine(row.originalIndex, 'unit_cost', Number(cleanedVal) || 0);
+            }}
+            readOnly={isReadOnly}
+            className={`w-full bg-transparent px-3 py-2.5 outline-none font-bold text-zinc-800 text-right text-sm ${isReadOnly ? 'pointer-events-none opacity-50' : ''}`}
+            placeholder="0.00"
+            disabled={isReadOnly}
+          />
+        </div>
       )
     },
     {
-      header: 'ราคาทุนรวม',
+      header: 'ก่อนภาษี',
+      width: '140px',
       align: 'right',
-      width: '10rem',
-      render: (line) => {
-        const lineTotal = line.quantity * (line.unit_cost || 0);
-        return <BodyText as="span" className="text-sm font-medium text-gray-900 tabular-nums">{lineTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
+      render: (row) => {
+        const lineTotal = row.quantity * (row.unit_cost || 0);
+        return (
+          <BodyText as="span" className="font-medium text-gray-700 tabular-nums">
+            {lineTotal.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+          </BodyText>
+        );
       }
     },
     {
-      header: 'ยอดสุทธิ (+VAT)',
+      header: 'สุทธิ (+VAT)',
+      width: '150px',
       align: 'right',
-      width: '12rem',
-      render: (line) => {
-        const lineTotal = line.quantity * (line.unit_cost || 0);
+      render: (row) => {
+        const lineTotal = row.quantity * (row.unit_cost || 0);
         const lineWithVat = lineTotal * (1 + vatRate / 100);
-        return <BodyText as="span" className="text-sm font-medium text-gray-900 tabular-nums">{lineWithVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}</BodyText>
+        return (
+          <BodyText as="span" className="font-semibold text-primary-600 tabular-nums">
+            {lineWithVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+          </BodyText>
+        );
       }
     },
     {
       header: '',
+      width: '60px',
       align: 'center',
-      width: '4rem',
-      render: (_, idx) => !isReadOnly && (
-        <button type="button" onClick={() => removeLine(idx)} className="p-2 hover:bg-gray-100 hover:text-red-600 text-gray-400 rounded-lg transition-colors">
-          <TbTrash size={18} />
-        </button>
-      )
+      render: (row) => {
+        if (isReadOnly) return null;
+        return (
+          <button
+            type="button"
+            onClick={() => removeLine(row.originalIndex)}
+            className="p-2 text-zinc-400 hover:text-red-500 rounded-xl hover:bg-red-50 hover:border hover:border-red-100 transition-colors"
+            title="ลบรายการนี้"
+          >
+            <TbTrash size={18} />
+          </button>
+        );
+      }
     }
   ];
 
   return (
-    <div className="py-2">
-      <FormTable
-        title="รายการสินค้า"
-        icon={TbFileDescription}
-        columns={columns}
-        data={repairLines}
-        rowClassName={(_, idx) => selectedIndices.includes(idx) ? 'bg-primary-50/30' : ''}
-        emptyContent={
-          <div className="py-20 flex flex-col items-center justify-center">
-            <div className="p-5 bg-gray-50 rounded-full border border-gray-100 shadow-inner mb-4">
-              <TbTools className="w-8 h-8 text-gray-300" />
+    <div className="w-full flex flex-col gap-6">
+      {/* Top Action Bar & Summary (Matching /stock/transfer style) */}
+      <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden flex flex-col md:flex-row items-center justify-between p-4 gap-4">
+        {/* Left: Summary Stats */}
+        <div className="flex items-center gap-6 px-4">
+          <div className="flex flex-col">
+            <span className="text-[11px] font-medium text-gray-500 uppercase tracking-widest mb-1">รายการอะไหล่ทั้งหมด</span>
+            <div className="flex items-end gap-2">
+              <span className="text-2xl font-bold text-gray-800 leading-none">{repairLines.length}</span>
+              <span className="text-[13px] font-medium text-gray-500 leading-none pb-0.5">รายการ</span>
             </div>
-            <SectionTitle as="h3" className="text-base font-bold text-gray-900 tracking-tight mb-1">ยังไม่มีรายการซ่อม/อะไหล่</SectionTitle>
-            <BodyText as="p" className="text-sm text-gray-500 font-medium text-center max-w-sm leading-relaxed">
-              คลิกปุ่ม &quot;เพิ่มรายการงานซ่อม&quot; ด้านล่างเพื่อเพิ่มข้อมูล
+          </div>
+          
+          <div className="w-px h-10 bg-gray-200"></div>
+
+          <div className="flex flex-col">
+            <span className="text-[11px] font-medium text-primary-500 uppercase tracking-widest mb-1">รายการที่เลือกติดตั้ง</span>
+            <div className="flex items-end gap-2">
+              <span className="text-2xl font-bold text-primary-600 leading-none">{selectedCount}</span>
+              <span className="text-[13px] font-medium text-primary-500/70 leading-none pb-0.5">รายการ</span>
+            </div>
+          </div>
+        </div>
+
+        {/* Right: Actions, Search & Filters */}
+        <div className="flex flex-wrap items-center gap-3 w-full md:w-auto justify-end">
+          {/* Bulk delete action if selection > 0 */}
+          {selectedCount > 0 && !isReadOnly && (
+            <button
+              type="button"
+              onClick={removeSelectedLines}
+              className="px-4 py-2 bg-red-50 text-red-600 hover:bg-red-100 border border-red-200 rounded-xl text-[13px] font-semibold flex items-center gap-2 transition-all active:scale-95"
+            >
+              <TbTrash size={16} />
+              ลบที่เลือก ({selectedCount})
+            </button>
+          )}
+
+          {/* Filter Tabs */}
+          <div className="flex items-center bg-gray-100/80 p-1 rounded-xl">
+            <button 
+              type="button"
+              onClick={() => setFilterMode('all')}
+              className={`px-4 py-2 rounded-lg text-[13px] font-medium transition-all ${filterMode === 'all' ? 'bg-white text-gray-900 shadow-sm' : 'text-gray-500 hover:text-gray-700'}`}
+            >
+              แสดงทั้งหมด
+            </button>
+            <button 
+              type="button"
+              onClick={() => setFilterMode('selected')}
+              className={`px-4 py-2 rounded-lg text-[13px] font-medium transition-all flex items-center gap-2 ${filterMode === 'selected' ? 'bg-white text-primary-600 shadow-sm' : 'text-gray-500 hover:text-primary-600'}`}
+            >
+              เฉพาะที่เลือก {selectedCount > 0 && <span className="bg-primary-100 text-primary-600 px-2 py-0.5 rounded-full text-[10px] font-semibold">{selectedCount}</span>}
+            </button>
+          </div>
+
+          {/* Search Box */}
+          <div className="relative">
+            <TbSearch className="absolute left-3.5 top-1/2 -translate-y-1/2 text-gray-400" size={18} />
+            <input 
+              type="text" 
+              placeholder="ค้นหาชื่ออะไหล่..." 
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+              className="pl-10 pr-4 py-2 bg-gray-50 border border-gray-200 rounded-xl text-[13px] font-normal focus:outline-none focus:ring-2 focus:ring-primary-500/20 focus:border-primary-500 transition-all w-56 md:w-64"
+            />
+          </div>
+        </div>
+      </div>
+
+      {/* Main Single Table (DataGrid) */}
+      <div className="bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
+        <DataGrid<RepairLineUI>
+          columns={columns}
+          data={displayedLines}
+          emptyMessage={
+            <div className="py-16 flex flex-col items-center justify-center text-gray-400">
+              <TbTools size={48} className="mb-4 text-gray-200" />
+              <p className="text-base font-bold text-gray-500">ไม่พบรายการอะไหล่</p>
+              <p className="text-[13px] font-semibold mt-1">
+                {filterMode === 'selected' ? 'ยังไม่มีการเลือกรายการติดตั้ง' : 'ยังไม่มีการเพิ่มรายการอะไหล่ หรือลองเปลี่ยนคำค้นหา'}
+              </p>
+            </div>
+          }
+          rowClassName={(row) => {
+            const isSelected = row._isSelected !== false;
+            if (isSelected) return 'bg-primary-50/20 hover:bg-primary-100/10 transition-colors border-l-4 border-primary-500';
+            return 'hover:bg-gray-50 transition-colors border-l-4 border-transparent opacity-75';
+          }}
+        />
+      </div>
+
+      {/* Footer Controls & Summary (Styled and Clean) */}
+      <div className="flex flex-col lg:flex-row items-center justify-between gap-6 bg-zinc-50 border border-zinc-200 rounded-2xl p-6 md:p-8 shadow-sm">
+        <div>
+          {!isReadOnly && (
+            <Button
+              variant="dark"
+              size="lg"
+              icon={TbPlus}
+              onClick={addLine}
+            >
+              เพิ่มรายการอะไหล่ / ค่าซ่อม
+            </Button>
+          )}
+        </div>
+
+        <div className="flex bg-white border border-zinc-200 rounded-xl divide-x divide-zinc-200 shadow-sm overflow-hidden w-full lg:w-auto">
+          <div className="flex-1 lg:flex-initial px-6 py-4 min-w-[150px] text-center">
+            <BodyText className="text-[10px] text-zinc-400 uppercase tracking-wider font-bold mb-1">ยอดรวมก่อนภาษี</BodyText>
+            <BodyText className="text-base font-bold text-zinc-700 tabular-nums">
+              {totalBeforeVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
             </BodyText>
           </div>
-        }
-        footer={
-          <div className="flex flex-col md:flex-row md:items-center justify-between gap-8 px-8 py-6">
-            <div className="flex items-center gap-4">
-              {!isReadOnly && (
-                <>
-                  <button type="button" onClick={addLine} className="px-6 py-3 bg-gray-900 text-white rounded-xl text-sm font-semibold hover:bg-gray-800 flex items-center gap-2 shadow-sm transition-all active:scale-95">
-                    <TbPlus size={18} /> เพิ่มรายการซ่อม
-                  </button>
-                  {selectedIndices.length > 0 && (
-                    <button type="button" onClick={() => { setRepairLines(repairLines.filter((_, i) => !selectedIndices.includes(i))); setSelectedIndices([]); }}
-                      className="px-6 py-3 bg-white text-red-600 border border-red-200 rounded-xl text-sm font-semibold hover:bg-red-50 flex items-center gap-2 shadow-sm transition-all active:scale-95">
-                      <TbTrash size={18} /> ลบที่เลือก ({selectedIndices.length})
-                    </button>
-                  )}
-                </>
-              )}
-            </div>
-
-            <div className="flex flex-col">
-              <div className="grid grid-cols-3 text-center mb-3">
-                <BodyText as="span" className="text-xs sm:text-sm font-medium text-gray-500 uppercase tracking-wider">ยอดรวมก่อนภาษี</BodyText>
-                <BodyText as="span" className="text-xs sm:text-sm font-medium text-gray-500 uppercase tracking-wider">ภาษีมูลค่าเพิ่ม</BodyText>
-                <BodyText as="span" className="text-xs sm:text-sm font-medium text-gray-800 uppercase tracking-wider">ยอดสุทธิ</BodyText>
-              </div>
-              <div className="grid grid-cols-3 divide-x divide-gray-200 bg-white border border-gray-200 rounded-2xl shadow-sm overflow-hidden">
-                <div className="px-4 sm:px-8 py-4 sm:py-5 flex items-center justify-center bg-gray-50/50">
-                  <BodyText as="span" className="text-base sm:text-lg font-medium text-gray-900 tabular-nums">
-                    {totalBeforeVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-                  </BodyText>
-                </div>
-                <div className="px-4 sm:px-8 py-4 sm:py-5 flex items-center justify-center bg-gray-50/50">
-                  <BodyText as="span" className="text-base sm:text-lg font-medium text-gray-900 tabular-nums">
-                    {totalVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-                  </BodyText>
-                </div>
-                <div className="px-4 sm:px-8 py-4 sm:py-5 flex items-center justify-center bg-gray-100/50">
-                  <BodyText as="span" className="text-lg sm:text-xl font-medium text-gray-950 tabular-nums">
-                    {totalAmount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-                  </BodyText>
-                </div>
-              </div>
-            </div>
+          <div className="flex-1 lg:flex-initial px-6 py-4 min-w-[150px] text-center">
+            <BodyText className="text-[10px] text-zinc-400 uppercase tracking-wider font-bold mb-1">ภาษีมูลค่าเพิ่ม ({vatRate}%)</BodyText>
+            <BodyText className="text-base font-bold text-zinc-700 tabular-nums">
+              {totalVat.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+            </BodyText>
           </div>
-        }
-      />
+          <div className="flex-1 lg:flex-initial px-6 py-4 min-w-[180px] text-center bg-zinc-50/50">
+            <BodyText className="text-[10px] text-primary-500 uppercase tracking-wider font-bold mb-1">ยอดรวมสุทธิทั้งสิ้น</BodyText>
+            <BodyText className="text-lg font-black text-primary-600 tabular-nums">
+              {totalAmount.toLocaleString('th-TH', { minimumFractionDigits: 2 })}
+            </BodyText>
+          </div>
+        </div>
+      </div>
     </div>
   );
 };
