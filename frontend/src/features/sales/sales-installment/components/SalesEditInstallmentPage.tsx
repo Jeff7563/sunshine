@@ -1,4 +1,5 @@
 import React, { useState } from 'react';
+import { useNavigate } from 'react-router-dom';
 import Swal from 'sweetalert2';
 import { 
   TbEdit, TbFileText, TbUser, TbCurrencyBaht, TbCar
@@ -90,6 +91,7 @@ const LOOKUP_CONFIG = {
 };
 
 const SalesEditInstallmentPage: React.FC = () => {
+  const navigate = useNavigate();
   const [formData, setFormData] = useState<ContractFormData>(emptyForm);
   const [activeTab, setActiveTab] = useState<'info' | 'edit' | 'debtors'>('info');
   const [isContractModalOpen, setIsContractModalOpen] = useState(false);
@@ -173,32 +175,39 @@ const SalesEditInstallmentPage: React.FC = () => {
   };
 
 
+  const tabs = [
+    { id: 'info', label: 'ข้อมูลเอกสารและลูกค้า', icon: TbFileText },
+    { id: 'edit', label: 'แก้ไขสัญญาเช่าซื้อ', icon: TbEdit },
+    { id: 'debtors', label: 'แสดงลูกหนี้อื่นค้างชำระ', icon: TbCar },
+  ] as const;
+
+  const header = (
+    <StickyFormHeader 
+      title="บันทึกเปลี่ยนรหัสลูกค้าหรือเปลี่ยนสถานะสัญญาเช่าซื้อ" 
+      icon={TbEdit}
+      onNew={handleNew}
+      onInquiry={handleInquiry}
+      onSave={handleSave}
+      saveLabel="บันทึก"
+      onVoid={() => {}}
+      voidLabel="ยกเลิก"
+      onBack={() => navigate('/sales/installment/dashboard')}
+    />
+  );
+
   return (
-    <div className="h-full">
-      <div className="flex flex-col h-full bg-white pb-20 print:pb-0 relative">
-        <StickyFormHeader 
-          title="บันทึกเปลี่ยนรหัสลูกค้าหรือเปลี่ยนสถานะสัญญาเช่าซื้อ" 
-          icon={TbEdit}
-          onNew={handleNew}
-          onInquiry={handleInquiry}
-          onSave={handleSave}
-          saveLabel="บันทึก"
-          onVoid={() => {}}
-          voidLabel="ยกเลิก"
-          onBack={() => setViewMode('dashboard')}
-        />
-
+    <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
+      <div className="flex flex-col h-full bg-white">
+        {header}
+        
         <LineTabs
-          tabs={[
-            { id: 'info', label: 'ข้อมูลเอกสารและลูกค้า', icon: TbFileText },
-            { id: 'edit', label: 'แก้ไขสัญญาเช่าซื้อ', icon: TbEdit },
-            { id: 'debtors', label: 'แสดงลูกหนี้อื่นค้างชำระ', icon: TbCar },
-          ]}
+          tabs={tabs as any}
           activeTab={activeTab}
-          onChange={(id) => setActiveTab(id as 'info' | 'edit' | 'debtors')}
+          onChange={(id) => setActiveTab(id as any)}
         />
 
-        <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-4">
+        <div className="flex-1 min-h-0 bg-gray-50/30 p-8">
+          <div className="bg-white rounded-3xl border border-gray-200 p-8 shadow-sm space-y-4">
           
           {activeTab === 'info' && (
             <div className="space-y-8">
@@ -440,6 +449,7 @@ const SalesEditInstallmentPage: React.FC = () => {
             </div>
           )}
 
+          </div>
         </div>
       </div>
 

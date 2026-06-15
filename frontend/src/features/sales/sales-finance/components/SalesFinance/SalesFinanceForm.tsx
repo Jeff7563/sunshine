@@ -1,5 +1,6 @@
 import React from 'react';
-import { StickyFormHeader, LineTabs } from '@/components';
+import StickyFormHeader from '@/components/layout/StickyFormHeader';
+import { LineTabs } from '@/components/navigation/LineTabs';
 import { TbFileInvoice, TbUser, TbGift, TbCurrencyBaht, TbActivity, TbReportMoney } from 'react-icons/tb';
 import { CustomerTab } from './tabs/CustomerTab';
 import { AccessoriesTab } from './tabs/AccessoriesTab';
@@ -54,8 +55,8 @@ export const SalesFinanceForm = ({
           }
         />
 
-        <div className="flex-1 min-h-0 p-8 space-y-4 bg-gray-50/30 overflow-y-auto">
-          <div className="max-w-none">
+        <div className="flex-1 min-h-0 bg-gray-50/30 p-8">
+          <div className="bg-white rounded-3xl border border-gray-200 p-8 shadow-sm space-y-4">
             {activeTab === 'customer' && <CustomerTab {...tabProps} />}
             {activeTab === 'accessories' && <AccessoriesTab {...tabProps} />}
             {activeTab === 'pricing' && <PricingTab {...tabProps} />}

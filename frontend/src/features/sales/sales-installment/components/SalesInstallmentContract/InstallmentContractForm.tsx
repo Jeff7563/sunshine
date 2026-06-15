@@ -1,6 +1,6 @@
 import React from 'react';
 import StickyFormHeader from '@/components/layout/StickyFormHeader';
-import { LineTabs } from '@/components/navigation';
+import { LineTabs } from '@/components/navigation/LineTabs';
 import { TbFileText, TbUser, TbGift, TbCar, TbFile, TbFile3D, TbBuildingBank } from 'react-icons/tb';
 
 import { CustomerTab } from './tabs/CustomerTab';
@@ -39,7 +39,7 @@ export const InstallmentContractForm = ({
   };
 
   return (
-    <div className="animate-in slide-in-from-bottom-4 duration-500">
+    <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
       <div className="flex flex-col h-full bg-white">
         <StickyFormHeader
           title="บันทึกสัญญาเช่าซื้อ"
@@ -75,14 +75,16 @@ export const InstallmentContractForm = ({
           }
         />
 
-        <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-4">
-          {activeTab === 'customer' && <CustomerTab {...tabProps} />}
-          {activeTab === 'accessories' && <AccessoriesTab {...tabProps} />}
-          {activeTab === 'conditions' && <ConditionsTab {...tabProps} />}
-          {activeTab === 'vehicle' && <VehicleTab {...tabProps} />}
-          {activeTab === 'guarantees' && <GuaranteesTab {...tabProps} />}
-          {activeTab === 'finance' && <FinanceTab {...tabProps} />}
-          {activeTab === 'documents' && <DocumentsTab {...tabProps} />}
+        <div className="flex-1 min-h-0 bg-gray-50/30 p-8">
+          <div className="bg-white rounded-3xl border border-gray-200 p-8 shadow-sm space-y-4">
+            {activeTab === 'customer' && <CustomerTab {...tabProps} />}
+            {activeTab === 'accessories' && <AccessoriesTab {...tabProps} />}
+            {activeTab === 'conditions' && <ConditionsTab {...tabProps} />}
+            {activeTab === 'vehicle' && <VehicleTab {...tabProps} />}
+            {activeTab === 'guarantees' && <GuaranteesTab {...tabProps} />}
+            {activeTab === 'finance' && <FinanceTab {...tabProps} />}
+            {activeTab === 'documents' && <DocumentsTab {...tabProps} />}
+          </div>
         </div>
       </div>
     </div>

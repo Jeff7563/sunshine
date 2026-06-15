@@ -1,7 +1,7 @@
 import { TbDashboard, TbFileText, TbCheck, TbX, TbClock } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import DashboardMainTable from '@/components/data-display/DashboardMainTable';
-import { SummaryCard } from '@/components/data-display';
+import { MetricCard } from '@/components/dashboard/DashboardMetrics';
 import { formatDate } from '@/features/stock/utils/formatDate';
 import { usePagination } from '@/shared';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
@@ -41,10 +41,74 @@ const OrderDashboardPage = () => {
   };
 
   const summaryCards = [
-    <SummaryCard key="1" label="รายการขายทั้งหมด" value={summary.total} unit="รายการ" color="blue" icon={TbFileText} />,
-    <SummaryCard key="2" label="ขายสด" value={summary.cash} unit="รายการ" color="emerald" icon={TbCheck} />,
-    <SummaryCard key="3" label="ขายไฟแนนซ์" value={summary.finance} unit="รายการ" color="amber" icon={TbClock} />,
-    <SummaryCard key="4" label="ขายเช่าซื้อ" value={summary.installment} unit="รายการ" color="purple" icon={TbCheck} />,
+    <div
+      key="1"
+      onClick={() => setFilters({ documentType: 'all' })}
+      className={`cursor-pointer transition-all ${
+        filters.documentType === 'all' || !filters.documentType
+          ? 'opacity-100'
+          : 'opacity-60 hover:opacity-100'
+      }`}
+    >
+      <MetricCard
+        icon={<TbFileText size={20} />}
+        title="รายการขายทั้งหมด"
+        value={`${summary.total} รายการ`}
+        trend="ประวัติการขายทั้งหมด"
+        trendUp={true}
+      />
+    </div>,
+    <div
+      key="2"
+      onClick={() => setFilters({ documentType: 'ขายสด' })}
+      className={`cursor-pointer transition-all ${
+        filters.documentType === 'ขายสด'
+          ? 'opacity-100'
+          : 'opacity-60 hover:opacity-100'
+      }`}
+    >
+      <MetricCard
+        icon={<TbCheck size={20} />}
+        title="ขายสด"
+        value={`${summary.cash} รายการ`}
+        trend="ชำระสดหน้าร้าน"
+        trendUp={true}
+      />
+    </div>,
+    <div
+      key="3"
+      onClick={() => setFilters({ documentType: 'ขายไฟแนนซ์' })}
+      className={`cursor-pointer transition-all ${
+        filters.documentType === 'ขายไฟแนนซ์'
+          ? 'opacity-100'
+          : 'opacity-60 hover:opacity-100'
+      }`}
+    >
+      <MetricCard
+        icon={<TbClock size={20} />}
+        title="ขายไฟแนนซ์"
+        value={`${summary.finance} รายการ`}
+        trend="รอสถาบันการเงินอนุมัติ"
+        trendUp={true}
+      />
+    </div>,
+    <div
+      key="4"
+      onClick={() => setFilters({ documentType: 'ขายเช่าซื้อ' })}
+      className={`cursor-pointer transition-all ${
+        filters.documentType === 'ขายเช่าซื้อ'
+          ? 'opacity-100'
+          : 'opacity-60 hover:opacity-100'
+      }`}
+    >
+      <MetricCard
+        icon={<TbCheck size={20} />}
+        title="ขายเช่าซื้อ"
+        value={`${summary.installment} รายการ`}
+        trend="จัดไฟแนนซ์ภายในบริษัท"
+        trendUp={true}
+      />
+    </div>,
   ];
 
   const filterPanel = (
