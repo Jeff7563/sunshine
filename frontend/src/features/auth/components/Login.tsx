@@ -41,56 +41,18 @@ const Login = () => {
   
   // โหลดรูปหน้า Login ตามบริษัทที่เลือก
   const loginBg = useMemo(() => {
-    /*
-     * =========================================================================
-     * NOTE สำหรับขึ้น Production:
-     * เมื่อ Backend เพิ่มคอลัมน์ `web_setting_login_image` แล้ว:
-     * 1. ให้นำการอ่านค่าจาก localStorage ด้านล่างออก
-     * 2. เปลี่ยนมาดึงตรงจากตัวแปร `selectedCompany` เช่น:
-     *    if (selectedCompany && (selectedCompany as any).web_setting_login_image) {
-     *       return (selectedCompany as any).web_setting_login_image;
-     *    }
-     * =========================================================================
-     */
-    if (selectedCompanyId) {
-      const cached = localStorage.getItem(`login_image_${selectedCompanyId}`);
-      if (cached) return cached;
+    if (selectedCompany && (selectedCompany as any).web_setting_login_image) {
+       return (selectedCompany as any).web_setting_login_image;
     }
     return loginCover;
   }, [selectedCompanyId, selectedCompany]);
 
   useEffect(() => {
     if (selectedCompany) {
-      let browser_title = 'Sunshine ERP';
-      let font_family = 'Kanit';
-      let font_size = '14px';
-      let font_weight = 'font-normal';
-      
-      /*
-       * =========================================================================
-       * NOTE สำหรับขึ้น Production:
-       * เมื่อ Backend เพิ่มคอลัมน์ใหม่แล้ว:
-       * 1. ให้นำ logic parsing JSON ใน `web_setting_code` ด้านล่างออก
-       * 2. เปลี่ยนมาดึงตรงจาก API properties เช่น:
-       *    browser_title = selectedCompany.web_setting_code || 'Sunshine ERP'; // (หรือฟิลด์ title ใหม่ถ้ามี)
-       *    font_family = (selectedCompany as any).web_setting_font_family || 'Prompt';
-       *    font_size = (selectedCompany as any).web_setting_font_size || '14px';
-       *    font_weight = (selectedCompany as any).web_setting_font_weight || 'font-normal';
-       * =========================================================================
-       */
-      if (selectedCompany.web_setting_code?.trim().startsWith('{')) {
-        try {
-          const parsed = JSON.parse(selectedCompany.web_setting_code);
-          browser_title = parsed.browser_title || browser_title;
-          font_family = parsed.font_family || font_family;
-          font_size = parsed.font_size || font_size;
-          font_weight = parsed.font_weight || font_weight;
-        } catch (e) {
-          console.error(e);
-        }
-      } else {
-        browser_title = selectedCompany.web_setting_code || selectedCompany.web_setting_name;
-      }
+      const browser_title = selectedCompany.web_setting_code || selectedCompany.web_setting_name;
+      const font_family = (selectedCompany as any).web_setting_font_family || 'Prompt';
+      const font_size = (selectedCompany as any).web_setting_font_size || '14px';
+      const font_weight = (selectedCompany as any).web_setting_font_weight || 'font-normal';
 
       applyTheme(selectedCompany.web_setting_color);
       applyFonts({ family: font_family, size: font_size, weight: font_weight });
@@ -124,39 +86,11 @@ const Login = () => {
       });
       if (result.success) {
         if (selectedCompany) {
-          let browser_title = 'Sunshine ERP';
-          let font_family = 'Kanit';
-          let font_size = '14px';
-          let font_weight = 'font-normal';
-          let copyright_text = 'Copyright \u00a9 2026 Sunshine ERP. All rights reserved.';
-
-          /*
-           * =========================================================================
-           * NOTE สำหรับขึ้น Production:
-           * เมื่อ Backend เพิ่มคอลัมน์ใหม่แล้ว:
-           * 1. ให้นำ logic parsing JSON ใน `web_setting_code` ด้านล่างออก
-           * 2. เปลี่ยนมาดึงตรงจาก API properties เช่น:
-           *    browser_title = selectedCompany.web_setting_code || 'Sunshine ERP';
-           *    font_family = (selectedCompany as any).web_setting_font_family || 'Prompt';
-           *    font_size = (selectedCompany as any).web_setting_font_size || '14px';
-           *    font_weight = (selectedCompany as any).web_setting_font_weight || 'font-normal';
-           *    copyright_text = (selectedCompany as any).web_setting_copyright || '...';
-           * =========================================================================
-           */
-          if (selectedCompany.web_setting_code?.trim().startsWith('{')) {
-            try {
-              const parsed = JSON.parse(selectedCompany.web_setting_code);
-              browser_title = parsed.browser_title || browser_title;
-              font_family = parsed.font_family || font_family;
-              font_size = parsed.font_size || font_size;
-              font_weight = parsed.font_weight || font_weight;
-              copyright_text = parsed.copyright_text || copyright_text;
-            } catch (e) {
-              console.error(e);
-            }
-          } else {
-            browser_title = selectedCompany.web_setting_code || selectedCompany.web_setting_name;
-          }
+          const browser_title = selectedCompany.web_setting_code || selectedCompany.web_setting_name;
+          const font_family = (selectedCompany as any).web_setting_font_family || 'Prompt';
+          const font_size = (selectedCompany as any).web_setting_font_size || '14px';
+          const font_weight = (selectedCompany as any).web_setting_font_weight || 'font-normal';
+          const copyright_text = (selectedCompany as any).web_setting_copyright || 'Copyright \u00a9 2026 Sunshine ERP. All rights reserved.';
 
           localStorage.setItem('primaryColor', selectedCompany.web_setting_color);
           localStorage.setItem('fontFamily', font_family);
