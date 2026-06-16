@@ -5,7 +5,7 @@ import { BodyText } from '@/components';
 interface FormInputProps {
   label: string;
   placeholder?: string;
-  value: string | number | '';
+  value: string | number | '' | undefined;
   onChange: (value: string | number | '') => void;
   error?: string;
   required?: boolean;

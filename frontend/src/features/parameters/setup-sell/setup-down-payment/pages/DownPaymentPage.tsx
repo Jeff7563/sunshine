@@ -222,7 +222,7 @@ const DownPaymentPage = () => {
                 { key: "brand_name", label: "ชื่อยี่ห้อ", width: "70%" },
               ]}
               lookupData={
-                brandLookupData as unknown as Record<string, unknown>[]
+                (brandLookupData as unknown as Record<string, unknown>[]).filter((item: any) => item.is_active !== false)
               }
               lookupTitle="เลือกยี่ห้อรถ"
               required
@@ -248,7 +248,7 @@ const DownPaymentPage = () => {
                 { key: "model_name", label: "ชื่อรุ่น", width: "70%" },
               ]}
               lookupData={
-                modelLookupData as unknown as Record<string, unknown>[]
+                (modelLookupData as unknown as Record<string, unknown>[]).filter((item: any) => item.is_active !== false)
               }
               lookupTitle="เลือกรุ่นรถ"
               required

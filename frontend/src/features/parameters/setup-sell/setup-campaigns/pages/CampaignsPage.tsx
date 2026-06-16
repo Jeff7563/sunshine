@@ -265,7 +265,7 @@ const CampaignsPage = () => {
                 });
               }}
               lookupColumns={campaignLookupColumns}
-              lookupData={CAMPAIGN_LOOKUP_DATA}
+              lookupData={(CAMPAIGN_LOOKUP_DATA as any)?.filter((item: any) => item.is_active !== false)}
               lookupTitle="เลือกรหัสแคมเปญ"
               displayValue={getCampaignDisplay(formData.code, items)}
               required

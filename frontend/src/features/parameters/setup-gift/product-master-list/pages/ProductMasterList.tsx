@@ -327,7 +327,7 @@ const ProductMasterList = () => {
                 { key: "category_name", label: "ชื่อประเภท", width: "70%" },
               ]}
               lookupData={
-                categoryLookupData as unknown as Record<string, unknown>[]
+                (categoryLookupData as unknown as Record<string, unknown>[]).filter((item: any) => item.is_active !== false)
               }
               lookupTitle="เลือกประเภทสินค้า"
               required
@@ -366,7 +366,7 @@ const ProductMasterList = () => {
                 },
               ]}
               lookupData={
-                productGroupLookupData as unknown as Record<string, unknown>[]
+                (productGroupLookupData as unknown as Record<string, unknown>[]).filter((item: any) => item.is_active !== false)
               }
               lookupTitle="เลือกกลุ่มสินค้า"
             />
@@ -407,7 +407,7 @@ const ProductMasterList = () => {
                 { key: "brand_name", label: "ชื่อยี่ห้อ", width: "70%" },
               ]}
               lookupData={
-                brandLookupData as unknown as Record<string, unknown>[]
+                (brandLookupData as unknown as Record<string, unknown>[]).filter((item: any) => item.is_active !== false)
               }
               lookupTitle="เลือกยี่ห้อสินค้า"
               required
@@ -424,7 +424,7 @@ const ProductMasterList = () => {
                 { key: "unit_id", label: "Unit ID", width: "30%" },
                 { key: "unit_th", label: "หน่วยนับ", width: "70%" },
               ]}
-              lookupData={unitLookupData as unknown as Record<string, unknown>[]}
+              lookupData={(unitLookupData as unknown as Record<string, unknown>[]).filter((item: any) => item.is_active !== false)}
               lookupTitle="เลือกหน่วยนับ"
               required
             />
@@ -447,7 +447,7 @@ const ProductMasterList = () => {
                 { key: "product_name_en", label: "ชื่อสินค้า (อังกฤษ)", width: "30%" },
               ]}
               lookupData={
-                substituteLookupData as unknown as Record<string, unknown>[]
+                (substituteLookupData as unknown as Record<string, unknown>[]).filter((item: any) => item.is_active !== false)
               }
               lookupTitle="เลือกรหัสเบอร์แทน"
             />

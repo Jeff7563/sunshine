@@ -11,6 +11,8 @@ interface BackendPdProductBrand {
   name: string;
   remark?: string;
   is_active?: boolean;
+  product_type_id?: number | null;
+  product_type_name?: string;
 }
 
 // map โครงสร้างจาก backend -> โครงสร้างที่ใช้ใน frontend
@@ -19,6 +21,8 @@ const toPdProductBrandRecord = (item: BackendPdProductBrand): PdProductBrandReco
   name: item.name,
   remark: item.remark,
   is_active: item.is_active,
+  product_type_id: item.product_type_id,
+  product_type_name: item.product_type_name
 });
 
 export const pdProductBrandAPI = {
