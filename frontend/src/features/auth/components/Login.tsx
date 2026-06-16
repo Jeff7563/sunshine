@@ -69,12 +69,7 @@ const Login = () => {
   const handleSubmit = async (e: FormEvent) => {
     e.preventDefault();
 
-    if (selectedCompanyId === '') {
-      toast.error('เข้าสู่ระบบไม่สำเร็จ', {
-        description: 'กรุณาเลือกบริษัท / สาขาก่อนเข้าสู่ระบบ',
-      });
-      return;
-    }
+
 
     setLoading(true);
 
