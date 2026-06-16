@@ -36,7 +36,7 @@ const LookupField = ({
 }: LookupFieldProps) => (
   <div className={hideLabel ? '' : 'flex flex-col gap-1.5'}>
     {!hideLabel && !!label && (
-      <BodyText as="label" htmlFor={id} className="text-xs font-medium text-gray-500 uppercase tracking-wide px-0.5">
+      <BodyText as="label" htmlFor={id} className="text-[13px] font-medium text-slate-700 block cursor-pointer px-0.5">
         {label}
         {required && <span className="text-rose-500 ml-1">*</span>}
       </BodyText>
@@ -55,7 +55,7 @@ const LookupField = ({
         onClick={readOnly && !disabled ? onClick : undefined}
         onChange={onChange}
         className={customClass ?? `
-          w-full px-4 py-2.5 text-sm font-semibold outline-none truncate transition-all
+          w-full px-4 py-2.5 text-xs font-normal outline-none truncate transition-all
           ${disabled
             ? 'bg-transparent cursor-not-allowed text-gray-400'
             : 'bg-transparent text-gray-800'

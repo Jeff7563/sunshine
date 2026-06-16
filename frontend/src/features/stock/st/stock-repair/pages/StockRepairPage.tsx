@@ -11,10 +11,10 @@ import { VoidModal, VoidInformationBanner } from '../../../components';
 import type { StockRepairItem, StockRepairFormData, RepairLineFormData, AuthAccount, RepairStatus } from '../types';
 import type { BranchItem } from '@/features/stock/types';
 import { Alert } from '@/utils/sweetalert';
+import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
 import RepairInfoForm from '../components/RepairInfoForm';
 import RepairPartsTable from '../components/RepairPartsTable';
-import RepairInquiryView from '../components/RepairInquiryView';
-import RepairDashboard from '../components/RepairDashboard';
+
 import { useVehicleMaster } from '../../../hooks/useVehicleMaster';
 import { useDocumentGenerator } from '@/features/parameters/setup-document/setup-number/hooks/useDocumentGenerator';
 import { useEmployee } from '@/features/parameters/setup-organization/employees/hooks/useEmployee';
@@ -84,7 +84,7 @@ const StockRepairPage = () => {
   const [searchTerm, setSearchTerm] = useState('');
   const [activeTab, setActiveTab] = useState<'info' | 'parts'>('info');
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [viewMode, setViewMode] = useState<'dashboard' | 'repair_form' | 'inquiry'>('repair_form');
+  const [viewMode, setViewMode] = useState<'repair_form'>('repair_form');
   const [modals, setModals] = useState({ branch: false, chassis: false, staff: false, mechanic: false, jobs: false, void: false });
   const setModalOpen = (key: keyof typeof modals, open: boolean) => {
     if (key === 'chassis' && open) refreshVehicles();
@@ -117,18 +117,41 @@ const StockRepairPage = () => {
 
   const resetForm = () => { setFormData({ ...emptyForm }); setRepairLines([]); setEditingId(null); };
 
+  const isTransactionActive = viewMode === 'repair_form' && Boolean(formData.job_no || editingId);
+
   const handleNew = (isQuickAction = false) => {
-    const reset = () => {
+    const startNew = () => {
       resetForm();
-      const branchInfo = branches.find(b => b.id === formData.branch_id);
-      const branchCode = branchInfo?.branch_code || 'B01';
+      const defaultBranchId = formData.branch_id || account?.branch_id || branches[0]?.id;
+      const defaultBranch = branches.find(b => b.id === defaultBranchId);
+      const branchCode = defaultBranch?.branch_code || account?.branch_code || 'B01';
       const newJobNo = generateDocumentNumber('JOB', branchCode);
-      setFormData({ ...emptyForm, job_no: newJobNo });
+      setFormData({ ...emptyForm, job_no: newJobNo, branch_id: defaultBranchId || 0 });
       setViewMode('repair_form'); setActiveTab('info');
     };
-    if (isQuickAction) reset();
-    else Alert.confirm('เริ่มรายการใหม่?', 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด').then(r => { if (r.isConfirmed) reset(); });
+
+    if (isTransactionActive) {
+      Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then(r => {
+        if (r.isConfirmed) {
+          resetForm();
+          setViewMode('dashboard');
+        }
+      });
+      return;
+    }
+
+    if (isQuickAction) { startNew(); return; }
+    startNew();
   };
+
+  const { handleGoBack } = useLeaveConfirmation({
+    shouldConfirm: viewMode === 'repair_form' && Boolean(formData.job_no || editingId),
+    onConfirmLeave: () => {
+      resetForm();
+      setViewMode('repair_form');
+    },
+    backUrl: '/stock/repair/history'
+  });
 
   const handleImportExcel = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
@@ -168,15 +191,12 @@ const StockRepairPage = () => {
       handleEdit(location.state.editItem);
       window.history.replaceState({}, document.title);
       setHasInitialized(true);
-    } else if (branches.length > 0) {
+    } else {
       resetForm();
-      const branchCode = branches[0]?.branch_code || 'B01';
-      const newJobNo = generateDocumentNumber('JOB', branchCode);
-      setFormData(prev => ({ ...prev, job_no: newJobNo, branch_id: branches[0]?.id || 0 }));
       setViewMode('repair_form');
       setHasInitialized(true);
     }
-  }, [location.state?.editItem, branches, generateDocumentNumber, hasInitialized]);
+  }, [location.state?.editItem, branches, hasInitialized]);
 
   const handleSubmit = async () => {
     if (!formData.job_no || !formData.chassis_no) { Alert.error('ข้อมูลไม่ครบถ้วน', 'กรุณาระบุเลขที่ JOB และหมายเลขตัวถัง'); return; }
@@ -241,34 +261,36 @@ const StockRepairPage = () => {
             className="hidden"
             onChange={handleImportExcel}
           />
-          <button
-            type="button"
-            onClick={() => document.getElementById('repair-excel-import')?.click()}
-            className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-white border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 text-xs font-semibold text-zinc-700 hover:text-primary-700 rounded-xl transition active:scale-95 cursor-pointer"
-          >
-            <FaRegFileExcel className="h-4 w-4 text-emerald-600 shrink-0" />
-            นำเข้าอะไหล่จาก Excel
-          </button>
-        </>
-      );
+        <button
+          type="button"
+          onClick={() => document.getElementById('repair-excel-import')?.click()}
+          className="w-full flex items-center justify-center gap-2 px-4 py-3 bg-white border border-zinc-200 hover:border-primary-500 hover:bg-primary-50 text-xs font-semibold text-zinc-700 hover:text-primary-700 rounded-xl transition active:scale-95 cursor-pointer"
+        >
+          <FaRegFileExcel className="h-4 w-4 text-emerald-600 shrink-0" />
+          นำเข้าอะไหล่จาก Excel
+        </button>
+      </>
+    );
 
-      return (
-        <StepFormLayout
-          header={
-            <StickyFormHeader
-              title="บันทึกต้นทุนซ่อม" icon={TbTools}
-              onBack={() => navigate('/stock/repair/history')} 
-              onSave={isReadOnly ? undefined : handleSubmit}
-              onNew={() => handleNew(false)}
-              recorderName={formData.created_by || userName || '-'}
-              recordDate={formatMetaDate(formData.created_date) || '-'}
-              docNo={formData.job_no || '--'} docLabel="เลขที่ JOB" saveLabel="บันทึกงานซ่อม"
-              leftActions={
-                <InquiryButton title="สอบถามรายการซ่อม"
-                  columns={[{ key: 'job_no', label: 'เลขที่ JOB', width: '180px' }, { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นรถ' }, { key: 'record_date', label: 'วันที่บันทึก' }]}
-                  data={items} onSelect={handleEdit} />
-              }
-            />
+    return (
+      <StepFormLayout
+        header={
+          <StickyFormHeader
+            title="บันทึกงานซ่อม/เปลี่ยนอะไหล่"
+            icon={TbTools}
+            onBack={handleGoBack} 
+            onSave={isReadOnly ? undefined : handleSubmit}
+            onNew={() => handleNew(false)}
+            newLabel={isTransactionActive ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
+            recorderName={formData.created_by || userName || '-'}
+            recordDate={formatMetaDate(formData.created_date) || '-'}
+            docNo={formData.job_no || '--'} docLabel="เลขที่ JOB" saveLabel="บันทึกงานซ่อม"
+            leftActions={
+              <InquiryButton title="สอบถามรายการซ่อม"
+                columns={[{ key: 'job_no', label: 'เลขที่ JOB', width: '180px' }, { key: 'chassis_no', label: 'เลขตัวถัง', width: '200px' }, { key: 'brand', label: 'ยี่ห้อ' }, { key: 'model_desc', label: 'รุ่นรถ' }, { key: 'record_date', label: 'วันที่บันทึก' }]}
+                data={items} onSelect={handleEdit} />
+            }
+          />
           }
           steps={[
             {
@@ -288,7 +310,13 @@ const StockRepairPage = () => {
           ]}
           tools={tools}
         >
-          <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+          <div className="relative flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0">
+            {(!isTransactionActive && !editingId) && (
+               <div 
+                  className="absolute inset-0 z-50 bg-white/30 cursor-pointer"
+                  onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเปิดใช้งานฟอร์ม')}
+               />
+            )}
             <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
               <div className="flex items-center gap-2 text-zinc-800">
                 {activeTab === 'info' ? (
@@ -332,27 +360,6 @@ const StockRepairPage = () => {
         </StepFormLayout>
       );
     }
-    return (
-      <RepairDashboard
-        items={allItems} 
-        paginatedItems={filteredItems} 
-        totalItems={pagination.total}
-        searchTerm={searchTerm} 
-        setSearchTerm={setSearchTerm}
-        statusFilter={statusFilter} 
-        setStatusFilter={(s: any) => { setStatusFilter(s); setPage(1); }}
-        dateFilterVal={dateFilterVal}
-        setDateFilterVal={setDateFilterVal}
-        currentPage={page} 
-        setCurrentPage={setPage}
-        pageSize={pageSize} 
-        setPageSize={setPageSize}
-        onNew={() => handleNew(true)} 
-        onEdit={handleEdit}
-        onRequestCancel={handleOpenVoidModal} 
-        onOpenInquiry={() => setViewMode('inquiry')}
-      />
-    );
   };
 
   return (

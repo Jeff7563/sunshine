@@ -593,14 +593,20 @@ const StockReportHubPage = () => {
 
                         </div>
 
-                      {/* Footer Row action button */}
-                      <div className="border-t border-slate-100/80 mt-4 pt-3.5 flex items-center justify-between text-xs font-bold text-slate-400 group-hover:text-primary-600 transition-all">
-                        <BodyText as="span" className="text-xs font-bold text-slate-400 group-hover:text-primary-500">
-                          {report.isExcel ? 'นำออกข้อมูล Excel' : 'คลิกเพื่อดูตัวอย่างโครงสร้าง'}
+                      <div className="border-t border-slate-100/80 mt-4 pt-3.5 flex items-center justify-between text-xs font-bold text-slate-500 transition-all">
+                        <BodyText as="span" className="text-[13px] font-bold text-slate-500 group-hover:text-primary-600 transition-colors">
+                          {report.isExcel ? 'นำออกข้อมูล Excel' : 'ดูตัวอย่างโครงสร้าง'}
                         </BodyText>
-                        <div className="flex items-center justify-center w-6.5 h-6.5 rounded-lg bg-white border border-slate-200 group-hover:bg-primary-50 group-hover:border-primary-200 text-slate-400 group-hover:text-primary-600 transition-all group-hover:translate-x-0.5">
+                        <button 
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(report.path);
+                          }}
+                          className="px-3 py-1.5 rounded-lg bg-primary-50 text-primary-600 hover:bg-primary-500 hover:text-white transition-all flex items-center gap-1 border border-primary-100 shadow-sm"
+                        >
+                          เปิดใช้งาน
                           <TbChevronRight size={14} />
-                        </div>
+                        </button>
                       </div>
                     </div>
                   );

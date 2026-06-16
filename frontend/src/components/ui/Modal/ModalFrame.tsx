@@ -66,7 +66,7 @@ const ModalFrame = ({ title, onClose, children, maxWidth = '6xl', subtitle }: Mo
             >
                 <header className="shrink-0 px-5 sm:px-6 py-4 border-b border-primary-100 flex items-start justify-between gap-3 bg-gradient-to-r from-primary-50 via-white to-slate-50 rounded-t-2xl">
                     <div>
-                        <PageTitle as="h3" className="text-lg font-black text-slate-900 leading-tight">{title}</PageTitle>
+                        <PageTitle as="h3" className="text-lg font-semibold text-slate-900 leading-tight">{title}</PageTitle>
                         {subtitle && <BodyText className="text-sm text-slate-500 mt-1">{subtitle}</BodyText>}
                     </div>
                     <button

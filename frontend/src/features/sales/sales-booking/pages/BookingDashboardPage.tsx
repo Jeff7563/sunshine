@@ -1,7 +1,7 @@
 import { TbDashboard, TbFileText, TbCheck, TbX, TbClock } from 'react-icons/tb';
 import { useNavigate } from 'react-router-dom';
 import DashboardMainTable from '@/components/data-display/DashboardMainTable';
-import { SummaryCard } from '@/components/data-display';
+import { MetricCard } from '@/components/dashboard/DashboardMetrics';
 import { formatDate } from '@/features/stock/utils/formatDate';
 import { usePagination } from '@/shared';
 import { FilterPanel } from '@/components/dashboard/FilterPanel';
@@ -43,10 +43,74 @@ const BookingDashboardPage = () => {
   };
 
   const summaryCards = [
-    <SummaryCard key="1" label="รายการจองทั้งหมด" value={summary.total} unit="รายการ" color="blue" icon={TbFileText} />,
-    <SummaryCard key="2" label="กำลังใช้งาน" value={summary.active} unit="รายการ" color="amber" icon={TbClock} />,
-    <SummaryCard key="3" label="เปลี่ยนเป็นขาย" value={summary.converted} unit="รายการ" color="emerald" icon={TbCheck} />,
-    <SummaryCard key="4" label="คืนเงินมัดจำ / ยกเลิก" value={summary.refunded} unit="รายการ" color="red" icon={TbX} />,
+    <div
+      key="1"
+      onClick={() => setFilters({ status: 'all' })}
+      className={`cursor-pointer transition-all ${
+        filters.status === 'all' || !filters.status
+          ? 'opacity-100'
+          : 'opacity-60 hover:opacity-100'
+      }`}
+    >
+      <MetricCard
+        icon={<TbFileText size={20} />}
+        title="รายการจองทั้งหมด"
+        value={`${summary.total} รายการ`}
+        trend="จองและมัดจำทั้งหมด"
+        trendUp={true}
+      />
+    </div>,
+    <div
+      key="2"
+      onClick={() => setFilters({ status: 'active' })}
+      className={`cursor-pointer transition-all ${
+        filters.status === 'active'
+          ? 'opacity-100'
+          : 'opacity-60 hover:opacity-100'
+      }`}
+    >
+      <MetricCard
+        icon={<TbClock size={20} />}
+        title="กำลังใช้งาน"
+        value={`${summary.active} รายการ`}
+        trend="รายการจองที่ยังไม่ส่งมอบ"
+        trendUp={true}
+      />
+    </div>,
+    <div
+      key="3"
+      onClick={() => setFilters({ status: 'pending' })}
+      className={`cursor-pointer transition-all ${
+        filters.status === 'pending'
+          ? 'opacity-100'
+          : 'opacity-60 hover:opacity-100'
+      }`}
+    >
+      <MetricCard
+        icon={<TbCheck size={20} />}
+        title="เปลี่ยนเป็นขาย"
+        value={`${summary.converted} รายการ`}
+        trend="ทำสัญญาและส่งมอบแล้ว"
+        trendUp={true}
+      />
+    </div>,
+    <div
+      key="4"
+      onClick={() => setFilters({ status: 'cancelled' })}
+      className={`cursor-pointer transition-all ${
+        filters.status === 'cancelled'
+          ? 'opacity-100'
+          : 'opacity-60 hover:opacity-100'
+      }`}
+    >
+      <MetricCard
+        icon={<TbX size={20} />}
+        title="คืนเงินมัดจำ / ยกเลิก"
+        value={`${summary.refunded} รายการ`}
+        trend="ยกเลิกการจองและคืนเงิน"
+        trendUp={false}
+      />
+    </div>,
   ];
 
   const filterPanel = (

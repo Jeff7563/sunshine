@@ -1,7 +1,7 @@
 import React, { useState } from 'react';
 import { TbClipboardCheck } from 'react-icons/tb';
 import { StickyFormHeader } from '@/components/layout';
-import { LineTabs } from '@/components/navigation';
+import { LineTabs } from '@/components/navigation/LineTabs';
 import { FinancialTab } from '../components/tabs/FinancialTab';
 import { FeesAndInsuranceTab } from '../components/tabs/FeesAndInsuranceTab';
 import { ProductDetailsTab } from '../components/tabs/ProductDetailsTab';
@@ -91,7 +91,7 @@ export default function CashSalesForm({ setViewMode }: { setViewMode?: (mode: st
           topOffset="top-0"
           extraActions={
             <div className="flex gap-2 items-center">
-              <Button variant="outline" className="bg-gray-100 hover:bg-gray-200 border-transparent text-gray-700">
+              <Button variant="outline" className="bg-gray-100 hover:bg-gray-200 border-transparent text-gray-700" onClick={() => setViewMode ? setViewMode('dashboard') : window.history.back()}>
                 ยกเลิก
               </Button>
               <Button 
@@ -116,20 +116,22 @@ export default function CashSalesForm({ setViewMode }: { setViewMode?: (mode: st
           />
         </div>
 
-        <div className="flex-1 min-h-0 p-8 space-y-4 bg-gray-50/30 overflow-y-auto">
-          {renderActiveTab()}
+        <div className="flex-1 min-h-0 bg-gray-50/30 p-8">
+          <div className="bg-white rounded-3xl border border-gray-200 p-8 shadow-sm space-y-4">
+            {renderActiveTab()}
+          </div>
         </div>
-        
-        <LookupModal
-          open={modalOpen.open}
-          title={`ค้นหา ${modalOpen.field}`}
-          columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
-          data={[]}
-          onSelect={(row: any) => setField(modalOpen.field, row.name || row.code)}
-          onClose={() => setModalOpen({ field: '', open: false })}
-          lazy={false}
-        />
       </div>
+      
+      <LookupModal
+        open={modalOpen.open}
+        title={`ค้นหา ${modalOpen.field}`}
+        columns={[{ key: 'code', label: 'รหัส' }, { key: 'name', label: 'ชื่อ' }]}
+        data={[]}
+        onSelect={(row: any) => setField(modalOpen.field, row.name || row.code)}
+        onClose={() => setModalOpen({ field: '', open: false })}
+        lazy={false}
+      />
     </div>
   );
 }

@@ -325,10 +325,10 @@ const ReturnedCheckReasonPage = () => {
             }}
             lookupColumns={returnedCheckReasonLookupColumns}
             lookupData={
-              RETURNED_CHECK_REASON_LOOKUP_DATA as unknown as Record<
+              (RETURNED_CHECK_REASON_LOOKUP_DATA as unknown as Record<
                 string,
                 unknown
-              >[]
+              >[]).filter((item: any) => item.is_active !== false)
             }
             lookupTitle="ค้นหารหัสการคืนเช็ค"
             required

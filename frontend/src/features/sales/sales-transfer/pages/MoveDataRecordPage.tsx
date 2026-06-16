@@ -1,4 +1,3 @@
-import { SectionTitle } from '@/components';
 import React, { useState } from 'react';
 import { 
   TbDoorExit, TbFileInvoice, TbCar
@@ -9,9 +8,6 @@ import { InstallmentTableModal } from '../components/InstallmentTableModal';
 import ActionSpeedDial from '@/components/navigation/ActionSpeedDial';
 import DashboardMainTable from '@/components/data-display/DashboardMainTable';
 import Swal from 'sweetalert2';
-import { SummaryCard } from '@/components/data-display';
-import { MdOutlinePostAdd } from 'react-icons/md';
-import { SalesSubDashboardTemplate } from '../../components/SalesSubDashboardTemplate';
 
 type SaleType = 'installment' | 'cash_credit' | 'wholesale_finance' | 'wholesale_agent';
 
@@ -103,10 +99,10 @@ const MoveDataRecordPage: React.FC = () => {
           voidLabel="ยกเลิก"
         />
 
-        <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-6">
+        <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-6 overflow-y-auto">
           
           {/* Top Section */}
-          <div className="bg-white rounded-2xl shadow-sm border border-gray-100 p-6 flex flex-col gap-6">
+          <div className="bg-white rounded-3xl border border-gray-200 p-8 shadow-sm flex flex-col gap-6">
             <div className="w-full">
               <SegmentedControl<SaleType>
                 label="ประเภทการขาย"
@@ -129,12 +125,12 @@ const MoveDataRecordPage: React.FC = () => {
                 placeholder="ค้นหาเลขที่สัญญา"
               />
               <div className="flex flex-col gap-1.5">
-                <label className="text-xs font-medium text-gray-500 uppercase tracking-wide px-0.5">สาขา</label>
+                <label className="text-xs font-semibold text-gray-650 uppercase tracking-wide px-0.5">สาขา</label>
                 <input
                   type="text"
                   value={branch}
                   onChange={(e) => setBranch(e.target.value)}
-                  className="h-[42px] w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-sm font-normal text-gray-800 focus:border-primary-500 focus:outline-none shadow-sm transition-all"
+                  className="h-[42px] w-full rounded-xl border border-gray-200 bg-white px-4 py-2.5 text-[15px] font-medium text-gray-800 focus:border-accent-400 focus:outline-none focus:ring-4 focus:ring-accent-500/10 shadow-sm transition-all"
                   placeholder="สาขาของสัญญา"
                 />
               </div>
@@ -142,78 +138,56 @@ const MoveDataRecordPage: React.FC = () => {
           </div>
 
           {/* Table 1: สัญญา */}
-          <div className="space-y-3 pt-2">
-            <div>
-              <SectionTitle as="h3" className="text-lg font-bold text-gray-900">ข้อมูลสัญญา</SectionTitle>
-              <p className="text-sm text-gray-500">ข้อมูลรายละเอียดสัญญาที่เกี่ยวข้อง</p>
-            </div>
-            <div className="border border-gray-200 rounded-xl bg-white shadow-sm overflow-x-auto">
-              <table className="w-full text-left border-collapse min-w-[800px]">
-                <thead>
-                  <tr className="bg-gray-50/80 border-b border-gray-100 text-[13px] font-bold text-gray-700">
-                    <th className="px-5 py-3.5 whitespace-nowrap">สาขา</th>
-                    <th className="px-5 py-3.5 whitespace-nowrap">เลขที่สัญญา</th>
-                    <th className="px-5 py-3.5 whitespace-nowrap">รหัสลูกค้า</th>
-                    <th className="px-5 py-3.5 whitespace-nowrap">ชื่อ</th>
-                    <th className="px-5 py-3.5 whitespace-nowrap">นามสกุล</th>
-                    <th className="px-5 py-3.5 whitespace-nowrap">วันที่ขาย</th>
-                    <th className="px-5 py-3.5 whitespace-nowrap text-right">ราคาขายรวมภาษี</th>
-                    <th className="px-5 py-3.5 whitespace-nowrap text-right">TSALE</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td colSpan={8} className="px-5 py-8 text-center text-[13.5px] text-gray-500 bg-white">
-                      ไม่พบข้อมูลในระบบ
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <DashboardMainTable
+            title="ข้อมูลสัญญา"
+            subtitle="ข้อมูลรายละเอียดสัญญาที่เกี่ยวข้อง"
+            icon={TbFileInvoice}
+            isWhiteHeader={true}
+            columns={[
+              { header: 'สาขา', key: 'branch' },
+              { header: 'เลขที่สัญญา', key: 'contractNo' },
+              { header: 'รหัสลูกค้า', key: 'customerCode' },
+              { header: 'ชื่อ', key: 'firstName' },
+              { header: 'นามสกุล', key: 'lastName' },
+              { header: 'วันที่ขาย', key: 'saleDate' },
+              { header: 'ราคาขายรวมภาษี', key: 'salePrice', align: 'right' },
+              { header: 'TSALE', key: 'tsale', align: 'right' },
+            ]}
+            data={[]}
+            emptyMessage="ไม่พบข้อมูลในระบบ"
+          />
 
           {/* Table 2: รายละเอียดตัวรถ */}
-          <div className="space-y-3 pt-2">
-            <div>
-              <SectionTitle as="h3" className="text-lg font-bold text-gray-900">รายละเอียดตัวรถ</SectionTitle>
-              <p className="text-sm text-gray-500">บันทึกตัวเลขตัวถังและรายละเอียดรถ</p>
-            </div>
-            <div className="border border-gray-200 rounded-xl bg-white shadow-sm overflow-x-auto">
-              <table className="w-full text-left border-collapse min-w-[1000px]">
-                <thead>
-                  <tr className="bg-gray-50/80 border-b border-gray-100 text-[13px] font-bold text-gray-700">
-                    <th className="px-5 py-3.5 whitespace-nowrap">เลขตัวถัง</th>
-                    <th className="px-5 py-3.5 whitespace-nowrap">เลขเครื่อง</th>
-                    <th className="px-5 py-3.5 whitespace-nowrap">เลขอ้างอิง</th>
-                    <th className="px-5 py-3.5 whitespace-nowrap">รุ่น</th>
-                    <th className="px-5 py-3.5 whitespace-nowrap">แบบ</th>
-                    <th className="px-5 py-3.5 whitespace-nowrap">สี</th>
-                    <th className="px-5 py-3.5 whitespace-nowrap">ยี่ห้อ</th>
-                    <th className="px-5 py-3.5 whitespace-nowrap">ประเภทสินค้า</th>
-                    <th className="px-5 py-3.5 whitespace-nowrap">สภาพใหม่/เก่า</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td colSpan={9} className="px-5 py-8 text-center text-[13.5px] text-gray-500 bg-white">
-                      ไม่พบข้อมูลในระบบ
-                    </td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-          </div>
+          <DashboardMainTable
+            title="รายละเอียดตัวรถ"
+            subtitle="บันทึกตัวเลขตัวถังและรายละเอียดรถ"
+            icon={TbCar}
+            isWhiteHeader={true}
+            columns={[
+              { header: 'เลขตัวถัง', key: 'chassisNo' },
+              { header: 'เลขเครื่อง', key: 'engineNo' },
+              { header: 'เลขอ้างอิง', key: 'refNo' },
+              { header: 'รุ่น', key: 'model' },
+              { header: 'แบบ', key: 'type' },
+              { header: 'สี', key: 'color' },
+              { header: 'ยี่ห้อ', key: 'brand' },
+              { header: 'ประเภทสินค้า', key: 'productType' },
+              { header: 'สภาพใหม่/เก่า', key: 'condition' },
+            ]}
+            data={[]}
+            emptyMessage="ไม่พบข้อมูลในระบบ"
+          />
 
           {/* Warning Message */}
-          <div className="bg-blue-50 border border-blue-200 rounded-2xl p-6 text-sm text-blue-800 leading-relaxed text-center">
-            <p className="font-bold mb-2">**โปรดอ่าน**</p>
-            <p>
+          <div className="bg-amber-50 border border-amber-200 rounded-3xl p-8 text-sm text-amber-800 leading-relaxed text-center shadow-sm">
+            <p className="font-bold text-base text-amber-900 mb-2">**โปรดอ่านคำเตือนก่อนทำรายการ**</p>
+            <p className="max-w-3xl mx-auto font-medium">
               หัวข้อนี้เป็นการย้ายข้อมูลที่ชำระเงินหมดแล้วออกจากระบบงานเดิม หลังจากทำรายการนี้แล้ว
               ข้อมูลต่างๆของสัญญานี้จะถูกลบออกจากระบบงานเดิมทั้งหมด หากดูรายงานต่างๆ ย้อนหลังข้อมูล
               อาจไม่ถูกต้อง และจะไม่สามารถดึงข้อมูลกลับเข้าสู่ระบบเดิมได้อีก และไม่สามารถแก้ไขรายการต่างๆ 
-              ของสัญญานี้ได้อีก ดังนั้นก่อนทำ
+              ของสัญญานี้ได้อีก
             </p>
-            <p className="font-bold text-red-600 mt-4 text-base bg-yellow-100 inline-block px-4 py-1 rounded">
+            <p className="font-black text-red-650 mt-5 text-base bg-red-50 border border-red-100 inline-block px-6 py-2 rounded-2xl shadow-sm">
               ** เฉพาะสัญญาที่ชำระหมดแล้วเท่านั้น **
             </p>
           </div>

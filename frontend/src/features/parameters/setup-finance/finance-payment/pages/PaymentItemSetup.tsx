@@ -372,7 +372,7 @@ const PaymentItemSetup = () => {
                 });
               }}
               lookupColumns={paymentItemCodeLookupColumns}
-              lookupData={PAYMENT_ITEM_CODE_LOOKUP_DATA}
+              lookupData={(PAYMENT_ITEM_CODE_LOOKUP_DATA as any)?.filter((item: any) => item.is_active !== false)}
               lookupTitle="เลือกรหัสรายการชำระเงิน"
               required
             />
@@ -436,7 +436,7 @@ const PaymentItemSetup = () => {
                 });
               }}
               lookupColumns={receivingAccountLookupColumns}
-              lookupData={CHART_OF_ACCOUNTS_DATA}
+              lookupData={(CHART_OF_ACCOUNTS_DATA as any)?.filter((item: any) => item.is_active !== false)}
               lookupTitle="เลือกบัญชีรับเงิน (Inbound GL)"
             />
             <LookupInput
@@ -455,7 +455,7 @@ const PaymentItemSetup = () => {
                 });
               }}
               lookupColumns={paymentAccountLookupColumns}
-              lookupData={CHART_OF_ACCOUNTS_DATA}
+              lookupData={(CHART_OF_ACCOUNTS_DATA as any)?.filter((item: any) => item.is_active !== false)}
               lookupTitle="เลือกบัญชีจ่ายเงิน (Outbound GL)"
             />
             <LookupInput
@@ -476,7 +476,7 @@ const PaymentItemSetup = () => {
                 });
               }}
               lookupColumns={otherReceivableAccountLookupColumns}
-              lookupData={CHART_OF_ACCOUNTS_DATA}
+              lookupData={(CHART_OF_ACCOUNTS_DATA as any)?.filter((item: any) => item.is_active !== false)}
               lookupTitle="เลือกบัญชีลูกหนี้อื่น"
             />
           </div>

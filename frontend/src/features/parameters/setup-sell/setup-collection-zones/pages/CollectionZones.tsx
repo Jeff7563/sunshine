@@ -297,7 +297,7 @@ const CollectionZones = () => {
                 });
               }}
               lookupColumns={zoneLookupColumns}
-              lookupData={COLLECTION_ZONE_LOOKUP_DATA}
+              lookupData={(COLLECTION_ZONE_LOOKUP_DATA as any)?.filter((item: any) => item.is_active !== false)}
               lookupTitle="เลือกรหัสเขต"
               displayValue={getZoneDisplay(formData.zone_code, items)}
               required
@@ -328,7 +328,7 @@ const CollectionZones = () => {
                 });
               }}
               lookupColumns={tambonLookupColumns}
-              lookupData={TAMBON_LOOKUP_DATA}
+              lookupData={(TAMBON_LOOKUP_DATA as any)?.filter((item: any) => item.is_active !== false)}
               lookupTitle="เลือกตำบล/แขวง"
               required
             />
@@ -349,7 +349,7 @@ const CollectionZones = () => {
                 });
               }}
               lookupColumns={amphoeLookupColumns}
-              lookupData={AMPHOE_LOOKUP_DATA}
+              lookupData={(AMPHOE_LOOKUP_DATA as any)?.filter((item: any) => item.is_active !== false)}
               lookupTitle="เลือกอำเภอ/เขต"
               required
             />
@@ -370,7 +370,7 @@ const CollectionZones = () => {
                 });
               }}
               lookupColumns={provinceLookupColumns}
-              lookupData={PROVINCE_LOOKUP_DATA}
+              lookupData={(PROVINCE_LOOKUP_DATA as any)?.filter((item: any) => item.is_active !== false)}
               lookupTitle="เลือกจังหวัด"
               required
             />

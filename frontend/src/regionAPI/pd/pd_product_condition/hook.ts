@@ -25,10 +25,11 @@ export const usePdProductCondition = () => {
     }
   };
 
-  const createCondition = async (payload: PdProductConditionUpsertPayload) => {
+  const createCondition = async (payload: PdProductConditionUpsertPayload): Promise<PdProductConditionRecord> => {
     setError(null);
-    await pdProductConditionAPI.createCondition(payload);
+    const result = await pdProductConditionAPI.createCondition(payload);
     await fetchConditions();
+    return result;
   };
 
   const updateCondition = async (id: number, payload: PdProductConditionUpsertPayload) => {

@@ -79,7 +79,7 @@ export default function DataGrid<T extends { id?: number | string }>({
 
   return (
     <div className={`overflow-x-auto ${containerClassName}`}>
-      <table className="w-full text-left border-collapse border-b border-gray-200">
+      <table className="w-full text-left border-collapse border-b border-gray-200 whitespace-nowrap">
         <thead>
           <tr>
             {columns.map((col, idx) => {

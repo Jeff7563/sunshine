@@ -171,7 +171,7 @@ const ProductSetupWizard: React.FC = () => {
         case "style":
           await createDesignStyle({ 
             name: quickAddForm.name,
-            code: quickAddForm.code || undefined,
+            // code: quickAddForm.code || undefined,
             remark: quickAddForm.remark || undefined,
             is_active: quickAddForm.is_active
           });

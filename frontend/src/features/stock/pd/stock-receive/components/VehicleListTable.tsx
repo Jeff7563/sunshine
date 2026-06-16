@@ -1,7 +1,10 @@
-import { useState, useEffect } from 'react';
-import { FaTrash, FaPencil, FaAngleLeft, FaAngleRight } from 'react-icons/fa6';
+import { useState, useEffect, useMemo } from 'react';
+import { FaTrash, FaPencil, FaAngleLeft, FaAngleRight, FaCar } from 'react-icons/fa6';
 import type { ReceiveVehicleItem } from '../types';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { DashboardMainTable, type ColumnDefinition } from '@/components';
+import { FilterPanel } from '@/components/dashboard/FilterPanel';
+import type { SalesDashboardFilters } from '@/features/sales/sales-dashboard/types';
 
 type Props = {
   vehicleList: ReceiveVehicleItem[];
@@ -27,161 +30,243 @@ const getStatusClass = (status: string | undefined) => {
 
 const VehicleListTable = ({ vehicleList = [], editingVehicleId, onEditVehicle, onDeleteVehicle, isReadOnly = false, defaultCondition = 'รถใหม่' }: Props) => {
   const [currentPage, setCurrentPage] = useState(1);
+  const [filters, setFilters] = useState<Partial<SalesDashboardFilters>>({});
   const itemsPerPage = 10;
+
+  const filteredVehicles = useMemo(() => {
+    let result = vehicleList;
+    if (filters.searchTerm) {
+      const term = filters.searchTerm.toLowerCase();
+      result = result.filter(v => 
+        v.brand?.toLowerCase().includes(term) || 
+        v.model_desc?.toLowerCase().includes(term) ||
+        v.sub_model?.toLowerCase().includes(term) ||
+        v.chassis_no?.toLowerCase().includes(term) ||
+        v.engine_no?.toLowerCase().includes(term)
+      );
+    }
+    if (filters.numericFilters) {
+      Object.entries(filters.numericFilters).forEach(([key, filter]) => {
+        result = result.filter(v => {
+          let val = 0;
+          if (key === 'price') val = v.sale_price_vat ?? 0;
+          else if (key === 'cc') val = v.engine_size ? Number(v.engine_size) : 0;
+          else if (key === 'year') val = v.manufacture_year ? Number(v.manufacture_year) : 0;
+          else if (key === 'mileage') val = v.mileage ?? 0;
+
+          if (filter.operator === 'gt') return val > filter.value;
+          if (filter.operator === 'lt') return val < filter.value;
+          if (filter.operator === 'eq') return val === filter.value;
+          return true;
+        });
+      });
+    }
+    return result;
+  }, [vehicleList, filters]);
 
   // Reset to page 1 if list length significantly changes or becomes shorter than current range
   useEffect(() => {
-    const totalPages = Math.ceil(vehicleList.length / itemsPerPage);
+    const totalPages = Math.ceil(filteredVehicles.length / itemsPerPage);
     if (currentPage > totalPages && totalPages > 0) {
       setCurrentPage(totalPages);
     }
-  }, [vehicleList.length, currentPage]);
+  }, [filteredVehicles.length, currentPage]);
 
-  const totalPages = Math.ceil(vehicleList.length / itemsPerPage);
+  const totalPages = Math.ceil(filteredVehicles.length / itemsPerPage);
   const startIndex = (currentPage - 1) * itemsPerPage;
-  const currentItems = vehicleList.slice(startIndex, startIndex + itemsPerPage);
+  const currentItems = filteredVehicles.slice(startIndex, startIndex + itemsPerPage);
 
   const handlePrevPage = () => setCurrentPage(p => Math.max(1, p - 1));
   const handleNextPage = () => setCurrentPage(p => Math.min(totalPages, p + 1));
 
-  return (
-    <div className="overflow-hidden rounded-xl border border-slate-200 bg-white mt-6 flex flex-col shadow-sm">
-      <div className="bg-slate-50 px-4 py-3 border-b border-slate-200 flex justify-between items-center">
-        <SectionTitle as="h5" className="text-sm font-semibold text-slate-800 uppercase tracking-wider">สรุปรายการรถ ({vehicleList.length} รายการ)</SectionTitle>
-        {totalPages > 1 && (
-          <BodyText as="span" className="text-sm font-medium text-gray-500 bg-white px-2 py-0.5 rounded-full border border-gray-200">
-            หน้า {currentPage} จาก {totalPages}
-          </BodyText>
-        )}
-      </div>
+  const columns: ColumnDefinition<ReceiveVehicleItem>[] = [
+    {
+      id: 'index',
+      header: 'ลำดับ',
+      className: 'text-center w-12',
+      accessor: (item, index) => <span className="text-xs text-slate-400 font-semibold">{startIndex + index + 1}</span>,
+    },
+    {
+      id: 'brand',
+      header: 'ยี่ห้อ',
+      accessor: (item) => <BodyText as="span" className="font-medium text-slate-900 text-xs">{item.brand}</BodyText>,
+    },
+    {
+      id: 'model',
+      header: 'รุ่น / รุ่นย่อย',
+      accessor: (item) => <BodyText as="span" className="text-[11px] font-medium text-slate-600 leading-tight">{item.model_desc} {item.sub_model}</BodyText>,
+    },
+    {
+      id: 'invoice',
+      header: 'เลขที่ใบกำกับภาษี',
+      accessor: (item) => (
+        <BodyText as="span" className="px-2 py-1 bg-slate-50 text-slate-600 rounded-md text-[11px] font-medium border border-slate-200">
+          {item.tax_invoice_no || item.invoice_no || 'ระบุเลขที่...'}
+        </BodyText>
+      ),
+    },
+    {
+      id: 'invoice_date',
+      header: 'วันที่ใบกำกับ',
+      accessor: (item) => (
+        <BodyText as="span" className="text-[11px] font-medium text-slate-500 italic">
+          {(() => {
+            const dateStr = item.tax_invoice_date || item.invoice_date;
+            if (!dateStr) return 'วว/ดด/ปปปป';
+            const onlyDate = typeof dateStr === 'string' ? (dateStr.split('T')[0] || '') : '';
+            const parts = onlyDate.split('-');
+            if (parts.length === 3) {
+              const y = Number.parseInt(parts[0] || '0', 10);
+              const m = Number.parseInt(parts[1] || '0', 10);
+              const d = Number.parseInt(parts[2] || '0', 10);
+              return `${d}/${m}/${y + 543}`;
+            }
+            try { return new Date(dateStr).toLocaleDateString('th-TH'); } catch { return String(dateStr); }
+          })()}
+        </BodyText>
+      ),
+    },
+    {
+      id: 'engine_size',
+      header: 'CC',
+      className: 'text-center',
+      accessor: (item) => <BodyText as="span" className="font-medium text-slate-600 text-[11px]">{item.engine_size ? `${item.engine_size}` : '-'}</BodyText>,
+    },
+    {
+      id: 'year',
+      header: 'ปีผลิต',
+      className: 'text-center',
+      accessor: (item) => <BodyText as="span" className="text-[11px] font-medium text-indigo-600">{item.manufacture_year || '-'}</BodyText>,
+    },
+    {
+      id: 'chassis_no',
+      header: 'เลขตัวถัง',
+      accessor: (item) => <BodyText as="span" className="font-medium text-blue-600 text-[11px] tracking-tight">{item.chassis_no}</BodyText>,
+    },
+    {
+      id: 'engine_no',
+      header: 'เลขเครื่อง',
+      accessor: (item) => <BodyText as="span" className="text-[11px] font-medium text-slate-500">{item.engine_no}</BodyText>,
+    },
+    {
+      id: 'color',
+      header: 'สีรถ',
+      className: 'text-center',
+      accessor: (item) => <BodyText as="span" className="text-slate-600 text-[11px] font-medium">{item.color}</BodyText>,
+    },
+    {
+      id: 'location',
+      header: 'สถานที่เก็บ',
+      className: 'text-center',
+      accessor: (item) => <BodyText as="span" className="px-2 py-0.5 bg-slate-100 text-[11px] font-medium text-slate-600 rounded-md border border-slate-200">{item.location || '-'}</BodyText>,
+    },
+    {
+      id: 'mileage',
+      header: 'เลขไมล์',
+      className: 'text-center',
+      accessor: (item) => <BodyText as="span" className="text-[11px] font-medium text-slate-500 tabular-nums">{item.mileage?.toLocaleString() || 0} กม.</BodyText>,
+    },
+    {
+      id: 'condition',
+      header: 'สภาพรถ',
+      className: 'text-center',
+      accessor: (item) => (
+        <BodyText as="span" className={`px-2 py-1 rounded-md text-[10px] font-medium uppercase tracking-widest ${getConditionClass(item.condition, defaultCondition)}`}>
+          {item.condition || defaultCondition}
+        </BodyText>
+      ),
+    },
+    {
+      id: 'status',
+      header: 'สถานะ',
+      className: 'text-center',
+      accessor: (item) => (
+        <BodyText as="span" className={`px-2 py-1 rounded-full text-[10px] font-medium border uppercase tracking-widest ${getStatusClass(item.stock_status)}`}>
+          {item.stock_status || 'พร้อมขาย'}
+        </BodyText>
+      ),
+    },
+    {
+      id: 'aging_days',
+      header: 'อายุสต็อก',
+      className: 'text-center',
+      accessor: (item) => <BodyText as="span" className="text-[11px] font-medium text-rose-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-md">{item.aging_days || 0} วัน</BodyText>,
+    },
+    {
+      id: 'receive_condition',
+      header: 'เกรด (In)',
+      className: 'text-center',
+      accessor: (item) => (
+        <div className="flex items-center gap-1 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-200 text-[11px] font-semibold justify-center min-w-[50px]">
+          <BodyText as="span" className="text-slate-600">{item.receive_condition || '-'}</BodyText>
+        </div>
+      ),
+    },
+    {
+      id: 'current_status',
+      header: 'เกรด (Out)',
+      className: 'text-center',
+      accessor: (item) => (
+        <div className="flex items-center gap-1 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200 text-[11px] font-semibold justify-center min-w-[50px]">
+          <BodyText as="span" className="text-indigo-600">{item.current_status || '-'}</BodyText>
+        </div>
+      ),
+    },
+    {
+      id: 'price',
+      header: 'ราคาขาย',
+      className: 'text-right font-semibold text-primary-600 text-xs tabular-nums tracking-tight',
+      accessor: (item) => ((item.sale_price_vat ?? 0)).toLocaleString('th-TH', { minimumFractionDigits: 2 }),
+    },
+  ];
 
-      <div className="overflow-x-auto">
-        <table className="w-full text-left text-sm whitespace-nowrap">
-          <thead className="bg-slate-50 text-slate-600 border-b border-slate-200">
-            <tr className="text-xs font-semibold uppercase tracking-wider divide-x divide-slate-200">
-              <th className="px-3 py-2.5 w-12 text-center">ลำดับ</th>
-              <th className="px-3 py-2.5">ยี่ห้อ</th>
-              <th className="px-3 py-2.5">รุ่น / รุ่นย่อย</th>
-              <th className="px-3 py-2.5">เลขที่ใบกำกับภาษี</th>
-              <th className="px-3 py-2.5">วันที่ใบกำกับ</th>
-              <th className="px-3 py-2.5 text-center">CC</th>
-              <th className="px-3 py-2.5 text-center">ปีผลิต</th>
-              <th className="px-3 py-2.5">เลขตัวถัง</th>
-              <th className="px-3 py-2.5">เลขเครื่อง</th>
-              <th className="px-3 py-2.5 text-center">สีรถ</th>
-              <th className="px-3 py-2.5 text-center">สถานที่เก็บ</th>
-              <th className="px-3 py-2.5 text-center">เลขไมล์</th>
-              <th className="px-3 py-2.5 text-center">สภาพรถ</th>
-              <th className="px-3 py-2.5 text-center">สถานะ</th>
-              <th className="px-3 py-2.5 text-center">อายุสต็อก</th>
-              <th className="px-3 py-2.5 text-center">เกรด (In)</th>
-              <th className="px-3 py-2.5 text-center">เกรด (Out)</th>
-              <th className="px-3 py-2.5 text-right">ราคาขาย</th>
-              {!isReadOnly && <th className="px-3 py-2.5 text-center w-16">จัดการ</th>}
-            </tr>
-          </thead>
-          <tbody className="divide-y divide-slate-200">
-            {vehicleList.length === 0 ? (
-              <tr><td colSpan={19} className="px-4 py-16 text-center text-slate-400 text-xs font-semibold italic uppercase tracking-widest">ยังไม่มีข้อมูลรถในรายการ</td></tr>
-            ) : (
-              currentItems.map((v, idx) => (
-                <tr key={v.id} className={`hover:bg-slate-50/50 transition-colors divide-x divide-slate-200 ${editingVehicleId === v.id ? 'bg-amber-50/50' : ''}`}>
-                  <td className="px-3 py-2 text-center text-xs text-slate-400 font-semibold">{startIndex + idx + 1}</td>
-                  <td className="px-3 py-2">
-                    <BodyText as="span" className="font-medium text-slate-900 text-xs">{v.brand}</BodyText>
-                  </td>
-                  <td className="px-3 py-2">
-                    <BodyText as="span" className="text-[11px] font-medium text-slate-600 leading-tight">{v.model_desc} {v.sub_model}</BodyText>
-                  </td>
-                  <td className="px-3 py-2">
-                    <BodyText as="span" className="px-2 py-1 bg-slate-50 text-slate-600 rounded-md text-[11px] font-medium border border-slate-200">
-                      {v.tax_invoice_no || v.invoice_no || 'ระบุเลขที่...'}
-                    </BodyText>
-                  </td>
-                  <td className="px-3 py-2">
-                    <BodyText as="span" className="text-[11px] font-medium text-slate-500 italic">
-                      {(() => {
-                        const dateStr = v.tax_invoice_date || v.invoice_date;
-                        if (!dateStr) return 'วว/ดด/ปปปป';
-                        const onlyDate = typeof dateStr === 'string' ? (dateStr.split('T')[0] || '') : '';
-                        const parts = onlyDate.split('-');
-                        if (parts.length === 3) {
-                          const y = Number.parseInt(parts[0] || '0', 10);
-                          const m = Number.parseInt(parts[1] || '0', 10);
-                          const d = Number.parseInt(parts[2] || '0', 10);
-                          return `${d}/${m}/${y + 543}`;
-                        }
-                        try { return new Date(dateStr).toLocaleDateString('th-TH'); } catch { return String(dateStr); }
-                      })()}
-                    </BodyText>
-                  </td>
-                  <td className="px-3 py-2 text-center">
-                    <BodyText as="span" className="font-medium text-slate-600 text-[11px]">{v.engine_size ? `${v.engine_size}` : '-'}</BodyText>
-                  </td>
-                  <td className="px-3 py-2 text-center">
-                    <BodyText as="span" className="text-[11px] font-medium text-indigo-600">{v.manufacture_year || '-'}</BodyText>
-                  </td>
-                  <td className="px-3 py-2">
-                    <BodyText as="span" className="font-medium text-blue-600 text-[11px] tracking-tight">{v.chassis_no}</BodyText>
-                  </td>
-                  <td className="px-3 py-2">
-                    <BodyText as="span" className="text-[11px] font-medium text-slate-500">{v.engine_no}</BodyText>
-                  </td>
-                  <td className="px-3 py-2 text-center">
-                    <BodyText as="span" className="text-slate-600 text-[11px] font-medium">{v.color}</BodyText>
-                  </td>
-                  <td className="px-3 py-2 text-center">
-                    <BodyText as="span" className="px-2 py-0.5 bg-slate-100 text-[11px] font-medium text-slate-600 rounded-md border border-slate-200">{v.location || '-'}</BodyText>
-                  </td>
-                  <td className="px-3 py-2 text-center">
-                    <BodyText as="span" className="text-[11px] font-medium text-slate-500 tabular-nums">{v.mileage?.toLocaleString() || 0} กม.</BodyText>
-                  </td>
-                  <td className="px-3 py-2 text-center">
-                    <BodyText as="span" className={`px-2 py-1 rounded-md text-[10px] font-medium uppercase tracking-widest ${getConditionClass(v.condition, defaultCondition)}`}>
-                      {v.condition || defaultCondition}
-                    </BodyText>
-                  </td>
-                  <td className="px-3 py-2 text-center">
-                    <BodyText as="span" className={`px-2 py-1 rounded-full text-[10px] font-medium border uppercase tracking-widest ${getStatusClass(v.stock_status)}`}>
-                      {v.stock_status || 'พร้อมขาย'}
-                    </BodyText>
-                  </td>
-                  <td className="px-3 py-2 text-center">
-                    <BodyText as="span" className="text-[11px] font-medium text-rose-600 bg-rose-50 border border-rose-100 px-2 py-0.5 rounded-md">{v.aging_days || 0} วัน</BodyText>
-                  </td>
-                  <td className="px-3 py-2 text-center">
-                    <div className="flex items-center gap-1 bg-slate-50 px-2 py-0.5 rounded-md border border-slate-200 text-[11px] font-semibold justify-center min-w-[50px]">
-                      <BodyText as="span" className="text-slate-600">{v.receive_condition || '-'}</BodyText>
-                    </div>
-                  </td>
-                  <td className="px-3 py-2 text-center">
-                    <div className="flex items-center gap-1 bg-indigo-50 px-2 py-0.5 rounded-md border border-indigo-200 text-[11px] font-semibold justify-center min-w-[50px]">
-                      <BodyText as="span" className="text-indigo-600">{v.current_status || '-'}</BodyText>
-                    </div>
-                  </td>
-                  <td className="px-3 py-2 text-right font-semibold text-primary-600 text-xs tabular-nums tracking-tight">
-                    {((v.sale_price_vat ?? 0)).toLocaleString('th-TH', { minimumFractionDigits: 2 })}
-                  </td>
-                  {!isReadOnly && (
-                    <td className="px-3 py-2 text-center">
-                      <div className="flex justify-center gap-1.5">
-                        <button onClick={() => onEditVehicle(v)} className="w-6 h-6 flex items-center justify-center rounded-md text-indigo-500 hover:text-indigo-700 hover:bg-indigo-100 transition-all " title="แก้ไข"><FaPencil size={11} /></button>
-                        <button onClick={() => onDeleteVehicle(v.id)} className="w-6 h-6 flex items-center justify-center rounded-md text-rose-500 hover:text-rose-700 hover:bg-rose-100 transition-all " title="ลบ"><FaTrash size={11} /></button>
-                      </div>
-                    </td>
-                  )}
-                </tr>
-              ))
-            )}
-          </tbody>
-        </table>
-      </div>
+  if (!isReadOnly) {
+    columns.push({
+      id: 'actions',
+      header: 'จัดการ',
+      className: 'text-center w-16',
+      accessor: (item) => (
+        <div className="flex justify-center gap-1.5">
+          <button onClick={(e) => { e.stopPropagation(); onEditVehicle(item); }} className="w-6 h-6 flex items-center justify-center rounded-md text-indigo-500 hover:text-indigo-700 hover:bg-indigo-100 transition-all " title="แก้ไข"><FaPencil size={11} /></button>
+          <button onClick={(e) => { e.stopPropagation(); onDeleteVehicle(item.id); }} className="w-6 h-6 flex items-center justify-center rounded-md text-rose-500 hover:text-rose-700 hover:bg-rose-100 transition-all " title="ลบ"><FaTrash size={11} /></button>
+        </div>
+      ),
+    });
+  }
+
+  return (
+    <div className="flex flex-col gap-4 mt-6">
+      <FilterPanel 
+        filters={filters as SalesDashboardFilters}
+        onChange={(newFilters) => setFilters(prev => ({ ...prev, ...newFilters }))}
+        onReset={() => setFilters({})}
+        searchPlaceholder="ค้นหายี่ห้อ, รุ่น, เลขตัวถัง, เลขเครื่อง..."
+        hideSource hideOpenForSale hideVehicleCondition hideVehicleType hideBranch hideDocumentType hideStatus hideDate
+        numericFilterConfig={[
+          { key: 'price', label: 'ราคาขาย' },
+          { key: 'cc', label: 'CC' },
+          { key: 'year', label: 'ปีผลิต' },
+          { key: 'mileage', label: 'เลขไมล์' },
+        ]}
+      />
+
+      <DashboardMainTable
+        title={`สรุปรายการรถ (${filteredVehicles.length} รายการ)`}
+        icon={FaCar}
+        isWhiteHeader={true}
+        columns={columns}
+        data={currentItems}
+        keyExtractor={(item) => item.id.toString()}
+        emptyMessage="ยังไม่มีข้อมูลรถในรายการ"
+        getRowClassName={(item) => editingVehicleId === item.id ? 'bg-amber-50/50' : ''}
+        containerClassName="bg-white rounded-xl border border-slate-200 shadow-sm"
+      />
 
       {/* Pagination Footer */}
       {totalPages > 1 && (
-        <div className="bg-gray-50 px-4 py-3 border-t border-gray-200 flex items-center justify-between">
+        <div className="bg-gray-50 px-4 py-3 border-t border-gray-200 flex items-center justify-between rounded-b-xl border border-x-slate-200 -mt-5">
           <div className="text-sm text-gray-500 font-semibold">
-            แสดง {startIndex + 1} ถึง {Math.min(startIndex + itemsPerPage, vehicleList.length)} จากทั้งหมด {vehicleList.length} รายการ
+            แสดง {startIndex + 1} ถึง {Math.min(startIndex + itemsPerPage, filteredVehicles.length)} จากทั้งหมด {filteredVehicles.length} รายการ
           </div>
           <div className="flex items-center gap-2">
             <button

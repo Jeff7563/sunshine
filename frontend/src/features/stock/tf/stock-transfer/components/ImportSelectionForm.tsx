@@ -1,6 +1,7 @@
-import { FaMagnifyingGlass, FaFloppyDisk, FaXmark } from 'react-icons/fa6';
+import { FaMagnifyingGlass, FaFloppyDisk, FaXmark, FaCar } from 'react-icons/fa6';
 import { TbPackageImport } from 'react-icons/tb';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { DashboardMainTable, type ColumnDefinition } from '@/components';
 
 interface ImportSelectionFormProps {
   selectedTransfer: any;
@@ -17,6 +18,52 @@ const ImportSelectionForm = ({
   onImport,
   hasPending
 }: ImportSelectionFormProps) => {
+
+  const columns: ColumnDefinition<any>[] = [
+    {
+      id: 'index',
+      header: '#',
+      className: 'text-center w-16',
+      accessor: (item, index) => <span className="text-gray-300 font-bold">{index + 1}</span>,
+    },
+    {
+      id: 'brand_model',
+      header: 'ยี่ห้อ / รุ่น',
+      accessor: (item) => (
+        <div>
+          <div className="font-bold text-gray-800 uppercase tracking-tight">{item.brand}</div>
+          <div className="text-[12px] font-bold text-gray-500">{item.model}</div>
+        </div>
+      ),
+    },
+    {
+      id: 'spec_color',
+      header: 'สเปก / สี',
+      accessor: (item) => (
+        <div>
+          <div className="text-[11px] font-bold text-primary-600 uppercase tracking-widest mb-0.5">{item.type}</div>
+          <div className="text-[13px] font-bold text-gray-600">{item.color}</div>
+        </div>
+      ),
+    },
+    {
+      id: 'cc',
+      header: 'CC',
+      className: 'text-center w-24',
+      accessor: (item) => <span className="text-[13px] font-bold text-gray-400 tabular-nums">{item.cc}</span>,
+    },
+    {
+      id: 'vin',
+      header: 'เลขตัวถัง (VIN)',
+      accessor: (item) => <span className="text-[14px] font-bold text-gray-950 tracking-tight">{item.chassis_no}</span>,
+    },
+    {
+      id: 'engine_no',
+      header: 'เลขเครื่องยนต์',
+      accessor: (item) => <span className="text-[12px] font-bold text-gray-400 opacity-60 group-hover/row:opacity-100 transition-opacity">{item.engine_no}</span>,
+    }
+  ];
+
   return (
     <section className="bg-white rounded-[2.5rem] shadow-sm border border-gray-100 overflow-hidden group/form">
       <div className="bg-gray-950 px-10 py-6 border-b-2 border-primary-500 flex items-center justify-between">
@@ -65,47 +112,22 @@ const ImportSelectionForm = ({
             </div>
 
             {/* Vehicles Table */}
-            <div className="border border-gray-100 rounded-[2rem] overflow-hidden shadow-sm bg-white group/table">
-              <div className="bg-gray-50 px-8 py-4 border-b border-gray-100 flex items-center justify-between">
-                <SectionTitle as="h4" className="text-[12px] font-bold text-gray-950 uppercase tracking-[0.15em]">รายการรถในเอกสารสำหรับรับเข้า ({selectedTransfer.vehicles.length} คัน)</SectionTitle>
+            <DashboardMainTable
+              title={`รายการรถในเอกสารสำหรับรับเข้า (${selectedTransfer.vehicles.length} คัน)`}
+              icon={FaCar}
+              isWhiteHeader={true}
+              columns={columns}
+              data={selectedTransfer.vehicles}
+              keyExtractor={(item) => item.id.toString()}
+              emptyMessage="ไม่มีรายการรถ"
+              containerClassName="bg-white border border-gray-100 rounded-[2rem] shadow-sm"
+              headerActions={
                 <div className="flex items-center gap-2">
                    <div className="w-1.5 h-1.5 rounded-full bg-primary-500 animate-pulse" />
                    <BodyText as="span" className="text-[10px] font-medium text-primary-500 uppercase tracking-widest">Awaiting Import</BodyText>
                 </div>
-              </div>
-              <div className="max-h-[400px] overflow-y-auto">
-                <table className="w-full text-left">
-                  <thead className="bg-gray-50/80 text-gray-400 text-[10px] uppercase tracking-[0.2em] font-bold border-b border-gray-100 sticky top-0 z-10 backdrop-blur-md">
-                    <tr>
-                      <th className="px-8 py-4 w-16 text-center">#</th>
-                      <th className="px-6 py-4">ยี่ห้อ / รุ่น</th>
-                      <th className="px-6 py-4">สเปก / สี</th>
-                      <th className="px-6 py-4 text-center w-24">CC</th>
-                      <th className="px-6 py-4">เลขตัวถัง (VIN)</th>
-                      <th className="px-8 py-4">เลขเครื่องยนต์</th>
-                    </tr>
-                  </thead>
-                  <tbody className="divide-y divide-gray-50">
-                    {selectedTransfer.vehicles.map((v: any, idx: number) => (
-                      <tr key={v.id} className="hover:bg-primary-50/30 transition-all group/row border-b border-gray-50 last:border-0">
-                        <td className="px-8 py-4 text-center text-gray-300 font-bold">{idx + 1}</td>
-                        <td className="px-6 py-4">
-                          <div className="font-bold text-gray-800 uppercase tracking-tight">{v.brand}</div>
-                          <div className="text-[12px] font-bold text-gray-500">{v.model}</div>
-                        </td>
-                        <td className="px-6 py-4">
-                          <div className="text-[11px] font-bold text-primary-600 uppercase tracking-widest mb-0.5">{v.type}</div>
-                          <div className="text-[13px] font-bold text-gray-600">{v.color}</div>
-                        </td>
-                        <td className="px-6 py-4 text-center text-[13px] font-bold text-gray-400 tabular-nums">{v.cc}</td>
-                        <td className="px-6 py-4  text-[14px] font-bold text-gray-950 tracking-tight">{v.chassis_no}</td>
-                        <td className="px-8 py-4  text-[12px] font-bold text-gray-400 opacity-60 group-hover/row:opacity-100 transition-opacity">{v.engine_no}</td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-            </div>
+              }
+            />
           </div>
         )}
 

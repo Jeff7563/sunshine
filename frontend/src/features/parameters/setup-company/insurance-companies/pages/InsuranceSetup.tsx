@@ -12,14 +12,16 @@ import type {
   OgSetInsurverseCompanyRecord, OgSetInsurverseCompanyUpsertPayload, } from "@/regionAPI/og/og_set_insurverse_company/types";
 import { DashboardMainTable, SectionTitle } from '@/components';
 import type { ColumnDefinition } from "@/components";
-import type { LookupColumn } from "@/components/forms/LookupModal";
-import { LookupInput } from "@/components";
+import InlineCreateSelect from "@/components/forms/InlineCreateSelect";
 import IsActive from "@/features/parameters/shared/components/IsActive";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import SetupAddButton from "../../../shared/components/SetupAddButton";
 import SetupFormActions from "../../../setup-product/shared/components/SetupFormActions";
 import { validateForm, insuranceCompanySchema } from "@/utils/validation";
 import { useInsurverseCompany } from "@/regionAPI/og/og_set_insurverse_company/hook";
+import { useCompanySetup } from "@/regionAPI";
+import type { OgSetupCompanyUpsertPayload } from "@/regionAPI";
+import ModalFrame from "@/components/ui/Modal/ModalFrame";
 
 type InsuranceCompany = OgSetInsurverseCompanyRecord;
 type InsuranceCompanyFormData = OgSetInsurverseCompanyUpsertPayload;
@@ -57,6 +59,41 @@ const InsuranceSetup = () => {
   const [searchTerm, setSearchTerm] = useState("");
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
+
+  const { data: companyList, createCompanySetup } = useCompanySetup();
+
+  const [isCompanyModalOpen, setIsCompanyModalOpen] = useState(false);
+  const [companyForm, setCompanyForm] = useState<OgSetupCompanyUpsertPayload>({
+    license_key: "",
+    company_name: "",
+    address_line: "",
+    phone_number: "",
+    tax_id: "",
+    email: "",
+    is_active: true,
+  });
+
+  const handleCompanySubmit = async () => {
+    if (!companyForm.license_key || !companyForm.company_name) {
+      Alert.warning("ข้อมูลไม่ครบถ้วน", "กรุณากรอกรหัสบริษัทและชื่อบริษัท");
+      return;
+    }
+    try {
+      await createCompanySetup(companyForm);
+      Alert.success(
+        "สำเร็จ",
+        `เพิ่มบริษัท "${companyForm.company_name}" เรียบร้อยแล้ว`,
+      );
+      setFormData((prev) => ({
+        ...prev,
+        insurverse_company_code: companyForm.license_key,
+        insurverse_company_name: companyForm.company_name,
+      }));
+      setIsCompanyModalOpen(false);
+    } catch (error) {
+      Alert.error("เกิดข้อผิดพลาด", "ไม่สามารถบันทึกข้อมูลบริษัทได้");
+    }
+  };
 
   const filteredItems = useMemo(
     () =>
@@ -225,19 +262,7 @@ const InsuranceSetup = () => {
     setEditingId(null);
   };
 
-  const getCompanyDisplay = (code: string) => {
-    if (!code) return "";
-    const selected = items.find(
-      (item) => item.insurverse_company_code === code,
-    );
-    if (!selected) return code;
-    return `${selected.insurverse_company_code} - ${selected.insurverse_company_name}`;
-  };
 
-  const lookupColumns: LookupColumn[] = [
-    { key: "insurverse_company_code", label: "รหัสบริษัท", width: "30%" },
-    { key: "insurverse_company_name", label: "ชื่อบริษัท", width: "70%" },
-  ];
 
   const headerActions = (
     <>
@@ -273,29 +298,35 @@ const InsuranceSetup = () => {
             ข้อมูลพื้นฐานบริษัท
           </SectionTitle>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            <LookupInput
+            <InlineCreateSelect
               label="รหัสบริษัท"
               placeholder="เช่น INS001, INS002"
               value={formData.insurverse_company_code}
-              displayValue={getCompanyDisplay(formData.insurverse_company_code)}
-              onChange={(value) =>
+              options={(companyList || []).map((item) => ({
+                value: item.license_key,
+                label: `${item.license_key} - ${item.company_name}`,
+              }))}
+              onChange={(value) => {
+                const code = String(value || "");
+                const selectedItem = companyList?.find((i) => i.license_key === code);
                 setFormData({
                   ...formData,
-                  insurverse_company_code: String(value),
-                })
-              }
-              onSelect={(item) => {
-                setFormData({
-                  ...formData,
-                  insurverse_company_code: (item as InsuranceCompany)
-                    .insurverse_company_code,
-                  insurverse_company_name: (item as InsuranceCompany)
-                    .insurverse_company_name,
+                  insurverse_company_code: code,
+                  insurverse_company_name: selectedItem ? selectedItem.company_name : formData.insurverse_company_name,
                 });
               }}
-              lookupColumns={lookupColumns}
-              lookupData={items}
-              lookupTitle="เลือกรหัสบริษัท"
+              onTriggerCreate={(searchTerm) => {
+                setCompanyForm({
+                  license_key: searchTerm,
+                  company_name: "",
+                  address_line: "",
+                  phone_number: "",
+                  tax_id: "",
+                  email: "",
+                  is_active: true,
+                });
+                setIsCompanyModalOpen(true);
+              }}
               required
             />
             <FormInput
@@ -507,6 +538,92 @@ const InsuranceSetup = () => {
           pageSizeOptions: PAGE_SIZE_OPTIONS,
         }}
       />
+
+      {isCompanyModalOpen && (
+        <ModalFrame
+          title="เพิ่มบริษัทใหม่"
+          maxWidth="md"
+          onClose={() => setIsCompanyModalOpen(false)}
+        >
+          <div className="w-full max-w-md mx-auto space-y-5">
+            <FormInput
+              label="รหัสบริษัท"
+              placeholder="เช่น INS001"
+              value={companyForm.license_key}
+              onChange={(v) =>
+                setCompanyForm((prev) => ({ ...prev, license_key: v as string }))
+              }
+              required
+            />
+            <FormInput
+              label="ชื่อบริษัท"
+              placeholder="กรอกชื่อบริษัท"
+              value={companyForm.company_name}
+              onChange={(v) =>
+                setCompanyForm((prev) => ({ ...prev, company_name: v as string }))
+              }
+              required
+            />
+            <FormInput
+              label="ที่อยู่"
+              placeholder="กรอกที่อยู่"
+              value={companyForm.address_line}
+              onChange={(v) =>
+                setCompanyForm((prev) => ({ ...prev, address_line: v as string }))
+              }
+            />
+            <FormInput
+              label="เบอร์โทรศัพท์"
+              placeholder="กรอกเบอร์โทรศัพท์"
+              value={companyForm.phone_number}
+              onChange={(v) =>
+                setCompanyForm((prev) => ({ ...prev, phone_number: v as string }))
+              }
+              allowDigitsOnly
+            />
+            <FormInput
+              label="อีเมล"
+              placeholder="กรอกอีเมล"
+              value={companyForm.email}
+              onChange={(v) =>
+                setCompanyForm((prev) => ({ ...prev, email: v as string }))
+              }
+            />
+            <FormInput
+              label="เลขประจำตัวผู้เสียภาษี"
+              placeholder="กรอกเลขประจำตัวผู้เสียภาษี"
+              value={companyForm.tax_id}
+              onChange={(v) =>
+                setCompanyForm((prev) => ({ ...prev, tax_id: v as string }))
+              }
+              allowDigitsOnly
+            />
+            <div className="space-y-4 w-full max-w-[420px] mx-auto">
+              <IsActive
+                value={companyForm.is_active}
+                onChange={(v) =>
+                  setCompanyForm((prev) => ({ ...prev, is_active: v }))
+                }
+              />
+            </div>
+
+            <div className="flex justify-end gap-3 pt-4">
+              <button
+                onClick={() => setIsCompanyModalOpen(false)}
+                className="min-w-[100px] px-4 py-2 text-sm font-medium text-gray-700 bg-white border border-gray-300 rounded-lg hover:bg-gray-50"
+              >
+                ยกเลิก
+              </button>
+              <button
+                onClick={handleCompanySubmit}
+                className="min-w-[100px] px-4 py-2 text-sm font-medium text-white bg-primary-600 rounded-lg hover:bg-primary-700"
+              >
+                บันทึก
+              </button>
+            </div>
+          </div>
+        </ModalFrame>
+      )}
     </div>
   );
 };
