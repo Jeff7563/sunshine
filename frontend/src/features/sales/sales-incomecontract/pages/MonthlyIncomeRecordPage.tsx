@@ -83,7 +83,7 @@ const MonthlyIncomeRecordPage = () => {
                 </div>
 
                 <div className="p-6">
-                    <IncomeContractForm {...hookData} activeTab={activeTab} />
+                    <IncomeContractForm {...hookData} activeTab={activeTab} setActiveTab={setActiveTab} />
                 </div>
             </div>
 

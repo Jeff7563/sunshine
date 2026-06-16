@@ -2,7 +2,8 @@ import { useState } from 'react';
 import { createPortal } from 'react-dom';
 import { MdCreditScore } from 'react-icons/md';
 import { FaFloppyDisk } from 'react-icons/fa6';
-import { TbUser, TbCar, TbBriefcase, TbMapPin, TbAddressBook, TbGift, TbPaperclip } from 'react-icons/tb';
+import { TbUser, TbCar, TbBriefcase, TbMapPin, TbAddressBook, TbGift, TbPaperclip, TbPlus, TbX } from 'react-icons/tb';
+import { Alert } from '@/utils/sweetalert';
 import { StickyFormHeader } from '@/components/layout';
 import { LineTabs } from '@/components/navigation/LineTabs';
 import { Button } from '@/components';
@@ -23,7 +24,7 @@ export const CreditRequestForm = ({
   formState, mocks, setViewMode, title = "บันทึกใบคำขอสินเชื่อ", isHirePurchase = false, isFinance = false
 }: any) => {
   const {
-    activeTab, setActiveTab, formData
+    activeTab, setActiveTab, formData, isTransactionActive, editingId, handleNew
   } = formState;
 
   const [isNewCustomerModalOpen, setIsNewCustomerModalOpen] = useState(false);
@@ -42,25 +43,27 @@ export const CreditRequestForm = ({
 
   return (
     <div className="animate-in slide-in-from-bottom-4 duration-500 h-full">
-      <div className="flex flex-col h-full bg-white">
+      <div className="flex flex-col h-full bg-white relative">
+        {(!isTransactionActive && !editingId) && (
+          <div 
+            className="absolute inset-x-0 bottom-0 top-[80px] z-50 bg-white/30 cursor-pointer"
+            onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเปิดใช้งานฟอร์มและเริ่มกรอกข้อมูล')}
+          />
+        )}
         <StickyFormHeader
           title={title}
           icon={MdCreditScore}
           onBack={() => setViewMode('dashboard')}
-          docNo={formData.creditRequestNo}
+          onSave={isTransactionActive || editingId ? () => alert('บันทึกข้อมูลสำเร็จ!') : undefined}
+          onNew={handleNew}
+          newLabel={(isTransactionActive || editingId) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
+          newIcon={(isTransactionActive || editingId) ? TbX : TbPlus}
+          docNo={formData.creditRequestNo || 'รอสร้างอัตโนมัติ'}
           docLabel="เลขที่ใบคำขอ"
           recorderName="ผู้ใช้งานปัจจุบัน"
           recordDate={formData.requestDate || '-'}
-          extraActions={
-            <div className="flex gap-3 items-center w-full justify-between">
-              <Button variant="outline" onClick={() => setViewMode('dashboard')}>ยกเลิก</Button>
-              <div className="flex gap-3">
-                <Button variant="primary" icon={FaFloppyDisk} onClick={() => alert('บันทึกข้อมูลสำเร็จ!')}>
-                  บันทึกข้อมูล
-                </Button>
-              </div>
-            </div>
-          }
+          saveLabel="บันทึกข้อมูล"
+          leftActions={null}
         />
 
         <TopSection formState={formState} setModalOpen={formState.setModalOpen} mocks={mocks} isHirePurchase={isHirePurchase} isFinance={isFinance} />

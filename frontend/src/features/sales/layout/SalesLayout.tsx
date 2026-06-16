@@ -29,18 +29,13 @@ const salesMenuItems: SubNavbarItem[] = [
   label: 'บันทึกการขาย',
   icon: TbReceipt,
   children: [
+    { path: '/sales/quotation', label: 'ใบเสนอราคา' },
     {
-      label: 'ใบเสนอราคา',
+      label: 'ประเมินราคารถ',
       children: [
-        { path: '/sales/quotation', label: 'ใบเสนอราคา' },
-        {
-          label: 'ประเมินราคารถ',
-          children: [
-            { path: '/sales/valuation-request', label: 'บันทึกขอประเมินราคารถ' },
-            { path: '/sales/valuation-record', label: 'บันทึกประเมินราคารถ' },
-            { path: '/sales/valuation-request/history', label: 'ประวัติประเมินราคารถ' },
-          ],
-        },
+        { path: '/sales/valuation-request', label: 'บันทึกขอประเมินราคารถ' },
+        { path: '/sales/valuation-record', label: 'บันทึกประเมินราคารถ' },
+        { path: '/sales/valuation-request/history', label: 'ประวัติประเมินราคารถ' },
       ],
     },
     {

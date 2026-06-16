@@ -39,7 +39,9 @@ import {
   TbLayersIntersect,
   TbPlayerPlay,
   TbCloudDownload,
-  TbSearch
+  TbTable,
+  TbSearch,
+  TbClockHour4
 } from 'react-icons/tb';
 
 type ReportItem = {

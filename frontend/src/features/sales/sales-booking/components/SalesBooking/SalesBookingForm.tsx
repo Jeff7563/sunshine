@@ -1,6 +1,7 @@
 import React from 'react';
 import { StickyFormHeader, StepFormLayout, PageTitle } from '@/components';
-import { TbUser, TbCar, TbGift, TbReceipt, TbPrinter, TbTool } from 'react-icons/tb';
+import { TbUser, TbCar, TbGift, TbReceipt, TbPrinter, TbTool, TbPlus, TbX } from 'react-icons/tb';
+import { Alert } from '@/utils/sweetalert';
 
 import { BookerDetailsTab } from './tabs/BookerDetailsTab';
 import { AccessoriesTab } from './tabs/AccessoriesTab';
@@ -11,7 +12,7 @@ export const SalesBookingForm = ({
   formData, set, activeBranches, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, grandTotal,
   modals, setModal, emptyAccessory,
   activeTab, setActiveTab, setViewMode, handleSubmit, resetForm, editingId, handleNew,
-  giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift
+  giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift, isTransactionActive
 }: any) => {
   
   const stepItems = [
@@ -88,8 +89,10 @@ export const SalesBookingForm = ({
           title="บันทึกใบจอง"
           icon={TbReceipt}
           onBack={() => setViewMode('dashboard')}
-          onSave={handleSubmit}
-          onNew={() => handleNew(true)}
+          onSave={isTransactionActive || editingId ? handleSubmit : undefined}
+          onNew={() => handleNew(false)}
+          newLabel={(isTransactionActive || editingId) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
+          newIcon={(isTransactionActive || editingId) ? TbX : TbPlus}
           isNew={!editingId}
           saveLabel="บันทึกใบจอง"
           docNo={formData.booking_code || '--'}
@@ -104,6 +107,12 @@ export const SalesBookingForm = ({
     >
       {/* Right Column (Main Form) */}
       <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
+        {(!isTransactionActive && !editingId) && (
+           <div 
+              className="absolute inset-0 z-50 bg-white/30 cursor-pointer rounded-xl"
+              onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มสร้างใบจอง')}
+           />
+        )}
         <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
           <div className="flex items-center gap-2 text-zinc-800">
             {activeTab === 'booker_details' ? (

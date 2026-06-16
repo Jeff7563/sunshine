@@ -1,5 +1,5 @@
 import React, { useState, useEffect } from 'react';
-import { TbDeviceFloppy, TbX, TbFileInvoice, TbUser, TbBox, TbCalculator, TbPrinter, TbMail } from 'react-icons/tb';
+import { TbDeviceFloppy, TbX, TbFileInvoice, TbUser, TbBox, TbCalculator, TbPrinter, TbMail, TbPlus } from 'react-icons/tb';
 import { Button, InputField as Input, SelectField as Select, DatePicker as InputDate } from '@/components/forms';
 import { StickyFormHeader, StepFormLayout, PageTitle } from '@/components';
 import LookupField from '@/components/forms/LookupField';
@@ -15,6 +15,7 @@ import {
   usePdProductSize
 } from '@/regionAPI/pd';
 import { BodyText, SectionTitle } from '@/components/data-display/Typography';
+import { Alert } from '@/utils/sweetalert';
 
 interface QuotationFormProps {
   item?: QuotationItem;
@@ -24,6 +25,44 @@ interface QuotationFormProps {
 
 export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onSave }) => {
   const [activeTab, setActiveTab] = useState<'doc_customer' | 'product_details' | 'pricing_details'>('doc_customer');
+  const [isTransactionActive, setIsTransactionActive] = useState(!!item);
+
+  const handleNew = () => {
+    if (isTransactionActive || item) {
+      Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then((result) => {
+        if (result.isConfirmed) {
+          setFormData({
+            quotation_code: 'QT-AUTO-GEN',
+            quotation_date: new Date().toISOString().split('T')[0],
+            branch_name: 'สาขาสำนักงานใหญ่',
+            salesperson_name: '',
+            customer_code: '',
+            customer_name: '',
+            customer_address: '',
+            tax_id: '',
+            product_type: 'vehicle',
+            brand: '',
+            model: '',
+            type: '',
+            color: '',
+            size: '',
+            condition: 'ใหม่',
+            quantity: 1,
+            unit_price: 0,
+            total_price: 0,
+            goods_value: 0,
+            vat_amount: 0,
+            grand_total: 0,
+            status: 'draft',
+          });
+          setIsTransactionActive(false);
+          setActiveTab('doc_customer');
+        }
+      });
+    } else {
+      setIsTransactionActive(true);
+    }
+  };
 
   const [isCustomerLookupOpen, setIsCustomerLookupOpen] = useState(false);
   const [isBranchLookupOpen, setIsBranchLookupOpen] = useState(false);
@@ -159,7 +198,10 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
           title={item ? 'แก้ไขใบเสนอราคา' : 'สร้างใบเสนอราคาใหม่'}
           icon={TbFileInvoice}
           onBack={onClose}
-          onSave={() => onSave(formData)}
+          onSave={isTransactionActive || item ? () => onSave(formData) : undefined}
+          onNew={handleNew}
+          newLabel={(isTransactionActive || item) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}
+          newIcon={(isTransactionActive || item) ? TbX : TbPlus}
           docNo={item ? item.quotation_code : 'QT-AUTO-GEN'}
           docLabel="เลขที่ใบเสนอราคา"
           leftActions={null}
@@ -170,6 +212,12 @@ export const QuotationForm: React.FC<QuotationFormProps> = ({ item, onClose, onS
     >
       {/* Right Column (Main Form Content) */}
       <div className="flex-1 bg-white rounded-xl shadow-sm border border-zinc-200 flex flex-col min-w-0 relative">
+        {(!isTransactionActive && !item) && (
+          <div 
+            className="absolute inset-0 z-50 bg-white/30 cursor-pointer rounded-xl"
+            onClick={() => Alert.info('แจ้งเตือน', 'กรุณากดปุ่ม "เริ่มรายการใหม่" เพื่อเริ่มสร้างใบเสนอราคา')}
+          />
+        )}
         <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
           <div className="flex items-center gap-2 text-zinc-800">
             {activeTab === 'doc_customer' ? (

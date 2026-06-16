@@ -83,17 +83,17 @@ export const VehicleDetailsTab = ({ formData, set, setModal }: any) => {
               />
             </div>
 
-            {/* Chassis section */}
-            <div className="mt-4 p-4 border border-blue-100 rounded-lg bg-blue-50/30 space-y-4">
-              <div className="flex flex-col gap-1.5">
-                <div className="flex justify-between items-end">
-                  <label className="text-xs font-medium text-gray-500 uppercase tracking-wide px-0.5">เลขตัวถัง</label>
+            {/* Premium Chassis Info Block Card */}
+            <div className="mt-5 p-5 border border-zinc-200 bg-gradient-to-br from-zinc-50/40 to-white rounded-2xl shadow-sm hover:shadow transition-all duration-300 space-y-5">
+              <div className="flex flex-col gap-2">
+                <div className="flex justify-between items-center">
+                  <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider px-0.5">ระบุข้อมูลเลขตัวถัง</label>
                   <button
                     type="button"
                     onClick={() => setIsVehicleDetailOpen(true)}
-                    className="h-[30px] px-4 bg-primary-50 border border-primary-200 rounded-lg text-xs font-bold text-primary-700 hover:bg-primary-100 flex items-center gap-1.5 transition-all shadow-sm"
+                    className="h-7 px-3 bg-primary-50 border border-primary-200/60 rounded-lg text-xs font-bold text-primary-700 hover:bg-primary-100 flex items-center gap-1.5 transition-all shadow-sm active:scale-95"
                   >
-                    <TbCar size={16} />
+                    <TbCar size={14} />
                     รายละเอียดตัวถัง
                   </button>
                 </div>
@@ -104,14 +104,14 @@ export const VehicleDetailsTab = ({ formData, set, setModal }: any) => {
                   placeholder="ระบุเลขตัวถังรถ"
                 />
               </div>
-              <div className="flex flex-wrap gap-2">
-                <Button variant="primary" icon={TbCheck} className="text-xs py-1.5 px-3">
+              <div className="flex flex-wrap gap-2 pt-2 border-t border-zinc-100">
+                <Button variant="primary" icon={TbCheck} className="text-xs py-1.5 px-3 bg-primary-550 border-primary-600 hover:bg-primary-600 shadow-sm active:scale-95">
                   ระบุเลขตัวถัง
                 </Button>
-                <Button variant="danger" icon={TbX} className="text-xs py-1.5 px-3">
+                <Button variant="danger" icon={TbX} className="text-xs py-1.5 px-3 bg-red-50 border-red-200 hover:bg-red-100 text-red-650 active:scale-95 shadow-sm">
                   ยกเลิกการระบุ
                 </Button>
-                <Button variant="outline" icon={TbFileSearch} className="text-xs py-1.5 px-3">
+                <Button variant="outline" icon={TbFileSearch} className="text-xs py-1.5 px-3 border-zinc-300 text-zinc-650 hover:bg-zinc-50 active:scale-95 shadow-sm">
                   ระบุจาก PO
                 </Button>
               </div>

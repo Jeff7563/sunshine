@@ -5,6 +5,7 @@ import { ConditionsTab } from './tabs/ConditionsTab';
 import { VehicleTab } from './tabs/VehicleTab';
 import { GuaranteesTab } from './tabs/GuaranteesTab';
 import { FinanceTab } from './tabs/FinanceTab';
+import { DocumentsTab } from './tabs/DocumentsTab';
 
 export const InstallmentContractForm = ({
   formData, set, activeBranches, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, grandTotal,

@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { SalesInstallmentCreditRequestFormData, createEmptySalesInstallmentCreditRequestForm, SalesInstallmentGuarantor, SalesInstallmentCollateral } from '../type';
+import { Alert } from '@/utils/sweetalert';
 
 let _gid = 1;
 let _cid = 1;
 
 export const useCreditRequestForm = () => {
-  const [activeTab, setActiveTab] = useState<'price' | 'guarantor'>('price');
+  const [activeTab, setActiveTab] = useState<'occupation' | 'address' | 'contact' | 'product' | 'accessories' | 'guarantor' | 'attachments'>('occupation');
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [showBranchLookup, setShowBranchLookup] = useState(false);
   const [showCustomerLookup, setShowCustomerLookup] = useState(false);
   const [showSalespersonLookup, setShowSalespersonLookup] = useState(false);
@@ -15,6 +18,29 @@ export const useCreditRequestForm = () => {
     interestRatePeriod: '' as any,
     carStatus: '' as any,
   });
+
+  const handleNew = () => {
+    if (isTransactionActive || editingId) {
+      Alert.confirm('ยกเลิกรายการ?', 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด').then((result) => {
+        if (result.isConfirmed) {
+          setFormData({
+            ...createEmptySalesInstallmentCreditRequestForm(),
+            roundType: '' as any,
+            interestRatePeriod: '' as any,
+            carStatus: '' as any,
+          });
+          setGuarantors([]);
+          setCollaterals([]);
+          setIsTransactionActive(false);
+          setEditingId(null);
+          setActiveTab('occupation');
+        }
+      });
+    } else {
+      setIsTransactionActive(true);
+      setField('creditRequestNo', `CR-${Date.now().toString().slice(-6)}`);
+    }
+  };
  
   const [modals, setModals] = useState<Record<string, boolean>>({
     productType: false,
@@ -79,6 +105,9 @@ export const useCreditRequestForm = () => {
 
   return {
     activeTab, setActiveTab,
+    editingId, setEditingId,
+    isTransactionActive, setIsTransactionActive,
+    handleNew,
     formData, setField,
     showBranchLookup, setShowBranchLookup,
     showCustomerLookup, setShowCustomerLookup,

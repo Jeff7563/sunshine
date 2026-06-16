@@ -15,6 +15,7 @@ export function useSalesBookingForm(
   setActiveTab: (tab: 'booker_details'|'accessories'|'vehicle_details') => void
 ) {
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [isTransactionActive, setIsTransactionActive] = useState(false);
   const [formData, setFormData] = useState<SalesBookingFormData>({ ...emptyForm });
   const [newAcc, setNewAcc] = useState<Omit<SalesAccessoryItem, 'id'>>({ ...emptyAccessory });
   
@@ -60,6 +61,7 @@ export function useSalesBookingForm(
     setFormData({ ...emptyForm });
     setNewAcc({ ...emptyAccessory });
     setEditingId(null);
+    setIsTransactionActive(false);
   };
 
   const openCustomerDetailPopup = () => {
@@ -78,22 +80,33 @@ export function useSalesBookingForm(
       setFormData((prev) => ({ ...prev, booking_code: nextBookingCode }));
       setViewMode('booking_form');
       setActiveTab('booker_details');
+      setIsTransactionActive(true);
     };
-    if (isQuickAction) { reset(); return; }
-    swalFire({
-      title: 'เริ่มรายการใหม่?',
-      text: 'ข้อมูลที่พิมพ์ค้างไว้จะถูกล้างทั้งหมด',
-      icon: 'question',
-      showCancelButton: true,
-      confirmButtonText: 'ยืนยัน',
-      cancelButtonText: 'ยกเลิก',
-    }).then((r: any) => { if (r.isConfirmed) reset(); });
+    if (isTransactionActive || editingId) {
+      swalFire({
+        title: 'ยกเลิกรายการ?',
+        text: 'คุณต้องการยกเลิกการทำรายการนี้ใช่หรือไม่? ข้อมูลที่กรอกไว้จะถูกล้างทั้งหมด',
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonText: 'ยืนยัน',
+        cancelButtonText: 'ยกเลิก',
+      }).then((r: any) => { 
+        if (r.isConfirmed) {
+          resetForm();
+          setIsTransactionActive(false);
+          setViewMode('dashboard');
+        } 
+      });
+      return;
+    }
+    reset();
   };
 
   const openEdit = (id: number) => {
     const item = items.find((i) => i.id === id);
     if (!item) return;
     setEditingId(id);
+    setIsTransactionActive(true);
     
     // exclude id, status from formData if needed, or just copy all
     const { id: _id, status, ...rest } = item;
@@ -117,6 +130,7 @@ export function useSalesBookingForm(
       addItem(formData);
       fireOnTop('สำเร็จ', 'บันทึกใบจองเรียบร้อย', 'success');
     }
+    setIsTransactionActive(false);
     setViewMode('dashboard');
   };
 
@@ -152,7 +166,7 @@ export function useSalesBookingForm(
     setFormData((p) => ({ ...p, accessories: p.accessories.filter((a) => a.id !== id) }));
 
   return {
-    editingId, formData, newAcc, modals,
+    editingId, isTransactionActive, setIsTransactionActive, formData, newAcc, modals,
     customerDetailOpen, customerDetail,
     vehicleNet, accessoryTotal, giftTotal, nonGiftTotal, giftVat, paidOnBehalf, totalWithGift, grandTotal,
     set, setModal, setNewAcc, setCustomerDetailOpen, setCustomerDetail,

@@ -110,6 +110,7 @@ export function useInstallmentContractForm(
   const [selectedC, setSelectedC] = useState<number | null>(null);
   const [guarantors, setGuarantors] = useState<SalesInstallmentGuarantor[]>([]);
   const [collaterals, setCollaterals] = useState<SalesInstallmentCollateral[]>([]);
+  const [isTransactionActive, setIsTransactionActive] = useState<boolean>(false);
 
   // Modal states
   const [modals, setModals] = useState<Record<string, boolean>>({
@@ -190,6 +191,14 @@ export function useInstallmentContractForm(
     setFormData((p) => ({ ...p, accessories: p.accessories.filter((a) => a.id !== id) }));
 
   // ── Open New / Edit ───────────────────────────────────────────────────────────
+  const openNew = () => {
+    setEditingId(null);
+    setFormData({ ...emptyForm });
+    setActiveTab('customer');
+    setViewMode('contract_form');
+    setIsTransactionActive(true);
+  };
+
   const openEdit = (id: number) => {
     const item = items.find((i) => i.id === id);
     if (!item) return;
@@ -198,6 +207,7 @@ export function useInstallmentContractForm(
     setFormData(rest);
     setActiveTab('customer');
     setViewMode('contract_form');
+    setIsTransactionActive(true);
   };
 
   const handleSubmit = () => {
@@ -250,7 +260,7 @@ export function useInstallmentContractForm(
     updatePaymentItem,
     resetForm, updateCollateral, updateGuarantor, addCollateral, removeCollateral,
     addGuarantor, removeGuarantor, removeAccessory, addAccessory,
-    openEdit, handleSubmit, handleDelete, handleComplete,
-    setSelectedG, setSelectedC
+    openEdit, openNew, handleSubmit, handleDelete, handleComplete,
+    setSelectedG, setSelectedC, isTransactionActive, setIsTransactionActive
   };
 }

@@ -123,6 +123,7 @@ export default function PriceEvaluationRecordPage() {
             onSave={handleSave}
             formData={formData}
             setFormData={setFormData}
+            activeTab={activeTab}
           />
         </div>
       </div>

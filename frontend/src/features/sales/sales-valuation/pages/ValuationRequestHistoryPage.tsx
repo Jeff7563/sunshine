@@ -20,7 +20,7 @@ const mockRecords = [
 
 interface UnifiedValuation {
   id: number;
-  docType: 'บันทึกขอประเมินราคารถ' | 'บันทึกประเมินราคารถ';
+  docType: 'ใบเสนอราคา' | 'บันทึกขอประเมินราคารถ' | 'บันทึกประเมินราคารถ';
   docNo: string;
   docDate: string;
   branch: string;
@@ -41,6 +41,17 @@ export default function ValuationRequestHistoryPage() {
 
   const [records] = useState(() => {
     try { const raw = localStorage.getItem('sales:valuation-records'); return raw ? JSON.parse(raw) : mockRecords; } catch { return mockRecords; }
+  });
+
+  const [quotations] = useState(() => {
+    try {
+      const raw = localStorage.getItem('sales:quotations');
+      if (raw) return JSON.parse(raw);
+    } catch {}
+    return [
+      { id: 101, quotation_code: 'QT-2026-06-0001', quotation_date: '2026-06-05', branch_name: 'สาขาสำนักงานใหญ่', salesperson_name: 'พนักงานขาย A', customer_name: 'นายสมชาย ใจดี', brand: 'Honda', model: 'Civic 2026', grand_total: 850000, status: 'draft' },
+      { id: 102, quotation_code: 'QT-2026-06-0002', quotation_date: '2026-06-05', branch_name: 'สาขาสำนักงานใหญ่', salesperson_name: 'พนักงานขาย B', customer_name: 'นางสาวสมหญิง แสนดี', brand: 'Toyota', model: 'Yaris 2025', grand_total: 720000, status: 'active' }
+    ];
   });
 
   const allItems: UnifiedValuation[] = useMemo(() => {
@@ -69,8 +80,21 @@ export default function ValuationRequestHistoryPage() {
       price: r.evaluatedPrice,
       originalData: r
     }));
-    return [...r1, ...r2].sort((a, b) => new Date(b.docDate).getTime() - new Date(a.docDate).getTime());
-  }, [requests, records]);
+    const r3 = quotations.map((q: any) => ({
+      id: q.id,
+      docType: 'ใบเสนอราคา' as const,
+      docNo: q.quotation_code,
+      docDate: q.quotation_date,
+      branch: q.branch_name || 'สาขาสำนักงานใหญ่',
+      person: q.salesperson_name || 'พนักงานขาย',
+      customer: q.customer_name || 'ลูกค้าทั่วไป',
+      vehicleModel: `${q.brand || ''} ${q.model || ''}`.trim() || 'รถยนต์',
+      status: q.status === 'draft' ? 'ฉบับร่าง' : 'เผยแพร่แล้ว',
+      price: String(q.grand_total || ''),
+      originalData: q
+    }));
+    return [...r1, ...r2, ...r3].sort((a, b) => new Date(b.docDate).getTime() - new Date(a.docDate).getTime());
+  }, [requests, records, quotations]);
 
   const [searchTerm, setSearchTerm] = useState('');
   const [docTypeFilter, setDocTypeFilter] = useState('all');
@@ -130,7 +154,9 @@ export default function ValuationRequestHistoryPage() {
   };
 
   const handleEdit = (item: UnifiedValuation) => {
-    if (item.docType === 'บันทึกขอประเมินราคารถ') {
+    if (item.docType === 'ใบเสนอราคา') {
+      navigate('/sales/quotation', { state: { editItem: item.originalData } });
+    } else if (item.docType === 'บันทึกขอประเมินราคารถ') {
       navigate('/sales/valuation-request', { state: { editItem: item.originalData } });
     } else {
       navigate('/sales/valuation-record', { state: { editItem: item.originalData } });
@@ -160,17 +186,20 @@ export default function ValuationRequestHistoryPage() {
       </header>
 
       <section className="space-y-4">
-        <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-4 gap-6">
-          <div onClick={() => setDocTypeFilter('all')} className={`cursor-pointer transition-all ${docTypeFilter === 'all' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
-            <MetricCard icon={<TbBuildingWarehouse size={20} />} title="รายการทั้งหมด" value={`${allItems.length} รายการ`} trend="คำขอและผลประเมินรวม" trendUp={true} />
+        <div className="grid grid-cols-1 md:grid-cols-3 xl:grid-cols-5 gap-6">
+          <div onClick={() => { setDocTypeFilter('all'); setStatusFilter('all'); }} className={`cursor-pointer transition-all ${docTypeFilter === 'all' && statusFilter === 'all' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
+            <MetricCard icon={<TbBuildingWarehouse size={20} />} title="รายการทั้งหมด" value={`${allItems.length} รายการ`} trend="เอกสารรวมทั้งหมด" trendUp={true} />
           </div>
-          <div onClick={() => setDocTypeFilter('บันทึกขอประเมินราคารถ')} className={`cursor-pointer transition-all ${docTypeFilter === 'บันทึกขอประเมินราคารถ' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
+          <div onClick={() => { setDocTypeFilter('ใบเสนอราคา'); setStatusFilter('all'); }} className={`cursor-pointer transition-all ${docTypeFilter === 'ใบเสนอราคา' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
+            <MetricCard icon={<TbFileText size={20} />} title="ใบเสนอราคา" value={`${quotations.length} รายการ`} trend="ใบเสนอราคาทั้งหมด" trendUp={true} />
+          </div>
+          <div onClick={() => { setDocTypeFilter('บันทึกขอประเมินราคารถ'); setStatusFilter('all'); }} className={`cursor-pointer transition-all ${docTypeFilter === 'บันทึกขอประเมินราคารถ' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
             <MetricCard icon={<TbFileDescription size={20} />} title="คำขอประเมินราคา" value={`${requests.length} รายการ`} trend="รอประเมินหรือกำลังดำเนินการ" trendUp={false} />
           </div>
-          <div onClick={() => setDocTypeFilter('บันทึกประเมินราคารถ')} className={`cursor-pointer transition-all ${docTypeFilter === 'บันทึกประเมินราคารถ' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
+          <div onClick={() => { setDocTypeFilter('บันทึกประเมินราคารถ'); setStatusFilter('all'); }} className={`cursor-pointer transition-all ${docTypeFilter === 'บันทึกประเมินราคารถ' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
             <MetricCard icon={<TbClipboardCheck size={20} />} title="ผลการประเมิน" value={`${records.length} รายการ`} trend="ประเมินราคาเรียบร้อย" trendUp={true} />
           </div>
-          <div onClick={() => setStatusFilter('ยกเลิก')} className={`cursor-pointer transition-all ${statusFilter === 'ยกเลิก' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
+          <div onClick={() => { setStatusFilter('ยกเลิก'); setDocTypeFilter('all'); }} className={`cursor-pointer transition-all ${statusFilter === 'ยกเลิก' ? 'opacity-100' : 'opacity-60 hover:opacity-100'}`}>
             <MetricCard icon={<TbBan size={20} />} title="ยกเลิกรายการ" value={`0 รายการ`} trend="รายการที่ไม่ใช้งาน" trendUp={false} />
           </div>
         </div>
@@ -183,7 +212,7 @@ export default function ValuationRequestHistoryPage() {
           onReset={handleResetFilters}
           hideSource={true}
           hideOpenForSale={true}
-          customDocumentOptions={['บันทึกขอประเมินราคารถ', 'บันทึกประเมินราคารถ']}
+          customDocumentOptions={['ใบเสนอราคา', 'บันทึกขอประเมินราคารถ', 'บันทึกประเมินราคารถ']}
         />
 
         <div className="w-full">

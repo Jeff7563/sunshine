@@ -20,10 +20,9 @@ export const IncomeContractForm = ({
     inquirySearchTerm, setInquirySearchTerm, 
     printModalOpen, setPrintModalOpen,
     filteredInquiryData, 
-    handleSelectContract, handleSave, handleReset, handleInquiry, handleChange
+    handleSelectContract, handleSave, handleReset, handleInquiry, handleChange,
+    activeTab, setActiveTab
 }: any) => {
-
-    const [activeTab, setActiveTab] = useState<'cost' | 'revenue'>('cost');
 
     const totalRevenue = Object.entries(form)
         .filter(([k]) => k.startsWith('revenue'))
@@ -67,11 +66,13 @@ export const IncomeContractForm = ({
 
                 <div className="flex-1 min-h-0 bg-gray-50/30 p-8 space-y-6 overflow-y-auto print:p-0 print:bg-white print:space-y-0">
                     {/* Always visible top card for search / general info */}
-                    <div className="bg-white rounded-3xl border border-gray-200 p-8 shadow-sm print:hidden">
-                        <h3 className="text-base font-bold text-gray-800 mb-6 flex items-center gap-2">
-                            <span className="w-1.5 h-6 bg-primary-500 rounded-full" />
-                            ข้อมูลการค้นหา / ข้อมูลทั่วไป
-                        </h3>
+                    <div className="bg-gradient-to-br from-zinc-50/50 to-white backdrop-blur-md rounded-2xl border border-zinc-200/50 p-6 shadow-sm hover:shadow-md transition-all duration-300 print:hidden">
+                        <div className="flex items-center gap-3 mb-6 border-b border-zinc-100 pb-3">
+                            <div className="w-1.5 h-6 bg-gradient-to-b from-primary-400 to-primary-600 rounded-full" />
+                            <h3 className="text-base font-bold text-zinc-850">
+                                ข้อมูลการค้นหา / ข้อมูลทั่วไป
+                            </h3>
+                        </div>
                         <div className="grid grid-cols-1 md:grid-cols-4 gap-6">
                             <Field label="รหัสสาขา" required>
                                 <LookupField
@@ -106,13 +107,15 @@ export const IncomeContractForm = ({
                     </div>
 
                     {/* Active Tab Card */}
-                    <div className="bg-white rounded-3xl border border-gray-200 p-8 shadow-sm print:border-none print:shadow-none print:p-0">
+                    <div className="bg-gradient-to-br from-zinc-50/50 to-white backdrop-blur-md rounded-2xl border border-zinc-200/50 p-6 shadow-sm hover:shadow-md transition-all duration-300 print:border-none print:shadow-none print:p-0">
                         {activeTab === 'cost' && (
                             <div className="space-y-6">
-                                <h3 className="text-base font-bold text-gray-800 flex items-center gap-2 print:hidden">
-                                    <span className="w-1.5 h-6 bg-primary-500 rounded-full" />
-                                    ข้อมูลต้นทุนสัญญา
-                                </h3>
+                                <div className="flex items-center gap-3 mb-6 border-b border-zinc-100 pb-3 print:hidden">
+                                    <div className="w-1.5 h-6 bg-gradient-to-b from-red-400 to-red-600 rounded-full" />
+                                    <h3 className="text-base font-bold text-zinc-850">
+                                        ข้อมูลต้นทุนสัญญา
+                                    </h3>
+                                </div>
                                 <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 print:grid-cols-2 print:gap-4">
                                     <Field label="ต้นทุนซื้อรถ"><InputField hideLabel type="text" inputMode="decimal" value={form.purchaseCost} onChange={(e: any) => handleChange('purchaseCost', e.target.value)} /></Field>
                                     <Field label="ต้นทุนค่าดำเนินการในการซื้อรถ"><InputField hideLabel type="text" inputMode="decimal" value={form.operationCostCar} onChange={(e: any) => handleChange('operationCostCar', e.target.value)} /></Field>
@@ -125,9 +128,9 @@ export const IncomeContractForm = ({
                                     <Field label="ต้นทุนค่าซ่อม"><InputField hideLabel type="text" inputMode="decimal" value={form.repairCost} onChange={(e: any) => handleChange('repairCost', e.target.value)} /></Field>
                                     <Field label="ค่าคอมบุคคลภายนอก"><InputField hideLabel type="text" inputMode="decimal" value={form.externalCommission} onChange={(e: any) => handleChange('externalCommission', e.target.value)} /></Field>
                                     <Field label="ค่าใช้จ่ายอื่นๆ"><InputField hideLabel type="text" inputMode="decimal" value={form.otherCost} onChange={(e: any) => handleChange('otherCost', e.target.value)} /></Field>
-                                    <div className="md:col-span-1 group rounded-xl bg-orange-50/50 border border-orange-100 p-4 flex flex-col justify-center items-end shadow-sm hover:shadow-md transition-all duration-300">
-                                        <span className="text-xs font-bold text-primary-650 mb-1">รวม (ต้นทุน)</span>
-                                        <span className="text-xl font-bold tabular-nums text-primary-700">฿{formatCurrency(totalCost)}</span>
+                                    <div className="md:col-span-1 group rounded-xl bg-gradient-to-br from-amber-50/70 to-amber-100/30 border border-amber-200/60 p-4 flex flex-col justify-center items-end shadow-sm hover:shadow transition-all duration-300">
+                                        <span className="text-xs font-bold text-amber-700/80 mb-1">รวม (ต้นทุน)</span>
+                                        <span className="text-xl font-bold tabular-nums text-amber-800">฿{formatCurrency(totalCost)}</span>
                                     </div>
                                 </div>
                             </div>
@@ -135,10 +138,12 @@ export const IncomeContractForm = ({
 
                         {activeTab === 'revenue' && (
                             <div className="space-y-6">
-                                <h3 className="text-base font-bold text-gray-800 flex items-center gap-2 print:hidden">
-                                    <span className="w-1.5 h-6 bg-primary-500 rounded-full" />
-                                    ข้อมูลรายได้สัญญา
-                                </h3>
+                                <div className="flex items-center gap-3 mb-6 border-b border-zinc-100 pb-3 print:hidden">
+                                    <div className="w-1.5 h-6 bg-gradient-to-b from-emerald-400 to-emerald-600 rounded-full" />
+                                    <h3 className="text-base font-bold text-zinc-850">
+                                        ข้อมูลรายได้สัญญา
+                                    </h3>
+                                </div>
                                 <div className="grid grid-cols-1 md:grid-cols-3 lg:grid-cols-4 gap-6 print:grid-cols-2 print:gap-4">
                                     <Field label="รายได้จากการขายรถ"><InputField hideLabel type="text" inputMode="decimal" value={form.revenueSale} onChange={(e: any) => handleChange('revenueSale', e.target.value)} /></Field>
                                     <Field label="รายได้จากดอกเบี้ยค่างวด"><InputField hideLabel type="text" inputMode="decimal" value={form.revenueInterest} onChange={(e: any) => handleChange('revenueInterest', e.target.value)} /></Field>
@@ -150,12 +155,12 @@ export const IncomeContractForm = ({
                                     <Field label="รายได้ส่งเสริมการขายจากบริษัทแม่"><InputField hideLabel type="text" inputMode="decimal" value={form.revenuePromotion} onChange={(e: any) => handleChange('revenuePromotion', e.target.value)} /></Field>
                                     <Field label="รายได้อื่นๆ"><InputField hideLabel type="text" inputMode="decimal" value={form.revenueOther} onChange={(e: any) => handleChange('revenueOther', e.target.value)} /></Field>
                                     
-                                    <div className="md:col-span-1 group rounded-xl bg-orange-50/50 border border-orange-100 p-4 flex flex-col justify-center items-end shadow-sm hover:shadow-md transition-all duration-300">
-                                        <span className="text-xs font-bold text-primary-650 mb-1">รวม (รายได้)</span>
-                                        <span className="text-xl font-bold tabular-nums text-primary-700">฿{formatCurrency(totalRevenue)}</span>
+                                    <div className="md:col-span-1 group rounded-xl bg-gradient-to-br from-emerald-50/70 to-emerald-100/30 border border-emerald-200/60 p-4 flex flex-col justify-center items-end shadow-sm hover:shadow transition-all duration-300">
+                                        <span className="text-xs font-bold text-emerald-700/80 mb-1">รวม (รายได้)</span>
+                                        <span className="text-xl font-bold tabular-nums text-emerald-800">฿{formatCurrency(totalRevenue)}</span>
                                     </div>
                                     
-                                    <div className="md:col-span-2 group rounded-xl bg-primary-500 border border-primary-600 p-4 flex flex-col justify-center items-end shadow-lg hover:shadow-primary-500/20 transition-all duration-300">
+                                    <div className="md:col-span-2 group rounded-xl bg-gradient-to-r from-primary-500 to-primary-600 border border-primary-600 p-4 flex flex-col justify-center items-end shadow-lg hover:shadow-primary-500/20 hover:scale-[1.01] transition-all duration-300">
                                         <span className="text-xs font-bold text-white/90 mb-1">รวมทั้งสิ้น (กำไร/ขาดทุน)</span>
                                         <span className="text-2xl font-black tabular-nums tracking-tight text-white">
                                             ฿{formatCurrency(totalRevenue - totalCost)}

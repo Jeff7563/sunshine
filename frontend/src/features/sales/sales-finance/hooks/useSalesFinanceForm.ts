@@ -73,6 +73,24 @@ export const useSalesFinanceForm = () => {
 	const [searchTerm, setSearchTerm] = useState('');
 
 	const [newAcc, setNewAcc] = useState<Omit<SalesFinanceAccessoryItem, 'id'>>({ ...emptyAccessory });
+	const [isTransactionActive, setIsTransactionActive] = useState(false);
+
+	const handleNew = () => {
+		setFormData(emptyForm());
+		setEditingId(null);
+		setActiveTab('customer');
+		setIsTransactionActive(true);
+	};
+
+	const handleEdit = (id: number) => {
+		const item = items.find(i => i.id === id);
+		if (item) {
+			setFormData(item as any);
+			setEditingId(id);
+			setActiveTab('customer');
+			setIsTransactionActive(true);
+		}
+	};
 
 	const modals = {
 		branchModalOpen: false,
@@ -108,6 +126,7 @@ export const useSalesFinanceForm = () => {
 		editingId, setEditingId,
 		searchTerm, setSearchTerm,
 		newAcc, setNewAcc,
-		modalStates, setModalOpen
+		modalStates, setModalOpen,
+		handleNew, handleEdit, isTransactionActive, setIsTransactionActive
 	};
 };

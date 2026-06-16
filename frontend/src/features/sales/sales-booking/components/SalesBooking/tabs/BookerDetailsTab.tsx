@@ -47,27 +47,28 @@ export const BookerDetailsTab = ({ formData, set, activeBranches, setModal }: an
           />
         </div>
 
-        <div className="mt-4 p-4 border border-blue-100 rounded-lg bg-blue-50/50">
-          <div className="grid grid-cols-1 md:grid-cols-3 gap-4 items-end">
+        {/* Premium Customer Selection Card */}
+        <div className="mt-5 p-5 border border-zinc-200 bg-gradient-to-br from-zinc-50/40 to-white rounded-2xl shadow-sm hover:shadow transition-all duration-300">
+          <div className="grid grid-cols-1 md:grid-cols-3 gap-5 items-end">
             <div className="md:col-span-1">
               <LookupField
-                label="เลขบัตร"
+                label="เลขบัตรประจำตัวประชาชน"
                 value={formData.customer_id || ''}
                 onClick={() => setModal('customer', true)}
                 placeholder="เลือกลูกค้า"
               />
             </div>
-            <div className="md:col-span-2 flex flex-col gap-1.5">
-              <div className="flex justify-between items-end mb-0.5">
-                <label className="text-xs font-medium text-gray-500 uppercase tracking-wide px-0.5">
-                  ชื่อ-นามสกุล (ผู้จอง)
+            <div className="md:col-span-2 flex flex-col gap-2">
+              <div className="flex justify-between items-center">
+                <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider px-0.5">
+                  ชื่อ-นามสกุล ผู้จอง
                 </label>
                 <button
                   type="button"
                   onClick={() => setIsCustomerDetailOpen(true)}
-                  className="h-[30px] px-4 bg-indigo-50 border border-indigo-200 rounded-lg text-xs font-bold text-indigo-700 hover:bg-indigo-100 flex items-center justify-center gap-1.5 transition-all shadow-sm"
+                  className="h-7 px-3 bg-indigo-50 border border-indigo-200/60 rounded-lg text-xs font-bold text-indigo-700 hover:bg-indigo-100 flex items-center justify-center gap-1.5 transition-all shadow-sm active:scale-95"
                 >
-                  <TbUser size={16} />
+                  <TbUser size={14} />
                   รายละเอียดลูกค้า
                 </button>
               </div>
@@ -76,7 +77,7 @@ export const BookerDetailsTab = ({ formData, set, activeBranches, setModal }: an
                 value={formData.first_name ? `${formData.prefix || ''}${formData.first_name} ${formData.last_name || ''}`.trim() : ''}
                 readOnly
                 placeholder="เลือกหรือเสียบบัตรประชาชนเพื่อแสดงชื่อ"
-                className="w-full h-[42px] px-4 rounded-xl border border-gray-200 bg-white text-sm font-normal text-gray-800 outline-none hover:bg-gray-50/30 transition-all focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 placeholder:text-gray-300"
+                className="w-full h-[42px] px-4 rounded-xl border border-zinc-250 bg-zinc-50/20 text-sm font-semibold text-zinc-700 outline-none hover:bg-zinc-50/40 transition-all focus:border-primary-500 focus:ring-2 focus:ring-primary-500/10 placeholder:text-zinc-350"
               />
             </div>
           </div>
