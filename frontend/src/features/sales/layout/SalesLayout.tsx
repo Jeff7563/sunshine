@@ -38,6 +38,7 @@ const salesMenuItems: SubNavbarItem[] = [
           children: [
             { path: '/sales/valuation-request', label: 'บันทึกขอประเมินราคารถ' },
             { path: '/sales/valuation-record', label: 'บันทึกประเมินราคารถ' },
+            { path: '/sales/valuation-request/history', label: 'ประวัติประเมินราคารถ' },
           ],
         },
       ],
@@ -115,6 +116,7 @@ const salesMenuItems: SubNavbarItem[] = [
   icon: TbReceipt,
   children: [
       { path: '/sales/installment/credit-inquiry', label: 'สอบถามใบคำขอ' },
+      { path: '/sales/valuation-request/history', label: 'สอบถามประวัติประเมินราคารถ' },
       { path: '/sales/sales-inquiry/customer-history', label: 'ประวัติลูกค้า' },
       { path: '/sales/sales-inquiry/guarantor-history', label: 'ประวัติผู้ค้ำประกัน' },
       { path: '/sales/sales-inquiry/customer-group', label: 'สอบถามกลุ่มลูกค้า' },

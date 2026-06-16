@@ -135,6 +135,7 @@ import QuotationDashboardPage from '@/features/sales/quotation/pages/QuotationDa
 import BookingReservedReport from '@/features/sales/sales-report/pages/ReportBooking/BookingReservedReport';
 import BookingUnsoldReport from '@/features/sales/sales-report/pages/ReportBooking/BookingUnsoldReport';
 import PriceEvaluationRequestPage from '@/features/sales/sales-valuation/pages/PriceEvaluationRequestPage';
+import ValuationRequestHistoryPage from '@/features/sales/sales-valuation/pages/ValuationRequestHistoryPage';
 import PriceEvaluationRecordPage from '@/features/sales/sales-valuation/pages/PriceEvaluationRecordPage';
 
 import CheckAgentReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckAgenReport';
@@ -427,6 +428,7 @@ const AppRoutes = () => {
           <Route path="quotation" element={<QuotationPage />} />
           <Route path="dashboard" element={<SalesDashboardPage />} />
           <Route path="valuation-request" element={<PriceEvaluationRequestPage />} />
+          <Route path="valuation-request/history" element={<ValuationRequestHistoryPage />} />
           <Route path="valuation-record" element={<PriceEvaluationRecordPage />} />
           <Route path="booking/dashboard" element={<BookingDashboardPage />} />
           <Route path="booking" element={<SalesBookingPage />} />
