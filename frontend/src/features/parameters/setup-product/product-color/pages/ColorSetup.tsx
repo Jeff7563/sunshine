@@ -255,7 +255,7 @@ const ColorSetup = ({ hideTable = false, hideForm = false }: ColorSetupProps) =>
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}
-          />
+           formData={formData}/>
         </FormSection>
       )}
 

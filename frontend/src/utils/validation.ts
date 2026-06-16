@@ -175,7 +175,7 @@ export const vendorCompanySchema = z.object({
   tax_id: optionalTaxId,
   org_type: z.enum(["head-office", "branch"]),
   branch_no: z.string().optional(),
-  default_payment_method: z.enum(["cash", "transfer", "cheque", "credit"]),
+  default_payment_method: z.string().min(1, "กรุณาระบุวิธีการชำระเงินหลัก"),
   remark: z.string().optional(),
   is_active: z.boolean(),
 });

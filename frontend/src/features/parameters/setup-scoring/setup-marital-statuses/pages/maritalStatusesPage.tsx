@@ -4,33 +4,78 @@ import { TbSettings, TbX } from "react-icons/tb";
 import SetupAddButton from "@/features/parameters/shared/components/SetupAddButton";
 import FormInput from "../../../shared/components/FormInput";
 import IsActive from "../../../shared/components/IsActive";
-import { useMaritalStatus } from "../hooks/useMaritalStatus";
+import { useCtmMaritalStatus } from "@/regionAPI/ctm/ctm_marital_status/hook";
 import SetupPageHeader from "@/features/parameters/setup-product/shared/components/SetupPageHeader";
-import { DashboardMainTable } from '@/components/data-display';
+import { DashboardMainTable } from '@/components';
 import type { ColumnDefinition  } from '@/components';
-import type { MaritalStatus } from "../types";
+import type { CtmMaritalStatusRecord, CtmMaritalStatusUpsertPayload } from "@/regionAPI/ctm/ctm_marital_status/types";
 import ActionButtons from "@/features/parameters/shared/components/ActionButtons";
 import SearchFilter from "@/features/parameters/shared/components/SearchFilter";
 import FormSection from "@/features/parameters/shared/components/FormSection";
 
 const MaritalStatusPage: React.FC = () => {
-  const {
-    formData,
-    dataList,
-    isEditing,
-    handleInputChange,
-    handleSave,
-    handleEdit,
-    handleDelete,
-    resetForm,
-  } = useMaritalStatus();
+  const { data: dataList, createItem, updateItem, deleteItem } = useCtmMaritalStatus();
+  const [formData, setFormData] = useState<CtmMaritalStatusUpsertPayload>({
+    code: "",
+    name: "",
+    score: 0,
+    is_active: true,
+  });
+  const [editingId, setEditingId] = useState<number | null>(null);
+  const isEditing = editingId !== null;
+
+  const handleInputChange = (field: keyof CtmMaritalStatusUpsertPayload, value: any) => {
+    setFormData((prev) => {
+      const next = { ...prev, [field]: value };
+      if (field === "name") next.code = value;
+      return next;
+    });
+  };
+
+  const handleSave = async () => {
+    if (!formData.name) return;
+    try {
+      if (isEditing) {
+        await updateItem(editingId, formData);
+      } else {
+        await createItem(formData);
+      }
+      resetForm();
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const handleDelete = async (id: number) => {
+    try {
+      await deleteItem(id);
+    } catch (e) {
+      console.error(e);
+    }
+  };
+
+  const resetForm = () => {
+    setFormData({ code: "", name: "", score: 0, is_active: true });
+    setEditingId(null);
+  };
 
   const handleCancel = () => {
     resetForm();
   };
 
-  const onEditClick = (item: MaritalStatus) => {
-    handleEdit(item);
+  const onEditClick = (item: CtmMaritalStatusRecord) => {
+    setEditingId(item.id);
+    setFormData({
+      code: item.code,
+      name: item.name,
+      score: item.score ?? 0,
+      is_active: item.is_active ?? true,
+      remark: item.remark,
+      min_age: item.min_age,
+      max_age: item.max_age,
+      min_income: item.min_income,
+      max_income: item.max_income,
+    });
     document
       .getElementById("form-section")
       ?.scrollIntoView({ behavior: "smooth" });
@@ -82,9 +127,9 @@ const MaritalStatusPage: React.FC = () => {
               label="คำอธิบายสถานะ"
               placeholder="เช่น โสด, สมรส"
               required
-              value={formData.description}
+              value={formData.name}
               onChange={(val) =>
-                handleInputChange("description", val as string)
+                handleInputChange("name", val as string)
               }
             />
             <FormInput
@@ -92,14 +137,14 @@ const MaritalStatusPage: React.FC = () => {
               type="number"
               placeholder="ระบุคะแนน"
               required
-              value={formData.score}
+              value={formData.score ?? ""}
               onChange={(val) => handleInputChange("score", val)}
             />
           </div>
 
           <div className="mt-6 flex flex-col md:flex-row md:items-center justify-between gap-4 border-t pt-6">
             <IsActive
-              value={formData.is_active}
+              value={Boolean(formData.is_active ?? true)}
               onChange={(val) => handleInputChange("is_active", val)}
             />
 
@@ -123,7 +168,7 @@ const MaritalStatusPage: React.FC = () => {
         </FormSection>
 
       {/* Data Grid Section */}
-      <DashboardMainTable<MaritalStatus>
+      <DashboardMainTable<CtmMaritalStatusRecord>
         title="รายการข้อมูลสถานภาพ"
         icon={FiList}
         data={dataList}
@@ -138,12 +183,12 @@ const MaritalStatusPage: React.FC = () => {
             },
             {
               header: "คำอธิบายสถานะ (เกณฑ์การแบ่ง)",
-              key: "description",
+              key: "name",
               className: "text-gray-600",
               headerClassName: "text-gray-700",
               render: (item) => (
                 <div className="flex items-center gap-2">
-                  <span>{item.description}</span>
+                  <span>{item.name}</span>
                   {!item.is_active && (
                     <span className="text-[10px] bg-red-100 text-red-500 px-2 py-0.5 rounded-full font-bold">
                       ปิดใช้งาน
@@ -192,7 +237,7 @@ const MaritalStatusPage: React.FC = () => {
                 </div>
               ),
             },
-          ] satisfies ColumnDefinition<MaritalStatus>[]
+          ] satisfies ColumnDefinition<CtmMaritalStatusRecord>[]
         }
         emptyMessage="ไม่พบข้อมูลสถานภาพในระบบ"
         headerActions={headerActions} 

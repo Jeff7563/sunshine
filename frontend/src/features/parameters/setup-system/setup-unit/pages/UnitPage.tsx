@@ -175,7 +175,7 @@ const UnitPage = () => {
             <IsActive value={formData.is_active} onChange={(v) => updateField('is_active', v)} />
           </div>
 
-          <SetupFormActions editingId={editingId} onCancel={handleCancelForm} onSubmit={handleSubmit} />
+          <SetupFormActions editingId={editingId} onCancel={handleCancelForm} onSubmit={handleSubmit}  formData={formData}/>
         </FormSection>
       )}
 

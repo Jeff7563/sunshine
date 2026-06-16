@@ -261,7 +261,7 @@ const ConditionsSetup = ({ hideTable = false, hideForm = false }: ConditionsSetu
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}
-          />
+           formData={formData}/>
         </FormSection>
       )}
 

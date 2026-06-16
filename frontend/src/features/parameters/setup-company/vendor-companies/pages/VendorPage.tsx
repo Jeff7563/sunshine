@@ -13,46 +13,40 @@ import FormInput from "../../../shared/components/FormInput";
 import IsActive from "@/features/parameters/shared/components/IsActive";
 import SetupAddButton from "../../../shared/components/SetupAddButton";
 import ActionButtons from "../../../shared/components/ActionButtons";
-import SetupFormActions from "@/features/parameters/setup-product/shared/components/SetupFormActions";
-import { useVendorCompany } from "@/regionAPI";
+import RHFSetupFormActions from "@/features/parameters/setup-product/shared/components/RHFSetupFormActions";
+import { useVendorCompany, useCompanySetup } from "@/regionAPI";
+import { useBkBankCompany, useBkBankPaymentType } from "@/regionAPI/bk";
+import { useCtmCustomers } from "@/regionAPI/ctm";
+import { useForm, FormProvider } from "react-hook-form";
+import { zodResolver } from "@hookform/resolvers/zod";
 import type {
   OgVendorCompanyRecord as VendorCompany,
   OgVendorCompanyUpsertPayload as VendorCompanyFormData,
 } from "@/regionAPI";
+import type { OgSetupCompanyRecord } from "@/regionAPI/og/og_setup_company/types";
 
-import {
-  validateForm,
-  vendorCompanySchema,
-} from "../../../../../utils/validation";
+import { vendorCompanySchema } from "../../../../../utils/validation";
 
 const VENDOR_TYPE_OPTIONS = [
   { value: "company", label: "นิติบุคคล" },
   { value: "individual", label: "บุคคลธรรมดา" },
 ] as const;
 
-const PAYMENT_METHOD_OPTIONS = [
-  { value: "cash", label: "เงินสด" },
-  { value: "transfer", label: "เงินโอน" },
-  { value: "cheque", label: "เช็ค" },
-  { value: "credit", label: "เครดิต" },
-] as const;
-
 // Lookup columns
-const VENDOR_LOOKUP_COLUMNS: LookupColumn[] = [
-  { key: "vendor_id", label: "รหัสเจ้าหนี้", width: "20%" },
-  { key: "vendor_name", label: "ชื่อเจ้าหนี้", width: "40%" },
-  { key: "phone_no", label: "เบอร์โทรศัพท์", width: "25%" },
-  { key: "tax_id", label: "เลขประจำตัวผู้เสียภาษี", width: "15%" },
-];
-
-const ACCOUNT_LOOKUP_COLUMNS: LookupColumn[] = [
-  { key: "account_code", label: "รหัสบัญชี", width: "30%" },
-  { key: "account_name", label: "ชื่อบัญชี", width: "70%" },
+const COMPANY_LOOKUP_COLUMNS: LookupColumn[] = [
+  { key: "company_name", label: "ชื่อบริษัท", width: "40%" },
+  { key: "tax_id", label: "เลขประจำตัวผู้เสียภาษี", width: "30%" },
+  { key: "phone_no", label: "เบอร์โทรศัพท์", width: "30%" },
 ];
 
 const CUSTOMER_LOOKUP_COLUMNS: LookupColumn[] = [
-  { key: "customer_code", label: "รหัสลูกค้า", width: "30%" },
-  { key: "customer_name", label: "ชื่อลูกค้า", width: "70%" },
+  { key: "customerCode", label: "รหัสลูกค้า", width: "30%" },
+  { key: "full_name", label: "ชื่อลูกค้า", width: "70%" },
+];
+
+const BANK_LOOKUP_COLUMNS: LookupColumn[] = [
+  { key: "bank_company_code", label: "รหัสธนาคาร", width: "30%" },
+  { key: "bank_company_name", label: "ชื่อธนาคาร", width: "70%" },
 ];
 
 const defaultFormData: VendorCompanyFormData = {
@@ -61,15 +55,21 @@ const defaultFormData: VendorCompanyFormData = {
   phone_no: "",
   email: "",
   credit_term_days: "",
-  vendor_type: "goods",
+  vendor_type: "company",
   account_code: "",
   customer_ref_id: "",
   tax_id: "",
   org_type: "head-office",
   branch_no: "",
-  default_payment_method: "cash",
+  default_payment_method: "CASH",
   remark: "",
   is_active: true,
+  bank_id: null,
+  bank_account_no: "",
+  bank_account_name: "",
+  bank_branch: "",
+  vendor_company_types_id: null,
+  typesell: [],
 };
 
 const PAGE_SIZE_OPTIONS: number[] = [10, 20, 50, 100];
@@ -84,10 +84,36 @@ const VendorPage = () => {
     deleteVendorCompany,
   } = useVendorCompany();
 
+  const { data: companies } = useCompanySetup();
+  const { data: customers } = useCtmCustomers();
+  const { data: banks } = useBkBankCompany();
+  const { data: paymentTypes } = useBkBankPaymentType();
+
+  const customerOptions = useMemo(() => {
+    return customers.map((c: any) => ({
+      ...c,
+      full_name: `${c.prefix_name || ''}${c.first_name || ''} ${c.last_name || ''}`
+    }));
+  }, [customers]);
+
   const [editingId, setEditingId] = useState<number | null>(null);
-  const [formData, setFormData] =
-    useState<VendorCompanyFormData>(defaultFormData);
+  const methods = useForm<any>({
+    resolver: zodResolver(vendorCompanySchema) as any,
+    defaultValues: defaultFormData,
+  });
+
+  const { watch, setValue, reset, handleSubmit: rhfSubmit } = methods;
+  const formData = watch();
+
+  // Fake setFormData to minimize diff
+  const setFormData = (newData: VendorCompanyFormData) => {
+    Object.entries(newData).forEach(([key, val]) => {
+      setValue(key as keyof VendorCompanyFormData, val);
+    });
+  };
+
   const [searchTerm, setSearchTerm] = useState("");
+
   const [currentPage, setCurrentPage] = useState(1);
   const [pageSize, setPageSize] = useState(10);
 
@@ -136,12 +162,12 @@ const VendorPage = () => {
       render: (item: VendorCompany) => (
         <span
           className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-            item.vendor_type === "goods"
+            item.vendor_type === "company"
               ? "bg-primary-50 text-primary-700"
               : "bg-blue-50 text-blue-700"
           }`}
         >
-          {item.vendor_type === "goods" ? "นิติบุคคล" : "บุคคลธรรมดา"}
+          {item.vendor_type === "company" ? "นิติบุคคล" : "บุคคลธรรมดา"}
         </span>
       ),
     },
@@ -172,24 +198,12 @@ const VendorPage = () => {
     },
   ];
 
-  const handleSubmit = async () => {
-    const errors = validateForm(vendorCompanySchema, formData);
-    if (Object.keys(errors).length > 0) {
-      const firstError = Object.values(errors).find(
-        (err) => typeof err === "string",
-      );
-      await Alert.warning(
-        "ข้อมูลไม่ครบถ้วน",
-        (firstError as string) || "กรุณาตรวจสอบข้อมูลที่กรอก",
-      );
-      return;
-    }
-
+  const onValidSubmit = async (data: VendorCompanyFormData) => {
     try {
       if (editingId) {
-        await updateVendorCompany(editingId, formData);
+        await updateVendorCompany(editingId, data);
       } else {
-        await createVendorCompany(formData);
+        await createVendorCompany(data);
       }
 
       await Alert.success(
@@ -221,9 +235,15 @@ const VendorPage = () => {
       tax_id: item.tax_id || "",
       org_type: item.org_type || "head-office",
       branch_no: item.branch_no || "",
-      default_payment_method: item.default_payment_method || "cash",
+      default_payment_method: item.default_payment_method || "CASH",
       remark: item.remark || "",
       is_active: item.is_active !== undefined ? item.is_active : true,
+      bank_id: item.bank_id || null,
+      bank_account_no: item.bank_account_no || "",
+      bank_account_name: item.bank_account_name || "",
+      bank_branch: item.bank_branch || "",
+      vendor_company_types_id: item.vendor_company_types_id || null,
+      typesell: item.typesell || [],
     });
     document
       .getElementById("form-section")
@@ -247,32 +267,33 @@ const VendorPage = () => {
   };
 
   const resetForm = () => {
-    setFormData(defaultFormData);
     setEditingId(null);
+    reset(defaultFormData);
   };
 
   // Lookup handlers
-  const handleVendorSelect = (vendor: VendorCompany) => {
+  const handleCompanySelect = (company: OgSetupCompanyRecord) => {
     setFormData({
       ...formData,
-      vendor_name: vendor.vendor_name || "",
-      phone_no: vendor.phone_no || "",
-      tax_id: vendor.tax_id || "",
-      address: vendor.address || "",
+      vendor_name: company.company_name || "",
+      phone_no: company.phone_number || "",
+      tax_id: company.tax_id || "",
+      address: company.address_line || "",
+      email: company.email || "",
     });
   };
 
-  const handleAccountSelect = (account: any) => {
+  const handleCustomerSelect = (row: any) => {
     setFormData({
       ...formData,
-      account_code: String(account.account_code || ""),
+      customer_ref_id: String(row.id),
     });
   };
 
-  const handleCustomerSelect = (customer: any) => {
+  const handleBankSelect = (bank: any) => {
     setFormData({
       ...formData,
-      customer_ref_id: String(customer.customer_code || ""),
+      bank_id: bank.id || null,
     });
   };
 
@@ -305,10 +326,11 @@ const VendorPage = () => {
         </div>
       )}
 
-      <FormSection
-        id="form-section"
-        title={editingId ? "แก้ไขข้อมูลเจ้าหนี้" : "เพิ่มข้อมูลเจ้าหนี้ใหม่"}
-      >
+      <FormProvider {...methods}>
+        <FormSection
+          id="form-section"
+          title={editingId ? "แก้ไขข้อมูลเจ้าหนี้" : "เพิ่มข้อมูลเจ้าหนี้ใหม่"}
+        >
           <div className="mb-6 pb-4 border-b border-gray-200">
             <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
               <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
@@ -325,10 +347,10 @@ const VendorPage = () => {
                   onChange={(value) =>
                     setFormData({ ...formData, vendor_name: String(value) })
                   }
-                  onSelect={handleVendorSelect}
-                  lookupColumns={VENDOR_LOOKUP_COLUMNS}
-                  lookupData={items || []}
-                  lookupTitle="ค้นหาเจ้าหนี้"
+                  onSelect={handleCompanySelect}
+                  lookupColumns={COMPANY_LOOKUP_COLUMNS}
+                  lookupData={companies || []}
+                  lookupTitle="ค้นหาบริษัท"
                   selectOnRowClick={true}
                 />
               </div>
@@ -369,6 +391,36 @@ const VendorPage = () => {
                   ))}
                 </select>
               </div>
+
+              <div>
+                <span className="block text-xs font-semibold text-gray-700 mb-2">
+                  สถานะบริษัท
+                </span>
+                <div className="flex items-center gap-6 h-11">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="vendor_company_types_id"
+                      value="1"
+                      checked={formData.vendor_company_types_id === 1}
+                      onChange={() => setFormData({ ...formData, vendor_company_types_id: 1 })}
+                      className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
+                    />
+                    <span className="text-sm text-gray-700">เจ้าหนี้</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="vendor_company_types_id"
+                      value="2"
+                      checked={formData.vendor_company_types_id === 2}
+                      onChange={() => setFormData({ ...formData, vendor_company_types_id: 2 })}
+                      className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
+                    />
+                    <span className="text-sm text-gray-700">ไม่ใช่เจ้าหนี้</span>
+                  </label>
+                </div>
+              </div>
             </div>
           </div>
 
@@ -408,12 +460,13 @@ const VendorPage = () => {
                 <FormInput
                   label="เครดิต (วัน)"
                   placeholder="กรอกเครดิต"
-                  type="number"
-                  value={formData.credit_term_days}
+                  type="text"
+                  allowDigitsOnly
+                  value={formData.credit_term_days || ""}
                   onChange={(value) =>
                     setFormData({
                       ...formData,
-                      credit_term_days: Number(value),
+                      credit_term_days: value === "" ? 0 : Number(value),
                     })
                   }
                 />
@@ -429,23 +482,16 @@ const VendorPage = () => {
 
             <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-end">
               <div>
-                <LookupInput
+                <FormInput
                   label="รหัสบัญชี"
                   placeholder="ระบุรหัสบัญชี"
                   value={formData.account_code || ""}
-                  displayValue={formData.account_code || ""}
                   onChange={(value) =>
                     setFormData({
                       ...formData,
                       account_code: String(value),
                     })
                   }
-                  onSelect={handleAccountSelect}
-                  lookupColumns={ACCOUNT_LOOKUP_COLUMNS}
-                  lookupData={[]}
-                  lookupTitle="ค้นหารหัสบัญชี"
-                  lazy={true}
-                  selectOnRowClick={true}
                 />
               </div>
 
@@ -463,7 +509,7 @@ const VendorPage = () => {
                   }
                   onSelect={handleCustomerSelect}
                   lookupColumns={CUSTOMER_LOOKUP_COLUMNS}
-                  lookupData={[]}
+                  lookupData={customerOptions}
                   lookupTitle="ค้นหารหัสลูกหนี้"
                   lazy={true}
                   selectOnRowClick={true}
@@ -484,25 +530,170 @@ const VendorPage = () => {
               </div>
 
               <div>
-                <span className="block text-xs font-semibold text-gray-700 mb-1.5">
+                <span className="block text-xs font-semibold text-gray-700 mb-2">
+                  ประเภทสำนักงาน
+                </span>
+                <div className="flex items-center gap-6 h-11">
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="org_type"
+                      value="head-office"
+                      checked={formData.org_type === "head-office"}
+                      onChange={() =>
+                        setFormData({
+                          ...formData,
+                          org_type: "head-office",
+                          branch_no: "",
+                        })
+                      }
+                      className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
+                    />
+                    <span className="text-sm text-gray-700">สำนักงานใหญ่</span>
+                  </label>
+                  <label className="flex items-center gap-2 cursor-pointer">
+                    <input
+                      type="radio"
+                      name="org_type"
+                      value="branch"
+                      checked={formData.org_type === "branch"}
+                      onChange={() =>
+                        setFormData({
+                          ...formData,
+                          org_type: "branch",
+                        })
+                      }
+                      className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
+                    />
+                    <span className="text-sm text-gray-700">สาขา</span>
+                  </label>
+                </div>
+              </div>
+
+              {formData.org_type === "branch" && (
+                <div>
+                  <FormInput
+                    label="รหัสสาขา"
+                    placeholder="ระบุรหัสสาขา (เช่น 00001)"
+                    value={formData.branch_no}
+                    onChange={(value) =>
+                      setFormData({ ...formData, branch_no: String(value) })
+                    }
+                    allowDigitsOnly
+                    maxLength={5}
+                  />
+                </div>
+              )}
+
+              <div className="md:col-span-2 lg:col-span-4">
+                <span className="block text-xs font-semibold text-gray-700 mb-2">
                   วิธีการชำระเงินหลัก
                 </span>
-                <select
-                  value={formData.default_payment_method}
-                  onChange={(e) =>
-                    setFormData({
-                      ...formData,
-                      default_payment_method: e.target.value as any,
-                    })
-                  }
-                  className="w-full h-11 px-3 rounded-xl border border-gray-200 focus:border-primary-500 focus:ring-2 focus:ring-primary-100 outline-none transition-all text-sm bg-white shadow-sm"
-                >
-                  {PAYMENT_METHOD_OPTIONS.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
+                <div className="flex flex-wrap items-center gap-6 min-h-[44px]">
+                  {paymentTypes?.map((opt) => (
+                    <label key={opt.payment_type_code} className="flex items-center gap-2 cursor-pointer">
+                      <input
+                        type="radio"
+                        name="default_payment_method"
+                        value={opt.payment_type_code}
+                        checked={formData.default_payment_method === opt.payment_type_code}
+                        onChange={() =>
+                          setFormData({
+                            ...formData,
+                            default_payment_method: opt.payment_type_code,
+                          })
+                        }
+                        className="w-4 h-4 rounded-full border-gray-300 text-primary-600 focus:ring-primary-500"
+                      />
+                      <span className="text-sm text-gray-700">{opt.payment_type_name}</span>
+                    </label>
                   ))}
-                </select>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div className="mb-6 pb-4 border-b border-gray-200">
+            <SectionTitle as="h3" className="text-lg font-semibold text-gray-800 mb-4 flex items-center gap-2">
+              <span className="w-1 h-5 bg-primary-500 rounded-full"></span>
+              ข้อมูลธนาคาร
+            </SectionTitle>
+
+            <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 items-end">
+              <div>
+                <LookupInput
+                  label="ชื่อธนาคาร"
+                  placeholder="ค้นหาชื่อธนาคาร"
+                  value={
+                    formData.bank_id
+                      ? String(
+                          banks?.find((b) => b.id === formData.bank_id)
+                            ?.bank_company_name || formData.bank_id
+                        )
+                      : ""
+                  }
+                  displayValue={
+                    formData.bank_id
+                      ? String(
+                          banks?.find((b) => b.id === formData.bank_id)
+                            ?.bank_company_name || formData.bank_id
+                        )
+                      : ""
+                  }
+                  onChange={() => {}}
+                  onSelect={handleBankSelect}
+                  lookupColumns={BANK_LOOKUP_COLUMNS}
+                  lookupData={banks || []}
+                  lookupTitle="ค้นหาธนาคาร"
+                  selectOnRowClick={true}
+                />
+              </div>
+
+              <div>
+                <FormInput
+                  label="ชื่อบัญชี"
+                  placeholder="ระบุชื่อบัญชี"
+                  value={formData.bank_account_name || ""}
+                  onChange={(value) =>
+                    setFormData({ ...formData, bank_account_name: String(value) })
+                  }
+                />
+              </div>
+
+              <div>
+                <FormInput
+                  label="เลขที่บัญชี"
+                  placeholder="ระบุเลขที่บัญชี"
+                  value={formData.bank_account_no || ""}
+                  onChange={(value) =>
+                    setFormData({ ...formData, bank_account_no: String(value) })
+                  }
+                  allowDigitsOnly
+                />
+              </div>
+
+              <div>
+                <FormInput
+                  label="สาขาธนาคาร"
+                  placeholder="ระบุสาขาธนาคาร"
+                  value={formData.bank_branch || ""}
+                  onChange={(value) =>
+                    setFormData({ ...formData, bank_branch: String(value) })
+                  }
+                />
+              </div>
+            </div>
+          </div>
+
+          <div className="mb-6 border-t border-gray-200 pt-6">
+            <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+              <div>
+                <FormInput
+                  label="หมายเหตุ / รายละเอียดเพิ่มเติม"
+                  placeholder="ระบุหมายเหตุ..."
+                  value={formData.remark}
+                  onChange={(value) => setFormData({ ...formData, remark: String(value) })}
+                />
               </div>
             </div>
           </div>
@@ -514,12 +705,13 @@ const VendorPage = () => {
             />
           </div>
 
-          <SetupFormActions
+          <RHFSetupFormActions
             editingId={editingId}
             onCancel={resetForm}
-            onSubmit={handleSubmit}
+            onSubmit={rhfSubmit((data: any) => onValidSubmit(data as VendorCompanyFormData))}
           />
         </FormSection>
+      </FormProvider>
 
       <DashboardMainTable
         title="รายชื่อผู้ขาย"

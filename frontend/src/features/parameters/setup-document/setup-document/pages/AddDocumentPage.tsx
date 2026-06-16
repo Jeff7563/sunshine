@@ -263,7 +263,7 @@ const DocumentCategoryForm = () => {
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={handleSubmit}
-        />
+         formData={formData}/>
       </FormSection>
 
       {/* Filter Panel แทน SearchFilter */}
@@ -503,7 +503,7 @@ const DocumentForm = () => {
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={handleSubmit}
-        />
+         formData={formData}/>
       </FormSection>
 
       {/* Filter Panel แทน SearchFilter */}

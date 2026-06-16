@@ -8,7 +8,6 @@ import type { OgSetupCompanyRecord, OgSetupCompanyUpsertPayload } from './types'
 
 interface BackendOgSetupCompany {
 	OgSetupCompanyId?: number;
-	OgLicenseKey?: string;
 	OgCompanyName?: string;
 	OgAddressLine?: string;
 	OgPhoneNumber?: string;
@@ -18,7 +17,6 @@ interface BackendOgSetupCompany {
 
 const toOgSetupCompanyRecord = (item: BackendOgSetupCompany): OgSetupCompanyRecord => ({
 	id: item.OgSetupCompanyId,
-	license_key: item.OgLicenseKey ?? '',
 	company_name: item.OgCompanyName ?? '',
 	address_line: item.OgAddressLine ?? '',
 	phone_number: item.OgPhoneNumber ?? '',
@@ -28,7 +26,6 @@ const toOgSetupCompanyRecord = (item: BackendOgSetupCompany): OgSetupCompanyReco
 });
 
 const toOgSetupCompanyBackendPayload = (payload: OgSetupCompanyUpsertPayload) => ({
-	OgLicenseKey: payload.license_key,
 	OgCompanyName: payload.company_name,
 	OgAddressLine: payload.address_line || '',
 	OgPhoneNumber: payload.phone_number,

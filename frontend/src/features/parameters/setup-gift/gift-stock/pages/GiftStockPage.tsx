@@ -169,7 +169,7 @@ const GiftStockPage = () => {
           <IsActive value={formData.is_active} onChange={(v) => updateField('is_active', v)} />
         </div>
 
-        <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit} />
+        <SetupFormActions editingId={editingId} onCancel={resetForm} onSubmit={handleSubmit}  formData={formData}/>
       </FormSection>
 
       <DashboardMainTable<any>

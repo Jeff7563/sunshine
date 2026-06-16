@@ -157,7 +157,7 @@ import OtherEquipmentReport from '@/features/sales/sales-report/pages/ReportOthe
 import OtherLogoutReport from '@/features/sales/sales-report/pages/ReportOther/OtherLogoutReport';
 import OtherStatusReport from '@/features/sales/sales-report/pages/ReportOther/OtherStatusReport';
 
-import { FinanceLayout, FinancePaymentPage } from '@/features/finance';
+import { FinanceLayout, FinancePaymentPage, AccountReceivableSetupPage } from '@/features/finance';
 
 import SalesCalculatePage from '@/features/sales/components/salepricecalculator';
 import CheckOrderReport from '@/features/sales/sales-report/pages/ReportSaleCheck/CheckOrderReport';
@@ -515,6 +515,7 @@ const AppRoutes = () => {
         >
           <Route index element={<Navigate to="/finance/payment" replace />} />
           <Route path="payment" element={<FinancePaymentPage />} />
+          <Route path="account-receivable-setup" element={<AccountReceivableSetupPage />} />
         </Route>
 
         {/* Inquiry */}

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useRef } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { TbX, TbBuilding } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
@@ -11,10 +11,10 @@ import SearchFilter from "../../../shared/components/SearchFilter";
 import IsActive from "../../../shared/components/IsActive";
 import { DashboardMainTable } from "@/components";
 import { filterItems } from "../../../shared/utils/filterUtils";
-import { useCompanySetup } from "@/regionAPI";
+import { useOgCompany } from "@/regionAPI";
 import type {
-  OgSetupCompanyUpsertPayload as CompanySetupFormData,
-  OgSetupCompanyRecord as CompanyProfileItem,
+  OgCompanyUpsertPayload as CompanySetupFormData,
+  OgCompanyRecord as CompanyProfileItem,
 } from "@/regionAPI";
 import type { ColumnDefinition } from "@/components";
 import ActionButtons from "../../../shared/components/ActionButtons";
@@ -24,7 +24,6 @@ import {
 } from "../../../../../utils/validation";
 
 const defaultFormData: CompanySetupFormData = {
-  license_key: "",
   company_name: "",
   address_line: "",
   phone_number: "",
@@ -40,10 +39,10 @@ const SetupCompanyPage = () => {
     data: items,
     loading,
     error,
-    createCompanySetup,
-    updateCompanySetup,
-    deleteCompanySetup,
-  } = useCompanySetup();
+    createOgCompany: createCompanySetup,
+    updateOgCompany: updateCompanySetup,
+    deleteOgCompany: deleteCompanySetup,
+  } = useOgCompany();
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
     useState<CompanySetupFormData>(defaultFormData);
@@ -57,7 +56,7 @@ const SetupCompanyPage = () => {
       filterItems({
         items,
         searchTerm,
-        searchFields: ["license_key", "company_name", "phone_number", "tax_id"],
+        searchFields: ["company_name", "phone_number", "tax_id"],
       }),
     [items, searchTerm],
   );
@@ -75,11 +74,6 @@ const SetupCompanyPage = () => {
   }, [filteredItems, currentPage, pageSize]);
 
   const columns: ColumnDefinition<CompanyProfileItem>[] = [
-    {
-      header: "License Key",
-      key: "license_key",
-      width: "15%",
-    },
     {
       header: "ชื่อบริษัท",
       key: "company_name",
@@ -184,7 +178,6 @@ const SetupCompanyPage = () => {
   const handleEdit = (item: CompanyProfileItem) => {
     setEditingId(item.id ?? null);
     setFormData({
-      license_key: item.license_key,
       company_name: item.company_name,
       address_line: item.address_line,
       phone_number: item.phone_number,
@@ -222,7 +215,7 @@ const SetupCompanyPage = () => {
         <SearchFilter
           value={searchTerm}
           onChange={setSearchTerm}
-          placeholder="ค้นหา License, ชื่อบริษัท, เบอร์โทร, เลขภาษี..."
+          placeholder="ค้นหาชื่อบริษัท, เบอร์โทร, เลขภาษี..."
         />
       </div>
       {editingId !== null && (
@@ -247,15 +240,6 @@ const SetupCompanyPage = () => {
         icon={TbBuilding}
       >
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
-          <FormInput
-            label="License Key"
-            placeholder="ระบุ License Key"
-            value={formData.license_key}
-            onChange={(value) =>
-              setFormData({ ...formData, license_key: String(value) })
-            }
-            required
-          />
           <FormInput
             label="ชื่อบริษัท"
             placeholder="ระบุชื่อบริษัท"

@@ -11,19 +11,15 @@ import SetupFormActions from "../../shared/components/SetupFormActions";
 import ActionButtons from "../../../shared/components/ActionButtons";
 import { usePdProductGrade } from "@/regionAPI/pd/pd_product_grade/hook";
 import type { PdProductGradeRecord, PdProductGradeUpsertPayload } from "@/regionAPI/pd/pd_product_grade/types";
-import SegmentedControl from "@/components/forms/SegmentedControl";
+
 import type { ColumnDefinition  } from '@/components';
 import { Alert } from "@/utils/sweetalert";
 import { usePagination } from "@/shared";
 import ModalFrame from "@/components/ui/Modal/ModalFrame";
 
-// Local UI types
-type ProductDirection = "inbound" | "outbound";
-
 interface GradeFormData {
   grade_name: string; 
   grade_description: string;
-  grade_direction: ProductDirection;
   is_active: boolean;
 }
 
@@ -32,20 +28,12 @@ interface GradeItem {
   grade_id: number;
   grade_name: string;
   grade_description?: string;
-  grade_direction: ProductDirection;
   is_active?: boolean;
 }
-
-const DIRECTION_OPTIONS = [
-  { label: "สินค้าขาเข้า", value: "inbound" as ProductDirection },
-  { label: "สินค้าขาออก", value: "outbound" as ProductDirection },
-];
-
 
 const INITIAL_GRADE_FORM: GradeFormData = {
   grade_name: "", 
   grade_description: "",
-  grade_direction: "inbound",
   is_active: true,
 };
 
@@ -55,7 +43,6 @@ const mapToGradeItem = (item: PdProductGradeRecord): GradeItem => ({
   grade_id: item.id,
   grade_name: item.name,
   grade_description: item.remark,
-  grade_direction: item.grade_direction || "inbound",
   is_active: item.is_active,
 });
 
@@ -63,7 +50,6 @@ const mapToGradeItem = (item: PdProductGradeRecord): GradeItem => ({
 const mapToApiPayload = (form: GradeFormData): PdProductGradeUpsertPayload => ({
   name: form.grade_name,
   remark: form.grade_description || undefined,
-  grade_direction: form.grade_direction,
   is_active: form.is_active,
 });
 
@@ -75,6 +61,8 @@ interface GradesSetupProps {
 const GradesSetup = ({ hideTable = false, hideForm = false }: GradesSetupProps) => {
   const {
     data: apiData,
+    loading,
+    error,
     createGrade,
     updateGrade,
     deleteGrade,
@@ -87,7 +75,7 @@ const GradesSetup = ({ hideTable = false, hideForm = false }: GradesSetupProps) 
 
   const items = useMemo(() => apiData.map(mapToGradeItem), [apiData]);
 
-  const searchFields: (keyof GradeItem)[] = ["grade_id", "grade_name", "grade_description", "grade_direction"];
+  const searchFields: (keyof GradeItem)[] = ["grade_id", "grade_name", "grade_description"];
 
   const filteredItems = useMemo(() => {
     if (!searchTerm) return items;
@@ -123,7 +111,6 @@ const GradesSetup = ({ hideTable = false, hideForm = false }: GradesSetupProps) 
     setFormData({
       grade_name: item.grade_name,
       grade_description: item.grade_description ?? "",
-      grade_direction: item.grade_direction,
       is_active: item.is_active !== false,
     });
   };
@@ -176,23 +163,7 @@ const GradesSetup = ({ hideTable = false, hideForm = false }: GradesSetupProps) 
       key: "grade_id",
       width: "25%",
     },
-    {
-      header: "ทิศทาง",
-      key: "grade_direction",
-      align: "center",
-      width: "120px",
-      render: (item) => (
-        <span
-          className={`px-2.5 py-1 rounded-lg text-xs font-bold ${
-            item.grade_direction === "inbound"
-              ? "bg-blue-50 text-blue-600 border border-blue-200"
-              : "bg-primary-50 text-primary-600 border border-primary-200"
-          }`}
-        >
-          {item.grade_direction === "inbound" ? "สินค้าขาเข้า" : "สินค้าขาออก"}
-        </span>
-      ),
-    },
+
     {
       header: "ชื่อเกรด",
       key: "grade_name",
@@ -240,6 +211,32 @@ const GradesSetup = ({ hideTable = false, hideForm = false }: GradesSetupProps) 
     },
   ];
 
+  if (loading) {
+    return (
+      <div className="space-y-6">
+        <SetupPageHeader
+          title="เกรดสินค้า"
+          subtitle="จัดการข้อมูลเกรดสินค้า"
+          icon={FaLayerGroup}
+        />
+        <div className="text-center py-8 text-gray-500">กำลังโหลดข้อมูล...</div>
+      </div>
+    );
+  }
+
+  if (error) {
+    return (
+      <div className="space-y-6">
+        <SetupPageHeader
+          title="เกรดสินค้า"
+          subtitle="จัดการข้อมูลเกรดสินค้า"
+          icon={FaLayerGroup}
+        />
+        <div className="text-center py-8 text-red-500">{error}</div>
+      </div>
+    );
+  }
+
   return (
     <div className="space-y-6">
       <SetupPageHeader
@@ -253,14 +250,6 @@ const GradesSetup = ({ hideTable = false, hideForm = false }: GradesSetupProps) 
           id="form-section"
           title={editingId !== null ? "แก้ไขข้อมูล" : "เพิ่มข้อมูลใหม่"}
         >
-          <div className="mb-6 w-[500px]">
-              <SegmentedControl
-                label="ทิศทางสินค้า"
-                options={DIRECTION_OPTIONS}
-                value={formData.grade_direction}
-                onChange={(v) => updateField("grade_direction", v as ProductDirection)}
-              />
-            </div>
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 items-end">
             <div>
               <FormInput
@@ -293,7 +282,7 @@ const GradesSetup = ({ hideTable = false, hideForm = false }: GradesSetupProps) 
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}
-          />
+           formData={formData}/>
         </FormSection>
       )}
 
@@ -342,10 +331,7 @@ const GradesSetup = ({ hideTable = false, hideForm = false }: GradesSetupProps) 
                     <label className="text-sm text-slate-500">ชื่อเกรด</label>
                     <p className="font-medium text-slate-900">{detailItem.grade_name}</p>
                 </div>
-                <div>
-                    <label className="text-sm text-slate-500">ทิศทาง</label>
-                    <p className="text-slate-900">{detailItem.grade_direction === "inbound" ? "สินค้าขาเข้า" : "สินค้าขาออก"}</p>
-                </div>
+
                 <div>
                     <label className="text-sm text-slate-500">รายละเอียด</label>
                     <p className="text-slate-900">{detailItem.grade_description || '-'}</p>

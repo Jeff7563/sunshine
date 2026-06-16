@@ -199,7 +199,7 @@ const MasterPromotionStatusPage = () => {
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={handleSubmit}
-        />
+         formData={formData}/>
       </FormSection>
 
       <DashboardMainTable<MasterPromotionStatusItem>

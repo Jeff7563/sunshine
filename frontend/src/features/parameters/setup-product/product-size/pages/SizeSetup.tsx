@@ -243,7 +243,7 @@ const SizeSetup = ({ hideTable = false, hideForm = false }: SizeSetupProps) => {
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}
-          />
+           formData={formData}/>
         </FormSection>
       )}
 

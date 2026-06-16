@@ -201,7 +201,7 @@ const BackorderPremiumStatusPage = () => {
           editingId={editingId}
           onCancel={resetForm}
           onSubmit={handleSubmit}
-        />
+         formData={formData}/>
       </FormSection>
 
       <DashboardMainTable<PendingFreebieStatusItem>

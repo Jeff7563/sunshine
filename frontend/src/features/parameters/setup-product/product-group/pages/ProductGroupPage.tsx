@@ -143,7 +143,7 @@ const ProductGroupPage = ({ hideTable = false, hideForm = false }: ProductGroupP
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}
-          />
+           formData={formData}/>
         </FormSection>
       )}
 

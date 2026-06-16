@@ -165,7 +165,7 @@ const CashierRegisterPage = () => {
             editingId={editingId}
             onCancel={resetForm}
             onSubmit={handleSubmit}
-          />
+           formData={formData}/>
         </div>
       </FormSection>
 
