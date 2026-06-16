@@ -1,3 +1,24 @@
+import React from 'react';
+import { TbClipboardCheck } from 'react-icons/tb';
+import StickyFormHeader from '@/components/layout/StickyFormHeader';
+import { LineTabs } from '@/components/navigation/LineTabs';
+import { CREDIT_APPROVAL_TABS } from './constants';
+import type { TabKey } from './types';
+
+// Request tabs (read-only)
+import { TopSection } from '../CreditRequest/TopSection';
+import { OccupationTab } from '../CreditRequest/tabs/OccupationTab';
+import { AddressTab } from '../CreditRequest/tabs/AddressTab';
+import { ProductDetailsTab } from '../CreditRequest/tabs/ProductDetailsTab';
+import { AccessoriesTab } from '../CreditRequest/tabs/AccessoriesTab';
+import { GuarantorTab } from '../CreditRequest/tabs/GuarantorTab';
+import { ContactTab } from '../CreditRequest/tabs/ContactTab';
+import { AttachmentsTab } from '../CreditRequest/tabs/AttachmentsTab';
+
+// Approval tabs
+import { ApprovalHistoryTab } from './ApprovalHistoryTab';
+import { ApprovalResultTab } from './ApprovalResultTab';
+
 export const CreditApprovalDetails = ({
   formData,
   setFormData,

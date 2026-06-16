@@ -1,3 +1,15 @@
+import React from 'react';
+import { TbReceipt2, TbUser, TbShield, TbReportMoney, TbGift, TbCurrencyBaht } from 'react-icons/tb';
+import { StickyFormHeader } from '@/components';
+import { LineTabs } from '@/components/navigation/LineTabs';
+import { InquiryButton } from '@/components/forms';
+
+import { CustomerTab } from './SalesOrder/tabs/CustomerTab';
+import { AccessoriesTab } from './SalesOrder/tabs/AccessoriesTab';
+import { PricingTab } from './SalesOrder/tabs/PricingTab';
+import { InsuranceTab } from './SalesOrder/tabs/InsuranceTab';
+import { PaymentTab } from './SalesOrder/tabs/PaymentTab';
+
 export const SalesOrderForm = ({
   formData, setField, accessories,
   editingId, handleNew, handleSave, handleEdit, setViewMode,
