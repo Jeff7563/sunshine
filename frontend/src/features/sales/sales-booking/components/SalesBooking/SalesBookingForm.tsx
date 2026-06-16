@@ -11,7 +11,7 @@ import ExternalWorkModal from './ExternalWorkModal';
 export const SalesBookingForm = ({
   formData, set, activeBranches, newAcc, setNewAcc, addAccessory, removeAccessory, accessoryTotal, grandTotal,
   modals, setModal, emptyAccessory,
-  activeTab, setActiveTab, setViewMode, handleSubmit, resetForm, editingId, handleNew,
+  activeTab, setActiveTab, handleGoBack, handleSubmit, resetForm, editingId, handleNew,
   giftTotal, giftVat, nonGiftTotal, paidOnBehalf, totalWithGift, isTransactionActive
 }: any) => {
   
@@ -88,7 +88,7 @@ export const SalesBookingForm = ({
         <StickyFormHeader
           title="บันทึกใบจอง"
           icon={TbReceipt}
-          onBack={() => setViewMode('dashboard')}
+          onBack={handleGoBack}
           onSave={isTransactionActive || editingId ? handleSubmit : undefined}
           onNew={() => handleNew(false)}
           newLabel={(isTransactionActive || editingId) ? 'ยกเลิกรายการ' : 'เริ่มรายการใหม่'}

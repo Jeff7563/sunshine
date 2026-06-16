@@ -25,8 +25,7 @@ const SalesBookingPage = () => {
 
   const formMethods = useSalesBookingForm(
     items, addItem, updateItem, deleteItem, completeItem, 
-    setActiveTab,
-    () => navigate('/sales/booking/history')
+    setActiveTab
   );
 
   const { handleGoBack } = useLeaveConfirmation({

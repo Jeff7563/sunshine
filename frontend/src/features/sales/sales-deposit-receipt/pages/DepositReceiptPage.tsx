@@ -89,7 +89,7 @@ export const DepositReceiptPage: React.FC = () => {
         </div>
 
         <div className="p-6">
-          <DepositReceiptForm {...formMethods} />
+          <DepositReceiptForm data={data} onChange={formMethods.setField} activeTab={activeTab} />
         </div>
       </div>
     </StepFormLayout>

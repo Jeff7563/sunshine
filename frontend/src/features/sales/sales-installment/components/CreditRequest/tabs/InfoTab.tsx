@@ -79,8 +79,8 @@ export const InfoTab = ({ formState, setIsNewCustomerModalOpen }: any) => {
 
       <div className="grid grid-cols-1 gap-6 lg:grid-cols-12 xl:gap-8">
         {/* LEFT COLUMN: Entity Lookups */}
-        <div className="lg:col-span-7 space-y-4">
-          <div className="grid grid-cols-12 gap-4">
+        <div className="lg:col-span-7 space-y-6">
+          <div className="grid grid-cols-12 gap-5">
             <div className="col-span-4 lg:col-span-3">
               <LookupField
                 label="รหัสสาขา"
@@ -97,7 +97,7 @@ export const InfoTab = ({ formState, setIsNewCustomerModalOpen }: any) => {
             </Field>
           </div>
 
-          <div className="grid grid-cols-12 gap-4">
+          <div className="grid grid-cols-12 gap-5 pt-4 border-t border-slate-100">
             <div className="col-span-4 lg:col-span-3">
               <LookupField
                 label="รหัสลูกค้า"
@@ -118,6 +118,7 @@ export const InfoTab = ({ formState, setIsNewCustomerModalOpen }: any) => {
                 variant="primary"
                 size="sm"
                 fullWidth
+                className="h-[46px] rounded-xl shadow-sm"
                 onClick={() => setIsNewCustomerModalOpen(true)}
               >
                 บันทึกลูกค้าใหม่
@@ -125,7 +126,7 @@ export const InfoTab = ({ formState, setIsNewCustomerModalOpen }: any) => {
             </div>
           </div>
 
-          <div className="grid grid-cols-12 gap-4">
+          <div className="grid grid-cols-12 gap-5 pt-4 border-t border-slate-100">
             <div className="col-span-4 lg:col-span-3">
               <LookupField
                 label="รหัสพนักงานขาย"
@@ -145,22 +146,24 @@ export const InfoTab = ({ formState, setIsNewCustomerModalOpen }: any) => {
         </div>
 
         {/* RIGHT COLUMN: Key Dates */}
-        <div className="lg:col-span-5">
-          <div className="grid grid-cols-12 gap-4 h-full">
-            <div className="col-span-7 space-y-4 flex flex-col justify-between">
-              <Field label="วันที่ขอสินเชื่อ" required>
-                <DatePicker
-                  value={formData.requestDate}
-                  onChange={(val) => setField("requestDate", val)}
-                />
-              </Field>
-              <Field label="เลขที่ใบคำขอสินเชื่อ">
-                <InputField
-                  hideLabel
-                  value={formData.creditRequestNo || ""}
-                  onChange={(e) => setField("creditRequestNo", e.target.value)}
-                />
-              </Field>
+        <div className="lg:col-span-5 bg-gradient-to-br from-blue-50/40 to-white p-6 rounded-3xl border border-blue-100/60 shadow-sm flex flex-col hover:shadow-md transition-shadow">
+          <div className="grid grid-cols-1 gap-5 h-full">
+            <div className="space-y-5">
+              <div className="grid grid-cols-2 gap-5">
+                <Field label="วันที่ขอสินเชื่อ" required>
+                  <DatePicker
+                    value={formData.requestDate}
+                    onChange={(val) => setField("requestDate", val)}
+                  />
+                </Field>
+                <Field label="เลขที่ใบคำขอสินเชื่อ">
+                  <InputField
+                    hideLabel
+                    value={formData.creditRequestNo || ""}
+                    onChange={(e) => setField("creditRequestNo", e.target.value)}
+                  />
+                </Field>
+              </div>
               <div className="flex gap-2 items-end">
                 <div className="flex-1">
                   <LookupField
@@ -170,92 +173,98 @@ export const InfoTab = ({ formState, setIsNewCustomerModalOpen }: any) => {
                   />
                 </div>
                 {formData.approvalStatus === "R" && (
-                  <div className="text-red-500 font-bold text-sm whitespace-nowrap mb-2">
+                  <div className="text-red-500 font-bold text-sm whitespace-nowrap mb-2 px-3 py-1 bg-red-50 rounded-lg">
                     *** R:Reject
                   </div>
                 )}
               </div>
             </div>
 
-            <div className="col-span-5">
-              <div className="h-full rounded-xl border border-gray-200 bg-gray-50 p-4 flex gap-6">
+            <div className="mt-auto pt-6">
+              <div className="h-full rounded-2xl border border-white/60 bg-white/60 shadow-sm backdrop-blur-sm p-5 flex gap-6 hover:bg-white/80 transition-colors">
                 <div className="flex flex-col items-center shrink-0">
-                  <p className="mb-4 text-sm font-bold text-gray-800 whitespace-nowrap">
+                  <p className="mb-3 text-sm font-bold text-gray-800 whitespace-nowrap">
                     ผลการพิจารณา
                   </p>
                   <div
-                    className={`w-16 h-16 flex items-center justify-center text-3xl font-bold text-white shadow-inner rounded-xl ${
+                    className={`w-16 h-16 flex items-center justify-center text-3xl font-bold text-white shadow-lg rounded-2xl transition-transform hover:scale-105 ${
                       formData.approvalStatus === "W"
-                        ? "bg-primary-500"
+                        ? "bg-primary-500 shadow-primary-500/30"
                         : formData.approvalStatus === "P"
-                          ? "bg-green-500"
+                          ? "bg-green-500 shadow-green-500/30"
                           : formData.approvalStatus === "C"
-                            ? "bg-blue-500"
+                            ? "bg-blue-500 shadow-blue-500/30"
                             : formData.approvalStatus === "R"
-                              ? "bg-red-500"
+                              ? "bg-red-500 shadow-red-500/30"
                               : formData.approvalStatus === "U"
-                                ? "bg-gray-500"
+                                ? "bg-gray-500 shadow-gray-500/30"
                                 : formData.approvalStatus === "L"
-                                  ? "bg-purple-500"
+                                  ? "bg-purple-500 shadow-purple-500/30"
                                   : "bg-gray-300"
                     }`}
                   >
                     {formData.approvalStatus || ""}
                   </div>
                 </div>
-                <div className="flex-1 flex flex-col justify-between py-0.5 text-[13px] text-gray-500 font-medium">
+                <div className="flex-1 flex flex-col justify-between py-1 text-[13px] text-gray-500 font-medium">
                   <div
                     className={
                       formData.approvalStatus === "W"
-                        ? "text-primary-600 font-bold text-[14px]"
-                        : ""
+                        ? "text-primary-600 font-bold text-[14px] flex items-center gap-2"
+                        : "flex items-center gap-2"
                     }
                   >
+                    <span className={`w-2 h-2 rounded-full ${formData.approvalStatus === "W" ? "bg-primary-500" : "bg-transparent"}`}></span>
                     W: รอพิจารณา
                   </div>
                   <div
                     className={
                       formData.approvalStatus === "P"
-                        ? "text-green-600 font-bold text-[14px]"
-                        : ""
+                        ? "text-green-600 font-bold text-[14px] flex items-center gap-2"
+                        : "flex items-center gap-2"
                     }
                   >
+                    <span className={`w-2 h-2 rounded-full ${formData.approvalStatus === "P" ? "bg-green-500" : "bg-transparent"}`}></span>
                     P: อนุมัติผ่าน
                   </div>
                   <div
                     className={
                       formData.approvalStatus === "C"
-                        ? "text-blue-600 font-bold text-[14px]"
-                        : ""
+                        ? "text-blue-600 font-bold text-[14px] flex items-center gap-2"
+                        : "flex items-center gap-2"
                     }
                   >
+                    <span className={`w-2 h-2 rounded-full ${formData.approvalStatus === "C" ? "bg-blue-500" : "bg-transparent"}`}></span>
                     C: ทำสัญญา
                   </div>
                   <div
                     className={
                       formData.approvalStatus === "R"
-                        ? "text-red-600 font-bold text-[14px]"
-                        : ""
+                        ? "text-red-600 font-bold text-[14px] flex items-center gap-2"
+                        : "flex items-center gap-2"
                     }
                   >
+                    <span className={`w-2 h-2 rounded-full ${formData.approvalStatus === "R" ? "bg-red-500" : "bg-transparent"}`}></span>
                     R: Reject
                   </div>
                   <div
                     className={
                       formData.approvalStatus === "U"
-                        ? "text-gray-800 font-bold text-[14px]"
-                        : ""
+                        ? "text-gray-800 font-bold text-[14px] flex items-center gap-2"
+                        : "flex items-center gap-2"
                     }
                   >
+                    <span className={`w-2 h-2 rounded-full ${formData.approvalStatus === "U" ? "bg-gray-800" : "bg-transparent"}`}></span>
                     U: ยกเลิกคำขอ
                   </div>
                   <div
                     className={
                       formData.approvalStatus === "L"
-                        ? "text-purple-600 font-bold text-[14px]"
-                        : ""
+                        ? "text-purple-600 font-bold text-[14px] flex items-center gap-2"
+                        : "flex items-center gap-2"
                     }
                   >
+                    <span className={`w-2 h-2 rounded-full ${formData.approvalStatus === "L" ? "bg-purple-500" : "bg-transparent"}`}></span>
                     L: LOCK สินเชื่อ
                   </div>
                 </div>

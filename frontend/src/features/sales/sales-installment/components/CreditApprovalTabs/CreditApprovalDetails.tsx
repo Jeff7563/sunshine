@@ -61,7 +61,7 @@ export const CreditApprovalDetails = ({
     <div className="space-y-6">
       <TopSection formState={formState} readOnly />
 
-      <div className="bg-white rounded-3xl border border-gray-200 p-8 shadow-sm space-y-4">
+      <div className="space-y-4">
         {renderActiveTab()}
       </div>
     </div>

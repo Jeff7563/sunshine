@@ -38,11 +38,11 @@ export const ApprovalHistoryTab = () => {
   ];
 
   return (
-    <div className="space-y-4 animate-in slide-in-from-bottom-4 duration-500">
-      <div className="flex items-center justify-between border-b border-gray-100 pb-2 mb-4">
-        <SectionTitle as="h3" className="text-lg font-bold text-gray-800">ประวัติการทำสัญญา</SectionTitle>
+    <div className="space-y-5 animate-in slide-in-from-bottom-4 duration-500 hover:shadow-md transition-shadow">
+      <div className="flex items-center justify-between border-b border-slate-200/50 pb-3 mb-2">
+        <SectionTitle as="h3" className="text-lg font-bold text-slate-800">ประวัติการทำสัญญา</SectionTitle>
       </div>
-      <div className="bg-white rounded-xl border border-gray-200 overflow-hidden shadow-sm">
+      <div className="bg-white rounded-2xl border border-slate-100 overflow-hidden shadow-sm">
         <DataGrid
           columns={columns}
           data={data}

@@ -2,7 +2,7 @@ import { useRef } from 'react';
 import { PageTitle, StickyFormHeader, ScrollToTop, StepFormLayout } from '@/components';
 import { useLeaveConfirmation } from '@/hooks/useLeaveConfirmation';
 import ValuationRecordForm, { ValuationRecordFormRef } from '../components/ValuationRecordForm';
-import { TbPlus, TbClipboardCheck, TbX } from 'react-icons/tb';
+import { TbPlus, TbClipboardCheck, TbX, TbFileDescription } from 'react-icons/tb';
 import { useValuationRecordForm } from '../hooks/useValuationRecordForm';
 import { Alert } from '@/utils/sweetalert';
 import { BodyText } from '@/components/data-display/Typography';
@@ -107,7 +107,13 @@ export default function PriceEvaluationRecordPage() {
         )}
         <div className="px-6 py-4 border-b border-zinc-100 flex items-center justify-between">
             <div className="flex items-center gap-2 text-zinc-800">
-              <TbClipboardCheck className="text-primary-500 w-6 h-6" /> <PageTitle>รายละเอียดผลการประเมิน</PageTitle>
+              {activeTab === 'document' ? (
+                <><TbFileDescription className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลเอกสาร</PageTitle></>
+              ) : activeTab === 'vehicle' ? (
+                <><TbFileDescription className="text-primary-500 w-6 h-6" /> <PageTitle>ข้อมูลรถยนต์</PageTitle></>
+              ) : (
+                <><TbClipboardCheck className="text-primary-500 w-6 h-6" /> <PageTitle>ผลการประเมิน</PageTitle></>
+              )}
             </div>
             <BodyText as="span" className="px-3 py-1.5 bg-primary-50 border border-primary-100 rounded-lg text-xs font-medium text-primary-600 uppercase tracking-widest italic">
                 {editingId ? `View Mode / ${formData.evaluationNo}` : 'รายการใหม่'}

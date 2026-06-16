@@ -15,15 +15,13 @@ export const AttachmentsTab = ({ formState, readOnly }: any) => {
 
   return (
     <div className={`space-y-8 animate-in slide-in-from-bottom-4 duration-500 ${readOnly ? 'opacity-90' : ''}`}>
-      <div className="bg-white rounded-2xl border border-gray-200 shadow-sm overflow-hidden">
-        <div className="px-6 py-4 border-b border-gray-100 bg-gray-50/50">
-          <SectionTitle as="h3" className="text-lg font-bold text-gray-800 flex items-center gap-2">
-            <TbPaperclip className="text-primary-500" size={24} />
-            รายการเอกสารประกอบการพิจารณา
-          </SectionTitle>
-        </div>
+      <div className="space-y-4">
+        <SectionTitle as="h3" className="text-sm font-bold text-slate-800 uppercase tracking-wide flex items-center gap-2 mb-4">
+          <TbPaperclip className="text-slate-500" size={18} />
+          รายการเอกสารประกอบการพิจารณา
+        </SectionTitle>
         
-        <div className="p-6">
+        <div>
           <div className="grid grid-cols-1 md:grid-cols-2 gap-x-8 gap-y-4 mb-4">
             <SmartImageUploader
               label="รูปบัตรประชาชน(ซื้อ+ค้ำ) บัตรจริง"

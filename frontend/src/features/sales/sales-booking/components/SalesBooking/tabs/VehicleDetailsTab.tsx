@@ -84,36 +84,59 @@ export const VehicleDetailsTab = ({ formData, set, setModal }: any) => {
             </div>
 
             {/* Premium Chassis Info Block Card */}
-            <div className="mt-5 p-5 border border-zinc-200 bg-gradient-to-br from-zinc-50/40 to-white rounded-2xl shadow-sm hover:shadow transition-all duration-300 space-y-5">
-              <div className="flex flex-col gap-2">
-                <div className="flex justify-between items-center">
-                  <label className="text-xs font-bold text-zinc-400 uppercase tracking-wider px-0.5">ระบุข้อมูลเลขตัวถัง</label>
-                  <button
-                    type="button"
-                    onClick={() => setIsVehicleDetailOpen(true)}
-                    className="h-7 px-3 bg-primary-50 border border-primary-200/60 rounded-lg text-xs font-bold text-primary-700 hover:bg-primary-100 flex items-center gap-1.5 transition-all shadow-sm active:scale-95"
+            <div className="mt-6 relative overflow-hidden rounded-3xl border border-teal-100 bg-gradient-to-br from-teal-50/80 via-white to-white shadow-sm hover:shadow-md transition-all duration-300 group">
+              <div className="absolute -top-10 -right-10 text-teal-500/5 transition-transform duration-500 group-hover:scale-110 group-hover:-rotate-12">
+                <TbCar size={180} />
+              </div>
+              <div className="relative p-6 space-y-5">
+                <div className="flex items-center gap-3 mb-2 pb-4 border-b border-teal-100/50">
+                  <div className="p-2.5 bg-teal-100/80 text-teal-600 rounded-xl shadow-inner">
+                    <TbCar size={22} />
+                  </div>
+                  <div className="flex-1 flex justify-between items-center">
+                    <div>
+                      <h4 className="text-base font-bold text-teal-900 tracking-tight">ข้อมูลเลขตัวถัง (Chassis Number)</h4>
+                      <p className="text-xs text-teal-600/70 mt-0.5">ระบุหรือค้นหาจากสต็อกรถยนต์</p>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setIsVehicleDetailOpen(true)}
+                      className="h-8 px-4 bg-white border border-teal-200/60 rounded-xl text-xs font-bold text-teal-700 hover:bg-teal-50 hover:border-teal-300 flex items-center gap-2 transition-all shadow-sm hover:shadow active:scale-95"
+                    >
+                      รายละเอียดตัวถัง
+                    </button>
+                  </div>
+                </div>
+
+                <div className="flex flex-col gap-2">
+                  <LookupField
+                    hideLabel
+                    value={formData.chassis_no || ''}
+                    onClick={() => setModal('chassis', true)}
+                    placeholder="ระบุเลขตัวถังรถ (คลิกเพื่อค้นหา)"
+                  />
+                </div>
+                
+                <div className="flex flex-wrap gap-2.5 pt-3 border-t border-teal-100/50">
+                  <button 
+                    type="button" 
+                    className="flex items-center gap-1.5 h-8 px-4 bg-teal-600 hover:bg-teal-700 text-white text-xs font-semibold rounded-xl shadow-sm transition-colors active:scale-95"
                   >
-                    <TbCar size={14} />
-                    รายละเอียดตัวถัง
+                    <TbCheck size={16} /> ระบุเลขตัวถัง
+                  </button>
+                  <button 
+                    type="button" 
+                    className="flex items-center gap-1.5 h-8 px-4 bg-red-50 hover:bg-red-100 text-red-600 border border-red-200 text-xs font-semibold rounded-xl shadow-sm transition-colors active:scale-95"
+                  >
+                    <TbX size={16} /> ยกเลิกการระบุ
+                  </button>
+                  <button 
+                    type="button" 
+                    className="flex items-center gap-1.5 h-8 px-4 bg-white hover:bg-gray-50 text-gray-700 border border-gray-300 text-xs font-semibold rounded-xl shadow-sm transition-colors active:scale-95"
+                  >
+                    <TbFileSearch size={16} /> ระบุจาก PO
                   </button>
                 </div>
-                <LookupField
-                  hideLabel
-                  value={formData.chassis_no || ''}
-                  onClick={() => setModal('chassis', true)}
-                  placeholder="ระบุเลขตัวถังรถ"
-                />
-              </div>
-              <div className="flex flex-wrap gap-2 pt-2 border-t border-zinc-100">
-                <Button variant="primary" icon={TbCheck} className="text-xs py-1.5 px-3 bg-primary-550 border-primary-600 hover:bg-primary-600 shadow-sm active:scale-95">
-                  ระบุเลขตัวถัง
-                </Button>
-                <Button variant="danger" icon={TbX} className="text-xs py-1.5 px-3 bg-red-50 border-red-200 hover:bg-red-100 text-red-650 active:scale-95 shadow-sm">
-                  ยกเลิกการระบุ
-                </Button>
-                <Button variant="outline" icon={TbFileSearch} className="text-xs py-1.5 px-3 border-zinc-300 text-zinc-650 hover:bg-zinc-50 active:scale-95 shadow-sm">
-                  ระบุจาก PO
-                </Button>
               </div>
             </div>
           </FormSection>

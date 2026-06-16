@@ -33,7 +33,7 @@ export const FormCard: React.FC<FormCardProps> = ({
   className = '',
 }) => {
   return (
-    <div className={`w-full bg-white rounded-3xl p-6 md:p-8 border border-gray-100 shadow-lg shadow-gray-200/20 ${className}`}>
+    <div className={`w-full ${className}`}>
       {/* Header Section */}
       <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6 border-b border-gray-100 pb-6">
         <div className="flex items-center gap-4">
