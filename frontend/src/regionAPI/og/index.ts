@@ -3,6 +3,9 @@
 // Purpose: Re-export API, hooks, and types for convenient imports.
 
 export * from './og_setup_company';
+export type { OgCompanyRecord, OgCompanyUpsertPayload } from './og_company/types';
+export { ogCompanyAPI } from './og_company/api';
+export { useOgCompany } from './og_company/hook';
 export * from './og_prefixes_company';
 export * from './og_setup_finance_company';
 export * from './og_set_insurverse_company';

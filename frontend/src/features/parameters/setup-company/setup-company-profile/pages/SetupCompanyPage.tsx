@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, useRef } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { TbX, TbBuilding } from "react-icons/tb";
 import { FaListUl } from "react-icons/fa6";
 import { Alert } from "../../../../../utils/sweetalert";
@@ -11,10 +11,10 @@ import SearchFilter from "../../../shared/components/SearchFilter";
 import IsActive from "../../../shared/components/IsActive";
 import { DashboardMainTable } from "@/components";
 import { filterItems } from "../../../shared/utils/filterUtils";
-import { useCompanySetup } from "@/regionAPI";
+import { useOgCompany } from "@/regionAPI";
 import type {
-  OgSetupCompanyUpsertPayload as CompanySetupFormData,
-  OgSetupCompanyRecord as CompanyProfileItem,
+  OgCompanyUpsertPayload as CompanySetupFormData,
+  OgCompanyRecord as CompanyProfileItem,
 } from "@/regionAPI";
 import type { ColumnDefinition } from "@/components";
 import ActionButtons from "../../../shared/components/ActionButtons";
@@ -39,10 +39,10 @@ const SetupCompanyPage = () => {
     data: items,
     loading,
     error,
-    createCompanySetup,
-    updateCompanySetup,
-    deleteCompanySetup,
-  } = useCompanySetup();
+    createOgCompany: createCompanySetup,
+    updateOgCompany: updateCompanySetup,
+    deleteOgCompany: deleteCompanySetup,
+  } = useOgCompany();
   const [editingId, setEditingId] = useState<number | null>(null);
   const [formData, setFormData] =
     useState<CompanySetupFormData>(defaultFormData);
