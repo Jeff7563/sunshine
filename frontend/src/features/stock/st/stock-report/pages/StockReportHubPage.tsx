@@ -1,6 +1,6 @@
 import { useState, useMemo, useEffect } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
-import { ScrollToTop, PageHeader, BodyText, SectionTitle, PageTitle } from '@/components';
+import {  useNavigate } from 'react-router-dom';
+import { ScrollToTop, PageHeader, BodyText, SectionTitle } from '@/components';
 import { 
   TbBuildingWarehouse, 
   TbArrowsTransferDown, 
@@ -15,11 +15,8 @@ import {
   TbClipboardText,
   TbChevronRight,
   TbLayoutGrid,
-  TbList,
   TbX,
   TbRefresh,
-  TbEye,
-  TbArrowRight,
   TbActivity,
   TbFlame,
   TbFilter,
@@ -28,6 +25,7 @@ import {
   TbPlayerPlay,
   TbCloudDownload
 } from 'react-icons/tb';
+import { getCategoryBadgeStyle } from '@/utils';
 
 type ReportItem = {
   title: string;
@@ -53,6 +51,7 @@ type ReportCategory = {
   items: ReportItem[];
 };
 
+/*
 const reportCategories: ReportCategory[] = [
   {
     id: 'receive',
@@ -222,6 +221,7 @@ const reportCategories: ReportCategory[] = [
     ]
   }
 ];
+*/
 
 const getCategoryColors = (categoryId: string) => {
   switch (categoryId) {
@@ -283,15 +283,17 @@ const getCategoryColors = (categoryId: string) => {
   }
 };
 
+
+
 const StockReportHubPage = () => {
   const navigate = useNavigate();
   const [activeTab, setActiveTab] = useState<string>('all');
   const [searchQuery, setSearchQuery] = useState<string>('');
-  const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [showOnlyExcel, setShowOnlyExcel] = useState<boolean>(false);
   const [showOnlyFeatured, setShowOnlyFeatured] = useState<boolean>(false);
   const [selectedReportPath, setSelectedReportPath] = useState<string>('');
 
+  /*
   // Flattened reports
   const allReports = useMemo(() => {
     return reportCategories.flatMap(category => 
@@ -316,27 +318,37 @@ const StockReportHubPage = () => {
       return matchesTab && matchesExcel && matchesFeatured && matchesSearch;
     });
   }, [allReports, activeTab, searchQuery, showOnlyExcel, showOnlyFeatured]);
+  */
+  const filteredReports: any[] = [];
 
   // Handle active selection matching
   useEffect(() => {
+    /*
     if (filteredReports.length > 0) {
       const isStillInList = filteredReports.some(r => r.path === selectedReportPath);
       if (!isStillInList) {
-        setSelectedReportPath(filteredReports[0].path);
+        setSelectedReportPath(filteredReports[0]?.path ?? '');
       }
     } else {
       setSelectedReportPath('');
     }
+    */
   }, [filteredReports, selectedReportPath]);
 
   // Find currently selected report details
   const selectedReport = useMemo(() => {
-    return allReports.find(r => r.path === selectedReportPath) || null;
+    // return allReports.find(r => r.path === selectedReportPath) || null;
+    return null;
   }, [allReports, selectedReportPath]);
 
+  /*
   const featuredReportsCount = allReports.filter(r => r.featured).length;
   const totalReportsCount = allReports.length;
   const excelReportsCount = allReports.filter(r => r.isExcel).length;
+  */
+  const featuredReportsCount = 0;
+  const totalReportsCount = 0;
+  const excelReportsCount = 0;
 
   const handleResetFilters = () => {
     setActiveTab('all');
@@ -353,16 +365,6 @@ const StockReportHubPage = () => {
     }
   };
 
-  const getCategoryBadgeStyle = (categoryId: string) => {
-    switch (categoryId) {
-      case 'receive': return 'bg-amber-50 text-amber-600 border-amber-100';
-      case 'inventory': return 'bg-blue-50 text-blue-600 border-blue-100';
-      case 'transfer': return 'bg-purple-50 text-purple-600 border-purple-100';
-      case 'audit': return 'bg-rose-50 text-rose-600 border-rose-100';
-      default: return 'bg-slate-50 text-slate-600 border-slate-200';
-    }
-  };
-
   return (
     <div className="bg-white min-h-[calc(100vh-140px)] flex flex-col gap-6 p-8 max-w-[1600px] mx-auto w-full">
       {/* Top breadcrumbs and title bar */}
@@ -374,7 +376,6 @@ const StockReportHubPage = () => {
             { label: 'สต็อกสินค้า', onClick: () => navigate('/stock') },
             { label: 'รายงาน', active: true }
           ]}
-          className="border-b-0 pb-0"
         />
         
         {/* KPI metrics chips in title row */}
@@ -423,7 +424,7 @@ const StockReportHubPage = () => {
             </span>
           </button>
           
-          {reportCategories.map(cat => {
+          {/* {reportCategories.map(cat => {
             const CatIcon = cat.icon;
             const isActive = activeTab === cat.id;
             return (
@@ -443,7 +444,7 @@ const StockReportHubPage = () => {
                 </span>
               </button>
             );
-          })}
+          })} */}
         </div>
 
         {/* Available reports count stats (styled cleanly horizontally) */}
@@ -496,130 +497,19 @@ const StockReportHubPage = () => {
                   ล้างตัวกรอง
                 </button>
               )}
-
-              {/* View Switcher toggle */}
-              <div className="flex bg-slate-100 p-0.5 rounded-xl border border-slate-200/50 shrink-0">
-                <button
-                  type="button"
-                  onClick={() => setViewMode('grid')}
-                  className={`p-2 rounded-lg transition-all ${
-                    viewMode === 'grid'
-                      ? 'bg-white text-slate-800 shadow-sm font-bold'
-                      : 'text-slate-400 hover:text-slate-600'
-                  }`}
-                  title="แสดงแบบการ์ด"
-                >
-                  <TbLayoutGrid size={16} />
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setViewMode('list')}
-                  className={`p-2 rounded-lg transition-all ${
-                    viewMode === 'list'
-                      ? 'bg-white text-slate-800 shadow-sm font-bold'
-                      : 'text-slate-400 hover:text-slate-600'
-                  }`}
-                  title="แสดงแบบตาราง"
-                >
-                  <TbList size={16} />
-                </button>
-              </div>
             </div>
           </div>
 
-          {/* Grid or Table List display */}
+          {/* Table List display */}
           {filteredReports.length > 0 ? (
-            viewMode === 'grid' ? (
-              /* Highly polished Premium Grid layout with mini visual representations & active selection */
-              /* NOTE: 3 columns on desktop provides plenty of width and space without looking crowded */
-              <div className="grid grid-cols-1 md:grid-cols-2 xl:grid-cols-3 gap-5">
-                {filteredReports.map(report => {
-                  const ItemIcon = report.icon;
-                  const colors = getCategoryColors(report.categoryId);
-                  const isSelected = selectedReportPath === report.path;
-
-                  return (
-                    <div
-                      key={report.path}
-                      onClick={() => handleReportClick(report)}
-                      style={{ '--theme-glow': colors.glow } as React.CSSProperties}
-                      className={`group relative bg-white rounded-2xl border p-6 transition-all duration-300 flex flex-col justify-between overflow-hidden cursor-pointer ${
-                        isSelected 
-                          ? 'border-primary-500 shadow-lg shadow-primary-500/5 ring-2 ring-primary-500/10' 
-                          : 'border-slate-200 hover:border-slate-300 hover:shadow-[0_12px_32px_var(--theme-glow)] hover:-translate-y-0.5'
-                      }`}
-                    >
-                      {/* Dynamic Side Indicator */}
-                      {isSelected && (
-                        <div className="absolute left-0 top-0 bottom-0 w-1.5 bg-primary-500 rounded-r-md" />
-                      )}
-
-                      <div className="space-y-4">
-                        {/* Upper row: icon + tags */}
-                        <div className="flex items-start justify-between">
-                          <div className={`p-2.5 rounded-xl transition-colors duration-300 border ${
-                            isSelected 
-                              ? 'bg-primary-500 text-white border-primary-500' 
-                              : 'bg-slate-50 border-slate-100 text-slate-500 group-hover:bg-slate-100 group-hover:text-slate-700'
-                          }`}>
-                            <ItemIcon size={20} />
-                          </div>
-                          
-                          <div className="flex items-center gap-1.5">
-                            {report.featured && (
-                              <BodyText as="span" className="flex items-center gap-0.5 px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider bg-orange-50 text-orange-600 border border-orange-100">
-                                <TbFlame size={10} /> แนะนำ
-                              </BodyText>
-                            )}
-                            <BodyText as="span" className={`px-2 py-0.5 rounded-full text-[10px] font-bold uppercase tracking-wider border ${
-                              report.isExcel 
-                                ? 'bg-emerald-50 text-emerald-600 border-emerald-100' 
-                                : 'bg-slate-50 text-slate-400 border-slate-100'
-                            }`}>
-                              {report.isExcel ? 'Excel' : 'Report'}
-                            </BodyText>
-                          </div>
-                        </div>
-
-                        {/* Title and details */}
-                        <div className="space-y-1.5">
-                          <SectionTitle as="h3" className="text-sm font-bold text-slate-800 tracking-tight transition-colors group-hover:text-primary-500">
-                            {report.title}
-                          </SectionTitle>
-                          <BodyText as="p" className="text-xs text-slate-500 font-medium leading-relaxed">
-                            {report.description}
-                          </BodyText>
-                        </div>
-
-                        </div>
-
-                      <div className="border-t border-slate-100/80 mt-4 pt-3.5 flex items-center justify-between text-xs font-bold text-slate-500 transition-all">
-                        <BodyText as="span" className="text-[13px] font-bold text-slate-500 group-hover:text-primary-600 transition-colors">
-                          {report.isExcel ? 'นำออกข้อมูล Excel' : 'ดูตัวอย่างโครงสร้าง'}
-                        </BodyText>
-                        <button 
-                          onClick={(e) => {
-                            e.stopPropagation();
-                            navigate(report.path);
-                          }}
-                          className="px-3 py-1.5 rounded-lg bg-primary-50 text-primary-600 hover:bg-primary-500 hover:text-white transition-all flex items-center gap-1 border border-primary-100 shadow-sm"
-                        >
-                          เปิดใช้งาน
-                          <TbChevronRight size={14} />
-                        </button>
-                      </div>
-                    </div>
-                  );
-                })}
-              </div>
-            ) : (
-              /* Compact structured List View table matching setup-web */
               <div className="bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden">
                 <div className="overflow-x-auto">
                   <table className="w-full text-left border-collapse">
                     <thead>
                       <tr className="bg-slate-50 text-xs font-bold text-slate-500 uppercase tracking-wider border-b border-slate-200">
-                        <th className="px-6 py-4 w-14 text-center">#</th>
+                        <th className="px-6 py-4 w-14 text-center">
+                          ลำดับ
+                        </th>
                         <th className="px-6 py-4 text-left w-44">ระบบหลัก</th>
                         <th className="px-6 py-4 text-left">หัวข้อรายงาน</th>
                         <th className="px-6 py-4 text-left">รายละเอียดรายงาน</th>
@@ -681,7 +571,6 @@ const StockReportHubPage = () => {
                   </table>
                 </div>
               </div>
-            )
           ) : (
             /* Empty Filter Search Results State */
             <div className="text-center py-20 bg-white rounded-2xl border border-dashed border-slate-200 shadow-sm">

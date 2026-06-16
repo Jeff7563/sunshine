@@ -60,7 +60,7 @@ const StockExtrasHubPage = () => {
   const navigate = useNavigate();
   const [viewMode, setViewMode] = useState<'grid' | 'list'>('grid');
   const [searchQuery, setSearchQuery] = useState('');
-  const [selectedPath, setSelectedPath] = useState<string>(extrasMenuItems[0].path);
+  const [selectedPath, setSelectedPath] = useState<string>(extrasMenuItems[0]?.path ?? '');
 
   const filteredItems = useMemo(() => {
     if (!searchQuery) return extrasMenuItems;
@@ -72,7 +72,7 @@ const StockExtrasHubPage = () => {
 
   useEffect(() => {
     if (filteredItems.length > 0 && !filteredItems.find(i => i.path === selectedPath)) {
-      setSelectedPath(filteredItems[0].path);
+      setSelectedPath(filteredItems[0]?.path ?? '');
     }
   }, [filteredItems, selectedPath]);
 
@@ -98,7 +98,7 @@ const StockExtrasHubPage = () => {
             { label: 'สต็อกสินค้า', onClick: () => navigate('/stock') },
             { label: 'เพิ่มเติม', active: true }
           ]}
-          className="border-b-0 pb-0"
+          // className="border-b-0 pb-0"
         />
       </div>
 
